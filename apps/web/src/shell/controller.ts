@@ -866,7 +866,7 @@ export function createController(deps: ControllerDeps) {
   }
 
   /** Puts the selection of the page on the node a problem belongs to, and the focus in the page. */
-  function selectInPage(docId: string, pos: number): void {
+  function selectInPage(docId: string, pos: number, focus = true): void {
     const editor = page.editor(docId);
     if (!editor) return;
     const { view } = editor;
@@ -880,7 +880,7 @@ export function createController(deps: ControllerDeps) {
       );
     }
     view.dispatch(tr.scrollIntoView());
-    editor.focus();
+    if (focus) editor.focus();
   }
 
   function goToProblem(problem: Problem): void {
@@ -951,7 +951,18 @@ export function createController(deps: ControllerDeps) {
     });
     const target = list[next];
     if (target) {
-      goToProblem(target);
+      // The note in the margin gets the focus (Tab goes on to its solution); the page shows the
+      // place. A problem that is solved in a field of the panel goes to that field, and without
+      // a margin (another view) the page itself gets the focus, as before.
+      const note =
+        current.view === 'page' && !target.controlId
+          ? document.querySelector<HTMLElement>(`[data-note="${CSS.escape(target.id)}"]`)
+          : null;
+      if (note) {
+        if (target.pos !== null) selectInPage(current.id, target.pos, false);
+        note.focus();
+        note.scrollIntoView({ block: 'nearest' });
+      } else goToProblem(target);
       announce(
         i18n.t('announce.problem', {
           severity: i18n.t(`problems.severity.${target.severity}`),
@@ -962,6 +973,18 @@ export function createController(deps: ControllerDeps) {
         150,
       );
     }
+  }
+
+  /**
+   * After a fix in the margin the focus is on the note at `index` (the one that followed the
+   * solved note): the next F8 goes on from there, not from the first (ADR 0052, decision 3).
+   */
+  function afterProblemSolved(index: number): void {
+    const current = doc();
+    if (!current) return;
+    state().update(current.id, (d) => {
+      d.problemCursor = index;
+    });
   }
 
   function goToFirstOfRule(ruleId: string): void {
@@ -1030,6 +1053,7 @@ export function createController(deps: ControllerDeps) {
     goToProblem,
     check,
     stepProblem,
+    afterProblemSolved,
     goToFirstOfSeverity,
     goToFirstOfRule,
     setPanel,

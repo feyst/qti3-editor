@@ -21,7 +21,7 @@ import {
   type Situation,
 } from '@qti3-editor/editor';
 import { validation, type ItemDocument } from '@qti3-editor/qti-model';
-import { undoDepth } from '@tiptap/pm/history';
+import { closeHistory, undoDepth } from '@tiptap/pm/history';
 import type { EditorState } from '@tiptap/pm/state';
 import { applyAttrs, itemToXml } from './itemModel';
 import { editorT } from './editorTexts';
@@ -143,6 +143,17 @@ export function createPageHost(deps: PageHostDeps) {
       let checkFailed = false;
       try {
         problems = pageProblemsFor(applyAttrs(session.item, attrs), pmDoc);
+        // One note per cause (ADR 0052, 4): what only the schema check finds comes after the
+        // rule problems; what a rule already says in plain words is not said twice.
+        const saved = currentItem(docId);
+        if (saved) {
+          const rules = problems.map((p) => p.problem);
+          const merged = validation.mergeProblems(rules, validation.checkSerializable(saved));
+          problems = [
+            ...problems,
+            ...merged.slice(rules.length).map((problem) => ({ problem, pos: null })),
+          ];
+        }
       } catch (error) {
         // Validation must never take editing down with it. The list shows that the check failed
         // (an empty list would say "no problems"); the cause is logged.
@@ -394,6 +405,44 @@ export function createPageHost(deps: PageHostDeps) {
     store.getState().update(docId, () => undefined, changeKey);
     return true;
   }
+  /**
+   * Replaces the whole item by what `edit` makes of it, the body included (a solution from a note
+   * in the margin, ADR 0052). A change in the body is one step of the page (Ctrl+Z takes it back);
+   * a change outside the body goes the way of `editItem`. Returns false when `edit` declined.
+   */
+  function replaceItem(
+    docId: string,
+    edit: (item: ItemDocument) => ItemDocument | null,
+    changeKey: string,
+  ): boolean {
+    const session = sessions.get(docId);
+    const before = currentItem(docId);
+    if (!session || !before) return false;
+    const next = edit(before);
+    if (!next) return false;
+    const pmNow = session.editor?.view.state.doc ?? session.state?.doc ?? null;
+    const pmNext = initialDoc(next);
+    const bodyChanged =
+      pmNow !== null && itemToXml(writeItem(next, pmNow)) !== itemToXml(writeItem(next, pmNext));
+    if (!bodyChanged) return editItem(docId, () => next, changeKey);
+    session.item = next;
+    session.editor?.setBaseItem(next);
+    if (session.editor) {
+      const { view } = session.editor;
+      // Its own step: Ctrl+Z takes back the fix, not also what was typed just before it.
+      view.dispatch(
+        closeHistory(view.state.tr).replaceWith(0, view.state.doc.content.size, pmNext.content),
+      );
+    } else if (session.state) {
+      const { state } = session;
+      session.state = state.apply(
+        closeHistory(state.tr).replaceWith(0, state.doc.content.size, pmNext.content),
+      );
+    }
+    refresh(docId);
+    store.getState().update(docId, () => undefined, changeKey);
+    return true;
+  }
   function stepItem(docId: string, direction: 'undo' | 'redo'): boolean {
     const h = historyOf(docId);
     const from = direction === 'undo' ? h.undo : h.redo;
@@ -443,6 +492,7 @@ export function createPageHost(deps: PageHostDeps) {
     currentItem,
     newInvalid,
     editItem,
+    replaceItem,
     stepItem,
     canStepItem,
     rebase,

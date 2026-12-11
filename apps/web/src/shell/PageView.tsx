@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from './context';
 import { editorT } from './editorTexts';
+import { ProblemMargin } from './margin/ProblemMargin';
 import { ObjectMenu } from './ObjectMenu';
 import { ReadAloudBar } from './a11y/ReadAloud'; // ---- a11y speech ----
 import { PageDialogs } from './PageDialogs';
@@ -42,9 +43,12 @@ export function PageView({ doc }: { doc: Doc }) {
       <p id="qe-page-help" className="qe-sr">
         {editorT('page.keyboardHelp')}
       </p>
-      <article className="qe-page" aria-label={t('doc.paragraphLabel')}>
-        <div ref={hostRef} className="qe-sheet-host" />
-      </article>
+      <div className="qe-page-row">
+        <article className="qe-page" aria-label={t('doc.paragraphLabel')}>
+          <div ref={hostRef} className="qe-sheet-host" />
+        </article>
+        <ProblemMargin doc={doc} />
+      </div>
       <DrawsPanel doc={doc} />
       <PageDialogs doc={doc} />
       <ObjectMenu doc={doc} />

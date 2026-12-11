@@ -1,0 +1,62 @@
+import { validation } from '@qti3-editor/qti-model';
+import { editorT } from '../editorTexts';
+
+/**
+ * UI texts of the problem notes in the margin of the page (`marginView.*`, ADR 0052). English is
+ * the source language. The labels of the fixes come from `fixMessagesEn` in `packages/qti-model`
+ * (see `MARGIN_FIX_TEXTS`); no text here repeats one of those.
+ */
+export const MARGIN_VIEW_TEXTS = {
+  'marginView.title': 'In the margin',
+  'marginView.count_one': '{{count}} note',
+  'marginView.count_other': '{{count}} notes',
+  'marginView.card': '{{severity}}: {{message}}',
+  'marginView.showWhere': 'Show where',
+  'marginView.why': 'Why',
+  'marginView.whyRule': 'Rule {{rule}}.',
+  'marginView.whySpec': 'The specification asks for this: {{refs}}.',
+  'marginView.whyAuthoring': 'This is a choice of the editor, not a rule of the specification.',
+  'marginView.otherWays': 'Other ways',
+  'marginView.apply': 'Apply',
+  'marginView.looking': 'Looking for a way to solve this…',
+  'marginView.solved_one': 'Solved. {{count}} note is left.',
+  'marginView.solved_other': 'Solved. {{count}} notes are left.',
+  'marginView.solvedAll': 'Solved. Nothing is left in the margin.',
+  'marginView.notSolved': 'That did not solve it.',
+} as const;
+
+/**
+ * The labels and errors of the fixes (`fix.*`), registered as i18n keys under their own codes:
+ * `{x}` becomes `{{x}}`, so a translation needs no change in the model.
+ */
+export const MARGIN_FIX_TEXTS: Record<string, string> = {
+  ...Object.fromEntries(
+    Object.entries(validation.fixMessagesEn).map(([key, text]) => [
+      key,
+      text.replaceAll(/\{(\w+)\}/g, '{{$1}}'),
+    ]),
+  ),
+  // One pattern for every value (`fix.FB-01.show-when-<value>`), as `formatFix` has it.
+  'fix.FB-01.show-when': 'Show it when {{outcome}} is "{{value}}"',
+};
+
+type Plain<K> = K extends `${infer B}_one` | `${infer B}_other` ? B : K;
+
+export type MarginTextKey = Plain<
+  keyof typeof MARGIN_VIEW_TEXTS extends `marginView.${infer K}` ? K : never
+>;
+
+/** A text of the margin. */
+export const mt = (key: MarginTextKey, params?: Record<string, string | number>): string =>
+  editorT(`marginView.${key}`, params);
+
+/** The label of a fix, or the text of what a fix reported, by its key. */
+export function fixText(
+  key: string,
+  params: Readonly<Record<string, string | number>> = {},
+): string {
+  const known = key in MARGIN_FIX_TEXTS;
+  return editorT(known || !key.startsWith('fix.FB-01.show-when-') ? key : 'fix.FB-01.show-when', {
+    ...params,
+  });
+}

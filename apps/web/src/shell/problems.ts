@@ -1,4 +1,6 @@
+import type { validation } from '@qti3-editor/qti-model';
 import { editorT } from './editorTexts';
+import { inMarginOrder } from './margin/order';
 import type { Doc } from './store';
 
 export type ProblemSeverity = 'error' | 'warning' | 'note';
@@ -17,12 +19,24 @@ export interface Problem {
   readonly pos: number | null;
   /** Control that solves it, when the problem has a field of its own (ALT-01: the description). */
   readonly controlId: string | null;
+  /**
+   * The problem as the validation layer has it: the fixes and the specification paragraphs.
+   * Absent for a note that does not come from that layer (the accessibility check).
+   */
+  readonly source?: validation.Problem;
 }
 
 const humanize = (name: string): string => name.replace(/^qti-/, '').replaceAll('-', ' ');
 
-/** The problems of a document, from the validation of the item as it would be saved (ADR 0013). */
+/**
+ * The problems of a document, from the validation of the item as it would be saved (ADR 0013), in
+ * the order of the margin and of F8: errors, warnings, notes (ADR 0052, decision 3).
+ */
 export function computeProblems(doc: Doc): Problem[] {
+  return inMarginOrder(listProblems(doc));
+}
+
+function listProblems(doc: Doc): Problem[] {
   return doc.page.problems.map(({ problem, pos }, n) => {
     const last = problem.location.steps.at(-1);
     return {
@@ -42,6 +56,7 @@ export function computeProblems(doc: Doc): Problem[] {
             problem.ruleId === 'AUTH-10' && last?.name === 'qti-graphic-order-interaction'
             ? 'graphic.order.mix'
             : null,
+      source: problem,
     };
   });
 }

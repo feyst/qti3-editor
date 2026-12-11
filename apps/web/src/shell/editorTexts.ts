@@ -25,6 +25,7 @@ import {
 } from '@qti3-editor/editor';
 import { validationMessagesEn } from '@qti3-editor/qti-model';
 import { i18n } from '../i18n';
+import { MARGIN_FIX_TEXTS, MARGIN_VIEW_TEXTS } from './margin/texts';
 import { TRY_ENGINE_TEXTS, TRY_VIEW_TEXTS } from './preview/texts';
 import { SCORING_VIEW_TEXTS } from './scoring/texts';
 import { TEST_VIEW_TEXTS } from './test/texts'; // ---- 8 test ----
@@ -55,6 +56,8 @@ export const APP_TEXTS = {
   ...SCORING_VIEW_TEXTS,
   ...TRY_VIEW_TEXTS,
   ...TRY_ENGINE_TEXTS,
+  ...MARGIN_VIEW_TEXTS,
+  ...MARGIN_FIX_TEXTS,
   ...TEST_VIEW_TEXTS, // ---- 8 test ----
   ...SHARED_SHEET_TEXTS, // ---- 9 shared ----
   ...CATALOG_VIEW_TEXTS,

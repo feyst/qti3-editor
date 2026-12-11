@@ -1,0 +1,250 @@
+import { validation, type ItemDocument } from '@qti3-editor/qti-model';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useShell } from '../context';
+import { computeProblems, type Problem } from '../problems';
+import type { Doc } from '../store';
+import { afterSolved } from './order';
+import { fixText, mt } from './texts';
+
+type Fixes = readonly validation.Fix[];
+const EMPTY = new Map<string, Fixes>();
+// Every fix is its own step in the history of the item.
+let serial = 0;
+const nextChangeKey = (problem: Problem, fixId: string): string => {
+  serial += 1;
+  return `fix-${problem.ruleId}-${fixId}-${String(serial)}`;
+};
+
+/**
+ * The fixes of every note, worked out one note at a time after the page has drawn: the model tries
+ * each fix on a copy and validates again, which is too much to do at once for thirty notes.
+ */
+function useFixes(item: ItemDocument | null, problems: readonly Problem[]): Map<string, Fixes> {
+  // Kept with the list they belong to: a new list starts empty without a render in between.
+  const [found, setFound] = useState<{ of: readonly Problem[]; fixes: Map<string, Fixes> }>({
+    of: problems,
+    fixes: new Map(),
+  });
+  useEffect(() => {
+    if (!item) return undefined;
+    let at = 0;
+    let timer = 0;
+    const next = () => {
+      const problem = problems[at];
+      if (!problem) return;
+      at += 1;
+      let ways: Fixes = [];
+      try {
+        if (problem.source) ways = validation.fixesFor(item, problem.source);
+      } catch {
+        // A note without a way to solve it is still a note.
+      }
+      setFound((now) => ({
+        of: problems,
+        fixes: new Map(now.of === problems ? now.fixes : []).set(problem.id, ways),
+      }));
+      timer = window.setTimeout(next, 0);
+    };
+    timer = window.setTimeout(next, 0);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [item, problems]);
+  return found.of === problems ? found.fixes : EMPTY;
+}
+
+function Card({
+  problem,
+  fixes,
+  onFix,
+  onShow,
+  failed,
+}: {
+  problem: Problem;
+  fixes: Fixes | undefined;
+  onFix: (fix: validation.Fix, input?: string) => void;
+  onShow: () => void;
+  failed: string | null;
+}) {
+  const { t } = useTranslation();
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [first, ...others] = fixes ?? [];
+  const severity = t(`problems.severity.${problem.severity}`);
+  const button = (fix: validation.Fix, main: boolean) =>
+    fix.input ? (
+      <span className="qe-note-input" key={fix.id}>
+        <label>
+          {fixText(fix.input.labelKey)}{' '}
+          <input
+            type="text"
+            className="qe-input"
+            data-fix-input={fix.id}
+            value={values[fix.id] ?? ''}
+            onChange={(e) => {
+              const v = e.target.value;
+              setValues((all) => ({ ...all, [fix.id]: v }));
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') onFix(fix, values[fix.id] ?? '');
+            }}
+          />
+        </label>
+        <button
+          type="button"
+          className="qe-btn"
+          data-fix={fix.id}
+          {...(main ? { 'data-fix-main': '' } : {})}
+          onClick={() => {
+            onFix(fix, values[fix.id] ?? '');
+          }}
+        >
+          {fixText(fix.labelKey, fix.params)}
+        </button>
+      </span>
+    ) : (
+      <button
+        key={fix.id}
+        type="button"
+        className="qe-btn"
+        data-fix={fix.id}
+        {...(main ? { 'data-fix-main': '' } : {})}
+        onClick={() => {
+          onFix(fix);
+        }}
+      >
+        {fixText(fix.labelKey, fix.params)}
+      </button>
+    );
+  return (
+    <li
+      className={`qe-note qe-sev-${problem.severity}`}
+      data-note={problem.id}
+      data-note-rule={problem.ruleId}
+      data-note-severity={problem.severity}
+      tabIndex={-1}
+      aria-label={mt('card', { severity, message: problem.message })}
+    >
+      <p className="qe-note-text">
+        <span className="qe-note-sev">{severity}</span> {problem.message}
+      </p>
+      <p className="qe-note-place">{problem.place}</p>
+      {failed !== null ? <p role="alert">{failed}</p> : null}
+      <div className="qe-note-actions">
+        {fixes === undefined ? <span className="qe-sr">{mt('looking')}</span> : null}
+        {first ? button(first, true) : null}
+        {problem.pos !== null || problem.controlId ? (
+          <button type="button" className="qe-linkbtn" data-note-show onClick={onShow}>
+            {mt('showWhere')}
+          </button>
+        ) : null}
+      </div>
+      {others.length > 0 ? (
+        <details className="qe-details">
+          <summary>{mt('otherWays')}</summary>
+          <div className="qe-note-actions">{others.map((f) => button(f, false))}</div>
+        </details>
+      ) : null}
+      <details className="qe-details">
+        <summary>{mt('why')}</summary>
+        <p>
+          {problem.category === 'spec' && problem.source && problem.source.specRef.length > 0
+            ? mt('whySpec', { refs: problem.source.specRef.join(', ') })
+            : mt('whyAuthoring')}{' '}
+          {mt('whyRule', { rule: problem.ruleId })}
+        </p>
+      </details>
+    </li>
+  );
+}
+
+/**
+ * The margin of the page (ADR 0052): every problem of the item as a note beside the page, with
+ * its solution as a button, *Show where* and *Why*. F8 walks the notes, the errors first; after a
+ * fix the focus goes to the note that followed.
+ */
+export function ProblemMargin({ doc }: { doc: Doc }) {
+  const { controller } = useShell();
+  const problems = useMemo(
+    () => computeProblems(doc),
+    // Only the problems count: any other change of the document (the place of F8) must not make
+    // a new list, or the solutions would be looked up again and their buttons would blink.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [doc.page.problems],
+  );
+  const item = useMemo(
+    () => controller.page.currentItem(doc.id),
+    // The problems change when the item does.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [controller, doc.id, doc.page.problems],
+  );
+  const fixes = useFixes(item, problems);
+  const [failed, setFailed] = useState<{ id: string; text: string } | null>(null);
+  const [status, setStatus] = useState('');
+  // The place in the list of the note that was just solved; the focus goes to what follows it.
+  const solvedAt = useRef<number | null>(null);
+
+  useEffect(() => {
+    const index = solvedAt.current;
+    if (index === null) return;
+    solvedAt.current = null;
+    const next = afterSolved(problems, index);
+    setStatus(problems.length === 0 ? mt('solvedAll') : mt('solved', { count: problems.length }));
+    controller.afterProblemSolved(Math.min(index, problems.length - 1));
+    if (next) document.querySelector<HTMLElement>(`[data-note="${CSS.escape(next.id)}"]`)?.focus();
+    else controller.focusDocument();
+  }, [problems, controller]);
+
+  if (problems.length === 0 && status === '') return null;
+
+  const fix = (problem: Problem, index: number, chosen: validation.Fix, input?: string) => {
+    const source = problem.source;
+    if (!source) return;
+    const failure: { text: string | null } = { text: null };
+    const done = controller.page.replaceItem(
+      doc.id,
+      (now: ItemDocument) => {
+        const result = validation.applyFix(now, source, chosen.id, input);
+        if (result.error) {
+          failure.text = fixText(result.error.code, result.error.params ?? {});
+          return null;
+        }
+        return result.document as ItemDocument;
+      },
+      nextChangeKey(problem, chosen.id),
+    );
+    if (!done) {
+      setFailed({ id: problem.id, text: failure.text ?? mt('notSolved') });
+      return;
+    }
+    setFailed(null);
+    solvedAt.current = index;
+  };
+
+  return (
+    <section className="qe-margin qe-page-margin" aria-label={mt('title')} data-problem-margin>
+      <h2>
+        {mt('title')} <span className="qe-muted">{mt('count', { count: problems.length })}</span>
+      </h2>
+      <p role="status" className="qe-sr" data-margin-status>
+        {status}
+      </p>
+      <ol className="qe-margin-list">
+        {problems.map((problem, index) => (
+          <Card
+            key={problem.id}
+            problem={problem}
+            fixes={fixes.get(problem.id)}
+            failed={failed?.id === problem.id ? failed.text : null}
+            onShow={() => {
+              controller.goToProblem(problem);
+            }}
+            onFix={(chosen, input) => {
+              fix(problem, index, chosen, input);
+            }}
+          />
+        ))}
+      </ol>
+    </section>
+  );
+}

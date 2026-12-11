@@ -2008,3 +2008,70 @@ span.qe-flagged.qe-flag-error {
   margin: 0;
   padding-left: var(--qe-space-6);
 }
+
+/* The margin of the page (ADR 0052): the problems as notes beside the sheet. */
+.qe-page-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--qe-space-4);
+  padding: 0 var(--qe-space-4);
+}
+/* The sheet keeps its width: in a narrow window the notes go below it, not beside it. */
+.qe-page-row > .qe-page {
+  flex: 1 1 44rem;
+  margin-left: 0;
+  margin-right: 0;
+}
+.qe-page-margin {
+  flex: 1 1 18rem;
+  max-width: 24rem;
+}
+.qe-note .qe-details summary {
+  min-height: 1.8462rem;
+  padding: var(--qe-space-1) 0;
+  margin: var(--qe-space-1) 0;
+}
+.qe-note .qe-linkbtn {
+  min-height: 1.8462rem;
+}
+.qe-note {
+  border-left: 3px solid var(--qe-rule-strong);
+  padding: var(--qe-space-1) 0 var(--qe-space-1) var(--qe-space-3);
+}
+.qe-note.qe-sev-error {
+  border-left-color: var(--qe-error);
+}
+.qe-note.qe-sev-warning {
+  border-left-color: var(--qe-warn);
+}
+.qe-note.qe-sev-note {
+  border-left-style: dotted;
+}
+.qe-note:focus {
+  outline: 2px solid var(--qe-focus, currentColor);
+  outline-offset: 2px;
+}
+.qe-note p {
+  margin: var(--qe-space-1) 0;
+}
+.qe-note-sev {
+  font-weight: var(--qe-weight-semibold);
+}
+.qe-note-place {
+  color: var(--qe-text-muted, inherit);
+}
+.qe-note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qe-space-2);
+  margin: var(--qe-space-1) 0;
+}
+.qe-note-input {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--qe-space-2);
+}

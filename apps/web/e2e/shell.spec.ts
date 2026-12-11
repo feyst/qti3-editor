@@ -37,10 +37,9 @@ test.describe('shell, keyboard only', () => {
     await expect(page.getByRole('button', { name: '1 error' })).toBeVisible();
     await expect(page.getByRole('button', { name: '3 warnings' })).toBeVisible();
 
-    // F8 goes to the object the first problem belongs to.
+    // F8 goes to the note of the first problem in the margin, the error (ADR 0052).
     await press(page, 'F8');
-    await expect.poll(async () => (await active(page)).role).toBe('group');
-    expect((await active(page)).label).toContain('Multiple choice question');
+    await expect.poll(async () => (await active(page)).label).toMatch(/^Error: /);
 
     // Preview: focus on the first choice in the player, the choices come from the item.
     await press(page, 'Control+F2');
