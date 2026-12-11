@@ -159,6 +159,27 @@ describe('page properties: UI to XML', () => {
     expect(s.xmlOut()).not.toContain('qti-align-center');
   });
 
+  it('[vocab:qti-visually-hidden | vocab:qti-keyword-emphasis] the Reading checkboxes write the classes; visually hidden replaces hidden', () => {
+    const s = setup(caretIn('paragraph'));
+    const r = render(s.ui('props'), { wrapper: s.Wrapper });
+    const click = (token: string) => {
+      fireEvent.click(document.querySelector(`[data-class-token="${token}"]`) as HTMLElement);
+      s.rerender(r, 'props');
+    };
+    click('qti-visually-hidden');
+    expect(s.xmlOut()).toMatch(/<p class="qti-visually-hidden">Text<\/p>/);
+    click('qti-keyword-emphasis');
+    expect(s.xmlOut()).toMatch(
+      /<p class="(qti-visually-hidden qti-keyword-emphasis|qti-keyword-emphasis qti-visually-hidden)">Text<\/p>/,
+    );
+    click('qti-hidden');
+    expect(s.xmlOut()).not.toContain('qti-visually-hidden');
+    expect(s.xmlOut()).toContain('qti-hidden');
+    click('qti-hidden');
+    click('qti-keyword-emphasis');
+    expect(s.xmlOut()).not.toContain('class=');
+  });
+
   it('image: description, decorative and the not-described state', () => {
     const s = setup(selectNode('image'));
     const r = render(s.ui('a11y'), { wrapper: s.Wrapper });

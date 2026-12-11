@@ -9,9 +9,15 @@
  * `docs/ontwerpen/11-preview-validatie/citolab-spike.md`.
  */
 
+import { expandTemplateValues, type TemplateExpansion } from './template-values';
 import { adaptForPlayer, type ContextValues, type PreviewAdjustment } from './adapt';
 import { applySolution, restoreAnswers } from './solution';
 
+export {
+  expandTemplateValues,
+  type TemplateExpansion,
+  type TemplateVariable,
+} from './template-values';
 export { adaptForPlayer, type ContextValues, type PreviewAdjustment } from './adapt';
 
 /** Custom element that renders a single QTI assessment item. */
@@ -55,6 +61,8 @@ export interface PreviewOptions {
 export interface PreviewItem {
   /** What was changed in the copy the player got, so that it can run the item (see `adapt.ts`). */
   readonly adjustments: readonly PreviewAdjustment[];
+  /** Template values written into formulas and object parameters after the render (see `template-values.ts`). */
+  readonly templateExpansions: readonly TemplateExpansion[];
   /** The candidate's answers now, per response identifier; an empty list is "no answer". */
   responses(): Record<string, string[]>;
   /** Response identifiers of the interactions the player calls not valid (min-choices, …). */
@@ -85,6 +93,8 @@ interface PlayerVariable {
   identifier: string;
   value: string | string[] | null;
   type: string;
+  mathVariable?: boolean;
+  paramVariable?: boolean;
 }
 interface PlayerItemElement extends HTMLElement {
   variables: PlayerVariable[];
@@ -106,6 +116,43 @@ const FEEDBACK_KINDS = {
   'qti-feedback-block': 'block',
   'qti-feedback-inline': 'inline',
 } as const;
+
+/**
+ * The player runs the template processing a moment after the first render, so the template values
+ * are not there yet when `updateComplete` resolves. The player says when it is done with the
+ * event `qti-template-processing-complete` (bubbling, composed; it is also sent when a rule
+ * failed). `listen` is called before the item is placed in the page, because the event can come
+ * before `updateComplete` resolves; `done()` then resolves at once. The time limit is only for an
+ * item whose processing never starts (the player threw before it): the preview goes on without
+ * the values instead of hanging.
+ */
+const TEMPLATE_EVENT = 'qti-template-processing-complete';
+const TEMPLATE_LIMIT_MS = 5000;
+
+function listenForTemplateProcessing(host: HTMLElement): { done(): Promise<void>; stop(): void } {
+  let finished = false;
+  let notify: (() => void) | undefined;
+  const on = (): void => {
+    finished = true;
+    notify?.();
+  };
+  host.addEventListener(TEMPLATE_EVENT, on);
+  return {
+    done: () =>
+      finished || !host.querySelector('qti-template-processing')
+        ? Promise.resolve()
+        : new Promise<void>((resolve) => {
+            const timer = setTimeout(resolve, TEMPLATE_LIMIT_MS);
+            notify = () => {
+              clearTimeout(timer);
+              resolve();
+            };
+          }),
+    stop: () => {
+      host.removeEventListener(TEMPLATE_EVENT, on);
+    },
+  };
+}
 
 /** The player's stylesheet, once per document. It is written in CSS layers, so the unlayered
  * styles of the app win over it. */
@@ -143,10 +190,21 @@ export async function mountPreviewItem(
       for (const el of Array.from(doc.querySelectorAll('qti-catalog-info'))) el.remove();
     })
     .htmlDoc();
+  const processing = listenForTemplateProcessing(host);
   host.replaceChildren(fragment);
   const item = host.querySelector<PlayerItemElement>(PREVIEW_ITEM_ELEMENT);
-  if (!item) throw new Error('The player rendered no qti-assessment-item.');
+  if (!item) {
+    processing.stop();
+    throw new Error('The player rendered no qti-assessment-item.');
+  }
   await item.updateComplete;
+  // info§2.3.3, §7.29.2: what the player leaves of math-variable and param-variable.
+  try {
+    await processing.done();
+  } finally {
+    processing.stop();
+  }
+  const templateExpansions = expandTemplateValues(host, item.variables);
 
   // The variables the copy got in place of context variables are not outcomes of the item.
   const added = new Set(adjustments.map((a) => a.playerIdentifier));
@@ -170,6 +228,7 @@ export async function mountPreviewItem(
 
   return {
     adjustments,
+    templateExpansions,
     showSolution(correct) {
       restoreAnswers(own);
       own = new Map();

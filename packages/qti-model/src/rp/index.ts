@@ -248,6 +248,12 @@ export {
   type TestSessionOptions,
   type TimeLimit,
 } from './test-session';
+export {
+  substituteTemplateValues,
+  templateValueText,
+  type TemplateSubstitution,
+  type TemplateSubstitutionResult,
+} from './template-substitution';
 export { enteredTextResponses, type EnteredText } from './entered-text';
 export {
   checkResponses,

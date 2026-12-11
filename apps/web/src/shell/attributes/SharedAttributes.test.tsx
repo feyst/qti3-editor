@@ -115,7 +115,7 @@ describe('shared attributes: one section for every element, written into the XML
     expect(s.xmlOut()).toMatch(/<img[^>]*data-qti-suppress-tts="screen-reader"/);
   });
 
-  it('writes aria-keyshortcuts of an empty element as data-qti-aria-keyshortcuts (ADR 0011)', () => {
+  it('[vocab:data-qti-aria-*] writes aria-keyshortcuts of an empty element as data-qti-aria-keyshortcuts (ADR 0011)', () => {
     const s = setup();
     s.show(type('image'));
     fireEvent.change(control('aria-keyshortcuts') as HTMLInputElement, {

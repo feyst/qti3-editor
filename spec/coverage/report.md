@@ -46,19 +46,19 @@ Elements and attributes together: **UI 95.6% (7213/7542)**, **tests 100.0% (7705
 | Category | Constraints UI | Constraints tests | Vocabulary UI | Vocabulary tests |
 |---|---:|---:|---:|---:|
 | Item (declaraties, item body, stylesheets) | 100.0% (2/2) | 100.0% (2/2) | - (0/0) | - (0/0) |
-| Interacties en hun kind-elementen | 100.0% (44/44) | 100.0% (44/44) | 54.9% (28/51) | 54.9% (28/51) |
+| Interacties en hun kind-elementen | 100.0% (44/44) | 100.0% (44/44) | 54.9% (28/51) | 100.0% (51/51) |
 | Response processing en expressietaal | 100.0% (1/1) | 100.0% (1/1) | - (0/0) | - (0/0) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (4/4) | 100.0% (4/4) | 99.4% (349/351) | 99.4% (349/351) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (4/4) | 100.0% (4/4) | 99.4% (349/351) | 100.0% (351/351) |
 | Feedback (modal, block, inline, test) | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
 | Templates (declaraties, processing, template-content) | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
 | Toets (test, test part, sections, outcome processing) | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
 | Stimulus | - (0/0) | - (0/0) | 0.0% (0/2) | 100.0% (2/2) |
-| Catalog, companion materials, SSML, toegankelijkheid | 100.0% (1/1) | 100.0% (1/1) | 60.0% (3/5) | 20.0% (1/5) |
+| Catalog, companion materials, SSML, toegankelijkheid | 100.0% (1/1) | 100.0% (1/1) | 60.0% (3/5) | 100.0% (5/5) |
 | Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2301; linked to at least one matrix row: 2025.
+- Tests that name a spec reference: 2324; linked to at least one matrix row: 2048.
 - References to a section without a matrix row, in tests that link to no row at all: 97.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 42.
 - References that match no matrix row (typo or stale anchor): 0.

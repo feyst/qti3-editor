@@ -15,6 +15,14 @@ export const testSessionMessagesEn: Readonly<Record<string, string>> = {
   'rp.entered-text-string-identifier':
     '"{identifier}" is not a single string response and does not receive the text.',
   'rp.entered-text-undeclared': 'The response "{identifier}" is not declared.',
+  'rp.template-math-not-single':
+    'The template variable "{identifier}" has more than one value and is left as a letter in the formula.',
+  'rp.template-param-file':
+    'The template variable "{identifier}" is a file and cannot be used as an object parameter.',
+  'rp.template-value-null':
+    'The template variable "{identifier}" has no value and is left as written.',
+  'rp.template-value-unusable':
+    'The value of the template variable "{identifier}" cannot be written as text and is left as written.',
   'rp.item-missing': 'The item "{href}" was not supplied and is left out of the test.',
   'rp.section-ref-unresolved': 'The section reference "{href}" could not be resolved.',
   'rp.adaptive-selection-unsupported':

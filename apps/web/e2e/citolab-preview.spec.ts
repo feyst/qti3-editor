@@ -191,6 +191,23 @@ const DRAWS = OUTSIDE.replace(/<qti-context-declaration[\s\S]*?<\/qti-context-de
     '<qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>',
   );
 
+/**
+ * Template values in a formula and in an object parameter (ADR 0054 §1, info§2.3.3, §7.29.2): A has
+ * math-variable and N has param-variable, both set to a fixed value so that the result is known.
+ */
+const EXPANDS = OUTSIDE.replace(
+  /<qti-context-declaration[\s\S]*?<\/qti-context-declaration>\s*/,
+  '',
+)
+  .replace(
+    '<qti-item-body>',
+    '<qti-template-declaration identifier="A" cardinality="single" base-type="integer" math-variable="true"/>\n  <qti-template-declaration identifier="N" cardinality="single" base-type="integer" param-variable="true"/>\n  <qti-template-processing><qti-set-template-value identifier="A"><qti-base-value base-type="integer">7</qti-base-value></qti-set-template-value><qti-set-template-value identifier="N"><qti-base-value base-type="integer">12</qti-base-value></qti-set-template-value></qti-template-processing>\n  <qti-item-body>\n    <p>Formula: <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>A</mi><mo>+</mo><mi>B</mi></math></p>\n    <math xmlns="http://www.w3.org/1998/Math/MathML"><apply><plus/><ci>A</ci><cn>1</cn></apply></math>\n    <div><object data="data:text/plain,x" type="text/plain" width="10" height="10"><param name="size" value="N" valuetype="DATA"/><param name="other" value="N2" valuetype="DATA"/></object></div>',
+  )
+  .replace(
+    /<qti-response-processing>[\s\S]*<\/qti-response-processing>/,
+    '<qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>',
+  );
+
 const margin = (page: Page) => page.getByRole('complementary', { name: 'What happened' });
 const attempt = (page: Page, n: number) => margin(page).locator(`[data-attempt="${String(n)}"]`);
 const sitting = (page: Page) => page.locator('[data-sitting-props]');
@@ -622,6 +639,22 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
       'The score of this player is not compared here: the question draws its values, and this player drew its own.',
     );
     await expect(attempt(page, 1).locator('[data-players-differ]')).toHaveCount(0);
+  });
+
+  test('a template value with math-variable or param-variable stands in the formula and in the object parameter (ADR 0054 §1)', async ({
+    page,
+  }) => {
+    await fileInPlayer(page, EXPANDS);
+    await press(page, 'Control+F2');
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    const host = page.locator('.qe-player-host');
+    // mi → mn (the player does this itself), ci → cn (it does not), the other letter stays.
+    await expect(host.locator('mn')).toHaveText('7');
+    await expect(host.locator('cn').first()).toHaveText('7');
+    await expect(host.locator('mi')).toHaveText('B');
+    await expect(host.locator('ci')).toHaveCount(0);
+    await expect(host.locator('param[name="size"]')).toHaveAttribute('value', '12');
+    await expect(host.locator('param[name="other"]')).toHaveAttribute('value', 'N2');
   });
 
   test('desktop: F5 goes to Try it and back, Shift+F5 starts again', async ({ page }) => {
