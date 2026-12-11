@@ -187,6 +187,17 @@ export {
   type SeverityCounts,
   type TestGroup,
 } from './checkup';
+export {
+  acceptsChildren,
+  allowedChildren,
+  allowsChild,
+  allowsText,
+  canInsert,
+  placesFor,
+  type ChildName,
+  type Place,
+  type ParentRef,
+} from './allows-child';
 export { childRanks, childOrder, insertInOrder, isInOrder, type ChildRanks } from './child-order';
 export {
   attributesOf,
