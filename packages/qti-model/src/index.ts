@@ -168,6 +168,7 @@ export {
   type RenameResult,
 } from './rename';
 export {
+  createCheckupValidator,
   groupPackageProblems,
   nextAfterFix,
   nextProblem,
@@ -175,6 +176,7 @@ export {
   problemKey,
   type Checkup,
   type CheckupInput,
+  type CheckupValidator,
   type CheckupProblem,
   type FileGroup,
   type FileKind,

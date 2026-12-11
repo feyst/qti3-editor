@@ -1,4 +1,7 @@
 import {
+  checkSerializable,
+  createPackageValidator,
+  isQtiDocument,
   checkPackageSerializable,
   mergeProblems,
   resolvePath,
@@ -467,4 +470,57 @@ export function nextAfterFix(
     if (rank === undefined || rank > fixedAt) return e;
   }
   return now[0];
+}
+
+/**
+ * The Checkup of a package that is checked again and again while it is edited (ADR 0005): the same
+ * result as `groupPackageProblems({ package })`, but only the documents that changed are validated
+ * again. The rules go through the incremental package validator (a document and what its rules read
+ * of the package); the XSD check depends on the document alone, so it is kept per document object.
+ * Documents the editor did not touch must stay the same object (structural sharing), as for the
+ * package validator. Pure data: it runs in a Web Worker.
+ */
+export interface CheckupValidator {
+  /** The Checkup of the package; equal to `groupPackageProblems({ package: pkg })`. */
+  update(pkg: PackageInfo): Checkup;
+  /** Package paths whose rules ran again in the last `update`. */
+  readonly lastValidated: readonly string[];
+  /** Package paths whose XSD check ran again in the last `update`. */
+  readonly lastChecked: readonly string[];
+  reset(): void;
+}
+
+export function createCheckupValidator(): CheckupValidator {
+  let rules = createPackageValidator();
+  let xsdCache = new WeakMap<XmlDocument, Problem[]>();
+  let checked: string[] = [];
+  return {
+    get lastValidated() {
+      return rules.lastValidated;
+    },
+    get lastChecked() {
+      return checked;
+    },
+    reset() {
+      rules = createPackageValidator();
+      xsdCache = new WeakMap();
+      checked = [];
+    },
+    update(pkg) {
+      const results = rules.update(pkg);
+      const xsd = new Map<string, Problem[]>();
+      checked = [];
+      for (const [path, doc] of pkg.documents ?? []) {
+        if (!isQtiDocument(doc)) continue;
+        let list = xsdCache.get(doc);
+        if (!list) {
+          list = checkSerializable(doc);
+          xsdCache.set(doc, list);
+          checked.push(path);
+        }
+        xsd.set(path, list);
+      }
+      return groupPackageProblems({ package: pkg, results, xsd });
+    },
+  };
 }
