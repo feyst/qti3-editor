@@ -398,6 +398,13 @@ export function refreshItemMetadata(
     const old = readQtiMetadata(existing);
     if (manual.toolVendor === undefined && old.toolVendor !== undefined)
       derived.toolVendor = old.toolVendor;
+    // `interactionKind` stays when nothing is given, also when the item has no PCI any more (ADR 0013).
+    const oldKind = old.portableCustomInteractionContext?.interactionKind;
+    if (manual.interactionKind === undefined && oldKind !== undefined)
+      derived.portableCustomInteractionContext = {
+        ...derived.portableCustomInteractionContext,
+        interactionKind: oldKind,
+      };
     if (manual.scoringMode === undefined)
       for (const m of old.scoringMode)
         if (m !== 'responseprocessing' && !derived.scoringMode.includes(m))

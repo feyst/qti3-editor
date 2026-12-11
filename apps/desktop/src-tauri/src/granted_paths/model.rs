@@ -138,4 +138,26 @@ mod tests {
         let json = serde_json::to_string(&many).unwrap();
         assert_eq!(GrantedPaths::from_json(&json).entries().len(), MAX_PATHS);
     }
+
+    #[test]
+    fn paths_with_spaces_non_ascii_characters_and_windows_separators_survive_the_json() {
+        let mut list = GrantedPaths::default();
+        for (n, path) in [
+            "/home/me/Mijn toetsen/Rekenen – ééntje.zip",
+            "/home/me/試験/問題.zip",
+            "C:\\Users\\me\\My Exam é.zip",
+            "\\\\server\\share\\Exam.zip",
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            list.record(PathBuf::from(path), Kind::File, n as u64);
+        }
+        let back = GrantedPaths::from_json(&list.to_json());
+        assert_eq!(back, list);
+        assert_eq!(back.entries().len(), 4);
+        let mut back = back;
+        assert!(back.release(Path::new("/home/me/試験/問題.zip")));
+        assert_eq!(back.entries().len(), 3);
+    }
 }

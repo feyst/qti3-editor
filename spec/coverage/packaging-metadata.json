@@ -37,7 +37,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
@@ -93,7 +93,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
       "status": "getest",
       "exception": {
@@ -146,7 +146,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
       "status": "getest",
       "exception": {
@@ -195,7 +195,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
       "status": "getest",
       "exception": {
@@ -249,7 +249,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
       "status": "getest",
       "exception": {
@@ -301,7 +301,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
       "status": "getest",
       "exception": {
@@ -354,7 +354,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
       "status": "getest",
       "exception": {
@@ -383,7 +383,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
       "status": "getest",
       "exception": {
@@ -428,7 +428,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
       "status": "getest",
       "exception": {
@@ -483,7 +483,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
       "status": "getest",
       "exception": {
@@ -528,7 +528,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
       "status": "getest",
       "exception": {
@@ -557,7 +557,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
       "status": "getest",
       "exception": {
@@ -586,7 +586,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
       "status": "getest",
       "exception": {
@@ -633,7 +633,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
       "status": "getest",
       "exception": {
@@ -662,7 +662,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
@@ -694,7 +694,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
       "status": "getest",
       "exception": {
@@ -723,7 +723,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [],
       "status": "getest",
       "exception": {
@@ -752,7 +752,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
@@ -783,7 +783,7 @@
       "attributeCount": 0,
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
@@ -1250,9 +1250,9 @@
       "attributeCount": 1,
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource; packages/qti-model/src/cp/package.ts#finalizePackage; packages/qti-model/src/cp/package.ts#removeFile; packages/qti-model/src/cp/package.ts#checkPackage",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -1278,9 +1278,9 @@
       "declaredIn": "DependencyDType",
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource; packages/qti-model/src/cp/package.ts#finalizePackage; packages/qti-model/src/cp/package.ts#removeFile; packages/qti-model/src/cp/package.ts#checkPackage",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -6060,9 +6060,9 @@
       "attributeCount": 0,
       "specRef": "md§2.3#RootClasses",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
+      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#deriveQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement; packages/qti-model/src/cp/package.ts#refreshItemMetadata",
       "tests": [],
-      "status": "todo",
+      "status": "getest",
       "exception": {
         "adr": "0051",
         "scope": "ui",
@@ -6123,9 +6123,9 @@
       "attributeCount": 0,
       "specRef": "md§2.3#RootClasses",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
+      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#deriveQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement; packages/qti-model/src/cp/package.ts#refreshItemMetadata",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051"
@@ -6235,9 +6235,9 @@
       "attributeCount": 0,
       "specRef": "md§2.4.1#Data_PCIContext",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
+      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#deriveQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement; packages/qti-model/src/cp/package.ts#refreshItemMetadata",
       "tests": [],
-      "status": "todo",
+      "status": "getest",
       "exception": {
         "adr": "0051",
         "scope": "ui",

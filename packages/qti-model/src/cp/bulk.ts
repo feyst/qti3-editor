@@ -161,6 +161,15 @@ export function setManualMetadataForRows(
         left.push('toolVendor');
         delete next.toolVendor;
       }
+      const haveKind = have?.portableCustomInteractionContext?.interactionKind;
+      if (
+        manual.interactionKind !== undefined &&
+        haveKind !== undefined &&
+        haveKind !== manual.interactionKind
+      ) {
+        left.push('interactionKind');
+        delete next.interactionKind;
+      }
       const sorted = (m: readonly string[]): string[] => [...m].sort();
       // modes the item itself gives are not set by anyone; the rest were set by a person
       const derived = deriveQtiMetadata(item.root).scoringMode;

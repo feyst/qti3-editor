@@ -38,6 +38,11 @@ export interface ManualMetadata {
    * the whole set of manual modes, so `[]` removes the ones set before; left out they are kept.
    */
   scoringMode?: ScoringMode[];
+  /**
+   * `portableCustomInteractionContext/interactionKind` (md§2.4.1.2): free text, only for an item
+   * with a PCI. Given to `refreshItemMetadata`, `''` removes a value set before; left out it is kept.
+   */
+  interactionKind?: string;
 }
 
 /** `qti-choice-interaction` -> `choiceInteraction`. */
@@ -82,13 +87,16 @@ export function deriveQtiMetadata(item: ItemElement, manual: ManualMetadata = {}
     solutionAvailable: has('qti-correct-response'),
     scoringMode,
   };
-  if (pci) {
+  // md§2.4.1.1 does not name the source; the only attribute that identifies the PCI type is
+  // `custom-interaction-type-identifier` (info§5.106.1). With several PCIs the first one counts.
+  const typeId = pci?.attributes['custom-interaction-type-identifier'];
+  const kind = manual.interactionKind === '' ? undefined : manual.interactionKind;
+  if (pci && (typeId !== undefined || kind !== undefined)) {
     md.portableCustomInteractionContext = {
-      ...(pci.attributes['custom-type-identifier'] === undefined
-        ? {}
-        : { customTypeIdentifier: pci.attributes['custom-type-identifier'] }),
+      ...(typeId === undefined ? {} : { customTypeIdentifier: typeId }),
+      ...(kind === undefined ? {} : { interactionKind: kind.slice(0, 256) }),
     };
-  }
+  } else if (kind !== undefined) md.portableCustomInteractionContext = { interactionKind: kind };
   if (item.attributes['tool-name'] !== undefined)
     md.toolName = item.attributes['tool-name'].slice(0, 256);
   if (item.attributes['tool-version'] !== undefined)
@@ -226,6 +234,12 @@ export function checkQtiMetadata(
   if (found.scoringMode.length > 0)
     diff('scoringMode', auto(found.scoringMode), auto(derived.scoringMode));
   // A tool name or version only in the metadata is not a difference: the item does not say.
+  if (derived.portableCustomInteractionContext?.customTypeIdentifier !== undefined)
+    diff(
+      'customTypeIdentifier',
+      found.portableCustomInteractionContext?.customTypeIdentifier,
+      derived.portableCustomInteractionContext.customTypeIdentifier,
+    );
   if (derived.toolName !== undefined) diff('toolName', found.toolName, derived.toolName);
   if (derived.toolVersion !== undefined)
     diff('toolVersion', found.toolVersion, derived.toolVersion);

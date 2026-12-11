@@ -330,6 +330,54 @@ describe('Tauri storage (plugin-dialog + plugin-fs)', () => {
   });
 });
 
+describe('Tauri paths with spaces, non-ASCII characters and Windows separators', () => {
+  const windows = 'C:\\Users\\me\\Mijn toetsen\\Rekenen groep 6 – ééntje 試験.zip';
+  const posix = '/home/me/Mijn toetsen/Rekenen groep 6 – ééntje 試験.zip';
+
+  for (const path of [windows, posix]) {
+    it(`opens, names the document after the file and writes back to ${path.includes('\\') ? 'a Windows' : 'a POSIX'} path`, async () => {
+      const disk = new Disk();
+      disk.files.set(path, zipPackage(pkg('<v1/>')));
+      disk.picks.push(path);
+      const platform = launch(disk);
+      const opened = (await platform.storage.openPackage())!;
+      expect(opened.document.name).toBe('Rekenen groep 6 – ééntje 試験');
+      expect(opened.document.location).toBe(path);
+      await opened.document.save(pkg('<v2/>'));
+      expect(userWrites(disk)).toEqual([path]);
+      const [recent] = await launch(disk).storage.recent();
+      expect(recent).toMatchObject({ name: 'Rekenen groep 6 – ééntje 試験', location: path });
+    });
+  }
+
+  it('saves a new package under a name with spaces and non-ASCII characters and appends .zip', async () => {
+    const disk = new Disk();
+    const doc = launch(disk).storage.create('Toets één');
+    doc.recordChange();
+    disk.picks.push('C:\\Users\\me\\Mijn toetsen\\Toets één');
+    await doc.saveAs({ name: 'Toets één', format: 'zip' }, pkg());
+    expect(disk.dialogCalls[0]).toMatchObject({ options: { defaultPath: 'Toets één.zip' } });
+    expect(disk.files.has('C:\\Users\\me\\Mijn toetsen\\Toets één.zip')).toBe(true);
+  });
+
+  it('writes the files of a folder with spaces, keeping package paths with / and the manifest last', async () => {
+    const disk = new Disk();
+    disk.files.set('/pkgs/Mijn pakket/imsmanifest.xml', enc('<m/>'));
+    disk.picks.push('/pkgs/Mijn pakket');
+    const opened = (await launch(disk).storage.openFolder())!;
+    await opened.document.save(
+      createPackageData([
+        textFile('imsmanifest.xml', '<m/>'),
+        textFile('items/één vraag.xml', '<a/>'),
+      ]),
+    );
+    expect(userWrites(disk).map((p) => p.slice('/pkgs/Mijn pakket/'.length))).toEqual([
+      'items/één vraag.xml',
+      'imsmanifest.xml',
+    ]);
+  });
+});
+
 describe('Tauri recovery in the app-data folder', () => {
   const unsaved = async (platform: ReturnType<typeof launch>) => {
     const doc = platform.storage.create('Exam');

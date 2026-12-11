@@ -127,6 +127,14 @@ export {
   type TestFeedbackInput,
 } from './feedback-visibility';
 export {
+  itemViews,
+  solutionView,
+  type ItemViewsInput,
+  type ItemViews,
+  type ItemViewState,
+  type SolutionEntry,
+} from './item-view';
+export {
   templateVisibility,
   type TemplateVisibilityEntry,
   type TemplateVisibilityReason,

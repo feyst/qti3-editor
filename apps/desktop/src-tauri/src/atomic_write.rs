@@ -25,14 +25,23 @@ use tauri_plugin_fs::FsExt;
 
 static COUNTER: AtomicU64 = AtomicU64::new(0);
 
-/// A name next to `target` that no other file of the folder is likely to have.
+/// The most bytes of the target's name that the temporary name repeats. File systems allow 255
+/// bytes in a name; the temporary name adds a dot, the process id, a counter and `.tmp`.
+const TEMP_NAME_BYTES: usize = 100;
+
+/// A name next to `target` that no other file of the folder is likely to have. It stays short
+/// whatever the target is called, so a name near the limit of the file system can be written too.
 fn temp_sibling(target: &Path) -> PathBuf {
     let name = target
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
+    let mut end = name.len().min(TEMP_NAME_BYTES);
+    while !name.is_char_boundary(end) {
+        end -= 1;
+    }
     let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-    target.with_file_name(format!(".{name}.{}-{n}.tmp", std::process::id()))
+    target.with_file_name(format!(".{}.{}-{n}.tmp", &name[..end], std::process::id()))
 }
 
 /// Replaces `target` with `bytes` in one step; see the module comment.
@@ -221,6 +230,88 @@ mod tests {
                 .unwrap()
                 .to_string_lossy()
                 .starts_with(".Exam.zip.")
+        );
+    }
+
+    #[test]
+    fn a_name_near_the_limit_of_the_file_system_can_be_written() {
+        // The temporary name adds a dot, the process id and a counter; with the full name it
+        // would be longer than the 255 bytes a file name may have on most file systems.
+        let dir = scratch("long");
+        let target = dir.join(format!("{}.zip", "a".repeat(250)));
+        write_atomic(&target, b"x").unwrap();
+        assert_eq!(fs::read(&target).unwrap(), b"x");
+        assert_eq!(names(&dir).len(), 1);
+        let multibyte = dir.join(format!("{}.zip", "é".repeat(125)));
+        write_atomic(&multibyte, b"y").unwrap();
+        assert_eq!(fs::read(&multibyte).unwrap(), b"y");
+        assert_eq!(names(&dir).len(), 2);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn spaces_and_non_ascii_characters_in_the_folder_and_the_name() {
+        let dir = scratch("unicode").join("Mijn toetsen 試験");
+        fs::create_dir_all(&dir).unwrap();
+        let target = dir.join("Rekenen groep 6 – ééntje.zip");
+        write_atomic(&target, b"one").unwrap();
+        write_atomic(&target, b"two").unwrap();
+        assert_eq!(fs::read(&target).unwrap(), b"two");
+        assert_eq!(names(&dir), vec!["Rekenen groep 6 – ééntje.zip"]);
+        fs::remove_dir_all(dir.parent().unwrap()).unwrap();
+    }
+
+    #[test]
+    fn a_failure_while_creating_the_temporary_file_leaves_the_old_file() {
+        // A folder the process may not write to (`cargo test` as root ignores this: skipped there).
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let dir = scratch("readonly");
+            let target = dir.join("Exam.zip");
+            write_atomic(&target, b"old").unwrap();
+            fs::set_permissions(&dir, fs::Permissions::from_mode(0o500)).unwrap();
+            let can_write = fs::File::create(dir.join("probe")).is_ok();
+            let result = write_atomic(&target, b"new");
+            fs::set_permissions(&dir, fs::Permissions::from_mode(0o700)).unwrap();
+            if !can_write {
+                assert!(result.is_err());
+                assert_eq!(fs::read(&target).unwrap(), b"old");
+                assert_eq!(names(&dir), vec!["Exam.zip"]);
+            }
+            fs::remove_dir_all(dir).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_path_with_a_nul_character_is_refused_and_leaves_nothing() {
+        let dir = scratch("nul");
+        assert!(write_atomic(&dir.join("a\0b.zip"), b"x").is_err());
+        assert!(names(&dir).is_empty());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn percent_decode_does_not_panic_on_a_percent_before_a_multibyte_character() {
+        assert_eq!(percent_decode("%é"), None);
+        assert_eq!(percent_decode("a%2"), None);
+        assert_eq!(percent_decode("%"), None);
+        assert_eq!(percent_decode("a b é").as_deref(), Some("a b é"));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_separators_and_drives_cannot_leave_the_app_data_folder() {
+        assert_eq!(
+            app_data_relative("recovery\\a\\data.zip"),
+            Some(PathBuf::from("recovery\\a\\data.zip"))
+        );
+        for bad in ["..\\x", "a\\..\\..\\x", "\\\\server\\share\\x", "C:x", "C:\\x", "\\x"] {
+            assert_eq!(app_data_relative(bad), None, "{bad}");
+        }
+        assert_eq!(
+            percent_decode("C%3A%5CUsers%5Cme%5CMy%20Exam.zip").as_deref(),
+            Some("C:\\Users\\me\\My Exam.zip")
         );
     }
 }
