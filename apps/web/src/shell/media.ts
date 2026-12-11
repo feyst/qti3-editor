@@ -111,7 +111,7 @@ export function packageDataWithMedia(
   if (media.size === 0 || !item) return { data, messages: [] };
   let used: string[];
   try {
-    used = cp.documentReferences(parseXml(new TextDecoder().decode(item.bytes)), itemPath).media;
+    used = cp.documentReferences(parseXml(cp.bytesToText(item.bytes)), itemPath).media;
   } catch {
     return { data, messages: [] };
   }

@@ -10,6 +10,7 @@ import {
   type SaveOutcome,
   type StorageDocument,
 } from '@qti3-editor/platform';
+import { cp } from '@qti3-editor/qti-model';
 import type { CommandSearchHandle, MenuBarHandle, ShellServices } from '@qti3-editor/ui';
 import type { RefObject } from 'react';
 import type { ShellEnvironment } from './env';
@@ -272,7 +273,7 @@ export function createController(deps: ControllerDeps) {
   /** The text of a file of the open package (`null` when there is no such file). */
   const packageText = (path: string): string | null => {
     const file = pkgData?.files.find((f) => f.path === path);
-    return file ? new TextDecoder().decode(file.bytes) : null;
+    return file ? cp.bytesToText(file.bytes) : null;
   };
 
   /** Runs a page command on the active document, showing the page first. */
@@ -499,10 +500,9 @@ export function createController(deps: ControllerDeps) {
   let knownModules: KnownModule[] = [];
   function scanModules(data: PackageData): KnownModule[] {
     const found = new Map<string, KnownModule>();
-    const decoder = new TextDecoder();
     for (const file of data.files) {
       if (!file.path.endsWith('.xml')) continue;
-      const text = decoder.decode(file.bytes);
+      const text = cp.bytesToText(file.bytes);
       for (const tag of text.matchAll(/<qti-portable-custom-interaction\b[^>]*>/g)) {
         const attr = (name: string) =>
           new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(tag[0]);
@@ -584,7 +584,7 @@ export function createController(deps: ControllerDeps) {
     const existed = state().docs.some((d) => d.id === item.id);
     if (!existed) {
       const file = pkgData?.files.find((f) => f.path === item.id);
-      const source = file ? new TextDecoder().decode(file.bytes) : null;
+      const source = file ? cp.bytesToText(file.bytes) : null;
       // ---- 8 test ---- a test opens in the outline
       const test = source ? tryReadTest(source) : null;
       if (test) {
@@ -619,7 +619,7 @@ export function createController(deps: ControllerDeps) {
       if (!restored) return;
       // ---- 8 test ----
       const testFile = restored.data.files.find((f) => f.path === TEST_FILE);
-      const test = testFile ? tryReadTest(new TextDecoder().decode(testFile.bytes)) : null;
+      const test = testFile ? tryReadTest(cp.bytesToText(testFile.bytes)) : null;
       if (test) {
         const id = state().openFromAttrs({});
         state().update(id, (d) => {
@@ -635,7 +635,7 @@ export function createController(deps: ControllerDeps) {
         showPackage(restored);
         return;
       }
-      const source = new TextDecoder().decode(file.bytes);
+      const source = cp.bytesToText(file.bytes);
       const parsed = tryParseItem(source);
       if (!parsed) {
         showPackage(restored);

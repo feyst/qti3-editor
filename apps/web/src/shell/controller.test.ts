@@ -1,3 +1,4 @@
+import { zipPackage } from '@qti3-editor/platform';
 import { describe, expect, it } from 'vitest';
 import { downloadName, formatTime, summarisePackage } from './controller';
 import { detectEnvironment } from './env';
@@ -132,6 +133,42 @@ describe('controller with the memory platform', () => {
     expect(xml).toContain('qti-choice-interaction');
     expect(xml).toContain('qti-response-declaration');
     expect(tryParseItem(xml)).not.toBeNull();
+  });
+});
+
+/** UTF-16 little endian with a byte order mark: what Notepad calls "Unicode". */
+function utf16le(text: string): Uint8Array {
+  const out = new Uint8Array(2 + text.length * 2);
+  out.set([0xff, 0xfe]);
+  for (let i = 0; i < text.length; i++) {
+    const unit = text.charCodeAt(i);
+    out[2 + 2 * i] = unit & 0xff;
+    out[3 + 2 * i] = unit >> 8;
+  }
+  return out;
+}
+
+describe('a package whose item is in UTF-16 (xml appendix F)', () => {
+  const xml =
+    '<?xml version="1.0" encoding="UTF-16"?>\n<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="q1" title="Één vraag" adaptive="false" time-dependent="false"><qti-item-body><p>Zoë</p></qti-item-body></qti-assessment-item>';
+
+  it('opens the item through the controller, not as an empty one', async () => {
+    const { runtime, controller } = createTestRuntime();
+    controller.disk.set(
+      '/Documents/utf16.zip',
+      zipPackage({
+        files: [
+          { path: 'imsmanifest.xml', bytes: new TextEncoder().encode('<manifest/>') },
+          { path: 'items/q1.xml', bytes: utf16le(xml) },
+        ],
+      }),
+    );
+    controller.nextPick('/Documents/utf16.zip');
+    await runtime.controller.openPackage('file');
+    runtime.controller.openItem({ id: 'items/q1.xml', title: 'Q1', folder: '', draft: false });
+    const opened = runtime.controller.page.currentItem('items/q1.xml');
+    expect(opened).not.toBeNull();
+    expect(activeDoc(runtime.store.getState())?.attrs.title).toBe('Één vraag');
   });
 });
 

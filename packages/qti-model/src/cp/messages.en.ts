@@ -12,6 +12,8 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
   'cp.case-conflict': 'The files "{path}" and "{other}" differ only in upper and lower case.',
   'cp.manifest-name-case':
     'The manifest "{path}" is not named exactly imsmanifest.xml (upper and lower case differ); it was read as the manifest and is saved under the proper name.',
+  'cp.encoding-converted':
+    'The file "{path}" is encoded as {encoding}; it is read as such and saved as UTF-8.',
   'cp.no-manifest': 'The package has no imsmanifest.xml.',
   'cp.unexpected-root': 'The manifest is not a content-packaging manifest (found {found}).',
   'cp.doctype-present':

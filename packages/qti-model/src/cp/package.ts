@@ -56,7 +56,53 @@ export interface QtiPackage {
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8');
 export const textToBytes = (s: string): Uint8Array => encoder.encode(s);
-export const bytesToText = (b: Uint8Array): string => decoder.decode(b).replace(/^\uFEFF/, '');
+
+/**
+ * The encoding a file is in, as a label `TextDecoder` knows (XML 1.0 appendix F): a byte order mark,
+ * else the first bytes of a declaration in UTF-16 (`<\0?\0` or `\0<\0?`), else the `encoding` of the
+ * XML declaration, else UTF-8. A declaration of UTF-16 on bytes that are plainly ASCII-compatible
+ * is not believed (the bytes are UTF-8 then), and a label the runtime does not know is read as UTF-8.
+ */
+export function textEncodingOf(b: Uint8Array): string {
+  if (b[0] === 0xef && b[1] === 0xbb && b[2] === 0xbf) return 'utf-8';
+  if (b[0] === 0xff && b[1] === 0xfe) return 'utf-16le';
+  if (b[0] === 0xfe && b[1] === 0xff) return 'utf-16be';
+  if (b[0] === 0x3c && b[1] === 0x00 && b[2] === 0x3f && b[3] === 0x00) return 'utf-16le';
+  if (b[0] === 0x00 && b[1] === 0x3c && b[2] === 0x00 && b[3] === 0x3f) return 'utf-16be';
+  let head = '';
+  for (let i = 0; i < Math.min(b.length, 200); i++) head += String.fromCharCode(b[i] as number);
+  const label = /^<\?xml[^>]*?\sencoding\s*=\s*["']([A-Za-z0-9._:-]+)["']/.exec(head)?.[1];
+  if (label === undefined) return 'utf-8';
+  const lower = label.toLowerCase();
+  if (lower === 'utf-8' || lower === 'utf8' || lower.startsWith('utf-16')) return 'utf-8';
+  try {
+    return new TextDecoder(lower).encoding;
+  } catch {
+    return 'utf-8';
+  }
+}
+
+/** The text of a file in the encoding {@link textEncodingOf} finds; a byte order mark is dropped. */
+export const bytesToText = (b: Uint8Array): string => {
+  const encoding = textEncodingOf(b);
+  const text = encoding === 'utf-8' ? decoder.decode(b) : new TextDecoder(encoding).decode(b);
+  return text.replace(/^\uFEFF/, '');
+};
+
+/** The label for a message: what the file said, or what the bytes showed. */
+function encodingName(b: Uint8Array): string {
+  const e = textEncodingOf(b);
+  return e === 'utf-16le' || e === 'utf-16be' ? 'UTF-16' : e.toUpperCase();
+}
+
+/** A file that is not UTF-8, as bytes in UTF-8 with the declaration (if any) saying so. */
+function toUtf8Xml(b: Uint8Array): Uint8Array {
+  const text = bytesToText(b).replace(
+    /^(<\?xml[^>]*?\sencoding\s*=\s*)(["'])[^"']*\2/,
+    '$1"UTF-8"',
+  );
+  return textToBytes(text);
+}
 
 const warn = (code: string, params: Record<string, string | number> = {}): PackageMessage => ({
   code,
@@ -175,6 +221,9 @@ export function readPackage(input: PackageEntries): {
     }
     entries.push([path, bytes]);
   }
+  for (const [path, bytes] of entries)
+    if (isXmlPath(path) && textEncodingOf(bytes) !== 'utf-8')
+      messages.push(warn('cp.encoding-converted', { path, encoding: encodingName(bytes) }));
   // A zip made with "compress folder" has everything in one folder: that folder is not part of the
   // package (impl§6: `imsmanifest.xml` is at the root).
   const prefix = wrapperFolder(entries.map(([p]) => p));
@@ -309,7 +358,13 @@ export function writePackage(
         ? undefined
         : upgradeAsiLocation(bytes);
     if (upgraded) messages.push(info('cp.upgraded.document-schema-location', { path: p }));
-    files.set(p, upgraded ?? bytes);
+    let out = upgraded ?? bytes;
+    // The editor writes UTF-8: a document that came in as UTF-16 or Latin-1 is converted, not copied.
+    if (isXmlPath(p) && textEncodingOf(out) !== 'utf-8') {
+      messages.push(warn('cp.encoding-converted', { path: p, encoding: encodingName(out) }));
+      out = toUtf8Xml(out);
+    }
+    files.set(p, out);
   }
   messages.push(...checkPackage(pkg));
   return { files, messages };
