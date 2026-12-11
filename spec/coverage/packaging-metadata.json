@@ -904,7 +904,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051"
@@ -934,7 +934,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051"
@@ -961,7 +961,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051"
@@ -992,7 +992,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051"
@@ -1019,7 +1019,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051"
@@ -1046,7 +1046,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051"
@@ -1077,7 +1077,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051"
@@ -1108,7 +1108,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051"
@@ -1140,7 +1140,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051"
@@ -1170,7 +1170,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051"
@@ -1197,7 +1197,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051"
@@ -1224,7 +1224,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051"
@@ -6276,7 +6276,7 @@
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement; packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -6438,7 +6438,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",

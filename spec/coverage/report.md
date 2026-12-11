@@ -9,7 +9,7 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 95.0% (7164/7542)**, **tests 98.4% (7583/7705)**.
+Elements and attributes together: **UI 95.0% (7164/7542)**, **tests 98.6% (7597/7705)**.
 
 ## Elements and attributes
 
@@ -24,7 +24,7 @@ Elements and attributes together: **UI 95.0% (7164/7542)**, **tests 98.4% (7583/
 | Toets (test, test part, sections, outcome processing) | 92.6% (25/27) | 100.0% (27/27) | 89.7% (104/116) | 100.0% (119/119) |
 | Stimulus | 33.3% (1/3) | 100.0% (3/3) | 86.6% (58/67) | 100.0% (67/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 71.4% (30/42) | 71.4% (30/42) | 85.7% (18/21) | 85.7% (18/21) |
-| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 23.9% (21/88) | 92.3% (108/117) | 8.6% (7/81) | 93.8% (76/81) |
+| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 23.9% (21/88) | 100.0% (117/117) | 8.6% (7/81) | 100.0% (81/81) |
 
 ## Attributes without shared coverage (own coverage only)
 
@@ -39,7 +39,7 @@ Elements and attributes together: **UI 95.0% (7164/7542)**, **tests 98.4% (7583/
 | Toets (test, test part, sections, outcome processing) | 40.5% (47/116) | 57.1% (68/119) |
 | Stimulus | 4.5% (3/67) | 19.4% (13/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 85.7% (18/21) | 85.7% (18/21) |
-| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 8.6% (7/81) | 93.8% (76/81) |
+| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 8.6% (7/81) | 100.0% (81/81) |
 
 ## Constraints (Schematron) and vocabulary
 
@@ -58,7 +58,7 @@ Elements and attributes together: **UI 95.0% (7164/7542)**, **tests 98.4% (7583/
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2245; linked to at least one matrix row: 1941.
+- Tests that name a spec reference: 2253; linked to at least one matrix row: 1949.
 - References to a section without a matrix row, in tests that link to no row at all: 96.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 50.
 - References that match no matrix row (typo or stale anchor): 0.
@@ -88,4 +88,4 @@ exception covers, and listed here. Tests stay required unless the scope says oth
 
 ## Status (all rows)
 
-getest: 7757, ontwerp: 287, gebouwd: 122
+getest: 7771, ontwerp: 274, gebouwd: 121

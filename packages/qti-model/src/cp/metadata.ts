@@ -649,6 +649,29 @@ export function setCurriculumStandards(
 ): PackageMessage[] {
   const el = ownerElement(pkg, owner);
   if (!el) return [missingOwner(pkg, owner)];
+  // Writing back what was read changes nothing: a layout that arrived (ADR 0051, CSM point 2)
+  // stays until a goal is added or changed.
+  const canonical = (v: CurriculumStandards | undefined): string =>
+    JSON.stringify([
+      v?.resourceLabel || undefined,
+      v?.resourcePartId || undefined,
+      (v?.goals ?? [])
+        .filter((g) => g.guid.trim() !== '')
+        .map((g) => [
+          g.provider || undefined,
+          g.region || undefined,
+          g.version || undefined,
+          g.label || undefined,
+          g.uri || undefined,
+          g.guid.trim(),
+        ]),
+    ]);
+  const current = readCurriculumStandards(pkg, owner);
+  if (
+    canonical(current) === canonical(value) &&
+    (current !== undefined || value.goals.length === 0)
+  )
+    return [];
   const old = metadataOf(pkg, owner, false);
   const isSet = (c: XmlNode): boolean =>
     c.kind === 'element' && c.ns === CSM_NAMESPACE && c.name === 'curriculumStandardsMetadataSet';
