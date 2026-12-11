@@ -9,7 +9,7 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 96.8% (7233/7475)**, **tests 100.0% (7705/7705)**.
+Elements and attributes together: **UI 96.8% (7233/7472)**, **tests 100.0% (7705/7705)**.
 
 ## Elements and attributes
 
@@ -24,7 +24,7 @@ Elements and attributes together: **UI 96.8% (7233/7475)**, **tests 100.0% (7705
 | Toets (test, test part, sections, outcome processing) | 92.6% (25/27) | 100.0% (27/27) | 89.7% (104/116) | 100.0% (119/119) |
 | Stimulus | 33.3% (1/3) | 100.0% (3/3) | 86.6% (58/67) | 100.0% (67/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 71.4% (30/42) | 100.0% (42/42) | 85.7% (18/21) | 100.0% (21/21) |
-| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 96.6% (85/88) | 100.0% (117/117) | 85.7% (12/14) | 100.0% (81/81) |
+| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 97.7% (85/87) | 100.0% (117/117) | 100.0% (12/12) | 100.0% (81/81) |
 
 ## Attributes without shared coverage (own coverage only)
 
@@ -39,7 +39,7 @@ Elements and attributes together: **UI 96.8% (7233/7475)**, **tests 100.0% (7705
 | Toets (test, test part, sections, outcome processing) | 40.5% (47/116) | 57.1% (68/119) |
 | Stimulus | 4.5% (3/67) | 19.4% (13/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 85.7% (18/21) | 100.0% (21/21) |
-| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 85.7% (12/14) | 100.0% (81/81) |
+| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 100.0% (12/12) | 100.0% (81/81) |
 
 ## Constraints (Schematron) and vocabulary
 
@@ -82,10 +82,10 @@ exception covers, and listed here. Tests stay required unless the scope says oth
 
 - ADR 0011, scope ui: 11 row(s). aria-keyshorts is een typfout in de XSD (ARIABaseEmptyDType) voor aria-keyshortcuts. Niet aanbieden in de UI; lezen en bewaren (round-trip-test blijft verplicht). Zie ADR 0047 §3.
 - ADR 0014, scope ui: 5 row(s). target-value van qti-match-table-entry is in XSD en Information Model een base-type-naam in plaats van een waarde; een zinvolle match table is niet geldig te schrijven. Lezen en bewaren (round-trip-test blijft verplicht), niet aanbieden in de UI.
-- ADR 0015, scope ui: 21 row(s). AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI.
+- ADR 0015, scope ui: 24 row(s). AfA DRD staat in CP 3.0.0 en 3.0.1 alleen in cpext:metadata binnen cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009). Lezen uit 3.0.0, melden bij openen en in het geheugen houden zolang het document open is; niet geschreven in 3.0.1, het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Te bewijzen met tests: lezen en de regel in het verslag, geen round trip. Niet aanbieden in de UI.
 - ADR 0016, scope ui: 116 row(s). xml:lang op een element dat ook lang heeft. De editor schrijft alleen lang (info§5.20.3: lang is 'the preferred approach'; xml:lang is 'deprecated', info§5.20.4). Een gelezen xml:lang wordt verliesvrij bewaard en in Properties › Attributes alleen-lezen getoond; verschilt het van lang, dan waarschuwt LANG-01. Wijzigt de auteur de taal, dan vervalt xml:lang (ADR 0016 §1).
 - ADR 0051, scope ui: 77 row(s). Gelezen en verliesvrij bewaard, en gebruikt voor het oplossen van bestandspaden. Er is geen bedienelement en de editor schrijft het zelf niet (CP 3.0.1-XSD; ADR 0051 aanvulling 2026-12-11).
 
 ## Status (all rows)
 
-getest: 7807, ontwerp: 271, gebouwd: 88
+getest: 7810, ontwerp: 268, gebouwd: 88

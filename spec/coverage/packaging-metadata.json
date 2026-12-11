@@ -36,11 +36,12 @@
       ],
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
-      "uiLocation": null,
+      "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
-        "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
+        "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file",
+        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
       ],
       "status": "getest",
       "exception": {
@@ -92,9 +93,11 @@
       },
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
-      "uiLocation": null,
+      "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
-      "tests": [],
+      "tests": [
+        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0015",
@@ -145,9 +148,11 @@
       },
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
-      "uiLocation": null,
+      "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
-      "tests": [],
+      "tests": [
+        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0015",
@@ -194,9 +199,11 @@
       },
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
-      "uiLocation": null,
+      "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
-      "tests": [],
+      "tests": [
+        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0015",
@@ -248,9 +255,11 @@
       },
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
-      "uiLocation": null,
+      "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
-      "tests": [],
+      "tests": [
+        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0015",
@@ -300,9 +309,11 @@
       },
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
-      "uiLocation": null,
+      "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
-      "tests": [],
+      "tests": [
+        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0015",
@@ -353,9 +364,11 @@
       },
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
-      "uiLocation": null,
+      "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
-      "tests": [],
+      "tests": [
+        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0015",
@@ -382,9 +395,11 @@
       },
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
-      "uiLocation": null,
+      "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
-      "tests": [],
+      "tests": [
+        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0015",
@@ -427,9 +442,11 @@
       },
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
-      "uiLocation": null,
+      "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
-      "tests": [],
+      "tests": [
+        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0015",
@@ -482,9 +499,11 @@
       },
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
-      "uiLocation": null,
+      "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
-      "tests": [],
+      "tests": [
+        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0015",
@@ -527,9 +546,11 @@
       },
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
-      "uiLocation": null,
+      "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
-      "tests": [],
+      "tests": [
+        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0015",
@@ -556,9 +577,11 @@
       },
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
-      "uiLocation": null,
+      "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
-      "tests": [],
+      "tests": [
+        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0015",
@@ -585,9 +608,11 @@
       },
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
-      "uiLocation": null,
+      "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
-      "tests": [],
+      "tests": [
+        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0015",
@@ -632,9 +657,11 @@
       },
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
-      "uiLocation": null,
+      "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
-      "tests": [],
+      "tests": [
+        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0015",
@@ -661,11 +688,12 @@
       },
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
-      "uiLocation": null,
+      "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
-        "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
+        "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file",
+        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
       ],
       "status": "getest",
       "exception": {
@@ -693,9 +721,11 @@
       },
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
-      "uiLocation": null,
+      "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
-      "tests": [],
+      "tests": [
+        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0015",
@@ -722,9 +752,11 @@
       },
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
-      "uiLocation": null,
+      "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
-      "tests": [],
+      "tests": [
+        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0015",
@@ -751,11 +783,12 @@
       },
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
-      "uiLocation": null,
+      "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
-        "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
+        "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file",
+        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
       ],
       "status": "getest",
       "exception": {
@@ -813,10 +846,15 @@
       ],
       "attributeCount": 2,
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": null,
+      "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: \"another version of …\" with the AfA sentence (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/package/list.test.ts::the arrival report (ADR 0051, ADR 0006, ADR 0015) > a 3.0.0 package: adapted to 3.0.1, the variant that is lost, a note kept, a foreign note reported",
+        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted",
+        "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
+        "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -824,6 +862,11 @@
           "0025"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "CP 3.0.1 verbiedt cpext:variant in imscp:resource (maxOccurs=\"0\" in imsqtiv3p0p1_imscpv1p2_v1p0.xsd; in 3.0.0 unbounded). De variant-relatie wordt uit 3.0.0 gelezen, bij openen gemeld en op de paklijst-kaart getoond, maar niet geschreven in 3.0.1; het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Niet instelbaar in de UI."
       }
     },
     {
@@ -841,10 +884,15 @@
       "default": null,
       "declaredIn": "Variant.Type",
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": null,
+      "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: \"another version of …\" with the AfA sentence (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/package/list.test.ts::the arrival report (ADR 0051, ADR 0006, ADR 0015) > a 3.0.0 package: adapted to 3.0.1, the variant that is lost, a note kept, a foreign note reported",
+        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted",
+        "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
+        "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -852,6 +900,11 @@
           "0025"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "CP 3.0.1 verbiedt cpext:variant in imscp:resource (maxOccurs=\"0\" in imsqtiv3p0p1_imscpv1p2_v1p0.xsd; in 3.0.0 unbounded). De variant-relatie wordt uit 3.0.0 gelezen, bij openen gemeld en op de paklijst-kaart getoond, maar niet geschreven in 3.0.1; het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Niet instelbaar in de UI."
       }
     },
     {
@@ -869,10 +922,15 @@
       "default": null,
       "declaredIn": "Variant.Type",
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": null,
+      "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: \"another version of …\" with the AfA sentence (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/package/list.test.ts::the arrival report (ADR 0051, ADR 0006, ADR 0015) > a 3.0.0 package: adapted to 3.0.1, the variant that is lost, a note kept, a foreign note reported",
+        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted",
+        "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
+        "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -880,6 +938,11 @@
           "0025"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "CP 3.0.1 verbiedt cpext:variant in imscp:resource (maxOccurs=\"0\" in imsqtiv3p0p1_imscpv1p2_v1p0.xsd; in 3.0.0 unbounded). De variant-relatie wordt uit 3.0.0 gelezen, bij openen gemeld en op de paklijst-kaart getoond, maar niet geschreven in 3.0.1; het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Niet instelbaar in de UI."
       }
     },
     {
