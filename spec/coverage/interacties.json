@@ -1697,7 +1697,7 @@
       "uiLocation": "Automatic on adding an area row",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/qti-model/src/validation/rules/interactions.ts#HOT_01",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
