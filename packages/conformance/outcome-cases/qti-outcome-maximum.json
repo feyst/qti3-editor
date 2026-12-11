@@ -6,7 +6,14 @@
     {
       "id": "sum-of-maxima",
       "title": "looks up the normal-maximum of every item in the test",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier"
+      ],
       "note": "info§2.11.2.7: simultaneously looks up the normal-maximum value of an outcome variable in a sub-set of the items; result is a multiple float container; qti-sum combines it (2 + 3 + 0.5).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -43,7 +50,14 @@
     {
       "id": "highest-maximum",
       "title": "qti-max over the container gives the highest normal-maximum",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier"
+      ],
       "note": "info§2.11.2.7 with info§2.11.3.14: qti-max of the container is the greatest value.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -80,7 +94,14 @@
     {
       "id": "integer-outcome-maximum-as-float",
       "title": "normal-maximum of an integer outcome is read as float",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier"
+      ],
       "note": "info§2.11.2.7: result has base-type float (4 + 6).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -112,7 +133,14 @@
     {
       "id": "one-item-without-maximum-gives-null",
       "title": "any item of the sub-set without declared maximum makes the result NULL",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier"
+      ],
       "note": "info§2.11.2.7: If any of the items within the given subset have no declared maximum the result is NULL. I2 declares SCORE without normal-maximum; qti-is-null of the expression is true.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='GONE' cardinality='single' base-type='boolean'/>"
@@ -149,7 +177,14 @@
     {
       "id": "all-items-with-maximum-not-null",
       "title": "all items declare a maximum: the result is not NULL",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier"
+      ],
       "note": "info§2.11.2.7: the result is NULL only if some item of the sub-set lacks a declared maximum.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='GONE' cardinality='single' base-type='boolean'/>"
@@ -181,7 +216,14 @@
     {
       "id": "sum-of-maxima-null-propagates",
       "title": "a NULL maximum makes qti-sum NULL",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier"
+      ],
       "note": "info§2.11.2.7: result NULL if any item lacks a maximum; qti-sum of NULL is NULL (info§2.11.3.40).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -209,7 +251,14 @@
     {
       "id": "item-without-the-outcome-ignored",
       "title": "an item that does not declare the outcome is ignored",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier"
+      ],
       "note": "info§2.11.2.7: if any of the items within the given subset have no declared maximum the result is NULL; an item that does not declare the outcome at all has no declared maximum. (info§7.39.4 says items with no matching variable are ignored for qti-test-variables, and 7.28.4 refers to it, so this is open.)",
       "ambiguity": {
         "question": "I2 does not declare SCORE at all. Is the result NULL (2.11.2.7: an item in the sub-set has no declared maximum) or is I2 ignored because the variable does not exist (7.39.4 via 7.28.4: items with no matching variable are ignored), giving the maximum of I1 alone?",
@@ -246,7 +295,14 @@
     {
       "id": "item-outside-section-not-considered",
       "title": "an item without maximum outside the section sub-set does not make the result NULL",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier"
+      ],
       "note": "info§7.28.1 and 2.11.2.7: NULL only if an item within the given sub-set has no maximum. I3 lacks it but sits in S2 (2 + 3).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -283,7 +339,14 @@
     {
       "id": "section-identifier-with-subsections",
       "title": "section-identifier includes items of sub-sections",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier"
+      ],
       "note": "info§7.28.1: items in sub-sections are included (2 + 3); I3 in S2 is not.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -320,7 +383,15 @@
     {
       "id": "include-category",
       "title": "include-category keeps items with a matching category",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier",
+        "info§5.6.6#DataCharacteristic_AssessmentItemRef.Attr_category"
+      ],
       "note": "info§7.28.2: only items with a matching category are included (2 + 8); the uncategorised item is not.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -362,7 +433,15 @@
     {
       "id": "exclude-category-drops-item-without-maximum",
       "title": "an excluded item without maximum does not make the result NULL",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier",
+        "info§5.6.6#DataCharacteristic_AssessmentItemRef.Attr_category"
+      ],
       "note": "info§7.28.3 and 2.11.2.7: the sub-set contains only items without a matching exclude category; the excluded I2 lacks a maximum but is not in the sub-set (2 + 3).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -399,7 +478,14 @@
     {
       "id": "normalised-score",
       "title": "normalised score = sum of scores / sum of maxima",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier"
+      ],
       "note": "Recipe: info§2.11.2.8 (qti-test-variables) and 2.11.2.7 (qti-outcome-maximum) combined with qti-sum and qti-divide (info§2.11.3.19): 3.0 / 6.0 = 0.5.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='NORM' cardinality='single' base-type='float'/>"
@@ -457,7 +543,14 @@
     {
       "id": "normalised-score-null-when-maximum-missing",
       "title": "normalised score is NULL when an item has no maximum",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier"
+      ],
       "note": "info§2.11.2.7: the sum of maxima is NULL if an item lacks a maximum; qti-divide with a NULL operand is NULL.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='NORM' cardinality='single' base-type='float'/>"
@@ -499,7 +592,14 @@
     {
       "id": "weighted-maximum",
       "title": "weight-identifier applied to the maxima",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier"
+      ],
       "note": "info§7.28.5: weight-identifier is 'as per qti-test-variables' (7.39.5: the defined weight is applied to each variable; result base-type float). Whether the weight multiplies the declared normal-maximum is not stated.",
       "ambiguity": {
         "question": "Does weight-identifier on qti-outcome-maximum multiply each item's declared normal-maximum by that item's weight (3*2 + 4*0.5 + 1*1.0 = 9, missing weight = 1.0), or is it ignored (8)? Section 7.28.5 only says 'as per qti-test-variables'.",

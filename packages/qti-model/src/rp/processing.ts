@@ -248,17 +248,26 @@ function responseRules(
     report(ctx, 'rp.template-unavailable', { template: uri });
     return undefined;
   }
-  try {
-    const external = parseXml(options.resolveTemplate(uri)).root;
-    ctx.trace?.addRoot(external, uri);
-    return external;
-  } catch (e) {
-    report(ctx, 'rp.template-unavailable', {
-      template: uri,
-      detail: e instanceof Error ? e.message : String(e),
-    });
-    return undefined;
+  // info§4.6.2: `template-location` is an alternative URI (typically relative to the item) for
+  // the copy of a template whose `template` URI cannot be read, e.g. offline. It comes second:
+  // a standard template is known from its identifier (above) and the location is then ignored.
+  const location = rp.attributes['template-location'];
+  const sources = location !== undefined && location !== uri ? [uri, location] : [uri];
+  let detail: string | undefined;
+  for (const source of sources) {
+    try {
+      const external = parseXml(options.resolveTemplate(source)).root;
+      ctx.trace?.addRoot(external, source);
+      return external;
+    } catch (e) {
+      detail ??= e instanceof Error ? e.message : String(e);
+    }
   }
+  report(ctx, 'rp.template-unavailable', {
+    template: uri,
+    ...(detail === undefined ? {} : { detail }),
+  });
+  return undefined;
 }
 
 /**

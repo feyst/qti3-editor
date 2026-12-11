@@ -127,6 +127,11 @@ export {
   type TestFeedbackInput,
 } from './feedback-visibility';
 export {
+  templateVisibility,
+  type TemplateVisibilityEntry,
+  type TemplateVisibilityReason,
+} from './template-visibility';
+export {
   readTestScore,
   writeTestScore,
   setItemWeight,

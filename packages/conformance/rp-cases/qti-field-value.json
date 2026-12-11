@@ -53,7 +53,12 @@
           "baseType": "integer",
           "value": 3
         }
-      }
+      },
+      "specRef": [
+        "info§5.53#Data_FieldValue",
+        "info§5.53.1#DataCharacteristic_FieldValue.Attr_field-identifier",
+        "info§7.46.1#DerivedCharacteristic_Value.Attr_field-identifier"
+      ]
     },
     {
       "id": "string-field",
@@ -105,7 +110,12 @@
           "baseType": "string",
           "value": "x"
         }
-      }
+      },
+      "specRef": [
+        "info§5.53#Data_FieldValue",
+        "info§5.53.1#DataCharacteristic_FieldValue.Attr_field-identifier",
+        "info§7.46.1#DerivedCharacteristic_Value.Attr_field-identifier"
+      ]
     },
     {
       "id": "boolean-field",
@@ -157,7 +167,12 @@
           "baseType": "boolean",
           "value": true
         }
-      }
+      },
+      "specRef": [
+        "info§5.53#Data_FieldValue",
+        "info§5.53.1#DataCharacteristic_FieldValue.Attr_field-identifier",
+        "info§7.46.1#DerivedCharacteristic_Value.Attr_field-identifier"
+      ]
     },
     {
       "id": "float-field",
@@ -209,7 +224,12 @@
           "baseType": "float",
           "value": 0.5
         }
-      }
+      },
+      "specRef": [
+        "info§5.53#Data_FieldValue",
+        "info§5.53.1#DataCharacteristic_FieldValue.Attr_field-identifier",
+        "info§7.46.1#DerivedCharacteristic_Value.Attr_field-identifier"
+      ]
     },
     {
       "id": "identifier-field",
@@ -261,7 +281,12 @@
           "baseType": "identifier",
           "value": "C"
         }
-      }
+      },
+      "specRef": [
+        "info§5.53#Data_FieldValue",
+        "info§5.53.1#DataCharacteristic_FieldValue.Attr_field-identifier",
+        "info§7.46.1#DerivedCharacteristic_Value.Attr_field-identifier"
+      ]
     },
     {
       "id": "pair-field",
@@ -313,7 +338,12 @@
           "baseType": "pair",
           "value": ["A", "B"]
         }
-      }
+      },
+      "specRef": [
+        "info§5.53#Data_FieldValue",
+        "info§5.53.1#DataCharacteristic_FieldValue.Attr_field-identifier",
+        "info§7.46.1#DerivedCharacteristic_Value.Attr_field-identifier"
+      ]
     },
     {
       "id": "point-field",
@@ -365,7 +395,12 @@
           "baseType": "point",
           "value": [7, 8]
         }
-      }
+      },
+      "specRef": [
+        "info§5.53#Data_FieldValue",
+        "info§5.53.1#DataCharacteristic_FieldValue.Attr_field-identifier",
+        "info§7.46.1#DerivedCharacteristic_Value.Attr_field-identifier"
+      ]
     },
     {
       "id": "missing-field",
@@ -413,7 +448,12 @@
       },
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": [
+        "info§5.53#Data_FieldValue",
+        "info§5.53.1#DataCharacteristic_FieldValue.Attr_field-identifier",
+        "info§7.46.1#DerivedCharacteristic_Value.Attr_field-identifier"
+      ]
     },
     {
       "id": "case-sensitive-field",
@@ -466,7 +506,12 @@
       },
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": [
+        "info§5.53#Data_FieldValue",
+        "info§5.53.1#DataCharacteristic_FieldValue.Attr_field-identifier",
+        "info§7.46.1#DerivedCharacteristic_Value.Attr_field-identifier"
+      ]
     },
     {
       "id": "single-field-record",
@@ -494,7 +539,12 @@
           "baseType": "integer",
           "value": 42
         }
-      }
+      },
+      "specRef": [
+        "info§5.53#Data_FieldValue",
+        "info§5.53.1#DataCharacteristic_FieldValue.Attr_field-identifier",
+        "info§7.46.1#DerivedCharacteristic_Value.Attr_field-identifier"
+      ]
     },
     {
       "id": "empty-record",
@@ -513,7 +563,12 @@
       },
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": [
+        "info§5.53#Data_FieldValue",
+        "info§5.53.1#DataCharacteristic_FieldValue.Attr_field-identifier",
+        "info§7.46.1#DerivedCharacteristic_Value.Attr_field-identifier"
+      ]
     },
     {
       "id": "unanswered-record",
@@ -532,7 +587,12 @@
       "responses": {},
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": [
+        "info§5.53#Data_FieldValue",
+        "info§5.53.1#DataCharacteristic_FieldValue.Attr_field-identifier",
+        "info§7.46.1#DerivedCharacteristic_Value.Attr_field-identifier"
+      ]
     },
     {
       "id": "used-in-match",
@@ -584,7 +644,12 @@
           "baseType": "boolean",
           "value": true
         }
-      }
+      },
+      "specRef": [
+        "info§5.53#Data_FieldValue",
+        "info§5.53.1#DataCharacteristic_FieldValue.Attr_field-identifier",
+        "info§7.46.1#DerivedCharacteristic_Value.Attr_field-identifier"
+      ]
     },
     {
       "id": "missing-field-through-is-null",
@@ -636,7 +701,12 @@
           "baseType": "boolean",
           "value": true
         }
-      }
+      },
+      "specRef": [
+        "info§5.53#Data_FieldValue",
+        "info§5.53.1#DataCharacteristic_FieldValue.Attr_field-identifier",
+        "info§7.46.1#DerivedCharacteristic_Value.Attr_field-identifier"
+      ]
     },
     {
       "id": "from-correct-record",
@@ -655,7 +725,12 @@
           "baseType": "integer",
           "value": 9
         }
-      }
+      },
+      "specRef": [
+        "info§5.53#Data_FieldValue",
+        "info§5.53.1#DataCharacteristic_FieldValue.Attr_field-identifier",
+        "info§7.46.1#DerivedCharacteristic_Value.Attr_field-identifier"
+      ]
     }
   ]
 }

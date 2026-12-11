@@ -158,7 +158,10 @@
     {
       "id": "include-category-single",
       "title": "include-category keeps only items with a matching category, also when an item has several",
-      "specRef": ["info§7.27.2#DerivedCharacteristic_Number.Attr_include-category"],
+      "specRef": [
+        "info§7.27.2#DerivedCharacteristic_Number.Attr_include-category",
+        "info§5.6.6#DataCharacteristic_AssessmentItemRef.Attr_category"
+      ],
       "note": "Structure: SA{I1 [math], SB{I2 [math hard], I3 [hard]}, I4 []}, SC{I5 [math], I6 [easy]}; all six items satisfy the counting rule. info§7.27.2: only items with a matching category are included. math: I1, I2 (categories 'math hard'), I5 (3); hard: I2, I3 (2); easy: I6 (1).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='N_M' cardinality='single' base-type='integer'/>",
@@ -240,7 +243,10 @@
     {
       "id": "include-category-list",
       "title": "include-category with a list includes items matching a category of the list",
-      "specRef": ["info§7.27.2#DerivedCharacteristic_Number.Attr_include-category"],
+      "specRef": [
+        "info§7.27.2#DerivedCharacteristic_Number.Attr_include-category",
+        "info§5.6.6#DataCharacteristic_AssessmentItemRef.Attr_category"
+      ],
       "note": "Structure: SA{I1 [math], SB{I2 [math hard], I3 [hard]}, I4 []}, SC{I5 [math], I6 [easy]}; all six items satisfy the counting rule. info§7.27.2: IdentifierList; an item with a matching category is included. 'hard easy': I2, I3, I6 = 3; 'math easy': I1, I2, I5, I6 = 4; 'math hard': I1, I2, I3, I5 = 4, I2 (which matches both listed categories) counted once.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='N_HE' cardinality='single' base-type='integer'/>",
@@ -322,7 +328,10 @@
     {
       "id": "exclude-category-single",
       "title": "exclude-category drops items with a matching category",
-      "specRef": ["info§7.27.3#DerivedCharacteristic_Number.Attr_exclude-category"],
+      "specRef": [
+        "info§7.27.3#DerivedCharacteristic_Number.Attr_exclude-category",
+        "info§5.6.6#DataCharacteristic_AssessmentItemRef.Attr_category"
+      ],
       "note": "Structure: SA{I1 [math], SB{I2 [math hard], I3 [hard]}, I4 []}, SC{I5 [math], I6 [easy]}; all six items satisfy the counting rule. info§7.27.3: only items with no matching category are included. exclude hard: I1, I4, I5, I6 (4); exclude math: I3, I4, I6 (3); exclude 'math easy': I3, I4 (2).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='N_H' cardinality='single' base-type='integer'/>",
@@ -406,7 +415,8 @@
       "title": "include-category and exclude-category combine",
       "specRef": [
         "info§7.27.2#DerivedCharacteristic_Number.Attr_include-category",
-        "info§7.27.3#DerivedCharacteristic_Number.Attr_exclude-category"
+        "info§7.27.3#DerivedCharacteristic_Number.Attr_exclude-category",
+        "info§5.6.6#DataCharacteristic_AssessmentItemRef.Attr_category"
       ],
       "note": "Structure: SA{I1 [math], SB{I2 [math hard], I3 [hard]}, I4 []}, SC{I5 [math], I6 [easy]}; all six items satisfy the counting rule. info§7.27.2 + 7.27.3: both conditions apply. include math, exclude hard: I1, I5 (I2 is math but also hard) = 2; include 'math hard', exclude easy: I1, I2, I3, I5 = 4.",
       "outcomeDeclarations": [
@@ -486,7 +496,8 @@
       "specRef": [
         "info§7.27.1#DerivedCharacteristic_Number.Attr_section-identifier",
         "info§7.27.2#DerivedCharacteristic_Number.Attr_include-category",
-        "info§7.27.3#DerivedCharacteristic_Number.Attr_exclude-category"
+        "info§7.27.3#DerivedCharacteristic_Number.Attr_exclude-category",
+        "info§5.6.6#DataCharacteristic_AssessmentItemRef.Attr_category"
       ],
       "note": "Structure: SA{I1 [math], SB{I2 [math hard], I3 [hard]}, I4 []}, SC{I5 [math], I6 [easy]}; all six items satisfy the counting rule. info§7.27.1-3: all given attributes apply. SA + math: I1, I2 = 2; SA + exclude hard: I1, I4 = 2; SA + math + exclude hard: I1 = 1; SC + math: I5 = 1; SB + easy: none = 0.",
       "outcomeDeclarations": [

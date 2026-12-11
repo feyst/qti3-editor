@@ -74,15 +74,12 @@ const flat = (n: rp.PlanNode): string[] =>
   n.kind === 'item' ? [n.identifier] : n.children.flatMap(flat);
 const planItems = (s: rp.TestSession): string[] => s.plan.parts.flatMap(flat);
 
-const SEL = 'info§5.129#Data_Selection';
-const ORD = 'info§5.98#Data_Ordering';
-
 describe('test session: selection and ordering (info§2.8.4)', () => {
   const names = ['a', 'b', 'c', 'd', 'e', 'f'];
   const body = (sel: string, ord = '', attrs: Record<string, string> = {}): string =>
     part('P', section('S', `${sel}${ord}${names.map((n) => ref(n, attrs[n] ?? '')).join('')}`));
 
-  it(`[${SEL}] select picks that many; required ones are always in; the rest is left out and reported`, () => {
+  it(`[info§5.129#Data_Selection | info§5.129.1#DataCharacteristic_Selection.Attr_select | info§5.6.2#DataCharacteristic_AssessmentItemRef.Attr_required] select picks that many; required ones are always in; the rest is left out and reported`, () => {
     const test = testOf(
       body('<qti-selection select="3"/>', '', { b: 'required="true"', e: 'required="true"' }),
     );
@@ -101,20 +98,20 @@ describe('test session: selection and ordering (info§2.8.4)', () => {
     }
   });
 
-  it(`[${SEL}] the same seed gives the same plan, other seeds give other plans`, () => {
+  it(`[info§5.129#Data_Selection | info§5.98#Data_Ordering | info§5.129.1#DataCharacteristic_Selection.Attr_select | info§5.98.1#DataCharacteristic_Ordering.Attr_shuffle] the same seed gives the same plan, other seeds give other plans`, () => {
     const test = testOf(body('<qti-selection select="2"/>', '<qti-ordering shuffle="true"/>'));
     const plan = (seed: number): string => planItems(start(test, names, { seed })).join();
     expect(plan(7)).toBe(plan(7));
     expect(new Set(Array.from({ length: 30 }, (_, i) => plan(i))).size).toBeGreaterThan(5);
   });
 
-  it(`[${SEL}] select at least the number of children takes them all`, () => {
+  it(`[info§5.129#Data_Selection | info§5.129.1#DataCharacteristic_Selection.Attr_select] select at least the number of children takes them all`, () => {
     const s = start(testOf(body('<qti-selection select="9"/>')), names);
     expect(planItems(s)).toEqual(names);
     expect(s.plan.notSelected).toEqual([]);
   });
 
-  it(`[${SEL}] with-replacement can choose a child more than once; occurrences are numbered`, () => {
+  it(`[info§5.129#Data_Selection | info§5.129.2#DataCharacteristic_Selection.Attr_with-replacement] with-replacement can choose a child more than once; occurrences are numbered`, () => {
     const test = testOf(
       part(
         'P',
@@ -132,7 +129,7 @@ describe('test session: selection and ordering (info§2.8.4)', () => {
     expect(walk(s)).toHaveLength(6);
   });
 
-  it(`[${SEL}] a sub-section counts as one child`, () => {
+  it(`[info§5.129#Data_Selection | info§5.129.1#DataCharacteristic_Selection.Attr_select | info§5.6.2#DataCharacteristic_AssessmentItemRef.Attr_required] a sub-section counts as one child`, () => {
     const test = testOf(
       part(
         'P',
@@ -149,7 +146,7 @@ describe('test session: selection and ordering (info§2.8.4)', () => {
     }
   });
 
-  it(`[${ORD}] shuffle changes the order; fixed items keep their place`, () => {
+  it(`[info§5.98#Data_Ordering | info§5.98.1#DataCharacteristic_Ordering.Attr_shuffle | info§5.6.3#DataCharacteristic_AssessmentItemRef.Attr_fixed] shuffle changes the order; fixed items keep their place`, () => {
     const test = testOf(
       body('', '<qti-ordering shuffle="true"/>', { a: 'fixed="true"', d: 'fixed="true"' }),
     );
@@ -165,7 +162,7 @@ describe('test session: selection and ordering (info§2.8.4)', () => {
     expect(planItems(start(testOf(body('')), names, { seed: 1 }))).toEqual(names);
   });
 
-  it(`[${ORD}] keep-together: an invisible section stays together when its parent shuffles; with keep-together false it dissolves`, () => {
+  it(`[info§5.98#Data_Ordering | info§5.98.1#DataCharacteristic_Ordering.Attr_shuffle | info§4.2.7#RootCharacteristic_AssessmentSection.Attr_keep-together | info§4.2.6#RootCharacteristic_AssessmentSection.Attr_visible] keep-together: an invisible section stays together when its parent shuffles; with keep-together false it dissolves`, () => {
     const make = (keep: string): ReturnType<typeof testOf> =>
       testOf(
         part(
@@ -188,7 +185,7 @@ describe('test session: selection and ordering (info§2.8.4)', () => {
     expect(dissolvedSplit).toBe(true);
   });
 
-  it(`[${SEL}] an item reference without a document is reported and left out`, () => {
+  it(`[info§5.129#Data_Selection] an item reference without a document is reported and left out`, () => {
     const test = testOf(part('P', section('S', ref('a') + ref('zzz'))));
     const s = start(test, ['a']);
     expect(s.plan.messages.map((m) => m.code)).toEqual(['rp.item-missing']);
@@ -641,7 +638,7 @@ describe('test session: item session control, attempts, time limits, template de
     ]);
   });
 
-  it('[info§5.152#Data_TemplateDefault] a template default of the test sets the template variable of the item', () => {
+  it('[info§5.152#Data_TemplateDefault | info§5.152.1#DataCharacteristic_TemplateDefault.Attr_template-identifier] a template default of the test sets the template variable of the item', () => {
     const extra = `<qti-template-declaration identifier="A" cardinality="single" base-type="float"/>
       <qti-outcome-declaration identifier="SEEN" cardinality="single" base-type="float"/>`;
     const item = parseItem(
@@ -716,6 +713,142 @@ describe('test session: repeated items and trace', () => {
     expect(s.state).toBe('closed');
     expect(s.submit(RIGHT).messages.map((m) => m.code)).toEqual(['rp.test-closed']);
     expect(s.next().messages.map((m) => m.code)).toEqual(['rp.test-closed']);
+  });
+});
+
+describe('test session: item session control reported to the player, structure attributes (info§7.19, §4.2, §5.159)', () => {
+  const isc = (attrs: string): string => `<qti-item-session-control ${attrs}/>`;
+  const control = (
+    attrs: string,
+    on: 'part' | 'section' | 'item' = 'part',
+  ): ReturnType<typeof start>['position'] => {
+    const control = isc(attrs);
+    const test = testOf(
+      on === 'part'
+        ? part('P', section('S', ref('a'))).replace('>', `>${control}`)
+        : on === 'section'
+          ? part('P', section('S', ref('a')).replace('>', `>${control}`))
+          : part('P', section('S', ref('a', '', control))),
+    );
+    return start(test, ['a']).position;
+  };
+
+  it('[info§7.19.3#DerivedCharacteristic_ItemSessionControl.Attr_allow-review] allow-review defaults to true; each level can switch it, the nearest wins', () => {
+    expect(control('')?.control.allowReview).toBe(true);
+    expect(control('allow-review="false"', 'part')?.control.allowReview).toBe(false);
+    expect(control('allow-review="false"', 'section')?.control.allowReview).toBe(false);
+    expect(control('allow-review="false"', 'item')?.control.allowReview).toBe(false);
+    const test = testOf(
+      part('P', section('S', ref('a', '', isc('allow-review="true"')))).replace(
+        '>',
+        `>${isc('allow-review="false"')}`,
+      ),
+    );
+    expect(start(test, ['a']).position?.control.allowReview).toBe(true);
+  });
+
+  it('[info§7.19.4#DerivedCharacteristic_ItemSessionControl.Attr_show-solution] show-solution defaults to false; the part, a section or the item reference can allow it', () => {
+    expect(control('')?.control.showSolution).toBe(false);
+    for (const on of ['part', 'section', 'item'] as const)
+      expect(control('show-solution="true"', on)?.control.showSolution).toBe(true);
+    expect(control('show-solution="false"')?.control.showSolution).toBe(false);
+  });
+
+  it('[info§7.19.5#DerivedCharacteristic_ItemSessionControl.Attr_allow-comment] allow-comment defaults to false; the part, a section or the item reference can allow it', () => {
+    expect(control('')?.control.allowComment).toBe(false);
+    for (const on of ['part', 'section', 'item'] as const)
+      expect(control('allow-comment="true"', on)?.control.allowComment).toBe(true);
+  });
+
+  describe('validate-responses (info§7.19.7)', () => {
+    // An item whose interaction needs a choice: the empty response is invalid (min-choices 1).
+    const needsChoice = parseItem(
+      itemXml('a').replace('max-choices="1"', 'min-choices="1" max-choices="1"'),
+    ).root;
+    const run = (attrs: string, partAttrs = ''): rp.TestSession =>
+      rp.createTestSession(
+        testOf(part('P', section('S', ref('a', '', attrs ? isc(attrs) : '')), partAttrs)),
+        { items: { 'items/a.xml': needsChoice } },
+      );
+
+    it('[info§7.19.7#DerivedCharacteristic_ItemSessionControl.Attr_validate-responses] true: an invalid response is not accepted, no attempt is made and the candidate can try again', () => {
+      const s = run('validate-responses="true"');
+      const refused = s.submit({});
+      expect(refused.attempt).toBeNull();
+      expect(refused.canRetry).toBe(true);
+      expect(refused.messages.map((m) => m.code)).toEqual([
+        'rp.responses-invalid',
+        'response.min-choices',
+      ]);
+      expect(s.items().find((i) => i.identifier === 'a')?.attempted).toBe(false);
+      // A valid response goes through, and is scored as usual.
+      const accepted = s.submit(RIGHT);
+      expect(accepted.attempt?.outcomes['SCORE']).toEqual(flt(1));
+    });
+
+    it('[info§7.19.7#DerivedCharacteristic_ItemSessionControl.Attr_validate-responses] false (the default): invalid responses are accepted', () => {
+      for (const attrs of ['', 'validate-responses="false"']) {
+        const accepted = run(attrs).submit({});
+        expect(accepted.attempt).not.toBeNull();
+        expect(accepted.messages.map((m) => m.code)).toEqual([]);
+      }
+    });
+
+    it('[info§7.19.7#DerivedCharacteristic_ItemSessionControl.Attr_validate-responses] only applies in a part with individual submission', () => {
+      const s = run('validate-responses="true"', 'submission-mode="simultaneous"');
+      const kept = s.submit({});
+      expect(kept.messages.map((m) => m.code)).toEqual([]);
+      expect(kept.canRetry).toBe(true);
+    });
+  });
+
+  it('[info§4.2.1#RootCharacteristic_AssessmentSection.Attr_identifier | info§4.2.4#RootCharacteristic_AssessmentSection.Attr_title | info§4.2.6#RootCharacteristic_AssessmentSection.Attr_visible | info§5.159.1#DataCharacteristic_TestPart.Attr_identifier | info§5.159.2#DataCharacteristic_TestPart.Attr_title] the plan carries identifier, title and visibility of parts and sections', () => {
+    const test = testOf(
+      part(
+        'P1',
+        `<qti-assessment-section identifier="Sec1" title="First" visible="false">${ref('a')}</qti-assessment-section>` +
+          section('Sec2', ref('b')),
+        'title="Part one"',
+      ),
+    );
+    const [p] = start(test, ['a', 'b']).plan.parts;
+    expect(p).toMatchObject({ kind: 'part', identifier: 'P1', title: 'Part one' });
+    expect(p?.children.map((c) => [c.identifier, c.title, c.visible])).toEqual([
+      ['Sec1', 'First', false],
+      ['Sec2', 'Sec2', true],
+    ]);
+  });
+
+  it('[info§5.159.4#DataCharacteristic_TestPart.Attr_navigation-mode] the position says whether the part is linear or nonlinear; goto only works in a nonlinear part', () => {
+    const make = (mode: string): rp.TestSession =>
+      start(testOf(part('P', section('S', ref('a') + ref('b')), `navigation-mode="${mode}"`)), [
+        'a',
+        'b',
+      ]);
+    const linear = make('linear');
+    expect(linear.position?.navigationMode).toBe('linear');
+    expect(linear.goto('b').messages.map((m) => m.code)).toEqual(['rp.goto-linear']);
+    const free = make('nonlinear');
+    expect(free.position?.navigationMode).toBe('nonlinear');
+    expect(free.goto('b').position?.item).toBe('b');
+  });
+
+  it('[info§4.2.3#RootCharacteristic_AssessmentSection.Attr_fixed] a fixed section keeps its place when the parent shuffles; the others move around it', () => {
+    // Ordering lives on a section: the shuffled children are the sections inside "Top".
+    const wrapped = testOf(
+      part(
+        'P',
+        `<qti-assessment-section identifier="Top" title="Top" visible="false"><qti-ordering shuffle="true"/>${section('Sa', ref('a'))}<qti-assessment-section identifier="Fix" title="Fix" visible="true" fixed="true">${ref('x')}${ref('y')}</qti-assessment-section>${section('Sc', ref('c'))}${section('Sd', ref('d'))}</qti-assessment-section>`,
+      ),
+    );
+    const moved = new Set<string>();
+    for (let seed = 0; seed < 30; seed++) {
+      const top = start(wrapped, ['a', 'c', 'd', 'x', 'y'], { seed }).plan.parts[0]?.children[0];
+      const ids = top?.children.map((c) => c.identifier) ?? [];
+      expect(ids[1]).toBe('Fix');
+      moved.add(ids.join());
+    }
+    expect(moved.size).toBeGreaterThan(2);
   });
 });
 

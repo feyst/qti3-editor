@@ -27,7 +27,11 @@
           "baseType": "boolean",
           "value": true
         }
-      }
+      },
+      "specRef": [
+        "info§5.104#Data_PatternMatch",
+        "info§5.104.1#DataCharacteristic_PatternMatch.Attr_pattern"
+      ]
     },
     {
       "id": "no-match-at-all",
@@ -53,7 +57,11 @@
           "baseType": "boolean",
           "value": false
         }
-      }
+      },
+      "specRef": [
+        "info§5.104#Data_PatternMatch",
+        "info§5.104.1#DataCharacteristic_PatternMatch.Attr_pattern"
+      ]
     },
     {
       "id": "alternation",
@@ -79,7 +87,11 @@
           "baseType": "boolean",
           "value": true
         }
-      }
+      },
+      "specRef": [
+        "info§5.104#Data_PatternMatch",
+        "info§5.104.1#DataCharacteristic_PatternMatch.Attr_pattern"
+      ]
     },
     {
       "id": "digit-escape",
@@ -105,7 +117,11 @@
           "baseType": "boolean",
           "value": true
         }
-      }
+      },
+      "specRef": [
+        "info§5.104#Data_PatternMatch",
+        "info§5.104.1#DataCharacteristic_PatternMatch.Attr_pattern"
+      ]
     },
     {
       "id": "digit-escape-no-digits",
@@ -131,7 +147,11 @@
           "baseType": "boolean",
           "value": false
         }
-      }
+      },
+      "specRef": [
+        "info§5.104#Data_PatternMatch",
+        "info§5.104.1#DataCharacteristic_PatternMatch.Attr_pattern"
+      ]
     },
     {
       "id": "class-subtraction-match",
@@ -157,7 +177,11 @@
           "baseType": "boolean",
           "value": true
         }
-      }
+      },
+      "specRef": [
+        "info§5.104#Data_PatternMatch",
+        "info§5.104.1#DataCharacteristic_PatternMatch.Attr_pattern"
+      ]
     },
     {
       "id": "class-subtraction-no-match",
@@ -183,7 +207,11 @@
           "baseType": "boolean",
           "value": false
         }
-      }
+      },
+      "specRef": [
+        "info§5.104#Data_PatternMatch",
+        "info§5.104.1#DataCharacteristic_PatternMatch.Attr_pattern"
+      ]
     },
     {
       "id": "case-sensitive",
@@ -209,7 +237,11 @@
           "baseType": "boolean",
           "value": false
         }
-      }
+      },
+      "specRef": [
+        "info§5.104#Data_PatternMatch",
+        "info§5.104.1#DataCharacteristic_PatternMatch.Attr_pattern"
+      ]
     },
     {
       "id": "partial-match-anchoring",
@@ -240,7 +272,11 @@
           "baseType": "boolean",
           "value": false
         }
-      }
+      },
+      "specRef": [
+        "info§5.104#Data_PatternMatch",
+        "info§5.104.1#DataCharacteristic_PatternMatch.Attr_pattern"
+      ]
     },
     {
       "id": "caret-dollar-literal",
@@ -271,7 +307,11 @@
           "baseType": "boolean",
           "value": false
         }
-      }
+      },
+      "specRef": [
+        "info§5.104#Data_PatternMatch",
+        "info§5.104.1#DataCharacteristic_PatternMatch.Attr_pattern"
+      ]
     },
     {
       "id": "null-response",
@@ -287,7 +327,11 @@
       "responses": {},
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": [
+        "info§5.104#Data_PatternMatch",
+        "info§5.104.1#DataCharacteristic_PatternMatch.Attr_pattern"
+      ]
     },
     {
       "id": "empty-string-is-null",
@@ -309,7 +353,11 @@
       },
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": [
+        "info§5.104#Data_PatternMatch",
+        "info§5.104.1#DataCharacteristic_PatternMatch.Attr_pattern"
+      ]
     }
   ]
 }

@@ -6,7 +6,12 @@
     {
       "id": "sum-of-scores",
       "title": "sums the SCORE of every item",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type"
+      ],
       "note": "info\u00a72.11.2.8: simultaneously looks up the value of a qti-item-variable in a sub-set of the items; result cardinality multiple; qti-sum combines the container (1.5 + 2.0 + 0.5).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -64,7 +69,12 @@
     {
       "id": "max-and-min-of-scores",
       "title": "qti-max and qti-min over the container give the best and worst score",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type"
+      ],
       "note": "info\u00a72.11.2.8 with info\u00a72.11.3.13 and 2.11.3.14: the container holds the three scores.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='BEST' cardinality='single' base-type='float'/>",
@@ -128,7 +138,12 @@
     {
       "id": "average-score",
       "title": "average = sum / size of the container",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type"
+      ],
       "note": "info\u00a72.11.2.8 with qti-container-size (size of the container), qti-integer-to-float and qti-divide (info\u00a72.11.3.19): (1 + 2 + 3) / 3 = 2.0.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='AVG' cardinality='single' base-type='float'/>"
@@ -186,7 +201,12 @@
     {
       "id": "all-integer-gives-integer",
       "title": "all matching values integer: the result base-type is integer",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type"
+      ],
       "note": "info\u00a72.11.2.8: The base-type of the result is integer if all matching values have base-type integer. qti-sum of an integer container is an integer, so it can be assigned to an integer outcome.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='ISUM' cardinality='single' base-type='integer'/>"
@@ -232,7 +252,12 @@
     {
       "id": "mixed-integer-float-promoted",
       "title": "integer and float values: result is float, integers promoted",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type"
+      ],
       "note": "info\u00a72.11.2.8: otherwise it is float and integer values are subject to type promotion. The float outcome receives 2 + 0.5.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -278,7 +303,12 @@
     {
       "id": "base-type-integer-matches-only-integer",
       "title": "base-type=integer matches only variables declared integer",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type"
+      ],
       "note": "info\u00a77.39.6: if specified, matches only variables declared with this base-type; it also becomes the base-type of the result. I2 declares SCORE as float and is not matched (3 only).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='ISUM' cardinality='single' base-type='integer'/>"
@@ -324,7 +354,12 @@
     {
       "id": "base-type-float-matches-only-float",
       "title": "base-type=float matches only variables declared float",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type"
+      ],
       "note": "info\u00a77.39.6: matches only variables declared with this base-type. The integer variable of I1 is not matched (0.5 only).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -370,7 +405,12 @@
     {
       "id": "base-type-omitted-ignores-other-types",
       "title": "without base-type only integer and float variables are matched",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type"
+      ],
       "note": "info\u00a77.39.6: If omitted, variables declared with base-type integer or float are matched. The string variable V of I2 is not matched; the container holds one value.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>",
@@ -422,7 +462,12 @@
     {
       "id": "base-type-string",
       "title": "base-type=string matches string variables",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type"
+      ],
       "note": "info\u00a77.39.6: if specified, matches only variables declared with this base-type. Two of three items declare V as string.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='N' cardinality='single' base-type='integer'/>"
@@ -480,7 +525,12 @@
     {
       "id": "null-values-ignored",
       "title": "NULL values are ignored",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type"
+      ],
       "note": "info\u00a72.11.2.8 and 7.39: all NULL values are ignored. I2 has the value NULL: the container holds two values (1 + 3) and has size 2.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>",
@@ -540,7 +590,12 @@
     {
       "id": "all-values-null",
       "title": "all values NULL: the container is empty (NULL)",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type"
+      ],
       "note": "info\u00a72.11.2.8: NULL values are ignored, so nothing is left; an empty container is NULL (info\u00a72.11, ADR 0018), qti-sum gives NULL and qti-container-size of NULL gives 0 (qti-container-size: if the sub-expression is NULL the result is 0).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>",
@@ -580,7 +635,12 @@
     {
       "id": "multiple-cardinality-ignored",
       "title": "variables with cardinality multiple are not considered",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type"
+      ],
       "note": "info\u00a77.39: Only variables with single cardinality are considered. I2 declares SCORE with cardinality multiple and is skipped (2.0 only).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>",
@@ -632,7 +692,12 @@
     {
       "id": "items-without-the-variable-ignored",
       "title": "items without a matching variable are ignored",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type"
+      ],
       "note": "info\u00a77.39.4: Items with no matching variable are ignored. I2 declares only MAXSCORE.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>",
@@ -696,7 +761,12 @@
     {
       "id": "variable-identifier-selects-variable",
       "title": "variable-identifier selects which item variable is read",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type"
+      ],
       "note": "info\u00a77.39.4: the identifier of the variable to look up in each item.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -754,7 +824,14 @@
     {
       "id": "variable-mapping",
       "title": "a variable mapping makes differently named item variables match",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type",
+        "info\u00a77.48.1#DerivedCharacteristic_VariableMapping.Attr_source-identifier",
+        "info\u00a77.48.2#DerivedCharacteristic_VariableMapping.Attr_target-identifier"
+      ],
       "note": "info\u00a77.39.4 and 7.48: variable mappings allow outcome variables declared with source-identifier in the item to be treated as if declared with target-identifier during outcome processing, so one qti-test-variables can aggregate items with different naming. I1 maps POINTS to SCORE (1 + 2).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -800,7 +877,12 @@
     {
       "id": "section-identifier",
       "title": "section-identifier restricts the sub-set (sub-sections included)",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type"
+      ],
       "note": "info\u00a77.39.1: only variables from items in the qti-assessment-section with matching identifier are matched; items in sub-sections are included (1 + 2); I3 in S2 is not.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -858,7 +940,13 @@
     {
       "id": "include-category",
       "title": "include-category keeps items with a matching category",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type",
+        "info\u00a75.6.6#DataCharacteristic_AssessmentItemRef.Attr_category"
+      ],
       "note": "info\u00a77.39.2: only variables from items with a matching category are included; the list holds several identifiers (1 + 2 + 8).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -940,7 +1028,13 @@
     {
       "id": "exclude-category",
       "title": "exclude-category drops items with a matching category",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type",
+        "info\u00a75.6.6#DataCharacteristic_AssessmentItemRef.Attr_category"
+      ],
       "note": "info\u00a77.39.3: only variables from items with no matching category are included; uncategorised items are kept I2 and I4 have category b and are dropped (1 + 4).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -1010,7 +1104,13 @@
     {
       "id": "section-category-combined",
       "title": "section-identifier, include-category and exclude-category combined",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type",
+        "info\u00a75.6.6#DataCharacteristic_AssessmentItemRef.Attr_category"
+      ],
       "note": "info\u00a77.39.1 to 7.39.3: all restrictions apply: only I2 is in S1, has category a and has no category x.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -1080,7 +1180,12 @@
     {
       "id": "weighted-sum",
       "title": "weight-identifier multiplies each value by the weight of its item",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type"
+      ],
       "note": "info\u00a77.39.5: the defined weight is applied to each variable as for a single variable (info\u00a77.47.2: the value is multiplied by the weight; an item without that weight uses 1.0). 1*2.0 + 2*0.5 + 3*1.0 = 6.0.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -1138,7 +1243,12 @@
     {
       "id": "weighted-integers-give-float",
       "title": "weighting integer values gives a float result",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type"
+      ],
       "note": "info\u00a77.39.5: When a weighting is specified the result of the expression always has base-type float; integer values are promoted (info\u00a77.47.2). 2*1.5 + 4*0.5 = 5.0.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -1184,7 +1294,12 @@
     {
       "id": "weight-identifier-selects-weight",
       "title": "several weights per item: the identifier selects one",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type"
+      ],
       "note": "info\u00a77.50.1: an item can have any number of weights, each with an identifier used to refer to it in outcomes processing. I1 has W1=2 and W2=10, I2 has W1=3 and W2=20; W2 gives 1*10 + 1*20.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -1230,7 +1345,12 @@
     {
       "id": "weight-with-section-and-null",
       "title": "weights, sub-set restriction and NULL values together",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type"
+      ],
       "note": "info\u00a77.39.1, 7.39.5 and 2.11.2.8: only S1 is looked at, NULL values are ignored, the others are weighted: I1 1*3 + I3 4*2 (I2 NULL, I4 outside S1).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>",
@@ -1302,7 +1422,12 @@
     {
       "id": "no-item-in-sub-set",
       "title": "empty sub-set: the container is empty (NULL)",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type"
+      ],
       "note": "info\u00a77.39.1: only items of the named section are matched; no item has category zzz, so nothing matches; empty container = NULL (info\u00a72.11, ADR 0018).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>",
@@ -1350,7 +1475,12 @@
     {
       "id": "weighted-mixed-integer-and-float",
       "title": "weight-identifier with base-type omitted and mixed values",
-      "specRef": "info\u00a77.39#Derived_TestVariables",
+      "specRef": [
+        "info\u00a77.39#Derived_TestVariables",
+        "info\u00a77.39.1#DerivedCharacteristic_TestVariables.Attr_section-identifier",
+        "info\u00a77.39.3#DerivedCharacteristic_TestVariables.Attr_exclude-category",
+        "info\u00a77.39.6#DerivedCharacteristic_TestVariables.Attr_base-type"
+      ],
       "note": "info\u00a77.39.5/7.39.6: weighted result is float. Integer I1 (2) times 2.0 plus float I2 (0.5) times 4.0 = 6.0.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"

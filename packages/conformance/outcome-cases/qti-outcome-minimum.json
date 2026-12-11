@@ -6,7 +6,15 @@
     {
       "id": "sum-of-minima",
       "title": "looks up the normal-minimum of every item in the test",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier",
+        "info§4.5.8#RootCharacteristic_OutcomeDeclaration.Attr_normal-minimum"
+      ],
       "note": "info§2.11.2.6: simultaneously looks up the normal-minimum value of an outcome variable in a sub-set of the items referred to in a test. The result has cardinality multiple and base-type float; qti-sum combines the container into one value (0 + 1 + 2.5).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -43,7 +51,15 @@
     {
       "id": "lowest-minimum",
       "title": "qti-min over the container gives the lowest normal-minimum",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier",
+        "info§4.5.8#RootCharacteristic_OutcomeDeclaration.Attr_normal-minimum"
+      ],
       "note": "info§2.11.2.6: the result is a container with one value per matching item; qti-min of a multiple container is the smallest value (info§2.11.3.13).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -80,7 +96,15 @@
     {
       "id": "integer-outcome-minimum-as-float",
       "title": "normal-minimum of an integer outcome is read as float",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier",
+        "info§4.5.8#RootCharacteristic_OutcomeDeclaration.Attr_normal-minimum"
+      ],
       "note": "info§2.11.2.6: the result has base-type float, also when the looked-up variables are integers (1 + 2).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -112,7 +136,15 @@
     {
       "id": "items-without-minimum-ignored",
       "title": "an item without a declared normal-minimum is ignored",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier",
+        "info§4.5.8#RootCharacteristic_OutcomeDeclaration.Attr_normal-minimum"
+      ],
       "note": "info§2.11.2.6: Items with no declared minimum are ignored. I2 declares SCORE without normal-minimum, so the container holds two values (1 + 2) and has size 2.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>",
@@ -155,7 +187,15 @@
     {
       "id": "no-item-declares-minimum",
       "title": "no item declares a minimum: the container is empty (NULL)",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier",
+        "info§4.5.8#RootCharacteristic_OutcomeDeclaration.Attr_normal-minimum"
+      ],
       "note": "info§2.11.2.6: items with no declared minimum are ignored, so nothing is left; an empty container is treated as NULL (info§2.11, ADR 0018), so qti-sum gives NULL.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -183,7 +223,15 @@
     {
       "id": "items-without-the-outcome-ignored",
       "title": "items that do not declare the outcome-identifier contribute nothing",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier",
+        "info§4.5.8#RootCharacteristic_OutcomeDeclaration.Attr_normal-minimum"
+      ],
       "note": "info§7.28.4: outcome-identifier is 'as per the variable-identifier attribute of qti-test-variables' (info§7.39.4: items with no matching variable are ignored). I2 declares only MAXSCORE.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>",
@@ -221,7 +269,15 @@
     {
       "id": "outcome-identifier-selects-variable",
       "title": "outcome-identifier chooses which variable of the items is looked up",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier",
+        "info§4.5.8#RootCharacteristic_OutcomeDeclaration.Attr_normal-minimum"
+      ],
       "note": "info§7.28.4: outcome-identifier names the variable to look up in each item. Two outcomes per item with different minima: SCORE has 0 and 1, BONUS has 10 and 20.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -255,7 +311,15 @@
     {
       "id": "section-identifier-with-subsections",
       "title": "section-identifier restricts to the section and its sub-sections",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier",
+        "info§4.5.8#RootCharacteristic_OutcomeDeclaration.Attr_normal-minimum"
+      ],
       "note": "info§7.28.1: only variables from items in the assessmentSection with matching identifier are matched. Items in sub-sections are included. S1 holds I1 and sub-section S1a with I2; I3 sits in S2 and is excluded (1 + 2).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -292,7 +356,16 @@
     {
       "id": "include-category-any-of-list",
       "title": "include-category keeps items with a matching category (any of the listed)",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier",
+        "info§4.5.8#RootCharacteristic_OutcomeDeclaration.Attr_normal-minimum",
+        "info§5.6.6#DataCharacteristic_AssessmentItemRef.Attr_category"
+      ],
       "note": "info§7.28.2: only variables from items with a matching category are included. The attribute is a list: I1 (a), I2 (b) and I4 (a c) match 'a b'; I3 (c) and I5 (no category) do not (1 + 2 + 8).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -339,7 +412,16 @@
     {
       "id": "exclude-category",
       "title": "exclude-category drops items with a matching category",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier",
+        "info§4.5.8#RootCharacteristic_OutcomeDeclaration.Attr_normal-minimum",
+        "info§5.6.6#DataCharacteristic_AssessmentItemRef.Attr_category"
+      ],
       "note": "info§7.28.3: only variables from items with no matching category are included. Items without any category are kept (1 + 8).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -381,7 +463,16 @@
     {
       "id": "include-and-exclude-category-combined",
       "title": "include-category and exclude-category both restrict the sub-set",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier",
+        "info§4.5.8#RootCharacteristic_OutcomeDeclaration.Attr_normal-minimum",
+        "info§5.6.6#DataCharacteristic_AssessmentItemRef.Attr_category"
+      ],
       "note": "info§7.28.2 and 7.28.3: an item must have a matching include category and no matching exclude category. I1 (a) qualifies, I2 (a b) has an excluded category, I3 (b) lacks the included one.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -418,7 +509,16 @@
     {
       "id": "section-and-category-combined",
       "title": "section-identifier and include-category narrow the sub-set together",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier",
+        "info§4.5.8#RootCharacteristic_OutcomeDeclaration.Attr_normal-minimum",
+        "info§5.6.6#DataCharacteristic_AssessmentItemRef.Attr_category"
+      ],
       "note": "info§7.28.1 and 7.28.2: both restrictions apply: only I2 is in S1 and has category a.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='SUM' cardinality='single' base-type='float'/>"
@@ -455,7 +555,15 @@
     {
       "id": "weighted-minimum",
       "title": "weight-identifier applied to the minima",
-      "specRef": "info§7.28#Derived_OutcomeMinMax",
+      "specRef": [
+        "info§7.28#Derived_OutcomeMinMax",
+        "info§7.28.1#DerivedCharacteristic_OutcomeMinMax.Attr_section-identifier",
+        "info§7.28.2#DerivedCharacteristic_OutcomeMinMax.Attr_include-category",
+        "info§7.28.3#DerivedCharacteristic_OutcomeMinMax.Attr_exclude-category",
+        "info§7.28.4#DerivedCharacteristic_OutcomeMinMax.Attr_outcome-identifier",
+        "info§7.28.5#DerivedCharacteristic_OutcomeMinMax.Attr_weight-identifier",
+        "info§4.5.8#RootCharacteristic_OutcomeDeclaration.Attr_normal-minimum"
+      ],
       "note": "info§7.28.5: weight-identifier is 'as per the weight-identifier characteristic of qti-test-variables' (info§7.39.5: the defined weight is applied to each variable; the result has base-type float). It is not stated whether the weight multiplies the declared normal-minimum.",
       "ambiguity": {
         "question": "Does weight-identifier on qti-outcome-minimum multiply each item's declared normal-minimum by that item's weight (1*2 + 2*3 = 8), or is the weight ignored because the minimum is a declaration attribute and not a variable value (3)? Section 7.28.5 only says 'as per qti-test-variables'.",

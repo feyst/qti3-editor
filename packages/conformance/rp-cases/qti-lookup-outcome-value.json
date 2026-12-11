@@ -9,7 +9,10 @@
       "specRef": [
         "info§5.87#Data_LookupOutcomeValue",
         "info§5.90#Data_MatchTable",
-        "info§7.23.1#DerivedCharacteristic_MatchTableEntry.Attr_source-value"
+        "info§7.23.1#DerivedCharacteristic_MatchTableEntry.Attr_source-value",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier",
+        "info§7.23#Derived_MatchTableEntry",
+        "info§7.23.2#DerivedCharacteristic_MatchTableEntry.Attr_target-value"
       ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§5.90: a qti-match-table transforms a source integer by finding the first entry with an exact match.",
       "responseDeclarations": [
@@ -37,7 +40,13 @@
     {
       "id": "match-exact-later-entry",
       "title": "source equals a later entry",
-      "specRef": ["info§5.87#Data_LookupOutcomeValue", "info§5.90#Data_MatchTable"],
+      "specRef": [
+        "info§5.87#Data_LookupOutcomeValue",
+        "info§5.90#Data_MatchTable",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier",
+        "info§7.23#Derived_MatchTableEntry",
+        "info§7.23.2#DerivedCharacteristic_MatchTableEntry.Attr_target-value"
+      ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§5.90: first entry with an exact match to the source.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
@@ -64,7 +73,13 @@
     {
       "id": "match-negative-source",
       "title": "a negative integer source matches an entry with a negative source-value",
-      "specRef": ["info§5.87#Data_LookupOutcomeValue", "info§5.90#Data_MatchTable"],
+      "specRef": [
+        "info§5.87#Data_LookupOutcomeValue",
+        "info§5.90#Data_MatchTable",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier",
+        "info§7.23#Derived_MatchTableEntry",
+        "info§7.23.2#DerivedCharacteristic_MatchTableEntry.Attr_target-value"
+      ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§5.90: exact match on the integer source.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
@@ -94,7 +109,10 @@
       "specRef": [
         "info§5.87#Data_LookupOutcomeValue",
         "info§5.90#Data_MatchTable",
-        "info§5.90.1#DataCharacteristic_MatchTable.Attr_default-value"
+        "info§5.90.1#DataCharacteristic_MatchTable.Attr_default-value",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier",
+        "info§7.23#Derived_MatchTableEntry",
+        "info§7.23.2#DerivedCharacteristic_MatchTableEntry.Attr_target-value"
       ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§5.90.1: default-value is the outcome value used when no matching table entry is found.",
       "responseDeclarations": [
@@ -125,7 +143,10 @@
       "specRef": [
         "info§5.87#Data_LookupOutcomeValue",
         "info§5.90#Data_MatchTable",
-        "info§5.90.1#DataCharacteristic_MatchTable.Attr_default-value"
+        "info§5.90.1#DataCharacteristic_MatchTable.Attr_default-value",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier",
+        "info§7.23#Derived_MatchTableEntry",
+        "info§7.23.2#DerivedCharacteristic_MatchTableEntry.Attr_target-value"
       ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§5.90.1: if default-value is omitted, the NULL value is used.",
       "responseDeclarations": [
@@ -149,7 +170,13 @@
     {
       "id": "match-is-exact-not-nearest",
       "title": "a source between two entries is not matched by proximity",
-      "specRef": ["info§5.87#Data_LookupOutcomeValue", "info§5.90#Data_MatchTable"],
+      "specRef": [
+        "info§5.87#Data_LookupOutcomeValue",
+        "info§5.90#Data_MatchTable",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier",
+        "info§7.23#Derived_MatchTableEntry",
+        "info§7.23.2#DerivedCharacteristic_MatchTableEntry.Attr_target-value"
+      ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§5.90: only an exact match counts.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
@@ -176,7 +203,13 @@
     {
       "id": "match-first-of-duplicate-sources-wins",
       "title": "two entries with the same source-value: the first one listed is used",
-      "specRef": ["info§5.87#Data_LookupOutcomeValue", "info§5.90#Data_MatchTable"],
+      "specRef": [
+        "info§5.87#Data_LookupOutcomeValue",
+        "info§5.90#Data_MatchTable",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier",
+        "info§7.23#Derived_MatchTableEntry",
+        "info§7.23.2#DerivedCharacteristic_MatchTableEntry.Attr_target-value"
+      ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§5.90: finds the first qti-match-table-entry with an exact match.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
@@ -203,7 +236,13 @@
     {
       "id": "match-source-from-expression",
       "title": "the source can be any integer expression, not only a variable",
-      "specRef": ["info§5.87#Data_LookupOutcomeValue", "info§5.90#Data_MatchTable"],
+      "specRef": [
+        "info§5.87#Data_LookupOutcomeValue",
+        "info§5.90#Data_MatchTable",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier",
+        "info§7.23#Derived_MatchTableEntry",
+        "info§7.23.2#DerivedCharacteristic_MatchTableEntry.Attr_target-value"
+      ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§5.87.2: single expression with effective base-type integer, float or duration (integer when the table is a match table).",
       "responseDeclarations": [
         "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
@@ -224,7 +263,13 @@
     {
       "id": "match-null-source",
       "title": "NULL source expression for a match table",
-      "specRef": ["info§5.87#Data_LookupOutcomeValue", "info§5.90#Data_MatchTable"],
+      "specRef": [
+        "info§5.87#Data_LookupOutcomeValue",
+        "info§5.90#Data_MatchTable",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier",
+        "info§7.23#Derived_MatchTableEntry",
+        "info§7.23.2#DerivedCharacteristic_MatchTableEntry.Attr_target-value"
+      ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§5.87.2 requires a single integer expression, but the text says nothing about a NULL source.",
       "ambiguity": {
         "question": "What does lookupOutcomeValue do when the source expression is NULL (here: response N not given)? Candidates: (a) the outcome is set to NULL, (b) the table's default-value is used (OUT = 'uri'), (c) the rule is skipped and the outcome keeps its previous value (initial NULL for a string outcome).",
@@ -253,7 +298,8 @@
       "specRef": [
         "info§5.87#Data_LookupOutcomeValue",
         "info§5.78#Data_InterpolationTable",
-        "info§7.18.1#DerivedCharacteristic_InterpolationTableEntry.Attr_source-value"
+        "info§7.18.1#DerivedCharacteristic_InterpolationTableEntry.Attr_source-value",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier"
       ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§5.78: finds the first entry with a source-value less than or equal to the source.",
       "responseDeclarations": [
@@ -284,7 +330,8 @@
       "specRef": [
         "info§5.87#Data_LookupOutcomeValue",
         "info§5.78#Data_InterpolationTable",
-        "info§7.18.2#DerivedCharacteristic_InterpolationTableEntry.Attr_include-boundary"
+        "info§7.18.2#DerivedCharacteristic_InterpolationTableEntry.Attr_include-boundary",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier"
       ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§7.18.2: if include-boundary is true, the default, an exact match of source-value matches the entry.",
       "responseDeclarations": [
@@ -315,7 +362,8 @@
       "specRef": [
         "info§5.87#Data_LookupOutcomeValue",
         "info§5.78#Data_InterpolationTable",
-        "info§7.18.2#DerivedCharacteristic_InterpolationTableEntry.Attr_include-boundary"
+        "info§7.18.2#DerivedCharacteristic_InterpolationTableEntry.Attr_include-boundary",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier"
       ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§7.18.2.",
       "responseDeclarations": [
@@ -346,7 +394,8 @@
       "specRef": [
         "info§5.87#Data_LookupOutcomeValue",
         "info§5.78#Data_InterpolationTable",
-        "info§7.18.2#DerivedCharacteristic_InterpolationTableEntry.Attr_include-boundary"
+        "info§7.18.2#DerivedCharacteristic_InterpolationTableEntry.Attr_include-boundary",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier"
       ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§7.18.2: include-boundary determines if an exact match of source-value matches this entry; with false the source must be strictly greater.",
       "responseDeclarations": [
@@ -377,7 +426,8 @@
       "specRef": [
         "info§5.87#Data_LookupOutcomeValue",
         "info§5.78#Data_InterpolationTable",
-        "info§7.18.2#DerivedCharacteristic_InterpolationTableEntry.Attr_include-boundary"
+        "info§7.18.2#DerivedCharacteristic_InterpolationTableEntry.Attr_include-boundary",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier"
       ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§7.18.2 / info§5.78: less than or equal subject to include-boundary, so strictly greater matches.",
       "responseDeclarations": [
@@ -408,7 +458,8 @@
       "specRef": [
         "info§5.87#Data_LookupOutcomeValue",
         "info§5.78#Data_InterpolationTable",
-        "info§7.18.2#DerivedCharacteristic_InterpolationTableEntry.Attr_include-boundary"
+        "info§7.18.2#DerivedCharacteristic_InterpolationTableEntry.Attr_include-boundary",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier"
       ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§7.18.2.",
       "responseDeclarations": [
@@ -436,7 +487,11 @@
     {
       "id": "interp-above-highest-entry",
       "title": "source above the highest source-value uses the highest entry",
-      "specRef": ["info§5.87#Data_LookupOutcomeValue", "info§5.78#Data_InterpolationTable"],
+      "specRef": [
+        "info§5.87#Data_LookupOutcomeValue",
+        "info§5.78#Data_InterpolationTable",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier"
+      ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§5.78: the first entry with source-value <= source is used; there is no upper limit.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>"
@@ -466,7 +521,8 @@
       "specRef": [
         "info§5.87#Data_LookupOutcomeValue",
         "info§5.78#Data_InterpolationTable",
-        "info§5.78.1#DataCharacteristic_InterpolationTable.Attr_default-value"
+        "info§5.78.1#DataCharacteristic_InterpolationTable.Attr_default-value",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier"
       ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§5.78.1: default-value is used when no matching table entry is found.",
       "responseDeclarations": [
@@ -497,7 +553,8 @@
       "specRef": [
         "info§5.87#Data_LookupOutcomeValue",
         "info§5.78#Data_InterpolationTable",
-        "info§5.78.1#DataCharacteristic_InterpolationTable.Attr_default-value"
+        "info§5.78.1#DataCharacteristic_InterpolationTable.Attr_default-value",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier"
       ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§5.78.1: if default-value is omitted, the NULL value is used.",
       "responseDeclarations": [
@@ -525,7 +582,8 @@
         "info§5.87#Data_LookupOutcomeValue",
         "info§5.78#Data_InterpolationTable",
         "info§5.78.1#DataCharacteristic_InterpolationTable.Attr_default-value",
-        "info§7.18.2#DerivedCharacteristic_InterpolationTableEntry.Attr_include-boundary"
+        "info§7.18.2#DerivedCharacteristic_InterpolationTableEntry.Attr_include-boundary",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier"
       ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§7.18.2 and info§5.78.1.",
       "responseDeclarations": [
@@ -553,7 +611,11 @@
     {
       "id": "interp-integer-source",
       "title": "an integer source expression is accepted for an interpolation table",
-      "specRef": ["info§5.87#Data_LookupOutcomeValue", "info§5.78#Data_InterpolationTable"],
+      "specRef": [
+        "info§5.87#Data_LookupOutcomeValue",
+        "info§5.78#Data_InterpolationTable",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier"
+      ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§5.78: transforms a source float (or integer); info§5.87.2: base-type integer, float or duration.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='N' cardinality='single' base-type='integer'/>"
@@ -580,7 +642,11 @@
     {
       "id": "interp-first-listed-entry-wins-not-sorted",
       "title": "entries listed in ascending order: the first listed entry with source-value <= source is used",
-      "specRef": ["info§5.87#Data_LookupOutcomeValue", "info§5.78#Data_InterpolationTable"],
+      "specRef": [
+        "info§5.87#Data_LookupOutcomeValue",
+        "info§5.78#Data_InterpolationTable",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier"
+      ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§5.78: finding the *first* interpolation table entry with a source-value less than or equal to the source value (listing order, no sorting is mentioned).",
       "responseDeclarations": [
         "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>"
@@ -610,7 +676,8 @@
       "specRef": [
         "info§5.87#Data_LookupOutcomeValue",
         "info§5.78#Data_InterpolationTable",
-        "info§7.18.1#DerivedCharacteristic_InterpolationTableEntry.Attr_source-value"
+        "info§7.18.1#DerivedCharacteristic_InterpolationTableEntry.Attr_source-value",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier"
       ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§5.78 / info§7.18.1: source-value is a double.",
       "responseDeclarations": [
@@ -638,7 +705,11 @@
     {
       "id": "interp-target-integer-outcome",
       "title": "target-value is converted to the base-type of the integer outcome",
-      "specRef": ["info§5.87#Data_LookupOutcomeValue", "info§5.78#Data_InterpolationTable"],
+      "specRef": [
+        "info§5.87#Data_LookupOutcomeValue",
+        "info§5.78#Data_InterpolationTable",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier"
+      ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§5.87: the looked-up target is the value of the outcome; target-value (info§7.18.3) is a string here read as the outcome base-type.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>"
@@ -665,7 +736,11 @@
     {
       "id": "interp-target-string-outcome",
       "title": "target-value used as a string outcome (grade label)",
-      "specRef": ["info§5.87#Data_LookupOutcomeValue", "info§5.78#Data_InterpolationTable"],
+      "specRef": [
+        "info§5.87#Data_LookupOutcomeValue",
+        "info§5.78#Data_InterpolationTable",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier"
+      ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§5.78: e.g. map a raw score onto an identifier representing a grade.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='X' cardinality='single' base-type='float'/>"
@@ -692,7 +767,11 @@
     {
       "id": "interp-null-source",
       "title": "NULL source expression for an interpolation table",
-      "specRef": ["info§5.87#Data_LookupOutcomeValue", "info§5.78#Data_InterpolationTable"],
+      "specRef": [
+        "info§5.87#Data_LookupOutcomeValue",
+        "info§5.78#Data_InterpolationTable",
+        "info§5.87.1#DataCharacteristic_LookupOutcomeValue.Attr_identifier"
+      ],
       "note": "info§5.87: the rule sets the outcome to the value obtained by looking up the expression's value in the lookup table of the outcome's declaration. info§5.87.2 requires a single numeric expression; the text says nothing about a NULL source.",
       "ambiguity": {
         "question": "What does lookupOutcomeValue do when the source expression is NULL (here: response X not given)? Candidates: (a) the outcome is set to NULL, (b) the table's default-value is used (OUT = -1.0), (c) the rule is skipped and the outcome keeps its previous value (initial 0.0 for a float outcome).",

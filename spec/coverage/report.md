@@ -9,19 +9,19 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 38.1% (2934/7705)**.
+Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 39.6% (3052/7705)**.
 
 ## Elements and attributes
 
 | Category | Elements UI | Elements tests | Attributes UI | Attributes tests |
 |---|---:|---:|---:|---:|
-| Item (declaraties, item body, stylesheets) | 100.0% (15/15) | 100.0% (17/17) | 75.0% (42/56) | 78.0% (46/59) |
-| Interacties en hun kind-elementen | 92.7% (38/41) | 100.0% (41/41) | 96.2% (1968/2045) | 31.4% (643/2050) |
-| Response processing en expressietaal | 100.0% (73/73) | 100.0% (73/73) | 97.2% (70/72) | 69.4% (50/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 65.0% (52/80) | 98.8% (79/80) | 96.8% (4218/4357) | 33.8% (1476/4363) |
+| Item (declaraties, item body, stylesheets) | 100.0% (15/15) | 100.0% (17/17) | 75.0% (42/56) | 100.0% (59/59) |
+| Interacties en hun kind-elementen | 92.7% (38/41) | 100.0% (41/41) | 96.2% (1968/2045) | 32.6% (668/2050) |
+| Response processing en expressietaal | 100.0% (73/73) | 100.0% (73/73) | 97.2% (70/72) | 100.0% (72/72) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 65.0% (52/80) | 98.8% (79/80) | 96.8% (4218/4357) | 34.0% (1482/4363) |
 | Feedback (modal, block, inline, test) | 50.0% (4/8) | 87.5% (7/8) | 93.8% (182/194) | 36.6% (71/194) |
-| Templates (declaraties, processing, template-content) | 27.8% (5/18) | 77.8% (14/18) | 91.7% (232/253) | 36.8% (93/253) |
-| Toets (test, test part, sections, outcome processing) | 92.6% (25/27) | 100.0% (27/27) | 88.9% (104/117) | 38.7% (46/119) |
+| Templates (declaraties, processing, template-content) | 27.8% (5/18) | 100.0% (18/18) | 91.7% (232/253) | 41.5% (105/253) |
+| Toets (test, test part, sections, outcome processing) | 92.6% (25/27) | 100.0% (27/27) | 88.9% (104/117) | 68.9% (82/119) |
 | Stimulus | 0.0% (0/3) | 100.0% (3/3) | 82.1% (55/67) | 28.4% (19/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 71.4% (30/42) | 71.4% (30/42) | 85.7% (18/21) | 85.7% (18/21) |
 | Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 22.7% (20/88) | 89.7% (105/117) | 7.4% (6/81) | 93.8% (76/81) |
@@ -30,14 +30,14 @@ Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 38.1% (2934/
 
 | Category | UI | Tests |
 |---|---:|---:|
-| Item (declaraties, item body, stylesheets) | 75.0% (42/56) | 78.0% (46/59) |
-| Interacties en hun kind-elementen | 6.8% (139/2045) | 6.9% (141/2050) |
-| Response processing en expressietaal | 97.2% (70/72) | 69.4% (50/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.8% (33/4357) | 6.2% (269/4363) |
-| Feedback (modal, block, inline, test) | 5.7% (11/194) | 13.4% (26/194) |
-| Templates (declaraties, processing, template-content) | 1.6% (4/253) | 13.0% (33/253) |
-| Toets (test, test part, sections, outcome processing) | 40.2% (47/117) | 26.1% (31/119) |
-| Stimulus | 0.0% (0/67) | 1.5% (1/67) |
+| Item (declaraties, item body, stylesheets) | 75.0% (42/56) | 100.0% (59/59) |
+| Interacties en hun kind-elementen | 6.8% (139/2045) | 8.5% (174/2050) |
+| Response processing en expressietaal | 97.2% (70/72) | 100.0% (72/72) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.8% (33/4357) | 7.9% (344/4363) |
+| Feedback (modal, block, inline, test) | 5.7% (11/194) | 14.9% (29/194) |
+| Templates (declaraties, processing, template-content) | 1.6% (4/253) | 19.4% (49/253) |
+| Toets (test, test part, sections, outcome processing) | 40.2% (47/117) | 57.1% (68/119) |
+| Stimulus | 0.0% (0/67) | 3.0% (2/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 85.7% (18/21) | 85.7% (18/21) |
 | Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 7.4% (6/81) | 93.8% (76/81) |
 
@@ -58,9 +58,9 @@ Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 38.1% (2934/
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2137; linked to at least one matrix row: 1837.
+- Tests that name a spec reference: 2166; linked to at least one matrix row: 1874.
 - References to a section without a matrix row, in tests that link to no row at all: 97.
-- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 52.
+- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 50.
 - References that match no matrix row (typo or stale anchor): 7.
   - `cp-3.0.1:lom:contribute[ContributeLifeCycle.Type  (packages/qti-model/test/package-matrix-rows.test.ts#| cp-3.0.1:lom:role[RoleLifeCycle.Type] | cp-3.0.1:lom:entity | cp-3.0.1:lom:date | cp-3.0.1:lom:dateTime] md§2.7.2: version, status and a contribution with role, entity and date round trip)`
   - `cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type  (packages/qti-model/test/package-matrix-rows.test.ts#| cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language)`

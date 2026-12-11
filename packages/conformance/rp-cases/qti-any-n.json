@@ -13,7 +13,12 @@
       "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-any-n min='3' max='4'><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>false</qti-base-value><qti-null/></qti-any-n></qti-set-outcome-value></qti-response-processing>",
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": [
+        "info§5.4#Data_AnyN",
+        "info§5.4.1#DataCharacteristic_AnyN.Attr_min",
+        "info§5.4.2#DataCharacteristic_AnyN.Attr_max"
+      ]
     },
     {
       "id": "spec-example-false",
@@ -29,7 +34,12 @@
           "baseType": "boolean",
           "value": false
         }
-      }
+      },
+      "specRef": [
+        "info§5.4#Data_AnyN",
+        "info§5.4.1#DataCharacteristic_AnyN.Attr_min",
+        "info§5.4.2#DataCharacteristic_AnyN.Attr_max"
+      ]
     },
     {
       "id": "spec-example-true",
@@ -45,7 +55,12 @@
           "baseType": "boolean",
           "value": true
         }
-      }
+      },
+      "specRef": [
+        "info§5.4#Data_AnyN",
+        "info§5.4.1#DataCharacteristic_AnyN.Attr_min",
+        "info§5.4.2#DataCharacteristic_AnyN.Attr_max"
+      ]
     },
     {
       "id": "exactly-one-true",
@@ -61,7 +76,12 @@
           "baseType": "boolean",
           "value": true
         }
-      }
+      },
+      "specRef": [
+        "info§5.4#Data_AnyN",
+        "info§5.4.1#DataCharacteristic_AnyN.Attr_min",
+        "info§5.4.2#DataCharacteristic_AnyN.Attr_max"
+      ]
     },
     {
       "id": "too-many-true",
@@ -77,7 +97,12 @@
           "baseType": "boolean",
           "value": false
         }
-      }
+      },
+      "specRef": [
+        "info§5.4#Data_AnyN",
+        "info§5.4.1#DataCharacteristic_AnyN.Attr_min",
+        "info§5.4.2#DataCharacteristic_AnyN.Attr_max"
+      ]
     },
     {
       "id": "too-many-false",
@@ -93,7 +118,12 @@
           "baseType": "boolean",
           "value": false
         }
-      }
+      },
+      "specRef": [
+        "info§5.4#Data_AnyN",
+        "info§5.4.1#DataCharacteristic_AnyN.Attr_min",
+        "info§5.4.2#DataCharacteristic_AnyN.Attr_max"
+      ]
     },
     {
       "id": "at-least-two-of-three",
@@ -109,7 +139,12 @@
           "baseType": "boolean",
           "value": true
         }
-      }
+      },
+      "specRef": [
+        "info§5.4#Data_AnyN",
+        "info§5.4.1#DataCharacteristic_AnyN.Attr_min",
+        "info§5.4.2#DataCharacteristic_AnyN.Attr_max"
+      ]
     },
     {
       "id": "min-zero-all-false",
@@ -125,7 +160,12 @@
           "baseType": "boolean",
           "value": true
         }
-      }
+      },
+      "specRef": [
+        "info§5.4#Data_AnyN",
+        "info§5.4.1#DataCharacteristic_AnyN.Attr_min",
+        "info§5.4.2#DataCharacteristic_AnyN.Attr_max"
+      ]
     },
     {
       "id": "single-operand",
@@ -141,7 +181,12 @@
           "baseType": "boolean",
           "value": true
         }
-      }
+      },
+      "specRef": [
+        "info§5.4#Data_AnyN",
+        "info§5.4.1#DataCharacteristic_AnyN.Attr_min",
+        "info§5.4.2#DataCharacteristic_AnyN.Attr_max"
+      ]
     },
     {
       "id": "null-decides-false",
@@ -157,7 +202,12 @@
           "baseType": "boolean",
           "value": false
         }
-      }
+      },
+      "specRef": [
+        "info§5.4#Data_AnyN",
+        "info§5.4.1#DataCharacteristic_AnyN.Attr_min",
+        "info§5.4.2#DataCharacteristic_AnyN.Attr_max"
+      ]
     },
     {
       "id": "all-null",
@@ -169,7 +219,12 @@
       "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-any-n min='1' max='1'><qti-null/><qti-null/></qti-any-n></qti-set-outcome-value></qti-response-processing>",
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": [
+        "info§5.4#Data_AnyN",
+        "info§5.4.1#DataCharacteristic_AnyN.Attr_min",
+        "info§5.4.2#DataCharacteristic_AnyN.Attr_max"
+      ]
     },
     {
       "id": "null-indeterminate-ambiguous",
@@ -186,7 +241,12 @@
       "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-any-n min='1' max='1'><qti-base-value base-type='boolean'>true</qti-base-value><qti-null/></qti-any-n></qti-set-outcome-value></qti-response-processing>",
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": [
+        "info§5.4#Data_AnyN",
+        "info§5.4.1#DataCharacteristic_AnyN.Attr_min",
+        "info§5.4.2#DataCharacteristic_AnyN.Attr_max"
+      ]
     },
     {
       "id": "responses",
@@ -219,7 +279,12 @@
           "baseType": "boolean",
           "value": true
         }
-      }
+      },
+      "specRef": [
+        "info§5.4#Data_AnyN",
+        "info§5.4.1#DataCharacteristic_AnyN.Attr_min",
+        "info§5.4.2#DataCharacteristic_AnyN.Attr_max"
+      ]
     }
   ]
 }

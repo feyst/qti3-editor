@@ -1239,6 +1239,7 @@ const entries: Array<[string, Operator]> = [
       specRef: 'info§2.11.3.2',
       run({ el, ctx }) {
         report(ctx, 'rp.custom-operator-unsupported', {
+          class: el.attributes['class'] ?? '',
           definition: el.attributes['definition'] ?? '',
         });
         return null;

@@ -27,7 +27,8 @@
           "baseType": "identifier",
           "value": "A"
         }
-      }
+      },
+      "specRef": ["info§5.72#Data_Index", "info§5.72.1#DataCharacteristic_Index.Attr_n"]
     },
     {
       "id": "second",
@@ -53,7 +54,8 @@
           "baseType": "identifier",
           "value": "B"
         }
-      }
+      },
+      "specRef": ["info§5.72#Data_Index", "info§5.72.1#DataCharacteristic_Index.Attr_n"]
     },
     {
       "id": "last",
@@ -79,7 +81,8 @@
           "baseType": "identifier",
           "value": "C"
         }
-      }
+      },
+      "specRef": ["info§5.72#Data_Index", "info§5.72.1#DataCharacteristic_Index.Attr_n"]
     },
     {
       "id": "exceeds",
@@ -101,7 +104,8 @@
       },
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": ["info§5.72#Data_Index", "info§5.72.1#DataCharacteristic_Index.Attr_n"]
     },
     {
       "id": "far-exceeds",
@@ -123,7 +127,8 @@
       },
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": ["info§5.72#Data_Index", "info§5.72.1#DataCharacteristic_Index.Attr_n"]
     },
     {
       "id": "single-value-first",
@@ -149,7 +154,8 @@
           "baseType": "identifier",
           "value": "A"
         }
-      }
+      },
+      "specRef": ["info§5.72#Data_Index", "info§5.72.1#DataCharacteristic_Index.Attr_n"]
     },
     {
       "id": "single-value-second",
@@ -171,7 +177,8 @@
       },
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": ["info§5.72#Data_Index", "info§5.72.1#DataCharacteristic_Index.Attr_n"]
     },
     {
       "id": "null-container",
@@ -187,7 +194,8 @@
       "responses": {},
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": ["info§5.72#Data_Index", "info§5.72.1#DataCharacteristic_Index.Attr_n"]
     },
     {
       "id": "empty-container",
@@ -209,7 +217,8 @@
       },
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": ["info§5.72#Data_Index", "info§5.72.1#DataCharacteristic_Index.Attr_n"]
     },
     {
       "id": "integer-base-type",
@@ -235,7 +244,8 @@
           "baseType": "integer",
           "value": 20
         }
-      }
+      },
+      "specRef": ["info§5.72#Data_Index", "info§5.72.1#DataCharacteristic_Index.Attr_n"]
     },
     {
       "id": "string-base-type",
@@ -261,7 +271,8 @@
           "baseType": "string",
           "value": "x"
         }
-      }
+      },
+      "specRef": ["info§5.72#Data_Index", "info§5.72.1#DataCharacteristic_Index.Attr_n"]
     },
     {
       "id": "duplicates",
@@ -287,7 +298,8 @@
           "baseType": "identifier",
           "value": "A"
         }
-      }
+      },
+      "specRef": ["info§5.72#Data_Index", "info§5.72.1#DataCharacteristic_Index.Attr_n"]
     },
     {
       "id": "point-base-type",
@@ -316,7 +328,8 @@
           "baseType": "point",
           "value": [3, 4]
         }
-      }
+      },
+      "specRef": ["info§5.72#Data_Index", "info§5.72.1#DataCharacteristic_Index.Attr_n"]
     },
     {
       "id": "zero-ambiguous",
@@ -343,7 +356,8 @@
       },
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": ["info§5.72#Data_Index", "info§5.72.1#DataCharacteristic_Index.Attr_n"]
     },
     {
       "id": "n-identifier-runtime",
@@ -379,7 +393,8 @@
           "baseType": "identifier",
           "value": "B"
         }
-      }
+      },
+      "specRef": ["info§5.72#Data_Index", "info§5.72.1#DataCharacteristic_Index.Attr_n"]
     },
     {
       "id": "n-identifier-default",
@@ -408,7 +423,8 @@
           "baseType": "identifier",
           "value": "C"
         }
-      }
+      },
+      "specRef": ["info§5.72#Data_Index", "info§5.72.1#DataCharacteristic_Index.Attr_n"]
     },
     {
       "id": "n-identifier-exceeds",
@@ -440,7 +456,8 @@
       },
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": ["info§5.72#Data_Index", "info§5.72.1#DataCharacteristic_Index.Attr_n"]
     },
     {
       "id": "over-qti-ordered",
@@ -457,7 +474,8 @@
           "baseType": "identifier",
           "value": "C"
         }
-      }
+      },
+      "specRef": ["info§5.72#Data_Index", "info§5.72.1#DataCharacteristic_Index.Attr_n"]
     },
     {
       "id": "over-qti-null",
@@ -470,7 +488,8 @@
       "responses": {},
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": ["info§5.72#Data_Index", "info§5.72.1#DataCharacteristic_Index.Attr_n"]
     }
   ]
 }

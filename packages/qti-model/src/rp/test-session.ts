@@ -40,9 +40,13 @@
  *    default (`rp.skipping-not-allowed`, no attempt is made, the item can still be answered) and
  *    stops `next` on an item that was not submitted. An item without response variables cannot be
  *    skipped, so nothing blocks it (the spec says "by definition ... cannot be skipped"; read as:
- *    the rule does not apply). `show-feedback`, `allow-review`,
- *    `show-solution`, `allow-comment` and `validate-responses` are reported in the position for the
- *    player and not enforced here.
+ *    the rule does not apply). `validate-responses="true"` (info§7.19.7, individual parts only)
+ *    refuses a `submit` whose responses break a constraint of their interaction
+ *    (`checkResponses`, blocking violations): `rp.responses-invalid` followed by the
+ *    `response.*` violations, no attempt is made, the item can be answered again.
+ *    `show-feedback`, `allow-review`, `show-solution` and `allow-comment` are reported in the
+ *    position for the player and not enforced here (the review and solution states and the
+ *    comment box belong to the player).
  * 6. Time limits (info§2.8.5, info§7.40, impl§4.3). They are always data (`position.timeLimits`).
  *    With a clock (`options.now`, seconds) the session also keeps time and enforces them; without
  *    one nothing changes. The model never reads a system clock itself (no `Date.now`,
@@ -91,6 +95,7 @@ import type { XmlElement } from '../xml/nodes';
 import { evaluate } from './operators';
 import { createItemSession, type AttemptResult, type ItemAttemptSession } from './item-session';
 import { resolveIncludes } from '../xinclude';
+import { checkResponses } from './response-validity';
 import { qtiContextValue } from './context-variables';
 import { createContext, evaluateRuleCondition, runOutcomeProcessing } from './processing';
 import { createTestEnvironment, type ItemSession as EnvironmentItem } from './test-environment';
@@ -1438,6 +1443,30 @@ export function createTestSession(
           messages: [{ code: 'rp.skipping-not-allowed', params: { item: cur.id } }],
           canRetry: true,
         };
+      }
+      if (!isSimultaneous(cur) && controlOf(cur).validateResponses) {
+        // info§7.19.7: with validate-responses true an invalid response cannot be submitted.
+        const violations = checkResponses(
+          options.items[cur.href ?? ''] as XmlElement,
+          responses,
+          fragments
+            ? { fragments, ...(cur.href === undefined ? {} : { fragmentBase: cur.href }) }
+            : {},
+        ).filter((v) => v.blocking);
+        if (violations.length > 0) {
+          return {
+            attempt: null,
+            outcomes: testOutcomes,
+            messages: [
+              {
+                code: 'rp.responses-invalid',
+                params: { item: cur.id, count: violations.length },
+              },
+              ...violations.map((v) => ({ code: v.code, params: v.params })),
+            ],
+            canRetry: true,
+          };
+        }
       }
       if (isSimultaneous(cur)) {
         run.pending = responses;

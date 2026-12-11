@@ -21,7 +21,12 @@
           "baseType": "identifier",
           "value": "A"
         }
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "response-integer",
@@ -41,7 +46,12 @@
           "baseType": "integer",
           "value": 7
         }
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "response-multiple",
@@ -61,7 +71,12 @@
           "baseType": "identifier",
           "value": ["A", "B"]
         }
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "response-ordered",
@@ -81,7 +96,12 @@
           "baseType": "identifier",
           "value": ["C", "A"]
         }
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "response-record",
@@ -107,7 +127,12 @@
             }
           }
         }
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "response-none-single",
@@ -123,7 +148,12 @@
       "responses": {},
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "response-none-multiple",
@@ -139,7 +169,12 @@
       "responses": {},
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "response-none-ordered",
@@ -155,7 +190,12 @@
       "responses": {},
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "response-none-record",
@@ -167,7 +207,12 @@
       "responses": {},
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "outcome-single",
@@ -185,7 +230,12 @@
           "baseType": "integer",
           "value": 0
         }
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "outcome-float",
@@ -203,7 +253,12 @@
           "baseType": "float",
           "value": 0.5
         }
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "outcome-multiple",
@@ -221,7 +276,12 @@
           "baseType": "identifier",
           "value": ["A", "B"]
         }
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "outcome-ordered",
@@ -239,7 +299,12 @@
           "baseType": "identifier",
           "value": ["B", "A"]
         }
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "outcome-record",
@@ -265,7 +330,12 @@
             }
           }
         }
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "outcome-none-single",
@@ -279,7 +349,12 @@
       "responses": {},
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "outcome-none-multiple",
@@ -293,7 +368,12 @@
       "responses": {},
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "outcome-none-record",
@@ -307,7 +387,12 @@
       "responses": {},
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "template-single",
@@ -327,7 +412,12 @@
           "baseType": "integer",
           "value": 3
         }
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "ignores-candidate-response",
@@ -353,7 +443,12 @@
           "baseType": "identifier",
           "value": "DEF"
         }
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "ignores-current-outcome-value",
@@ -376,7 +471,12 @@
           "baseType": "integer",
           "value": 9
         }
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "correct-not-default",
@@ -392,7 +492,12 @@
       "responses": {},
       "expected": {
         "OUT": null
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "is-null-when-none",
@@ -412,7 +517,12 @@
           "baseType": "boolean",
           "value": true
         }
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     },
     {
       "id": "record-field",
@@ -432,7 +542,12 @@
           "baseType": "string",
           "value": "x"
         }
-      }
+      },
+      "specRef": [
+        "info\u00a77.12#Derived_Default",
+        "info\u00a74.5.2#RootCharacteristic_OutcomeDeclaration.Attr_cardinality",
+        "info\u00a75.115.2#DataCharacteristic_ResponseDeclaration.Attr_cardinality"
+      ]
     }
   ]
 }
