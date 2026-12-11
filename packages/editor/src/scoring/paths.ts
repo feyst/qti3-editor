@@ -17,6 +17,8 @@ const RULE_ELEMENT: Record<Exclude<Rule['t'], 'include'>, string> = {
   lookup: 'qti-lookup-outcome-value',
   exit: 'qti-exit-response',
   frag: 'qti-response-processing-fragment',
+  // Template processing has no trace paths; the name is here for the type only.
+  constraint: 'qti-template-constraint',
 };
 
 export interface PathEntry {

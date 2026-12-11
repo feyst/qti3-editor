@@ -7,13 +7,16 @@ import { VariablesTab } from './VariablesTab';
 import { s, useScoring } from './useScoring';
 import type { ScoringTab } from './state';
 import type { Doc } from '../store';
+import { editorT } from '../editorTexts';
+import { hasDraws } from '../template/drawsStore';
+import { TemplateRulesTab } from '../template/TemplateRulesTab';
 import './scoring.css';
 
 const LANGS = [
   ['en', 'English'],
   ['nl', 'Nederlands'],
 ] as const;
-const TABS: ScoringTab[] = ['points', 'variables', 'rules'];
+const BASE_TABS: ScoringTab[] = ['points', 'variables', 'rules'];
 
 const templateName = (uri: string): string => /([^/]+?)(?:\.xml)?$/.exec(uri.trim())?.[1] ?? uri;
 
@@ -25,6 +28,8 @@ export function ScoringView({ doc }: { doc: Doc }) {
   const [transition, setTransition] = useState<Transition | null>(null);
   const sc = useScoring(doc);
   const { ui, model } = sc;
+  // ---- 6 template ---- a question that varies has a fourth sheet: its template processing
+  const TABS: ScoringTab[] = hasDraws(sc.item) ? [...BASE_TABS, 'before'] : BASE_TABS;
 
   const now = useMemo(
     () => sc.run(ui.answers),
@@ -177,7 +182,7 @@ export function ScoringView({ doc }: { doc: Doc }) {
                 sc.patch({ tab });
               }}
             >
-              {s(`tab.${tab}`)}
+              {tab === 'before' ? editorT('template.rules.tab') : s(`tab.${tab}`)}
               {tab === 'rules' ? <span className="qe-sc-badge">{badge}</span> : null}
             </button>
           ))}
@@ -190,6 +195,7 @@ export function ScoringView({ doc }: { doc: Doc }) {
         >
           {ui.tab === 'points' ? <PointsTab sc={sc} /> : null}
           {ui.tab === 'variables' ? <VariablesTab sc={sc} /> : null}
+          {ui.tab === 'before' ? <TemplateRulesTab doc={doc} /> : null}
           {ui.tab === 'rules' ? <RulesTab sc={sc} columns={columns} problemRow={null} /> : null}
         </div>
         <p className="qe-sc-status" data-scoring-status>

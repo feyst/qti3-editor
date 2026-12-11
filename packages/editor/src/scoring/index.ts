@@ -89,6 +89,7 @@ export { RULE_OPS_TEXTS, RULE_OPS_TEXTS_NL } from './ruleOpsTexts';
 // --- declarations, rules, paths and running on the item model (outcomes, exprXml, rules, paths, run) ---
 export { exprFromXml, exprToXml } from './exprXml';
 export { branchOk, readRules, rpElement, ruleOk, rulesToXml, setResponseProcessing } from './rules';
+export type { RuleDialect } from './rules';
 export { exprPaths, rpBase, rulePaths, shownRules, templateRules } from './paths';
 export type { PathEntry } from './paths';
 export {

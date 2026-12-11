@@ -69,6 +69,8 @@ export type DialogRequest =
   // ---- 6 template (ADR 0045) ----
   /** Ctrl+F9: a `qti-printed-variable` at `from`; with `text`, the selected words become the variable. */
   | { kind: 'templateValue'; from: number; to: number; text: string }
+  /** A text shown only when a condition holds: a block after the cursor, or the selected words. */
+  | { kind: 'templateText'; mode: 'block' | 'inline'; from: number; to: number; text: string }
   // ---- 3c pci ----
   /** Flow content of a test: choose the outcome a printed variable shows, then run `insert.printedVariable`. */
   | { kind: 'flowPrinted'; outcomes: readonly string[] }

@@ -1,3 +1,4 @@
+import { shownTextOf } from '../template/showPlugin';
 import {
   serializeXml,
   type ItemDocument,
@@ -7,7 +8,7 @@ import {
 import { closeHistory } from '@tiptap/pm/history';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { NodeSelection, Selection } from '@tiptap/pm/state';
-import type { EditorView, NodeView, NodeViewConstructor } from '@tiptap/pm/view';
+import type { Decoration, EditorView, NodeView, NodeViewConstructor } from '@tiptap/pm/view';
 import { mathToAriaLabel } from '../page/formula';
 import { defaultConditionOf } from '../page/show';
 import { blockName } from './announce';
@@ -430,8 +431,10 @@ const printedName = (node: PMNode): string =>
   ((node.attrs['xml'] as XmlElement | null)?.attributes['identifier'] ?? '').trim();
 
 /** "Value of a": the accessible name of a `qti-printed-variable` on the page (ADR 0045). */
-function printedLabel(t: Translate, node: PMNode): string {
+function printedLabel(t: Translate, node: PMNode, shownText: string | null = null): string {
   const name = printedName(node);
+  if (name && shownText !== null)
+    return t('editor.page.object.printedVariableShown', { name, value: shownText });
   return name
     ? t('editor.page.object.printedVariableOf', { name })
     : t('editor.page.object.printedVariable');
@@ -440,26 +443,34 @@ function printedLabel(t: Translate, node: PMNode): string {
 function inlineAtomView(
   env: NodeViewEnv,
   type: string,
-  labelOf: (t: Translate, node: PMNode) => string,
-  renderInner: (node: PMNode, dom: HTMLElement) => void,
+  labelOf: (t: Translate, node: PMNode, shownText: string | null) => string,
+  renderInner: (node: PMNode, dom: HTMLElement, shownText: string | null) => void,
 ): NodeViewConstructor {
-  return (initial) => {
+  return (initial, _view, _getPos, decorations) => {
     const { t } = env;
     const dom = make('span', `qe-atom qe-${type.replace('_', '-')}`);
     dom.contentEditable = 'false';
     let shown: PMNode = initial;
-    const render = (node: PMNode) => {
-      setFrame(dom, type, 'img', t('editor.page.object.roledescription.atom'), labelOf(t, node));
+    // ---- 6 template ---- "Show draw n": the value a field has in that draw (showPlugin.ts)
+    const render = (node: PMNode, decos: readonly Decoration[]) => {
+      const shownText = shownTextOf(decos);
+      setFrame(
+        dom,
+        type,
+        'img',
+        t('editor.page.object.roledescription.atom'),
+        labelOf(t, node, shownText),
+      );
       dom.removeAttribute('data-needs-description');
-      renderInner(node, dom);
+      renderInner(node, dom, shownText);
     };
-    render(initial);
+    render(initial, decorations);
     const view: NodeView = {
       dom,
-      update(node) {
+      update(node, decos) {
         if (node.type !== shown.type) return false;
         shown = node;
-        render(node);
+        render(node, decos);
         return true;
       },
       stopEvent: stopControlEvents,
@@ -542,11 +553,12 @@ export function createNodeViews(env: NodeViewEnv): Record<string, NodeViewConstr
       inlineKindView(env),
     ),
     // ---- 6 template ---- the field «a» of ADR 0045: the name of the variable, not a fixed word
-    printed_variable: inlineAtomView(env, 'printed_variable', printedLabel, (node, dom) => {
+    printed_variable: inlineAtomView(env, 'printed_variable', printedLabel, (node, dom, value) => {
       const s = document.createElement('span');
       s.setAttribute('aria-hidden', 'true');
       const name = printedName(node);
-      s.textContent = name ? `«${name}»` : env.t('editor.page.object.printedVariable');
+      s.textContent =
+        value !== null ? value : name ? `«${name}»` : env.t('editor.page.object.printedVariable');
       dom.replaceChildren(s);
     }),
     math: inlineAtomView(env, 'math', formulaLabel, (node, dom) => {

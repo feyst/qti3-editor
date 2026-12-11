@@ -1,3 +1,4 @@
+import { templateOnlyProblem } from './templateOnly';
 import { descendants, rp, type ItemDocument, type XmlElement } from '@qti3-editor/qti-model';
 import { checkCondition } from '../scoring/check';
 import type { Expr, ExprProblem } from '../scoring/expr';
@@ -98,6 +99,8 @@ export function checkConditionText(root: XmlElement, text: string, tr?: Tr): Con
   checkCondition(expr, env, errs, tr);
   const error = errs.find((p) => p.sev !== 'warning');
   if (error) return { ok: false, message: error.msg };
+  const foreign = templateOnlyProblem(root, expr, tr);
+  if (foreign) return { ok: false, message: foreign };
   return { ok: true, expr, reads: sayExpr(expr, env, tr) };
 }
 
@@ -208,4 +211,87 @@ export function shownWith(
     v.cardinality !== 'record' &&
     (v.cardinality === 'single' ? v.value === id : v.value.includes(id));
   return element.attributes['show-hide'] === 'hide' ? !holds : holds;
+}
+
+/** The elements of an interaction that can be shown conditionally (info 5.132.4 and the like). */
+const CONDITIONAL = new Set([
+  'qti-simple-choice',
+  'qti-simple-associable-choice',
+  'qti-inline-choice',
+  'qti-gap-text',
+  'qti-gap-img',
+  'qti-gap',
+  'qti-hotspot-choice',
+  'qti-associable-hotspot',
+  'qti-hottext',
+]);
+
+export interface ConditionalChoice {
+  element: XmlElement;
+  /** How the author knows it: the letter of an answer, else its text or its name. */
+  label: string;
+}
+
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const plainText = (el: XmlElement): string =>
+  el.children
+    .map((c) => (c.kind === 'text' ? c.value : c.kind === 'element' ? plainText(c) : ''))
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** Every answer, gap or area of an interaction that takes `template-identifier`, in document order. */
+export function conditionalChoices(interaction: XmlElement): ConditionalChoice[] {
+  const out: ConditionalChoice[] = [];
+  let letter = 0;
+  const walk = (el: XmlElement): void => {
+    for (const c of elementsOf(el)) {
+      if (CONDITIONAL.has(c.name)) {
+        const text = plainText(c);
+        const short = text.length > 24 ? `${text.slice(0, 23)}…` : text;
+        out.push({
+          element: c,
+          label:
+            c.name === 'qti-simple-choice'
+              ? (LETTERS[letter] ?? String(letter + 1))
+              : short || (c.attributes['identifier'] ?? ''),
+        });
+        if (c.name === 'qti-simple-choice') letter += 1;
+      } else walk(c);
+    }
+  };
+  walk(interaction);
+  return out;
+}
+
+/** The interaction with one of its elements replaced, at any depth. */
+export function replaceInside(parent: XmlElement, from: XmlElement, to: XmlElement): XmlElement {
+  if (!parent.children.some((c) => c === from || (c.kind === 'element' && contains(c, from))))
+    return parent;
+  return {
+    ...parent,
+    children: parent.children.map((c) =>
+      c === from ? to : c.kind === 'element' ? replaceInside(c, from, to) : c,
+    ),
+  };
+}
+
+const contains = (el: XmlElement, target: XmlElement): boolean =>
+  el.children.some((c) => c === target || (c.kind === 'element' && contains(c, target)));
+
+/** An identifier no element or declaration of the item has yet: `text1`, `text2`, … */
+export function freeElementIdentifier(
+  root: XmlElement,
+  prefix: string,
+  also: readonly string[] = [],
+): string {
+  const taken = new Set<string>(also);
+  for (const e of [root, ...descendants(root)]) {
+    const id = e.attributes['identifier'];
+    if (id !== undefined) taken.add(id);
+  }
+  for (let n = 1; ; n += 1) {
+    const id = `${prefix}${String(n)}`;
+    if (!taken.has(id)) return id;
+  }
 }

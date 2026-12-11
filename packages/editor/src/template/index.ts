@@ -1,6 +1,9 @@
 // Template items (ADR 0045): variables, draws and "shown only when". Pure functions on the item tree.
+export { VariableStep, VisibilityStep, applyItemStep, isItemStep } from './itemStep';
 export {
   addVariable,
+  buildVariable,
+  insertVariable,
   checkName,
   variableKindOf,
   printedVariable,
@@ -14,6 +17,8 @@ export {
 } from './variables';
 export type {
   AddResult,
+  BuildResult,
+  NewVariable,
   KindProblem,
   NameProblem,
   PrintedOptions,
@@ -38,9 +43,24 @@ export {
   SHOW_PREFIX,
   checkConditionText,
   clearVisibility,
+  conditionalChoices,
+  freeElementIdentifier,
+  replaceInside,
   setVisibility,
   showVariableFor,
   shownWith,
   visibilityOf,
 } from './visibility';
-export type { ConditionCheck, Visibility, VisibilityResult } from './visibility';
+export type { ConditionCheck, ConditionalChoice, Visibility, VisibilityResult } from './visibility';
+export { KEY_DECIMALS, clearCorrectFormula, correctFormulaOf, setCorrectFormula } from './correct';
+export type { CorrectFormula, CorrectProblem, CorrectResult } from './correct';
+export {
+  createTemplateShowPlugin,
+  describeCorrect,
+  hiddenChoices,
+  shownTextOf,
+  templateShowKey,
+} from './showPlugin';
+export type { ShownDraw } from './showPlugin';
+export { withFixedDraw } from './fixedDraw';
+export * from './rules';

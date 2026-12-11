@@ -1,3 +1,4 @@
+import { createTemplateShowPlugin } from '../template/showPlugin';
 import type { ItemDocument } from '@qti3-editor/qti-model';
 import { baseKeymap } from '@tiptap/pm/commands';
 import { history, redo, undo } from '@tiptap/pm/history';
@@ -76,6 +77,7 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
       },
     ),
     createSpeechMarginPlugin({ t, itemFor: (doc) => write(doc) }), // ---- a11y speech ----
+    createTemplateShowPlugin(t), // ---- 6 template (ADR 0045) ----
     createFlowPlugin(use ? { use, outcomes: options.outcomes ?? [] } : null), // flow content
     createFocusGuard(),
   ];

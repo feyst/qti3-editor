@@ -22,15 +22,30 @@ import { cloneNode, elementsOf, qel } from './xmlUtil';
 
 const LABEL = /^\s*qte-label:\s*/;
 
-const BRANCH_NAMES = ['response-if', 'response-else-if', 'response-else'] as const;
-const branchType = (name: string): Branch['t'] | undefined => {
-  const i = BRANCH_NAMES.findIndex((n) => `qti-${n}` === name);
-  return i < 0 ? undefined : (['if', 'else-if', 'else'] as const)[i];
-};
+/**
+ * Response processing and template processing have the same shape of rules under other names
+ * (info §4.6 ResponseProcessing and §5.156 TemplateProcessing); `template` also has the two other targets of a Set and the constraint.
+ */
+export type RuleDialect = 'response' | 'template';
+
+const BRANCH_TYPES = ['if', 'else-if', 'else'] as const;
+const branchType = (name: string, dialect: RuleDialect): Branch['t'] | undefined =>
+  BRANCH_TYPES.find((t) => `qti-${dialect}-${t}` === name);
+
+const SET_TO = {
+  'qti-set-correct-response': 'correct',
+  'qti-set-default-value': 'default',
+} as const;
+const setName = (to: 'correct' | 'default' | undefined): string =>
+  to === 'correct'
+    ? 'qti-set-correct-response'
+    : to === 'default'
+      ? 'qti-set-default-value'
+      : 'qti-set-template-value';
 
 const isQti = (el: XmlElement): boolean => el.ns === QTI_ASI_NAMESPACE;
 
-function readBranch(el: XmlElement, t: Branch['t']): Branch {
+function readBranch(el: XmlElement, t: Branch['t'], dialect: RuleDialect): Branch {
   const kids = elementsOf(el);
   const first = t === 'else' ? undefined : kids[0];
   const rest = t === 'else' ? kids : kids.slice(1);
@@ -38,11 +53,11 @@ function readBranch(el: XmlElement, t: Branch['t']): Branch {
     u: newUid(),
     t,
     x: first ? exprFromXml(first) : null,
-    rules: readRuleList(rest),
+    rules: readRuleList(rest, dialect),
   };
 }
 
-function readRule(el: XmlElement): Rule | undefined {
+function readRule(el: XmlElement, dialect: RuleDialect): Rule | undefined {
   if (el.ns === XINCLUDE_NAMESPACE && el.name === 'include')
     return { u: newUid(), t: 'include', raw: cloneNode(el), href: el.attributes['href'] ?? '' };
   if (!isQti(el)) return undefined;
@@ -50,15 +65,35 @@ function readRule(el: XmlElement): Rule | undefined {
     const first = elementsOf(el)[0];
     return first ? exprFromXml(first) : null;
   };
-  switch (el.name) {
-    case 'qti-response-condition': {
-      const br: Branch[] = [];
-      for (const b of elementsOf(el)) {
-        const t = isQti(b) ? branchType(b.name) : undefined;
-        if (t) br.push(readBranch(b, t));
-      }
-      return { u: newUid(), t: 'cond', br };
+  const condition = (): Rule => {
+    const br: Branch[] = [];
+    for (const b of elementsOf(el)) {
+      const t = isQti(b) ? branchType(b.name, dialect) : undefined;
+      if (t) br.push(readBranch(b, t, dialect));
     }
+    return { u: newUid(), t: 'cond', br };
+  };
+  if (dialect === 'template') {
+    const id = el.attributes['identifier'] ?? '';
+    switch (el.name) {
+      case 'qti-template-condition':
+        return condition();
+      case 'qti-set-template-value':
+        return { u: newUid(), t: 'set', id, x: expr() };
+      case 'qti-set-correct-response':
+      case 'qti-set-default-value':
+        return { u: newUid(), t: 'set', id, x: expr(), to: SET_TO[el.name] };
+      case 'qti-template-constraint':
+        return { u: newUid(), t: 'constraint', x: expr() };
+      case 'qti-exit-template':
+        return { u: newUid(), t: 'exit' };
+      default:
+        return undefined;
+    }
+  }
+  switch (el.name) {
+    case 'qti-response-condition':
+      return condition();
     case 'qti-set-outcome-value':
       return { u: newUid(), t: 'set', id: el.attributes['identifier'] ?? '', x: expr() };
     case 'qti-lookup-outcome-value':
@@ -73,7 +108,7 @@ function readRule(el: XmlElement): Rule | undefined {
       return {
         u: newUid(),
         t: 'frag',
-        rules: readRuleList(elementsOf(el)),
+        rules: readRuleList(elementsOf(el), dialect),
         ...(label ? { label: label.value.replace(LABEL, '').trim() } : {}),
       };
     }
@@ -82,18 +117,21 @@ function readRule(el: XmlElement): Rule | undefined {
   }
 }
 
-function readRuleList(els: readonly XmlElement[]): Rule[] {
+function readRuleList(els: readonly XmlElement[], dialect: RuleDialect): Rule[] {
   const out: Rule[] = [];
   for (const el of els) {
-    const r = readRule(el);
+    const r = readRule(el, dialect);
     if (r) out.push(r);
   }
   return out;
 }
 
-/** The rules of a `qti-response-processing` (empty for none). Does not follow `template`. */
-export function readRules(rpEl: XmlElement | undefined): Rule[] {
-  return rpEl ? readRuleList(elementsOf(rpEl)) : [];
+/**
+ * The rules of a `qti-response-processing` (empty for none; does not follow `template`), or with
+ * the dialect `template` those of a `qti-template-processing`.
+ */
+export function readRules(rpEl: XmlElement | undefined, dialect: RuleDialect = 'response'): Rule[] {
+  return rpEl ? readRuleList(elementsOf(rpEl), dialect) : [];
 }
 
 // ---- the one filter ------------------------------------------------------------------------------
@@ -112,6 +150,8 @@ export function ruleOk(r: Rule): boolean {
       const first = r.br[0];
       return !!first && !!first.x && !first.draftNew;
     }
+    case 'constraint':
+      return !r.draftNew && !!r.x;
     default:
       return !r.draftNew && !!r.x && !!r.id;
   }
@@ -119,8 +159,12 @@ export function ruleOk(r: Rule): boolean {
 
 // ---- writing -------------------------------------------------------------------------------------
 
-function ruleToXml(r: Rule): XmlElement {
+function ruleToXml(r: Rule, dialect: RuleDialect): XmlElement {
+  if (dialect === 'template' && r.t === 'set')
+    return qel(setName(r.to), { identifier: r.id }, r.x ? [exprToXml(r.x)] : []);
   switch (r.t) {
+    case 'constraint':
+      return qel('qti-template-constraint', {}, r.x ? [exprToXml(r.x)] : []);
     case 'set':
     case 'lookup':
       return qel(
@@ -129,23 +173,26 @@ function ruleToXml(r: Rule): XmlElement {
         r.x ? [exprToXml(r.x)] : [],
       );
     case 'exit':
-      return qel('qti-exit-response');
+      return qel(dialect === 'template' ? 'qti-exit-template' : 'qti-exit-response');
     case 'include':
       return cloneNode(r.raw);
     case 'frag': {
       const label = r.label ? [comment(`qte-label: ${r.label.replace(/--+/g, '-')} `)] : [];
-      return qel('qti-response-processing-fragment', {}, [...label, ...rulesToXml(r.rules)]);
+      return qel('qti-response-processing-fragment', {}, [
+        ...label,
+        ...rulesToXml(r.rules, dialect),
+      ]);
     }
     case 'cond':
       return qel(
-        'qti-response-condition',
+        `qti-${dialect}-condition`,
         {},
         r.br
           .filter(branchOk)
           .map((b) =>
-            qel(`qti-response-${b.t}`, {}, [
+            qel(`qti-${dialect}-${b.t}`, {}, [
               ...(b.x && b.t !== 'else' ? [exprToXml(b.x)] : []),
-              ...rulesToXml(b.rules),
+              ...rulesToXml(b.rules, dialect),
             ]),
           ),
       );
@@ -153,8 +200,8 @@ function ruleToXml(r: Rule): XmlElement {
 }
 
 /** The complete rules as XML nodes (drafts left out). */
-export function rulesToXml(rules: readonly Rule[]): XmlNode[] {
-  return rules.filter(ruleOk).map(ruleToXml);
+export function rulesToXml(rules: readonly Rule[], dialect: RuleDialect = 'response'): XmlNode[] {
+  return rules.filter(ruleOk).map((r) => ruleToXml(r, dialect));
 }
 
 /**

@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { PropertySection } from '@qti3-editor/ui';
 import { editorT } from '../editorTexts';
 import type { Selected } from '../propsParts';
+import { AnswerVisibility, hasTextAtoms } from '../template/AnswerVisibility';
 import { ChoiceProperties } from './choice';
 import { ScoringChoice } from './ScoringChoice';
 import { ExtendedTextProperties } from './extendedText';
@@ -138,6 +139,8 @@ export function InteractionProperties({ sel }: { sel: Selected }) {
   return (
     <>
       <Panel ctx={ctx} />
+      {/* ---- 6 template ---- answers shown only when a condition holds (ADR 0045) */}
+      {node.attrs['xml'] || hasTextAtoms(node.type.name) ? <AnswerVisibility ctx={ctx} /> : null}
       {OWN_SCORING.has(xml.name) ? null : (
         <PropertySection title={editorT('page.props.scoring.mode')} count={1} defaultOpen={false}>
           <ScoringChoice ctx={ctx} />

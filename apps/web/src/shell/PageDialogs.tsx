@@ -16,7 +16,8 @@ import { CatalogDialog } from './a11y/CatalogDialog'; // ---- a11y catalog ----
 import { PciInsertDialog } from './PciInsertDialog';
 import { InteractionFileDialog } from './InteractionFileDialog';
 import { LongDescriptionDialog } from './a11y/LongDescriptionDialog';
-import { ValueDialog } from './template/ValueDialog'; // ---- 6 template ----
+import { ShowWhenDialog } from './template/ShowWhenDialog'; // ---- 6 template ----
+import { ValueDialog } from './template/ValueDialog';
 import { FeedbackDialog } from './feedback/FeedbackDialog'; // ---- 5 feedback ----
 import { IncludeDialog } from './include/IncludeDialog'; // ---- 5 include ----
 import type { Doc } from './store';
@@ -35,7 +36,9 @@ export function PageDialogs({ doc }: { doc: Doc }) {
   // ---- a11y check ----
   if (request.kind === 'longDescription')
     return <LongDescriptionDialog doc={doc} request={request} />;
-  if (request.kind === 'templateValue') return <ValueDialog doc={doc} request={request} />; // ---- 6 template ----
+  // ---- 6 template ----
+  if (request.kind === 'templateValue') return <ValueDialog doc={doc} request={request} />;
+  if (request.kind === 'templateText') return <ShowWhenDialog doc={doc} request={request} />;
   if (request.kind === 'feedback') return <FeedbackDialog doc={doc} request={request} />; // ---- 5 feedback ----
   if (request.kind === 'include') return <IncludeDialog doc={doc} />; // ---- 5 include ----
   // A flow plane (text of a test) shows its own printed-variable dialog.

@@ -1,4 +1,6 @@
 import {
+  applyItemStep,
+  isItemStep,
   hintAdaptive,
   createPageEditor,
   deriveSituations,
@@ -241,6 +243,13 @@ export function createPageHost(deps: PageHostDeps) {
         deps.announce(text);
       },
       onChange: (pmDoc, tr) => {
+        // ---- 6 template ---- a variable made or undone together with its field (ADR 0045)
+        for (const step of tr.steps) {
+          if (!isItemStep(step)) continue;
+          const base = currentItem(docId);
+          const next = base ? applyItemStep(base, step) : null;
+          if (next) setBase(docId, next);
+        }
         mirrorAdaptive(docId, pmDoc, tr.getMeta('history$') !== undefined);
         const session = sessions.get(docId);
         const depth: number = session?.editor

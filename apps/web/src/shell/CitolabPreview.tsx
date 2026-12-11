@@ -1,3 +1,5 @@
+import { DrawNote } from './template/DrawNote';
+import { previewItem } from './template/drawsStore';
 import {
   mountPreviewItem,
   type PlayerResult,
@@ -116,8 +118,9 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
   const [solvedAt, setSolvedAt] = useState<number | null>(null);
 
   // Read again at every start: a solution from the margin changes the question.
+  // ---- 6 template ---- with a draw shown on the page, Try it runs that draw (ADR 0045)
   const item = useMemo(
-    () => controller.page.currentItem(doc.id),
+    () => previewItem(doc.id, controller.page.currentItem(doc.id)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [controller, doc.id, doc.preview.run],
   );
@@ -390,6 +393,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
                   : pt('startedAgain')}
           </p>
           <p className="qe-muted">{pt('onePlayer')}</p>
+          <DrawNote doc={doc} />
           {xml === null ? <p className="qe-muted">{t('preview.noQuestion')}</p> : null}
           {state === 'failed' ? <p role="alert">{pt('notRendered')}</p> : null}
           {startError !== null ? (

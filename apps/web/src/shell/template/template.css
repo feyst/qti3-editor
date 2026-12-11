@@ -7,6 +7,24 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Show draw n: the value in the field, a note at a question, a text that is not in the draw. */
+.qe-printed-variable.qe-shown {
+  background: var(--qe-page-accent-weak, var(--qe-page-ok-weak));
+  border-bottom-style: dotted;
+}
+.qe-draw-note {
+  margin: var(--qe-space-1) 0 var(--qe-space-3);
+  color: var(--qe-page-muted);
+  font: var(--qe-fs-s) / 1.4 var(--qe-font-ui);
+}
+.qe-draw-note-inline {
+  margin: 0 0 0 0.3em;
+}
+.qe-not-in-draw {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
 /* The Draws table: on the desk under the sheet, as wide as the sheet. */
 .qe-draws {
   max-width: 55.3846rem;

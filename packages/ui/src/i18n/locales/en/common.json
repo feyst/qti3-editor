@@ -153,8 +153,8 @@
       "rubric": "Instructions for a role…",
       "templateMenu": {
         "title": "Template content",
-        "block": "Template block",
-        "inline": "Template inline",
+        "block": "Text shown only when…",
+        "inline": "Words shown only when… (inside a sentence)",
         "printed": "Value of a variable…"
       },
       "stimulus": "Shared stimulus…",
@@ -203,6 +203,7 @@
       "scoring": "Scoring…",
       "draws": "Draws",
       "drawAgain": "Draw again",
+      "showDraw": "Show the values of a draw",
       "changeType": "Change question type…",
       "feedback": "Feedback…",
       "accessibility": "Accessibility…",

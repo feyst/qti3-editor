@@ -173,10 +173,10 @@ test.describe('template items: Draws (ADR 0045)', () => {
     expect(seeds).toEqual([...seeds].sort((x, y) => x - y));
     expect(seeds[0]).toBe(1);
 
-    // Item > Draws puts the focus in the table; Tab reaches Lock of draw 1.
+    // Item > Draws puts the focus in the table; Tab reaches Show and then Lock of draw 1.
     await runCommand(page, 'Draws', /^Draws/);
     await expect(page.locator('[data-control-id="template.draws.again"]')).toBeFocused();
-    await press(page, 'Tab');
+    await press(page, 'Tab', 'Tab');
     const lock = page.getByRole('button', { name: 'Lock draw 1' });
     await expect(lock).toBeFocused();
     await press(page, 'Space');
@@ -218,7 +218,8 @@ test.describe('template items: Draws (ADR 0045)', () => {
       await page.emulateMedia(mode.media);
       await multiplication(page);
       await runCommand(page, 'Draws', /^Draws/);
-      await press(page, 'Tab', 'Space');
+      // Show draw 1 on the page and lock it: both pressed states are in the check.
+      await press(page, 'Tab', 'Space', 'Tab', 'Space');
       await expectNoAxeViolations(page, `draws ${mode.name}`);
       await sheet(page).focus();
       await press(page, 'Control+F9');
@@ -289,5 +290,381 @@ test.describe('template items: shown only when (ADR 0045 point 2)', () => {
     expect(cleared).not.toContain('template-identifier');
     expect(cleared).not.toContain('qti-template-condition');
     expectXsdValid(cleared, 'template-shown-always');
+  });
+});
+
+/** Selects `text` in the page by setting the DOM selection; ProseMirror follows `selectionchange`. */
+async function selectText(page: Page, text: string): Promise<void> {
+  await sheet(page).focus();
+  await page.evaluate((wanted) => {
+    const root = document.querySelector('#qe-doc-panel .qe-sheet');
+    if (!root) throw new Error('no sheet');
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const at = n.textContent?.indexOf(wanted) ?? -1;
+      if (at >= 0 && !n.parentElement?.closest('[contenteditable="false"]')) {
+        const range = document.createRange();
+        range.setStart(n, at);
+        range.setEnd(n, at + wanted.length);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+        return;
+      }
+    }
+    throw new Error(`text "${wanted}" not found`);
+  }, text);
+  await page.waitForTimeout(80);
+}
+
+test.describe('template items: shown only when on every kind of answer (ADR 0045 point 2)', () => {
+  const kinds = [
+    {
+      name: 'dropdown in a text',
+      element: 'qti-inline-choice',
+      insert: async (page: Page) => {
+        await press(page, 'End');
+        await page.keyboard.type(' ');
+        await runCommand(page, 'Dropdown in text');
+      },
+    },
+    {
+      name: 'connect pairs',
+      element: 'qti-simple-associable-choice',
+      insert: async (page: Page) => {
+        await runCommand(page, 'Connect pairs');
+      },
+    },
+    {
+      name: 'drag words into gaps',
+      element: 'qti-gap-text',
+      insert: async (page: Page) => {
+        await selectText(page, 'What');
+        await page.getByRole('button', { name: 'Insert question' }).click();
+        await page.getByRole('menuitem', { name: 'Drag words into gaps' }).click();
+      },
+    },
+    {
+      name: 'select words in a text',
+      element: 'qti-hottext',
+      insert: async (page: Page) => {
+        await selectText(page, 'What');
+        await page.getByRole('button', { name: 'Insert question' }).click();
+        await page.getByRole('menuitem', { name: 'Select words in a text' }).click();
+      },
+    },
+  ];
+  for (const kind of kinds) {
+    test(`${kind.name}: a condition writes template-identifier on ${kind.element}`, async ({
+      page,
+    }) => {
+      await multiplication(page);
+      await kind.insert(page);
+      const conditions = page.locator('input[data-control-id="template.show.condition"]');
+      await expect(conditions.first()).toBeVisible();
+      await conditions.first().fill('a >= 5');
+      await conditions.first().press('Enter');
+      await expect(page.getByText(/Reads as: only when/)).toBeVisible();
+      const text = await xml(page);
+      expect(text).toMatch(
+        new RegExp(`<${kind.element} [^>]*template-identifier="SHOW_[^"]+"[^>]*>`),
+      );
+      expect(text).toMatch(new RegExp(`<${kind.element} [^>]*show-hide="show"`));
+      expect(text).toMatch(/<qti-template-declaration[^>]*identifier="SHOW_/);
+      expect(text).toMatch(/<qti-set-template-value identifier="SHOW_/);
+      expectXsdValid(text, `template-shown-when-${kind.element}`);
+      // Empty again: the rule, the variable and the attributes are gone.
+      await conditions.first().fill('');
+      await conditions.first().press('Enter');
+      const cleared = await xml(page);
+      expect(cleared).not.toContain('SHOW_');
+      expect(cleared).not.toContain('template-identifier');
+      expectXsdValid(cleared, `template-shown-always-${kind.element}`);
+      // Words and gaps of a text: the attributes, the variable and its rule are one undo step.
+      if (kind.element === 'qti-hottext' || kind.element === 'qti-gap-text') {
+        await conditions.first().fill('a >= 5');
+        await conditions.first().press('Enter');
+        expect(await xml(page)).toContain('template-identifier="SHOW_');
+        await sheet(page).focus();
+        await press(page, 'Control+z');
+        const undone = await xml(page);
+        expect(undone).not.toContain('SHOW_');
+        expect(undone).not.toContain('template-identifier');
+      }
+    });
+  }
+});
+
+test.describe('template items: slice 2 (ADR 0045)', () => {
+  test('Ctrl+Z takes the field, the declaration and the rule away in one step', async ({
+    page,
+  }) => {
+    await multiplication(page);
+    await press(page, 'Control+z');
+    await expect(fields(page)).toHaveCount(1);
+    await expect(sheet(page)).toContainText('What is «a» times 8?');
+    await expect(draws(page).locator('tr[data-variable="b"]')).toHaveCount(0);
+    let text = await xml(page);
+    expect(text).not.toMatch(tag('qti-template-declaration', 'identifier="b"'));
+    expect(text).not.toContain('<qti-set-template-value identifier="b">');
+    // Redo brings all three back.
+    await sheet(page).focus();
+    await press(page, 'Control+y');
+    await expect(fields(page)).toHaveCount(2);
+    text = await xml(page);
+    expect(text).toMatch(tag('qti-template-declaration', 'identifier="b"'));
+    expect(text).toContain('<qti-set-template-value identifier="b">');
+    expectXsdValid(text, 'template-undo-redo');
+  });
+
+  test('the correct answer as a formula; a float key is rounded on both sides', async ({
+    page,
+  }) => {
+    await multiplication(page);
+    await press(page, 'End');
+    await page.keyboard.type(' ');
+    await runCommand(page, 'Short answer');
+    await press(page, 'Escape');
+    const formula = page.locator('input[data-control-id="template.correct.formula"]');
+    await expect(formula).toBeVisible();
+    // Text does not take a number: refused with the way out.
+    await formula.fill('= a * b');
+    await formula.press('Enter');
+    await expect(page.getByText(/but the answer box takes string/)).toBeVisible();
+    expect(await xml(page)).not.toContain('qti-set-correct-response');
+    await page.locator('select[data-control-id="textEntry.answerIs"]').selectOption('integer');
+    await formula.fill('= a * b');
+    await formula.press('Enter');
+    await expect(page.getByText(/^Reads as:/)).toBeVisible();
+    let text = await xml(page);
+    expect(text).toMatch(
+      /<qti-set-correct-response identifier="RESPONSE">\s*<qti-product>\s*<qti-variable identifier="a"\/>\s*<qti-variable identifier="b"\/>/,
+    );
+    expectXsdValid(text, 'template-correct-integer');
+    const [a, b] = await Promise.all([rowOf(page, 'a'), rowOf(page, 'b')]);
+    const correct = await draws(page).locator('tr[data-correct] td').allTextContents();
+    correct.forEach((c, i) => {
+      expect(Number(c)).toBe(Number(a[i]) * Number(b[i]));
+    });
+    // "Can a student get this right?": every draw scores.
+    for (const cell of await draws(page).locator('tr[data-right-scores] td').allTextContents())
+      expect(cell).toMatch(/^1/);
+    // A number with decimals: the key is rounded, and the scoring compares rounded.
+    await page.locator('select[data-control-id="textEntry.answerIs"]').selectOption('float');
+    await formula.fill('= a / b');
+    await formula.press('Enter');
+    await expect(page.getByText(/rounded to 2 decimals/)).toBeVisible();
+    text = await xml(page);
+    expect(text).toMatch(
+      /<qti-set-correct-response identifier="RESPONSE">\s*<qti-round-to figures="2" rounding-mode="decimalPlaces">\s*<qti-divide>/,
+    );
+    expect(text).toMatch(/<qti-equal-rounded figures="2" rounding-mode="decimalPlaces">/);
+    expect(text).not.toContain('<qti-match>');
+    expectXsdValid(text, 'template-correct-float');
+    for (const cell of await draws(page).locator('tr[data-right-scores] td').allTextContents())
+      expect(cell).toMatch(/^1/);
+    await expect(draws(page).locator('.qe-draws-warnings')).toHaveCount(0);
+  });
+
+  test('Alt+F9 shows a draw on the page: values in the fields and the correct answer', async ({
+    page,
+  }) => {
+    await multiplication(page);
+    await press(page, 'End');
+    await page.keyboard.type(' ');
+    await runCommand(page, 'Short answer');
+    await press(page, 'Escape');
+    await page.locator('select[data-control-id="textEntry.answerIs"]').selectOption('integer');
+    const formula = page.locator('input[data-control-id="template.correct.formula"]');
+    await formula.fill('= a * b');
+    await formula.press('Enter');
+    const [a, b] = await Promise.all([rowOf(page, 'a'), rowOf(page, 'b')]);
+    await sheet(page).focus();
+    await press(page, 'Alt+F9');
+    await expect(fields(page).first()).toHaveText(a[0] ?? '');
+    await expect(fields(page).nth(1)).toHaveText(b[0] ?? '');
+    await expect(fields(page).first()).toHaveAttribute(
+      'aria-label',
+      `${a[0] ?? ''}, the value of a in this draw`,
+    );
+    await expect(sheet(page).locator('.qe-draw-note')).toHaveText(
+      `Draw 1: the correct answer is ${String(Number(a[0]) * Number(b[0]))}`,
+    );
+    await expect(page.getByRole('button', { name: 'Show draw 1 on the page' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expectNoAxeViolations(page, 'show draw');
+    // Another draw from the table, by keyboard.
+    await page.getByRole('button', { name: 'Show draw 3 on the page' }).focus();
+    await press(page, 'Enter');
+    await expect(fields(page).first()).toHaveText(a[2] ?? '');
+    // The QTI is the same: the values are only shown.
+    expect(await xml(page)).toContain('<qti-printed-variable identifier="a"/>');
+    await sheet(page).focus();
+    await press(page, 'Alt+F9');
+    await expect(fields(page).first()).toHaveText('«a»');
+    await expect(sheet(page).locator('.qe-draw-note')).toHaveCount(0);
+  });
+  test('Properties of a field: decimals write the format, with the value of draw 1 as example', async ({
+    page,
+  }) => {
+    await multiplication(page);
+    // The cursor is behind «b»: one key to the left selects the field.
+    await press(page, 'ArrowLeft');
+    const decimals = page.locator('input[data-control-id="template.field.decimals"]');
+    await expect(decimals).toBeVisible();
+    await expect(page.locator('select[data-control-id="template.field.variable"]')).toHaveValue(
+      'b',
+    );
+    await decimals.fill('1');
+    const b = await rowOf(page, 'b');
+    await expect(page.getByText(`In draw 1 this shows: ${b[0] ?? ''}.0`)).toBeVisible();
+    await page.locator('select[data-control-id="template.field.variable"]').selectOption('a');
+    const text = await xml(page);
+    expect(text).toContain('<qti-printed-variable format="%.1f" identifier="a"/>');
+    expectXsdValid(text, 'template-field-format');
+    await expectNoAxeViolations(page, 'field properties');
+  });
+
+  test('a text shown only when: block and words, with their rule, undone in one step', async ({
+    page,
+  }) => {
+    await multiplication(page);
+    await runCommand(page, 'Text shown only when');
+    const condition = page.locator('[data-control-id="template.text.dialogCondition"]');
+    await expect(condition).toBeFocused();
+    await press(page, 'Enter');
+    await expect(dialog(page).getByRole('alert')).toBeVisible();
+    await condition.fill('a >= 5');
+    await expectNoAxeViolations(page, 'text shown only when');
+    await press(page, 'Enter');
+    await expect(dialog(page)).toBeHidden();
+    await page.keyboard.type('A big number.');
+    let text = await xml(page);
+    expect(text).toMatch(
+      tag(
+        'qti-template-block',
+        'identifier="text1"',
+        'template-identifier="SHOW_text1"',
+        'show-hide="show"',
+      ),
+    );
+    expect(text).toMatch(/<qti-template-block[^>]*>\s*<qti-content-body>\s*<p>A big number\.<\/p>/);
+    expect(text).toMatch(tag('qti-template-declaration', 'identifier="SHOW_text1"'));
+    expect(text).toMatch(/<qti-set-template-value identifier="SHOW_text1">/);
+    expectXsdValid(text, 'template-block');
+    // Show draw 1: the text is marked when it is not in that draw.
+    const a = await rowOf(page, 'a');
+    await sheet(page).focus();
+    await press(page, 'Alt+F9');
+    await expect(sheet(page).locator('.qe-not-in-draw')).toHaveCount(Number(a[0]) >= 5 ? 0 : 1);
+    await press(page, 'Alt+F9');
+    await expect(fields(page).first()).toHaveText('«a»');
+    // The typed words are a step of their own: the first undo takes them away, the block stays.
+    await press(page, 'Control+z');
+    await expect(sheet(page).locator('.qe-template')).toHaveCount(1);
+    expect(await xml(page)).not.toContain('A big number');
+    // Coming back from the XML view the page puts its own selection back a moment later.
+    await page.waitForTimeout(300);
+    await sheet(page).focus();
+    await expect(sheet(page)).toBeFocused();
+    // The second takes the block away together with its variable and its rule; the fields stay.
+    await press(page, 'Control+z');
+    await expect(sheet(page).locator('.qe-template')).toHaveCount(0);
+    await expect(fields(page)).toHaveCount(2);
+    text = await xml(page);
+    expect(text).not.toContain('qti-template-block');
+    expect(text).not.toContain('SHOW_text1');
+    // Words inside a sentence.
+    await sheet(page).focus();
+    // Coming back from the XML view the page puts its own selection back a moment later, so
+    // select again until it holds.
+    await expect(async () => {
+      await press(page, 'Control+Home');
+      for (let i = 0; i < 4; i += 1) await press(page, 'Shift+ArrowRight');
+      expect(await page.evaluate(() => getSelection()?.toString())).toBe('What');
+    }).toPass();
+    await runCommand(page, 'Words shown only when');
+    await expect(dialog(page)).toContainText('“What”');
+    await page.locator('[data-control-id="template.text.dialogCondition"]').fill('a < b');
+    await press(page, 'Enter');
+    await expect(dialog(page)).toBeHidden();
+    text = await xml(page);
+    expect(text).toMatch(/<qti-template-inline[^>]*template-identifier="SHOW_text1"[^>]*>What</);
+    expectXsdValid(text, 'template-inline');
+  });
+
+  test('Try it runs the draw the page shows', async ({ page }) => {
+    await multiplication(page);
+    await press(page, 'Alt+F9', 'Control+F2');
+    await expect(page.locator('[data-preview-draw="1"]')).toContainText('This is draw 1');
+    // Back to the page with the key of the page view: it does not depend on how Try it closes.
+    await press(page, 'Control+Shift+1');
+    await sheet(page).focus();
+    await press(page, 'Alt+F9', 'Control+F2');
+    await expect(page.locator('[data-preview-draw]')).toHaveCount(0);
+  });
+
+  test('Before the question: the template processing as rows; a Draw again rule holds in every draw', async ({
+    page,
+  }) => {
+    await multiplication(page);
+    await press(page, 'Control+Shift+4');
+    const tab = page.getByRole('tab', { name: 'Before the question' });
+    await tab.focus();
+    await press(page, 'Enter');
+    const grid = page.locator('[data-template-rules-grid]');
+    // The two variables the page made are rows like any other.
+    await expect(grid.getByRole('row', { name: /a becomes/ })).toHaveCount(1);
+    await expect(grid.getByRole('row', { name: /b becomes/ })).toHaveCount(1);
+    // End of the list, then a Draw again rule: a draft until its condition is valid.
+    await grid.getByRole('row', { name: /b becomes/ }).focus();
+    await page.locator('[data-control-id="template.rules.insert.constraint"]').focus();
+    await press(page, 'Enter');
+    const formula = page.locator('[data-control-id="template.rules.formula"]');
+    await expect(formula).toBeFocused();
+    await expect(grid).toContainText('draft');
+    await page.keyboard.type('a + b');
+    await press(page, 'Enter');
+    await expect(page.locator('[data-template-rules-reads]')).not.toHaveText('');
+    await expect(grid).toContainText('draft');
+    await expectNoAxeViolations(page, 'rules before the question');
+    await formula.fill('a > b');
+    await press(page, 'Enter');
+    await expect(grid).not.toContainText('draft');
+    await expect(grid.getByRole('row', { name: /Draw again until/ })).toBeFocused();
+    // A Set in an If, from the keyboard.
+    await page.locator('[data-control-id="template.rules.insert.if"]').focus();
+    await press(page, 'Enter');
+    await page.keyboard.type('a >= 8');
+    await press(page, 'Enter');
+    await page.locator('[data-control-id="template.rules.insert.set"]').focus();
+    await press(page, 'Enter');
+    await expect(page.locator('[data-control-id="template.rules.target"]')).toHaveValue('a');
+    await page.locator('[data-control-id="template.rules.target"]').selectOption('b');
+    await formula.focus();
+    await page.keyboard.type('1');
+    await press(page, 'Enter');
+    let text = await xml(page);
+    expect(text).toMatch(/<qti-template-constraint>\s*<qti-gt>/);
+    expect(text).toMatch(
+      /<qti-template-condition>\s*<qti-template-if>\s*<qti-gte>[\s\S]*?<qti-set-template-value identifier="b">/,
+    );
+    expectXsdValid(text, 'template-rules');
+    // The Draws table follows the rules: a is larger than b in every draw.
+    const a = await rowOf(page, 'a');
+    const b = await rowOf(page, 'b');
+    expect(a.length).toBeGreaterThan(0);
+    a.forEach((value, i) => {
+      expect(Number(value)).toBeGreaterThan(Number(b[i]));
+    });
+    // Delete takes the selected row away, and the rule with it.
+    await press(page, 'Control+Shift+4');
+    await grid.getByRole('row', { name: /Draw again until/ }).focus();
+    await press(page, 'Delete');
+    text = await xml(page);
+    expect(text).not.toContain('qti-template-constraint');
+    expectXsdValid(text, 'template-rules-deleted');
   });
 });

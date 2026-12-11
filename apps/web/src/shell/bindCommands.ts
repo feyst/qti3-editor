@@ -4,7 +4,7 @@ import { flowPlane } from './flowPlane';
 import type { ShellController } from './controller';
 import type { ControllerDeps } from './controller';
 import { activeDoc, START_ID } from './store';
-import { drawAgainCommand, focusDraws, hasDraws } from './template/drawsStore';
+import { drawAgainCommand, focusDraws, hasDraws, toggleShownCommand } from './template/drawsStore';
 import { toggleReadAloud } from './a11y/readAloudStore'; // ---- a11y speech ----
 
 /**
@@ -276,6 +276,28 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
       return plane ? plane.editor.can('insert.printedVariable').ok : hasItem();
     },
   );
+  for (const mode of ['block', 'inline'] as const)
+    bind(
+      `insert.template.${mode}`,
+      () => {
+        const current = doc();
+        if (!current) return;
+        if (current.view !== 'page') c.setView('page');
+        const selection = c.page.editor(current.id)?.view.state.selection;
+        state().update(current.id, (d) => {
+          d.page.dialog = {
+            kind: 'templateText',
+            mode,
+            from: selection?.from ?? 0,
+            to: selection?.to ?? 0,
+            text: selection
+              ? selection.$from.doc.textBetween(selection.from, selection.to, ' ')
+              : '',
+          };
+        });
+      },
+      () => hasItem() && flowPlane.current() === null,
+    );
   const withDraws = () => {
     const current = doc();
     return current !== null && hasItem() && hasDraws(c.page.currentItem(current.id));
@@ -285,6 +307,16 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     () => {
       const current = doc();
       if (current) drawAgainCommand(c, current.id);
+    },
+    withDraws,
+  );
+  bind(
+    'template.show',
+    () => {
+      const current = doc();
+      if (!current) return;
+      if (current.view !== 'page') c.setView('page');
+      toggleShownCommand(c, current.id);
     },
     withDraws,
   );

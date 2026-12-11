@@ -271,43 +271,83 @@ export type AddResult =
   | { ok: true; item: ItemDocument; name: string; baseType: string }
   | { ok: false; name?: NameProblem; kind?: KindProblem; message?: string };
 
-/**
- * Adds a template variable: its declaration and the rule that gives it a value. The rule comes
- * after the last top-level `qti-set-template-value`, so a variable can use the ones before it and
- * conditions, constraints and correct answers that follow can use the new one.
- */
-export function addVariable(
-  item: ItemDocument,
+/** A variable ready to go into an item: what its declaration says and its start rule. */
+export interface NewVariable {
+  id: string;
+  baseType: string;
+  cardinality: string;
+  /** The `qti-set-template-value` that gives it a value. */
+  rule: XmlElement;
+}
+
+export type BuildResult =
+  | { ok: true; variable: NewVariable }
+  | { ok: false; name?: NameProblem; kind?: KindProblem; message?: string };
+
+/** Checks the name and the kind and makes the variable, without changing the item. */
+export function buildVariable(
+  root: XmlElement,
   name: string,
   kind: VariableKind,
   tr?: Tr,
-): AddResult {
+): BuildResult {
   const id = name.trim();
-  const nameProblem = checkName(item.root, id);
+  const nameProblem = checkName(root, id);
   if (nameProblem) return { ok: false, name: nameProblem };
-  const start = startValue(item.root, kind, tr);
+  const start = startValue(root, kind, tr);
   if ('problem' in start)
     return {
       ok: false,
       kind: start.problem,
       ...(start.message === undefined ? {} : { message: start.message }),
     };
+  return {
+    ok: true,
+    variable: {
+      id,
+      baseType: start.baseType,
+      cardinality: start.cardinality,
+      rule: qel('qti-set-template-value', { identifier: id }, [start.expression]),
+    },
+  };
+}
+
+/**
+ * Puts a variable into the item: its declaration and its rule. The rule comes after the last
+ * top-level `qti-set-template-value`, so a variable can use the ones before it and conditions,
+ * constraints and correct answers that follow can use the new one. `null` when the name is taken.
+ */
+export function insertVariable(item: ItemDocument, variable: NewVariable): ItemDocument | null {
+  if (checkName(item.root, variable.id)) return null;
   const { item: next, root } = copyRoot(item);
   writeDeclaration(root, {
     kind: 'template',
-    id,
-    baseType: start.baseType,
-    cardinality: start.cardinality,
+    id: variable.id,
+    baseType: variable.baseType,
+    cardinality: variable.cardinality,
     defaultValues: null,
   });
   const tp = ownTemplateProcessing(root);
-  const rule = qel('qti-set-template-value', { identifier: id }, [start.expression]);
   let at = 0;
   tp.children.forEach((c, i) => {
     if (c.kind === 'element' && c.name === 'qti-set-template-value') at = i + 1;
   });
-  tp.children.splice(at, 0, rule);
-  return { ok: true, item: next, name: id, baseType: start.baseType };
+  tp.children.splice(at, 0, variable.rule);
+  return next;
+}
+
+/** Adds a template variable: its declaration and the rule that gives it a value. */
+export function addVariable(
+  item: ItemDocument,
+  name: string,
+  kind: VariableKind,
+  tr?: Tr,
+): AddResult {
+  const built = buildVariable(item.root, name, kind, tr);
+  if (!built.ok) return built;
+  const next = insertVariable(item, built.variable);
+  if (!next) return { ok: false, name: 'taken' };
+  return { ok: true, item: next, name: built.variable.id, baseType: built.variable.baseType };
 }
 
 /** Whether anything outside its own declaration and start rule still names the variable. */

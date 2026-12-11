@@ -11,6 +11,7 @@ export const RULE_OPS_TEXTS: Record<string, string> = {
   'scoring.rule.lookup': 'Look up',
   'scoring.rule.exit': 'Stop scoring',
   'scoring.rule.frag': 'Group of rules',
+  'scoring.rule.constraint': 'Draw again until',
   'scoring.rule.include': 'Rules from file',
   'scoring.rule.cond': 'If',
 
@@ -19,6 +20,9 @@ export const RULE_OPS_TEXTS: Record<string, string> = {
   'scoring.row.elseif': 'Otherwise, if {x}, then:',
   'scoring.row.else': 'in every other case:',
   'scoring.row.set': '{id} becomes {x}.',
+  'scoring.row.setCorrect': 'The correct answer of {id} becomes {x}.',
+  'scoring.row.setDefault': '{id} starts as {x}.',
+  'scoring.row.constraint': 'Draw again until {x}.',
   'scoring.row.lookup': '{id} is looked up in its conversion table with {x}.',
   'scoring.row.exit': 'Scoring stops here; later rules are skipped.',
   'scoring.row.group': 'A group of {n} rules (kept together, as qti-response-processing-fragment).',
@@ -41,6 +45,12 @@ export const RULE_OPS_TEXTS: Record<string, string> = {
 
   // Notices (one role=status)
   'scoring.notice.added': 'Rule added',
+  'scoring.notice.constraintTop':
+    'Draw again cannot stand inside an If: it is added after the If. Type its condition.',
+  'scoring.notice.constraintStays': 'Draw again cannot stand inside an If',
+  'scoring.notice.setType': '{id} is {wanted}, but the formula gives {found}.',
+  'scoring.notice.templateOnly':
+    '{id} is not a variable of this question. A rule before the question can only read the variables it draws.',
   'scoring.notice.addedDraft': 'Rule added as a draft: type its formula',
   'scoring.notice.selectIf': 'Select an If (or a rule inside it) first',
   'scoring.notice.hasElse': 'This If already has an Otherwise',
@@ -51,6 +61,7 @@ export const RULE_OPS_TEXTS: Record<string, string> = {
   'scoring.notice.deleted.lookup': 'Deleted the Look up rule. Ctrl+Z brings it back.',
   'scoring.notice.deleted.exit': 'Deleted the Stop scoring rule. Ctrl+Z brings it back.',
   'scoring.notice.deleted.frag': 'Deleted the group of rules. Ctrl+Z brings it back.',
+  'scoring.notice.deleted.constraint': 'Deleted the Draw again rule. Ctrl+Z brings it back.',
   'scoring.notice.deleted.include': 'Deleted the rules from file. Ctrl+Z brings it back.',
   'scoring.notice.deleted.many': 'Deleted {n} rules. Ctrl+Z brings it back.',
   'scoring.notice.movedUp': 'Moved up',
@@ -83,6 +94,7 @@ export const RULE_OPS_TEXTS_NL: Record<string, string> = {
   'scoring.rule.lookup': 'Zoek op',
   'scoring.rule.exit': 'Stop het scoren',
   'scoring.rule.frag': 'Groep regels',
+  'scoring.rule.constraint': 'Trek opnieuw totdat',
   'scoring.rule.include': 'Regels uit bestand',
   'scoring.rule.cond': 'Als',
 
@@ -90,6 +102,9 @@ export const RULE_OPS_TEXTS_NL: Record<string, string> = {
   'scoring.row.elseif': 'Anders, als {x}, dan:',
   'scoring.row.else': 'in alle andere gevallen:',
   'scoring.row.set': '{id} wordt {x}.',
+  'scoring.row.setCorrect': 'Het juiste antwoord van {id} wordt {x}.',
+  'scoring.row.setDefault': '{id} begint als {x}.',
+  'scoring.row.constraint': 'Trek opnieuw totdat {x}.',
   'scoring.row.lookup': '{id} wordt opgezocht in de omzettabel met {x}.',
   'scoring.row.exit': 'Het scoren stopt hier; latere regels worden overgeslagen.',
   'scoring.row.group':
@@ -122,6 +137,8 @@ export const RULE_OPS_TEXTS_NL: Record<string, string> = {
   'scoring.notice.deleted.lookup': 'De Zoek op-regel is verwijderd. Ctrl+Z haalt hem terug.',
   'scoring.notice.deleted.exit': 'De regel Stop het scoren is verwijderd. Ctrl+Z haalt hem terug.',
   'scoring.notice.deleted.frag': 'De groep regels is verwijderd. Ctrl+Z haalt hem terug.',
+  'scoring.notice.deleted.constraint':
+    'De regel Trek opnieuw is verwijderd. Ctrl+Z haalt hem terug.',
   'scoring.notice.deleted.include': 'De regels uit bestand zijn verwijderd. Ctrl+Z haalt ze terug.',
   'scoring.notice.deleted.many': '{n} regels verwijderd. Ctrl+Z haalt ze terug.',
   'scoring.notice.movedUp': 'Omhoog verplaatst',

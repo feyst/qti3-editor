@@ -24,8 +24,48 @@ export const TEMPLATE_CONTROLS = {
   'template.value.formula': c('qti-set-template-value', 'template.value.formula'),
   // template-identifier / show-hide on a choice (info 5.132.4)
   'template.show.condition': c('qti-simple-choice/@template-identifier', 'template.show.title'),
+  // qti-set-correct-response (info 5.131)
+  'template.correct.formula': c('qti-set-correct-response', 'template.correct.title'),
+  // the attributes of qti-printed-variable (info 5.110)
+  'template.field.variable': c('qti-printed-variable/@identifier', 'template.field.variable'),
+  'template.field.decimals': c('qti-printed-variable/@format', 'template.field.decimals'),
+  'template.field.format': c('qti-printed-variable/@format', 'template.field.format'),
+  'template.field.powerForm': c('qti-printed-variable/@power-form', 'template.field.powerForm'),
+  'template.field.base': c('qti-printed-variable/@base', 'template.field.base'),
+  'template.field.index': c('qti-printed-variable/@index', 'template.field.index'),
+  'template.field.delimiter': c('qti-printed-variable/@delimiter', 'template.field.delimiter'),
+  'template.field.field': c('qti-printed-variable/@field', 'template.field.field'),
+  'template.field.mappingIndicator': c(
+    'qti-printed-variable/@mapping-indicator',
+    'template.field.mappingIndicator',
+  ),
+  // qti-template-block and qti-template-inline (info 5.145, 5.148)
+  'template.text.condition': c('qti-template-block/@template-identifier', 'template.text.field'),
+  'template.text.hide': c('qti-template-block/@show-hide', 'template.text.turnRound'),
+  'template.text.dialogCondition': c(
+    'qti-template-block/@template-identifier',
+    'template.text.condition',
+  ),
+  // the Rules workbook for template processing (info 5.131 and its rules)
+  'template.rules.insert.if': c('qti-template-if', 'template.rules.kind.if'),
+  'template.rules.insert.elseif': c('qti-template-else-if', 'template.rules.kind.elseif'),
+  'template.rules.insert.else': c('qti-template-else', 'template.rules.kind.else'),
+  'template.rules.insert.set': c('qti-set-template-value', 'template.rules.kind.set'),
+  'template.rules.insert.setCorrect': c(
+    'qti-set-correct-response',
+    'template.rules.kind.setCorrect',
+  ),
+  'template.rules.insert.setDefault': c('qti-set-default-value', 'template.rules.kind.setDefault'),
+  'template.rules.insert.constraint': c(
+    'qti-template-constraint',
+    'template.rules.kind.constraint',
+  ),
+  'template.rules.insert.exit': c('qti-exit-template', 'template.rules.kind.exit'),
+  'template.rules.target': c('qti-set-template-value/@identifier', 'template.rules.target'),
+  'template.rules.formula': c('qti-template-processing', 'template.rules.formula'),
   // editor only: the preview of the draws (ADR 0014)
   'template.draws.again': c('qti-template-processing', 'template.draws.again'),
+  'template.draws.show': c('qti-printed-variable', 'template.draws.show'),
   'template.draws.lock': c('qti-template-processing', 'template.draws.lock'),
   'template.draws.remove': c('qti-template-declaration', 'template.draws.remove'),
 } as const;

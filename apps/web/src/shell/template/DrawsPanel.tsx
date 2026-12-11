@@ -1,29 +1,38 @@
 import {
-  choicesOf,
+  conditionalChoices,
+  describeCorrect,
+  hiddenChoices,
   numberOf,
   removeVariable,
   showValue,
-  shownWith,
   templateVariables,
+  templateShowKey,
   variableInUse,
   type Draw,
+  type ShownDraw,
 } from '@qti3-editor/editor';
 import { descendants, type ItemDocument, type XmlElement } from '@qti3-editor/qti-model';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
 import type { Doc } from '../store';
-import { drawAgainCommand, drawsOf, hasDraws, lockDraw, useDrawsTick } from './drawsStore';
+import {
+  drawAgainCommand,
+  drawsOf,
+  hasDraws,
+  lockDraw,
+  showDraw,
+  shownDrawOf,
+  useDrawsTick,
+} from './drawsStore';
 import { saysOf } from './says';
 import './template.css';
 
-const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const letter = (i: number): string => LETTERS[i] ?? String(i + 1);
-
 interface Question {
   response: string;
-  /** The answers of a question that has them (multiple choice), in the order of the page. */
-  choices: XmlElement[];
+  interaction: XmlElement | undefined;
+  /** The answers, gaps or areas that are shown only when a condition holds. */
+  conditional: boolean;
 }
 
 function questionsOf(root: XmlElement): Question[] {
@@ -34,8 +43,18 @@ function questionsOf(root: XmlElement): Question[] {
     .filter((c): c is XmlElement => c.kind === 'element' && c.name === 'qti-response-declaration')
     .map((d) => {
       const response = d.attributes['identifier'] ?? '';
-      const ix = interactions.find((e) => e.attributes['response-identifier'] === response);
-      return { response, choices: ix?.name === 'qti-choice-interaction' ? choicesOf(ix) : [] };
+      const interaction = interactions.find(
+        (e) => e.attributes['response-identifier'] === response,
+      );
+      return {
+        response,
+        interaction,
+        conditional: interaction
+          ? conditionalChoices(interaction).some(
+              (c) => c.element.attributes['template-identifier'] !== undefined,
+            )
+          : false,
+      };
     });
 }
 
@@ -43,34 +62,35 @@ function questionsOf(root: XmlElement): Question[] {
 function correctText(q: Question, draw: Draw): string {
   const value = draw.correct[q.response];
   if (value === undefined || value === null) return editorT('template.draws.noKey');
-  if (q.choices.length > 0 && value.cardinality !== 'record') {
-    const ids = value.cardinality === 'single' ? [value.value] : value.value;
-    const letters = ids.map((id) => {
-      const at = q.choices.findIndex((c) => c.attributes['identifier'] === id);
-      return at < 0 ? String(id) : letter(at);
-    });
-    return letters.join(', ');
-  }
-  return showValue(value) || editorT('template.draws.empty');
+  return describeCorrect(q.interaction, value) || editorT('template.draws.empty');
 }
 
 function shownText(q: Question, draw: Draw): string {
-  const shown = q.choices
-    .map((c, i) => (shownWith(c, draw.values) ? letter(i) : null))
-    .filter((l): l is string => l !== null);
-  if (shown.length === q.choices.length) return editorT('template.draws.allShown');
+  if (!q.interaction) return '';
+  const all = conditionalChoices(q.interaction);
+  const hidden = new Set(hiddenChoices(q.interaction, draw.values));
+  if (hidden.size === 0) return editorT('template.draws.allShown');
+  const shown = all.filter((c) => !hidden.has(c.label)).map((c) => c.label);
   return shown.length === 0 ? editorT('template.draws.noneShown') : shown.join(', ');
 }
 
-function scoreText(draw: Draw): { text: string; zero: boolean } {
-  const score = numberOf(draw.rightScore);
+/**
+ * "Can a student get this right?" (ADR 0045 point 4): the score of a student who types the correct
+ * answer as it is shown. A float key with a rounding tail (7.109999999999999) is typed as 7.11 and
+ * may then score nothing (ADR 0029 section 2d).
+ */
+function scoreText(draw: Draw): { text: string; zero: boolean; tail: boolean } {
+  const right = numberOf(draw.rightScore);
+  const score = numberOf(draw.typedScore) ?? right;
   if (Object.keys(draw.correct).length === 0 || score === null)
-    return { text: editorT('template.draws.noKey'), zero: false };
-  if (score <= 0) return { text: editorT('template.draws.scoreZero', { score }), zero: true };
+    return { text: editorT('template.draws.noKey'), zero: false, tail: false };
+  const tail = draw.roundingTails.length > 0 && right !== null && score < right;
+  if (score <= 0) return { text: editorT('template.draws.scoreZero', { score }), zero: true, tail };
   const max = numberOf(draw.maxScore);
   return {
     text: max === null ? String(score) : editorT('template.draws.scoreOf', { score, max }),
     zero: false,
+    tail,
   };
 }
 
@@ -105,13 +125,26 @@ export function DrawsPanel({ doc }: { doc: Doc }) {
       questions: questionsOf(root),
     };
   }, [item]);
-  if (!view) return null;
+  const draws = view ? drawsOf(doc.id, view.item) : null;
+  const shownIndex = draws ? shownDrawOf(doc.id) : null;
+  const shown = shownIndex === null ? undefined : draws?.[shownIndex];
+  // The page follows: the fields show the values of that draw, or their names again.
+  useEffect(() => {
+    const editor = controller.page.editor(doc.id);
+    if (!editor) return;
+    const { state } = editor.view;
+    const now = templateShowKey.getState(state) ?? null;
+    const next: ShownDraw | null =
+      shown && shownIndex !== null
+        ? { n: shownIndex + 1, values: shown.values, correct: shown.correct }
+        : null;
+    if (now === next || (now && next && now.n === next.n && now.values === next.values)) return;
+    editor.view.dispatch(state.tr.setMeta(templateShowKey, { draw: next }));
+  }, [controller, doc.id, shown, shownIndex]);
+  if (!view || !draws) return null;
   const { root, variables, questions } = view;
-  const draws = drawsOf(doc.id, view.item);
   const several = questions.length > 1;
-  const conditional = questions.filter((q) =>
-    q.choices.some((c) => c.attributes['template-identifier'] !== undefined),
-  );
+  const conditional = questions.filter((q) => q.conditional);
   const tries = draws.some((d) => d.attempts > 1 || d.failed);
   const scores = draws.map(scoreText);
 
@@ -168,6 +201,23 @@ export function DrawsPanel({ doc }: { doc: Doc }) {
                       {editorT('template.draws.seed', { seed: d.seed })}
                     </span>
                   ) : null}
+                  <button
+                    type="button"
+                    className="qe-btn qe-draws-lock"
+                    data-control-id="template.draws.show"
+                    aria-pressed={shownIndex === i}
+                    aria-label={editorT('template.draws.showName', { n: i + 1 })}
+                    onClick={() => {
+                      showDraw(doc.id, shownIndex === i ? null : i);
+                      controller.announce(
+                        shownIndex === i
+                          ? editorT('template.draws.names')
+                          : editorT('template.draws.showing', { n: i + 1 }),
+                      );
+                    }}
+                  >
+                    {editorT('template.draws.show')}
+                  </button>
                   <button
                     type="button"
                     className="qe-btn qe-draws-lock"
@@ -279,7 +329,11 @@ export function DrawsPanel({ doc }: { doc: Doc }) {
           )}
           {scores.map((s, i) =>
             s.zero ? (
-              <li key={`z-${String(i)}`}>{editorT('template.draws.zeroScore', { n: i + 1 })}</li>
+              <li key={`z-${String(i)}`}>
+                {editorT(s.tail ? 'template.draws.tail' : 'template.draws.zeroScore', {
+                  n: i + 1,
+                })}
+              </li>
             ) : null,
           )}
         </ul>

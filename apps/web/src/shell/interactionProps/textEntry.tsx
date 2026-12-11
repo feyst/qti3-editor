@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row, TextRow } from '../propsParts';
 import { WidthRow } from './inlineChoice';
+import { CorrectFormula } from '../template/CorrectFormula'; // ---- 6 template ----
 import type { InteractionPropsContext } from '.';
 
 const TYPES = ['string', 'integer', 'float'] as const;
@@ -80,6 +81,7 @@ export function TextEntryProperties({ ctx }: { ctx: InteractionPropsContext }) {
           }}
         />
       </PropertySection>
+      <CorrectFormula ctx={ctx} />
       <PropertySection title={editorT('page.props.inline.restrict')} count={3} defaultOpen={false}>
         <TextRow
           id="textEntry.pattern"

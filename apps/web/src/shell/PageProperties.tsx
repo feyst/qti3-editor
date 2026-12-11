@@ -1,3 +1,5 @@
+import { FieldProperties } from './template/FieldProperties';
+import { TemplateTextProperties } from './template/TemplateTextProperties';
 import {
   allowedRoles,
   ALL_CLASSES,
@@ -445,6 +447,12 @@ function OwnFields({ sel }: { sel: Selected }) {
           />
         </>
       );
+    // ---- 6 template (ADR 0045) ----
+    case 'printed_variable':
+      return <FieldProperties sel={sel} />;
+    case 'template_block':
+    case 'template_inline':
+      return <TemplateTextProperties sel={sel} />;
     case 'rubric_block':
       return (
         <>

@@ -4,6 +4,7 @@ import {
   refreshDraws,
   setLocked,
   templateProcessingOf,
+  withFixedDraw,
   type Draw,
 } from '@qti3-editor/editor';
 import { serializeItem, type ItemDocument } from '@qti3-editor/qti-model';
@@ -21,6 +22,8 @@ interface Entry {
   draws: Draw[];
   /** Still the first draws (fixed seeds): an edit makes them again, so they stay different. */
   first: boolean;
+  /** The draw the page shows instead of the names of the variables (index), or null. */
+  shown: number | null;
 }
 
 const entries = new Map<string, Entry>();
@@ -53,7 +56,7 @@ export function drawsOf(docId: string, item: ItemDocument): Draw[] {
   if (entry?.sig === sig) return entry.draws;
   const keep = entry && (!entry.first || entry.draws.some((d) => d.locked));
   const draws = keep ? refreshDraws(item.root, entry.draws) : firstDraws(item.root);
-  entries.set(docId, { sig, draws, first: entry?.first ?? true });
+  entries.set(docId, { sig, draws, first: entry?.first ?? true, shown: entry?.shown ?? null });
   return draws;
 }
 
@@ -78,6 +81,7 @@ export function drawAgainCommand(c: ShellController, docId: string): void {
     sig: textOf(item),
     draws: drawAgain(item.root, now),
     first: false,
+    shown: entries.get(docId)?.shown ?? null,
   });
   useDrawsTick.getState().bump();
   c.announce(
@@ -92,4 +96,38 @@ export function focusDraws(): boolean {
   const button = document.querySelector<HTMLElement>('[data-control-id="template.draws.again"]');
   button?.focus();
   return button !== null;
+}
+
+/** The index of the draw the page shows, or null when it shows the names. */
+export const shownDrawOf = (docId: string): number | null => entries.get(docId)?.shown ?? null;
+
+/** Shows one draw on the page (its values in the fields), or the names again with `null`. */
+export function showDraw(docId: string, index: number | null): void {
+  const entry = entries.get(docId);
+  if (!entry) return;
+  entries.set(docId, { ...entry, shown: index });
+  useDrawsTick.getState().bump();
+}
+
+/** Alt+F9: from the names to the values of a draw and back; says which. */
+export function toggleShownCommand(c: ShellController, docId: string): void {
+  const item = c.page.currentItem(docId);
+  if (!item || !hasDraws(item)) return;
+  drawsOf(docId, item);
+  const now = shownDrawOf(docId);
+  showDraw(docId, now === null ? 0 : null);
+  c.announce(
+    now === null ? editorT('template.draws.showing', { n: 1 }) : editorT('template.draws.names'),
+  );
+}
+
+/**
+ * The item Try it runs: with a draw shown on the page, that draw written out, so the student in the
+ * preview gets exactly the values the author is looking at (ADR 0045). Else the item as it is.
+ */
+export function previewItem(docId: string, item: ItemDocument | null): ItemDocument | null {
+  if (!item || !hasDraws(item)) return item;
+  const shown = shownDrawOf(docId);
+  const draw = shown === null ? undefined : drawsOf(docId, item)[shown];
+  return draw ? withFixedDraw(item, draw) : item;
 }

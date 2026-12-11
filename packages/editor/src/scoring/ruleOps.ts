@@ -38,7 +38,9 @@ export type OpOutcome = OpResult | OpError;
 
 export const isOpError = (o: OpOutcome | null): o is OpError => o !== null && 'error' in o;
 
-export type InsertKind = 'if' | 'else-if' | 'else' | 'set' | 'lookup' | 'exit' | 'frag';
+/** `constraint` is for template processing only (`qti-template-constraint`). */
+export type InsertKind =
+  'if' | 'else-if' | 'else' | 'set' | 'lookup' | 'exit' | 'frag' | 'constraint';
 export type MoveDir = 'up' | 'down' | 'in' | 'out';
 
 // ---- locating -------------------------------------------------------------------------------------------------
@@ -192,11 +194,20 @@ export function visibleRows(rules: Rule[], collapsed: ReadonlySet<string> = new 
 
 // ---- insert ----------------------------------------------------------------------------------------------------
 
+/** The rule is `u` or has it somewhere inside. */
+function holds(rule: Rule, u: string): boolean {
+  if (rule.u === u) return true;
+  if (rule.t === 'cond') return rule.br.some((b) => b.u === u || b.rules.some((x) => holds(x, u)));
+  return rule.t === 'frag' && rule.rules.some((x) => holds(x, u));
+}
+
 export interface InsertOptions {
   /** Outcome a new Set rule starts with (the first outcome not scored outside the editor); default SCORE. */
   setId?: string;
   /** Outcome a new Look up rule starts with (the first with a lookup table); default = setId. */
   lookupId?: string;
+  /** Template processing: a new Set rule sets the correct answer or the starting value of `setId`. */
+  setTo?: 'correct' | 'default';
 }
 
 /**
@@ -242,7 +253,18 @@ export function insertRule(
       break;
     }
     case 'set':
-      r = { u: newUid(), t: 'set', id: setId, x: null, draftNew: true };
+      r = {
+        u: newUid(),
+        t: 'set',
+        id: setId,
+        x: null,
+        draftNew: true,
+        ...(opts.setTo ? { to: opts.setTo } : {}),
+      };
+      select = r.u;
+      break;
+    case 'constraint':
+      r = { u: newUid(), t: 'constraint', x: null, draftNew: true };
       select = r.u;
       break;
     case 'lookup':
@@ -259,7 +281,13 @@ export function insertRule(
   }
 
   const expand: string[] = [];
-  if (!loc) out.push(r);
+  // A Draw again rule stands only directly in the template processing (info 5.150: "It may not
+  // be used as a child of any other element"); from inside an If it goes right after that If.
+  const lifted =
+    kind === 'constraint' && !!loc && (loc.branch !== undefined || !out.includes(loc.rule));
+  const top = lifted ? out.findIndex((x) => holds(x, loc.rule.u)) : -1;
+  if (lifted) out.splice(top + 1, 0, r);
+  else if (!loc) out.push(r);
   else if (loc.branch) {
     loc.branch.rules.push(r);
     expand.push(loc.branch.u);
@@ -268,11 +296,17 @@ export function insertRule(
     expand.push(loc.rule.u);
   } else loc.list.splice(loc.i + 1, 0, r);
 
-  const draft = kind === 'if' || kind === 'set' || kind === 'lookup';
+  const draft = kind === 'if' || kind === 'set' || kind === 'lookup' || kind === 'constraint';
   const res: OpResult = {
     rules: out,
     select: [select],
-    notice: { key: draft ? 'scoring.notice.addedDraft' : 'scoring.notice.added' },
+    notice: {
+      key: lifted
+        ? 'scoring.notice.constraintTop'
+        : draft
+          ? 'scoring.notice.addedDraft'
+          : 'scoring.notice.added',
+    },
     focus: draft ? 'formula' : 'row',
   };
   if (expand.length) res.expand = expand;
@@ -372,6 +406,7 @@ export function moveRule(rules: Rule[], u: string, dir: MoveDir): OpOutcome {
   }
 
   if (dir === 'in') {
+    if (rule.t === 'constraint') return { error: 'scoring.notice.constraintStays' };
     const prev = list[i - 1];
     if (!prev || (prev.t !== 'cond' && prev.t !== 'frag'))
       return { error: 'scoring.notice.noIntoTarget' };
@@ -606,7 +641,16 @@ export function rowSentence(row: Row, sayExpr: SayExpr, tr: Tr): string {
   const r = row.rule;
   switch (r.t) {
     case 'set':
-      return tr('scoring.row.set', { id: r.id, x: say(sayExpr, r.x, tr) });
+      return tr(
+        r.to === 'correct'
+          ? 'scoring.row.setCorrect'
+          : r.to === 'default'
+            ? 'scoring.row.setDefault'
+            : 'scoring.row.set',
+        { id: r.id, x: say(sayExpr, r.x, tr) },
+      );
+    case 'constraint':
+      return tr('scoring.row.constraint', { x: say(sayExpr, r.x, tr) });
     case 'lookup':
       return tr('scoring.row.lookup', { id: r.id, x: say(sayExpr, r.x, tr) });
     case 'exit':
@@ -624,7 +668,14 @@ export function rowSentence(row: Row, sayExpr: SayExpr, tr: Tr): string {
 
 const isDraftRow = (row: Row): boolean => {
   const t = row.branch ?? row.rule;
-  return (t.t === 'if' || t.t === 'else-if' || t.t === 'set' || t.t === 'lookup') && isDraftish(t);
+  return (
+    (t.t === 'if' ||
+      t.t === 'else-if' ||
+      t.t === 'set' ||
+      t.t === 'lookup' ||
+      t.t === 'constraint') &&
+    isDraftish(t)
+  );
 };
 
 /**

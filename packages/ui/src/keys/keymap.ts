@@ -100,6 +100,7 @@ export const KEYMAP: readonly KeymapEntry[] = [
   // Ctrl+F9 is "insert field" in Word (ADR 0045, addition of 2026-12-05).
   e('insert.template.printed', 'menu.insert.templateMenu.printed', 'Ctrl+F9', 'Ctrl+F9', '⌘F9'),
   e('template.drawAgain', 'menu.item.drawAgain', 'F9', 'F9', 'F9'),
+  e('template.show', 'menu.item.showDraw', 'Alt+F9', 'Alt+F9', '⌥F9'),
   e('interaction.tryIt', 'menu.item.tryIt', 'Ctrl+Shift+F2', 'Ctrl+Shift+F2', '⇧⌘F2'),
   e('item.check', 'menu.item.check', 'F7', 'F7', 'F7', { alsoMac: '⌥⌘7' }),
   e('item.nextProblem', 'menu.item.nextProblem', 'F8', 'F8', 'F8'),

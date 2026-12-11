@@ -1,15 +1,16 @@
 import {
-  addVariable,
-  checkName,
+  VariableStep,
+  buildVariable,
   printedVariable,
   proposeKind,
-  startValue,
   suggestName,
   templateVariables,
   type DialogRequest,
+  type NewVariable,
   type VariableKind,
 } from '@qti3-editor/editor';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
+import { closeHistory } from '@tiptap/pm/history';
 import { TextSelection } from '@tiptap/pm/state';
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import { useShell } from '../context';
@@ -105,45 +106,46 @@ export function ValueDialog({ doc, request }: { doc: Doc; request: Request }) {
       return;
     }
     let id = which;
+    let made: NewVariable | null = null;
     let done = editorT('template.value.doneExisting', { name: id });
     if (which === NEW) {
-      const wanted = kindNow();
-      const nameProblem = checkName(root, name);
-      if (nameProblem) {
-        setError(editorT(`template.value.error.name.${nameProblem}`));
-        return;
-      }
-      const start = startValue(root, wanted);
-      if ('problem' in start) {
+      const built = buildVariable(root, name, kindNow());
+      if (!built.ok) {
         setError(
-          editorT(`template.value.error.kind.${start.problem}`, { message: start.message ?? '' }),
+          built.name
+            ? editorT(`template.value.error.name.${built.name}`)
+            : editorT(`template.value.error.kind.${built.kind ?? 'formulaType'}`, {
+                message: built.message ?? '',
+              }),
         );
         return;
       }
-      const ok = controller.page.editItem(
-        doc.id,
-        (item) => {
-          const result = addVariable(item, name, wanted);
-          return result.ok ? result.item : null;
-        },
-        `template-variable-${name.trim()}`,
-      );
-      if (!ok) {
-        setError(editorT('template.value.error.kind.formulaType'));
-        return;
-      }
-      id = name.trim();
-      const made = templateVariables(controller.page.currentItem(doc.id)?.root ?? root).find(
-        (v) => v.id === id,
-      );
-      done = editorT('template.value.done', { name: id, says: made ? saysOf(made) : '' });
+      made = built.variable;
+      id = made.id;
     }
-    const node = type.create({ xml: printedVariable(id) });
+    // A number with decimals shows as many as it was drawn with (2.50, not 2.5).
+    const shownDecimals = made && kind === 'decimal' ? number(decimals) : Number.NaN;
+    const node = type.create({
+      xml: printedVariable(
+        id,
+        Number.isInteger(shownDecimals) ? { format: `%.${String(shownDecimals)}f` } : {},
+      ),
+    });
     const now = view.state;
-    const tr = now.tr.replaceRangeWith(from, to, node);
+    // One transaction, so one undo step: the declaration and the rule travel with the field.
+    const tr = now.tr;
+    if (made) tr.step(new VariableStep(true, made));
+    tr.replaceRangeWith(from, to, node);
     // The cursor goes behind the field, so the author types on.
     const after = Math.min(tr.mapping.map(to, 1), tr.doc.content.size);
-    view.dispatch(tr.setSelection(TextSelection.near(tr.doc.resolve(after), 1)).scrollIntoView());
+    tr.setSelection(TextSelection.near(tr.doc.resolve(after), 1));
+    view.dispatch(closeHistory(tr).scrollIntoView());
+    if (made) {
+      const now2 = templateVariables(controller.page.currentItem(doc.id)?.root ?? root).find(
+        (v) => v.id === id,
+      );
+      done = editorT('template.value.done', { name: id, says: now2 ? saysOf(now2) : '' });
+    }
     editor.announce(done);
     close(true);
   };

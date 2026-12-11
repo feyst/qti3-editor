@@ -28,7 +28,16 @@ export type Rule =
       x: Expr | null;
       draft?: string;
       draftNew?: boolean;
+      /**
+       * Template processing only: what of `id` the rule sets. Absent: the variable itself
+       * (`qti-set-outcome-value`, `qti-set-template-value`); `correct`: the correct answer of a
+       * response (`qti-set-correct-response`); `default`: the starting value of a response or an
+       * outcome (`qti-set-default-value`).
+       */
+      to?: 'correct' | 'default';
     }
+  /** `qti-template-constraint` (template processing only): draw again until `x` holds. */
+  | { u: string; t: 'constraint'; x: Expr | null; draft?: string; draftNew?: boolean }
   | { u: string; t: 'exit' }
   /** `qti-response-processing-fragment`; `label` lives in a `<!--qte-label: ... -->` first child. */
   | { u: string; t: 'frag'; rules: Rule[]; label?: string }

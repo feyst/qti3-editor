@@ -2,7 +2,8 @@ import type { Answers, ScoringRule as Rule } from '@qti3-editor/editor';
 import { create } from 'zustand';
 import type { SayLang } from './model';
 
-export type ScoringTab = 'points' | 'variables' | 'rules';
+/** `before`: the template processing of a question that varies (ADR 0045), shown only for such an item. */
+export type ScoringTab = 'points' | 'variables' | 'rules' | 'before';
 
 export interface Student {
   name: string;
