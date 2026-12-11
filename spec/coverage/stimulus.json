@@ -264,13 +264,13 @@
       ],
       "attributeCount": 3,
       "specRef": "info§7.6#Derived_AssessmentStimulusRef",
-      "uiLocation": null,
+      "uiLocation": "Package sheet (Ctrl+Shift+K) › a shared text › Use in other questions… (writes the reference; ADR 0050)",
       "modelPath": "packages/qti-model/src/cp/stimulus-link.ts#linkSharedText; packages/qti-model/src/item.ts#getItemParts",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0050",
@@ -296,10 +296,10 @@
       "default": null,
       "declaredIn": "AssessmentStimulusRefDType",
       "specRef": "info§7.6.1#DerivedCharacteristic_AssessmentStimulusRef.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Package sheet (Ctrl+Shift+K) › Use in other questions… (automatic: the identifier of the shared text, made unique)",
       "modelPath": "packages/qti-model/src/cp/stimulus-link.ts#linkSharedText; packages/qti-model/src/item.ts#getItemParts",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0050",
@@ -324,10 +324,10 @@
       "default": null,
       "declaredIn": "AssessmentStimulusRefDType",
       "specRef": "info§7.6.2#DerivedCharacteristic_AssessmentStimulusRef.Attr_href",
-      "uiLocation": null,
+      "uiLocation": "Package sheet (Ctrl+Shift+K) › Use in other questions… (automatic: relative path to the shared text)",
       "modelPath": "packages/qti-model/src/cp/stimulus-link.ts#linkSharedText; packages/qti-model/src/item.ts#getItemParts",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0050",
@@ -352,10 +352,10 @@
       "default": null,
       "declaredIn": "AssessmentStimulusRefDType",
       "specRef": "info§7.6.3#DerivedCharacteristic_AssessmentStimulusRef.Attr_title",
-      "uiLocation": null,
+      "uiLocation": "Package sheet (Ctrl+Shift+K) › Use in other questions… (automatic: the title of the shared text)",
       "modelPath": "packages/qti-model/src/cp/stimulus-link.ts#linkSharedText; packages/qti-model/src/item.ts#getItemParts",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0050",

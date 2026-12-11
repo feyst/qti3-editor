@@ -129257,10 +129257,10 @@
       "default": null,
       "declaredIn": "BaseSequenceEmptyDType",
       "specRef": "info§5.17.5#DataCharacteristic_BaseSequenceEmpty.Attr_label",
-      "uiLocation": null,
+      "uiLocation": "Media question › Properties › Name of a text track (media.trackLabel)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
