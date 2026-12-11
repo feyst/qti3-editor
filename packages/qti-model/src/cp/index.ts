@@ -163,6 +163,13 @@ export {
 } from './import-file';
 export { LOM_EXTRA_KEYS, LOM_VOCABULARIES } from './lom-extra';
 export {
+  LOM_LINES,
+  lomLineFor,
+  type LomCategoryName,
+  type LomLine,
+  type LomLineValue,
+} from './lom-lines';
+export {
   checkFileName,
   checkNewFile,
   checkPackageNames,

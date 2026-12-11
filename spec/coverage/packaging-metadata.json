@@ -37,7 +37,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
@@ -93,9 +93,9 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "exception": {
         "adr": "0015",
         "scope": "ui",
@@ -146,9 +146,9 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "exception": {
         "adr": "0015",
         "scope": "ui",
@@ -195,9 +195,9 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "exception": {
         "adr": "0015",
         "scope": "ui",
@@ -249,9 +249,9 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "exception": {
         "adr": "0015",
         "scope": "ui",
@@ -301,9 +301,9 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "exception": {
         "adr": "0015",
         "scope": "ui",
@@ -354,9 +354,9 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "exception": {
         "adr": "0015",
         "scope": "ui",
@@ -383,9 +383,9 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "exception": {
         "adr": "0015",
         "scope": "ui",
@@ -428,9 +428,9 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "exception": {
         "adr": "0015",
         "scope": "ui",
@@ -483,9 +483,9 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "exception": {
         "adr": "0015",
         "scope": "ui",
@@ -528,9 +528,9 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "exception": {
         "adr": "0015",
         "scope": "ui",
@@ -557,9 +557,9 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "exception": {
         "adr": "0015",
         "scope": "ui",
@@ -586,9 +586,9 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "exception": {
         "adr": "0015",
         "scope": "ui",
@@ -633,9 +633,9 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "exception": {
         "adr": "0015",
         "scope": "ui",
@@ -662,7 +662,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
@@ -694,9 +694,9 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "exception": {
         "adr": "0015",
         "scope": "ui",
@@ -723,9 +723,9 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "exception": {
         "adr": "0015",
         "scope": "ui",
@@ -752,7 +752,7 @@
       "attributeCount": 0,
       "specRef": "impl§5#h.gio2zmx6d5zb",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
@@ -783,7 +783,7 @@
       "attributeCount": 0,
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#droppedVariantValues; packages/qti-model/src/cp/save-report.ts#saveReport",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
@@ -814,9 +814,9 @@
       "attributeCount": 2,
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#upgradeManifest",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -842,9 +842,9 @@
       "declaredIn": "Variant.Type",
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#upgradeManifest",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -870,9 +870,9 @@
       "declaredIn": "Variant.Type",
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#upgradeManifest",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -1440,9 +1440,9 @@
       "declaredIn": "ManifestDType",
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#parseManifest; packages/qti-model/src/cp/manifest.ts#createManifest",
+      "modelPath": "packages/qti-model/src/cp/package.ts#baseOf; packages/qti-model/src/cp/package.ts#resourceFilePaths",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -1636,7 +1636,7 @@
       "declaredIn": "ResourceDType",
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (RES-<item identifier>)",
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#addResource; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
       "status": "getest",
       "design": {
@@ -1686,7 +1686,7 @@
       "declaredIn": "ResourceDType",
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (imsqti_item_xmlv3p0)",
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource; packages/qti-model/src/cp/package-props.ts#setResourceType",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#addResource; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [
         "packages/qti-model/test/package-props.test.ts::setResourceType > changes the type, writes the XSD name of a Guide spelling, and refuses an unknown type",
         "packages/qti-model/test/package-props.test.ts::setResourceType > warns when the file is a QTI document of another kind than the type says, but sets it"
@@ -1717,9 +1717,9 @@
       "declaredIn": "ResourceDType",
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
+      "modelPath": "packages/qti-model/src/cp/package.ts#baseOf; packages/qti-model/src/cp/package.ts#resourceFilePaths",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -1778,7 +1778,7 @@
       "attributeCount": 1,
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml",
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#addResource; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
       "status": "getest",
       "design": {
@@ -1806,9 +1806,9 @@
       "declaredIn": "ResourcesDType",
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
+      "modelPath": "packages/qti-model/src/cp/package.ts#baseOf; packages/qti-model/src/cp/package.ts#resourceFilePaths",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -1918,7 +1918,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -1952,7 +1952,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -1979,9 +1979,9 @@
       "declaredIn": "Annotation.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2012,9 +2012,10 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:metaMetadata | cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type] | cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2043,7 +2044,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2078,7 +2079,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2105,9 +2106,9 @@
       "declaredIn": "Classification.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2140,7 +2141,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2167,9 +2168,9 @@
       "declaredIn": "Context.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2201,9 +2202,10 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:version | cp-3.0.1:lom:status | cp-3.0.1:lom:contribute[ContributeLifeCycle.Type] | cp-3.0.1:lom:role[RoleLifeCycle.Type] | cp-3.0.1:lom:entity | cp-3.0.1:lom:date | cp-3.0.1:lom:dateTime] md§2.7.2: version, status and a contribution with role, entity and date round trip"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2232,7 +2234,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2264,9 +2266,10 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:metaMetadata | cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type] | cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2293,9 +2296,9 @@
       "declaredIn": "ContributeMetaMetadata.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2326,7 +2329,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2355,7 +2358,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2388,7 +2391,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2415,9 +2418,9 @@
       "declaredIn": "Cost.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2449,7 +2452,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2476,9 +2479,9 @@
       "declaredIn": "LangString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2511,9 +2514,10 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:version | cp-3.0.1:lom:status | cp-3.0.1:lom:contribute[ContributeLifeCycle.Type] | cp-3.0.1:lom:role[RoleLifeCycle.Type] | cp-3.0.1:lom:entity | cp-3.0.1:lom:date | cp-3.0.1:lom:dateTime] md§2.7.2: version, status and a contribution with role, entity and date round trip"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2540,9 +2544,9 @@
       "declaredIn": "DateTime.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2573,9 +2577,10 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:version | cp-3.0.1:lom:status | cp-3.0.1:lom:contribute[ContributeLifeCycle.Type] | cp-3.0.1:lom:role[RoleLifeCycle.Type] | cp-3.0.1:lom:entity | cp-3.0.1:lom:date | cp-3.0.1:lom:dateTime] md§2.7.2: version, status and a contribution with role, entity and date round trip"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2602,9 +2607,9 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2673,7 +2678,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2706,7 +2711,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2733,9 +2738,9 @@
       "declaredIn": "Difficulty.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2767,9 +2772,10 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:technical | cp-3.0.1:lom:format | cp-3.0.1:lom:size | cp-3.0.1:lom:location | cp-3.0.1:lom:otherPlatformRequirements | cp-3.0.1:lom:installationRemarks | cp-3.0.1:lom:duration[Duration.Type] | cp-3.0.1:lom:duration[CharacterString.Type]] md§2.7.4: format, size, location, remarks and duration round trip"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2796,9 +2802,9 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2829,9 +2835,10 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:technical | cp-3.0.1:lom:format | cp-3.0.1:lom:size | cp-3.0.1:lom:location | cp-3.0.1:lom:otherPlatformRequirements | cp-3.0.1:lom:installationRemarks | cp-3.0.1:lom:duration[Duration.Type] | cp-3.0.1:lom:duration[CharacterString.Type]] md§2.7.4: format, size, location, remarks and duration round trip"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2858,9 +2865,9 @@
       "declaredIn": "Duration.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2931,7 +2938,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2964,9 +2971,10 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:version | cp-3.0.1:lom:status | cp-3.0.1:lom:contribute[ContributeLifeCycle.Type] | cp-3.0.1:lom:role[RoleLifeCycle.Type] | cp-3.0.1:lom:entity | cp-3.0.1:lom:date | cp-3.0.1:lom:dateTime] md§2.7.2: version, status and a contribution with role, entity and date round trip"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2995,7 +3003,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3026,7 +3034,8 @@
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (identifier entry)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:metaMetadata | cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type] | cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language"
       ],
       "status": "getest",
       "design": {
@@ -3057,7 +3066,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3087,9 +3096,10 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:classification | cp-3.0.1:lom:purpose | cp-3.0.1:lom:taxonPath | cp-3.0.1:lom:taxon | cp-3.0.1:lom:id | cp-3.0.1:lom:source[LangString.Type] | cp-3.0.1:lom:entry[LangString.Type]] md§2.7.9: a classification has a purpose and a taxon path with source, id and entry"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3116,9 +3126,9 @@
       "declaredIn": "LangString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3178,7 +3188,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3246,7 +3256,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3279,7 +3289,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3306,9 +3316,9 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3341,7 +3351,8 @@
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (item identifier)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:metaMetadata | cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type] | cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language"
       ],
       "status": "getest",
       "design": {
@@ -3372,7 +3383,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3404,7 +3415,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3431,9 +3442,9 @@
       "declaredIn": "LangString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3466,7 +3477,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3493,9 +3504,9 @@
       "declaredIn": "IntendedEndUserRole.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3528,7 +3539,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3555,9 +3566,9 @@
       "declaredIn": "InteractivityLevel.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3590,7 +3601,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3617,9 +3628,9 @@
       "declaredIn": "InteractivityType.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3681,7 +3692,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3714,7 +3725,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3741,9 +3752,9 @@
       "declaredIn": "Kind.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3776,7 +3787,8 @@
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (item language, Item tab)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:metaMetadata | cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type] | cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language"
       ],
       "status": "getest",
       "design": {
@@ -3807,7 +3819,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3838,7 +3850,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3867,7 +3879,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3930,7 +3942,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3963,7 +3975,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3990,9 +4002,9 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4058,9 +4070,9 @@
       "declaredIn": "LOM.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLomRecords; packages/qti-model/src/cp/metadata.ts#newLom",
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4089,9 +4101,9 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4118,9 +4130,9 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4151,9 +4163,10 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:metaMetadata | cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type] | cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4180,9 +4193,9 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4213,11 +4226,11 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLomRecords",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4244,9 +4257,9 @@
       "declaredIn": "MetaMetadata.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLomRecords",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4279,7 +4292,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4306,9 +4319,9 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4341,7 +4354,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4368,9 +4381,9 @@
       "declaredIn": "Name.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4405,7 +4418,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4432,9 +4445,9 @@
       "declaredIn": "OrComposite.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4466,7 +4479,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4493,9 +4506,9 @@
       "declaredIn": "LangString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4528,7 +4541,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4555,9 +4568,9 @@
       "declaredIn": "Purpose.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4590,7 +4603,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4617,9 +4630,9 @@
       "declaredIn": "Relation.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4651,7 +4664,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4678,9 +4691,9 @@
       "declaredIn": "Requirement.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4713,7 +4726,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4740,9 +4753,9 @@
       "declaredIn": "Resource.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4805,7 +4818,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4835,8 +4848,10 @@
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:version | cp-3.0.1:lom:status | cp-3.0.1:lom:contribute[ContributeLifeCycle.Type] | cp-3.0.1:lom:role[RoleLifeCycle.Type] | cp-3.0.1:lom:entity | cp-3.0.1:lom:date | cp-3.0.1:lom:dateTime] md§2.7.2: version, status and a contribution with role, entity and date round trip"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4865,7 +4880,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4894,9 +4909,11 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
-      "status": "ontwerp",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:metaMetadata | cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type] | cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4923,9 +4940,9 @@
       "declaredIn": "RoleMetaMetadata.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4958,7 +4975,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4985,9 +5002,9 @@
       "declaredIn": "SemanticDensity.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5020,7 +5037,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5047,9 +5064,9 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5126,9 +5143,9 @@
       "declaredIn": "CharacterString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/metadata.ts#applyLom",
+      "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5158,9 +5175,10 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:classification | cp-3.0.1:lom:purpose | cp-3.0.1:lom:taxonPath | cp-3.0.1:lom:taxon | cp-3.0.1:lom:id | cp-3.0.1:lom:source[LangString.Type] | cp-3.0.1:lom:entry[LangString.Type]] md§2.7.9: a classification has a purpose and a taxon path with source, id and entry"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5187,9 +5205,9 @@
       "declaredIn": "LangString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5220,7 +5238,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5249,7 +5267,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5347,7 +5365,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5380,7 +5398,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5407,9 +5425,9 @@
       "declaredIn": "Structure.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5442,7 +5460,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5469,9 +5487,9 @@
       "declaredIn": "Taxon.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5504,7 +5522,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5531,9 +5549,9 @@
       "declaredIn": "TaxonPath.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5600,7 +5618,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5661,7 +5679,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5694,7 +5712,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5721,9 +5739,9 @@
       "declaredIn": "Type.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5755,7 +5773,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5782,9 +5800,9 @@
       "declaredIn": "LangString.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5817,7 +5835,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5844,9 +5862,9 @@
       "declaredIn": "Duration.Type",
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5925,7 +5943,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5955,7 +5973,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5984,7 +6002,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",

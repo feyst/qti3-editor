@@ -521,7 +521,11 @@ const setChildText = (parent: XmlElement, name: string, value: string | undefine
   reconcile(parent, name, one(value), textOf, (v) => lomText(name, v), setText, undefined, true);
 };
 /** A child `name` that is a vocabulary value (`source`, `value`). */
-const setChildVocab = (parent: XmlElement, name: string, value: string | undefined): void => {
+export const setChildVocab = (
+  parent: XmlElement,
+  name: string,
+  value: string | undefined,
+): void => {
   reconcile(
     parent,
     name,

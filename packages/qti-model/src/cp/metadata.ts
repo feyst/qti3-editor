@@ -38,7 +38,13 @@ import {
   vcardName,
   type Localised,
 } from './lom-xml';
-import { applyExtra, lomMultiplicity, readExtra, type LomExtraFields } from './lom-extra';
+import {
+  applyExtra,
+  lomMultiplicity,
+  readExtra,
+  setChildVocab,
+  type LomExtraFields,
+} from './lom-extra';
 import { addResource, canonicalResourceType, getResources, type PackageMessage } from './manifest';
 import { CP_NAMESPACE, CSM_NAMESPACE, LOM_NAMESPACE, QTI_METADATA_NAMESPACE } from './namespaces';
 import {
@@ -210,7 +216,7 @@ export function applyLom(lom: XmlElement, patch: LomPatch): void {
   }
   if (has('status')) {
     const life = category(lom, 'lifeCycle', !!patch.status);
-    if (life) setValues(life, 'status', patch.status ? [lomVocab('status', patch.status)] : []);
+    if (life) setChildVocab(life, 'status', patch.status || undefined);
   }
   if (has('authors')) {
     const life = category(lom, 'lifeCycle', (patch.authors ?? []).length > 0);
@@ -237,24 +243,15 @@ export function applyLom(lom: XmlElement, patch: LomPatch): void {
   }
   if (has('learningResourceType')) {
     const edu = category(lom, 'educational', !!patch.learningResourceType);
-    if (edu)
-      setValues(
-        edu,
-        'learningResourceType',
-        patch.learningResourceType
-          ? [lomVocab('learningResourceType', patch.learningResourceType)]
-          : [],
-      );
+    if (edu) setChildVocab(edu, 'learningResourceType', patch.learningResourceType || undefined);
   }
   if (has('copyright')) {
     const rights = category(lom, 'rights', patch.copyright !== undefined);
     if (rights)
-      setValues(
+      setChildVocab(
         rights,
         'copyrightAndOtherRestrictions',
-        patch.copyright === undefined
-          ? []
-          : [lomVocab('copyrightAndOtherRestrictions', patch.copyright ? 'yes' : 'no')],
+        patch.copyright === undefined ? undefined : patch.copyright ? 'yes' : 'no',
       );
   }
   applyExtra(lom, patch, has);
