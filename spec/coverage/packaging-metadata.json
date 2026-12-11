@@ -6403,9 +6403,9 @@
       "attributeCount": 0,
       "specRef": "md§2.5.1#Derived_String256",
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015) (Item tab › tool name, default QTI 3 Editor)",
-      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
+      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#deriveQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement; packages/qti-model/src/cp/qti-metadata.ts#checkQtiMetadata",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "exception": {
         "adr": "0051",
         "scope": "ui",
@@ -6471,9 +6471,9 @@
       "attributeCount": 0,
       "specRef": "md§2.5.1#Derived_String256",
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015) (Item tab › tool version)",
-      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
+      "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#deriveQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement; packages/qti-model/src/cp/qti-metadata.ts#checkQtiMetadata",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "exception": {
         "adr": "0051",
         "scope": "ui",

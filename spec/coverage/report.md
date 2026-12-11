@@ -9,7 +9,7 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 40.4% (3112/7705)**.
+Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 40.4% (3114/7705)**.
 
 ## Elements and attributes
 
@@ -24,7 +24,7 @@ Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 40.4% (3112/
 | Toets (test, test part, sections, outcome processing) | 92.6% (25/27) | 100.0% (27/27) | 88.9% (104/117) | 68.9% (82/119) |
 | Stimulus | 0.0% (0/3) | 100.0% (3/3) | 82.1% (55/67) | 44.8% (30/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 71.4% (30/42) | 71.4% (30/42) | 85.7% (18/21) | 85.7% (18/21) |
-| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 22.7% (20/88) | 89.7% (105/117) | 7.4% (6/81) | 93.8% (76/81) |
+| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 22.7% (20/88) | 91.5% (107/117) | 7.4% (6/81) | 93.8% (76/81) |
 
 ## Attributes without shared coverage (own coverage only)
 
@@ -58,20 +58,61 @@ Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 40.4% (3112/
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2172; linked to at least one matrix row: 1880.
+- Tests that name a spec reference: 2177; linked to at least one matrix row: 1885.
 - References to a section without a matrix row, in tests that link to no row at all: 97.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 50.
-- References that match no matrix row (typo or stale anchor): 0.
-- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 34 test refs, 9 distinct anchors.
-  - `impl§6.7#h.nc0z5afcuh5p` (3 tests)
-  - `info§2.11.1.2#Derived_Variable` (1 tests)
-  - `info§2.12#Main2p12` (4 tests)
-  - `info§5.88#Data_Img` (1 tests)
-  - `info§6.50.5#AbstractAttribute_TemplateRuleGroup_qti-set-correct-response` (1 tests)
-  - `info§6.50#Abstract_TemplateRuleGroup` (6 tests)
-  - `info§9.3.1#Union_FloatOrVariableRef` (6 tests)
-  - `info§9.3.3#Union_IntegerOrVariableRef` (6 tests)
-  - `info§9.3.4#Union_StringOrVariableRef` (6 tests)
+- References that match no matrix row (typo or stale anchor): 177.
+  - `impl§3.7.9.3#audio-and-video-tracks  (packages/qti-model/test/validation/rules.generated.test.ts#LABEL-01 negative: label without tool-name and tool-version)`
+  - `impl§3.7.9.3#audio-and-video-tracks  (packages/qti-model/test/validation/rules.generated.test.ts#LABEL-01 positive: label on a track (visible caption name, ADR 0024) needs no tool-name)`
+  - `impl§3.7.9.3#audio-and-video-tracks  (packages/qti-model/test/validation/rules.generated.test.ts#LABEL-01 positive: label on the item, on a printed variable and on a digital material needs no tool-name)`
+  - `impl§3.7.9.3#audio-and-video-tracks  (packages/qti-model/test/validation/rules.generated.test.ts#LABEL-01 positive: label with tool-name and tool-version)`
+  - `impl§6.7#h.nc0z5afcuh5p  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-05 deviation: zip-slip: entries that climb out of the extraction folder (added to the XXE rule))`
+  - `impl§6.7#h.nc0z5afcuh5p  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-05 negative: document with a DOCTYPE)`
+  - `impl§6.7#h.nc0z5afcuh5p  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-05 positive: document without DOCTYPE, safe paths)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-01 negative: boolean operand of a numeric operator; wrong operand count)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-01 negative: match of different base types)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-01 positive: typed operands)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-02 deviation: the three expressions that RP-01 reports are not reported twice)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-02 negative: number-correct in response processing)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-02 positive: no test-level expressions in response processing)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-03 negative: CC2_match template on a duration RESPONSE is an error)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-03 negative: match on floats is a warning, on durations an error)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-03 negative: standard match template on a float or duration RESPONSE (info§2.5.1#RPTemplate))`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-03 positive: match on identifiers)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-03 positive: standard match template on an identifier RESPONSE)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-04 negative: anchors in pattern-match are a warning)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-04 negative: figures 0, index 0, repeats 0)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#EXPR-04 positive: figures 3, n 1, number-repeats 2, pattern without anchors)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#RP-01 negative: outcome-maximum in item response processing)`
+  - `info§2.11#Main2p11  (packages/qti-model/test/validation/rules.generated.test.ts#RP-01 positive: item response processing without test-level expressions)`
+  - `info§2.11.1.2#Derived_Variable  (packages/qti-model/test/test-session.test.ts#REF.n.VAR reads the n-th occurrence of a repeated item reference)`
+  - `info§2.11.1.6#ExpMapResponsePoint  (packages/qti-model/test/validation/rules.generated.test.ts#DECL-03 negative: in a test: an identifier without a dot must be a test declaration or built in)`
+  - `info§2.11.1.6#ExpMapResponsePoint  (packages/qti-model/test/validation/rules.generated.test.ts#DECL-03 negative: undeclared variable, a variable that is no response, a response without mapping)`
+  - `info§2.11.1.6#ExpMapResponsePoint  (packages/qti-model/test/validation/rules.generated.test.ts#DECL-03 positive: QTI_CONTEXT is built in and a context declaration is declared)`
+  - `info§2.11.1.6#ExpMapResponsePoint  (packages/qti-model/test/validation/rules.generated.test.ts#DECL-03 positive: declared and built-in variables, a response with a mapping)`
+  - `info§2.11.1.6#ExpMapResponsePoint  (packages/qti-model/test/validation/rules.generated.test.ts#DECL-03 positive: near miss of "in a test: an identifier without a dot must be a test declaration or built in": the defect repaired)`
+  - `info§2.12#Main2p12  (packages/qti-model/test/validation/fixes.test.ts#removes the attribute of the problem and keeps the include)`
+  - `info§2.12#Main2p12  (packages/qti-model/test/validation/rules.generated.test.ts#INC-01 deviation: only xpointer and parse="text" are refused (info§2.12); an include with a fallback is left alone)`
+  - `info§2.12#Main2p12  (packages/qti-model/test/validation/rules.generated.test.ts#INC-01 negative: an include with xpointer and one with parse="text")`
+  - `info§2.12#Main2p12  (packages/qti-model/test/validation/rules.generated.test.ts#INC-01 positive: an include with parse="xml" or without parse)`
+  - `info§2.2.1#Lifecycle  (packages/qti-model/test/validation/rules.generated.test.ts#ADAPT-01 negative: adaptive item that never completes)`
+  - `info§2.2.1#Lifecycle  (packages/qti-model/test/validation/rules.generated.test.ts#ADAPT-01 positive: adaptive item that completes)`
+  - `info§2.2.1#Lifecycle  (packages/qti-model/test/validation/rules.generated.test.ts#TEST-05 negative: adaptive item in a simultaneous test part)`
+  - `info§2.2.1#Lifecycle  (packages/qti-model/test/validation/rules.generated.test.ts#TEST-05 positive: non-adaptive item in a simultaneous test part)`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#BIND-04 negative: two interactions on one response, one unused declaration)`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#BIND-04 positive: one interaction per response, all used)`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#DECL-03 negative: in a test: an identifier without a dot must be a test declaration or built in)`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#DECL-03 negative: undeclared variable, a variable that is no response, a response without mapping)`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#DECL-03 positive: QTI_CONTEXT is built in and a context declaration is declared)`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#DECL-03 positive: declared and built-in variables, a response with a mapping)`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#DECL-03 positive: near miss of "in a test: an identifier without a dot must be a test declaration or built in": the defect repaired)`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#OUT-01 deviation: SCORE as integer stays an error although official examples do it (MUST be float))`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#OUT-01 negative: SCORE integer, PASSED string/multiple)`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#OUT-01 positive: SCORE float, PASSED boolean)`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#TIME-01 negative: duration in an item that is not time-dependent)`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#TIME-01 negative: test: ITEM.duration on an item that is not time-dependent)`
+  - `info§2.2.2#Variables  (packages/qti-model/test/validation/rules.generated.test.ts#TIME-01 positive: duration in a time-dependent item)`
+- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 0 test refs, 0 distinct anchors.
 
 ## Exceptions
 
@@ -85,4 +126,4 @@ exception covers, and listed here. Tests stay required unless the scope says oth
 
 ## Status (all rows)
 
-getest: 1139, ontwerp: 6936, gebouwd: 89, todo: 2
+getest: 1141, ontwerp: 6936, gebouwd: 87, todo: 2
