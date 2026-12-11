@@ -7,7 +7,7 @@
  */
 import { QtiParseError } from '../errors';
 import { asiVersionOf, serializeItem, serializeStimulus } from '../item';
-import { QTI_ASI_NAMESPACE } from '../namespaces';
+import { QTI_ASI_NAMESPACE, XINCLUDE_NAMESPACE } from '../namespaces';
 import type { ItemDocument, StimulusDocument } from '../model';
 import { descendants } from '../model';
 import type { XmlDocument, XmlElement, XmlNode } from '../xml/nodes';
@@ -599,6 +599,11 @@ export function documentReferences(
       add(documents, el.attributes['href']);
       continue;
     }
+    // A fragment that is included (info§2.12): `href` is relative to the document that includes it.
+    if (el.name === 'include' && el.ns === XINCLUDE_NAMESPACE) {
+      add(documents, el.attributes['href']);
+      continue;
+    }
     // A response-processing template kept in its own document (info§4.6.2: `template-location`).
     if (el.name === 'qti-response-processing') add(documents, el.attributes['template-location']);
     for (const [name, attr] of MEDIA_ATTRIBUTES) {
@@ -673,7 +678,14 @@ function referencesOf(
  */
 export function finalizePackage(
   pkg: QtiPackage,
-  options: { prune?: boolean } = {},
+  options: {
+    prune?: boolean;
+    /**
+     * Dependencies that are not pruned in this call although nothing refers to them yet: the one
+     * `importFile` just made for a fragment, before the include is written. The next call prunes it.
+     */
+    keepDependencies?: readonly { from: string; on: string }[];
+  } = {},
 ): PackageMessage[] {
   const messages: PackageMessage[] = [];
   const root = pkg.manifest.root;
@@ -690,6 +702,8 @@ export function finalizePackage(
     'imsqti_stimulus_xmlv3p0',
     'imsqti_test_xmlv3p0',
     'imsqti_section_xmlv3p0',
+    // an included fragment may itself include another and show media (info§2.12)
+    'imsqti_fragment_xmlv3p0',
   ]);
   const refs = new Map<ResourceInfo, { documents: string[]; media: string[] }>();
   for (const r of resources) {
@@ -793,7 +807,7 @@ export function finalizePackage(
       addDependency(u, media);
     }
   }
-  if (options.prune !== false) pruneResources(pkg, refs, messages);
+  if (options.prune !== false) pruneResources(pkg, refs, messages, options.keepDependencies ?? []);
   return messages;
 }
 
@@ -801,6 +815,7 @@ function pruneResources(
   pkg: QtiPackage,
   refs: ReadonlyMap<ResourceInfo, { documents: string[]; media: string[] }>,
   messages: PackageMessage[],
+  keep: readonly { from: string; on: string }[],
 ): void {
   const root = pkg.manifest.root;
   const info = (code: string, params: Record<string, string | number>): void => {
@@ -815,6 +830,8 @@ function pruneResources(
     'imsqti_stimulus_xmlv3p0',
     'imsqti_test_xmlv3p0',
     'imsqti_section_xmlv3p0',
+    // a fragment is needed only while an include names it (info§2.12)
+    'imsqti_fragment_xmlv3p0',
   ]);
   const usersBefore = new Map<string, number>();
   for (const r of current)
@@ -860,6 +877,7 @@ function pruneResources(
         if (documentTypes.has(type)) {
           const tp = hrefPath(target);
           if (tp === undefined || !used.documents.has(tp)) reason = 'unreferenced';
+          if (keep.some((k) => k.from === r.identifier && k.on === id)) reason = undefined;
         } else if (type === 'webcontent') {
           const files = resourceFilePaths(root, target);
           if (!files.some((f) => used.media.has(f) || used.documents.has(f)))

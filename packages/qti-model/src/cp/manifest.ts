@@ -158,6 +158,26 @@ export function upgradeManifest(
     messages.push({ code, params, severity: 'info' });
   };
 
+  // CP 3.0.1 wants `metadata` first, with `schema` and `schemaversion` in it (impl§6.1): a manifest
+  // that arrives without them gets them, so what is written is valid.
+  let md = cpChildren(root, 'metadata')[0];
+  let added = false;
+  if (!md) {
+    md = cp('metadata');
+    root.children.unshift(md);
+    added = true;
+  }
+  if (cpChildren(md, 'schemaversion').length === 0) {
+    const at = cpChildren(md, 'schema')[0];
+    md.children.splice(at ? md.children.indexOf(at) + 1 : 0, 0, textEl('schemaversion', '3.0.1'));
+    added = true;
+  }
+  if (cpChildren(md, 'schema').length === 0) {
+    md.children.unshift(textEl('schema', 'QTI Package'));
+    added = true;
+  }
+  if (added) info('cp.upgraded.metadata-added');
+
   const sv = schemaVersionElement(root);
   if (sv && textOf(sv).trim() !== '3.0.1') {
     const from = textOf(sv).trim();

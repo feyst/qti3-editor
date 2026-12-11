@@ -816,7 +816,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
-      "status": "getest",
+      "status": "ontwerp",
       "design": {
         "adr": [
           "0051",
@@ -844,7 +844,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
-      "status": "getest",
+      "status": "ontwerp",
       "design": {
         "adr": [
           "0051",
@@ -872,7 +872,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [],
-      "status": "getest",
+      "status": "ontwerp",
       "design": {
         "adr": [
           "0051",
@@ -1494,6 +1494,11 @@
           "0025"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Gelezen en verliesvrij bewaard, en gebruikt voor het oplossen van bestandspaden. Er is geen bedienelement en de editor schrijft het zelf niet (CP 3.0.1-XSD; ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -1783,6 +1788,11 @@
           "0025"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Gelezen en verliesvrij bewaard, en gebruikt voor het oplossen van bestandspaden. Er is geen bedienelement en de editor schrijft het zelf niet (CP 3.0.1-XSD; ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -1875,6 +1885,11 @@
           "0025"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Gelezen en verliesvrij bewaard, en gebruikt voor het oplossen van bestandspaden. Er is geen bedienelement en de editor schrijft het zelf niet (CP 3.0.1-XSD; ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2013,10 +2028,12 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Remark › Who, Date, Remark (label.line.annotation.name, label.line.annotation.date, label.line.annotation.description)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Add another and Remove this one: rows are written in order, an empty row is not written",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > registers a control id for everything it renders, and every id of a list line has a text and an XSD path"
       ],
       "status": "getest",
       "design": {
@@ -2054,6 +2071,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2118,6 +2140,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2141,10 +2168,12 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Subject or level in a list › Add another / Remove this one (label.line.classification.add, label.line.classification.remove)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Subject or level in a list: purpose, source, code and name of the first taxon",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > registers a control id for everything it renders, and every id of a list line has a text and an XSD path"
       ],
       "status": "getest",
       "design": {
@@ -2182,6 +2211,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2247,6 +2281,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2269,7 +2308,7 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": "Label › You fill in › Author (label.author); other contributors are kept as they arrived",
+      "uiLocation": "Label › You fill in › Author (label.author); Label › More lines › Add a line… › Also worked on it (label.line.contributor.*)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
@@ -2277,7 +2316,9 @@
         "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
         "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest",
         "apps/web/src/shell/package/label/Label.test.tsx::Kept as it arrived, and a label in a file of its own (impl§6.3) > shows a foreign element of file/metadata and Remove takes it out",
-        "apps/web/src/shell/package/label/Label.test.tsx::Kept as it arrived, and a label in a file of its own (impl§6.3) > shows a LOM line the editor has no field for with its words, and the advice against it"
+        "apps/web/src/shell/package/label/Label.test.tsx::Kept as it arrived, and a label in a file of its own (impl§6.3) > shows a LOM line the editor has no field for with its words, and the advice against it",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Also worked on it: a name and a role are written as lifeCycle/contribute, the manifest stays valid",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Add another and Remove this one: rows are written in order, an empty row is not written"
       ],
       "status": "getest",
       "design": {
@@ -2315,6 +2356,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2337,11 +2383,13 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Who filled in this label › Add another / Remove this one (label.line.metaBy.add, label.line.metaBy.remove)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
-        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:metaMetadata | cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type] | cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language"
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:metaMetadata | cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type] | cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Who filled in this label and Number of this label are written under metaMetadata",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > registers a control id for everything it renders, and every id of a list line has a text and an XSD path"
       ],
       "status": "getest",
       "design": {
@@ -2379,6 +2427,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2442,6 +2495,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2507,6 +2565,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2570,6 +2633,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2593,11 +2661,13 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Also worked on it › Date (label.line.contributor.date); Who filled in this label › Date (label.line.metaBy.date); Remark › Date (label.line.annotation.date)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
-        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:version | cp-3.0.1:lom:status | cp-3.0.1:lom:contribute[ContributeLifeCycle.Type] | cp-3.0.1:lom:role[RoleLifeCycle.Type] | cp-3.0.1:lom:entity | cp-3.0.1:lom:date | cp-3.0.1:lom:dateTime] md§2.7.2: version, status and a contribution with role, entity and date round trip"
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:version | cp-3.0.1:lom:status | cp-3.0.1:lom:contribute[ContributeLifeCycle.Type] | cp-3.0.1:lom:role[RoleLifeCycle.Type] | cp-3.0.1:lom:entity | cp-3.0.1:lom:date | cp-3.0.1:lom:dateTime] md§2.7.2: version, status and a contribution with role, entity and date round trip",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Also worked on it: a name and a role are written as lifeCycle/contribute, the manifest stays valid",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Who filled in this label and Number of this label are written under metaMetadata"
       ],
       "status": "getest",
       "design": {
@@ -2635,6 +2705,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2656,11 +2731,13 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Also worked on it › Date (label.line.contributor.date); Who filled in this label › Date (label.line.metaBy.date); Remark › Date (label.line.annotation.date)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
-        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:version | cp-3.0.1:lom:status | cp-3.0.1:lom:contribute[ContributeLifeCycle.Type] | cp-3.0.1:lom:role[RoleLifeCycle.Type] | cp-3.0.1:lom:entity | cp-3.0.1:lom:date | cp-3.0.1:lom:dateTime] md§2.7.2: version, status and a contribution with role, entity and date round trip"
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:version | cp-3.0.1:lom:status | cp-3.0.1:lom:contribute[ContributeLifeCycle.Type] | cp-3.0.1:lom:role[RoleLifeCycle.Type] | cp-3.0.1:lom:entity | cp-3.0.1:lom:date | cp-3.0.1:lom:dateTime] md§2.7.2: version, status and a contribution with role, entity and date round trip",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Also worked on it: a name and a role are written as lifeCycle/contribute, the manifest stays valid",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Who filled in this label and Number of this label are written under metaMetadata"
       ],
       "status": "getest",
       "design": {
@@ -2698,6 +2775,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2769,6 +2851,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2834,6 +2921,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2900,6 +2992,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2965,6 +3062,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3038,6 +3140,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3105,6 +3212,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3169,6 +3281,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3189,11 +3306,12 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Subject or level in a list › Name in the list (label.line.classification.entry)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
-        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:classification | cp-3.0.1:lom:purpose | cp-3.0.1:lom:taxonPath | cp-3.0.1:lom:taxon | cp-3.0.1:lom:id | cp-3.0.1:lom:source[LangString.Type] | cp-3.0.1:lom:entry[LangString.Type]] md§2.7.9: a classification has a purpose and a taxon path with source, id and entry"
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:classification | cp-3.0.1:lom:purpose | cp-3.0.1:lom:taxonPath | cp-3.0.1:lom:taxon | cp-3.0.1:lom:id | cp-3.0.1:lom:source[LangString.Type] | cp-3.0.1:lom:entry[LangString.Type]] md§2.7.9: a classification has a purpose and a taxon path with source, id and entry",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Subject or level in a list: purpose, source, code and name of the first taxon"
       ],
       "status": "getest",
       "design": {
@@ -3231,6 +3349,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3293,6 +3416,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3364,6 +3492,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3385,10 +3518,11 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Subject or level in a list › Code in the list (label.line.classification.id)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Subject or level in a list: purpose, source, code and name of the first taxon"
       ],
       "status": "getest",
       "design": {
@@ -3426,6 +3560,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3492,6 +3631,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3555,6 +3699,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3620,6 +3769,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3685,6 +3839,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3750,6 +3909,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3814,6 +3978,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3835,10 +4004,11 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Belongs with something else › How it belongs together (label.line.relation.kind)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Belongs with something else: kind, identifier and description"
       ],
       "status": "getest",
       "design": {
@@ -3876,6 +4046,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3943,6 +4118,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4006,6 +4186,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4072,6 +4257,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4136,6 +4326,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4208,6 +4403,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4232,7 +4432,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
-      "status": "getest",
+      "status": "ontwerp",
       "design": {
         "adr": [
           "0051",
@@ -4268,6 +4468,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4333,6 +4538,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4356,10 +4566,12 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Who filled in this label (label.line.metaBy.*) and Number of this label (label.line.metaId.*)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Who filled in this label and Number of this label are written under metaMetadata",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > registers a control id for everything it renders, and every id of a list line has a text and an XSD path"
       ],
       "status": "getest",
       "design": {
@@ -4397,6 +4609,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4423,7 +4640,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
       ],
-      "status": "getest",
+      "status": "ontwerp",
       "design": {
         "adr": [
           "0051",
@@ -4459,6 +4676,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4480,10 +4702,11 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Needs this software › Which one (label.line.requirement.name)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Needs this software: kind and name of the first alternative"
       ],
       "status": "getest",
       "design": {
@@ -4521,6 +4744,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4544,10 +4772,12 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Needs this software › Kind of software, Which one (label.line.requirement.type, label.line.requirement.name); the first alternative, further ones are kept",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Needs this software: kind and name of the first alternative",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > keeps what a row does not show: a second taxon and a second alternative stay when the first is edited"
       ],
       "status": "getest",
       "design": {
@@ -4585,6 +4815,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4648,6 +4883,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4669,10 +4909,11 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Subject or level in a list › What it is for (label.line.classification.purpose)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Subject or level in a list: purpose, source, code and name of the first taxon"
       ],
       "status": "getest",
       "design": {
@@ -4710,6 +4951,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4731,10 +4977,12 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Belongs with something else › Add another / Remove this one (label.line.relation.add, label.line.relation.remove)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Belongs with something else: kind, identifier and description",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > registers a control id for everything it renders, and every id of a list line has a text and an XSD path"
       ],
       "status": "getest",
       "design": {
@@ -4772,6 +5020,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4792,10 +5045,13 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Needs this software › Add another / Remove this one (label.line.requirement.add, label.line.requirement.remove)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Needs this software: kind and name of the first alternative",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > keeps what a row does not show: a second taxon and a second alternative stay when the first is edited",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > registers a control id for everything it renders, and every id of a list line has a text and an XSD path"
       ],
       "status": "getest",
       "design": {
@@ -4833,6 +5089,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4854,10 +5115,11 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Belongs with something else › System, Number or address, Description (label.line.relation.catalog, label.line.relation.entry, label.line.relation.description)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Belongs with something else: kind, identifier and description"
       ],
       "status": "getest",
       "design": {
@@ -4895,6 +5157,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4960,6 +5227,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5024,6 +5296,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5045,10 +5322,11 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Who filled in this label › Role (label.line.metaBy.role)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:metaMetadata | cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type] | cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language"
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:metaMetadata | cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type] | cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Who filled in this label and Number of this label are written under metaMetadata"
       ],
       "status": "getest",
       "design": {
@@ -5086,6 +5364,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5151,6 +5434,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5215,6 +5503,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5296,6 +5589,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5316,11 +5614,12 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Subject or level in a list › List it comes from (label.line.classification.source)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
-        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:classification | cp-3.0.1:lom:purpose | cp-3.0.1:lom:taxonPath | cp-3.0.1:lom:taxon | cp-3.0.1:lom:id | cp-3.0.1:lom:source[LangString.Type] | cp-3.0.1:lom:entry[LangString.Type]] md§2.7.9: a classification has a purpose and a taxon path with source, id and entry"
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:classification | cp-3.0.1:lom:purpose | cp-3.0.1:lom:taxonPath | cp-3.0.1:lom:taxon | cp-3.0.1:lom:id | cp-3.0.1:lom:source[LangString.Type] | cp-3.0.1:lom:entry[LangString.Type]] md§2.7.9: a classification has a purpose and a taxon path with source, id and entry",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Subject or level in a list: purpose, source, code and name of the first taxon"
       ],
       "status": "getest",
       "design": {
@@ -5358,6 +5657,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5421,6 +5725,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5524,6 +5833,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5589,6 +5903,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5610,10 +5929,12 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Subject or level in a list › Code in the list, Name in the list (label.line.classification.id, label.line.classification.entry); the first taxon, further ones are kept",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Subject or level in a list: purpose, source, code and name of the first taxon",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > keeps what a row does not show: a second taxon and a second alternative stay when the first is edited"
       ],
       "status": "getest",
       "design": {
@@ -5651,6 +5972,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5672,10 +5998,12 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Subject or level in a list › List it comes from (label.line.classification.source); the first path, further ones are kept",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Subject or level in a list: purpose, source, code and name of the first taxon",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > keeps what a row does not show: a second taxon and a second alternative stay when the first is edited"
       ],
       "status": "getest",
       "design": {
@@ -5713,6 +6041,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5781,6 +6114,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5845,6 +6183,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5866,10 +6209,11 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Needs this software › Kind of software (label.line.requirement.type)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Needs this software: kind and name of the first alternative"
       ],
       "status": "getest",
       "design": {
@@ -5907,6 +6251,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5970,6 +6319,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -6034,6 +6388,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -6115,6 +6474,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -6176,6 +6540,11 @@
           "0041"
         ],
         "stap": "10"
+      },
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {

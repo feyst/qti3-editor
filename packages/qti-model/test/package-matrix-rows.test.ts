@@ -50,6 +50,29 @@ describe('manifest structure (impl§6, CP 3.0.1 XSD)', () => {
     expect(cp.checkPackage(reopen(xml)).filter((m) => m.severity === 'error')).toEqual([]);
   });
 
+  it('[cp-3.0.1:imscp:manifest/@xml:base | cp-3.0.1:imscp:resources/@xml:base | cp-3.0.1:imscp:resource/@xml:base] CP 3.0.1 (read and kept, not edited): an opened package with xml:base keeps it and its files when it is saved', async () => {
+    const manifest = `<manifest xmlns="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1" identifier="M" xml:base="m/"><organizations/><resources xml:base="r/"><resource identifier="R" type="webcontent" href="f.png" xml:base="x/"><file href="f.png"/></resource></resources></manifest>`;
+    const png = new Uint8Array([9, 8, 7]);
+    const opened = cp.openPackageData({
+      files: [
+        { path: 'imsmanifest.xml', bytes: cp.textToBytes(manifest) },
+        { path: 'm/r/x/f.png', bytes: png },
+      ],
+    });
+    expect(opened.messages.filter((m) => m.severity === 'error')).toEqual([]);
+    const saved = cp.toPackageData(opened.opened?.package as cp.QtiPackage).data;
+    const byPath = new Map(saved.files.map((f) => [f.path, f.bytes]));
+    expect([...(byPath.get('m/r/x/f.png') ?? [])]).toEqual([9, 8, 7]);
+    const xml = cp.bytesToText(byPath.get('imsmanifest.xml') as Uint8Array);
+    expect(xml).toContain('xml:base="m/"');
+    expect(xml).toContain('xml:base="r/"');
+    expect(xml).toContain('xml:base="x/"');
+    expect(saved.files.length).toBe(2);
+    const result = (await validateXsd({ m: xml })).m;
+    expect(result?.errors).toEqual([]);
+    expect((await validateXsd({ m: xml })).m).toMatchObject({ valid: true });
+  });
+
   it('[cp-3.0.1:imscp:manifest/@xml:base | cp-3.0.1:imscp:resources/@xml:base | cp-3.0.1:imscp:resource/@xml:base] impl§6: xml:base on manifest, resources and resource add up to the directory of a file, and survive a round trip', async () => {
     const pkg = make();
     pkg.manifest.root.attributes['xml:base'] = 'm/';
@@ -325,6 +348,18 @@ describe('the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding)', ()
     expect(out.match(/x:keep="1"/g)?.length).toBe(marked.match(/x:keep="1"/g)?.length);
     expect(out).toContain('Fractions 2');
     expect(out).toContain('final');
+    expect((await validateXsd({ m: out })).m).toMatchObject({ valid: true });
+  });
+
+  it('[cp-3.0.1:lom:lom/@{##other}* | cp-3.0.1:lom:general/@{##other}* | cp-3.0.1:lom:title/@{##other}* | cp-3.0.1:lom:string/@{##other}* | cp-3.0.1:lom:lifeCycle/@{##other}* | cp-3.0.1:lom:status/@{##other}*] CP 3.0.1 (anyAttribute ##other, read and kept, not edited): foreign attributes on LOM elements survive an open and save without any change to the record', async () => {
+    const pkg = make();
+    cp.setLom(pkg, 'manifest', { title: { en: 'Fractions' }, status: 'draft' });
+    const marked = manifestXml(pkg)
+      .replace(/<lom:(lom|general|lifeCycle|title|status|string)(?=[\s>])/g, '<lom:$1 x:keep="1"')
+      .replace('<manifest ', '<manifest xmlns:x="urn:example:ext" ');
+    const out = manifestXml(reopen(marked));
+    expect(out.match(/x:keep="1"/g)?.length).toBe(marked.match(/x:keep="1"/g)?.length);
+    expect(out).toContain('xmlns:x="urn:example:ext"');
     expect((await validateXsd({ m: out })).m).toMatchObject({ valid: true });
   });
 });

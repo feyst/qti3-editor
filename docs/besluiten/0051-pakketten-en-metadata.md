@@ -152,3 +152,44 @@ Bron: notitie `docs/ontwerpen/matrix-todo-rijen.md` §D. Besluit van de lead: op
    - `qtim:interactionKind` heeft geen UI-uitzondering meer, maar `design` ADR 0051.
    - `customTypeIdentifier` en `portableCustomInteractionContext` houden de uitzondering (afgeleid,
      alleen-lezen).
+
+## Aanvulling 2026-12-11: dependency, `xml:base` en vreemde LOM-attributen beheert de editor
+
+Besluit van de lead, via model-pakket. Vastgelegd door spec-analist.
+
+**Wat de spec zegt.**
+- `imscp:dependency` (met `@identifierref`) zegt dat een resource een andere nodig heeft. Impl§6
+  gebruikt het bijvoorbeeld voor items die een gedeelde stimulus delen (`<dependency
+  identifierref="Stimulus1"/>`). De CP 3.0.1-XSD maakt `identifierref` een IDREF.
+- `xml:base` is optioneel op `imscp:manifest`, `imscp:resources` en `imscp:resource` (CP 3.0.1-XSD).
+  Impl§6 en het info-model zeggen er niets over. De waarde geldt als basis voor de `href`'s eronder.
+- Elk LOM-element staat attributen uit een andere namespace toe (`xs:anyAttribute
+  namespace="##other" processContents="lax"` in `imsmd_loose_v1p3p2.xsd`). LOM en het QTI-profiel
+  (md§2.7) geven ze geen betekenis.
+
+**Besluit.**
+1. **Dependency.** De editor beheert `imscp:dependency` en `@identifierref` zelf. `finalizePackage`
+   leidt ze af uit de verwijzingen in het document: `qti-assessment-*-ref`, `template-location`,
+   media en `xi:include`. Verdwijnt de verwijzing, dan verdwijnt de dependency ook.
+   *Use in other questions…* (ADR 0050) schrijft er een als gevolg van de verwijzing. In de paklijst
+   ziet de auteur een ontbrekende dependency en herstelt die met *Complete the list of the package*
+   (`package.fix.dependencies`).
+2. **`xml:base`** op manifest, resources en resource wordt gelezen en verliesvrij bewaard, en
+   meegenomen bij het oplossen van bestandspaden. Er is geen bedienelement. De editor schrijft zelf
+   geen `xml:base`.
+3. **Vreemde attributen op LOM-elementen** (`@{##other}*`) worden gelezen en verliesvrij bewaard,
+   ook als de auteur de regel in het etiket bewerkt. Er is geen bedienelement (besluit lead).
+4. In de matrix houden de twee dependency-rijen hun UI-plek in de paklijst; ze krijgen geen
+   uitzondering. `package-dependency.test.ts` bewijst dat de dependency de verwijzingen volgt, met
+   de verwijzing verdwijnt en XSD-geldig is.
+5. De drie `xml:base`-rijen en de 64 `@{##other}*`-rijen op LOM-elementen krijgen een
+   UI-uitzondering met scope `ui`, net als `xml:lang` in ADR 0016 §1. Ze staan op getest omdat een
+   test de belofte bewijst:
+   - `package-matrix-rows.test.ts`: `xml:base` blijft na opslaan staan en de bestanden blijven
+     vindbaar, en een vreemd attribuut op elk LOM-element komt ongewijzigd terug.
+6. `imscp:file/imscp:metadata` valt hier buiten. Die rij krijgt UI in het etiket (frontend-overig, met
+   model-pakket).
+
+**Daarbij gerepareerd (model-pakket):** een manifest zonder `metadata`, `schema` of `schemaversion`
+werd zo ook weer geschreven, en was dan XSD-ongeldig tegen CP 3.0.1. De editor vult het nu aan, met
+de info-melding `cp.upgraded.metadata-added` (impl§6.1, ADR 0006).

@@ -86,6 +86,10 @@ export function detectKind(bytes: Uint8Array): ImportKind {
   return 'file';
 }
 
+function kept(from: string | undefined, on: string | undefined): { from: string; on: string }[] {
+  return from === undefined || on === undefined ? [] : [{ from, on }];
+}
+
 export function importFile(pkg: QtiPackage, init: ImportFile): ImportFileResult {
   const kind = detectKind(init.bytes);
   const fail = (messages: PackageMessage[]): ImportFileResult => ({
@@ -125,7 +129,13 @@ export function importFile(pkg: QtiPackage, init: ImportFile): ImportFileResult 
       kind,
       path: ok ? path : undefined,
       identifier: r.identifier,
-      messages: ok ? [...r.messages, ...finalizePackage(pkg)] : r.messages,
+      messages: ok
+        ? [
+            ...r.messages,
+            // the document does not include the fragment yet: this call must not prune it
+            ...finalizePackage(pkg, { keepDependencies: kept(init.dependencyOf, r.identifier) }),
+          ]
+        : r.messages,
     };
   }
 

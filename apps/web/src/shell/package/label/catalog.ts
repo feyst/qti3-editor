@@ -1,4 +1,5 @@
 import { cp } from '@qti3-editor/qti-model';
+import { LIST_KEYS } from './listKeys';
 import type { LabelTextKey } from './texts';
 
 /**
@@ -29,7 +30,7 @@ export interface LineDef {
   readonly label: LabelTextKey;
   readonly na?: true;
   /** The `LomFields` member that holds it; `undefined`: the model cannot write it yet. */
-  readonly supported?: 'version' | 'identifiers' | 'simple';
+  readonly supported?: 'version' | 'identifiers' | 'simple' | 'list';
   /** Shown on the card itself (not under *Add a line…*). */
   readonly common?: true;
 }
@@ -56,7 +57,9 @@ function defOf(line: cp.LomLine): LineDef {
         ? 'identifiers'
         : SIMPLE_VALUES.has(line.value)
           ? 'simple'
-          : undefined;
+          : LIST_KEYS.has(line.key)
+            ? 'list'
+            : undefined;
   return {
     key: line.key,
     cat: line.category,

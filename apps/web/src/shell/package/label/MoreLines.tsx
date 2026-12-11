@@ -13,6 +13,8 @@ import {
   type RecordInfo,
   type Subject,
 } from './model';
+import { ListLine } from './listLines';
+import { LIST } from './listSpecs';
 import {
   isLocalised,
   readSimple,
@@ -73,6 +75,7 @@ export function MoreLines({
   );
   const [versionAdded, setVersionAdded] = useState(false);
   const [addedSimple, setAddedSimple] = useState<string[]>([]);
+  const [addedList, setAddedList] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
   const seen = useRef(extrasJson);
   const mine = useRef(false);
@@ -100,6 +103,11 @@ export function MoreLines({
       addedSimple.includes(d.key) ||
       readSimple(fields, spec, simpleKey(fields, spec, content, view, other)) !== ''
     );
+  });
+  // Lists of structures (`listLines.tsx`): shown when the record has one or the author added the line.
+  const listShown = OFFERED.filter((d) => {
+    const spec = d.supported === 'list' ? LIST[d.key] : undefined;
+    return !!spec && !other && (addedList.includes(d.key) || spec.items(fields).length > 0);
   });
   const writeSimpleLine = (def: LineDef, spec: SimpleSpec, value: string) => {
     const key = simpleKey(fields, spec, content, view, other);
@@ -141,6 +149,11 @@ export function MoreLines({
       if (spec && !addedSimple.includes(def.key)) setAddedSimple([...addedSimple, def.key]);
       if (spec)
         focusSoon(() => document.querySelector<HTMLElement>(`[data-control-id="${spec.control}"]`));
+    } else if (def.supported === 'list') {
+      if (!addedList.includes(def.key)) setAddedList([...addedList, def.key]);
+      focusSoon(() =>
+        document.querySelector<HTMLElement>(`[data-control-id^="label.line.${def.key}."]`),
+      );
     } else {
       const row: IdRow = { id: nextId(), catalog: '', entry: '' };
       setRows([...rows, row]);
@@ -156,12 +169,13 @@ export function MoreLines({
   };
 
   const H = `h${String(headingLevel)}` as 'h4' | 'h5';
-  const count = (showVersion ? 1 : 0) + rows.length + simpleShown.length;
+  const count = (showVersion ? 1 : 0) + rows.length + simpleShown.length + listShown.length;
   const offered = OFFERED.filter((d) => {
     if (d.supported === 'simple') {
       const spec = SIMPLE[d.key];
       return spec !== undefined && (!other || isLocalised(spec)) && !simpleShown.includes(d);
     }
+    if (d.supported === 'list') return !other && !listShown.includes(d);
     return !(other && d.supported === 'identifiers');
   });
   return (
@@ -255,6 +269,25 @@ export function MoreLines({
           </div>
         );
       })}
+      {listShown.map((d) => (
+        <ListLine
+          key={d.key}
+          lineKey={d.key}
+          label={d.label}
+          owner={owner}
+          fields={fields}
+          content={content}
+          view={view}
+          other={other}
+          edit={edit}
+          uid={uid}
+          onRemoved={() => {
+            setAddedList(addedList.filter((k) => k !== d.key));
+            afterRemove();
+          }}
+          onChanged={announce}
+        />
+      ))}
       {!other
         ? rows.map((r) => (
             <div className="qe-label-line" key={r.id}>
