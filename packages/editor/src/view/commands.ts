@@ -21,7 +21,7 @@ import { headingShift } from '../page/schema';
 import { markType, nodeType } from '../page/schemaAccess';
 import { freeResponseIdentifier } from './choice';
 import { commandOf, kindById } from './interactions/registry';
-import { selectedWord } from './interactions/textShared';
+import { selectedWord, takenIdentifiers } from './interactions/textShared';
 import './interactions';
 import { pasteTextOnlyFromClipboard, undoPaste } from './pastePlugin';
 import type { CommandResult, PageCommandId, PageEditorCallbacks, Translate } from './types';
@@ -103,11 +103,17 @@ export function canRunCommand(
   }
   if (id === 'insert.printedVariable') return printedCheck(state, str(args['identifier']));
   if (id === 'make.gap' || id === 'make.hottext') {
-    const check = canInsert('inlineInteraction', sel.$from, { flow: flowUseOf(state) });
+    const check = canInsert('inlineInteraction', sel.$from, {
+      flow: flowUseOf(state),
+      inTextQuestionOk: true,
+    });
     return check.ok ? textKindCheck(state) : check;
   }
   if (id === 'make.dropdown' || id === 'make.answerBox') {
-    const check = canInsert('inlineInteraction', sel.$from, { flow: flowUseOf(state) });
+    const check = canInsert('inlineInteraction', sel.$from, {
+      flow: flowUseOf(state),
+      inTextQuestionOk: true,
+    });
     if (!check.ok) return check;
     return selectedWord(state) === 'empty' ? refused('editor.interaction.insert.notFromText') : OK;
   }
@@ -245,7 +251,9 @@ function insertCommand(
       const kindId = id === 'insert.choice' ? 'choice' : str(args['kind']) || 'choice';
       const made = kindById(kindId);
       if (!made) return OK;
-      const taken = new Set<string>();
+      // Every response identifier in the item, also on the nodes that keep it in `xmlAttrs` (gap match,
+      // inline objects): two interactions must never share one (ASI 3.0.1, 5.x response-identifier).
+      const taken = new Set<string>(takenIdentifiers(state.doc).responses);
       state.doc.descendants((n) => {
         const rid = (n.attrs['xml'] as XmlElement | undefined)?.attributes['response-identifier'];
         if (rid) taken.add(rid);

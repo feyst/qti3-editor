@@ -84,6 +84,8 @@ export interface InsertContext {
   inPrompt?: boolean;
   /** The cursor is in a choice (`qti-simple-choice` and the like). */
   inChoice?: boolean;
+  /** `make.gap` and the like work on the words of a text question: no refusal for being inside one. */
+  inTextQuestionOk?: boolean;
   /** The page edits flow content without questions (test rubric, test feedback, stimulus). */
   flow?: FlowUse | null;
 }
@@ -178,6 +180,20 @@ export function canInsert(
   }
 
   const isRubric = kind === 'rubricBlock';
+  // The text of a gap match or hottext question is the question: a second interaction inside it
+  // would share its response identifier. It can go after the question instead.
+  const textQuestion = chain.find(
+    (a) => a.name === 'hottext_interaction' || a.name === 'gap_match_interaction',
+  );
+  // (A block interaction goes after the question, so only what goes into the text is refused.)
+  if (textQuestion && kind === 'inlineInteraction' && !context.inTextQuestionOk) {
+    return refuse(isRubric ? 'RUBRIC-01' : 'NEST-01', 'editor.page.insert.reason.inQuestionPart', {
+      kind: 'afterBlock',
+      reasonKey: 'editor.page.insert.alternative.afterQuestion',
+      block: textQuestion.name,
+      depth: textQuestion.depth,
+    });
+  }
   if (context.inPrompt || context.inChoice) {
     return refuse(isRubric ? 'RUBRIC-01' : 'NEST-01', 'editor.page.insert.reason.inQuestionPart', {
       kind: 'afterBlock',

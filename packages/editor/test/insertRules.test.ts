@@ -272,3 +272,22 @@ describe('an included file (xi:include, info§6.4.23)', () => {
     expect(check('include', quote).ok).toBe(true);
   });
 });
+
+describe('inside the text of a hottext or gap match question', () => {
+  const hottext = doc(
+    nodeType('hottext_interaction').create(
+      { xml: { kind: 'element', name: 'qti-hottext-interaction', attributes: {}, children: [] } },
+      para('some words'),
+    ),
+  );
+  it('refuses an inline interaction, with the way out: after the question', () => {
+    const r = check('inlineInteraction', hottext);
+    expect(r.ok).toBe(false);
+    expect(!r.ok && r.reasonKey).toBe('editor.page.insert.reason.inQuestionPart');
+    expect(!r.ok && r.alternative?.block).toBe('hottext_interaction');
+  });
+
+  it('a block interaction is fine: it goes after the question', () => {
+    expect(check('blockInteraction', hottext).ok).toBe(true);
+  });
+});
