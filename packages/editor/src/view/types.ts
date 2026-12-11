@@ -50,7 +50,8 @@ export type DialogRequest =
     }
   | { kind: 'changeType'; pos: number }
   /** ADR 0042: the *Where* / *When* dialog of Ctrl+Shift+F. */
-  | { kind: 'feedback' }
+  | { kind: 'feedback'; where?: 'popup' }
+  | { kind: 'include' }
   /** ADR 0043: alternatives, glossary or translations of the selected words or block. */
   | {
       kind: 'catalog';
@@ -152,6 +153,8 @@ export type PageCommandId =
   | 'insert.formula'
   | 'insert.image'
   | 'insert.feedbackBlock'
+  | 'insert.feedbackInline'
+  | 'insert.include'
   | 'insert.rubricBlock'
   | 'insert.printedVariable'
   | 'insert.afterBlock'

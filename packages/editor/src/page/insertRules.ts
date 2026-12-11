@@ -9,7 +9,16 @@ import { FLOW_REASON, type FlowUse } from './flowUse';
  */
 
 export type InsertKind =
-  'blockInteraction' | 'inlineInteraction' | 'feedbackBlock' | 'rubricBlock' | 'formula' | 'image';
+  | 'blockInteraction'
+  | 'inlineInteraction'
+  | 'feedbackBlock'
+  | 'rubricBlock'
+  | 'formula'
+  | 'image'
+  /** An included file (`xi:include`): the XSD allows it in some places only (info§6.4.23). */
+  | 'includeBlock'
+  | 'includeInline'
+  | 'include';
 
 export type InsertRuleId = 'NEST-01' | 'SHOW-02' | 'RUBRIC-01';
 
@@ -25,6 +34,10 @@ export const INSERT_REASONS = {
     'Instructions for a role can only hold text, not questions or feedback.',
   'editor.page.insert.reason.rubricNested':
     'Instructions for a role can only be placed on the page itself, not inside a list, table or section.',
+  'editor.page.insert.reason.includeNotHere':
+    'An included file cannot go here: the standard allows it in the text itself, in lists, tables, sections and answers, but not inside a quote, figure or details block.',
+  'editor.page.insert.reason.includeInlineNotHere':
+    'An included file cannot go here: the standard does not allow it inside a summary, inside text with a direction or inside ruby text.',
   'editor.page.insert.reason.inCaption': 'A caption or summary can only hold text.',
   'editor.page.insert.reason.formulaNotHere':
     'A formula cannot go inside a summary or inside text with a direction.',
@@ -133,6 +146,23 @@ export function canInsert(
   };
 
   if (kind === 'image') return { ok: true };
+  if (kind === 'include' || kind === 'includeBlock' || kind === 'includeInline') {
+    const block = (): InsertCheck => {
+      const html = innermost(HTML_ONLY);
+      return html
+        ? refuse('NEST-01', 'editor.page.insert.reason.includeNotHere', after(html))
+        : { ok: true };
+    };
+    const inline = (): InsertCheck =>
+      has('summary') || directionMark || has('ruby')
+        ? refuse('NEST-01', 'editor.page.insert.reason.includeInlineNotHere')
+        : { ok: true };
+    if (kind === 'includeBlock') return block();
+    if (kind === 'includeInline') return inline();
+    // Without a choice of block or inline yet (the menu): fine when either can stand here.
+    const b = block();
+    return b.ok ? b : inline().ok ? { ok: true } : b;
+  }
   // Flow content has no questions, feedback or instructions: one sentence per use.
   if (context.flow && kind !== 'formula') {
     return refuse(

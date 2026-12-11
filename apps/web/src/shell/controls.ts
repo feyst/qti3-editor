@@ -178,6 +178,22 @@ export const CONTROLS = {
     labelKey: 'page.props.condition',
     where: 'properties',
   },
+  // ---- 5 include (ADR 0019, addition of 2026-12-05): Insert > Include from file and its Properties ----
+  'include.href': {
+    xsdPath: 'xi:include/@href',
+    labelKey: 'include.props.file',
+    where: 'properties',
+  },
+  'include.fallback': {
+    xsdPath: 'xi:include/xi:fallback',
+    labelKey: 'include.props.fallback',
+    where: 'properties',
+  },
+  'include.dialog.file': {
+    xsdPath: 'xi:include/@href',
+    labelKey: 'include.dialog.choose',
+    where: 'page',
+  },
   // ---- 5 feedback (ADR 0042): the Add feedback dialog; it writes the block and its mark ----
   'feedback.add.when': {
     xsdPath: 'qti-feedback-block/@identifier',
@@ -187,6 +203,27 @@ export const CONTROLS = {
   'feedback.add.answer': {
     xsdPath: 'qti-feedback-inline/@identifier',
     labelKey: 'feedback.add.whichAnswer',
+    where: 'page',
+  },
+  // ---- 5 feedback: the pop-ups after submitting (qti-modal-feedback, ADR 0042) ----
+  'feedback.modal.when': {
+    xsdPath: 'qti-modal-feedback/@identifier',
+    labelKey: 'feedback.add.when',
+    where: 'page',
+  },
+  'feedback.modal.outcome': {
+    xsdPath: 'qti-modal-feedback/@outcome-identifier',
+    labelKey: 'feedback.modal.outcome',
+    where: 'page',
+  },
+  'feedback.modal.showHide': {
+    xsdPath: 'qti-modal-feedback/@show-hide',
+    labelKey: 'feedback.modal.showHide',
+    where: 'page',
+  },
+  'feedback.modal.title': {
+    xsdPath: 'qti-modal-feedback/@title',
+    labelKey: 'feedback.modal.titleLabel',
     where: 'page',
   },
   'page.rubric.view': {

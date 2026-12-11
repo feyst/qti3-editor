@@ -18,6 +18,7 @@ export const COMMAND_TEXTS = {
   'editor.page.block.template': 'Template content',
   'editor.page.block.media': 'Audio or video',
   'editor.page.block.other': 'Block',
+  'editor.page.block.include': 'Included file',
   // announcements
   'editor.page.cmd.blockSelected':
     '{{label}}. Block {{n}} of {{count}}. Enter to edit, arrows for the next block, Alt+Shift+arrows to move, Shift+F10 for actions.',
@@ -35,6 +36,9 @@ export const COMMAND_TEXTS = {
   'editor.page.cmd.imageChanged': 'Picture changed.',
   'editor.page.cmd.imageNotDescribed': 'Picture inserted. It is not described yet.',
   'editor.page.cmd.feedbackInserted': 'Feedback inserted.',
+  'editor.page.cmd.includeInserted': 'Included file inserted.',
+  'editor.page.cmd.feedbackInlineSelection':
+    'Select words in one paragraph to make them feedback; a selection over several blocks cannot become inline feedback.',
   'editor.page.cmd.rubricInserted': 'Instructions for a role inserted.',
   'editor.page.cmd.heading': 'Heading {{level}}, written as h{{tag}}.',
   'editor.page.cmd.paragraph': 'Paragraph.',

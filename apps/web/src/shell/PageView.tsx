@@ -11,6 +11,7 @@ import { PasteBar } from './PasteBar';
 import { ShowBar } from './ShowBar';
 import { activeDoc, type Doc } from './store';
 import { DrawsPanel } from './template/DrawsPanel'; // ---- 6 template ----
+import { ModalFeedbackPanel } from './feedback/ModalFeedbackPanel'; // ---- 5 feedback ----
 import { SharedHeads } from './shared/SharedHeads'; // ---- 9 shared ----
 import { useHeadStore } from './shared/headState'; // ---- 9 shared ----
 
@@ -55,6 +56,7 @@ export function PageView({ doc }: { doc: Doc }) {
         <ProblemMargin doc={doc} />
       </div>
       <DrawsPanel doc={doc} />
+      <ModalFeedbackPanel doc={doc} />
       <PageDialogs doc={doc} />
       <ObjectMenu doc={doc} />
     </div>

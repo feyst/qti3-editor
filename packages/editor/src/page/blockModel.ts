@@ -138,6 +138,8 @@ export function blockLabel(node: PMNode): { key: string; params: Record<string, 
       return { key: 'editor.page.block.template', params: {} };
     case 'media':
       return { key: 'editor.page.block.media', params: {} };
+    case 'xinclude_block':
+      return { key: 'editor.page.block.include', params: {} };
     default:
       return { key: 'editor.page.block.other', params: {} };
   }

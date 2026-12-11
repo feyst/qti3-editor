@@ -4,9 +4,12 @@ import {
   feedbackPlace,
   feedbackQuestions,
   kindOf,
+  modalFeedback,
+  writeItem,
   type FeedbackQuestion,
 } from '@qti3-editor/editor';
 import type { XmlElement } from '@qti3-editor/qti-model';
+import type { DialogRequest } from '@qti3-editor/editor';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useMemo, useState } from 'react';
 import { useShell } from '../context';
@@ -14,7 +17,7 @@ import { editorT } from '../editorTexts';
 import type { Doc } from '../store';
 
 type Kind = 'RIGHT' | 'WRONG' | 'EMPTY';
-type Where = 'under' | 'here' | 'every' | 'one';
+type Where = 'under' | 'here' | 'popup' | 'every' | 'one';
 
 /** The `<R>_<KIND>` marks of ADR 0029 section 2b, in the order of the *When* list. */
 const KINDS: readonly Kind[] = ['RIGHT', 'WRONG', 'EMPTY'];
@@ -25,7 +28,13 @@ const KINDS: readonly Kind[] = ['RIGHT', 'WRONG', 'EMPTY'];
  * inside the answers of a multiple choice question it becomes inline feedback that is shown when
  * that answer is chosen. The rule that sets it is written when the item is saved.
  */
-export function FeedbackDialog({ doc }: { doc: Doc }) {
+export function FeedbackDialog({
+  doc,
+  request,
+}: {
+  doc: Doc;
+  request: Extract<DialogRequest, { kind: 'feedback' }>;
+}) {
   const { env, controller } = useShell();
   const editor = controller.page.editor(doc.id);
   const item = controller.page.currentItem(doc.id);
@@ -62,7 +71,7 @@ export function FeedbackDialog({ doc }: { doc: Doc }) {
     : [];
   const firstFree = options.find((o) => !o.disabled);
   const [when, setWhen] = useState(firstFree?.value ?? '');
-  const [where, setWhere] = useState<Where>('under');
+  const [where, setWhere] = useState<Where>(request.where ?? 'under');
   const insideAnswer = where === 'every' || where === 'one';
   const chosen = options.find((o) => o.value === when) ?? firstFree;
   const ready =
@@ -101,6 +110,25 @@ export function FeedbackDialog({ doc }: { doc: Doc }) {
       return;
     }
     if (!chosen) return;
+    if (where === 'popup') {
+      const pm = editor.view.state.doc;
+      controller.page.editItem(
+        doc.id,
+        (it) =>
+          writeItem(
+            modalFeedback.addModalFeedback(it, { outcome: 'FEEDBACK', identifier: chosen.value }),
+            pm,
+          ),
+        'modal-add',
+      );
+      controller.announce(editorT('feedback.add.popupAdded'));
+      // The focus goes to the text of the new pop-up under the page.
+      window.requestAnimationFrame(() => {
+        const fields = document.querySelectorAll<HTMLElement>('[data-modal-text]');
+        fields[fields.length - 1]?.focus();
+      });
+      return;
+    }
     const at = where === 'under' ? feedbackPlace(editor.view.state.doc, question) : undefined;
     // The focus goes back to the page first, so the new block takes it and typing lands in it.
     window.requestAnimationFrame(() => {
@@ -180,7 +208,7 @@ export function FeedbackDialog({ doc }: { doc: Doc }) {
       ) : null}
       <fieldset className="qe-field">
         <legend className="qe-field-label">{editorT('feedback.add.where')}</legend>
-        {(['under', 'here', 'every', 'one'] as const).map((w) => {
+        {(['under', 'here', 'popup', 'every', 'one'] as const).map((w) => {
           const answerMode = w === 'every' || w === 'one';
           const off = none || (answerMode && !hasAnswers);
           return (

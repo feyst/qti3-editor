@@ -1,7 +1,7 @@
-import { serializeXml, type ItemDocument, type XmlElement } from '@qti3-editor/qti-model';
+import { parseXml, serializeXml, type ItemDocument, type XmlElement } from '@qti3-editor/qti-model';
 import { toggleMark } from '@tiptap/pm/commands';
 import { closeHistory } from '@tiptap/pm/history';
-import { type Node as PMNode, type NodeType } from '@tiptap/pm/model';
+import { type Fragment, type Node as PMNode, type NodeType } from '@tiptap/pm/model';
 import { type EditorState, NodeSelection, TextSelection, type Transaction } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import {
@@ -37,12 +37,28 @@ const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 
 const OK: InsertCheck = { ok: true };
 
+/** `<xi:include href="…"/>` as the model reads it. */
+export const includeElement = (href: string): XmlElement =>
+  parseXml(
+    `<xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="${href.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')}"/>`,
+  ).root;
+
+/** The insert rule of a command; an include is a block or in the text by its `mode`. */
+function insertKindOf(id: PageCommandId, args: Record<string, unknown>): InsertKind | undefined {
+  if (id === 'insert.include') {
+    if (args['mode'] === 'inline') return 'includeInline';
+    return args['mode'] === 'block' ? 'includeBlock' : 'include';
+  }
+  return INSERT_KIND[id];
+}
+
 const INSERT_KIND: Partial<Record<PageCommandId, InsertKind>> = {
   'insert.choice': 'blockInteraction',
   'insert.interaction': 'blockInteraction',
   'insert.formula': 'formula',
   'insert.image': 'image',
   'insert.feedbackBlock': 'feedbackBlock',
+  'insert.feedbackInline': 'feedbackBlock',
   'insert.rubricBlock': 'rubricBlock',
 };
 
@@ -72,7 +88,7 @@ export function canRunCommand(
   id: PageCommandId,
   args: Record<string, unknown> = {},
 ): CommandResult {
-  const kind = INSERT_KIND[id];
+  const kind = insertKindOf(id, args);
   const sel = state.selection;
   if (id === 'insert.interaction') {
     const which = str(args['kind']);
@@ -213,7 +229,7 @@ function insertCommand(
   after?: number,
 ): CommandResult {
   const { state } = view;
-  const kind = INSERT_KIND[id];
+  const kind = insertKindOf(id, args);
   if (kind && after === undefined) {
     const check = canInsert(kind, state.selection.$from, { flow: flowUseOf(state) });
     if (!check.ok) return refusal(check, env);
@@ -276,6 +292,58 @@ function insertCommand(
       if (at === null) return OK;
       tr.setSelection(TextSelection.near(tr.doc.resolve(at + 1), 1));
       said('editor.page.cmd.feedbackInserted');
+      break;
+    }
+    case 'insert.feedbackInline': {
+      // Feedback inside a sentence (ADR 0042): the selected words become the feedback, or an empty
+      // one is put at the cursor. It shows for a right answer to the first question, like the block.
+      let question: string | undefined;
+      state.doc.descendants((n) => {
+        const rid = (n.attrs['xml'] as XmlElement | undefined)?.attributes['response-identifier'];
+        if (rid && question === undefined) question = rid;
+        return true;
+      });
+      const attrs = {
+        'outcome-identifier': (args['outcomeIdentifier'] as string | undefined) ?? 'FEEDBACK',
+        identifier:
+          (args['identifier'] as string | undefined) ??
+          (question === undefined ? 'correct' : `${question}_RIGHT`),
+        'show-hide': (args['showHide'] as string | undefined) ?? 'show',
+      };
+      const type = nodeType('feedback_inline');
+      // The selected words keep their marks and inline objects (bold, formulas, ...). A selection
+      // over more than one block, or one the feedback cannot hold, is refused: nothing is dropped.
+      const { $from, $to } = tr.selection;
+      let content: Fragment | undefined;
+      if (!tr.selection.empty) {
+        const inOne = $from.sameParent($to) && $from.parent.inlineContent;
+        const cut = inOne ? $from.parent.content.cut($from.parentOffset, $to.parentOffset) : null;
+        if (!cut || !type.validContent(cut)) {
+          const reasonKey = 'editor.page.cmd.feedbackInlineSelection';
+          env.callbacks.status(env.t(reasonKey));
+          env.callbacks.announce(env.t(reasonKey));
+          return { ok: false, reasonKey };
+        }
+        content = cut;
+      }
+      const node = type.create(attrs, content);
+      const at = placeInline(tr, node, after);
+      tr.setSelection(TextSelection.near(tr.doc.resolve(at + 1), 1));
+      said('editor.page.cmd.feedbackInserted');
+      break;
+    }
+    case 'insert.include': {
+      // An include of a fragment of the package (ADR 0019, addition of 2026-12-05): the page keeps
+      // the `xi:include` as it is; `href` is relative to this document. No `parse`, no `xpointer`.
+      const href = str(args['href']);
+      if (href === '') return OK;
+      const xml = includeElement(href);
+      const inline = args['mode'] === 'inline';
+      const node = nodeType(inline ? 'xinclude_inline' : 'xinclude_block').create({ xml });
+      const at = inline ? placeInline(tr, node, after) : placeBlock(tr, node, after);
+      if (at === null) return OK;
+      tr.setSelection(NodeSelection.create(tr.doc, at));
+      said('editor.page.cmd.includeInserted');
       break;
     }
     case 'insert.rubricBlock': {
@@ -366,7 +434,12 @@ function insertCommand(
   view.dispatch(closeHistory(tr).scrollIntoView());
   // A block with text goes with the caret in it: the DOM selection is only written for a focused
   // view, and the command may run from a menu or a dialog.
-  if (id === 'insert.feedbackBlock' || id === 'insert.rubricBlock') view.focus();
+  if (
+    id === 'insert.feedbackBlock' ||
+    id === 'insert.feedbackInline' ||
+    id === 'insert.rubricBlock'
+  )
+    view.focus();
   return OK;
 }
 
@@ -377,7 +450,7 @@ function insertAfterBlock(
   args: Record<string, unknown>,
 ): CommandResult {
   const target = args['kind'] as PageCommandId | undefined;
-  const kind = target ? INSERT_KIND[target] : undefined;
+  const kind = target ? insertKindOf(target, args) : undefined;
   if (!target || !kind) return OK;
   const check = canInsert(kind, view.state.selection.$from, { flow: flowUseOf(view.state) });
   if (check.ok) return insertCommand(view, target, env, args);

@@ -97,4 +97,49 @@ test.describe('Add feedback (ADR 0042, Ctrl+Shift+F)', () => {
     await expect(dialog.getByRole('radio', { name: /Inside every answer/ })).toBeDisabled();
     await dialog.getByRole('button', { name: 'Cancel' }).click();
   });
+
+  test('In a pop-up after submitting: a panel under the page; title and text end up in qti-modal-feedback; it can be removed', async ({
+    page,
+  }) => {
+    await itemWithKeyedChoice(page);
+    await press(page, 'Control+Shift+f');
+    const dialog = page.getByRole('dialog', { name: 'Add feedback' });
+    await dialog.getByRole('radio', { name: /In a pop-up after submitting/ }).check();
+    await dialog.getByLabel('When').selectOption({ label: 'Question 1 is wrong or not answered' });
+    await dialog.getByRole('button', { name: 'Add feedback' }).click();
+    const panel = page.locator('[data-modal-feedback]');
+    await expect(panel).toBeVisible();
+    const text = panel.locator('[data-modal-text]');
+    await expect(text).toBeFocused();
+    await text.fill('Look at the picture again');
+    await panel.getByLabel('Title (leave empty to show none)').fill('Not quite');
+    await panel.getByLabel('Title (leave empty to show none)').blur();
+    await expectNoAxeViolations(page, 'pop-up panel');
+    const flat = (await xml(page)).replace(/\s*\n\s*/g, '');
+    expect(flat).toMatch(
+      /<qti-modal-feedback [^>]*identifier="RESPONSE_WRONG"[^>]*title="Not quite"[^>]*>|<qti-modal-feedback [^>]*title="Not quite"[^>]*identifier="RESPONSE_WRONG"[^>]*>/,
+    );
+    expect(flat).toContain('<qti-content-body><p>Look at the picture again</p></qti-content-body>');
+    expect(flat).toMatch(/<qti-outcome-declaration[^>]*identifier="FEEDBACK"/);
+    expect(flat).toContain('RESPONSE_WRONG</qti-base-value>');
+    await panel.getByRole('button', { name: 'Remove this pop-up, number 1' }).click();
+    await expect(panel).toHaveCount(0);
+  });
+
+  test('Insert › Feedback › Inline feedback puts the selected words in a qti-feedback-inline with a mark', async ({
+    page,
+  }) => {
+    await itemWithKeyedChoice(page);
+    await page.locator('.qe-sheet p').last().click();
+    await page.keyboard.type('That is right');
+    await expect(page.locator('.qe-sheet')).toContainText('That is right');
+    await press(page, 'Shift+Home');
+    await runCommand(page, 'Inline feedback');
+    await expectFocusNotBody(page, 'after inline feedback');
+    const flat = (await xml(page)).replace(/\s*\n\s*/g, '');
+    expect(flat).toMatch(
+      /<p><qti-feedback-inline [^>]*identifier="RESPONSE_RIGHT"[^>]*>That is right<\/qti-feedback-inline><\/p>/,
+    );
+    expect(flat).toContain('RESPONSE_RIGHT</qti-base-value>');
+  });
 });

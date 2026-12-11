@@ -17,6 +17,7 @@ export const VIEW_TEXTS = {
   'editor.page.block.template': 'Template content',
   'editor.page.block.media': 'Audio or video',
   'editor.page.block.other': 'Block',
+  'editor.page.block.include': 'Included file',
   'editor.page.announce.blockSelected':
     '{{label}}. Block {{n}} of {{m}}. Enter to edit, arrows for the next block, Alt+Shift+arrows to move, Shift+F10 for actions.',
   'editor.page.announce.firstBlock': 'First block.',
@@ -62,6 +63,8 @@ export const VIEW_TEXTS = {
   'editor.page.object.inline.end-attempt': 'End attempt button',
   'editor.page.object.inline.generic': 'Inline question ({{name}})',
   'editor.page.object.printedVariable': 'Printed variable',
+  'editor.page.object.include': 'Included file: {{href}}',
+  'editor.page.object.includeNone': 'Included file: none chosen',
   'editor.page.object.printedVariableOf': 'Value of the variable {{name}}',
   'editor.page.object.formula': 'Formula: {{text}}',
   'editor.page.object.picture': 'Picture: {{text}}',

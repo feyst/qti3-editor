@@ -121,6 +121,7 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     item('insert.media', 'menu.insert.media'),
     item('insert.link', 'menu.insert.link'),
     item('insert.glossary', 'menu.insert.glossary'),
+    item('insert.include', 'menu.insert.include'), // ---- 5 include (ADR 0019) ----
     sep(),
     sub('insert.questionMenu', 'menu.insert.question.title', [
       item('insert.multipleChoice', 'menu.insert.question.multipleChoice'),

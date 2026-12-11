@@ -113,10 +113,7 @@ moet zijn. De bouw ligt bij frontend-editor.
     toets ook `imsqti_section_xmlv3p0`;
   - **Importeer een bestand** via `cp.importFile`. Een XML-bestand in de QTI-namespace met een
     ander root-element dan item, stimulus, test of sectie wordt een resource van type
-    `imsqti_fragment_xmlv3p0`.
-
-    `detectKind` geeft zo'n bestand nu nog `file`. Dat is werk voor model-pakket: een soort
-    `fragment` erbij.
+    `imsqti_fragment_xmlv3p0`. `cp.detectKind` herkent dat als `fragment`.
 - De editor schrijft `<xi:include href="…"/>`, met `href` relatief aan het document. Hij schrijft
   geen `parse` en geen `xpointer`. De fallback is daarna in Properties in te vullen.
 - De resource van het document krijgt een dependency op de resource van het fragment (ADR 0015).

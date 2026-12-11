@@ -475,11 +475,57 @@ function inlineAtomView(
   };
 }
 
+/** The include (`xi:include`, ADR 0019): one line that names the file; its content is not shown here. */
+function includeView(env: NodeViewEnv, block: boolean): NodeViewConstructor {
+  return (initial) => {
+    const { t } = env;
+    const type = block ? 'xinclude_block' : 'xinclude_inline';
+    const dom = make(
+      block ? 'div' : 'span',
+      `qe-atom qe-xinclude qe-xinclude-${block ? 'block' : 'inline'}`,
+    );
+    dom.contentEditable = 'false';
+    let shown: PMNode = initial;
+    const render = (node: PMNode) => {
+      const href = xmlOf(node)?.attributes['href'] ?? '';
+      const label = href
+        ? t('editor.page.object.include', { href })
+        : t('editor.page.object.includeNone');
+      setFrame(dom, type, 'img', t('editor.page.object.roledescription.atom'), label);
+      const line = document.createElement('span');
+      line.setAttribute('aria-hidden', 'true');
+      line.textContent = label;
+      dom.replaceChildren(line);
+    };
+    render(initial);
+    const view: NodeView = {
+      dom,
+      update(node) {
+        if (node.type !== shown.type) return false;
+        shown = node;
+        render(node);
+        return true;
+      },
+      stopEvent: stopControlEvents,
+      ignoreMutation: () => true,
+      selectNode() {
+        dom.classList.add('qe-selected');
+      },
+      deselectNode() {
+        dom.classList.remove('qe-selected');
+      },
+    };
+    return view;
+  };
+}
+
 /** The node views of the page schema, keyed by node type name. */
 export function createNodeViews(env: NodeViewEnv): Record<string, NodeViewConstructor> {
   return {
     ...kindNodeViews(env),
     interaction: interactionView(env),
+    xinclude_block: includeView(env, true),
+    xinclude_inline: includeView(env, false),
     feedback_block: containerView(env, 'feedback', feedbackLabel),
     rubric_block: containerView(env, 'rubric', rubricLabel),
     template_block: containerView(env, 'template', (t) => t('editor.page.object.template')),

@@ -30,6 +30,7 @@ import {
 } from './interactionProps';
 import { coveredByHost, keepsXml } from './attributes/covered';
 import { SharedAttributes } from './attributes/SharedAttributes';
+import { IncludeProperties } from './include/IncludeProperties'; // ---- 5 include (ADR 0019) ----
 import type { Doc } from './store';
 
 /** Page controls of vlak.md sections 9, 11, 12 and 13 (the selected node on the page). */
@@ -523,6 +524,9 @@ export function PageProperties({ doc }: { doc: Doc }) {
         </div>
       ) : null}
       <OwnFields sel={sel} />
+      {type === 'xinclude_block' || type === 'xinclude_inline' ? (
+        <IncludeProperties editor={editor} node={node} pos={pos} docId={doc.id} />
+      ) : null}
       {HAS_LANGUAGE.has(type) ? <LanguageRow sel={sel} /> : null}
       {!keepsXml(node) &&
       type !== 'image' &&

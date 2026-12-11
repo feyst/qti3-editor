@@ -31,3 +31,4 @@ export {
 export * from './flowItem';
 export { filterForFlow } from './pastePlugin';
 export { flowUseOf } from './flowPlugin';
+export * as modalFeedback from './modalFeedback';

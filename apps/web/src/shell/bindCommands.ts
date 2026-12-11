@@ -313,6 +313,36 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     },
     onPageUnless('insert.feedback.add'),
   );
+  bind(
+    'insert.feedback.modal',
+    () => {
+      const current = doc();
+      if (!current) return;
+      if (current.view !== 'page') c.setView('page');
+      state().update(current.id, (d) => {
+        d.page.dialog = { kind: 'feedback', where: 'popup' };
+      });
+    },
+    onPageUnless('insert.feedback.add'),
+  );
+  bind(
+    'insert.feedback.inline',
+    page('insert.feedbackInline'),
+    onPageUnless('insert.feedback.inline'),
+  );
+  // ---- 5 include (ADR 0019) ---- Insert > Include from file...
+  bind(
+    'insert.include',
+    () => {
+      const current = doc();
+      if (!current) return;
+      if (current.view !== 'page') c.setView('page');
+      state().update(current.id, (d) => {
+        d.page.dialog = { kind: 'include' };
+      });
+    },
+    onPageUnless('insert.include'),
+  );
   bind('insert.rubric', page('insert.rubricBlock'), onPageUnless('insert.rubric'));
   bind('format.bold', page('mark.strong'), onPage);
   bind('format.italic', page('mark.em'), onPage);

@@ -117,6 +117,7 @@
       "media": "Audio or video…",
       "link": "Link…",
       "glossary": "Glossary term…",
+      "include": "Include from file…",
       "question": {
         "title": "Question",
         "multipleChoice": "Multiple choice",

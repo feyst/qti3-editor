@@ -253,3 +253,22 @@ describe('reasons', () => {
     }
   });
 });
+
+describe('an included file (xi:include, info§6.4.23)', () => {
+  const quote = doc(nodeType('blockquote').create(null, para('quote')));
+  const plain = doc(para('text'));
+
+  it('cannot go as a block inside a quote; it offers to go after it', () => {
+    const r = check('includeBlock', quote);
+    expect(r.ok).toBe(false);
+    expect(!r.ok && r.reasonKey).toBe('editor.page.insert.reason.includeNotHere');
+    expect(!r.ok && r.alternative?.block).toBe('blockquote');
+  });
+
+  it('may stand in the text of a quote, and anywhere in a plain paragraph', () => {
+    expect(check('includeInline', quote).ok).toBe(true);
+    expect(check('includeBlock', plain).ok).toBe(true);
+    expect(check('include', plain).ok).toBe(true);
+    expect(check('include', quote).ok).toBe(true);
+  });
+});

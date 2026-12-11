@@ -1326,6 +1326,13 @@ export function answerFeedbackOutcomes(
   return out;
 }
 
+/** The elements that show feedback: in the body, and the pop-up after submitting (ADR 0042). */
+const FEEDBACK_ELEMENTS = new Set([
+  'qti-feedback-block',
+  'qti-feedback-inline',
+  'qti-modal-feedback',
+]);
+
 // ---- feedback marks (ADR 0029 section 2b, ADR 0042) -------------------------------------------
 
 /** A feedback element of the item body with a mark of the form `<R>_RIGHT|WRONG|EMPTY`. */
@@ -1343,7 +1350,7 @@ export function feedbackMarks(
 ): FeedbackMark[] {
   const out: FeedbackMark[] = [];
   const walk = (el: XmlElement) => {
-    if (el.name === 'qti-feedback-block' || el.name === 'qti-feedback-inline') {
+    if (FEEDBACK_ELEMENTS.has(el.name)) {
       const outcome = el.attributes['outcome-identifier'];
       const mark = el.attributes['identifier'];
       const m = mark === undefined ? null : /^(.+)_(RIGHT|WRONG|EMPTY)$/.exec(mark);
@@ -1355,7 +1362,7 @@ export function feedbackMarks(
     }
     for (const c of el.children) if (isEl(c)) walk(c);
   };
-  for (const c of children) if (isEl(c, 'qti-item-body')) walk(c);
+  for (const c of children) if (isEl(c, 'qti-item-body') || isEl(c, 'qti-modal-feedback')) walk(c);
   return out;
 }
 
@@ -1363,13 +1370,13 @@ export function feedbackMarks(
 function undeclaredFeedbackOutcomes(children: readonly XmlNode[]): string[] {
   const used = new Set<string>();
   const walk = (el: XmlElement) => {
-    if (el.name === 'qti-feedback-block' || el.name === 'qti-feedback-inline') {
+    if (FEEDBACK_ELEMENTS.has(el.name)) {
       const id = el.attributes['outcome-identifier'];
       if (id) used.add(id);
     }
     for (const c of el.children) if (isEl(c)) walk(c);
   };
-  for (const c of children) if (isEl(c, 'qti-item-body')) walk(c);
+  for (const c of children) if (isEl(c, 'qti-item-body') || isEl(c, 'qti-modal-feedback')) walk(c);
   return [...used].filter((id) => outcomeDecl(children, id) === undefined);
 }
 

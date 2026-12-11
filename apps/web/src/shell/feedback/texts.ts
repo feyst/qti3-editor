@@ -27,4 +27,21 @@ export const FEEDBACK_VIEW_TEXTS = {
     'The feedback is written with a rule that shows it. Who sees what is checked in the Scoring view.',
   'feedback.add.insert': 'Add feedback',
   'feedback.add.cancel': 'Cancel',
+  'feedback.add.where.popup': 'In a pop-up after submitting',
+  'feedback.add.popupAdded': 'Pop-up added under the page.',
+  // ---- the pop-ups after submitting (qti-modal-feedback) ----
+  'feedback.modal.title': 'Pop-ups after submitting',
+  'feedback.modal.help':
+    'A pop-up shows over the page when the student submits. It is not part of the text, so it is listed here.',
+  'feedback.modal.legend': 'Pop-up {{n}}',
+  'feedback.modal.own': 'Own condition: {{name}}',
+  'feedback.modal.titleLabel': 'Title (leave empty to show none)',
+  'feedback.modal.text': 'Text, one paragraph per line',
+  'feedback.modal.keptAsIs':
+    'This pop-up holds more than paragraphs of text. It is kept as it is; its text cannot be changed here.',
+  'feedback.modal.showHide': 'When it applies',
+  'feedback.modal.outcome': 'Feedback variable',
+  'feedback.modal.remove': 'Remove this pop-up',
+  'feedback.modal.removeName': 'Remove this pop-up, number {{n}}',
+  'feedback.modal.removed': 'Pop-up removed.',
 } as const;

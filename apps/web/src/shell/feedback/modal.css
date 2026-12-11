@@ -1,0 +1,30 @@
+/* Pop-ups after submitting (ADR 0042): a panel on the desk under the sheet, like the Draws table. */
+.qe-modals {
+  max-width: 55.3846rem;
+  margin: 0 auto var(--qe-space-6);
+  padding: var(--qe-space-3) var(--qe-space-4) var(--qe-space-4);
+  background: var(--qe-surface);
+  color: var(--qe-text);
+  border: 1px solid var(--qe-rule-strong);
+  font: var(--qe-fs-ui) / 1.4 var(--qe-font-ui);
+}
+.qe-modals-title {
+  margin: 0 0 var(--qe-space-2);
+  font-size: var(--qe-fs-m);
+  font-weight: var(--qe-weight-semibold);
+}
+.qe-modal {
+  display: grid;
+  gap: var(--qe-space-2);
+  margin: 0 0 var(--qe-space-3);
+  padding: var(--qe-space-2) var(--qe-space-3);
+  border: 1px solid var(--qe-rule);
+}
+.qe-modal-legend {
+  padding: 0 var(--qe-space-1);
+  font-weight: var(--qe-weight-semibold);
+}
+.qe-modal-text {
+  width: 100%;
+  resize: vertical;
+}
