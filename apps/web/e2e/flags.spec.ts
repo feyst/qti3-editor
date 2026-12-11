@@ -20,11 +20,11 @@ test.describe('flags on objects', () => {
     await openApp(page);
     await newItem(page);
     await insertChoice(page);
-    // The first problem of the object (errors first; the missing correct response belongs to the
-    // response processing, so it is in the list but not on the frame).
+    // The first problem of the object: an empty choice, a warning. The missing correct response
+    // (an error) belongs to the response processing, so it is in the list but not on the frame.
     await expect(frame(page)).toHaveClass(/qe-flagged/);
-    await expect(frame(page)).toHaveClass(/qe-flag-error/);
-    await expect(frame(page)).toHaveAttribute('data-flag', /./);
+    await expect(frame(page)).toHaveClass(/qe-flag-warning/);
+    await expect(frame(page)).toHaveAttribute('data-flag', /^This choice is empty/);
     // The flag is not in the tree: the frame keeps its own name.
     await expect(frame(page)).toHaveAttribute('role', 'group');
     await expect(frame(page).locator('.qe-flag')).toHaveCount(0);
