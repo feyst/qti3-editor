@@ -6,7 +6,7 @@
  * user. `all` marks fixes that are safe to apply to every problem of the rule at once.
  *
  * Rules with fixes: ALT-01, MINMAX-01, ID-01, AUTH-02, AUTH-08, ARIA-02, OUTCOME-01, EXT-01,
- * AUTH-16, BIND-03, PKG-07, FB-01 (only `identifier-never-set`).
+ * AUTH-16, BIND-03, PKG-07, INC-01, FB-01 (only `identifier-never-set`).
  */
 import type { ModelMessage } from '../messages';
 import type { XmlDocument, XmlElement } from '../xml/nodes';
@@ -219,6 +219,20 @@ const MAKERS: Readonly<Record<string, Maker>> = {
       return undefined;
     }),
   ],
+  'INC-01': (_el, _doc, problem) => {
+    const name = problem.messageKey === 'validation.INC-01.parse-text' ? 'parse' : 'xpointer';
+    return [
+      def(
+        'remove-attribute',
+        'INC-01',
+        (e) => {
+          drop(e, name);
+          return undefined;
+        },
+        { params: { attribute: name } },
+      ),
+    ];
+  },
   'EXT-01': (el, _doc, problem) => {
     const name = String(problem.params['attribute'] ?? '');
     const off = def(
@@ -385,6 +399,7 @@ export const fixMessagesEn: Readonly<Record<string, string>> = {
   'fix.PKG-07.remove': 'Remove the element from the file metadata',
   'fix.EXT-01.lang-to-xml-lang': 'Make "{value}" the language of the question',
   'fix.EXT-01.remove-attribute': 'Take it off',
+  'fix.INC-01.remove-attribute': 'Take the {attribute} attribute off the include',
   'fix.AUTH-16.set-language': 'Set the language',
   'fix.AUTH-16.language-label': 'Language of the question',
   'fix.AUTH-16.need-language': 'Choose a language first.',

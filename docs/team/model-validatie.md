@@ -75,3 +75,4 @@ model-dev. qti-model importeert nooit `@qti3-editor/conformance` (ADR 0017).
 ## Open
 - De corpusbaseline in `packages/conformance` moet ververst (conformance-tester): AUTH-09 geeft ongeveer 21 meldingen
   op het corpus (status authoring-expected). AUTH-11 hoort op het corpus 0 treffers te geven; conformance-tester bevestigt dat.
+- Klaar (nog niet gecommit): TPL-04 (`rules/processing.ts`, gebruikt `ctx.variables`, niet model-dev's helper: qti-correct/-default en attribuutverwijzingen bewust niet), INC-01 (`rules/structure.ts`, fix `INC-01.remove-attribute`), STIM-02 (`rules/structure.ts`), AUTH-20 (`rules/authoring.ts`); cases in `test/validation/cases/{processing,authoring}.ts`, fixtest in `fixes.test.ts`, `expressionType` + `test/validation/expression-type.test.ts`.

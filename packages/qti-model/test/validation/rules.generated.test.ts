@@ -576,6 +576,19 @@ describe('validation rules (catalog cases)', () => {
   it('[info§2.2.1#Lifecycle | info§4.1.7#RootCharacteristic_AssessmentItem.Attr_adaptive] ADAPT-01 negative: adaptive item that never completes', () => {
     runCase('ADAPT-01 negative: adaptive item that never completes');
   });
+  it('[info§6.50#Abstract_TemplateRuleGroup] TPL-04 positive: a template variable and constants are read', () => {
+    runCase('TPL-04 positive: a template variable and constants are read');
+  });
+  it('[info§6.50#Abstract_TemplateRuleGroup] TPL-04 negative: response, outcome, context and built-in variables, and a mapping, are read', () => {
+    runCase(
+      'TPL-04 negative: response, outcome, context and built-in variables, and a mapping, are read',
+    );
+  });
+  it('[info§6.50#Abstract_TemplateRuleGroup] TPL-04 deviation: an undeclared variable is DECL-03, and qti-correct is not reported (info§6.50 does not say)', () => {
+    runCase(
+      'TPL-04 deviation: an undeclared variable is DECL-03, and qti-correct is not reported (info§6.50 does not say)',
+    );
+  });
   it('[info§5.23#Data_BranchRule] TEST-02 positive: EXIT_SECTION on a nested section and on an item ref', () => {
     runCase('TEST-02 positive: EXIT_SECTION on a nested section and on an item ref');
   });
@@ -1070,6 +1083,39 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.57#Data_GapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required] AUTH-15 negative: a gap that no pair targets, by correct response or positive mapping', () => {
     runCase(
       'AUTH-15 negative: a gap that no pair targets, by correct response or positive mapping',
+    );
+  });
+  it('[info§2.12#Main2p12] INC-01 positive: an include with parse="xml" or without parse', () => {
+    runCase('INC-01 positive: an include with parse="xml" or without parse');
+  });
+  it('[info§2.12#Main2p12] INC-01 negative: an include with xpointer and one with parse="text"', () => {
+    runCase('INC-01 negative: an include with xpointer and one with parse="text"');
+  });
+  it('[info§2.12#Main2p12] INC-01 deviation: only xpointer and parse="text" are refused (info§2.12); an include with a fallback is left alone', () => {
+    runCase(
+      'INC-01 deviation: only xpointer and parse="text" are refused (info§2.12); an include with a fallback is left alone',
+    );
+  });
+  it('[impl§3.7.7#shared-stimulus | info§7.6#Derived_AssessmentStimulusRef] STIM-02 positive: a placement that names a stimulus reference of the item', () => {
+    runCase('STIM-02 positive: a placement that names a stimulus reference of the item');
+  });
+  it('[impl§3.7.7#shared-stimulus | info§7.6#Derived_AssessmentStimulusRef] STIM-02 negative: an item placement that names no reference, and an empty one', () => {
+    runCase('STIM-02 negative: an item placement that names no reference, and an empty one');
+  });
+  it('[impl§3.7.7#shared-stimulus | info§7.6#Derived_AssessmentStimulusRef] STIM-02 negative: a placement in a stimulus has no stimulus reference to point at', () => {
+    runCase('STIM-02 negative: a placement in a stimulus has no stimulus reference to point at');
+  });
+  it('[info§5.137#Data_StimulusBody | info§4.3#Root_AssessmentStimulus] AUTH-20 positive: plain content in a shared text', () => {
+    runCase('AUTH-20 positive: plain content in a shared text');
+  });
+  it('[info§5.137#Data_StimulusBody | info§4.3#Root_AssessmentStimulus] AUTH-20 negative: an interaction, a printed variable and a feedback block nested in a shared text', () => {
+    runCase(
+      'AUTH-20 negative: an interaction, a printed variable and a feedback block nested in a shared text',
+    );
+  });
+  it('[info§5.137#Data_StimulusBody | info§4.3#Root_AssessmentStimulus] AUTH-20 deviation: an element at the top level of the body is an XSD error and gets no second report', () => {
+    runCase(
+      'AUTH-20 deviation: an element at the top level of the body is an XSD error and gets no second report',
     );
   });
 });

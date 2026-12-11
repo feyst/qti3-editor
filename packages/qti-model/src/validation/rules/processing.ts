@@ -422,6 +422,39 @@ export const TPL_03 = defineRule({
   },
 });
 
+const TEMPLATE_BUILTINS = new Set(['numAttempts', 'duration', 'completionStatus']);
+
+/**
+ * TPL-04 (info§6.50#Abstract_TemplateRuleGroup): "An expression used in a qti-template-rule must
+ * not refer to the value of a response variable or outcome variable. It may only refer to the
+ * values of the template variables." Reported: `qti-variable` on a response, outcome or context
+ * declaration or on a built-in variable, and `qti-map-response(-point)` (they read the value of a
+ * response). Not reported: an undeclared identifier (DECL-03, one cause one report) and
+ * `qti-correct` / `qti-default` (the specification does not say; open point of the catalog).
+ */
+export const TPL_04 = defineRule({
+  id: 'TPL-04',
+  scopes: ['item'],
+  messages: ['not-a-template-variable'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (!isQ(el, 'qti-variable', 'qti-map-response', 'qti-map-response-point')) continue;
+      if (!ctx.closest(el, 'qti-template-processing')) continue;
+      const identifier = attr(el, 'identifier')?.trim() ?? '';
+      if (identifier === '') continue;
+      let kind: string | undefined;
+      if (el.name === 'qti-variable') {
+        const decl = ctx.variables.find(identifier);
+        if (decl) kind = decl.kind === 'template' ? undefined : decl.kind;
+        else if (identifier === 'QTI_CONTEXT') kind = 'context';
+        else if (TEMPLATE_BUILTINS.has(identifier)) kind = 'builtin';
+      } else kind = 'response';
+      if (kind)
+        report(el, 'not-a-template-variable', { identifier, kind }, { attribute: 'identifier' });
+    }
+  },
+});
+
 export const TPL_02 = defineRule({
   id: 'TPL-02',
   scopes: ['item', 'test'],

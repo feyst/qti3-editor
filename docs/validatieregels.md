@@ -38,6 +38,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [PCI-03](#pci-03) | PCI heeft een module of interaction-modules | qti-portable-custom-interaction | spec | error | – |
 | [SCOPE-01](#scope-01) | Gaps en hottexts alleen in hun eigen interactie | qti-gap, qti-hottext | spec | error | – |
 | [ID-01](#id-01) | Identifiers van keuzes zijn uniek | qti-simple-choice, qti-simple-associable-choice, qti-inline-choice, qti-gap, … | spec | error | – |
+| [INC-01](#inc-01) | Een include volgt QTI: geen xpointer, alleen XML | xi:include in items, stimuli, tests, secties en fragmenten | spec | error | opmerking |
 | [SHOW-01](#show-01) | Zichtbaarheid hangt aan een passende variabele | qti-feedback-block, qti-feedback-inline, qti-modal-feedback (outcome-identifi… | spec | error | – |
 | [SHOW-02](#show-02) | Geen interacties in feedback (niet-adaptief) en template-content | qti-feedback-block, qti-feedback-inline, qti-template-block, qti-template-inline | spec | error | – |
 | [PV-01](#pv-01) | Printed variable toont een outcome- of templatevariabele | qti-printed-variable | spec | error | – |
@@ -64,6 +65,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [TPL-01](#tpl-01) | Templateregels schrijven naar de juiste soort variabele | qti-set-template-value, qti-set-correct-response, qti-set-default-value, qti-… | spec | error | – |
 | [TPL-02](#tpl-02) | Variabelereferentie in operatorattributen | operatorattributen van type IntegerOrVariableRef, FloatOrVariableRef, StringO… | spec | error | – |
 | [TPL-03](#tpl-03) | Template-constraint alleen direct in template processing | qti-template-constraint in qti-template-processing van een item | spec | error | opmerking |
+| [TPL-04](#tpl-04) | Templateregels lezen alleen templatevariabelen | qti-variable, qti-map-response, qti-map-response-point binnen qti-template-pr… | spec | error | opmerking |
 | [FB-01](#fb-01) | Feedback is te zien | qti-modal-feedback, qti-feedback-block, qti-feedback-inline, qti-test-feedback | spec | warning | – |
 | [ADAPT-01](#adapt-01) | Adaptief item zet completionStatus | qti-assessment-item[@adaptive='true'] | spec | warning | – |
 | [CAT-01](#cat-01) | data-catalog-idref wijst naar een catalog | elk element met @data-catalog-idref | spec | error | – |
@@ -83,6 +85,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [TEST-06](#test-06) | Instellingen die alleen bij individual gelden | qti-item-session-control, qti-time-limits | spec | warning | – |
 | [TEST-07](#test-07) | Verwijzingen in een toets komen uit | qti-assessment-item-ref, qti-assessment-section-ref, qti-assessment-stimulus-… | spec | error | – |
 | [STIM-01](#stim-01) | Stimulusreferentie | qti-assessment-stimulus-ref | spec | error | – |
+| [STIM-02](#stim-02) | Een stimulusplaatsing wijst naar een stimulusreferentie | elementen met @data-stimulus-idref in qti-assessment-item, qti-assessment-sti… | spec | warning | – |
 | [PKG-01](#pkg-01) | Manifest-basisregels | imscp:manifest, imscp:resource, imscp:file; relatieve verwijzingen in de QTI-… | spec | error | – |
 | [PKG-02](#pkg-02) | Resource-type past bij de inhoud | imscp:resource | spec | error | tegenstrijdigheid |
 | [PKG-03](#pkg-03) | Afhankelijkheden zijn compleet | imscp:dependency, imscp:resource | spec | warning | opmerking |
@@ -115,6 +118,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [AUTH-17](#auth-17) | Vaste sleutel in een variërende vraag | qti-response-declaration met qti-correct-response in een qti-assessment-item … | authoring | warning | – |
 | [AUTH-18](#auth-18) | Keuzes in verschillende vragen delen een zichtbaarheidsschakelaar | qti-simple-choice, qti-simple-associable-choice, qti-inline-choice, qti-gap, … | authoring | warning | – |
 | [AUTH-19](#auth-19) | Het mediabestand loopt, de vraag niet | audio[@loop], video[@loop] binnen qti-media-interaction | authoring | warning | – |
+| [AUTH-20](#auth-20) | Vraagelementen in een gedeelde tekst | nakomelingen van qti-stimulus-body | authoring | warning | – |
 | [VOCAB-01](#vocab-01) | Waarden van de mediaspeler-attributen | qti-media-interaction/@data-qti-media-player-controls, -pause-delay, -pause-d… | spec | warning | – |
 
 ### Preview-signalen
@@ -376,6 +380,18 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Ernst: error
 - specRef: `info§5.132.1#DataCharacteristic_SimpleChoice.Attr_identifier`
 - Bron: info-model
+
+## INC-01
+
+**Een include volgt QTI: geen xpointer, alleen XML.** 'For the purposes of this specification, when using an XML binding, the xpointer mechanism defined by the XInclude specification MUST NOT be used. Also, all included fragments must be treated as parsed xml' (info §2.12). De XInclude-XSD staat xpointer en parse="text" wel toe, dus de XSD-validatie meldt ze niet. Een gelezen include met een van beide blijft verliesvrij staan (ADR 0013), met deze melding en Remove van het attribuut (ADR 0019, aanvulling 2026-12-05). De editor schrijft zelf nooit xpointer of parse.
+
+- Context: xi:include in items, stimuli, tests, secties en fragmenten
+- Controle: `xi:include met @xpointer ⇒ error 'xpointer' (parameter: href); xi:include met @parse = 'text' ⇒ error 'parse-text' (parameter: href). @parse = 'xml' of afwezig is goed.`
+- Categorie: spec
+- Ernst: error
+- specRef: `info§2.12#Main2p12`
+- Bron: info-model
+- **Correctie (opmerking):** XSD-geldig (XInclude.xsd: xpointer optioneel, parse xml|text); alleen de QTI-spec verbiedt het. Fix: Remove van het attribuut; bij xpointer kan de include daarna naar een ander deel wijzen, dus de auteur kiest zelf of het fragmentbestand klopt.
 
 ## SHOW-01
 
@@ -668,6 +684,18 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Bron: info-model
 - **Correctie (opmerking):** XSD-geldig (nagerekend met libxml2: constraint in qti-template-if is geldig); alleen de spec verbiedt het. Herstel door de auteur: de constraint naar het topniveau verplaatsen, direct na de buitenste qti-template-condition.
 
+## TPL-04
+
+**Templateregels lezen alleen templatevariabelen.** Een expressie in template processing leest alleen de waarden van templatevariabelen: 'An expression used in a qti-template-rule must not refer to the value of a response variable or outcome variable. It may only refer to the values of the template variables' (info §6.50). Dat geldt voor de voorwaarden van qti-template-if/-else-if, de expressie van qti-template-constraint en van qti-set-template-value, qti-set-correct-response en qti-set-default-value. qti-variable met een response-, outcome- of contextvariabele (ook QTI_CONTEXT) of een ingebouwde variabele (completionStatus, numAttempts, duration) is dus fout, net als qti-map-response en qti-map-response-point (die lezen de waarde van een response). De XSD dwingt dit niet af. Niet gemeld: qti-correct en qti-default; die lezen de sleutel of de default van een variabele, niet 'the value', en de spec zegt daar niets over (open punt, spec-brief stap 6 §4). Een niet-gedeclareerde identifier meldt DECL-03, niet deze regel (één oorzaak, één melding).
+
+- Context: qti-variable, qti-map-response, qti-map-response-point binnen qti-template-processing van een item (ook in qti-template-condition en qti-template-constraint)
+- Controle: `voor elke qti-variable in qti-template-processing: identifier is een qti-template-declaration ⇒ goed; is een response-, outcome- of context-declaratie of ingebouwde variabele (completionStatus, numAttempts, duration, QTI_CONTEXT) ⇒ error 'not-a-template-variable' (parameters: identifier, kind = response | outcome | context | builtin); niet gedeclareerd ⇒ niets (DECL-03). qti-map-response/qti-map-response-point in qti-template-processing ⇒ error 'not-a-template-variable' met kind = response.`
+- Categorie: spec
+- Ernst: error
+- specRef: `info§6.50#Abstract_TemplateRuleGroup`
+- Bron: info-model
+- **Correctie (opmerking):** Nagelopen in het officiële corpus: 20 items met template processing, geen enkele verwijzing naar een niet-templatevariabele; error is dus niet te streng. De editor weigert zulke verwijzingen al bij het typen (templateOnlyProblem, plak 2 van ADR 0045); de regel vangt binnengekomen bestanden. Editor en regel gebruiken één helper (templateFormulaViolations in rp/).
+
 ## FB-01
 
 **Feedback is te zien.** Feedback die aan een outcome hangt waaraan in de response processing nooit een waarde wordt toegekend, of aan een identifier die nooit wordt gezet, verschijnt nooit (show) of altijd (hide). De editor waarschuwt.
@@ -877,6 +905,17 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Ernst: error
 - specRef: `info§7.6#Derived_AssessmentStimulusRef`
 - Bron: info-model
+
+## STIM-02
+
+**Een stimulusplaatsing wijst naar een stimulusreferentie.** De plaats van een gedeelde tekst in het item body wordt vastgelegd met een element met data-stimulus-idref, "a reference to the identifier of the shared stimulus" (impl§3.7.7). De waarde is de identifier van een qti-assessment-stimulus-ref in hetzelfde item, niet die van de stimulus zelf. Het attribuut staat niet in de XSD; het is een vrij data-*-attribuut (EXT-01), dus IDREF-01 ziet het niet. Een plaatsing zonder ref kan de player niet vullen. De spec gebruikt geen MUST, dus een warning (ADR 0015 correctie 2026-12-05). class="qti-shared-stimulus" is best practice en wordt niet gecontroleerd.
+
+- Context: elementen met @data-stimulus-idref in qti-assessment-item, qti-assessment-stimulus en qti-assessment-test
+- Controle: `in een item: @data-stimulus-idref ∉ { qti-assessment-stimulus-ref/@identifier van dat item } ⇒ warning 'no-reference' (parameter: identifier). In een stimulus of toets: elk @data-stimulus-idref ⇒ warning 'not-in-item' (parameter: identifier), want daar is geen stimulus-ref. Een lege waarde telt als niet gevonden.`
+- Categorie: spec
+- Ernst: warning
+- specRef: `impl§3.7.7#shared-stimulus`, `info§7.6#Derived_AssessmentStimulusRef`
+- Bron: impl, editor (ADR 0015, 0040, 0050)
 
 ## PKG-01
 
@@ -1233,6 +1272,17 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Ernst: warning
 - specRef: `info§5.92.4#DataCharacteristic_MediaInteraction.Attr_loop`, `info§5.9.6#DataCharacteristic_Audio.Attr_loop`, `info§5.166.6#DataCharacteristic_Video.Attr_loop`
 - Bron: editor (ADR 0032, 0049), dekkingsaudit
+
+## AUTH-20
+
+**Vraagelementen in een gedeelde tekst.** StimulusBodyDType weigert interacties, feedback, template-elementen en printed variables alleen op het hoogste niveau; genest in een div of p zijn ze XSD-geldig, en info§5.137 noemt interacties in de stimulus body. Een stimulus declareert geen variabelen, en de spec zegt niet waaraan zulke elementen binden. De editor biedt ze in een gedeelde tekst niet aan (ADR 0050 herstel 7); gelezen materiaal wordt bewaard en krijgt deze warning (ADR 0015 correctie 2026-12-05). Blokkeert niets.
+
+- Context: nakomelingen van qti-stimulus-body
+- Controle: `elk element in de QTI-namespace onder qti-stimulus-body met lokale naam die eindigt op '-interaction' (ook qti-custom-interaction en qti-portable-custom-interaction), of gelijk aan qti-feedback-block, qti-feedback-inline, qti-template-block, qti-template-inline, qti-printed-variable, qti-rubric-block ⇒ warning 'question-element' op het buitenste zulke element (parameter: element = lokale naam); geneste vraagelementen daarbinnen niet apart melden. Op het hoogste niveau is het al een XSD-fout; dan niet ook deze melding.`
+- Categorie: authoring
+- Ernst: warning
+- specRef: `info§5.137#Data_StimulusBody`, `info§4.3#Root_AssessmentStimulus`
+- Bron: editor (ADR 0015, 0050), XSD StimulusBodyDType
 
 ## VOCAB-01
 

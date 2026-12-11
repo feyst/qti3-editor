@@ -149,6 +149,12 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     category: 'spec',
     specRef: ['info§5.132.1#DataCharacteristic_SimpleChoice.Attr_identifier'],
   },
+  'INC-01': {
+    severity: 'error',
+    category: 'spec',
+    specRef: ['info§2.12#Main2p12'],
+    correction: 'opmerking',
+  },
   'SHOW-01': {
     severity: 'error',
     category: 'spec',
@@ -330,6 +336,12 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     specRef: ['info§5.150#Data_TemplateConstraint'],
     correction: 'opmerking',
   },
+  'TPL-04': {
+    severity: 'error',
+    category: 'spec',
+    specRef: ['info§6.50#Abstract_TemplateRuleGroup'],
+    correction: 'opmerking',
+  },
   'FB-01': {
     severity: 'warning',
     category: 'spec',
@@ -463,6 +475,11 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     severity: 'error',
     category: 'spec',
     specRef: ['info§7.6#Derived_AssessmentStimulusRef'],
+  },
+  'STIM-02': {
+    severity: 'warning',
+    category: 'spec',
+    specRef: ['impl§3.7.7#shared-stimulus', 'info§7.6#Derived_AssessmentStimulusRef'],
   },
   'PKG-01': {
     severity: 'error',
@@ -715,6 +732,11 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§5.9.6#DataCharacteristic_Audio.Attr_loop',
       'info§5.166.6#DataCharacteristic_Video.Attr_loop',
     ],
+  },
+  'AUTH-20': {
+    severity: 'warning',
+    category: 'authoring',
+    specRef: ['info§5.137#Data_StimulusBody', 'info§4.3#Root_AssessmentStimulus'],
   },
   'VOCAB-01': {
     severity: 'warning',

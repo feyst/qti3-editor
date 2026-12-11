@@ -4,9 +4,9 @@
  * `qti-null`, a custom operator), and an unknown type never causes a problem: the rules only
  * report what is certain.
  */
-import { attr, isQ, kids } from './context';
+import { attr, createContext, isQ, kids } from './context';
 import type { RuleContext } from './types';
-import type { XmlElement } from '../xml/nodes';
+import type { XmlDocument, XmlElement } from '../xml/nodes';
 
 export interface Ty {
   readonly base?: string;
@@ -440,4 +440,15 @@ export function operandProblems(ctx: RuleContext, el: XmlElement): OperandProble
     }
   }
   return out;
+}
+
+/**
+ * The static type of an expression, for a caller that has no rule context (a formula editor): the
+ * base type and cardinality `expression` gives in the item or test `root`, using the declarations
+ * of `root`. A part that is unknown (an undeclared variable, `qti-null`, a custom operator) is left
+ * out; an unknown type is never a problem (see the note at the top of this file).
+ */
+export function expressionType(root: XmlElement, expression: XmlElement): Ty {
+  const doc: XmlDocument = { declaration: null, prologue: [], root, epilogue: [] };
+  return typeOf(createContext(doc, {}), expression);
 }

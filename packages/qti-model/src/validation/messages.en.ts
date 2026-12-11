@@ -179,6 +179,17 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.TPL-01.template-default-unknown': 'The item has no template variable "{identifier}".',
   'validation.TPL-03.nested':
     'A template constraint belongs directly in the template processing, not inside {parent}.',
+  'validation.TPL-04.not-a-template-variable':
+    'A template rule may only read template variables; "{identifier}" is a {kind} variable.',
+  'validation.INC-01.xpointer': 'The include of "{href}" uses xpointer, which QTI forbids.',
+  'validation.INC-01.parse-text':
+    'The include of "{href}" asks for parse="text"; QTI fragments are parsed XML.',
+  'validation.STIM-02.no-reference':
+    'The shared text "{identifier}" is not one of the stimulus references of this question.',
+  'validation.STIM-02.not-in-item':
+    'A place for the shared text "{identifier}" belongs in a question, not here.',
+  'validation.AUTH-20.question-element':
+    'A shared text cannot hold {element}: it has no answer, score or variables of its own.',
   'validation.TPL-02.undeclared': 'The variable "{name}" used in {attribute} is not declared.',
   'validation.TPL-02.not-single':
     'The variable "{name}" used in {attribute} has cardinality {found}; it must be single.',

@@ -907,4 +907,85 @@ export const authoringCases: RuleCase[] = [
     expect: ['gap-without-word', 'gap-without-word'],
     severities: ['warning', 'warning'],
   },
+  // INC-01
+  {
+    rule: 'INC-01',
+    polarity: 'positive',
+    name: 'an include with parse="xml" or without parse',
+    xml: stimulus(
+      '<div xmlns:xi="http://www.w3.org/2001/XInclude"><xi:include href="a.xml"/><xi:include href="b.xml" parse="xml"/></div>',
+    ),
+  },
+  {
+    rule: 'INC-01',
+    polarity: 'negative',
+    name: 'an include with xpointer and one with parse="text"',
+    xml: stimulus(
+      '<div xmlns:xi="http://www.w3.org/2001/XInclude"><xi:include href="a.xml" xpointer="x"/><xi:include href="b.xml" parse="text"/></div>',
+    ),
+    expect: ['xpointer', 'parse-text'],
+    severities: ['error', 'error'],
+  },
+  {
+    rule: 'INC-01',
+    polarity: 'deviation',
+    name: 'only xpointer and parse="text" are refused (info§2.12); an include with a fallback is left alone',
+    xml: stimulus(
+      '<div xmlns:xi="http://www.w3.org/2001/XInclude"><xi:include href="a.xml#part"><xi:fallback><p>x</p></xi:fallback></xi:include></div>',
+    ),
+  },
+  // STIM-02
+  {
+    rule: 'STIM-02',
+    polarity: 'positive',
+    name: 'a placement that names a stimulus reference of the item',
+    xml: item(
+      '<qti-assessment-stimulus-ref identifier="r1" href="s.xml"/>' +
+        resp('RESPONSE', 'single', 'identifier', correct('A')) +
+        body('<div data-stimulus-idref="r1"/>' + choiceInt()),
+    ),
+  },
+  {
+    rule: 'STIM-02',
+    polarity: 'negative',
+    name: 'an item placement that names no reference, and an empty one',
+    xml: item(
+      '<qti-assessment-stimulus-ref identifier="r1" href="s.xml"/>' +
+        resp('RESPONSE', 'single', 'identifier', correct('A')) +
+        body('<div data-stimulus-idref="s1"/><div data-stimulus-idref=""/>' + choiceInt()),
+    ),
+    expect: ['no-reference', 'no-reference'],
+    severities: ['warning', 'warning'],
+  },
+  {
+    rule: 'STIM-02',
+    polarity: 'negative',
+    name: 'a placement in a stimulus has no stimulus reference to point at',
+    xml: stimulus('<div data-stimulus-idref="r1"/>'),
+    expect: ['not-in-item'],
+    severities: ['warning'],
+  },
+  // AUTH-20
+  {
+    rule: 'AUTH-20',
+    polarity: 'positive',
+    name: 'plain content in a shared text',
+    xml: stimulus('<div><p>text <em>more</em></p></div>'),
+  },
+  {
+    rule: 'AUTH-20',
+    polarity: 'negative',
+    name: 'an interaction, a printed variable and a feedback block nested in a shared text',
+    xml: stimulus(
+      '<div><qti-choice-interaction response-identifier="R"/></div><p><qti-printed-variable identifier="X"/></p><div><qti-feedback-block outcome-identifier="O" identifier="a" show-hide="show"><p>x<qti-printed-variable identifier="X"/></p></qti-feedback-block></div>',
+    ),
+    expect: ['question-element', 'question-element', 'question-element'],
+    severities: ['warning', 'warning', 'warning'],
+  },
+  {
+    rule: 'AUTH-20',
+    polarity: 'deviation',
+    name: 'an element at the top level of the body is an XSD error and gets no second report',
+    xml: stimulus('<qti-printed-variable identifier="X"/>'),
+  },
 ];

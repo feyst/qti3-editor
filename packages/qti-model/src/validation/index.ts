@@ -37,3 +37,4 @@ export {
 } from './fixes';
 export { createPackageValidator, type PackageValidator } from './incremental';
 export { invalidQti, invalidQtiBaseline, newInvalidQti, type InvalidQtiBaseline } from './baseline';
+export { expressionType, type Ty as ExpressionType } from './expressions';

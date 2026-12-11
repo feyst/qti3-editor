@@ -705,3 +705,39 @@ export const AUTH_19 = defineRule({
     }
   },
 });
+
+const STIMULUS_QUESTION_ELEMENTS = new Set([
+  'qti-feedback-block',
+  'qti-feedback-inline',
+  'qti-template-block',
+  'qti-template-inline',
+  'qti-printed-variable',
+  'qti-rubric-block',
+]);
+
+/**
+ * AUTH-20 (info§5.137#Data_StimulusBody, info§4.3): interactions, feedback, template elements,
+ * printed variables and rubric blocks in a shared text. StimulusBodyDType refuses them only at
+ * the top level of the body (an XSD error already); nested in a div or p they are valid. Only the
+ * outermost such element is reported, and nothing under a top-level one.
+ */
+export const AUTH_20 = defineRule({
+  id: 'AUTH-20',
+  scopes: ['stimulus'],
+  messages: ['question-element'],
+  check(ctx, report) {
+    const walk = (parent: XmlElement, depth: number): void => {
+      for (const child of kids(parent)) {
+        const question =
+          child.ns === ctx.root.ns &&
+          (child.name.endsWith('-interaction') || STIMULUS_QUESTION_ELEMENTS.has(child.name));
+        if (question) {
+          if (depth > 0) report(child, 'question-element', { element: child.name });
+          continue;
+        }
+        walk(child, depth + 1);
+      }
+    };
+    for (const body of kids(ctx.root, 'qti-stimulus-body')) walk(body, 0);
+  },
+});

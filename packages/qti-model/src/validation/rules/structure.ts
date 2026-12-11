@@ -1,4 +1,5 @@
 import { COMPLEX_TYPES, ELEMENTS } from '../../generated/schema';
+import { XINCLUDE_NAMESPACE } from '../../namespaces';
 import { typeChain } from '../../schema-info';
 import type { XmlElement } from '../../xml/nodes';
 import { attr, isQ, kids, qDescendants, textOf } from '../context';
@@ -476,6 +477,61 @@ export const ALT_01 = defineRule({
       if (isQ(el, 'img') && attr(el, NEEDS_DESCRIPTION_ATTRIBUTE) === 'true') {
         report(el, 'needs-description', {}, { attribute: NEEDS_DESCRIPTION_ATTRIBUTE });
       }
+    }
+  },
+});
+
+// ---- INC-01 ------------------------------------------------------------------------------------
+
+/**
+ * INC-01 (info§2.12#Main2p12): "the xpointer mechanism defined by the XInclude specification MUST
+ * NOT be used. Also, all included fragments must be treated as parsed xml." The XInclude XSD
+ * allows `xpointer` and `parse="text"`; the include is kept as read (ADR 0013). Same two cases
+ * as `resolveIncludes` (xinclude.ts), which refuses to follow them.
+ */
+export const INC_01 = defineRule({
+  id: 'INC-01',
+  scopes: ALL_QTI_DOCS,
+  messages: ['xpointer', 'parse-text'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (el.ns !== XINCLUDE_NAMESPACE || el.name !== 'include') continue;
+      const href = el.attributes['href'] ?? '';
+      if (el.attributes['xpointer'] !== undefined)
+        report(el, 'xpointer', { href }, { attribute: 'xpointer' });
+      if (el.attributes['parse'] === 'text')
+        report(el, 'parse-text', { href }, { attribute: 'parse' });
+    }
+  },
+});
+
+// ---- STIM-02 -----------------------------------------------------------------------------------
+
+/**
+ * STIM-02 (impl§3.7.7, info§7.6): the place of a shared stimulus in the item body carries
+ * `data-stimulus-idref`, "a reference to the identifier of the shared stimulus", that is the
+ * identifier of a `qti-assessment-stimulus-ref` of the same item (not of the stimulus itself).
+ * A free `data-*` attribute, so neither the XSD nor IDREF-01 sees it. A stimulus or a test has no
+ * stimulus reference at all.
+ */
+export const STIM_02 = defineRule({
+  id: 'STIM-02',
+  scopes: ['item', 'stimulus', 'test'],
+  messages: ['no-reference', 'not-in-item'],
+  check(ctx, report) {
+    const refs = new Set(
+      ctx.elements
+        .filter((el) => isQ(el, 'qti-assessment-stimulus-ref'))
+        .map((el) => attr(el, 'identifier') ?? ''),
+    );
+    for (const el of ctx.elements) {
+      const value = el.attributes['data-stimulus-idref'];
+      if (value === undefined) continue;
+      const identifier = value.trim();
+      const options = { attribute: 'data-stimulus-idref' };
+      if (ctx.kind !== 'item') report(el, 'not-in-item', { identifier }, options);
+      else if (identifier === '' || !refs.has(identifier))
+        report(el, 'no-reference', { identifier }, options);
     }
   },
 });

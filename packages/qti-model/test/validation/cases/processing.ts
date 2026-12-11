@@ -707,4 +707,47 @@ export const processingCases: RuleCase[] = [
     expect: ['no-completed'],
     severities: ['warning'],
   },
+  {
+    rule: 'TPL-04',
+    polarity: 'positive',
+    name: 'a template variable and constants are read',
+    xml: item(
+      resp('RESPONSE', 'single', 'identifier', correct('A')) +
+        outc() +
+        tmpl('N') +
+        body(choiceInt()) +
+        '<qti-template-processing><qti-set-template-value identifier="N"><qti-sum><qti-variable identifier="N"/><qti-base-value base-type="integer">1</qti-base-value></qti-sum></qti-set-template-value></qti-template-processing>',
+    ),
+  },
+  {
+    rule: 'TPL-04',
+    polarity: 'negative',
+    name: 'response, outcome, context and built-in variables, and a mapping, are read',
+    xml: item(
+      resp('RESPONSE', 'single', 'identifier', correct('A')) +
+        outc() +
+        tmpl('N') +
+        body(choiceInt()) +
+        '<qti-template-processing><qti-set-template-value identifier="N"><qti-sum><qti-variable identifier="SCORE"/><qti-variable identifier="RESPONSE"/><qti-variable identifier="QTI_CONTEXT"/><qti-variable identifier="numAttempts"/><qti-map-response identifier="RESPONSE"/></qti-sum></qti-set-template-value></qti-template-processing>',
+    ),
+    expect: [
+      'not-a-template-variable',
+      'not-a-template-variable',
+      'not-a-template-variable',
+      'not-a-template-variable',
+      'not-a-template-variable',
+    ],
+  },
+  {
+    rule: 'TPL-04',
+    polarity: 'deviation',
+    name: 'an undeclared variable is DECL-03, and qti-correct is not reported (info§6.50 does not say)',
+    xml: item(
+      resp('RESPONSE', 'single', 'identifier', correct('A')) +
+        outc() +
+        tmpl('N') +
+        body(choiceInt()) +
+        '<qti-template-processing><qti-set-template-value identifier="N"><qti-sum><qti-variable identifier="UNKNOWN"/><qti-correct identifier="RESPONSE"/></qti-sum></qti-set-template-value></qti-template-processing>',
+    ),
+  },
 ];

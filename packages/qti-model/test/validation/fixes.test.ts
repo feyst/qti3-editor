@@ -205,3 +205,18 @@ describe('PKG-07 fix: remove a foreign element from file metadata', () => {
     expect(problemsOf(second.after, 'PKG-07')).toEqual([]);
   });
 });
+
+describe('INC-01 fix: take xpointer or parse off an include', () => {
+  const xml = `<qti-assessment-stimulus xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" xmlns:xi="http://www.w3.org/2001/XInclude" identifier="s" title="S"><qti-stimulus-body><div><xi:include href="a.xml" xpointer="x"/><xi:include href="b.xml" parse="text"/></div></qti-stimulus-body></qti-assessment-stimulus>`;
+
+  it('[info§2.12#Main2p12] removes the attribute of the problem and keeps the include', () => {
+    const first = fixes(xml, 'INC-01', 'remove-attribute');
+    expect(first.offered).toEqual(['remove-attribute']);
+    expect(first.after).not.toContain('xpointer');
+    expect(first.after).toContain('parse="text"');
+    const second = fixes(first.after, 'INC-01', 'remove-attribute');
+    expect(second.after).not.toContain('parse=');
+    expect(second.after).toContain('b.xml');
+    expect(problemsOf(second.after, 'INC-01')).toEqual([]);
+  });
+});
