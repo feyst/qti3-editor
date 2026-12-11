@@ -437,7 +437,29 @@ export const TPL_04 = defineRule({
   scopes: ['item'],
   messages: ['not-a-template-variable'],
   check(ctx, report) {
+    // A reference in an attribute (info§9.3.1/9.3.3/9.3.4: replaced by the value of the variable)
+    // reads a value too. An undeclared name is TPL-02's.
+    const checkName = (el: XmlElement, attribute: string, name: string): void => {
+      const decl = ctx.variables.find(name);
+      let kind: string | undefined;
+      if (decl) kind = decl.kind === 'template' ? undefined : decl.kind;
+      else if (name === 'QTI_CONTEXT') kind = 'context';
+      else if (TEMPLATE_BUILTINS.has(name)) kind = 'builtin';
+      if (kind) report(el, 'not-a-template-variable', { identifier: name, kind }, { attribute });
+    };
     for (const el of ctx.elements) {
+      if (isQ(el) && ctx.closest(el, 'qti-template-processing')) {
+        for (const [element, attribute] of VARIABLE_ATTRIBUTES) {
+          if (el.name !== element) continue;
+          const v = attr(el, attribute)?.trim();
+          if (v === undefined || v === '' || NUMBER_LITERAL.test(v)) continue;
+          checkName(el, attribute, v);
+        }
+        if (el.name === 'qti-pattern-match') {
+          for (const m of attr(el, 'pattern')?.matchAll(/\{([A-Za-z_][\w.-]*)\}/g) ?? [])
+            checkName(el, 'pattern', m[1] ?? '');
+        }
+      }
       if (!isQ(el, 'qti-variable', 'qti-map-response', 'qti-map-response-point')) continue;
       if (!ctx.closest(el, 'qti-template-processing')) continue;
       const identifier = attr(el, 'identifier')?.trim() ?? '';

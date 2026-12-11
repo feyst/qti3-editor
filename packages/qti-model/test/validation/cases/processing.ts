@@ -740,6 +740,43 @@ export const processingCases: RuleCase[] = [
   },
   {
     rule: 'TPL-04',
+    polarity: 'negative',
+    name: 'an attribute reference to a response or outcome variable, and in a pattern (info§9.3.1/9.3.3/9.3.4)',
+    xml: item(
+      resp('RESPONSE', 'single', 'identifier', correct('A')) +
+        outc() +
+        tmpl('N') +
+        body(choiceInt()) +
+        '<qti-template-processing><qti-set-template-value identifier="N"><qti-random-integer min="SCORE" max="RESPONSE"/></qti-set-template-value><qti-set-template-value identifier="N"><qti-pattern-match pattern="{numAttempts}x"><qti-base-value base-type="string">a</qti-base-value></qti-pattern-match></qti-set-template-value></qti-template-processing>',
+    ),
+    expect: ['not-a-template-variable', 'not-a-template-variable', 'not-a-template-variable'],
+  },
+  {
+    rule: 'TPL-04',
+    polarity: 'positive',
+    name: 'near miss: attribute references to template variables, a number, and an undeclared name (TPL-02)',
+    xml: item(
+      resp('RESPONSE', 'single', 'identifier', correct('A')) +
+        outc() +
+        tmpl('N') +
+        tmpl('M') +
+        body(choiceInt()) +
+        '<qti-template-processing><qti-set-template-value identifier="N"><qti-random-integer min="M" max="9"/></qti-set-template-value><qti-set-template-value identifier="N"><qti-pattern-match pattern="{M}x"><qti-base-value base-type="string">a</qti-base-value></qti-pattern-match></qti-set-template-value><qti-set-template-value identifier="N"><qti-random-integer min="GONE" max="9"/></qti-set-template-value></qti-template-processing>',
+    ),
+  },
+  {
+    rule: 'TPL-04',
+    polarity: 'positive',
+    name: 'near miss: the same attribute reference to an outcome outside template processing',
+    xml: item(
+      resp('RESPONSE', 'single', 'identifier', correct('A')) +
+        outc() +
+        body(choiceInt()) +
+        '<qti-response-processing><qti-set-outcome-value identifier="SCORE"><qti-round-to figures="SCORE"><qti-base-value base-type="float">1.5</qti-base-value></qti-round-to></qti-set-outcome-value></qti-response-processing>',
+    ),
+  },
+  {
+    rule: 'TPL-04',
     polarity: 'deviation',
     name: 'an undeclared variable is DECL-03, and qti-correct is not reported (info§6.50 does not say)',
     xml: item(

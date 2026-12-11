@@ -339,7 +339,12 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
   'TPL-04': {
     severity: 'error',
     category: 'spec',
-    specRef: ['info§6.50#Abstract_TemplateRuleGroup'],
+    specRef: [
+      'info§6.50#Abstract_TemplateRuleGroup',
+      'info§9.3.3#Union_IntegerOrVariableRef',
+      'info§9.3.1#Union_FloatOrVariableRef',
+      'info§9.3.4#Union_StringOrVariableRef',
+    ],
     correction: 'opmerking',
   },
   'FB-01': {

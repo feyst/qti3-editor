@@ -581,15 +581,30 @@ describe('validation rules (catalog cases)', () => {
   it('[info§2.2.1#Lifecycle | info§4.1.7#RootCharacteristic_AssessmentItem.Attr_adaptive] ADAPT-01 negative: adaptive item that never completes', () => {
     runCase('ADAPT-01 negative: adaptive item that never completes');
   });
-  it('[info§6.50#Abstract_TemplateRuleGroup] TPL-04 positive: a template variable and constants are read', () => {
+  it('[info§6.50#Abstract_TemplateRuleGroup | info§9.3.3#Union_IntegerOrVariableRef | info§9.3.1#Union_FloatOrVariableRef | info§9.3.4#Union_StringOrVariableRef] TPL-04 positive: a template variable and constants are read', () => {
     runCase('TPL-04 positive: a template variable and constants are read');
   });
-  it('[info§6.50#Abstract_TemplateRuleGroup] TPL-04 negative: response, outcome, context and built-in variables, and a mapping, are read', () => {
+  it('[info§6.50#Abstract_TemplateRuleGroup | info§9.3.3#Union_IntegerOrVariableRef | info§9.3.1#Union_FloatOrVariableRef | info§9.3.4#Union_StringOrVariableRef] TPL-04 negative: response, outcome, context and built-in variables, and a mapping, are read', () => {
     runCase(
       'TPL-04 negative: response, outcome, context and built-in variables, and a mapping, are read',
     );
   });
-  it('[info§6.50#Abstract_TemplateRuleGroup] TPL-04 deviation: an undeclared variable is DECL-03, and qti-correct is not reported (info§6.50 does not say)', () => {
+  it('[info§6.50#Abstract_TemplateRuleGroup | info§9.3.3#Union_IntegerOrVariableRef | info§9.3.1#Union_FloatOrVariableRef | info§9.3.4#Union_StringOrVariableRef] TPL-04 negative: an attribute reference to a response or outcome variable, and in a pattern (info§9.3.1/9.3.3/9.3.4)', () => {
+    runCase(
+      'TPL-04 negative: an attribute reference to a response or outcome variable, and in a pattern (info§9.3.1/9.3.3/9.3.4)',
+    );
+  });
+  it('[info§6.50#Abstract_TemplateRuleGroup | info§9.3.3#Union_IntegerOrVariableRef | info§9.3.1#Union_FloatOrVariableRef | info§9.3.4#Union_StringOrVariableRef] TPL-04 positive: near miss: attribute references to template variables, a number, and an undeclared name (TPL-02)', () => {
+    runCase(
+      'TPL-04 positive: near miss: attribute references to template variables, a number, and an undeclared name (TPL-02)',
+    );
+  });
+  it('[info§6.50#Abstract_TemplateRuleGroup | info§9.3.3#Union_IntegerOrVariableRef | info§9.3.1#Union_FloatOrVariableRef | info§9.3.4#Union_StringOrVariableRef] TPL-04 positive: near miss: the same attribute reference to an outcome outside template processing', () => {
+    runCase(
+      'TPL-04 positive: near miss: the same attribute reference to an outcome outside template processing',
+    );
+  });
+  it('[info§6.50#Abstract_TemplateRuleGroup | info§9.3.3#Union_IntegerOrVariableRef | info§9.3.1#Union_FloatOrVariableRef | info§9.3.4#Union_StringOrVariableRef] TPL-04 deviation: an undeclared variable is DECL-03, and qti-correct is not reported (info§6.50 does not say)', () => {
     runCase(
       'TPL-04 deviation: an undeclared variable is DECL-03, and qti-correct is not reported (info§6.50 does not say)',
     );
