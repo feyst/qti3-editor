@@ -209,3 +209,35 @@ describe('report', () => {
     sliceToDoc(slice).check();
   });
 });
+
+describe('tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan; paste parse rule)', () => {
+  const TABLE = `<table>
+    <tr><th colspan="2">Head</th><th>Total</th></tr>
+    <tr><td rowspan="2">A</td><td>b</td><td>c</td></tr>
+    <tr><td colspan="2">d</td></tr>
+  </table>`;
+
+  it('keeps rowspan and colspan on td and th and writes XSD-valid XML', async () => {
+    const { slice } = parseClipboard(TABLE, '', { itemLang: 'en' });
+    const item = createItem({ identifier: 'paste-table', title: 'Table', lang: 'en' });
+    const xml = serializeItem(applyDocToItem(item, sliceToDoc(slice)));
+    expect(xml).toMatch(/<th[^>]*colspan="2"/);
+    expect(xml).toMatch(/<td[^>]*rowspan="2"/);
+    expect(xml).toMatch(/<td[^>]*colspan="2"/);
+    expect(xml).not.toMatch(/(?:row|col)span="1"/);
+    const result = (await validateXsd({ table: xml }, 'asi-3.0.1'))['table'];
+    expect({ errors: result?.errors }).toEqual({ errors: [] });
+  });
+
+  it('writes only spans the XSD accepts: "x" and negative numbers do not reach the XML', async () => {
+    const { slice } = parseClipboard(
+      '<table><tr><td colspan="1" rowspan="x">a</td><td colspan="3" rowspan="-2">b</td></tr></table>',
+      '',
+    );
+    const item = createItem({ identifier: 'paste-table-2', title: 'Table', lang: 'en' });
+    const xml = serializeItem(applyDocToItem(item, sliceToDoc(slice)));
+    expect(xml).toMatch(/<td[^>]*colspan="3"/);
+    const result = (await validateXsd({ table: xml }, 'asi-3.0.1'))['table'];
+    expect({ errors: result?.errors }).toEqual({ errors: [] });
+  });
+});

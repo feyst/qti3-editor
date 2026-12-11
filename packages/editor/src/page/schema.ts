@@ -265,8 +265,8 @@ export const nodeSpecs: Record<string, NodeSpec> = {
         tag: 'td',
         getAttrs: (d) => ({
           ...domCommon(d),
-          colspan: d.getAttribute('colspan'),
-          rowspan: d.getAttribute('rowspan'),
+          colspan: spanOf(d, 'colspan'),
+          rowspan: spanOf(d, 'rowspan'),
         }),
       },
     ],
@@ -281,8 +281,8 @@ export const nodeSpecs: Record<string, NodeSpec> = {
         tag: 'th',
         getAttrs: (d) => ({
           ...domCommon(d),
-          colspan: d.getAttribute('colspan'),
-          rowspan: d.getAttribute('rowspan'),
+          colspan: spanOf(d, 'colspan'),
+          rowspan: spanOf(d, 'rowspan'),
           scope: d.getAttribute('scope'),
         }),
       },
@@ -566,6 +566,12 @@ export const nodeSpecs: Record<string, NodeSpec> = {
     toDOM: () => ['span', { class: 'qe-atom qe-opaque' }],
   },
 };
+
+/** A pasted span as written: only a whole number goes on (the XSD takes `xs:int`, so `x` would make the item invalid). */
+function spanOf(d: HTMLElement, name: 'colspan' | 'rowspan'): string | null {
+  const value = d.getAttribute(name);
+  return value !== null && /^\d+$/.test(value.trim()) ? value.trim() : null;
+}
 
 function spanDisplay(attrs: Record<string, unknown>): Record<string, string> {
   const out: Record<string, string> = {};

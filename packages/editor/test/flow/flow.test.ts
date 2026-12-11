@@ -10,6 +10,7 @@ import { Fragment } from '@tiptap/pm/model';
 import { TextSelection } from '@tiptap/pm/state';
 import { afterEach, describe, expect, it } from 'vitest';
 import { FLOW_REASON, type FlowUse } from '../../src/page/flowUse';
+import { editAttribute } from '../../src/page/sharedAttributes';
 import { schema } from '../../src/page/schema';
 import { createPageEditor } from '../../src/view/createPageEditor';
 import { filterForFlow } from '../../src/view/pastePlugin';
@@ -336,6 +337,49 @@ describe('opaque question elements (info§5.157)', () => {
       const out = filterForFlow(Fragment.from([custom, other]), use, refused);
       expect([...refused]).toEqual([FLOW_REASON[use]]);
       expect(out.childCount).toBe(1);
+    },
+  );
+});
+
+describe('a printed variable keeps the shared attributes the author sets (info§7.30.1 id, info§7.30.2 class, info§7.30.4 label, info§7.30.8 xml:base)', () => {
+  it.each(['testRubric', 'testFeedback'] as const)(
+    'Properties › Attributes on the printed value in %s: written inside a <p>, XSD-valid',
+    async (use) => {
+      const { page } = flowPage(use, 'Your score is ', ['SCORE_TOTAL']);
+      const end = page.view.state.doc.content.size - 1;
+      page.view.dispatch(
+        page.view.state.tr.setSelection(TextSelection.near(page.view.state.doc.resolve(end), -1)),
+      );
+      expect(page.run('insert.printedVariable', { identifier: 'SCORE_TOTAL' })).toEqual({
+        ok: true,
+      });
+      const values: Record<string, string> = {
+        id: 'total-1',
+        class: 'qti-bold',
+        label: 'Total score',
+        'xml:base': 'https://example.org/base/',
+      };
+      for (const [name, value] of Object.entries(values)) {
+        let at = -1;
+        page.view.state.doc.descendants((n, pos) => {
+          if (n.type.name === 'printed_variable') at = pos;
+          return true;
+        });
+        const node = page.view.state.doc.nodeAt(at);
+        if (!node) throw new Error('no printed variable');
+        const edit = editAttribute(node, name, value);
+        if (!edit.ok) throw new Error(`${name}: ${edit.error}`);
+        page.view.dispatch(
+          page.view.state.tr.setNodeMarkup(at, undefined, { ...node.attrs, ...edit.patch }),
+        );
+      }
+      const nodes = page.currentFlow();
+      const xml = xmlOf(nodes);
+      expect(xml).toMatch(/<qti-printed-variable[^>]*id="total-1"/);
+      expect(xml).toMatch(/<qti-printed-variable[^>]*class="qti-bold"/);
+      expect(xml).toMatch(/<qti-printed-variable[^>]*label="Total score"/);
+      expect(xml).toMatch(/<qti-printed-variable[^>]*xml:base="https:\/\/example.org\/base\/"/);
+      expect(await valid(use, nodes)).toEqual([]);
     },
   );
 });
