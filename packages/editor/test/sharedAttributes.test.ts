@@ -1,4 +1,12 @@
-import { parseItem, serializeItem, attributesOf } from '@qti3-editor/qti-model';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  attributesOf,
+  checkAttributeValue,
+  parseItem,
+  serializeItem,
+  type AttributeDescription,
+} from '@qti3-editor/qti-model';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { EditorState } from '@tiptap/pm/state';
 import { describe, expect, it } from 'vitest';
@@ -11,6 +19,7 @@ import {
   type AttributeHolder,
 } from '../src/page/sharedAttributes';
 import { initialDoc, writeItem } from '../src/view/itemBridge';
+import { repoRoot } from '../../qti-model/test/helpers/examples';
 import { validateXsd } from './helpers';
 
 /** impl: info§5.2#Data_ARIABase (shared attributes), vocab§1.1.1.4 (keyshortcuts), ADR 0011, ADR 0016. */
@@ -221,5 +230,194 @@ describe('the other storage forms', () => {
       ok: false,
       error: 'unknown-attribute',
     });
+  });
+});
+
+/**
+ * Every shared coverage (ADR 0008: `spec/coverage/index.json`, section `shared`) is proved by one
+ * representative element per base type (`declaredIn`): the attribute is set through the functions of
+ * Properties (`attributeSection` for the type, `editAttribute` for the value check), the item is
+ * serialised, XSD-valid (ASI 3.0.1) and reads back. A static check shows that one representative is
+ * enough: every element the matrix ties to that coverage has the attribute in the XSD, of the same type.
+ *
+ * impl: info§5.2#Data_ARIABase, info§7.1 (ARIABaseEmptyDType, BaseSequence*DType), vocab§1.1.1.4, ADR 0008.
+ */
+interface SharedCoverage {
+  declaredIn: string;
+  attribute: string;
+  tests: string[];
+}
+interface MatrixRow {
+  kind: string;
+  element: string;
+  attribute: string;
+  declaredIn?: string;
+}
+
+const coverageDir = join(repoRoot, 'spec/coverage');
+const readJson = (file: string): unknown =>
+  JSON.parse(readFileSync(join(coverageDir, file), 'utf8'));
+const index = readJson('index.json') as {
+  shared: SharedCoverage[];
+  files: Array<{ file: string }>;
+};
+const matrixRows: MatrixRow[] = index.files.flatMap(
+  (f) => (readJson(f.file) as { entries: MatrixRow[] }).entries,
+);
+const bareName = (element: string): string => element.replace(/\[.*\]$/, '');
+
+const SHARED_ITEM = ITEM.replace(
+  '</qti-item-body>',
+  `<p>Pick <qti-inline-choice-interaction response-identifier="R2">
+     <qti-inline-choice identifier="X">x</qti-inline-choice>
+     <qti-inline-choice identifier="Y">y</qti-inline-choice>
+    </qti-inline-choice-interaction></p>
+ </qti-item-body>`,
+).replace(
+  '<qti-item-body>',
+  `<qti-response-declaration identifier="R2" cardinality="single" base-type="identifier"/>
+ <qti-item-body>`,
+);
+const sharedItem = parseItem(SHARED_ITEM);
+
+const inlineChoice = (n: PMNode) =>
+  n.type.name === 'interaction_inline' && elementNameOf(n) === 'qti-inline-choice-interaction';
+
+/** The element that stands for each base type of the shared coverage. */
+const REPRESENTATIVE: Record<string, { element: string; finder: Finder }> = {
+  ARIABaseDType: { element: 'p', finder: 'paragraph' },
+  ARIABaseEmptyDType: { element: 'img', finder: 'image' },
+  BasePromptInteractionDType: { element: 'qti-choice-interaction', finder: 'interaction' },
+  BaseSequenceDType: { element: 'li', finder: 'list_item' },
+  BaseSequenceFullDType: { element: 'qti-inline-choice-interaction', finder: inlineChoice },
+  BaseSequenceXBaseDType: { element: 'p', finder: 'paragraph' },
+  BaseSequenceXBaseEmptyDType: { element: 'img', finder: 'image' },
+};
+
+/** A valid value for an attribute, chosen by its type in the XSD (never a table per attribute). */
+function valueFor(info: AttributeDescription): string {
+  switch (info.kind) {
+    case 'enum':
+      return info.values?.[info.values.length - 1] ?? '';
+    case 'boolean':
+      return 'true';
+    case 'integer':
+    case 'number': {
+      const n = Math.max(2, info.min ?? 2);
+      return String(info.max !== undefined ? Math.min(n, info.max) : n);
+    }
+    case 'list':
+      return info.itemValues?.[0]?.split(/\s+/)[0] ?? 'qti-one qti-two';
+    case 'identifier':
+      return 'rep-id';
+    case 'uri':
+      return 'https://example.org/base/';
+    case 'union':
+      return 'en';
+    default:
+      return 'text';
+  }
+}
+
+describe('every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1)', () => {
+  const byGroup = new Map<string, SharedCoverage[]>();
+  for (const s of index.shared)
+    byGroup.set(s.declaredIn, [...(byGroup.get(s.declaredIn) ?? []), s]);
+
+  it('has a representative for every base type of the shared coverage', () => {
+    expect([...byGroup.keys()].filter((g) => REPRESENTATIVE[g] === undefined)).toEqual([]);
+  });
+
+  const written: Record<string, string> = {};
+  const plan = new Map<string, Array<{ name: string; value: string }>>();
+
+  it.each([...byGroup.keys()])(
+    '%s: sets every shared attribute through Properties',
+    (declaredIn) => {
+      const rep = REPRESENTATIVE[declaredIn];
+      if (!rep) throw new Error(`no representative for ${declaredIn}`);
+      let doc = initialDoc(sharedItem);
+      const done: Array<{ name: string; value: string }> = [];
+      for (const { attribute } of byGroup.get(declaredIn) ?? []) {
+        const { node } = find(doc, rep.finder);
+        const section = attributeSection(node);
+        expect(section?.element, declaredIn).toBe(rep.element);
+        const free = attribute === 'data-*';
+        const row = section?.rows.find((r) => r.name === attribute);
+        const name = free ? 'data-extra' : attribute;
+        if (!free && !row) throw new Error(`${rep.element} has no row ${attribute} in Properties`);
+        const value = free ? 'free' : valueFor(row as AttributeDescription);
+        // the value is valid by the same check the Properties field uses
+        if (row) expect(checkAttributeValue(row, value), `${attribute}=${value}`).toBeUndefined();
+        doc = setOn(doc, rep.finder, name, value);
+        done.push({ name, value });
+      }
+      plan.set(declaredIn, done);
+      written[declaredIn] = serializeItem(writeItem(sharedItem, doc), { asiVersion: 'preserve' });
+    },
+  );
+
+  it('is XSD-valid with all attributes set, and reads back the same (one batch)', async () => {
+    const results = await validateXsd(written);
+    for (const declaredIn of byGroup.keys()) {
+      expect({ declaredIn, errors: results[declaredIn]?.errors }).toEqual({
+        declaredIn,
+        errors: [],
+      });
+      const rep = REPRESENTATIVE[declaredIn];
+      const again = find(
+        initialDoc(parseItem(written[declaredIn] ?? '')),
+        rep?.finder ?? 'paragraph',
+      ).node;
+      for (const { name, value } of plan.get(declaredIn) ?? [])
+        expect(readAttribute(again, name), `${declaredIn} ${name}`).toBe(value);
+    }
+  });
+
+  const tied = matrixRows.filter(
+    (r) =>
+      r.kind === 'attribute' &&
+      r.declaredIn !== undefined &&
+      index.shared.some((s) => s.declaredIn === r.declaredIn && s.attribute === r.attribute),
+  );
+
+  it('ties at least the rows the matrix has to the shared coverage', () => {
+    expect(tied.length).toBeGreaterThan(4000);
+  });
+
+  it('every element tied to a coverage has the attribute in the XSD, of the same type as the representative', () => {
+    const problems: string[] = [];
+    const seen = new Set<string>();
+    for (const r of tied) {
+      const element = bareName(r.element);
+      const key = `${r.declaredIn ?? ''}|${element}|${r.attribute}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const rep = REPRESENTATIVE[r.declaredIn ?? ''];
+      const info = attributesOf(element);
+      if (!info) {
+        problems.push(`${key}: unknown element`);
+        continue;
+      }
+      const free = r.attribute === 'data-*';
+      const own = info.shared.find((a) => a.name === r.attribute);
+      if (free) {
+        if (!info.dataAttributes) problems.push(`${key}: no anyAttribute`);
+        continue;
+      }
+      if (!own) {
+        problems.push(`${key}: not a shared attribute of ${element}`);
+        continue;
+      }
+      const repOwn = attributesOf(rep?.element ?? '')?.shared.find((a) => a.name === r.attribute);
+      const same = (a: AttributeDescription, b?: AttributeDescription) =>
+        b !== undefined &&
+        a.kind === b.kind &&
+        JSON.stringify(a.values ?? null) === JSON.stringify(b.values ?? null) &&
+        a.min === b.min &&
+        a.max === b.max;
+      if (!same(own, repOwn)) problems.push(`${key}: differs from ${rep?.element ?? ''}`);
+    }
+    expect(problems).toEqual([]);
   });
 });
