@@ -73,12 +73,12 @@ describe('li, td/th, dd, div', () => {
     expect(r).toMatchObject({
       ok: false,
       ruleId: 'RUBRIC-01',
-      alternative: { kind: 'afterBlock', block: 'list_item' },
+      alternative: { kind: 'afterBlock', block: 'bullet_list' },
     });
     expect(check('rubricBlock', table)).toMatchObject({
       ok: false,
       ruleId: 'RUBRIC-01',
-      alternative: { block: 'table_cell' },
+      alternative: { block: 'table' },
     });
     expect(check('rubricBlock', section)).toMatchObject({ ok: false, ruleId: 'RUBRIC-01' });
   });
@@ -94,14 +94,11 @@ describe('blockquote, figure, details, bdi', () => {
     ]),
   );
   it('refuses questions and feedback with NEST-01 and offers "after the quote"', () => {
-    for (const kind of [
-      'blockInteraction',
-      'inlineInteraction',
-      'feedbackBlock',
-      'rubricBlock',
-    ] as InsertKind[]) {
+    for (const kind of ['blockInteraction', 'feedbackBlock', 'rubricBlock'] as InsertKind[]) {
       expect(check(kind, quote), kind).toMatchObject({ ok: false });
     }
+    // The schema lets a paragraph in a quote hold an inline interaction (checked with the XSD).
+    expect(check('inlineInteraction', quote)).toEqual(ok);
     expect(check('blockInteraction', quote)).toEqual({
       ok: false,
       ruleId: 'NEST-01',
@@ -149,6 +146,11 @@ describe('prompt and choices (design step 3)', () => {
         'inlineInteraction',
         'feedbackBlock',
       ] as InsertKind[]) {
+        // The schema lets an answer hold feedback (qti-feedback-block in qti-simple-choice).
+        if (kind === 'feedbackBlock' && 'inChoice' in flag) {
+          expect(canInsert(kind, d.resolve(2), flag)).toEqual(ok);
+          continue;
+        }
         expect(canInsert(kind, d.resolve(2), flag)).toMatchObject({
           ok: false,
           ruleId: 'NEST-01',

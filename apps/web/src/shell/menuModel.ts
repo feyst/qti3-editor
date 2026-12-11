@@ -12,6 +12,8 @@ export function isChecked(id: string, state: ShellState): boolean {
       return state.panels.properties;
     case 'view.panels.problems':
       return state.panels.problems;
+    case 'view.whoSees':
+      return state.whoSees;
     case 'view.showQtiNames':
       return state.showQtiNames;
     case 'view.theme.system':

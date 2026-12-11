@@ -198,6 +198,8 @@ footer:focus-visible {
 .qe-doc {
   background: var(--qe-canvas);
   overflow: auto;
+  /* Focus and scrollIntoView keep a little room from the bars around the document (WCAG 2.4.11). */
+  scroll-padding-block: var(--qe-space-6);
   min-width: 0;
   min-height: 0;
 }

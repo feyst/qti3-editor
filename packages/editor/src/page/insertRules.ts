@@ -1,4 +1,5 @@
-import type { ResolvedPos } from '@tiptap/pm/model';
+import { allowedChildren, allowsChild, XINCLUDE_NAMESPACE } from '@qti3-editor/qti-model';
+import type { Node as PMNode, ResolvedPos } from '@tiptap/pm/model';
 import { FLOW_REASON, type FlowUse } from './flowUse';
 
 /**
@@ -34,6 +35,8 @@ export const INSERT_REASONS = {
     'Instructions for a role can only hold text, not questions or feedback.',
   'editor.page.insert.reason.rubricNested':
     'Instructions for a role can only be placed on the page itself, not inside a list, table or section.',
+  'editor.page.insert.reason.notHere':
+    'The standard does not allow this here. It can go after the block you are in.',
   'editor.page.insert.reason.includeNotHere':
     'An included file cannot go here: the standard allows it in the text itself, in lists, tables, sections and answers, but not inside a quote, figure or details block.',
   'editor.page.insert.reason.includeInlineNotHere':
@@ -56,6 +59,7 @@ export const INSERT_REASONS = {
   'editor.page.insert.alternative.afterList': 'Insert after the list',
   'editor.page.insert.alternative.afterTable': 'Insert after the table',
   'editor.page.insert.alternative.afterSection': 'Insert after the section',
+  'editor.page.insert.alternative.afterBlock': 'Insert after this block',
   'editor.page.insert.alternative.afterQuestion': 'Put the cursor after the question',
 } as const;
 
@@ -91,23 +95,14 @@ export interface InsertContext {
 }
 
 const FEEDBACK_LIKE = ['feedback_block', 'feedback_inline', 'template_block', 'template_inline'];
-const TEXT_ONLY = ['table_caption', 'figcaption', 'summary'];
-const HTML_ONLY = ['blockquote', 'figure', 'details'];
-const ROLE_CONTAINERS = [
-  'list_item',
-  'table_cell',
-  'table_header',
-  'definition_description',
-  'section_block',
-  'blockquote',
-  'figure',
-  'details',
-];
 const QUOTE_ALTERNATIVE: Record<string, InsertReasonKey> = {
   blockquote: 'editor.page.insert.alternative.afterQuote',
   figure: 'editor.page.insert.alternative.afterFigure',
   details: 'editor.page.insert.alternative.afterDetails',
   list_item: 'editor.page.insert.alternative.afterList',
+  bullet_list: 'editor.page.insert.alternative.afterList',
+  ordered_list: 'editor.page.insert.alternative.afterList',
+  table: 'editor.page.insert.alternative.afterTable',
   definition_description: 'editor.page.insert.alternative.afterList',
   table_cell: 'editor.page.insert.alternative.afterTable',
   table_header: 'editor.page.insert.alternative.afterTable',
@@ -128,6 +123,137 @@ function ancestors($pos: ResolvedPos): { name: string; depth: number }[] {
   return out;
 }
 
+/** The QTI element a ProseMirror node is written as, for the content models of the schema. */
+function qtiNames(node: PMNode): string[] {
+  switch (node.type.name) {
+    case 'doc':
+      return [];
+    case 'paragraph':
+    case 'gm_paragraph':
+    case 'ht_paragraph':
+      return ['p'];
+    case 'heading':
+      return [`h${String(node.attrs['level'] ?? 1)}`];
+    case 'bullet_list':
+      return ['ul'];
+    case 'ordered_list':
+      return ['ol'];
+    case 'list_item':
+      return ['li'];
+    case 'table':
+      return ['table'];
+    case 'table_body':
+      return ['tbody'];
+    case 'table_row':
+      return ['tr'];
+    case 'table_cell':
+      return ['td'];
+    case 'table_header':
+      return ['th'];
+    case 'table_caption':
+      return ['caption'];
+    case 'definition_description':
+      return ['dd'];
+    case 'definition_term':
+      return ['dt'];
+    case 'section_block':
+      return ['div'];
+    case 'code_block':
+      return ['pre'];
+    case 'blockquote':
+    case 'figure':
+    case 'figcaption':
+    case 'details':
+    case 'summary':
+    case 'ruby':
+      return [node.type.name];
+    case 'feedback_block':
+      return ['qti-feedback-block', 'qti-content-body'];
+    case 'template_block':
+      return ['qti-template-block', 'qti-content-body'];
+    case 'rubric_block':
+      return ['qti-rubric-block', 'qti-content-body'];
+    case 'feedback_inline':
+      return ['qti-feedback-inline'];
+    case 'template_inline':
+      return ['qti-template-inline'];
+    case 'hottext_interaction':
+      return ['qti-hottext-interaction'];
+    case 'gap_match_interaction':
+      return ['qti-gap-match-interaction'];
+    default:
+      return [];
+  }
+}
+
+const ITEM_ROOT = ['qti-assessment-item', 'qti-item-body'];
+const INCLUDE = { name: 'include', ns: XINCLUDE_NAMESPACE } as const;
+
+/** What the kinds of insertion are written as in the schema. */
+const ELEMENT_OF = {
+  blockInteraction: 'qti-choice-interaction',
+  inlineInteraction: 'qti-text-entry-interaction',
+  feedbackBlock: 'qti-feedback-block',
+  rubricBlock: 'qti-rubric-block',
+} as const;
+
+/** The path of element names from the item to the node at `depth` of the position (inclusive). */
+function pathTo($pos: ResolvedPos, depth: number, extra: readonly string[] = []): string[] {
+  const out = [...ITEM_ROOT];
+  for (let d = 1; d <= depth; d += 1) out.push(...qtiNames($pos.node(d)));
+  return [...out, ...extra];
+}
+
+/** Whether the schema lets `child` stand directly in the element at the end of `path`. */
+function accepts(path: readonly string[], child: string | typeof INCLUDE): boolean {
+  // A path the tables do not know (an object of ours): ask by the name of the last element.
+  if (allowedChildren(path).length === 0) {
+    const last = path[path.length - 1];
+    return last === undefined ? true : allowsChild(last, child);
+  }
+  return allowsChild(path, child);
+}
+
+type Walk =
+  | { ok: true }
+  | { ok: false; blocker: { name: string; depth: number } | undefined; atText: boolean };
+
+/**
+ * Where a block goes: into the nearest container (not a paragraph or other line of text) that the
+ * schema lets hold it. The block cannot go here when that container does not take it; it can go
+ * after the container (`blocker`) that stands in an element that does. The text of a hottext or
+ * gap match question is passed: a block goes after the question.
+ */
+function blockWalk($pos: ResolvedPos, child: string | typeof INCLUDE, direction: boolean): Walk {
+  const atText = ['table_caption', 'figcaption', 'summary'].includes($pos.parent.type.name);
+  if (direction) return { ok: false, blocker: undefined, atText };
+  const containers: number[] = [];
+  for (let d = $pos.depth; d >= 0; d -= 1) {
+    const node = $pos.node(d);
+    if (node.isTextblock) continue;
+    if (node.type.name === 'hottext_interaction' || node.type.name === 'gap_match_interaction')
+      continue;
+    containers.push(d);
+  }
+  const first = containers[0];
+  if (first === undefined || accepts(pathTo($pos, first), child)) return { ok: true };
+  for (const d of containers) {
+    if (!accepts(pathTo($pos, d), child)) continue;
+    const next = containers[containers.indexOf(d) - 1];
+    return {
+      ok: false,
+      blocker: next === undefined ? undefined : { name: $pos.node(next).type.name, depth: next },
+      atText,
+    };
+  }
+  const outer = containers[containers.length - 2];
+  return {
+    ok: false,
+    blocker: outer === undefined ? undefined : { name: $pos.node(outer).type.name, depth: outer },
+    atText,
+  };
+}
+
 export function canInsert(
   kind: InsertKind,
   $pos: ResolvedPos,
@@ -136,29 +262,54 @@ export function canInsert(
   const chain = ancestors($pos);
   const names = chain.map((a) => a.name);
   const has = (n: string) => names.includes(n);
-  const innermost = (set: readonly string[]) => chain.find((a) => set.includes(a.name));
   const directionMark = $pos.marks().some((m) => m.type.name === 'bdi' || m.type.name === 'bdo');
   const after = (
     hit: { name: string; depth: number } | undefined,
   ): InsertAlternative | undefined => {
-    const key = hit ? QUOTE_ALTERNATIVE[hit.name] : undefined;
-    return hit && key
-      ? { kind: 'afterBlock', reasonKey: key, block: hit.name, depth: hit.depth }
-      : undefined;
+    if (!hit) return undefined;
+    return {
+      kind: 'afterBlock',
+      reasonKey: QUOTE_ALTERNATIVE[hit.name] ?? 'editor.page.insert.alternative.afterBlock',
+      block: hit.name,
+      depth: hit.depth,
+    };
+  };
+  const inlineExtra = (): string[] =>
+    $pos
+      .marks()
+      .flatMap((m) => (m.type.name === 'bdi' || m.type.name === 'bdo' ? [m.type.name] : []));
+  /** The line of text at the position takes this child (inline kinds). */
+  const inlineFits = (child: string | typeof INCLUDE): boolean =>
+    $pos.parent.inlineContent && accepts(pathTo($pos, $pos.depth, inlineExtra()), child);
+  /** A block of this kind: the walk above, as a check with its reason and alternative. */
+  const blockCheck = (
+    child: string | typeof INCLUDE,
+    ruleId: InsertRuleId,
+    reasonKey: InsertReasonKey,
+  ): InsertCheck => {
+    const w = blockWalk($pos, child, directionMark);
+    if (w.ok) return { ok: true };
+    const inQuote =
+      w.blocker !== undefined && ['blockquote', 'figure', 'details'].includes(w.blocker.name);
+    return refuse(
+      ruleId,
+      w.atText
+        ? 'editor.page.insert.reason.inCaption'
+        : inQuote || directionMark
+          ? reasonKey
+          : 'editor.page.insert.reason.notHere',
+      after(w.blocker),
+    );
   };
 
   if (kind === 'image') return { ok: true };
   if (kind === 'include' || kind === 'includeBlock' || kind === 'includeInline') {
-    const block = (): InsertCheck => {
-      const html = innermost(HTML_ONLY);
-      return html
-        ? refuse('NEST-01', 'editor.page.insert.reason.includeNotHere', after(html))
-        : { ok: true };
-    };
+    const block = (): InsertCheck =>
+      blockCheck(INCLUDE, 'NEST-01', 'editor.page.insert.reason.includeNotHere');
     const inline = (): InsertCheck =>
-      has('summary') || directionMark || has('ruby')
-        ? refuse('NEST-01', 'editor.page.insert.reason.includeInlineNotHere')
-        : { ok: true };
+      inlineFits(INCLUDE)
+        ? { ok: true }
+        : refuse('NEST-01', 'editor.page.insert.reason.includeInlineNotHere');
     if (kind === 'includeBlock') return block();
     if (kind === 'includeInline') return inline();
     // Without a choice of block or inline yet (the menu): fine when either can stand here.
@@ -187,7 +338,7 @@ export function canInsert(
   );
   // (A block interaction goes after the question, so only what goes into the text is refused.)
   if (textQuestion && kind === 'inlineInteraction' && !context.inTextQuestionOk) {
-    return refuse(isRubric ? 'RUBRIC-01' : 'NEST-01', 'editor.page.insert.reason.inQuestionPart', {
+    return refuse('NEST-01', 'editor.page.insert.reason.inQuestionPart', {
       kind: 'afterBlock',
       reasonKey: 'editor.page.insert.alternative.afterQuestion',
       block: textQuestion.name,
@@ -195,12 +346,22 @@ export function canInsert(
     });
   }
   if (context.inPrompt || context.inChoice) {
-    return refuse(isRubric ? 'RUBRIC-01' : 'NEST-01', 'editor.page.insert.reason.inQuestionPart', {
-      kind: 'afterBlock',
-      reasonKey: 'editor.page.insert.alternative.afterQuestion',
-      block: 'interaction',
-      depth: 0,
-    });
+    // In a prompt or an answer the schema decides: text and objects, but no question.
+    const part = context.inPrompt ? 'qti-prompt' : 'qti-simple-choice';
+    const path = ['qti-assessment-item', 'qti-item-body', 'qti-choice-interaction', part];
+    if (!allowsChild(path, ELEMENT_OF[kind])) {
+      return refuse(
+        isRubric ? 'RUBRIC-01' : 'NEST-01',
+        'editor.page.insert.reason.inQuestionPart',
+        {
+          kind: 'afterBlock',
+          reasonKey: 'editor.page.insert.alternative.afterQuestion',
+          block: 'interaction',
+          depth: 0,
+        },
+      );
+    }
+    return { ok: true };
   }
   if (has('rubric_block')) {
     return refuse('RUBRIC-01', 'editor.page.insert.reason.inRubric');
@@ -210,17 +371,20 @@ export function canInsert(
       ? refuse('RUBRIC-01', 'editor.page.insert.reason.rubricNested')
       : refuse('SHOW-02', 'editor.page.insert.reason.inFeedback');
   }
-  if (TEXT_ONLY.some(has))
-    return refuse(isRubric ? 'RUBRIC-01' : 'NEST-01', 'editor.page.insert.reason.inCaption');
-  const html = innermost(HTML_ONLY);
-  if ((html || directionMark) && !isRubric) {
-    return refuse('NEST-01', 'editor.page.insert.reason.inQuote', after(html));
+  if (kind === 'inlineInteraction') {
+    if (inlineFits(ELEMENT_OF[kind]) && !directionMark) return { ok: true };
+    const html = chain.find((a) => ['blockquote', 'figure', 'details'].includes(a.name));
+    return refuse(
+      'NEST-01',
+      html || directionMark
+        ? 'editor.page.insert.reason.inQuote'
+        : 'editor.page.insert.reason.notHere',
+      after(html),
+    );
   }
-  if (isRubric) {
-    const container = innermost(ROLE_CONTAINERS);
-    if (container)
-      return refuse('RUBRIC-01', 'editor.page.insert.reason.rubricNested', after(container));
-    if (directionMark) return refuse('RUBRIC-01', 'editor.page.insert.reason.rubricNested');
-  }
-  return { ok: true };
+  return blockCheck(
+    ELEMENT_OF[kind],
+    isRubric ? 'RUBRIC-01' : 'NEST-01',
+    isRubric ? 'editor.page.insert.reason.rubricNested' : 'editor.page.insert.reason.inQuote',
+  );
 }

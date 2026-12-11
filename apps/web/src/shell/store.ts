@@ -128,6 +128,8 @@ export interface ShellState {
   recovered: RecoverySummary[];
   panels: { package: boolean; properties: boolean; problems: boolean };
   showQtiNames: boolean;
+  /** View › Who sees what (ADR 0042): the table under the page. */
+  whoSees: boolean;
   theme: 'system' | 'light' | 'dark';
   infobarDismissed: boolean;
   propsTab: PropsTab;
@@ -199,6 +201,7 @@ export function createShellStore(): ShellStore {
     recovered: [],
     panels: { package: true, properties: true, problems: false },
     showQtiNames: false,
+    whoSees: false,
     theme: 'system',
     infobarDismissed: false,
     propsTab: 'properties',

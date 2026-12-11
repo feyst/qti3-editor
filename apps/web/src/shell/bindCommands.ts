@@ -119,6 +119,9 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
       c.setPanel(panel, !state().panels[panel]);
     });
   }
+  bind('view.whoSees', () => {
+    state().set({ whoSees: !state().whoSees });
+  });
   bind('view.showQtiNames', () => {
     state().set({ showQtiNames: !state().showQtiNames });
   });

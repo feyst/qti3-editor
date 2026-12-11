@@ -10,6 +10,7 @@ import { MaterialsLine } from './a11y/MaterialsLine'; // ---- a11y catalog ----
 import { PasteBar } from './PasteBar';
 import { ShowBar } from './ShowBar';
 import { activeDoc, type Doc } from './store';
+import { WhoSeesPanel } from './feedback/WhoSeesPanel'; // ---- 5 feedback ----
 import { DrawsPanel } from './template/DrawsPanel'; // ---- 6 template ----
 import { ModalFeedbackPanel } from './feedback/ModalFeedbackPanel'; // ---- 5 feedback ----
 import { SharedHeads } from './shared/SharedHeads'; // ---- 9 shared ----
@@ -57,6 +58,7 @@ export function PageView({ doc }: { doc: Doc }) {
       </div>
       <DrawsPanel doc={doc} />
       <ModalFeedbackPanel doc={doc} />
+      <WhoSeesPanel doc={doc} /> {/* ---- 5 feedback (ADR 0042) ---- */}
       <PageDialogs doc={doc} />
       <ObjectMenu doc={doc} />
     </div>

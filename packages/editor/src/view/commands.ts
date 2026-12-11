@@ -236,7 +236,8 @@ function insertCommand(
 ): CommandResult {
   const { state } = view;
   const kind = insertKindOf(id, args);
-  if (kind && after === undefined) {
+  // An explicit place (`at`, from the Add feedback dialog) is chosen by the author: the cursor does not count.
+  if (kind && after === undefined && typeof args['at'] !== 'number') {
     const check = canInsert(kind, state.selection.$from, { flow: flowUseOf(state) });
     if (!check.ok) return refusal(check, env);
   }

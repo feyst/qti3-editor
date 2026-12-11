@@ -1,0 +1,49 @@
+/* Who sees what (ADR 0042): a table under the page, in the colours of the app. */
+.qe-whosees {
+  margin: var(--qe-space-4) 0 0;
+  padding: var(--qe-space-3);
+  border-top: 1px solid var(--qe-rule-strong);
+}
+
+.qe-whosees-title {
+  margin: 0 0 var(--qe-space-2);
+  font: 600 var(--qe-fs-ui) var(--qe-font-ui);
+}
+
+.qe-whosees-scroll {
+  overflow-x: auto;
+}
+
+.qe-whosees-table {
+  border-collapse: collapse;
+  font: var(--qe-fs-ui) var(--qe-font-ui);
+}
+
+.qe-whosees-table th,
+.qe-whosees-table td {
+  padding: var(--qe-space-1) var(--qe-space-2);
+  border: 1px solid var(--qe-rule-strong);
+  text-align: center;
+  vertical-align: top;
+}
+
+.qe-whosees-table th[scope='row'] {
+  text-align: start;
+  font-weight: 400;
+  max-width: 22rem;
+}
+
+.qe-whosees-kind {
+  font-weight: 600;
+}
+
+.qe-whosees-when,
+.qe-whosees-never {
+  display: block;
+  color: var(--qe-text-muted);
+}
+
+.qe-whosees-never {
+  color: var(--qe-text);
+  font-weight: 600;
+}

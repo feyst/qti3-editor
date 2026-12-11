@@ -37,10 +37,8 @@ async function axe(page: Page, step: string): Promise<void> {
     'wcag21aa',
     'wcag22aa',
   ]);
-  // FOUND: the add button of a match question can end up under the toolbar (target-size, WCAG 2.5.8 and
-  // 2.4.11); owner frontend-editor. In Try it the player's inputs (text entry, long answer, slider, upload)
-  // can lack an accessible name (WCAG 4.1.2); owner ontwerper-c. Left out until fixed; remove with the fix.
-  builder.exclude('.qe-ix-add');
+  // FOUND: in Try it the player's inputs (text entry, long answer, slider, upload) can lack an accessible
+  // name (WCAG 4.1.2); owner ontwerper-c. Left out until fixed; remove with the fix.
   if (step === 'preview')
     builder.disableRules(['label', 'aria-input-field-name', 'aria-required-attr']);
   const results = await builder.analyze();

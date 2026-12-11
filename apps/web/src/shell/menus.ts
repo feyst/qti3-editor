@@ -106,6 +106,7 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
           item('view.interfaceReset', 'menu.view.interfaceReset'),
         ]
       : []),
+    item('view.whoSees', 'menu.view.whoSees', 'checkbox'), // ---- 5 feedback (ADR 0042) ----
     item('view.showQtiNames', 'menu.view.showQtiNames', 'checkbox'),
     sub('view.themeMenu', 'menu.view.themeMenu.title', [
       item('view.theme.system', 'menu.view.themeMenu.system', 'radio'),
