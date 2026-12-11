@@ -61,14 +61,7 @@ Elements and attributes together: **UI 93.5% (7157/7658)**, **tests 39.6% (3052/
 - Tests that name a spec reference: 2166; linked to at least one matrix row: 1874.
 - References to a section without a matrix row, in tests that link to no row at all: 97.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 50.
-- References that match no matrix row (typo or stale anchor): 7.
-  - `cp-3.0.1:lom:contribute[ContributeLifeCycle.Type  (packages/qti-model/test/package-matrix-rows.test.ts#| cp-3.0.1:lom:role[RoleLifeCycle.Type] | cp-3.0.1:lom:entity | cp-3.0.1:lom:date | cp-3.0.1:lom:dateTime] md§2.7.2: version, status and a contribution with role, entity and date round trip)`
-  - `cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type  (packages/qti-model/test/package-matrix-rows.test.ts#| cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language)`
-  - `cp-3.0.1:lom:duration[Duration.Type  (packages/qti-model/test/package-matrix-rows.test.ts#| cp-3.0.1:lom:duration[CharacterString.Type]] md§2.7.4: format, size, location, remarks and duration round trip)`
-  - `cp-3.0.1:lom:source[LangString.Type  (packages/qti-model/test/package-matrix-rows.test.ts#| cp-3.0.1:lom:entry[LangString.Type]] md§2.7.9: a classification has a purpose and a taxon path with source, id and entry)`
-  - `md§2.7.1.3#Gen3  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-06 negative: manifest LOM covers the union of the languages of all documents; empty xml:lang does not count)`
-  - `md§2.7.1.3#Gen3  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-06 negative: resource LOM without language, and with only one of two languages used)`
-  - `md§2.7.1.3#Gen3  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-06 positive: LOM lists every language the item uses (case-insensitive); no LOM record: no report)`
+- References that match no matrix row (typo or stale anchor): 0.
 - References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 34 test refs, 9 distinct anchors.
   - `impl§6.7#h.nc0z5afcuh5p` (3 tests)
   - `info§2.11.1.2#Derived_Variable` (1 tests)

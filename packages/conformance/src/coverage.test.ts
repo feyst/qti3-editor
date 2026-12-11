@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   computeCoverage,
   discoverSpecTests,
+  specAnchorExists,
   loadMatrix,
   renderReport,
   thresholdViolations,
@@ -173,6 +174,7 @@ describe('spec test discovery', () => {
         `${call}.skip('info§1#SKIPPED', 'skipped', () => {});`,
         `${call}.todo('info§1#TODO', 'todo');`,
         `test('[info§1#D | info§1#E] playwright style', async () => {});`,
+        `it('[cp:lom:a[A.Type] | cp:lom:b | cp:lom:c[C.Type]] md§1: typed ids', () => {});`,
         `it.skip('[info§1#F] skipped playwright', () => {});`,
         `it('no refs here', () => {});`,
       ].join('\n'),
@@ -195,9 +197,21 @@ describe('spec test discovery', () => {
       'info§1#C',
       'info§1#D',
       'info§1#E',
+      'cp:lom:a[A.Type]',
+      'cp:lom:b',
+      'cp:lom:c[C.Type]',
     ]);
     expect(found[0]?.testId).toMatch(/a\.test\.ts#single ref$/);
     expect(found[3]?.testId).toMatch(/#quoted \\"name\\"$/);
+    expect(found[6]?.testId).toMatch(/#md§1: typed ids$/);
+  });
+});
+
+describe('spec anchors', () => {
+  it('finds anchors in info and in the Metadata binding behind the md prefix', () => {
+    expect(specAnchorExists('info§5.35#Data_CorrectResponse')).toBe(true);
+    expect(specAnchorExists('md§2.7.1.3#Gen3')).toBe(true);
+    expect(specAnchorExists('md§2.7.1.3#NoSuchAnchor')).toBe(false);
   });
 });
 

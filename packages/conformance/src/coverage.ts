@@ -132,9 +132,13 @@ const SPEC_TEST_CALL = new RegExp(
   String.raw`\bspecTest(?:\.concurrent)?\(\s*(\[[^\]]*\]|${QUOTED})\s*,\s*(${QUOTED})`,
   'g',
 );
-/** it('[ref1 | ref2] name') and test('[ref] name'): the form used for Playwright tests. */
+/**
+ * it('[ref1 | ref2] name') and test('[ref] name'): the form used for Playwright tests. A row id
+ * may itself end in a bracket (`lom:duration[Duration.Type]`), so a `]` that is followed by
+ * ` | ` separates two refs and does not close the list.
+ */
 const TITLE_CALL =
-  /\b(?:it|test)(?:\.concurrent)?\(\s*(['"`])\[(.+?)\](?=\s)\s*((?:\\.|(?!\1)[^\\])*)\1/g;
+  /\b(?:it|test)(?:\.concurrent)?\(\s*(['"`])\[(.+?)\](?=\s)(?!\s*\|)\s*((?:\\.|(?!\1)[^\\])*)\1/g;
 
 const unquote = (s: string): string => s.slice(1, -1);
 
@@ -320,11 +324,13 @@ export interface CoverageReport {
 const isRef = (s: string): boolean => s.includes('#') || /^[\w.-]+:/.test(s);
 
 const docAnchorCache = new Map<string, ReadonlySet<string> | undefined>();
+/** Ref prefixes whose document has another file name: `md` is the Metadata binding. */
+const DOC_FILES: Readonly<Record<string, string>> = { md: 'md-bind' };
 
 /** Anchors (`id`, `name`, TOC `href="#..."`) of `spec/docs/<prefix>.html`; undefined without the file. */
 function docAnchors(prefix: string): ReadonlySet<string> | undefined {
   if (docAnchorCache.has(prefix)) return docAnchorCache.get(prefix);
-  const file = join(SPEC_DIR, 'docs', `${prefix}.html`);
+  const file = join(SPEC_DIR, 'docs', `${DOC_FILES[prefix] ?? prefix}.html`);
   let set: ReadonlySet<string> | undefined;
   if (existsSync(file)) {
     const html = readFileSync(file, 'utf8');
