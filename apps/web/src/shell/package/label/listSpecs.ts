@@ -6,7 +6,7 @@ import { primaryKey, withText } from './model';
  * it, who filled in the label, the number of the label, the software it needs, what it belongs
  * with, a remark, a subject or level in a list. Each is read from and written to the fields of the
  * model (`LomExtraFields`). A row shows the first value of each part; what the model keeps beyond
- * that (a second taxon, a second alternative of a requirement, entities after the first) stays as
+ * that (a second taxon, entities after the first) stays as
  * it is, because a write spreads the item it changes (ADR 0013).
  */
 
@@ -34,6 +34,14 @@ export interface ListSpec {
   get(item: object, field: string, key: string): string;
   /** The item with `field` set to `value` (`key`: the language of a localised text). */
   set(item: object, field: string, value: string, key: string): object;
+  /** Rows within a row (the alternatives of a requirement); the fields then belong to each. */
+  readonly parts?: {
+    count(item: object): number;
+    get(item: object, part: number, field: string): string;
+    set(item: object, part: number, field: string, value: string): object;
+    add(item: object): object;
+    remove(item: object, part: number): object;
+  };
   /** Language key under which the localised parts of an item are shown. */
   keyOf(item: object, content: string, view: string, other: boolean): string;
 }
@@ -51,8 +59,27 @@ function define<T extends object>(spec: {
   get: (t: T, field: string, key: string) => string;
   set: (t: T, field: string, value: string, key: string) => T;
   locOf?: (t: T) => cp.Localised;
+  parts?: {
+    count: (t: T) => number;
+    get: (t: T, part: number, field: string) => string;
+    set: (t: T, part: number, field: string, value: string) => T;
+    add: (t: T) => T;
+    remove: (t: T, part: number) => T;
+  };
 }): ListSpec {
+  const p = spec.parts;
   return {
+    ...(p
+      ? {
+          parts: {
+            count: (i) => p.count(i as T),
+            get: (i, n, f) => p.get(i as T, n, f),
+            set: (i, n, f, v) => p.set(i as T, n, f, v),
+            add: (i) => p.add(i as T),
+            remove: (i, n) => p.remove(i as T, n),
+          },
+        }
+      : {}),
     key: spec.key,
     field: spec.field,
     fields: spec.fields,
@@ -120,20 +147,46 @@ const identifiers = define<{ catalog?: string; entry: string }>({
   },
 });
 
+type Alternative = cp.LomRequirement['orComposites'][number];
+const altKey = (field: string): keyof Alternative =>
+  field === 'type' || field === 'minimumVersion' || field === 'maximumVersion' ? field : 'name';
+const isBlankAlternative = (a: Alternative): boolean => Object.keys(a).length === 0;
+
+// Every alternative of a requirement (`orComposite`) is shown, in order. A new alternative is a
+// draft on the screen until it has a value: an empty `orComposite` is not written. What the model
+// keeps of an alternative beyond type and name (minimum and maximum version) stays (ADR 0013).
 const requirement = define<cp.LomRequirement>({
   key: 'requirement',
   field: 'requirements',
   fields: [
     { name: 'type', kind: 'vocab', vocab: 'requirementType' },
     { name: 'name', kind: 'vocab', vocab: 'requirementName' },
+    { name: 'minimumVersion', kind: 'text' },
+    { name: 'maximumVersion', kind: 'text' },
   ],
-  blank: () => ({ orComposites: [] }),
-  isEmpty: (r) => r.orComposites.length === 0,
-  get: (r, f) => text(first(r.orComposites)?.[f === 'type' ? 'type' : 'name']),
-  set: (r, f, v) => {
-    const [head, ...rest] = r.orComposites;
-    const current = put({ ...head }, f, v);
-    return { ...r, orComposites: Object.keys(current).length === 0 ? rest : [current, ...rest] };
+  blank: () => ({ orComposites: [{}] }),
+  isEmpty: (r) => r.orComposites.every(isBlankAlternative),
+  ready: (r) => {
+    const written = r.orComposites.filter((a) => !isBlankAlternative(a));
+    return written.length === 0 ? undefined : { ...r, orComposites: written };
+  },
+  get: (r, f) => text(first(r.orComposites)?.[altKey(f)]),
+  set: (r, f, v) => ({
+    ...r,
+    orComposites: r.orComposites.map((a, i) => (i === 0 ? put(a, f, v) : a)),
+  }),
+  parts: {
+    count: (r) => Math.max(1, r.orComposites.length),
+    get: (r, n, f) => text(r.orComposites[n]?.[altKey(f)]),
+    set: (r, n, f, v) => {
+      const list = r.orComposites.length === 0 ? [{}] : r.orComposites;
+      return { ...r, orComposites: list.map((a, i) => (i === n ? put(a, f, v) : a)) };
+    },
+    add: (r) => ({
+      ...r,
+      orComposites: [...(r.orComposites.length === 0 ? [{}] : r.orComposites), {}],
+    }),
+    remove: (r, n) => ({ ...r, orComposites: r.orComposites.filter((_, i) => i !== n) }),
   },
 });
 

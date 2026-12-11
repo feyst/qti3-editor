@@ -107,6 +107,9 @@ test.describe('Label: lists of structures', () => {
     await addLine(page, label, 'Needs this software');
     await control(page, 'label.line.requirement.type').selectOption('browser');
     await control(page, 'label.line.requirement.name').selectOption('opera');
+    await control(page, 'label.line.requirement.addPart').click();
+    await control(page, 'label.line.requirement.type').last().selectOption('browser');
+    await control(page, 'label.line.requirement.name').last().selectOption('amaya');
     await addLine(page, label, 'Subject or level in a list');
     await control(page, 'label.line.classification.purpose').selectOption('discipline');
     await control(page, 'label.line.classification.source').fill('SLO');
@@ -117,6 +120,7 @@ test.describe('Label: lists of structures', () => {
     expect(manifest).toContain('<lom:value>editor</lom:value>');
     expect(manifest).toContain('Check the picture');
     expect(manifest).toContain('<lom:value>opera</lom:value>');
+    expect(manifest).toContain('<lom:value>amaya</lom:value>');
     expect(manifest).toContain('Geography');
   });
 

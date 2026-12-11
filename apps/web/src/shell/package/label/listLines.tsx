@@ -82,6 +82,10 @@ export function ListLine({
     write(rows.map((it, i) => (i === row ? spec.set(it, field, value, key) : it)));
   };
 
+  const changeRow = (row: number, change: (item: object) => object) => {
+    write(rows.map((it, i) => (i === row ? change(it) : it)));
+  };
+
   const remove = (row: number) => {
     const next = rows.filter((_, i) => i !== row);
     write(next);
@@ -109,22 +113,81 @@ export function ListLine({
       {rows.map((_, row) => (
         <fieldset className="qe-label-goal" key={row}>
           <legend>{lt('list.rowOf', { line: name, n: row + 1 })}</legend>
-          {spec.fields.map((f) => (
-            <FieldOf
-              key={f.name}
-              lineKey={lineKey}
-              field={f}
-              value={spec.get(
-                rows[row] as object,
-                f.name,
-                spec.keyOf(rows[row] as object, content, view, other),
-              )}
-              domId={`${uid}-${lineKey}-${String(row)}-${f.name}`}
-              commit={(v) => {
-                commit(row, f.name, v);
-              }}
-            />
-          ))}
+          {spec.parts
+            ? Array.from({ length: spec.parts.count(rows[row] as object) }, (_, part) => (
+                <fieldset className="qe-label-part" key={part}>
+                  <legend>{lt('list.partOf', { n: part + 1 })}</legend>
+                  {spec.fields.map((f) => (
+                    <FieldOf
+                      key={f.name}
+                      lineKey={lineKey}
+                      field={f}
+                      value={(spec.parts as NonNullable<ListSpec['parts']>).get(
+                        rows[row] as object,
+                        part,
+                        f.name,
+                      )}
+                      domId={`${uid}-${lineKey}-${String(row)}-${String(part)}-${f.name}`}
+                      commit={(v) => {
+                        changeRow(row, (it) =>
+                          (spec.parts as NonNullable<ListSpec['parts']>).set(it, part, f.name, v),
+                        );
+                      }}
+                    />
+                  ))}
+                  {spec.parts && spec.parts.count(rows[row] as object) > 1 ? (
+                    <div className="qe-label-bar">
+                      <button
+                        type="button"
+                        className="qe-btn qe-label-quiet"
+                        data-control-id={`label.line.${lineKey}.removePart`}
+                        aria-label={lt('list.removePartOf', {
+                          part: lt('list.partOf', { n: part + 1 }),
+                        })}
+                        onClick={() => {
+                          changeRow(row, (it) =>
+                            (spec.parts as NonNullable<ListSpec['parts']>).remove(it, part),
+                          );
+                          onChanged(lt('more.removed'));
+                        }}
+                      >
+                        {lt('list.removePart')}
+                      </button>
+                    </div>
+                  ) : null}
+                </fieldset>
+              ))
+            : spec.fields.map((f) => (
+                <FieldOf
+                  key={f.name}
+                  lineKey={lineKey}
+                  field={f}
+                  value={spec.get(
+                    rows[row] as object,
+                    f.name,
+                    spec.keyOf(rows[row] as object, content, view, other),
+                  )}
+                  domId={`${uid}-${lineKey}-${String(row)}-${f.name}`}
+                  commit={(v) => {
+                    commit(row, f.name, v);
+                  }}
+                />
+              ))}
+          {spec.parts ? (
+            <div className="qe-label-bar">
+              <button
+                type="button"
+                className="qe-btn"
+                data-control-id={`label.line.${lineKey}.addPart`}
+                onClick={() => {
+                  changeRow(row, (it) => (spec.parts as NonNullable<ListSpec['parts']>).add(it));
+                  onChanged(lt('list.partAdded'));
+                }}
+              >
+                {lt('list.addPart')}
+              </button>
+            </div>
+          ) : null}
           <div className="qe-label-bar">
             <button
               type="button"

@@ -201,6 +201,54 @@ describe('More lines: lists of structures (md§2.7)', () => {
     ]);
   });
 
+  it('[cp-3.0.1:lom:orComposite] md§2.7 (requirement/orComposite): every alternative of a requirement is shown, one is added and removed, an empty one is not written', async () => {
+    const start = buildPackage();
+    cp.setLom(start, RES(start), {
+      requirements: [
+        {
+          orComposites: [
+            { type: 'browser', name: 'opera', minimumVersion: '9' },
+            { type: 'browser', name: 'amaya' },
+          ],
+        },
+      ],
+    });
+    const h = mount(start, labelOf(RES(start)));
+    expect(
+      document.querySelectorAll('[data-control-id="label.line.requirement.name"]'),
+    ).toHaveLength(2);
+    const second = document.querySelectorAll<HTMLElement>(
+      'fieldset.qe-label-part',
+    )[1] as HTMLElement;
+    select('label.line.requirement.name', 'any', second);
+    type('label.line.requirement.minimumVersion', '12', second);
+    type('label.line.requirement.maximumVersion', '', second);
+    expect(fields(h.pkg()).requirements?.[0]?.orComposites).toEqual([
+      { type: 'browser', name: 'opera', minimumVersion: '9' },
+      { type: 'browser', name: 'any', minimumVersion: '12' },
+    ]);
+    expect(ctl('label.line.requirement.minimumVersion').value).toBe('9');
+    fireEvent.click(ctl('label.line.requirement.addPart'));
+    expect(document.querySelectorAll('fieldset.qe-label-part')).toHaveLength(3);
+    // a draft alternative is not written
+    expect(fields(h.pkg()).requirements?.[0]?.orComposites).toHaveLength(2);
+    const third = document.querySelectorAll<HTMLElement>(
+      'fieldset.qe-label-part',
+    )[2] as HTMLElement;
+    select('label.line.requirement.type', 'operating system', third);
+    select('label.line.requirement.name', 'macos', third);
+    expect(fields(h.pkg()).requirements?.[0]?.orComposites[2]).toEqual({
+      type: 'operating system',
+      name: 'macos',
+    });
+    fireEvent.click(ctl('label.line.requirement.removePart', second));
+    expect(fields(h.pkg()).requirements?.[0]?.orComposites).toEqual([
+      { type: 'browser', name: 'opera', minimumVersion: '9' },
+      { type: 'operating system', name: 'macos' },
+    ]);
+    await expectManifestValid(h.pkg());
+  });
+
   it('a list line that arrives is shown, and the lines are offered under Add a line… until they are on the label', () => {
     const start = buildPackage();
     cp.setLom(start, RES(start), {

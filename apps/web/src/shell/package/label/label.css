@@ -93,6 +93,7 @@
   outline-offset: 2px;
 }
 .qe-label-goal,
+.qe-label-part,
 .qe-label-line {
   display: grid;
   gap: var(--qe-space-1);
@@ -103,7 +104,8 @@
   background: var(--qe-panel);
   min-width: 0;
 }
-.qe-label-goal legend {
+.qe-label-goal legend,
+.qe-label-part legend {
   padding: 0 var(--qe-space-1);
   font-weight: var(--qe-weight-semibold);
 }
@@ -123,7 +125,8 @@
   align-items: center;
   margin-bottom: var(--qe-space-2);
 }
-.qe-label-goal > .qe-label-bar {
+.qe-label-goal > .qe-label-bar,
+.qe-label-part > .qe-label-bar {
   justify-content: flex-end;
   margin-bottom: 0;
 }
@@ -235,6 +238,7 @@
 @media (forced-colors: active) {
   .qe-label,
   .qe-label-goal,
+  .qe-label-part,
   .qe-label-line,
   .qe-label-menu {
     border-color: CanvasText;

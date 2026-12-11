@@ -93,8 +93,21 @@ export const LABEL_CONTROLS = {
     'lom:technical/requirement/orComposite/name/value',
     'line.requirement.name',
   ),
+  'label.line.requirement.minimumVersion': c(
+    'lom:technical/requirement/orComposite/minimumVersion',
+    'line.requirement.minimumVersion',
+  ),
+  'label.line.requirement.maximumVersion': c(
+    'lom:technical/requirement/orComposite/maximumVersion',
+    'line.requirement.maximumVersion',
+  ),
   'label.line.requirement.add': c('lom:technical/requirement', 'list.add'),
   'label.line.requirement.remove': c('lom:technical/requirement', 'list.remove'),
+  'label.line.requirement.addPart': c('lom:technical/requirement/orComposite', 'list.addPart'),
+  'label.line.requirement.removePart': c(
+    'lom:technical/requirement/orComposite',
+    'list.removePart',
+  ),
   'label.line.relation.kind': c('lom:relation/kind/value', 'line.relation.kind'),
   'label.line.relation.catalog': c(
     'lom:relation/resource/identifier/catalog',
