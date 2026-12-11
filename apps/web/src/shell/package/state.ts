@@ -1,0 +1,139 @@
+import { create } from 'zustand';
+import type { GroupId } from './lines';
+import type { ArrivalReport } from './report';
+
+/** The id of the packing list tab (one per window, ADR 0051). */
+export const PACKAGE_TAB_ID = 'qe-package-list';
+
+/** What *Show…* narrows the list to. */
+export type ShowFilter = 'all' | 'attention' | 'unused' | 'shared' | 'nogoal' | 'draft';
+
+/** One undo step: the bytes of the files before (`null`: the file was not there) and after. */
+export interface PackageStep {
+  readonly before: ReadonlyMap<string, Uint8Array | null>;
+  readonly after: ReadonlyMap<string, Uint8Array | null>;
+  /** The line the focus was on, to go back there. */
+  readonly at: string | null;
+  /** Names the change: the same key twice in a row is one step (typing in a field). */
+  readonly key: string;
+}
+
+/** The three lists of the arrival report that can be folded. */
+export type ReportPart = 'adapted' | 'kept' | 'skipped';
+
+export interface PackageListState {
+  /** The line with the focus (roving), `null` before the first. */
+  row: string | null;
+  /** `name`: the line's own button; `tick`: its checkbox (← from the name). */
+  col: 'name' | 'tick';
+  /** Lines that are open (their label and actions show). */
+  open: Readonly<Record<string, boolean>>;
+  /** The label of the package is open. */
+  packageLabelOpen: boolean;
+  /** Groups the author folded or unfolded; a group not here folds by itself above 40 lines. */
+  fold: Readonly<Partial<Record<GroupId, boolean>>>;
+  /** How many lines of a group show (60 more per press). */
+  limit: Readonly<Partial<Record<GroupId, number>>>;
+  filter: string;
+  show: ShowFilter;
+  /** Ticked questions (for *Label for these n…*). */
+  ticks: Readonly<Record<string, true>>;
+  /** The other end of a range selected with Shift+arrow. */
+  anchor: string | null;
+  /** The line being renamed, with the refusal or warning for the text typed so far. */
+  rename: string | null;
+  moving: string | null;
+  /** The line whose removal waits for an answer. */
+  confirm: string | null;
+  /** *Label for these n…* is open. */
+  bulk: boolean;
+  /** Files added in this session ("added just now"). */
+  added: Readonly<Record<string, true>>;
+  /** The report is shown (it can be put away and brought back). */
+  reportOpen: boolean;
+  reportParts: Readonly<Record<ReportPart, boolean>>;
+  /** The `Attention.key` F8 is at. */
+  cursor: string | null;
+  /** The language the label of an owner is shown in (`'manifest'` or a path). */
+  labelLanguage: Readonly<Record<string, string | null>>;
+  undo: readonly PackageStep[];
+  redo: readonly PackageStep[];
+  /** Counts the writes, so that the page reads the package again. */
+  revision: number;
+  /** What arrived (set by the controller when a package is opened). */
+  arrival: ArrivalReport | null;
+}
+
+const initial = (): PackageListState => ({
+  row: null,
+  col: 'name',
+  open: {},
+  packageLabelOpen: false,
+  fold: {},
+  limit: {},
+  filter: '',
+  show: 'all',
+  ticks: {},
+  anchor: null,
+  rename: null,
+  moving: null,
+  confirm: null,
+  bulk: false,
+  added: {},
+  reportOpen: true,
+  reportParts: { adapted: true, kept: false, skipped: true },
+  cursor: null,
+  labelLanguage: {},
+  undo: [],
+  redo: [],
+  revision: 0,
+  arrival: null,
+});
+
+interface PackageStore {
+  list: PackageListState;
+  patch: (change: Partial<PackageListState>) => void;
+  push: (step: PackageStep) => void;
+  /** A new package: everything but the arrival starts again. */
+  reset: (arrival?: ArrivalReport | null) => void;
+}
+
+/** The packing list's own state: where the focus is, what is open and its history. */
+export const usePackageStore = create<PackageStore>((set) => ({
+  list: initial(),
+  patch: (change) => {
+    set((s) => ({ list: { ...s.list, ...change } }));
+  },
+  push: (step) => {
+    set((s) => {
+      const last = s.list.undo[s.list.undo.length - 1];
+      const merged: PackageStep | undefined =
+        last && last.key === step.key
+          ? {
+              before: new Map([...step.before, ...last.before]),
+              after: new Map([...last.after, ...step.after]),
+              at: last.at,
+              key: step.key,
+            }
+          : undefined;
+      return {
+        list: {
+          ...s.list,
+          undo: [...(merged ? s.list.undo.slice(0, -1) : s.list.undo), merged ?? step].slice(-200),
+          redo: [],
+          revision: s.list.revision + 1,
+        },
+      };
+    });
+  },
+  reset: (arrival = null) => {
+    set({ list: { ...initial(), arrival } });
+  },
+}));
+
+let changeCount = 0;
+/** A key for one change of the packing list (each edit is its own undo step). */
+export const packageChangeKey = (what: string): string => {
+  changeCount += 1;
+  return `package-${what}-${String(changeCount)}`;
+};

@@ -901,9 +901,11 @@
       },
       "attributeCount": 0,
       "specRef": "impl§6.4#h.efymfq62blg8",
-      "uiLocation": null,
+      "uiLocation": "Label › Learning goals › Web address (label.goal.uri)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::Learning goals (CSM impl§6.4, csm 1.1 XSD) > refuses an address that is not an https:// address without spaces"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -931,9 +933,11 @@
       ],
       "attributeCount": 1,
       "specRef": "impl§6.4#h.efymfq62blg8",
-      "uiLocation": null,
+      "uiLocation": "Label › Learning goals › Whose list (label.goal.provider)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::Learning goals (CSM impl§6.4, csm 1.1 XSD) > Whose list, region, version…: goals with the same three values share one setOfGUIDs"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -958,9 +962,11 @@
       "default": null,
       "declaredIn": "CurriculumStandardsMetadata.Type",
       "specRef": "impl§6.4#h.efymfq62blg8",
-      "uiLocation": null,
+      "uiLocation": "Label › Learning goals › Whose list (label.goal.provider)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::Learning goals (CSM impl§6.4, csm 1.1 XSD) > Whose list, region, version…: goals with the same three values share one setOfGUIDs"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -989,9 +995,11 @@
       ],
       "attributeCount": 2,
       "specRef": "impl§6.4#h.efymfq62blg8",
-      "uiLocation": null,
+      "uiLocation": "Label › Learning goals › Add a learning goal (label.goal.add)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::Learning goals (CSM impl§6.4, csm 1.1 XSD) > Add a learning goal: an address alone is enough, the code is taken from it and stays changeable"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -1016,9 +1024,11 @@
       "default": null,
       "declaredIn": "CurriculumStandardsMetadataSet.Type",
       "specRef": "impl§6.4#h.efymfq62blg8",
-      "uiLocation": null,
+      "uiLocation": "Label › Learning goals › Goals are about (label.goal.about)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::Learning goals (CSM impl§6.4, csm 1.1 XSD) > Goals for a part only…: Part is a choice of the identifiers of the document and says one set per label"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -1043,9 +1053,11 @@
       "default": null,
       "declaredIn": "CurriculumStandardsMetadataSet.Type",
       "specRef": "impl§6.4#h.efymfq62blg8",
-      "uiLocation": null,
+      "uiLocation": "Label › Learning goals › Part (label.goal.part)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::Learning goals (CSM impl§6.4, csm 1.1 XSD) > Goals for a part only…: Part is a choice of the identifiers of the document and says one set per label"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -1074,9 +1086,11 @@
       },
       "attributeCount": 0,
       "specRef": "impl§6.4#h.efymfq62blg8",
-      "uiLocation": null,
+      "uiLocation": "Label › Learning goals › Code (label.goal.guid), from the address when left empty",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::Learning goals (CSM impl§6.4, csm 1.1 XSD) > Add a learning goal: an address alone is enough, the code is taken from it and stays changeable"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -1105,9 +1119,11 @@
       },
       "attributeCount": 0,
       "specRef": "impl§6.4#h.efymfq62blg8",
-      "uiLocation": null,
+      "uiLocation": "Label › Learning goals › Goal (label.goal.label)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::Learning goals (CSM impl§6.4, csm 1.1 XSD) > Add a learning goal: an address alone is enough, the code is taken from it and stays changeable"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -1137,9 +1153,14 @@
       ],
       "attributeCount": 0,
       "specRef": "impl§6.4#h.efymfq62blg8",
-      "uiLocation": null,
+      "uiLocation": "Label › Learning goals › Add a learning goal, Remove this goal (label.goal.add, label.goal.remove); Label for these n… (label.many.goal)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::Learning goals (CSM impl§6.4, csm 1.1 XSD) > Remove this goal takes the set away with its last goal",
+        "apps/web/src/shell/package/label/Label.test.tsx::Learning goals (CSM impl§6.4, csm 1.1 XSD) > Add a learning goal: an address alone is enough, the code is taken from it and stays changeable",
+        "apps/web/src/shell/package/label/LabelForMany.test.tsx::Label for these n… (ADR 0051, ADR 0050; md§2.7, impl§6.4) > puts a status, an author, a language and a learning goal on every chosen label, in one undo step",
+        "apps/web/e2e/package-label.spec.ts::Label for these n…: a status for two questions, nothing is overwritten"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -1167,9 +1188,11 @@
       ],
       "attributeCount": 2,
       "specRef": "impl§6.4#h.efymfq62blg8",
-      "uiLocation": null,
+      "uiLocation": "Label › Learning goals › Whose list, region, version…",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::Learning goals (CSM impl§6.4, csm 1.1 XSD) > Whose list, region, version…: goals with the same three values share one setOfGUIDs"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -1194,9 +1217,11 @@
       "default": null,
       "declaredIn": "SetOfGUIDs.Type",
       "specRef": "impl§6.4#h.efymfq62blg8",
-      "uiLocation": null,
+      "uiLocation": "Label › Learning goals › Country or region (label.goal.region)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::Learning goals (CSM impl§6.4, csm 1.1 XSD) > Whose list, region, version…: goals with the same three values share one setOfGUIDs"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -1221,9 +1246,11 @@
       "default": null,
       "declaredIn": "SetOfGUIDs.Type",
       "specRef": "impl§6.4#h.efymfq62blg8",
-      "uiLocation": null,
+      "uiLocation": "Label › Learning goals › Version of the list (label.goal.version)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readCurriculumStandards; packages/qti-model/src/cp/metadata.ts#setCurriculumStandards",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::Learning goals (CSM impl§6.4, csm 1.1 XSD) > Whose list, region, version…: goals with the same three values share one setOfGUIDs"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -1249,9 +1276,11 @@
       ],
       "attributeCount": 1,
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": "Package sheet (Ctrl+Shift+K) › Use in other questions… (automatic: the question's resource depends on the shared text, ADR 0015)",
+      "uiLocation": "Packing list › Not right yet › Complete the list of the package (control id package.fix.dependencies)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource; packages/qti-model/src/cp/package.ts#finalizePackage; packages/qti-model/src/cp/package.ts#removeFile; packages/qti-model/src/cp/package.ts#checkPackage",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/list.test.ts::Not right yet: PKG-01 and its solutions > a document that uses a file the list does not say: Complete the list (finalizePackage)"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -1277,9 +1306,11 @@
       "default": null,
       "declaredIn": "DependencyDType",
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": "Package sheet (Ctrl+Shift+K) › Use in other questions… (automatic: identifier of the shared text's resource)",
+      "uiLocation": "Packing list › Not right yet › Complete the list of the package (control id package.fix.dependencies)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource; packages/qti-model/src/cp/package.ts#finalizePackage; packages/qti-model/src/cp/package.ts#removeFile; packages/qti-model/src/cp/package.ts#checkPackage",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/list.test.ts::Not right yet: PKG-01 and its solutions > a document that uses a file the list does not say: Complete the list (finalizePackage)"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -1308,13 +1339,20 @@
       ],
       "attributeCount": 1,
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; also in an opened package: the chosen picture becomes a file of the item resource",
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; also in an opened package: the chosen picture becomes a file of the item resource; Packing list (View › Packing list, Ctrl+Shift+P) › Contents: Add files…, Rename (F2), Move to a folder…, Remove…; Not right yet: Keep it in the package, Add the file…, Take it off the list (control ids package.file.*, package.fix.*)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource; packages/qti-model/src/cp/package-props.ts#moveFileToResource",
       "tests": [
         "apps/web/e2e/picture-file.spec.ts::goes into the package as images/<name>; the manifest lists it; a second gets -2",
         "apps/web/e2e/picture-file.spec.ts::in an opened package: Media counts its files, a chosen picture never takes a name in use",
         "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out",
-        "packages/qti-model/test/package-props.test.ts::moveFileToResource > moves a file entry to another resource; the href of the old one goes, the target without href takes it as its href"
+        "packages/qti-model/test/package-props.test.ts::moveFileToResource > moves a file entry to another resource; the href of the old one goes, the target without href takes it as its href",
+        "apps/web/src/shell/package/list.test.ts::Not right yet: PKG-01 and its solutions > Keep it in the package lists the file as a webcontent resource and survives finalising (CP 3.0.1 XSD)",
+        "apps/web/e2e/package-list.spec.ts::Not right yet: every report with its solution; the list of files waits for Enter; F8 reads one report",
+        "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > Add files: a resource of its own, kept; a name taken is refused with its reason",
+        "apps/web/e2e/package-list.spec.ts::Add files…: not used yet, added just now, saved with the package",
+        "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > rename keeps the extension, refuses capitals-only differences and writes %20 for a kept space",
+        "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > move takes the folder and every question follows",
+        "apps/web/e2e/package-list.spec.ts::Contents: five groups, Find, Show…, a line opens to its actions, rename (F2), move, remove and Ctrl+Z"
       ],
       "status": "getest",
       "design": {
@@ -1341,12 +1379,17 @@
       "default": null,
       "declaredIn": "FileDType",
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; also in an opened package: the chosen picture becomes a file of the item resource",
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; also in an opened package: the chosen picture becomes a file of the item resource; Packing list › Contents › Rename (F2) / Move to a folder…: the href of the file entry and of the resource follow, and every document that uses the file",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
       "tests": [
         "apps/web/e2e/picture-file.spec.ts::goes into the package as images/<name>; the manifest lists it; a second gets -2",
         "apps/web/e2e/picture-file.spec.ts::in an opened package: Media counts its files, a chosen picture never takes a name in use",
-        "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out"
+        "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out",
+        "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > rename keeps the extension, refuses capitals-only differences and writes %20 for a kept space",
+        "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > move takes the folder and every question follows",
+        "apps/web/e2e/package-list.spec.ts::Contents: five groups, Find, Show…, a line opens to its actions, rename (F2), move, remove and Ctrl+Z",
+        "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > Add files: a resource of its own, kept; a name taken is refused with its reason",
+        "apps/web/e2e/package-list.spec.ts::Add files…: not used yet, added just now, saved with the package"
       ],
       "status": "getest",
       "design": {
@@ -1408,11 +1451,12 @@
       "default": null,
       "declaredIn": "ManifestDType",
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (PKG-<file name>)",
+      "uiLocation": "Label of the package › You fill in › Identifier (label.identifier)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#parseManifest; packages/qti-model/src/cp/manifest.ts#createManifest; packages/qti-model/src/cp/package-props.ts#setPackageProperties",
       "tests": [
         "packages/qti-model/test/package-props.test.ts::setPackageProperties (ADR 0051 label) > sets the identifier, the title and other LOM fields in one step, XSD-valid",
-        "packages/qti-model/test/package-props.test.ts::setPackageProperties (ADR 0051 label) > refuses a name that is no xs:ID or is a resource identifier, and then changes nothing at all"
+        "packages/qti-model/test/package-props.test.ts::setPackageProperties (ADR 0051 label) > refuses a name that is no xs:ID or is a resource identifier, and then changes nothing at all",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label of the package (imscp:schema, imscp:manifest/@identifier) > Kind of package, Identifier and Title; the identifier must be an xs:ID not used by a line"
       ],
       "status": "getest",
       "design": {
@@ -1468,12 +1512,16 @@
       ],
       "attributeCount": 0,
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": null,
+      "uiLocation": "Label › Kept as it arrived (with Remove)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#findForeignFileMetadata; packages/qti-model/src/cp/metadata.ts#setLom",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::metadata of one file of a resource (impl§6.3, `file/metadata`) > reads and sets LOM and curriculum standards on the file, XSD-valid, and removes them again"
+        "packages/qti-model/test/package-lom.test.ts::metadata of one file of a resource (impl§6.3, `file/metadata`) > reads and sets LOM and curriculum standards on the file, XSD-valid, and removes them again",
+        "apps/web/src/shell/package/label/Label.test.tsx::Kept as it arrived, and a label in a file of its own (impl§6.3) > shows a foreign element of file/metadata and Remove takes it out",
+        "apps/web/src/shell/package/label/Label.test.tsx::Kept as it arrived, and a label in a file of its own (impl§6.3) > shows a LOM line the editor has no field for with its words, and the advice against it",
+        "apps/web/src/shell/package/list.test.ts::a note from another program in file/metadata (ADR 0051, herstellen 4) > Remove takes it out; nothing is thrown away before",
+        "apps/web/e2e/package-list.spec.ts::a foreign note in file/metadata: kept, an error with Remove, never thrown away silently"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -1504,10 +1552,11 @@
       ],
       "attributeCount": 0,
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml",
+      "uiLocation": "Label of the package (Edit the label)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#cpVersionOf; packages/qti-model/src/cp/metadata.ts#readLomRecords; packages/qti-model/src/cp/metadata.ts#setLom",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label of the package (imscp:schema, imscp:manifest/@identifier) > Kind of package, Identifier and Title; the identifier must be an xs:ID not used by a line"
       ],
       "status": "getest",
       "design": {
@@ -1539,9 +1588,12 @@
       ],
       "attributeCount": 0,
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (qtim and LOM of the item)",
+      "uiLocation": "Label of a line (opened line)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLomRecords; packages/qti-model/src/cp/manifest.ts#addResource",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
+        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -1604,11 +1656,15 @@
       ],
       "attributeCount": 4,
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (one resource for the item)",
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (one resource for the item); Packing list (View › Packing list, Ctrl+Shift+P) › Contents: Add files…, Rename (F2), Move to a folder…, Remove…; Not right yet: Keep it in the package, Add the file…, Take it off the list (control ids package.file.*, package.fix.*)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
       "tests": [
         "apps/web/e2e/picture-file.spec.ts::goes into the package as images/<name>; the manifest lists it; a second gets -2",
-        "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out"
+        "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out",
+        "apps/web/src/shell/package/list.test.ts::Not right yet: PKG-01 and its solutions > Keep it in the package lists the file as a webcontent resource and survives finalising (CP 3.0.1 XSD)",
+        "apps/web/e2e/package-list.spec.ts::Not right yet: every report with its solution; the list of files waits for Enter; F8 reads one report",
+        "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > Add files: a resource of its own, kept; a name taken is refused with its reason",
+        "apps/web/e2e/package-list.spec.ts::Add files…: not used yet, added just now, saved with the package"
       ],
       "status": "getest",
       "design": {
@@ -1744,10 +1800,13 @@
       "default": null,
       "declaredIn": "ResourceDType",
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (the item file)",
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (the item file); Packing list › Contents › Rename (F2) / Move to a folder…: the href of the file entry and of the resource follow, and every document that uses the file",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
       "tests": [
-        "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out"
+        "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out",
+        "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > rename keeps the extension, refuses capitals-only differences and writes %20 for a kept space",
+        "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > move takes the folder and every question follows",
+        "apps/web/e2e/package-list.spec.ts::Contents: five groups, Find, Show…, a line opens to its actions, rename (F2), move, remove and Ctrl+Z"
       ],
       "status": "getest",
       "design": {
@@ -1846,9 +1905,11 @@
       },
       "attributeCount": 0,
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (QTI Item)",
+      "uiLocation": "Label of the package › You fill in › Kind of package (label.schema)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#createManifest",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::the label of the package (imscp:schema, imscp:manifest/@identifier) > Kind of package, Identifier and Title; the identifier must be an xs:ID not used by a line"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -1881,9 +1942,11 @@
       },
       "attributeCount": 0,
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (3.0.1)",
+      "uiLocation": "Label of the package › Filled in automatically › Version of QTI: 3.0.1",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#cpVersionOf; packages/qti-model/src/cp/manifest.ts#upgradeManifest",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::QTI metadata: the two values a person gives (md§2.3 scoringMode, toolVendor) > the automatic part is text with no fields"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -1913,10 +1976,13 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Size of the whole (label.line.aggregationLevel)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > writes the one-value lines into the LOM record and the manifest stays XSD-valid (md§2.7)",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > removes a one-value line from the record",
+        "apps/web/src/shell/package/label/vocabulary.test.tsx::LOM vocabularies of the label (strict LOM 1.3.2 binding, md§2.7) > offers the vocabulary of the strict binding for every choice line of More lines"
       ],
       "status": "getest",
       "design": {
@@ -2009,11 +2075,12 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Number in another system › System (label.otherId.catalog)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
-        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:metaMetadata | cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type] | cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language"
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:metaMetadata | cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type] | cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > offers the lines the model can write by rubric; Version and a Number in another system"
       ],
       "status": "getest",
       "design": {
@@ -2136,10 +2203,13 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Where it is used (label.line.context)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > writes the one-value lines into the LOM record and the manifest stays XSD-valid (md§2.7)",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > removes a one-value line from the record",
+        "apps/web/src/shell/package/label/vocabulary.test.tsx::LOM vocabularies of the label (strict LOM 1.3.2 binding, md§2.7) > offers the vocabulary of the strict binding for every choice line of More lines"
       ],
       "status": "getest",
       "design": {
@@ -2199,11 +2269,15 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › You fill in › Author (label.author); other contributors are kept as they arrived",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
-        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:version | cp-3.0.1:lom:status | cp-3.0.1:lom:contribute[ContributeLifeCycle.Type] | cp-3.0.1:lom:role[RoleLifeCycle.Type] | cp-3.0.1:lom:entity | cp-3.0.1:lom:date | cp-3.0.1:lom:dateTime] md§2.7.2: version, status and a contribution with role, entity and date round trip"
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:version | cp-3.0.1:lom:status | cp-3.0.1:lom:contribute[ContributeLifeCycle.Type] | cp-3.0.1:lom:role[RoleLifeCycle.Type] | cp-3.0.1:lom:entity | cp-3.0.1:lom:date | cp-3.0.1:lom:dateTime] md§2.7.2: version, status and a contribution with role, entity and date round trip",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
+        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest",
+        "apps/web/src/shell/package/label/Label.test.tsx::Kept as it arrived, and a label in a file of its own (impl§6.3) > shows a foreign element of file/metadata and Remove takes it out",
+        "apps/web/src/shell/package/label/Label.test.tsx::Kept as it arrived, and a label in a file of its own (impl§6.3) > shows a LOM line the editor has no field for with its words, and the advice against it"
       ],
       "status": "getest",
       "design": {
@@ -2326,9 +2400,12 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › You fill in › Copyright applies (label.copyright)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
+        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -2386,10 +2463,13 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Costs money (label.line.cost)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > writes the one-value lines into the LOM record and the manifest stays XSD-valid (md§2.7)",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > removes a one-value line from the record",
+        "apps/web/src/shell/package/label/vocabulary.test.tsx::LOM vocabularies of the label (strict LOM 1.3.2 binding, md§2.7) > offers the vocabulary of the strict binding for every choice line of More lines"
       ],
       "status": "getest",
       "design": {
@@ -2447,10 +2527,12 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Coverage (label.line.coverage)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > writes the one-value lines into the LOM record and the manifest stays XSD-valid (md§2.7)",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > removes a one-value line from the record"
       ],
       "status": "getest",
       "design": {
@@ -2644,12 +2726,14 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › You fill in › Description (label.description) and Rights and licence (label.rights)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
+        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2706,10 +2790,13 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Difficulty (label.line.difficulty)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > writes the one-value lines into the LOM record and the manifest stays XSD-valid (md§2.7)",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > removes a one-value line from the record",
+        "apps/web/src/shell/package/label/vocabulary.test.tsx::LOM vocabularies of the label (strict LOM 1.3.2 binding, md§2.7) > offers the vocabulary of the strict binding for every choice line of More lines"
       ],
       "status": "getest",
       "design": {
@@ -2769,11 +2856,13 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Time a student needs (label.line.time)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
-        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:technical | cp-3.0.1:lom:format | cp-3.0.1:lom:size | cp-3.0.1:lom:location | cp-3.0.1:lom:otherPlatformRequirements | cp-3.0.1:lom:installationRemarks | cp-3.0.1:lom:duration[Duration.Type] | cp-3.0.1:lom:duration[CharacterString.Type]] md§2.7.4: format, size, location, remarks and duration round trip"
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:technical | cp-3.0.1:lom:format | cp-3.0.1:lom:size | cp-3.0.1:lom:location | cp-3.0.1:lom:otherPlatformRequirements | cp-3.0.1:lom:installationRemarks | cp-3.0.1:lom:duration[Duration.Type] | cp-3.0.1:lom:duration[CharacterString.Type]] md§2.7.4: format, size, location, remarks and duration round trip",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > writes the one-value lines into the LOM record and the manifest stays XSD-valid (md§2.7)",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > removes a one-value line from the record"
       ],
       "status": "getest",
       "design": {
@@ -2832,11 +2921,13 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Playing time (label.line.duration)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
-        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:technical | cp-3.0.1:lom:format | cp-3.0.1:lom:size | cp-3.0.1:lom:location | cp-3.0.1:lom:otherPlatformRequirements | cp-3.0.1:lom:installationRemarks | cp-3.0.1:lom:duration[Duration.Type] | cp-3.0.1:lom:duration[CharacterString.Type]] md§2.7.4: format, size, location, remarks and duration round trip"
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:technical | cp-3.0.1:lom:format | cp-3.0.1:lom:size | cp-3.0.1:lom:location | cp-3.0.1:lom:otherPlatformRequirements | cp-3.0.1:lom:installationRemarks | cp-3.0.1:lom:duration[Duration.Type] | cp-3.0.1:lom:duration[CharacterString.Type]] md§2.7.4: format, size, location, remarks and duration round trip",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > writes the one-value lines into the LOM record and the manifest stays XSD-valid (md§2.7)",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > removes a one-value line from the record"
       ],
       "status": "getest",
       "design": {
@@ -2904,12 +2995,14 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › You fill in › Kind (label.kind)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
+        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -2968,11 +3061,13 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › You fill in › Author (label.author), a vCard FN",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
-        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:version | cp-3.0.1:lom:status | cp-3.0.1:lom:contribute[ContributeLifeCycle.Type] | cp-3.0.1:lom:role[RoleLifeCycle.Type] | cp-3.0.1:lom:entity | cp-3.0.1:lom:date | cp-3.0.1:lom:dateTime] md§2.7.2: version, status and a contribution with role, entity and date round trip"
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:version | cp-3.0.1:lom:status | cp-3.0.1:lom:contribute[ContributeLifeCycle.Type] | cp-3.0.1:lom:role[RoleLifeCycle.Type] | cp-3.0.1:lom:entity | cp-3.0.1:lom:date | cp-3.0.1:lom:dateTime] md§2.7.2: version, status and a contribution with role, entity and date round trip",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
+        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
       ],
       "status": "getest",
       "design": {
@@ -3031,11 +3126,12 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (identifier entry)",
+      "uiLocation": "Label › More lines › Number in another system › Number (label.otherId.entry)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
-        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:metaMetadata | cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type] | cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language"
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:metaMetadata | cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type] | cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > offers the lines the model can write by rubric; Version and a Number in another system"
       ],
       "status": "getest",
       "design": {
@@ -3156,9 +3252,11 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (text/x-imsqti-item-xml)",
+      "uiLocation": "Label › Filled in automatically › Kind of file (written with the label)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::a label that is not written yet is made with the identifier, title, language and format of the question"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -3222,10 +3320,13 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item",
+      "uiLocation": "Label › You fill in",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
+        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Title: the title of the question and the first title text of its label say the same (PKG-04)"
       ],
       "status": "getest",
       "design": {
@@ -3348,11 +3449,12 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (item identifier)",
+      "uiLocation": "Label › Filled in automatically › Identifier; More lines › Add a line… › Number in another system (label.otherId.*)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
-        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:metaMetadata | cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type] | cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language"
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:metaMetadata | cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type] | cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > offers the lines the model can write by rubric; Version and a Number in another system"
       ],
       "status": "getest",
       "design": {
@@ -3410,10 +3512,12 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › How to install it (label.line.install)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > writes the one-value lines into the LOM record and the manifest stays XSD-valid (md§2.7)",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > removes a one-value line from the record"
       ],
       "status": "getest",
       "design": {
@@ -3472,10 +3576,13 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Meant for (label.line.endUser)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > writes the one-value lines into the LOM record and the manifest stays XSD-valid (md§2.7)",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > removes a one-value line from the record",
+        "apps/web/src/shell/package/label/vocabulary.test.tsx::LOM vocabularies of the label (strict LOM 1.3.2 binding, md§2.7) > offers the vocabulary of the strict binding for every choice line of More lines"
       ],
       "status": "getest",
       "design": {
@@ -3534,10 +3641,13 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › How much the student does (label.line.interactivityLevel)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > writes the one-value lines into the LOM record and the manifest stays XSD-valid (md§2.7)",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > removes a one-value line from the record",
+        "apps/web/src/shell/package/label/vocabulary.test.tsx::LOM vocabularies of the label (strict LOM 1.3.2 binding, md§2.7) > offers the vocabulary of the strict binding for every choice line of More lines"
       ],
       "status": "getest",
       "design": {
@@ -3596,10 +3706,13 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Doing or reading (label.line.interactivityType)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > writes the one-value lines into the LOM record and the manifest stays XSD-valid (md§2.7)",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > removes a one-value line from the record",
+        "apps/web/src/shell/package/label/vocabulary.test.tsx::LOM vocabularies of the label (strict LOM 1.3.2 binding, md§2.7) > offers the vocabulary of the strict binding for every choice line of More lines"
       ],
       "status": "getest",
       "design": {
@@ -3658,12 +3771,14 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › You fill in › Keywords (label.keywords)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
+        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3784,11 +3899,13 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (item language, Item tab)",
+      "uiLocation": "Label › You fill in › Language (label.language); the languages of the package: Add the languages the package uses (label.addPackageLanguages)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
-        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:metaMetadata | cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type] | cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language"
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:metaMetadata | cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type] | cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Language: sets the language of the question, names it first and keeps the others",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label of the package (imscp:schema, imscp:manifest/@identifier) > Language of the package: the content language first, then the languages in use; Add the languages the package uses"
       ],
       "status": "getest",
       "design": {
@@ -3847,9 +3964,12 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › You fill in › Kind (label.kind): exercise or questionnaire",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
+        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -3908,12 +4028,15 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › You fill in (Author, Status), More lines (Version)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
+        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > offers the lines the model can write by rubric; Version and a Number in another system"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3970,10 +4093,12 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Web address where it can be found (label.line.location)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > writes the one-value lines into the LOM record and the manifest stays XSD-valid (md§2.7)",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > removes a one-value line from the record"
       ],
       "status": "getest",
       "design": {
@@ -4040,9 +4165,13 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item",
+      "uiLocation": "Label (one record per line and for the package; made with the identifier, title, language and format of the document when the author first fills something in)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLomRecords; packages/qti-model/src/cp/metadata.ts#newLom",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
+        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Title: the title of the question and the first title text of its label say the same (PKG-04)"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -4160,11 +4289,13 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Standard this label follows (label.line.metaSchema)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
-        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:metaMetadata | cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type] | cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language"
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:metaMetadata | cp-3.0.1:lom:contribute[ContributeMetaMetadata.Type] | cp-3.0.1:lom:role[RoleMetaMetadata.Type] | cp-3.0.1:lom:metadataschema | cp-3.0.1:lom:identifier | cp-3.0.1:lom:catalog | cp-3.0.1:lom:entry[CharacterString.Type] | cp-3.0.1:lom:language] md§2.7.3: the metadata record has identifier, contribution (creator, validator), schema and language",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > writes the one-value lines into the LOM record and the manifest stays XSD-valid (md§2.7)",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > removes a one-value line from the record"
       ],
       "status": "getest",
       "design": {
@@ -4474,10 +4605,12 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › What else is needed to use it (label.line.otherReq)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > writes the one-value lines into the LOM record and the manifest stays XSD-valid (md§2.7)",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > removes a one-value line from the record"
       ],
       "status": "getest",
       "design": {
@@ -4784,12 +4917,14 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › You fill in › Copyright applies, Rights and licence",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
+        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -4846,10 +4981,12 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › You fill in › Author (role author, fixed)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
-        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:version | cp-3.0.1:lom:status | cp-3.0.1:lom:contribute[ContributeLifeCycle.Type] | cp-3.0.1:lom:role[RoleLifeCycle.Type] | cp-3.0.1:lom:entity | cp-3.0.1:lom:date | cp-3.0.1:lom:dateTime] md§2.7.2: version, status and a contribution with role, entity and date round trip"
+        "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:version | cp-3.0.1:lom:status | cp-3.0.1:lom:contribute[ContributeLifeCycle.Type] | cp-3.0.1:lom:role[RoleLifeCycle.Type] | cp-3.0.1:lom:entity | cp-3.0.1:lom:date | cp-3.0.1:lom:dateTime] md§2.7.2: version, status and a contribution with role, entity and date round trip",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
+        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
       ],
       "status": "getest",
       "design": {
@@ -4970,10 +5107,13 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › How dense the content is (label.line.semanticDensity)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > writes the one-value lines into the LOM record and the manifest stays XSD-valid (md§2.7)",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > removes a one-value line from the record",
+        "apps/web/src/shell/package/label/vocabulary.test.tsx::LOM vocabularies of the label (strict LOM 1.3.2 binding, md§2.7) > offers the vocabulary of the strict binding for every choice line of More lines"
       ],
       "status": "getest",
       "design": {
@@ -5032,10 +5172,12 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Size in bytes (label.line.size)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > writes the one-value lines into the LOM record and the manifest stays XSD-valid (md§2.7)",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > removes a one-value line from the record"
       ],
       "status": "getest",
       "design": {
@@ -5111,12 +5253,14 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Written as LOMv1.0 with every vocabulary value (Status, Kind, Copyright applies)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
+        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5235,9 +5379,12 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › You fill in › Status (label.status)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
+        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -5304,10 +5451,12 @@
       },
       "attributeCount": 1,
       "specRef": "md§2.7#LOM",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (title string)",
+      "uiLocation": "Label › Title, Description, Keywords, Rights, Version: a text per language in one record (label.view)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Texts of this label in: adds a language and writes the second text in the same record (ADR 0041)",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > never fills a language in: a text without language stays without (ADR 0038)"
       ],
       "status": "getest",
       "design": {
@@ -5333,9 +5482,12 @@
       "default": null,
       "declaredIn": "LanguageString.Type",
       "specRef": "md§2.7#LOM",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (item language, Item tab)",
+      "uiLocation": "Label › Texts of this label in [language] › Add [language]… (label.view)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Texts of this label in: adds a language and writes the second text in the same record (ADR 0041)",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > never fills a language in: a text without language stays without (ADR 0038)"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -5393,10 +5545,13 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Structure (label.line.structure)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > writes the one-value lines into the LOM record and the manifest stays XSD-valid (md§2.7)",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > removes a one-value line from the record",
+        "apps/web/src/shell/package/label/vocabulary.test.tsx::LOM vocabularies of the label (strict LOM 1.3.2 binding, md§2.7) > offers the vocabulary of the strict binding for every choice line of More lines"
       ],
       "status": "getest",
       "design": {
@@ -5584,10 +5739,11 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item",
+      "uiLocation": "Label › Filled in automatically › Kind of file",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::a label that is not written yet is made with the identifier, title, language and format of the question"
       ],
       "status": "getest",
       "design": {
@@ -5645,10 +5801,13 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (item title)",
+      "uiLocation": "Label › You fill in › Title (label.title); in another language a text of the label only",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Title: the title of the question and the first title text of its label say the same (PKG-04)",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Texts of this label in: adds a language and writes the second text in the same record (ADR 0041)",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > never fills a language in: a text without language stays without (ADR 0038)"
       ],
       "status": "getest",
       "design": {
@@ -5768,10 +5927,12 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Age of the students (label.line.age)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > writes the one-value lines into the LOM record and the manifest stays XSD-valid (md§2.7)",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > removes a one-value line from the record"
       ],
       "status": "getest",
       "design": {
@@ -5830,10 +5991,12 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Time a student needs (label.line.time)",
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > writes the one-value lines into the LOM record and the manifest stays XSD-valid (md§2.7)",
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > removes a one-value line from the record"
       ],
       "status": "getest",
       "design": {
@@ -5909,12 +6072,14 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › Status, Kind, Copyright applies: a choice list",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
-        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
+        "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
+        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5970,9 +6135,11 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
-      "uiLocation": null,
+      "uiLocation": "Label › More lines › Add a line… › Version (label.version)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > offers the lines the model can write by rubric; Version and a Number in another system"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -6030,9 +6197,11 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.3#RootClasses",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015)",
+      "uiLocation": "Label › Filled in automatically › Several questions in one (text with a lock, no field)",
       "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::QTI metadata: the two values a person gives (md§2.3 scoringMode, toolVendor) > the automatic part is text with no fields"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0051",
@@ -6059,9 +6228,11 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.3#RootClasses",
-      "uiLocation": null,
+      "uiLocation": "Label › Filled in automatically › Kind of question (QTI names) (text with a lock, no field)",
       "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#deriveQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement; packages/qti-model/src/cp/package.ts#refreshItemMetadata",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::QTI metadata: the two values a person gives (md§2.3 scoringMode, toolVendor) > the automatic part is text with no fields"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0051",
@@ -6093,9 +6264,11 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.3#RootClasses",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015)",
+      "uiLocation": "Label › Filled in automatically › Feedback (text with a lock, no field)",
       "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::QTI metadata: the two values a person gives (md§2.3 scoringMode, toolVendor) > the automatic part is text with no fields"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0051",
@@ -6122,9 +6295,11 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.3#RootClasses",
-      "uiLocation": null,
+      "uiLocation": "Label › Filled in automatically › Kind of question (QTI names) (text with a lock, no field)",
       "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#deriveQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement; packages/qti-model/src/cp/package.ts#refreshItemMetadata",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::QTI metadata: the two values a person gives (md§2.3 scoringMode, toolVendor) > the automatic part is text with no fields"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -6176,9 +6351,11 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.3#RootClasses",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015) (one per kind of question in the item)",
+      "uiLocation": "Label › Filled in automatically › Kind of question (text with a lock, no field)",
       "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::QTI metadata: the two values a person gives (md§2.3 scoringMode, toolVendor) > the automatic part is text with no fields"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0051",
@@ -6205,9 +6382,11 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.3#RootClasses",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015)",
+      "uiLocation": "Label › Filled in automatically › Varying values (text with a lock, no field)",
       "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::QTI metadata: the two values a person gives (md§2.3 scoringMode, toolVendor) > the automatic part is text with no fields"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0051",
@@ -6234,9 +6413,11 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.4.1#Data_PCIContext",
-      "uiLocation": null,
+      "uiLocation": "Label › Filled in automatically › Kind of question (QTI names) (text with a lock, no field)",
       "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#deriveQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement; packages/qti-model/src/cp/package.ts#refreshItemMetadata",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::QTI metadata: the two values a person gives (md§2.3 scoringMode, toolVendor) > the automatic part is text with no fields"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0051",
@@ -6273,9 +6454,12 @@
       ],
       "attributeCount": 0,
       "specRef": "md§2.3.1#Root_QTIMetadata",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015)",
+      "uiLocation": "Label › You fill in (Scored by, Maker of the tool) and Filled in automatically",
       "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement; packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::QTI metadata: the two values a person gives (md§2.3 scoringMode, toolVendor) > Scored by and Maker of the tool end up in qtim:qtiMetadata, in schema order",
+        "apps/web/src/shell/package/label/Label.test.tsx::QTI metadata: the two values a person gives (md§2.3 scoringMode, toolVendor) > the automatic part is text with no fields"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -6309,9 +6493,11 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.3#RootClasses",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015) (responseprocessing / human / externalmachine from the item)",
+      "uiLocation": "Label › You fill in › Scored by: a person, another system (label.scoredByPerson, label.scoredByMachine); the question itself is automatic",
       "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::QTI metadata: the two values a person gives (md§2.3 scoringMode, toolVendor) > Scored by and Maker of the tool end up in qtim:qtiMetadata, in schema order"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -6340,9 +6526,11 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.3#RootClasses",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015)",
+      "uiLocation": "Label › Filled in automatically › Right answer known (text with a lock, no field)",
       "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::QTI metadata: the two values a person gives (md§2.3 scoringMode, toolVendor) > the automatic part is text with no fields"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0051",
@@ -6369,9 +6557,11 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.3#RootClasses",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015) (Item tab › time dependent)",
+      "uiLocation": "Label › Filled in automatically › Time counts (text with a lock, no field)",
       "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::QTI metadata: the two values a person gives (md§2.3 scoringMode, toolVendor) > the automatic part is text with no fields"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0051",
@@ -6402,9 +6592,11 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.5.1#Derived_String256",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015) (Item tab › tool name, default QTI 3 Editor)",
+      "uiLocation": "Label › Filled in automatically › Made with (text with a lock, no field)",
       "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#deriveQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement; packages/qti-model/src/cp/qti-metadata.ts#checkQtiMetadata",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::QTI metadata: the two values a person gives (md§2.3 scoringMode, toolVendor) > the automatic part is text with no fields"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0051",
@@ -6435,9 +6627,11 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.5.1#Derived_String256",
-      "uiLocation": null,
+      "uiLocation": "Label › You fill in › Maker of the tool (label.vendor), at most 256 characters",
       "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::QTI metadata: the two values a person gives (md§2.3 scoringMode, toolVendor) > Scored by and Maker of the tool end up in qtim:qtiMetadata, in schema order"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -6470,9 +6664,11 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.5.1#Derived_String256",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; derived from the item (ADR 0015) (Item tab › tool version)",
+      "uiLocation": "Label › Filled in automatically › Made with (text with a lock, no field)",
       "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#deriveQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement; packages/qti-model/src/cp/qti-metadata.ts#checkQtiMetadata",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/package/label/Label.test.tsx::QTI metadata: the two values a person gives (md§2.3 scoringMode, toolVendor) > the automatic part is text with no fields"
+      ],
       "status": "getest",
       "exception": {
         "adr": "0051",

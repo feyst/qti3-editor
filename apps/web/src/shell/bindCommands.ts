@@ -71,10 +71,14 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   );
 
   // ---- 8 test ---- a test has only its outline (no page, item views or preview yet)
-  const hasItem = () => hasDoc() && doc()?.view !== 'test' && doc()?.view !== 'shared'; // ---- 9 shared ----
+  const hasItem = () =>
+    hasDoc() && doc()?.view !== 'test' && doc()?.view !== 'shared' && doc()?.view !== 'package'; // ---- 9 shared, 10 package ----
   bind('view.sharedSheet', () => {
     c.openSharedSheet();
   }); // ---- 9 shared ----
+  bind('view.packageList', () => {
+    c.openPackageList();
+  }); // ---- 10 package ----
   // Try it: the same key goes there and back (ADR 0052).
   for (const id of ['view.preview', 'view.previewSecond'])
     bind(
@@ -171,14 +175,14 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     () => {
       c.stepProblem(1);
     },
-    () => (doc() ? c.problemsOf(doc()).length > 0 : false),
+    () => (doc()?.view === 'package' ? true : doc() ? c.problemsOf(doc()).length > 0 : false), // ---- 10 package ----
   );
   bind(
     'item.previousProblem',
     () => {
       c.stepProblem(-1);
     },
-    () => (doc() ? c.problemsOf(doc()).length > 0 : false),
+    () => (doc()?.view === 'package' ? true : doc() ? c.problemsOf(doc()).length > 0 : false), // ---- 10 package ----
   );
 
   const onPage = () => doc() !== null || flowPlane.current() !== null;

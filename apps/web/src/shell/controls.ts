@@ -4,6 +4,8 @@ import { editorT, type AppTextKey } from './editorTexts';
 import { A11Y_CONTROLS } from './a11y/controls';
 import { TEMPLATE_CONTROLS } from './template/controls';
 import { SHARED_ATTRIBUTE_CONTROLS } from './attributes/controls';
+import { LABEL_CONTROLS } from './package/label/controls'; // ---- 10 label ----
+import { PACKAGE_CONTROLS } from './package/controls'; // ---- 10 package ----
 
 /**
  * Stable control ids of every UI control in the shell that sets a QTI element or attribute.
@@ -16,7 +18,7 @@ export interface ControlInfo {
   /** A key of the shell's own texts, or (page controls) of the page's `editor` namespace. */
   readonly labelKey: I18nKey | AppTextKey | `editor.${string}`;
   /** Where it lives in the UI. */
-  readonly where: 'properties' | 'item' | 'page' | 'accessibility' | 'scoring';
+  readonly where: 'properties' | 'item' | 'page' | 'accessibility' | 'scoring' | 'package';
 }
 
 export const CONTROLS = {
@@ -1505,6 +1507,8 @@ export const CONTROLS = {
   },
   ...CATALOG_CONTROLS,
   ...TEMPLATE_CONTROLS, // ---- 6 template (ADR 0045) ----
+  ...LABEL_CONTROLS, // ---- 10 label (ADR 0051) ----
+  ...PACKAGE_CONTROLS, // ---- 10 package (ADR 0051) ----
 } as const satisfies Record<string, ControlInfo>;
 
 export type ControlId = keyof typeof CONTROLS;
@@ -1516,6 +1520,8 @@ export const qtiName = (id: ControlId): string =>
 /** The visible name of a control; page controls use the `editor` namespace. */
 export function controlLabel(info: ControlInfo, t: (key: I18nKey) => string): string {
   return info.labelKey.startsWith('page.') ||
+    info.labelKey.startsWith('pkgLabel.') || // ---- 10 label ----
+    info.labelKey.startsWith('packageList.') || // ---- 10 package ----
     info.labelKey.startsWith('editor.') ||
     info.labelKey.startsWith('a11y.')
     ? editorT(info.labelKey)

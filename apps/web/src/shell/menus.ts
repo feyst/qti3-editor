@@ -89,6 +89,7 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     item('view.scoring', 'menu.view.scoring'),
     item('view.preview', 'menu.view.preview'),
     item('view.sharedSheet', 'menu.view.sharedSheet'), // ---- 9 shared ----
+    item('view.packageList', 'menu.view.packageList'), // ---- 10 package ----
     item('view.readAloud', 'menu.view.readAloud'), // ---- a11y speech ----
     sep(),
     sub('view.panelsMenu', 'menu.view.panelsMenu.title', [

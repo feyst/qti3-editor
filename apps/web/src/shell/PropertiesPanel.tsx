@@ -17,6 +17,7 @@ import { STRUCTURE_NODES } from './structure';
 import { activeDoc, type Doc, type ItemAttributes, type PropsTab } from './store';
 import { TestProperties } from './test/TestProperties'; // ---- 8 test ----
 import { SheetProperties } from './shared/SheetProperties'; // ---- 9 shared ----
+import { PackageProperties } from './package/PackageProperties'; // ---- 10 package ----
 
 export const LANGUAGES = ['en-GB', 'en-US', 'nl', 'de', 'fr'] as const;
 const LANGUAGE_KEY = {
@@ -47,6 +48,10 @@ export function PropertiesPanel() {
       <PanelHeader title={title} />
       {doc === null ? (
         <p className="qe-empty">{t('package.empty')}</p>
+      ) : doc.view === 'package' ? ( // ---- 10 package ----
+        <div className="qe-side-body">
+          <PackageProperties />
+        </div>
       ) : doc.view === 'shared' ? ( // ---- 9 shared ----
         <div className="qe-side-body">
           <SheetProperties />

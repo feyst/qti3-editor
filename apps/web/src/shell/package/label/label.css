@@ -1,0 +1,250 @@
+/* The label (ADR 0051, variant C "Etiket"). Colours and sizes from tokens only (ADR 0031). */
+.qe-label {
+  padding: var(--qe-space-3) var(--qe-space-4) var(--qe-space-3);
+  border: 1px solid var(--qe-page-object-rule);
+  border-radius: var(--qe-radius);
+  background: var(--qe-surface);
+  color: var(--qe-text);
+  font-size: var(--qe-fs-m);
+}
+.qe-label h4,
+.qe-label h5 {
+  display: flex;
+  gap: var(--qe-space-2);
+  align-items: center;
+  margin: 0 0 var(--qe-space-2);
+  font-size: var(--qe-fs-m);
+  font-weight: var(--qe-weight-semibold);
+}
+.qe-label-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--qe-space-4);
+}
+.qe-label-fill {
+  display: grid;
+  gap: var(--qe-space-1);
+  align-content: start;
+}
+.qe-label-langbar {
+  display: grid;
+  gap: var(--qe-space-1);
+  margin-bottom: var(--qe-space-2);
+}
+.qe-label-muted {
+  margin: 0;
+  color: var(--qe-text-muted);
+  font-size: var(--qe-fs-s);
+}
+.qe-label-warn {
+  margin: var(--qe-space-1) 0;
+  padding: var(--qe-space-1) var(--qe-space-2);
+  border: 1px solid var(--qe-warn);
+  border-radius: var(--qe-radius);
+  background: var(--qe-warn-weak);
+  color: var(--qe-text);
+  font-size: var(--qe-fs-s);
+}
+.qe-label-auto {
+  padding-inline-start: var(--qe-space-4);
+  border-inline-start: 1px solid var(--qe-rule);
+  color: var(--qe-text-muted);
+}
+.qe-label-auto h4,
+.qe-label-auto h5 {
+  color: var(--qe-text);
+}
+.qe-label-lock {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+.qe-label-auto dl {
+  display: grid;
+  gap: var(--qe-space-1);
+  margin: 0;
+}
+.qe-label-auto dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--qe-space-2);
+}
+.qe-label-auto dt {
+  color: var(--qe-text-muted);
+}
+.qe-label-auto dd {
+  margin: 0;
+  color: var(--qe-text);
+  overflow-wrap: anywhere;
+}
+.qe-label-auto dd .qe-qtiname {
+  display: block;
+}
+.qe-label-auto p {
+  margin-top: var(--qe-space-2);
+}
+.qe-label-sect {
+  margin-top: var(--qe-space-3);
+  padding-top: var(--qe-space-2);
+  border-top: 1px solid var(--qe-rule);
+}
+.qe-label-sect:focus-visible,
+.qe-label:focus-visible {
+  outline-offset: 2px;
+}
+.qe-label-goal,
+.qe-label-line {
+  display: grid;
+  gap: var(--qe-space-1);
+  margin: 0 0 var(--qe-space-2);
+  padding: var(--qe-space-2) var(--qe-space-3);
+  border: 1px solid var(--qe-rule);
+  border-radius: var(--qe-radius);
+  background: var(--qe-panel);
+  min-width: 0;
+}
+.qe-label-goal legend {
+  padding: 0 var(--qe-space-1);
+  font-weight: var(--qe-weight-semibold);
+}
+.qe-label-linehead {
+  display: flex;
+  gap: var(--qe-space-2);
+  align-items: baseline;
+}
+.qe-label-linehead b {
+  flex: 1;
+  font-weight: var(--qe-weight-semibold);
+}
+.qe-label-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qe-space-2);
+  align-items: center;
+  margin-bottom: var(--qe-space-2);
+}
+.qe-label-goal > .qe-label-bar {
+  justify-content: flex-end;
+  margin-bottom: 0;
+}
+.qe-label-quiet {
+  background: transparent;
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.qe-label-quiet:hover {
+  background: var(--qe-hover);
+}
+.qe-label-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qe-space-1) var(--qe-space-4);
+}
+.qe-label-checks label {
+  display: inline-flex;
+  gap: var(--qe-space-1);
+  align-items: center;
+  min-height: var(--qe-h-ctrl);
+}
+.qe-label-kept {
+  margin: 0;
+  padding: 0 0 0 1.4rem;
+  color: var(--qe-text-muted);
+}
+.qe-label-kept li {
+  margin-bottom: var(--qe-space-1);
+}
+.qe-label textarea.qe-input {
+  min-height: 3.2rem;
+  padding-block: 0.25rem;
+  font: inherit;
+  resize: vertical;
+}
+.qe-label .qe-input::placeholder {
+  color: var(--qe-text-muted);
+  opacity: 1;
+}
+.qe-label-menuwrap {
+  position: relative;
+}
+.qe-label-menu {
+  position: absolute;
+  z-index: 30;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  min-width: 16rem;
+  max-height: 26rem;
+  overflow: auto;
+  padding: var(--qe-space-1);
+  background: var(--qe-surface);
+  color: var(--qe-text);
+  border: 1px solid var(--qe-rule-strong);
+  border-radius: var(--qe-radius);
+  box-shadow: var(--qe-menu-shadow);
+}
+.qe-label-menu button {
+  display: flex;
+  gap: var(--qe-space-3);
+  width: 100%;
+  min-height: var(--qe-h-ctrl);
+  padding: var(--qe-space-1) var(--qe-space-3);
+  border: 0;
+  border-radius: var(--qe-radius);
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  font: inherit;
+}
+.qe-label-menu button:hover,
+.qe-label-menu button:focus-visible {
+  background: var(--qe-hover);
+}
+.qe-label-menu button span:last-child:not(:first-child) {
+  margin-inline-start: auto;
+}
+.qe-label-menuhead {
+  padding: var(--qe-space-2) var(--qe-space-3) 0;
+  color: var(--qe-text-muted);
+  font-size: var(--qe-fs-s);
+  font-weight: var(--qe-weight-semibold);
+}
+
+/* Label for these n… */
+.qe-label-many {
+  display: grid;
+  gap: var(--qe-space-2);
+}
+.qe-label-many .qe-label-warn,
+.qe-label-many .qe-label-muted {
+  margin: 0;
+}
+
+@media (max-width: 52rem) {
+  .qe-label-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .qe-label-auto {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--qe-rule);
+    padding-block-start: var(--qe-space-2);
+  }
+}
+
+@media (forced-colors: active) {
+  .qe-label,
+  .qe-label-goal,
+  .qe-label-line,
+  .qe-label-menu {
+    border-color: CanvasText;
+  }
+  .qe-label-menu button:hover,
+  .qe-label-menu button:focus-visible {
+    background: Highlight;
+    color: HighlightText;
+  }
+  .qe-label-quiet {
+    border-color: ButtonText;
+  }
+}

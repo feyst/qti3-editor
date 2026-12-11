@@ -155,7 +155,9 @@ export function StatusBarView() {
               key={view}
               type="button"
               // ---- 8 test, 9 shared: an outline or the package sheet only ----
-              disabled={!doc || doc.view === 'test' || doc.view === 'shared'}
+              disabled={
+                !doc || doc.view === 'test' || doc.view === 'shared' || doc.view === 'package'
+              } // ---- 10 package ----
               aria-pressed={doc?.view === view}
               onClick={() => {
                 controller.setView(view);

@@ -31,7 +31,8 @@ export type View =
   | 'scoring'
   | 'preview'
   | 'test' // ---- 8 test ----
-  | 'shared'; // ---- 9 shared: the package sheet ----
+  | 'shared' // ---- 9 shared: the package sheet ----
+  | 'package'; // ---- 10 package: the packing list ----
 export type PropsTab = 'properties' | 'item' | 'accessibility';
 export const START_ID = 'start';
 

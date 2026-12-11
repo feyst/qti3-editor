@@ -1,0 +1,297 @@
+import {
+  cp,
+  groupPackageProblems,
+  orderCheckup,
+  problemKey,
+  validation,
+  type CheckupProblem,
+  type FileKind,
+  type XmlElement,
+} from '@qti3-editor/qti-model';
+import { editorT } from '../editorTexts';
+import { baseName, type LineKind, type PackageIndex } from './lines';
+
+/**
+ * "Not right yet" (ADR 0051): every report of the validation layer (`validatePackage`, grouped by
+ * the Checkup of ADR 0052) in plain words, with the solution as a button. The groups are the
+ * package, the places of a test, a question and a file. Pure: it reads the package and describes
+ * what could be done; `fixes.ts` does it.
+ */
+
+export type Fix =
+  /** A file that nothing uses and no resource lists: take it out of the package. */
+  | { readonly id: 'removeStray'; readonly path: string }
+  /** The same file: keep it, on the list of the package. */
+  | { readonly id: 'keepStray'; readonly path: string }
+  /** A file a document or the list names but the package lacks: add it (stored at `path`). */
+  | { readonly id: 'addFile'; readonly path: string }
+  /** The same: the document points at another file of the package. */
+  | { readonly id: 'useFile'; readonly path: string; readonly document: string }
+  /** The same: take the reference out of the document. */
+  | { readonly id: 'takeOut'; readonly path: string; readonly document: string }
+  /** The list names a file the package lacks: take it off the list. */
+  | { readonly id: 'unlist'; readonly path: string }
+  /** The list of the package does not say what a document uses: complete it. */
+  | { readonly id: 'finalize' }
+  /** The label does not name every language of the content (PKG-06). */
+  | { readonly id: 'languages'; readonly owner: cp.MetadataOwner }
+  /** Open the question or test. */
+  | { readonly id: 'openDoc'; readonly path: string }
+  /** A note from another program in `file/metadata` that the schema cannot check: take it out. */
+  | {
+      readonly id: 'removeForeign';
+      readonly resource: string;
+      readonly file: string;
+      readonly element: string;
+    };
+
+export type AttentionSeverity = 'error' | 'warning' | 'note';
+
+export interface Attention {
+  /** Stable for the same report after a fix elsewhere (`problemKey`), made unique among equals. */
+  readonly key: string;
+  readonly severity: AttentionSeverity;
+  /** The rule (`PKG-01`) or `FILE-METADATA`. */
+  readonly rule: string;
+  /** In words. */
+  readonly text: string;
+  /** Where it is: an outline place or a file, for the second line. */
+  readonly place: string;
+  /** The element or attribute concerned, shown with QTI names. */
+  readonly qn: string;
+  readonly fixes: readonly Fix[];
+  /** The package path the report is about; `null` for the package itself. */
+  readonly path: string | null;
+}
+
+export type AttentionScope = 'package' | 'test' | 'question' | 'file';
+
+export interface AttentionGroup {
+  readonly key: string;
+  readonly scope: AttentionScope;
+  /** `package/texts.ts` key of the heading kind ("Question"), with `name` as its value. */
+  readonly kind: string;
+  readonly name: string;
+  readonly path: string | null;
+  readonly entries: readonly Attention[];
+}
+
+export interface AttentionList {
+  /** In the order of the page: the package, the tests, the questions, the files. */
+  readonly groups: readonly AttentionGroup[];
+  /** In the order F8 walks them (errors, warnings, notes). */
+  readonly flat: readonly Attention[];
+  readonly errors: number;
+  readonly warnings: number;
+  readonly notes: number;
+  /** Errors block export (ADR 0013); saving is never blocked. */
+  readonly blocksExport: boolean;
+}
+
+const KIND_OF_FILE: Readonly<Record<FileKind, string>> = {
+  item: 'attention.kind.question',
+  stimulus: 'attention.kind.stimulus',
+  test: 'attention.kind.test',
+  section: 'attention.kind.section',
+  manifest: 'attention.kind.package',
+  other: 'attention.kind.file',
+};
+
+const str = (v: unknown): string => (typeof v === 'string' ? v : '');
+
+/** The element names of the QTI side of a rule, for the technical view. */
+const qnOf = (e: CheckupProblem): string =>
+  `${e.problem.ruleId}${e.problem.location.attribute ? ` · @${e.problem.location.attribute}` : ''}`;
+
+/** The owner of a PKG-06 report: the resource it sits in, or the manifest. */
+function ownerOfProblem(pkg: cp.QtiPackage, e: CheckupProblem): cp.MetadataOwner {
+  const steps = e.problem.location.steps;
+  for (let n = steps.length; n >= 1; n -= 1) {
+    const el: XmlElement | undefined = validation.resolvePath(pkg.manifest, {
+      steps: steps.slice(0, n),
+    });
+    if (el?.name === 'resource') return { resource: el.attributes['identifier'] ?? '' };
+  }
+  return 'manifest';
+}
+
+function fixesOf(
+  pkg: cp.QtiPackage,
+  index: PackageIndex,
+  e: CheckupProblem,
+  kind: FileKind | undefined,
+): Fix[] {
+  const p = e.problem;
+  const variant = p.messageKey.split('.').pop() ?? '';
+  const rule = p.ruleId;
+  const doc = e.documentPath;
+  const missingFromDoc = (): Fix[] => {
+    // `href` is as written in the document; PKG-01 also gives the resolved `path`.
+    const target = str(p.params['path']) || cp.resolvePackagePath(doc, str(p.params['href']));
+    if (!target) return [];
+    return [
+      { id: 'addFile', path: target },
+      { id: 'useFile', path: target, document: doc },
+      { id: 'takeOut', path: target, document: doc },
+    ];
+  };
+  if (rule === 'PKG-01') {
+    if (variant === 'file-not-in-resource')
+      return [
+        { id: 'removeStray', path: str(p.params['path']) },
+        { id: 'keepStray', path: str(p.params['path']) },
+      ];
+    if (variant === 'referenced-file-missing') return missingFromDoc();
+    if (variant === 'file-missing') {
+      const path = cp.resolvePackagePath('', str(p.params['href']));
+      return path
+        ? [
+            { id: 'addFile', path },
+            { id: 'unlist', path },
+          ]
+        : [];
+    }
+    return [];
+  }
+  if ((rule === 'STIM-01' || rule === 'TEST-07' || rule === 'CAT-03') && variant === 'file-missing')
+    return missingFromDoc();
+  if (rule === 'PKG-03') return [{ id: 'finalize' }];
+  if (rule === 'PKG-06') return [{ id: 'languages', owner: ownerOfProblem(pkg, e) }];
+  const line = index.byPath.get(doc);
+  if (
+    line &&
+    (line.kind === 'item' || line.kind === 'test') &&
+    (kind === 'item' || kind === 'test')
+  )
+    return [{ id: 'openDoc', path: doc }];
+  return [];
+}
+
+/**
+ * Everything that is not right yet in the package, in plain words with its solutions. The
+ * validation layer finds the problems; nothing here decides what is a problem, except the one
+ * thing the layer cannot see: a foreign element in `file/metadata` that stays but cannot be checked.
+ */
+export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex): AttentionList {
+  const checkup = groupPackageProblems({ package: index.info });
+  const counts = new Map<string, number>();
+  const made = new Map<CheckupProblem, Attention>();
+  const make = (e: CheckupProblem, place: string, kind: FileKind | undefined): Attention => {
+    const base = problemKey(e);
+    const n = counts.get(base) ?? 0;
+    counts.set(base, n + 1);
+    const a: Attention = {
+      key: `${base}\u0001${String(n)}`,
+      severity: e.problem.severity,
+      rule: e.problem.ruleId,
+      text: editorT(e.problem.messageKey, { ...e.problem.params }),
+      place,
+      qn: qnOf(e),
+      fixes: fixesOf(pkg, index, e, kind),
+      path: e.file,
+    };
+    made.set(e, a);
+    return a;
+  };
+  const titleOf = (path: string, title?: string): string =>
+    title || index.byPath.get(path)?.title || baseName(path);
+
+  const groups: AttentionGroup[] = [];
+  if (checkup.package.length)
+    groups.push({
+      key: 'package',
+      scope: 'package',
+      kind: 'attention.kind.package',
+      name: '',
+      path: null,
+      entries: checkup.package.map((e) => make(e, '', 'manifest')),
+    });
+  for (const t of checkup.tests) {
+    const name = titleOf(t.documentPath, t.title);
+    const entries: Attention[] = [];
+    for (const place of t.places)
+      for (const e of place.problems)
+        entries.push(make(e, `${place.kind} ${place.identifier}`.trim(), 'test'));
+    groups.push({
+      key: `test:${t.documentPath}`,
+      scope: 'test',
+      kind: t.kind === 'section' ? 'attention.kind.section' : 'attention.kind.test',
+      name,
+      path: t.documentPath,
+      entries,
+    });
+  }
+  for (const q of checkup.questions)
+    groups.push({
+      key: `question:${q.documentPath}`,
+      scope: 'question',
+      kind: 'attention.kind.question',
+      name: titleOf(q.documentPath, q.title),
+      path: q.documentPath,
+      entries: q.problems.map((e) => make(e, '', 'item')),
+    });
+  for (const f of checkup.files)
+    groups.push({
+      key: `file:${f.path}`,
+      scope: 'file',
+      kind: KIND_OF_FILE[f.kind],
+      name:
+        f.kind === 'item' || f.kind === 'stimulus' || f.kind === 'test'
+          ? titleOf(f.path)
+          : baseName(f.path),
+      path: f.path,
+      entries: f.problems.map((e) => make(e, '', f.kind)),
+    });
+
+  // A foreign element in `file/metadata`: kept, never thrown away silently, and it makes the manifest
+  // invalid because the schema of that element is not available (ADR 0051, herstellen 4).
+  const foreign = cp.findForeignFileMetadata(pkg.manifest.root);
+  for (const f of foreign) {
+    const a: Attention = {
+      key: `FILE-METADATA\u0000${f.resource}\u0000${f.path}\u0000${f.element}`,
+      severity: 'error',
+      rule: 'FILE-METADATA',
+      text: editorT('packageList.attention.foreign', {
+        file: baseName(f.path),
+        element: f.element,
+      }),
+      place: '',
+      qn: 'imscp:file/imscp:metadata',
+      fixes: [{ id: 'removeForeign', resource: f.resource, file: f.path, element: f.element }],
+      path: f.path,
+    };
+    const hit = groups.find((g) => g.key === `file:${f.path}`);
+    if (hit) (hit.entries as Attention[]).push(a);
+    else
+      groups.push({
+        key: `file:${f.path}`,
+        scope: 'file',
+        kind: KIND_OF_FILE[index.byPath.get(f.path)?.kind === 'item' ? 'item' : 'other'],
+        name: baseName(f.path),
+        path: f.path,
+        entries: [a],
+      });
+  }
+
+  const ordered = orderCheckup(checkup).flatMap((e) => {
+    const a = made.get(e);
+    return a ? [a] : [];
+  });
+  const rank = { error: 0, warning: 1, note: 2 } as const;
+  const flat = [
+    ...ordered,
+    ...groups.flatMap((g) => g.entries).filter((a) => a.rule === 'FILE-METADATA'),
+  ].sort((a, b) => rank[a.severity] - rank[b.severity]);
+  // `sort` is stable: the order of the Checkup stays within a severity.
+  const count = (s: AttentionSeverity): number => flat.filter((a) => a.severity === s).length;
+  return {
+    groups,
+    flat,
+    errors: count('error'),
+    warnings: count('warning'),
+    notes: count('note'),
+    blocksExport: checkup.blocksExport || foreign.length > 0,
+  };
+}
+
+export type { LineKind };

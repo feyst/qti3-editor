@@ -30,6 +30,8 @@ import { TRY_ENGINE_TEXTS, TRY_VIEW_TEXTS } from './preview/texts';
 import { SCORING_VIEW_TEXTS } from './scoring/texts';
 import { TEST_VIEW_TEXTS } from './test/texts'; // ---- 8 test ----
 import { SHARED_SHEET_TEXTS } from './shared/texts'; // ---- 9 shared ----
+import { PACKAGE_LIST_TEXTS } from './package/texts'; // ---- 10 package ----
+import { LABEL_TEXTS } from './package/label/texts'; // ---- 10 label ----
 import { CATALOG_VIEW_TEXTS } from './a11y/catalogTexts';
 import { CHECK_APP_TEXTS } from './a11y/texts';
 import { SPEECH_APP_TEXTS } from './a11y/speechTexts'; // ---- a11y speech ----
@@ -62,6 +64,8 @@ export const APP_TEXTS = {
   ...MARGIN_FIX_TEXTS,
   ...TEST_VIEW_TEXTS, // ---- 8 test ----
   ...SHARED_SHEET_TEXTS, // ---- 9 shared ----
+  ...PACKAGE_LIST_TEXTS, // ---- 10 package ----
+  ...LABEL_TEXTS, // ---- 10 label ----
   ...CATALOG_VIEW_TEXTS,
   // ---- 3c pci ----
   ...PCI_PROPS_TEXTS,

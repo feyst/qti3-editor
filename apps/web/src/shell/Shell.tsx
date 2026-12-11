@@ -47,6 +47,9 @@ import { OtherViews } from './OtherViews';
 import { ScoringView } from './scoring/ScoringView';
 import { TestView } from './test/TestView'; // ---- 8 test ----
 import { SharedSheet } from './shared/SharedSheet'; // ---- 9 shared ----
+import { PackageList } from './package/PackageList'; // ---- 10 package ----
+import { usePackageStore } from './package/state'; // ---- 10 package ----
+import { pk } from './package/texts'; // ---- 10 package ----
 import { PackagePanel } from './PackagePanel';
 import { PageView } from './PageView';
 import { CitolabPreview } from './CitolabPreview';
@@ -275,7 +278,11 @@ export function Shell() {
   }, [state.theme]);
 
   // ---- window title and close guard (the platform writes the recovery copy itself) ----
-  const activeTitle = doc ? doc.attrs.title || t('doc.untitledItem') : t('app.name');
+  // ---- 10 package ---- a CP 3.0.0 package says so in the title bar
+  const compatibility = usePackageStore((s) => s.list.arrival?.compatibility === true);
+  const activeTitle =
+    (doc ? doc.attrs.title || t('doc.untitledItem') : t('app.name')) +
+    (compatibility && state.pkg !== null ? ` ${pk('compat')}` : '');
   const anyUnsaved = state.docs.some((d) => d.changes > 0);
   useEffect(() => {
     void platform.lifecycle.setTitle(activeTitle, { modified: anyUnsaved });
@@ -829,6 +836,8 @@ function DocumentBody({ doc }: { doc: Doc }) {
       return <TestView doc={doc} />;
     case 'shared': // ---- 9 shared ----
       return <SharedSheet />;
+    case 'package': // ---- 10 package ----
+      return <PackageList />;
     default:
       return <OtherViews doc={doc} />;
   }

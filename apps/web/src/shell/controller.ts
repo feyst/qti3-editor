@@ -36,6 +36,13 @@ import {
   tryReadTest,
   TEST_FILE,
 } from './test/testDocs';
+// ---- 10 package ----
+import { packageNeedsLook } from './package/autoOpen';
+import { resetPackageList, stepPackage } from './package/history';
+import { PACKAGE_TAB_ID, usePackageStore } from './package/state';
+import { buildArrivalReport } from './package/report';
+import { stepPackageProblem } from './package/stepProblem';
+import { pk as packageT } from './package/texts';
 // ---- 9 shared ----
 import { SHARED_SHEET_ID, resetSheet, stepSheet } from './shared/sheetDocs';
 import { st as sharedT } from './shared/texts';
@@ -74,7 +81,9 @@ export const downloadName = (name: string, date: Date) =>
   `${name} ${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}${pad(date.getMinutes())}.zip`;
 
 /** Items of an opened package, from the paths of its files (until qti-model parses the manifest). */
-export function summarisePackage(opened: OpenedPackage): PackageItemSummary[] {
+export function summarisePackage(
+  opened: Pick<OpenedPackage, 'data'> & Partial<OpenedPackage>,
+): PackageItemSummary[] {
   const items: PackageItemSummary[] = [];
   for (const file of opened.data.files) {
     const match = /^(?:items\/)?(?:(.*)\/)?([^/]+)\.xml$/.exec(file.path);
@@ -148,6 +157,14 @@ export function createController(deps: ControllerDeps) {
         cell?.focus();
         if (cell && document.activeElement === cell) return true;
       }
+      // ---- 10 package ---- the line with the focus, else the page itself
+      if (current?.view === 'package') {
+        const row =
+          docPanel()?.querySelector<HTMLElement>('[data-package-list] [data-line][tabindex="0"]') ??
+          docPanel()?.querySelector<HTMLElement>('#qe-pkg-h');
+        row?.focus();
+        if (row && document.activeElement === row) return true;
+      }
       // ---- 8 test ---- the selected row of the outline
       if (current?.view === 'test') {
         const row = docPanel()?.querySelector<HTMLElement>('[data-test-row][tabindex="0"]');
@@ -203,6 +220,17 @@ export function createController(deps: ControllerDeps) {
         () =>
           docPanel()?.querySelector<HTMLElement>('[data-sheet-grid] td[tabindex="0"]') ??
           docPanel()?.querySelector<HTMLElement>('[data-shared-sheet]') ??
+          null,
+        fallback,
+      );
+    } else if (view === 'package') {
+      // ---- 10 package ----
+      focusSoon(
+        () =>
+          docPanel()?.querySelector<HTMLElement>('[data-package-list] [data-line][tabindex="0"]') ??
+          docPanel()?.querySelector<HTMLElement>(
+            '[data-package-list] button, [data-package-list] [tabindex]',
+          ) ??
           null,
         fallback,
       );
@@ -287,7 +315,13 @@ export function createController(deps: ControllerDeps) {
     }
     const current = doc();
     // ---- 8 test, 9 shared ---- no page
-    if (!current || current.view === 'test' || current.view === 'shared') return null;
+    if (
+      !current ||
+      current.view === 'test' ||
+      current.view === 'shared' ||
+      current.view === 'package'
+    )
+      return null; // ---- 10 package ----
     if (current.view !== 'page') {
       state().update(current.id, (d) => {
         d.view = 'page';
@@ -314,6 +348,11 @@ export function createController(deps: ControllerDeps) {
     // ---- 9 shared ---- the package sheet has its own history
     if (current?.view === 'shared') {
       if (stepSheet(direction, setPackageFiles, announce)) focusView('shared', current.id);
+      return;
+    }
+    // ---- 10 package ---- the packing list has its own history
+    if (current?.view === 'package') {
+      if (stepPackage(direction, setPackageFiles, announce)) focusView('package', current.id);
       return;
     }
     // ---- 8 test ---- the outline has its own history
@@ -531,6 +570,9 @@ export function createController(deps: ControllerDeps) {
   function showPackage(opened: OpenedPackage): void {
     pkgStorage = opened.document;
     pkgData = opened.data;
+    // ---- 10 package ---- what arrived is reported once, and stays on the packing list
+    const arrival = buildArrivalReport(opened.data.files, opened.document.name);
+    usePackageStore.getState().reset(arrival);
     knownModules = scanModules(opened.data); // ---- 3c pci ----
     refreshPackageContext();
     state().setPackage({
@@ -538,10 +580,13 @@ export function createController(deps: ControllerDeps) {
       where: opened.document.location ?? '',
       items: summarisePackage(opened),
     });
-    focusSoon(
-      () => document.querySelector<HTMLElement>('[data-region="package"] [role="treeitem"]'),
-      focusDocument,
-    );
+    if (packageNeedsLook(opened.data.files, arrival))
+      openPackageList(); // ---- 10 package ----
+    else
+      focusSoon(
+        () => document.querySelector<HTMLElement>('[data-region="package"] [role="treeitem"]'),
+        focusDocument,
+      );
   }
 
   // ---- 9 shared ---- the package sheet (ADR 0050)
@@ -562,6 +607,29 @@ export function createController(deps: ControllerDeps) {
     pkgData = createPackageData([...kept, ...written]);
     refreshPackageContext();
     state().update(docId, () => undefined, changeKey);
+    refreshPackageSummary(); // ---- 10 package ----
+  }
+  /** ---- 10 package ---- The tree of the package panel follows a rename, a move or a new file. */
+  function refreshPackageSummary(): void {
+    const summary = state().pkg;
+    if (summary && pkgData)
+      state().setPackage({ ...summary, items: summarisePackage({ data: pkgData }) });
+  }
+  /** ---- 10 package ---- View › Packing list (Ctrl+Shift+P): one tab for the open package. */
+  function openPackageList(): void {
+    if (!pkgData) {
+      announce(packageT('noPackage'));
+      return;
+    }
+    if (state().docs.some((d) => d.id === PACKAGE_TAB_ID)) state().activate(PACKAGE_TAB_ID);
+    else {
+      state().newItem({ id: PACKAGE_TAB_ID, title: packageT('tabTitle') });
+      state().update(PACKAGE_TAB_ID, (d) => {
+        d.view = 'package';
+      });
+      if (pkgStorage) attach(PACKAGE_TAB_ID, pkgStorage);
+    }
+    focusView('package', PACKAGE_TAB_ID);
   }
   /** View › *Package sheet* (Ctrl+Shift+K): one tab for the open package. */
   function openSharedSheet(): void {
@@ -830,6 +898,7 @@ export function createController(deps: ControllerDeps) {
     useScoringStore.getState().forget(docId); // ---- 4 scoring ----
     useTestStore.getState().forget(docId); // ---- 8 test ----
     if (docId === SHARED_SHEET_ID) resetSheet(); // ---- 9 shared ----
+    if (docId === PACKAGE_TAB_ID) resetPackageList(); // ---- 10 package ----
     state().closeDoc(docId);
     // Items of a package share its storage document, which stays open with the package.
     if (storage && storage !== pkgStorage)
@@ -942,6 +1011,11 @@ export function createController(deps: ControllerDeps) {
 
   function stepProblem(direction: 1 | -1): void {
     const current = doc();
+    // ---- 10 package ---- the reports of "Not right yet" on the packing list
+    if (current?.view === 'package') {
+      stepPackageProblem(direction, announce);
+      return;
+    }
     const list = problemsOf(current);
     if (!current || list.length === 0) return;
     state().setPanel('problems', true);
@@ -1014,6 +1088,7 @@ export function createController(deps: ControllerDeps) {
     packageData, // ---- 9 shared ----
     setPackageFiles, // ---- 9 shared ----
     openSharedSheet, // ---- 9 shared ----
+    openPackageList, // ---- 10 package ----
     insertChoice,
     page,
     runPage,

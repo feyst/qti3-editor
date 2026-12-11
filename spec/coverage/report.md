@@ -9,7 +9,7 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 95.0% (7164/7542)**, **tests 100.0% (7705/7705)**.
+Elements and attributes together: **UI 95.6% (7213/7542)**, **tests 100.0% (7705/7705)**.
 
 ## Elements and attributes
 
@@ -24,7 +24,7 @@ Elements and attributes together: **UI 95.0% (7164/7542)**, **tests 100.0% (7705
 | Toets (test, test part, sections, outcome processing) | 92.6% (25/27) | 100.0% (27/27) | 89.7% (104/116) | 100.0% (119/119) |
 | Stimulus | 33.3% (1/3) | 100.0% (3/3) | 86.6% (58/67) | 100.0% (67/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 71.4% (30/42) | 100.0% (42/42) | 85.7% (18/21) | 100.0% (21/21) |
-| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 23.9% (21/88) | 100.0% (117/117) | 8.6% (7/81) | 100.0% (81/81) |
+| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 73.9% (65/88) | 100.0% (117/117) | 14.8% (12/81) | 100.0% (81/81) |
 
 ## Attributes without shared coverage (own coverage only)
 
@@ -39,7 +39,7 @@ Elements and attributes together: **UI 95.0% (7164/7542)**, **tests 100.0% (7705
 | Toets (test, test part, sections, outcome processing) | 40.5% (47/116) | 57.1% (68/119) |
 | Stimulus | 4.5% (3/67) | 19.4% (13/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 85.7% (18/21) | 100.0% (21/21) |
-| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 8.6% (7/81) | 100.0% (81/81) |
+| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 14.8% (12/81) | 100.0% (81/81) |
 
 ## Constraints (Schematron) and vocabulary
 
@@ -88,4 +88,4 @@ exception covers, and listed here. Tests stay required unless the scope says oth
 
 ## Status (all rows)
 
-getest: 7804, ontwerp: 274, gebouwd: 88
+getest: 7812, ontwerp: 266, gebouwd: 88
