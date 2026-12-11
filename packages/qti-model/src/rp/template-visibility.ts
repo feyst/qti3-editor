@@ -17,6 +17,12 @@ import type { Value } from './value';
  * type holds nothing. Template content differs from feedback in one way: it does not depend on
  * attempts or on `show-feedback`, only on the values of the template variables.
  *
+ * The same rule governs the choices, gaps and hotspots that carry `template-identifier` and
+ * `show-hide` (info§5.65.2 hot text, §5.58.2 gap text, §5.55.2 gap, §5.73.3 inline choice,
+ * §5.131.3 associable choice, §5.7.2 associable hotspot, and the other choices): "When a choice is
+ * hidden it is not selectable and its content is not visible to the candidate"; `show` hides by
+ * default and shows on a match, `hide` the other way round (§5.65.3).
+ *
  * Nesting: a block inside a hidden one is not shown, whatever its own variable says (`shown`);
  * `visible` is the element's own decision.
  */
@@ -26,7 +32,8 @@ export type TemplateVisibilityReason =
 export interface TemplateVisibilityEntry {
   /** Path in the form of the validation layer (`/qti-assessment-item[1]/...`). */
   readonly path: string;
-  readonly element: 'qti-template-block' | 'qti-template-inline';
+  /** `qti-template-block`, `qti-template-inline`, or a choice, gap or hotspot (info§5.65.2 and kin). */
+  readonly element: string;
   readonly templateIdentifier: string;
   readonly identifier: string;
   readonly showHide: 'show' | 'hide';
@@ -37,7 +44,11 @@ export interface TemplateVisibilityEntry {
   readonly reason: TemplateVisibilityReason;
 }
 
-const NAMES = ['qti-template-block', 'qti-template-inline'] as const;
+/**
+ * Elements with `template-identifier` that are not content to show or hide: the template default
+ * of an item reference is a rule, not visible content (info§5.152).
+ */
+const NOT_CONTENT = new Set(['qti-template-default']);
 
 function holds(value: Value | undefined, identifier: string): 'holds' | 'null' | 'not-in-value' {
   if (value === undefined || value === null || value.cardinality === 'record') return 'null';
@@ -63,7 +74,11 @@ export function templateVisibility(
     for (const c of e.children) {
       if (c.kind !== 'element') continue;
       let shown = parentShown;
-      if (c.ns === QTI_ASI_NAMESPACE && (NAMES as readonly string[]).includes(c.name)) {
+      if (
+        c.ns === QTI_ASI_NAMESPACE &&
+        c.attributes['template-identifier'] !== undefined &&
+        !NOT_CONTENT.has(c.name)
+      ) {
         const templateIdentifier = c.attributes['template-identifier'] ?? '';
         const identifier = c.attributes['identifier'] ?? '';
         const showHide = c.attributes['show-hide'] === 'hide' ? 'hide' : 'show';
@@ -83,7 +98,7 @@ export function templateVisibility(
         const steps = paths.get(c);
         out.push({
           path: steps ? pathToString({ steps }) : `/${c.name}[1]`,
-          element: c.name as TemplateVisibilityEntry['element'],
+          element: c.name,
           templateIdentifier,
           identifier,
           showHide,

@@ -79,6 +79,36 @@ describe('template block and template inline visibility (info§5.145, §5.155)',
     ]);
   });
 
+  it('[info§5.65.2#DataCharacteristic_HotText.Attr_template-identifier | info§5.65.3#DataCharacteristic_HotText.Attr_show-hide | info§5.58.2#DataCharacteristic_GapText.Attr_template-identifier | info§5.58.3#DataCharacteristic_GapText.Attr_show-hide | info§5.55.2#DataCharacteristic_Gap.Attr_template-identifier | info§5.55.3#DataCharacteristic_Gap.Attr_show-hide | info§5.73.3#DataCharacteristic_InlineChoice.Attr_template-identifier | info§5.73.4#DataCharacteristic_InlineChoice.Attr_show-hide | info§5.131.3#DataCharacteristic_SimpleAssociableChoice.Attr_template-identifier | info§5.131.4#DataCharacteristic_SimpleAssociableChoice.Attr_show-hide | info§5.7.2#DataCharacteristic_AssociableHotspot.Attr_template-identifier | info§5.7.3#DataCharacteristic_AssociableHotspot.Attr_show-hide] choices and gaps: show is hidden by default and shown when the variable holds the identifier; hide is the other way round', () => {
+    const body = `
+      <qti-hottext-interaction response-identifier="R1"><p><qti-hottext identifier="h1" template-identifier="T" show-hide="show">a</qti-hottext><qti-hottext identifier="h2" template-identifier="T" show-hide="hide">b</qti-hottext></p></qti-hottext-interaction>
+      <qti-gap-match-interaction response-identifier="R2"><qti-gap-text identifier="g1" match-max="1" template-identifier="T" show-hide="show">x</qti-gap-text><p><qti-gap identifier="G1" template-identifier="T" show-hide="hide"/></p></qti-gap-match-interaction>
+      <p><qti-inline-choice-interaction response-identifier="R3"><qti-inline-choice identifier="i1" template-identifier="T" show-hide="show">i</qti-inline-choice></qti-inline-choice-interaction></p>
+      <qti-associate-interaction response-identifier="R4" max-associations="1"><qti-simple-associable-choice identifier="s1" match-max="1" template-identifier="T" show-hide="show">s</qti-simple-associable-choice></qti-associate-interaction>
+      <qti-graphic-associate-interaction response-identifier="R5"><qti-associable-hotspot identifier="a1" shape="circle" coords="1,1,1" match-max="1" template-identifier="T" show-hide="show"/></qti-graphic-associate-interaction>`;
+    const entries = (v: rp.Value): [string, boolean][] =>
+      rp.templateVisibility(item(body), { T: v }).map((e) => [e.identifier, e.visible]);
+    expect(entries(ids('h1', 'h2', 'g1', 'G1', 'i1', 's1', 'a1'))).toEqual([
+      ['h1', true],
+      ['h2', false],
+      ['g1', true],
+      ['G1', false],
+      ['i1', true],
+      ['s1', true],
+      ['a1', true],
+    ]);
+    // Nothing matches: "show" choices are hidden, "hide" choices are shown.
+    expect(entries(id('none'))).toEqual([
+      ['h1', false],
+      ['h2', true],
+      ['g1', false],
+      ['G1', true],
+      ['i1', false],
+      ['s1', false],
+      ['a1', false],
+    ]);
+  });
+
   it('[info§5.145#Data_TemplateBlock | info§5.155#Data_TemplateInline] the BPIG example "Mick\'s Travels": the drawn means of transport decides which inline text is shown', () => {
     const xml = readFileSync(
       join(repoRoot, 'spec/examples/qti-examples/QTI3_BPIG_Examples/items/template_image.xml'),

@@ -12,7 +12,7 @@ const kinds = (xml: ReturnType<typeof item>, r: Record<string, rp.Value>): strin
   rp.checkResponses(xml, r).map((v) => v.kind);
 
 describe('checkResponses (impl§4.4.2.7 validate-responses; constraints from the interaction attributes in info)', () => {
-  it('[info§5.30 min-choices, max-choices] counts the selected choices; max-choices 0 is no limit', () => {
+  it('[info§5.30#Data_ChoiceInteraction | info§5.30.5#DataCharacteristic_ChoiceInteraction.Attr_data-min-selections-message] min-choices and max-choices: counts the selected choices; max-choices 0 is no limit', () => {
     const x = item(
       `<qti-choice-interaction response-identifier="R" min-choices="1" max-choices="2" data-min-selections-message="Pick one!"><qti-simple-choice identifier="A">a</qti-simple-choice></qti-choice-interaction>`,
     );
@@ -33,7 +33,7 @@ describe('checkResponses (impl§4.4.2.7 validate-responses; constraints from the
     expect(kinds(x, { R: rp.container('ordered', 'identifier', ['B', 'A']) })).toEqual([]);
   });
 
-  it('[info§5.8 min/max-associations, match-min, match-max] associations and per-choice use', () => {
+  it('[info§5.8.3#DataCharacteristic_AssociateInteraction.Attr_min-associations] min/max-associations, match-min, match-max: associations and per-choice use', () => {
     const x = item(
       `<qti-associate-interaction response-identifier="R" max-associations="2" min-associations="1">
         <qti-simple-associable-choice identifier="A" match-max="1" match-min="1">a</qti-simple-associable-choice>
@@ -67,7 +67,7 @@ describe('checkResponses (impl§4.4.2.7 validate-responses; constraints from the
     expect(kinds(x, { R: rp.single('identifier', 'A') })).toEqual([]);
   });
 
-  it('[info§5.48 min-strings, max-strings, pattern-mask] strings, empty ones do not count', () => {
+  it('[info§5.48.10#DataCharacteristic_ExtendedTextInteraction.Attr_data-patternmask-message] min-strings, max-strings, pattern-mask: strings, empty ones do not count', () => {
     const x = item(
       `<qti-extended-text-interaction response-identifier="R" min-strings="2" max-strings="2" pattern-mask="[a-z]+" data-patternmask-message="Letters only"/>`,
     );
