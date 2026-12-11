@@ -55,6 +55,10 @@ function Attempt({ item, nullScore }: { item: HappenedEntry; nullScore: string }
   const ids = Array.from(
     new Set([...Object.keys(entry.outcomes), ...Object.keys(player.outcomes)]),
   ).filter((id) => id !== 'completionStatus');
+  // An empty score against a score of the player is one note, not two (ADR 0052, supplement B).
+  const emptyDiffers = item.differs && player.ok && entry.score === null;
+  const playerScore = lexical(player.outcomes['SCORE']);
+  const zeroForNothing = answers.length === 0 && playerScore !== '' && Number(playerScore) === 0;
   return (
     <li className="qe-margin-note" data-attempt={entry.attempt} tabIndex={-1}>
       <h3>{pt('happened.attempt', { n: entry.attempt })}</h3>
@@ -66,8 +70,17 @@ function Attempt({ item, nullScore }: { item: HappenedEntry; nullScore: string }
               list: answers.map(([id, v]) => `${id} = ${v.join(' ')}`).join(', '),
             })}
       </p>
-      <p data-attempt-score={entry.score === null ? 'null' : String(entry.score)}>
-        {entry.score === null ? nullScore : pt('happened.score', { score: entry.score })}
+      <p
+        data-attempt-score={entry.score === null ? 'null' : String(entry.score)}
+        {...(emptyDiffers ? { 'data-players-differ': 'empty-score' } : {})}
+      >
+        {emptyDiffers
+          ? pt(zeroForNothing ? 'happened.emptyScoreZero' : 'happened.emptyScoreOther', {
+              player: or(playerScore),
+            })
+          : entry.score === null
+            ? nullScore
+            : pt('happened.score', { score: entry.score })}
       </p>
       {entry.feedback.length > 0 ? (
         <ul className="qe-margin-feedback">
@@ -87,7 +100,7 @@ function Attempt({ item, nullScore }: { item: HappenedEntry; nullScore: string }
           ))}
         </ul>
       ) : null}
-      {item.differs ? (
+      {item.differs && !emptyDiffers ? (
         <p data-players-differ>
           {player.ok
             ? pt('happened.differ', {

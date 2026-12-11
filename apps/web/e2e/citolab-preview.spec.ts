@@ -160,6 +160,23 @@ const FEEDBACK = `<?xml version="1.0" encoding="UTF-8"?>
 </qti-assessment-item>
 `;
 
+/** Scored with a mapping, without the template: no answer gives no score here (ADR 0018). */
+const MAPPED = OUTSIDE.replace(/<qti-context-declaration[\s\S]*?<\/qti-context-declaration>\s*/, '')
+  .replace(
+    '<qti-correct-response><qti-value>B</qti-value></qti-correct-response>',
+    '<qti-mapping default-value="0"><qti-map-entry map-key="B" mapped-value="1"/></qti-mapping>',
+  )
+  .replace(
+    /<qti-response-processing>[\s\S]*<\/qti-response-processing>/,
+    '<qti-response-processing><qti-set-outcome-value identifier="SCORE"><qti-map-response identifier="RESPONSE"/></qti-set-outcome-value></qti-response-processing>',
+  );
+
+/** A second block that hides when FEEDBACK is "right": with the values of the start it shows. */
+const HIDES = FEEDBACK.replace(
+  '</qti-item-body>',
+  '<qti-feedback-block outcome-identifier="FEEDBACK" identifier="right" show-hide="hide"><qti-content-body><p>Not solved yet.</p></qti-content-body></qti-feedback-block></qti-item-body>',
+);
+
 const margin = (page: Page) => page.getByRole('complementary', { name: 'What happened' });
 const attempt = (page: Page, n: number) => margin(page).locator(`[data-attempt="${String(n)}"]`);
 const sitting = (page: Page) => page.locator('[data-sitting-props]');
@@ -379,6 +396,54 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await expect(page.locator('.qe-player-host')).toHaveAttribute('data-feedback', 'off');
     await expect(block).toBeHidden();
     await expect(page.locator('.qe-player-host qti-modal-feedback')).toBeHidden();
+  });
+
+  test('feedback off after the last attempt: what shows with the values of the start stays', async ({
+    page,
+  }) => {
+    await fileInPlayer(page, HIDES);
+    await press(page, 'Control+F2');
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    await sitting(page).getByLabel('Show feedback after the last attempt').uncheck();
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    await choice(page, 'Chlorophyll').click();
+    await check(page).click();
+    await expect(page.locator('[data-sitting-left]')).toContainText('The sitting is over');
+    // FEEDBACK is "right" now, but feedback is off: the values of the start decide (ADR 0033, 2).
+    const blocks = page.locator('.qe-player-host qti-feedback-block');
+    await expect(blocks.filter({ hasText: 'Not solved yet.' })).toBeVisible();
+    await expect(blocks.filter({ hasText: 'Look at the colour again.' })).toBeHidden();
+    await expect(page.locator('.qe-player-host qti-modal-feedback')).toBeHidden();
+    await expect(
+      attempt(page, 1).locator('[data-attempt-feedback="shown"]', { hasText: 'right' }),
+    ).toHaveCount(1);
+  });
+
+  test('an empty score against 0 of the player is one line in the margin', async ({ page }) => {
+    await fileInPlayer(page, MAPPED);
+    await press(page, 'Control+F2');
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    const logged = Number(await page.locator('[data-player-log]').getAttribute('data-player-log'));
+    // Nothing answered: the mapping gives no value here, this player gives 0.
+    await check(page).click();
+    const score = attempt(page, 1).locator('[data-attempt-score]');
+    await expect(score).toHaveAttribute('data-attempt-score', 'null');
+    await expect(score).toHaveText(
+      'With no answer the score is empty here; other players may give 0.',
+    );
+    await expect(attempt(page, 1).locator('[data-players-differ]')).toHaveCount(1);
+    await expect(attempt(page, 1)).not.toContainText('NULL');
+    await expect(page.locator('[data-player-log]')).toHaveAttribute(
+      'data-player-log',
+      String(logged + 1),
+    );
+    // With an answer both give the mapped value, and nothing differs.
+    await page.getByRole('button', { name: 'Start again' }).click();
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    await choice(page, 'Chlorophyll').click();
+    await check(page).click();
+    await expect(attempt(page, 1)).toContainText('Score: 1.');
+    await expect(attempt(page, 1).locator('[data-players-differ]')).toHaveCount(0);
   });
 
   test('desktop: F5 goes to Try it and back, Shift+F5 starts again', async ({ page }) => {

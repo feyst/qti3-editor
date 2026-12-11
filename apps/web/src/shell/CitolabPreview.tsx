@@ -67,6 +67,8 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
   const [closed, setClosed] = useState(false);
   const [left, setLeft] = useState<number | null>(null);
   const [noFeedback, setNoFeedback] = useState(false);
+  // The responses that had an answer at some hand-in of this sitting.
+  const answered = useRef(new Set<string>());
   const [startError, setStartError] = useState<string | null>(null);
   const [adjustments, setAdjustments] = useState<readonly PreviewAdjustment[]>([]);
   const [logged, setLogged] = useState(playerDifferences().length);
@@ -100,6 +102,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
     setClosed(started.closed);
     setLeft(started.attemptsLeft);
     setNoFeedback(false);
+    answered.current = new Set();
     setStartError(started.error);
     mountPreviewItem(el, xml, { contextValues: playerContext(item, current) }).then(
       (handle) => {
@@ -129,7 +132,14 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
     const handle = player.current;
     const current = sitting.current;
     if (!handle || !current || !item || current.closed) return;
-    const given = handle.responses();
+    // An interaction the candidate never answered is left out: the engine then keeps the default
+    // of the declaration ("at the start of the first attempt", info§2.2.2.2). The player reports
+    // no value for it either way, so "answered once, then emptied" is what makes it NULL.
+    const all = handle.responses();
+    for (const [id, value] of Object.entries(all)) if (value.length > 0) answered.current.add(id);
+    const given = Object.fromEntries(
+      Object.entries(all).filter(([id]) => answered.current.has(id)),
+    );
     const refused = current.invalid(given);
     setInvalid(refused);
     if (refused.length > 0) return;
@@ -148,12 +158,16 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
         responses: given,
         kind: result.ok ? 'score' : 'failed',
         player: result.outcomes['SCORE'] === undefined ? null : lexical(result.outcomes['SCORE']),
-        engine: entry.score ?? 0,
+        // NULL stays NULL in the log: that is the difference to see (spec-brief step 11, §6.4).
+        engine: entry.score,
         ...(result.error === undefined ? {} : { error: result.error }),
       });
       setLogged(playerDifferences().length);
     }
     const off = feedbackOff(entry);
+    // Feedback is off after the last attempt: each element is shown as the model says (integrated
+    // feedback follows the default values, ADR 0033 point 2), not all of it hidden.
+    if (off) handle.showFeedback(entry.feedback.map((f) => f.visible));
     // An adaptive item ends when it is completed, so there a difference in that does count.
     const doneDiffers =
       current.adaptive &&

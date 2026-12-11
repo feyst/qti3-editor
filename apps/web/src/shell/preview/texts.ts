@@ -69,6 +69,10 @@ export const TRY_VIEW_TEXTS = {
   'tryView.happened.playerHides': 'This player does not show it; players can differ.',
   'tryView.happened.differ':
     'Players can differ: this player gives the score {{player}}, the editor {{engine}}.',
+  'tryView.happened.emptyScoreZero':
+    'With no answer the score is empty here; other players may give 0.',
+  'tryView.happened.emptyScoreOther':
+    'The score is empty here; this player gives {{player}}. Players can differ.',
   'tryView.happened.playerFailed': 'The player stopped: {{error}}. The score of the editor stands.',
   'tryView.happened.differDone':
     'Players can differ: this player calls the question {{player}}, the editor {{engine}}. That decides whether the sitting goes on.',

@@ -14,8 +14,8 @@ export interface PlayerDifference {
   kind: 'score' | 'failed';
   /** SCORE as the player reports it (lexical), null when it has none. */
   player: string | null;
-  /** SCORE of the editor's engine. */
-  engine: number;
+  /** SCORE of the editor's engine; null when it has no value (that is the difference to see). */
+  engine: number | null;
   /** What the player threw, for `failed`. */
   error?: string;
 }

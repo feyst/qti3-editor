@@ -1950,12 +1950,6 @@ span.qe-flagged.qe-flag-error {
   gap: var(--qe-space-3);
   padding: var(--qe-space-3);
 }
-/* Feedback is off after the last attempt of this sitting (show-feedback). */
-.qe-player-host[data-feedback='off'] qti-feedback-block,
-.qe-player-host[data-feedback='off'] qti-feedback-inline,
-.qe-player-host[data-feedback='off'] qti-modal-feedback {
-  display: none;
-}
 .qe-margin {
   flex: 0 1 22rem;
   margin-top: var(--qe-space-6);

@@ -5,6 +5,7 @@ import {
   defaultScenario,
   feedbackOff,
   playerContext,
+  responseValues,
   startSitting,
   type Scenario,
 } from './sitting';
@@ -104,6 +105,11 @@ describe('a sitting of Try it runs on the item session of the model', () => {
     );
   });
 
+  it('leaves out a response that was not handed in, so its default stays (info§2.2.2.2)', () => {
+    expect(responseValues(item, {})).toEqual({});
+    expect(Object.keys(responseValues(item, { RESPONSE: [] }))).toEqual(['RESPONSE']);
+  });
+
   it('closes after max-attempts; 0 is as many as wanted', () => {
     const two = startSitting(item, scenario({ maxAttempts: 2 }));
     expect(two.attemptsLeft).toBe(2);
@@ -114,6 +120,26 @@ describe('a sitting of Try it runs on the item session of the model', () => {
     const any = startSitting(item, scenario({ maxAttempts: 0 }));
     for (let i = 0; i < 4; i += 1) expect(any.submit({ RESPONSE: ['C'] }).closed).toBe(false);
     expect(any.attemptsLeft).toBeNull();
+  });
+
+  it('a hint with count-attempt="false" does not use up an attempt (info§5.45.3)', () => {
+    const hint = parseItem(
+      ITEM.replace(
+        '<qti-outcome-declaration',
+        '<qti-response-declaration identifier="HINT" cardinality="single" base-type="boolean"/>\n  <qti-outcome-declaration',
+      ).replace(
+        '</qti-item-body>',
+        '<qti-end-attempt-interaction response-identifier="HINT" title="Hint" count-attempt="false"/></qti-item-body>',
+      ),
+    );
+    const two = startSitting(hint, scenario({ maxAttempts: 2 }));
+    const asked = two.submit({ HINT: ['true'] });
+    expect(asked.counted).toBe(false);
+    expect(two.attemptsLeft).toBe(2);
+    two.submit({ RESPONSE: ['C'] });
+    expect(two.attemptsLeft).toBe(1);
+    expect(two.submit({ RESPONSE: ['A', 'B'] }).closed).toBe(true);
+    expect(two.attemptsLeft).toBe(0);
   });
 
   it('refuses an answer that is not valid only with validate-responses, with the author’s message', () => {

@@ -60,6 +60,13 @@ export interface PreviewItem {
   invalid(): string[];
   /** Ends the attempt: the player runs its own response processing. */
   endAttempt(): PlayerResult;
+  /**
+   * Shows and hides each feedback element as the caller decides, in document order (blocks, inline
+   * and modal together). For the state the player does not know: after the last attempt with
+   * show-feedback off, integrated feedback follows the default values of the outcomes, so an
+   * element can stay visible (info§7.19.2, §7.19.3). A list of another length changes nothing.
+   */
+  showFeedback(shown: readonly boolean[]): void;
   /** Removes the item from the host. */
   dispose(): void;
 }
@@ -146,6 +153,15 @@ export async function mountPreviewItem(
 
   return {
     adjustments,
+    showFeedback(shown) {
+      const els = Array.from(
+        host.querySelectorAll<PlayerFeedbackElement>(Object.keys(FEEDBACK_KINDS).join(',')),
+      );
+      if (els.length !== shown.length) return;
+      els.forEach((el, i) => {
+        el.showStatus = shown[i] ? 'on' : 'off';
+      });
+    },
     responses() {
       const out: Record<string, string[]> = {};
       for (const v of variables()) {

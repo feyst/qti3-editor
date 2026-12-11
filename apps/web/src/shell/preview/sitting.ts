@@ -130,11 +130,13 @@ export function responseValues(
   const out: Record<string, rp.Value> = {};
   for (const decl of elementsOf(item.root, 'qti-response-declaration')) {
     const id = decl.attributes['identifier'];
-    if (id === undefined) continue;
+    const answer = id === undefined ? undefined : given[id];
+    // Not handed in: left out, so the engine keeps the default of the declaration (info§2.2.2.2).
+    if (id === undefined || answer === undefined) continue;
     out[id] = valueOf(
       decl.attributes['base-type'] ?? '',
       decl.attributes['cardinality'] ?? 'single',
-      given[id] ?? [],
+      answer,
     );
   }
   return out;
@@ -270,6 +272,8 @@ export function startSitting(item: ItemDocument, scenario: Scenario): Sitting {
     error = e instanceof Error ? e.message : String(e);
   }
   const firstOutcomes = session ? { ...session.outcomes } : {};
+  // The attempts that count for max-attempts: a hint with count-attempt="false" does not.
+  let counted = 0;
 
   return {
     adaptive,
@@ -283,7 +287,7 @@ export function startSitting(item: ItemDocument, scenario: Scenario): Sitting {
     },
     get attemptsLeft() {
       if (!session || adaptive || scenario.maxAttempts === 0) return null;
-      return Math.max(0, scenario.maxAttempts - session.numAttempts);
+      return Math.max(0, scenario.maxAttempts - counted);
     },
     get outcomes() {
       return session?.outcomes ?? {};
@@ -310,7 +314,7 @@ export function startSitting(item: ItemDocument, scenario: Scenario): Sitting {
               .itemFeedbackVisibility(item.root, {
                 outcomes: open.outcomes,
                 startOutcomes: firstOutcomes,
-                attempts: open.numAttempts,
+                attempts: counted,
                 maxAttempts: scenario.maxAttempts,
                 adaptive,
                 completionStatus: open.completionStatus,
@@ -333,6 +337,7 @@ export function startSitting(item: ItemDocument, scenario: Scenario): Sitting {
       if (!session) throw new Error(error ?? 'The sitting did not start.');
       events = [];
       const result = session.submit(responseValues(item, given));
+      if (result.counted) counted += 1;
       const outcomes: Record<string, string> = {};
       for (const [id, value] of Object.entries(result.outcomes)) outcomes[id] = lexical(value);
       return {
