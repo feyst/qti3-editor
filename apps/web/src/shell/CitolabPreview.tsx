@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ReadAloudButton } from './a11y/ReadAloud';
 import { useShell } from './context';
+import { withResolvedMedia } from './media';
 import { logPlayerDifference, playerDifferences } from './playerLog';
 import {
   contextValue,
@@ -71,7 +72,11 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
   const [logged, setLogged] = useState(playerDifferences().length);
 
   const item = useMemo(() => controller.page.currentItem(doc.id), [controller, doc.id]);
-  const xml = useMemo(() => (item ? serializeItem(item) : null), [item]);
+  // The player loads pictures itself: package files become the blob URLs of the page (user test #6).
+  const xml = useMemo(
+    () => (item ? withResolvedMedia(serializeItem(item), controller.resolveMedia) : null),
+    [item, controller],
+  );
   const { scenario, run, changed } = doc.preview;
   const scenarioKey = JSON.stringify(scenario);
   const adaptive = item?.root.attributes['adaptive'] === 'true';

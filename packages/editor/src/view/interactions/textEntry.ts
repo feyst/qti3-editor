@@ -227,10 +227,14 @@ function build(host: HTMLElement): HTMLElement {
   const hint = h('p', 'qe-ix-hint');
   const trying = h('div', 'qe-ix-try', { role: 'group' });
   const tryInput = h('input', 'qe-ix-try-input', { type: 'text', 'data-ix': 'try-input' });
+  // A visible label, not only an accessible name (user test #13, WCAG 3.3.2).
+  const tryLabel = h('label', 'qe-ix-try-label');
+  const tryText = h('span', 'qe-ix-try-text');
+  tryLabel.append(tryText, tryInput);
   const check = h('button', 'qe-ix-try-check', { type: 'button', 'data-ix': 'try-check' });
   const fill = h('button', 'qe-ix-try-fill', { type: 'button', 'data-ix': 'try-fill' });
   const status = h('p', 'qe-ix-try-status', { role: 'status' });
-  trying.append(tryInput, check, fill, status);
+  trying.append(tryLabel, check, fill, status);
   const more = h('button', 'qe-ix-more', { type: 'button', 'data-ix': 'more' });
   const done = h('button', 'qe-ix-done', { type: 'button', 'data-ix': 'done' });
   root.append(title, list, add, caseLabel, typeLabel, hint, trying, more, done);
@@ -349,6 +353,7 @@ function render(host: HTMLElement, ctx: RenderContext): void {
   const done = q('.qe-ix-done');
   const caseText = caseBox?.nextElementSibling;
   const typeText = typeSelect?.previousElementSibling;
+  const tryText = q('.qe-ix-try-text');
   if (
     !title ||
     !list ||
@@ -363,7 +368,8 @@ function render(host: HTMLElement, ctx: RenderContext): void {
     !more ||
     !done ||
     !caseText ||
-    !typeText
+    !typeText ||
+    !tryText
   )
     return;
   const s = entryState(ctx.state);
@@ -419,7 +425,7 @@ function render(host: HTMLElement, ctx: RenderContext): void {
         : '',
   );
   setAttr(trying, 'aria-label', t('editor.interaction.try.title'));
-  setAttr(tryInput, 'aria-label', t('editor.interaction.try.typeAnswer'));
+  setText(tryText, t('editor.interaction.try.typeAnswer'));
   setText(check, t('editor.interaction.try.check'));
   setText(fill, t('editor.interaction.try.fill'));
   setText(more, t('editor.interaction.text-entry.moreSettings'));

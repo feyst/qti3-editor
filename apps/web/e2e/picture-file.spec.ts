@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { expect, test, type Page } from './fixtures';
-import { newItem, openApp, press } from './helpers';
+import { newItem, openApp, press, runCommand } from './helpers';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const PNG = Buffer.from(
@@ -196,6 +196,48 @@ test.describe('a picture chosen as a file (user test #6)', () => {
     expect(item).toContain('src="images/plant-2.png"');
     const manifest = text(files, 'imsmanifest.xml');
     expect(manifest).toMatch(/<file href="items\/images\/plant-2.png"\s*\/>/);
+    expectXsdValid(item, 'item.xml');
+    expectXsdValid(manifest, 'imsmanifest.xml');
+  });
+
+  test('Insert › Picture… takes a file too: it goes into the package, the page shows it', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await newItem(page);
+    await runCommand(page, 'Picture', /^Picture/);
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByRole('button', { name: 'Choose file…' })).toBeVisible();
+    await page
+      .locator('[data-control-id="page.image.file"]')
+      .setInputFiles({ name: 'leaf.png', mimeType: 'image/png', buffer: PNG });
+    await expect(page.locator('[data-control-id="page.image.src"]')).toHaveValue('images/leaf.png');
+    await expect(dialog.getByRole('status')).toContainText(
+      'leaf.png goes into the package as images/leaf.png',
+    );
+    await page.locator('[data-control-id="page.image.alt"]').fill('A leaf');
+    await dialog.getByRole('button', { name: 'Insert' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('#qe-doc-panel [data-qe-object="image"] img')).toHaveAttribute(
+      'src',
+      /^blob:/,
+    );
+    // The Citolab preview loads the same file through the same resolver; the item keeps the path.
+    await press(page, 'Control+F2');
+    const inPlayer = page.locator('.qe-player-host img').first();
+    await expect(inPlayer).toHaveAttribute('src', /^blob:/);
+    await expect
+      .poll(() => inPlayer.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+      .toBeGreaterThan(0);
+    await press(page, 'Control+F2');
+
+    const files = await saveAs(page, '/Documents/leaf.zip');
+    expect([...files.keys()].sort()).toEqual(['images/leaf.png', 'imsmanifest.xml', 'qe-item.xml']);
+    expect([...(files.get('images/leaf.png') ?? [])]).toEqual([...PNG]);
+    const item = text(files, 'qe-item.xml');
+    expect(item).toMatch(/<img[^>]*src="images\/leaf.png"/);
+    const manifest = text(files, 'imsmanifest.xml');
+    expect(manifest).toMatch(/<file href="images\/leaf.png"\s*\/>/);
     expectXsdValid(item, 'item.xml');
     expectXsdValid(manifest, 'imsmanifest.xml');
   });

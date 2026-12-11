@@ -372,7 +372,8 @@
       "de": "Deutsch",
       "fr": "Français"
     },
-    "notBuilt": "This part of the editor is not built yet."
+    "notBuilt": "This part of the editor is not built yet.",
+    "inXml": "The XML view shows the whole item. Go back to the page to see the properties of what you select."
   },
   "problems": {
     "title": "Problems",
@@ -507,13 +508,16 @@
     "sampleName": "Biology exam"
   },
   "structure": {
+    "question": "Question {{n}}",
+    "feedbackBlock": "Feedback block",
+    "feedbackInline": "Feedback in the text",
     "node": {
       "item": "Item",
       "variables": "Variables",
       "itemText": "Item text",
       "responseProcessing": "Response processing",
       "templateProcessing": "Template processing",
-      "feedback": "Feedback after answering",
+      "feedback": "Feedback in a window after answering",
       "stylesheets": "Stylesheets",
       "catalog": "Catalog",
       "companion": "Companion materials",

@@ -290,7 +290,9 @@
   border: 1px solid var(--qe-ctrl-border);
   font: var(--qe-fs-m)/1.5 var(--qe-font-mono);
   tab-size: 2;
-  white-space: pre;
+  /* Long lines wrap inside the box instead of running off it (user test #17, WCAG 1.4.10). */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   overflow: auto;
   resize: none;
 }
@@ -926,9 +928,17 @@ input[data-invalid='true'] {
   justify-self: start;
 }
 
+/* The size of an ordinary checkbox; the label around it is the 24 px target (user test #13). */
 .qe-ix-pop input[type='radio'],
 .qe-ix-pop input[type='checkbox'] {
-  min-width: 24px;
+  flex: none;
+  width: 1.2308rem;
+  height: 1.2308rem;
+  margin: 0;
+  accent-color: var(--qe-accent);
+}
+
+.qe-ix-pop .qe-ix-check {
   min-height: 24px;
 }
 
@@ -982,6 +992,20 @@ input[data-invalid='true'] {
   color: var(--qe-page-text);
   border: 1px solid var(--qe-page-control);
   border-radius: var(--qe-radius);
+}
+
+/* In a popover the button has the colours of the popover, not of the sheet (user test #13). */
+.qe-ix-pop .qe-ix-add {
+  font: inherit;
+  min-height: var(--qe-h-ctrl);
+  background: var(--qe-surface);
+  color: var(--qe-text);
+  border-color: var(--qe-ctrl-border);
+}
+
+.qe-ix-pop .qe-ix-try-label {
+  display: grid;
+  gap: var(--qe-space-1);
 }
 
 /* gap match and hottext (interacties.md 2.5, 2.7) */

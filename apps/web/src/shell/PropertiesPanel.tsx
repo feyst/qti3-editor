@@ -225,8 +225,12 @@ export function SelectionProperties({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
   const sel = doc.selection;
 
-  if (sel.kind === 'structure') {
-    const node = STRUCTURE_NODES.find((n) => n.id === sel.node);
+  // In the XML and Structure views the selection of the page is not shown, so its properties
+  // are not either (user test #16): XML says where they are, Structure follows its own tree.
+  if (doc.view === 'xml') return <p className="qe-empty">{t('props.inXml')}</p>;
+  if (sel.kind === 'structure' || doc.view === 'structure') {
+    const id = sel.kind === 'structure' ? sel.node : 'item';
+    const node = STRUCTURE_NODES.find((n) => n.id === id);
     return (
       <>
         <p className="qe-breadcrumb">{node ? t(node.labelKey) : ''}</p>

@@ -248,6 +248,15 @@ function ImageDialog({ doc, request }: { doc: Doc; request: ImageRequest }) {
   const [decorative, setDecorative] = useState(request.decorative);
   const [attempted, setAttempted] = useState(false);
   const invalid = attempted && !decorative && alt.trim() === '';
+  // "Choose file…" (user test #6): the file goes into the package, its name is said.
+  const filePicker = useRef<HTMLInputElement>(null);
+  const [chosen, setChosen] = useState<{ name: string; path: string } | null>(null);
+  const choose = async (file: File | undefined) => {
+    if (!file) return;
+    const href = await controller.addMedia(doc.id, file);
+    setSrc(href);
+    setChosen({ name: file.name, path: href });
+  };
 
   const apply = () => {
     if (!decorative && alt.trim() === '') {
@@ -298,6 +307,30 @@ function ImageDialog({ doc, request }: { doc: Doc; request: ImageRequest }) {
           }}
         />
       </label>
+      <div className="qe-graphic-file">
+        <button
+          type="button"
+          className="qe-btn"
+          data-control-id="page.image.chooseFile"
+          onClick={() => filePicker.current?.click()}
+        >
+          {editorT('editor.graphic.dialog.chooseFile')}
+        </button>
+        <input
+          ref={filePicker}
+          type="file"
+          accept="image/*"
+          hidden
+          tabIndex={-1}
+          aria-hidden="true"
+          data-control-id="page.image.file"
+          onChange={(e) => {
+            void choose(e.target.files?.[0]);
+            e.target.value = '';
+          }}
+        />
+        <span role="status">{chosen ? editorT('editor.graphic.dialog.chosen', chosen) : ''}</span>
+      </div>
       <label className="qe-field">
         <span className="qe-field-label">{editorT('page.pictureDescription')}</span>
         <input
