@@ -182,6 +182,11 @@ export const CONTROLS = {
     labelKey: 'feedback.add.when',
     where: 'page',
   },
+  'feedback.add.answer': {
+    xsdPath: 'qti-feedback-inline/@identifier',
+    labelKey: 'feedback.add.whichAnswer',
+    where: 'page',
+  },
   'page.rubric.view': {
     xsdPath: 'qti-rubric-block/@view',
     labelKey: 'page.props.view',

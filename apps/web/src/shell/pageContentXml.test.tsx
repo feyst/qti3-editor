@@ -144,17 +144,11 @@ describe('Rubric block: Insert writes the XML (info§5.120, info§5.121, ASI 3.0
     );
   });
 
-  // FOUND: Insert › Rubric block writes view="scorer" but no `use`, which RubricBlockDType requires
-  // (info§5.120.1), so the inserted block is not XSD-valid until the author sets Use. Remove `.fails`
-  // once Insert writes a `use` (or the export is blocked by a problem, ADR 0013).
-  it.fails(
-    'info§5.120.1 qti-rubric-block use is required: the block is XSD-valid as inserted',
-    async () => {
-      const editor = mountEditor('<p>Text</p>');
-      editor.run('insert.rubricBlock', {});
-      expect(await xsdErrors(serializeItem(editor.currentItem()))).toEqual([]);
-    },
-  );
+  it('info§5.120.1 qti-rubric-block use is required: the block is XSD-valid as inserted', async () => {
+    const editor = mountEditor('<p>Text</p>');
+    editor.run('insert.rubricBlock', {});
+    expect(await xsdErrors(serializeItem(editor.currentItem()))).toEqual([]);
+  });
 
   it('info§5.120.1 qti-rubric-block use: with Use set the item is XSD-valid', async () => {
     const editor = mountEditor('<p>Text</p>');

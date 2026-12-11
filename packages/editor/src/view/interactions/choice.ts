@@ -3,6 +3,14 @@ import type { Translate } from '../types';
 import { h, setAttr, setText, setValue, syncList } from './dom';
 import type { Binding, EditChange, InteractionKind, RenderContext } from './kind';
 import {
+  feedbackOf,
+  feedbackText,
+  isEditableAnswer,
+  ownText,
+  withFeedbackText,
+  withOwnText,
+} from './choiceFeedback';
+import {
   elementsOf,
   freeIdentifier,
   isPlainText,
@@ -120,7 +128,16 @@ export function setPrompt(xml: XmlElement, value: string): XmlElement {
 export function setChoiceText(xml: XmlElement, id: string, value: string): XmlElement {
   return mapChildren(
     xml,
-    (c) => (idOf(c) === id && isPlainText(c) ? withText(c, value) : c),
+    (c) => (idOf(c) === id && isEditableAnswer(c) ? withOwnText(c, value) : c),
+    'qti-simple-choice',
+  );
+}
+
+/** The feedback of an answer (ADR 0042) with other text. */
+export function setChoiceFeedbackText(xml: XmlElement, id: string, value: string): XmlElement {
+  return mapChildren(
+    xml,
+    (c) => (idOf(c) === id ? withFeedbackText(c, value) : c),
     'qti-simple-choice',
   );
 }
@@ -287,7 +304,7 @@ const rowLabel = (t: Translate, xml: XmlElement, i: number): string =>
 /** The name of a row in messages: its text between quotes, or its placeholder name (E2). */
 export function rowName(t: Translate, xml: XmlElement, c: XmlElement): string {
   const i = choicesOf(xml).indexOf(c);
-  const text = textOf(c).trim();
+  const text = ownText(c).trim();
   return text ? `“${text}”` : t('editor.interaction.choice.answerName', { letter: letter(i) });
 }
 
@@ -333,7 +350,12 @@ function build(host: HTMLElement): HTMLElement {
     const input = e.target;
     if (!c || !(input instanceof HTMLInputElement)) return;
     const id = input.closest<HTMLElement>('.qe-ix-row')?.dataset['id'];
-    if (id) c.edit({ xml: setChoiceText(c.xml, id, input.value) });
+    if (!id) return;
+    c.edit({
+      xml: input.classList.contains('qe-ix-feedback')
+        ? setChoiceFeedbackText(c.xml, id, input.value)
+        : setChoiceText(c.xml, id, input.value),
+    });
   });
   list.addEventListener('click', (e) => {
     const c = ctx();
@@ -409,6 +431,8 @@ function build(host: HTMLElement): HTMLElement {
       return;
     }
     if (!isInput) return;
+    // The feedback field of an answer is reached with Tab; Enter and the arrows stay with the rows.
+    if (target.classList.contains('qe-ix-feedback')) return;
     const all = inputs();
     const at = all.indexOf(target);
     if (e.altKey && e.shiftKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && id) {
@@ -455,7 +479,8 @@ function build(host: HTMLElement): HTMLElement {
       if (
         index === rows.length - 1 &&
         current &&
-        textOf(current).trim() === '' &&
+        ownText(current).trim() === '' &&
+        !feedbackOf(current) &&
         rows.length >= 3
       ) {
         const change = removeChoice(c.xml, c.key, id);
@@ -540,11 +565,30 @@ function render(host: HTMLElement, ctx: RenderContext): void {
       const input = li.querySelector<HTMLInputElement>('input');
       if (!gutter || !input) return;
       setText(gutter, order ? String(i + 1) : letter(i));
-      const text = textOf(c);
-      setValue(input, text);
-      input.readOnly = !isPlainText(c);
+      setValue(input, ownText(c));
+      input.readOnly = !isEditableAnswer(c);
       setAttr(input, 'aria-label', rowLabel(t, xml, i));
       setAttr(input, 'placeholder', t('editor.interaction.choice.answerPlaceholder'));
+      // Feedback inside the answer (ADR 0042): a second field in the row, only when it has one.
+      const feedback = feedbackOf(c);
+      let fb = li.querySelector<HTMLInputElement>('input.qe-ix-feedback');
+      if (feedback && !fb) {
+        fb = h('input', 'qe-ix-feedback', { type: 'text' });
+        input.after(fb);
+      } else if (!feedback && fb) {
+        fb.remove();
+        fb = null;
+      }
+      if (fb) {
+        setValue(fb, feedbackText(c));
+        fb.readOnly = !isEditableAnswer(c);
+        setAttr(
+          fb,
+          'aria-label',
+          t('editor.interaction.choice.feedbackLabel', { letter: letter(i) }),
+        );
+        setAttr(fb, 'placeholder', t('editor.interaction.choice.feedbackPlaceholder'));
+      }
       li.classList.toggle('qe-ix-correct', !order && ctx.key.includes(idOf(c)));
       if (order) return;
       let button = li.querySelector<HTMLButtonElement>('button[data-ix="mark"]');

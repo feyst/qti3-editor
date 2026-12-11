@@ -592,6 +592,7 @@ export function recognise(children: readonly XmlNode[], ids: readonly string[]):
       rules.push(known);
     } else if (tail.length === 0 && isLookup(part, children)) lookups.push(part);
     else if (part.name === 'qti-response-condition' && !mentionsScore(part)) tail.push(part);
+    else if (isAnswerFeedbackCopy(part, ids)) tail.push(part);
     else return custom;
   }
   return { form: 'standard', rules, lookups, tail };
@@ -1280,6 +1281,51 @@ function syncHintRules(children: XmlNode[], options: SyncOptions, info: ScoringI
   appendHintRules(children, list, known.form === 'standard' ? known.tail.length : 0);
 }
 
+// ---- feedback in an answer (ADR 0029 section 2b, "Per gekozen antwoord") ----------------------
+
+/** `FEEDBACK_<R> := qti-variable R`: the feedback outcome of an answer copies the response. */
+function isAnswerFeedbackCopy(part: XmlElement, ids: readonly string[]): boolean {
+  if (part.name !== 'qti-set-outcome-value') return false;
+  const m = /^FEEDBACK_(.+)$/.exec(part.attributes['identifier'] ?? '');
+  const [value, ...more] = meaningful(part);
+  return (
+    m?.[1] !== undefined &&
+    ids.includes(m[1]) &&
+    more.length === 0 &&
+    value !== undefined &&
+    isEl(value, 'qti-variable') &&
+    value.attributes['identifier'] === m[1]
+  );
+}
+
+/** The feedback elements of the body of an answer: outcome `FEEDBACK_<R>` of an identifier response. */
+export function answerFeedbackOutcomes(
+  children: readonly XmlNode[],
+  ids: readonly string[],
+): { outcome: string; response: string }[] {
+  const out: { outcome: string; response: string }[] = [];
+  const walk = (el: XmlElement) => {
+    if (el.name === 'qti-feedback-block' || el.name === 'qti-feedback-inline') {
+      const outcome = el.attributes['outcome-identifier'];
+      const m = outcome === undefined ? null : /^FEEDBACK_(.+)$/.exec(outcome);
+      const response = m?.[1];
+      const decl = response === undefined ? undefined : responseDecl(children, response);
+      if (
+        outcome &&
+        response &&
+        ids.includes(response) &&
+        decl?.attributes['base-type'] === 'identifier' &&
+        ['single', 'multiple'].includes(decl.attributes['cardinality'] ?? '') &&
+        !out.some((o) => o.outcome === outcome)
+      )
+        out.push({ outcome, response });
+    }
+    for (const c of el.children) if (isEl(c)) walk(c);
+  };
+  for (const c of children) if (isEl(c, 'qti-item-body')) walk(c);
+  return out;
+}
+
 // ---- feedback marks (ADR 0029 section 2b, ADR 0042) -------------------------------------------
 
 /** A feedback element of the item body with a mark of the form `<R>_RIGHT|WRONG|EMPTY`. */
@@ -1334,7 +1380,10 @@ function undeclaredFeedbackOutcomes(children: readonly XmlNode[]): string[] {
 export function feedbackNeedsRules(children: readonly XmlNode[], ids: readonly string[]): boolean {
   const rpEl = children.find((c): c is XmlElement => isEl(c, 'qti-response-processing'));
   const body = rpEl ? JSON.stringify(rpEl) : '';
-  return feedbackMarks(children, ids).some((m) => !body.includes(`"${m.mark}"`));
+  return (
+    feedbackMarks(children, ids).some((m) => !body.includes(`"${m.mark}"`)) ||
+    answerFeedbackOutcomes(children, ids).some((a) => !body.includes(`"${a.outcome}"`))
+  );
 }
 
 /** The test that makes `R` right: the test of its scoring rule (ADR 0029 section 2b). */
@@ -1355,15 +1404,18 @@ function rightTest(id: string, known: Recognised): XmlElement | null {
  * changed. Works on `children` in place; the response processing must be the standard form.
  */
 export function syncFeedbackRules(children: XmlNode[], ids: readonly string[]): void {
-  for (const id of undeclaredFeedbackOutcomes(children))
+  const perAnswer = answerFeedbackOutcomes(children, ids);
+  for (const id of undeclaredFeedbackOutcomes(children)) {
+    // The feedback of an answer has the cardinality of its response (SHOW-01).
+    const copy = perAnswer.find((a) => a.outcome === id);
+    const cardinality = copy
+      ? (responseDecl(children, copy.response)?.attributes['cardinality'] ?? 'multiple')
+      : 'multiple';
     insertInItemOrder(
       children,
-      q('qti-outcome-declaration', {
-        identifier: id,
-        cardinality: 'multiple',
-        'base-type': 'identifier',
-      }),
+      q('qti-outcome-declaration', { identifier: id, cardinality, 'base-type': 'identifier' }),
     );
+  }
   const known = recognise(children, ids);
   if (known.form !== 'standard') return;
   const marks = feedbackMarks(children, ids);
@@ -1396,6 +1448,10 @@ export function syncFeedbackRules(children: XmlNode[], ids: readonly string[]): 
         ]),
       ),
     );
+  }
+  for (const a of perAnswer) {
+    if (body.includes(`"${a.outcome}"`)) continue;
+    added.push(q('qti-set-outcome-value', { identifier: a.outcome }, [variable(a.response)]));
   }
   if (added.length === 0) return;
   const at = children.indexOf(rpEl);

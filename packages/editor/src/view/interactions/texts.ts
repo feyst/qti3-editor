@@ -9,6 +9,8 @@ export const INTERACTION_TEXTS = {
   'editor.interaction.choice.pickUpTo': 'up to {{count}}',
   'editor.interaction.choice.answerName': 'Answer {{letter}}',
   'editor.interaction.choice.answerPlaceholder': 'Answer',
+  'editor.interaction.choice.feedbackLabel': 'Feedback when answer {{letter}} is chosen',
+  'editor.interaction.choice.feedbackPlaceholder': 'Feedback for this answer',
   'editor.interaction.choice.markLabel': 'Mark correct, answer {{letter}}',
   'editor.interaction.choice.mark': 'Mark correct',
   'editor.interaction.choice.add': 'Add answer',

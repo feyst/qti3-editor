@@ -1315,6 +1315,12 @@ span.qe-flagged.qe-flag-error {
   gap: var(--qe-space-2);
   padding: 0 var(--qe-space-2);
 }
+.qe-sheet .qe-ix > .qe-ix-rows > .qe-ix-row > .qe-ix-feedback {
+  /* feedback inside the answer: a line of its own under the answer text */
+  grid-column: 2;
+  grid-row: 2;
+  font-style: italic;
+}
 .qe-sheet .qe-ix > .qe-ix-rows > .qe-ix-row.qe-ix-correct {
   background: var(--qe-page-ok-weak);
 }

@@ -50,6 +50,7 @@ registerKind(customKind);
 registerKind(sliderKind);
 
 export * from './choice';
+export * as answerFeedback from './choiceFeedback';
 export * as pairs from './grid';
 export { associateKind } from './associate';
 export { matchKind } from './match';

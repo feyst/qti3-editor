@@ -6,6 +6,7 @@ import {
   newItem,
   openApp,
   press,
+  runCommand,
 } from './helpers';
 
 async function xml(page: Page): Promise<string> {
@@ -58,5 +59,42 @@ test.describe('Add feedback (ADR 0042, Ctrl+Shift+F)', () => {
     await expect(right).toContainText('Mark the right answer of question 1 first.');
     await dialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(dialog).toBeHidden();
+  });
+
+  test('Inside every answer: a feedback field in each answer; the XML has the inline feedback and the copy rule', async ({
+    page,
+  }) => {
+    await itemWithKeyedChoice(page);
+    await press(page, 'Control+Shift+f');
+    const dialog = page.getByRole('dialog', { name: 'Add feedback' });
+    await dialog.getByRole('radio', { name: /Inside every answer/ }).check();
+    await expect(dialog).toContainText('It is shown when the student chooses that answer.');
+    await expectNoAxeViolations(page, 'add feedback dialog, inside every answer');
+    await dialog.getByRole('button', { name: 'Add feedback' }).click();
+    await expect(dialog).toBeHidden();
+    const fields = page.locator('.qe-ix-row input.qe-ix-feedback');
+    await expect(fields).toHaveCount(3);
+    await expect(fields.first()).toBeFocused();
+    await page.keyboard.type('Venus is right');
+    const text = await xml(page);
+    expect(text).toMatch(
+      /<qti-feedback-inline[^>]*identifier="ChoiceA"[^>]*outcome-identifier="FEEDBACK_RESPONSE"[^>]*>Venus is right<\/qti-feedback-inline>/,
+    );
+    expect(text).toMatch(/<qti-outcome-declaration[^>]*identifier="FEEDBACK_RESPONSE"/);
+    expect(text.replace(/\s*\n\s*/g, '')).toContain(
+      '<qti-set-outcome-value identifier="FEEDBACK_RESPONSE"><qti-variable identifier="RESPONSE"/></qti-set-outcome-value>',
+    );
+  });
+
+  test('inside every answer is off for a question that is not multiple choice', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await newItem(page);
+    await runCommand(page, 'Long answer');
+    await press(page, 'Control+Shift+f');
+    const dialog = page.getByRole('dialog', { name: 'Add feedback' });
+    await expect(dialog.getByRole('radio', { name: /Inside every answer/ })).toBeDisabled();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
   });
 });

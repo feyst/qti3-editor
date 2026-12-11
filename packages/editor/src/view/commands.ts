@@ -279,8 +279,14 @@ function insertCommand(
       break;
     }
     case 'insert.rubricBlock': {
+      // `use` is required (info§5.120.1): scoring rubrics for a scorer, otherwise instructions.
+      const view = (args['view'] as string | undefined) ?? 'scorer';
       const node = nodeType('rubric_block').create(
-        { view: (args['view'] as string | undefined) ?? 'scorer' },
+        {
+          view,
+          use:
+            (args['use'] as string | undefined) ?? (view === 'scorer' ? 'scoring' : 'instructions'),
+        },
         nodeType('paragraph').create(),
       );
       const at = placeBlock(tr, node, after);
