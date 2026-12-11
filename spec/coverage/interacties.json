@@ -3589,7 +3589,7 @@
       "uiLocation": "automatic on insert",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/associate.ts#associateKind",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -5412,7 +5412,7 @@
       "uiLocation": "automatic on insert (Properties › Answer variable shows it read-only)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/choice.ts#choiceKind",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -22445,7 +22445,7 @@
       "uiLocation": "Insert › Question › Graphic associate (automatic)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/graphicAssociate.ts#graphicAssociateKind",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -29827,7 +29827,7 @@
       "uiLocation": "Insert › Question › Hotspot (automatic; read-only in Properties › More)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/hotspot.ts#hotspotKind",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -41280,7 +41280,7 @@
       "uiLocation": "automatic on insert",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/match.ts#matchKind",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -45078,7 +45078,7 @@
       "uiLocation": "automatic on insert",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/choice.ts#orderKind",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -48925,7 +48925,7 @@
       "uiLocation": "Properties › This object › At least / Answer required (graphic.position.minChoices, graphic.position.required)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/positionObject.ts#positionObjectKind",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -52459,7 +52459,7 @@
       "uiLocation": "Insert › Question › Select point (automatic)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/selectPoint.ts#selectPointKind",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -56319,7 +56319,7 @@
       "uiLocation": "automatic when an answer is added",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/choice.ts#choicesOf",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0023"

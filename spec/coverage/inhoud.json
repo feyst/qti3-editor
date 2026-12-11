@@ -88122,7 +88122,7 @@
       "uiLocation": "Insert › Rubric block",
       "modelPath": "packages/qti-model/src/validation/rules/structure.ts#RUBRIC_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -89827,7 +89827,7 @@
       "uiLocation": "Properties › Use",
       "modelPath": "packages/qti-model/src/validation/rules/structure.ts#RUBRIC_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -89865,7 +89865,7 @@
       "uiLocation": "Properties › View (default scorer on insert)",
       "modelPath": "packages/qti-model/src/validation/rules/structure.ts#RUBRIC_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"

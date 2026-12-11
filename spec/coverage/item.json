@@ -317,7 +317,7 @@
       "uiLocation": "File › New item (automatic, item-<n>)",
       "modelPath": "packages/qti-model/src/item.ts#parseItem",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0012",
@@ -2048,7 +2048,7 @@
       "uiLocation": "Scoring › Variables › Mastery value",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -2174,7 +2174,7 @@
       "uiLocation": "Insert › question (automatic)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",

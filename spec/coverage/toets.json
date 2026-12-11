@@ -582,7 +582,7 @@
       "uiLocation": "Test › Properties › In section above › Required",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -988,7 +988,7 @@
       "uiLocation": "Test › Properties › General › Identifier (test level)",
       "modelPath": "packages/qti-model/src/validation/context.ts#documentKind; packages/editor/src/test-outline/document.ts#readTestDocument",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -1615,7 +1615,7 @@
       "uiLocation": "Test › Properties › Per item › allow-skipping",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0046",

@@ -958,7 +958,7 @@
       "uiLocation": "Scoring › Rules › formula bar › CORRECT() CORRECT(X)",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -1320,7 +1320,7 @@
       "uiLocation": "Scoring › Rules › formula bar › DEFAULT() DEFAULT(X)",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -2135,7 +2135,7 @@
       "uiLocation": "Scoring › Rules › formula bar › EQUAL() tolerance-mode:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -2175,7 +2175,7 @@
       "uiLocation": "Scoring › Rules › formula bar › EQUAL() tolerance:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -2203,7 +2203,7 @@
       "uiLocation": "Scoring › Rules › formula bar › EQUAL() include-lower-bound:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -2231,7 +2231,7 @@
       "uiLocation": "Scoring › Rules › formula bar › EQUAL() include-upper-bound:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -2419,7 +2419,7 @@
       "uiLocation": "Scoring › Rules › formula bar › EQUALROUNDED() rounding-mode:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -2459,7 +2459,7 @@
       "uiLocation": "Scoring › Rules › formula bar › EQUALROUNDED() figures:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -3534,7 +3534,7 @@
       "uiLocation": "Scoring › Rules › formula bar › INSIDE() shape:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -3566,7 +3566,7 @@
       "uiLocation": "Scoring › Rules › formula bar › INSIDE() coords:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -4918,7 +4918,7 @@
       "uiLocation": "Scoring › Rules › formula bar › POINTS() POINTS(X)",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -5039,7 +5039,7 @@
       "uiLocation": "Scoring › Rules › formula bar › AREAPOINTS() AREAPOINTS(X)",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -5320,7 +5320,7 @@
       "uiLocation": "Scoring › Rules › formula bar › PI()/E() PI()/E()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -5535,7 +5535,7 @@
       "uiLocation": "Scoring › Rules › formula bar › SIN()/LOG()/ABS()… function name",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -6531,7 +6531,7 @@
       "uiLocation": "formula › NUMBERCORRECT() section-identifier:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -6563,7 +6563,7 @@
       "uiLocation": "formula › NUMBERCORRECT() include-category:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -6595,7 +6595,7 @@
       "uiLocation": "formula › NUMBERCORRECT() exclude-category:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -6716,7 +6716,7 @@
       "uiLocation": "formula › NUMBERINCORRECT() section-identifier:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -6748,7 +6748,7 @@
       "uiLocation": "formula › NUMBERINCORRECT() include-category:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -6780,7 +6780,7 @@
       "uiLocation": "formula › NUMBERINCORRECT() exclude-category:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -6901,7 +6901,7 @@
       "uiLocation": "formula › NUMBERPRESENTED() section-identifier:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -6933,7 +6933,7 @@
       "uiLocation": "formula › NUMBERPRESENTED() include-category:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -6965,7 +6965,7 @@
       "uiLocation": "formula › NUMBERPRESENTED() exclude-category:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -7086,7 +7086,7 @@
       "uiLocation": "formula › NUMBERRESPONDED() section-identifier:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -7118,7 +7118,7 @@
       "uiLocation": "formula › NUMBERRESPONDED() include-category:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -7150,7 +7150,7 @@
       "uiLocation": "formula › NUMBERRESPONDED() exclude-category:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -7271,7 +7271,7 @@
       "uiLocation": "formula › NUMBERSELECTED() section-identifier:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -7303,7 +7303,7 @@
       "uiLocation": "formula › NUMBERSELECTED() include-category:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -7335,7 +7335,7 @@
       "uiLocation": "formula › NUMBERSELECTED() exclude-category:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -8941,7 +8941,7 @@
       "uiLocation": "Scoring › Rules › formula bar › RAND() min:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -8981,7 +8981,7 @@
       "uiLocation": "Scoring › Rules › formula bar › RAND() max:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -9113,7 +9113,7 @@
       "uiLocation": "Scoring › Rules › formula bar › RANDBETWEEN() min:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -9153,7 +9153,7 @@
       "uiLocation": "Scoring › Rules › formula bar › RANDBETWEEN() max:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -9193,7 +9193,7 @@
       "uiLocation": "Scoring › Rules › formula bar › RANDBETWEEN() step:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -9386,7 +9386,7 @@
       "uiLocation": "Scoring › Rules › formula bar › REPEAT() number-repeats:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -10167,7 +10167,7 @@
       "uiLocation": "Scoring › Rules › formula bar › ROUNDTO() rounding-mode:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -10207,7 +10207,7 @@
       "uiLocation": "Scoring › Rules › formula bar › ROUNDTO() figures:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -10540,7 +10540,7 @@
       "uiLocation": "Scoring › Rules › formula bar › AVERAGE()/VAR.S()… function name",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -10724,7 +10724,7 @@
       "uiLocation": "Scoring › Rules › formula bar › STRINGMATCH() case-sensitive:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -10752,7 +10752,7 @@
       "uiLocation": "Scoring › Rules › formula bar › STRINGMATCH() substring: (deprecated, warning)",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -10936,7 +10936,7 @@
       "uiLocation": "Scoring › Rules › formula bar › PARTOF() case-sensitive:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [],
-      "status": "gebouwd",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
