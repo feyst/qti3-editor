@@ -14,6 +14,30 @@ export const SCORING_VIEW_TEXTS = {
   'scoringView.bar.custom': 'Your own rules decide the score.',
   'scoringView.bar.customAdaptive': 'Your own rules decide the score (adaptive item).',
   'scoringView.bar.editRules': 'Edit rules myself…',
+  'scoringView.bar.customSame':
+    'Your own rules decide the score. They are still the same as the standard scoring.',
+  'scoringView.bar.backSame': 'Back to standard',
+  'scoringView.bar.back': 'Back to standard…',
+  'scoringView.backDone': 'Back to standard scoring: the editor writes the rules again.',
+  'scoringView.transition.what': 'What happens',
+  'scoringView.transition.after': 'After that',
+  'scoringView.transition.why': 'Why',
+  'scoringView.transition.cancel': 'Cancel',
+  'scoringView.transition.edit.title': 'Edit the rules yourself',
+  'scoringView.transition.edit.what':
+    'The rules the editor wrote are copied as they are into rules of your own. The score does not change.',
+  'scoringView.transition.edit.after':
+    'New questions are not added to the score, and the Points sheet no longer changes the rules. You can go back to standard scoring.',
+  'scoringView.transition.edit.why':
+    'Do this when the score has to follow a rule the standard scoring does not have.',
+  'scoringView.transition.edit.confirm': 'Edit rules myself',
+  'scoringView.transition.back.title': 'Back to standard scoring',
+  'scoringView.transition.back.intro':
+    'The editor writes the rules again from the questions. These rules of yours go:',
+  'scoringView.transition.back.drafts': 'Also {{n}} rule(s) that are not finished yet.',
+  'scoringView.transition.back.undo': 'Ctrl+Z brings your rules back.',
+  'scoringView.transition.back.keep': 'Keep my rules',
+  'scoringView.transition.back.replace': 'Replace my rules',
   'scoringView.nowCustom': 'Scoring is now custom: new questions are not added to the score.',
   'scoringView.lang.label': 'Language of the sentences',
   'scoringView.status.line': 'Scoring: {{form}}',

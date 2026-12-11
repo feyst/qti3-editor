@@ -1,0 +1,23 @@
+/**
+ * UI texts of the Add feedback dialog (ADR 0042): *Where* the feedback goes and *When* it is
+ * shown, in plain words. Keys `feedback.*` in the `editor` namespace.
+ */
+export const FEEDBACK_VIEW_TEXTS = {
+  'feedback.add.title': 'Add feedback',
+  'feedback.add.intro':
+    'Feedback is text that only some students see. Say where it goes and when it is shown.',
+  'feedback.add.where': 'Where',
+  'feedback.add.where.under': 'Under the question',
+  'feedback.add.where.here': 'Here, where the cursor is',
+  'feedback.add.when': 'When',
+  'feedback.add.question': 'Question {{n}}: {{kind}}',
+  'feedback.add.when.right': 'Question {{n}} is answered right',
+  'feedback.add.when.wrong': 'Question {{n}} is wrong or not answered',
+  'feedback.add.when.empty': 'Question {{n}} is not answered',
+  'feedback.add.noKey': 'Mark the right answer of question {{n}} first.',
+  'feedback.add.noQuestion': 'There is no question yet. Add a question first.',
+  'feedback.add.hint':
+    'The feedback is written with a rule that shows it. Who sees what is checked in the Scoring view.',
+  'feedback.add.insert': 'Add feedback',
+  'feedback.add.cancel': 'Cancel',
+} as const;

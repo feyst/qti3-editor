@@ -4,6 +4,7 @@ import {
   deriveSituations,
   pageProblemsFor,
   situationLabelKey,
+  standardScoringOf,
   writeItem,
   checkOpenedPci,
   hasPci,
@@ -443,6 +444,20 @@ export function createPageHost(deps: PageHostDeps) {
     store.getState().update(docId, () => undefined, changeKey);
     return true;
   }
+  /** The item as "Back to standard" would write it, without changing anything. */
+  function standardScoring(docId: string): ItemDocument | null {
+    const session = sessions.get(docId);
+    const pm = session?.editor?.view.state.doc ?? session?.state?.doc ?? null;
+    const item = currentItem(docId);
+    return pm && item ? standardScoringOf(item, pm) : null;
+  }
+  /** "Back to standard" (ADR 0034): the scoring is written again from the questions, one step. */
+  function restoreStandardScoring(docId: string, changeKey: string): boolean {
+    const session = sessions.get(docId);
+    const pm = session?.editor?.view.state.doc ?? session?.state?.doc ?? null;
+    if (!pm) return false;
+    return editItem(docId, (item) => standardScoringOf(item, pm), changeKey);
+  }
   function stepItem(docId: string, direction: 'undo' | 'redo'): boolean {
     const h = historyOf(docId);
     const from = direction === 'undo' ? h.undo : h.redo;
@@ -493,6 +508,8 @@ export function createPageHost(deps: PageHostDeps) {
     newInvalid,
     editItem,
     replaceItem,
+    restoreStandardScoring,
+    standardScoring,
     stepItem,
     canStepItem,
     rebase,

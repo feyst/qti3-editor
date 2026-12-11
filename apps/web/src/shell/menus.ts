@@ -151,6 +151,7 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
       item('insert.allQuestions', 'menu.insert.question.all'),
     ]),
     sub('insert.feedbackMenu', 'menu.insert.feedbackMenu.title', [
+      item('insert.feedback.add', 'menu.insert.feedbackMenu.add'),
       item('insert.feedback.inline', 'menu.insert.feedbackMenu.inline'),
       item('insert.feedback.block', 'menu.insert.feedbackMenu.block'),
       item('insert.feedback.modal', 'menu.insert.feedbackMenu.modal'),

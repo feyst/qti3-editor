@@ -142,6 +142,7 @@
       },
       "feedbackMenu": {
         "title": "Feedback",
+        "add": "Add feedback…",
         "inline": "Inline feedback",
         "block": "Feedback block",
         "modal": "Feedback after answering"

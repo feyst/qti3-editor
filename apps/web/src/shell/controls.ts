@@ -176,6 +176,12 @@ export const CONTROLS = {
     labelKey: 'page.props.condition',
     where: 'properties',
   },
+  // ---- 5 feedback (ADR 0042): the Add feedback dialog; it writes the block and its mark ----
+  'feedback.add.when': {
+    xsdPath: 'qti-feedback-block/@identifier',
+    labelKey: 'feedback.add.when',
+    where: 'page',
+  },
   'page.rubric.view': {
     xsdPath: 'qti-rubric-block/@view',
     labelKey: 'page.props.view',
@@ -637,6 +643,16 @@ export const CONTROLS = {
   'scoringview.rules.edit': {
     xsdPath: 'qti-response-processing/@template',
     labelKey: 'scoringView.bar.editRules',
+    where: 'scoring',
+  },
+  'scoringview.rules.back': {
+    xsdPath: 'qti-response-processing/@template',
+    labelKey: 'scoringView.bar.back',
+    where: 'scoring',
+  },
+  'scoringview.rules.backSame': {
+    xsdPath: 'qti-response-processing/@template',
+    labelKey: 'scoringView.bar.backSame',
     where: 'scoring',
   },
   'scoringview.rules.insert.if': {

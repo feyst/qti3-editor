@@ -15,6 +15,15 @@ async function xml(page: Page): Promise<string> {
   return text;
 }
 
+/** "Edit rules myself…" asks first (what, after, why); its default button does it. */
+async function takeOver(page: Page): Promise<void> {
+  await page.locator('[data-scoring-edit-rules]').click();
+  const dialog = page.getByRole('dialog', { name: 'Edit the rules yourself' });
+  await expect(dialog).toContainText('What happens');
+  await dialog.getByRole('button', { name: 'Edit rules myself' }).click();
+  await expect(dialog).toBeHidden();
+}
+
 /** A new item with one multiple choice question, answer A correct, in the scoring view. */
 async function scoringWithChoice(page: Page): Promise<void> {
   await openApp(page);
@@ -52,12 +61,27 @@ test.describe('scoring view (ADR 0034)', () => {
     await expect(page.locator('[data-scoring-results] .qe-sc-score')).toHaveText('0.0');
   });
 
+  test('Back to standard: at once while the rules are the standard ones; Ctrl+Z undoes it', async ({
+    page,
+  }) => {
+    await scoringWithChoice(page);
+    await page.getByRole('tab', { name: /Rules/ }).click();
+    await takeOver(page);
+    expect(await xml(page)).not.toContain('template="');
+    await page.locator('[data-control-id="scoringview.rules.backSame"]').click();
+    await expect(page.locator('[data-scoring-layerbar]')).toContainText('Standard scoring');
+    expect(await xml(page)).toContain('match_correct.xml');
+    await press(page, 'Control+z');
+    await page.getByRole('tab', { name: /Rules/ }).click();
+    expect(await xml(page)).not.toContain('template="');
+  });
+
   test('Edit rules myself writes the template out; a formula edit ends up in the XML', async ({
     page,
   }) => {
     await scoringWithChoice(page);
     await page.getByRole('tab', { name: /Rules/ }).click();
-    await page.locator('[data-scoring-edit-rules]').click();
+    await takeOver(page);
     await expect(page.locator('[data-scoring-layerbar]')).toContainText('Your own rules');
     const text = await xml(page);
     expect(text).not.toContain('template="');
@@ -68,7 +92,7 @@ test.describe('scoring view (ADR 0034)', () => {
   async function rulesEditable(page: Page): Promise<void> {
     await scoringWithChoice(page);
     await page.getByRole('tab', { name: /Rules/ }).click();
-    await page.locator('[data-scoring-edit-rules]').click();
+    await takeOver(page);
     await expect(page.locator('[data-scoring-grid] tbody tr')).toHaveCount(4);
   }
   const row = (page: Page, n: number) => page.locator('[data-scoring-grid] tbody tr').nth(n - 1);
@@ -192,7 +216,7 @@ test.describe('scoring view, tester', () => {
   test('SCORE above MAXSCORE is warned about, with Set MAXSCORE to x', async ({ page }) => {
     await scoringWithChoice(page);
     await page.getByRole('tab', { name: /Rules/ }).click();
-    await page.locator('[data-scoring-edit-rules]').click();
+    await takeOver(page);
     await page.getByRole('tab', { name: /Variables/ }).click();
     await page.locator('[data-scoring-maxscore]').fill('1');
     await page.locator('[data-scoring-maxscore]').blur();
@@ -216,7 +240,7 @@ for (const scheme of ['dark', 'forced'] as const) {
   }) => {
     await scoringWithChoice(page);
     await page.getByRole('tab', { name: /Rules/ }).click();
-    await page.locator('[data-scoring-edit-rules]').click();
+    await takeOver(page);
     await page.emulateMedia(
       scheme === 'dark'
         ? { colorScheme: 'dark', forcedColors: 'none' }

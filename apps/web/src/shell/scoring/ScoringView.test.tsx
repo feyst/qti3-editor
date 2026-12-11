@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { CONTROLS } from '../controls';
 import { activeDoc } from '../store';
@@ -35,6 +35,14 @@ function setup() {
     return item ? JSON.stringify(item.root) : '';
   };
   return { runtime, id, view, xml };
+}
+
+/** "Edit rules myself…" opens the dialog; its default button does it. */
+function takeOver() {
+  fireEvent.click(document.querySelector('[data-control-id="scoringview.rules.edit"]') as Element);
+  const dialog = screen.getByRole('dialog');
+  expect(dialog.textContent).toMatch(/What happens/);
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Edit rules myself' }));
 }
 
 const idsInDom = () =>
@@ -75,7 +83,7 @@ describe('control ids of the scoring view (every control that sets QTI has one i
       .filter(([, info]) => info.where === 'scoring')
       .map(([key]) => key)
       .filter((key) => key !== 'scoringview.rule.target' && key !== 'scoringview.rule.groupName')
-      .filter((key) => key !== 'scoringview.rules.edit')
+      .filter((key) => key !== 'scoringview.rules.edit' && key !== 'scoringview.rules.back')
       .filter((key) => key !== 'scoringview.maxscore.set');
     for (const key of need)
       expect(seen.has(key), `${key} (seen: ${[...seen].join(', ')})`).toBe(true);
@@ -89,9 +97,7 @@ describe('UI to XML: what the controls write (QTI 3.0 ASI response processing an
     act(() => {
       useScoringStore.getState().patch(id, { tab: 'rules' });
     });
-    fireEvent.click(
-      document.querySelector('[data-control-id="scoringview.rules.edit"]') as Element,
-    );
+    takeOver();
     expect(xml()).not.toContain('match_correct');
     expect(xml()).toContain('qti-response-condition');
   });
@@ -106,9 +112,7 @@ describe('UI to XML: what the controls write (QTI 3.0 ASI response processing an
     act(() => {
       useScoringStore.getState().patch(id, { tab: 'rules' });
     });
-    fireEvent.click(
-      document.querySelector('[data-control-id="scoringview.rules.edit"]') as Element,
-    );
+    takeOver();
     act(() => {
       useScoringStore.getState().patch(id, { tab: 'points' });
     });
@@ -120,14 +124,60 @@ describe('UI to XML: what the controls write (QTI 3.0 ASI response processing an
     act(() => {
       useScoringStore.getState().patch(id, { tab: 'rules' });
     });
-    fireEvent.click(
-      document.querySelector('[data-control-id="scoringview.rules.edit"]') as Element,
-    );
+    takeOver();
     const rows = [...document.querySelectorAll('[data-row-id] .qe-sc-rulecell')].map(
       (e) => e.textContent,
     );
     expect(rows.length).toBeGreaterThan(0);
     for (const r of rows) expect(r).not.toMatch(/If\s*If/i);
+  });
+
+  it('Back to standard: at once when the rules are still the standard ones, with a dialog when not (finding 7)', () => {
+    const { id, xml } = setup();
+    act(() => {
+      useScoringStore.getState().patch(id, { tab: 'rules' });
+    });
+    takeOver();
+    expect(xml()).not.toContain('match_correct');
+    expect(document.querySelector('[data-scoring-layerbar]')?.textContent).toMatch(
+      /Your own rules decide the score/,
+    );
+    fireEvent.click(
+      document.querySelector('[data-control-id="scoringview.rules.backSame"]') as Element,
+    );
+    expect(xml()).toContain('match_correct');
+    expect(document.querySelector('[data-control-id="scoringview.rules.back"]')).toBeNull();
+    // Own rules that are not the standard: the dialog lists them; Keep leaves them, Replace goes back.
+    takeOver();
+    act(() => {
+      useScoringStore.getState().patch(id, { tab: 'rules' });
+    });
+    fireEvent.click(
+      document.querySelector('[data-control-id="scoringview.rules.insert.set"]') as Element,
+    );
+    const formula = document.querySelector<HTMLInputElement>(
+      '[data-control-id="scoringview.rule.formula"]',
+    );
+    expect(formula).not.toBeNull();
+    if (formula) {
+      fireEvent.change(formula, { target: { value: '7' } });
+      fireEvent.keyDown(formula, { key: 'Enter' });
+    }
+    const back = document.querySelector('[data-control-id="scoringview.rules.back"]');
+    expect(back).not.toBeNull();
+    if (back) {
+      fireEvent.click(back);
+      const dialog = screen.getByRole('dialog');
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Keep my rules' }));
+      expect(xml()).not.toContain('match_correct');
+      fireEvent.click(
+        document.querySelector('[data-control-id="scoringview.rules.back"]') as Element,
+      );
+      fireEvent.click(
+        within(screen.getByRole('dialog')).getByRole('button', { name: 'Replace my rules' }),
+      );
+      expect(xml()).toContain('match_correct');
+    }
   });
 
   it('a new variable is an outcome declaration; Shown to sets @view', () => {

@@ -37,6 +37,7 @@ import { SIMULATE_TEXTS } from './a11y/simulateTexts'; // ---- a11y simulate ---
 import { PCI_PROPS_TEXTS } from './interactionProps/pciTexts';
 import { ENDATTEMPT_PROPS_TEXTS } from './interactionProps/endAttemptTexts';
 import { TEMPLATE_VIEW_TEXTS } from './template/texts';
+import { FEEDBACK_VIEW_TEXTS } from './feedback/texts'; // ---- 5 feedback (ADR 0042) ----
 import { SHARED_ATTRIBUTE_TEXTS } from './attributes/texts';
 
 /**
@@ -48,6 +49,7 @@ import { SHARED_ATTRIBUTE_TEXTS } from './attributes/texts';
 export const APP_TEXTS = {
   ...SHARED_ATTRIBUTE_TEXTS,
   ...TEMPLATE_VIEW_TEXTS, // ---- 6 template (ADR 0045) ----
+  ...FEEDBACK_VIEW_TEXTS, // ---- 5 feedback (ADR 0042) ----
   // ---- a11y speech (ADR 0043) ----
   ...SPEECH_TEXTS,
   ...SPEECH_APP_TEXTS,

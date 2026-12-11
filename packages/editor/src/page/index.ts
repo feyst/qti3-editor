@@ -10,3 +10,4 @@ export { headingShift, markSpecs, nodeSpecs, schema } from './schema';
 export * from './show';
 export * from './sharedAttributes';
 export * from './flowUse';
+export * from './feedbackQuestions';

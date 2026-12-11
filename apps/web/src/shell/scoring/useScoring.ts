@@ -1,6 +1,7 @@
 import {
   cloneRules,
   computedMaxScore,
+  deviation,
   findByUid,
   maxScoreOf,
   isOpError,
@@ -8,6 +9,7 @@ import {
   parseFormula,
   FormulaError,
   printFormula,
+  readRules,
   ruleProblems,
   runScoring,
   sayExpr,
@@ -22,7 +24,7 @@ import {
   type ScoringRun,
   type Tr,
 } from '@qti3-editor/editor';
-import type { ItemDocument } from '@qti3-editor/qti-model';
+import type { ItemDocument, XmlElement } from '@qti3-editor/qti-model';
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { useShell } from '../context';
@@ -95,6 +97,10 @@ export interface Scoring {
   apply: (outcome: OpOutcome, key: string) => boolean;
   /** Starts editing: a template is written out as rules. */
   startEditing: () => void;
+  /** The rules are exactly what the editor would write itself: going back loses nothing. */
+  equivalent: boolean;
+  /** Back to the scoring the editor writes (one undo step). */
+  backToStandard: () => void;
   /** Applies formula text to a row (a branch condition, or the expression of a Set / Look up). */
   setFormula: (u: string, text: string) => string | null;
   /** Changes the target of a Set / Look up. */
@@ -174,6 +180,25 @@ export function useScoring(doc: Doc): Scoring {
     announce(s('nowCustom'));
   };
 
+  const equivalent = (() => {
+    if (!ui.editing && model.form !== 'custom') return false;
+    const std = controller.page.standardScoring(doc.id);
+    const rpEl = std?.root.children.find(
+      (c): c is XmlElement => c.kind === 'element' && c.name === 'qti-response-processing',
+    );
+    if (!rpEl) return false;
+    const template = rpEl.attributes['template'];
+    const standard = template ? templateRules(template) : readRules(rpEl);
+    return standard.length > 0 && deviation(rules, standard) === null;
+  })();
+
+  const backToStandard = () => {
+    controller.page.restoreStandardScoring(doc.id, 'scoring-back');
+    patch({ editing: false, rules: null, writtenSig: null, selected: [] });
+    useRevision.getState().bump();
+    announce(s('backDone'));
+  };
+
   const setFormula = (u: string, text: string): string | null => {
     const next = cloneRules(rules);
     const loc = findByUid(next, u);
@@ -219,6 +244,8 @@ export function useScoring(doc: Doc): Scoring {
     commit,
     apply,
     startEditing,
+    equivalent,
+    backToStandard,
     setFormula,
     setTarget,
     edit,

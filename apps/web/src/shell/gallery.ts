@@ -52,6 +52,7 @@ export const GALLERY: Readonly<Record<string, GalleryEntry>> = {
 const FLOW_EXTRA: Readonly<Record<string, GalleryEntry>> = {
   'insert.multipleChoice': { command: 'insert.choice' },
   'insert.feedback.block': { command: 'insert.feedbackBlock' },
+  'insert.feedback.add': { command: 'insert.feedbackBlock' }, // ---- 5 feedback ----
   'insert.rubric': { command: 'insert.rubricBlock' },
   'insert.template.printed': { command: 'insert.printedVariable' },
 };

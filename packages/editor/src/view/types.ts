@@ -49,6 +49,8 @@ export type DialogRequest =
       height: number;
     }
   | { kind: 'changeType'; pos: number }
+  /** ADR 0042: the *Where* / *When* dialog of Ctrl+Shift+F. */
+  | { kind: 'feedback' }
   /** ADR 0043: alternatives, glossary or translations of the selected words or block. */
   | {
       kind: 'catalog';

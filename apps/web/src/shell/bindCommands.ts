@@ -296,6 +296,19 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     page('insert.feedbackBlock'),
     onPageUnless('insert.feedback.block'),
   );
+  // ---- 5 feedback (ADR 0042) ---- Ctrl+Shift+F: the Where / When dialog.
+  bind(
+    'insert.feedback.add',
+    () => {
+      const current = doc();
+      if (!current) return;
+      if (current.view !== 'page') c.setView('page');
+      state().update(current.id, (d) => {
+        d.page.dialog = { kind: 'feedback' };
+      });
+    },
+    onPageUnless('insert.feedback.add'),
+  );
   bind('insert.rubric', page('insert.rubricBlock'), onPageUnless('insert.rubric'));
   bind('format.bold', page('mark.strong'), onPage);
   bind('format.italic', page('mark.em'), onPage);

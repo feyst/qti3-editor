@@ -502,3 +502,27 @@ export function pageProblemsFor(item: ItemDocument, doc: PMNode): PageProblem[] 
     ...scoringProblems(scoring),
   ];
 }
+
+/**
+ * The item with the scoring the editor writes itself (ADR 0029): a response processing of the
+ * author's own is dropped and written again from the questions, as for a new item ("Back to
+ * standard", ADR 0034). Feedback rules and lookups of the author go with it; the declarations of
+ * outcomes stay. Adaptive items keep their rules (ADR 0029 section 1).
+ */
+export function standardScoringOf(item: ItemDocument, doc: PMNode): ItemDocument {
+  if (item.root.attributes['adaptive'] === 'true') return item;
+  const without = (c: XmlNode): XmlNode => (isEl(c, 'qti-item-body') ? { ...c, children: [] } : c);
+  const stripped: ItemDocument = {
+    ...item,
+    root: {
+      ...item.root,
+      children: item.root.children.filter((c) => !isEl(c, 'qti-response-processing')),
+    },
+  };
+  // The original has an empty body, so that every question of the page counts as new.
+  const original: ItemDocument = {
+    ...stripped,
+    root: { ...stripped.root, children: stripped.root.children.map(without) },
+  };
+  return syncDeclarations(applyDocToItem(stripped, doc), original, doc).item;
+}

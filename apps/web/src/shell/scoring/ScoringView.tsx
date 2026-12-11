@@ -1,6 +1,7 @@
-import { useMemo, type KeyboardEvent } from 'react';
+import { useMemo, useState, type KeyboardEvent } from 'react';
 import { PointsTab } from './PointsTab';
 import { RulesTab, type Columns } from './RulesTab';
+import { TransitionDialog, type Transition } from './TransitionDialogs';
 import { TryPanel } from './TryPanel';
 import { VariablesTab } from './VariablesTab';
 import { s, useScoring } from './useScoring';
@@ -21,6 +22,7 @@ const templateName = (uri: string): string => /([^/]+?)(?:\.xml)?$/.exec(uri.tri
  * Variables and Rules, a bar that says who decides the score, and Try scoring on the right.
  */
 export function ScoringView({ doc }: { doc: Doc }) {
+  const [transition, setTransition] = useState<Transition | null>(null);
   const sc = useScoring(doc);
   const { ui, model } = sc;
 
@@ -39,8 +41,16 @@ export function ScoringView({ doc }: { doc: Doc }) {
   );
 
   const form = model.form;
-  const bar =
-    form === 'template' && model.template
+  const standardForm = form === 'template' || form === 'standard';
+  // After "Edit rules myself" the rules may still be the standard ones: the bar then says whose they are.
+  const taken =
+    (standardForm || form === 'custom') &&
+    sc.equivalent &&
+    !model.adaptive &&
+    (ui.editing || form === 'custom');
+  const bar = taken
+    ? s('bar.customSame')
+    : form === 'template' && model.template
       ? s('bar.template', { name: templateName(model.template) })
       : form === 'standard'
         ? s('bar.standard')
@@ -51,7 +61,8 @@ export function ScoringView({ doc }: { doc: Doc }) {
             : model.adaptive
               ? s('bar.customAdaptive')
               : s('bar.custom');
-  const canTake = (form === 'template' || form === 'standard') && !ui.editing;
+  const canTake = standardForm && !ui.editing;
+  const canBack = form === 'custom' && !sc.equivalent && !model.adaptive;
   const badge = form === 'custom' || ui.editing ? s('tab.custom') : s('tab.standard');
 
   const onTabKey = (e: KeyboardEvent) => {
@@ -97,9 +108,33 @@ export function ScoringView({ doc }: { doc: Doc }) {
                 className="qe-btn"
                 data-scoring-edit-rules
                 data-control-id="scoringview.rules.edit"
-                onClick={sc.startEditing}
+                onClick={() => {
+                  setTransition('edit');
+                }}
               >
                 {s('bar.editRules')}
+              </button>
+            ) : null}
+            {taken ? (
+              <button
+                type="button"
+                className="qe-btn"
+                data-control-id="scoringview.rules.backSame"
+                onClick={sc.backToStandard}
+              >
+                {s('bar.backSame')}
+              </button>
+            ) : null}
+            {canBack ? (
+              <button
+                type="button"
+                className="qe-btn"
+                data-control-id="scoringview.rules.back"
+                onClick={() => {
+                  setTransition('back');
+                }}
+              >
+                {s('bar.back')}
               </button>
             ) : null}
             <label className="qe-sc-lang">
@@ -164,6 +199,15 @@ export function ScoringView({ doc }: { doc: Doc }) {
       <aside className="qe-sc-side" aria-label={s('try.title')}>
         <TryPanel sc={sc} now={now} />
       </aside>
+      {transition ? (
+        <TransitionDialog
+          kind={transition}
+          sc={sc}
+          onClose={() => {
+            setTransition(null);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

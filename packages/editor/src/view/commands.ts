@@ -271,7 +271,8 @@ function insertCommand(
         },
         nodeType('paragraph').create(),
       );
-      const at = placeBlock(tr, node, after);
+      const target = typeof args['at'] === 'number' ? args['at'] : after;
+      const at = placeBlock(tr, node, target);
       if (at === null) return OK;
       tr.setSelection(TextSelection.near(tr.doc.resolve(at + 1), 1));
       said('editor.page.cmd.feedbackInserted');
@@ -538,7 +539,7 @@ function blockCommand(view: EditorView, id: PageCommandId, env: CommandEnv): voi
  *
  * Arguments (`args`): `insert.formula`: `mathml` (source), `spoken`, `pos` (edit that formula);
  * `insert.image`: `src`, `alt`, `decorative`, `pos`; `insert.feedbackBlock`: `outcomeIdentifier`,
- * `identifier`, `showHide`; `insert.rubricBlock`: `view`; `insert.printedVariable`: `identifier` (an
+ * `identifier`, `showHide`, `at` (document position to put it at); `insert.rubricBlock`: `view`; `insert.printedVariable`: `identifier` (an
  * outcome of the page's `outcomes`); `insert.afterBlock`: `kind` (the
  * insert command that was refused) plus that command's arguments; `mark.link`: `href`.
  */
