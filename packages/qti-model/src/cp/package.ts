@@ -303,7 +303,11 @@ export function writePackage(
       messages.push(error('cp.unsafe-path', { path }));
       continue;
     }
-    const upgraded = options.cpVersion === 'preserve' ? undefined : upgradeAsiLocation(bytes);
+    // Only XML documents can name the 3.0.0 schema: media are not decoded as text on every save.
+    const upgraded =
+      options.cpVersion === 'preserve' || !/\.xml$/i.test(p)
+        ? undefined
+        : upgradeAsiLocation(bytes);
     if (upgraded) messages.push(info('cp.upgraded.document-schema-location', { path: p }));
     files.set(p, upgraded ?? bytes);
   }
@@ -558,6 +562,46 @@ export function documentReferences(
   return { documents, media };
 }
 
+type References = { documents: string[]; media: string[] } | null;
+
+/**
+ * What a document points at, by the bytes it was read from: a save does not parse a document that
+ * did not change. The key is the `Uint8Array` object, so a document that is replaced by a new array
+ * (every edit does that) is read again. Assumption: nobody changes a document's array in place. To
+ * keep a mistake there from going unnoticed, the entry also holds a hash of the bytes (FNV-1a, a
+ * few ms for all documents of a large package; documents only, never media), and an entry whose
+ * hash no longer matches is dropped. The result is not changed by callers.
+ */
+const REFERENCES = new WeakMap<Uint8Array, { hash: number; byPath: Map<string, References> }>();
+
+function fnv1a(bytes: Uint8Array): number {
+  let h = 0x811c9dc5;
+  for (const b of bytes) h = Math.imul(h ^ b, 0x01000193) >>> 0;
+  return h;
+}
+
+function referencesOf(
+  bytes: Uint8Array,
+  path: string,
+): { documents: string[]; media: string[] } | undefined {
+  const hash = fnv1a(bytes);
+  let entry = REFERENCES.get(bytes);
+  if (entry?.hash !== hash) {
+    entry = { hash, byPath: new Map() };
+    REFERENCES.set(bytes, entry);
+  }
+  const known = entry.byPath.get(path);
+  if (known !== undefined) return known ?? undefined;
+  let found: References;
+  try {
+    found = documentReferences(parseXml(bytesToText(bytes)), path);
+  } catch {
+    found = null;
+  }
+  entry.byPath.set(path, found);
+  return found ?? undefined;
+}
+
 /**
  * Completes the resources of a package the editor is about to export: every item, stimulus and
  * test gets a dependency on the resources it references, and media (images, audio, video,
@@ -599,11 +643,9 @@ export function finalizePackage(
       r.href === undefined ? undefined : resolvePackagePath(`${baseOf(root, r.element)}x`, r.href);
     const bytes = path === undefined ? undefined : pkg.files.get(path);
     if (path === undefined || !bytes) continue;
-    try {
-      refs.set(r, documentReferences(parseXml(bytesToText(bytes)), path));
-    } catch {
-      messages.push(warn('cp.unreadable-document', { path }));
-    }
+    const found = referencesOf(bytes, path);
+    if (found === undefined) messages.push(warn('cp.unreadable-document', { path }));
+    else refs.set(r, found);
   }
   const addDependency = (from: ResourceInfo, to: ResourceInfo): void => {
     if (from.dependencies.includes(to.identifier) || from === to) return;
@@ -635,15 +677,21 @@ export function finalizePackage(
   for (const [r, { media }] of refs)
     for (const m of media) users.set(m, [...(users.get(m) ?? []), r]);
   let shared = 0;
+  // The first webcontent resource that lists a path, found once (not once per path: that is
+  // quadratic in a package with hundreds of media files). The loop below only adds files and
+  // resources for the path it is on, so a path's entry is not changed by an earlier path.
+  const webcontentListing = new Map<string, ResourceInfo>();
+  for (const r of resources) {
+    if (canonicalResourceType(r.type) !== 'webcontent') continue;
+    for (const f of resourceFilePaths(root, r))
+      if (!webcontentListing.has(f)) webcontentListing.set(f, r);
+  }
   for (const [path, list] of users) {
     if (!pkg.files.has(path)) {
       messages.push(warn('cp.file-missing', { resource: list[0]?.identifier ?? '', path }));
       continue;
     }
-    const listedBy = resources.find(
-      (r) =>
-        resourceFilePaths(root, r).includes(path) && canonicalResourceType(r.type) === 'webcontent',
-    );
+    const listedBy = webcontentListing.get(path);
     if (list.length === 1 && !listedBy) {
       const only = list[0] as ResourceInfo;
       if (!resourceFilePaths(root, only).includes(path)) {

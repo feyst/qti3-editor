@@ -63,15 +63,26 @@ export function textFile(path: string, text: string): PackageFile {
   return { path, bytes: encoder.encode(text) };
 }
 
+/**
+ * Formats that are compressed already: deflating them again costs seconds on a package with
+ * hundreds of media files and saves nothing, so they are stored.
+ */
+const ALREADY_COMPRESSED =
+  /\.(png|jpe?g|gif|webp|avif|heic|mp3|m4a|aac|ogg|oga|opus|flac|mp4|m4v|webm|mov|mkv|zip|gz|woff2?|pdf|docx|xlsx|pptx)$/i;
+
+export function isStoredInZip(path: string): boolean {
+  return ALREADY_COMPRESSED.test(path);
+}
+
 export function zipPackage(data: PackageData): Uint8Array {
   const entries: Zippable = {};
   for (const file of data.files) {
     const path = normalizePackagePath(file.path);
     if (path in entries)
       throw new PlatformError('invalid-package', `The package has the path "${path}" twice`);
-    entries[path] = file.bytes;
+    entries[path] = [file.bytes, { level: isStoredInZip(path) ? 0 : 6 }];
   }
-  // Level 6 is fflate's default; XML compresses well, media is usually already compressed.
+  // Level 6 is fflate's default; XML compresses well, media is stored (see ALREADY_COMPRESSED).
   return zipSync(entries, { level: 6 });
 }
 
