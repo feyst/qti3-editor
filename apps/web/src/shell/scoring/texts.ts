@@ -54,8 +54,23 @@ export const SCORING_VIEW_TEXTS = {
   'scoringView.points.notScored': 'Not scored',
   'scoringView.points.highest': 'Highest score',
   'scoringView.points.unknown': 'unknown',
-  'scoringView.points.help':
-    'Here you see how each question is scored. You change it in Properties of the question.',
+  'scoringView.points.colPoints': 'Points',
+  'scoringView.points.colHighest': 'Highest',
+  'scoringView.points.perAccepted': 'Points per accepted answer',
+  'scoringView.points.withMargin': 'Number with a margin',
+  'scoringView.points.details': 'Margin of {{q}}',
+  'scoringView.points.howOf': 'How points are given for {{q}}',
+  'scoringView.points.pointsOf': 'Points for {{q}}',
+  'scoringView.points.pointsSet': '{{q}} now gives {{n}} points.',
+  'scoringView.points.byRules': 'by your rules',
+  'scoringView.points.perEntry': 'per answer, set on the question',
+  'scoringView.points.marginOf': 'Margin of {{q}}',
+  'scoringView.points.marginSet': '{{q}} now counts answers within {{t}}.',
+  'scoringView.points.marginOff': '{{q}} now needs the exact answer.',
+  'scoringView.points.helpEdit':
+    'Change how a question is scored here or in Properties of the question: both change the same setting. Points per answer are set on the question itself.',
+  'scoringView.points.helpCustom':
+    'Your own rules decide the score, so the points of automatically scored questions are in the rules. Who scores a question can still be changed here.',
   'scoringView.points.toPage': 'Go to the page',
   // Question types in words (user test #11); the same names as the Insert menu.
   'scoringView.kind.choice': 'Multiple choice',
@@ -113,6 +128,57 @@ export const SCORING_VIEW_TEXTS = {
     'Computed from the points of the questions. Edit the rules yourself to change it.',
   'scoringView.vars.maxscoreCustom':
     'Set by you. Empty means a test cannot scale this item (normalisation gives NULL).',
+  // ---- 4 scoring variables ---- conversion table, record fields, Add a grade… (scoring.md section 4)
+  'scoringView.vars.table.title': 'Conversion table',
+  'scoringView.vars.table.none':
+    'No conversion table. With one, a Look up rule turns a number (such as the score) into this result.',
+  'scoringView.vars.table.add': 'Add a conversion table',
+  'scoringView.vars.table.of': 'Conversion table of {{name}}',
+  'scoringView.vars.table.help':
+    'Read from the top: the first row whose number the value reaches gives the result. Put the highest number first.',
+  'scoringView.vars.table.colFrom': 'From',
+  'scoringView.vars.table.colIncl': 'This number itself counts',
+  'scoringView.vars.table.colTo': 'Result',
+  'scoringView.vars.table.colActions': 'Actions',
+  'scoringView.vars.table.fromOf': 'From, row {{n}}',
+  'scoringView.vars.table.inclOf': 'The number itself counts, row {{n}}',
+  'scoringView.vars.table.toOf': 'Result, row {{n}}',
+  'scoringView.vars.table.removeRow': 'Remove row {{n}}',
+  'scoringView.vars.table.addRow': 'Add row',
+  'scoringView.vars.table.sort': 'Sort high to low',
+  'scoringView.vars.table.remove': 'Remove the table',
+  'scoringView.vars.table.otherwise': 'Any other value',
+  'scoringView.vars.table.otherwiseHint':
+    'The result when no row fits. Empty: the result has no value (NULL).',
+  'scoringView.vars.table.notNumber': 'Type a number.',
+  'scoringView.vars.table.matchTitle': 'Match table',
+  'scoringView.vars.table.matchKept':
+    'This item has a match table: a whole number gives the result of its row. It is kept as it is; the editor does not change it.',
+  'scoringView.vars.table.colExactly': 'Exactly',
+  'scoringView.vars.table.otherwiseIs': 'Any other value: {{value}}',
+  'scoringView.vars.record.title': 'Fields',
+  'scoringView.vars.record.help':
+    'This variable holds a record: a set of named values. These are the fields it starts with.',
+  'scoringView.vars.record.none': 'No fields yet: it starts empty.',
+  'scoringView.vars.record.of': 'Fields of {{name}}',
+  'scoringView.vars.record.colName': 'Field',
+  'scoringView.vars.record.colType': 'Type',
+  'scoringView.vars.record.colValue': 'Value',
+  'scoringView.vars.record.nameOf': 'Field name, row {{n}}',
+  'scoringView.vars.record.typeOf': 'Type, row {{n}}',
+  'scoringView.vars.record.valueOf': 'Value, row {{n}}',
+  'scoringView.vars.record.remove': 'Remove field {{n}}',
+  'scoringView.vars.record.add': 'Add field',
+  'scoringView.vars.record.badName':
+    'Field {{n}}: a name starts with a letter or _ and has no spaces.',
+  'scoringView.vars.record.twice': 'Two fields are called {{name}}.',
+  'scoringView.vars.grade.add': 'Add a grade…',
+  'scoringView.vars.grade.added':
+    'Added GRADE: a grade from 1 to 10, worked out from the score (highest score {{max}}).',
+  'scoringView.vars.grade.interpretation': 'Grade from 1 to 10, worked out from the score',
+  'scoringView.vars.grade.why.exists': 'There is a GRADE already.',
+  'scoringView.vars.grade.why.noMax':
+    'A grade needs a highest score. Give the questions points first, or set MAXSCORE.',
 
   'scoringView.rules.toolbar': 'Rules',
   'scoringView.rules.insert': 'Insert',

@@ -18,8 +18,11 @@ export * from './mediaSrc';
 // ---- 3c pci ----
 export * from './pciCheck';
 export {
+  addScoreLookup,
   computedMaxScore,
   formOf,
+  maxOf,
+  ruleKindOf,
   validTolerance,
   type MarginChoice,
   type ScoringForm,

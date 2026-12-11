@@ -27,6 +27,7 @@ import type { EditorState } from '@tiptap/pm/state';
 import { applyAttrs, itemToXml } from './itemModel';
 import { editorT } from './editorTexts';
 import { computeProblems } from './problems';
+import { questionStateOf, questionStateTr, type QuestionState } from './scoring/questionState';
 import type { ShellStore } from './store';
 
 /** What the shell keeps of one document's page outside the store: the item and the editor. */
@@ -444,6 +445,49 @@ export function createPageHost(deps: PageHostDeps) {
     store.getState().update(docId, () => undefined, changeKey);
     return true;
   }
+  // ---- 4 scoring points ---- a question's scoring changed from the Points sheet (ADR 0034)
+  /** For an undo entry made by `editQuestion`: the question and its editor state at that moment. */
+  const questionSteps = new WeakMap<ItemDocument, { rid: string; state: QuestionState }>();
+  /** Gives question `rid` this editor state; returns the state it had, or null when not there. */
+  function setQuestionState(docId: string, rid: string, next: QuestionState): QuestionState | null {
+    const session = sessions.get(docId);
+    const pm = session?.editor?.view.state ?? session?.state;
+    if (!session || !pm) return null;
+    const before = questionStateOf(pm.doc, rid);
+    const tr = questionStateTr(pm, rid, next);
+    if (!tr || before === null) return null;
+    if (session.editor) session.editor.view.dispatch(tr);
+    else session.state = pm.apply(tr);
+    return before;
+  }
+  /** The editor state of question `rid` as the page has it now; null when it is not there. */
+  function questionState(docId: string, rid: string): QuestionState | null {
+    const session = sessions.get(docId);
+    const pm = session?.editor?.view.state ?? session?.state;
+    return pm ? questionStateOf(pm.doc, rid) : null;
+  }
+  /**
+   * Changes the editor state of a question (`scoring`, `points`, `margin`), the same state its
+   * Properties set; the scoring follows when the item is written. One step of the scoring view.
+   */
+  function editQuestion(
+    docId: string,
+    rid: string,
+    change: QuestionState,
+    changeKey: string,
+  ): boolean {
+    const before = currentItem(docId);
+    const old = questionState(docId, rid);
+    if (!before || old === null) return false;
+    if (setQuestionState(docId, rid, { ...old, ...change }) === null) return false;
+    const h = historyOf(docId);
+    h.undo.push(before);
+    questionSteps.set(before, { rid, state: old });
+    h.redo.length = 0;
+    refresh(docId);
+    store.getState().update(docId, () => undefined, changeKey);
+    return true;
+  }
   /** The item as "Back to standard" would write it, without changing anything. */
   function standardScoring(docId: string): ItemDocument | null {
     const session = sessions.get(docId);
@@ -466,6 +510,12 @@ export function createPageHost(deps: PageHostDeps) {
     const now = currentItem(docId);
     if (!target || !now) return false;
     to.push(now);
+    // ---- 4 scoring points ---- the question gets back the state it had; the other way it gets this one
+    const step = questionSteps.get(target);
+    if (step) {
+      const was = setQuestionState(docId, step.rid, step.state);
+      if (was) questionSteps.set(now, { rid: step.rid, state: was });
+    }
     setBase(docId, target);
     store.getState().update(docId, () => undefined, `scoring-${direction}-${String(Date.now())}`);
     return true;
@@ -507,6 +557,8 @@ export function createPageHost(deps: PageHostDeps) {
     currentItem,
     newInvalid,
     editItem,
+    editQuestion, // ---- 4 scoring points ----
+    questionState, // ---- 4 scoring points ----
     replaceItem,
     restoreStandardScoring,
     standardScoring,

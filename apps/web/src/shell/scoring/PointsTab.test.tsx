@@ -1,0 +1,194 @@
+import { parseItem, serializeItem } from '@qti3-editor/qti-model';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { attrsFromItem } from '../itemModel';
+import { activeDoc } from '../store';
+import { createTestRuntime } from '../testing';
+import { ScoringView } from './ScoringView';
+import { useScoringStore } from './state';
+
+beforeAll(() => {
+  const rect = { top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 } as DOMRect;
+  Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+  Range.prototype.getBoundingClientRect = () => rect;
+  Element.prototype.scrollIntoView = () => undefined;
+});
+afterEach(cleanup);
+
+/** One question for a whole number: the margin is offered (ADR 0029 section 2, "marge"). */
+const NUMBER_ITEM = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="n" title="N" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="integer">
+    <qti-correct-response><qti-value>12</qti-value></qti-correct-response>
+  </qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+  <qti-item-body>
+    <p>How many months has a year? <qti-text-entry-interaction response-identifier="RESPONSE"/></p>
+  </qti-item-body>
+  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+</qti-assessment-item>`;
+
+/** The scoring view on the Points sheet of a document; `source` is opened, else a new choice item. */
+function setup(source?: string) {
+  useScoringStore.setState({ docs: {} });
+  const { runtime, wrapper } = createTestRuntime();
+  const id = runtime.controller.newItem({ withChoice: source === undefined });
+  const host = document.createElement('div');
+  document.body.appendChild(host);
+  if (source) {
+    const parsed = parseItem(source);
+    runtime.store.getState().update(id, (d) => {
+      d.attrs = { ...d.attrs, ...attrsFromItem(parsed) };
+    });
+    runtime.controller.page.register(id, parsed, null, source);
+  }
+  runtime.controller.page.mount(id, host);
+  // Answer B is the right one.
+  if (!source) host.querySelectorAll<HTMLButtonElement>('button[data-ix="mark"]')[1]?.click();
+  runtime.controller.page.unmount(id);
+  runtime.store.getState().update(id, (d) => {
+    d.view = 'scoring';
+  });
+  useScoringStore.getState().patch(id, { tab: 'points' });
+  const doc = () => {
+    const d = activeDoc(runtime.store.getState());
+    if (!d) throw new Error('no doc');
+    return d;
+  };
+  const view = render(<ScoringView doc={doc()} />, { wrapper });
+  const rerender = () => {
+    view.rerender(<ScoringView doc={doc()} />);
+  };
+  const xml = () => {
+    const item = runtime.controller.page.currentItem(id);
+    return item ? serializeItem(item) : '';
+  };
+  const step = (direction: 'undo' | 'redo') => {
+    act(() => {
+      runtime.controller.undoRedo(direction);
+    });
+    rerender();
+  };
+  return { runtime, id, xml, step, rerender };
+}
+
+/** The first element `selector` matches in the written item, or null. */
+const find = (xml: string, selector: string): Element | null =>
+  new DOMParser().parseFromString(xml, 'application/xml').querySelector(selector);
+/** The outcome declaration `id` of the written item. */
+const outcome = (xml: string, id: string): Element | null =>
+  find(xml, `qti-outcome-declaration[identifier="${id}"]`);
+
+/** A control of the view by its control id (an input or a select). */
+const control = (id: string): HTMLInputElement => {
+  const el = document.querySelector<HTMLInputElement>(`[data-control-id="${id}"]`);
+  if (!el) throw new Error(`no control ${id}`);
+  return el;
+};
+
+function typePoints(value: string) {
+  const input = control('scoringview.points.n');
+  fireEvent.change(input, { target: { value } });
+  fireEvent.blur(input);
+}
+
+describe('Points sheet: points of a right answer (scoring.md section 3, ADR 0029 section 2)', () => {
+  it('2 points: the template gives way to the standard form, MAXSCORE follows; Ctrl+Z and Ctrl+Y', () => {
+    const { xml, step, rerender, runtime, id } = setup();
+    expect(xml()).toContain('rptemplates/match_correct.xml');
+    typePoints('2');
+    rerender();
+    // ADR 0029 section 2: match(R, correct(R)) adds float n to SCORE; n other than 1 is no template
+    // (info§5.114 qti-response-condition; MAXSCORE: ADR 0029 section 3, info§4.5.7 normal-maximum).
+    const written = xml();
+    expect(written).not.toContain('match_correct.xml');
+    expect(written).toMatch(/<qti-match>\s*<qti-variable identifier="RESPONSE"\/>/);
+    expect(written).toMatch(/<qti-base-value base-type="float">2<\/qti-base-value>/);
+    expect(outcome(written, 'MAXSCORE')?.querySelector('qti-value')?.textContent).toBe('2');
+    expect(document.querySelector('[data-scoring-row-highest="RESPONSE"]')?.textContent).toBe('2');
+    // The same setting as Properties of the question.
+    expect(runtime.controller.page.questionState(id, 'RESPONSE')?.['points']).toBe(2);
+    // One step back: the template again; and forward.
+    step('undo');
+    expect(xml()).toContain('rptemplates/match_correct.xml');
+    expect(runtime.controller.page.questionState(id, 'RESPONSE')?.['points']).not.toBe(2);
+    expect(control('scoringview.points.n').value).toBe('1');
+    step('redo');
+    expect(xml()).toMatch(/<qti-base-value base-type="float">2<\/qti-base-value>/);
+    expect(control('scoringview.points.n').value).toBe('2');
+  });
+
+  it('a value that is not a positive number is not written', () => {
+    const { xml } = setup();
+    const before = xml();
+    typePoints('0');
+    typePoints('abc');
+    expect(xml()).toBe(before);
+    expect(control('scoringview.points.n').value).toBe('1');
+  });
+});
+
+describe('Points sheet: who scores (overige.md section 3, ADR 0029 section 5)', () => {
+  it('Scored by a person: SCORE is external-scored with the points as normal-maximum, no rules', () => {
+    const { xml, step, rerender } = setup();
+    fireEvent.change(control('scoringview.points.how'), {
+      target: { value: 'human' },
+    });
+    rerender();
+    // info§4.5.10 external-scored="human", info§4.5.7 normal-maximum; one question: on SCORE itself.
+    const written = xml();
+    expect(outcome(written, 'SCORE')?.getAttribute('external-scored')).toBe('human');
+    expect(outcome(written, 'SCORE')?.getAttribute('normal-maximum')).toBe('1');
+    expect(written).not.toContain('<qti-response-processing');
+    typePoints('4');
+    rerender();
+    expect(outcome(xml(), 'SCORE')?.getAttribute('normal-maximum')).toBe('4');
+    step('undo');
+    step('undo');
+    expect(xml()).toContain('rptemplates/match_correct.xml');
+    expect(xml()).not.toContain('external-scored');
+  });
+});
+
+describe('Points sheet: a number with a margin (ADR 0029 section 2, info§5.46 qti-equal)', () => {
+  it('Plus or minus 0.5 writes qti-equal with tolerance-mode and tolerance; Exact takes it away', () => {
+    const { xml, rerender } = setup(NUMBER_ITEM);
+    const details = document.querySelector<HTMLButtonElement>('[data-scoring-details="RESPONSE"]');
+    expect(details?.getAttribute('aria-expanded')).toBe('false');
+    if (details) fireEvent.click(details);
+    expect(details?.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.change(control('scoringview.points.margin'), {
+      target: { value: 'absolute' },
+    });
+    rerender();
+    const tolerance = control('scoringview.points.tolerance');
+    fireEvent.change(tolerance, { target: { value: '0.5' } });
+    fireEvent.blur(tolerance);
+    rerender();
+    const equal = () => find(xml(), 'qti-response-if > qti-equal');
+    expect(equal()?.getAttribute('tolerance-mode')).toBe('absolute');
+    expect(equal()?.getAttribute('tolerance')).toBe('0.5');
+    fireEvent.click(control('scoringview.points.upper'));
+    rerender();
+    expect(equal()?.getAttribute('include-upper-bound')).toBe('false');
+    fireEvent.change(control('scoringview.points.margin'), {
+      target: { value: 'none' },
+    });
+    rerender();
+    expect(xml()).not.toContain('<qti-equal');
+  });
+});
+
+describe('Points sheet in custom scoring (ADR 0034 decision 4)', () => {
+  it('points of an automatically scored question are "by your rules", not a field', () => {
+    const { id, rerender } = setup();
+    act(() => {
+      useScoringStore.getState().patch(id, { editing: true });
+    });
+    rerender();
+    expect(document.querySelector('[data-control-id="scoringview.points.n"]')).toBeNull();
+    expect(document.querySelector('[data-scoring-points-of="RESPONSE"]')?.textContent).toBe(
+      'by your rules',
+    );
+  });
+});

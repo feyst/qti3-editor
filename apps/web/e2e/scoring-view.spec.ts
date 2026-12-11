@@ -40,7 +40,9 @@ test.describe('scoring view (ADR 0034)', () => {
   }) => {
     await scoringWithChoice(page);
     await expect(page.locator('[data-scoring-layerbar]')).toContainText('match_correct');
-    await expect(page.locator('[data-scoring-how]').first()).toHaveText('Right or wrong');
+    await expect(page.locator('[data-scoring-how] .qe-sc-how-words').first()).toHaveText(
+      'Right or wrong',
+    );
     await expectFocusNotBody(page, 'scoring view');
     await press(page, 'Control+Shift+1');
     await expect(page.locator('[data-scoring-view]')).toHaveCount(0);

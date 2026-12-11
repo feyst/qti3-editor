@@ -318,8 +318,9 @@ export function writeDeclaration(root: XmlElement, decl: Declaration): XmlElemen
 
 /** Removes the declaration (and the whitespace before it) from the item. */
 export function removeDeclaration(root: XmlElement, decl: Declaration): boolean {
+  // The element it was read from, if it is still this item's (else: by kind and identifier).
   const el =
-    decl.element ??
+    (decl.element && root.children.includes(decl.element) ? decl.element : undefined) ??
     elementsOf(root).find(
       (c) => c.name === ELEMENT_OF_KIND[decl.kind] && c.attributes['identifier'] === decl.id,
     );

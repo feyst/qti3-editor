@@ -1,17 +1,26 @@
 import {
   BASETYPES,
+  GRADE,
   VIEWS,
+  addGrade,
+  cloneRules,
+  computedMaxScore,
   declProblems,
+  gradeRefusal,
   maxScoreOf,
+  newUid,
   readDeclarations,
   removeDeclaration,
   setMaxScore,
   writeDeclaration,
   type Declaration,
 } from '@qti3-editor/editor';
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import { useShell } from '../context';
+import { ConversionTable } from './ConversionTable';
+import { RecordFields } from './RecordFields';
 import { s, type Scoring } from './useScoring';
-import { withRoot } from './model';
+import { rpSignature, withRoot, withRules } from './model';
 
 const CARDINALITIES = ['single', 'multiple', 'ordered', 'record'] as const;
 
@@ -53,6 +62,47 @@ export function VariablesTab({ sc }: { sc: Scoring }) {
       `scoring-var-${d.id}`,
     );
     sc.patch({ variable: name.trim() });
+  };
+
+  // ---- 4 scoring variables ---- Add a grade… (scoring.md section 4)
+  const { controller } = useShell();
+  const ids = useId();
+  const highest = (() => {
+    const set = maxScoreOf(model.root);
+    const n = set === undefined ? null : Number(set);
+    return n !== null && Number.isFinite(n) ? n : computedMaxScore(model.root);
+  })();
+  const refusal = gradeRefusal(model.root, highest);
+  const addTheGrade = () => {
+    if (refusal !== null || highest === null) return;
+    const own = model.form === 'custom' || sc.ui.editing;
+    // With own rules the lookup is a Look up rule at the end; drafts stay where they are.
+    const rules = own
+      ? [
+          ...cloneRules(sc.rules),
+          {
+            u: newUid(),
+            t: 'lookup' as const,
+            id: GRADE,
+            x: { q: 'variable', a: { identifier: 'SCORE' }, k: [] },
+          },
+        ]
+      : null;
+    sc.edit((item) => {
+      const next = withRoot(item, (root) => {
+        addGrade(root, highest, s('vars.grade.interpretation'));
+      });
+      return rules ? withRules(next, rules) : next;
+    }, 'scoring-var-grade');
+    if (rules) {
+      // As `commit` does: the view shows these rules (with their drafts) as long as the item has them.
+      const rp = controller.page
+        .currentItem(sc.doc.id)
+        ?.root.children.find((c) => c.kind === 'element' && c.name === 'qti-response-processing');
+      sc.patch({ rules, writtenSig: rpSignature(rp?.kind === 'element' ? rp : undefined) });
+    }
+    sc.patch({ variable: GRADE });
+    sc.announce(s('vars.grade.added', { max: String(highest) }));
   };
 
   return (
@@ -149,6 +199,21 @@ export function VariablesTab({ sc }: { sc: Scoring }) {
         >
           {s('vars.delete')}
         </button>
+        <button
+          type="button"
+          className="qe-btn"
+          data-control-id="scoringview.variable.grade"
+          aria-disabled={refusal !== null}
+          aria-describedby={refusal === null ? undefined : `${ids}-grade-why`}
+          onClick={addTheGrade}
+        >
+          {s('vars.grade.add')}
+        </button>
+        {refusal === null ? null : (
+          <span className="qe-sc-help" id={`${ids}-grade-why`}>
+            {s(`vars.grade.why.${refusal}`)}
+          </span>
+        )}
       </div>
       <table className="qe-sc-table" aria-label={s('vars.table')} data-scoring-vars>
         <thead>
@@ -208,31 +273,49 @@ export function VariablesTab({ sc }: { sc: Scoring }) {
               }}
             />
           </label>
-          <label className="qe-field">
-            <span>{s('vars.colStart')}</span>
-            <input
-              className="qe-input"
-              data-scoring-start
-              data-control-id="scoringview.variable.start"
-              defaultValue={startsAt(selected)}
-              key={`s-${selected.id}-${startsAt(selected)}`}
+          {selected.cardinality === 'record' ? (
+            <RecordFields
+              key={`r-${selected.id}`}
+              name={selected.id}
+              values={selected.defaultValues}
               disabled={!editableDecl}
-              onBlur={(e) => {
-                const v = e.target.value.trim();
-                if (v === startsAt(selected)) return;
+              onChange={(next) => {
                 change(
                   selected,
                   (x) => {
-                    x.defaultValues =
-                      v === ''
-                        ? null
-                        : v.split(',').map((t) => ({ text: t.trim(), attributes: {} }));
+                    x.defaultValues = next;
                   },
-                  `scoring-var-start-${selected.id}`,
+                  `scoring-var-record-${selected.id}`,
                 );
               }}
             />
-          </label>
+          ) : (
+            <label className="qe-field">
+              <span>{s('vars.colStart')}</span>
+              <input
+                className="qe-input"
+                data-scoring-start
+                data-control-id="scoringview.variable.start"
+                defaultValue={startsAt(selected)}
+                key={`s-${selected.id}-${startsAt(selected)}`}
+                disabled={!editableDecl}
+                onBlur={(e) => {
+                  const v = e.target.value.trim();
+                  if (v === startsAt(selected)) return;
+                  change(
+                    selected,
+                    (x) => {
+                      x.defaultValues =
+                        v === ''
+                          ? null
+                          : v.split(',').map((t) => ({ text: t.trim(), attributes: {} }));
+                    },
+                    `scoring-var-start-${selected.id}`,
+                  );
+                }}
+              />
+            </label>
+          )}
           {selected.kind === 'outcome' ? (
             <>
               <label className="qe-field">
@@ -318,6 +401,21 @@ export function VariablesTab({ sc }: { sc: Scoring }) {
                   </label>
                 ))}
               </fieldset>
+              <ConversionTable
+                key={`t-${selected.id}`}
+                name={selected.id}
+                table={selected.table}
+                onChange={(next) => {
+                  change(
+                    selected,
+                    (x) => {
+                      if (next) x.table = next;
+                      else delete x.table;
+                    },
+                    `scoring-var-table-${selected.id}`,
+                  );
+                }}
+              />
             </>
           ) : null}
           {selected.id === 'MAXSCORE' ? (

@@ -69,10 +69,16 @@ export function createPageViewPlugin(
         const meta = tr.getMeta(pageViewKey) as Partial<PageViewState> | undefined;
         let next = meta ? { ...value, ...meta } : value;
         if (tr.docChanged && !meta?.flags && next.flags?.length) {
-          next = {
-            ...next,
-            flags: next.flags.map((f) => ({ ...f, pos: tr.mapping.map(f.pos, 1) })),
-          };
+          // A flag follows its object; when the object was replaced (or is now another kind of
+          // object) it is dropped until the next check, so it never lands on a new object.
+          const kept: PageFlag[] = [];
+          for (const f of next.flags) {
+            const was = tr.before.nodeAt(f.pos);
+            const moved = tr.mapping.mapResult(f.pos, 1);
+            const now = moved.deleted ? null : tr.doc.nodeAt(moved.pos);
+            if (was && now && was.type === now.type) kept.push({ ...f, pos: moved.pos });
+          }
+          next = { ...next, flags: kept };
         }
         return next;
       },

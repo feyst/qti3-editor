@@ -36,7 +36,10 @@ test.describe('Add feedback (ADR 0042, Ctrl+Shift+F)', () => {
     await expect(dialog).toBeHidden();
     await expectFocusNotBody(page, 'after adding feedback');
     await expect(page.locator('[data-qe-object="feedback_block"]')).toHaveCount(1);
+    await page.keyboard.type('Not quite');
+    await expect(page.locator('[data-qe-object="feedback_block"]')).toContainText('Not quite');
     const text = await xml(page);
+    expect(text).toContain('Not quite');
     expect(text).toMatch(/<qti-feedback-block[^>]*identifier="RESPONSE_WRONG"/);
     expect(text).toContain('outcome-identifier="FEEDBACK"');
     expect(text).toContain('RESPONSE_WRONG</qti-base-value>');

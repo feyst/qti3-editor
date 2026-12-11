@@ -72,6 +72,11 @@ describe('control ids of the scoring view (every control that sets QTI has one i
   it('every registry id of the view is rendered somewhere in it', () => {
     const { id } = setup();
     const seen = new Set<string>();
+    // ---- 4 scoring points ---- the Points sheet in standard scoring has the points field
+    act(() => {
+      useScoringStore.getState().patch(id, { tab: 'points', editing: false });
+    });
+    idsInDom().forEach((x) => seen.add(x));
     for (const tab of ['variables', 'rules'] as const) {
       act(() => {
         useScoringStore.getState().patch(id, { tab, editing: true });
@@ -84,7 +89,11 @@ describe('control ids of the scoring view (every control that sets QTI has one i
       .map(([key]) => key)
       .filter((key) => key !== 'scoringview.rule.target' && key !== 'scoringview.rule.groupName')
       .filter((key) => key !== 'scoringview.rules.edit' && key !== 'scoringview.rules.back')
-      .filter((key) => key !== 'scoringview.maxscore.set');
+      .filter((key) => key !== 'scoringview.maxscore.set')
+      // The margin is only there for a number answer, opened (PointsTab.test.tsx).
+      .filter((key) => !/^scoringview\.points\.(margin|tolerance|lower|upper)$/.test(key))
+      // A table's rows and a record's fields need such a variable (VariablesTab.test.tsx).
+      .filter((key) => !/^scoringview\.variable\.(table\.(?!add$)|record\.)/.test(key));
     for (const key of need)
       expect(seen.has(key), `${key} (seen: ${[...seen].join(', ')})`).toBe(true);
   });

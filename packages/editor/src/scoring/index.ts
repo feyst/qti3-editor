@@ -105,6 +105,7 @@ export {
   writeDeclaration,
 } from './outcomes';
 export type { DeclKind, DeclTable, DeclValue, Declaration, TableEntry } from './outcomes';
+export { GRADE, addGrade, gradeRefusal, gradeTable } from './grade';
 export { SCORING_PROBLEM_TEXTS } from './problemTexts';
 export { answerValue, engineMessageText, evaluateAt, pathOfRow, runScoring, seeded } from './run';
 export type {

@@ -120,9 +120,18 @@ export function withRules(
   return { ...item, root };
 }
 
-/** The item with changed declarations; `change` works on a copy of the root. */
+/**
+ * The item with changed declarations; `change` works on a copy of the root. The parts outside the
+ * body are copied deeply: `writeDeclaration` and `setMaxScore` change elements in place, and the
+ * item before the change is the undo step of the scoring view.
+ */
 export function withRoot(item: ItemDocument, change: (root: XmlElement) => void): ItemDocument {
-  const root = { ...item.root, children: [...item.root.children] };
+  const root = {
+    ...item.root,
+    children: item.root.children.map((c) =>
+      c.kind === 'element' && c.name !== 'qti-item-body' ? structuredClone(c) : c,
+    ),
+  };
   change(root);
   return { ...item, root };
 }

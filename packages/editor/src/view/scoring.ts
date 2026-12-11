@@ -659,6 +659,53 @@ function setRp(children: XmlNode[], next: XmlElement | null): void {
 
 const fmt = (n: number): string => String(Math.round(n * 1e6) / 1e6);
 
+/**
+ * Adds the lookup of the score into outcome `id` (`qti-lookup-outcome-value` with `qti-variable
+ * SCORE`, info§5.87) to the response processing the editor writes (ADR 0029 section 2.3): after the
+ * scoring rules and the other lookups, before the feedback rules. A template has no room for it,
+ * so it is first written out as the standard form that does the same (match: 1 point, mapping,
+ * area mapping). The declaration of `id` must have its interpolation table already (that is what
+ * makes the lookup recognised).
+ *
+ * Returns the form the response processing had: `template` (now the standard form, without
+ * MAXSCORE: the caller writes it), `standard`, or `null` when it is not the editor's (own rules,
+ * none): then nothing is changed and the caller adds a Look up rule of its own.
+ */
+export function addScoreLookup(children: XmlNode[], id: string): 'template' | 'standard' | null {
+  const ids = children
+    .filter((c): c is XmlElement => isEl(c, 'qti-response-declaration'))
+    .map((c) => c.attributes['identifier'] ?? '');
+  const known = recognise(children, ids);
+  const lookup = q('qti-lookup-outcome-value', { identifier: id }, [variable(RULE_SCORE)]);
+  if (known.form === 'template') {
+    if (!ids.includes('RESPONSE')) return null;
+    const kind: RuleKind =
+      known.template === 'map_response'
+        ? 'mapping'
+        : known.template === 'map_response_point'
+          ? 'area'
+          : 'correct';
+    setRp(
+      children,
+      q('qti-response-processing', {}, [zeroing(), rule(kind, 'RESPONSE', 1), lookup]),
+    );
+    return 'template';
+  }
+  if (known.form !== 'standard' || known.rules.length === 0) return null;
+  if (known.lookups.some((l) => isEl(l) && l.attributes['identifier'] === id)) return 'standard';
+  setRp(
+    children,
+    q('qti-response-processing', {}, [
+      zeroing(),
+      ...known.rules.map((r) => r.element),
+      ...known.lookups,
+      lookup,
+      ...known.tail,
+    ]),
+  );
+  return 'standard';
+}
+
 export interface SyncOptions {
   adaptive: boolean;
   interactions: readonly ScoredInteraction[];

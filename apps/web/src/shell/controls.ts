@@ -750,6 +750,93 @@ export const CONTROLS = {
     labelKey: 'scoringView.vars.maxscore',
     where: 'scoring',
   },
+  // ---- 4 scoring points ---- the Points sheet sets the same state as Properties (ADR 0034)
+  'scoringview.points.how': {
+    xsdPath: 'qti-outcome-declaration/@external-scored',
+    labelKey: 'scoringView.points.colHow',
+    where: 'scoring',
+  },
+  'scoringview.points.n': {
+    xsdPath: 'qti-base-value',
+    labelKey: 'scoringView.points.colPoints',
+    where: 'scoring',
+  },
+  'scoringview.points.margin': {
+    xsdPath: 'qti-equal/@tolerance-mode',
+    labelKey: 'page.props.scoring.margin',
+    where: 'scoring',
+  },
+  'scoringview.points.tolerance': {
+    xsdPath: 'qti-equal/@tolerance',
+    labelKey: 'page.props.scoring.margin.tolerance',
+    where: 'scoring',
+  },
+  'scoringview.points.lower': {
+    xsdPath: 'qti-equal/@include-lower-bound',
+    labelKey: 'page.props.scoring.margin.lower',
+    where: 'scoring',
+  },
+  'scoringview.points.upper': {
+    xsdPath: 'qti-equal/@include-upper-bound',
+    labelKey: 'page.props.scoring.margin.upper',
+    where: 'scoring',
+  },
+  // ---- 4 scoring variables ---- conversion table, record fields, Add a grade… (scoring.md section 4)
+  'scoringview.variable.table.add': {
+    xsdPath: 'qti-outcome-declaration/qti-interpolation-table',
+    labelKey: 'scoringView.vars.table.add',
+    where: 'scoring',
+  },
+  'scoringview.variable.table.from': {
+    xsdPath: 'qti-interpolation-table-entry/@source-value',
+    labelKey: 'scoringView.vars.table.colFrom',
+    where: 'scoring',
+  },
+  'scoringview.variable.table.boundary': {
+    xsdPath: 'qti-interpolation-table-entry/@include-boundary',
+    labelKey: 'scoringView.vars.table.colIncl',
+    where: 'scoring',
+  },
+  'scoringview.variable.table.to': {
+    xsdPath: 'qti-interpolation-table-entry/@target-value',
+    labelKey: 'scoringView.vars.table.colTo',
+    where: 'scoring',
+  },
+  'scoringview.variable.table.addRow': {
+    xsdPath: 'qti-interpolation-table-entry',
+    labelKey: 'scoringView.vars.table.addRow',
+    where: 'scoring',
+  },
+  'scoringview.variable.table.default': {
+    xsdPath: 'qti-interpolation-table/@default-value',
+    labelKey: 'scoringView.vars.table.otherwise',
+    where: 'scoring',
+  },
+  'scoringview.variable.record.name': {
+    xsdPath: 'qti-default-value/qti-value/@field-identifier',
+    labelKey: 'scoringView.vars.record.colName',
+    where: 'scoring',
+  },
+  'scoringview.variable.record.type': {
+    xsdPath: 'qti-default-value/qti-value/@base-type',
+    labelKey: 'scoringView.vars.record.colType',
+    where: 'scoring',
+  },
+  'scoringview.variable.record.value': {
+    xsdPath: 'qti-default-value/qti-value',
+    labelKey: 'scoringView.vars.record.colValue',
+    where: 'scoring',
+  },
+  'scoringview.variable.record.add': {
+    xsdPath: 'qti-default-value/qti-value',
+    labelKey: 'scoringView.vars.record.add',
+    where: 'scoring',
+  },
+  'scoringview.variable.grade': {
+    xsdPath: 'qti-lookup-outcome-value',
+    labelKey: 'scoringView.vars.grade.add',
+    where: 'scoring',
+  },
   // ---- end 4 scoring ----
   // ---- 3c scoring ----
   'scoring.mode': {

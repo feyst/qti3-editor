@@ -358,6 +358,9 @@ function insertCommand(
       return OK;
   }
   view.dispatch(closeHistory(tr).scrollIntoView());
+  // A block with text goes with the caret in it: the DOM selection is only written for a focused
+  // view, and the command may run from a menu or a dialog.
+  if (id === 'insert.feedbackBlock' || id === 'insert.rubricBlock') view.focus();
   return OK;
 }
 
