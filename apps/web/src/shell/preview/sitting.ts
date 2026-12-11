@@ -1,4 +1,5 @@
-import { rp, type ItemDocument, type XmlElement } from '@qti3-editor/qti-model';
+import { rp, validation, type ItemDocument, type XmlElement } from '@qti3-editor/qti-model';
+import { PRESETS, type SimProfile } from '../a11y/simulate';
 
 /**
  * One sitting of Try it (ADR 0052): the scenario the author chose and the item session of
@@ -16,6 +17,8 @@ export interface Scenario {
   validateResponses: boolean;
   /** Lexical value per context variable; a field of QTI_CONTEXT is `QTI_CONTEXT.<field>`. */
   context: Record<string, string>;
+  /** The supports this student asks for (PNP, ADR 0043); they do not change the score. */
+  supports: SimProfile;
 }
 
 /**
@@ -29,6 +32,7 @@ export const defaultScenario = (): Scenario => ({
   showSolution: true,
   validateResponses: false,
   context: {},
+  supports: PRESETS.nothing,
 });
 
 export const CONTEXT_FIELDS = [
@@ -142,6 +146,13 @@ export function responseValues(
   return out;
 }
 
+/** The values of a variable in the lexical form of the XML, one entry per value. */
+export const lexicalValues = (v: rp.Value | undefined): string[] => {
+  if (v === null || v === undefined || v.cardinality === 'record') return [];
+  const base = v.baseType;
+  return rp.scalars(v).map((s) => rp.formatScalar(base, s));
+};
+
 export const lexical = (v: rp.Value | undefined): string => {
   if (v === null || v === undefined || v.cardinality === 'record') return '';
   const base = v.baseType;
@@ -163,6 +174,34 @@ export interface Invalid {
 }
 
 /** One step of the rules that ran, for the details of an attempt. */
+/** The way to solve an empty score (PREV-02), as the model offers it. */
+export interface EmptyScoreFix {
+  readonly problem: validation.Problem;
+  readonly fix: validation.Fix;
+}
+
+/**
+ * The fix for a score that stayed empty after `given` was handed in (ADR 0052, supplement B):
+ * the shape of the template, 0 when the score is empty. `null` when the model has none here (a
+ * response processing with a template, a score that is not a number).
+ */
+export function emptyScoreFix(
+  item: ItemDocument,
+  given: Readonly<Record<string, readonly string[]>>,
+): EmptyScoreFix | null {
+  try {
+    const signal = rp
+      .previewSignals(item.root, { attempts: [responseValues(item, given)] })
+      .find((s) => s.kind === 'null-score');
+    const problem = signal ? rp.previewSignalProblem(signal) : undefined;
+    const fix = problem ? validation.fixesFor(item, problem)[0] : undefined;
+    return problem && fix ? { problem, fix } : null;
+  } catch {
+    // Without a fix the note still says what happened.
+    return null;
+  }
+}
+
 export interface TraceLine {
   kind: 'branch' | 'rule';
   path: string;
@@ -206,6 +245,20 @@ export interface AttemptEntry {
   closed: boolean;
   numAttempts: number;
   completionStatus: string;
+  /** Seconds this attempt took, and the built-in `duration` after it (all attempts together). */
+  seconds: number;
+  duration: number;
+}
+
+/** The correct value of one response, as the solution state shows it (info§2.2.1). */
+export interface SolutionLine {
+  readonly identifier: string;
+  /** False: no correct response was declared, so there is nothing to show. */
+  readonly hasSolution: boolean;
+  /** The correct value in the lexical form of the XML; empty without a solution. */
+  readonly text: string;
+  /** The same, one entry per value of a container (a pair is one entry). */
+  readonly values: readonly string[];
 }
 
 export interface Sitting {
@@ -220,8 +273,23 @@ export interface Sitting {
   readonly outcomes: Readonly<Record<string, rp.Value>>;
   /** Why the answers may not be handed in; empty: they may. Always empty without validate-responses. */
   invalid(given: Readonly<Record<string, readonly string[]>>): Invalid[];
-  /** Ends an attempt with these answers. */
-  submit(given: Readonly<Record<string, readonly string[]>>): AttemptEntry;
+  /**
+   * Ends an attempt with these answers. `seconds` is the time the attempt took: it is added to the
+   * built-in `duration` before the rules run (info§2.2.2.2).
+   */
+  submit(given: Readonly<Record<string, readonly string[]>>, seconds?: number): AttemptEntry;
+  /**
+   * Ends the sitting as the candidate can at any time (info§2.2.2.3); the way out of an adaptive
+   * item that no rule completes. Returns the feedback as the student sees it once it is over.
+   */
+  end(): FeedbackLine[];
+  /**
+   * What the student may see now: the question again after the last attempt (allow-review,
+   * info§7.19.3) and the solution (show-solution, info§7.19.4), as the model decides.
+   */
+  readonly views: rp.ItemViews;
+  /** The correct value of every response variable, in the order of the declarations. */
+  readonly solution: readonly SolutionLine[];
   /** Set when the session could not start (the reason, as the engine says it). */
   readonly error: string | null;
 }
@@ -274,13 +342,69 @@ export function startSitting(item: ItemDocument, scenario: Scenario): Sitting {
   const firstOutcomes = session ? { ...session.outcomes } : {};
   // The attempts that count for max-attempts: a hint with count-attempt="false" does not.
   let counted = 0;
+  // The candidate ended the sitting (an adaptive item); the session of the model has no such step.
+  let ended = false;
+  const isClosed = (): boolean => ended || session === null || session.state === 'closed';
+  const feedbackLines = (closedNow: boolean): FeedbackLine[] => {
+    const open = session;
+    return open === null
+      ? []
+      : rp
+          .itemFeedbackVisibility(item.root, {
+            outcomes: open.outcomes,
+            startOutcomes: firstOutcomes,
+            attempts: counted,
+            maxAttempts: scenario.maxAttempts,
+            adaptive,
+            completionStatus: open.completionStatus,
+            showFeedback: scenario.showFeedback,
+            allowReview: scenario.allowReview,
+            closed: closedNow,
+          })
+          .map((f) => ({
+            identifier: f.identifier,
+            outcome: f.outcomeIdentifier,
+            kind: KIND[f.element],
+            visible: f.visible,
+            reason: f.reason,
+            value: lexical(
+              (f.basis === 'start-values' ? firstOutcomes : open.outcomes)[f.outcomeIdentifier],
+            ),
+            hides: f.showHide === 'hide',
+            feedbackOff: f.feedbackOff,
+          }));
+  };
 
   return {
     adaptive,
     error,
     firstOutcomes,
     get closed() {
-      return session === null || session.state === 'closed';
+      return isClosed();
+    },
+    end() {
+      ended = true;
+      return feedbackLines(true);
+    },
+    get views() {
+      return rp.itemViews({
+        attempts: counted,
+        maxAttempts: scenario.maxAttempts,
+        adaptive,
+        closed: ended || session?.state === 'closed',
+        allowReview: scenario.allowReview,
+        showSolution: scenario.showSolution,
+        ...(session ? { completionStatus: session.completionStatus } : {}),
+      });
+    },
+    get solution() {
+      if (!session) return [];
+      return rp.solutionView(item.root, session.correctResponses).map((s) => ({
+        identifier: s.identifier,
+        hasSolution: s.hasSolution,
+        text: lexical(s.value),
+        values: lexicalValues(s.value),
+      }));
     },
     get numAttempts() {
       return session?.numAttempts ?? 0;
@@ -305,38 +429,11 @@ export function startSitting(item: ItemDocument, scenario: Scenario): Sitting {
           ...(v.customMessage === undefined ? {} : { custom: v.customMessage }),
         }));
     },
-    submit(given) {
-      const open = session;
-      const feedbackLines = (closedNow: boolean): FeedbackLine[] =>
-        open === null
-          ? []
-          : rp
-              .itemFeedbackVisibility(item.root, {
-                outcomes: open.outcomes,
-                startOutcomes: firstOutcomes,
-                attempts: counted,
-                maxAttempts: scenario.maxAttempts,
-                adaptive,
-                completionStatus: open.completionStatus,
-                showFeedback: scenario.showFeedback,
-                allowReview: scenario.allowReview,
-                closed: closedNow,
-              })
-              .map((f) => ({
-                identifier: f.identifier,
-                outcome: f.outcomeIdentifier,
-                kind: KIND[f.element],
-                visible: f.visible,
-                reason: f.reason,
-                value: lexical(
-                  (f.basis === 'start-values' ? firstOutcomes : open.outcomes)[f.outcomeIdentifier],
-                ),
-                hides: f.showHide === 'hide',
-                feedbackOff: f.feedbackOff,
-              }));
+    submit(given, seconds = 0) {
+      if (ended) throw new Error('The sitting is over.');
       if (!session) throw new Error(error ?? 'The sitting did not start.');
       events = [];
-      const result = session.submit(responseValues(item, given));
+      const result = session.submit(responseValues(item, given), { duration: seconds });
       if (result.counted) counted += 1;
       const outcomes: Record<string, string> = {};
       for (const [id, value] of Object.entries(result.outcomes)) outcomes[id] = lexical(value);
@@ -352,6 +449,8 @@ export function startSitting(item: ItemDocument, scenario: Scenario): Sitting {
         closed: result.closed,
         numAttempts: session.numAttempts,
         completionStatus: session.completionStatus,
+        seconds,
+        duration: session.duration,
       };
     },
   };

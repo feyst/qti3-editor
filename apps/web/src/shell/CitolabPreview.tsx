@@ -4,23 +4,31 @@ import {
   type PreviewAdjustment,
   type PreviewItem,
 } from '@qti3-editor/preview-citolab';
-import { serializeItem } from '@qti3-editor/qti-model';
+import { serializeItem, validation, type ItemDocument } from '@qti3-editor/qti-model';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ReadAloudButton } from './a11y/ReadAloud';
+import { SimulatedBlocks } from './a11y/SimulatedBlocks';
+import { presetOf } from './a11y/simulate';
+import { PRESET_KEY, READER_KEY, supportLabel } from './a11y/simulateLabels';
+import { VoiceReads } from './a11y/VoiceReads';
+import { editorT } from './editorTexts';
 import { useShell } from './context';
 import { withResolvedMedia } from './media';
 import { logPlayerDifference, playerDifferences } from './playerLog';
 import {
   contextValue,
   contextVariables,
+  emptyScoreFix,
   feedbackOff,
   playerContext,
   startSitting,
   type AttemptEntry,
+  type EmptyScoreFix,
   type Invalid,
   type Scenario,
   type Sitting,
+  type SolutionLine,
 } from './preview/sitting';
 import { engineText, pt } from './preview/texts';
 import { WhatHappened, type HappenedEntry } from './preview/WhatHappened';
@@ -34,6 +42,23 @@ const asNumber = (v: string | string[] | null | undefined): number | null => {
   return s === '' || Number.isNaN(Number(s)) ? null : Number(s);
 };
 
+// Every fix is its own step in the history of the item.
+let fixSerial = 0;
+
+/** Whether the student of this sitting asks for any support. */
+const asksSupports = (scenario: Scenario): boolean => presetOf(scenario.supports) !== 'nothing';
+
+/** The supports of the sitting by name: the profile when it is one, else each support. */
+function supportsList(scenario: Scenario): string {
+  const preset = presetOf(scenario.supports);
+  if (preset) return editorT(PRESET_KEY[preset]);
+  const { reader, supports, others } = scenario.supports;
+  return [
+    ...(reader === '' ? [] : [editorT(READER_KEY[reader])]),
+    ...[...supports, ...others].map(supportLabel),
+  ].join(', ');
+}
+
 /** The scenario as the sentence above the question says it. */
 function sentence(scenario: Scenario, adaptive: boolean, outside: string): string {
   const feedback = scenario.showFeedback ? pt('sentence.feedbackOn') : pt('sentence.feedbackOff');
@@ -45,6 +70,7 @@ function sentence(scenario: Scenario, adaptive: boolean, outside: string): strin
     adaptive ? pt('sentence.adaptive', { feedback }) : pt('sentence.lead', { attempts, feedback }),
     scenario.validateResponses ? pt('sentence.validate') : '',
     outside === '' ? '' : pt('sentence.outside', { list: outside }),
+    asksSupports(scenario) ? pt('sentence.supports', { list: supportsList(scenario) }) : '',
   ]
     .filter((s) => s !== '')
     .join(' ');
@@ -67,13 +93,34 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
   const [closed, setClosed] = useState(false);
   const [left, setLeft] = useState<number | null>(null);
   const [noFeedback, setNoFeedback] = useState(false);
+  // After the last attempt: whether the student may see the question again and the solution.
+  const [views, setViews] = useState<{ question: boolean; solution: boolean }>({
+    question: true,
+    solution: false,
+  });
+  // The solution while it is shown: its lines, and the responses the question itself shows.
+  const [solution, setSolution] = useState<{
+    lines: readonly SolutionLine[];
+    inPlayer: readonly string[];
+  } | null>(null);
   // The responses that had an answer at some hand-in of this sitting.
   const answered = useRef(new Set<string>());
+  // When the attempt that is open now began.
+  const attemptStart = useRef(0);
+  const [ended, setEnded] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
   const [adjustments, setAdjustments] = useState<readonly PreviewAdjustment[]>([]);
   const [logged, setLogged] = useState(playerDifferences().length);
 
-  const item = useMemo(() => controller.page.currentItem(doc.id), [controller, doc.id]);
+  // The run of the sitting at which an empty score was solved from the margin; null: none.
+  const [solvedAt, setSolvedAt] = useState<number | null>(null);
+
+  // Read again at every start: a solution from the margin changes the question.
+  const item = useMemo(
+    () => controller.page.currentItem(doc.id),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [controller, doc.id, doc.preview.run],
+  );
   // The player loads pictures itself: package files become the blob URLs of the page (user test #6).
   const xml = useMemo(
     () => (item ? withResolvedMedia(serializeItem(item), controller.resolveMedia) : null),
@@ -102,7 +149,11 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
     setClosed(started.closed);
     setLeft(started.attemptsLeft);
     setNoFeedback(false);
+    setViews({ question: true, solution: false });
+    setSolution(null);
     answered.current = new Set();
+    attemptStart.current = performance.now();
+    setEnded(false);
     setStartError(started.error);
     mountPreviewItem(el, xml, { contextValues: playerContext(item, current) }).then(
       (handle) => {
@@ -113,6 +164,8 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
           if (document.activeElement?.hasAttribute('data-back-to-editing'))
             el.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
           setAdjustments(handle.adjustments);
+          // The first attempt begins when the student can see the question.
+          attemptStart.current = performance.now();
           setState('ready');
         }
       },
@@ -144,7 +197,11 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
     setInvalid(refused);
     if (refused.length > 0) return;
     const result: PlayerResult = handle.endAttempt();
-    const entry: AttemptEntry = current.submit(given);
+    // The time of this attempt goes into `duration` before the rules run (info§2.2.2.2).
+    const now = performance.now();
+    const seconds = Math.max(0, (now - attemptStart.current) / 1000);
+    attemptStart.current = now;
+    const entry: AttemptEntry = current.submit(given, seconds);
     // The player drew its own numbers for a template item: its score says nothing about ours.
     const drawsValues = xml !== null && xml.includes('<qti-template-processing');
     const hasRules = xml !== null && xml.includes('<qti-response-processing');
@@ -174,10 +231,90 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
       result.ok &&
       (lexical(result.outcomes['completionStatus']) === 'completed') !==
         (entry.completionStatus === 'completed');
-    setEntries((list) => [...list, { entry, player: result, differs, doneDiffers }]);
+    // An empty score that this player does not share: the note offers the solution of the model.
+    const emptyFix =
+      differs && result.ok && entry.score === null ? emptyScoreFix(item, given) : null;
+    setEntries((list) => [
+      ...list,
+      {
+        entry,
+        player: result,
+        differs,
+        doneDiffers,
+        notCompared: hasRules && drawsValues,
+        timed: item.root.attributes['time-dependent'] === 'true',
+        ...(emptyFix ? { emptyFix } : {}),
+      },
+    ]);
     setClosed(current.closed);
     setLeft(current.attemptsLeft);
     setNoFeedback(off);
+    setViews({
+      question: current.views.review.questionVisible,
+      solution: current.views.solution.available,
+    });
+  };
+
+  /** The solution of an empty score: one step of the question, then the sitting starts again. */
+  const solveEmptyScore = ({ problem, fix }: EmptyScoreFix) => {
+    fixSerial += 1;
+    const done = controller.page.replaceItem(
+      doc.id,
+      (now: ItemDocument) => {
+        const result = validation.applyFix(now, problem, fix.id);
+        return result.error ? null : (result.document as ItemDocument);
+      },
+      `fix-${problem.ruleId}-${fix.id}-try-${String(fixSerial)}`,
+    );
+    if (!done) return;
+    // The button goes with the attempt; the focus goes to a button that stays.
+    document.querySelector<HTMLElement>('[data-citolab-preview] [data-start-again]')?.focus();
+    setSolvedAt(run + 1);
+    controller.startAgain();
+  };
+
+  /**
+   * The solution state (info§2.2.1): the question shows the correct values in place of the
+   * answers, and the student's answers again when it is hidden. What the question cannot show
+   * (no correct response, an interaction that takes no value, a question that is not shown)
+   * stands in words below it.
+   */
+  const toggleSolution = () => {
+    const handle = player.current;
+    if (solution !== null) {
+      handle?.showSolution(null);
+      setSolution(null);
+      return;
+    }
+    const lines = sitting.current?.solution ?? [];
+    const correct = Object.fromEntries(
+      lines.filter((s) => s.hasSolution).map((s) => [s.identifier, s.values]),
+    );
+    const inPlayer = handle && views.question ? handle.showSolution(correct) : [];
+    setSolution({ lines, inPlayer });
+  };
+
+  /**
+   * The student stops (info§2.2.2.3: the candidate can always end the session): the way out of an
+   * adaptive question that no rule completes.
+   */
+  const endSitting = () => {
+    const current = sitting.current;
+    if (!current || current.closed) return;
+    const feedback = current.end();
+    // With feedback off after the end, each element shows as the model says.
+    if (feedback.some((f) => f.feedbackOff))
+      player.current?.showFeedback(feedback.map((f) => f.visible));
+    setEnded(true);
+    setClosed(true);
+    setNoFeedback(feedback.some((f) => f.feedbackOff));
+    setViews({
+      question: current.views.review.questionVisible,
+      solution: current.views.solution.available,
+    });
+    // The button goes; without an attempt to go to, the focus goes to a button that stays.
+    if (entries.length === 0)
+      document.querySelector<HTMLElement>('[data-citolab-preview] [data-start-again]')?.focus();
   };
 
   // The button is off once the sitting is over: the focus goes to what happened, not to nothing.
@@ -244,7 +381,13 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
             </button>
           </p>
           <p role="status" className="qe-muted" data-sitting-run={run}>
-            {run === 0 ? '' : changed ? pt('restarted') : pt('startedAgain')}
+            {run === 0
+              ? ''
+              : solvedAt === run
+                ? pt('emptyScoreSolved')
+                : changed
+                  ? pt('restarted')
+                  : pt('startedAgain')}
           </p>
           <p className="qe-muted">{pt('onePlayer')}</p>
           {xml === null ? <p className="qe-muted">{t('preview.noQuestion')}</p> : null}
@@ -271,7 +414,13 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
             data-player-state={state}
             data-feedback={noFeedback ? 'off' : 'on'}
             inert={closed}
+            hidden={!views.question}
           />
+          {views.question ? null : (
+            <p role="note" data-sitting-no-review>
+              {pt('noReview')}
+            </p>
+          )}
           {invalid.length > 0 ? (
             <div role="alert" className="qe-sitting-invalid" data-sitting-invalid>
               <p>{pt('invalid')}</p>
@@ -292,18 +441,80 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
           >
             {t('preview.submit')}
           </button>
+          {adaptive && !closed && state === 'ready' ? (
+            <p className="qe-note-actions">
+              <button type="button" className="qe-btn" data-end-sitting onClick={endSitting}>
+                {pt('endSitting')}
+              </button>
+              <span className="qe-muted">{pt('endSittingHint')}</span>
+            </p>
+          ) : null}
+          {views.solution ? (
+            <button
+              type="button"
+              className="qe-btn"
+              data-show-solution
+              aria-expanded={solution !== null}
+              aria-controls="qe-sitting-solution"
+              onClick={toggleSolution}
+            >
+              {pt(solution === null ? 'showSolution' : 'hideSolution')}
+            </button>
+          ) : null}
+          <section
+            id="qe-sitting-solution"
+            aria-labelledby="qe-sitting-solution-h"
+            hidden={solution === null}
+            data-sitting-solution
+          >
+            <h3 id="qe-sitting-solution-h">{pt('solution.title')}</h3>
+            {solution !== null && solution.lines.length === 0 ? (
+              <p>{pt('solution.empty')}</p>
+            ) : null}
+            {solution !== null && solution.inPlayer.length > 0 ? (
+              <p data-solution-in-question>{pt('solution.inQuestion')}</p>
+            ) : null}
+            <ul>
+              {(solution?.lines ?? [])
+                .filter((s) => !solution?.inPlayer.includes(s.identifier))
+                .map((s) => (
+                  <li key={s.identifier} data-solution={s.hasSolution ? s.text : ''}>
+                    {s.hasSolution
+                      ? pt('solution.value', { name: s.identifier, value: s.text })
+                      : pt('solution.none', { name: s.identifier })}
+                  </li>
+                ))}
+            </ul>
+          </section>
           <p className="qe-muted" data-sitting-left>
-            {closed && entries.length > 0
-              ? pt('over')
-              : left !== null && entries.length > 0
-                ? pt('left', { count: left })
-                : ''}
+            {ended
+              ? pt('ended')
+              : closed && entries.length > 0
+                ? pt('over')
+                : left !== null && entries.length > 0
+                  ? pt('left', { count: left })
+                  : ''}
           </p>
+          {asksSupports(scenario) ? (
+            <section className="qe-sitting-supports" aria-labelledby="qe-sitting-supports-h">
+              <h3 id="qe-sitting-supports-h">{pt('supports.title')}</h3>
+              <p className="qe-muted">{pt('supports.hint')}</p>
+              <SimulatedBlocks
+                doc={doc}
+                supports={scenario.supports.supports}
+                profile={scenario.supports}
+              />
+              {scenario.supports.reader !== '' ? (
+                <VoiceReads doc={doc} reader={scenario.supports.reader} />
+              ) : null}
+            </section>
+          ) : null}
         </article>
         <WhatHappened
           entries={entries}
           outside={outside}
           nullScore={engineText('preview.null-score')}
+          onFix={solveEmptyScore}
         />
       </div>
       <p className="qe-muted" data-player-log={logged}>

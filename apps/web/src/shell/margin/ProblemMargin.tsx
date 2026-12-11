@@ -16,6 +16,20 @@ const nextChangeKey = (problem: Problem, fixId: string): string => {
   return `fix-${problem.ruleId}-${fixId}-${String(serial)}`;
 };
 
+/** What makes a note the same note with the same solutions. */
+const signatureOf = (p: Problem): string =>
+  JSON.stringify([
+    p.id,
+    p.ruleId,
+    p.severity,
+    p.message,
+    p.pos,
+    p.controlId,
+    p.source?.path ?? '',
+    p.source?.messageKey ?? '',
+    p.source?.params ?? {},
+  ]);
+
 /**
  * The fixes of every note, worked out one note at a time after the page has drawn: the model tries
  * each fix on a copy and validates again, which is too much to do at once for thirty notes.
@@ -165,18 +179,27 @@ function Card({
  */
 export function ProblemMargin({ doc }: { doc: Doc }) {
   const { controller } = useShell();
-  const problems = useMemo(
+  const computed = useMemo(
     () => computeProblems(doc),
     // Only the problems count: any other change of the document (the place of F8) must not make
-    // a new list, or the solutions would be looked up again and their buttons would blink.
+    // a new list.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [doc.page.problems],
+  );
+  // The page checks again after every transaction, also one that only moves the selection (F8
+  // shows the place). The same problems are then the same list: otherwise the solutions would be
+  // looked up again, their buttons would be gone for a moment and Tab would pass them by.
+  const signature = computed.map(signatureOf).join('\n');
+  const problems = useMemo(
+    () => computed,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [signature],
   );
   const item = useMemo(
     () => controller.page.currentItem(doc.id),
     // The problems change when the item does.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [controller, doc.id, doc.page.problems],
+    [controller, doc.id, problems],
   );
   const fixes = useFixes(item, problems);
   const [failed, setFailed] = useState<{ id: string; text: string } | null>(null);

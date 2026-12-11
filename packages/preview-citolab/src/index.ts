@@ -10,6 +10,7 @@
  */
 
 import { adaptForPlayer, type ContextValues, type PreviewAdjustment } from './adapt';
+import { applySolution, restoreAnswers } from './solution';
 
 export { adaptForPlayer, type ContextValues, type PreviewAdjustment } from './adapt';
 
@@ -67,6 +68,14 @@ export interface PreviewItem {
    * element can stay visible (info§7.19.2, §7.19.3). A list of another length changes nothing.
    */
   showFeedback(shown: readonly boolean[]): void;
+  /**
+   * The solution state (info§2.2.1): the answers in the interactions are "temporarily replaced by
+   * the correct values" given per response identifier (one string per value of a container).
+   * `null` puts the candidate's own answers back. Returns the response identifiers whose
+   * interaction holds the value afterwards (it is read back); the caller shows the others in its
+   * own words.
+   */
+  showSolution(correct: Readonly<Record<string, readonly string[]>> | null): string[];
   /** Removes the item from the host. */
   dispose(): void;
 }
@@ -84,6 +93,7 @@ interface PlayerItemElement extends HTMLElement {
 }
 interface PlayerInteractionElement extends HTMLElement {
   validate?: () => boolean;
+  response?: string | string[] | null;
 }
 interface PlayerFeedbackElement extends HTMLElement {
   showStatus?: string;
@@ -151,8 +161,23 @@ export async function mountPreviewItem(
       shown: el.showStatus === 'on',
     }));
 
+  // The candidate's own answers while the solution is shown, per interaction element.
+  let own: ReadonlyMap<PlayerInteractionElement, string | string[] | null> = new Map();
+  const interactions = (): PlayerInteractionElement[] =>
+    Array.from(host.querySelectorAll<PlayerInteractionElement>('[response-identifier]')).filter(
+      (el) => el.localName.endsWith('-interaction') && 'response' in el,
+    );
+
   return {
     adjustments,
+    showSolution(correct) {
+      restoreAnswers(own);
+      own = new Map();
+      if (correct === null) return [];
+      const result = applySolution(interactions(), correct);
+      own = result.own;
+      return result.shown;
+    },
     showFeedback(shown) {
       const els = Array.from(
         host.querySelectorAll<PlayerFeedbackElement>(Object.keys(FEEDBACK_KINDS).join(',')),

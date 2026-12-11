@@ -1,5 +1,6 @@
 import { PropertyRow } from '@qti3-editor/ui';
 import { useMemo } from 'react';
+import { SittingSupports } from '../a11y/SittingSupports';
 import { useShell, useShellState } from '../context';
 import type { Doc } from '../store';
 import {
@@ -140,6 +141,19 @@ export function SittingProperties({ doc }: { doc: Doc }) {
             scenario.context[`QTI_CONTEXT.${field}`] ?? '',
           ),
         )}
+      </fieldset>
+      <fieldset className="qe-fieldset" data-sitting-supports-group>
+        <legend>{pt('props.supports')}</legend>
+        <p className="qe-muted">{pt('props.supportsHint')}</p>
+        <SittingSupports
+          doc={doc}
+          value={scenario.supports}
+          onChange={(next) => {
+            change((s) => {
+              s.supports = next;
+            });
+          }}
+        />
       </fieldset>
       <button
         type="button"

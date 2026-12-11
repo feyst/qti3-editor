@@ -177,12 +177,30 @@ const HIDES = FEEDBACK.replace(
   '<qti-feedback-block outcome-identifier="FEEDBACK" identifier="right" show-hide="hide"><qti-content-body><p>Not solved yet.</p></qti-content-body></qti-feedback-block></qti-item-body>',
 );
 
+/** No rule ever completes this adaptive question: only the student can end the sitting. */
+const ADAPTIVE = FEEDBACK.replace('adaptive="false"', 'adaptive="true"');
+
+/** A question that draws a value: this player draws its own, so the scores are not compared. */
+const DRAWS = OUTSIDE.replace(/<qti-context-declaration[\s\S]*?<\/qti-context-declaration>\s*/, '')
+  .replace(
+    '<qti-item-body>',
+    '<qti-template-declaration identifier="N" cardinality="single" base-type="integer"/>\n  <qti-template-processing><qti-set-template-value identifier="N"><qti-random-integer min="1" max="9"/></qti-set-template-value></qti-template-processing>\n  <qti-item-body>',
+  )
+  .replace(
+    /<qti-response-processing>[\s\S]*<\/qti-response-processing>/,
+    '<qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>',
+  );
+
 const margin = (page: Page) => page.getByRole('complementary', { name: 'What happened' });
 const attempt = (page: Page, n: number) => margin(page).locator(`[data-attempt="${String(n)}"]`);
 const sitting = (page: Page) => page.locator('[data-sitting-props]');
 const check = (page: Page) => page.getByRole('button', { name: 'Check answer' });
 const choice = (page: Page, text: string) =>
   page.locator('.qe-player-host qti-simple-choice', { hasText: text });
+
+/** Whether the player shows this choice as chosen (it says so in its internals, not in the DOM). */
+const chosen = (page: Page, text: string) =>
+  choice(page, text).evaluate((el) => el.matches(':state(checked)'));
 
 test.describe('Try it with the Citolab player (ADR 0052)', () => {
   test('values from outside: the default first, then the value the author gives in Properties of this sitting', async ({
@@ -443,6 +461,166 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await choice(page, 'Chlorophyll').click();
     await check(page).click();
     await expect(attempt(page, 1)).toContainText('Score: 1.');
+    await expect(attempt(page, 1).locator('[data-players-differ]')).toHaveCount(0);
+  });
+
+  test('the empty score is solved from the margin: both give 0, and it can be taken back', async ({
+    page,
+  }) => {
+    await fileInPlayer(page, MAPPED);
+    await press(page, 'Control+F2');
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    await check(page).click();
+    const fix = attempt(page, 1).getByRole('button', {
+      name: 'Give a score of 0 when it is empty',
+    });
+    await fix.focus();
+    await press(page, 'Enter');
+    // The sitting starts again with the changed question and says so; the focus is not lost.
+    await expect(
+      page.getByRole('status').filter({ hasText: 'The question now gives 0' }),
+    ).toBeVisible();
+    await expectFocusNotBody(page, 'empty score solved');
+    await expect(margin(page).locator('[data-attempt]')).toHaveCount(0);
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    await check(page).click();
+    await expect(attempt(page, 1)).toContainText('Score: 0.');
+    await expect(attempt(page, 1).locator('[data-players-differ]')).toHaveCount(0);
+    await expectNoAxeViolations(page, 'Try it after the empty score was solved');
+
+    // The question has the rule now.
+    await press(page, 'Escape');
+    await press(page, 'Control+Shift+3');
+    const source = page.locator('[data-xml-view]');
+    await expect(source).toHaveValue(/<qti-is-null>\s*<qti-variable identifier="SCORE"/);
+    // A rule is a step of the scoring (ADR 0034): Ctrl+Z in the Scoring view takes it back.
+    await press(page, 'Control+Shift+4');
+    await expect(page.locator('[data-scoring-view]')).toBeVisible();
+    await press(page, 'Control+z');
+    await press(page, 'Control+Shift+3');
+    await expect(source).not.toHaveValue(/qti-is-null/);
+  });
+
+  test('supports of the sitting: the sentence names them and the question shows what it offers', async ({
+    page,
+  }) => {
+    test.slow();
+    await questionInPlayer(page);
+    const gets = page.getByRole('region', { name: 'What this student gets' });
+    await expect(gets).toHaveCount(0);
+    await sitting(page).locator('[data-sitting-preset="screenReader"]').check();
+    await expect(page.getByRole('status').filter({ hasText: 'started again' })).toContainText(
+      'with the new settings',
+    );
+    await expect(page.locator('[data-sitting-sentence]')).toContainText(
+      'The student asks for: Screen reader.',
+    );
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    // Block by block what the student gets, and what the voice reads, in reading order.
+    await expect(gets.locator('[data-simulated-blocks] > li').first()).toContainText(
+      'Which pigment?',
+    );
+    await expect(gets.locator('[data-voice-reads] ol > li').first()).toContainText(
+      'Which pigment?',
+    );
+    await expectNoAxeViolations(page, 'Try it with supports');
+
+    // The supports do not change the score.
+    await choice(page, 'Chlorophyll').click();
+    await check(page).click();
+    await expect(attempt(page, 1)).toContainText('Score: 1.');
+
+    // Another voice alone is a profile of its own; the sentence names the voice.
+    await sitting(page).locator('[data-sitting-preset="nothing"]').check();
+    await expect(gets).toHaveCount(0);
+    await sitting(page).locator('[data-sitting-reader]').selectOption('computer-read-aloud');
+    await expect(page.locator('[data-sitting-sentence]')).toContainText('The student asks for: ');
+    await expect(gets.locator('[data-voice-reads]')).toBeVisible();
+  });
+
+  test('after the last attempt: the solution on request, and no question without looking back', async ({
+    page,
+  }) => {
+    test.slow();
+    await questionInPlayer(page);
+    const show = page.getByRole('button', { name: 'Show the solution' });
+    const solution = page.getByRole('region', { name: 'The solution' });
+    // Not between attempts: the solution comes with the end of the sitting.
+    await expect(show).toHaveCount(0);
+    await choice(page, 'Xanthophyll').click();
+    await check(page).click();
+    await expect(page.locator('[data-sitting-left]')).toContainText('The sitting is over');
+    await expect(page.locator('.qe-player-host')).toBeVisible();
+    await expect(solution).toBeHidden();
+    await show.focus();
+    await press(page, 'Enter');
+    // The question itself shows the correct answer in place of the student's (info§2.2.1).
+    const hide = page.getByRole('button', { name: 'Hide the solution' });
+    await expect(hide).toHaveAttribute('aria-expanded', 'true');
+    await expect(solution).toContainText(
+      'The question shows the correct answers now, not those of the student.',
+    );
+    await expect.poll(() => chosen(page, 'Chlorophyll')).toBe(true);
+    await expect.poll(() => chosen(page, 'Xanthophyll')).toBe(false);
+    await expectNoAxeViolations(page, 'Try it with the solution');
+    // Hidden again: the answer of the student is back.
+    await press(page, 'Enter');
+    await expect(solution).toBeHidden();
+    await expect.poll(() => chosen(page, 'Xanthophyll')).toBe(true);
+    await expect.poll(() => chosen(page, 'Chlorophyll')).toBe(false);
+
+    // Without looking back and without the solution the student sees neither after the end.
+    await sitting(page).getByLabel('The student may look back').uncheck();
+    await sitting(page).getByLabel('The student may see the solution').uncheck();
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    await expect(page.locator('.qe-player-host')).toBeVisible();
+    await choice(page, 'Chlorophyll').click();
+    await check(page).click();
+    await expect(attempt(page, 1)).toContainText('Score: 1.');
+    await expect(page.locator('.qe-player-host')).toBeHidden();
+    await expect(page.locator('[data-sitting-no-review]')).toHaveText(
+      'The student does not see the question again: looking back is off in this sitting.',
+    );
+    await expect(show).toHaveCount(0);
+    await expectFocusNotBody(page, 'sitting over without review');
+  });
+
+  test('an adaptive question goes on until the student ends the sitting', async ({ page }) => {
+    await fileInPlayer(page, ADAPTIVE);
+    await press(page, 'Control+F2');
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    const end = page.getByRole('button', { name: 'End the sitting' });
+    await choice(page, 'Xanthophyll').click();
+    await check(page).click();
+    await choice(page, 'Chlorophyll').click();
+    await check(page).click();
+    await expect(margin(page).locator('[data-attempt]')).toHaveCount(2);
+    await expect(check(page)).toBeEnabled();
+    await end.focus();
+    await press(page, 'Enter');
+    await expect(page.locator('[data-sitting-left]')).toHaveText(
+      'The sitting is over: you ended it.',
+    );
+    await expect(check(page)).toBeDisabled();
+    await expect(end).toHaveCount(0);
+    await expectFocusNotBody(page, 'sitting ended by the student');
+    await expect(page.getByRole('button', { name: 'Show the solution' })).toBeVisible();
+    await expectNoAxeViolations(page, 'Try it after the student ended the sitting');
+  });
+
+  test('a question that draws its values says that the scores are not compared', async ({
+    page,
+  }) => {
+    await fileInPlayer(page, DRAWS);
+    await press(page, 'Control+F2');
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'End the sitting' })).toHaveCount(0);
+    await choice(page, 'Chlorophyll').click();
+    await check(page).click();
+    await expect(attempt(page, 1)).toContainText('Score: 1.');
+    await expect(attempt(page, 1).locator('[data-not-compared]')).toHaveText(
+      'The score of this player is not compared here: the question draws its values, and this player drew its own.',
+    );
     await expect(attempt(page, 1).locator('[data-players-differ]')).toHaveCount(0);
   });
 

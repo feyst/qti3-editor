@@ -1,5 +1,6 @@
 import type { PlayerResult } from '@qti3-editor/preview-citolab';
-import type { AttemptEntry, FeedbackLine, TraceLine } from './sitting';
+import { fixText } from '../margin/texts';
+import type { AttemptEntry, EmptyScoreFix, FeedbackLine, TraceLine } from './sitting';
 import { pt } from './texts';
 
 /** One attempt in the margin: what the engine has, and what the player reported beside it. */
@@ -13,6 +14,12 @@ export interface HappenedEntry {
    * (ADR 0033, point 4). For other items the state is not compared.
    */
   doneDiffers: boolean;
+  /** The scores were not compared: the player drew its own template values. */
+  notCompared: boolean;
+  /** The question is time-dependent: the time of the attempt is part of what happened. */
+  timed: boolean;
+  /** The way to solve an empty score that the player does not share, when the model has one. */
+  emptyFix?: EmptyScoreFix;
 }
 
 const lexical = (v: string | string[] | null | undefined): string =>
@@ -48,7 +55,15 @@ const playerShows = (player: PlayerResult, f: FeedbackLine): boolean | undefined
     (p) => p.kind === f.kind && p.identifier === f.identifier && p.outcomeIdentifier === f.outcome,
   )?.shown;
 
-function Attempt({ item, nullScore }: { item: HappenedEntry; nullScore: string }) {
+function Attempt({
+  item,
+  nullScore,
+  onFix,
+}: {
+  item: HappenedEntry;
+  nullScore: string;
+  onFix: (fix: EmptyScoreFix) => void;
+}) {
   const { entry, player } = item;
   const answers = Object.entries(entry.given).filter(([, v]) => v.length > 0);
   // The state of the session is not an outcome of the rules; the sitting says it in words.
@@ -63,6 +78,14 @@ function Attempt({ item, nullScore }: { item: HappenedEntry; nullScore: string }
     <li className="qe-margin-note" data-attempt={entry.attempt} tabIndex={-1}>
       <h3>{pt('happened.attempt', { n: entry.attempt })}</h3>
       {entry.counted ? null : <p>{pt('happened.notCounted')}</p>}
+      {item.timed ? (
+        <p data-attempt-time={entry.duration}>
+          {pt('happened.time', {
+            count: Math.round(entry.seconds),
+            total: Math.round(entry.duration),
+          })}
+        </p>
+      ) : null}
       <p data-attempt-answer>
         {answers.length === 0
           ? pt('happened.answeredNothing')
@@ -82,6 +105,20 @@ function Attempt({ item, nullScore }: { item: HappenedEntry; nullScore: string }
             ? nullScore
             : pt('happened.score', { score: entry.score })}
       </p>
+      {emptyDiffers && item.emptyFix ? (
+        <div className="qe-note-actions">
+          <button
+            type="button"
+            className="qe-btn"
+            data-fix={item.emptyFix.fix.id}
+            onClick={() => {
+              if (item.emptyFix) onFix(item.emptyFix);
+            }}
+          >
+            {fixText(item.emptyFix.fix.labelKey, item.emptyFix.fix.params)}
+          </button>
+        </div>
+      ) : null}
       {entry.feedback.length > 0 ? (
         <ul className="qe-margin-feedback">
           {entry.feedback.map((f) => (
@@ -110,6 +147,7 @@ function Attempt({ item, nullScore }: { item: HappenedEntry; nullScore: string }
             : pt('happened.playerFailed', { error: player.error ?? '' })}
         </p>
       ) : null}
+      {item.notCompared ? <p data-not-compared>{pt('happened.notCompared')}</p> : null}
       {item.doneDiffers ? (
         <p data-players-differ-done>
           {pt('happened.differDone', {
@@ -169,12 +207,15 @@ export function WhatHappened({
   entries,
   outside,
   nullScore,
+  onFix,
 }: {
   entries: readonly HappenedEntry[];
   /** The values from outside this sitting runs with, as a sentence part; empty: none. */
   outside: string;
   /** The engine's sentence for a score without a value (PREV-02). */
   nullScore: string;
+  /** Applies the solution of an empty score to the question. */
+  onFix: (fix: EmptyScoreFix) => void;
 }) {
   return (
     <aside className="qe-margin" aria-label={pt('happened.title')} data-what-happened>
@@ -186,7 +227,7 @@ export function WhatHappened({
           {entries.length === 0 ? <p className="qe-muted">{pt('happened.nothingYet')}</p> : null}
         </li>
         {entries.map((item) => (
-          <Attempt key={item.entry.attempt} item={item} nullScore={nullScore} />
+          <Attempt key={item.entry.attempt} item={item} nullScore={nullScore} onFix={onFix} />
         ))}
       </ol>
     </aside>

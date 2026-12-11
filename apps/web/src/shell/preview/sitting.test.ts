@@ -1,8 +1,9 @@
-import { parseItem } from '@qti3-editor/qti-model';
+import { parseItem, validation } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import {
   contextVariables,
   defaultScenario,
+  emptyScoreFix,
   feedbackOff,
   playerContext,
   responseValues,
@@ -140,6 +141,76 @@ describe('a sitting of Try it runs on the item session of the model', () => {
     expect(two.attemptsLeft).toBe(1);
     expect(two.submit({ RESPONSE: ['A', 'B'] }).closed).toBe(true);
     expect(two.attemptsLeft).toBe(0);
+  });
+
+  it('offers the fix of the model for an empty score, and none where the template scores', () => {
+    const mapped = parseItem(
+      ITEM.replace(
+        /<qti-response-processing>[\s\S]*<\/qti-response-processing>/,
+        '<qti-response-processing><qti-set-outcome-value identifier="SCORE"><qti-map-response identifier="RESPONSE"/></qti-set-outcome-value></qti-response-processing>',
+      ).replace(
+        '</qti-correct-response>',
+        '</qti-correct-response><qti-mapping default-value="0"><qti-map-entry map-key="A" mapped-value="1"/></qti-mapping>',
+      ),
+    );
+    expect(startSitting(mapped, scenario()).submit({}).score).toBeNull();
+    const found = emptyScoreFix(mapped, {});
+    if (!found) throw new Error('no fix');
+    expect(found.problem.ruleId).toBe('PREV-02');
+    expect(found.fix.id).toBe('zero-when-null');
+    const fixed = validation.applyFix(mapped, found.problem, found.fix.id);
+    expect(fixed.error).toBeUndefined();
+    expect(startSitting(fixed.document as typeof mapped, scenario()).submit({}).score).toBe(0);
+    expect(validation.checkSerializable(fixed.document)).toEqual([]);
+    // With an answer there is no empty score, so nothing to offer.
+    expect(emptyScoreFix(mapped, { RESPONSE: ['A'] })).toBeNull();
+  });
+
+  it('after the last attempt: review and solution follow the sitting (info§7.19.3, §7.19.4)', () => {
+    const open = startSitting(item, scenario({ maxAttempts: 2 }));
+    open.submit({ RESPONSE: ['C'] });
+    expect(open.views.review.questionVisible).toBe(true);
+    expect(open.views.solution.available).toBe(false);
+    open.submit({ RESPONSE: ['C'] });
+    expect(open.views.solution.available).toBe(true);
+    expect(open.solution).toEqual([
+      { identifier: 'RESPONSE', hasSolution: true, text: 'A B', values: ['A', 'B'] },
+    ]);
+
+    const strict = startSitting(item, scenario({ allowReview: false, showSolution: false }));
+    strict.submit({ RESPONSE: ['C'] });
+    expect(strict.views.review.questionVisible).toBe(false);
+    expect(strict.views.solution.available).toBe(false);
+  });
+
+  it('adds the time of each attempt to duration before the rules run (info§2.2.2.2)', () => {
+    const timed = parseItem(
+      ITEM.replace('time-dependent="false"', 'time-dependent="true"').replace(
+        /<qti-response-processing>[\s\S]*<\/qti-response-processing>/,
+        '<qti-response-processing><qti-set-outcome-value identifier="SCORE"><qti-variable identifier="duration"/></qti-set-outcome-value></qti-response-processing>',
+      ),
+    );
+    const sitting = startSitting(timed, scenario({ maxAttempts: 0 }));
+    const first = sitting.submit({ RESPONSE: ['C'] }, 4);
+    expect(first.seconds).toBe(4);
+    expect(first.duration).toBe(4);
+    expect(first.score).toBe(4);
+    const second = sitting.submit({ RESPONSE: ['C'] }, 6.5);
+    expect(second.duration).toBe(10.5);
+    expect(second.score).toBe(10.5);
+  });
+
+  it('an adaptive question that no rule completes is ended by the student (info§2.2.2.3)', () => {
+    const adaptive = parseItem(ITEM.replace('adaptive="false"', 'adaptive="true"'));
+    const sitting = startSitting(adaptive, scenario());
+    expect(sitting.submit({ RESPONSE: ['C'] }).closed).toBe(false);
+    expect(sitting.submit({ RESPONSE: ['C'] }).closed).toBe(false);
+    expect(sitting.closed).toBe(false);
+    expect(sitting.views.solution.available).toBe(false);
+    sitting.end();
+    expect(sitting.closed).toBe(true);
+    expect(sitting.views.solution.available).toBe(true);
+    expect(() => sitting.submit({ RESPONSE: ['C'] })).toThrow('The sitting is over.');
   });
 
   it('refuses an answer that is not valid only with validate-responses, with the author’s message', () => {

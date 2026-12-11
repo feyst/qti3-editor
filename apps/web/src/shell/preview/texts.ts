@@ -24,8 +24,24 @@ export const TRY_VIEW_TEXTS = {
   'tryView.notStarted': 'The sitting could not start: {{error}}',
   'tryView.restarted': 'The sitting started again with the new settings.',
   'tryView.startedAgain': 'The sitting started again.',
+  'tryView.emptyScoreSolved':
+    'The question now gives 0 when the score is empty. The sitting started again.',
   'tryView.invalid': 'This answer cannot be handed in yet.',
   'tryView.over': 'The sitting is over: no attempts are left.',
+  'tryView.ended': 'The sitting is over: you ended it.',
+  'tryView.endSitting': 'End the sitting',
+  'tryView.endSittingHint':
+    'This question decides itself when it is done. A student can also stop before that.',
+  'tryView.noReview':
+    'The student does not see the question again: looking back is off in this sitting.',
+  'tryView.showSolution': 'Show the solution',
+  'tryView.hideSolution': 'Hide the solution',
+  'tryView.solution.inQuestion':
+    'The question shows the correct answers now, not those of the student.',
+  'tryView.solution.title': 'The solution',
+  'tryView.solution.value': '{{name}}: {{value}}',
+  'tryView.solution.none': '{{name}}: no solution, the question declares no correct answer for it.',
+  'tryView.solution.empty': 'This question has nothing to answer, so there is no solution.',
   'tryView.left_one': '{{count}} attempt left.',
   'tryView.left_other': '{{count}} attempts left.',
 
@@ -40,6 +56,13 @@ export const TRY_VIEW_TEXTS = {
   'tryView.props.showSolution': 'The student may see the solution',
   'tryView.props.validate': 'Refuse an answer that is not valid',
   'tryView.props.outside': 'Values from outside',
+  'tryView.props.supports': 'Supports the student asks for',
+  'tryView.props.supportsHint':
+    'What the question offers for these supports stands below the question. The score does not change.',
+  'tryView.sentence.supports': 'The student asks for: {{list}}.',
+  'tryView.supports.title': 'What this student gets',
+  'tryView.supports.hint':
+    'This player does not switch supports on by itself. This is what the question offers for them, block by block.',
   'tryView.props.outsideHint': 'A test or a delivery system gives these. Empty means no value.',
   'tryView.props.outsideNone': 'This question reads no values from outside.',
   'tryView.props.context.candidateIdentifier': 'Student (QTI_CONTEXT)',
@@ -52,6 +75,12 @@ export const TRY_VIEW_TEXTS = {
   'tryView.happened.nothingYet': 'Answer the question and choose Check answer.',
   'tryView.happened.attempt': 'Attempt {{n}}',
   'tryView.happened.notCounted': 'This did not count as an attempt.',
+  'tryView.happened.time_one':
+    'This attempt took {{count}} second; the question has had {{total}} in all.',
+  'tryView.happened.time_other':
+    'This attempt took {{count}} seconds; the question has had {{total}} in all.',
+  'tryView.happened.notCompared':
+    'The score of this player is not compared here: the question draws its values, and this player drew its own.',
   'tryView.happened.answered': 'Answered: {{list}}.',
   'tryView.happened.answeredNothing': 'Nothing was answered.',
   'tryView.happened.score': 'Score: {{score}}.',
