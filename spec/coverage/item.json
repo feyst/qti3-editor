@@ -22,7 +22,9 @@
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponsePoint",
       "tests": [
         "apps/web/e2e/graphic-point.spec.ts::T places the object: a circle around the point, key and mapping; Close enough by Properties",
-        "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping"
+        "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -154,7 +156,9 @@
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponsePoint",
       "tests": [
         "apps/web/e2e/graphic-point.spec.ts::T places the object: a circle around the point, key and mapping; Close enough by Properties",
-        "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping"
+        "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -281,7 +285,9 @@
       "uiLocation": "File › New item (automatic)",
       "modelPath": "packages/qti-model/src/item.ts#parseItem",
       "tests": [
-        "apps/web/src/shell/shell.test.tsx::the Item tab attributes end up on qti-assessment-item"
+        "apps/web/src/shell/shell.test.tsx::the Item tab attributes end up on qti-assessment-item",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -593,7 +599,9 @@
         "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes",
         "packages/qti-model/test/context-variables.test.ts::the test binds QTI_CONTEXT for itself and its items > a context variable declared by an item gets the value the engine binds, else its default",
         "packages/qti-model/test/context-variables.test.ts::editing context declarations (info§5.34) > adds a declaration as the first child of an item and of a test, and reads it back",
-        "packages/qti-model/test/context-variables.test.ts::editing context declarations (info§5.34) > is pure and the result is XSD-valid, in the item and in the test"
+        "packages/qti-model/test/context-variables.test.ts::editing context declarations (info§5.34) > is pure and the result is XSD-valid, in the item and in the test",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -738,7 +746,9 @@
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations",
       "tests": [
         "apps/web/src/shell/interactionProps/choice.test.tsx::Correct answer is the same key as Mark correct",
-        "apps/web/src/shell/interactionProps/slider.test.tsx::correct value and a range write the key and keep the middle for the response"
+        "apps/web/src/shell/interactionProps/slider.test.tsx::correct value and a range write the key and keep the middle for the response",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -802,7 +812,9 @@
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::Variables: a new result is declared with its type; MAXSCORE of custom rules is set by you",
         "apps/web/src/shell/interactionProps/slider.test.tsx::bounds, step, answer type, start, look: each control writes its attribute",
-        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -861,7 +873,9 @@
       "uiLocation": "Test › Rules › Variables › Lookup table › Add table",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
-        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -920,7 +934,9 @@
       "uiLocation": "Test › Rules › Variables › Lookup table › Add row",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations",
       "tests": [
-        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -1086,8 +1102,11 @@
       "specRef": "info§5.79#Data_ItemBody",
       "uiLocation": "Page (automatic, item body of every item)",
       "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/editor/src/page/mapping.ts#itemBodyToDoc",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -1292,7 +1311,9 @@
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [
         "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML",
-        "apps/web/src/shell/interactionProps/inline.test.tsx::Ignore capitals writes the mapping with case-sensitive false, and a number removes it"
+        "apps/web/src/shell/interactionProps/inline.test.tsx::Ignore capitals writes the mapping with case-sensitive false, and a number removes it",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -1413,7 +1434,9 @@
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [
         "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML",
-        "apps/web/src/shell/interactionProps/inline.test.tsx::Ignore capitals writes the mapping with case-sensitive false, and a number removes it"
+        "apps/web/src/shell/interactionProps/inline.test.tsx::Ignore capitals writes the mapping with case-sensitive false, and a number removes it",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -1527,7 +1550,10 @@
       "specRef": "info§5.90#Data_MatchTable",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/rules.ts#executeRules",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "todo",
       "exception": {
         "adr": "0014",
@@ -1578,7 +1604,10 @@
       "specRef": "info§7.23#Derived_MatchTableEntry",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "todo",
       "exception": {
         "adr": "0014",
@@ -1677,7 +1706,9 @@
         "apps/web/e2e/scoring-view.spec.ts::Variables: a new result is declared with its type; MAXSCORE of custom rules is set by you",
         "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
         "apps/web/src/shell/scoring/ScoringView.test.tsx::a new variable is an outcome declaration; Shown to sets @view",
-        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
+        "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -2068,7 +2099,9 @@
       "uiLocation": "Insert › question (automatic)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [
-        "apps/web/e2e/interaction-inline.spec.ts::Enter opens the popover, Delete removes the object and its declaration"
+        "apps/web/e2e/interaction-inline.spec.ts::Enter opens the popover, Delete removes the object and its declaration",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -2213,7 +2246,9 @@
       "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
-        "packages/editor/test/test-outline/ownRules.test.ts::writes them after the declarations and before the parts, in order"
+        "packages/editor/test/test-outline/ownRules.test.ts::writes them after the declarations and before the parts, in order",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -2366,7 +2401,9 @@
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readValueList",
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::Variables: a new result is declared with its type; MAXSCORE of custom rules is set by you",
-        "apps/web/src/shell/interactionProps/choice.test.tsx::Correct answer is the same key as Mark correct"
+        "apps/web/src/shell/interactionProps/choice.test.tsx::Correct answer is the same key as Mark correct",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {

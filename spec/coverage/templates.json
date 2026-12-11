@@ -224,7 +224,10 @@
       "specRef": "info§6.50.2#AbstractAttribute_TemplateRuleGroup_qti-exit-template",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -319,8 +322,13 @@
       "attributeCount": 1,
       "specRef": "info§5.130#Data_SetValue",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules; packages/qti-model/src/rp/template-rules.ts#checkTemplateTarget",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/qti-model/test/template-rules.test.ts::the type of a value against its target (info§5.130, TPL-01) > the targets per rule: response / response or outcome / template",
+        "packages/qti-model/test/template-rules.test.ts::the type of a value against its target (info§5.130, TPL-01) > wrong kind: correct response of an outcome, default of a template variable (TPL-01)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -443,8 +451,13 @@
       "attributeCount": 1,
       "specRef": "info§5.130#Data_SetValue",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules; packages/qti-model/src/rp/template-rules.ts#checkTemplateTarget",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/qti-model/test/template-rules.test.ts::the type of a value against its target (info§5.130, TPL-01) > the targets per rule: response / response or outcome / template",
+        "packages/qti-model/test/template-rules.test.ts::the type of a value against its target (info§5.130, TPL-01) > wrong kind: correct response of an outcome, default of a template variable (TPL-01)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -571,7 +584,9 @@
       "tests": [
         "apps/web/e2e/template.spec.ts::a selected number becomes the field «a»; declaration, rule and field are written",
         "packages/editor/test/template/template.test.ts::writes SHOW_<id> (identifier, single) and a condition without else; XSD-valid",
-        "packages/editor/test/template/template.test.ts::writes a declaration and one rule per kind, XSD-valid, and reads the kind back"
+        "packages/editor/test/template/template.test.ts::writes a declaration and one rule per kind, XSD-valid, and reads the kind back",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -2525,7 +2540,10 @@
       "specRef": "info§5.145#Data_TemplateBlock",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -4398,7 +4416,9 @@
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
         "apps/web/e2e/template.spec.ts::a condition on an answer writes SHOW_<id>, its rule and template-identifier",
-        "packages/editor/test/template/template.test.ts::writes SHOW_<id> (identifier, single) and a condition without else; XSD-valid"
+        "packages/editor/test/template/template.test.ts::writes SHOW_<id> (identifier, single) and a condition without else; XSD-valid",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -4494,8 +4514,13 @@
       "attributeCount": 0,
       "specRef": "info§5.150#Data_TemplateConstraint",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules; packages/qti-model/src/rp/template-rules.ts#insertTemplateRule",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/qti-model/test/template-rules.test.ts::where a rule may stand (info§5.150, TPL-03) > a constraint only directly in qti-template-processing; other rules also in a branch",
+        "packages/qti-model/test/template-rules.test.ts::after the maximum number of attempts (info§5.150, ADR 0014) > the defaults apply and the rules after the constraint still run"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -4530,7 +4555,9 @@
         "apps/web/e2e/template.spec.ts::a selected number becomes the field «a»; declaration, rule and field are written",
         "apps/web/e2e/template.spec.ts::without a selection the dialog inserts a new or an existing variable; errors stay in the dialog",
         "packages/editor/test/template/template.test.ts::writes SHOW_<id> (identifier, single) and a condition without else; XSD-valid",
-        "packages/editor/test/template/template.test.ts::writes a declaration and one rule per kind, XSD-valid, and reads the kind back"
+        "packages/editor/test/template/template.test.ts::writes a declaration and one rule per kind, XSD-valid, and reads the kind back",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -4788,7 +4815,10 @@
       "specRef": "info§5.152#Data_TemplateDefault",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -4851,7 +4881,10 @@
       "specRef": "info§5.153#Data_TemplateElse",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -4950,7 +4983,10 @@
       "specRef": "info§5.154#Data_TemplateIf",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -5051,7 +5087,9 @@
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
         "apps/web/e2e/template.spec.ts::a condition on an answer writes SHOW_<id>, its rule and template-identifier",
-        "packages/editor/test/template/template.test.ts::writes SHOW_<id> (identifier, single) and a condition without else; XSD-valid"
+        "packages/editor/test/template/template.test.ts::writes SHOW_<id> (identifier, single) and a condition without else; XSD-valid",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -7091,7 +7129,10 @@
       "specRef": "info§5.155#Data_TemplateInline",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -8961,10 +9002,13 @@
       "attributeCount": 0,
       "specRef": "info§5.156#Data_TemplateProcessing",
       "uiLocation": "Value of a variable… / When is each answer shown (automatic)",
-      "modelPath": "packages/qti-model/src/rp/processing.ts#runTemplateProcessing",
+      "modelPath": "packages/qti-model/src/rp/processing.ts#runTemplateProcessing; packages/qti-model/src/rp/template-rules.ts#templateFormulaViolations",
       "tests": [
         "apps/web/e2e/template.spec.ts::a selected number becomes the field «a»; declaration, rule and field are written",
-        "packages/editor/test/template/template.test.ts::writes a declaration and one rule per kind, XSD-valid, and reads the kind back"
+        "packages/editor/test/template/template.test.ts::writes a declaration and one rule per kind, XSD-valid, and reads the kind back",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/qti-model/test/template-rules.test.ts::which variables a formula may read (info§6.50) > reading a response, an outcome, context, a built-in or an undeclared name is reported"
       ],
       "status": "getest",
       "design": {

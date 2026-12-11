@@ -144,8 +144,11 @@
       "specRef": "info§5.84#Data_Logic1toMany",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › AND()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -297,8 +300,11 @@
       "specRef": "info§5.4#Data_AnyN",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › ANYN()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -470,7 +476,9 @@
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › literal or VALUE()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::a formula typed in the bar ends up in the XML as a float; Ctrl+Z takes it back"
+        "apps/web/e2e/scoring-view.spec.ts::a formula typed in the bar ends up in the XML as a float; Ctrl+Z takes it back",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -668,8 +676,11 @@
       "specRef": "info§5.86#Data_LogicSingle",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › COUNT()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -821,8 +832,11 @@
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › CONTAINS()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -911,7 +925,9 @@
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › CORRECT()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML"
+        "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -1095,8 +1111,11 @@
       "specRef": "info§5.37#Data_CustomOperator",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › CUSTOM()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0049",
@@ -1268,8 +1287,11 @@
       "specRef": "info§7.12#Derived_Default",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › DEFAULT()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -1451,8 +1473,11 @@
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › REMOVE()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -1605,8 +1630,11 @@
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › / / DIVIDE()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -1758,8 +1786,11 @@
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › DURATIONGTE()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -1911,8 +1942,11 @@
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › DURATIONLT()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -2064,8 +2098,11 @@
       "specRef": "info§5.46#Data_Equal",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › EQUAL()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -2346,8 +2383,11 @@
       "specRef": "info§5.47#Data_EqualRounded",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › EQUALROUNDED()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -2451,8 +2491,11 @@
       "specRef": "info§6.39.5#AbstractAttribute_ResponseRuleGroup_qti-exit-response",
       "uiLocation": "Scoring › Rules › Insert Exit",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -2605,8 +2648,11 @@
       "specRef": "info§5.53#Data_FieldValue",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › FIELD()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -2788,8 +2834,11 @@
       "specRef": "info§5.84#Data_Logic1toMany",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › GCD()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -2941,8 +2990,11 @@
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › >",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -3094,8 +3146,11 @@
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › >=",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -3248,8 +3303,11 @@
       "specRef": "info§5.72#Data_Index",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › INDEX()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -3437,8 +3495,11 @@
       "specRef": "info§5.75#Data_Inside",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › INSIDE()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -3658,8 +3719,11 @@
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › QUOTIENT()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -3812,8 +3876,11 @@
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › MOD()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -3966,8 +4033,11 @@
       "specRef": "info§5.86#Data_LogicSingle",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › TOFLOAT()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -4119,8 +4189,11 @@
       "specRef": "info§5.86#Data_LogicSingle",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › ISNULL()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -4273,8 +4346,11 @@
       "specRef": "info§5.84#Data_Logic1toMany",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › LCM()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -4376,8 +4452,11 @@
       "specRef": "info§5.87#Data_LookupOutcomeValue",
       "uiLocation": "Scoring › Rules › Insert Look up; Test › Edit rules myself… › Add rule › Look up",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -4558,8 +4637,11 @@
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › <",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -4711,8 +4793,11 @@
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › <=",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -4800,8 +4885,11 @@
       "specRef": "info§7.22#Derived_MapResponse",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › POINTS()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -4918,8 +5006,11 @@
       "specRef": "info§7.22#Derived_MapResponse",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › AREAPOINTS()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -5101,7 +5192,9 @@
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › = / MATCH()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML"
+        "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -5191,8 +5284,11 @@
       "specRef": "info§7.24#Derived_MathConstant",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › PI()/E()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -5377,8 +5473,11 @@
       "specRef": "info§5.91#Data_MathOperator",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › SIN()/LOG()/ABS()… (name fixed by function)",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -5589,8 +5688,11 @@
       "specRef": "info§5.84#Data_Logic1toMany",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › MAX()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -5742,8 +5844,11 @@
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › ISIN()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -5896,8 +6001,11 @@
       "specRef": "info§5.84#Data_Logic1toMany",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › MIN()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -6050,8 +6158,11 @@
       "specRef": "info§5.83#Data_Logic0toMany",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › LIST()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -6203,8 +6314,11 @@
       "specRef": "info§5.86#Data_LogicSingle",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › NOT()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -6292,8 +6406,11 @@
       "specRef": "info§6.9.19#AbstractAttribute_ExpressionGroup_qti-null",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › NULL()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -6381,8 +6498,11 @@
       "specRef": "info§7.27#Derived_Number",
       "uiLocation": "Test › Rules › Edit rules myself… › Add rule / Edit rule › formula (typed; group F test functions allowed, OwnRuleDialog) › NUMBERCORRECT()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -6563,8 +6683,11 @@
       "specRef": "info§7.27#Derived_Number",
       "uiLocation": "Test › Rules › Edit rules myself… › Add rule / Edit rule › formula (typed; group F test functions allowed, OwnRuleDialog) › NUMBERINCORRECT()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -6745,8 +6868,11 @@
       "specRef": "info§7.27#Derived_Number",
       "uiLocation": "Test › Rules › Edit rules myself… › Add rule / Edit rule › formula (typed; group F test functions allowed, OwnRuleDialog) › NUMBERPRESENTED()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -6927,8 +7053,11 @@
       "specRef": "info§7.27#Derived_Number",
       "uiLocation": "Test › Rules › Edit rules myself… › Add rule / Edit rule › formula (typed; group F test functions allowed, OwnRuleDialog) › NUMBERRESPONDED()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -7109,8 +7238,11 @@
       "specRef": "info§7.27#Derived_Number",
       "uiLocation": "Test › Rules › Edit rules myself… › Add rule / Edit rule › formula (typed; group F test functions allowed, OwnRuleDialog) › NUMBERSELECTED()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -7355,8 +7487,11 @@
       "specRef": "info§5.84#Data_Logic1toMany",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › OR()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -7509,8 +7644,11 @@
       "specRef": "info§5.83#Data_Logic0toMany",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › ORDEREDLIST()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -7600,7 +7738,9 @@
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
-        "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back"
+        "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -7847,8 +7987,11 @@
       "specRef": "info§7.28#Derived_OutcomeMinMax",
       "uiLocation": "Test › Rules › Edit rules myself… › Add rule / Edit rule › formula (typed; group F test functions allowed, OwnRuleDialog) › OUTCOMEMIN()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -8151,8 +8294,11 @@
       "specRef": "info§5.104#Data_PatternMatch",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › PATTERNMATCH()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -8345,8 +8491,11 @@
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › ^ / POWER()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -8499,8 +8648,11 @@
       "specRef": "info§5.84#Data_Logic1toMany",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › * / PRODUCT()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -8653,8 +8805,11 @@
       "specRef": "info§5.86#Data_LogicSingle",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › PICK()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -8742,8 +8897,11 @@
       "specRef": "info§7.33#Derived_RandomFloat",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › RAND()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -8911,8 +9069,11 @@
       "specRef": "info§7.34#Derived_RandomInteger",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › RANDBETWEEN()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -9185,8 +9346,11 @@
       "specRef": "info§5.113#Data_Repeat",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › REPEAT()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -9261,7 +9425,9 @@
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML",
         "apps/web/e2e/scoring-view.spec.ts::keys: arrows move the selection, Alt+Shift+Down moves a rule, Delete removes it, Ctrl+Shift+I wraps",
-        "apps/web/src/shell/scoring/ScoringView.test.tsx::Edit rules myself writes the template out: no template attribute, a response condition"
+        "apps/web/src/shell/scoring/ScoringView.test.tsx::Edit rules myself writes the template out: no template attribute, a response condition",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -9299,7 +9465,9 @@
       "uiLocation": "Scoring › Rules › Insert Otherwise",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML"
+        "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -9400,8 +9568,11 @@
       "specRef": "info§5.117#Data_ResponseIf",
       "uiLocation": "Scoring › Rules › Insert Else if",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -9502,7 +9673,9 @@
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML",
-        "apps/web/e2e/scoring-view.spec.ts::keys: arrows move the selection, Alt+Shift+Down moves a rule, Delete removes it, Ctrl+Shift+I wraps"
+        "apps/web/e2e/scoring-view.spec.ts::keys: arrows move the selection, Alt+Shift+Down moves a rule, Delete removes it, Ctrl+Shift+I wraps",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -9542,7 +9715,9 @@
       "modelPath": "packages/qti-model/src/rp/processing.ts#runResponseProcessing; packages/qti-model/src/rp/templates.ts#standardTemplate",
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML",
-        "apps/web/e2e/scoring.spec.ts::two questions get the standard response processing and score up to 2 (ADR 0029)"
+        "apps/web/e2e/scoring.spec.ts::two questions get the standard response processing and score up to 2 (ADR 0029)",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -9642,8 +9817,11 @@
       "specRef": "info§5.118#Data_ResponseProcessingFragment",
       "uiLocation": "Scoring › Rules › Insert Group (fragment)",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -9796,8 +9974,11 @@
       "specRef": "info§5.86#Data_LogicSingle",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › ROUND()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -9950,8 +10131,11 @@
       "specRef": "info§5.119#Data_RoundTo",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › ROUNDTO()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -10128,7 +10312,9 @@
       "tests": [
         "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML",
         "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
-        "packages/editor/test/test-outline/ownRules.test.ts::adds an If with a Set inside and an Otherwise; the test then has its own rules"
+        "packages/editor/test/test-outline/ownRules.test.ts::adds an If with a Set inside and an Otherwise; the test then has its own rules",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -10315,8 +10501,11 @@
       "specRef": "info§5.136#Data_StatsOperator",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › AVERAGE()/VAR.S()… (name fixed by function)",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -10503,8 +10692,11 @@
       "specRef": "info§5.138#Data_StringMatch",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › STRINGMATCH()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -10712,8 +10904,11 @@
       "specRef": "info§5.139#Data_Substring",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › PARTOF()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -10894,8 +11089,11 @@
       "specRef": "info§5.85#Data_LogicPair",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › - / SUBTRACT()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -11029,7 +11227,9 @@
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › + / SUM()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML"
+        "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -11122,7 +11322,9 @@
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
         "packages/editor/test/test-outline/score.test.ts::a score per category, and own rules are recognised",
-        "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back"
+        "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -11477,8 +11679,11 @@
       "specRef": "info§5.86#Data_LogicSingle",
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › TRUNC()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -11567,7 +11772,9 @@
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › name or VARIABLE()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML"
+        "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {

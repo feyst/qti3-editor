@@ -27,7 +27,9 @@
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -60,7 +62,9 @@
       "uiLocation": "Materials dialog › Calculator › File",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -163,7 +167,9 @@
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -198,7 +204,9 @@
       "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::alternatives for a paragraph and the tools line",
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › alternatives for a paragraph (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > text alternatives, the language of the card, and an own support ext:name"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › alternatives for a paragraph (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > text alternatives, the language of the card, and an own support ext:name",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -330,7 +338,9 @@
       "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::translate a word: one entry per language with xml:lang and one default",
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › translate (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > writes one entry per language with xml:lang and one default, in the same catalog as the glossary"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › translate (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > writes one entry per language with xml:lang and one default, in the same catalog as the glossary",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -461,7 +471,9 @@
       "uiLocation": "Automatic on the first card of a block/word/picture (catalog dialogs)",
       "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › alternatives for a paragraph (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > a sign language video is a card with qti-file-href, the type taken from the file; catalog is alt-p1"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › alternatives for a paragraph (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > a sign language video is a card with qti-file-href, the type taken from the file; catalog is alt-p1",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -534,7 +546,9 @@
       "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::Shift+F10 on words: glossary, then focus is back in the page and the XML has one catalog",
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › glossary (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > Add to the glossary writes one catalog and links every place of the word"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › glossary (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > Add to the glossary writes one catalog and links every place of the word",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -572,7 +586,9 @@
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -609,7 +625,9 @@
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -644,7 +662,9 @@
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -814,7 +834,9 @@
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -913,7 +935,9 @@
       "uiLocation": "Catalog dialogs › Text / Definition / Translation (automatic wrapper)",
       "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › glossary (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > Add to the glossary writes one catalog and links every place of the word"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › glossary (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > Add to the glossary writes one catalog and links every place of the word",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -1016,7 +1040,9 @@
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -1051,7 +1077,9 @@
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -1226,7 +1254,9 @@
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -1372,7 +1402,9 @@
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > a ruler with a length that is not a whole number is refused",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -1547,7 +1579,9 @@
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -1691,7 +1725,9 @@
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -1727,7 +1763,9 @@
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -1764,7 +1802,9 @@
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -1800,7 +1840,9 @@
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -1836,7 +1878,9 @@
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -1872,7 +1916,9 @@
       "tests": [
         "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
-        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
+        "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {

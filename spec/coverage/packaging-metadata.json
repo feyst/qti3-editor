@@ -1297,11 +1297,12 @@
       "attributeCount": 1,
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; also in an opened package: the chosen picture becomes a file of the item resource",
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource; packages/qti-model/src/cp/package-props.ts#moveFileToResource",
       "tests": [
         "apps/web/e2e/picture-file.spec.ts::goes into the package as images/<name>; the manifest lists it; a second gets -2",
         "apps/web/e2e/picture-file.spec.ts::in an opened package: Media counts its files, a chosen picture never takes a name in use",
-        "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out"
+        "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out",
+        "packages/qti-model/test/package-props.test.ts::moveFileToResource > moves a file entry to another resource; the href of the old one goes, the target without href takes it as its href"
       ],
       "status": "getest",
       "design": {
@@ -1396,9 +1397,12 @@
       "declaredIn": "ManifestDType",
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (PKG-<file name>)",
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#parseManifest; packages/qti-model/src/cp/manifest.ts#createManifest",
-      "tests": [],
-      "status": "gebouwd",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#parseManifest; packages/qti-model/src/cp/manifest.ts#createManifest; packages/qti-model/src/cp/package-props.ts#setPackageProperties",
+      "tests": [
+        "packages/qti-model/test/package-props.test.ts::setPackageProperties (ADR 0051 label) > sets the identifier, the title and other LOM fields in one step, XSD-valid",
+        "packages/qti-model/test/package-props.test.ts::setPackageProperties (ADR 0051 label) > refuses a name that is no xs:ID or is a resource identifier, and then changes nothing at all"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -1453,8 +1457,10 @@
       "attributeCount": 0,
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#findForeignFileMetadata",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#findForeignFileMetadata; packages/qti-model/src/cp/metadata.ts#setLom",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::metadata of one file of a resource (impl§6.3, `file/metadata`) > reads and sets LOM and curriculum standards on the file, XSD-valid, and removes them again"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -1487,9 +1493,11 @@
       "attributeCount": 0,
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml",
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#cpVersionOf; packages/qti-model/src/cp/metadata.ts#readLomRecords",
-      "tests": [],
-      "status": "gebouwd",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#cpVersionOf; packages/qti-model/src/cp/metadata.ts#readLomRecords; packages/qti-model/src/cp/metadata.ts#setLom",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -1549,9 +1557,11 @@
       "attributeCount": 0,
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (empty)",
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#createManifest",
-      "tests": [],
-      "status": "gebouwd",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#createManifest; packages/qti-model/src/cp/package-props.ts#removeOrganizations",
+      "tests": [
+        "packages/qti-model/test/package-props.test.ts::removeOrganizations (PKG-01) > takes the organizations out and keeps the required element"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -1664,9 +1674,12 @@
       "declaredIn": "ResourceDType",
       "specRef": "impl§6#h.5esb962k7g83",
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (imsqti_item_xmlv3p0)",
-      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
-      "tests": [],
-      "status": "gebouwd",
+      "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource; packages/qti-model/src/cp/package-props.ts#setResourceType",
+      "tests": [
+        "packages/qti-model/test/package-props.test.ts::setResourceType > changes the type, writes the XSD name of a Guide spelling, and refuses an unknown type",
+        "packages/qti-model/test/package-props.test.ts::setResourceType > warns when the file is a QTI document of another kind than the type says, but sets it"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -1889,8 +1902,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -1921,8 +1936,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -1982,7 +1999,9 @@
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -2043,8 +2062,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -2103,8 +2124,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -2165,7 +2188,9 @@
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -2225,8 +2250,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -2345,8 +2372,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -2404,8 +2433,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -2466,8 +2497,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -2526,8 +2559,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -2594,7 +2629,9 @@
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -2653,8 +2690,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -2714,8 +2753,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -2774,8 +2815,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -2844,7 +2887,9 @@
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -2906,7 +2951,9 @@
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -2966,8 +3013,10 @@
       "specRef": "md§2.7#LOM",
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (identifier entry)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3024,8 +3073,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -3151,8 +3202,10 @@
       "specRef": "md§2.7#LOM",
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3210,8 +3263,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -3273,8 +3328,10 @@
       "specRef": "md§2.7#LOM",
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (item identifier)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3331,8 +3388,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -3391,8 +3450,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -3451,8 +3512,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -3511,8 +3574,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -3572,7 +3637,9 @@
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -3631,8 +3698,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -3694,8 +3763,10 @@
       "specRef": "md§2.7#LOM",
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (item language, Item tab)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -3815,7 +3886,9 @@
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -3874,8 +3947,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -4062,8 +4137,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -4125,7 +4202,9 @@
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLomRecords",
-      "tests": [],
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -4184,8 +4263,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -4244,8 +4325,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -4306,8 +4389,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -4365,8 +4450,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -4425,8 +4512,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -4485,8 +4574,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -4544,8 +4635,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -4604,8 +4697,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -4666,7 +4761,9 @@
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -4845,8 +4942,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -4905,8 +5004,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -4983,7 +5084,9 @@
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -5041,8 +5144,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -5171,8 +5276,10 @@
       "specRef": "md§2.7#LOM",
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (title string)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5257,8 +5364,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -5317,8 +5426,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -5377,8 +5488,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -5443,8 +5556,10 @@
       "specRef": "md§2.7#LOM",
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5502,8 +5617,10 @@
       "specRef": "md§2.7#LOM",
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; minimal LOM record of the item (item title)",
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0051",
@@ -5561,8 +5678,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -5620,8 +5739,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -5680,8 +5801,10 @@
       "attributeCount": 0,
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
-      "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -5758,7 +5881,9 @@
       "specRef": "md§2.7#LOM",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
-      "tests": [],
+      "tests": [
+        "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [

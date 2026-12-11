@@ -9,20 +9,20 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 93.5% (7157/7657)**, **tests 36.9% (2844/7705)**.
+Elements and attributes together: **UI 93.5% (7157/7657)**, **tests 37.7% (2904/7705)**.
 
 ## Elements and attributes
 
 | Category | Elements UI | Elements tests | Attributes UI | Attributes tests |
 |---|---:|---:|---:|---:|
-| Item (declaraties, item body, stylesheets) | 100.0% (15/15) | 94.1% (16/17) | 75.0% (42/56) | 76.3% (45/59) |
-| Interacties en hun kind-elementen | 92.7% (38/41) | 92.7% (38/41) | 96.2% (1968/2045) | 31.1% (638/2050) |
+| Item (declaraties, item body, stylesheets) | 100.0% (15/15) | 100.0% (17/17) | 75.0% (42/56) | 76.3% (45/59) |
+| Interacties en hun kind-elementen | 92.7% (38/41) | 100.0% (41/41) | 96.2% (1968/2045) | 31.1% (638/2050) |
 | Response processing en expressietaal | 100.0% (73/73) | 100.0% (73/73) | 97.2% (70/72) | 69.4% (50/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 65.0% (52/80) | 36.3% (29/80) | 96.8% (4218/4357) | 33.7% (1470/4363) |
-| Feedback (modal, block, inline, test) | 50.0% (4/8) | 75.0% (6/8) | 93.8% (182/194) | 36.6% (71/194) |
-| Templates (declaraties, processing, template-content) | 27.8% (5/18) | 72.2% (13/18) | 91.7% (232/253) | 36.8% (93/253) |
-| Toets (test, test part, sections, outcome processing) | 92.6% (25/27) | 92.6% (25/27) | 88.9% (104/117) | 38.7% (46/119) |
-| Stimulus | 0.0% (0/3) | 33.3% (1/3) | 82.1% (55/67) | 28.4% (19/67) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 65.0% (52/80) | 98.8% (79/80) | 96.8% (4218/4357) | 33.7% (1470/4363) |
+| Feedback (modal, block, inline, test) | 50.0% (4/8) | 87.5% (7/8) | 93.8% (182/194) | 36.6% (71/194) |
+| Templates (declaraties, processing, template-content) | 27.8% (5/18) | 77.8% (14/18) | 91.7% (232/253) | 36.8% (93/253) |
+| Toets (test, test part, sections, outcome processing) | 92.6% (25/27) | 100.0% (27/27) | 88.9% (104/117) | 38.7% (46/119) |
+| Stimulus | 0.0% (0/3) | 100.0% (3/3) | 82.1% (55/67) | 28.4% (19/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 71.4% (30/42) | 71.4% (30/42) | 85.7% (18/21) | 85.7% (18/21) |
 | Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 23.0% (20/87) | 74.4% (87/117) | 7.4% (6/81) | 93.8% (76/81) |
 
@@ -52,24 +52,26 @@ Elements and attributes together: **UI 93.5% (7157/7657)**, **tests 36.9% (2844/
 | Feedback (modal, block, inline, test) | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
 | Templates (declaraties, processing, template-content) | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
 | Toets (test, test part, sections, outcome processing) | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
-| Stimulus | - (0/0) | - (0/0) | 0.0% (0/2) | 0.0% (0/2) |
+| Stimulus | - (0/0) | - (0/0) | 0.0% (0/2) | 100.0% (2/2) |
 | Catalog, companion materials, SSML, toegankelijkheid | 100.0% (1/1) | 100.0% (1/1) | 60.0% (3/5) | 0.0% (0/5) |
 | Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2064; linked to at least one matrix row: 1778.
-- References to a section without a matrix row, in tests that link to no row at all: 96.
-- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 51.
+- Tests that name a spec reference: 2079; linked to at least one matrix row: 1784.
+- References to a section without a matrix row, in tests that link to no row at all: 97.
+- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 52.
 - References that match no matrix row (typo or stale anchor): 3.
   - `md§2.7.1.3#Gen3  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-06 negative: manifest LOM covers the union of the languages of all documents; empty xml:lang does not count)`
   - `md§2.7.1.3#Gen3  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-06 negative: resource LOM without language, and with only one of two languages used)`
   - `md§2.7.1.3#Gen3  (packages/qti-model/test/validation/rules.generated.test.ts#PKG-06 positive: LOM lists every language the item uses (case-insensitive); no LOM record: no report)`
-- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 6 test refs, 4 distinct anchors.
+- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 13 test refs, 6 distinct anchors.
   - `impl§6.7#h.nc0z5afcuh5p` (3 tests)
   - `info§2.11.1.2#Derived_Variable` (1 tests)
+  - `info§2.12#Main2p12` (4 tests)
   - `info§5.88#Data_Img` (1 tests)
   - `info§6.50.5#AbstractAttribute_TemplateRuleGroup_qti-set-correct-response` (1 tests)
+  - `info§6.50#Abstract_TemplateRuleGroup` (3 tests)
 
 ## Exceptions
 
@@ -83,4 +85,4 @@ exception covers, and listed here. Tests stay required unless the scope says oth
 
 ## Status (all rows)
 
-getest: 806, ontwerp: 7054, gebouwd: 266, todo: 40
+getest: 910, ontwerp: 7054, gebouwd: 162, todo: 40

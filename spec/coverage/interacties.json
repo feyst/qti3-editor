@@ -22,7 +22,9 @@
       "uiLocation": "On-page area rows: add row / draw with pen (graphic associate, graphic gap match)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/qti-model/src/validation/rules/interactions.ts#HOT_01",
       "tests": [
-        "apps/web/e2e/graphic-order.spec.ts::inserting and four areas: pairs and the maximum that follows ⌊n/2⌋; XML valid"
+        "apps/web/e2e/graphic-order.spec.ts::inserting and four areas: pairs and the maximum that follows ⌊n/2⌋; XML valid",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -2004,8 +2006,11 @@
       "specRef": "info§5.8#Data_AssociateInteraction",
       "uiLocation": "Insert › Question › Associate (insert.associate)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/associate.ts#associateKind",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -3824,7 +3829,9 @@
       "uiLocation": "Insert › Question › Multiple choice (insert.multipleChoice)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/choice.ts#choiceKind",
       "tests": [
-        "apps/web/e2e/interaction-choice.spec.ts::the prompt has the focus; Enter walks the answers; Mark correct by key and by click"
+        "apps/web/e2e/interaction-choice.spec.ts::the prompt has the focus; Enter walks the answers; Mark correct by key and by click",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -5712,7 +5719,9 @@
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#PCI_01; packages/editor/src/view/interactions/pciModel.ts#pciInfo; packages/qti-model/src/rp/context-variables.ts#pciContextVariables",
       "tests": [
         "apps/web/src/shell/interactionProps/pciProps.test.tsx::type, module, setting, classes, configuration, module list, markup and variables write their XML",
-        "packages/qti-model/test/context-variables.test.ts::qti-context-variable of a portable custom interaction (info§5.106.6) > lists the variables a PCI asks for, in order"
+        "packages/qti-model/test/context-variables.test.ts::qti-context-variable of a portable custom interaction (info§5.106.6) > lists the variables a PCI asks for, in order",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -5815,7 +5824,10 @@
       "specRef": "info§5.36#Data_CustomInteraction",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/rp/preview-signals.ts#previewSignals; packages/editor/src/view/interactions/custom.ts#customKind",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -7615,7 +7627,9 @@
       "modelPath": "packages/editor/src/view/interactions/drawing.ts#drawingKind",
       "tests": [
         "apps/web/e2e/interaction-media.spec.ts::Insert needs a picture and a description; the scoring word is in the sentence",
-        "packages/editor/test/view/mediaDrawingUpload.test.ts::needs a picture and a description; the sentence shows who scores"
+        "packages/editor/test/view/mediaDrawingUpload.test.ts::needs a picture and a description; the sentence shows who scores",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -9382,7 +9396,9 @@
       "modelPath": "packages/qti-model/src/rp/item-session.ts#createItemSession; packages/editor/src/view/interactions/endAttempt.ts#endAttemptKind",
       "tests": [
         "apps/web/e2e/interaction-endattempt.spec.ts::one step: button, hint block, adaptive item and scoring; Ctrl+Z takes all of it back",
-        "packages/editor/test/interactions/endAttempt.test.ts::is one step: the button, the hint block, an adaptive item and the adaptive-safe scoring"
+        "packages/editor/test/interactions/endAttempt.test.ts::is one step: the button, the hint block, an adaptive item and the adaptive-safe scoring",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -11180,7 +11196,9 @@
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/extendedText.ts#extendedTextKind",
       "tests": [
         "apps/web/e2e/interaction-inline.spec.ts::block object with a prompt, no key, valid XML pieces",
-        "packages/editor/test/interactions/inline.test.ts::is a block object with a prompt, no key and no correct response"
+        "packages/editor/test/interactions/inline.test.ts::is a block object with a prompt, no key and no correct response",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -13213,7 +13231,9 @@
       "tests": [
         "apps/web/e2e/interaction-text.spec.ts::Make gap from a selected word; the focus is on the gap, never on body",
         "packages/editor/test/interactions/gapMatch.test.ts::Make gap turns the paragraph into a gap match: word 1, gap 1, the correct pair",
-        "packages/editor/test/interactions/gapMatch.test.ts::a second gap: the word goes to the bank, max-associations follows the gaps"
+        "packages/editor/test/interactions/gapMatch.test.ts::a second gap: the word goes to the bank, max-associations follows the gaps",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -15056,7 +15076,9 @@
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/graphicGapMatch.ts#setPieceSrc",
       "tests": [
         "apps/web/e2e/graphic-gap.spec.ts::ticked pictures start undescribed (ALT-01): the row asks, the problem is listed, typing fixes it",
-        "packages/editor/test/graphic/graphicGapMatch.test.ts::adds a label and a picture, removes one, never the last"
+        "packages/editor/test/graphic/graphicGapMatch.test.ts::adds a label and a picture, removes one, never the last",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -17033,7 +17055,9 @@
       "tests": [
         "apps/web/e2e/interaction-text.spec.ts::Make gap from a selected word; the focus is on the gap, never on body",
         "packages/editor/test/interactions/gapMatch.test.ts::Make gap turns the paragraph into a gap match: word 1, gap 1, the correct pair",
-        "packages/editor/test/interactions/gapMatch.test.ts::the placeholder sentence appears in an empty paragraph, with one gap and one word"
+        "packages/editor/test/interactions/gapMatch.test.ts::the placeholder sentence appears in an empty paragraph, with one gap and one word",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -18967,7 +18991,9 @@
       "uiLocation": "Make gap (selected word becomes the word) and in-place \"+ Extra word\" button (addWord)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "packages/editor/test/interactions/gapMatch.test.ts::Make gap turns the paragraph into a gap match: word 1, gap 1, the correct pair"
+        "packages/editor/test/interactions/gapMatch.test.ts::Make gap turns the paragraph into a gap match: word 1, gap 1, the correct pair",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -20828,7 +20854,9 @@
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/graphicAssociate.ts#graphicAssociateKind",
       "tests": [
         "apps/web/e2e/graphic-order.spec.ts::inserting and four areas: pairs and the maximum that follows ⌊n/2⌋; XML valid",
-        "packages/editor/test/graphic/graphicAssociate.test.ts::has one area with match-max 1, max-associations written, pair and multiple; valid XML"
+        "packages/editor/test/graphic/graphicAssociate.test.ts::has one area with match-max 1, max-associations written, pair and multiple; valid XML",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -22630,7 +22658,9 @@
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/graphicGapMatch.ts#graphicGapMatchKind",
       "tests": [
         "apps/web/e2e/graphic-gap.spec.ts::the dialog asks for the picture first; inserting makes one label and one area not drawn yet",
-        "packages/editor/test/graphic/graphicGapMatch.test.ts::makes a valid object with one label and one area not drawn yet"
+        "packages/editor/test/graphic/graphicGapMatch.test.ts::makes a valid object with one label and one area not drawn yet",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -24514,7 +24544,9 @@
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/graphicOrder.ts#graphicOrderKind",
       "tests": [
         "apps/web/e2e/graphic-order.spec.ts::inserting: one area not drawn yet, ordered declaration, the key is the row; XML valid",
-        "packages/editor/test/graphic/graphicOrder.test.ts::has one area not drawn yet, a one-row key and ordered declaration; valid XML"
+        "packages/editor/test/graphic/graphicOrder.test.ts::has one area not drawn yet, a one-row key and ordered declaration; valid XML",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -26294,7 +26326,9 @@
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/hotspot.ts#hotspotKind",
       "tests": [
         "apps/web/e2e/graphic-hotspot.spec.ts::rows: Enter adds a row, Backspace on an empty not drawn name removes it, the last stays",
-        "packages/editor/test/graphic/areas.test.ts::into the chosen row, else the first not drawn, else a new row before the whole picture"
+        "packages/editor/test/graphic/areas.test.ts::into the chosen row, else the first not drawn, else a new row before the whole picture",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -28198,7 +28232,9 @@
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/hotspot.ts#hotspotKind",
       "tests": [
         "apps/web/e2e/graphic-hotspot.spec.ts::inserting makes one area that is not drawn yet; the problem is listed; XML is valid",
-        "packages/editor/test/graphic/hotspot.test.ts::makes the object with one area not drawn yet, valid XML, and a frame with a name"
+        "packages/editor/test/graphic/hotspot.test.ts::makes the object with one area not drawn yet, valid XML, and a frame with a name",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -30123,7 +30159,9 @@
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "apps/web/e2e/interaction-text.spec.ts::Make selectable, Mark correct with Enter, the question above the maximum",
-        "packages/editor/test/interactions/hottext.test.ts::Make selectable turns the paragraph into a hottext; the word is not yet correct"
+        "packages/editor/test/interactions/hottext.test.ts::Make selectable turns the paragraph into a hottext; the word is not yet correct",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -31976,7 +32014,9 @@
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/hottext.ts#hottextKind",
       "tests": [
         "apps/web/e2e/interaction-text.spec.ts::Make selectable, Mark correct with Enter, the question above the maximum",
-        "packages/editor/test/interactions/hottext.test.ts::Make selectable turns the paragraph into a hottext; the word is not yet correct"
+        "packages/editor/test/interactions/hottext.test.ts::Make selectable turns the paragraph into a hottext; the word is not yet correct",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -33852,7 +33892,9 @@
       "uiLocation": "Dropdown popover › Add option button (in-place option editing)",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#CHOICE_ELEMENTS; packages/editor/src/view/interactions/inlineChoice.ts#optionsOf",
       "tests": [
-        "packages/editor/test/interactions/inline.test.ts::typing, Enter and the radio change the options and the key"
+        "packages/editor/test/interactions/inline.test.ts::typing, Enter and the radio change the options and the key",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -35680,7 +35722,9 @@
       "tests": [
         "apps/web/e2e/interaction-inline.spec.ts::made from a selected word: popover on option 2, Esc back to the chip",
         "apps/web/e2e/interaction-inline.spec.ts::without a selection the empty dropdown is inserted; Properties shows Answer required",
-        "packages/editor/test/interactions/inline.test.ts::is made from a selected word: option 1 and the correct answer, popover on option 2"
+        "packages/editor/test/interactions/inline.test.ts::is made from a selected word: option 1 and the correct answer, popover on option 2",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -37619,7 +37663,9 @@
       "modelPath": "packages/editor/src/view/interactions/pciModel.ts#markupOf",
       "tests": [
         "apps/web/src/shell/interactionProps/pciProps.test.tsx::type, module, setting, classes, configuration, module list, markup and variables write their XML",
-        "packages/editor/test/interactions/pci.test.ts::edits the markup as text and refuses text that is not well-formed"
+        "packages/editor/test/interactions/pci.test.ts::edits the markup as text and refuses text that is not well-formed",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -37649,7 +37695,9 @@
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/view/interactions/pciModel.ts#pciInfo",
       "tests": [
         "apps/web/src/shell/interactionProps/pciProps.test.tsx::type, module, setting, classes, configuration, module list, markup and variables write their XML",
-        "packages/editor/test/interactions/pci.test.ts::puts modules and variables where the XSD wants them; the last module cannot go (PCI-03)"
+        "packages/editor/test/interactions/pci.test.ts::puts modules and variables where the XSD wants them; the last module cannot go (PCI-03)",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -37765,7 +37813,9 @@
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#PCI_03; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [
         "apps/web/src/shell/interactionProps/pciProps.test.tsx::type, module, setting, classes, configuration, module list, markup and variables write their XML",
-        "packages/editor/test/interactions/pci.test.ts::puts modules and variables where the XSD wants them; the last module cannot go (PCI-03)"
+        "packages/editor/test/interactions/pci.test.ts::puts modules and variables where the XSD wants them; the last module cannot go (PCI-03)",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -37895,7 +37945,10 @@
       "specRef": "info§5.82#Data_Label",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -39632,7 +39685,9 @@
       "uiLocation": "Insert › Question › Match (insert.match)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/match.ts#matchKind",
       "tests": [
-        "apps/web/e2e/interaction-match.spec.ts::inserts with the ADR 0020 defaults; the focus goes to the prompt"
+        "apps/web/e2e/interaction-match.spec.ts::inserts with the ADR 0020 defaults; the focus goes to the prompt",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -41538,7 +41593,9 @@
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/media.ts#mediaKind",
       "tests": [
         "apps/web/e2e/interaction-media.spec.ts::Insert asks for the file; the sentence is the form; Tab goes to the next field",
-        "packages/editor/test/view/mediaDrawingUpload.test.ts::asks for the file first, then inserts with one undo step"
+        "packages/editor/test/view/mediaDrawingUpload.test.ts::asks for the file first, then inserts with one undo step",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -43426,8 +43483,11 @@
       "specRef": "info§5.97#Data_OrderInteraction",
       "uiLocation": "Insert › Question › Put in order (insert.order)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/choice.ts#orderKind",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -45362,7 +45422,9 @@
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#PCI_01; packages/editor/src/view/interactions/pci.ts#pciKind",
       "tests": [
         "apps/web/e2e/interaction-pci.spec.ts::Insert › Custom question asks for module and type",
-        "packages/editor/test/interactions/pci.test.ts::a new question made by the insert command has a module and a type, string and single, and is not scored"
+        "packages/editor/test/interactions/pci.test.ts::a new question made by the insert command has a module and a type, string and single, and is not scored",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -47148,7 +47210,9 @@
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/positionObject.ts#positionObjectKind",
       "tests": [
         "apps/web/e2e/graphic-point.spec.ts::Add object… asks for its picture; a second object has its own declaration",
-        "apps/web/e2e/graphic-point.spec.ts::inserting makes a stage with one object that is not placed yet"
+        "apps/web/e2e/graphic-point.spec.ts::inserting makes a stage with one object that is not placed yet",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -48937,7 +49001,9 @@
       "modelPath": "packages/editor/src/view/interactions/graphic/positionObject.ts#positionObjectKind",
       "tests": [
         "apps/web/e2e/graphic-point.spec.ts::inserting makes a stage with one object that is not placed yet",
-        "packages/editor/test/graphic/positionObject.test.ts::has a declaration per object, XSD valid, scored separately"
+        "packages/editor/test/graphic/positionObject.test.ts::has a declaration per object, XSD valid, scored separately",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -49107,7 +49173,9 @@
       "uiLocation": "In place: prompt field of block interactions (created empty on insert, plain text only)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "packages/editor/test/interactions/choice.test.ts::has a prompt, three answers with named Mark correct buttons, and no focus loss"
+        "packages/editor/test/interactions/choice.test.ts::has a prompt, three answers with named Mark correct buttons, and no focus loss",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -50796,7 +50864,9 @@
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/selectPoint.ts#selectPointKind",
       "tests": [
         "apps/web/e2e/graphic-point.spec.ts::inserting needs a picture and a description; there is no area to start with",
-        "packages/editor/test/graphic/selectPoint.test.ts::a new question has a point response and nothing to score yet"
+        "packages/editor/test/graphic/selectPoint.test.ts::a new question has a point response and nothing to score yet",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -52648,7 +52718,9 @@
       "uiLocation": "Page › match/associate row › Enter adds an item",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/qti-model/src/validation/rules/interactions.ts#CHOICE_ELEMENTS",
       "tests": [
-        "apps/web/e2e/interaction-match.spec.ts::rows: Enter adds, Backspace on an empty row removes, Esc selects the object"
+        "apps/web/e2e/interaction-match.spec.ts::rows: Enter adds, Backspace on an empty row removes, Esc selects the object",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -54590,7 +54662,9 @@
       "uiLocation": "Page › choice row › Add answer / Enter",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/choice.ts#choicesOf",
       "tests": [
-        "packages/editor/test/interactions/choice.test.ts::adds, removes and moves answers; the key follows"
+        "packages/editor/test/interactions/choice.test.ts::adds, removes and moves answers; the key follows",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -56376,8 +56450,11 @@
       "specRef": "info§5.133#Data_SimpleMatchSet",
       "uiLocation": "automatic: Insert › Match creates both sets",
       "modelPath": "packages/editor/src/view/interactions/grid.ts#SET",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -56478,7 +56555,9 @@
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#MINMAX_05; packages/editor/src/view/interactions/slider.ts#sliderKind",
       "tests": [
         "apps/web/e2e/interaction-slider.spec.ts::is inserted with its sentence and one thumb; axe is clean",
-        "packages/editor/test/interactions/slider.test.ts::is inserted with bounds 0..100, an integer single declaration and no key"
+        "packages/editor/test/interactions/slider.test.ts::is inserted with bounds 0..100, an integer single declaration and no key",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -58389,7 +58468,9 @@
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#PCI_02; packages/editor/src/view/interactions/pciModel.ts#pciInfo",
       "tests": [
         "apps/web/src/shell/interactionProps/pciProps.test.tsx::type, module, setting, classes, configuration, module list, markup and variables write their XML",
-        "packages/editor/test/interactions/pci.test.ts::puts modules and variables where the XSD wants them; the last module cannot go (PCI-03)"
+        "packages/editor/test/interactions/pci.test.ts::puts modules and variables where the XSD wants them; the last module cannot go (PCI-03)",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -58492,7 +58573,9 @@
       "tests": [
         "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML",
         "packages/editor/test/interactions/inline.test.ts::inserts an empty answer box at the cursor without a selection",
-        "packages/editor/test/interactions/inline.test.ts::is made from a word: key, length word + 2, no mapping for one case-sensitive answer"
+        "packages/editor/test/interactions/inline.test.ts::is made from a word: key, length word + 2, no mapping for one case-sensitive answer",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -60429,7 +60512,9 @@
       "modelPath": "packages/editor/src/view/interactions/upload.ts#uploadKind",
       "tests": [
         "apps/web/e2e/interaction-media.spec.ts::Rows are the file types; another type is checked; Delete of the last row means any file",
-        "packages/editor/test/view/mediaDrawingUpload.test.ts::rows are the file types; none means any file; another type is checked"
+        "packages/editor/test/view/mediaDrawingUpload.test.ts::rows are the file types; none means any file; another type is checked",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -62188,7 +62273,10 @@
       "specRef": "info§5.144#Data_Template",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [

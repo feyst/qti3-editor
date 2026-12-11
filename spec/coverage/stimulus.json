@@ -23,7 +23,10 @@
       "specRef": "info§4.3#Root_AssessmentStimulus",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -263,7 +266,10 @@
       "specRef": "info§7.6#Derived_AssessmentStimulusRef",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/stimulus-link.ts#linkSharedText; packages/qti-model/src/item.ts#getItemParts",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -436,7 +442,13 @@
       "specRef": "info§5.137#Data_StimulusBody",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/cp/package-edit.ts#makeSharedText",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/flow/flow.test.ts::a shared text (StimulusBodyDType) > writes loose text as a paragraph, because the body is not mixed content",
+        "packages/editor/test/flow/flow.test.ts::a shared text (StimulusBodyDType) > writes a details block at the top level inside a div (StimulusBodyDType has no details)",
+        "packages/editor/test/flow/flow.test.ts::flow page for stimulus > gives the nodes back, edited, and the body is XSD-valid in its place"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [

@@ -147,7 +147,9 @@
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
-        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > web link kept, bookmark link text only"
+        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > web link kept, bookmark link text only",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -2050,7 +2052,10 @@
       "specRef": "info§5.64#Data_HTMLText",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -3888,7 +3893,10 @@
       "specRef": "info§5.64#Data_HTMLText",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -5692,8 +5700,11 @@
       "specRef": "info§5.64#Data_HTMLText",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -7540,8 +7551,11 @@
       "specRef": "info§5.13#Data_BaseHTML5Flow",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule) (section block)",
       "modelPath": "packages/editor/src/page/schema.ts#SECTION_TAGS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -9336,8 +9350,11 @@
       "specRef": "info§5.13#Data_BaseHTML5Flow",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule) (section block)",
       "modelPath": "packages/editor/src/page/schema.ts#SECTION_TAGS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -11047,7 +11064,9 @@
       "uiLocation": "Insert › Media (audio file) / Properties › Shown as audio",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > files, text tracks and shown as"
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > files, text tracks and shown as",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -13080,7 +13099,10 @@
       "specRef": "info§5.64#Data_HTMLText",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -14939,7 +14961,10 @@
       "specRef": "info§5.10#Data_BDI",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -16720,7 +16745,10 @@
       "specRef": "info§5.11#Data_BDO",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -18532,7 +18560,10 @@
       "specRef": "info§5.64#Data_HTMLText",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -20352,7 +20383,9 @@
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "packages/editor/test/paste.test.ts::report > never produces invalid nesting: a pasted list inside a quote stays valid"
+        "packages/editor/test/paste.test.ts::report > never produces invalid nesting: a pasted list inside a quote stays valid",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -22171,8 +22204,11 @@
       "specRef": "info§5.12#Data_BR",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -23958,8 +23994,11 @@
       "specRef": "info§5.25#Data_Caption",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -25750,7 +25789,10 @@
       "specRef": "info§5.64#Data_HTMLText",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -27594,8 +27636,11 @@
       "specRef": "info§5.64#Data_HTMLText",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -29313,7 +29358,10 @@
       "specRef": "info§5.31#Data_Col",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -31032,7 +31080,10 @@
       "specRef": "info§5.32#Data_ColGroup",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -32820,8 +32871,11 @@
       "specRef": "info§5.38#Data_DD",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -34635,7 +34689,10 @@
       "specRef": "info§5.42#Data_Details",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -36453,7 +36510,10 @@
       "specRef": "info§5.64#Data_HTMLText",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -38302,8 +38362,11 @@
       "specRef": "info§5.43#Data_Div",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule) (section block)",
       "modelPath": "packages/editor/src/page/schema.ts#SECTION_TAGS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -40057,8 +40120,11 @@
       "specRef": "info§5.39#Data_DL",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -41827,8 +41893,11 @@
       "specRef": "info§5.40#Data_DT",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -43672,7 +43741,9 @@
       "uiLocation": "Format › Italic / toolbar / Ctrl+I",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
-        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > em, not i"
+        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > em, not i",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -45487,8 +45558,11 @@
       "specRef": "info§5.13#Data_BaseHTML5Flow",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -47255,8 +47329,11 @@
       "specRef": "info§5.54#Data_Figure",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -49051,8 +49128,11 @@
       "specRef": "info§5.13#Data_BaseHTML5Flow",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule) (section block)",
       "modelPath": "packages/editor/src/page/schema.ts#SECTION_TAGS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -50803,7 +50883,10 @@
       "specRef": "info§5.64#Data_HTMLText",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -52609,7 +52692,9 @@
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "apps/web/e2e/page.spec.ts::from the UI to XML > heading, formula, pictures and feedback end up in the XML view and survive save and reopen",
-        "packages/editor/test/view-commands/commands.test.ts::headings, marks and blocks > Heading 1 is h2 and toggles back to a paragraph"
+        "packages/editor/test/view-commands/commands.test.ts::headings, marks and blocks > Heading 1 is h2 and toggles back to a paragraph",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -54415,7 +54500,9 @@
       "uiLocation": "Toolbar Paragraph style › Heading 2 (written h3); Properties › Heading level",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/src/shell/PageProperties.test.tsx::page properties: UI to XML > heading level writes h3 and shows the real level"
+        "apps/web/src/shell/PageProperties.test.tsx::page properties: UI to XML > heading level writes h3 and shows the real level",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -56220,8 +56307,11 @@
       "specRef": "info§5.64#Data_HTMLText",
       "uiLocation": "Toolbar Paragraph style › Heading 3 (written h4); Properties › Heading level",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -58024,8 +58114,11 @@
       "specRef": "info§5.64#Data_HTMLText",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule): pasted h4 becomes h5 (one level down)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -59828,8 +59921,11 @@
       "specRef": "info§5.64#Data_HTMLText",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule): pasted h5/h6 becomes h6",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -61676,8 +61772,11 @@
       "specRef": "info§5.13#Data_BaseHTML5Flow",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule) (section block)",
       "modelPath": "packages/editor/src/page/schema.ts#SECTION_TAGS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -63376,8 +63475,11 @@
       "specRef": "info§5.62#Data_HR",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -65193,7 +65295,10 @@
       "specRef": "info§5.64#Data_HTMLText",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -66997,7 +67102,9 @@
       "modelPath": "packages/qti-model/src/rp/image-size.ts#readImageSizes; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "apps/web/src/shell/PageDialogs.test.tsx::UI to XML > the dialogs arguments give MathML and an img with alt in the saved item",
-        "apps/web/src/shell/PageProperties.test.tsx::page properties: UI to XML > image: description, decorative and the not-described state"
+        "apps/web/src/shell/PageProperties.test.tsx::page properties: UI to XML > image: description, decorative and the not-described state",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -68962,7 +69069,10 @@
       "specRef": "info§5.64#Data_HTMLText",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -70850,7 +70960,10 @@
       "specRef": "info§5.13#Data_BaseHTML5Flow",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -72614,7 +72727,9 @@
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > Word list → ul with nested ul"
+        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > Word list → ul with nested ul",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -74511,8 +74626,11 @@
       "specRef": "info§5.13#Data_BaseHTML5Flow",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule) (section block)",
       "modelPath": "packages/editor/src/page/schema.ts#SECTION_TAGS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -76333,7 +76451,9 @@
       "modelPath": "packages/qti-model/src/rp/image-size.ts#readImageSizes; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [
         "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Drawing Properties set the XML > picture, description (never empty), stored as and size",
-        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > files, text tracks and shown as"
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > files, text tracks and shown as",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -78278,7 +78398,9 @@
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/paste.test.ts::paste corpus: word-macos.html > a) b) → ol",
-        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > numbered Word list → ol"
+        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > numbered Word list → ol",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -80084,7 +80206,9 @@
       "uiLocation": "Typing on the page (Enter) / Format › Style › Normal / toolbar Paragraph style",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "packages/editor/test/view-commands/commands.test.ts::headings, marks and blocks > Heading 1 is h2 and toggles back to a paragraph"
+        "packages/editor/test/view-commands/commands.test.ts::headings, marks and blocks > Heading 1 is h2 and toggles back to a paragraph",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -81803,7 +81927,10 @@
       "specRef": "info§7.29#Derived_Param",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -82034,7 +82161,9 @@
       "uiLocation": "Drawing question › Properties › Stored as picture",
       "modelPath": "packages/qti-model/src/rp/image-size.ts#readImageSizes; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Drawing Properties set the XML > picture, description (never empty), stored as and size"
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Drawing Properties set the XML > picture, description (never empty), stored as and size",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -83788,7 +83917,9 @@
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "packages/editor/test/paste.test.ts::paste corpus: web-page.html > pre kept"
+        "packages/editor/test/paste.test.ts::paste corpus: web-page.html > pre kept",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -85633,7 +85764,10 @@
       "specRef": "info§5.111#Data_Q",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -87538,7 +87672,9 @@
       "tests": [
         "apps/web/e2e/template.spec.ts::a selected number becomes the field «a»; declaration, rule and field are written",
         "apps/web/e2e/template.spec.ts::without a selection the dialog inserts a new or an existing variable; errors stay in the dialog",
-        "packages/editor/test/test-outline/rubric.test.ts::change For and Use; For keeps at least one; Delete removes them"
+        "packages/editor/test/test-outline/rubric.test.ts::change For and Use; For keeps at least one; Delete removes them",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -89796,7 +89932,10 @@
       "specRef": "info§5.14#Data_BaseHTML5Phrasing",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -91490,7 +91629,10 @@
       "specRef": "info§5.14#Data_BaseHTML5Phrasing",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -93185,7 +93327,10 @@
       "specRef": "info§5.14#Data_BaseHTML5Phrasing",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -94880,7 +95025,10 @@
       "specRef": "info§5.112#Data_RTC",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -96652,7 +96800,10 @@
       "specRef": "info§5.125#Data_Ruby",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -98444,7 +98595,10 @@
       "specRef": "info§5.64#Data_HTMLText",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -100292,8 +100446,11 @@
       "specRef": "info§5.13#Data_BaseHTML5Flow",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule) (section block)",
       "modelPath": "packages/editor/src/page/schema.ts#SECTION_TAGS",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -102084,7 +102241,10 @@
       "specRef": "info§5.64#Data_HTMLText",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -103807,7 +103967,9 @@
       "tests": [
         "apps/web/e2e/interaction-media.spec.ts::Media question > Insert asks for the file; the sentence is the form; Tab goes to the next field",
         "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > files, text tracks and shown as",
-        "packages/editor/test/view/mediaDrawingUpload.test.ts::media on the page > asks for the file first, then inserts with one undo step"
+        "packages/editor/test/view/mediaDrawingUpload.test.ts::media on the page > asks for the file first, then inserts with one undo step",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -105743,7 +105905,9 @@
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
         "apps/web/src/shell/a11y/speech.test.tsx::Speech section for selected words > writes the reading choice and key-word emphasis on a span around the words",
-        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > underline → qti-underline"
+        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > underline → qti-underline",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -107590,7 +107754,9 @@
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
         "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > strong, not b",
-        "packages/editor/test/view-commands/commands.test.ts::headings, marks and blocks > toggles bold as strong and announces it"
+        "packages/editor/test/view-commands/commands.test.ts::headings, marks and blocks > toggles bold as strong and announces it",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -109436,7 +109602,9 @@
       "uiLocation": "Format › Subscript",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
-        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > sub/sup kept"
+        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > sub/sup kept",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -111183,7 +111351,10 @@
       "specRef": "info§5.14#Data_BaseHTML5Phrasing",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -112976,7 +113147,9 @@
       "uiLocation": "Format › Superscript",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
-        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > sub/sup kept"
+        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > sub/sup kept",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -114738,7 +114911,9 @@
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > table header row → thead/th scope=col"
+        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > table header row → thead/th scope=col",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -116485,8 +116660,11 @@
       "specRef": "info§5.143#Data_TablePart",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -118247,8 +118425,11 @@
       "specRef": "info§5.140#Data_TDH",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -120146,8 +120327,11 @@
       "specRef": "info§5.143#Data_TablePart",
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -121909,7 +122093,9 @@
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > table header row → thead/th scope=col"
+        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > table header row → thead/th scope=col",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -123814,7 +124000,9 @@
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/paste.test.ts::paste corpus: web-page.html > thead kept",
-        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > table header row → thead/th scope=col"
+        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > table header row → thead/th scope=col",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -125488,7 +125676,9 @@
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "packages/editor/test/paste.test.ts::paste corpus: web-page.html > thead kept"
+        "packages/editor/test/paste.test.ts::paste corpus: web-page.html > thead kept",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -127158,7 +127348,9 @@
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/qti-model/src/validation/rules/package.ts#fileReferences",
       "tests": [
         "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > files, text tracks and shown as",
-        "packages/editor/test/view/mediaDrawingUpload.test.ts::media on the page > text tracks: add, default (one per kind), remove; the last file stays"
+        "packages/editor/test/view/mediaDrawingUpload.test.ts::media on the page > text tracks: add, default (one per kind), remove; the last file stays",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -129071,7 +129263,10 @@
       "specRef": "info§5.64#Data_HTMLText",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -130827,7 +131022,9 @@
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "apps/web/e2e/page.spec.ts::pasting > report, undo, keep text only, and a picture without description",
-        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > Word list → ul with nested ul"
+        "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > Word list → ul with nested ul",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -132672,7 +132869,10 @@
       "specRef": "info§5.64#Data_HTMLText",
       "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -134437,7 +134637,9 @@
       "tests": [
         "apps/web/e2e/interaction-media.spec.ts::Media question > Insert asks for the file; the sentence is the form; Tab goes to the next field",
         "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > files, text tracks and shown as",
-        "packages/editor/test/view/mediaDrawingUpload.test.ts::media on the page > asks for the file first, then inserts with one undo step"
+        "packages/editor/test/view/mediaDrawingUpload.test.ts::media on the page > asks for the file first, then inserts with one undo step",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {

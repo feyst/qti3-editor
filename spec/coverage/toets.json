@@ -22,7 +22,9 @@
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::a section from a file, read-only rows, Copy into this test and an adaptive engine (slice 3)",
-        "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle"
+        "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -122,7 +124,9 @@
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection; packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::a section from a file, read-only rows, Copy into this test and an adaptive engine (slice 3)",
-        "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle"
+        "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -153,7 +157,9 @@
       "uiLocation": "Adaptive › Settings › File",
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection",
       "tests": [
-        "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle"
+        "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -254,7 +260,9 @@
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid",
-        "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save"
+        "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -513,7 +521,9 @@
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid",
-        "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save"
+        "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -778,7 +788,9 @@
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::a section from a file, read-only rows, Copy into this test and an adaptive engine (slice 3)",
-        "packages/editor/test/test-outline/sections.test.ts::inserts a ref after the selected section, named after the file"
+        "packages/editor/test/test-outline/sections.test.ts::inserts a ref after the selected section, named after the file",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -943,7 +955,9 @@
       "uiLocation": "File › New test / Start › Test (automatic)",
       "modelPath": "packages/qti-model/src/validation/context.ts#documentKind; packages/editor/src/test-outline/document.ts#readTestDocument",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid"
+        "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -1220,7 +1234,9 @@
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/section-score.ts#readPathRule",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::jumps and conditions, Try the test and the Rules sheet (slice 2)",
-        "packages/editor/test/test-outline/rules.test.ts::a jump on the score of a section makes the section score in the standard form"
+        "packages/editor/test/test-outline/rules.test.ts::a jump on the score of a section makes the section score in the standard form",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -1352,7 +1368,8 @@
       "uiLocation": "Add instructions (automatic, one empty paragraph; text not editable yet)",
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#rubricBlockContent",
       "tests": [
-        "packages/editor/test/test-outline/rubric.test.ts::go on the selected level, for the candidate, before the children"
+        "packages/editor/test/test-outline/rubric.test.ts::go on the selected level, for the candidate, before the children",
+        "packages/editor/test/flow/flow.test.ts::flow page for testRubric > gives the nodes back, edited, and the body is XSD-valid in its place"
       ],
       "status": "getest",
       "design": {
@@ -1386,8 +1403,11 @@
       "specRef": "info§6.32.5#AbstractAttribute_OutcomeRule_qti-exit-test",
       "uiLocation": "Test › Rules › Edit rules myself… › Add rule › Stop the test",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules; packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -1419,7 +1439,9 @@
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid",
-        "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save"
+        "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -1649,8 +1671,11 @@
       "specRef": "info§7.3#Derived_AdaptiveHref",
       "uiLocation": "Adaptive › Metadata › File",
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -1735,8 +1760,11 @@
       "specRef": "info§5.98#Data_Ordering",
       "uiLocation": "Test › Properties › Selection › Shuffle",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -1830,7 +1858,9 @@
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
-        "packages/editor/test/test-outline/ownRules.test.ts::adds an If with a Set inside and an Otherwise; the test then has its own rules"
+        "packages/editor/test/test-outline/ownRules.test.ts::adds an If with a Set inside and an Otherwise; the test then has its own rules",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -1869,7 +1899,9 @@
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
-        "packages/editor/test/test-outline/ownRules.test.ts::adds an If with a Set inside and an Otherwise; the test then has its own rules"
+        "packages/editor/test/test-outline/ownRules.test.ts::adds an If with a Set inside and an Otherwise; the test then has its own rules",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -1970,8 +2002,11 @@
       "specRef": "info§5.101#Data_OutcomeIf",
       "uiLocation": "Test › Rules › Add “Otherwise if”; Test score › second feedback (automatic)",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -2072,7 +2107,9 @@
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
-        "packages/editor/test/test-outline/ownRules.test.ts::adds an If with a Set inside and an Otherwise; the test then has its own rules"
+        "packages/editor/test/test-outline/ownRules.test.ts::adds an If with a Set inside and an Otherwise; the test then has its own rules",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -2114,7 +2151,9 @@
         "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
         "packages/editor/test/test-outline/ownRules.test.ts::adds an If with a Set inside and an Otherwise; the test then has its own rules",
         "packages/editor/test/test-outline/ownRules.test.ts::removes the outcome processing when the last rule goes",
-        "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back"
+        "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -2155,7 +2194,10 @@
       "specRef": "info§5.103#Data_OutcomeProcessingFragment",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -2254,7 +2296,9 @@
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::jumps and conditions, Try the test and the Rules sheet (slice 2)",
         "packages/editor/test/test-outline/rules.test.ts::a condition stands above its element; removing the last rule cleans up the section score",
-        "packages/editor/test/test-outline/rules.test.ts::an own formula is kept as written"
+        "packages/editor/test/test-outline/rules.test.ts::an own formula is kept as written",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -2293,7 +2337,9 @@
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readRubricBlocks",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::instructions on a section and test feedback after each answer or on a part (slice 3c)",
-        "packages/editor/test/test-outline/rubric.test.ts::go on the selected level, for the candidate, before the children"
+        "packages/editor/test/test-outline/rubric.test.ts::go on the selected level, for the candidate, before the children",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -4221,8 +4267,11 @@
       "specRef": "info§5.129#Data_Selection",
       "uiLocation": "Test › Properties › Selection › Choose n",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "gebouwd",
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4345,7 +4394,9 @@
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid",
-        "apps/web/e2e/test-outline.spec.ts::instructions on a section and test feedback after each answer or on a part (slice 3c)"
+        "apps/web/e2e/test-outline.spec.ts::instructions on a section and test feedback after each answer or on a part (slice 3c)",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -4568,7 +4619,9 @@
         "packages/qti-model/test/test-time-limits.test.ts::max-time of the test (info§7.40.2, impl§4.3) > counts from the start of the session and reports what is left",
         "packages/qti-model/test/test-time-limits.test.ts::sections inside a part (info§2.8.5, impl§4.3) > a section runs from the moment the candidate enters it",
         "packages/qti-model/test/test-time-limits.test.ts::items (info§7.40: the controlled time of an item is its duration) > an item over its max-time cannot be submitted, but next() goes on despite allow-skipping false",
-        "packages/qti-model/test/test-time-limits.test.ts::the fixtures are schema-valid > time limits at test, part, section and item level validate against the ASI 3.0.1 XSD"
+        "packages/qti-model/test/test-time-limits.test.ts::the fixtures are schema-valid > time limits at test, part, section and item level validate against the ASI 3.0.1 XSD",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -4704,7 +4757,9 @@
       "uiLocation": "Adaptive › Usage data › File",
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection",
       "tests": [
-        "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle"
+        "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -4795,7 +4850,10 @@
       "specRef": "info§7.48#Derived_VariableMapping",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
-      "tests": [],
+      "tests": [
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+      ],
       "status": "ontwerp",
       "design": {
         "adr": [
@@ -4884,7 +4942,9 @@
       "modelPath": "packages/qti-model/src/rp/test-environment.ts#createTestEnvironment; packages/qti-model/src/rp/test-score.ts#setItemWeight",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
-        "packages/editor/test/test-outline/score.test.ts::the first weight makes the score weighted, removing the last one undoes that"
+        "packages/editor/test/test-outline/score.test.ts::the first weight makes the score weighted, removing the last one undoes that",
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {

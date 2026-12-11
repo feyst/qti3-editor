@@ -35,8 +35,6 @@ Anonimisering: mapping ontwerp-n → variant staat alleen bij de lead (niet in d
 - Besluiten sinds 27-11: ADR 0036 (overgeslagen items), 0037 (EXIT_SECTION, SCORE_<sectie>).
 
 ## Open taken voor teamleden
-- spec-analist: spec-oordeel stap 5/7 aan jury; LANG-voorstel (ontbrekende taal); suppress-tts op
-  MathML via span; stimulus links/rechts met qti-layout-*; FB-01-treffer feedbackTest bevestigen.
 - model-validatie: dubbele melding STIM-01/TEST-07 (stap 9).
 
 ## Openstaand bij de opdrachtgever
