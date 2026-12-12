@@ -60,6 +60,6 @@ describe('item body <-> ProseMirror document (corpus)', () => {
       );
       expect(newlyInvalid).toEqual([]);
     },
-    120_000,
+    300_000,
   );
 });

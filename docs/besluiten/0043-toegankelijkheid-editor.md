@@ -48,3 +48,35 @@ formules.
 Ctrl+Alt+Space kan niet: Ctrl+Alt is AltGr op Windows en Linux, Control+Option is VoiceOver op
 macOS, en Space-combinaties staan op de verboden lijst (`packages/ui/src/keys/forbidden.ts`).
 *Read aloud* krijgt Ctrl+Shift+9 (macOS ⌥⌘9).
+
+## Aanvulling 2026-12-12: SSML-elementen zonder bewerkformulier (UI-uitzondering)
+
+Besluit van de lead. Vastgelegd door spec-analist.
+
+**Wat de spec zegt.**
+- info§2.13.2 noemt twaalf SSML-elementen die in inhoud mogen staan: `p`, `s`, `say-as`, `phoneme`,
+  `sub`, `voice`, `emphasis`, `break`, `prosody`, `mark`, `audio` en `speak` (via `SSMLGroup` in
+  `FlowContentModel` en `InlineContentModel`).
+- Data-SSML (`data-ssml.html` §1.1) beschrijft een JSON-attribuut op tekstelementen met de
+  SSML-functies `phoneme`, `sub`, `say-as`, `prosody` en `break`. Het is "recommended only for
+  elements containing text" (§4.1, best practice, niet normatief). Voor `audio`, `emphasis`, `mark`,
+  `p`, `s`, `speak` en `voice` kent het geen functie.
+- De spec zegt **nergens** dat `data-ssml` de voorkeur heeft boven de SSML-elementen, en verbiedt of
+  ontraadt de elementen niet. Dat `data-ssml` de vorm is die de editor aanbiedt, is een keuze van de
+  editor (ADR 0014 nr. 7, deze ADR), geen spec-eis.
+
+**Besluit.**
+1. Zeven SSML-elementen krijgen geen bewerkformulier: `audio`, `emphasis`, `mark`, `p`, `s`, `speak`
+   en `voice`. Data-SSML kent voor geen van hen een functie. Ze worden gelezen, verliesvrij bewaard
+   en op de pagina getoond (een gestippeld woord met *Spoken as marked*), en de auteur kan de opmaak
+   weghalen met *Remove the SSML markup, keep the words* (Shift+F10). De woorden blijven staan. De
+   editor schrijft deze elementen zelf niet.
+2. De andere vijf (`break`, `phoneme`, `prosody`, `say-as`, `sub`) zet de auteur om met *Write as
+   data-ssml* (Shift+F10, `a11y.ssml.toData`). Een `break` wordt de `break` van het woord ervoor
+   (data-ssml §2.3.1.1); zonder woord ervoor of als dat woord al een pauze heeft, blijft hij staan,
+   met de reden in het menu.
+3. De `data-*` op `qti-card-entry` en `qti-html-content` (info§5.27.3, §5.63.2) staan als vrije lijst
+   in de vertaaldialoog (*Other settings of language n*).
+4. In de matrix krijgen de zeven rijen uit punt 1 een UI-uitzondering (ADR 0043, scope `ui`): "read,
+   shown and removable, not edited". Ze staan op getest omdat `ssmlElements.test.ts` lezen, bewaren,
+   tonen en weghalen bewijst.

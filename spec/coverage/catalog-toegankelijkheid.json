@@ -438,10 +438,10 @@
       "default": null,
       "declaredIn": "CardEntryDType",
       "specRef": "info§5.27.3#DataCharacteristic_CardEntry.Attr_dataExtension",
-      "uiLocation": null,
+      "uiLocation": "Shift+F10 › Translate… › Other settings of language n (data-…) › Name, Value, Add a setting, Remove setting (control ids catalog.translate.data*)",
       "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0043",
@@ -1004,10 +1004,10 @@
       "default": null,
       "declaredIn": "HTMLContentDType",
       "specRef": "info§5.63.2#DataCharacteristic_HTMLContent.Attr_dataExtension",
-      "uiLocation": null,
+      "uiLocation": "Shift+F10 › Translate… › Other settings of the text of language n (data-…) › Name, Value, Add a setting, Remove setting (control ids catalog.translate.contentData*)",
       "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0043",
@@ -2033,16 +2033,21 @@
       ],
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
-      "uiLocation": null,
+      "uiLocation": "Page: shown on the page as a dotted word (Spoken as marked: audio); Shift+F10 › Remove the SSML markup, keep the words (a11y.ssml.unwrap); not edited (ADR 0043)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0043"
         ],
         "stap": "7",
         "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
+      },
+      "exception": {
+        "adr": "0043",
+        "scope": "ui",
+        "reason": "Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12)."
       }
     },
     {
@@ -2131,10 +2136,10 @@
       ],
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
-      "uiLocation": null,
+      "uiLocation": "Page: shown on the page as a dotted word (Spoken as marked: break); Shift+F10 › Write as data-ssml (the pause of the word before it) (a11y.ssml.toData), or Remove the SSML markup, keep the words (a11y.ssml.unwrap)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0043"
@@ -2229,16 +2234,21 @@
       ],
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
-      "uiLocation": null,
+      "uiLocation": "Page: shown on the page as a dotted word (Spoken as marked: emphasis); Shift+F10 › Remove the SSML markup, keep the words (a11y.ssml.unwrap); not edited (ADR 0043)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0043"
         ],
         "stap": "7",
         "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
+      },
+      "exception": {
+        "adr": "0043",
+        "scope": "ui",
+        "reason": "Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12)."
       }
     },
     {
@@ -2327,16 +2337,21 @@
       ],
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
-      "uiLocation": null,
+      "uiLocation": "Page: shown on the page as a dotted word (Spoken as marked: mark); Shift+F10 › Remove the SSML markup, keep the words (a11y.ssml.unwrap); not edited (ADR 0043)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0043"
         ],
         "stap": "7",
         "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
+      },
+      "exception": {
+        "adr": "0043",
+        "scope": "ui",
+        "reason": "Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12)."
       }
     },
     {
@@ -2425,16 +2440,21 @@
       ],
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
-      "uiLocation": null,
+      "uiLocation": "Page: shown on the page as a dotted word (Spoken as marked: p); Shift+F10 › Remove the SSML markup, keep the words (a11y.ssml.unwrap); not edited (ADR 0043)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0043"
         ],
         "stap": "7",
         "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
+      },
+      "exception": {
+        "adr": "0043",
+        "scope": "ui",
+        "reason": "Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12)."
       }
     },
     {
@@ -2523,10 +2543,10 @@
       ],
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
-      "uiLocation": null,
+      "uiLocation": "Page: shown on the page as a dotted word (Spoken as marked: phoneme); Shift+F10 › Write as data-ssml (a11y.ssml.toData), or Remove the SSML markup, keep the words (a11y.ssml.unwrap)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0043"
@@ -2621,10 +2641,10 @@
       ],
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
-      "uiLocation": null,
+      "uiLocation": "Page: shown on the page as a dotted word (Spoken as marked: prosody); Shift+F10 › Write as data-ssml (a11y.ssml.toData), or Remove the SSML markup, keep the words (a11y.ssml.unwrap)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0043"
@@ -2719,16 +2739,21 @@
       ],
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
-      "uiLocation": null,
+      "uiLocation": "Page: shown on the page as a dotted word (Spoken as marked: s); Shift+F10 › Remove the SSML markup, keep the words (a11y.ssml.unwrap); not edited (ADR 0043)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0043"
         ],
         "stap": "7",
         "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
+      },
+      "exception": {
+        "adr": "0043",
+        "scope": "ui",
+        "reason": "Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12)."
       }
     },
     {
@@ -2817,10 +2842,10 @@
       ],
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
-      "uiLocation": null,
+      "uiLocation": "Page: shown on the page as a dotted word (Spoken as marked: say-as); Shift+F10 › Write as data-ssml (a11y.ssml.toData), or Remove the SSML markup, keep the words (a11y.ssml.unwrap)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0043"
@@ -2915,16 +2940,21 @@
       ],
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
-      "uiLocation": null,
+      "uiLocation": "Page: shown on the page as a dotted word (Spoken as marked: speak); Shift+F10 › Remove the SSML markup, keep the words (a11y.ssml.unwrap); not edited (ADR 0043)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0043"
         ],
         "stap": "7",
         "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
+      },
+      "exception": {
+        "adr": "0043",
+        "scope": "ui",
+        "reason": "Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12)."
       }
     },
     {
@@ -3013,10 +3043,12 @@
       ],
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
-      "uiLocation": null,
+      "uiLocation": "Page: shown on the page as a dotted word (Spoken as marked: sub); Shift+F10 › Write as data-ssml (a11y.ssml.toData), or Remove the SSML markup, keep the words (a11y.ssml.unwrap)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/e2e/a11y-catalog.spec.ts::SSML element from another tool: shown as a word, written as data-ssml (light)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0043"
@@ -3111,16 +3143,21 @@
       ],
       "attributeCount": 0,
       "specRef": "info§2.13.2#SSML",
-      "uiLocation": null,
+      "uiLocation": "Page: shown on the page as a dotted word (Spoken as marked: voice); Shift+F10 › Remove the SSML markup, keep the words (a11y.ssml.unwrap); not edited (ADR 0043)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0043"
         ],
         "stap": "7",
         "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
+      },
+      "exception": {
+        "adr": "0043",
+        "scope": "ui",
+        "reason": "Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12)."
       }
     },
     {

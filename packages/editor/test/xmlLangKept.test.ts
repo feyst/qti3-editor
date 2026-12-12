@@ -30,7 +30,7 @@ const BODY = `
 <p><picture${L}><source srcset="a.png"/><img src="a.png" alt="a"/></picture></p>
 <p><ruby${L}><rb${L}>x</rb><rp${L}>(</rp><rt${L}>y</rt><rp>)</rp><rtc${L}><rt>z</rt></rtc></ruby></p>
 <qti-rubric-block${L} view="scorer" use="scoring"><qti-content-body><qti-template-block${L} template-identifier="T" show-hide="show" identifier="tb"><qti-content-body><p>template block</p></qti-content-body></qti-template-block><p><qti-template-inline${L} template-identifier="T" show-hide="show" identifier="ti">template inline</qti-template-inline></p></qti-content-body></qti-rubric-block>
-<qti-template-block${L} template-identifier="T" show-hide="show" identifier="tb2"><qti-content-body><p>in the body</p></qti-content-body></qti-template-block>
+<qti-template-block${L} template-identifier="T" show-hide="show" identifier="tb2"><qti-content-body><p>in the body</p><qti-feedback-block${L} outcome-identifier="FEEDBACK" identifier="fb3" show-hide="show"><qti-content-body><p>feedback in a template block</p></qti-content-body></qti-feedback-block></qti-content-body></qti-template-block>
 <p>Text <qti-template-inline${L} template-identifier="T" show-hide="show" identifier="ti2">inline</qti-template-inline></p>
 <qti-choice-interaction response-identifier="R1" max-choices="1"><qti-prompt${L}>prompt</qti-prompt><qti-simple-choice${L} identifier="A">A</qti-simple-choice><qti-simple-choice identifier="B">B</qti-simple-choice></qti-choice-interaction>
 <qti-associate-interaction response-identifier="R2" max-associations="1"><qti-simple-associable-choice${L} identifier="X" match-max="1">X</qti-simple-associable-choice><qti-simple-associable-choice identifier="Y" match-max="1">Y</qti-simple-associable-choice></qti-associate-interaction>
@@ -72,18 +72,61 @@ describe('xml:lang is read and kept on content and interaction elements (ADR 001
     expect(new Set(ELEMENTS).size).toBeGreaterThanOrEqual(80);
   });
 
-  it.each([...new Set(ELEMENTS)])(
-    '[asi-3.0.1:%s/@xml:lang] keeps xml:lang="de" and gets no lang next to it',
-    (name) => {
-      const seen: XmlElement[] = [];
-      walk(written, (e) => {
-        if (e.name === name) seen.push(e);
-      });
-      const withIt = seen.filter((e) => getAttribute(e, 'xml:lang') === 'de');
-      expect(withIt.length, `<${name}> with xml:lang in the output`).toBeGreaterThan(0);
-      for (const e of withIt) expect(getAttribute(e, 'lang')).toBeUndefined();
+  // Per context: the same element under another parent (a template block in a rubric block or in the
+  // body, a feedback block in a template block) is a different matrix row and must keep xml:lang too.
+  const contexts = (root: XmlElement): Map<string, { total: number; kept: number }> => {
+    const found = new Map<string, { total: number; kept: number }>();
+    const visit = (el: XmlElement, ancestors: string[]): void => {
+      const parent = ancestors[ancestors.length - 1] ?? '';
+      const inTemplate =
+        el.name === 'qti-feedback-block' && ancestors.includes('qti-template-block');
+      const key = `${inTemplate ? 'qti-feedback-block[TemplateBlockFeedbackBlockDType]' : el.name} in ${parent}`;
+      if (getAttribute(el, 'xml:lang') !== undefined || ELEMENTS.includes(el.name)) {
+        const entry = found.get(key) ?? { total: 0, kept: 0 };
+        entry.total += 1;
+        if (getAttribute(el, 'xml:lang') === 'de') entry.kept += 1;
+        found.set(key, entry);
+      }
+      for (const c of el.children) if (c.kind === 'element') visit(c, [...ancestors, el.name]);
+    };
+    visit(root, []);
+    return found;
+  };
+  const before = contexts(parseItem(ITEM).root);
+  const after = contexts(written);
+  const withLang = [...before].filter(([, v]) => v.kept > 0);
+
+  it('covers the template and feedback contexts', () => {
+    const keys = withLang.map(([k]) => k);
+    expect(keys).toEqual(
+      expect.arrayContaining([
+        'qti-template-block in qti-content-body',
+        'qti-template-inline in p',
+        'qti-feedback-block[TemplateBlockFeedbackBlockDType] in qti-content-body',
+      ]),
+    );
+  });
+
+  it.each(
+    withLang.map(([k, v]) => {
+      const [name = '', parent = ''] = k.split(' in ');
+      return [name, parent, k, v.kept] as const;
+    }),
+  )(
+    '[asi-3.0.1:%s/@xml:lang] keeps xml:lang="de" under %s, as often as it was read, and no lang next to it',
+    (_name, _parent, key, kept) => {
+      expect(after.get(key)?.kept, key).toBe(kept);
     },
   );
+
+  it('no element got a lang next to its xml:lang', () => {
+    const bad: string[] = [];
+    walk(written, (e) => {
+      if (getAttribute(e, 'xml:lang') === 'de' && getAttribute(e, 'lang') !== undefined)
+        bad.push(e.name);
+    });
+    expect(bad).toEqual([]);
+  });
 
   it('the written item is XSD-valid', async () => {
     const result = await validateXsd({ item: out });

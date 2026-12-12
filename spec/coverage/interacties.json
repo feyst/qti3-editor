@@ -16634,8 +16634,8 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [
-        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > [asi-3.0.1:qti-gap-img/@xml:lang] keeps xml:lang=\"de\" and gets no lang next to it",
-        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > the written item is XSD-valid"
+        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > the written item is XSD-valid",
+        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > [asi-3.0.1:qti-gap-img/@xml:lang] keeps xml:lang=\"de\" under qti-graphic-gap-match-interaction, as often as it was read, and no lang next to it"
       ],
       "status": "getest",
       "design": {
@@ -31778,8 +31778,8 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [
-        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > [asi-3.0.1:qti-hottext/@xml:lang] keeps xml:lang=\"de\" and gets no lang next to it",
-        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > the written item is XSD-valid"
+        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > the written item is XSD-valid",
+        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > [asi-3.0.1:qti-hottext/@xml:lang] keeps xml:lang=\"de\" under p, as often as it was read, and no lang next to it"
       ],
       "status": "getest",
       "design": {
@@ -35526,8 +35526,8 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [
-        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > [asi-3.0.1:qti-inline-choice/@xml:lang] keeps xml:lang=\"de\" and gets no lang next to it",
-        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > the written item is XSD-valid"
+        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > the written item is XSD-valid",
+        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > [asi-3.0.1:qti-inline-choice/@xml:lang] keeps xml:lang=\"de\" under qti-inline-choice-interaction, as often as it was read, and no lang next to it"
       ],
       "status": "getest",
       "design": {
@@ -39592,8 +39592,8 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [
-        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > [asi-3.0.1:qti-label/@xml:lang] keeps xml:lang=\"de\" and gets no lang next to it",
-        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > the written item is XSD-valid"
+        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > the written item is XSD-valid",
+        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > [asi-3.0.1:qti-label/@xml:lang] keeps xml:lang=\"de\" under qti-inline-choice-interaction, as often as it was read, and no lang next to it"
       ],
       "status": "getest",
       "design": {
@@ -50859,8 +50859,8 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [
-        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > [asi-3.0.1:qti-prompt/@xml:lang] keeps xml:lang=\"de\" and gets no lang next to it",
-        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > the written item is XSD-valid"
+        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > the written item is XSD-valid",
+        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > [asi-3.0.1:qti-prompt/@xml:lang] keeps xml:lang=\"de\" under qti-choice-interaction, as often as it was read, and no lang next to it"
       ],
       "status": "getest",
       "design": {
@@ -54417,8 +54417,8 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [
-        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > [asi-3.0.1:qti-simple-associable-choice/@xml:lang] keeps xml:lang=\"de\" and gets no lang next to it",
-        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > the written item is XSD-valid"
+        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > the written item is XSD-valid",
+        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > [asi-3.0.1:qti-simple-associable-choice/@xml:lang] keeps xml:lang=\"de\" under qti-associate-interaction, as often as it was read, and no lang next to it"
       ],
       "status": "getest",
       "design": {
@@ -56371,8 +56371,8 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [
-        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > [asi-3.0.1:qti-simple-choice/@xml:lang] keeps xml:lang=\"de\" and gets no lang next to it",
-        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > the written item is XSD-valid"
+        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > the written item is XSD-valid",
+        "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > [asi-3.0.1:qti-simple-choice/@xml:lang] keeps xml:lang=\"de\" under qti-choice-interaction, as often as it was read, and no lang next to it"
       ],
       "status": "getest",
       "design": {
