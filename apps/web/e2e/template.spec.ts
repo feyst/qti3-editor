@@ -345,6 +345,18 @@ test.describe('template items: shown only when on every kind of answer (ADR 0045
       },
     },
     {
+      // The gap itself: the rows of the dialog list the words first, then the gaps.
+      name: 'drag words into gaps, the gap',
+      title: '[asi-3.0.1:qti-gap/@template-identifier | asi-3.0.1:qti-gap/@show-hide]',
+      element: 'qti-gap',
+      row: 1,
+      insert: async (page: Page) => {
+        await selectText(page, 'What');
+        await page.getByRole('button', { name: 'Insert question' }).click();
+        await page.getByRole('menuitem', { name: 'Drag words into gaps' }).click();
+      },
+    },
+    {
       name: 'select words in a text',
       element: 'qti-hottext',
       insert: async (page: Page) => {
@@ -355,15 +367,16 @@ test.describe('template items: shown only when on every kind of answer (ADR 0045
     },
   ];
   for (const kind of kinds) {
-    test(`${kind.name}: a condition writes template-identifier on ${kind.element}`, async ({
+    test(`${'title' in kind ? `${kind.title} ` : ''}${kind.name}: a condition writes template-identifier on ${kind.element}`, async ({
       page,
     }) => {
       await multiplication(page);
       await kind.insert(page);
       const conditions = page.locator('input[data-control-id="template.show.condition"]');
-      await expect(conditions.first()).toBeVisible();
-      await conditions.first().fill('a >= 5');
-      await conditions.first().press('Enter');
+      const row = 'row' in kind ? kind.row : 0;
+      await expect(conditions.nth(row)).toBeVisible();
+      await conditions.nth(row).fill('a >= 5');
+      await conditions.nth(row).press('Enter');
       await expect(page.getByText(/Reads as: only when/)).toBeVisible();
       const text = await xml(page);
       expect(text).toMatch(
@@ -374,16 +387,20 @@ test.describe('template items: shown only when on every kind of answer (ADR 0045
       expect(text).toMatch(/<qti-set-template-value identifier="SHOW_/);
       expectXsdValid(text, `template-shown-when-${kind.element}`);
       // Empty again: the rule, the variable and the attributes are gone.
-      await conditions.first().fill('');
-      await conditions.first().press('Enter');
+      await conditions.nth(row).fill('');
+      await conditions.nth(row).press('Enter');
       const cleared = await xml(page);
       expect(cleared).not.toContain('SHOW_');
       expect(cleared).not.toContain('template-identifier');
       expectXsdValid(cleared, `template-shown-always-${kind.element}`);
       // Words and gaps of a text: the attributes, the variable and its rule are one undo step.
-      if (kind.element === 'qti-hottext' || kind.element === 'qti-gap-text') {
-        await conditions.first().fill('a >= 5');
-        await conditions.first().press('Enter');
+      if (
+        kind.element === 'qti-hottext' ||
+        kind.element === 'qti-gap-text' ||
+        kind.element === 'qti-gap'
+      ) {
+        await conditions.nth(row).fill('a >= 5');
+        await conditions.nth(row).press('Enter');
         expect(await xml(page)).toContain('template-identifier="SHOW_');
         await sheet(page).focus();
         await press(page, 'Control+z');
