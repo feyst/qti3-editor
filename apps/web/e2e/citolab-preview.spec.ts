@@ -211,7 +211,7 @@ const EXPANDS = OUTSIDE.replace(
 const margin = (page: Page) => page.getByRole('complementary', { name: 'What happened' });
 const attempt = (page: Page, n: number) => margin(page).locator(`[data-attempt="${String(n)}"]`);
 const sitting = (page: Page) => page.locator('[data-sitting-props]');
-const check = (page: Page) => page.getByRole('button', { name: 'Check answer' });
+const check = (page: Page) => page.getByRole('button', { name: 'Submit' });
 const choice = (page: Page, text: string) =>
   page.locator('.qe-player-host qti-simple-choice', { hasText: text });
 
@@ -220,7 +220,7 @@ const chosen = (page: Page, text: string) =>
   choice(page, text).evaluate((el) => el.matches(':state(checked)'));
 
 test.describe('Try it with the Citolab player (ADR 0052)', () => {
-  test('values from outside: the default first, then the value the author gives in Properties of this sitting', async ({
+  test('values from outside: the default first, then the value the author gives in Preview settings', async ({
     page,
   }) => {
     // Axe over the player takes long in WebKit.
@@ -301,9 +301,9 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
       'Which pigment?',
     );
     await expect(page.locator('[data-sitting-sentence]')).toContainText(
-      'You try this as a student with 1 attempt, with feedback.',
+      'You preview this as a student with 1 attempt, with feedback.',
     );
-    await expect(margin(page)).toContainText('The sitting started.');
+    await expect(margin(page)).toContainText('The preview started.');
 
     // Right answer: clicked in the player, scored by the editor's engine; the player agrees.
     await choice(page, 'Chlorophyll').click();
@@ -312,7 +312,7 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await expect(attempt(page, 1)).toContainText('Score: 1.');
     await expect(attempt(page, 1).locator('[data-players-differ]')).toHaveCount(0);
     await expect(page.locator('[data-sitting-left]')).toHaveText(
-      'The sitting is over: no attempts are left.',
+      'The preview is over: no attempts are left.',
     );
     await expect(check(page)).toBeDisabled();
 
@@ -365,7 +365,7 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await choice(page, 'Chlorophyll').click();
     await check(page).click();
     await expect(attempt(page, 2)).toContainText('Score: 1.');
-    await expect(page.locator('[data-sitting-left]')).toContainText('The sitting is over');
+    await expect(page.locator('[data-sitting-left]')).toContainText('The preview is over');
     await expect(check(page)).toBeDisabled();
 
     // The sentence takes the author to the settings.
@@ -426,7 +426,7 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await choice(page, 'Chlorophyll').click();
     await check(page).click();
     await expect(attempt(page, 1)).toContainText(
-      '“right” does not show: feedback is off after the last attempt in this sitting.',
+      '“right” does not show: feedback is off after the last attempt in this preview.',
     );
     await expect(page.locator('.qe-player-host')).toHaveAttribute('data-feedback', 'off');
     await expect(block).toBeHidden();
@@ -443,7 +443,7 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
     await choice(page, 'Chlorophyll').click();
     await check(page).click();
-    await expect(page.locator('[data-sitting-left]')).toContainText('The sitting is over');
+    await expect(page.locator('[data-sitting-left]')).toContainText('The preview is over');
     // FEEDBACK is "right" now, but feedback is off: the values of the start decide (ADR 0033, 2).
     const blocks = page.locator('.qe-player-host qti-feedback-block');
     await expect(blocks.filter({ hasText: 'Not solved yet.' })).toBeVisible();
@@ -566,7 +566,7 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await expect(show).toHaveCount(0);
     await choice(page, 'Xanthophyll').click();
     await check(page).click();
-    await expect(page.locator('[data-sitting-left]')).toContainText('The sitting is over');
+    await expect(page.locator('[data-sitting-left]')).toContainText('The preview is over');
     await expect(page.locator('.qe-player-host')).toBeVisible();
     await expect(solution).toBeHidden();
     await show.focus();
@@ -596,7 +596,7 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await expect(attempt(page, 1)).toContainText('Score: 1.');
     await expect(page.locator('.qe-player-host')).toBeHidden();
     await expect(page.locator('[data-sitting-no-review]')).toHaveText(
-      'The student does not see the question again: looking back is off in this sitting.',
+      'The student does not see the question again: looking back is off in this preview.',
     );
     await expect(show).toHaveCount(0);
     await expectFocusNotBody(page, 'sitting over without review');
@@ -606,7 +606,7 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await fileInPlayer(page, ADAPTIVE);
     await press(page, 'Control+F2');
     await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
-    const end = page.getByRole('button', { name: 'End the sitting' });
+    const end = page.getByRole('button', { name: 'End the preview' });
     await choice(page, 'Xanthophyll').click();
     await check(page).click();
     await choice(page, 'Chlorophyll').click();
@@ -616,7 +616,7 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await end.focus();
     await press(page, 'Enter');
     await expect(page.locator('[data-sitting-left]')).toHaveText(
-      'The sitting is over: you ended it.',
+      'The preview is over: you ended it.',
     );
     await expect(check(page)).toBeDisabled();
     await expect(end).toHaveCount(0);
@@ -631,7 +631,7 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await fileInPlayer(page, DRAWS);
     await press(page, 'Control+F2');
     await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'End the sitting' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'End the preview' })).toHaveCount(0);
     await choice(page, 'Chlorophyll').click();
     await check(page).click();
     await expect(attempt(page, 1)).toContainText('Score: 1.');
@@ -669,7 +669,7 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await press(page, 'Shift+F5');
     await expect(page.locator('[data-sitting-run]')).toHaveAttribute('data-sitting-run', '1');
     await expect(
-      page.getByRole('status').filter({ hasText: 'The sitting started again.' }),
+      page.getByRole('status').filter({ hasText: 'The preview started again.' }),
     ).toBeVisible();
     await expect(margin(page).locator('[data-attempt]')).toHaveCount(0);
     await press(page, 'F5');

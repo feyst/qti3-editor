@@ -226,7 +226,7 @@ test('a picture item: gap match, graphic kinds, drawing, upload, custom question
   // Try it: one attempt on the first question; the student view scores it.
   await press(page, 'Control+F2');
   await axe(page, 'preview');
-  await page.getByRole('button', { name: 'Check answer' }).first().focus();
+  await page.getByRole('button', { name: 'Submit' }).first().focus();
   await press(page, 'Enter');
   await expect(
     page.getByRole('complementary', { name: 'What happened' }).locator('[data-attempt="1"]'),

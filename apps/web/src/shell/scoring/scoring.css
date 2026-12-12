@@ -184,6 +184,10 @@
 .qe-sc-answer label {
   display: block;
 }
+.qe-sc-answer > .qe-sc-warn {
+  margin: var(--qe-space-1) 0 0;
+  color: var(--qe-warn);
+}
 .qe-sc-buttons {
   display: flex;
   flex-wrap: wrap;

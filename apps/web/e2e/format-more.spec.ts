@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, newItem, openApp, press, runCommand } from './helpers';
+import { expectNoAxeViolations, newItem, openApp, press, runCommand, sheet } from './helpers';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const OUT = mkdtempSync(join(tmpdir(), 'qti3-format-more-'));
@@ -80,16 +80,14 @@ test.describe('Format › More formatting', () => {
     expectXsdValid(text, 'old-html');
   });
 
-  test('Abbreviation asks what it stands for and writes title; XSD-valid', async ({ page }) => {
+  test('Abbreviation is only a mark: <abbr> without a title (the schematron refuses one); XSD-valid', async ({
+    page,
+  }) => {
     await selectedWords(page);
     await runCommand(page, 'Abbreviation');
-    await expect(dialog(page)).toBeVisible();
-    await expect(page.locator('[data-control-id="page.own.abbr.title"]')).toBeFocused();
-    await page.keyboard.type('World Health Organization');
-    await press(page, 'Enter');
     await expect(dialog(page)).toBeHidden();
     const text = await xml(page);
-    expect(text).toContain('<abbr title="World Health Organization">words</abbr>');
+    expect(text).toContain('<abbr>words</abbr>');
     expectXsdValid(text, 'abbr');
   });
 
@@ -114,6 +112,8 @@ test.describe('Format › More formatting', () => {
     await newItem(page);
     await page.keyboard.type('Before');
     await runCommand(page, 'Collapsible text');
+    // The title goes into the summary.
+    await sheet(page).locator('summary').click();
     await page.keyboard.type('Hint');
     const text = await xml(page);
     expect(text).toMatch(/<div>\s*<details>\s*<summary>Hint<\/summary>/);
@@ -143,9 +143,9 @@ test.describe('Format › More formatting', () => {
       await expect(dialog(page)).toBeVisible();
       await expectNoAxeViolations(page, `ruby dialog ${mode.name}`);
       await press(page, 'Escape');
-      await runCommand(page, 'Abbreviation');
+      await runCommand(page, 'Short quotation');
       await expect(dialog(page)).toBeVisible();
-      await expectNoAxeViolations(page, `abbr dialog ${mode.name}`);
+      await expectNoAxeViolations(page, `quotation dialog ${mode.name}`);
     });
   }
 });

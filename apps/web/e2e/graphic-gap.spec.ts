@@ -195,7 +195,7 @@ test.describe('graphic gap match on the page', () => {
     await press(page, 'Control+Shift+F2');
     await frame(page).getByRole('button', { name: 'Label', pressed: false }).click();
     await frame(page).getByRole('button', { name: 'Top of the leaf' }).click();
-    await frame(page).getByRole('button', { name: 'Check answer' }).click();
+    await frame(page).getByRole('button', { name: 'Submit' }).click();
     await expect(frame(page).getByRole('status')).toContainText(/1 of 1|correct/i);
     await press(page, 'Escape');
     await expect(frame(page)).toBeFocused();

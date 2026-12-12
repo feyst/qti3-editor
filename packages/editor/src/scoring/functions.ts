@@ -409,7 +409,7 @@ def(
   {
     idArg: 'identifier',
     sig: sig.fixed(T('float')),
-    n: 'NULL when the question is not answered; the standard scoring checks that first (ADR 0018).',
+    n: 'NULL when the question is not answered; the standard scoring checks that first.',
   },
 );
 def(
@@ -452,7 +452,7 @@ def(
       ['min', 'varint', { req: true }],
       ['max', 'varint', { req: true }],
     ],
-    n: 'NULL when the NULL conditions could change the outcome (ADR 0018 no. 1).',
+    n: 'NULL when the NULL conditions could change the outcome.',
   },
 );
 // C - compare
@@ -480,7 +480,7 @@ def(
       ['include-lower-bound', 'bool', { def: 'true' }],
       ['include-upper-bound', 'bool', { def: 'true' }],
     ],
-    n: 'NULL when a number is NULL or not a number (ADR 0018 no. 14).',
+    n: 'NULL when a number is NULL or not a number.',
   },
 );
 def(
@@ -585,7 +585,7 @@ def(
   'inside',
   'C',
   'Point inside area',
-  'True when a point lies inside the area (the edge counts as inside, ADR 0018).',
+  'True when a point lies inside the area (the edge counts as inside).',
   {
     ops: [1, 1],
     sig: sig.point,
@@ -690,22 +690,16 @@ def('MAX', 'max', 'D', 'Largest', 'The largest of the numbers (also of a list).'
   opn: ['Number'],
   n: 'NULL when a value is NULL or not a number.',
 });
-def(
-  'GCD',
-  'gcd',
-  'D',
-  'Greatest common divisor',
-  'Of whole numbers, on their absolute values (ADR 0018).',
-  { ops: [1, INF], sig: sig.intsAgg, opn: ['Whole number'] },
-);
-def(
-  'LCM',
-  'lcm',
-  'D',
-  'Least common multiple',
-  'Of whole numbers, on their absolute values (ADR 0018).',
-  { ops: [1, INF], sig: sig.intsAgg, opn: ['Whole number'] },
-);
+def('GCD', 'gcd', 'D', 'Greatest common divisor', 'Of whole numbers, on their absolute values.', {
+  ops: [1, INF],
+  sig: sig.intsAgg,
+  opn: ['Whole number'],
+});
+def('LCM', 'lcm', 'D', 'Least common multiple', 'Of whole numbers, on their absolute values.', {
+  ops: [1, INF],
+  sig: sig.intsAgg,
+  opn: ['Whole number'],
+});
 const MATH_LABELS: Record<string, string> = {
   log: 'Log (base 10)',
   ln: 'Natural log',
@@ -758,7 +752,7 @@ for (const [f, name] of MATH)
       fixed: { name },
       ops: name === 'atan2' ? [2, 2] : [1, 1],
       sig: sig.math,
-      n: 'NULL outside the domain of the function (ADR 0018).',
+      n: 'NULL outside the domain of the function.',
     },
   );
 const STATS: Array<[string, string, string]> = [
@@ -807,7 +801,7 @@ def(
   'contains',
   'E',
   'List contains list',
-  'True when the first list contains all values of the second (ordered: as one unbroken run, ADR 0018).',
+  'True when the first list contains all values of the second (ordered: as one unbroken run).',
   { ops: [2, 2], sig: sig.contains, opn: ['List', 'Part'] },
 );
 def(

@@ -64,15 +64,12 @@ describe('Format › More formatting: marks', () => {
     });
   }
 
-  it('abbr, q and bdo ask for their value first; with it they write title, cite and dir', async () => {
+  it('q and bdo ask for their value first; with it they write cite and dir (abbr is only a mark: the schematron refuses title on it, EXT-01)', async () => {
     const h = harness(itemWith('<p>Some words here</p>'));
     selectAll(h, 'words');
-    runCommand(h.view, 'mark.abbr', h.env);
-    expect(h.dialogs.at(-1)).toEqual({ kind: 'markDetail', mark: 'abbr' });
-    expect(xmlOf(h)).not.toContain('<abbr');
-    runCommand(h.view, 'mark.abbr', h.env, { title: 'World Health Organization' });
-    expect(xmlOf(h)).toContain('<abbr title="World Health Organization">words</abbr>');
-    runCommand(h.view, 'mark.abbr', h.env);
+    runCommand(h.view, 'mark.q', h.env);
+    expect(h.dialogs.at(-1)).toEqual({ kind: 'markDetail', mark: 'q' });
+    expect(xmlOf(h)).not.toMatch(/<q[ >]/);
     runCommand(h.view, 'mark.bdo', h.env, { dir: 'rtl' });
     runCommand(h.view, 'mark.q', h.env, { cite: 'https://example.org/s' });
     const xml = xmlOf(h);
@@ -142,5 +139,28 @@ describe('Format › More formatting: ruby annotation', () => {
     expect(await valid(xml)).toEqual([]);
     h.undo();
     expect(xmlOf(h)).not.toContain('ruby');
+    // With a second row the base is written as rb; XSD-valid; and it reads back.
+    runCommand(h.view, 'insert.ruby', h.env, {
+      base: 'words',
+      reading: 'a',
+      brackets: false,
+      rtc: 'b',
+    });
+    const second = xmlOf(h);
+    expect(second).toContain('<ruby><rb>words</rb><rt>a</rt><rtc><rt>b</rt></rtc></ruby>');
+    expect(await valid(second)).toEqual([]);
+  });
+});
+
+describe('Format › More formatting: collapsible text next to a figure', () => {
+  it('with the caret in a figcaption it goes after the figure, in a div (details is invalid directly in the item body); XSD-valid', async () => {
+    const h = harness(
+      itemWith('<figure><img src="a.png" alt="a"/><figcaption>Before</figcaption></figure>'),
+    );
+    selectAll(h, 'Before');
+    expect(runCommand(h.view, 'insert.collapsible', h.env, { title: 'T' })).toEqual({ ok: true });
+    const xml = xmlOf(h);
+    expect(xml).toMatch(/<\/figure>\s*<div>\s*<details>/);
+    expect(await valid(xml)).toEqual([]);
   });
 });

@@ -35,7 +35,6 @@ export type MoreMark = (typeof MORE_MARKS)[number] | (typeof OLD_MARKS)[number];
 
 /** The marks that ask for a value first (a dialog), and the attribute that value is. */
 export const MARK_ASKS: Readonly<Partial<Record<MoreMark, 'title' | 'cite' | 'dir'>>> = {
-  abbr: 'title',
   q: 'cite',
   bdo: 'dir',
 };
@@ -121,6 +120,8 @@ export function collapsiblePlace(state: EditorState): CollapsiblePlace | null {
   for (let d = $from.depth - 1; d >= 0; d -= 1) {
     const container = elementOf($from.node(d), d === 0);
     if (container === undefined) continue;
+    // A caption is not flow content: the block goes after the figure, not between its parts.
+    if ($from.node(d + 1).type.name === 'figcaption') continue;
     const at = $from.after(d + 1);
     if (allowsChild(container, 'details')) return { at, wrap: false };
     if (allowsChild(container, 'div')) return { at, wrap: true };
@@ -169,9 +170,11 @@ const QTI_NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
 /** `<ruby>base<rp>(</rp><rt>reading</rt><rp>)</rp></ruby>`, the HTML5 form (ADR 0055 part 4). */
 export function rubyElement(v: RubyValues): XmlElement {
   const rp = (b: string) => (v.brackets ? `<rp>${b}</rp>` : '');
+  // With a second row of reading the base is an `rb` (the complex form of the XSD); else plain text.
+  const base = v.rtc === '' ? esc(v.base) : `<rb>${esc(v.base)}</rb>`;
   const rtc = v.rtc === '' ? '' : `<rtc><rt>${esc(v.rtc)}</rt></rtc>`;
   const root = parseXml(
-    `<ruby xmlns="${QTI_NS}">${esc(v.base)}${rp('(')}<rt>${esc(v.reading)}</rt>${rp(')')}${rtc}</ruby>`,
+    `<ruby xmlns="${QTI_NS}">${base}${rp('(')}<rt>${esc(v.reading)}</rt>${rp(')')}${rtc}</ruby>`,
   ).root;
   // The namespace is the page's own: written once on the item, not again on the element.
   const strip = (el: XmlElement): void => {

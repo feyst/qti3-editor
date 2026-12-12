@@ -153,7 +153,7 @@ test.describe('graphic order on the page', () => {
     await frame(page)
       .getByRole('button', { name: /Seedling/ })
       .click();
-    await frame(page).getByRole('button', { name: 'Check answer' }).click();
+    await frame(page).getByRole('button', { name: 'Submit' }).click();
     await expect(frame(page).getByRole('status')).toContainText(/1 of 1|correct/i);
     await press(page, 'Escape');
     await expect(frame(page)).toBeFocused();
@@ -247,7 +247,7 @@ test.describe('graphic associate on the page', () => {
     await expect(frame(page).locator('.qe-try-areas')).not.toContainText('Sun');
     await frame(page).getByRole('button', { name: 'Sun' }).click();
     await frame(page).getByRole('button', { name: 'Leaf' }).click();
-    await frame(page).getByRole('button', { name: 'Check answer' }).click();
+    await frame(page).getByRole('button', { name: 'Submit' }).click();
     await expect(frame(page).getByRole('status')).toContainText(/correct/i);
   });
 });

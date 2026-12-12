@@ -1,4 +1,5 @@
 import {
+  answerOptionsOf,
   RULE_OPS_TEXTS,
   RULE_OPS_TEXTS_NL,
   SCORING_PROBLEM_TEXTS,
@@ -10,6 +11,7 @@ import {
   readRules,
   rpElement,
   setResponseProcessing,
+  type AnswerOption,
   type Declaration,
   type ExprEnv,
   type ScoringRule as Rule,
@@ -29,6 +31,13 @@ export interface Question {
   decl: Declaration;
   /** Answer options (choice-like interactions): identifier and text. */
   options: { id: string; text: string }[];
+  /**
+   * The pairs a student can make (match, gap match, associate; `answerOptionsOf`), for a pair
+   * answer (`pair`, `directedPair`); otherwise empty. Try scoring offers these in teacher words.
+   */
+  pairs: AnswerOption[];
+  /** Every `identifier` in the interaction: what an answer of identifiers may use. */
+  known: string[];
 }
 
 export interface ScoringModel {
@@ -67,11 +76,14 @@ export function questionsOf(root: XmlElement, decls: readonly Declaration[]): Qu
     const decl = decls.find((d) => d.kind === 'response' && d.id === id);
     if (!decl || out.some((q) => q.id === id)) return;
     const options: Question['options'] = [];
+    const known: string[] = [];
     walk(e, (o) => {
       const oid = o.attributes['identifier'];
+      if (oid !== undefined && o !== e) known.push(oid);
       if (oid !== undefined && OPTION.has(o.name))
         options.push({ id: oid, text: textOf(o).replace(/\s+/g, ' ').trim() });
     });
+    const isPair = decl.baseType === 'pair' || decl.baseType === 'directedPair';
     const prompt = elementsIn(e).find((c) => c.name === 'qti-prompt');
     out.push({
       n: out.length + 1,
@@ -80,6 +92,8 @@ export function questionsOf(root: XmlElement, decls: readonly Declaration[]): Qu
       prompt: prompt ? textOf(prompt).replace(/\s+/g, ' ').trim() : '',
       decl,
       options,
+      pairs: isPair ? (answerOptionsOf(e) ?? []) : [],
+      known,
     });
   });
   return out;

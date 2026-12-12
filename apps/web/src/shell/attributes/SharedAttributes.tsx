@@ -6,6 +6,7 @@ import {
   elementNameOf,
   groupedRows,
   ownAttributes,
+  ownDescriptions,
   type AttributeHolder,
   type PageEditor,
   type SharedAttributeRow,
@@ -693,5 +694,58 @@ export function OwnAttributesOf({
         if (next) write(next);
       }}
     />
+  );
+}
+
+const DIRECTION_MARKS: ReadonlySet<string> = new Set(['bdi', 'bdo']);
+
+/**
+ * "Specific to this element" for the text mark at the caret or selection (`abbr`, `q`, `bdo`, ...), so the
+ * value of `title`, `cite` or `dir` can be changed after the dialog (ADR 0055 point 3). A change is written
+ * on the whole stretch of text that has the mark.
+ */
+export function MarkAttributes({ editor }: { editor: PageEditor }) {
+  const { state } = editor.view;
+  const { $from } = state.selection;
+  const mark = $from
+    .marks()
+    .find(
+      (m) =>
+        DIRECTION_MARKS.has(m.type.name) ||
+        ownDescriptions(elementNameOf({ type: m.type, attrs: m.attrs, isMark: true }) ?? 'qti-')
+          .length > 0,
+    );
+  if (!mark) return null;
+  // The direction of an isolated or overridden stretch is its own, not the paragraph's (`page.attr.dir`).
+  const withDirection = DIRECTION_MARKS.has(mark.type.name);
+  const holder: AttributeHolder = { type: mark.type, attrs: mark.attrs, isMark: true };
+  return (
+    <PropertySection title={t('page.own.section')} defaultOpen>
+      <AttributeRows
+        key={`${mark.type.name}-${String($from.pos)}`}
+        object={holder}
+        ownOnly={!withDirection}
+        covered={(name) => name !== 'dir'}
+        write={(patch) => {
+          const here = editor.view.state.selection.$from;
+          const parent = here.parent;
+          const start = here.start();
+          // The stretch of the paragraph that has this mark, around the caret.
+          let from = here.pos;
+          let to = here.pos;
+          parent.forEach((child, offset) => {
+            const a = start + offset;
+            const b = a + child.nodeSize;
+            if (mark.isInSet(child.marks) && a <= here.pos && b >= here.pos) {
+              from = a;
+              to = b;
+            }
+          });
+          const tr = editor.view.state.tr.removeMark(from, to, mark.type);
+          tr.addMark(from, to, mark.type.create({ ...mark.attrs, ...patch }));
+          editor.view.dispatch(tr);
+        }}
+      />
+    </PropertySection>
   );
 }

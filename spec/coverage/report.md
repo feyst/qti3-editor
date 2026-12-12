@@ -33,7 +33,7 @@ Elements and attributes together: **UI 99.4% (7419/7464)**, **tests 100.0% (7705
 | Item (declaraties, item body, stylesheets) | 100.0% (56/56) | 100.0% (59/59) |
 | Interacties en hun kind-elementen | 7.9% (159/2012) | 17.7% (363/2050) |
 | Response processing en expressietaal | 100.0% (72/72) | 100.0% (72/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 1.9% (81/4282) | 15.0% (653/4363) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 1.9% (81/4282) | 15.0% (654/4363) |
 | Feedback (modal, block, inline, test) | 10.5% (20/191) | 25.8% (50/194) |
 | Templates (declaraties, processing, template-content) | 8.4% (21/249) | 24.1% (61/253) |
 | Toets (test, test part, sections, outcome processing) | 50.9% (59/116) | 59.7% (71/119) |
@@ -58,9 +58,9 @@ Elements and attributes together: **UI 99.4% (7419/7464)**, **tests 100.0% (7705
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2611; linked to at least one matrix row: 2324.
+- Tests that name a spec reference: 2621; linked to at least one matrix row: 2329.
 - References to a section without a matrix row, in tests that link to no row at all: 99.
-- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 42.
+- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 58.
 - References that match no matrix row (typo or stale anchor): 3.
   - `asi-3.0.1:template, info§5.150  (packages/qti-model/test/validation/fixes.test.ts#a template before a div goes after it and the order is accepted)`
   - `info:qti-assessment-stimulus  (apps/web/e2e/shared-text-in-question.spec.ts#Make shared text… moves the selected blocks into a stimulus of their own)`

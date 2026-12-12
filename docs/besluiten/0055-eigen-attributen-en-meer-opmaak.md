@@ -97,7 +97,7 @@ vullen). In de ontwerpen van stap 2 staat de lijst al als "meer opmaak"; dit bes
 
 | Menu-item | Element | Opmerking |
 |---|---|---|
-| *Abbreviation…* | `abbr` | dialoogje met **What it stands for** (`title`; zie de aanvulling onderaan) |
+| *Abbreviation* | `abbr` | alleen de mark; geen `title` (zie de aanvulling onderaan) |
 | *Definition* | `dfn` | |
 | *Citation (a title)* | `cite` | |
 | *Short quotation…* | `q` | dialoogje met het bronadres (`cite`), leeg mag |
@@ -122,7 +122,7 @@ Regels:
   een gap-match of in een `summary`); de reden staat in de tooltip, zoals bij de andere uitgeschakelde
   opmaakcommando's (`insertRules.ts`).
 - Een mark die al op de selectie staat, toont een vinkje; nog een keer kiezen haalt hem weg. Het
-  Properties-paneel toont voor `abbr`, `q`, `bdo` en `a` het bijbehorende veld (`title`, `cite`, `dir`/`title`,
+  Properties-paneel toont voor `q`, `bdo` en `a` het bijbehorende veld (`cite`, `dir`/`title`,
   `type`) ook als hij daar niet via het dialoogje is gezet.
 - `h1` en `blockquote/@cite`: kop en citaatblok hebben al een commando (*Style › Heading*, *Quote*); alleen hun
   eigen attribuut (`cite`) komt uit punt 1.
@@ -171,7 +171,7 @@ daarom beschikbaar op de plek waar auteurs het het eerst zoeken.
 
 ### 6. Dekking en tests
 - **Matrix:** elke rij van groep 26, 27 en 28 krijgt een control-id (punt 1 en 3) en een UI-tot-XML-test.
-  Elementen zonder eigen attribuut (`abbr` zonder `title`, `kbd`, `samp`, …) tellen met hun marks-commando.
+  Elementen zonder eigen attribuut (`abbr`, `kbd`, `samp`, …) tellen met hun marks-commando.
 - **Afleidingstest** (`apps/web/src/shell/attributes/own.test.ts`): voor elk element met eigen attributen is elk
   attribuut gedekt door een bestaande control of door een rij van dit blok; geen attribuut is dubbel gedekt.
 - **UI-tot-XML:** per rijtype één rij van elke soort (enum, boolean, tekst, lijst) in `uiToXml.test.tsx`, plus de
@@ -196,7 +196,15 @@ daarom beschikbaar op de plek waar auteurs het het eerst zoeken.
   samenvoegcommando is; *Old HTML* is een eigen submenu onderaan *More formatting*.
 
 ## Aanvulling bij de bouw (2026-12-12)
-- `title` van `abbr` en `bdo` is in het XSD **geen** gedeeld attribuut (anders dan eerder in dit ADR staat); het is
-  een eigen attribuut en staat dus in het blok *Specific to this element* (`page.own.abbr.title`,
-  `page.own.bdo.title`), met dezelfde control in het dialoogje. Akkoord van de lead.
+- **`abbr` heeft geen `title`** (besluit lead, op advies van spec-analist; vervangt de eerdere regels over
+  `title` van `abbr`): het XSD declareert `title` niet op `abbr`, de attribuut-wildcard accepteert het wel, maar de
+  ingebedde Schematron (RULE LOCAL ELEMENT `abbr`) weigert het en `validate()` meldt EXT-01, wat Check en export
+  blokkeert. *Abbreviation* is daarom alleen een mark (`<abbr>`) zonder dialoogje en zonder veld in Properties.
+  `aria-label` is geen alternatief: dat vervangt wat de schermlezer voorleest en is op een generiek element
+  onbetrouwbaar. `bdo/@title` blijft: `bdo` declareert `title` (eigen attribuut, `page.own.bdo.title`; het XSD
+  noemt het niet gedeeld).
 - `details` in `qti-prompt` en `qti-simple-choice` is toegestaan (zie punt 5).
+- **`col` en `colgroup` (`@span`) hebben geen UI** (uitzondering, akkoord lead): geen commando maakt deze
+  elementen, en de caret staat er nooit in, dus er is geen plek waar Properties ze kan tonen. Ze zijn uitgesloten
+  in `attributes/own.ts` (`NOT_SELECTABLE`). Komt er ooit een commando dat ze maakt, dan vervalt de uitzondering.
+- Met een tweede rij (`rtc`) schrijft *Ruby* de basis als `<rb>`, zoals het XSD voor die vorm vereist.

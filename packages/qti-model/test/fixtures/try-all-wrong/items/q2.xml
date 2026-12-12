@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" adaptive="false" identifier="item-2" time-dependent="false" title="" tool-name="QTI 3 Editor" tool-version="0.0.0" xml:lang="en-GB" xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd">
+  <qti-response-declaration base-type="directedPair" cardinality="multiple" identifier="RESPONSE">
+    <qti-correct-response>
+      <qti-value>LeftA RightA</qti-value>
+      <qti-value>LeftB RightB</qti-value>
+    </qti-correct-response>
+    <qti-mapping default-value="0">
+      <qti-map-entry map-key="LeftA RightA" mapped-value="1"/>
+      <qti-map-entry map-key="LeftA RightB" mapped-value="0"/>
+      <qti-map-entry map-key="LeftA RightC" mapped-value="0"/>
+      <qti-map-entry map-key="LeftB RightA" mapped-value="0"/>
+      <qti-map-entry map-key="LeftB RightB" mapped-value="1"/>
+      <qti-map-entry map-key="LeftB RightC" mapped-value="0"/>
+    </qti-mapping>
+  </qti-response-declaration>
+  <qti-outcome-declaration base-type="float" cardinality="single" identifier="SCORE" normal-maximum="2">
+    <qti-default-value>
+      <qti-value>0</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-item-body>
+    <qti-match-interaction max-associations="2" response-identifier="RESPONSE" shuffle="false">
+      <qti-prompt>Match each city with its country.</qti-prompt>
+      <qti-simple-match-set>
+        <qti-simple-associable-choice identifier="LeftA" match-max="1">Paris</qti-simple-associable-choice>
+        <qti-simple-associable-choice identifier="LeftB" match-max="1">Rome</qti-simple-associable-choice>
+      </qti-simple-match-set>
+      <qti-simple-match-set>
+        <qti-simple-associable-choice identifier="RightA" match-max="0">France</qti-simple-associable-choice>
+        <qti-simple-associable-choice identifier="RightB" match-max="0">Italy</qti-simple-associable-choice>
+        <qti-simple-associable-choice identifier="RightC" match-max="0">Spain</qti-simple-associable-choice>
+      </qti-simple-match-set>
+    </qti-match-interaction>
+    <p/>
+  </qti-item-body>
+  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/map_response.xml"/>
+</qti-assessment-item>

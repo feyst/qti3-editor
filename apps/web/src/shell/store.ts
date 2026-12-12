@@ -94,6 +94,8 @@ export type Selection = { kind: 'item' } | { kind: 'page' } | { kind: 'structure
 export interface Doc {
   id: string;
   attrs: ItemAttributes;
+  /** Item setting (ADR 0019 point 6): the level Heading 1 is written as, `h1` or `h2` (the default). Not in the XML. */
+  topHeading: 1 | 2;
   view: View;
   selection: Selection;
   /** Undo steps made in this session (a run of typing in one field is one). */
@@ -184,6 +186,7 @@ function blankDoc(id: string, title = ''): Doc {
   return {
     id,
     attrs: { ...emptyAttrs(), title },
+    topHeading: 2,
     view: 'page',
     selection: { kind: 'page' },
     edits: 0,

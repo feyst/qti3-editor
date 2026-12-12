@@ -661,12 +661,12 @@ test.describe('Test outline', () => {
     await page.getByRole('treeitem').filter({ hasText: /exam/i }).first().focus();
     await press(page, 'Enter');
     await expect(grid(page)).toBeVisible();
-    // Instructions at the top of Section A, for candidates.
+    // Instructions at the top of Section A, for students.
     await focusRowOf(page, 'section', 'Section A');
     await toolbar(page).getByRole('button', { name: 'Add instructions' }).click();
     const instructions = grid(page).locator('tr[data-kind="instructions"]');
     await expect(instructions).toBeFocused();
-    await expect(instructions).toContainText('For: candidates');
+    await expect(instructions).toContainText('For: students');
     await expect(page.getByRole('status').filter({ hasText: 'Instructions added' })).toBeAttached();
     expect((await idsInOrder(page)).slice(2, 5)).toEqual([
       '3:Section A',
@@ -677,7 +677,7 @@ test.describe('Test outline', () => {
     const panel = page.locator('[data-instructions-props]');
     await expect(panel).toBeVisible();
     await panel.getByRole('checkbox', { name: 'Proctors' }).check();
-    await panel.getByRole('checkbox', { name: 'Candidates' }).uncheck();
+    await panel.getByRole('checkbox', { name: 'Students' }).uncheck();
     // The last one stays checked, and the editor says why.
     await panel.getByRole('checkbox', { name: 'Proctors' }).click();
     await expect(panel.getByRole('checkbox', { name: 'Proctors' })).toBeChecked();

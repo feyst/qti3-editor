@@ -5,7 +5,7 @@ import {
   PropertySection,
   type FieldA11y,
 } from '@qti3-editor/ui';
-import { hasHintButton, setAdaptiveOnButtons } from '@qti3-editor/editor';
+import { hasHintButton, headingShift, setAdaptiveOnButtons } from '@qti3-editor/editor';
 import { useTranslation } from 'react-i18next';
 import { CONTROLS, qtiName, type ControlId } from './controls';
 import { editorT } from './editorTexts';
@@ -136,7 +136,7 @@ export function ItemProperties({ doc }: { doc: Doc }) {
   return (
     <>
       <p className="qe-breadcrumb">{t('props.section.itemAttributes')}</p>
-      <PropertySection title={t('props.section.general')} count={4}>
+      <PropertySection title={t('props.section.general')} count={5}>
         {row(
           'item.title',
           t('props.item.title'),
@@ -183,6 +183,32 @@ export function ItemProperties({ doc }: { doc: Doc }) {
             ))}
           </select>
         ))}
+        {row(
+          'item.topHeading',
+          editorT('page.props.topHeading'),
+          (f) => (
+            <select
+              {...f}
+              className="qe-input"
+              value={String(doc.topHeading)}
+              onChange={(e) => {
+                const level = e.target.value === '1' ? 1 : 2;
+                headingShift.value = level - 1;
+                store.getState().update(
+                  doc.id,
+                  (d) => {
+                    d.topHeading = level;
+                  },
+                  'top-heading',
+                );
+              }}
+            >
+              <option value="2">{editorT('page.props.topHeading.h2')}</option>
+              <option value="1">{editorT('page.props.topHeading.h1')}</option>
+            </select>
+          ),
+          { hint: editorT('page.props.topHeading.hint') },
+        )}
         {row('item.adaptive', t('props.item.adaptive'), (f) => (
           <input
             {...f}

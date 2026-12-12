@@ -36,12 +36,7 @@ export function MarkDetailDialog({ doc, request }: { doc: Doc; request: MarkRequ
     const editor = controller.page.editor(doc.id);
     close();
     if (!editor) return;
-    const args =
-      mark === 'abbr'
-        ? { title: value.trim() }
-        : mark === 'q'
-          ? { cite: value.trim() }
-          : { dir: value, title: title.trim() };
+    const args = mark === 'q' ? { cite: value.trim() } : { dir: value, title: title.trim() };
     editor.run(`mark.${mark}`, args);
   };
   const buttons: DialogButton[] = [
@@ -104,15 +99,11 @@ export function MarkDetailDialog({ doc, request }: { doc: Doc; request: MarkRequ
         </>
       ) : (
         <label className="qe-field">
-          <span className="qe-field-label">
-            {editorT(
-              mark === 'abbr' ? 'page.more.dialog.abbr.title.label' : 'page.own.label.q.cite',
-            )}
-          </span>
+          <span className="qe-field-label">{editorT('page.own.label.q.cite')}</span>
           <input
             type="text"
             className="qe-input"
-            data-control-id={mark === 'abbr' ? 'page.own.abbr.title' : 'page.own.q.cite'}
+            data-control-id="page.own.q.cite"
             data-autofocus
             value={value}
             onChange={(e) => {

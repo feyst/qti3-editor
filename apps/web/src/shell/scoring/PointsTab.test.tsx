@@ -396,3 +396,115 @@ describe('Points sheet: points per pair of a match question (lead 2026-12-12, ka
     expect(xml()).toContain('rptemplates/map_response.xml');
   });
 });
+
+const GAP_ITEM = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="g" title="G" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="multiple" base-type="directedPair">
+    <qti-correct-response><qti-value>GT1 G1</qti-value><qti-value>GT2 G2</qti-value></qti-correct-response>
+  </qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+  <qti-item-body>
+    <qti-gap-match-interaction response-identifier="RESPONSE" max-associations="2">
+      <qti-gap-text identifier="GT1" match-max="1">blue</qti-gap-text>
+      <qti-gap-text identifier="GT2" match-max="1">green</qti-gap-text>
+      <p>The sky is <qti-gap identifier="G1"/> and grass is <qti-gap identifier="G2"/>.</p>
+    </qti-gap-match-interaction>
+  </qti-item-body>
+  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+</qti-assessment-item>`;
+
+const HOTSPOT_ITEM = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="h" title="H" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier">
+    <qti-correct-response><qti-value>H1</qti-value></qti-correct-response>
+  </qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+  <qti-item-body>
+    <qti-hotspot-interaction response-identifier="RESPONSE" max-choices="1">
+      <img src="map.png" alt="Map" width="200" height="100"/>
+      <qti-hotspot-choice identifier="H1" shape="circle" coords="50,50,10"/>
+      <qti-hotspot-choice identifier="H2" shape="circle" coords="150,50,10"/>
+    </qti-hotspot-interaction>
+  </qti-item-body>
+  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+</qti-assessment-item>`;
+
+describe('Try scoring takes pairs in teacher words (doorloop punten geven, point 3)', () => {
+  const tryPanel = () => {
+    const el = document.querySelector('section.qe-sc-try');
+    if (!el) throw new Error('no Try scoring');
+    return el as HTMLElement;
+  };
+  const boxes = () => [...tryPanel().querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+  const labels = () => boxes().map((b) => b.closest('label')?.textContent.trim());
+  const scoreText = () => document.querySelector('.qe-sc-score')?.textContent;
+
+  it('[asi-3.0.1:qti-match-interaction] a match offers its pairs as "Paris → France"; codes only with Show QTI names', () => {
+    const { runtime, rerender } = setup(MATCH_ITEM);
+    expect(labels()).toEqual([
+      'Paris → France',
+      'Paris → Germany',
+      'Berlin → France',
+      'Berlin → Germany',
+    ]);
+    expect(tryPanel().querySelector('input[type="text"]')).toBeNull();
+    expect(tryPanel().querySelector('code')).toBeNull();
+    // One right pair of two: match_correct gives 0; both right gives 1.
+    act(() => {
+      fireEvent.click(boxes()[0] as HTMLInputElement);
+    });
+    rerender();
+    expect(scoreText()).toBe('0.0');
+    act(() => {
+      fireEvent.click(boxes()[3] as HTMLInputElement);
+    });
+    rerender();
+    expect(scoreText()).toBe('1.0');
+    act(() => {
+      runtime.store.getState().set({ showQtiNames: true });
+    });
+    rerender();
+    expect(labels()[0]).toBe('Paris → France P F');
+  });
+
+  it('[asi-3.0.1:qti-gap-match-interaction] a gap match offers "blue in gap 1"; Use correct answers ticks the key', () => {
+    const { rerender } = setup(GAP_ITEM);
+    expect(labels()).toEqual([
+      'blue in gap 1',
+      'blue in gap 2',
+      'green in gap 1',
+      'green in gap 2',
+    ]);
+    const use = [...tryPanel().querySelectorAll('button')].find(
+      (b) => b.textContent === 'Use correct answers',
+    );
+    act(() => {
+      use?.click();
+    });
+    rerender();
+    expect(boxes().map((b) => b.checked)).toEqual([true, false, false, true]);
+    expect(scoreText()).toBe('1.0');
+  });
+
+  it('[asi-3.0.1:qti-hotspot-interaction] a typed answer that is no answer of the question says so', () => {
+    const { rerender } = setup(HOTSPOT_ITEM);
+    const field = tryPanel().querySelector<HTMLInputElement>('input[type="text"]');
+    if (!field) throw new Error('no field');
+    act(() => {
+      fireEvent.change(field, { target: { value: 'Paris' } });
+    });
+    rerender();
+    const warn = tryPanel().querySelector('[data-try-unknown]');
+    expect(warn?.textContent).toBe(
+      'Not an answer of this question: Paris. It scores as a wrong answer.',
+    );
+    expect(field.getAttribute('aria-invalid')).toBe('true');
+    expect(field.getAttribute('aria-describedby')).toBe(warn?.id);
+    act(() => {
+      fireEvent.change(field, { target: { value: 'H1' } });
+    });
+    rerender();
+    expect(tryPanel().querySelector('[data-try-unknown]')).toBeNull();
+    expect(field.hasAttribute('aria-invalid')).toBe(false);
+  });
+});

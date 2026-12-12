@@ -14,10 +14,7 @@ import { createTestRuntime } from './testing';
 const NOT_BUILT = [
   'edit.editXml',
   'edit.find',
-  'file.export.package',
-  'file.exportDelivery',
   'file.import.items',
-  'file.import.qti2',
   'file.new.package',
   'file.packageProperties',
   'format.style.bulleted',

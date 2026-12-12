@@ -94,3 +94,39 @@ describe('runTest and the per-rule record of a session (ADR 0046 slice 2, ADR 00
     expect(score(run.outcomes, 'SCORE')).toBe(4);
   });
 });
+
+// Doorloop "punten geven" 2026-12-12, punt 1: "All wrong" in Try the test gave full marks for every
+// question with more than one value. The fixtures are the XML the editor saved in that walk: a
+// multiple choice with points per answer (map_response), a match with points per pair
+// (map_response) and a gap match scored right or wrong (2 points), in one test that sums SCORE.
+describe('runTest with wrong answers for questions with more than one value (ADR 0046 slice 2)', () => {
+  const dir = join(__dirname, 'fixtures/try-all-wrong');
+  const read = (f: string) => readFileSync(join(dir, f), 'utf8');
+  const walkTest = parseXml(read('test.xml')).root;
+  const walkItems = Object.fromEntries(
+    ['q1', 'q2', 'q3'].map((q) => [`items/${q}.xml`, parseItem(read(`items/${q}.xml`)).root]),
+  );
+
+  it('[ADR 0046] all right gives the maximum, 6 of 6', () => {
+    const run = rp.runTest(walkTest, { items: walkItems, answer: () => 'right' });
+    expect(score(run.outcomes, 'SCORE')).toBe(6);
+    expect(score(run.outcomes, 'MAXSCORE')).toBe(6);
+  });
+
+  it('[ADR 0046] all wrong gives 0 of 6, not the maximum', () => {
+    const run = rp.runTest(walkTest, { items: walkItems, answer: () => 'wrong' });
+    expect(run.items.filter((i) => i.attempted)).toHaveLength(3);
+    expect(score(run.outcomes, 'SCORE')).toBe(0);
+    expect(score(run.outcomes, 'MAXSCORE')).toBe(6);
+  });
+
+  it('[ADR 0046] a wrong answer with more than one value has none of the correct values', () => {
+    const correct: Record<string, rp.Value> = {
+      MULTI: { cardinality: 'multiple', baseType: 'identifier', value: ['ChoiceA', 'ChoiceC'] },
+      ORDER: { cardinality: 'ordered', baseType: 'identifier', value: ['A', 'B'] },
+      PAIRS: { cardinality: 'multiple', baseType: 'directedPair', value: [['GT1', 'G1']] },
+    };
+    for (const v of Object.values(rp.wrongResponses(correct)))
+      expect(v).toMatchObject({ value: [] });
+  });
+});

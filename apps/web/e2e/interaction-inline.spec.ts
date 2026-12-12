@@ -142,10 +142,10 @@ test.describe('Short answer (answer box)', () => {
     await sentenceWithSelectedWord(page);
     await runCommand(page, 'Short answer');
     await page.getByRole('textbox', { name: 'Type an answer' }).fill('water');
-    await page.getByRole('button', { name: 'Check answer' }).click();
+    await page.getByRole('button', { name: 'Submit' }).click();
     await expect(popover(page).getByRole('status')).toContainText('not correct');
     await page.getByRole('button', { name: 'Fill in the correct answer' }).click();
-    await page.getByRole('button', { name: 'Check answer' }).click();
+    await page.getByRole('button', { name: 'Submit' }).click();
     await expect(popover(page).getByRole('status')).toContainText('correct');
     await expectFocusNotBody(page, 'Try it');
   });

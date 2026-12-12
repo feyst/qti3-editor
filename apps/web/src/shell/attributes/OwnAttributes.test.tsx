@@ -2,6 +2,7 @@ import { createPageEditor, type PageEditorCallbacks } from '@qti3-editor/editor'
 import { parseItem, serializeItem } from '@qti3-editor/qti-model';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { undo } from '@tiptap/pm/history';
+import { TextSelection } from '@tiptap/pm/state';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { CONTROLS } from '../controls';
@@ -10,7 +11,7 @@ import { editorT } from '../editorTexts';
 import type { Selected } from '../propsParts';
 import { createTestRuntime } from '../testing';
 import { OWN_ATTRIBUTES, ownControlId } from './own';
-import { SharedAttributes } from './SharedAttributes';
+import { MarkAttributes, SharedAttributes } from './SharedAttributes';
 
 /**
  * ADR 0055: the "Specific to this element" rows write the own attributes of table cells, tables, quotes,
@@ -25,7 +26,8 @@ const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <table><colgroup><col/></colgroup><tbody><tr><th id="h1"><p>h</p></th><td><p>c</p></td></tr><tr><th><p>g</p></th><td><p>e</p></td></tr></tbody></table>
 <blockquote><p>q</p></blockquote>
 <div><details><summary>S</summary><p>x</p></details></div>
-<p>See <a href="https://example.org/a">a link</a> <img src="a.png" alt="A cat"/></p>
+<p>See <a href="https://example.org/a">a link</a> <bdo dir="rtl">words</bdo> <q>less is more</q> <img src="a.png" alt="A cat"/></p>
+<table><tbody><tr><th id="x1"><p>H1</p></th><th><p>H2</p></th><th><p>H3</p></th></tr></tbody></table>
 </qti-item-body></qti-assessment-item>`;
 
 beforeAll(() => {
@@ -86,7 +88,7 @@ function setup() {
     fireEvent.click(r.container.querySelector('.qe-section-toggle') as HTMLElement);
     return r;
   };
-  return { editor, show, out: () => serializeItem(editor.currentItem()) };
+  return { editor, show, Wrapper, out: () => serializeItem(editor.currentItem()) };
 }
 
 const control = (element: string, name: string) =>
@@ -198,6 +200,120 @@ describe('own attributes: Specific to this element (ADR 0055)', () => {
     expect(t.out()).toMatch(/<img[^>]*longdesc="https:\/\/example.org\/long"/);
   });
 
+  it('[page.own.a.type | page.own.td.scope | page.own.th.headers | page.own.th.abbr | page.own.th.axis | page.own.th.align | page.own.th.valign | page.own.bdo.title] each row writes its attribute; XSD-valid', async () => {
+    const t = setup();
+    const th = (n: PMNode) => n.type.name === 'table_header' && n.textContent === 'H2';
+    t.show(th);
+    fireEvent.click(
+      document.querySelector<HTMLInputElement>(
+        '[data-control-id="page.own.th.headers"] input',
+      ) as HTMLElement,
+    );
+    for (const name of ['abbr', 'axis']) {
+      const field = control('th', name) as HTMLInputElement;
+      fireEvent.change(field, { target: { value: `${name} text` } });
+      fireEvent.blur(field);
+    }
+    fireEvent.change(control('th', 'align') as HTMLSelectElement, { target: { value: 'right' } });
+    fireEvent.change(control('th', 'valign') as HTMLSelectElement, { target: { value: 'bottom' } });
+    cleanup();
+    t.show(type('table_cell'));
+    fireEvent.change(control('td', 'scope') as HTMLSelectElement, { target: { value: 'row' } });
+    cleanup();
+    // The marks: the caret is inside the text of the link and of the bdo.
+    for (const [mark, text, name, value] of [
+      ['link', 'a link', 'type', 'text/html'],
+      ['bdo', 'words', 'title', 'Reads from the right'],
+    ] as const) {
+      let at = -1;
+      t.editor.view.state.doc.descendants((n, pos) => {
+        if (at < 0 && n.isText && n.text === text) at = pos + 1;
+        return at < 0;
+      });
+      t.editor.view.dispatch(
+        t.editor.view.state.tr.setSelection(TextSelection.create(t.editor.view.state.doc, at)),
+      );
+      render(<MarkAttributes editor={t.editor} />, { wrapper: t.Wrapper });
+      const field = control(mark === 'link' ? 'a' : mark, name) as HTMLInputElement;
+      fireEvent.change(field, { target: { value } });
+      fireEvent.blur(field);
+      cleanup();
+    }
+    const xml = t.out();
+    expect(xml).toMatch(/<th[^>]*headers="x1"/);
+    expect(xml).toMatch(/<th[^>]*abbr="abbr text"/);
+    expect(xml).toMatch(/<th[^>]*axis="axis text"/);
+    expect(xml).toMatch(/<th[^>]*align="right"/);
+    expect(xml).toMatch(/<th[^>]*valign="bottom"/);
+    expect(xml).toMatch(/<td[^>]*scope="row"/);
+    expect(xml).toMatch(/<a [^>]*type="text\/html"/);
+    expect(xml).toMatch(/<bdo [^>]*title="Reads from the right"/);
+    expect(await xsdErrors(xml)).toEqual([]);
+  }, 30_000);
+
+  it('[asi-3.0.1:bdo/@dir] the direction of a bdo is set from Properties on the mark, not on the paragraph', () => {
+    const t = setup();
+    let at = -1;
+    t.editor.view.state.doc.descendants((n, pos) => {
+      if (at < 0 && n.isText && n.text === 'words') at = pos + 1;
+      return at < 0;
+    });
+    t.editor.view.dispatch(
+      t.editor.view.state.tr.setSelection(TextSelection.create(t.editor.view.state.doc, at)),
+    );
+    render(<MarkAttributes editor={t.editor} />, { wrapper: t.Wrapper });
+    const field = document.querySelector<HTMLSelectElement>('[data-control-id="page.attr.dir"]');
+    expect(field).not.toBeNull();
+    fireEvent.change(field as HTMLSelectElement, { target: { value: 'ltr' } });
+    expect(t.out()).toMatch(/<bdo dir="ltr">words<\/bdo>/);
+    expect(t.out()).not.toMatch(/<p [^>]*dir=/);
+  });
+
+  it('q/@cite: the source address of a quotation is set from Properties on the mark', () => {
+    const t = setup();
+    let at = -1;
+    t.editor.view.state.doc.descendants((n, pos) => {
+      if (at < 0 && n.isText && n.text === 'less is more') at = pos + 4;
+      return at < 0;
+    });
+    t.editor.view.dispatch(
+      t.editor.view.state.tr.setSelection(TextSelection.create(t.editor.view.state.doc, at)),
+    );
+    render(<MarkAttributes editor={t.editor} />, { wrapper: t.Wrapper });
+    const field = control('q', 'cite') as HTMLInputElement;
+    fireEvent.change(field, { target: { value: 'https://example.org/s' } });
+    fireEvent.blur(field);
+    expect(t.out()).toMatch(/<q cite="https:\/\/example.org\/s">less is more<\/q>/);
+  });
+
+  it('[asi-3.0.1:th/@headers] the header cells of the table are ticked: ids separated by spaces, unticking all removes the attribute; XSD-valid', async () => {
+    const t = setup();
+    const th = (n: PMNode) => n.type.name === 'table_header' && n.textContent === 'H3';
+    const boxes = () => [
+      ...document.querySelectorAll<HTMLInputElement>(
+        '[data-control-id="page.own.th.headers"] input',
+      ),
+    ];
+    t.show(th);
+    // H1, H2 and H3: the cell itself is not offered to itself.
+    expect(boxes()).toHaveLength(3);
+    expect(boxes()[2]?.disabled).toBe(true);
+    fireEvent.click(boxes()[0] as HTMLElement);
+    cleanup();
+    t.show(th);
+    fireEvent.click(boxes()[1] as HTMLElement);
+    // H2 had no id: it got the first free one (h1 is taken), and the list names both.
+    expect(t.out()).toMatch(/<th [^>]*headers="x1 h2"[^>]*>\s*<p>H3<\/p>/);
+    expect(t.out()).toMatch(/<th id="h2"[^>]*>\s*<p>H2<\/p>/);
+    expect(await xsdErrors(t.out())).toEqual([]);
+    for (const i of [0, 1]) {
+      cleanup();
+      t.show(th);
+      fireEvent.click(boxes()[i] as HTMLElement);
+    }
+    expect(t.out()).not.toMatch(/headers=/);
+  }, 30_000);
+
   it('no attribute has two controls: an own attribute with a control of its own elsewhere has no page.own control', () => {
     const paths = new Map<string, string[]>();
     for (const [id, c] of Object.entries(CONTROLS)) {
@@ -211,3 +327,14 @@ describe('own attributes: Specific to this element (ADR 0055)', () => {
     }
   });
 });
+
+async function xsdErrors(xml: string): Promise<string[]> {
+  const path = new URL('../../../../../packages/editor/test/helpers.ts', import.meta.url).pathname;
+  const mod = (await import(/* @vite-ignore */ path)) as {
+    validateXsd: (
+      x: Record<string, string>,
+    ) => Promise<Record<string, { valid: boolean; errors: string[] }>>;
+  };
+  const r = (await mod.validateXsd({ x: xml }))['x'];
+  return r?.valid === true ? [] : (r?.errors ?? ['no result']);
+}

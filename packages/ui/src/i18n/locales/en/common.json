@@ -49,16 +49,13 @@
       "save": "Save",
       "download": "Download package (.zip)",
       "saveAs": "Save as…",
-      "exportDelivery": "Export for delivery…",
       "exportMenu": {
         "title": "Export",
-        "package": "Package as .zip…",
         "item": "This item as .xml…"
       },
       "importMenu": {
         "title": "Import into package",
-        "items": "Items, stimuli or media…",
-        "qti2": "QTI 2.x package (later)"
+        "items": "Items, stimuli or media…"
       },
       "packageProperties": "Package properties…",
       "checkPackage": "Check package",
@@ -86,7 +83,7 @@
       "structure": "Structure",
       "xml": "XML",
       "scoring": "Scoring",
-      "preview": "Try it",
+      "preview": "Preview",
       "sharedSheet": "Package sheet",
       "packageList": "Packing list",
       "panelsMenu": {
@@ -198,7 +195,7 @@
       "screenReaderLabel": "Screen-reader label…",
       "moreMenu": {
         "title": "More formatting",
-        "abbr": "Abbreviation…",
+        "abbr": "Abbreviation",
         "dfn": "Definition",
         "cite": "Citation (a title)",
         "q": "Short quotation…",
@@ -228,7 +225,7 @@
     "item": {
       "title": "Item",
       "check": "Check item",
-      "tryIt": "Try this question",
+      "tryIt": "Try it",
       "nextProblem": "Next problem",
       "previousProblem": "Previous problem",
       "scoring": "Scoring…",
@@ -276,7 +273,7 @@
     "equation": "Equation",
     "insertQuestion": "Insert question",
     "check": "Check",
-    "preview": "Try it"
+    "preview": "Preview"
   },
   "context": {
     "multipleChoice": "Multiple choice",
@@ -350,9 +347,9 @@
   "preview": {
     "backToEditing": "Back to editing",
     "startAgain": "Start again",
-    "bar": "Try it",
+    "bar": "Preview",
     "noQuestion": "There is no question to try yet.",
-    "submit": "Check answer",
+    "submit": "Submit",
     "player": {
       "adjustedContext": "This player can't read values from outside. In this preview it got them as fixed values: {{list}}.",
       "adjustedUndeclared": "The question uses names it does not declare: {{list}}. The player got them without a value, so that it does not stop.",

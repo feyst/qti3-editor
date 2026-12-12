@@ -1,6 +1,8 @@
 import { engineMessageText, setMaxScore, type Answer, type ScoringRun } from '@qti3-editor/editor';
 import type { XmlElement } from '@qti3-editor/qti-model';
+import { useId } from 'react';
 import { useShellState } from '../context';
+import { answerLabel } from './answerLabel';
 import { s, type Scoring } from './useScoring';
 import { withRoot, type Question } from './model';
 import { fmtValue } from './values';
@@ -32,14 +34,59 @@ const asList = (a: Answer): string[] =>
         : a.split(',')
       : [...a];
 
+/** A pair as a key: halves on one space; an unordered `pair` with its halves sorted. */
+const pairKey = (v: string, unordered: boolean): string => {
+  const halves = v.trim().split(/\s+/);
+  return (unordered ? halves.sort() : halves).join(' ');
+};
+
+/**
+ * The values of a typed answer that are no identifier of the question: an answer of identifiers or
+ * pairs (`identifier`, `pair`, `directedPair`) can only use what the interaction has. Without that
+ * check "Paris France" quietly scores 0 (doorloop punten geven, point 3).
+ */
+export function unknownValues(q: Question, typed: string[]): string[] {
+  const t = q.decl.baseType;
+  if (q.known.length === 0 || (t !== 'identifier' && t !== 'pair' && t !== 'directedPair'))
+    return [];
+  const known = new Set(q.known);
+  return typed.filter((v) => {
+    const parts = v.trim().split(/\s+/).filter(Boolean);
+    const want = t === 'identifier' ? 1 : 2;
+    return parts.length !== want || parts.some((p) => !known.has(p));
+  });
+}
+
 function AnswerInput({ sc, q }: { sc: Scoring; q: Question }) {
+  const showQtiNames = useShellState((st) => st.showQtiNames);
+  const hintId = useId();
   const value = sc.ui.answers[q.id];
   const set = (a: Answer) => {
     sc.patch({ answers: { ...sc.ui.answers, [q.id]: a } });
   };
   const name = `${s('try.question', { n: q.n })}${q.prompt ? `: ${q.prompt}` : ''}`;
   const single = q.decl.cardinality === 'single';
-  if (q.options.length > 0 && single) {
+  // Pairs in teacher words ("Paris → France", "blue in gap 1"), like Points per answer; the
+  // identifiers only with Show QTI names (woordenlijst rule 3).
+  const unordered = q.decl.baseType === 'pair';
+  const norm = (v: string) => (q.pairs.length > 0 ? pairKey(v, unordered) : v);
+  const choices =
+    q.options.length > 0
+      ? q.options.map((o) => ({ id: o.id, text: o.text || o.id }))
+      : q.pairs.map((a) => ({ id: a.key, text: answerLabel(a) }));
+  const label = (c: { id: string; text: string }) => (
+    <>
+      {c.text}
+      {showQtiNames && c.text !== c.id ? (
+        <>
+          {' '}
+          <code>{c.id}</code>
+        </>
+      ) : null}
+    </>
+  );
+  if (choices.length > 0 && single) {
+    const on = asList(value).map(norm);
     return (
       <fieldset className="qe-sc-answer">
         <legend>{name}</legend>
@@ -47,49 +94,50 @@ function AnswerInput({ sc, q }: { sc: Scoring; q: Question }) {
           <input
             type="radio"
             name={`ans-${q.id}`}
-            checked={asList(value).length === 0}
+            checked={on.length === 0}
             onChange={() => {
               set(null);
             }}
           />{' '}
           {s('try.noAnswer')}
         </label>
-        {q.options.map((o) => (
-          <label key={o.id}>
+        {choices.map((c) => (
+          <label key={c.id}>
             <input
               type="radio"
               name={`ans-${q.id}`}
-              checked={asList(value)[0] === o.id}
+              checked={on[0] === norm(c.id)}
               onChange={() => {
-                set(o.id);
+                set(c.id);
               }}
             />{' '}
-            {o.text || o.id}
+            {label(c)}
           </label>
         ))}
       </fieldset>
     );
   }
-  if (q.options.length > 0) {
-    const on = asList(value);
+  if (choices.length > 0) {
+    const on = asList(value).map(norm);
     return (
       <fieldset className="qe-sc-answer">
         <legend>{name}</legend>
-        {q.options.map((o) => (
-          <label key={o.id}>
+        {choices.map((c) => (
+          <label key={c.id}>
             <input
               type="checkbox"
-              checked={on.includes(o.id)}
+              checked={on.includes(norm(c.id))}
               onChange={(e) => {
-                set(e.target.checked ? [...on, o.id] : on.filter((x) => x !== o.id));
+                set(e.target.checked ? [...on, norm(c.id)] : on.filter((x) => x !== norm(c.id)));
               }}
             />{' '}
-            {o.text || o.id}
+            {label(c)}
           </label>
         ))}
       </fieldset>
     );
   }
+  const unknown = typeof value === 'string' ? unknownValues(q, asList(value)) : [];
   return (
     <label className="qe-sc-answer">
       <span>{name}</span>
@@ -98,10 +146,17 @@ function AnswerInput({ sc, q }: { sc: Scoring; q: Question }) {
         type="text"
         value={asList(value).join(',')}
         placeholder={s('try.noAnswer')}
+        aria-invalid={unknown.length > 0 || undefined}
+        aria-describedby={unknown.length > 0 ? hintId : undefined}
         onChange={(e) => {
           set(e.target.value);
         }}
       />
+      {unknown.length > 0 ? (
+        <span id={hintId} className="qe-sc-warn" data-try-unknown>
+          {s('try.unknownAnswer', { values: unknown.join(', ') })}
+        </span>
+      ) : null}
     </label>
   );
 }

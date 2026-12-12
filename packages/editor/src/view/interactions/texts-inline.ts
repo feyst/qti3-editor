@@ -4,7 +4,7 @@ export const INLINE_TEXTS = {
   'editor.interaction.try.title': 'Try it',
   'editor.interaction.try.choose': 'Choose an answer',
   'editor.interaction.try.typeAnswer': 'Type an answer',
-  'editor.interaction.try.check': 'Check answer',
+  'editor.interaction.try.check': 'Submit',
   'editor.interaction.try.fill': 'Fill in the correct answer',
   'editor.interaction.try.correct': 'Score {{s}} of {{max}} · correct',
   'editor.interaction.try.wrong': 'Score 0 of {{max}} · not correct',

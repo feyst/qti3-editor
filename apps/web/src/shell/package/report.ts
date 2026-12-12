@@ -161,7 +161,7 @@ export function buildArrivalReport(
           adapted,
           'report.adapted.variant',
           { file: fileOfResource(String(p['resource'])), others },
-          'cpext:variant · afa:accessForAllResource (ADR 0009, 0015)',
+          'cpext:variant · afa:accessForAllResource',
         );
         break;
       }
@@ -186,7 +186,7 @@ export function buildArrivalReport(
       adapted,
       'report.adapted.documents',
       { count: old },
-      'xsi:schemaLocation → imsqti_asiv3p0p1_v1p0.xsd (ADR 0006)',
+      'xsi:schemaLocation → imsqti_asiv3p0p1_v1p0.xsd',
     );
 
   // Adapted: the label of an item said things the item does not say (the label now follows the item).

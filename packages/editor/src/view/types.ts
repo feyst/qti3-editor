@@ -52,8 +52,8 @@ export type DialogRequest =
       height: number;
     }
   | { kind: 'changeType'; pos: number }
-  /** ADR 0055: the value an abbreviation (what it stands for), a quotation (its source) or a direction override asks for. */
-  | { kind: 'markDetail'; mark: 'abbr' | 'q' | 'bdo' }
+  /** ADR 0055: the value a quotation (its source) or a direction override asks for. */
+  | { kind: 'markDetail'; mark: 'q' | 'bdo' }
   /** ADR 0055: the ruby annotation; `pos` is the one to change, `null` a new one at the cursor. */
   | { kind: 'ruby'; pos: number | null; base: string }
   /** ADR 0042: the *Where* / *When* dialog of Ctrl+Shift+F. */

@@ -62,7 +62,8 @@ function wrongValue(v: Value): Value {
     }
   }
   if (v.cardinality === 'record') return null;
-  return { ...v, values: [] } as Value;
+  // An empty container: none of the correct values (a container without values is NULL).
+  return { ...v, value: [] };
 }
 
 export function wrongResponses(correct: Readonly<Record<string, Value>>): Record<string, Value> {

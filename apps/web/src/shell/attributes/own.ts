@@ -15,9 +15,15 @@ export interface OwnAttribute {
   readonly name: string;
 }
 
-export const OWN_ATTRIBUTES: readonly OwnAttribute[] = ATTRIBUTE_ELEMENTS.flatMap((element) =>
-  ownDescriptions(element).map((a) => ({ element, name: a.name })),
-);
+/**
+ * Elements the page keeps but an author can neither create nor select (`col`, `colgroup`: no command makes
+ * them and the caret is never inside one), so they get no control. Exception in ADR 0055, addition.
+ */
+const NOT_SELECTABLE: ReadonlySet<string> = new Set(['col', 'colgroup']);
+
+export const OWN_ATTRIBUTES: readonly OwnAttribute[] = ATTRIBUTE_ELEMENTS.filter(
+  (element) => !NOT_SELECTABLE.has(element),
+).flatMap((element) => ownDescriptions(element).map((a) => ({ element, name: a.name })));
 
 /** What the author sees for an attribute: plain words, the XML name only with "Show QTI names". */
 const LABELS: Readonly<Record<string, string>> = {

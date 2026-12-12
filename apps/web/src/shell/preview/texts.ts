@@ -7,9 +7,9 @@ import { editorT } from '../editorTexts';
  * `TRY_ENGINE_TEXTS` below); no text here repeats one of those.
  */
 export const TRY_VIEW_TEXTS = {
-  'tryView.sentence.lead': 'You try this as a student with {{attempts}}, {{feedback}}.',
+  'tryView.sentence.lead': 'You preview this as a student with {{attempts}}, {{feedback}}.',
   'tryView.sentence.adaptive':
-    'You try this as a student, {{feedback}}. The question repeats itself until it is done.',
+    'You preview this as a student, {{feedback}}. The question repeats itself until it is done.',
   'tryView.sentence.attempts_one': '{{count}} attempt',
   'tryView.sentence.attempts_other': '{{count}} attempts',
   'tryView.sentence.attemptsAny': 'as many attempts as wanted',
@@ -21,19 +21,19 @@ export const TRY_VIEW_TEXTS = {
   'tryView.onePlayer':
     'This is one player: Citolab qti-components. Another player may place and style things differently.',
   'tryView.notRendered': 'The player could not show this question.',
-  'tryView.notStarted': 'The sitting could not start: {{error}}',
-  'tryView.restarted': 'The sitting started again with the new settings.',
-  'tryView.startedAgain': 'The sitting started again.',
+  'tryView.notStarted': 'The preview could not start: {{error}}',
+  'tryView.restarted': 'The preview started again with the new settings.',
+  'tryView.startedAgain': 'The preview started again.',
   'tryView.emptyScoreSolved':
-    'The question now gives 0 when the score is empty. The sitting started again.',
+    'The question now gives 0 when the score is empty. The preview started again.',
   'tryView.invalid': 'This answer cannot be handed in yet.',
-  'tryView.over': 'The sitting is over: no attempts are left.',
-  'tryView.ended': 'The sitting is over: you ended it.',
-  'tryView.endSitting': 'End the sitting',
+  'tryView.over': 'The preview is over: no attempts are left.',
+  'tryView.ended': 'The preview is over: you ended it.',
+  'tryView.endSitting': 'End the preview',
   'tryView.endSittingHint':
     'This question decides itself when it is done. A student can also stop before that.',
   'tryView.noReview':
-    'The student does not see the question again: looking back is off in this sitting.',
+    'The student does not see the question again: looking back is off in this preview.',
   'tryView.showSolution': 'Show the solution',
   'tryView.hideSolution': 'Hide the solution',
   'tryView.solution.inQuestion':
@@ -45,8 +45,8 @@ export const TRY_VIEW_TEXTS = {
   'tryView.left_one': '{{count}} attempt left.',
   'tryView.left_other': '{{count}} attempts left.',
 
-  'tryView.props.title': 'Properties of this sitting',
-  'tryView.props.hint': 'A change starts the sitting again.',
+  'tryView.props.title': 'Preview settings',
+  'tryView.props.hint': 'A change starts the preview again.',
   'tryView.props.attempts': 'Attempts',
   'tryView.props.attemptsAny': 'As many as wanted',
   'tryView.props.attemptsAdaptive':
@@ -71,8 +71,8 @@ export const TRY_VIEW_TEXTS = {
   'tryView.props.defaults': 'Back to the usual settings',
 
   'tryView.happened.title': 'What happened',
-  'tryView.happened.started': 'The sitting started.',
-  'tryView.happened.nothingYet': 'Answer the question and choose Check answer.',
+  'tryView.happened.started': 'The preview started.',
+  'tryView.happened.nothingYet': 'Answer the question and choose Submit.',
   'tryView.happened.attempt': 'Attempt {{n}}',
   'tryView.happened.notCounted': 'This did not count as an attempt.',
   'tryView.happened.time_one':
@@ -91,7 +91,7 @@ export const TRY_VIEW_TEXTS = {
   'tryView.happened.fb.other': '“{{name}}” does not show: {{outcome}} is {{value}}.',
   'tryView.happened.fb.hide': '“{{name}}” does not show: {{outcome}} holds it, and then it hides.',
   'tryView.happened.fb.modalOff':
-    '“{{name}}” does not show: feedback is off after the last attempt in this sitting.',
+    '“{{name}}” does not show: feedback is off after the last attempt in this preview.',
   'tryView.happened.fb.off':
     'Feedback is off after the last attempt, so the values from the start of the attempt decide.',
   'tryView.happened.playerShows': 'This player shows it; players can differ.',
@@ -104,7 +104,7 @@ export const TRY_VIEW_TEXTS = {
     'The score is empty here; this player gives {{player}}. Players can differ.',
   'tryView.happened.playerFailed': 'The player stopped: {{error}}. The score of the editor stands.',
   'tryView.happened.differDone':
-    'Players can differ: this player calls the question {{player}}, the editor {{engine}}. That decides whether the sitting goes on.',
+    'Players can differ: this player calls the question {{player}}, the editor {{engine}}. That decides whether the preview goes on.',
   'tryView.happened.done': 'done',
   'tryView.happened.notDone': 'not done',
   'tryView.happened.noValue': 'no value',

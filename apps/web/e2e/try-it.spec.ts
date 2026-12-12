@@ -49,11 +49,11 @@ test.describe('Try it on a multiple choice object', () => {
 
     // A wrong answer, then the correct one.
     await page.getByRole('radio', { name: 'Xanthophyll' }).check();
-    await page.getByRole('button', { name: 'Check answer' }).last().click();
+    await page.getByRole('button', { name: 'Submit' }).last().click();
     await expectFocusNotBody(page, 'check');
     await expect(frame(page).locator('[data-try="result"]')).toContainText('not correct');
     await page.getByRole('button', { name: 'Fill in the correct answer' }).click();
-    await page.getByRole('button', { name: 'Check answer' }).last().click();
+    await page.getByRole('button', { name: 'Submit' }).last().click();
     await expect(frame(page).locator('[data-try="result"]')).toContainText(
       'Score 1 of 1 · correct',
     );
@@ -70,7 +70,7 @@ test.describe('Try it on a multiple choice object', () => {
     page,
   }) => {
     await choiceWithKey(page);
-    await runCommand(page, 'Try this question');
+    await runCommand(page, 'Try it');
     await expect(frame(page)).toHaveClass(/qe-trying/);
     await page.getByRole('button', { name: 'Back to editing' }).click();
     await expectFocusNotBody(page, 'back to editing');
@@ -88,7 +88,7 @@ test.describe('Try it on other kinds', () => {
     await expect(frame(page)).toHaveClass(/qe-trying/);
     await expect(page.getByRole('button', { name: /^Move down/ }).first()).toBeVisible();
     await page.getByRole('button', { name: 'Fill in the correct answer' }).click();
-    await page.getByRole('button', { name: 'Check answer' }).last().click();
+    await page.getByRole('button', { name: 'Submit' }).last().click();
     await expect(frame(page).locator('[data-try="result"]')).toContainText('Score 1 of 1');
     await expectNoAxeViolations(page, 'try it order');
   });
@@ -100,7 +100,7 @@ test.describe('Try it on other kinds', () => {
     await page.keyboard.press('Escape');
     await press(page, 'Control+Shift+F2');
     await expect(frame(page)).toHaveClass(/qe-trying/);
-    await page.getByRole('button', { name: 'Check answer' }).last().click();
+    await page.getByRole('button', { name: 'Submit' }).last().click();
     await expect(
       page.getByRole('status').filter({ hasText: 'Scored by a person' }).first(),
     ).toBeVisible();
@@ -121,7 +121,7 @@ test.describe('Try it on a dropdown', () => {
     await press(page, 'Control+Shift+F2');
     const select = page.locator('.qe-ix-try-select');
     await expect(select).toBeFocused();
-    await page.getByRole('button', { name: 'Check answer' }).click();
+    await page.getByRole('button', { name: 'Submit' }).click();
     await expect(page.locator('.qe-ix-try-status')).toContainText('Score');
   });
 });

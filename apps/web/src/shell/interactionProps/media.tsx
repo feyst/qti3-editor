@@ -26,7 +26,7 @@ import { useTranslation } from 'react-i18next';
 import type { ControlId } from '../controls';
 import { editorT } from '../editorTexts';
 import { Row, TextRow } from '../propsParts';
-import { OwnAttributesOf } from '../attributes/SharedAttributes';
+import { OwnAttributesOf, XmlAttributes } from '../attributes/SharedAttributes';
 import { ObjectParams } from './ObjectParams';
 import { ScoringChoice } from './ScoringChoice';
 import type { InteractionPropsContext } from '.';
@@ -321,10 +321,10 @@ export function MediaProperties({ ctx }: { ctx: InteractionPropsContext }) {
                   apply({ xml: setSource(xml, index, { type: v }) });
                 }}
               />
-              {/* ---- ADR 0055 ---- media, sizes, srcset of the file */}
-              <OwnAttributesOf
+              {/* The shared attributes and media, sizes, srcset of the file (ADR 0055) */}
+              <XmlAttributes
                 element={file}
-                write={(next) => {
+                apply={(next) => {
                   apply({ xml: setSource(xml, index, changedAttributes(file, next)), step: true });
                 }}
               />
@@ -400,6 +400,14 @@ export function MediaProperties({ ctx }: { ctx: InteractionPropsContext }) {
                   />
                 )}
               </Row>
+              {/* The shared attributes of the track; its label has the row above */}
+              <XmlAttributes
+                element={track}
+                covered={(name) => name === 'label'}
+                apply={(next) => {
+                  apply({ xml: setTrack(xml, index, changedAttributes(track, next)), step: true });
+                }}
+              />
             </fieldset>
           ))}
         </PropertySection>

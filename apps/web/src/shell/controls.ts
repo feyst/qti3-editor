@@ -43,6 +43,12 @@ const BASE_CONTROLS = {
     labelKey: 'props.item.language',
     where: 'item',
   },
+  // ADR 0019 point 6: Heading 1 to 3 are written from this level on (an editor setting, not an attribute)
+  'item.topHeading': {
+    xsdPath: 'h1',
+    labelKey: 'page.props.topHeading',
+    where: 'item',
+  },
   'item.adaptive': {
     xsdPath: 'qti-assessment-item/@adaptive',
     labelKey: 'props.item.adaptive',

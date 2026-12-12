@@ -27,6 +27,7 @@ import { useId, useState } from 'react';
 import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
 import { kindName } from '../plainNames';
+import { answerLabel } from './answerLabel';
 import { withRoot, type Question } from './model';
 import { CommitInput } from './CommitInput';
 import { TemplateLocation } from './TemplateLocation';
@@ -556,13 +557,6 @@ const TOTALS: readonly MappingAttr[] = ['default-value', 'lower-bound', 'upper-b
  * offered for lists and areas, and whenever the item already has one.
  */
 /** The words for an answer: its text, or for a pair both halves ("Paris → France", "Paris in gap 2"). */
-function answerLabel(a: AnswerOption): string {
-  const from = a.text || a.key;
-  if (a.gap !== undefined) return s('points.pairGap', { from, n: a.gap });
-  if (a.to !== undefined) return s('points.pair', { from, to: a.to });
-  return from;
-}
-
 /**
  * Points per answer (scoring.md section 3, kaart.md section 2): one row per answer of the question
  * with its points (`qti-map-entry/@mapped-value`, info§7.21.2). An empty field is no entry: that

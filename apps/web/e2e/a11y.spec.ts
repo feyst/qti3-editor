@@ -105,7 +105,7 @@ test.describe('accessibility requirements of schil.md', () => {
     );
     expect(overflow).toBeLessThanOrEqual(0);
     await expect(page.getByRole('button', { name: 'Check', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Try it', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Preview', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'More' })).toBeVisible();
     // Properties is a drawer: F6 opens it and puts focus inside, F6 on closes it again.
     await press(page, 'F6');
@@ -130,7 +130,7 @@ test.describe('accessibility requirements of schil.md', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
-    await expect(page.getByRole('button', { name: 'Try it', exact: true })).toBeInViewport();
+    await expect(page.getByRole('button', { name: 'Preview', exact: true })).toBeInViewport();
     await expect(page.getByRole('contentinfo')).toBeInViewport();
     await press(page, 'Control+0');
   });

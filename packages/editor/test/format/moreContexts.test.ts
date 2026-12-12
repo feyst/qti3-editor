@@ -110,7 +110,7 @@ describe('More formatting in other places than a paragraph (ADR 0055, info§5.2)
     let xml = xmlOf(h);
     expect(xml).toContain('<rt>ay "and" bee</rt>');
     expect(xml).toContain('<rtc><rt>second line</rt></rtc>');
-    expect(xml).toMatch(/A &amp; B &lt;x&gt;<rp>\(<\/rp>/);
+    expect(xml).toMatch(/<rb>A &amp; B &lt;x&gt;<\/rb><rp>\(<\/rp>/); // rb is written when an rtc row exists
     collected['ruby'] = xml;
     // change it through its position (Properties › Edit annotation…)
     let at = -1;
@@ -173,21 +173,16 @@ describe('More formatting in other places than a paragraph (ADR 0055, info§5.2)
 
   // FOUND: with the caret in a figure caption, Collapsible text writes the details directly after the
   // figure, in the item body, where the XSD does not allow it ("details: This element is not expected");
-  // the div of ADR 0055 point 5 is not put around it. Remove `.fails` once it wraps or refuses.
-  it.fails(
-    'collapsible text from the caret in a figure caption is refused with a reason, or written XSD-valid',
-    async () => {
-      const h = harness(
-        itemWith('<figure><img src="a.png" alt="a"/><figcaption>Before</figcaption></figure>'),
-      );
-      selectAll(h, 'Before');
-      if (!canRunCommand(h.view.state, 'insert.collapsible').ok) return;
-      runCommand(h.view, 'insert.collapsible', h.env, { title: 'T' });
-      const result = (await validateXsd({ x: xmlOf(h) }))['x'];
-      expect(result?.errors ?? []).toEqual([]);
-    },
-    120_000,
-  );
+  it('collapsible text from the caret in a figure caption is refused with a reason, or written XSD-valid', async () => {
+    const h = harness(
+      itemWith('<figure><img src="a.png" alt="a"/><figcaption>Before</figcaption></figure>'),
+    );
+    selectAll(h, 'Before');
+    if (!canRunCommand(h.view.state, 'insert.collapsible').ok) return;
+    runCommand(h.view, 'insert.collapsible', h.env, { title: 'T' });
+    const result = (await validateXsd({ x: xmlOf(h) }))['x'];
+    expect(result?.errors ?? []).toEqual([]);
+  }, 120_000);
 
   it('everything written above is XSD-valid (ASI 3.0.1)', async () => {
     const entries = Object.entries(collected);

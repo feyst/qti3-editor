@@ -47,14 +47,11 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     sep(),
     item('file.save', inPlace ? 'menu.file.save' : 'menu.file.download'),
     ...(inPlace ? [item('file.saveAs', 'menu.file.saveAs')] : []),
-    item('file.exportDelivery', 'menu.file.exportDelivery'),
     sub('file.exportMenu', 'menu.file.exportMenu.title', [
-      item('file.export.package', 'menu.file.exportMenu.package'),
       item('file.export.item', 'menu.file.exportMenu.item'),
     ]),
     sub('file.importMenu', 'menu.file.importMenu.title', [
       item('file.import.items', 'menu.file.importMenu.items'),
-      item('file.import.qti2', 'menu.file.importMenu.qti2'),
     ]),
     sep(),
     item('file.packageProperties', 'menu.file.packageProperties'),

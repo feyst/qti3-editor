@@ -384,16 +384,16 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.AUTH-05.score-never-set':
     'The score is declared, but no scoring rules give it a value, so it never changes.',
   'validation.AUTH-06.never-set':
-    'The printed variable "{identifier}" never gets a value, so the candidate sees nothing useful.',
+    'The printed variable "{identifier}" never gets a value, so the student sees nothing useful.',
   'validation.AUTH-07.empty-body':
     'There is nothing to show yet: add text, a picture or an interaction.',
   'validation.AUTH-08.empty-feedback': 'This feedback is empty.',
   'validation.AUTH-09.no-label':
     'This area has no description for screen readers: add a hotspot label.',
   'validation.AUTH-11.too-many-values':
-    'The correct response has {count} values, but a candidate can give at most {max}.',
+    'The correct response has {count} values, but a student can give at most {max}.',
   'validation.AUTH-11.too-few-values':
-    'The correct response has {count} values, but a candidate must give at least {min}.',
+    'The correct response has {count} values, but a student must give at least {min}.',
   'validation.AUTH-11.match-max-exceeded':
     'The correct response uses "{identifier}" more than the {max} times it can be used.',
   'validation.AUTH-11.gap-reused': 'The correct response puts more than one choice in gap "{gap}".',

@@ -2,9 +2,6 @@
 export const MORE_FORMAT_TEXTS = {
   'page.more.dialog.apply': 'OK',
   'page.more.dialog.cancel': 'Cancel',
-  'page.more.dialog.abbr.title': 'Abbreviation',
-  'page.more.dialog.abbr.title.label': 'What it stands for',
-  'page.more.dialog.abbr.hint': 'Read out in full by screen readers. Can stay empty.',
   'page.more.dialog.q.title': 'Short quotation',
   'page.more.dialog.q.hint': 'The address of the source. Can stay empty.',
   'page.more.dialog.bdo.title': 'Override text direction',

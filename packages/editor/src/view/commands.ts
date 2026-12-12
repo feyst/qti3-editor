@@ -624,12 +624,7 @@ function moreMarkCommand(
   }
   const asks = MARK_ASKS[name];
   const was = marksAtSelection(view.state).includes(name);
-  if (
-    asks &&
-    !was &&
-    args[asks] === undefined &&
-    (name === 'abbr' || name === 'q' || name === 'bdo')
-  ) {
+  if (asks && !was && args[asks] === undefined && (name === 'q' || name === 'bdo')) {
     env.callbacks.requestDialog({ kind: 'markDetail', mark: name });
     return;
   }

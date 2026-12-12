@@ -36,7 +36,7 @@ test('two questions get the standard response processing and score up to 2 (ADR 
   await page.locator('.qe-ix-row input').first().focus();
   await press(page, 'Control+Shift+F2');
   await page.getByRole('button', { name: 'Fill in the correct answer' }).click();
-  await page.getByRole('button', { name: 'Check answer' }).last().click();
+  await page.getByRole('button', { name: 'Submit' }).last().click();
   await expect(page.locator('[data-try="result"]')).toContainText(
     'Item score with only this question answered: 1 of 2',
   );

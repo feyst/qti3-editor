@@ -109,7 +109,7 @@ test.describe('multiple choice on the page', () => {
     await press(page, 'Control+F2');
     await expect.poll(async () => (await active(page)).tag).toBe('QTI-SIMPLE-CHOICE');
     await page.locator('.qe-player-host qti-simple-choice', { hasText: 'Chlorophyll' }).click();
-    await page.getByRole('button', { name: 'Check answer' }).click();
+    await page.getByRole('button', { name: 'Submit' }).click();
     await expect(page.locator('[data-attempt="1"] [data-attempt-score]')).toHaveAttribute(
       'data-attempt-score',
       '1',

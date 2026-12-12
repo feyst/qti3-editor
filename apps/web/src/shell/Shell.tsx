@@ -31,6 +31,7 @@ import {
   useShortcuts,
   type ToolButtonProps,
 } from '@qti3-editor/ui';
+import { headingShift } from '@qti3-editor/editor';
 import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -178,6 +179,12 @@ export function Shell() {
   useRegion({ id: 'status', order: 7 }, statusRef);
 
   // A drawer closes again when focus leaves it (F6 on, Esc, or a click elsewhere).
+  // The top heading level of the item on show (ADR 0019 point 6) decides what Heading 1 is written as.
+  const topHeading = doc?.topHeading ?? 2;
+  useEffect(() => {
+    headingShift.value = topHeading - 1;
+  }, [topHeading, doc?.id]);
+
   useEffect(() => {
     const onFocusIn = (event: FocusEvent) => {
       const open = store.getState().drawer;

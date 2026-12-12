@@ -211,7 +211,7 @@ test.describe('hotspot on the page', () => {
     await area.focus();
     await press(page, 'Space');
     await expect(area).toHaveAttribute('aria-pressed', 'true');
-    await frame(page).getByRole('button', { name: 'Check answer' }).click();
+    await frame(page).getByRole('button', { name: 'Submit' }).click();
     await expect(frame(page).getByRole('status')).toContainText(/1 of 1|correct/i);
     await press(page, 'Escape');
     await expect(frame(page)).toBeFocused();

@@ -73,7 +73,7 @@ export const CONVERT_ROWS: Record<string, readonly Row[]> = {
     [
       'Pairs students may make',
       'up to the number of left items (one per row)',
-      'The default for match (ADR 0020).',
+      'The default for match.',
     ],
   ],
   'match-associate': [

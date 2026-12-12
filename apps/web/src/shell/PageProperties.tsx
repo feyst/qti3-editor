@@ -33,7 +33,7 @@ import {
   InteractionProperties,
 } from './interactionProps';
 import { coveredByHost, keepsXml } from './attributes/covered';
-import { SharedAttributes } from './attributes/SharedAttributes';
+import { MarkAttributes, SharedAttributes } from './attributes/SharedAttributes';
 import { ObjectProperties } from './interactionProps/ObjectProperties';
 import { IncludeProperties } from './include/IncludeProperties'; // ---- 5 include (ADR 0019) ----
 import type { Doc } from './store';
@@ -375,7 +375,7 @@ function LanguageRow({ sel }: { sel: Selected }) {
 function HeadingFields({ sel }: { sel: Selected }) {
   const level = Number(sel.node.attrs['level']);
   const shift = headingShift.value;
-  const options = [2, 3, 4];
+  const options = [1, 2, 3].map((n) => n + shift);
   if (!options.includes(level)) options.push(level);
   options.sort((a, b) => a - b);
   return (
@@ -605,6 +605,7 @@ export function PageProperties({ doc }: { doc: Doc }) {
           </Row>
         </PropertySection>
       )}
+      <MarkAttributes editor={editor} />
       <SharedAttributes
         sel={sel}
         covered={coveredByHost({

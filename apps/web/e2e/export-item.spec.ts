@@ -64,3 +64,21 @@ test('a clean item is downloaded as XML that both validators accept', async ({ p
   }
   writeFileSync(join(OUT, 'done'), '');
 });
+
+test('File > Export > This item as .xml and File > Check package are in the menu, and nothing there says "later" for them', async ({
+  page,
+}) => {
+  await openApp(page);
+  await newItem(page);
+  await insertChoice(page);
+  await page.getByRole('menuitem', { name: 'File', exact: true }).click();
+  const exportMenu = page.getByRole('menuitem', { name: 'Export', exact: true });
+  await exportMenu.click();
+  const item = page.getByRole('menuitem', { name: /This item as \.xml/ });
+  await expect(item).toBeVisible();
+  await expect(item).not.toContainText('later');
+  await expect(page.getByRole('menuitem', { name: /Check package/ })).not.toContainText('later');
+  await item.click();
+  // The gate of ADR 0013 stands behind the menu item: no correct answer yet, so it asks for a fix.
+  await expect(page.getByRole('dialog', { name: 'Fix these before exporting' })).toBeVisible();
+});

@@ -45,7 +45,7 @@ test.describe('shell, keyboard only', () => {
     await press(page, 'Control+F2');
     await expect.poll(async () => (await active(page)).tag).toBe('QTI-SIMPLE-CHOICE');
     await press(page, 'Space');
-    await page.getByRole('button', { name: 'Check answer' }).focus();
+    await page.getByRole('button', { name: 'Submit' }).focus();
     await press(page, 'Enter');
     await expect(
       page.getByRole('complementary', { name: 'What happened' }).locator('[data-attempt="1"]'),

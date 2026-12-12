@@ -324,7 +324,7 @@ export const SCORING_VIEW_TEXTS = {
   'scoringView.try.useCorrect': 'Use correct answers',
   'scoringView.try.correctFilled': 'The correct answers are filled in.',
   'scoringView.try.clear': 'Clear',
-  'scoringView.try.check': 'Check',
+  'scoringView.try.check': 'Calculate score',
   'scoringView.try.checked': 'Result: {{outcomes}}',
   'scoringView.try.saveStudent': 'Save these answers as an example student',
   'scoringView.try.studentName': 'Student {{letter}}',
@@ -336,6 +336,8 @@ export const SCORING_VIEW_TEXTS = {
   'scoringView.try.overMax': 'The score {{score}} is above the maximum {{max}}.',
   'scoringView.try.setMax': 'Set the maximum to {{score}}',
   'scoringView.try.maxSet': 'The maximum is now {{max}}.',
+  'scoringView.try.unknownAnswer':
+    'Not an answer of this question: {{values}}. It scores as a wrong answer.',
   'scoringView.try.badAnswer':
     'The answer to question {{q}} is not a valid value; it counts as no answer.',
 

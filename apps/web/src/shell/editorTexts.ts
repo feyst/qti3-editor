@@ -450,6 +450,9 @@ export const APP_TEXTS = {
   'page.props.slider.rangeHint':
     'The range is written in the scoring rule; the correct value is the middle when it lies outside the range.',
   'page.props.topHeading': 'Top heading level',
+  'page.props.topHeading.h2': 'Heading 1 is written as h2',
+  'page.props.topHeading.h1': 'Heading 1 is written as h1',
+  'page.props.topHeading.hint': 'Headings already in the item keep their level.',
   'page.preview.page': 'Page',
   'page.menu.moveUp': 'Move up',
   'page.menu.moveDown': 'Move down',
