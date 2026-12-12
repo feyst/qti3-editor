@@ -72,6 +72,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.rowLabel': '{{kind}} {{title}}',
   'testView.rowAttempts': 'Attempts {{value}} ({{source}})',
   'testView.rowTime': 'Time {{value}}',
+  'testView.rowLinks': 'Links to the test: {{links}}',
   'testView.rowPoints': '{{points}} points',
 
   'testView.edit.partAdded': 'Test part added.',

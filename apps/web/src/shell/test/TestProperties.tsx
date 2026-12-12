@@ -9,6 +9,7 @@ import {
   decisionOf,
   decisionText,
   kindText,
+  linksSummary,
   minutes,
   ruleFormula,
   ruleSentence,
@@ -627,20 +628,12 @@ function NodeProperties({ doc }: { doc: Doc }) {
 
   // ---- links to the test: Variable names… and Template values… (ADR 0054 section 2) ----
   if (kind === 'itemRef') {
-    const names = testOutline.variableMappings(state.doc, at);
-    const values = testOutline.templateDefaults(state.doc, at);
+    const { names, values } = linksSummary(state.doc, at);
     sections.push(
       <PropertySection key="links" title={tt('props.links')}>
         <p className="qe-to-line" data-props-links="names">
           <span>
-            {tt('props.linksNames')}:{' '}
-            {names.length === 0
-              ? tt('props.linksNone')
-              : names
-                  .map((m) =>
-                    tt('links.names.sentenceShort', { source: m.source, target: m.target }),
-                  )
-                  .join('; ')}
+            {tt('props.linksNames')}: {names || tt('props.linksNone')}
           </span>{' '}
           <button
             type="button"
@@ -655,10 +648,7 @@ function NodeProperties({ doc }: { doc: Doc }) {
         </p>
         <p className="qe-to-line" data-props-links="values">
           <span>
-            {tt('props.linksValues')}:{' '}
-            {values.length === 0
-              ? tt('props.linksNone')
-              : values.map((v) => tt('links.values.short', { name: v.identifier })).join('; ')}
+            {tt('props.linksValues')}: {values || tt('props.linksNone')}
           </span>{' '}
           <button
             type="button"

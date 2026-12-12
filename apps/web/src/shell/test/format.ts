@@ -1,5 +1,5 @@
 import { exprFromXml, printFormula, sayExpr, testOutline, trEn } from '@qti3-editor/editor';
-import type { rp } from '@qti3-editor/qti-model';
+import type { rp, XmlElement } from '@qti3-editor/qti-model';
 import { tt, type TestTextKey } from './texts';
 
 type Row = testOutline.OutlineRow;
@@ -185,3 +185,46 @@ export function valueOf(v: rp.Value | undefined): string {
   if (v.cardinality === 'record') return Object.keys(v.value).join(', ') || tt('try.empty');
   return v.value.map(scalar).join(', ') || tt('try.empty');
 }
+
+/** A template default on an item ref: its variable, and its value when it is a constant. */
+export interface TestValue {
+  identifier: string;
+  /** The text of a `qti-base-value`; null when the value is worked out from a formula. */
+  constant: string | null;
+}
+
+/** The template defaults of an item ref (qti-template-default, info§5.152), one source for all. */
+export function testValuesOf(itemRef: XmlElement | undefined): TestValue[] {
+  return testOutline.templateDefaultsOf(itemRef).map((d) => ({
+    identifier: d.identifier,
+    constant: d.expr?.q === 'base-value' ? (d.expr.text ?? '') : null,
+  }));
+}
+
+/** {@link testValuesOf} for the item ref at `path` of the test. */
+export const testValues = (doc: testOutline.TestDocument, path: readonly number[]): TestValue[] =>
+  testValuesOf(testOutline.elementAt(doc, path));
+
+/**
+ * The links of an item ref, as Properties, the Outline and the Draws of the item say them (ADR 0054
+ * section 2): "SCORE counts as SCORE_A" (qti-variable-mapping, info§7.48) and "«n» from the test"
+ * (qti-template-default, info§5.152). Empty strings when there are none. Also for an item ref in a
+ * section file.
+ */
+export function linksSummaryOf(itemRef: XmlElement | undefined): { names: string; values: string } {
+  return {
+    names: testOutline
+      .variableMappingsOf(itemRef)
+      .map((m) => tt('links.names.sentenceShort', { source: m.source, target: m.target }))
+      .join('; '),
+    values: testValuesOf(itemRef)
+      .map((v) => tt('links.values.short', { name: v.identifier }))
+      .join('; '),
+  };
+}
+
+/** {@link linksSummaryOf} for the item ref at `path` of the test. */
+export const linksSummary = (
+  doc: testOutline.TestDocument,
+  path: readonly number[],
+): { names: string; values: string } => linksSummaryOf(testOutline.elementAt(doc, path));

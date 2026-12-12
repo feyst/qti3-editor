@@ -42,12 +42,19 @@ const EXAM = `<?xml version="1.0" encoding="UTF-8"?>
 </qti-assessment-test>
 `;
 
-async function openPackage(page: Page): Promise<void> {
+async function openPackage(
+  page: Page,
+  open = /exam/i,
+  exam = EXAM,
+  q2 = Q2,
+  extra: Record<string, string> = {},
+): Promise<void> {
   const files = [
     textFile('imsmanifest.xml', '<manifest/>'),
-    textFile('tests/exam.xml', EXAM),
+    textFile('tests/exam.xml', exam),
     textFile('items/q1.xml', Q1),
-    textFile('items/q2.xml', Q2),
+    textFile('items/q2.xml', q2),
+    ...Object.entries(extra).map(([path, text]) => textFile(path, text)),
   ];
   const bytes = zipPackage(createPackageData(files));
   await openApp(page);
@@ -61,9 +68,10 @@ async function openPackage(page: Page): Promise<void> {
     [PKG, [...bytes]] as const,
   );
   await page.getByRole('button', { name: /^Open/ }).click();
-  await page.getByRole('treeitem').filter({ hasText: /exam/i }).first().focus();
+  await page.getByRole('treeitem').filter({ hasText: open }).first().focus();
   await press(page, 'Enter');
-  await expect(page.getByRole('treegrid', { name: 'Test outline' })).toBeVisible();
+  if (open.test('exam'))
+    await expect(page.getByRole('treegrid', { name: 'Test outline' })).toBeVisible();
 }
 
 async function savedTest(page: Page): Promise<string> {
@@ -124,6 +132,12 @@ test.describe('links of an item in the test (ADR 0054 section 2)', () => {
     await expect(props(page).locator('[data-props-links="names"]')).toContainText(
       'SCORE counts as SCORE_B',
     );
+    // The Outline marks the item with ⇄; its row says the links.
+    await expect(q2.locator('[data-row-links]')).toHaveText('⇄');
+    await expect(q2).toHaveAttribute(
+      'aria-label',
+      /Links to the test: SCORE counts as SCORE_B(\.|$)/,
+    );
 
     // Template values…: START of question 2 starts from the answer of question 1.
     await props(page).getByRole('button', { name: 'Template values…' }).click();
@@ -146,6 +160,10 @@ test.describe('links of an item in the test (ADR 0054 section 2)', () => {
     await expect(props(page).locator('[data-props-links="values"]')).toContainText(
       'START from the test',
     );
+    await expect(q2).toHaveAttribute(
+      'aria-label',
+      /Links to the test: SCORE counts as SCORE_B; START from the test/,
+    );
 
     const xml = await savedTest(page);
     expect(xml).toMatch(
@@ -156,6 +174,14 @@ test.describe('links of an item in the test (ADR 0054 section 2)', () => {
     // One step back each.
     await press(page, 'Control+z');
     await expect(props(page).locator('[data-props-links="values"]')).toContainText('None');
+    await expect(q2.locator('[data-row-links]')).toHaveCount(1);
+    await expect(
+      page
+        .getByRole('treegrid', { name: 'Test outline' })
+        .locator('tr[data-kind="itemRef"]')
+        .filter({ hasText: 'q1' })
+        .locator('[data-row-links]'),
+    ).toHaveCount(0);
   });
 });
 
@@ -208,5 +234,98 @@ test.describe('groups of rules in the test score (ADR 0054 section 3; info§5.10
       /<qti-outcome-processing-fragment>\s*<!--qte-label: Maximum -->\s*<qti-set-outcome-value identifier="MAXSCORE">/,
     );
     expectXsdValid(xml);
+  });
+});
+
+// The Draws of the item say that the test gives a variable its value (ADR 0054 section 2; info§5.152).
+const Q2_DRAWN = Q2.replace(
+  '<qti-item-body>',
+  `<qti-template-declaration identifier="N" cardinality="single" base-type="integer"/>
+  <qti-item-body>`,
+)
+  .replace(
+    '<p>Question 2</p>',
+    '<p>Question 2 <qti-printed-variable identifier="START"/> <qti-printed-variable identifier="N"/></p>',
+  )
+  .replace(
+    '</qti-item-body>',
+    `</qti-item-body>
+  <qti-template-processing>
+    <qti-set-template-value identifier="START"><qti-random-integer min="1" max="9"/></qti-set-template-value>
+    <qti-set-template-value identifier="N"><qti-random-integer min="1" max="9"/></qti-set-template-value>
+  </qti-template-processing>`,
+  );
+const EXAM_DEFAULTS = EXAM.replace(
+  '<qti-weight identifier="WEIGHT" value="2"/>',
+  `<qti-weight identifier="WEIGHT" value="2"/>
+        <qti-template-default template-identifier="START"><qti-sum><qti-variable identifier="q1.RESPONSE"/><qti-base-value base-type="float">1</qti-base-value></qti-sum></qti-template-default>
+        <qti-template-default template-identifier="N"><qti-base-value base-type="integer">4</qti-base-value></qti-template-default>`,
+);
+
+test.describe('Draws of an item that a test gives values (ADR 0054 section 2)', () => {
+  test.slow();
+
+  test('a formula and a constant from the test each get a line under their variable', async ({
+    page,
+  }) => {
+    await openPackage(page, /^Q2$/, EXAM_DEFAULTS, Q2_DRAWN);
+    const draws = page.locator('[data-draws]');
+    await expect(draws).toBeVisible();
+    await expect(draws.locator('[data-draws-from-test="START"]')).toHaveText(
+      'In the test «START» starts from a formula (Template values…).',
+    );
+    await expect(draws.locator('[data-draws-from-test="N"]')).toHaveText(
+      'In the test «N» starts at 4 (Template values…).',
+    );
+    await expectNoAxeViolations(page, 'Draws with values from the test');
+  });
+});
+
+// An item ref in a section file (qti-assessment-section-ref, info§5.16): its href is relative to the
+// section file. The Outline marks it with ⇄ and the Draws of the item say what the test gives.
+const EXAM_WITH_FILE = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-test xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="exam" title="Exam">
+  <qti-test-part identifier="p1" navigation-mode="linear" submission-mode="individual">
+    <qti-assessment-section identifier="A" title="Section A" visible="true">
+      <qti-assessment-item-ref identifier="q1" href="../items/q1.xml"/>
+    </qti-assessment-section>
+    <qti-assessment-section-ref identifier="S" href="../sections/more.xml"/>
+  </qti-test-part>
+</qti-assessment-test>
+`;
+const SECTION_FILE = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-section xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="S" title="More questions" visible="true">
+  <qti-assessment-item-ref identifier="q2" href="../items/q2.xml">
+    <qti-template-default template-identifier="START"><qti-sum><qti-variable identifier="q1.RESPONSE"/><qti-base-value base-type="float">1</qti-base-value></qti-sum></qti-template-default>
+  </qti-assessment-item-ref>
+</qti-assessment-section>
+`;
+
+test.describe('links of an item in a section file (ADR 0054 section 2)', () => {
+  test.slow();
+
+  test('the Outline row in the file has ⇄, and the Draws of the item say the test value', async ({
+    page,
+  }) => {
+    await openPackage(page, /exam/i, EXAM_WITH_FILE, Q2_DRAWN, {
+      'sections/more.xml': SECTION_FILE,
+    });
+    const grid = page.getByRole('treegrid', { name: 'Test outline' });
+    const q2 = grid.locator('tr[data-kind="itemRef"][data-in-file]').filter({ hasText: 'q2' });
+    await expect(q2.locator('[data-row-links]')).toHaveText('⇄');
+    await expect(q2).toHaveAttribute('aria-label', /Links to the test: START from the test/);
+    await expect(
+      grid.locator('tr[data-kind="itemRef"]').filter({ hasText: 'q1' }).locator('[data-row-links]'),
+    ).toHaveCount(0);
+    await expectNoAxeViolations(page, 'Outline with a linked item in a section file');
+
+    await page.getByRole('treeitem').filter({ hasText: /^Q2$/ }).first().focus();
+    await press(page, 'Enter');
+    const draws = page.locator('[data-draws]');
+    await expect(draws.locator('[data-draws-from-test="START"]')).toHaveText(
+      'In the test «START» starts from a formula (Template values…).',
+    );
+    await expect(draws.locator('[data-draws-from-test="N"]')).toHaveCount(0);
+    await expectNoAxeViolations(page, 'Draws with a value from a section file');
   });
 });

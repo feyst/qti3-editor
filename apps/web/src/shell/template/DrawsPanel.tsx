@@ -11,10 +11,10 @@ import {
   type Draw,
   type ShownDraw,
 } from '@qti3-editor/editor';
-import { descendants, type ItemDocument, type XmlElement } from '@qti3-editor/qti-model';
+import { descendants, rp, type ItemDocument, type XmlElement } from '@qti3-editor/qti-model';
 import { useEffect, useMemo } from 'react';
 import { useShell, useShellState } from '../context';
-import { editorT } from '../editorTexts';
+import { editorT, type AppTextKey } from '../editorTexts';
 import type { Doc } from '../store';
 import {
   drawAgainCommand,
@@ -25,6 +25,8 @@ import {
   shownDrawOf,
   useDrawsTick,
 } from './drawsStore';
+import { testSources, testValuesForItem } from '../test/itemInTests';
+import { useTestStore } from '../test/state';
 import { saysOf } from './says';
 import './template.css';
 
@@ -72,6 +74,37 @@ function shownText(q: Question, draw: Draw): string {
   if (hidden.size === 0) return editorT('template.draws.allShown');
   const shown = all.filter((c) => !hidden.has(c.label)).map((c) => c.label);
   return shown.length === 0 ? editorT('template.draws.noneShown') : shown.join(', ');
+}
+
+type FillKind = rp.TemplateSubstitution['kind'];
+
+const STAYS: Partial<Record<string, AppTextKey>> = {
+  'rp.template-value-null': 'template.draws.filled.null',
+  'rp.template-math-not-single': 'template.draws.filled.notSingle',
+  'rp.template-param-file': 'template.draws.filled.file',
+};
+
+/**
+ * What the student sees where the value is filled in (ADR 0054 section 1; info§2.3.3 for `mi`/`ci`
+ * in formulas, info§7.29.2 for object settings), per variable and kind, for one draw. The text is
+ * the one the engine writes, so a float reads as "%G" does; a value that cannot be filled in says
+ * why.
+ */
+function filledIn(root: XmlElement, draw: Draw): Map<string, string> {
+  const out = new Map<string, Set<string>>();
+  const add = (key: string, text: string) => {
+    const set = out.get(key) ?? new Set<string>();
+    set.add(text);
+    out.set(key, set);
+  };
+  const result = rp.substituteTemplateValues(root, draw.values);
+  for (const s of result.substitutions) add(`${s.kind}:${s.identifier}`, s.text);
+  for (const m of result.messages) {
+    const name = String(m.params?.['identifier'] ?? '');
+    const use = m.params?.['use'] === 'param' ? 'param' : 'math';
+    add(`${use}:${name}`, editorT(STAYS[m.code] ?? 'template.draws.filled.unusable', { name }));
+  }
+  return new Map([...out].map(([k, v]) => [k, [...v].join(', ')]));
 }
 
 /**
@@ -141,12 +174,27 @@ export function DrawsPanel({ doc }: { doc: Doc }) {
     if (now === next || (now && next && now.n === next.n && now.values === next.values)) return;
     editor.view.dispatch(state.tr.setMeta(templateShowKey, { draw: next }));
   }, [controller, doc.id, shown, shownIndex]);
+  // ---- 8 test ---- a test of the package that gives a variable its value (ADR 0054 section 2)
+  const tests = useTestStore((s) => s.docs);
+  const fromTest = useMemo(() => {
+    const files = controller.packageData()?.files.map((f) => f.path) ?? [];
+    return files.includes(doc.id)
+      ? testValuesForItem(
+          doc.id,
+          testSources(files, controller.packageText, tests),
+          controller.packageText,
+        )
+      : null;
+  }, [controller, doc.id, tests]);
   if (!view || !draws) return null;
   const { root, variables, questions } = view;
   const several = questions.length > 1;
   const conditional = questions.filter((q) => q.conditional);
   const tries = draws.some((d) => d.attempts > 1 || d.failed);
   const scores = draws.map(scoreText);
+  const filled = draws.map((d) => filledIn(root, d));
+  const fillRows = (id: string): FillKind[] =>
+    (['math', 'param'] as const).filter((k) => filled.some((f) => f.has(`${k}:${id}`)));
 
   const remove = (name: string) => {
     const done = controller.page.editItem(
@@ -240,7 +288,7 @@ export function DrawsPanel({ doc }: { doc: Doc }) {
             </tr>
           </thead>
           <tbody>
-            {variables.map((v) => (
+            {variables.flatMap((v) => [
               <tr key={v.id} data-variable={v.id}>
                 <th scope="row">
                   <span className="qe-draws-name">{`«${v.id}»`}</span>
@@ -248,6 +296,17 @@ export function DrawsPanel({ doc }: { doc: Doc }) {
                   {v.uses === 0 ? (
                     <span className="qe-draws-note">{editorT('template.draws.notInText')}</span>
                   ) : null}
+                  {((t) =>
+                    t ? (
+                      <span className="qe-draws-note" data-draws-from-test={v.id}>
+                        {t.constant === null
+                          ? editorT('template.draws.fromTest', { name: v.id })
+                          : editorT('template.draws.fromTestValue', {
+                              name: v.id,
+                              value: t.constant,
+                            })}
+                      </span>
+                    ) : null)(fromTest?.get(v.id))}
                   {variableInUse(root, v.id) ? null : (
                     <button
                       type="button"
@@ -267,8 +326,21 @@ export function DrawsPanel({ doc }: { doc: Doc }) {
                     {showValue(d.values[v.id]) || editorT('template.draws.empty')}
                   </td>
                 ))}
-              </tr>
-            ))}
+              </tr>,
+              ...fillRows(v.id).map((k) => (
+                <tr key={`${v.id}-${k}`} data-filled={`${k}:${v.id}`} className="qe-draws-filled">
+                  <th scope="row">
+                    <span className="qe-draws-name">
+                      {editorT(`template.draws.filled.${k}`, { name: v.id })}
+                    </span>
+                    <span className="qe-draws-says">{editorT('template.draws.filled.hint')}</span>
+                  </th>
+                  {filled.map((f, i) => (
+                    <td key={i}>{f.get(`${k}:${v.id}`) ?? ''}</td>
+                  ))}
+                </tr>
+              )),
+            ])}
             {questions.map((q, n) => (
               <tr key={`c-${q.response}`} data-correct={q.response}>
                 <th scope="row">

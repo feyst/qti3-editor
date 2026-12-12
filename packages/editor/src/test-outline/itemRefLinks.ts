@@ -31,15 +31,19 @@ const itemRefAt = (doc: TestDocument, at: NodePath): XmlElement | undefined => {
   return el && kindOf(el) === 'itemRef' ? el : undefined;
 };
 
-/** The variable mappings of the item ref at `at`, in document order. */
-export function variableMappings(doc: TestDocument, at: NodePath): VariableMapping[] {
-  const el = itemRefAt(doc, at);
-  return el
+/** The variable mappings of an item ref element (also one in a section file), in document order. */
+export function variableMappingsOf(el: XmlElement | undefined): VariableMapping[] {
+  return el && kindOf(el) === 'itemRef'
     ? childrenNamed(el, 'qti-variable-mapping').map((m) => ({
         source: getAttribute(m, 'source-identifier') ?? '',
         target: getAttribute(m, 'target-identifier') ?? '',
       }))
     : [];
+}
+
+/** The variable mappings of the item ref at `at`, in document order. */
+export function variableMappings(doc: TestDocument, at: NodePath): VariableMapping[] {
+  return variableMappingsOf(itemRefAt(doc, at));
 }
 
 /** The expression of a template default, or null when there is none the editor can read. */
@@ -54,8 +58,12 @@ function readExpr(x: XmlElement | undefined): Expr | null {
 
 /** The template defaults of the item ref at `at`, in document order. */
 export function templateDefaults(doc: TestDocument, at: NodePath): TemplateDefault[] {
-  const el = itemRefAt(doc, at);
-  if (!el) return [];
+  return templateDefaultsOf(itemRefAt(doc, at));
+}
+
+/** The template defaults of an item ref element (also one in a section file), in document order. */
+export function templateDefaultsOf(el: XmlElement | undefined): TemplateDefault[] {
+  if (!el || kindOf(el) !== 'itemRef') return [];
   return childrenNamed(el, 'qti-template-default').map((t) => {
     const x = t.children.find(isElement);
     return { identifier: getAttribute(t, 'template-identifier') ?? '', expr: readExpr(x) };

@@ -154,6 +154,8 @@ export {
   setTemplateDefaults,
   setVariableMappings,
   templateDefaults,
+  templateDefaultsOf,
   variableMappings,
+  variableMappingsOf,
 } from './itemRefLinks';
 export type { TemplateDefault, VariableMapping } from './itemRefLinks';

@@ -71,6 +71,8 @@ export const VIEW_TEXTS = {
   'editor.template.show.hidden': 'not in this draw: {{list}}',
   'editor.template.show.notInDraw': 'Not in draw {{n}}',
   'editor.page.object.formula': 'Formula: {{text}}',
+  'editor.page.object.formulaFilled': '{{names}}: the student sees the drawn value',
+  'editor.page.formula.templateVar': '«{{name}}» is filled in with the drawn value',
   'editor.page.object.picture': 'Picture: {{text}}',
   'editor.page.object.pictureNotDescribed': 'Picture, not described yet',
   'editor.page.object.pictureDecorative': 'Picture, decorative',

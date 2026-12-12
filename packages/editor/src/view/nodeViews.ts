@@ -36,6 +36,8 @@ export interface NodeViewEnv {
   announce?: (text: string) => void;
   /** Shift+F10 on a control inside an object. */
   openMenu?: (pos: number, anchor: HTMLElement) => void;
+  /** Template variables filled in into formulas (`math-variable`, ADR 0054 section 1). */
+  mathVariables?: () => ReadonlySet<string>;
 }
 
 const MATHML_NS = 'http://www.w3.org/1998/Math/MathML';
@@ -414,6 +416,25 @@ function containerView(
   };
 }
 
+/**
+ * Marks the `mi`/`ci` that the drawn value of a template variable replaces (info§2.3.3): a dotted
+ * line, with the variable in the tooltip (ADR 0054 section 1). Returns the names it marked.
+ */
+function markTemplateVariables(t: Translate, wrap: Element, names: ReadonlySet<string>): string[] {
+  const marked = new Set<string>();
+  if (names.size === 0) return [];
+  for (const el of wrap.querySelectorAll('mi, ci')) {
+    if (el.namespaceURI !== MATHML_NS || el.children.length > 0) continue;
+    const name = el.textContent.trim();
+    if (!names.has(name)) continue;
+    el.classList.add('qe-template-var');
+    el.setAttribute('data-template-var', name);
+    el.setAttribute('title', t('editor.page.formula.templateVar', { name }));
+    marked.add(name);
+  }
+  return [...marked];
+}
+
 /** Builds MathML DOM from the XML tree of a formula. */
 function mathToDom(el: XmlElement): Element {
   const out = document.createElementNS(el.ns ?? MATHML_NS, el.name);
@@ -583,6 +604,15 @@ export function createNodeViews(env: NodeViewEnv): Record<string, NodeViewConstr
       if (el) wrap.append(mathToDom(el));
       dom.dataset['display'] = el?.attributes['display'] === 'block' ? 'block' : 'inline';
       dom.replaceChildren(wrap);
+      // ---- template ---- the letters the drawn value fills in; the label says so too.
+      const filled = markTemplateVariables(env.t, wrap, env.mathVariables?.() ?? new Set());
+      const said = env.t('editor.page.object.formulaFilled', {
+        names: filled.map((n) => `«${n}»`).join(', '),
+      });
+      if (filled.length > 0) {
+        dom.setAttribute('aria-label', `${formulaLabel(env.t, node)}. ${said}`);
+        dom.title = said;
+      } else dom.removeAttribute('title');
     }),
     // An SSML element from another tool: its words as a dotted word (info§2.13.2, ADR 0043). Any
     // other foreign inline element keeps the plain atom.

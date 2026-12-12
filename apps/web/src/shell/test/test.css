@@ -98,6 +98,10 @@
   font-size: var(--qe-fs-s);
   color: var(--qe-text-muted);
 }
+.qe-to-links {
+  flex: 0 0 auto;
+  color: var(--qe-text-muted);
+}
 .qe-to-id {
   font-family: var(--qe-font-mono);
   font-size: var(--qe-fs-s);

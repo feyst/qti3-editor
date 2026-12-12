@@ -19,6 +19,7 @@ import { createFocusGuard, focusSelection } from './focusGuard';
 import { canRunCommand, runCommand, type CommandEnv } from './commands';
 import { initialDoc, pageProblemsFor, writeItem } from './itemBridge';
 import { menuEntries } from './interactions/menus';
+import { mathVariableNames } from '../scoring/templateUse';
 import { createSpeechMarginPlugin } from '../a11y/speechMargin'; // ---- a11y speech ----
 import { kindPlugins } from './interactions/registry';
 import { createNodeViews, nodeLabel } from './nodeViews';
@@ -94,6 +95,8 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
     nodeViews: createNodeViews({
       t,
       item: (): ItemDocument => write(view.state.doc),
+      // The declarations are in the item the page was opened with; Variables changes it.
+      mathVariables: () => mathVariableNames(item.root),
       announce: (text) => {
         callbacks.announce(text);
       },

@@ -41,3 +41,18 @@ export function templateUses(root: XmlElement, name: string): TemplateUses {
   for (const c of elementsOf(root)) if (c.name === 'qti-modal-feedback') walk(c);
   return out;
 }
+
+/**
+ * The template variables whose value is filled in into formulas: `math-variable="true"` on their
+ * declaration (info§5.151.5). The page marks their `mi`/`ci` (ADR 0054 section 1).
+ */
+export function mathVariableNames(root: XmlElement): ReadonlySet<string> {
+  const names = new Set<string>();
+  for (const d of elementsOf(root)) {
+    if (d.name !== 'qti-template-declaration') continue;
+    const id = d.attributes['identifier'];
+    const on = d.attributes['math-variable'];
+    if (id !== undefined && (on === 'true' || on === '1')) names.add(id);
+  }
+  return names;
+}

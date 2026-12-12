@@ -1,4 +1,5 @@
 import { testOutline } from '@qti3-editor/editor';
+import { isElement, type XmlElement } from '@qti3-editor/qti-model';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { focusSoon } from '../focus';
 import type { Doc } from '../store';
@@ -7,6 +8,7 @@ import {
   decisionOf,
   decisionText,
   kindText,
+  linksSummaryOf,
   ruleSentence,
   selectionText,
   settingLines,
@@ -71,6 +73,18 @@ export function focusRow(key: string, afterDialog = false): void {
  */
 export function TestView({ doc }: { doc: Doc }) {
   const test = useTest(doc);
+  /** The item ref of an Outline row: in the test, or in its section file (`key` is `ref:sub`). */
+  const itemRefOfRow = (row: testOutline.OutlineRow): XmlElement | undefined => {
+    if (row.inFile === null)
+      return test.state ? testOutline.elementAt(test.state.doc, row.path) : undefined;
+    let at: XmlElement | undefined = test.sectionFile(row.inFile);
+    const sub = row.key.slice(row.key.indexOf(':') + 1);
+    for (const i of sub ? sub.split('.').map(Number) : []) {
+      const next = at?.children[i];
+      at = next && isElement(next) ? next : undefined;
+    }
+    return at;
+  };
   const { state, apply, select, patch, controller } = test;
   const [adding, setAdding] = useState(false);
   const [addingFile, setAddingFile] = useState(false);
@@ -627,6 +641,13 @@ export function TestView({ doc }: { doc: Doc }) {
                   );
                 }
                 const lines = state.showSettings ? settingLines(row) : [];
+                // ⇄: the item has links to the test (ADR 0054 section 2).
+                const links =
+                  row.kind === 'itemRef'
+                    ? Object.values(linksSummaryOf(itemRefOfRow(row)))
+                        .filter(Boolean)
+                        .join('; ')
+                    : '';
                 const label = [
                   tt('rowLabel', { kind: kindText(row.kind), title: row.title }),
                   row.kind === 'itemRef' ? row.identifier : '',
@@ -638,6 +659,7 @@ export function TestView({ doc }: { doc: Doc }) {
                       })
                     : '',
                   time ? tt('rowTime', { value: time }) : '',
+                  links ? tt('rowLinks', { links }) : '',
                   row.points !== null ? tt('rowPoints', { points: row.points }) : '',
                   row.inFile ? tt('inFileRow', { file: row.inFile }) : '',
                   ...lines,
@@ -685,6 +707,16 @@ export function TestView({ doc }: { doc: Doc }) {
                         <span className="qe-to-title">{row.title}</span>
                         {row.kind === 'itemRef' ? (
                           <code className="qe-to-id">{row.identifier}</code>
+                        ) : null}
+                        {links ? (
+                          <span
+                            className="qe-to-links"
+                            aria-hidden="true"
+                            title={tt('rowLinks', { links })}
+                            data-row-links
+                          >
+                            {'⇄'}
+                          </span>
                         ) : null}
                       </div>
                       {lines.length ? (

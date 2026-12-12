@@ -644,6 +644,13 @@ input[data-invalid='true'] {
   outline: 2px solid var(--qe-page-accent);
 }
 
+/* A letter of a formula that the drawn value of a template variable fills in (ADR 0054 §1). */
+.qe-math .qe-template-var {
+  /* MathML Core draws borders on token elements; text-decoration is not drawn everywhere. */
+  border-bottom: 1px dotted currentColor;
+  text-decoration: underline dotted;
+}
+
 .qe-image[data-needs-description='true'] {
   outline: 2px dashed var(--qe-error);
 }

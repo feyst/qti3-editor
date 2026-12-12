@@ -132,5 +132,5 @@ export {
 export type { MappingAttr, MappingKind, MappingTotals, ValuesHolder } from './responseDecl';
 
 // --- where a template value is filled in (ADR 0054 section 1) ---
-export { templateUses } from './templateUse';
+export { mathVariableNames, templateUses } from './templateUse';
 export type { TemplateUses } from './templateUse';
