@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parseItem, QTI_ASI_NAMESPACE, rp } from '../src';
+import { parseItem, QTI_ASI_NAMESPACE, rp, type ModelMessage } from '../src';
 import { repoRoot } from './helpers/examples';
 
 const NS = QTI_ASI_NAMESPACE;
@@ -331,5 +331,27 @@ describe('item session: correctResponses (info§2.5, info§7.10 qti-correct)', (
     );
     expect(s.correctResponses['R1']).toEqual(id('A'));
     expect(s.correctResponses['R2']).toEqual(rp.container('multiple', 'identifier', ['X', 'Y']));
+  });
+
+  // Doorloop samenhang 2026-12-12: a key that does not fit its base type ("a+b" in an integer
+  // answer, still being typed) made the whole response undeclared: score 0 and "no solution" in
+  // the preview, while a player used the key from template processing. The bad value is reported;
+  // the variable stays, without that value.
+  it('[info§6.50.5 | info§5.130] a declared key that does not fit its type is reported, the response stays', () => {
+    const xml = `<qti-assessment-item xmlns="${NS}" identifier="i" title="t" adaptive="false" time-dependent="false">
+    <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="integer"><qti-correct-response><qti-value>a+b</qti-value></qti-correct-response></qti-response-declaration>
+    <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+    <qti-template-declaration identifier="A" cardinality="single" base-type="integer"><qti-default-value><qti-value>3</qti-value></qti-default-value></qti-template-declaration>
+    <qti-template-processing><qti-set-correct-response identifier="RESPONSE"><qti-sum><qti-variable identifier="A"/><qti-base-value base-type="integer">4</qti-base-value></qti-sum></qti-set-correct-response></qti-template-processing>
+    <qti-item-body><p>x</p></qti-item-body>
+    <qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier="RESPONSE"/><qti-correct identifier="RESPONSE"/></qti-match><qti-set-outcome-value identifier="SCORE"><qti-base-value base-type="float">1</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>
+    </qti-assessment-item>`;
+    const messages: ModelMessage[] = [];
+    const decls = rp.readDeclarations(parseItem(xml).root, messages);
+    expect(decls.get('RESPONSE')?.correctResponse).toBeNull();
+    expect(messages.map((m) => m.code)).toEqual(['rp.declaration-invalid-value']);
+    const s = session(xml);
+    expect(s.correctResponses['RESPONSE']).toEqual(int(7));
+    expect(s.submit({ RESPONSE: int(7) }).outcomes['SCORE']).toEqual(flt(1));
   });
 });

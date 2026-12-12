@@ -62,3 +62,32 @@ describe('a feedback block always gets its outcome and its rule (ADR 0029 sectio
     expect(xml).toMatch(/<qti-outcome-declaration[^>]*identifier="FEEDBACK"/);
   });
 });
+
+// Own rules ("Edit rules myself") make only the scoring the author's; the feedback rules stay the
+// editor's (ADR 0042 beslispunt 2). Doorloop samenhang 2026-12-12: feedback added after the switch
+// got no rule and was never shown.
+describe('feedback added to an item with own rules still gets its rule (ADR 0042, 0029 section 2b)', () => {
+  const OWN =
+    '<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier="RESPONSE"/><qti-correct identifier="RESPONSE"/></qti-match><qti-set-outcome-value identifier="SCORE"><qti-base-value base-type="float">3</qti-base-value></qti-set-outcome-value></qti-response-if><qti-response-else><qti-set-outcome-value identifier="SCORE"><qti-base-value base-type="float">-1</qti-base-value></qti-set-outcome-value></qti-response-else></qti-response-condition></qti-response-processing>';
+  const ownItem = (feedback: string) =>
+    parseItem(itemXml(feedback).replace(/<qti-response-processing [^>]*\/>/, OWN));
+
+  it('RESPONSE_RIGHT and RESPONSE_WRONG are set by the right answer; the own rules stay', async () => {
+    const item = ownItem(block('RESPONSE_RIGHT') + block('RESPONSE_WRONG'));
+    const written = writeItem(item, initialDoc(item));
+    const xml = serializeItem(written);
+    expect(xml).toContain('<qti-base-value base-type="float">-1</qti-base-value>');
+    expect(JSON.stringify(shown(written.root, 'A'))).toContain('RESPONSE_RIGHT');
+    expect(JSON.stringify(shown(written.root, 'A'))).not.toContain('RESPONSE_WRONG');
+    expect(JSON.stringify(shown(written.root, 'B'))).toContain('RESPONSE_WRONG');
+    expect(JSON.stringify(shown(written.root, null))).toContain('RESPONSE_WRONG');
+    const result = await validateXsd({ item: xml });
+    expect(result['item']?.valid, result['item']?.errors.join('\n')).toBe(true);
+  });
+
+  it('writing again changes nothing', () => {
+    const item = ownItem(block('RESPONSE_RIGHT'));
+    const once = writeItem(item, initialDoc(item));
+    expect(serializeItem(writeItem(once, initialDoc(once)))).toBe(serializeItem(once));
+  });
+});

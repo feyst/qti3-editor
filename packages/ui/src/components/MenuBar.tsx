@@ -4,6 +4,7 @@ import {
   useEffect,
   useImperativeHandle,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -65,9 +66,12 @@ export interface MenuBarProps {
   plannedLabel: string;
   /** Show the Alt-mnemonic underline (Windows, Linux). */
   mnemonics?: boolean;
+  /** Name of the one button the bar folds into; without it every menu has its own button. */
+  collapsedLabel?: string;
   ref?: Ref<MenuBarHandle>;
 }
 
+const COLLAPSED = 'collapsed-menu';
 type ItemEl = HTMLElement;
 const ITEM_SELECTOR = ':scope > li > [role^="menuitem"]';
 
@@ -80,11 +84,40 @@ function enabledItems(list: HTMLElement): ItemEl[] {
  * Menu bar with real submenus (schil.md section 4, richtlijn.md section 9).
  * Roving tabindex: one tab stop. Disabled items stay visible and are skipped by arrows.
  */
-export function MenuBar({ menus, label, plannedLabel, mnemonics = true, ref }: MenuBarProps) {
+export function MenuBar({
+  menus: allMenus,
+  label,
+  plannedLabel,
+  mnemonics = true,
+  collapsedLabel,
+  ref,
+}: MenuBarProps) {
+  // Collapsed (a very narrow window, WCAG 1.4.10): one button whose menu holds the same menus as
+  // submenus, so the items and the arrow keys stay the same and the bar is one tab stop.
+  const menus = useMemo<readonly MenuDef[]>(
+    () =>
+      collapsedLabel === undefined
+        ? allMenus
+        : [
+            {
+              id: COLLAPSED,
+              label: collapsedLabel,
+              items: allMenus.map((m): MenuNode => ({
+                kind: 'submenu',
+                id: m.id,
+                label: m.label,
+                items: m.items,
+              })),
+            },
+          ],
+    [allMenus, collapsedLabel],
+  );
   const rootRef = useRef<HTMLDivElement>(null);
   const returnRef = useRef<HTMLElement | null>(null);
   const pendingCounter = useRef(0);
-  const [activeId, setActiveId] = useState<string>(menus[0]?.id ?? '');
+  const [activeRaw, setActiveId] = useState<string>(menus[0]?.id ?? '');
+  // The window changed between wide and narrow: the bar starts again from its first button.
+  const activeId = menus.some((m) => m.id === activeRaw) ? activeRaw : (menus[0]?.id ?? '');
   const [openId, setOpenId] = useState<string | null>(null);
   const [subPath, setSubPath] = useState<readonly string[]>([]);
   const [showMnemonics, setShowMnemonics] = useState(false);
@@ -142,11 +175,11 @@ export function MenuBar({ menus, label, plannedLabel, mnemonics = true, ref }: M
       openMenu(id) {
         rememberReturn();
         setShowMnemonics(true);
-        openMenu(id);
+        openMenu(collapsedLabel === undefined ? id : COLLAPSED);
       },
       isFocusWithin: () => rootRef.current?.contains(document.activeElement) ?? false,
     }),
-    [activeId, openMenu, rememberReturn, titleEl],
+    [activeId, collapsedLabel, openMenu, rememberReturn, titleEl],
   );
 
   // Apply pending focus after the menu lists rendered.

@@ -5,11 +5,13 @@ export interface Layout {
   narrow: boolean;
   /** One column with a More menu in the toolbar (effective width below 700 px). */
   compact: boolean;
+  /** The menu bar folds into one Menu button (effective width below 400 px, WCAG 1.4.10). */
+  tiny: boolean;
 }
 
 const compute = (scale: number): Layout => {
   const effective = window.innerWidth / scale;
-  return { narrow: effective < 1100, compact: effective < 700 };
+  return { narrow: effective < 1100, compact: effective < 700, tiny: effective < 400 };
 };
 
 /**
@@ -22,7 +24,11 @@ export function useLayout(scale: number): Layout {
     const update = () => {
       setLayout((prev) => {
         const next = compute(scale);
-        return prev.narrow === next.narrow && prev.compact === next.compact ? prev : next;
+        return prev.narrow === next.narrow &&
+          prev.compact === next.compact &&
+          prev.tiny === next.tiny
+          ? prev
+          : next;
       });
     };
     update();

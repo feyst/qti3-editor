@@ -1416,8 +1416,17 @@ export function feedbackNeedsRules(children: readonly XmlNode[], ids: readonly s
   );
 }
 
-/** The test that makes `R` right: the test of its scoring rule (ADR 0029 section 2b). */
-function rightTest(id: string, known: Recognised): XmlElement | null {
+/**
+ * The test that makes `R` right: the test of its scoring rule (ADR 0029 section 2b). With own
+ * rules the scoring is the author's, so the answer is right when it matches its key, as in
+ * `match_correct`; without a key there is no right answer.
+ */
+function rightTest(children: readonly XmlNode[], id: string, known: Recognised): XmlElement | null {
+  if (known.form === 'custom') {
+    const decl = responseDecl(children, id);
+    const key = decl?.children.some((c) => isEl(c, 'qti-correct-response')) === true;
+    return key ? q('qti-match', {}, [variable(id), q('qti-correct', { identifier: id })]) : null;
+  }
   const found = known.rules.find((r) => r.id === id);
   if (!found) return null;
   if (found.kind === 'mapping' || found.kind === 'area') return null;
@@ -1431,7 +1440,8 @@ function rightTest(id: string, known: Recognised): XmlElement | null {
  * editor never leaves a feedback element without a way to be shown: the outcome (`multiple`
  * `identifier`, no default, SHOW-01) and, for the marks of ADR 0029 section 2b, one rule per mark
  * after the scoring. Rules the author wrote (any rule that already mentions the mark) are never
- * changed. Works on `children` in place; the response processing must be the standard form.
+ * changed. Works on `children` in place; the response processing must be the standard form or
+ * own rules.
  */
 export function syncFeedbackRules(children: XmlNode[], ids: readonly string[]): void {
   const perAnswer = answerFeedbackOutcomes(children, ids);
@@ -1447,7 +1457,8 @@ export function syncFeedbackRules(children: XmlNode[], ids: readonly string[]): 
     );
   }
   const known = recognise(children, ids);
-  if (known.form !== 'standard') return;
+  // Own rules: only the scoring is the author's, the feedback rules stay the editor's (ADR 0042).
+  if (known.form !== 'standard' && known.form !== 'custom') return;
   const marks = feedbackMarks(children, ids);
   const rpEl = children.find((c): c is XmlElement => isEl(c, 'qti-response-processing'));
   if (!rpEl) return;
@@ -1455,7 +1466,7 @@ export function syncFeedbackRules(children: XmlNode[], ids: readonly string[]): 
   const added: XmlElement[] = [];
   for (const m of marks) {
     if (body.includes(`"${m.mark}"`)) continue;
-    const test = rightTest(m.response, known);
+    const test = rightTest(children, m.response, known);
     if (!test) continue;
     const empty = q('qti-is-null', {}, [variable(m.response)]);
     const hasEmpty = marks.some((x) => x.response === m.response && x.kind === 'EMPTY');

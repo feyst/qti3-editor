@@ -1,4 +1,5 @@
 import { ProblemCounter, StatusBar, StatusSegment, ToolMenuButton } from '@qti3-editor/ui';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SimulateButton } from './a11y/SimulateButton';
 import { LANGUAGES } from './PropertiesPanel';
@@ -7,6 +8,7 @@ import { editorT } from './editorTexts';
 import { formatTime } from './controller';
 import { computeProblems, countBySeverity } from './problems';
 import { activeDoc, type View } from './store';
+import { useLayout } from './useNarrow';
 
 const VIEWS = ['page', 'structure', 'xml', 'scoring', 'preview'] as const satisfies readonly View[];
 const LANG_KEY = {
@@ -24,6 +26,12 @@ export function StatusBarView() {
   const doc = useShellState((s) => activeDoc(s));
   const pkg = useShellState((s) => s.pkg);
   const docs = useShellState((s) => s.docs);
+  const scale = useShellState((s) => s.interfaceScale);
+  // Below 700 px the status bar keeps the problems and the save message; the rest opens from one button.
+  const { compact } = useLayout(scale);
+  const [open, setOpen] = useState(false);
+  const moreId = useId();
+  const folded = compact && !open;
 
   const problems = doc ? computeProblems(doc) : [];
   const { errors, warnings } = countBySeverity(problems);
@@ -91,7 +99,6 @@ export function StatusBarView() {
 
   return (
     <StatusBar label={t('status.region')}>
-      <StatusSegment>{position}</StatusSegment>
       {doc ? (
         <StatusSegment>
           {errors > 0 ? (
@@ -142,46 +149,65 @@ export function StatusBarView() {
           </button>
         ) : null}
       </StatusSegment>
-      {doc ? (
+      {compact ? (
         <StatusSegment>
-          <SimulateButton doc={doc} />
+          <button
+            type="button"
+            className="qe-linkbtn"
+            aria-expanded={open}
+            aria-controls={moreId}
+            data-status-more
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            {t('status.more')}
+          </button>
         </StatusSegment>
       ) : null}
-      {doc && lang ? <StatusSegment>{langKey ? t(langKey) : lang}</StatusSegment> : null}
-      <StatusSegment>
-        <div role="group" aria-label={t('status.views')} className="qe-segment">
-          {VIEWS.map((view) => (
-            <button
-              key={view}
-              type="button"
-              // ---- 8 test, 9 shared: an outline or the package sheet only ----
-              disabled={
-                !doc || doc.view === 'test' || doc.view === 'shared' || doc.view === 'package'
-              } // ---- 10 package ----
-              aria-pressed={doc?.view === view}
-              onClick={() => {
-                controller.setView(view);
-              }}
-            >
-              {t(`status.view.${view}`)}
-            </button>
-          ))}
-        </div>
-      </StatusSegment>
-      <StatusSegment>
-        <ToolMenuButton
-          label={t('status.pageZoom', { percent: Math.round(pageZoom * 100) })}
-          text={t('status.pageZoom', { percent: Math.round(pageZoom * 100) })}
-          controlId="status.pageZoom"
-          items={[0.75, 1, 1.25, 1.5, 2].map((z) => ({
-            id: String(z),
-            label: `${String(z * 100)}%`,
-            onAction: () => {
-              store.getState().set({ pageZoom: z });
-            },
-          }))}
-        />
-      </StatusSegment>
+      <div id={moreId} className="qe-status-more" hidden={folded}>
+        <StatusSegment>{position}</StatusSegment>
+        {doc ? (
+          <StatusSegment>
+            <SimulateButton doc={doc} />
+          </StatusSegment>
+        ) : null}
+        {doc && lang ? <StatusSegment>{langKey ? t(langKey) : lang}</StatusSegment> : null}
+        <StatusSegment>
+          <div role="group" aria-label={t('status.views')} className="qe-segment">
+            {VIEWS.map((view) => (
+              <button
+                key={view}
+                type="button"
+                // ---- 8 test, 9 shared: an outline or the package sheet only ----
+                disabled={
+                  !doc || doc.view === 'test' || doc.view === 'shared' || doc.view === 'package'
+                } // ---- 10 package ----
+                aria-pressed={doc?.view === view}
+                onClick={() => {
+                  controller.setView(view);
+                }}
+              >
+                {t(`status.view.${view}`)}
+              </button>
+            ))}
+          </div>
+        </StatusSegment>
+        <StatusSegment>
+          <ToolMenuButton
+            label={t('status.pageZoom', { percent: Math.round(pageZoom * 100) })}
+            text={t('status.pageZoom', { percent: Math.round(pageZoom * 100) })}
+            controlId="status.pageZoom"
+            items={[0.75, 1, 1.25, 1.5, 2].map((z) => ({
+              id: String(z),
+              label: `${String(z * 100)}%`,
+              onAction: () => {
+                store.getState().set({ pageZoom: z });
+              },
+            }))}
+          />
+        </StatusSegment>
+      </div>
     </StatusBar>
   );
 }

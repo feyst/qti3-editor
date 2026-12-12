@@ -204,7 +204,8 @@ const DECLARATIONS: ReadonlyArray<readonly [string, VariableKind]> = [
 
 /**
  * Reads the declarations that are children of `root` (an item, a test, ...). Declarations that
- * cannot be interpreted are skipped and reported.
+ * cannot be interpreted are skipped and reported; a value of a declaration that does not fit its
+ * type is reported and read as no value.
  */
 export function readDeclarations(
   root: XmlElement,
@@ -225,24 +226,36 @@ export function readDeclarations(
         continue;
       }
       const baseType = isBaseType(bt) ? bt : undefined;
-      try {
-        out.set(identifier, {
-          identifier,
-          kind,
-          cardinality,
-          baseType,
-          defaultValue: readValueList(q(el, 'qti-default-value')[0], cardinality, baseType),
-          correctResponse: readValueList(q(el, 'qti-correct-response')[0], cardinality, baseType),
-          mapping: readMapping(q(el, 'qti-mapping')[0]),
-          areaMapping: readAreaMapping(q(el, 'qti-area-mapping')[0]),
-          lookup: readLookup(el),
-        });
-      } catch (e) {
-        messages.push({
-          code: 'rp.declaration-invalid-value',
-          params: { identifier, detail: e instanceof Error ? e.message : String(e) },
-        });
-      }
+      // A value that does not fit the type is reported and left out; the variable stays, so a
+      // key that template processing sets, or a response the candidate gives, still counts.
+      const tryRead = <T>(read: () => T, otherwise: T): T => {
+        try {
+          return read();
+        } catch (e) {
+          messages.push({
+            code: 'rp.declaration-invalid-value',
+            params: { identifier, detail: e instanceof Error ? e.message : String(e) },
+          });
+          return otherwise;
+        }
+      };
+      out.set(identifier, {
+        identifier,
+        kind,
+        cardinality,
+        baseType,
+        defaultValue: tryRead(
+          () => readValueList(q(el, 'qti-default-value')[0], cardinality, baseType),
+          null,
+        ),
+        correctResponse: tryRead(
+          () => readValueList(q(el, 'qti-correct-response')[0], cardinality, baseType),
+          null,
+        ),
+        mapping: tryRead(() => readMapping(q(el, 'qti-mapping')[0]), undefined),
+        areaMapping: tryRead(() => readAreaMapping(q(el, 'qti-area-mapping')[0]), undefined),
+        lookup: tryRead(() => readLookup(el), undefined),
+      });
     }
   }
   return out;

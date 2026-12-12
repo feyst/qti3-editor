@@ -1829,13 +1829,26 @@ export type ControlId = keyof typeof CONTROLS;
 export const qtiName = (id: ControlId): string =>
   (CONTROLS[id].xsdPath.split('/').pop() ?? '').replace(/^@/, '');
 
-/** The visible name of a control; page controls use the `editor` namespace. */
+/**
+ * The visible name of a control. Page controls use the `editor` namespace; a key the shell
+ * namespace does not know (template, scoring, test, feedback texts) is looked up there too.
+ */
 export function controlLabel(info: ControlInfo, t: (key: I18nKey) => string): string {
-  return info.labelKey.startsWith('page.') ||
+  if (
+    info.labelKey.startsWith('page.') ||
     info.labelKey.startsWith('pkgLabel.') || // ---- 10 label ----
     info.labelKey.startsWith('packageList.') || // ---- 10 package ----
     info.labelKey.startsWith('editor.') ||
     info.labelKey.startsWith('a11y.')
-    ? editorT(info.labelKey)
-    : t(info.labelKey as I18nKey);
+  )
+    return withoutPlaceholders(editorT(info.labelKey));
+  const label = t(info.labelKey as I18nKey);
+  return withoutPlaceholders(label === info.labelKey ? editorT(info.labelKey) : label);
 }
+
+/**
+ * A label shared with a field that fills in a value ("From ({{unit}})", "Set the maximum to
+ * {{score}}") is shown without that value: the search has no value to give it.
+ */
+const withoutPlaceholders = (label: string): string =>
+  label.replaceAll(/\s*[(“"]?\{\{[^}]*\}\}[)”"]?/g, '').trim();

@@ -142,6 +142,23 @@ describe('section files', () => {
     });
     expect(run.items.map((i) => i.identifier)).toContain('q5');
   });
+
+  // Doorloop samenhang 2026-12-12: an item in a section file did not count in the Test score sheet
+  // (its list and its maximum). The weights of the file are read, not written (info§7.5).
+  it('the items of a section file are in the weights, read-only, with the ref as their path', () => {
+    const doc = T.addSectionRef(open(), at(open(), 'B'), '../sections/extra.xml', '').doc;
+    const own = T.itemWeights(doc);
+    expect(own.map((w) => w.identifier)).toEqual(['q1', 'q2', 'q3']);
+    const all = T.itemWeights(doc, sectionFile);
+    expect(all.map((w) => [w.identifier, w.href, w.inFile])).toEqual([
+      ['q1', '../items/q1.xml', null],
+      ['q2', '../items/q2.xml', null],
+      ['q3', '../items/q3.xml', null],
+      ['q1', '../items/q4.xml', '../sections/extra.xml'],
+      ['q5', '../items/q5.xml', '../sections/extra.xml'],
+    ]);
+    expect(all[3]?.path).toEqual(at(doc, 'extra'));
+  });
 });
 
 describe('adaptive selection', () => {

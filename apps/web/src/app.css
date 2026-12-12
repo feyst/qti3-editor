@@ -2122,3 +2122,11 @@ span.qe-flagged.qe-flag-error {
   font-size: 0.9em;
   color: var(--qe-text-muted);
 }
+
+/* The status bar folds below 700 px: what is not shown is hidden, so it is not in the tab order. */
+.qe-status-more {
+  display: contents;
+}
+.qe-status-more[hidden] {
+  display: none;
+}

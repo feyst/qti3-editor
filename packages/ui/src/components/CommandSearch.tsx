@@ -25,6 +25,8 @@ export interface CommandSearchProps {
   kindLabel: (kind: SearchHit['kind']) => string;
   /** Live-region text for the result count, e.g. "3 results". */
   resultCount: (n: number) => string;
+  /** View › Show QTI names: only then a hit shows its QTI name (a query still finds it by it). */
+  showQtiNames?: boolean;
   ref?: Ref<CommandSearchHandle>;
 }
 
@@ -41,6 +43,7 @@ export function CommandSearch({
   plannedLabel,
   kindLabel,
   resultCount,
+  showQtiNames = false,
   ref,
 }: CommandSearchProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -167,8 +170,10 @@ export function CommandSearch({
             <span className="qe-search-opt-detail">
               {kindLabel(hit.kind)}
               {hit.detail ? ` · ${hit.detail}` : ''}
-              {hit.qtiNames?.[0] ? ` · ` : ''}
-              {hit.qtiNames?.[0] ? <code className="qe-qtiname">{hit.qtiNames[0]}</code> : null}
+              {showQtiNames && hit.qtiNames?.[0] ? ` · ` : ''}
+              {showQtiNames && hit.qtiNames?.[0] ? (
+                <code className="qe-qtiname">{hit.qtiNames[0]}</code>
+              ) : null}
             </span>
             {hit.shortcut ? <span className="qe-menuitem-shortcut">{hit.shortcut}</span> : null}
           </li>

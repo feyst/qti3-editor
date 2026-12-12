@@ -28,6 +28,7 @@
     "gotIt": "Got it"
   },
   "menu": {
+    "collapsed": "Menu",
     "focusMenubar": "Menu bar",
     "file": {
       "title": "File",
@@ -429,6 +430,7 @@
     "titleMissingPlace": "Item, title"
   },
   "status": {
+    "more": "Status",
     "region": "Status bar",
     "position": "Item {{n}} of {{total}}",
     "noDocument": "No document",

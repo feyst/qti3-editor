@@ -29,6 +29,8 @@ const item = (body: string): string => `<?xml version="1.0" encoding="UTF-8"?>
 const BODIES: Record<string, string> = {
   'qti-text-entry-interaction':
     '<p>Answer <qti-text-entry-interaction response-identifier="RESPONSE"/></p>',
+  'qti-extended-text-interaction':
+    '<qti-extended-text-interaction response-identifier="RESPONSE"/>',
   'qti-inline-choice-interaction':
     '<p>Pick <qti-inline-choice-interaction response-identifier="RESPONSE"><qti-inline-choice identifier="A">a</qti-inline-choice></qti-inline-choice-interaction></p>',
   'qti-choice-interaction':
@@ -203,6 +205,52 @@ describe('choice: the classes of the vocabulary', () => {
   });
   it('[vocab:qti-writing-orientation-vertical-rl] choice: ticks into the class of the interaction and takes it away again', () => {
     tick(r, 'qti-choice-interaction', 'ixclass.writing', 'qti-writing-orientation-vertical-rl');
+  });
+});
+
+describe('answer box: the classes of the vocabulary', () => {
+  let r: Rig;
+  beforeAll(() => {
+    r = rig('qti-text-entry-interaction');
+  });
+  afterAll(() => {
+    cleanup();
+    r.editor.destroy();
+    r.mount.remove();
+  });
+  it('[vocab:qti-writing-orientation-vertical-lr] answer box: ticks into the class of the interaction and takes it away again', () => {
+    tick(r, 'qti-text-entry-interaction', 'ixclass.writing', 'qti-writing-orientation-vertical-lr');
+  });
+  it('[vocab:qti-writing-orientation-vertical-rl] answer box: ticks into the class of the interaction and takes it away again', () => {
+    tick(r, 'qti-text-entry-interaction', 'ixclass.writing', 'qti-writing-orientation-vertical-rl');
+  });
+});
+
+describe('long answer: the classes of the vocabulary', () => {
+  let r: Rig;
+  beforeAll(() => {
+    r = rig('qti-extended-text-interaction');
+  });
+  afterAll(() => {
+    cleanup();
+    r.editor.destroy();
+    r.mount.remove();
+  });
+  it('[vocab:qti-writing-orientation-vertical-lr] long answer: ticks into the class of the interaction and takes it away again', () => {
+    tick(
+      r,
+      'qti-extended-text-interaction',
+      'ixclass.writing',
+      'qti-writing-orientation-vertical-lr',
+    );
+  });
+  it('[vocab:qti-writing-orientation-vertical-rl] long answer: ticks into the class of the interaction and takes it away again', () => {
+    tick(
+      r,
+      'qti-extended-text-interaction',
+      'ixclass.writing',
+      'qti-writing-orientation-vertical-rl',
+    );
   });
 });
 

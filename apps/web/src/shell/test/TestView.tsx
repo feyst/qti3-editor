@@ -107,13 +107,19 @@ export function TestView({ doc }: { doc: Doc }) {
     [state?.doc, state?.show, collapsed],
   );
   const testDoc = state?.doc;
+  // The items of section files count too (their rows are read-only, info§7.5).
   const itemsInTest = useMemo(
     () =>
       testDoc
         ? testOutline
-            .outlineRows(testDoc, { show: 'all', collapsed: new Set() })
+            .outlineRows(testDoc, {
+              show: 'all',
+              collapsed: new Set(),
+              sectionFile: test.sectionFile,
+            })
             .filter((r) => r.kind === 'itemRef').length
         : 0,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [testDoc],
   );
 

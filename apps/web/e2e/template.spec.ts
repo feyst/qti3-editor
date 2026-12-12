@@ -181,7 +181,7 @@ test.describe('template items: Draws (ADR 0045)', () => {
     await expect(lock).toBeFocused();
     await press(page, 'Space');
     await expect(lock).toHaveAttribute('aria-pressed', 'true');
-    await press(page, 'F9');
+    await press(page, 'Shift+F9');
     await expect
       .poll(async () => (await rowOf(page, 'a')).join() + (await rowOf(page, 'b')).join())
       .not.toBe(first.a.join() + first.b.join());
@@ -194,7 +194,7 @@ test.describe('template items: Draws (ADR 0045)', () => {
     );
     // F9 also works from the text.
     await sheet(page).focus();
-    await press(page, 'F9');
+    await press(page, 'Shift+F9');
     await expect.poll(async () => (await rowOf(page, 'a'))[0]).toBe(first.a[0]);
   });
 

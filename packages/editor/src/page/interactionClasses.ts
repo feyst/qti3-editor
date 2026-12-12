@@ -56,6 +56,11 @@ const PLACEMENT = group('placement', 'one', [
   'qti-choices-right',
 ]);
 
+const WRITING = group('writing', 'one', [
+  'qti-writing-orientation-vertical-lr',
+  'qti-writing-orientation-vertical-rl',
+]);
+
 /** Interaction element → the groups the picker offers for it. */
 export const INTERACTION_CLASS_GROUPS: Readonly<Record<string, readonly InteractionClassGroup[]>> =
   {
@@ -69,11 +74,10 @@ export const INTERACTION_CLASS_GROUPS: Readonly<Record<string, readonly Interact
         'one',
         [1, 2, 3, 4, 5].map((n) => `qti-choices-stacking-${String(n)}`),
       ),
-      group('writing', 'one', [
-        'qti-writing-orientation-vertical-lr',
-        'qti-writing-orientation-vertical-rl',
-      ]),
+      WRITING,
     ],
+    'qti-text-entry-interaction': [WRITING],
+    'qti-extended-text-interaction': [WRITING],
     'qti-order-interaction': [ORIENTATION, PLACEMENT],
     'qti-match-interaction': [PLACEMENT, group('headerHidden', 'flag', ['qti-header-hidden'])],
     'qti-gap-match-interaction': [

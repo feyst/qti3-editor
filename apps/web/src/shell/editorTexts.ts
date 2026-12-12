@@ -133,6 +133,10 @@ export const APP_TEXTS = {
     'This question type is kept as it is. Its editor comes with a later step.',
   'page.props.accessibility': 'Accessibility',
   'page.props.screenReaderLabel': 'Screen reader label',
+  'menu.paste.blocked':
+    'The browser did not allow reading the clipboard. Press Ctrl+V on the page instead.',
+  'menu.reason.selectWord': 'Put the cursor in a word on the page first.',
+  'menu.reason.selectText': 'Select some text on the page first.',
   'page.props.role': 'Role',
   'page.props.noRole': 'None',
   'page.props.describedBy': 'Described by (id)',

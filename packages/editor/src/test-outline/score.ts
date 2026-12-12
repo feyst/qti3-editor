@@ -38,16 +38,39 @@ export interface ItemWeight {
   readonly href: string;
   /** `qti-weight identifier="WEIGHT"`, or null. */
   readonly weight: number | null;
+  /**
+   * For an item in a section file: the `href` of the section ref, and `path` is the path of that
+   * ref. Such a weight is read, not written here (info§7.5).
+   */
+  readonly inFile: string | null;
 }
 
-/** Every item ref of the test with its weight, in document order. */
-export function itemWeights(doc: TestDocument): ItemWeight[] {
+/**
+ * Every item ref of the test with its weight, in document order. With `sectionFile` (the section
+ * a section ref points to, its hrefs relative to the test) the items of section files are in it
+ * too, where their ref stands.
+ */
+export function itemWeights(
+  doc: TestDocument,
+  sectionFile?: (href: string) => XmlElement | undefined,
+): ItemWeight[] {
   const out: ItemWeight[] = [];
-  const visit = (el: XmlElement, path: NodePath) => {
+  const open = new Set<string>();
+  const visit = (el: XmlElement, path: NodePath, inFile: string | null) => {
     el.children.forEach((c, i) => {
       if (!isElement(c)) return;
       const kind = kindOf(c);
-      if (kind === 'part' || kind === 'section') visit(c, [...path, i]);
+      const at = inFile === null ? [...path, i] : path;
+      if (kind === 'part' || kind === 'section') visit(c, at, inFile);
+      if (kind === 'sectionRef' && sectionFile) {
+        const href = getAttribute(c, 'href') ?? '';
+        const file = open.has(href) ? undefined : sectionFile(href);
+        if (file) {
+          open.add(href);
+          visit(file, at, inFile ?? href);
+          open.delete(href);
+        }
+      }
       if (kind !== 'itemRef') return;
       const w = c.children.find(
         (x): x is XmlElement =>
@@ -55,14 +78,15 @@ export function itemWeights(doc: TestDocument): ItemWeight[] {
       );
       const value = w ? Number(getAttribute(w, 'value')) : NaN;
       out.push({
-        path: [...path, i],
+        path: at,
         identifier: getAttribute(c, 'identifier') ?? '',
         href: getAttribute(c, 'href') ?? '',
         weight: Number.isFinite(value) ? value : null,
+        inFile,
       });
     });
   };
-  visit(doc.root, []);
+  visit(doc.root, [], null);
   return out;
 }
 

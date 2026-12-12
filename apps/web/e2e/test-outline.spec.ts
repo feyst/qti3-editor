@@ -113,6 +113,21 @@ async function savedFile(page: Page, path: string, file: string): Promise<string
   return new TextDecoder().decode(found?.bytes);
 }
 
+/**
+ * Add feedback… on Test score (ux-jury P1-4): the dialog of Where and When, then the text of the
+ * new feedback opens in place of the sheet; Esc twice goes back to the sheet.
+ */
+async function addTestFeedback(page: Page): Promise<void> {
+  await page.locator('[data-score-add-feedback]').click();
+  const dialog = page.getByRole('dialog', { name: 'Add feedback' });
+  await dialog.getByRole('button', { name: 'Add feedback' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('heading', { name: /^Text of Feedback / })).toBeVisible();
+  await press(page, 'Escape');
+  await press(page, 'Escape');
+  await expect(page.locator('[data-test-sheet="score"]')).toBeVisible();
+}
+
 /** Its own folder: test-results is shared with other agents' runs in the same working copy. */
 const xsdDir = (): string => mkdtempSync(join(tmpdir(), 'qe-test-outline-xsd-'));
 
@@ -373,9 +388,26 @@ test.describe('Test outline', () => {
     await expect(sheet.locator('[data-score-item="q1"] td').last()).toHaveText('2');
     await expect(sheet.locator('[data-score-max]')).toHaveText('7');
     // Feedback (at the end, on the test).
-    await sheet.getByRole('button', { name: 'Add feedback' }).click();
+    // Add feedback…: the same steps as for an item, with the maximum next to the threshold.
+    await sheet.getByRole('button', { name: 'Add feedback…' }).click();
+    const add = page.getByRole('dialog', { name: 'Add feedback' });
+    await expect(add.getByRole('radio', { name: 'At the end of the test' })).toBeChecked();
+    await expect(add.locator('[data-feedback-max]')).toHaveText('The maximum is 100 percent.');
+    await add.getByLabel('The score is at least, in percent').fill('120');
+    await expect(add.locator('[data-feedback-max]')).toHaveText(
+      'No student can reach this: the maximum is 100 percent.',
+    );
+    await add.getByLabel('The score is at least, in percent').fill('50');
+    await add.getByRole('textbox', { name: 'Title (leave empty to show none)' }).fill('Well done');
+    await expectNoAxeViolations(page, 'add test feedback, light');
+    await add.getByRole('button', { name: 'Add feedback' }).click();
+    await expect(page.getByRole('heading', { name: /^Text of Feedback FB_1/ })).toBeVisible();
+    await page.keyboard.type('You passed.');
+    await press(page, 'Escape');
+    await press(page, 'Escape');
     const fb = sheet.locator('[data-feedback="FB_1"]');
     await expect(fb.getByLabel('Title of feedback FB_1')).toHaveValue('Well done');
+    await expect(fb.getByLabel(/^From how many percent/)).toHaveValue('50');
     await fb.getByLabel(/^From how many percent/).fill('60');
     await expectNoAxeViolations(page, 'test score sheet, light');
     // The Rules sheet shows what the editor wrote.
@@ -389,6 +421,7 @@ test.describe('Test outline', () => {
     expect(xml).toContain('weight-identifier="WEIGHT"');
     expect(xml).toContain('<qti-weight identifier="WEIGHT" value="2"/>');
     expect(xml).toMatch(/<qti-test-feedback[^>]*identifier="FB_1"/);
+    expect(xml).toMatch(/<qti-test-feedback[^>]*>\s*<qti-content-body>\s*<p>You passed\.<\/p>/);
     expectXsdValid(xml, 'score-exam.xml', xsdDir());
   });
 
@@ -468,6 +501,29 @@ test.describe('Test outline', () => {
     await page.getByRole('tab', { name: 'Test score' }).click();
     await expect(page.locator('[data-score-own]')).toBeVisible();
 
+    // Add feedback… with own rules (ux-jury P1-4): a variable of base type identifier shows it.
+    await page.getByRole('tab', { name: 'Rules' }).click();
+    await vars.getByLabel('New variable').fill('RESULT');
+    await vars.getByRole('combobox', { name: /^Type/ }).first().selectOption('identifier');
+    await vars.getByRole('button', { name: 'Add variable' }).click();
+    await expect(vars.locator('[data-var-row="RESULT"]')).toBeVisible();
+    await page.getByRole('tab', { name: 'Test score' }).click();
+    await page.locator('[data-score-add-feedback]').click();
+    const addOwn = page.getByRole('dialog', { name: 'Add feedback' });
+    await expect(
+      addOwn.getByRole('combobox', { name: 'Shown when this variable gets its value' }),
+    ).toHaveValue('RESULT');
+    await expect(addOwn).toContainText('Set the value of RESULT in your rules.');
+    await expect(addOwn.locator('[data-feedback-max]')).toHaveCount(0);
+    await expectNoAxeViolations(page, 'add test feedback with own rules, light');
+    await addOwn.getByRole('button', { name: 'Add feedback' }).click();
+    await expect(page.getByRole('heading', { name: /^Text of Feedback FB_1/ })).toBeVisible();
+    await page.keyboard.type('You are through.');
+    await press(page, 'Escape');
+    await press(page, 'Escape');
+    const ownRow = page.locator('[data-feedback="FB_1"]');
+    await expect(ownRow.locator('[data-feedback-field="outcome"]')).toHaveValue('RESULT');
+
     // Try the test fills the Try column: every answer right gives 6 points, so PASSED is true.
     await props(page).getByRole('tab', { name: 'Try the test' }).click();
     await props(page).getByRole('button', { name: 'Run' }).click();
@@ -495,7 +551,7 @@ test.describe('Test outline', () => {
     await focusRowOf(page, 'test', 'Exam');
     await props(page).getByRole('tab', { name: 'Properties' }).click();
     await expect(props(page).locator('[data-props-stylesheets]')).toContainText('Style sheets: 1');
-    await expect(props(page).locator('[data-props-variables]')).toContainText('Variables: 3');
+    await expect(props(page).locator('[data-props-variables]')).toContainText('Variables: 4');
 
     await press(page, 'Control+s');
     await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
@@ -506,6 +562,9 @@ test.describe('Test outline', () => {
     );
     expect(xml).toContain(
       '<qti-stylesheet href="../styles/exam.css" media="screen" type="text/css"/>',
+    );
+    expect(xml).toMatch(
+      /<qti-test-feedback[^>]*outcome-identifier="RESULT"[^>]*>\s*<qti-content-body>\s*<p>You are through\.<\/p>/,
     );
     expectXsdValid(xml, 'own-rules-exam.xml', xsdDir());
   });
@@ -650,7 +709,7 @@ test.describe('Test outline', () => {
     await page.getByRole('tab', { name: 'Test score' }).click();
     const sheet = page.locator('[data-test-sheet="score"]');
     await sheet.getByRole('radio', { name: 'Sum of the item scores' }).check();
-    await sheet.getByRole('button', { name: 'Add feedback' }).click();
+    await addTestFeedback(page);
     const fb = sheet.locator('[data-feedback="FB_1"]');
     const when = fb.locator('[data-feedback-field="when"]');
     const forPart = fb.locator('[data-feedback-field="for"]');
@@ -755,8 +814,12 @@ test.describe('Test outline', () => {
     await page.getByRole('tab', { name: 'Test score' }).click();
     const sheet = page.locator('[data-test-sheet="score"]');
     await sheet.getByRole('radio', { name: 'Sum of the item scores' }).check();
-    await sheet.getByRole('button', { name: 'Add feedback' }).click();
-    await sheet.locator('[data-feedback-text="FB_1"]').click();
+    // Add feedback… opens the text of the new feedback straight away, as for an item.
+    await sheet.getByRole('button', { name: 'Add feedback…' }).click();
+    await page
+      .getByRole('dialog', { name: 'Add feedback' })
+      .getByRole('button', { name: 'Add feedback' })
+      .click();
     await expect(
       plane.getByRole('heading', { name: /^Text of Feedback FB_1 — The test$/ }),
     ).toBeVisible();
@@ -900,7 +963,7 @@ test.describe('Test outline', () => {
         .locator('[data-test-sheet="score"]')
         .getByRole('radio', { name: 'Sum of the item scores' })
         .check();
-      await page.locator('[data-score-add-feedback]').click();
+      await addTestFeedback(page);
       await expect(page.locator('[data-feedback="FB_1"]')).toBeVisible();
       await expectNoAxeViolations(page, `test score sheet ${scheme}`);
       // Slice 3: the rules edited by hand, with Variables.

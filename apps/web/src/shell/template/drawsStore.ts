@@ -67,7 +67,7 @@ export function lockDraw(docId: string, index: number, locked: boolean): void {
   useDrawsTick.getState().bump();
 }
 
-/** Draw again (F9): new values in every column that is not locked. Says what happened. */
+/** Draw again (Shift+F9): new values in every column that is not locked. Says what happened. */
 export function drawAgainCommand(c: ShellController, docId: string): void {
   const item = c.page.currentItem(docId);
   if (!item || !hasDraws(item)) return;

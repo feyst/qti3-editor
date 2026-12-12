@@ -225,7 +225,7 @@ export function DrawsPanel({ doc }: { doc: Doc }) {
           type="button"
           className="qe-btn"
           data-control-id="template.draws.again"
-          aria-keyshortcuts="F9"
+          aria-keyshortcuts="Shift+F9"
           onClick={() => {
             drawAgainCommand(controller, doc.id);
           }}

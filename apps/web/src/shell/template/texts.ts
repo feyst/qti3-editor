@@ -59,7 +59,7 @@ export const TEMPLATE_VIEW_TEXTS = {
   'template.draws.help':
     'What five students get. The values come from the template processing of the item itself.',
   'template.draws.again': 'Draw again',
-  'template.draws.againHint': 'F9',
+  'template.draws.againHint': 'Shift+F9',
   'template.draws.column': 'Draw {{n}}',
   'template.draws.seed': 'seed {{seed}}',
   'template.draws.show': 'Show',

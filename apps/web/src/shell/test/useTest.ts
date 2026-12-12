@@ -1,4 +1,4 @@
-import { testOutline } from '@qti3-editor/editor';
+import { computedMaxScore, testOutline } from '@qti3-editor/editor';
 import { getAttribute, isElement, parseItem, type XmlElement } from '@qti3-editor/qti-model';
 import { useCallback } from 'react';
 import { useShell } from '../context';
@@ -9,7 +9,11 @@ import { useTestStore, type TestDocState } from './state';
 export interface ItemInfo {
   readonly identifier: string;
   readonly title: string;
-  /** Highest score: SCORE's `normal-maximum`, else MAXSCORE's default; `undefined` when unknown. */
+  /**
+   * Highest score: SCORE's `normal-maximum`, else MAXSCORE's default, else what the editor
+   * computes from the questions (a response processing template has no MAXSCORE, ADR 0029 §3);
+   * `undefined` when unknown.
+   */
   readonly points: number | undefined;
 }
 
@@ -37,7 +41,7 @@ export function itemInfoOf(xml: string): ItemInfo | null {
     const points =
       max !== undefined && Number.isFinite(Number(max))
         ? Number(max)
-        : defaultNumber(outcome(root, 'MAXSCORE'));
+        : (defaultNumber(outcome(root, 'MAXSCORE')) ?? computedMaxScore(root) ?? undefined);
     return {
       identifier: getAttribute(root, 'identifier') ?? '',
       title: getAttribute(root, 'title') ?? '',

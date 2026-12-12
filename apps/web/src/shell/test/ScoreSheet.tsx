@@ -21,7 +21,8 @@ export function ScoreSheet({ doc }: { doc: Doc }) {
   const at = testOutline.pathFromKey(state.selected);
   // After *Edit rules myself…* the Rules sheet decides; here only the weights (kaart.md §6).
   const score = state.ownRules ? null : testOutline.readScore(state.doc);
-  const weights = testOutline.itemWeights(state.doc);
+  // The items of section files count too; their weights are read-only (info§7.5).
+  const weights = testOutline.itemWeights(state.doc, test.sectionFile);
   const categories = testOutline.categoriesOf(state.doc);
   const run = state.tryRun && state.tryRun.doc === state.doc ? state.tryRun : null;
 
@@ -92,29 +93,40 @@ export function ScoreSheet({ doc }: { doc: Doc }) {
           </tr>
         </thead>
         <tbody>
-          {weights.map((w) => {
+          {weights.map((w, n) => {
             const points = test.itemPoints(w.href);
             const title = test.itemTitle(w.href) ?? w.identifier;
             return (
-              <tr key={w.path.join('.')} data-score-item={w.identifier}>
+              <tr
+                key={w.inFile === null ? w.path.join('.') : `${w.path.join('.')}:${String(n)}`}
+                data-score-item={w.identifier}
+                data-in-file={w.inFile ?? undefined}
+              >
                 <th scope="row">
                   {title} <code className="qe-to-id">{w.identifier}</code>
                 </th>
                 <td className="qe-to-num">{points ?? tt('points.unknown')}</td>
                 <td>
-                  <NumberField
-                    id={`${ids}-w-${w.identifier}`}
-                    controlId="test.score.weight"
-                    label={tt('score.weightOf', { title })}
-                    value={w.weight}
-                    allowEmpty
-                    onCommit={(v) =>
-                      test.apply(
-                        { ...testOutline.setWeight(state.doc, w.path, v), selected: at },
-                        `weight-${w.identifier}`,
-                      )
-                    }
-                  />
+                  {w.inFile !== null ? (
+                    <>
+                      {w.weight ?? ''}{' '}
+                      <span className="qe-to-note">{tt('inFileRow', { file: w.inFile })}</span>
+                    </>
+                  ) : (
+                    <NumberField
+                      id={`${ids}-w-${w.identifier}`}
+                      controlId="test.score.weight"
+                      label={tt('score.weightOf', { title })}
+                      value={w.weight}
+                      allowEmpty
+                      onCommit={(v) =>
+                        test.apply(
+                          { ...testOutline.setWeight(state.doc, w.path, v), selected: at },
+                          `weight-${w.identifier}`,
+                        )
+                      }
+                    />
+                  )}
                 </td>
                 <td className="qe-to-num">
                   {points === undefined ? '' : String(points * (w.weight ?? 1))}
@@ -172,10 +184,10 @@ export function ScoreSheet({ doc }: { doc: Doc }) {
             </fieldset>
           )}
 
-          <FeedbackTable doc={doc} score={score} max={max} at={at} />
+          <FeedbackTable doc={doc} score={score} max={maxKnown ? max : null} at={at} />
         </>
       ) : score === null ? (
-        <FeedbackTable doc={doc} score={null} max={max} at={at} />
+        <FeedbackTable doc={doc} score={null} max={maxKnown ? max : null} at={at} />
       ) : null}
     </div>
   );

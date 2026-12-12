@@ -9,6 +9,7 @@ import { Row } from '../propsParts';
 import { tt } from './texts';
 import { useTest } from './useTest';
 import { openTextPlane } from './state';
+import { TestFeedbackDialog } from './TestFeedbackDialog';
 
 type Score = testOutline.TestScore;
 type Access = 'atEnd' | 'during';
@@ -149,11 +150,13 @@ export function FeedbackTable({
   doc: Doc;
   /** The standard score, or null with own rules. */
   score: Score | null;
-  max: number;
+  /** The maximum in points, or null when the points of an item are not known. */
+  max: number | null;
   at: testOutline.NodePath;
 }) {
   const test = useTest(doc);
   const ids = useId();
+  const [adding, setAdding] = useState(false);
   const state = test.state;
   if (!state) return null;
   const parts = partsOf(state.doc);
@@ -248,51 +251,6 @@ export function FeedbackTable({
       test.apply({ ...testOutline.removeFeedback(state.doc, row.identifier), selected: at });
     }
   };
-  const add = () => {
-    if (base) {
-      const highest = base.feedback[0]?.threshold;
-      const threshold =
-        highest === undefined
-          ? base.kind === 'percent'
-            ? 50
-            : Math.ceil(max / 2)
-          : Math.min(base.kind === 'percent' ? 100 : max, highest + 10);
-      writeScore(
-        {
-          ...base,
-          feedback: [
-            ...base.feedback,
-            {
-              threshold,
-              identifier: testOutline.newFeedbackIdentifier(base),
-              title: tt('score.newFeedbackTitle'),
-            },
-          ],
-        },
-        'fb-add',
-      );
-      test.controller.announce(tt('score.feedbackAdded', { threshold, unit }));
-      return;
-    }
-    const outcome = outcomes[0];
-    if (!outcome) return;
-    test.apply(
-      {
-        ...testOutline.setFeedback(state.doc, {
-          identifier: testOutline.newTestFeedbackIdentifier(state.doc),
-          outcomeIdentifier: outcome.identifier,
-          access: 'atEnd',
-          showHide: 'show',
-          partId: null,
-          title: tt('score.newFeedbackTitle'),
-        }),
-        selected: at,
-      },
-      'fb-add',
-    );
-    test.controller.announce(tt('score.feedbackAddedOwn', { name: outcome.identifier }));
-  };
-
   const select = (
     label: string,
     value: string,
@@ -515,11 +473,24 @@ export function FeedbackTable({
           className="qe-btn"
           data-score-add-feedback
           disabled={own && outcomes.length === 0}
-          onClick={add}
+          onClick={() => {
+            setAdding(true);
+          }}
         >
           {tt('score.addFeedback')}
         </button>
       </div>
+      {adding ? (
+        <TestFeedbackDialog
+          doc={doc}
+          score={score}
+          max={max}
+          at={at}
+          onClose={() => {
+            setAdding(false);
+          }}
+        />
+      ) : null}
       {simultaneous.length ? (
         <p className="qe-prop-hint" data-feedback-simultaneous>
           {tt('score.duringNot', { part: simultaneous.map((p) => p.title).join(', ') })}

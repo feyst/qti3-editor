@@ -1476,3 +1476,24 @@ footer:focus-visible {
   min-height: var(--qe-h-ctrl);
   align-items: center;
 }
+
+/* Reflow (WCAG 1.4.10, 1.4.4): on a very small window the shell is one scroll container. The bars
+   keep their height, the document keeps at least half the window (and 12rem), and the whole shell
+   scrolls when the bars and the document do not fit. */
+@media (max-width: 480px), (max-height: 480px) {
+  .qe-shell {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .qe-shell > * {
+    flex-shrink: 0;
+  }
+  .qe-shell > .qe-body {
+    flex: 0 0 auto;
+    min-height: max(50dvh, 12rem);
+  }
+  .qe-center,
+  .qe-doc {
+    overflow: visible;
+  }
+}

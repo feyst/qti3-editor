@@ -1,6 +1,11 @@
 import type { PageCommandId } from '@qti3-editor/editor';
 import { GALLERY, galleryCheck } from './gallery';
 import { flowPlane } from './flowPlane';
+import { controlEl, focusSoon } from './focus';
+import { editorT } from './editorTexts';
+import { pasteFromClipboard } from './clipboard';
+import { useScoringStore } from './scoring/state';
+import { PAGE_ENTRIES, pageEntryFor } from './menuOpens';
 import type { ShellController } from './controller';
 import type { ControllerDeps } from './controller';
 import { activeDoc, START_ID } from './store';
@@ -362,6 +367,148 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
         d.page.dialog = { kind: 'feedback', where: 'popup' };
       });
     },
+    onPageUnless('insert.feedback.add'),
+  );
+  // ---- menus that open what Properties and Shift+F10 already have (ADR 0043) ----
+  for (const id of Object.keys(PAGE_ENTRIES)) {
+    bind(
+      id,
+      () => {
+        pageEntryFor(c, doc(), id)?.run();
+      },
+      () => pageEntryFor(c, doc(), id) !== null,
+    );
+  }
+  const openProperties = (
+    tab: 'properties' | 'item' | 'accessibility',
+    focus: () => HTMLElement | null,
+  ) => {
+    const current = doc();
+    if (!current) return;
+    if (current.view === 'preview') c.setView('page');
+    state().set({ propsTab: tab });
+    state().setPanel('properties', true);
+    focusSoon(focus, c.focusDocument);
+  };
+  bind(
+    'item.accessibility',
+    () => {
+      openProperties('accessibility', () =>
+        document.querySelector<HTMLElement>('.qe-tab[data-tab-id="accessibility"]'),
+      );
+    },
+    hasItem,
+  );
+  bind(
+    'item.settings',
+    () => {
+      openProperties('item', () => controlEl('item.title'));
+    },
+    hasItem,
+  );
+  const accessibilityTarget = (selector: string) => () => {
+    openProperties('accessibility', () => document.querySelector<HTMLElement>(selector));
+  };
+  bind('item.advanced.catalog', accessibilityTarget('[data-alternatives-open]'), hasItem);
+  for (const id of [
+    'item.advanced.companion',
+    'insert.tools.calculator',
+    'insert.tools.ruler',
+    'insert.tools.protractor',
+    'insert.tools.other',
+  ])
+    bind(id, accessibilityTarget('[data-materials-open]'), hasItem);
+  bind(
+    'format.classes',
+    () => {
+      openProperties('properties', () => controlEl('page.classes'));
+    },
+    hasItem,
+  );
+  for (const [id, tab] of [
+    ['item.advanced.variables', 'variables'],
+    ['item.advanced.responseProcessing', 'rules'],
+  ] as const)
+    bind(
+      id,
+      () => {
+        const current = doc();
+        if (!current) return;
+        useScoringStore.getState().patch(current.id, { tab });
+        c.setView('scoring');
+      },
+      hasItem,
+    );
+  // ---- Edit: Cut, Copy and Paste run on the page that has the focus (same as Ctrl+X, C, V) ----
+  const pageView = () => {
+    const current = doc();
+    return current && current.view === 'page' ? (c.page.editor(current.id)?.view ?? null) : null;
+  };
+  for (const verb of ['cut', 'copy'] as const)
+    bind(
+      `edit.${verb}`,
+      () => {
+        c.page.editor(doc()?.id ?? '')?.focus();
+        // eslint-disable-next-line @typescript-eslint/no-deprecated -- the only way to cut and copy from a menu item
+        document.execCommand(verb);
+      },
+      () => pageView() !== null,
+    );
+  for (const [id, plain] of [
+    ['edit.paste', false],
+    ['edit.pastePlain', true],
+  ] as const)
+    bind(
+      id,
+      () => {
+        const view = pageView();
+        if (!view) return;
+        view.focus();
+        void pasteFromClipboard(view, plain).catch(() => {
+          c.announce(editorT('menu.paste.blocked'));
+        });
+      },
+      () => pageView() !== null,
+    );
+  for (const [id, command] of [
+    ['answer.moveUp', 'block.moveUp'],
+    ['answer.moveDown', 'block.moveDown'],
+  ] as const)
+    bind(id, page(command), () => {
+      const current = doc();
+      return (
+        current !== null &&
+        current.view === 'page' &&
+        (c.page.editor(current.id)?.can(command).ok ?? false)
+      );
+    });
+  bind('help.help', () => {
+    state().setDialog({ kind: 'shortcuts' });
+  });
+  bind(
+    'item.advanced.templateProcessing',
+    () => {
+      commands.execute('template.draws');
+    },
+    () => commands.state('template.draws') === 'ready',
+  );
+  bind(
+    'file.checkPackage',
+    () => {
+      c.check();
+    },
+    hasDoc,
+  );
+  bind(
+    'format.screenReaderLabel',
+    () => {
+      openProperties('properties', () => controlEl('page.ariaLabel'));
+    },
+    hasItem,
+  );
+  bind(
+    'item.feedback',
+    () => void commands.execute('insert.feedback.add'),
     onPageUnless('insert.feedback.add'),
   );
   bind(

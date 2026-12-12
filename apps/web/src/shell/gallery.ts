@@ -2,6 +2,7 @@ import type { CommandResult, PageCommandId } from '@qti3-editor/editor';
 import { editorT } from './editorTexts';
 import type { ShellController } from './controller';
 import { flowPlane } from './flowPlane';
+import { pageEntryReason } from './menuOpens';
 import type { Doc } from './store';
 
 /**
@@ -106,5 +107,6 @@ export function galleryReason(
   id: string,
 ): string | null {
   const check = galleryCheck(controller, doc, id);
-  return check && !check.ok ? editorT(check.reasonKey) : null;
+  if (check) return check.ok ? null : editorT(check.reasonKey);
+  return pageEntryReason(controller, doc, id);
 }

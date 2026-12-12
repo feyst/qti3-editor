@@ -89,6 +89,20 @@ describe('the type of a value against its target (info§5.130, TPL-01)', () => {
     expect(ids('qti-set-default-value')).toEqual(['R', 'RM', 'SCORE']);
     expect(ids('qti-set-template-value')).toEqual(['A', 'B']);
   });
+  it('a response whose stored key does not fit its type is still a target (doorloop 2026-12-12)', () => {
+    // A key the author is still typing ("a+b" in an integer answer) must not hide the question
+    // from "Set the correct answer": the target needs only the declaration's name and type.
+    const bad =
+      parseItem(`<qti-assessment-item xmlns="${NS}" identifier="i" title="i" adaptive="false" time-dependent="false">
+  <qti-response-declaration identifier="R" cardinality="single" base-type="integer"><qti-correct-response><qti-value>a+b</qti-value></qti-correct-response></qti-response-declaration>
+  <qti-template-declaration identifier="A" cardinality="single" base-type="integer" math-variable="false" param-variable="false"/>
+  <qti-item-body><p>x</p></qti-item-body>
+</qti-assessment-item>`).root;
+    expect(rp.templateTargets(bad, 'qti-set-correct-response').map((t) => t.identifier)).toEqual([
+      'R',
+    ]);
+    expect(rp.checkTemplateTarget(bad, 'qti-set-correct-response', 'R').ok).toBe(true);
+  });
   it('a matching value is fine; unknown parts never give a problem', () => {
     expect(
       rp.checkTemplateTarget(item, 'qti-set-correct-response', 'R', {

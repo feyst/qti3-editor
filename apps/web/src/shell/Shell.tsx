@@ -470,6 +470,7 @@ export function Shell() {
       data-storage={env.storageMode}
       data-narrow={layout.narrow ? 'true' : undefined}
       data-compact={layout.compact ? 'true' : undefined}
+      data-tiny={layout.tiny ? 'true' : undefined}
       style={{
         ['--qe-w-package' as string]: `${String(widthPackage)}px`,
         ['--qe-w-props' as string]: `${String(widthProps)}px`,
@@ -506,6 +507,7 @@ export function Shell() {
               label={t('regions.menubar')}
               plannedLabel={t('common.later')}
               mnemonics={env.os !== 'mac'}
+              {...(layout.tiny ? { collapsedLabel: t('menu.collapsed') } : {})}
             />
           )}
           <CommandSearch
@@ -517,6 +519,7 @@ export function Shell() {
             plannedLabel={t('common.later')}
             kindLabel={(kind) => t(`search.kind.${kind}`)}
             resultCount={(count) => t('search.results', { count })}
+            showQtiNames={state.showQtiNames}
           />
         </div>
 
