@@ -3910,13 +3910,14 @@
       ],
       "attributeCount": 57,
       "specRef": "info§5.64#Data_HTMLText",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Old HTML › Acronym (format.more.acronym; ticked when on, choosing it again takes it off)",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > mark.acronym wraps the words in <acronym> (XSD-valid) and a second run takes it off"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -13171,13 +13172,14 @@
       ],
       "attributeCount": 57,
       "specRef": "info§5.64#Data_HTMLText",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Bold, without stress (format.more.b; ticked when on, choosing it again takes it off)",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > mark.b wraps the words in <b> (XSD-valid) and a second run takes it off"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -15041,13 +15043,14 @@
       ],
       "attributeCount": 55,
       "specRef": "info§5.10#Data_BDI",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Isolate text direction (format.more.bdi; ticked when on, choosing it again takes it off)",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > mark.bdi wraps the words in <bdi> (XSD-valid) and a second run takes it off"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -16833,13 +16836,15 @@
       ],
       "attributeCount": 56,
       "specRef": "info§5.11#Data_BDO",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Override text direction… (format.more.bdo; asks for the direction, which bdo requires)",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > abbr, q and bdo ask for their value first; with it they write title, cite and dir",
+        "apps/web/e2e/format-more.spec.ts::Format › More formatting > Override text direction asks for the direction, which the standard requires"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -18659,13 +18664,14 @@
       ],
       "attributeCount": 57,
       "specRef": "info§5.64#Data_HTMLText",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Old HTML › Bigger text (format.more.big; ticked when on, choosing it again takes it off)",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > mark.big wraps the words in <big> (XSD-valid) and a second run takes it off"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -22189,13 +22195,14 @@
       "default": null,
       "declaredIn": "BlockQuoteDType",
       "specRef": "info§5.22.1#DataCharacteristic_BlockQuote.Attr_cite",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Source address (page.own.blockquote.cite)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > blockquote info§5.22: cite is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributes.test.tsx::own attributes: Specific to this element (ADR 0055) > blockquote/@cite: the source address"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -25924,13 +25931,14 @@
       ],
       "attributeCount": 57,
       "specRef": "info§5.64#Data_HTMLText",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Citation (a title) (format.more.cite; ticked when on, choosing it again takes it off)",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > mark.cite wraps the words in <cite> (XSD-valid) and a second run takes it off"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -34871,13 +34879,15 @@
       ],
       "attributeCount": 56,
       "specRef": "info§5.42#Data_Details",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Collapsible text (format.more.collapsible); directly in the page it goes into a div (ADR 0055 §5, DETAILS-01)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: collapsible text > directly in the item body it goes into a div (details is invalid there); XSD-valid",
+        "apps/web/e2e/format-more.spec.ts::Format › More formatting > Collapsible text goes into a section when it is directly in the page; XSD-valid; one undo step"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -36518,13 +36528,14 @@
       "default": null,
       "declaredIn": "DetailsDType",
       "specRef": "info§5.42.1#DataCharacteristic_Details.Attr_open",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Open when the page loads (page.own.details.open)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > details info§5.42: open is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributes.test.tsx::own attributes: Specific to this element (ADR 0055) > details/@open: a box; off removes the attribute"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -36703,13 +36714,15 @@
       ],
       "attributeCount": 57,
       "specRef": "info§5.64#Data_HTMLText",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Definition (format.more.dfn; ticked when on, choosing it again takes it off)",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > mark.dfn wraps the words in <dfn> (XSD-valid) and a second run takes it off",
+        "apps/web/e2e/format-more.spec.ts::Format › More formatting > a mark from the menu gets a checkmark and is written as its element; again takes it off"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -65617,13 +65630,14 @@
       ],
       "attributeCount": 57,
       "specRef": "info§5.64#Data_HTMLText",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Italic, without stress (format.more.i; ticked when on, choosing it again takes it off)",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > mark.i wraps the words in <i> (XSD-valid) and a second run takes it off"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -69162,13 +69176,14 @@
       "default": null,
       "declaredIn": "ImgDType",
       "specRef": "info§5.69.3#DataCharacteristic_Img.Attr_longdesc",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Long description address (page.own.img.longdesc)",
       "modelPath": "packages/qti-model/src/rp/image-size.ts#readImageSizes; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > img info§5.69: longdesc is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributes.test.tsx::own attributes: Specific to this element (ADR 0055) > img/@longdesc: a text row"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -69411,13 +69426,14 @@
       ],
       "attributeCount": 57,
       "specRef": "info§5.64#Data_HTMLText",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Keyboard input (format.more.kbd; ticked when on, choosing it again takes it off)",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > mark.kbd wraps the words in <kbd> (XSD-valid) and a second run takes it off"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -71310,13 +71326,14 @@
       ],
       "attributeCount": 55,
       "specRef": "info§5.13#Data_BaseHTML5Flow",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Label of a field (format.more.html_label; ticked when on, choosing it again takes it off)",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > mark.html_label wraps the words in <label> (XSD-valid) and a second run takes it off"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -86175,13 +86192,14 @@
       ],
       "attributeCount": 58,
       "specRef": "info§5.111#Data_Q",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Short quotation… (format.more.q; asks for the source address)",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > abbr, q and bdo ask for their value first; with it they write title, cite and dir"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -87874,13 +87892,14 @@
       "default": null,
       "declaredIn": "QDType",
       "specRef": "info§5.111.1#DataCharacteristic_Q.Attr_cite",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Short quotation… › Source address; Properties › Specific to this element › Source address (page.own.q.cite)",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > q info§5.111: cite is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > abbr, q and bdo ask for their value first; with it they write title, cite and dir"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -92109,13 +92128,14 @@
       ],
       "attributeCount": 55,
       "specRef": "info§5.14#Data_BaseHTML5Phrasing",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Ruby annotation… › Show the reading in brackets where ruby is not supported (format.ruby.brackets)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: ruby annotation > writes base, brackets and reading as HTML5 ruby; XSD-valid; reads back for the dialog"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -93815,13 +93835,15 @@
       ],
       "attributeCount": 55,
       "specRef": "info§5.14#Data_BaseHTML5Phrasing",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Ruby annotation… › Reading, shown small above the text (format.ruby.reading)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: ruby annotation > writes base, brackets and reading as HTML5 ruby; XSD-valid; reads back for the dialog",
+        "apps/web/e2e/format-more.spec.ts::Format › More formatting > Ruby annotation: base, reading and brackets; opens again from Properties"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -97304,13 +97326,15 @@
       ],
       "attributeCount": 55,
       "specRef": "info§5.125#Data_Ruby",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Ruby annotation… › Text (format.ruby.base); Properties › Edit annotation… (format.ruby.edit)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: ruby annotation > writes base, brackets and reading as HTML5 ruby; XSD-valid; reads back for the dialog",
+        "apps/web/e2e/format-more.spec.ts::Format › More formatting > Ruby annotation: base, reading and brackets; opens again from Properties"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -99107,13 +99131,14 @@
       ],
       "attributeCount": 57,
       "specRef": "info§5.64#Data_HTMLText",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Computer output (format.more.samp; ticked when on, choosing it again takes it off)",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > mark.samp wraps the words in <samp> (XSD-valid) and a second run takes it off"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -102769,13 +102794,14 @@
       ],
       "attributeCount": 57,
       "specRef": "info§5.64#Data_HTMLText",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Smaller text (format.more.small; ticked when on, choosing it again takes it off)",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > mark.small wraps the words in <small> (XSD-valid) and a second run takes it off"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -106240,13 +106266,14 @@
       "default": null,
       "declaredIn": "SourceDType",
       "specRef": "info§5.135.4#DataCharacteristic_Source.Attr_media",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Media query (page.own.source.media)",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/qti-model/src/validation/rules/structure.ts#ARIA_01",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > source info§5.135: media is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > ADR 0055: preload, autoplay, muted, poster of the video and media of a source are written on those elements"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -111926,13 +111953,15 @@
       ],
       "attributeCount": 55,
       "specRef": "info§5.14#Data_BaseHTML5Phrasing",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Collapsible text (format.more.collapsible): the first line, always written",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: collapsible text > directly in the item body it goes into a div (details is invalid there); XSD-valid",
+        "apps/web/e2e/format-more.spec.ts::Format › More formatting > Collapsible text goes into a section when it is directly in the page; XSD-valid; one undo step"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -117201,13 +117230,14 @@
       "default": null,
       "declaredIn": "TableDType",
       "specRef": "info§5.142.1#DataCharacteristic_Table.Attr_summary",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Summary for screen readers (page.own.table.summary)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > table info§5.142: summary is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributes.test.tsx::own attributes: Specific to this element (ADR 0055) > info§5.172 table/@summary and col/@span"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -120686,10 +120716,12 @@
       "default": null,
       "declaredIn": "TDHDType",
       "specRef": "info§5.140.1#DataCharacteristic_TDH.Attr_headers",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Header cells (page.own.td.headers)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/attributes/OwnAttributes.test.tsx::own attributes: Specific to this element (ADR 0055) > info§5.172 td/@headers: tick header cells of the table; one without an id gets one in the same undo step"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -120747,13 +120779,14 @@
       "default": null,
       "declaredIn": "TDHDType",
       "specRef": "info§5.140.3#DataCharacteristic_TDH.Attr_abbr",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Short form for screen readers (page.own.td.abbr)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > td info§5.140: abbr is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributes.test.tsx::own attributes: Specific to this element (ADR 0055) > info§5.172 td/@abbr and td/@axis: text"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -120776,13 +120809,14 @@
       "default": null,
       "declaredIn": "TDHDType",
       "specRef": "info§5.140.4#DataCharacteristic_TDH.Attr_axis",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Category (page.own.td.axis)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > td info§5.140: axis is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributes.test.tsx::own attributes: Specific to this element (ADR 0055) > info§5.172 td/@abbr and td/@axis: text"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -120874,13 +120908,14 @@
       "default": null,
       "declaredIn": "TDHDType",
       "specRef": "info§5.140.7#DataCharacteristic_TDH.Attr_align",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Align text (page.own.td.align)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > td info§5.140: align is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributes.test.tsx::own attributes: Specific to this element (ADR 0055) > info§5.172 td/@align and td/@valign: choices; empty again removes the attribute"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -120909,13 +120944,14 @@
       "default": null,
       "declaredIn": "TDHDType",
       "specRef": "info§5.140.8#DataCharacteristic_TDH.Attr_valign",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Vertical alignment (page.own.td.valign)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > td info§5.140: valign is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributes.test.tsx::own attributes: Specific to this element (ADR 0055) > info§5.172 td/@align and td/@valign: choices; empty again removes the attribute"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -129969,13 +130005,14 @@
       ],
       "attributeCount": 57,
       "specRef": "info§5.64#Data_HTMLText",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Old HTML › Typewriter text (format.more.tt; ticked when on, choosing it again takes it off)",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > mark.tt wraps the words in <tt> (XSD-valid) and a second run takes it off"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -133591,13 +133628,14 @@
       ],
       "attributeCount": 57,
       "specRef": "info§5.64#Data_HTMLText",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Variable name (format.more.var; ticked when on, choosing it again takes it off)",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > mark.var wraps the words in <var> (XSD-valid) and a second run takes it off"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -137079,13 +137117,14 @@
       "default": "metadata",
       "declaredIn": "VideoDType",
       "specRef": "info§5.166.3#DataCharacteristic_Video.Attr_preload",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Load before play (page.own.video.preload)",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > video info§5.166: preload is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > ADR 0055: preload, autoplay, muted, poster of the video and media of a source are written on those elements"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -137113,13 +137152,14 @@
       "default": null,
       "declaredIn": "VideoDType",
       "specRef": "info§5.166.4#DataCharacteristic_Video.Attr_autoplay",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Play when the page loads (page.own.video.autoplay)",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > video info§5.166: autoplay is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > ADR 0055: preload, autoplay, muted, poster of the video and media of a source are written on those elements"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -137207,13 +137247,14 @@
       "default": null,
       "declaredIn": "VideoDType",
       "specRef": "info§5.166.7#DataCharacteristic_Video.Attr_muted",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Start without sound (page.own.video.muted)",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > video info§5.166: muted is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > ADR 0055: preload, autoplay, muted, poster of the video and media of a source are written on those elements"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -137270,10 +137311,12 @@
       "default": null,
       "declaredIn": "VideoDType",
       "specRef": "info§5.166.9#DataCharacteristic_Video.Attr_poster",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Picture shown before play (page.own.video.poster)",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > ADR 0055: preload, autoplay, muted, poster of the video and media of a source are written on those elements"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
