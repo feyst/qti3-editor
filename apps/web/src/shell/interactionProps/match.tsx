@@ -1,6 +1,9 @@
 import { pairs, withAttr } from '@qti3-editor/editor';
 import { PropertySection } from '@qti3-editor/ui';
+import type { XmlElement } from '@qti3-editor/qti-model';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { XmlAttributes } from '../attributes/SharedAttributes';
 import { editorT } from '../editorTexts';
 import type { ControlId } from '../controls';
 import { Row, TextRow } from '../propsParts';
@@ -10,6 +13,52 @@ const num = (v: string | undefined, fallback: number) => {
   const n = Number.parseInt(v ?? '', 10);
   return Number.isNaN(n) ? fallback : n;
 };
+
+/** The xml with the nth list (`qti-simple-match-set`) replaced. */
+const withSet = (xml: XmlElement, n: number, next: XmlElement): XmlElement => {
+  let seen = -1;
+  return {
+    ...xml,
+    children: xml.children.map((c) => {
+      if (c.kind !== 'element' || c.name !== pairs.SET) return c;
+      seen += 1;
+      return seen === n ? next : c;
+    }),
+  };
+};
+
+/** Attributes of the left or the right list of Match (a `qti-simple-match-set` has no page object of its own). */
+function ListAttributes({ ctx }: { ctx: InteractionPropsContext }) {
+  const [which, setWhich] = useState(0);
+  const sets = pairs.setsOf(ctx.xml);
+  const set = sets[which] ?? sets[0];
+  if (!set) return null;
+  return (
+    <XmlAttributes
+      key={which}
+      element={set}
+      apply={(next) => {
+        ctx.apply({ xml: withSet(ctx.xml, sets[which] ? which : 0, next), step: true });
+      }}
+    >
+      <Row id={'page.attr.scope' as ControlId} label={editorT('page.attr.scope')}>
+        {(f) => (
+          <select
+            {...f}
+            className="qe-input"
+            value={which}
+            onChange={(e) => {
+              setWhich(Number(e.target.value));
+            }}
+          >
+            <option value={0}>{editorT('page.props.pairs.listLeft')}</option>
+            <option value={1}>{editorT('page.props.pairs.listRight')}</option>
+          </select>
+        )}
+      </Row>
+    </XmlAttributes>
+  );
+}
 
 /**
  * Properties of Match and Associate (interacties.md 2.3, 2.4): Pairs students may make, Each
@@ -227,6 +276,7 @@ export function PairsProperties({
           </tbody>
         </table>
       </PropertySection>
+      {match ? <ListAttributes ctx={ctx} /> : null}
       <PropertySection title={editorT('page.props.pairs.variable')} count={1} defaultOpen={false}>
         <p className="qe-hint">
           {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}

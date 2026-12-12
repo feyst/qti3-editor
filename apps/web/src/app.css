@@ -2087,3 +2087,8 @@ span.qe-flagged.qe-flag-error {
   align-items: end;
   gap: var(--qe-space-2);
 }
+
+/* A wrapper that adds no box of its own (a part of Properties that needs a handle for tests). */
+.qe-contents {
+  display: contents;
+}

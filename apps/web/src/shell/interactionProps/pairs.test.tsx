@@ -79,8 +79,15 @@ function setup(kind: 'match' | 'associate') {
     if (!el) throw new Error(`no control ${name}`);
     return el;
   };
-  const change = (name: string, value: string) => {
-    fireEvent.change(control(name), { target: { value } });
+  const change = (name: string, value: string, within = '') => {
+    const inside = within
+      ? document.querySelector<HTMLInputElement | HTMLSelectElement>(
+          `${within} [data-control-id="${name}"]`,
+        )
+      : null;
+    const target = inside ?? control(name);
+    fireEvent.change(target, { target: { value } });
+    if (within) fireEvent.blur(target);
     view.rerender(ui());
   };
   return { editor, change, control, view, ui, xml: () => serializeItem(editor.currentItem()) };
@@ -99,6 +106,18 @@ describe('Match Properties set the XML', () => {
     expect(t.xml().match(/match-max="0"/g)?.length).toBe(2);
     fireEvent.click(t.control('match.shuffle'));
     expect(t.xml()).toContain('shuffle="true"');
+  });
+
+  it('Attributes of the lists: id goes to the left or the right qti-simple-match-set', () => {
+    const t = setup('match');
+    const lists = '[data-attributes-of="qti-simple-match-set"]';
+    t.change('page.attr.id', 'left-list', lists);
+    expect(t.xml()).toMatch(/<qti-simple-match-set[^>]* id="left-list"/);
+    t.change('page.attr.scope', '1', lists);
+    t.change('page.attr.id', 'right-list', lists);
+    const sets = t.xml().match(/<qti-simple-match-set[^>]*>/g) ?? [];
+    expect(sets[0]).toContain('id="left-list"');
+    expect(sets[1]).toContain('id="right-list"');
   });
 
   it('the author-set maximum stops following, and the button follows again', () => {

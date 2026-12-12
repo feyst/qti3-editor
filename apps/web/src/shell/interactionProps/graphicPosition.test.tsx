@@ -104,12 +104,13 @@ function setup() {
     );
   };
   const view = render(ui(), { wrapper: ({ children }) => wrapper({ children }) });
-  const change = (name: string, value: string) => {
+  const change = (name: string, value: string, within = '') => {
     const el = document.querySelector<HTMLInputElement | HTMLSelectElement>(
-      `[data-control-id="${name}"]`,
+      `${within} [data-control-id="${name}"]`.trim(),
     );
     if (!el) throw new Error(`no control ${name}`);
     fireEvent.change(el, { target: { value } });
+    fireEvent.blur(el);
     view.rerender(ui());
   };
   return { change, xml: () => serializeItem(editor.currentItem()) };
@@ -135,5 +136,15 @@ describe('Position object Properties set the XML', () => {
     const t = setup();
     t.change('graphic.position.pick', 'any');
     expect(t.xml()).toContain('max-choices="0"');
+  });
+
+  it('Attributes: id, label and a data attribute go to the position object, not the stage', () => {
+    const t = setup();
+    const own = '[data-attributes-of="qti-position-object-interaction"]';
+    t.change('page.attr.id', 'obj-1', own);
+    t.change('page.attr.label', 'The pot', own);
+    expect(t.xml()).toMatch(/<qti-position-object-interaction[^>]* id="obj-1"/);
+    expect(t.xml()).toMatch(/<qti-position-object-interaction[^>]* label="The pot"/);
+    expect(t.xml()).not.toMatch(/<qti-position-object-stage[^>]* id="obj-1"/);
   });
 });

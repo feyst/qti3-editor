@@ -205,6 +205,8 @@ export const APP_TEXTS = {
   'page.props.pairs.itemMax': 'Can be used … times (0 = any number)',
   'page.props.pairs.itemMin': 'Must be used … times',
   'page.props.pairs.itemGroup': 'Only with (match group)',
+  'page.props.pairs.listLeft': 'Left list',
+  'page.props.pairs.listRight': 'Right list',
   'page.props.pairs.variable': 'Answer variable and more',
   'page.props.gap.maxAssociations': 'Gaps students fill (at most)',
   'page.props.gap.minAssociations': 'Gaps students must fill (at least)',

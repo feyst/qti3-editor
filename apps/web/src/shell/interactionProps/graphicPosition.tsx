@@ -3,6 +3,7 @@ import type { XmlElement } from '@qti3-editor/qti-model';
 import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
+import { XmlAttributes } from '../attributes/SharedAttributes';
 import { Row, TextRow } from '../propsParts';
 import type { InteractionPropsContext } from '.';
 import { LookSection, MoreSection, PictureSection, useGraphic } from './graphicShared';
@@ -272,6 +273,15 @@ export function PositionProperties({ ctx }: { ctx: InteractionPropsContext }) {
           <p className="qe-empty">{editorT('editor.graphic.pprops.noObject')}</p>
         )}
       </PropertySection>
+      {row && object ? (
+        <XmlAttributes
+          key={row.id}
+          element={object}
+          apply={(next) => {
+            apply(withObject(xml, row.id, () => next));
+          }}
+        />
+      ) : null}
       <PictureSection g={g} />
       <LookSection g={g} />
       <MoreSection g={g} messages={false} />

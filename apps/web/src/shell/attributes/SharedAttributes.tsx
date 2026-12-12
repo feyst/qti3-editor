@@ -5,12 +5,12 @@ import {
   editAttribute,
   groupedRows,
   type AttributeHolder,
-  type PageEditor,
   type SharedAttributeRow,
 } from '@qti3-editor/editor';
+import type { XmlElement } from '@qti3-editor/qti-model';
 import { PropertySection } from '@qti3-editor/ui';
 import type { Node as PMNode } from '@tiptap/pm/model';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { ControlId } from '../controls';
 import { editorT } from '../editorTexts';
 import { Row, setAttrs, type Selected } from '../propsParts';
@@ -337,17 +337,15 @@ const labelOfNode = (node: PMNode): string => {
 
 /** The rows of one object; a new object (another `key`) starts with no errors. */
 function AttributeRows({
-  editor,
-  target,
-  holder,
+  object,
+  write,
   covered,
 }: {
-  editor: PageEditor;
-  target: Target;
-  holder?: AttributeHolder;
+  object: AttributeHolder;
+  /** Writes the patch of an edit to the object. */
+  write: (patch: Record<string, unknown>) => void;
   covered?: ((name: string) => boolean) | undefined;
 }) {
-  const object = holder ?? target.node;
   const section = attributeSection(object);
   const [errors, setErrors] = useState<Record<string, string>>({});
   if (!section) return null;
@@ -358,7 +356,7 @@ function AttributeRows({
       ...(edit.ok ? {} : { [name]: edit.error }),
     }));
     if (!edit.ok) return edit.error;
-    setAttrs(editor, target.pos, edit.patch);
+    write(edit.patch);
     return undefined;
   };
   return (
@@ -429,11 +427,50 @@ export function SharedAttributes({
       ) : null}
       <AttributeRows
         key={`${String(target.pos)}-${target.node.type.name}`}
-        editor={sel.editor}
-        target={target}
-        {...(holder ? { holder } : {})}
+        object={holder ?? target.node}
+        write={(patch) => {
+          setAttrs(sel.editor, target.pos, patch);
+        }}
         covered={index === 0 ? covered : undefined}
       />
     </PropertySection>
+  );
+}
+
+/**
+ * Attributes of an element that is not an object of the page but a part of an interaction (an
+ * object of Position object, a list of Match): the same rows as `SharedAttributes`, written back as
+ * a new element through `apply`.
+ */
+export function XmlAttributes({
+  element,
+  apply,
+  title,
+  covered,
+  children,
+}: {
+  children?: ReactNode;
+  element: XmlElement;
+  apply: (next: XmlElement) => void;
+  title?: string;
+  covered?: (name: string) => boolean;
+}) {
+  const holder: AttributeHolder = { type: { name: element.name }, attrs: { xml: element } };
+  if (!attributeSection(holder)) return null;
+  return (
+    <div className="qe-contents" data-attributes-of={element.name}>
+      <PropertySection title={title ?? t('page.attr.section')} defaultOpen={false}>
+        {children}
+        <AttributeRows
+          key={element.name}
+          object={holder}
+          write={(patch) => {
+            const next = patch['xml'] as XmlElement | undefined;
+            if (next) apply(next);
+          }}
+          covered={covered}
+        />
+      </PropertySection>
+    </div>
   );
 }
