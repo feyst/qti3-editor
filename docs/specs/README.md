@@ -9,5 +9,7 @@
 | [05-architectuur-voorstel](05-architectuur-voorstel.md) | Lagen, technische keuzes, monorepo |
 | [06-teststrategie](06-teststrategie.md) | Hoe we bewaken dat de spec gehaald wordt |
 | [07-open-vragen](07-open-vragen.md) | Wat de opdrachtgever nog moet beslissen |
+| [woordenlijst](woordenlijst.md) | Eén Engelse UI-term per begrip, met de i18n-sleutels |
+| [properties-opbouw](properties-opbouw.md) | Eén opbouw van Properties, één bedieningsmodel, het patroon voor toegankelijkheid |
 
 Status: concept, nog niet akkoord bevonden.
