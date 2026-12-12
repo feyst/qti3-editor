@@ -80,3 +80,18 @@ Besluit van de lead. Vastgelegd door spec-analist.
 4. In de matrix krijgen de zeven rijen uit punt 1 een UI-uitzondering (ADR 0043, scope `ui`): "read,
    shown and removable, not edited". Ze staan op getest omdat `ssmlElements.test.ts` lezen, bewaren,
    tonen en weghalen bewijst.
+
+## Aanvulling 2026-12-12 (2): `xml:lang` op `qti-html-content` (UI-uitzondering)
+
+Besluit van de lead, op advies van spec-analist. Test: `packages/editor/test/a11y/catalog.test.ts`
+(model-pakket).
+
+**Wat de spec zegt.** `qti-html-content` heeft één taalattribuut: `xml:lang` (info§5.63.1, "language").
+Er is geen `lang`, dus de grond van ADR 0016 (de editor schrijft `lang`, `xml:lang` is deprecated,
+info§5.20.3–5.20.4) geldt hier niet. De taal van een vertaling staat al op het omliggende
+`qti-card-entry/@xml:lang` (*Translate › Language*); de spec zegt niet wat een afwijkende taal op de
+`qti-html-content` betekent.
+
+**Besluit.** De editor zet `qti-html-content/@xml:lang` niet. Een gelezen waarde wordt verliesvrij
+bewaard, ook als de auteur de tekst van die taal wijzigt. In de matrix: UI-uitzondering (ADR 0043,
+scope `ui`), getest: `catalog.test.ts` bewijst het bewaren.

@@ -240,7 +240,7 @@ describe(`catalog model (${CAT})`, () => {
     expect((await validateXsd({ i: set })).i).toMatchObject({ valid: true });
   });
 
-  it('[asi-3.0.1:qti-html-content/@xml:lang] info§5.63.2 (xml:lang): the language of the text of an entry is read and kept, also when the text changes through Translate; the language of the entry is set on the card entry', async () => {
+  it('[asi-3.0.1:qti-html-content/@xml:lang] info§5.63.1 (xml:lang): the language of the text of an entry is read and kept, also when the text changes through Translate; the language of the entry is set on the card entry', async () => {
     const base = parseItem(
       `<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i" title="t" time-dependent="false"><qti-item-body><p data-catalog-idref="c">x</p></qti-item-body><qti-catalog-info><qti-catalog id="c"><qti-card support="keyword-translation"><qti-card-entry xml:lang="de" default="true"><qti-html-content xml:lang="de">Durchschnitt</qti-html-content></qti-card-entry></qti-card></qti-catalog></qti-catalog-info></qti-assessment-item>`,
     );
