@@ -1,16 +1,17 @@
 import {
   customSource,
-  foreignAttributeProblem,
   foreignAttributes,
-  removeForeignAttribute,
   setCustomSource,
-  setForeignAttribute,
+  withForeignAttributes,
+  type ExtraSetting,
 } from '@qti3-editor/editor';
 import { PropertySection } from '@qti3-editor/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
-import { Row, TextRow } from '../propsParts';
+import { ForeignAttributesTable } from '../ForeignAttributesTable';
+import { foreignRowRepeated, foreignRowValid } from '../foreignAttributes';
+import { Row } from '../propsParts';
 import type { InteractionPropsContext } from '.';
 
 /**
@@ -71,100 +72,66 @@ export function CustomProperties({ ctx }: { ctx: InteractionPropsContext }) {
   );
 }
 
-/** "Attributes from other tools" (ADR 0047 section 1 point 2): `##other` attributes with their namespace. */
+/**
+ * "Attributes from other tools" (ADR 0047 section 1 point 2, `qti-custom-interaction/@{##other}*`): the
+ * same table as the extra settings of a custom operator. Rows that are not complete yet stay in the
+ * table; the element holds the valid ones.
+ */
 function OtherAttributes({ ctx }: { ctx: InteractionPropsContext }) {
   const { xml, apply } = ctx;
-  const rows = foreignAttributes(xml);
-  const [draft, setDraft] = useState({ prefix: '', ns: '', name: '', value: '' });
-  const problem = foreignAttributeProblem(xml, draft);
-  const started = draft.prefix !== '' || draft.ns !== '' || draft.name !== '';
-  const shown = started && problem !== null ? editorT(`page.props.custom.other.${problem}`) : null;
+  const fromXml = foreignAttributes(xml);
+  const [rows, setRows] = useState<ExtraSetting[]>(fromXml);
+  // A change made elsewhere (undo) replaces the table; our own writes come back equal.
+  const [seenXml, setSeenXml] = useState(JSON.stringify(fromXml));
+  if (JSON.stringify(fromXml) !== seenXml) {
+    setSeenXml(JSON.stringify(fromXml));
+    setRows(fromXml);
+  }
+  const valid = rows.every(foreignRowValid) && foreignRowRepeated(rows) < 0;
+  const started = rows.some((r) => r.ns !== '' || r.name !== '' || r.value !== '');
   return (
     <PropertySection
       title={editorT('page.props.custom.other.title')}
-      count={rows.length}
-      defaultOpen={rows.length > 0}
+      count={fromXml.length}
+      defaultOpen={fromXml.length > 0}
     >
       <p className="qe-hint">{editorT('page.props.custom.other.hint')}</p>
-      {rows.length === 0 ? (
-        <p className="qe-empty">{editorT('page.props.custom.other.none')}</p>
-      ) : null}
-      {rows.map((a) => (
-        <fieldset className="qe-group" key={a.qname}>
-          <legend>{a.qname}</legend>
-          <p className="qe-hint">{a.ns}</p>
-          <TextRow
-            id="custom.otherValue"
-            label={editorT('page.props.custom.other.value')}
-            value={a.value}
-            onChange={(v) => {
-              apply({ xml: setForeignAttribute(xml, { ...a, value: v }) });
-            }}
-          />
-          <button
-            type="button"
-            className="qe-btn"
-            data-control-id="custom.otherRemove"
-            onClick={() => {
-              apply({ xml: removeForeignAttribute(xml, a.qname), step: true });
-            }}
-          >
-            {editorT('page.props.custom.other.remove', { name: a.qname })}
-          </button>
-        </fieldset>
-      ))}
-      <fieldset className="qe-group">
-        <legend>{editorT('page.props.custom.other.add')}</legend>
-        <TextRow
-          id="custom.otherPrefix"
-          label={editorT('page.props.custom.other.prefixLabel')}
-          value={draft.prefix}
-          onChange={(v) => {
-            setDraft({ ...draft, prefix: v });
-          }}
-        />
-        <TextRow
-          id="custom.otherNs"
-          label={editorT('page.props.custom.other.nsLabel')}
-          value={draft.ns}
-          onChange={(v) => {
-            setDraft({ ...draft, ns: v });
-          }}
-        />
-        <TextRow
-          id="custom.otherName"
-          label={editorT('page.props.custom.other.nameLabel')}
-          value={draft.name}
-          onChange={(v) => {
-            setDraft({ ...draft, name: v });
-          }}
-        />
-        <TextRow
-          id="custom.otherNewValue"
-          label={editorT('page.props.custom.other.value')}
-          value={draft.value}
-          onChange={(v) => {
-            setDraft({ ...draft, value: v });
-          }}
-        />
-        {shown ? (
-          <p role="alert" className="qe-error">
-            {shown}
-          </p>
-        ) : null}
-        <button
-          type="button"
-          className="qe-btn"
-          data-control-id="custom.otherAdd"
-          disabled={problem !== null}
-          onClick={() => {
-            apply({ xml: setForeignAttribute(xml, draft), step: true });
-            setDraft({ prefix: '', ns: '', name: '', value: '' });
-          }}
-        >
-          {editorT('page.props.custom.other.addButton')}
-        </button>
-      </fieldset>
+      <ForeignAttributesTable
+        rows={rows}
+        className="qe-table"
+        problemClass="qe-error"
+        srClass="qe-sr-only"
+        controlIds={{
+          ns: 'custom.otherNs',
+          name: 'custom.otherName',
+          value: 'custom.otherValue',
+          add: 'custom.otherAdd',
+          remove: 'custom.otherRemove',
+        }}
+        problem={started && !valid ? editorT('page.props.custom.other.bad') : undefined}
+        problemId="custom-other-problem"
+        onChange={(next) => {
+          setRows(next);
+          // Only a complete table is written; until then the element keeps what it had.
+          if (!next.every(foreignRowValid) || foreignRowRepeated(next) >= 0) return;
+          const written = withForeignAttributes(xml, next);
+          setSeenXml(JSON.stringify(foreignAttributes(written)));
+          apply({ xml: written, step: true });
+        }}
+        texts={{
+          caption: editorT('page.props.custom.other.title'),
+          ns: editorT('page.props.custom.other.nsLabel'),
+          name: editorT('page.props.custom.other.nameLabel'),
+          value: editorT('page.props.custom.other.value'),
+          actions: editorT('page.props.custom.other.actions'),
+          remove: editorT('page.props.custom.other.removeShort'),
+          add: editorT('page.props.custom.other.addButton'),
+          nsOf: (n) => editorT('page.props.custom.other.nsOf', { n }),
+          nameOf: (n) => editorT('page.props.custom.other.nameOf', { n }),
+          valueOf: (n) => editorT('page.props.custom.other.valueOf', { n }),
+          removeOf: (n) => editorT('page.props.custom.other.removeOf', { n }),
+        }}
+      />
     </PropertySection>
   );
 }

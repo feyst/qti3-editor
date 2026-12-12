@@ -29,6 +29,11 @@ export function validate(doc: XmlDocument, options: ValidateOptions = {}): Probl
     if (options.only && !options.only.includes(rule.id)) continue;
     if (options.except?.includes(rule.id)) continue;
     if (!rule.scopes.includes(ctx.kind)) continue;
+    const held = options.trace?.reuse(rule.id);
+    if (held) {
+      for (const h of held) found.push({ ...h, seq: seq++ });
+      continue;
+    }
     const meta = RULE_META[rule.id];
     if (!meta) throw new Error(`rule ${rule.id} is not in the catalog`);
     const report: Reporter = (el, variant, params = {}, opts = {}) => {
@@ -64,7 +69,13 @@ export function validate(doc: XmlDocument, options: ValidateOptions = {}): Probl
           };
       found.push({ problem, order: ctx.order(el), seq: seq++ });
     };
+    const from = found.length;
+    options.trace?.begin(rule.id);
     rule.check(ctx, report);
+    options.trace?.end(
+      rule.id,
+      found.slice(from).map((f) => ({ problem: f.problem, order: f.order })),
+    );
   }
   found.sort((a, b) => a.order - b.order || a.seq - b.seq);
   return found.map((f) => f.problem);

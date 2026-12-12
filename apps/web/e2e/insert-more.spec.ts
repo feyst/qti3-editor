@@ -90,15 +90,14 @@ test.describe('Insert > More', () => {
     await press(page, 'Escape');
     const folded = props(page).locator('button[aria-expanded="false"]');
     while ((await folded.count()) > 0) await folded.first().click();
-    await field(page, 'custom.otherPrefix').fill('tool');
+    await field(page, 'custom.otherAdd').click();
     await field(page, 'custom.otherNs').fill('http://example.com/tool');
     await field(page, 'custom.otherName').fill('mode');
-    await field(page, 'custom.otherNewValue').fill('fast');
+    await field(page, 'custom.otherValue').fill('fast');
     await expectNoAxeViolations(page, 'attributes from other tools');
-    await field(page, 'custom.otherAdd').click();
     const xml = await xmlView(page);
-    expect(xml).toContain('xmlns:tool="http://example.com/tool"');
-    expect(xml).toContain('tool:mode="fast"');
+    expect(xml).toContain('xmlns:ns1="http://example.com/tool"');
+    expect(xml).toContain('ns1:mode="fast"');
   });
 
   test('Dropdown: the visible label stands before the list, and is not the text inside it', async ({

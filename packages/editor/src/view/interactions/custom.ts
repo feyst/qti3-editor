@@ -6,6 +6,7 @@ import {
   serializeXml,
   type XmlElement,
 } from '@qti3-editor/qti-model';
+import type { ExtraSetting } from '../../scoring/expr';
 import { h, setText } from './dom';
 import type { Binding, InteractionKind, RenderContext } from './kind';
 import { CLOSE_POPOVER } from './popover';
@@ -147,64 +148,41 @@ export function createCustom(
 
 // ---- attributes from other tools (ADR 0047 section 1 point 2) ----------------------------------
 
-export interface ForeignAttribute {
-  /** `prefix:name`, as written. */
-  readonly qname: string;
-  readonly prefix: string;
-  readonly name: string;
-  readonly ns: string;
-  readonly value: string;
-}
-
-const NCNAME = /^[A-Za-z_][A-Za-z0-9_.-]*$/;
-
 /** The attributes of the element that belong to another namespace (`##other`), with their namespace. */
-export function foreignAttributes(xml: XmlElement): ForeignAttribute[] {
-  const out: ForeignAttribute[] = [];
+export function foreignAttributes(xml: XmlElement): ExtraSetting[] {
+  const out: ExtraSetting[] = [];
   for (const [qname, value] of Object.entries(xml.attributes)) {
     const colon = qname.indexOf(':');
     if (colon < 0 || value === undefined) continue;
     const prefix = qname.slice(0, colon);
     if (prefix === 'xml' || prefix === 'xmlns') continue;
-    out.push({
-      qname,
-      prefix,
-      name: qname.slice(colon + 1),
-      ns: xml.namespaces[prefix] ?? '',
-      value,
-    });
+    out.push({ prefix, name: qname.slice(colon + 1), ns: xml.namespaces[prefix] ?? '', value });
   }
   return out;
 }
 
-/** Why `prefix`, `ns` and `name` cannot be an attribute from another tool, or `null`. */
-export function foreignAttributeProblem(
-  xml: XmlElement,
-  a: { prefix: string; ns: string; name: string },
-): 'prefix' | 'ns' | 'name' | 'taken' | 'prefixUsed' | null {
-  if (!NCNAME.test(a.prefix) || /^xml/i.test(a.prefix)) return 'prefix';
-  if (a.ns.trim() === '' || a.ns.trim() === QTI_ASI_NAMESPACE) return 'ns';
-  if (!NCNAME.test(a.name)) return 'name';
-  if (`${a.prefix}:${a.name}` in xml.attributes) return 'taken';
-  const declared = xml.namespaces[a.prefix];
-  if (declared !== undefined && declared !== a.ns.trim()) return 'prefixUsed';
-  return null;
-}
-
-/** Adds (or changes the value of) an attribute from another tool; the prefix is declared on the element. */
-export function setForeignAttribute(
-  xml: XmlElement,
-  a: { prefix: string; ns: string; name: string; value: string },
-): XmlElement {
-  return {
-    ...xml,
-    namespaces: { ...xml.namespaces, [a.prefix]: a.ns.trim() },
-    attributes: { ...xml.attributes, [`${a.prefix}:${a.name}`]: a.value },
-  };
-}
-
-export function removeForeignAttribute(xml: XmlElement, qname: string): XmlElement {
+/**
+ * The element with exactly these attributes from other namespaces (the rows are valid and none
+ * repeats). A namespace the element already declares keeps its prefix, a new one gets `ns1`, `ns2`, ...
+ */
+export function withForeignAttributes(xml: XmlElement, rows: readonly ExtraSetting[]): XmlElement {
   const attributes = { ...xml.attributes };
-  Reflect.deleteProperty(attributes, qname);
-  return { ...xml, attributes };
+  for (const qname of Object.keys(attributes)) {
+    const prefix = qname.split(':')[0];
+    if (qname.includes(':') && prefix !== 'xml' && prefix !== 'xmlns')
+      Reflect.deleteProperty(attributes, qname);
+  }
+  const namespaces = { ...xml.namespaces };
+  const prefixOf = (row: ExtraSetting): string => {
+    if (row.prefix !== '' && (row.ns === '' || namespaces[row.prefix] === row.ns))
+      return row.prefix;
+    const declared = Object.entries(namespaces).find(([, uri]) => uri === row.ns)?.[0];
+    if (declared) return declared;
+    let n = 1;
+    while (`ns${String(n)}` in namespaces) n += 1;
+    namespaces[`ns${String(n)}`] = row.ns;
+    return `ns${String(n)}`;
+  };
+  for (const row of rows) attributes[`${prefixOf(row)}:${row.name}`] = row.value;
+  return { ...xml, attributes, namespaces };
 }

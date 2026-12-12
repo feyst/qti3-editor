@@ -88237,10 +88237,10 @@
       "default": null,
       "declaredIn": "PrintedVariableDType",
       "specRef": "info§7.30.3#DerivedCharacteristic_PrintedVariable.Attr_language",
-      "uiLocation": null,
+      "uiLocation": "Properties › Attributes › Language (xml:lang; offered because qti-printed-variable has no lang, ADR 0016 §1, ADR 0056 §1)",
       "modelPath": "packages/qti-model/src/rp/printed-variable.ts#formatPrintedVariable; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019",

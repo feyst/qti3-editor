@@ -384,10 +384,12 @@
       "default": null,
       "declaredIn": "AssessmentItemRefDType",
       "specRef": "info§5.6.4#DataCharacteristic_AssessmentItemRef.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Attributes › class (shared attributes section, ADR 0056)",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/test-outline/attributes.test.ts::Attributes of the test and its parts write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-item-ref/@class and asi-3.0.1:qti-assessment-item-ref/@data-*: Attributes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -479,10 +481,12 @@
       "default": null,
       "declaredIn": "AssessmentItemRefDType",
       "specRef": "info§5.6.7#DataCharacteristic_AssessmentItemRef.Attr_dataExtension",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Attributes › data-… name and value (shared attributes section, ADR 0056)",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/test-outline/attributes.test.ts::Attributes of the test and its parts write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-item-ref/@class and asi-3.0.1:qti-assessment-item-ref/@data-*: Attributes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -679,10 +683,13 @@
       "default": null,
       "declaredIn": "AssessmentSectionDType",
       "specRef": "info§4.2.5#RootCharacteristic_AssessmentSection.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Attributes › class (shared attributes section, ADR 0056)",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/test-outline/attributes.test.ts::Attributes of the test and its parts write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-section/@class and asi-3.0.1:qti-assessment-section/@data-*: Attributes",
+        "apps/web/e2e/attributes-item-test.spec.ts::Attributes of item and test > asi-3.0.1:qti-assessment-test/@class, asi-3.0.1:qti-assessment-section/@class and @data-*: Attributes in the test outline"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -770,10 +777,13 @@
       "default": null,
       "declaredIn": "AssessmentSectionDType",
       "specRef": "info§4.2.8#RootCharacteristic_AssessmentSection.Attr_dataExtension",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Attributes › data-… name and value (shared attributes section, ADR 0056)",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/test-outline/attributes.test.ts::Attributes of the test and its parts write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-section/@class and asi-3.0.1:qti-assessment-section/@data-*: Attributes",
+        "apps/web/e2e/attributes-item-test.spec.ts::Attributes of item and test > asi-3.0.1:qti-assessment-test/@class, asi-3.0.1:qti-assessment-section/@class and @data-*: Attributes in the test outline"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -871,10 +881,12 @@
       "default": null,
       "declaredIn": "AssessmentSectionRefDType",
       "specRef": "info§7.5.2#DerivedCharacteristic_AssessmentSectionRef.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Attributes › class (shared attributes section, ADR 0056)",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/cp/package.ts#documentReferences",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/test-outline/attributes.test.ts::Attributes of the test and its parts write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-section-ref/@class and asi-3.0.1:qti-assessment-section-ref/@data-*: Attributes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -933,10 +945,12 @@
       "default": null,
       "declaredIn": "AssessmentSectionRefDType",
       "specRef": "info§7.5.4#DerivedCharacteristic_AssessmentSectionRef.Attr_dataExtension",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Attributes › data-… name and value (shared attributes section, ADR 0056)",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/cp/package.ts#documentReferences",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/test-outline/attributes.test.ts::Attributes of the test and its parts write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-section-ref/@class and asi-3.0.1:qti-assessment-section-ref/@data-*: Attributes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -1065,10 +1079,13 @@
       "default": null,
       "declaredIn": "AssessmentTestDType",
       "specRef": "info§4.4.3#RootCharacteristic_AssessmentTest.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Attributes › class (shared attributes section, ADR 0056)",
       "modelPath": "packages/qti-model/src/validation/context.ts#documentKind; packages/editor/src/test-outline/document.ts#readTestDocument",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/test-outline/attributes.test.ts::Attributes of the test and its parts write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-test/@class and asi-3.0.1:qti-assessment-test/@data-*: Attributes",
+        "apps/web/e2e/attributes-item-test.spec.ts::Attributes of item and test > asi-3.0.1:qti-assessment-test/@class, asi-3.0.1:qti-assessment-section/@class and @data-*: Attributes in the test outline"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -1156,10 +1173,13 @@
       "default": null,
       "declaredIn": "AssessmentTestDType",
       "specRef": "info§4.4.6#RootCharacteristic_AssessmentTest.Attr_dataExtension",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Attributes › data-… name and value (shared attributes section, ADR 0056)",
       "modelPath": "packages/qti-model/src/validation/context.ts#documentKind; packages/editor/src/test-outline/document.ts#readTestDocument",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/test-outline/attributes.test.ts::Attributes of the test and its parts write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-test/@class and asi-3.0.1:qti-assessment-test/@data-*: Attributes",
+        "apps/web/e2e/attributes-item-test.spec.ts::Attributes of item and test > asi-3.0.1:qti-assessment-test/@class, asi-3.0.1:qti-assessment-section/@class and @data-*: Attributes in the test outline"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4538,10 +4558,12 @@
       "default": null,
       "declaredIn": "TestPartDType",
       "specRef": "info§5.159.3#DataCharacteristic_TestPart.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Attributes › class (shared attributes section, ADR 0056)",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/test-outline/attributes.test.ts::Attributes of the test and its parts write the XML (ASI 3.0.1) > asi-3.0.1:qti-test-part/@class and asi-3.0.1:qti-test-part/@data-*: Attributes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",
@@ -4637,10 +4659,12 @@
       "default": null,
       "declaredIn": "TestPartDType",
       "specRef": "info§5.159.6#DataCharacteristic_TestPart.Attr_dataExtension",
-      "uiLocation": null,
+      "uiLocation": "Test › Properties › Attributes › data-… name and value (shared attributes section, ADR 0056)",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/test-outline/attributes.test.ts::Attributes of the test and its parts write the XML (ASI 3.0.1) > asi-3.0.1:qti-test-part/@class and asi-3.0.1:qti-test-part/@data-*: Attributes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0046",

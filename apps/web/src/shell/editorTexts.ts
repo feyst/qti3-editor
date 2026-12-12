@@ -330,24 +330,19 @@ export const APP_TEXTS = {
   // ---- custom interaction: attributes from other tools (ADR 0047) ----
   'page.props.custom.other.title': 'Attributes from other tools',
   'page.props.custom.other.hint':
-    'Attributes in another namespace, written as prefix:name. The editor keeps them and does not read them.',
-  'page.props.custom.other.none': 'None yet.',
-  'page.props.custom.other.value': 'Value',
-  'page.props.custom.other.remove': 'Remove {{name}}',
-  'page.props.custom.other.add': 'Add an attribute',
-  'page.props.custom.other.addButton': 'Add attribute',
-  'page.props.custom.other.prefixLabel': 'Prefix',
-  'page.props.custom.other.nsLabel': 'Namespace (address)',
+    'Attributes in another namespace. The editor keeps them and does not read them.',
+  'page.props.custom.other.nsLabel': 'Namespace',
   'page.props.custom.other.nameLabel': 'Name',
-  'page.props.custom.other.prefix':
-    'The prefix is letters, digits, dots, hyphens or underscores, starting with a letter, and does not start with xml.',
-  'page.props.custom.other.ns':
-    'Give the namespace of the other tool. It cannot be the QTI namespace.',
-  'page.props.custom.other.name':
-    'The name is letters, digits, dots, hyphens or underscores, starting with a letter.',
-  'page.props.custom.other.taken': 'This attribute is already there.',
-  'page.props.custom.other.prefixUsed':
-    'This prefix is already used for another namespace on this element.',
+  'page.props.custom.other.value': 'Value',
+  'page.props.custom.other.actions': 'Actions',
+  'page.props.custom.other.removeShort': 'Remove',
+  'page.props.custom.other.addButton': 'Add attribute',
+  'page.props.custom.other.nsOf': 'Namespace of attribute {{n}}',
+  'page.props.custom.other.nameOf': 'Name of attribute {{n}}',
+  'page.props.custom.other.valueOf': 'Value of attribute {{n}}',
+  'page.props.custom.other.removeOf': 'Remove attribute {{n}}',
+  'page.props.custom.other.bad':
+    'Each attribute needs a namespace address (not the QTI one) and a name, and no attribute may appear twice.',
   'page.props.object.title': 'Embedded object',
   'page.props.object.hint':
     'A file that another program shows, such as a GeoGebra figure. Older questions use this; a portable custom question is the newer way.',

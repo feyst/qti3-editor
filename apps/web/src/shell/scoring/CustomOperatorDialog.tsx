@@ -7,21 +7,14 @@ import {
   type Expr,
   type ExtraSetting,
 } from '@qti3-editor/editor';
-import { QTI_ASI_NAMESPACE } from '@qti3-editor/qti-model';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useId, useState } from 'react';
 import { useShell } from '../context';
+import { ForeignAttributesTable } from '../ForeignAttributesTable';
+import { foreignRowsValid } from '../foreignAttributes';
 import { s, type Scoring } from './useScoring';
 
 const CLASS = /^[A-Za-z_][\w.-]*$/;
-const NAME = /^[A-Za-z_][\w.-]*$/;
-const URI = /^[a-z][\w+.-]*:\S+$/i;
-/** Namespaces an extra setting may not use: QTI itself, `xml` and `xmlns`. */
-const RESERVED = new Set([
-  QTI_ASI_NAMESPACE,
-  'http://www.w3.org/XML/1998/namespace',
-  'http://www.w3.org/2000/xmlns/',
-]);
 
 interface Problems {
   cls?: string;
@@ -70,13 +63,7 @@ export function CustomOperatorDialog({
         p.args[i] = e instanceof FormulaError ? e.message : String(e);
       }
     });
-    const seen = new Set<string>();
-    for (const e of ext) {
-      const key = `${e.ns || e.prefix} ${e.name}`;
-      const nsOk = e.ns ? URI.test(e.ns) && !RESERVED.has(e.ns) : e.prefix !== '';
-      if (!nsOk || !NAME.test(e.name) || seen.has(key)) p.ext = s('custom.extBad');
-      seen.add(key);
-    }
+    if (!foreignRowsValid(ext)) p.ext = s('custom.extBad');
     const bad = p.cls ?? p.def ?? p.ext ?? Object.values(p.args)[0];
     if (bad) return { x: null, p };
     const a: Record<string, string> = { ...initial?.a };
@@ -239,102 +226,34 @@ export function CustomOperatorDialog({
           </button>
         </fieldset>
 
-        <table className="qe-sc-table" data-custom-ext>
-          <caption>{s('custom.ext')}</caption>
-          <thead>
-            <tr>
-              <th scope="col">{s('custom.extNs')}</th>
-              <th scope="col">{s('custom.extName')}</th>
-              <th scope="col">{s('custom.extValue')}</th>
-              <th scope="col">
-                <span className="qe-sc-sr">{s('custom.actions')}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {ext.map((e, i) => {
-              const n = i + 1;
-              const change = (patch: Partial<ExtraSetting>) => {
-                setExt(ext.map((x, j) => (j === i ? { ...x, ...patch } : x)));
-              };
-              return (
-                <tr key={i} data-custom-ext-row={n}>
-                  <td>
-                    <input
-                      id={`${ids}-x${String(i)}-ns`}
-                      className="qe-input"
-                      type="text"
-                      spellCheck={false}
-                      value={e.ns}
-                      placeholder={e.ns === '' && e.prefix ? `${e.prefix}:` : undefined}
-                      data-control-id="scoringview.custom.extNs"
-                      aria-label={s('custom.extNsOf', { n })}
-                      aria-invalid={problems.ext ? true : undefined}
-                      aria-describedby={problems.ext ? `${ids}-x-e` : undefined}
-                      onChange={(ev) => {
-                        // Another namespace needs its own prefix: the writer picks one.
-                        change({ ns: ev.target.value, prefix: '' });
-                      }}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      className="qe-input"
-                      type="text"
-                      spellCheck={false}
-                      value={e.name}
-                      data-control-id="scoringview.custom.extName"
-                      aria-label={s('custom.extNameOf', { n })}
-                      onChange={(ev) => {
-                        change({ name: ev.target.value });
-                      }}
-                    />
-                  </td>
-                  <td>
-                    <input
-                      className="qe-input"
-                      type="text"
-                      spellCheck={false}
-                      value={e.value}
-                      data-control-id="scoringview.custom.extValue"
-                      aria-label={s('custom.extValueOf', { n })}
-                      onChange={(ev) => {
-                        change({ value: ev.target.value });
-                      }}
-                    />
-                  </td>
-                  <td>
-                    <button
-                      type="button"
-                      className="qe-btn"
-                      aria-label={s('custom.extRemove', { n })}
-                      onClick={() => {
-                        setExt(ext.filter((_, j) => j !== i));
-                      }}
-                    >
-                      {s('custom.remove')}
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        {problems.ext ? (
-          <p id={`${ids}-x-e`} className="qe-sc-problem">
-            {problems.ext}
-          </p>
-        ) : null}
-        <button
-          type="button"
-          className="qe-btn"
-          data-control-id="scoringview.custom.extAdd"
-          onClick={() => {
-            setExt([...ext, { ns: '', prefix: '', name: '', value: '' }]);
+        <ForeignAttributesTable
+          rows={ext}
+          onChange={setExt}
+          tableProps={{ 'data-custom-ext': true }}
+          rowProp="data-custom-ext-row"
+          problem={problems.ext}
+          problemId={`${ids}-x-e`}
+          firstNsId={(i) => `${ids}-x${String(i)}-ns`}
+          controlIds={{
+            ns: 'scoringview.custom.extNs',
+            name: 'scoringview.custom.extName',
+            value: 'scoringview.custom.extValue',
+            add: 'scoringview.custom.extAdd',
           }}
-        >
-          {s('custom.extAdd')}
-        </button>
+          texts={{
+            caption: s('custom.ext'),
+            ns: s('custom.extNs'),
+            name: s('custom.extName'),
+            value: s('custom.extValue'),
+            actions: s('custom.actions'),
+            remove: s('custom.remove'),
+            add: s('custom.extAdd'),
+            nsOf: (n) => s('custom.extNsOf', { n }),
+            nameOf: (n) => s('custom.extNameOf', { n }),
+            valueOf: (n) => s('custom.extValueOf', { n }),
+            removeOf: (n) => s('custom.extRemove', { n }),
+          }}
+        />
         <p className="qe-sc-help" role="note">
           {s('custom.preview')}
         </p>

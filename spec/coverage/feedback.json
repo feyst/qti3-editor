@@ -2202,14 +2202,14 @@
       ],
       "attributeCount": 60,
       "specRef": "info§5.148#Data_TemplateBlockFeedbackBlock",
-      "uiLocation": null,
+      "uiLocation": "Insert › Feedback › Feedback block with the cursor in a template block (written in its content body)",
       "modelPath": "packages/qti-model/src/rp/feedback-visibility.ts#itemFeedbackVisibility; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > an element name with several XSD types gets a document for each type"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0042"
@@ -3902,10 +3902,10 @@
       "default": null,
       "declaredIn": "TemplateBlockFeedbackBlockDType",
       "specRef": "info§5.148.1#DataCharacteristic_TemplateBlockFeedbackBlock.Attr_outcome-identifier",
-      "uiLocation": null,
+      "uiLocation": "Insert › Feedback › Feedback block with the cursor in a template block (written in its content body); Properties › Feedback block › Outcome (control id page.feedback.outcome; default FEEDBACK on insert)",
       "modelPath": "packages/qti-model/src/rp/feedback-visibility.ts#itemFeedbackVisibility; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0042"
@@ -3932,10 +3932,10 @@
       "default": "show",
       "declaredIn": "TemplateBlockFeedbackBlockDType",
       "specRef": "info§5.148.2#DataCharacteristic_TemplateBlockFeedbackBlock.Attr_show-hide",
-      "uiLocation": null,
+      "uiLocation": "Properties › Feedback block › Show or hide (control id page.feedback.showHide)",
       "modelPath": "packages/qti-model/src/rp/feedback-visibility.ts#itemFeedbackVisibility; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0042"
@@ -3959,10 +3959,10 @@
       "default": null,
       "declaredIn": "TemplateBlockFeedbackBlockDType",
       "specRef": "info§5.148.3#DataCharacteristic_TemplateBlockFeedbackBlock.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Properties › Feedback block › Condition (control id page.feedback.identifier)",
       "modelPath": "packages/qti-model/src/rp/feedback-visibility.ts#itemFeedbackVisibility; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0042"
@@ -6101,10 +6101,12 @@
       "default": null,
       "declaredIn": "ModalFeedbackDType",
       "specRef": "info§5.93.5#DataCharacteristic_ModalFeedback.Attr_dataExtension",
-      "uiLocation": null,
+      "uiLocation": "Insert › Feedback › Add feedback… › In a pop-up after submitting; the panel Pop-ups after submitting under the page › data-… name and value (control ids page.attr.data-name, page.attr.data-value)",
       "modelPath": "packages/qti-model/src/rp/feedback-visibility.ts#itemFeedbackVisibility; packages/qti-model/src/item.ts#getItemParts",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/e2e/feedback-add.spec.ts::Add feedback (ADR 0042, Ctrl+Shift+F) > In a pop-up after submitting: a panel under the page; title and text end up in qti-modal-feedback; it can be removed"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0042"
@@ -6335,10 +6337,10 @@
       "default": null,
       "declaredIn": "TestFeedbackDType",
       "specRef": "info§5.157.6#DataCharacteristic_TestFeedback.Attr_dataExtension",
-      "uiLocation": null,
+      "uiLocation": "Test score › Feedback › Attributes › data-… name and value (control ids page.attr.data-*; Set attributes of chooses the feedback)",
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readTestFeedback; packages/qti-model/src/rp/test-structure.ts#testFeedbackVisibility",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0042",

@@ -86,6 +86,26 @@ export interface ValidateOptions {
    * catalog. Check, Export for delivery and Check package run without it and keep blocking.
    */
   readonly draft?: boolean;
+  /**
+   * Per-rule caching for the incremental validator (ADR 0005): lets it skip a rule whose result it
+   * still holds and learn which package files each rule read. Not for other callers.
+   */
+  readonly trace?: RuleTrace;
+}
+
+/** A problem as a rule reported it, with its place in document order. */
+export interface FoundProblem {
+  readonly problem: Problem;
+  readonly order: number;
+}
+
+export interface RuleTrace {
+  /** The held result of this rule, to be used instead of running it; `undefined` runs it. */
+  reuse(ruleId: string): readonly FoundProblem[] | undefined;
+  /** The rule is about to run: what it reads from now on belongs to it. */
+  begin(ruleId: string): void;
+  /** The rule ran and reported these problems. */
+  end(ruleId: string, found: readonly FoundProblem[]): void;
 }
 
 export type RuleScope = DocumentKind;

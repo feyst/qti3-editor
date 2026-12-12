@@ -974,10 +974,10 @@
       "default": null,
       "declaredIn": "HTMLContentDType",
       "specRef": "info§5.63.1#DataCharacteristic_HTMLContent.Attr_language",
-      "uiLocation": null,
+      "uiLocation": "Shift+F10 › Translate… › Language of the text of translation n (xml:lang) (control id catalog.translate.contentLang; ADR 0043 addendum (2) as changed, ADR 0056 §1)",
       "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0043",

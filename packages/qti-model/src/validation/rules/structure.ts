@@ -557,6 +557,7 @@ export const INC_02 = defineRule({
     // Every other rule runs on the followed document, whatever subset the caller asked for.
     const rest: ValidateOptions = { ...ctx.options };
     delete (rest as { only?: unknown }).only;
+    delete (rest as { trace?: unknown }).trace;
     const options = { ...rest, except: [...(rest.except ?? []), 'INC-02'] };
     const baseline = new Map<string, number>();
     let seen: Set<string> | undefined;

@@ -223,3 +223,49 @@ describe('incremental package validation speed', () => {
     expect(v.update(pkg)).toEqual(validatePackage(pkg));
   });
 });
+
+describe('incremental package validation at the level of the rule', () => {
+  it('[info§7.6] an edit to one item re-runs only the rules of the test and manifest that read it', () => {
+    const files = makePackage(50);
+    const parsed: Parsed = new Map();
+    const v = createPackageValidator();
+    v.update(toPackage(files, parsed));
+    const ruleCount = v.lastRuleRuns.length;
+    files.xml.set('items/i3.xml', itemXml(3, '', 'Renamed'));
+    const pkg = toPackage(files, parsed);
+    // The same problems as a full run, document by document.
+    expect(v.update(pkg)).toEqual(validatePackage(pkg));
+    const ran = (path: string): string[] =>
+      v.lastRuleRuns.filter((r) => r.startsWith(`${path}#`)).map((r) => r.split('#')[1] ?? '');
+    const own = ran('items/i3.xml');
+    expect(own.length).toBeGreaterThan(0);
+    // Most rules of the test and the manifest read nothing from the edited item.
+    expect(ran('tests/t1.xml').length).toBeLessThan(own.length);
+    expect(ran('imsmanifest.xml').length).toBeLessThan(own.length);
+    expect(v.lastRuleRuns.length).toBeLessThan(ruleCount / 10);
+    // No rule ran a second time on a document that did not change.
+    expect(v.lastRuleRuns.filter((r) => r.startsWith('items/i4.xml#'))).toEqual([]);
+  });
+
+  it('a package of 50 items: what one item edit costs', () => {
+    const files = makePackage(50);
+    const parsed: Parsed = new Map();
+    const v = createPackageValidator();
+    v.update(toPackage(files, parsed));
+    const times: number[] = [];
+    let runs = 0;
+    for (let i = 0; i < 9; i++) {
+      files.xml.set('items/i17.xml', itemXml(17, '', `Edit ${i}`));
+      const pkg = toPackage(files, parsed);
+      const t = performance.now();
+      v.update(pkg);
+      times.push(performance.now() - t);
+      runs = v.lastRuleRuns.length;
+    }
+    times.sort((a, b) => a - b);
+    process.stdout.write(
+      `\nincremental 50 items, one edit: median ${(times[4] ?? 0).toFixed(1)} ms, min ${(times[0] ?? 0).toFixed(1)} ms, rule runs ${runs}\n`,
+    );
+    expect(runs).toBeGreaterThan(0);
+  });
+});

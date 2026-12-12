@@ -563,10 +563,13 @@
       "default": null,
       "declaredIn": "AssessmentItemDType",
       "specRef": "info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension",
-      "uiLocation": null,
+      "uiLocation": "Item › Attributes of the item › data-… name and value (control ids page.attr.data-*)",
       "modelPath": "packages/qti-model/src/item.ts#parseItem",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/attributes/itemAttributes.test.ts::Item › Attributes: UI to XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-item/@data-*: Attributes of the item",
+        "apps/web/e2e/attributes-item-test.spec.ts::Attributes of item and test > asi-3.0.1:qti-item-body/@class, @xml:lang, @id and asi-3.0.1:qti-assessment-item/@data-*: Item › Attributes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0012",
@@ -1140,10 +1143,13 @@
       "default": null,
       "declaredIn": "ItemBodyDType",
       "specRef": "info§5.79.1#DataCharacteristic_ItemBody.Attr_id",
-      "uiLocation": null,
+      "uiLocation": "Item › Attributes of the item body › id (shared attributes section)",
       "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/editor/src/page/mapping.ts#itemBodyToDoc",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/attributes/itemAttributes.test.ts::Item › Attributes: UI to XML (ASI 3.0.1) > asi-3.0.1:qti-item-body/@id: Attributes of the item body",
+        "apps/web/e2e/attributes-item-test.spec.ts::Attributes of item and test > asi-3.0.1:qti-item-body/@class, @xml:lang, @id and asi-3.0.1:qti-assessment-item/@data-*: Item › Attributes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -1170,10 +1176,13 @@
       "default": null,
       "declaredIn": "ItemBodyDType",
       "specRef": "info§5.79.2#DataCharacteristic_ItemBody.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Item › Attributes of the item body › class (shared attributes section)",
       "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/editor/src/page/mapping.ts#itemBodyToDoc",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/attributes/itemAttributes.test.ts::Item › Attributes: UI to XML (ASI 3.0.1) > asi-3.0.1:qti-item-body/@class: Attributes of the item body",
+        "apps/web/e2e/attributes-item-test.spec.ts::Attributes of item and test > asi-3.0.1:qti-item-body/@class, @xml:lang, @id and asi-3.0.1:qti-assessment-item/@data-*: Item › Attributes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -1207,10 +1216,13 @@
       "default": null,
       "declaredIn": "ItemBodyDType",
       "specRef": "info§5.79.3#DataCharacteristic_ItemBody.Attr_language",
-      "uiLocation": null,
+      "uiLocation": "Item › Attributes of the item body › xml:lang (offered because qti-item-body has no lang, ADR 0016 §1, ADR 0056 §1) (shared attributes section)",
       "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/editor/src/page/mapping.ts#itemBodyToDoc",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/attributes/itemAttributes.test.ts::Item › Attributes: UI to XML (ASI 3.0.1) > asi-3.0.1:qti-item-body/@xml:lang: Attributes of the item body",
+        "apps/web/e2e/attributes-item-test.spec.ts::Attributes of item and test > asi-3.0.1:qti-item-body/@class, @xml:lang, @id and asi-3.0.1:qti-assessment-item/@data-*: Item › Attributes"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -1233,10 +1245,12 @@
       "default": null,
       "declaredIn": "ItemBodyDType",
       "specRef": "info§5.79.4#DataCharacteristic_ItemBody.Attr_label",
-      "uiLocation": null,
+      "uiLocation": "Item › Attributes of the item body › label (shared attributes section)",
       "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/editor/src/page/mapping.ts#itemBodyToDoc",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/attributes/itemAttributes.test.ts::Item › Attributes: UI to XML (ASI 3.0.1) > asi-3.0.1:qti-item-body/@label: Attributes of the item body"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -1264,10 +1278,12 @@
       "default": "auto",
       "declaredIn": "ItemBodyDType",
       "specRef": "info§5.79.5#DataCharacteristic_ItemBody.Attr_dir",
-      "uiLocation": null,
+      "uiLocation": "Item › Attributes of the item body › dir (shared attributes section)",
       "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/editor/src/page/mapping.ts#itemBodyToDoc",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/attributes/itemAttributes.test.ts::Item › Attributes: UI to XML (ASI 3.0.1) > asi-3.0.1:qti-item-body/@dir: Attributes of the item body"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -1290,10 +1306,12 @@
       "default": null,
       "declaredIn": "ItemBodyDType",
       "specRef": "info§5.79.6#DataCharacteristic_ItemBody.Attr_data-catalog-idref",
-      "uiLocation": null,
+      "uiLocation": "Item › Attributes of the item body › data-catalog-idref (shared attributes section)",
       "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/editor/src/page/mapping.ts#itemBodyToDoc",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/attributes/itemAttributes.test.ts::Item › Attributes: UI to XML (ASI 3.0.1) > asi-3.0.1:qti-item-body/@data-catalog-idref: Attributes of the item body"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -1317,7 +1335,7 @@
       ],
       "attributeCount": 3,
       "specRef": "info§7.21#Derived_MapEntry",
-      "uiLocation": "Properties › Text entry › accepted answers (one entry per answer)",
+      "uiLocation": "Properties › Text entry › accepted answers (one entry per answer); Scoring › Points › Points per answer (scoringview.points.how; one row per choice, per pair for match, associate and gap match)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [
         "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML",
@@ -1349,7 +1367,7 @@
       "default": null,
       "declaredIn": "MapEntryDType",
       "specRef": "info§7.21.1#DerivedCharacteristic_MapEntry.Attr_map-key",
-      "uiLocation": "Properties › Text entry › accepted answers",
+      "uiLocation": "Properties › Text entry › accepted answers; Scoring › Points › Points per answer (scoringview.points.how; one row per choice, per pair for match, associate and gap match): the key is the choice or the pair \"source target\"",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [
         "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML"
@@ -1378,7 +1396,7 @@
       "default": null,
       "declaredIn": "MapEntryDType",
       "specRef": "info§7.21.2#DerivedCharacteristic_MapEntry.Attr_mapped-value",
-      "uiLocation": "Properties › Text entry › accepted answers (automatic 1)",
+      "uiLocation": "Properties › Text entry › accepted answers (automatic 1); Scoring › Points › Points per answer (scoringview.points.how; one row per choice, per pair for match, associate and gap match): the points of the row",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [
         "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML"
@@ -2008,7 +2026,7 @@
       "default": null,
       "declaredIn": "OutcomeDeclarationDType",
       "specRef": "info§4.5.7#RootCharacteristic_OutcomeDeclaration.Attr_normal-maximum",
-      "uiLocation": "Scoring › Variables › Normal maximum; Properties › question › Points",
+      "uiLocation": "Scoring › Variables › Normal maximum; Properties › question › Points; written on SCORE also with a response processing template, from the maximum of the template; a maximum of 0 writes none (ADR 0029 §3 addendum)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [
         "apps/web/e2e/scoring.spec.ts::two questions get the standard response processing and score up to 2 (ADR 0029)",
@@ -2018,7 +2036,8 @@
       "design": {
         "adr": [
           "0034",
-          "0023"
+          "0023",
+          "0029"
         ],
         "stap": "4"
       }

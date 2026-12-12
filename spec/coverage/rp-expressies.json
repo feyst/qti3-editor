@@ -1209,10 +1209,10 @@
       "default": null,
       "declaredIn": "CustomOperatorDType",
       "specRef": "info§10.1#Extensions",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Rules › Insert function › Custom operator › Extra settings: namespace, name, value (control ids scoringview.custom.ext*)",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0049",
@@ -9816,10 +9816,10 @@
       "default": null,
       "declaredIn": "ResponseProcessingDType",
       "specRef": "info§4.6.2#RootCharacteristic_ResponseProcessing.Attr_template-location",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Points › Template file location (control id scoringview.points.templateLocation; Other › Address: scoringview.points.templateLocationOther)",
       "modelPath": "packages/qti-model/src/rp/processing.ts#runResponseProcessing; packages/qti-model/src/rp/templates.ts#standardTemplate",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0034",

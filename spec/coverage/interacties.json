@@ -7608,7 +7608,7 @@
       "default": null,
       "declaredIn": "CustomInteractionDType",
       "specRef": "info§10.1#Extensions",
-      "uiLocation": "Custom interaction › Properties › Attributes from other tools (custom.otherPrefix, custom.otherNs, custom.otherName, custom.otherAdd, custom.otherValue, custom.otherRemove)",
+      "uiLocation": "Custom interaction › Properties › Attributes from other tools: namespace, name, value, add, remove (control ids custom.other*)",
       "modelPath": "packages/qti-model/src/rp/preview-signals.ts#previewSignals; packages/editor/src/view/interactions/custom.ts#customKind",
       "tests": [],
       "status": "getest",
@@ -62543,13 +62543,13 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.144#Data_Template",
-      "uiLocation": null,
+      "uiLocation": "Properties › PCI › Markup source (control id pci.markup): a template element at the end of the markup, without attributes (InteractionMarkupDType, TemplateDType; CHILD-01 reports one in the wrong place)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0032"

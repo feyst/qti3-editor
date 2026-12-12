@@ -88,14 +88,14 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.123#Data_RubricBlockTemplateBlockContentBody",
-      "uiLocation": null,
+      "uiLocation": "Insert › Template content › Text shown only when… with the cursor in a rubric block (placed inside the rubric, info§5.120) › the text typed in the block (automatic)",
       "modelPath": "packages/editor/src/page/mapping.ts#itemBodyToDoc",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > an element name with several XSD types gets a document for each type"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -669,14 +669,14 @@
       ],
       "attributeCount": 60,
       "specRef": "info§5.122#Data_RubricBlockTemplateBlock",
-      "uiLocation": null,
+      "uiLocation": "Insert › Template content › Text shown only when… with the cursor in a rubric block (placed inside the rubric, info§5.120)",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > an element name with several XSD types gets a document for each type"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -2428,10 +2428,10 @@
       "default": null,
       "declaredIn": "RubricBlockTemplateBlockDType",
       "specRef": "info§5.122.1#DataCharacteristic_RubricBlockTemplateBlock.Attr_template-identifier",
-      "uiLocation": null,
+      "uiLocation": "Insert › Template content › Text shown only when… with the cursor in a rubric block (placed inside the rubric, info§5.120) › Condition; Properties › Show this text only when (control ids template.text.dialogCondition, template.text.condition); automatic SHOW_<id>",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -2459,10 +2459,10 @@
       "default": "show",
       "declaredIn": "RubricBlockTemplateBlockDType",
       "specRef": "info§5.122.2#DataCharacteristic_RubricBlockTemplateBlock.Attr_show-hide",
-      "uiLocation": null,
+      "uiLocation": "Properties › Show this text only when › Turn it round: hide when the condition holds (control id template.text.hide)",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -2487,10 +2487,10 @@
       "default": null,
       "declaredIn": "RubricBlockTemplateBlockDType",
       "specRef": "info§5.122.3#DataCharacteristic_RubricBlockTemplateBlock.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Insert › Template content › Text shown only when… with the cursor in a rubric block (placed inside the rubric, info§5.120) (automatic text<n>)",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -5239,14 +5239,14 @@
       ],
       "attributeCount": 60,
       "specRef": "info§5.124#Data_RubricBlockTemplateInline",
-      "uiLocation": null,
+      "uiLocation": "Insert › Template content › Words shown only when… (inside a sentence) on words of a rubric paragraph",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > an element name with several XSD types gets a document for each type"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -6998,10 +6998,10 @@
       "default": null,
       "declaredIn": "RubricBlockTemplateInlineDType",
       "specRef": "info§5.124.1#DataCharacteristic_RubricBlockTemplateInline.Attr_template-identifier",
-      "uiLocation": null,
+      "uiLocation": "Insert › Template content › Words shown only when… (inside a sentence) on words of a rubric paragraph › Condition; Properties › Show this text only when (control ids template.text.dialogCondition, template.text.condition); automatic SHOW_<id>",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -7029,10 +7029,10 @@
       "default": "show",
       "declaredIn": "RubricBlockTemplateInlineDType",
       "specRef": "info§5.124.2#DataCharacteristic_RubricBlockTemplateInline.Attr_show-hide",
-      "uiLocation": null,
+      "uiLocation": "Properties › Show this text only when › Turn it round: hide when the condition holds (control id template.text.hide)",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -7057,10 +7057,10 @@
       "default": null,
       "declaredIn": "RubricBlockTemplateInlineDType",
       "specRef": "info§5.124.3#DataCharacteristic_RubricBlockTemplateInline.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Insert › Template content › Words shown only when… (inside a sentence) on words of a rubric paragraph (automatic text<n>)",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0045",

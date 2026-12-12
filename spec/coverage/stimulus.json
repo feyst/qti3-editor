@@ -21,13 +21,14 @@
       "parents": [],
       "attributeCount": 6,
       "specRef": "info§4.3#Root_AssessmentStimulus",
-      "uiLocation": null,
+      "uiLocation": "File › New › Shared text; Insert › Shared text… / Make shared text…",
       "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/shared-text/properties.test.ts::a new shared text > asi-3.0.1:qti-assessment-stimulus: File › New › Shared text"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0050",
@@ -53,10 +54,12 @@
       "default": null,
       "declaredIn": "AssessmentStimulusDType",
       "specRef": "info§4.3.1#RootCharacteristic_AssessmentStimulus.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Package sheet › a shared text › Properties › Shared text › Identifier (control id shared.identifier)",
       "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-stimulus/@identifier: Shared text"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0050",
@@ -81,10 +84,12 @@
       "default": null,
       "declaredIn": "AssessmentStimulusDType",
       "specRef": "info§4.3.2#RootCharacteristic_AssessmentStimulus.Attr_title",
-      "uiLocation": null,
+      "uiLocation": "Package sheet › a shared text › Properties › Shared text › Title (control id shared.title)",
       "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-stimulus/@title: Shared text"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0050",
@@ -109,10 +114,12 @@
       "default": null,
       "declaredIn": "AssessmentStimulusDType",
       "specRef": "info§4.3.3#RootCharacteristic_AssessmentStimulus.Attr_label",
-      "uiLocation": null,
+      "uiLocation": "Package sheet › a shared text › Properties › Shared text › Label (control id shared.label)",
       "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-stimulus/@label: Shared text"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0050",
@@ -148,10 +155,12 @@
       "default": null,
       "declaredIn": "AssessmentStimulusDType",
       "specRef": "info§4.3.4#RootCharacteristic_AssessmentStimulus.Attr_language",
-      "uiLocation": null,
+      "uiLocation": "Package sheet › a shared text › Properties › Shared text › Language (control id shared.language)",
       "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-stimulus/@xml:lang: Shared text"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0050",
@@ -176,10 +185,12 @@
       "default": null,
       "declaredIn": "AssessmentStimulusDType",
       "specRef": "info§4.3.5#RootCharacteristic_AssessmentStimulus.Attr_tool-name",
-      "uiLocation": null,
+      "uiLocation": "Package sheet › a shared text › Properties › Shared text › Made with (tool) (control id shared.toolName)",
       "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-stimulus/@tool-name: Shared text"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0050",
@@ -204,10 +215,12 @@
       "default": null,
       "declaredIn": "AssessmentStimulusDType",
       "specRef": "info§4.3.6#RootCharacteristic_AssessmentStimulus.Attr_tool-version",
-      "uiLocation": null,
+      "uiLocation": "Package sheet › a shared text › Properties › Shared text › Tool version (control id shared.toolVersion)",
       "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-stimulus/@tool-version: Shared text"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0050",
@@ -235,10 +248,12 @@
       "default": null,
       "declaredIn": "AssessmentStimulusDType",
       "specRef": "info§4.3.7#RootCharacteristic_AssessmentStimulus.Attr_dataExtension",
-      "uiLocation": null,
+      "uiLocation": "Package sheet › a shared text › Properties › Attributes of the shared text › data-… name and value (control ids page.attr.data-*)",
       "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-stimulus/@data-*: Shared text"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0050",
@@ -383,10 +398,12 @@
       "default": null,
       "declaredIn": "AssessmentStimulusRefDType",
       "specRef": "info§7.6.4#DerivedCharacteristic_AssessmentStimulusRef.Attr_dataExtension",
-      "uiLocation": null,
+      "uiLocation": "Package sheet › a shared text › Properties › In <question> › Attributes of the link › data-… name and value (control ids page.attr.data-*)",
       "modelPath": "packages/qti-model/src/cp/stimulus-link.ts#linkSharedText; packages/qti-model/src/item.ts#getItemParts",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-stimulus-ref/@data-*: Attributes of the link"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0050",
@@ -2047,8 +2064,10 @@
       "specRef": "info§5.16.4#DataCharacteristic_BaseSequence.Attr_language",
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > asi-3.0.1:qti-stimulus-body/@xml:lang: kept and changeable when it was read (ADR 0016 §1)"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0050",
@@ -2056,6 +2075,11 @@
           "0038"
         ],
         "stap": "9"
+      },
+      "exception": {
+        "adr": "0016",
+        "scope": "ui",
+        "reason": "xml:lang op een element dat ook lang heeft. De editor schrijft alleen lang (info§5.20.3: lang is 'the preferred approach'; xml:lang is 'deprecated', info§5.20.4). Een gelezen xml:lang wordt verliesvrij bewaard en in Properties › Attributes alleen-lezen getoond; verschilt het van lang, dan waarschuwt LANG-01. Wijzigt de auteur de taal, dan vervalt xml:lang (ADR 0016 §1)."
       }
     },
     {
@@ -2219,10 +2243,14 @@
       "token": "data-stimulus-idref",
       "section": "3.7.7 Shared Stimulus (docking element in the item body; ADR 0015, 0040)",
       "specRef": "impl§3.7.7#shared-stimulus",
-      "uiLocation": null,
+      "uiLocation": "Package sheet › a shared text › Properties › In <question> › Where the question shows it (control id shared.place)",
       "modelPath": null,
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/shared-text/properties.test.ts::where the question shows a shared text (impl§3.7.7, ADR 0040) > impl:data-stimulus-idref and impl:qti-shared-stimulus: Above the question",
+        "packages/editor/test/shared-text/properties.test.ts::where the question shows a shared text (impl§3.7.7, ADR 0040) > impl:data-stimulus-idref: Left of the question, then Right, then the player decides",
+        "packages/editor/test/shared-text/properties.test.ts::where the question shows a shared text (impl§3.7.7, ADR 0040) > impl:data-stimulus-idref: placeInItem does the same on the item the page has, without the package"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0050",
@@ -2240,10 +2268,12 @@
       "token": "qti-shared-stimulus",
       "section": "3.7.7 Shared Stimulus (best practice class on the docking element; ADR 0015, 0040)",
       "specRef": "impl§3.7.7#shared-stimulus",
-      "uiLocation": null,
+      "uiLocation": "Package sheet › a shared text › Properties › In <question> › Where the question shows it (control id shared.place; written on the docking element, automatic)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/shared-text/properties.test.ts::where the question shows a shared text (impl§3.7.7, ADR 0040) > impl:data-stimulus-idref and impl:qti-shared-stimulus: Above the question"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0050",

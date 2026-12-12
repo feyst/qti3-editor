@@ -234,32 +234,30 @@ describe('Custom interaction, deprecated (ADR 0047 section 1, ADR 0049 section 3
     expect(t.xml()).not.toContain('<x:b');
   });
 
-  it('[asi-3.0.1:qti-custom-interaction/@{##other}*] Attributes from other tools: add declares the prefix on the element, a value change and remove work, a bad entry is refused', async () => {
+  it('[asi-3.0.1:qti-custom-interaction/@{##other}*] Attributes from other tools: a row declares the namespace on the element, a value change and remove work, a bad row is not written', async () => {
     const t = setup();
     t.run('insert.interaction', {
       kind: 'custom',
       responseIdentifier: 'RESPONSE',
       source: '<x:a xmlns:x="http://example.com/x"/>',
     });
-    t.change('custom.otherPrefix', 'tool');
-    t.change('custom.otherNs', 'http://example.com/tool');
-    t.change('custom.otherName', 'mode');
-    t.change('custom.otherNewValue', 'fast');
     t.click('custom.otherAdd');
-    expect(t.xml()).toContain('xmlns:tool="http://example.com/tool"');
-    expect(t.xml()).toContain('tool:mode="fast"');
+    t.change('custom.otherNs', 'http://example.com/tool');
+    // a row without a name is not written yet
+    expect(t.xml()).not.toContain('example.com/tool');
+    t.change('custom.otherName', 'mode');
+    t.change('custom.otherValue', 'fast');
+    expect(t.xml()).toContain('xmlns:ns1="http://example.com/tool"');
+    expect(t.xml()).toContain('ns1:mode="fast"');
     expect(await xsdErrors(t.xml())).toEqual([]);
     t.change('custom.otherValue', 'slow');
-    expect(t.xml()).toContain('tool:mode="slow"');
-    // the QTI namespace is not "another tool"
-    t.change('custom.otherPrefix', 'q');
+    expect(t.xml()).toContain('ns1:mode="slow"');
+    // the QTI namespace is not "another tool": nothing new is written
     t.change('custom.otherNs', 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0');
-    t.change('custom.otherName', 'z');
-    expect(
-      (document.querySelector('[data-control-id="custom.otherAdd"]') as HTMLButtonElement).disabled,
-    ).toBe(true);
+    expect(t.xml()).toContain('ns1:mode="slow"');
+    t.change('custom.otherNs', 'http://example.com/tool');
     t.click('custom.otherRemove');
-    expect(t.xml()).not.toContain('tool:mode');
+    expect(t.xml()).not.toContain(':mode');
   });
 });
 

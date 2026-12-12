@@ -698,17 +698,12 @@ const BASE_CONTROLS = {
   },
   'custom.otherRemove': {
     xsdPath: 'qti-custom-interaction/@{##other}',
-    labelKey: 'page.props.custom.other.remove',
+    labelKey: 'page.props.custom.other.removeShort',
     where: 'properties',
   },
   'custom.otherAdd': {
     xsdPath: 'qti-custom-interaction/@{##other}',
     labelKey: 'page.props.custom.other.addButton',
-    where: 'properties',
-  },
-  'custom.otherPrefix': {
-    xsdPath: 'qti-custom-interaction/@{##other}',
-    labelKey: 'page.props.custom.other.prefixLabel',
     where: 'properties',
   },
   'custom.otherNs': {
@@ -719,11 +714,6 @@ const BASE_CONTROLS = {
   'custom.otherName': {
     xsdPath: 'qti-custom-interaction/@{##other}',
     labelKey: 'page.props.custom.other.nameLabel',
-    where: 'properties',
-  },
-  'custom.otherNewValue': {
-    xsdPath: 'qti-custom-interaction/@{##other}',
-    labelKey: 'page.props.custom.other.value',
     where: 'properties',
   },
   'object.file': {

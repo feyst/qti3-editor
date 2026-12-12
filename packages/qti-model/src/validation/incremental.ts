@@ -1,16 +1,18 @@
 import type { XmlDocument } from '../xml/nodes';
 import { validate } from './engine';
-import type { PackageInfo, Problem } from './types';
+import type { FoundProblem, PackageInfo, Problem, RuleTrace } from './types';
 
 /**
  * Incremental package validation for background checking (ADR 0005).
  *
  * `update(pkg)` returns exactly what {@link validatePackage} returns, but re-validates only the
  * documents whose own content, or whose package context as the rules actually read it, changed.
- * The rules are not annotated by hand: each document is validated against a tracking view of the
- * package that records what the rules look at (a file's existence, one document, the manifest, the
- * whole list of files or documents). A cached result is reused while the document and everything
- * it read are unchanged. New rules are therefore covered without changes here.
+ * The rules are not annotated by hand: each rule is run against a tracking view of the package
+ * that records what that rule looks at (a file's existence, one document, the manifest, the whole
+ * list of files or documents). A rule's result is reused while the document and everything that
+ * rule read are unchanged, so an edit to one item re-runs only the rules of the test and the
+ * manifest that read that item, not all of them. New rules are therefore covered without changes
+ * here.
  *
  * Pure data and string hashing only: no DOM, no Node APIs, so it runs in a Web Worker. Documents
  * are hashed once per object identity; an editor that keeps untouched documents as the same
@@ -19,8 +21,10 @@ import type { PackageInfo, Problem } from './types';
 export interface PackageValidator {
   /** Validates the package; identical to `validatePackage(pkg)`, reusing what did not change. */
   update(pkg: PackageInfo): Map<string, Problem[]>;
-  /** Package paths validated (not reused) by the last `update`. */
+  /** Package paths of which at least one rule ran (was not reused) in the last `update`. */
   readonly lastValidated: readonly string[];
+  /** The rules that ran in the last `update`, as `path#RULE-ID`; the others were reused. */
+  readonly lastRuleRuns: readonly string[];
   /** Forgets everything. */
   reset(): void;
 }
@@ -41,10 +45,17 @@ function hashString(s: string): string {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
 }
 
+interface RuleEntry {
+  /** What this rule read, as dependency key to the value it had. */
+  readonly deps: ReadonlyMap<string, string>;
+  readonly found: readonly FoundProblem[];
+}
+
 interface CacheEntry {
   readonly hash: string;
-  /** What the rules read, as dependency key to the value it had. */
-  readonly deps: ReadonlyMap<string, string>;
+  /** What was read outside any rule (building the context): every rule depends on it. */
+  readonly shared: ReadonlyMap<string, string>;
+  readonly rules: ReadonlyMap<string, RuleEntry>;
   readonly problems: Problem[];
 }
 
@@ -52,6 +63,7 @@ export function createPackageValidator(): PackageValidator {
   const docHashes = new WeakMap<XmlDocument, string>();
   let cache = new Map<string, CacheEntry>();
   let lastValidated: string[] = [];
+  let lastRuleRuns: string[] = [];
 
   const hashOf = (doc: XmlDocument): string => {
     let h = docHashes.get(doc);
@@ -66,9 +78,13 @@ export function createPackageValidator(): PackageValidator {
     get lastValidated() {
       return lastValidated;
     },
+    get lastRuleRuns() {
+      return lastRuleRuns;
+    },
     reset() {
       cache = new Map();
       lastValidated = [];
+      lastRuleRuns = [];
     },
     update(pkg) {
       const documents = pkg.documents ?? new Map<string, XmlDocument>();
@@ -96,10 +112,42 @@ export function createPackageValidator(): PackageValidator {
         return doc ? hashOf(doc) : '';
       };
 
-      const run = (path: string, doc: XmlDocument, own: string): CacheEntry => {
-        const deps = new Map<string, string>();
+      const run = (
+        path: string,
+        doc: XmlDocument,
+        own: string,
+        old: CacheEntry | undefined,
+      ): CacheEntry => {
+        const shared = new Map<string, string>();
+        let sink: Map<string, string> = shared;
         const read = (key: string): void => {
-          if (!deps.has(key)) deps.set(key, current(key));
+          if (!sink.has(key)) sink.set(key, current(key));
+        };
+        const sameAs = (deps: ReadonlyMap<string, string>): boolean =>
+          [...deps].every(([k, v]) => current(k) === v);
+        // A document of the same content whose shared reads are unchanged keeps the rules it held.
+        const keep = old && old.hash === own && sameAs(old.shared) ? old : undefined;
+        // Nothing it read changed: the whole document keeps its held result without a run.
+        if (keep && [...keep.rules.values()].every((r) => sameAs(r.deps))) return keep;
+        const rules = new Map<string, RuleEntry>();
+        const ran = { any: false };
+        const trace: RuleTrace = {
+          reuse: (id) => {
+            const held = keep?.rules.get(id);
+            if (!held || !sameAs(held.deps)) return undefined;
+            rules.set(id, held);
+            return held.found;
+          },
+          begin: (id) => {
+            ran.any = true;
+            ranRules.push(`${path}#${id}`);
+            sink = new Map();
+            rules.set(id, { deps: sink, found: [] });
+          },
+          end: (id, found) => {
+            rules.set(id, { deps: sink, found });
+            sink = shared;
+          },
         };
         const entries = new Proxy(pkg.entries as string[], {
           get(target, prop, receiver) {
@@ -169,30 +217,33 @@ export function createPackageValidator(): PackageValidator {
             return pkg.documents ? view : undefined;
           },
         };
-        const problems = validate(doc, { package: tracked as PackageInfo, documentPath: path });
-        return { hash: own, deps, problems };
+        const problems = validate(doc, {
+          package: tracked as PackageInfo,
+          documentPath: path,
+          trace,
+        });
+        // Nothing ran: the problems are the held list itself, as before.
+        return { hash: own, shared, rules, problems: !ran.any && keep ? keep.problems : problems };
       };
 
       const fresh = (path: string, doc: XmlDocument): Problem[] => {
         const own = hashOf(doc);
-        const hit = cache.get(path);
-        if (hit && hit.hash === own && [...hit.deps].every(([k, v]) => current(k) === v)) {
-          next.set(path, hit);
-          return hit.problems;
-        }
-        const entry = run(path, doc, own);
+        const before = ranRules.length;
+        const entry = run(path, doc, own, cache.get(path));
         next.set(path, entry);
-        validated.push(path);
+        if (ranRules.length > before) validated.push(path);
         return entry.problems;
       };
 
       const next = new Map<string, CacheEntry>();
       const validated: string[] = [];
+      const ranRules: string[] = [];
       const out = new Map<string, Problem[]>();
       if (pkg.manifest) out.set(MANIFEST_PATH, fresh(MANIFEST_PATH, pkg.manifest));
       for (const [path, doc] of documents) out.set(path, fresh(path, doc));
       cache = next;
       lastValidated = validated;
+      lastRuleRuns = ranRules;
       return out;
     },
   };
