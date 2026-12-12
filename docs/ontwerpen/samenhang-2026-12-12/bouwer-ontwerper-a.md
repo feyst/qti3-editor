@@ -1,6 +1,8 @@
 # Samenhangsronde 2026-12-12 · doorloop door ontwerper-a
 
-Drie taken als docent, telkens vanaf een lege app op main 2f4a402.
+Drie taken als docent, telkens vanaf een lege app. Eerst doorlopen op main 2f4a402, daarna met dezelfde
+stappen opnieuw op main 8b65cc2. Daar kwam alles op dezelfde plek uit, alleen de getrokken waarden
+verschilden.
 
 ## Werkwijze
 - Webbuild, Chromium, venster van 1280×720.
