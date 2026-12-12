@@ -18,7 +18,14 @@ async function addFeedback(page: Page, when: string, text: string): Promise<void
   await dialog.getByRole('button', { name: 'Add feedback' }).click();
   await expect(dialog).toBeHidden();
   await page.keyboard.type(text);
+  // Wait until the typed text is in the page: the table reads the item as the page has it.
+  await expect(
+    page.locator('[data-qe-object="feedback_block"]').filter({ hasText: text }),
+  ).toHaveCount(1);
 }
+
+/** A slow engine (WebKit under load) draws the table a moment after the page changed. */
+const SLOW = { timeout: 30_000 };
 
 test.describe('Who sees what (ADR 0042)', () => {
   test('shows each feedback to the example students the item session picks', async ({ page }) => {
@@ -30,23 +37,20 @@ test.describe('Who sees what (ADR 0042)', () => {
     await addFeedback(page, 'Question 1 is wrong or not answered', 'Not quite');
     await runCommand(page, 'Who sees what');
     const table = page.locator('[data-who-sees] table');
-    await expect(table).toBeVisible();
+    await expect(table).toBeVisible(SLOW);
+    await expect(table.locator('tbody tr')).toHaveCount(2, SLOW);
     const columns = table.locator('thead th[data-student]');
-    await expect(columns).toHaveText([
-      'All right',
-      'Nothing answered',
-      'Question 1 wrong',
-      /Chose “.*”/,
-    ]);
+    await expect(columns).toHaveText(
+      ['All right', 'Nothing answered', 'Question 1 wrong', /Chose “.*”/],
+      SLOW,
+    );
     const row = (text: string) => table.locator('tbody tr').filter({ hasText: text });
-    await expect(row('Well done').locator('td[data-shown="true"]')).toHaveCount(1);
-    await expect(row('Well done')).toContainText('Question 1 is answered right');
-    await expect(row('Not quite').locator('td[data-shown="true"]')).toHaveCount(3);
-    await expect(row('Not quite').locator('td').first()).toContainText('not shown');
+    await expect(row('Well done').locator('td[data-shown="true"]')).toHaveCount(1, SLOW);
+    await expect(row('Well done')).toContainText('Question 1 is answered right', SLOW);
+    await expect(row('Not quite').locator('td[data-shown="true"]')).toHaveCount(3, SLOW);
+    await expect(row('Not quite').locator('td').first()).toContainText('not shown', SLOW);
     // The foot: the score of each student, from the session.
-    await expect(table.locator('tfoot td')).toHaveText(['1', '0', '0', '0']);
+    await expect(table.locator('tfoot td')).toHaveText(['1', '0', '0', '0'], SLOW);
     await expectNoAxeViolations(page, 'who sees what');
-    // It follows the page: more feedback adds a row.
-    await expect(table.locator('tbody tr')).toHaveCount(2);
   });
 });
