@@ -1,6 +1,7 @@
 import type { ItemDocument } from '@qti3-editor/qti-model';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { Step, StepResult } from '@tiptap/pm/transform';
+import { ItemPartsStep, applyParts } from './itemPartsStep';
 import { insertVariable, removeVariable, type NewVariable } from './variables';
 import { clearVisibility, setVisibility } from './visibility';
 
@@ -95,7 +96,7 @@ Step.jsonID('qtiTemplateVisibility', VisibilityStep);
 
 /** Whether a step of a page transaction changes the item outside its body. */
 export const isItemStep = (step: Step): boolean =>
-  step instanceof VariableStep || step instanceof VisibilityStep;
+  step instanceof VariableStep || step instanceof VisibilityStep || step instanceof ItemPartsStep;
 
 /**
  * The item after a step of a page transaction, or `null` when the step is not one of ours or does
@@ -103,6 +104,7 @@ export const isItemStep = (step: Step): boolean =>
  * variable that would go.
  */
 export function applyItemStep(item: ItemDocument, step: Step): ItemDocument | null {
+  if (step instanceof ItemPartsStep) return applyParts(item, step.hunks);
   if (step instanceof VisibilityStep) {
     if (!step.add) return clearVisibility(item, step.id, step.variable);
     const result = setVisibility(item, step.id, step.condition);

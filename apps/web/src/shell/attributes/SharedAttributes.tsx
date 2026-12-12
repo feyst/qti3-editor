@@ -640,8 +640,11 @@ export function XmlAttributes({
   apply,
   title,
   covered,
+  only,
   children,
 }: {
+  /** `data-*`: only the free data attributes, no other row (an element that has no other row of its own). */
+  only?: 'data-*';
   children?: ReactNode;
   element: XmlElement;
   apply: (next: XmlElement) => void;
@@ -661,7 +664,7 @@ export function XmlAttributes({
             const next = patch['xml'] as XmlElement | undefined;
             if (next) apply(next);
           }}
-          covered={covered}
+          covered={only === 'data-*' ? (name) => name !== 'data-*' : covered}
         />
       </PropertySection>
     </div>

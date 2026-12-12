@@ -62,6 +62,11 @@ export interface PackageInfo {
   readonly manifest?: XmlDocument;
   /** Parsed XML documents by package path (items, tests, sections, stimuli). */
   readonly documents?: ReadonlyMap<string, XmlDocument>;
+  /**
+   * Text of the non-XML files that rules read (the module resolution files of a PCI), by package
+   * path. A file in `entries` without text here is one the caller did not read: rules do not judge it.
+   */
+  readonly texts?: ReadonlyMap<string, string>;
 }
 
 export type DocumentKind = 'item' | 'stimulus' | 'test' | 'section' | 'manifest' | 'other';
@@ -85,6 +90,12 @@ export interface RuleDef {
   readonly messages: readonly string[];
   /** Document kinds the rule looks at; others are skipped. */
   readonly scopes: readonly RuleScope[];
+  /**
+   * Variants of the generic schema check (`XSD.<variant>`) that this rule says better, in plain
+   * language and with a fix. `mergeProblems` drops such a schema problem when this rule reports the
+   * same place.
+   */
+  readonly supersedes?: readonly string[];
   readonly check: (ctx: RuleContext, report: Reporter) => void;
 }
 

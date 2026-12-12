@@ -346,6 +346,14 @@ function mentionedIn(roots: readonly XmlElement[], skip: (el: XmlElement) => boo
   return out;
 }
 
+/**
+ * Whether the item names `identifier` anywhere outside its declarations (an attribute value, or
+ * `{identifier}` in a pattern): the test that decides whether a declaration can go (DECL-04 fix).
+ */
+export function isNamedOutsideDeclarations(root: XmlElement, identifier: string): boolean {
+  return mentionedIn([root], (el) => isQ(el) && el.name.endsWith('-declaration')).has(identifier);
+}
+
 /** The outcomes each standard response processing template reads or sets (spec/rptemplates). */
 const TEMPLATE_OUTCOMES: Readonly<Record<string, readonly string[] | undefined>> = {
   match_correct: ['SCORE'],

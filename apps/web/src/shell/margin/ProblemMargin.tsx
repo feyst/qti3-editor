@@ -1,7 +1,8 @@
-import { validation, type ItemDocument } from '@qti3-editor/qti-model';
+import { cp, validation, type ItemDocument } from '@qti3-editor/qti-model';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShell } from '../context';
+import { indexPackage } from '../package/lines';
 import { computeProblems, type Problem } from '../problems';
 import type { Doc } from '../store';
 import { afterSolved } from './order';
@@ -34,7 +35,11 @@ const signatureOf = (p: Problem): string =>
  * The fixes of every note, worked out one note at a time after the page has drawn: the model tries
  * each fix on a copy and validates again, which is too much to do at once for thirty notes.
  */
-function useFixes(item: ItemDocument | null, problems: readonly Problem[]): Map<string, Fixes> {
+function useFixes(
+  item: ItemDocument | null,
+  problems: readonly Problem[],
+  context: validation.FixContext,
+): Map<string, Fixes> {
   // Kept with the list they belong to: a new list starts empty without a render in between.
   const [found, setFound] = useState<{ of: readonly Problem[]; fixes: Map<string, Fixes> }>({
     of: problems,
@@ -50,7 +55,7 @@ function useFixes(item: ItemDocument | null, problems: readonly Problem[]): Map<
       at += 1;
       let ways: Fixes = [];
       try {
-        if (problem.source) ways = validation.fixesFor(item, problem.source);
+        if (problem.source) ways = validation.fixesFor(item, problem.source, context);
       } catch {
         // A note without a way to solve it is still a note.
       }
@@ -64,7 +69,7 @@ function useFixes(item: ItemDocument | null, problems: readonly Problem[]): Map<
     return () => {
       window.clearTimeout(timer);
     };
-  }, [item, problems]);
+  }, [item, problems, context]);
   return found.of === problems ? found.fixes : EMPTY;
 }
 
@@ -117,18 +122,27 @@ function Card({
         </button>
       </span>
     ) : (
-      <button
-        key={fix.id}
-        type="button"
-        className="qe-btn"
-        data-fix={fix.id}
-        {...(main ? { 'data-fix-main': '' } : {})}
-        onClick={() => {
-          onFix(fix);
-        }}
-      >
-        {fixText(fix.labelKey, fix.params)}
-      </button>
+      <span className="qe-note-fix" key={fix.id}>
+        <button
+          type="button"
+          className="qe-btn"
+          data-fix={fix.id}
+          {...(main ? { 'data-fix-main': '' } : {})}
+          {...(fix.blocked
+            ? { 'aria-disabled': true, 'aria-describedby': `${problem.id}-${fix.id}-why` }
+            : {})}
+          onClick={() => {
+            if (!fix.blocked) onFix(fix);
+          }}
+        >
+          {fixText(fix.labelKey, fix.params)}
+        </button>
+        {fix.blocked ? (
+          <span className="qe-note-why" id={`${problem.id}-${fix.id}-why`} data-fix-blocked>
+            {fixText(fix.blocked.reasonKey, fix.blocked.params)}
+          </span>
+        ) : null}
+      </span>
     );
   return (
     <li
@@ -201,7 +215,13 @@ export function ProblemMargin({ doc }: { doc: Doc }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [controller, doc.id, problems],
   );
-  const fixes = useFixes(item, problems);
+  // What a fix may need to know of the package the question is in (DECL-04: a test may read an outcome).
+  const data = controller.packageData();
+  const context = useMemo<validation.FixContext>(() => {
+    const pkg = data ? (cp.openPackageData(data).opened?.package ?? null) : null;
+    return pkg ? { package: indexPackage(pkg).info, documentPath: doc.id } : {};
+  }, [data, doc.id]);
+  const fixes = useFixes(item, problems, context);
   const [failed, setFailed] = useState<{ id: string; text: string } | null>(null);
   const [status, setStatus] = useState('');
   // The place in the list of the note that was just solved; the focus goes to what follows it.
@@ -227,7 +247,7 @@ export function ProblemMargin({ doc }: { doc: Doc }) {
     const done = controller.page.replaceItem(
       doc.id,
       (now: ItemDocument) => {
-        const result = validation.applyFix(now, source, chosen.id, input);
+        const result = validation.applyFix(now, source, chosen.id, input, context);
         if (result.error) {
           failure.text = fixText(result.error.code, result.error.params ?? {});
           return null;

@@ -17,7 +17,9 @@ import { validate } from './engine';
 import { resolvePath } from './path';
 import { checkSerializable } from './serializable';
 import { NEEDS_DESCRIPTION_ATTRIBUTE } from './rules/structure';
-import type { Problem } from './types';
+import { isNamedOutsideDeclarations } from './rules/variables';
+import { resolvePackagePath } from './refs';
+import type { PackageInfo, Problem } from './types';
 
 export interface FixInput {
   /** `text`: free text; `language`: a language code (`nl`, `en-GB`). */
@@ -33,6 +35,21 @@ export interface Fix {
   readonly input?: FixInput;
   /** Safe to apply to all problems of this rule in the file. */
   readonly all?: boolean;
+  /**
+   * The fix is known but cannot be done now: show it disabled with this reason (`reasonKey` is a
+   * `fix.*` key). {@link applyFix} refuses it.
+   */
+  readonly blocked?: {
+    readonly reasonKey: string;
+    readonly params: Readonly<Record<string, string>>;
+  };
+}
+
+/** What a fix may need to know about the package the document is part of. */
+export interface FixContext {
+  readonly package?: PackageInfo;
+  /** Path of the document in the package. */
+  readonly documentPath?: string;
 }
 
 export interface FixResult {
@@ -45,7 +62,7 @@ interface FixDef extends Fix {
   run: (el: XmlElement, doc: XmlDocument, input: string | undefined) => ModelMessage | undefined;
 }
 
-type Maker = (el: XmlElement, doc: XmlDocument, problem: Problem) => FixDef[];
+type Maker = (el: XmlElement, doc: XmlDocument, problem: Problem, context: FixContext) => FixDef[];
 
 const elements = (el: XmlElement): XmlElement[] =>
   el.children.filter((c): c is XmlElement => c.kind === 'element');
@@ -130,7 +147,65 @@ function assignedConstants(root: XmlElement, outcome: string): string[] {
   return out;
 }
 
+/**
+ * The tests (paths) of the package that read the outcome `name` of the item at `documentPath`:
+ * through a variable mapping of a reference to the item, through `ref.NAME` in an expression, or
+ * through test variables, which read the name from every item of the test.
+ */
+function testsReading(pkg: PackageInfo, documentPath: string, name: string): string[] {
+  const readers: string[] = [];
+  for (const [path, doc] of pkg.documents ?? []) {
+    if (!isQ(doc.root, 'qti-assessment-test', 'qti-assessment-section')) continue;
+    const all = [doc.root, ...qDescendants(doc.root)];
+    const refs = all.filter(
+      (e) =>
+        isQ(e, 'qti-assessment-item-ref') &&
+        resolvePackagePath(path, attr(e, 'href') ?? '') === documentPath,
+    );
+    if (refs.length === 0) continue;
+    const refIds = refs.map((r) => attr(r, 'identifier') ?? '');
+    const prefixed = new RegExp(
+      `^(${refIds.map(escapeRegExp).join('|')})(\\.\\d+)?\\.${escapeRegExp(name)}$`,
+    );
+    const reads =
+      refs.some((r) =>
+        qDescendants(r, 'qti-variable-mapping').some((m) => attr(m, 'source-identifier') === name),
+      ) ||
+      all.some(
+        (e) =>
+          (isQ(e, 'qti-variable', 'qti-default') && prefixed.test(attr(e, 'identifier') ?? '')) ||
+          (isQ(e, 'qti-test-variables') && attr(e, 'variable-identifier') === name),
+      );
+    if (reads) readers.push(path);
+  }
+  return readers;
+}
+
+const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 const MAKERS: Readonly<Record<string, Maker>> = {
+  'DECL-04': (el, doc, problem, context) => {
+    // Only the declaration goes. A template variable the item still names, and an outcome a test
+    // may read, are shown with the reason instead.
+    const isOutcome = problem.messageKey.endsWith('unused-outcome');
+    const name = attr(el, 'identifier') ?? '';
+    const remove_ = def('remove-declaration', 'DECL-04', (e, d) => {
+      remove(d, e);
+      return undefined;
+    });
+    const blocked = (reasonKey: string, params: Record<string, string> = {}): FixDef => ({
+      ...remove_,
+      blocked: { reasonKey: `fix.DECL-04.reason.${reasonKey}`, params },
+      run: () => ({ code: 'fix.blocked' }),
+    });
+    if (!isOutcome) {
+      return [isNamedOutsideDeclarations(doc.root, name) ? blocked('read-in-item') : remove_];
+    }
+    if (isNamedOutsideDeclarations(doc.root, name)) return [blocked('read-in-item')];
+    if (!context.package || context.documentPath === undefined) return [blocked('needs-package')];
+    const readers = testsReading(context.package, context.documentPath, name);
+    return [readers.length > 0 ? blocked('read-by-test', { tests: readers.join(', ') }) : remove_];
+  },
   'DETAILS-01': (el, doc) => {
     // ADR 0055: a details where the schema does not take it goes in a div, when the parent takes a div;
     // in a paragraph or an inline element it moves after the block it stands in.
@@ -472,16 +547,17 @@ function ranked(doc: XmlDocument, problem: Problem, defs: FixDef[]): FixDef[] {
  * The fixes of a problem, best first (see {@link ranked}); empty when the rule has none or the
  * tree changed under the path.
  */
-export function fixesFor(doc: XmlDocument, problem: Problem): Fix[] {
+export function fixesFor(doc: XmlDocument, problem: Problem, context: FixContext = {}): Fix[] {
   const make = MAKERS[problem.ruleId];
   const el = resolvePath(doc, problem.location);
   if (!make || !el) return [];
-  return ranked(doc, problem, make(el, doc, problem)).map((f) => ({
+  return ranked(doc, problem, make(el, doc, problem, context)).map((f) => ({
     id: f.id,
     labelKey: f.labelKey,
     params: f.params,
     ...(f.input ? { input: f.input } : {}),
     ...(f.all ? { all: true as const } : {}),
+    ...(f.blocked ? { blocked: f.blocked } : {}),
   }));
 }
 
@@ -494,11 +570,12 @@ export function applyFix(
   problem: Problem,
   fixId: string,
   input?: string,
+  context: FixContext = {},
 ): FixResult {
   const copy = structuredClone(doc);
   const el = resolvePath(copy, problem.location);
   const fix = el
-    ? MAKERS[problem.ruleId]?.(el, copy, problem).find((f) => f.id === fixId)
+    ? MAKERS[problem.ruleId]?.(el, copy, problem, context).find((f) => f.id === fixId)
     : undefined;
   if (!el || !fix) return { document: doc, error: { code: 'fix.gone' } };
   const error = fix.run(el, copy, input);
@@ -508,6 +585,12 @@ export function applyFix(
 /** English texts of the `fix.*` label keys and errors; `{name}` is replaced from `params`. */
 export const fixMessagesEn: Readonly<Record<string, string>> = {
   'fix.gone': 'This problem is gone: the document changed.',
+  'fix.DECL-04.remove-declaration': 'Remove the declaration',
+  'fix.DECL-04.reason.read-in-item': 'The item still refers to this variable.',
+  'fix.DECL-04.reason.needs-package':
+    'A test may read this outcome. Open the package to remove it.',
+  'fix.DECL-04.reason.read-by-test': 'The test {tests} reads this outcome.',
+  'fix.blocked': 'This cannot be done now.',
   'fix.ALT-01.save-description': 'Save the description',
   'fix.ALT-01.description-label': 'What the picture shows',
   'fix.ALT-01.need-description': 'Type what the picture shows first, or choose "It is decoration".',

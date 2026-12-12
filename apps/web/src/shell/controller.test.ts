@@ -1,4 +1,5 @@
 import { zipPackage } from '@qti3-editor/platform';
+import { redo, undo } from '@tiptap/pm/history';
 import { describe, expect, it } from 'vitest';
 import { downloadName, formatTime, summarisePackage } from './controller';
 import { detectEnvironment } from './env';
@@ -199,5 +200,74 @@ describe('helpers', () => {
       },
       { id: 'items/loose-item.xml', title: 'Loose item', folder: '', draft: false },
     ]);
+  });
+});
+
+describe('replaceItem is one step of the page', () => {
+  /** The item with an extra declaration, and the text when `text` is given. */
+  const withExtra = (xml: string, text?: string): string =>
+    xml
+      .replace(
+        '<qti-item-body>',
+        '<qti-outcome-declaration identifier="EXTRA" cardinality="single" base-type="float"/><qti-item-body>',
+      )
+      .replace(/<p\/>|<p><\/p>/, text === undefined ? '<p/>' : `<p>${text}</p>`);
+
+  it('a change of the text and of the declarations goes back and forth with Ctrl+Z and Ctrl+Y', () => {
+    const { runtime } = createTestRuntime();
+    const id = runtime.controller.newItem();
+    const editor = mountPage(runtime, id);
+    const xml = () => itemToXml(editor.currentItem());
+    const start = xml();
+    const done = runtime.controller.page.replaceItem(
+      id,
+      () => tryParseItem(withExtra(start, 'Fixed')),
+      'fix-1',
+    );
+    expect(done).toBe(true);
+    expect(xml()).toContain('identifier="EXTRA"');
+    expect(xml()).toContain('Fixed');
+    const { view } = editor;
+    undo(view.state, view.dispatch);
+    expect(xml()).not.toContain('EXTRA');
+    expect(xml()).not.toContain('Fixed');
+    redo(view.state, view.dispatch);
+    expect(xml()).toContain('identifier="EXTRA"');
+    expect(xml()).toContain('Fixed');
+  });
+
+  it('a change of the declarations alone is a step too, and so is an edit of the item from a dialog', () => {
+    const { runtime } = createTestRuntime();
+    const id = runtime.controller.newItem();
+    const editor = mountPage(runtime, id);
+    const xml = () => itemToXml(editor.currentItem());
+    const start = xml();
+    expect(
+      runtime.controller.page.replaceItem(id, () => tryParseItem(withExtra(start)), 'fix-2'),
+    ).toBe(true);
+    expect(xml()).toContain('identifier="EXTRA"');
+    // another view adds a second declaration in the meantime
+    runtime.controller.page.editItem(
+      id,
+      () =>
+        tryParseItem(
+          xml().replace(
+            '<qti-item-body>',
+            '<qti-outcome-declaration identifier="OTHER" cardinality="single" base-type="float"/><qti-item-body>',
+          ),
+        ),
+      'other',
+    );
+    const { view } = editor;
+    // Each is a step of its own; undoing the later one leaves the earlier one.
+    undo(view.state, view.dispatch);
+    expect(xml()).toContain('identifier="EXTRA"');
+    expect(xml()).not.toContain('identifier="OTHER"');
+    undo(view.state, view.dispatch);
+    expect(xml()).not.toContain('identifier="EXTRA"');
+    redo(view.state, view.dispatch);
+    redo(view.state, view.dispatch);
+    expect(xml()).toContain('identifier="EXTRA"');
+    expect(xml()).toContain('identifier="OTHER"');
   });
 });

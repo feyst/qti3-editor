@@ -1,3 +1,4 @@
+import { closeHistory } from '@tiptap/pm/history';
 import {
   catalogIdrefOf,
   catalogOf,
@@ -29,7 +30,12 @@ export interface CatalogHost {
   /** The item as Save would write it now. */
   item(): ItemDocument;
   /** Changes the item outside the page body; `false` when the change was refused. */
-  edit(change: (item: ItemDocument) => ItemDocument | null, key: string): boolean;
+  edit(
+    change: (item: ItemDocument) => ItemDocument | null,
+    key: string,
+    /** One step of the page with the change of the text made just before it. */
+    join?: boolean,
+  ): boolean;
 }
 
 let counter = 0;
@@ -66,12 +72,10 @@ export function commitCard(
 ): { ok: boolean; id: string; linked: number } {
   const { view } = host.editor;
   const existing = catalogIdrefOf(view.state, target);
-  let id = existing ?? '';
-  const ok = host.edit((item) => {
-    id = existing ?? uniqueCatalogId(item, targetIdBase(target));
-    return upsertCard(item, id, input);
-  }, changeKey());
-  if (!ok) return { ok: false, id, linked: 0 };
+  const id = existing ?? uniqueCatalogId(host.item(), targetIdBase(target));
+  // The links in the text come first and the catalog after them: both are then one step of the
+  // page, and one Ctrl+Z takes the entry and its links back together.
+  view.dispatch(closeHistory(view.state.tr));
   let linked = 0;
   if (target.kind === 'block') {
     if (target.idref !== id && linkCatalogBlock(view, target.pos, id)) linked = 1;
@@ -81,6 +85,8 @@ export function commitCard(
     const ranges = [target, ...(opts.alsoLink ? otherWordPlaces(view.state.doc, target) : [])];
     linked = linkCatalogWords(view, ranges, id);
   }
+  const ok = host.edit((item) => upsertCard(item, id, input), changeKey(), true);
+  if (!ok) return { ok: false, id, linked };
   return { ok: true, id, linked };
 }
 
@@ -95,14 +101,21 @@ export function dropCard(
 ): { ok: boolean; catalogGone: boolean } {
   const idref = catalogIdrefOf(host.editor.view.state, target);
   if (!idref) return { ok: false, catalogGone: false };
-  const gone = { value: false };
-  const ok = host.edit((item) => {
-    const r = removeCard(item, idref, support);
-    gone.value = r.catalogGone;
-    return r.item === item ? null : r.item;
-  }, changeKey());
-  if (ok && gone.value) unlinkCatalog(host.editor.view, idref);
-  return { ok, catalogGone: ok && gone.value };
+  // The links go first and the catalog after them: one step of the page (see `commitCard`).
+  const current = host.item();
+  const gone = removeCard(current, idref, support);
+  if (gone.item === current) return { ok: false, catalogGone: false };
+  host.editor.view.dispatch(closeHistory(host.editor.view.state.tr));
+  if (gone.catalogGone) unlinkCatalog(host.editor.view, idref);
+  const ok = host.edit(
+    (item) => {
+      const r = removeCard(item, idref, support);
+      return r.item === item ? null : r.item;
+    },
+    changeKey(),
+    true,
+  );
+  return { ok, catalogGone: ok && gone.catalogGone };
 }
 
 /** How many places use the catalog. */

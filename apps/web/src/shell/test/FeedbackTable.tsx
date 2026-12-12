@@ -1,7 +1,11 @@
 import { testOutline } from '@qti3-editor/editor';
-import { getAttribute, rp } from '@qti3-editor/qti-model';
+import { getAttribute, rp, type XmlElement } from '@qti3-editor/qti-model';
 import { useId, useState, type ReactNode } from 'react';
+import { XmlAttributes } from '../attributes/SharedAttributes';
 import type { Doc } from '../store';
+import type { ControlId } from '../controls';
+import { editorT } from '../editorTexts';
+import { Row } from '../propsParts';
 import { tt } from './texts';
 import { useTest } from './useTest';
 
@@ -479,6 +483,19 @@ export function FeedbackTable({
       ) : (
         <p className="qe-to-note">{tt('score.noFeedback')}</p>
       )}
+      {rows.length ? (
+        <FeedbackAttributes
+          identifiers={rows.map((r) => r.identifier)}
+          nameOf={(id) => rows.find((r) => r.identifier === id)?.title || id}
+          element={(id) => testOutline.feedbackElement(state.doc, id)}
+          apply={(id, next) => {
+            test.apply(
+              { ...testOutline.replaceFeedbackElement(state.doc, id, next), selected: at },
+              `fb-attrs-${id}`,
+            );
+          }}
+        />
+      ) : null}
       {own && outcomes.length === 0 ? <p className="qe-to-note">{tt('score.noOutcome')}</p> : null}
       <div className="qe-to-btnrow">
         <button
@@ -498,5 +515,57 @@ export function FeedbackTable({
       ) : null}
       <p className="qe-prop-hint">{tt('score.feedbackText')}</p>
     </>
+  );
+}
+
+/**
+ * The free `data-*` attributes of one test feedback (info§5.157); the feedback is chosen in the
+ * list, as for the lists of Match. A feedback that is not an element of the file yet has none.
+ */
+function FeedbackAttributes({
+  identifiers,
+  nameOf,
+  element,
+  apply,
+}: {
+  identifiers: readonly string[];
+  nameOf: (identifier: string) => string;
+  element: (identifier: string) => XmlElement | undefined;
+  apply: (identifier: string, next: XmlElement) => void;
+}) {
+  const [chosen, setChosen] = useState(0);
+  const identifier = identifiers[chosen] ?? identifiers[0] ?? '';
+  const el = element(identifier);
+  if (!el) return null;
+  return (
+    <XmlAttributes
+      key={identifier}
+      element={el}
+      only="data-*"
+      apply={(next) => {
+        apply(identifier, next);
+      }}
+    >
+      {identifiers.length > 1 ? (
+        <Row id={'page.attr.scope' as ControlId} label={editorT('page.attr.scope')}>
+          {(f) => (
+            <select
+              {...f}
+              className="qe-input"
+              value={chosen}
+              onChange={(e) => {
+                setChosen(Number(e.target.value));
+              }}
+            >
+              {identifiers.map((id, i) => (
+                <option key={id} value={i}>
+                  {nameOf(id)}
+                </option>
+              ))}
+            </select>
+          )}
+        </Row>
+      ) : null}
+    </XmlAttributes>
   );
 }

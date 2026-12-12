@@ -1570,6 +1570,20 @@ describe('validation rules (catalog cases)', () => {
   it('[impl§3.7.12.4#h.kcjqymxla265 | info§5.106#Data_PortableCustomInteraction] PCI-05 negative: module is not among the configured modules', () => {
     runCase('PCI-05 negative: module is not among the configured modules');
   });
+  it('[impl§3.7.12.4#h.kcjqymxla265 | info§5.106#Data_PortableCustomInteraction] PCI-05 positive: module named only in the resolution file of the package, in the default place or the one the PCI names', () => {
+    runCase(
+      'PCI-05 positive: module named only in the resolution file of the package, in the default place or the one the PCI names',
+    );
+  });
+  it('[impl§3.7.12.4#h.kcjqymxla265 | info§5.106#Data_PortableCustomInteraction] PCI-05 positive: near miss: a resolution file we cannot read is not judged', () => {
+    runCase('PCI-05 positive: near miss: a resolution file we cannot read is not judged');
+  });
+  it('[impl§3.7.12.4#h.kcjqymxla265 | info§5.106#Data_PortableCustomInteraction] PCI-05 negative: the resolution file of the package does not name the module either', () => {
+    runCase('PCI-05 negative: the resolution file of the package does not name the module either');
+  });
+  it('[impl§3.7.12.4#h.kcjqymxla265 | info§5.106#Data_PortableCustomInteraction] PCI-05 negative: no qti-interaction-modules: the default resolution file decides', () => {
+    runCase('PCI-05 negative: no qti-interaction-modules: the default resolution file decides');
+  });
   it('[md§2.7#LOM | info§4.1.1#RootCharacteristic_AssessmentItem.Attr_identifier | info§4.4.1#RootCharacteristic_AssessmentTest.Attr_identifier] PKG-04 negative: metadata identifier of a test differs from the test identifier (info§4.4.1)', () => {
     runCase(
       'PKG-04 negative: metadata identifier of a test differs from the test identifier (info§4.4.1)',

@@ -1,4 +1,6 @@
 // Template items (ADR 0045): variables, draws and "shown only when". Pure functions on the item tree.
+export { ItemPartsStep, applyParts, partsPatch } from './itemPartsStep';
+export type { PartsHunk } from './itemPartsStep';
 export { VariableStep, VisibilityStep, applyItemStep, isItemStep } from './itemStep';
 export {
   addVariable,

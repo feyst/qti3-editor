@@ -1,6 +1,7 @@
 import type { XmlDocument } from '../xml/nodes';
 import { QTI_ASI_NAMESPACE } from '../namespaces';
 import { validate } from './engine';
+import { RULES } from './rules';
 import { checkSerializable } from './serializable';
 import type { PackageInfo, Problem, ValidateOptions } from './types';
 
@@ -76,20 +77,26 @@ export function checkPackageSerializable(pkg: PackageInfo): Map<string, Problem[
  * One list for the problems list: the rule problems of {@link validate} plus the XSD problems of
  * {@link checkSerializable}, with one report per cause. A dangling reference or a doubled id that a
  * rule already reports (IDREF-01, CAT-01: plain language, with a fix) is not shown a second time as
- * `XSD.dangling-idref` / `XSD.duplicate-id`. The XSD problems stay the guard for export; this is
+ * `XSD.dangling-idref` / `XSD.duplicate-id`; likewise a rule that names itself as superseding a schema
+ * variant (`RuleDef.supersedes`, DETAILS-01 for `XSD.unexpected-child`) at the same place. The XSD problems stay the guard for export; this is
  * only the list the teacher sees. Order: rule problems first, then the remaining XSD problems.
  */
 export function mergeProblems(rules: readonly Problem[], xsd: readonly Problem[]): Problem[] {
   const keyOf = (p: Problem, value: unknown): string =>
     `${p.location.attribute ?? ''}\0${typeof value === 'string' ? value : ''}`;
   const covered = new Set<string>();
+  const supersedes = new Map(RULES.map((r) => [r.id, r.supersedes ?? []]));
   for (const p of rules) {
+    for (const variant of supersedes.get(p.ruleId) ?? [])
+      covered.add(`${variant}\0path\0${p.path}`);
     if (p.ruleId === 'IDREF-01')
       covered.add(`${p.messageKey.split('.').pop() ?? ''}\0${keyOf(p, p.params['id'])}`);
     else if (p.ruleId === 'CAT-01') covered.add(`path\0${p.path}`);
   }
   const kept = xsd.filter((p) => {
     const variant = p.messageKey.split('.').pop() ?? '';
+    // A rule that says this schema message better, at the same place.
+    if (covered.has(`${variant}\0path\0${p.path}`)) return false;
     if (variant !== 'dangling-idref' && variant !== 'duplicate-id') return true;
     if (covered.has(`path\0${p.path}`)) return false;
     const name = variant === 'dangling-idref' ? 'dangling' : 'duplicate-id';

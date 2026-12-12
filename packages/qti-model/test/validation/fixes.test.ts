@@ -1,7 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { parseDocument, serializeXml } from '../../src';
 import { applyFix, fixesFor, formatFix, validate } from '../../src/validation';
-import { body, choice, choiceInt, correct, item, outc, resp, rp } from './builders';
+import {
+  body,
+  buildPackage,
+  bv,
+  choice,
+  choiceInt,
+  correct,
+  item,
+  outc,
+  resp,
+  rp,
+  setOut,
+  tmpl,
+} from './builders';
 
 const problemsOf = (xml: string, rule: string, variant?: string) =>
   validate(parseDocument(xml), { only: [rule] }).filter(
@@ -256,5 +269,108 @@ describe('DETAILS-01 (info§5.42, ADR 0055): put a details that the parent does 
     );
     expect(after).toContain(`<div><p>a<em>b</em></p>${DETAILS}</div>`);
     expect(problemsOf(after, 'DETAILS-01')).toHaveLength(0);
+  });
+});
+
+describe('DECL-04 (info§4.1.12, §4.1.13): remove a declaration nothing reads', () => {
+  const A = basicBody();
+  function basicBody(): string {
+    return (
+      resp('RESPONSE', 'single', 'identifier', correct('A')) +
+      outc('SCORE') +
+      outc('POINTS', 'integer') +
+      tmpl('N') +
+      body(choiceInt()) +
+      rp(setOut('SCORE', bv('float', '1')))
+    );
+  }
+  const itemXml = (): string => item(A);
+  const problemFor = (doc: ReturnType<typeof parseDocument>, variant: string) => {
+    const p = validate(doc, { only: ['DECL-04'] }).find(
+      (x) => x.messageKey === `validation.DECL-04.${variant}`,
+    );
+    if (!p) throw new Error(`no ${variant}`);
+    return p;
+  };
+  const testXml = (inner: string): string =>
+    `<qti-assessment-test xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="t1" title="T"><qti-test-part identifier="p1" navigation-mode="linear" submission-mode="individual"><qti-assessment-section identifier="s1" title="S" visible="true"><qti-assessment-item-ref identifier="q1" href="a.xml">${inner.split('|')[0] ?? ''}</qti-assessment-item-ref></qti-assessment-section></qti-test-part>${inner.split('|')[1] ?? ''}</qti-assessment-test>`;
+  const withTest = (inner: string) => {
+    const pkg = buildPackage({
+      files: { 'imsmanifest.xml': '<manifest/>', 'a.xml': itemXml(), 't.xml': testXml(inner) },
+    });
+    return { pkg, doc: pkg.documents?.get('a.xml') as ReturnType<typeof parseDocument> };
+  };
+
+  it('[info§4.1.13] a template variable nothing reads can go, without a package', () => {
+    const doc = parseDocument(itemXml());
+    const problem = problemFor(doc, 'unused-template');
+    const [fix] = fixesFor(doc, problem);
+    expect(fix).toMatchObject({ id: 'remove-declaration' });
+    expect(fix?.blocked).toBeUndefined();
+    const after = serializeXml(applyFix(doc, problem, 'remove-declaration').document);
+    expect(after).not.toContain('identifier="N"');
+    expect(problemsOf(after, 'DECL-04', 'unused-template')).toHaveLength(0);
+  });
+
+  it('[info§4.1.13] a template variable that the item body reads gets a reason, not a fix', () => {
+    const xml = item(
+      resp('RESPONSE', 'single', 'identifier', correct('A')) +
+        outc('SCORE') +
+        tmpl('N') +
+        body(`${choiceInt()}<p><qti-printed-variable identifier="N"/></p>`) +
+        rp(setOut('SCORE', bv('float', '1'))),
+    );
+    const doc = parseDocument(xml);
+    const [fix] = fixesFor(doc, problemFor(doc, 'unused-template'));
+    expect(fix?.blocked?.reasonKey).toBe('fix.DECL-04.reason.read-in-item');
+    expect(
+      applyFix(doc, problemFor(doc, 'unused-template'), 'remove-declaration').error?.code,
+    ).toBe('fix.blocked');
+  });
+
+  it('[info§4.1.12] an outcome without package context is always blocked: a test may read it', () => {
+    const doc = parseDocument(itemXml());
+    const problem = problemFor(doc, 'unused-outcome');
+    const [fix] = fixesFor(doc, problem);
+    expect(fix?.blocked?.reasonKey).toBe('fix.DECL-04.reason.needs-package');
+    expect(applyFix(doc, problem, 'remove-declaration').error?.code).toBe('fix.blocked');
+  });
+
+  it('[info§4.1.12] with the package, an outcome that no test reads can go, in one step', () => {
+    const { pkg, doc } = withTest('|');
+    const problem = problemFor(doc, 'unused-outcome');
+    const ctx = { package: pkg, documentPath: 'a.xml' };
+    const [fix] = fixesFor(doc, problem, ctx);
+    expect(fix).toMatchObject({ id: 'remove-declaration' });
+    expect(fix?.blocked).toBeUndefined();
+    const result = applyFix(doc, problem, 'remove-declaration', undefined, ctx);
+    const after = serializeXml(result.document);
+    expect(after).not.toContain('identifier="POINTS"');
+    expect(problemsOf(after, 'DECL-04', 'unused-outcome')).toHaveLength(0);
+  });
+
+  it.each([
+    [
+      'a variable mapping',
+      '<qti-variable-mapping source-identifier="POINTS" target-identifier="X"/>|',
+    ],
+    [
+      'an outcome processing reading q1.POINTS',
+      '|<qti-outcome-processing><qti-set-outcome-value identifier="X"><qti-variable identifier="q1.POINTS"/></qti-set-outcome-value></qti-outcome-processing>',
+    ],
+    [
+      'test variables over the items',
+      '|<qti-outcome-processing><qti-set-outcome-value identifier="X"><qti-sum><qti-test-variables variable-identifier="POINTS"/></qti-sum></qti-set-outcome-value></qti-outcome-processing>',
+    ],
+  ])('[info§4.1.12] %s in a test of the package: a reason naming the test, no fix', (_n, inner) => {
+    const { pkg, doc } = withTest(inner);
+    const problem = problemFor(doc, 'unused-outcome');
+    const ctx = { package: pkg, documentPath: 'a.xml' };
+    const [fix] = fixesFor(doc, problem, ctx);
+    expect(fix?.blocked?.reasonKey).toBe('fix.DECL-04.reason.read-by-test');
+    expect(fix?.blocked?.params['tests']).toBe('t.xml');
+    expect(applyFix(doc, problem, 'remove-declaration', undefined, ctx).error?.code).toBe(
+      'fix.blocked',
+    );
   });
 });

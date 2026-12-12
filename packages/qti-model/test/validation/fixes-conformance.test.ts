@@ -30,6 +30,8 @@ function collect(): Run[] {
     const problems = validate(doc, { only: [c.rule] });
     for (const p of problems) {
       for (const f of fixesFor(doc, p)) {
+        // A blocked fix is shown with its reason and not applied.
+        if (f.blocked) continue;
         const result = applyFix(doc, p, f.id, f.input ? INPUT[f.input.kind] : undefined);
         if (result.error) throw new Error(`${c.rule} ${f.id}: ${result.error.code}`);
         const after = validate(result.document, { only: [c.rule] });
@@ -62,6 +64,7 @@ describe('fixes keep the document valid and solve their problem', () => {
         "AUTH-08",
         "AUTH-16",
         "BIND-03",
+        "DECL-04",
         "DETAILS-01",
         "EXT-01",
         "FB-01",

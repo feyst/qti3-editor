@@ -169,6 +169,49 @@ test('a calculator in the tools line', async ({ page }) => {
   expect(xml).toContain('<qti-calculator-type>scientific</qti-calculator-type>');
 });
 
+// What a dialog changes outside the text (the catalog, the tools line) is a step of the page:
+// Ctrl+Z on the page takes it back and Ctrl+Y brings it back.
+test('Ctrl+Z on the page takes back a tool of the tools line and Ctrl+Y brings it back', async ({
+  page,
+}) => {
+  await itemWithWords(page);
+  await page.locator('[data-materials-open]').click();
+  const tools = page.locator('[data-dialog-id="materials"]');
+  await tools.getByRole('button', { name: 'A calculator' }).click();
+  await tools.locator('[data-button-id="ok"]').click();
+  const list = page.locator('[data-materials-list]');
+  await expect(list).toHaveText(/calculator/i);
+  await sheet(page).focus();
+  await press(page, 'Control+z');
+  await expect(list).not.toHaveText(/calculator/i);
+  await press(page, 'Control+y');
+  await expect(list).toHaveText(/calculator/i);
+});
+
+test('Ctrl+Z on the page takes back a glossary entry and Ctrl+Y brings it back', async ({
+  page,
+}) => {
+  await itemWithWords(page);
+  await selectText(page, 'average speed');
+  await press(page, 'Shift+F10');
+  await page.locator('[data-object-menu] [data-item-id="a11y.glossary"]').click();
+  const dialog = page.locator('[data-dialog-id="catalog-glossary"]');
+  await dialog
+    .locator('[data-control-id="catalog.glossary.definition"]')
+    .fill('How far you go in one hour.');
+  await dialog.locator('[data-button-id="ok"]').click();
+  await expect(dialog).toBeHidden();
+  expect(await xmlView(page)).toContain('<qti-catalog id="glossary-average-speed">');
+
+  await sheet(page).focus();
+  await press(page, 'Control+z');
+  expect(await xmlView(page)).not.toContain('<qti-catalog id="glossary-average-speed">');
+
+  await sheet(page).focus();
+  await press(page, 'Control+y');
+  expect(await xmlView(page)).toContain('<qti-catalog id="glossary-average-speed">');
+});
+
 test('alternatives for a paragraph and the tools line', async ({ page }) => {
   await itemWithWords(page);
   await press(page, 'Shift+F10');

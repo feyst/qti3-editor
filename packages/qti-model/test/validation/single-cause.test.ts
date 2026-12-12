@@ -9,7 +9,7 @@ import {
   validate,
   validatePackage,
 } from '../../src/validation';
-import { buildPackage, item, itemRef, section, stimulus, test } from './builders';
+import { body, buildPackage, item, itemRef, section, stimulus, test } from './builders';
 
 const MANIFEST_NS = 'xmlns="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1"';
 const REF_RULES = new Set(['STIM-01', 'TEST-07', 'PKG-01', 'PKG-03', 'CAT-03']);
@@ -188,5 +188,45 @@ describe('one cause, one report between the rules and the XSD check', () => {
     expect(merged(xml).filter((k) => k.includes('dangling') || k.startsWith('CAT-01'))).toEqual([
       'CAT-01.no-catalog',
     ]);
+  });
+});
+
+// A specific rule goes before the generic schema message at the same place and with the same cause.
+describe('one cause, one report: a specific rule replaces the generic schema message', () => {
+  const DETAILS = '<details><summary>s</summary><p>t</p></details>';
+  const reportsOf = (xml: string): string[] => {
+    const doc = parseDocument(xml);
+    return mergeProblems(validate(doc), checkSerializable(doc)).map((p) =>
+      p.messageKey.replace('validation.', ''),
+    );
+  };
+
+  it('[info§5.42#Data_Details] details in a paragraph is reported once, by DETAILS-01', () => {
+    expect(
+      reportsOf(item(body(`<p>x${DETAILS}</p>`))).filter(
+        (k) => k.startsWith('DETAILS') || k.startsWith('XSD'),
+      ),
+    ).toEqual(['DETAILS-01.not-allowed']);
+  });
+
+  it('[info§5.42#Data_Details] details directly in the item body is reported once', () => {
+    expect(
+      reportsOf(item(body(DETAILS))).filter((k) => k.startsWith('DETAILS') || k.startsWith('XSD')),
+    ).toEqual(['DETAILS-01.not-allowed']);
+  });
+
+  it('[info§5.42#Data_Details] an unrelated unexpected child is still reported by the schema check', () => {
+    const keys = reportsOf(
+      item(body('<p>x<qti-simple-choice identifier="A">a</qti-simple-choice></p>')),
+    );
+    expect(keys).toContain('XSD.unexpected-child');
+  });
+
+  it('[info§5.42#Data_Details] only the schema message at the same place goes: another one stays', () => {
+    const keys = reportsOf(
+      item(body(`<p>x${DETAILS}</p><qti-simple-choice identifier="A">a</qti-simple-choice>`)),
+    );
+    expect(keys.filter((k) => k === 'DETAILS-01.not-allowed')).toHaveLength(1);
+    expect(keys.filter((k) => k === 'XSD.unexpected-child')).toHaveLength(1);
   });
 });

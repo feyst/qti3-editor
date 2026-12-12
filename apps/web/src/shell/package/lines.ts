@@ -288,6 +288,7 @@ export function indexPackage(pkg: cp.QtiPackage): PackageIndex {
       entries: [cp.MANIFEST_PATH, ...pkg.files.keys()],
       manifest: pkg.manifest,
       documents: docs,
+      texts: cp.resolutionTexts(pkg.files, docs),
     },
     ownerOf,
     folders: [...folders].sort(),

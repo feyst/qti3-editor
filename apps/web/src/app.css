@@ -2099,3 +2099,19 @@ span.qe-flagged.qe-flag-error {
 .qe-contents {
   display: contents;
 }
+
+/* A fix that cannot be done now: the button stays, and the reason stands next to it. */
+.qe-note-fix {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--qe-space-2);
+}
+.qe-note-fix .qe-btn[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.qe-note-why {
+  font-size: 0.9em;
+  color: var(--qe-text-muted);
+}

@@ -243,29 +243,71 @@ export const BIND_05 = defineRule({
 
 // ---- PCI-05 -------------------------------------------------------------------------------------
 
+/** The module names a resolution file lists under `paths`, or `undefined` when we cannot read it. */
+export function resolutionModules(text: string): string[] | undefined {
+  // The files of the examples are plain JSON. Evaluating JavaScript is out of the question, so a
+  // file that is code (a call that wraps the object, a function) is read only when the object in
+  // it is JSON as well.
+  const tryParse = (t: string): unknown => {
+    try {
+      return JSON.parse(t) as unknown;
+    } catch {
+      return undefined;
+    }
+  };
+  let parsed = tryParse(text);
+  if (parsed === undefined) {
+    const from = text.indexOf('{');
+    const to = text.lastIndexOf('}');
+    if (from >= 0 && to > from) parsed = tryParse(text.slice(from, to + 1));
+  }
+  if (typeof parsed !== 'object' || parsed === null) return undefined;
+  const paths = (parsed as { paths?: unknown }).paths;
+  return typeof paths === 'object' && paths !== null ? Object.keys(paths) : [];
+}
+
 /**
  * PCI-05 (impl§3.7.12.4): the module of a PCI 'MUST be the name of an AMD module defined in the
- * module resolution configuration'. Only checked against the qti-interaction-module ids of the
- * PCI, and only when no configuration file is in the package: the file's `paths` cannot be read.
+ * module resolution configuration': an id of a qti-interaction-module of the PCI, or a name under
+ * `paths` in the resolution file (the PCI's primary or secondary configuration, by default
+ * `modules/module_resolution.js` and `modules/fallback_module_resolution.js`). A configuration file in
+ * the package that we cannot read (not given as text, not JSON) means no judgement.
  */
 export const PCI_05 = defineRule({
   id: 'PCI-05',
   scopes: ['item'],
   messages: ['module-not-configured'],
   check(ctx, report) {
-    const entries = ctx.options.package?.entries ?? [];
+    const pkg = ctx.options.package;
+    const entries = pkg?.entries ?? [];
     for (const el of ctx.elements) {
       if (!isQ(el, 'qti-portable-custom-interaction')) continue;
       const module = attr(el, 'module');
+      if (module === undefined) continue;
       const config = kids(el, 'qti-interaction-modules')[0];
-      if (module === undefined || !config) continue;
+      const names = new Set(
+        config ? kids(config, 'qti-interaction-module').map((m) => attr(m, 'id') ?? '') : [],
+      );
+      let judged = config !== undefined;
+      let unreadable = false;
       const files = [
-        attr(config, 'primary-configuration') ?? 'modules/module_resolution.js',
-        attr(config, 'secondary-configuration') ?? 'modules/fallback_module_resolution.js',
-      ].map((f) => resolvePackagePath(ctx.options.documentPath, f));
-      if (files.some((f) => f !== undefined && entries.includes(f))) continue;
-      const ids = kids(config, 'qti-interaction-module').map((m) => attr(m, 'id'));
-      if (!ids.includes(module)) {
+        (config && attr(config, 'primary-configuration')) ?? 'modules/module_resolution.js',
+        (config && attr(config, 'secondary-configuration')) ??
+          'modules/fallback_module_resolution.js',
+      ];
+      for (const f of files) {
+        const path = resolvePackagePath(ctx.options.documentPath, f);
+        if (path === undefined || !entries.includes(path)) continue;
+        const text = pkg?.texts?.get(path);
+        const listed = text === undefined ? undefined : resolutionModules(text);
+        if (listed === undefined) {
+          unreadable = true;
+          continue;
+        }
+        judged = true;
+        for (const n of listed) names.add(n);
+      }
+      if (judged && !unreadable && !names.has(module)) {
         report(el, 'module-not-configured', { module }, { attribute: 'module' });
       }
     }
@@ -372,6 +414,7 @@ export const Q_01 = defineRule({
 export const DETAILS_01 = defineRule({
   id: 'DETAILS-01',
   scopes: ['item', 'stimulus', 'test', 'section'],
+  supersedes: ['unexpected-child'],
   messages: ['not-allowed'],
   check(ctx, report) {
     for (const el of ctx.elements) {

@@ -1,3 +1,4 @@
+import { isItemStep } from '../template/itemStep';
 import { createTemplateShowPlugin } from '../template/showPlugin';
 import type { ItemDocument } from '@qti3-editor/qti-model';
 import { baseKeymap } from '@tiptap/pm/commands';
@@ -120,7 +121,7 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
       const before = view.state;
       const next = before.apply(tr);
       view.updateState(next);
-      if (tr.docChanged) callbacks.onChange(next.doc, tr);
+      if (tr.docChanged || tr.steps.some(isItemStep)) callbacks.onChange(next.doc, tr);
       if (tr.docChanged || !next.selection.eq(before.selection)) {
         callbacks.onSelection(selectionInfo(next));
         const sel = next.selection;

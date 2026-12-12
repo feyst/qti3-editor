@@ -1,3 +1,4 @@
+import { undo } from '@tiptap/pm/history';
 import { catalogWordTarget, type PageEditor } from '@qti3-editor/editor';
 import { serializeItem, type ItemDocument } from '@qti3-editor/qti-model';
 import { TextSelection } from '@tiptap/pm/state';
@@ -366,8 +367,10 @@ describe(`Shift+F10 › alternatives for a paragraph (${CAT})`, () => {
     t.press('ok');
     expect(t.xml()).not.toContain('data-reading-type');
     expect(t.xml()).not.toContain('qti-card-entry');
-    // one step of the item history brings the choice back (the change is one edit)
-    expect(t.runtime.controller.page.stepItem(t.id, 'undo')).toBe(true);
+    // one step of the page history brings the choice back (the change is one edit)
+    const page = t.runtime.controller.page.editor(t.id);
+    if (!page) throw new Error('no page editor');
+    expect(undo(page.view.state, page.view.dispatch)).toBe(true);
     expect(t.xml()).toContain('data-reading-type="screen-reader"');
     expect(await xsdErrors(t.xml())).toEqual([]);
   });

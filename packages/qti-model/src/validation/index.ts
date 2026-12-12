@@ -32,6 +32,7 @@ export {
   fixMessagesEn,
   formatFix,
   type Fix,
+  type FixContext,
   type FixInput,
   type FixResult,
 } from './fixes';

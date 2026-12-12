@@ -84,14 +84,18 @@ export interface RuleCase {
 
 export function buildPackage(spec: PackageSpec): PackageInfo {
   const documents = new Map<string, ReturnType<typeof parseDocument>>();
+  const texts = new Map<string, string>();
   let manifest: ReturnType<typeof parseDocument> | undefined;
   for (const [path, text] of Object.entries(spec.files)) {
-    if (!path.endsWith('.xml')) continue;
+    if (!path.endsWith('.xml')) {
+      texts.set(path, spec.files[path] ?? '');
+      continue;
+    }
     const doc = parseDocument(text);
     if (path === 'imsmanifest.xml') manifest = doc;
     else documents.set(path, doc);
   }
-  return { entries: Object.keys(spec.files), ...(manifest ? { manifest } : {}), documents };
+  return { entries: Object.keys(spec.files), ...(manifest ? { manifest } : {}), documents, texts };
 }
 
 export function problemsOf(c: RuleCase): Problem[] {

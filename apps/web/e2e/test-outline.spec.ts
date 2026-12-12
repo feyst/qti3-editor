@@ -665,6 +665,13 @@ test.describe('Test outline', () => {
     await forPart.selectOption('');
     await when.selectOption('during');
     await fb.locator('[data-feedback-field="showHide"]').selectOption('hide');
+    // A data attribute of the feedback; it stays when the feedback is changed afterwards.
+    await sheet.getByRole('button', { name: /^Attributes/ }).click();
+    await sheet.locator('[data-control-id="page.attr.data-name"]').fill('data-topic');
+    await sheet.locator('[data-control-id="page.attr.data-value"]').last().fill('leaves');
+    await sheet.getByRole('button', { name: 'Add attribute' }).click();
+    await fb.locator('[data-feedback-field="showHide"]').selectOption('show');
+    await fb.locator('[data-feedback-field="showHide"]').selectOption('hide');
     await expectNoAxeViolations(page, 'test feedback, light');
 
     // In the outline: "Feedback (1)" at the end of the test; Enter goes back to Test score.
@@ -690,7 +697,12 @@ test.describe('Test outline', () => {
     expect(rubric).toContain('view="proctor"');
     expect(rubric).toContain('use="navigation"');
     const feedback = /<qti-test-feedback [^>]*>/.exec(xml)?.[0] ?? '';
-    for (const attr of ['access="during"', 'show-hide="hide"', 'outcome-identifier="FEEDBACK"'])
+    for (const attr of [
+      'access="during"',
+      'show-hide="hide"',
+      'outcome-identifier="FEEDBACK"',
+      'data-topic="leaves"',
+    ])
       expect(feedback).toContain(attr);
     expectXsdValid(xml, 'rubric-exam.xml', xsdDir());
   });

@@ -199,6 +199,47 @@ export function setFeedback(doc: TestDocument, entry: TestFeedback): EditResult 
   return { doc: { ...doc, root }, selected: [], changed: root !== doc.root, message: 'changed' };
 }
 
+const feedbackElements = (root: XmlElement): XmlElement[] =>
+  root.children.flatMap((c) =>
+    !isElement(c)
+      ? []
+      : c.name === 'qti-test-feedback'
+        ? [c]
+        : c.name === 'qti-test-part'
+          ? c.children.filter(
+              (x): x is XmlElement => isElement(x) && x.name === 'qti-test-feedback',
+            )
+          : [],
+  );
+
+/** The `qti-test-feedback` element with `identifier`, as the file has it (attributes and content). */
+export function feedbackElement(doc: TestDocument, identifier: string): XmlElement | undefined {
+  return feedbackElements(doc.root).find((e) => getAttribute(e, 'identifier') === identifier);
+}
+
+/** The test with the element of the test feedback `identifier` replaced (its data attributes, for one). */
+export function replaceFeedbackElement(
+  doc: TestDocument,
+  identifier: string,
+  next: XmlElement,
+): EditResult {
+  const swap = (el: XmlElement): XmlElement => ({
+    ...el,
+    children: el.children.map((c) =>
+      isElement(c) && c.name === 'qti-test-feedback' && getAttribute(c, 'identifier') === identifier
+        ? next
+        : c,
+    ),
+  });
+  const root: XmlElement = {
+    ...swap(doc.root),
+    children: swap(doc.root).children.map((c) =>
+      isElement(c) && c.name === 'qti-test-part' ? swap(c) : c,
+    ),
+  };
+  return { doc: { ...doc, root }, selected: [], changed: true, message: 'changed' };
+}
+
 /** Removes a test feedback. */
 export function removeFeedback(doc: TestDocument, identifier: string): EditResult {
   const root = rp.removeTestFeedback(doc.root, identifier);

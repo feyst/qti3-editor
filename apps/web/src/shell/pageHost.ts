@@ -1,6 +1,8 @@
 import {
+  ItemPartsStep,
   applyItemStep,
   isItemStep,
+  partsPatch,
   hintAdaptive,
   createPageEditor,
   deriveSituations,
@@ -404,11 +406,27 @@ export function createPageHost(deps: PageHostDeps) {
     docId: string,
     edit: (item: ItemDocument) => ItemDocument | null,
     changeKey: string,
+    /** `join`: one step with the change of the text just before it (a dialog that does both). */
+    options: { join?: boolean } = {},
   ): boolean {
+    const session = sessions.get(docId);
     const before = currentItem(docId);
     if (!before) return false;
     const next = edit(before);
     if (!next) return false;
+    // With the page shown, a change outside the body is a step of the page: Ctrl+Z on the page
+    // takes it back, also when a dialog made it (catalog, alternatives, template rules).
+    const hunks = session?.editor ? partsPatch(before, next) : [];
+    if (session?.editor && hunks.length > 0) {
+      const { view } = session.editor;
+      const tr = options.join ? view.state.tr : closeHistory(view.state.tr);
+      view.dispatch(tr.step(new ItemPartsStep(hunks)));
+      // What the step could not carry (an attribute of the item itself) is set as the new base.
+      const now = currentItem(docId);
+      if (!now || itemToXml(now) !== itemToXml(next)) setBase(docId, next);
+      store.getState().update(docId, () => undefined, changeKey);
+      return true;
+    }
     const h = historyOf(docId);
     h.undo.push(before);
     h.redo.length = 0;
@@ -418,8 +436,10 @@ export function createPageHost(deps: PageHostDeps) {
   }
   /**
    * Replaces the whole item by what `edit` makes of it, the body included (a solution from a note
-   * in the margin, ADR 0052). A change in the body is one step of the page (Ctrl+Z takes it back);
-   * a change outside the body goes the way of `editItem`. Returns false when `edit` declined.
+   * in the margin, ADR 0052). With the page shown, the change is one step of the page: the text and
+   * the parts outside the body (declarations, rules) come back with one Ctrl+Z, as a patch of only
+   * what changed (`ItemPartsStep`). Without the page, a change in the body is one step of the page
+   * state and a change outside it goes the way of `editItem`. Returns false when `edit` declined.
    */
   function replaceItem(
     docId: string,
@@ -435,16 +455,25 @@ export function createPageHost(deps: PageHostDeps) {
     const pmNext = initialDoc(next);
     const bodyChanged =
       pmNow !== null && itemToXml(writeItem(next, pmNow)) !== itemToXml(writeItem(next, pmNext));
-    if (!bodyChanged) return editItem(docId, () => next, changeKey);
-    session.item = next;
-    session.editor?.setBaseItem(next);
     if (session.editor) {
       const { view } = session.editor;
-      // Its own step: Ctrl+Z takes back the fix, not also what was typed just before it.
-      view.dispatch(
-        closeHistory(view.state.tr).replaceWith(0, view.state.doc.content.size, pmNext.content),
-      );
-    } else if (session.state) {
+      const hunks = partsPatch(before, next);
+      if (!bodyChanged && hunks.length === 0) return editItem(docId, () => next, changeKey);
+      // The base keeps the old parts: the step in the transaction brings the new ones, and takes
+      // them away again on undo. Its own step: Ctrl+Z takes back the fix, not what was typed before.
+      session.item = { ...before, root: { ...next.root, children: before.root.children } };
+      session.editor.setBaseItem(session.item);
+      const tr = closeHistory(view.state.tr);
+      if (bodyChanged) tr.replaceWith(0, view.state.doc.content.size, pmNext.content);
+      if (hunks.length > 0) tr.step(new ItemPartsStep(hunks));
+      view.dispatch(tr);
+      refresh(docId);
+      store.getState().update(docId, () => undefined, changeKey);
+      return true;
+    }
+    if (!bodyChanged) return editItem(docId, () => next, changeKey);
+    session.item = next;
+    if (session.state) {
       const { state } = session;
       session.state = state.apply(
         closeHistory(state.tr).replaceWith(0, state.doc.content.size, pmNext.content),

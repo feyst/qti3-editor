@@ -88,7 +88,9 @@ export function createPackageValidator(): PackageValidator {
         if (key === 'manifest') return hashOfManifest();
         if (key === 'manifest?') return pkg.manifest ? '1' : '0';
         if (key === 'documents?') return pkg.documents ? '1' : '0';
+        if (key === 'texts?') return pkg.texts ? '1' : '0';
         const path = key.slice(key.indexOf(':') + 1);
+        if (key.startsWith('text:')) return pkg.texts?.get(path) ?? '\0none';
         if (key.startsWith('file:')) return pkg.entries.includes(path) ? '1' : '0';
         const doc = documents.get(path);
         return doc ? hashOf(doc) : '';
@@ -134,8 +136,30 @@ export function createPackageValidator(): PackageValidator {
           },
           [Symbol.iterator]: () => (read('documents'), documents[Symbol.iterator]()),
         };
+        const textView: ReadonlyMap<string, string> | undefined = pkg.texts && {
+          get: (p) => {
+            read(`text:${p}`);
+            return pkg.texts?.get(p);
+          },
+          has: (p) => {
+            read(`text:${p}`);
+            return pkg.texts?.has(p) ?? false;
+          },
+          get size() {
+            return pkg.texts?.size ?? 0;
+          },
+          keys: () => pkg.texts?.keys() ?? [].values(),
+          values: () => pkg.texts?.values() ?? [].values(),
+          entries: () => pkg.texts?.entries() ?? [].values(),
+          forEach: (fn, thisArg) => pkg.texts?.forEach(fn, thisArg),
+          [Symbol.iterator]: () => pkg.texts?.[Symbol.iterator]() ?? [].values(),
+        };
         const tracked = {
           entries,
+          get texts() {
+            read('texts?');
+            return textView;
+          },
           get manifest() {
             read('manifest');
             return pkg.manifest;

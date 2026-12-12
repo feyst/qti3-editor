@@ -1,6 +1,7 @@
 import { feedbackQuestions, modalFeedback, writeItem } from '@qti3-editor/editor';
 import type { ItemDocument, XmlElement } from '@qti3-editor/qti-model';
 import { useMemo, useState } from 'react';
+import { XmlAttributes } from '../attributes/SharedAttributes';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import type { Doc } from '../store';
@@ -196,6 +197,13 @@ function ModalRow({
           }}
         />
       </label>
+      <XmlAttributes
+        element={modal}
+        only="data-*"
+        apply={(next) => {
+          onChange('data', () => next);
+        }}
+      />
       <button
         type="button"
         className="qe-btn"

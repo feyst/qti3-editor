@@ -368,6 +368,60 @@ export const normativeCases: RuleCase[] = [
     expect: ['module-not-configured'],
     severities: ['warning'],
   },
+  {
+    rule: 'PCI-05',
+    polarity: 'positive',
+    name: 'module named only in the resolution file of the package, in the default place or the one the PCI names',
+    pkg: {
+      files: {
+        'imsmanifest.xml': manifest(res('a', ITEM, 'a.xml')),
+        'a.xml': pciDoc('tap', ''),
+        'modules/module_resolution.js': '{ "waitSeconds": 60, "paths": { "tap": "modules/tap" } }',
+      },
+    },
+    target: 'a.xml',
+  },
+  {
+    rule: 'PCI-05',
+    polarity: 'positive',
+    name: 'near miss: a resolution file we cannot read is not judged',
+    pkg: {
+      files: {
+        'imsmanifest.xml': manifest(res('a', ITEM, 'a.xml')),
+        'a.xml': pciDoc('shading', modules('tap')),
+        'modules/module_resolution.js': 'define(function () { return window.config; });',
+      },
+    },
+    target: 'a.xml',
+  },
+  {
+    rule: 'PCI-05',
+    polarity: 'negative',
+    name: 'the resolution file of the package does not name the module either',
+    pkg: {
+      files: {
+        'imsmanifest.xml': manifest(res('a', ITEM, 'a.xml')),
+        'a.xml': pciDoc('shading', modules('tap')),
+        'modules/module_resolution.js': '{ "paths": { "other": "modules/other" } }',
+      },
+    },
+    target: 'a.xml',
+    expect: ['module-not-configured'],
+  },
+  {
+    rule: 'PCI-05',
+    polarity: 'negative',
+    name: 'no qti-interaction-modules: the default resolution file decides',
+    pkg: {
+      files: {
+        'imsmanifest.xml': manifest(res('a', ITEM, 'a.xml')),
+        'a.xml': pciDoc('shading', ''),
+        'modules/module_resolution.js': '{ "paths": { "tap": "modules/tap" } }',
+      },
+    },
+    target: 'a.xml',
+    expect: ['module-not-configured'],
+  },
   // PKG-04 for tests
   {
     rule: 'PKG-04',

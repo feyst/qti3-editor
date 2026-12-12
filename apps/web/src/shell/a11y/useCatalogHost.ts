@@ -13,7 +13,8 @@ export function useCatalogHost(doc: Doc): CatalogHost | null {
   return {
     editor,
     item: () => editor.currentItem(),
-    edit: (change, key) => controller.page.editItem(doc.id, change, key),
+    edit: (change, key, join) =>
+      controller.page.editItem(doc.id, change, key, join ? { join } : {}),
   };
 }
 

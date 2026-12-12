@@ -114,11 +114,17 @@ test.describe('Add feedback (ADR 0042, Ctrl+Shift+F)', () => {
     await text.fill('Look at the picture again');
     await panel.getByLabel('Title (leave empty to show none)').fill('Not quite');
     await panel.getByLabel('Title (leave empty to show none)').blur();
+    // A data attribute of the pop-up (the only attribute row of the panel besides its own fields).
+    await panel.getByRole('button', { name: /Attributes/ }).click();
+    await panel.locator('[data-control-id="page.attr.data-name"]').fill('data-topic');
+    await panel.locator('[data-control-id="page.attr.data-value"]').last().fill('leaves');
+    await panel.getByRole('button', { name: 'Add attribute' }).click();
     await expectNoAxeViolations(page, 'pop-up panel');
     const flat = (await xml(page)).replace(/\s*\n\s*/g, '');
     expect(flat).toMatch(
       /<qti-modal-feedback [^>]*identifier="RESPONSE_WRONG"[^>]*title="Not quite"[^>]*>|<qti-modal-feedback [^>]*title="Not quite"[^>]*identifier="RESPONSE_WRONG"[^>]*>/,
     );
+    expect(flat).toMatch(/<qti-modal-feedback [^>]*data-topic="leaves"/);
     expect(flat).toContain('<qti-content-body><p>Look at the picture again</p></qti-content-body>');
     expect(flat).toMatch(/<qti-outcome-declaration[^>]*identifier="FEEDBACK"/);
     expect(flat).toContain('RESPONSE_WRONG</qti-base-value>');

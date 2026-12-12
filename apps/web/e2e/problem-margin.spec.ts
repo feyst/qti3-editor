@@ -1,3 +1,5 @@
+import { createPackageData, zipPackage } from '@qti3-editor/platform';
+import { cp, parseItem } from '@qti3-editor/qti-model';
 import { expect, test, type Page } from './fixtures';
 import {
   active,
@@ -5,6 +7,7 @@ import {
   expectNoAxeViolations,
   insertChoice,
   newItem,
+  openItemXml,
   openApp,
   press,
   sheet,
@@ -105,5 +108,136 @@ test.describe('the margin of the page', () => {
     await expect(margin(page).locator('[data-margin-status]')).toHaveText(
       'Solved. Nothing is left in the margin.',
     );
+  });
+});
+
+// A fix from a note is one step of the page, also when it changes what stands outside the text:
+// removing the empty choice that is the correct answer takes the text and the correct response
+// (a declaration) away together; Ctrl+Z brings both back, Ctrl+Y takes both away again.
+const EMPTY_CORRECT = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i1" title="T" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier">
+    <qti-correct-response><qti-value>C</qti-value></qti-correct-response>
+  </qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+  <qti-item-body>
+    <qti-choice-interaction response-identifier="RESPONSE" max-choices="1">
+      <qti-prompt>Pick one</qti-prompt>
+      <qti-simple-choice identifier="A">One</qti-simple-choice>
+      <qti-simple-choice identifier="B">Two</qti-simple-choice>
+      <qti-simple-choice identifier="C"></qti-simple-choice>
+    </qti-choice-interaction>
+  </qti-item-body>
+  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+</qti-assessment-item>`;
+
+test.describe('undo after a fix from a note', () => {
+  test('a fix that changes the text and the correct response goes back and forth in one step', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await openItemXml(page, EMPTY_CORRECT);
+    const noCorrect = margin(page).locator('[data-note]', { hasText: /correct response/ });
+    await expect(rows(page)).toHaveCount(3);
+    await expect(noCorrect).toHaveCount(0);
+
+    await margin(page).locator('[data-fix-main]', { hasText: 'Remove the empty choice' }).click();
+    await expect(rows(page)).toHaveCount(2);
+    await expect(noCorrect).toHaveCount(1);
+
+    await sheet(page).focus();
+    await press(page, 'Control+z');
+    await expect(rows(page)).toHaveCount(3);
+    await expect(noCorrect).toHaveCount(0);
+
+    await press(page, 'Control+y');
+    await expect(rows(page)).toHaveCount(2);
+    await expect(noCorrect).toHaveCount(1);
+  });
+});
+
+// DECL-04 (an outcome nothing reads): the fix is offered, but not while a test of the package
+// reads the outcome; then the button is aria-disabled and the reason stands next to it.
+const unusedItem = (id: string): string => `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="${id}" title="${id}" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+  <qti-outcome-declaration identifier="NOTES" cardinality="single" base-type="string"/>
+  <qti-item-body><p>${id}</p></qti-item-body>
+</qti-assessment-item>
+`;
+const READING_TEST = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-test xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="exam" title="Exam">
+  <qti-test-part identifier="p1" navigation-mode="linear" submission-mode="individual">
+    <qti-assessment-section identifier="A" title="Section A" visible="true">
+      <qti-assessment-item-ref identifier="q1" href="../items/q1.xml">
+        <qti-variable-mapping source-identifier="NOTES" target-identifier="Q1_NOTES"/>
+      </qti-assessment-item-ref>
+      <qti-assessment-item-ref identifier="q2" href="../items/q2.xml"/>
+    </qti-assessment-section>
+  </qti-test-part>
+</qti-assessment-test>
+`;
+
+async function openItemOfPackage(page: Page, item: string, withTest: boolean): Promise<void> {
+  const path = '/Documents/Unused.zip';
+  const pkg = cp.createPackage({ identifier: 'PKG-unused' });
+  for (const id of ['q1', 'q2'])
+    cp.addItem(pkg, parseItem(unusedItem(id)), { path: `items/${id}.xml` });
+  if (withTest) cp.addTest(pkg, READING_TEST, { path: 'tests/exam.xml', identifier: 'exam' });
+  const bytes = zipPackage(createPackageData(cp.toPackageData(pkg).data.files));
+  await openApp(page);
+  await page.evaluate(
+    ([where, data]) => {
+      const hooks = window.__qti3;
+      if (!hooks) throw new Error('not the e2e build');
+      hooks.controller.disk.set(where, new Uint8Array(data));
+      hooks.controller.nextPick(where);
+    },
+    [path, [...bytes]] as const,
+  );
+  await page.getByRole('button', { name: /^Open/ }).click();
+  const row = page
+    .getByRole('treeitem')
+    .filter({ hasText: new RegExp(`^${item}$`, 'i') })
+    .first();
+  await expect(row).toBeVisible();
+  await row.dblclick();
+  await expect(sheet(page)).toBeVisible();
+}
+
+test.describe('a fix that cannot be done now', () => {
+  test('an outcome a test reads: the fix is aria-disabled with the reason, and does nothing', async ({
+    page,
+  }) => {
+    await openItemOfPackage(page, 'q1', true);
+    const note = margin(page).locator('[data-note-rule="DECL-04"]');
+    await expect(note).toHaveCount(1);
+    const fix = note.locator('[data-fix="remove-declaration"]');
+    await expect(fix).toHaveAttribute('aria-disabled', 'true');
+    await expect(note.locator('[data-fix-blocked]')).toHaveText(
+      /tests\/exam\.xml reads this outcome/,
+    );
+    await expect(fix).toHaveAccessibleDescription(/reads this outcome/);
+    // Playwright waits for an enabled button: force the click, as a student with a mouse would.
+    await fix.click({ force: true });
+    await expect(note).toHaveCount(1);
+    await expectNoAxeViolations(page, 'a fix that is switched off');
+  });
+
+  test('with no test reading it the fix works and Ctrl+Z brings the declaration back in one step', async ({
+    page,
+  }) => {
+    await openItemOfPackage(page, 'q2', true);
+    const note = margin(page).locator('[data-note-rule="DECL-04"]');
+    await expect(note).toHaveCount(1);
+    const fix = note.locator('[data-fix="remove-declaration"]');
+    await expect(fix).not.toHaveAttribute('aria-disabled', 'true');
+    await fix.click();
+    await expect(note).toHaveCount(0);
+    await sheet(page).focus();
+    await press(page, 'Control+z');
+    await expect(note).toHaveCount(1);
+    await press(page, 'Control+y');
+    await expect(note).toHaveCount(0);
   });
 });

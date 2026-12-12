@@ -70,6 +70,7 @@ export {
   type PackageFiles,
   type QtiPackage,
 } from './package';
+export { resolutionTexts } from './resolution';
 export {
   applyLom,
   newLom,
