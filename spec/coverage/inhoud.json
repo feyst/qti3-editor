@@ -88365,10 +88365,10 @@
       "default": "10",
       "declaredIn": "PrintedVariableDType",
       "specRef": "info§7.30.8#DerivedCharacteristic_PrintedVariable.Attr_base",
-      "uiLocation": null,
+      "uiLocation": "Properties › Value in this text › More › Number base (control id template.field.base)",
       "modelPath": "packages/qti-model/src/rp/printed-variable.ts#formatPrintedVariable; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019",
@@ -88404,10 +88404,10 @@
       "default": null,
       "declaredIn": "PrintedVariableDType",
       "specRef": "info§7.30.9#DerivedCharacteristic_PrintedVariable.Attr_index",
-      "uiLocation": null,
+      "uiLocation": "Properties › Value in this text › More › Item number in a list (control id template.field.index)",
       "modelPath": "packages/qti-model/src/rp/printed-variable.ts#formatPrintedVariable; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019",
@@ -88431,10 +88431,10 @@
       "default": "false",
       "declaredIn": "PrintedVariableDType",
       "specRef": "info§7.30.10#DerivedCharacteristic_PrintedVariable.Attr_power-form",
-      "uiLocation": null,
+      "uiLocation": "Properties › Value in this text › More › Show powers as 10 to the power (control id template.field.powerForm)",
       "modelPath": "packages/qti-model/src/rp/printed-variable.ts#formatPrintedVariable; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019",
@@ -88458,10 +88458,10 @@
       "default": null,
       "declaredIn": "PrintedVariableDType",
       "specRef": "info§7.30.11#DerivedCharacteristic_PrintedVariable.Attr_field",
-      "uiLocation": null,
+      "uiLocation": "Properties › Value in this text › More › Field of a record (control id template.field.field)",
       "modelPath": "packages/qti-model/src/rp/printed-variable.ts#formatPrintedVariable; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019",
@@ -88485,10 +88485,10 @@
       "default": ";",
       "declaredIn": "PrintedVariableDType",
       "specRef": "info§7.30.12#DerivedCharacteristic_PrintedVariable.Attr_delimiter",
-      "uiLocation": null,
+      "uiLocation": "Properties › Value in this text › More › Separator in a list (control id template.field.delimiter)",
       "modelPath": "packages/qti-model/src/rp/printed-variable.ts#formatPrintedVariable; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019",
@@ -88512,10 +88512,10 @@
       "default": "=",
       "declaredIn": "PrintedVariableDType",
       "specRef": "info§7.30.13#DerivedCharacteristic_PrintedVariable.Attr_mapping-indicator",
-      "uiLocation": null,
+      "uiLocation": "Properties › Value in this text › More › Mapping sign (control id template.field.mappingIndicator)",
       "modelPath": "packages/qti-model/src/rp/printed-variable.ts#formatPrintedVariable; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019",

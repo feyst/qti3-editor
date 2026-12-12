@@ -195,14 +195,15 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.147#Data_TemplateBlockContentBody",
-      "uiLocation": null,
+      "uiLocation": "Insert › Template content › Text shown only when… (block) / Words shown only when… (inside a sentence) › the text typed in the block (automatic)",
       "modelPath": "packages/editor/src/page/mapping.ts#itemBodyToDoc",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > an element name with several XSD types gets a document for each type"
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > an element name with several XSD types gets a document for each type",
+        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > a text shown only when: block and words, with their rule, undone in one step"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -230,13 +231,14 @@
       ],
       "attributeCount": 0,
       "specRef": "info§6.50.2#AbstractAttribute_TemplateRuleGroup_qti-exit-template",
-      "uiLocation": null,
+      "uiLocation": "Scoring (View › Scoring, Ctrl+Shift+4) › Before the question › Stop (control id template.rules.insert.exit)",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > reads every kind of rule and writes the same elements back, XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -329,15 +331,19 @@
       ],
       "attributeCount": 1,
       "specRef": "info§5.130#Data_SetValue",
-      "uiLocation": null,
+      "uiLocation": "Scoring (View › Scoring, Ctrl+Shift+4) › Before the question › Set the correct answer (control id template.rules.insert.setCorrect); Properties › Text entry › Correct answer from the variables (control id template.correct.formula)",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules; packages/qti-model/src/rp/template-rules.ts#checkTemplateTarget",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
         "packages/qti-model/test/template-rules.test.ts::the type of a value against its target (info§5.130, TPL-01) > the targets per rule: response / response or outcome / template",
-        "packages/qti-model/test/template-rules.test.ts::the type of a value against its target (info§5.130, TPL-01) > wrong kind: correct response of an outcome, default of a template variable (TPL-01)"
+        "packages/qti-model/test/template-rules.test.ts::the type of a value against its target (info§5.130, TPL-01) > wrong kind: correct response of an outcome, default of a template variable (TPL-01)",
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > reads every kind of rule and writes the same elements back, XSD-valid",
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > a Set rule for the correct answer or a starting value, with the targets that fit",
+        "packages/editor/test/template/slice2.test.ts::the correct answer as a formula (info 5.131 qti-set-correct-response; ADR 0029 section 2d) > writes one rule for the response and reads it back; XSD-valid",
+        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > the correct answer as a formula; a float key is rounded on both sides"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -362,10 +368,13 @@
       "default": null,
       "declaredIn": "SetValueDType",
       "specRef": "info§5.130.1#DataCharacteristic_SetValue.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Scoring (View › Scoring, Ctrl+Shift+4) › Before the question › Set the correct answer › what it sets (control id template.rules.target); automatic for Correct answer from the variables",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > a Set rule for the correct answer or a starting value, with the targets that fit",
+        "packages/editor/test/template/slice2.test.ts::the correct answer as a formula (info 5.131 qti-set-correct-response; ADR 0029 section 2d) > writes one rule for the response and reads it back; XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -458,15 +467,17 @@
       ],
       "attributeCount": 1,
       "specRef": "info§5.130#Data_SetValue",
-      "uiLocation": null,
+      "uiLocation": "Scoring (View › Scoring, Ctrl+Shift+4) › Before the question › Set a starting value (control id template.rules.insert.setDefault)",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules; packages/qti-model/src/rp/template-rules.ts#checkTemplateTarget",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
         "packages/qti-model/test/template-rules.test.ts::the type of a value against its target (info§5.130, TPL-01) > the targets per rule: response / response or outcome / template",
-        "packages/qti-model/test/template-rules.test.ts::the type of a value against its target (info§5.130, TPL-01) > wrong kind: correct response of an outcome, default of a template variable (TPL-01)"
+        "packages/qti-model/test/template-rules.test.ts::the type of a value against its target (info§5.130, TPL-01) > wrong kind: correct response of an outcome, default of a template variable (TPL-01)",
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > reads every kind of rule and writes the same elements back, XSD-valid",
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > a Set rule for the correct answer or a starting value, with the targets that fit"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -491,10 +502,12 @@
       "default": null,
       "declaredIn": "SetValueDType",
       "specRef": "info§5.130.1#DataCharacteristic_SetValue.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Scoring (View › Scoring, Ctrl+Shift+4) › Before the question › Set a starting value › what it sets (control id template.rules.target)",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > a Set rule for the correct answer or a starting value, with the targets that fit"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -2558,13 +2571,14 @@
       ],
       "attributeCount": 60,
       "specRef": "info§5.145#Data_TemplateBlock",
-      "uiLocation": null,
+      "uiLocation": "Insert › Template content › Text shown only when… (block) / Words shown only when… (inside a sentence)",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > a text shown only when: block and words, with their rule, undone in one step"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -4316,10 +4330,12 @@
       "default": null,
       "declaredIn": "TemplateBlockDType",
       "specRef": "info§5.145.1#DataCharacteristic_TemplateBlock.Attr_template-identifier",
-      "uiLocation": null,
+      "uiLocation": "Insert › Template content › Text shown only when… (block) / Words shown only when… (inside a sentence) › Condition; Properties › Show this text only when (control ids template.text.dialogCondition, template.text.condition); automatic SHOW_<id>",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > a text shown only when: block and words, with their rule, undone in one step"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -4347,10 +4363,12 @@
       "default": "show",
       "declaredIn": "TemplateBlockDType",
       "specRef": "info§5.145.2#DataCharacteristic_TemplateBlock.Attr_show-hide",
-      "uiLocation": null,
+      "uiLocation": "Properties › Show this text only when › Turn it round: hide when the condition holds (control id template.text.hide)",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > a text shown only when: block and words, with their rule, undone in one step"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -4375,10 +4393,13 @@
       "default": null,
       "declaredIn": "TemplateBlockDType",
       "specRef": "info§5.145.3#DataCharacteristic_TemplateBlock.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Insert › Template content › Text shown only when… (block) / Words shown only when… (inside a sentence) (automatic text<n>)",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > a text shown only when: block and words, with their rule, undone in one step",
+        "packages/editor/test/template/slice2.test.ts::answers, gaps and areas shown only when (info 5.132.4) > finds a free identifier for a new text"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -4541,15 +4562,19 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.150#Data_TemplateConstraint",
-      "uiLocation": null,
+      "uiLocation": "Scoring (View › Scoring, Ctrl+Shift+4) › Before the question › Draw again until (control id template.rules.insert.constraint)",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules; packages/qti-model/src/rp/template-rules.ts#insertTemplateRule",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
         "packages/qti-model/test/template-rules.test.ts::where a rule may stand (info§5.150, TPL-03) > a constraint only directly in qti-template-processing; other rules also in a branch",
-        "packages/qti-model/test/template-rules.test.ts::after the maximum number of attempts (info§5.150, ADR 0014) > the defaults apply and the rules after the constraint still run"
+        "packages/qti-model/test/template-rules.test.ts::after the maximum number of attempts (info§5.150, ADR 0014) > the defaults apply and the rules after the constraint still run",
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > reads every kind of rule and writes the same elements back, XSD-valid",
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > a new Draw again rule is a draft until its condition is valid; then every draw obeys it",
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > Draw again stands only at the top (info §5.150): from inside an If it goes after it, and it does not move in",
+        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > Before the question: the template processing as rows; a Draw again rule holds in every draw"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -4926,13 +4951,14 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.153#Data_TemplateElse",
-      "uiLocation": null,
+      "uiLocation": "Scoring (View › Scoring, Ctrl+Shift+4) › Before the question › Otherwise (control id template.rules.insert.else)",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > reads every kind of rule and writes the same elements back, XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -5028,13 +5054,14 @@
       ],
       "attributeCount": 0,
       "specRef": "info§5.154#Data_TemplateIf",
-      "uiLocation": null,
+      "uiLocation": "Scoring (View › Scoring, Ctrl+Shift+4) › Before the question › Otherwise if (control id template.rules.insert.elseif)",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > reads every kind of rule and writes the same elements back, XSD-valid"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -7186,13 +7213,14 @@
       ],
       "attributeCount": 60,
       "specRef": "info§5.155#Data_TemplateInline",
-      "uiLocation": null,
+      "uiLocation": "Insert › Template content › Words shown only when… (inside a sentence)",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > a text shown only when: block and words, with their rule, undone in one step"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -8944,10 +8972,12 @@
       "default": null,
       "declaredIn": "TemplateInlineDType",
       "specRef": "info§5.155.1#DataCharacteristic_TemplateInline.Attr_template-identifier",
-      "uiLocation": null,
+      "uiLocation": "Insert › Template content › Words shown only when… › Condition; Properties › Show this text only when (control ids template.text.dialogCondition, template.text.condition); automatic SHOW_<id>",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > a text shown only when: block and words, with their rule, undone in one step"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -8975,10 +9005,12 @@
       "default": "show",
       "declaredIn": "TemplateInlineDType",
       "specRef": "info§5.155.2#DataCharacteristic_TemplateInline.Attr_show-hide",
-      "uiLocation": null,
+      "uiLocation": "Properties › Show this text only when › Turn it round: hide when the condition holds (control id template.text.hide)",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > a text shown only when: block and words, with their rule, undone in one step"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0045",
@@ -9003,10 +9035,13 @@
       "default": null,
       "declaredIn": "TemplateInlineDType",
       "specRef": "info§5.155.3#DataCharacteristic_TemplateInline.Attr_identifier",
-      "uiLocation": null,
+      "uiLocation": "Insert › Template content › Words shown only when… (automatic text<n>)",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > a text shown only when: block and words, with their rule, undone in one step",
+        "packages/editor/test/template/slice2.test.ts::answers, gaps and areas shown only when (info 5.132.4) > finds a free identifier for a new text"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0045",

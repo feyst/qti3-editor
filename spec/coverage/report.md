@@ -9,7 +9,7 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 97.1% (7256/7472)**, **tests 100.0% (7705/7705)**.
+Elements and attributes together: **UI 97.4% (7279/7472)**, **tests 100.0% (7705/7705)**.
 
 ## Elements and attributes
 
@@ -18,9 +18,9 @@ Elements and attributes together: **UI 97.1% (7256/7472)**, **tests 100.0% (7705
 | Item (declaraties, item body, stylesheets) | 100.0% (15/15) | 100.0% (17/17) | 83.9% (47/56) | 100.0% (59/59) |
 | Interacties en hun kind-elementen | 92.7% (38/41) | 100.0% (41/41) | 97.8% (1968/2012) | 100.0% (2050/2050) |
 | Response processing en expressietaal | 100.0% (73/73) | 100.0% (73/73) | 97.2% (70/72) | 100.0% (72/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 66.3% (53/80) | 100.0% (80/80) | 98.5% (4219/4282) | 100.0% (4363/4363) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 66.3% (53/80) | 100.0% (80/80) | 98.7% (4225/4282) | 100.0% (4363/4363) |
 | Feedback (modal, block, inline, test) | 87.5% (7/8) | 100.0% (8/8) | 97.4% (186/191) | 100.0% (194/194) |
-| Templates (declaraties, processing, template-content) | 33.3% (6/18) | 100.0% (18/18) | 94.4% (235/249) | 100.0% (253/253) |
+| Templates (declaraties, processing, template-content) | 83.3% (15/18) | 100.0% (18/18) | 97.6% (243/249) | 100.0% (253/253) |
 | Toets (test, test part, sections, outcome processing) | 100.0% (27/27) | 100.0% (27/27) | 91.4% (106/116) | 100.0% (119/119) |
 | Stimulus | 33.3% (1/3) | 100.0% (3/3) | 86.6% (58/67) | 100.0% (67/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 71.4% (30/42) | 100.0% (42/42) | 85.7% (18/21) | 100.0% (21/21) |
@@ -33,9 +33,9 @@ Elements and attributes together: **UI 97.1% (7256/7472)**, **tests 100.0% (7705
 | Item (declaraties, item body, stylesheets) | 83.9% (47/56) | 100.0% (59/59) |
 | Interacties en hun kind-elementen | 6.9% (139/2012) | 13.6% (279/2050) |
 | Response processing en expressietaal | 97.2% (70/72) | 100.0% (72/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.8% (34/4282) | 10.2% (446/4363) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.9% (40/4282) | 10.2% (446/4363) |
 | Feedback (modal, block, inline, test) | 7.9% (15/191) | 21.1% (41/194) |
-| Templates (declaraties, processing, template-content) | 2.8% (7/249) | 19.4% (49/253) |
+| Templates (declaraties, processing, template-content) | 6.0% (15/249) | 19.4% (49/253) |
 | Toets (test, test part, sections, outcome processing) | 42.2% (49/116) | 57.1% (68/119) |
 | Stimulus | 4.5% (3/67) | 19.4% (13/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 85.7% (18/21) | 100.0% (21/21) |
@@ -88,4 +88,4 @@ exception covers, and listed here. Tests stay required unless the scope says oth
 
 ## Status (all rows)
 
-getest: 7921, ontwerp: 244, gebouwd: 1
+getest: 7944, ontwerp: 221, gebouwd: 1
