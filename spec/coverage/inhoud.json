@@ -1876,13 +1876,14 @@
       "default": null,
       "declaredIn": "ADType",
       "specRef": "info§5.1.2#DataCharacteristic_A.Attr_type",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Type of the file it points to (page.own.a.type)",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > a info§5.1: type is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:a own attributes] each row sets its attribute through the control"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -12762,10 +12763,12 @@
       "default": null,
       "declaredIn": "AudioDType",
       "specRef": "info§5.9.1#DataCharacteristic_Audio.Attr_src",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › File (page.own.audio.src)",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:audio own attributes] each row sets its attribute through the control"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -12792,13 +12795,14 @@
       "default": null,
       "declaredIn": "AudioDType",
       "specRef": "info§5.9.2#DataCharacteristic_Audio.Attr_crossorigin",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Cross-origin access (page.own.audio.crossorigin)",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > audio info§5.9: crossorigin is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:audio own attributes] each row sets its attribute through the control"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -12826,13 +12830,14 @@
       "default": "metadata",
       "declaredIn": "AudioDType",
       "specRef": "info§5.9.3#DataCharacteristic_Audio.Attr_preload",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Load before play (page.own.audio.preload)",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > audio info§5.9: preload is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:audio own attributes] each row sets its attribute through the control"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -12860,13 +12865,14 @@
       "default": null,
       "declaredIn": "AudioDType",
       "specRef": "info§5.9.4#DataCharacteristic_Audio.Attr_autoplay",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Play when the page loads (page.own.audio.autoplay)",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > audio info§5.9: autoplay is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:audio own attributes] each row sets its attribute through the control"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -12889,13 +12895,14 @@
       "default": null,
       "declaredIn": "AudioDType",
       "specRef": "info§5.9.5#DataCharacteristic_Audio.Attr_mediagroup",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Keep in sync with (page.own.audio.mediagroup)",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > audio info§5.9: mediagroup is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:audio own attributes] each row sets its attribute through the control"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -12923,10 +12930,12 @@
       "default": null,
       "declaredIn": "AudioDType",
       "specRef": "info§5.9.6#DataCharacteristic_Audio.Attr_loop",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Play again and again (page.own.audio.loop)",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:audio own attributes] each row sets its attribute through the control"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -12954,13 +12963,14 @@
       "default": null,
       "declaredIn": "AudioDType",
       "specRef": "info§5.9.7#DataCharacteristic_Audio.Attr_muted",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Start without sound (page.own.audio.muted)",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > audio info§5.9: muted is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:audio own attributes] each row sets its attribute through the control"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -18485,13 +18495,14 @@
       "default": null,
       "declaredIn": "BDODType",
       "specRef": "info§5.11.1#DataCharacteristic_BDO.Attr_title",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Tooltip text (page.own.bdo.title)",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > bdo info§5.11: title is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:bdo own attributes] each row sets its attribute through the control"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -31190,13 +31201,14 @@
       "default": null,
       "declaredIn": "ColDType",
       "specRef": "info§5.31.1#DataCharacteristic_Col.Attr_span",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Spans columns (page.own.col.span)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > col info§5.31: span is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:col own attributes] each row sets its attribute through the control"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -32898,13 +32910,14 @@
       "default": null,
       "declaredIn": "ColGroupDType",
       "specRef": "info§5.32.1#DataCharacteristic_ColGroup.Attr_span",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Spans columns (page.own.colgroup.span)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > colgroup info§5.32: span is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:colgroup own attributes] each row sets its attribute through the control"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -95543,13 +95556,14 @@
       ],
       "attributeCount": 55,
       "specRef": "info§5.112#Data_RTC",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Ruby annotation… › Second row of reading (format.ruby.second)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/moreContexts.test.ts::More formatting in other places than a paragraph (ADR 0055, info§5.2) > ruby: a second line (rtc), characters that need escaping, and changing it again at its place"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -106296,13 +106310,14 @@
       "default": null,
       "declaredIn": "SourceDType",
       "specRef": "info§5.135.5#DataCharacteristic_Source.Attr_sizes",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Sizes (page.own.source.sizes)",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/qti-model/src/validation/rules/structure.ts#ARIA_01",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > source info§5.135: sizes is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:source own attributes] each row sets its attribute through the control"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -120750,13 +120765,14 @@
       "default": null,
       "declaredIn": "TDHDType",
       "specRef": "info§5.140.2#DataCharacteristic_TDH.Attr_scope",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › This header covers (page.own.td.scope)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > td info§5.140: scope is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:td own attributes] each row sets its attribute through the control"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -124492,13 +124508,14 @@
       "default": null,
       "declaredIn": "TDHDType",
       "specRef": "info§5.140.3#DataCharacteristic_TDH.Attr_abbr",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Short form for screen readers (page.own.th.abbr)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > th info§5.140: abbr is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:th own attributes] each row sets its attribute through the control"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -124521,13 +124538,14 @@
       "default": null,
       "declaredIn": "TDHDType",
       "specRef": "info§5.140.4#DataCharacteristic_TDH.Attr_axis",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Category (page.own.th.axis)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > th info§5.140: axis is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:th own attributes] each row sets its attribute through the control"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -124619,13 +124637,14 @@
       "default": null,
       "declaredIn": "TDHDType",
       "specRef": "info§5.140.7#DataCharacteristic_TDH.Attr_align",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Align text (page.own.th.align)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > th info§5.140: align is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:th own attributes] each row sets its attribute through the control"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -124654,13 +124673,14 @@
       "default": null,
       "declaredIn": "TDHDType",
       "specRef": "info§5.140.8#DataCharacteristic_TDH.Attr_valign",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Vertical alignment (page.own.th.valign)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > th info§5.140: valign is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:th own attributes] each row sets its attribute through the control"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -137053,10 +137073,12 @@
       "default": null,
       "declaredIn": "VideoDType",
       "specRef": "info§5.166.1#DataCharacteristic_Video.Attr_src",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › File (page.own.video.src)",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:video own attributes] each row sets its attribute through the control"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -137083,13 +137105,14 @@
       "default": null,
       "declaredIn": "VideoDType",
       "specRef": "info§5.166.2#DataCharacteristic_Video.Attr_crossorigin",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Cross-origin access (page.own.video.crossorigin)",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > video info§5.166: crossorigin is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:video own attributes] each row sets its attribute through the control"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -137182,13 +137205,14 @@
       "default": null,
       "declaredIn": "VideoDType",
       "specRef": "info§5.166.5#DataCharacteristic_Video.Attr_mediagroup",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Keep in sync with (page.own.video.mediagroup)",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > video info§5.166: mediagroup is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
+        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:video own attributes] each row sets its attribute through the control"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -137216,10 +137240,12 @@
       "default": null,
       "declaredIn": "VideoDType",
       "specRef": "info§5.166.6#DataCharacteristic_Video.Attr_loop",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Play again and again (page.own.video.loop)",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:video own attributes] each row sets its attribute through the control"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"

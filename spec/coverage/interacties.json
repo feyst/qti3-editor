@@ -14981,10 +14981,10 @@
       "default": null,
       "declaredIn": "GapDType",
       "specRef": "info§5.55.2#DataCharacteristic_Gap.Attr_template-identifier",
-      "uiLocation": null,
+      "uiLocation": "Properties › When is each answer shown? (template.show.condition), drag words into gaps: the gaps of the text; the editor names the variable SHOW_<id> and writes its rule",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -15011,10 +15011,10 @@
       "default": "show",
       "declaredIn": "GapDType",
       "specRef": "info§5.55.3#DataCharacteristic_Gap.Attr_show-hide",
-      "uiLocation": null,
+      "uiLocation": "Properties › When is each answer shown? (template.show.condition), drag words into gaps: the gaps of the text; the editor names the variable SHOW_<id> and writes its rule; always written as \"show\" with the condition (no \"hide\" choice)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
