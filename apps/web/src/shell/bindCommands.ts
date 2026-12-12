@@ -383,6 +383,29 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   bind('format.italic', page('mark.em'), onPage);
   bind('format.underline', page('mark.underline'), onPage);
   bind('format.subscript', page('mark.sub'), onPage);
+  // ---- ADR 0055 ---- Format > More formatting
+  bind('format.more.abbr', page('mark.abbr'), onPageUnless('format.more.abbr'));
+  bind('format.more.dfn', page('mark.dfn'), onPageUnless('format.more.dfn'));
+  bind('format.more.cite', page('mark.cite'), onPageUnless('format.more.cite'));
+  bind('format.more.q', page('mark.q'), onPageUnless('format.more.q'));
+  bind('format.more.kbd', page('mark.kbd'), onPageUnless('format.more.kbd'));
+  bind('format.more.samp', page('mark.samp'), onPageUnless('format.more.samp'));
+  bind('format.more.var', page('mark.var'), onPageUnless('format.more.var'));
+  bind('format.more.bdi', page('mark.bdi'), onPageUnless('format.more.bdi'));
+  bind('format.more.bdo', page('mark.bdo'), onPageUnless('format.more.bdo'));
+  bind('format.more.small', page('mark.small'), onPageUnless('format.more.small'));
+  bind('format.more.b', page('mark.b'), onPageUnless('format.more.b'));
+  bind('format.more.i', page('mark.i'), onPageUnless('format.more.i'));
+  bind('format.more.html_label', page('mark.html_label'), onPageUnless('format.more.html_label'));
+  bind('format.more.big', page('mark.big'), onPageUnless('format.more.big'));
+  bind('format.more.tt', page('mark.tt'), onPageUnless('format.more.tt'));
+  bind('format.more.acronym', page('mark.acronym'), onPageUnless('format.more.acronym'));
+  bind('format.more.ruby', page('insert.ruby'), onPageUnless('format.more.ruby'));
+  bind(
+    'format.more.collapsible',
+    page('insert.collapsible'),
+    onPageUnless('format.more.collapsible'),
+  );
   bind('format.superscript', page('mark.sup'), onPage);
   bind('format.style.normal', page('paragraph'), onPage);
   bind('format.style.heading', page('heading.1'), onPage);

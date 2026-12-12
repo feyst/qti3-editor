@@ -18,11 +18,13 @@ import {
   type PlayerAttr,
   type ShownAs,
 } from '@qti3-editor/editor';
+import type { XmlElement } from '@qti3-editor/qti-model';
 import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import type { ControlId } from '../controls';
 import { editorT } from '../editorTexts';
 import { Row, TextRow } from '../propsParts';
+import { OwnAttributesOf } from '../attributes/SharedAttributes';
 import { ScoringChoice } from './ScoringChoice';
 import type { InteractionPropsContext } from '.';
 
@@ -38,6 +40,20 @@ const PLAYER_LABEL: Record<PlayerAttr, string> = {
   'data-qti-media-player-pause-delay': 'page.props.media.pauseDelay',
   'data-qti-media-player-pause-duration': 'page.props.media.pauseDuration',
 };
+
+/** The attributes that differ between an element and its changed copy (`''` for one that was removed). */
+function changedAttributes(before: XmlElement, after: XmlElement): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const name of new Set([
+    ...Object.keys(before.attributes),
+    ...Object.keys(after.attributes),
+  ])) {
+    const was = before.attributes[name] ?? '';
+    const now = after.attributes[name] ?? '';
+    if (was !== now) out[name] = now;
+  }
+  return out;
+}
 
 const TRACK_KINDS = ['subtitles', 'captions', 'descriptions', 'chapters', 'metadata'];
 
@@ -235,6 +251,24 @@ export function MediaProperties({ ctx }: { ctx: InteractionPropsContext }) {
           />
         )}
       </PropertySection>
+      {/* ---- ADR 0055 ---- the file element itself: preload, autoplay, loop, muted, poster, ... */}
+      {as === 'object' || !media ? null : (
+        <PropertySection title={editorT('page.own.mediaFile')} defaultOpen={false}>
+          <OwnAttributesOf
+            element={media}
+            write={(next) => {
+              const changed = changedAttributes(media, next);
+              apply({
+                xml: Object.entries(changed).reduce(
+                  (x, [name, value]) => setMediaElementAttr(x, name, value),
+                  xml,
+                ),
+                step: true,
+              });
+            }}
+          />
+        </PropertySection>
+      )}
       {as === 'object' ? null : (
         <PropertySection
           title={editorT('editor.ix.media.filesTitle')}
@@ -258,6 +292,13 @@ export function MediaProperties({ ctx }: { ctx: InteractionPropsContext }) {
                 value={file.attributes['type'] ?? ''}
                 onChange={(v) => {
                   apply({ xml: setSource(xml, index, { type: v }) });
+                }}
+              />
+              {/* ---- ADR 0055 ---- media, sizes, srcset of the file */}
+              <OwnAttributesOf
+                element={file}
+                write={(next) => {
+                  apply({ xml: setSource(xml, index, changedAttributes(file, next)), step: true });
                 }}
               />
             </fieldset>

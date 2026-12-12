@@ -7,7 +7,7 @@ import {
   type SharedAttributeGroup,
   type XmlElement,
 } from '@qti3-editor/qti-model';
-import { MARK_TAGS } from './schema';
+import { MARK_SPECIFIC_ATTRS, MARK_TAGS, SPECIFIC_ATTRS } from './schema';
 
 /**
  * The attributes shared by every content element (`id`, `class`, `lang`, `dir`, `aria-*`, `role`,
@@ -88,6 +88,10 @@ function storageOf(holder: AttributeHolder): Storage {
   return 'common';
 }
 
+/** Attributes the node or mark keeps as a node attribute of the same name (`colspan`, `cite`, `open`, ...). */
+const specificOf = (holder: AttributeHolder): readonly string[] =>
+  (holder.isMark === true ? MARK_SPECIFIC_ATTRS : SPECIFIC_ATTRS)[holder.type.name] ?? [];
+
 const xmlOf = (holder: AttributeHolder): XmlElement | null => {
   const xml = holder.attrs['xml'] as XmlElement | null | undefined;
   return xml?.kind === 'element' ? xml : null;
@@ -150,6 +154,8 @@ export function readAttribute(holder: AttributeHolder, name: string): string {
     case 'xmlAttrs':
       return (holder.attrs['xmlAttrs'] as Record<string, string> | undefined)?.[written] ?? '';
     case 'common': {
+      if (specificOf(holder).includes(written))
+        return (holder.attrs[written] as string | null | undefined) ?? '';
       const slot = commonSlot(written);
       const value = holder.attrs[slot];
       if (slot === 'classes') return ((value as string[] | undefined) ?? []).join(' ');
@@ -188,6 +194,7 @@ export function attributePatch(
         xmlAttrs: put((holder.attrs['xmlAttrs'] as Record<string, string> | undefined) ?? {}),
       };
     case 'common': {
+      if (specificOf(holder).includes(written)) return { [written]: value === '' ? null : value };
       const slot = commonSlot(written);
       if (slot === 'classes') return { classes: value.split(/\s+/).filter(Boolean) };
       if (slot === 'aria' || slot === 'data' || slot === 'extra')
@@ -251,6 +258,53 @@ export function attributeSection(holder: AttributeHolder): AttributeSection | un
   return { element, rows, data, dataAttributes: info.dataAttributes };
 }
 
+/**
+ * The attributes of the element that are not shared ones (`headers`, `scope`, `cite`, `open`, `poster`,
+ * ...), with their values: the "Specific to this element" rows of Properties (ADR 0055). Only for the
+ * HTML elements of the content (`td`, `q`, `details`, `video`, ...); the `qti-` elements have their own
+ * panels. The caller leaves out the ones another row of Properties already sets.
+ */
+export function ownAttributes(holder: AttributeHolder): SharedAttributeRow[] {
+  const element = elementNameOf(holder);
+  if (element === undefined) return [];
+  return ownDescriptions(element).map((a): SharedAttributeRow => ({
+    ...a,
+    // Not one of the shared groups; the rows of this block are not grouped.
+    group: 'own' as SharedAttributeGroup,
+    offered: true,
+    value: readAttribute(holder, a.name),
+    storedAs: a.name,
+  }));
+}
+
+/** The own attributes of an HTML element of the content as the XSD describes them (empty for a `qti-` element). */
+export function ownDescriptions(element: string): readonly AttributeDescription[] {
+  if (element.startsWith('qti-')) return [];
+  const info = xsdAttributesOf(element);
+  if (!info) return [];
+  const shared = new Set(info.shared.map((a) => a.name));
+  return info.all.filter(
+    (a) => !shared.has(a.name) && !a.name.startsWith('data-') && commonSlot(a.name) === 'extra',
+  );
+}
+
+/** The HTML elements the page can hold as a node or a mark, plus the media file elements (ADR 0055). */
+export const ATTRIBUTE_ELEMENTS: readonly string[] = [
+  ...new Set([
+    ...Object.values(NODE_ELEMENTS),
+    ...Object.values(MARK_TAGS),
+    'h1',
+    'h2',
+    'h3',
+    'h4',
+    'h5',
+    'h6',
+    'audio',
+    'video',
+    'source',
+  ]),
+].filter((e) => !e.startsWith('qti-'));
+
 const isSharedDataName = (name: string, shared: readonly SharedAttribute[]): boolean =>
   name === 'data-qti-aria-keyshortcuts' || shared.some((s) => s.name === name);
 
@@ -283,8 +337,16 @@ export function editAttribute(holder: AttributeHolder, name: string, value: stri
   const section = attributeSection({ ...holder });
   if (!section) return { ok: false, error: 'unknown-attribute' };
   if (value === '') return { ok: true, patch: attributePatch(holder, name, '') };
-  const row = section.rows.find((r) => r.name === name);
+  const row =
+    section.rows.find((r) => r.name === name) ?? ownAttributes(holder).find((r) => r.name === name);
   if (row) {
+    // A span is a whole number of one or more (the XSD takes any `xs:int`; 0 or a negative one means nothing).
+    if (
+      row.group === ('own' as SharedAttributeGroup) &&
+      SPANS.has(row.name) &&
+      !/^[1-9]\d*$/.test(value)
+    )
+      return { ok: false, error: 'out-of-range' };
     const error = checkAttributeValue(describe(row), value);
     return error === undefined
       ? { ok: true, patch: attributePatch(holder, name, value) }
@@ -297,6 +359,8 @@ export function editAttribute(holder: AttributeHolder, name: string, value: stri
   }
   return { ok: false, error: 'unknown-attribute' };
 }
+
+const SPANS: ReadonlySet<string> = new Set(['colspan', 'rowspan', 'span']);
 
 const describe = (row: SharedAttributeRow): AttributeDescription => row;
 

@@ -4,7 +4,8 @@ import { editorT, type AppTextKey } from './editorTexts';
 import { A11Y_CONTROLS } from './a11y/controls';
 import { TEMPLATE_CONTROLS } from './template/controls';
 import { TEST_CONTROLS } from './test/controls';
-import { SHARED_ATTRIBUTE_CONTROLS } from './attributes/controls';
+import { SHARED_ATTRIBUTE_CONTROLS, ownAttributeControls } from './attributes/controls';
+import { FORMAT_CONTROLS } from './format/controls';
 import { LABEL_CONTROLS } from './package/label/controls'; // ---- 10 label ----
 import { PACKAGE_CONTROLS } from './package/controls'; // ---- 10 package ----
 
@@ -22,9 +23,10 @@ export interface ControlInfo {
   readonly where: 'properties' | 'item' | 'page' | 'accessibility' | 'scoring' | 'package' | 'test';
 }
 
-export const CONTROLS = {
+const BASE_CONTROLS = {
   ...A11Y_CONTROLS,
   ...SHARED_ATTRIBUTE_CONTROLS,
+  ...FORMAT_CONTROLS,
   'item.title': {
     xsdPath: 'qti-assessment-item/@title',
     labelKey: 'props.item.title',
@@ -1590,6 +1592,12 @@ export const CONTROLS = {
   ...TEST_CONTROLS, // ---- 8 test (ADR 0046) ----
   ...LABEL_CONTROLS, // ---- 10 label (ADR 0051) ----
   ...PACKAGE_CONTROLS, // ---- 10 package (ADR 0051) ----
+} as const satisfies Record<string, ControlInfo>;
+
+export const CONTROLS = {
+  ...BASE_CONTROLS,
+  // ---- own attributes of the HTML elements (ADR 0055): only the ones no control above sets ----
+  ...ownAttributeControls(BASE_CONTROLS),
 } as const satisfies Record<string, ControlInfo>;
 
 export type ControlId = keyof typeof CONTROLS;

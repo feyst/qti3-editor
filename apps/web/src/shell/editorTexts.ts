@@ -42,6 +42,8 @@ import { ENDATTEMPT_PROPS_TEXTS } from './interactionProps/endAttemptTexts';
 import { TEMPLATE_VIEW_TEXTS } from './template/texts';
 import { FEEDBACK_VIEW_TEXTS } from './feedback/texts'; // ---- 5 feedback (ADR 0042) ----
 import { INCLUDE_VIEW_TEXTS } from './include/texts'; // ---- 5 include (ADR 0019) ----
+import { OWN_ATTRIBUTE_TEXTS } from './attributes/own';
+import { MORE_FORMAT_TEXTS } from './format/texts';
 import { SHARED_ATTRIBUTE_TEXTS } from './attributes/texts';
 
 /**
@@ -52,6 +54,8 @@ import { SHARED_ATTRIBUTE_TEXTS } from './attributes/texts';
  */
 export const APP_TEXTS = {
   ...SHARED_ATTRIBUTE_TEXTS,
+  ...OWN_ATTRIBUTE_TEXTS,
+  ...MORE_FORMAT_TEXTS,
   ...TEMPLATE_VIEW_TEXTS, // ---- 6 template (ADR 0045) ----
   ...FEEDBACK_VIEW_TEXTS, // ---- 5 feedback (ADR 0042) ----
   ...INCLUDE_VIEW_TEXTS, // ---- 5 include (ADR 0019) ----

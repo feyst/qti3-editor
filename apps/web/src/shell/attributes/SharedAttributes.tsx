@@ -3,8 +3,11 @@ import {
   attributeSection,
   blockLabel,
   editAttribute,
+  elementNameOf,
   groupedRows,
+  ownAttributes,
   type AttributeHolder,
+  type PageEditor,
   type SharedAttributeRow,
 } from '@qti3-editor/editor';
 import type { XmlElement } from '@qti3-editor/qti-model';
@@ -14,7 +17,9 @@ import { useState, type ReactNode } from 'react';
 import type { ControlId } from '../controls';
 import { editorT } from '../editorTexts';
 import { Row, setAttrs, type Selected } from '../propsParts';
+import { CONTROLS } from '../controls';
 import { attributeControlId } from './names';
+import { ownControlId, ownLabelKey, ownValueLabel } from './own';
 
 /**
  * The shared attributes of the selected object (`id`, `class`, `lang`, `dir`, `role`, `aria-*`,
@@ -106,6 +111,92 @@ function WordsControl({
   );
 }
 
+/**
+ * `headers` of a table cell (info§5.172): the header cells of the same table, to tick. A header
+ * cell without an `id` gets one (`h1`, `h2`, ...) in the same transaction, so one Ctrl+Z takes both
+ * back. An id in the list that no header cell has stays, with the reason.
+ */
+function HeadersControl({
+  editor,
+  target,
+  row,
+  f,
+}: {
+  editor: PageEditor;
+  target: Target;
+  row: SharedAttributeRow;
+  f: Record<string, unknown>;
+}) {
+  const { doc } = editor.view.state;
+  const $pos = doc.resolve(target.pos);
+  let table: { node: PMNode; pos: number } | undefined;
+  for (let d = $pos.depth; d >= 0 && !table; d -= 1)
+    if ($pos.node(d).type.name === 'table')
+      table = { node: $pos.node(d), pos: d === 0 ? 0 : $pos.before(d) };
+  const cells: Array<{ pos: number; node: PMNode }> = [];
+  const base = (table?.pos ?? 0) + 1;
+  table?.node.descendants((n, p) => {
+    if (n.type.name === 'table_header') cells.push({ node: n, pos: base + p });
+    return true;
+  });
+  const have = new Set(row.value.split(/\s+/).filter(Boolean));
+  const known = new Set(cells.map((c) => (c.node.attrs['id'] as string | null) ?? ''));
+  const dangling = [...have].filter((id) => !known.has(id));
+  const toggle = (cell: { pos: number; node: PMNode }, on: boolean) => {
+    const { view } = editor;
+    let tr = view.state.tr;
+    let id = (cell.node.attrs['id'] as string | null) ?? '';
+    if (id === '') {
+      const used = new Set<string>();
+      view.state.doc.descendants((n) => {
+        if (typeof n.attrs['id'] === 'string') used.add(n.attrs['id']);
+        return true;
+      });
+      let n = 1;
+      while (used.has(`h${String(n)}`)) n += 1;
+      id = `h${String(n)}`;
+      tr = tr.setNodeMarkup(cell.pos, undefined, { ...cell.node.attrs, id });
+    }
+    const next = new Set(have);
+    if (on) next.add(id);
+    else next.delete(id);
+    const here = view.state.doc.nodeAt(target.pos);
+    if (!here) return;
+    tr = tr.setNodeMarkup(target.pos, undefined, {
+      ...here.attrs,
+      headers: next.size === 0 ? null : [...next].join(' '),
+    });
+    view.dispatch(tr);
+  };
+  if (cells.length === 0) return <p {...pick(f)}>{t('page.own.headers.none')}</p>;
+  return (
+    <div role="group" aria-label={t('page.own.label.td.headers')} {...pick(f)}>
+      {cells.map((c) => {
+        const id = (c.node.attrs['id'] as string | null) ?? '';
+        return (
+          <label key={c.pos} className="qe-page-class">
+            <input
+              type="checkbox"
+              className="qe-checkbox"
+              checked={id !== '' && have.has(id)}
+              disabled={c.pos === target.pos}
+              onChange={(e) => {
+                toggle(c, e.target.checked);
+              }}
+            />
+            <span>{c.node.textContent.trim() || id || t('page.own.headers.empty')}</span>
+          </label>
+        );
+      })}
+      {dangling.map((id) => (
+        <p key={id} className="qe-hint">
+          {id}: {t('page.own.noHeaderCell')}
+        </p>
+      ))}
+    </div>
+  );
+}
+
 const pick = (f: Record<string, unknown>) => ({
   'data-control-id': f['data-control-id'] as string,
 });
@@ -147,26 +238,66 @@ function AttributeRow({
   row,
   commit,
   error,
+  element,
+  hint: more,
+  headers,
 }: {
   typeName: string;
   row: SharedAttributeRow;
   commit: Commit;
   error: string | undefined;
+  /** Set for a row of "Specific to this element": the element, which names the control and the label. */
+  element?: string;
+  hint?: string | undefined;
+  /** For `headers` of a table cell: the editor and the cell. */
+  headers?: { editor: PageEditor; target: Target };
 }) {
   const hint =
-    row.storedAs !== row.name
-      ? t('page.attr.storedAs', { name: row.storedAs })
-      : row.offered
-        ? undefined
-        : t('page.attr.notOffered');
+    more !== undefined
+      ? more
+      : row.storedAs !== row.name
+        ? t('page.attr.storedAs', { name: row.storedAs })
+        : row.offered
+          ? undefined
+          : t('page.attr.notOffered');
   const extra = {
     ...(hint === undefined ? {} : { hint }),
     ...(error ? { error: t(`page.attr.error.${error}`) } : {}),
   };
-  const label = t(`page.attr.label.${row.name}`);
+  const label =
+    element === undefined ? t(`page.attr.label.${row.name}`) : t(ownLabelKey(element, row.name));
+  const id =
+    element === undefined ? idOf(row.name) : (ownControlId(element, row.name) as ControlId);
+  const word = (v: string) => (element === undefined ? v : ownValueLabel(row.name, v));
   return (
-    <Row id={idOf(row.name)} label={label} extra={extra}>
+    <Row id={id} label={label} extra={extra}>
       {(f) => {
+        if (headers && row.name === 'headers')
+          return (
+            <HeadersControl
+              editor={headers.editor}
+              target={headers.target}
+              row={row}
+              f={f as unknown as Record<string, unknown>}
+            />
+          );
+        // A flag: a box that writes `true` (the XSD also knows the HTML form, `autoplay`, `muted`, ...).
+        if (
+          element !== undefined &&
+          (row.kind === 'boolean' ||
+            (row.kind === 'enum' && row.values?.includes('true') && row.values.includes('false')))
+        )
+          return (
+            <input
+              {...f}
+              type="checkbox"
+              className="qe-checkbox"
+              checked={row.value !== '' && row.value !== 'false'}
+              onChange={(e) => {
+                commit(row.name, e.target.checked ? 'true' : '');
+              }}
+            />
+          );
         if (row.kind === 'enum' && row.values) {
           const values = row.name === 'role' ? allowedRoles(typeName, row.values) : row.values;
           return (
@@ -174,7 +305,7 @@ function AttributeRow({
               row={row}
               commit={commit}
               f={f as unknown as Record<string, unknown>}
-              options={values.map((v) => ({ value: v, label: v }))}
+              options={values.map((v) => ({ value: v, label: word(v) }))}
             />
           );
         }
@@ -317,6 +448,38 @@ function targetsOf(sel: Selected): Target[] {
   return out;
 }
 
+/**
+ * A note beside a column span that leaves the rows of the table with unequal widths (a note, not a
+ * block: the XSD and the editor allow it). Not worked out when a row span is in the table.
+ */
+function spanHint(editor: PageEditor, target: Target, name: string): string | undefined {
+  if (name !== 'colspan') return undefined;
+  const $pos = editor.view.state.doc.resolve(target.pos);
+  for (let d = $pos.depth; d >= 0; d -= 1) {
+    const node = $pos.node(d);
+    if (node.type.name !== 'table') continue;
+    const widths: number[] = [];
+    const seen = { rowspan: false };
+    node.descendants((n) => {
+      if (n.type.name === 'table_row') {
+        let w = 0;
+        n.forEach((cell) => {
+          w += Math.max(
+            1,
+            Number.parseInt((cell.attrs['colspan'] as string | null) ?? '1', 10) || 1,
+          );
+          if (cell.attrs['rowspan']) seen.rowspan = true;
+        });
+        widths.push(w);
+        return false;
+      }
+      return true;
+    });
+    return !seen.rowspan && new Set(widths).size > 1 ? t('page.own.span.uneven') : undefined;
+  }
+  return undefined;
+}
+
 /** What the object is called in the list of containers (the page labels every container "Block"). */
 const CONTAINER_LABELS: ReadonlySet<string> = new Set([
   'list_item',
@@ -340,15 +503,27 @@ function AttributeRows({
   object,
   write,
   covered,
+  at,
+  ownOnly,
 }: {
   object: AttributeHolder;
   /** Writes the patch of an edit to the object. */
   write: (patch: Record<string, unknown>) => void;
   covered?: ((name: string) => boolean) | undefined;
+  /** The editor and the place of the object on the page (for the headers row and the span note). */
+  at?: { editor: PageEditor; target: Target } | undefined;
+  /** Only "Specific to this element" (the element is a part of an object, not the object). */
+  ownOnly?: boolean;
 }) {
-  const section = attributeSection(object);
+  const section = ownOnly ? null : attributeSection(object);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  if (!section) return null;
+  const element = elementNameOf(object);
+  // The own attributes no other control sets (the control exists only for those, see attributes/controls.ts).
+  const own =
+    element === undefined
+      ? []
+      : ownAttributes(object).filter((r) => ownControlId(element, r.name) in CONTROLS);
+  if (!section && own.length === 0) return null;
   const commit: Commit = (name, value) => {
     const edit = editAttribute(object, name, value);
     setErrors((e) => ({
@@ -361,7 +536,24 @@ function AttributeRows({
   };
   return (
     <>
-      {groupedRows(section.rows.filter((r) => !covered?.(r.name))).map((g) => (
+      {own.length > 0 && element !== undefined ? (
+        <div role="group" aria-label={t('page.own.section')}>
+          <h4 className="qe-prop-group">{t('page.own.section')}</h4>
+          {own.map((row) => (
+            <AttributeRow
+              key={row.name}
+              typeName={object.type.name}
+              row={row}
+              commit={commit}
+              error={errors[row.name]}
+              element={element}
+              hint={at ? spanHint(at.editor, at.target, row.name) : undefined}
+              {...(at ? { headers: at } : {})}
+            />
+          ))}
+        </div>
+      ) : null}
+      {groupedRows((section?.rows ?? []).filter((r) => !covered?.(r.name))).map((g) => (
         <div key={g.group} role="group" aria-label={t(`page.attr.group.${g.group}`)}>
           <h4 className="qe-prop-group">{t(`page.attr.group.${g.group}`)}</h4>
           {g.rows.map((row) => (
@@ -375,7 +567,7 @@ function AttributeRows({
           ))}
         </div>
       ))}
-      {section.dataAttributes && covered?.('data-*') !== true ? (
+      {section?.dataAttributes === true && covered?.('data-*') !== true ? (
         <DataAttributes data={section.data} commit={commit} />
       ) : null}
     </>
@@ -432,6 +624,7 @@ export function SharedAttributes({
           setAttrs(sel.editor, target.pos, patch);
         }}
         covered={index === 0 ? covered : undefined}
+        at={{ editor: sel.editor, target }}
       />
     </PropertySection>
   );
@@ -472,5 +665,30 @@ export function XmlAttributes({
         />
       </PropertySection>
     </div>
+  );
+}
+
+/**
+ * "Specific to this element" for an element kept inside the XML of the selected object: the audio,
+ * video or source of a media interaction. `write` gets the changed element (ADR 0055).
+ */
+export function OwnAttributesOf({
+  element,
+  write,
+}: {
+  element: XmlElement;
+  write: (next: XmlElement) => void;
+}) {
+  const holder: AttributeHolder = { type: { name: element.name }, attrs: { xml: element } };
+  return (
+    <AttributeRows
+      key={element.name}
+      object={holder}
+      ownOnly
+      write={(patch) => {
+        const next = patch['xml'] as XmlElement | undefined;
+        if (next) write(next);
+      }}
+    />
   );
 }

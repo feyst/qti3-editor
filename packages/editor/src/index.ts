@@ -25,6 +25,7 @@ export * from './page';
 export * from './view';
 export * from './scoring';
 export * from './template'; // ---- 6 template (ADR 0045) ----
+export * from './format/more'; // ---- ADR 0055 ----
 export * from './a11y/speech';
 export * from './a11y/catalogApi';
 export * from './a11y/checkApi';

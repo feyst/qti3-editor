@@ -161,6 +161,24 @@ describe('Media Properties set the XML', () => {
     expect(t.xml()).toContain('<object data="media/rain.mp3"');
   });
 
+  it('ADR 0055: preload, autoplay, muted, poster of the video and media of a source are written on those elements', () => {
+    const t = setup('media');
+    t.change('page.own.video.preload', 'metadata');
+    t.click('page.own.video.autoplay');
+    t.click('page.own.video.muted');
+    // text rows of Specific to this element commit when the field is left
+    t.change('page.own.video.poster', 'media/still.png');
+    fireEvent.blur(t.control('page.own.video.poster'));
+    t.change('page.own.source.media', '(min-width: 600px)');
+    fireEvent.blur(t.control('page.own.source.media'));
+    const xml = t.xml();
+    expect(xml).toMatch(/<video[^>]*preload="metadata"/);
+    expect(xml).toMatch(/<video[^>]*autoplay="true"/);
+    expect(xml).toMatch(/<video[^>]*muted="true"/);
+    expect(xml).toMatch(/<video[^>]*poster="media\/still.png"/);
+    expect(xml).toMatch(/<source[^>]*media="\(min-width: 600px\)"/);
+  });
+
   it('renders every registered media control (with a text track)', () => {
     setup('media', { track: true });
     for (const id of ids('media').filter((x) => x !== 'media.objectFile'))

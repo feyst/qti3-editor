@@ -1,3 +1,4 @@
+import { marksAtSelection } from '../format/more';
 import { NodeSelection, type EditorState } from '@tiptap/pm/state';
 import type { PageSelectionInfo } from './types';
 
@@ -24,6 +25,7 @@ export function selectionInfo(state: EditorState): PageSelectionInfo {
   }
   return {
     kind: 'text',
+    marks: marksAtSelection(state),
     nodeType: $from.parent.type.name,
     pos: $from.depth > 0 ? $from.before() : 0,
     path,

@@ -1,5 +1,6 @@
 import type { ControlInfo } from '../controls';
 import { attributeControlId, SHARED_ATTRIBUTE_NAMES } from './names';
+import { OWN_ATTRIBUTES, ownControlId, ownLabelKey } from './own';
 
 /**
  * Control ids of the shared attributes section of Properties, spread into `CONTROLS`: one per
@@ -34,3 +35,27 @@ export const SHARED_ATTRIBUTE_CONTROLS: Record<`page.attr.${string}`, ControlInf
     where: 'accessibility',
   },
 };
+
+/**
+ * Control ids of the "Specific to this element" rows (ADR 0055): one per own attribute of an HTML
+ * element of the content, except where another control already sets that attribute (its `xsdPath` is
+ * the same). So no attribute has two controls, and an attribute that gets a row of its own later
+ * disappears from here without a change to this file.
+ */
+export function ownAttributeControls(
+  base: Readonly<Record<string, ControlInfo>>,
+): Record<`page.own.${string}`, ControlInfo> {
+  const taken = new Set(Object.values(base).map((c) => c.xsdPath));
+  return Object.fromEntries(
+    OWN_ATTRIBUTES.filter(({ element, name }) => !taken.has(`${element}/@${name}`)).map(
+      ({ element, name }): [string, ControlInfo] => [
+        ownControlId(element, name),
+        {
+          xsdPath: `${element}/@${name}`,
+          labelKey: ownLabelKey(element, name) as ControlInfo['labelKey'],
+          where: 'properties',
+        },
+      ],
+    ),
+  );
+}

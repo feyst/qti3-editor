@@ -13,6 +13,17 @@ import {
   topBlock,
 } from '../page/blockModel';
 import { parseMathML } from '../page/formula';
+import {
+  collapsibleCheck,
+  insertCollapsible,
+  isMoreMark,
+  markCheck,
+  MARK_ASKS,
+  rubyCheck,
+  setRuby,
+  toggleMoreMark,
+  marksAtSelection,
+} from '../format/more';
 import { type InsertCheck, type InsertKind, canInsert } from '../page/insertRules';
 import { flowOutcomesOf, flowUseOf } from './flowPlugin';
 import { printedVariable } from '../template/variables';
@@ -101,6 +112,10 @@ export function canRunCommand(
     if (FROM_TEXT_KINDS.has(which)) return textKindCheck(state);
     return OK;
   }
+  if (id === 'insert.collapsible') return collapsibleCheck(state);
+  if (id === 'insert.ruby') return rubyCheck(state);
+  if (id.startsWith('mark.') && isMoreMark(id.slice('mark.'.length)))
+    return markCheck(state, id.slice('mark.'.length) as Parameters<typeof markCheck>[1]);
   if (id === 'insert.printedVariable') return printedCheck(state, str(args['identifier']));
   if (id === 'make.gap' || id === 'make.hottext') {
     const check = canInsert('inlineInteraction', sel.$from, {
@@ -506,6 +521,11 @@ function markCommand(
   id: string,
   args: Record<string, unknown>,
 ): void {
+  const more = id.slice('mark.'.length);
+  if (isMoreMark(more)) {
+    moreMarkCommand(view, env, more, args);
+    return;
+  }
   const name = MARK_OF[id];
   if (!name) return;
   const type = markType(name);
@@ -524,6 +544,85 @@ function markCommand(
     toggleMark(type)(view.state, view.dispatch);
   }
   env.callbacks.announce(env.t(`editor.page.cmd.mark.${name}.${isOn() ? 'on' : 'off'}`));
+}
+
+function collapsibleCommand(
+  view: EditorView,
+  env: CommandEnv,
+  args: Record<string, unknown>,
+): CommandResult {
+  const result = insertCollapsible(view, str(args['title']));
+  if (result.ok) env.callbacks.announce(env.t('editor.page.cmd.collapsibleInserted'));
+  else env.callbacks.status(env.t(result.reasonKey));
+  return result;
+}
+
+function rubyCommand(
+  view: EditorView,
+  env: CommandEnv,
+  args: Record<string, unknown>,
+): CommandResult {
+  const check = rubyCheck(view.state);
+  if (!check.ok) {
+    env.callbacks.status(env.t(check.reasonKey));
+    return check;
+  }
+  const sel = view.state.selection;
+  const onRuby = sel instanceof NodeSelection && sel.node.type.name === 'ruby';
+  const pos = typeof args['pos'] === 'number' ? args['pos'] : onRuby ? sel.from : undefined;
+  if (typeof args['reading'] !== 'string') {
+    const base = view.state.doc.textBetween(sel.from, sel.to, ' ');
+    env.callbacks.requestDialog({ kind: 'ruby', pos: pos ?? null, base });
+    return OK;
+  }
+  const result = setRuby(
+    view,
+    {
+      base: str(args['base']),
+      reading: args['reading'],
+      brackets: args['brackets'] === true,
+      rtc: str(args['rtc']),
+    },
+    pos,
+  );
+  env.callbacks.announce(env.t('editor.page.cmd.rubyInserted'));
+  return result;
+}
+
+/** ADR 0055: the marks of *Format › More formatting*. Some ask for a value first (the dialog). */
+function moreMarkCommand(
+  view: EditorView,
+  env: CommandEnv,
+  name: Parameters<typeof toggleMoreMark>[1],
+  args: Record<string, unknown>,
+): void {
+  const check = markCheck(view.state, name);
+  if (!check.ok) {
+    const text = env.t(check.reasonKey);
+    env.callbacks.status(text);
+    env.callbacks.announce(text);
+    return;
+  }
+  const asks = MARK_ASKS[name];
+  const was = marksAtSelection(view.state).includes(name);
+  if (
+    asks &&
+    !was &&
+    args[asks] === undefined &&
+    (name === 'abbr' || name === 'q' || name === 'bdo')
+  ) {
+    env.callbacks.requestDialog({ kind: 'markDetail', mark: name });
+    return;
+  }
+  const attrs: Record<string, string> = {};
+  if (asks && typeof args[asks] === 'string') attrs[asks] = args[asks];
+  if (typeof args['title'] === 'string') attrs['title'] = args['title'];
+  toggleMoreMark(view, name, attrs);
+  env.callbacks.announce(
+    env.t(
+      `editor.page.cmd.mark.${name}.${marksAtSelection(view.state).includes(name) ? 'on' : 'off'}`,
+    ),
+  );
 }
 
 function selectedAnnouncement(state: EditorState, env: CommandEnv): string {
@@ -642,6 +741,8 @@ export function runCommand(
 ): CommandResult {
   const custom = commandOf(id);
   if (custom) return custom(view, env, args);
+  if (id === 'insert.collapsible') return collapsibleCommand(view, env, args);
+  if (id === 'insert.ruby') return rubyCommand(view, env, args);
   if (id.startsWith('insert.')) {
     return id === 'insert.afterBlock'
       ? insertAfterBlock(view, env, args)

@@ -189,6 +189,30 @@
         "emphasis": "Emphasis"
       },
       "screenReaderLabel": "Screen-reader label…",
+      "moreMenu": {
+        "title": "More formatting",
+        "abbr": "Abbreviation…",
+        "dfn": "Definition",
+        "cite": "Citation (a title)",
+        "q": "Short quotation…",
+        "kbd": "Keyboard input",
+        "samp": "Computer output",
+        "var": "Variable name",
+        "bdi": "Isolate text direction",
+        "bdo": "Override text direction…",
+        "small": "Smaller text",
+        "b": "Bold, without stress",
+        "i": "Italic, without stress",
+        "html_label": "Label of a field",
+        "ruby": "Ruby annotation…",
+        "collapsible": "Collapsible text",
+        "oldMenu": {
+          "title": "Old HTML",
+          "big": "Bigger text",
+          "tt": "Typewriter text",
+          "acronym": "Acronym"
+        }
+      },
       "makeGap": "Make gap",
       "makeDropdown": "Make dropdown",
       "makeAnswerBox": "Make answer box",

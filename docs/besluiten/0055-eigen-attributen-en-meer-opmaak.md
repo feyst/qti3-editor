@@ -97,7 +97,7 @@ vullen). In de ontwerpen van stap 2 staat de lijst al als "meer opmaak"; dit bes
 
 | Menu-item | Element | Opmerking |
 |---|---|---|
-| *Abbreviation…* | `abbr` | dialoogje met **What it stands for** (`title`, dat de XSD als gedeeld attribuut kent) |
+| *Abbreviation…* | `abbr` | dialoogje met **What it stands for** (`title`; zie de aanvulling onderaan) |
 | *Definition* | `dfn` | |
 | *Citation (a title)* | `cite` | |
 | *Short quotation…* | `q` | dialoogje met het bronadres (`cite`), leeg mag |
@@ -118,7 +118,7 @@ Regels:
 - *Old HTML* is een eigen submenu onderaan *More formatting* (besluit van de lead): HTML5 verwierp deze
   elementen, de XSD staat ze nog toe, dus ze moeten bewaard en instelbaar zijn. Zo blijft de hoofdlijst schoon en
   vindt een auteur die ze zoekt ze toch. Geen bevestiging.
-- Elk item is uitgeschakeld waar de XSD de mark niet toestaat (bijvoorbeeld in een `qti-prompt`, in de tekst van
+- Elk item is uitgeschakeld waar de XSD de mark niet toestaat (bijvoorbeeld in de tekst van
   een gap-match of in een `summary`); de reden staat in de tooltip, zoals bij de andere uitgeschakelde
   opmaakcommando's (`insertRules.ts`).
 - Een mark die al op de selectie staat, toont een vinkje; nog een keer kiezen haalt hem weg. Het
@@ -152,13 +152,17 @@ pagina een *Section*, het bestaande `section_block`) met daarin de `details` met
 waar het wel geldig is (de ouders hierboven), geen `div`. De regel komt uit de XSD, niet uit een lijst in de
 editor: `allowsChild(parent, 'details')` en `placesFor` van `qti-model` (commit 566ecbe, model-dev), met als
 ouder het pad van voorouders van de cursor (de ouder van een element hangt soms van de context af). Is `details`
-niet toegestaan maar `div` wel, dan wikkelt het commando; zijn ze allebei niet toegestaan (een `qti-prompt`, een
-`summary`), dan is het commando uitgeschakeld met de reden in de tooltip. De gemeten lijst van hierboven is
+niet toegestaan maar `div` wel, dan wikkelt het commando; zijn ze allebei niet toegestaan (bijvoorbeeld in een
+`summary`), dan is het commando uitgeschakeld met de reden in de tooltip. Correctie (spec-analist, lead): `details`
+mag volgens de XSD wel in `qti-prompt` (PromptDType) en in `qti-simple-choice`; de insert-regels komen uit
+`allowsChild`, dus de editor staat het daar toe en er staat geen uitzondering voor in een lijst. De gemeten lijst van hierboven is
 de testcase voor de aansluiting (de test roept `allowsChild` aan voor elke genoemde ouder). Het commando blijft
 daarom beschikbaar op de plek waar auteurs het het eerst zoeken.
 - Een `details` die direct in de itembody staat (import van een bestand van een ander gereedschap) krijgt de
   validatieregel die de XSD al afdwingt (*Not right yet*, ADR 0052) met een oplossing in één klik: "Put it in a
-  section" (wikkelt in een `div`).
+  section" (wikkelt in een `div`; DETAILS-01, fix `wrap-in-div`, model-validatie). Staat de `details` in een `p`
+  of tussen tekst, dan is de oplossing "Move after the paragraph"; staat de ouder geen `details` toe, dan gaat hij
+  in een `div`.
 - `summary` is een regel tekst (`TEXT_ONLY` in `insertRules.ts`); in de XSD staat ook inline opmaak, geen
   blokken (gemeten: `<summary><p>` is ongeldig).
 - Het vinkje *Open when the page loads* (`details/@open`) staat in Properties (punt 2).
@@ -190,3 +194,9 @@ daarom beschikbaar op de plek waar auteurs het het eerst zoeken.
   niet in groep 26).
 - **Besluiten van de lead (2026-12-11):** `colspan` en `rowspan` blijven in het blok tot er een
   samenvoegcommando is; *Old HTML* is een eigen submenu onderaan *More formatting*.
+
+## Aanvulling bij de bouw (2026-12-12)
+- `title` van `abbr` en `bdo` is in het XSD **geen** gedeeld attribuut (anders dan eerder in dit ADR staat); het is
+  een eigen attribuut en staat dus in het blok *Specific to this element* (`page.own.abbr.title`,
+  `page.own.bdo.title`), met dezelfde control in het dialoogje. Akkoord van de lead.
+- `details` in `qti-prompt` en `qti-simple-choice` is toegestaan (zie punt 5).

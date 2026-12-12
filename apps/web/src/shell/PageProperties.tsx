@@ -453,6 +453,20 @@ function OwnFields({ sel }: { sel: Selected }) {
     case 'template_block':
     case 'template_inline':
       return <TemplateTextProperties sel={sel} />;
+    // ---- ADR 0055 ---- the ruby annotation opens its dialog again
+    case 'ruby':
+      return (
+        <button
+          type="button"
+          className="qe-btn"
+          data-control-id="format.ruby.edit"
+          onClick={() => {
+            editor.run('insert.ruby', { pos });
+          }}
+        >
+          {editorT('page.more.dialog.ruby.edit')}
+        </button>
+      );
     case 'rubric_block':
       return (
         <>

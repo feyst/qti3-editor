@@ -20,6 +20,7 @@ import { ShowWhenDialog } from './template/ShowWhenDialog'; // ---- 6 template -
 import { ValueDialog } from './template/ValueDialog';
 import { FeedbackDialog } from './feedback/FeedbackDialog'; // ---- 5 feedback ----
 import { IncludeDialog } from './include/IncludeDialog'; // ---- 5 include ----
+import { MarkDetailDialog, RubyDialog } from './format/MoreFormatDialogs'; // ---- ADR 0055 ----
 import type { Doc } from './store';
 
 type FormulaRequest = Extract<DialogRequest, { kind: 'formula' }>;
@@ -41,6 +42,8 @@ export function PageDialogs({ doc }: { doc: Doc }) {
   if (request.kind === 'templateText') return <ShowWhenDialog doc={doc} request={request} />;
   if (request.kind === 'feedback') return <FeedbackDialog doc={doc} request={request} />; // ---- 5 feedback ----
   if (request.kind === 'include') return <IncludeDialog doc={doc} />; // ---- 5 include ----
+  if (request.kind === 'markDetail') return <MarkDetailDialog doc={doc} request={request} />;
+  if (request.kind === 'ruby') return <RubyDialog doc={doc} request={request} />;
   // A flow plane (text of a test) shows its own printed-variable dialog.
   if (request.kind === 'flowPrinted') return null;
   // ---- 3c pci ----

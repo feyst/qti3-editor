@@ -10,6 +10,7 @@ import type { PageProblem } from '../page/problems';
 import type { Situation } from '../page/show';
 import type { MenuEntry } from './interactions/kind';
 import type { CatalogTarget } from '../a11y/catalogBody';
+import type { MoreMark } from '../format/more';
 
 /**
  * Contract between the page engine (`createPageEditor`), the plugin/command modules and the app
@@ -33,6 +34,8 @@ export interface PageSelectionInfo {
   /** Top-level block index and the block count. */
   blockIndex: number;
   blockCount: number;
+  /** Names of the marks on the selection (`strong`, `abbr`, ...), for the checkmarks of Format. */
+  marks?: readonly string[];
 }
 
 export type DialogRequest =
@@ -49,6 +52,10 @@ export type DialogRequest =
       height: number;
     }
   | { kind: 'changeType'; pos: number }
+  /** ADR 0055: the value an abbreviation (what it stands for), a quotation (its source) or a direction override asks for. */
+  | { kind: 'markDetail'; mark: 'abbr' | 'q' | 'bdo' }
+  /** ADR 0055: the ruby annotation; `pos` is the one to change, `null` a new one at the cursor. */
+  | { kind: 'ruby'; pos: number | null; base: string }
   /** ADR 0042: the *Where* / *When* dialog of Ctrl+Shift+F. */
   | { kind: 'feedback'; where?: 'popup' }
   | { kind: 'include' }
@@ -170,6 +177,9 @@ export type PageCommandId =
   | 'mark.sub'
   | 'mark.sup'
   | 'mark.link'
+  | `mark.${MoreMark}`
+  | 'insert.collapsible'
+  | 'insert.ruby'
   | 'block.moveUp'
   | 'block.moveDown'
   | 'block.delete'

@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { MenuDef, MenuNode, ShellServices } from '@qti3-editor/ui';
 import type { Spec, MenuSpec } from './menus';
-import type { ShellState } from './store';
+import { activeDoc, type ShellState } from './store';
 
 /** Checked state of checkbox and radio menu items. */
 export function isChecked(id: string, state: ShellState): boolean {
@@ -23,6 +23,12 @@ export function isChecked(id: string, state: ShellState): boolean {
     case 'view.theme.dark':
       return state.theme === 'dark';
     default:
+      // ---- ADR 0055 ---- the marks of More formatting show a checkmark where they are on
+      if (id.startsWith('format.more.'))
+        return (
+          activeDoc(state)?.page.selection?.marks?.includes(id.slice('format.more.'.length)) ??
+          false
+        );
       return false;
   }
 }
