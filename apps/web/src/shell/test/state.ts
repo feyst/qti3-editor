@@ -45,7 +45,22 @@ export interface TestDocState {
   itemLinks: 'names' | 'values' | null;
   /** Path key of a section switched to *Chosen by an adaptive engine* before its engine is set. */
   adaptivePending: string | null;
+  /** The text of instructions or test feedback, open in place of the sheet. */
+  textPlane: TextPlaneState | null;
 }
+
+/**
+ * The text plane of the test tab (ADR 0046 aanvulling 2026-12-05): the text of instructions or of
+ * a test feedback, edited on a page without questions. Every change is written back under `key`,
+ * so one opening is one undo step of the test.
+ */
+export type TextPlaneState = (
+  | { kind: 'instructions'; /** Path key of the rubric block. */ path: string }
+  | { kind: 'feedback'; identifier: string }
+) & {
+  /** The change key of this opening. */
+  key: string;
+};
 
 export interface OwnRuleDialogState {
   /** add: a new rule after the selection; edit: the selected rule or branch; else-if: a branch. */
@@ -114,6 +129,7 @@ export const useTestStore = create<Store>((set, get) => ({
           stylesheetsOpen: false,
           itemLinks: null,
           adaptivePending: null,
+          textPlane: null,
         },
       },
     }));
@@ -173,4 +189,13 @@ export const useTestStore = create<Store>((set, get) => ({
 
 export function useTestDoc(id: string): TestDocState | undefined {
   return useTestStore((s) => s.docs[id]);
+}
+
+/** Opens the text of instructions or of a test feedback in place of the sheet. */
+export function openTextPlane(
+  id: string,
+  target: { kind: 'instructions'; path: string } | { kind: 'feedback'; identifier: string },
+): void {
+  const key = `text-${String(Date.now())}-${String(Math.random())}`;
+  useTestStore.getState().patch(id, { textPlane: { ...target, key } });
 }

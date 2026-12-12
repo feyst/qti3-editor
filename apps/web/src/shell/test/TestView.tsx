@@ -24,7 +24,8 @@ import { ScoreSheet } from './ScoreSheet';
 import { SectionFileDialog } from './SectionFileDialog';
 import { ItemLinksDialog } from './ItemLinksDialog';
 import { StylesheetsDialog } from './StylesheetsDialog';
-import type { TestSheet } from './state';
+import { TextPlane } from './TextPlane';
+import { openTextPlane, type TestSheet } from './state';
 import { useTestStore } from './state';
 import { tt, type TestTextKey } from './texts';
 import { useTest } from './useTest';
@@ -124,6 +125,13 @@ export function TestView({ doc }: { doc: Doc }) {
   }, [state, selectedKey, select]);
 
   if (!state) return null;
+  // The text of instructions or test feedback replaces the sheet (ADR 0046 aanvulling 2026-12-05).
+  if (state.textPlane)
+    return (
+      <div className="qe-to" data-test-view>
+        <TextPlane doc={doc} />
+      </div>
+    );
   const selected = rows.find((r) => r.key === selectedKey) ?? rows[0];
   const at = selected?.path ?? pathFromKey(selectedKey);
   /** A row inside a section file is read-only (info§7.5): say so instead of editing. */
@@ -152,6 +160,11 @@ export function TestView({ doc }: { doc: Doc }) {
     // Expanded, so the new row is shown.
     patch({ collapsed: state.collapsed.filter((k) => k !== testOutline.pathKey(owner)) });
     run({ ...result, params: { title } });
+  };
+  /** Enter on instructions: their text in place of the sheet. */
+  const openText = (path: testOutline.NodePath) => {
+    if (refuseInFile()) return;
+    openTextPlane(doc.id, { kind: 'instructions', path: testOutline.pathKey(path) });
   };
   /** Enter on "Feedback (n)": the Test score sheet, at its feedback table. */
   const toFeedback = () => {
@@ -330,6 +343,7 @@ export function TestView({ doc }: { doc: Doc }) {
         handled();
         if (row.kind === 'rule') editRule();
         else if (row.kind === 'feedback') toFeedback();
+        else if (row.kind === 'instructions') openText(row.path);
         else goToProperties();
         break;
       case 'F5':

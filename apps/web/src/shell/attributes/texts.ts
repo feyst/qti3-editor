@@ -4,6 +4,8 @@
  */
 export const SHARED_ATTRIBUTE_TEXTS = {
   'page.attr.section': 'Attributes',
+  'page.attr.item': 'Attributes of the item',
+  'page.attr.body': 'Attributes of the item body',
   'page.attr.group.identity': 'Name and style',
   'page.attr.group.language': 'Language and direction',
   'page.attr.group.aria': 'Accessibility (ARIA)',
@@ -43,7 +45,7 @@ export const SHARED_ATTRIBUTE_TEXTS = {
   'page.attr.label.class': 'Style names',
   'page.attr.label.label': 'Authoring label',
   'page.attr.label.lang': 'Language',
-  'page.attr.label.xml:lang': 'Language (xml:lang, as it was read)',
+  'page.attr.label.xml:lang': 'Language (xml:lang)',
   'page.attr.label.dir': 'Text direction',
   'page.attr.label.role': 'Role',
   'page.attr.label.aria-controls': 'Controls',

@@ -202,6 +202,59 @@ describe('test feedback', () => {
   });
 });
 
+describe('text of instructions and test feedback (ADR 0046 aanvulling 2026-12-05)', () => {
+  // impl§4.8.4: a printed variable inside a paragraph of the text ("Your score is …").
+  const SOURCE = TEST.replace(
+    '<qti-test-part identifier="p1"',
+    `<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+  <qti-rubric-block view="candidate"><qti-content-body><p>Your score is <qti-printed-variable identifier="SCORE"/>.</p><ul><li>Read well</li></ul></qti-content-body></qti-rubric-block>
+  <qti-test-part identifier="p1"`,
+  );
+
+  it('reads and writes the text; the first line follows; a printed variable stays in its p', () => {
+    let doc = T.readTestDocument(SOURCE);
+    const [source] = T.instructionsOf(doc, []);
+    if (!source) throw new Error('no rubric');
+    const text = T.instructionsText(doc, source.path);
+    expect(text.length).toBe(2);
+    // The same text on the instructions of section A.
+    const added = T.addInstructions(doc, at(doc, 'A'));
+    doc = added.doc;
+    // A new one starts with one empty paragraph.
+    expect(T.instructionsText(doc, added.selected).length).toBe(1);
+    const set = T.setInstructionsText(doc, added.selected, text);
+    expect(set.changed).toBe(true);
+    expect(set.selected).toEqual(added.selected);
+    doc = set.doc;
+    expect(T.instructionsAt(doc, added.selected)?.firstLine).toBe('Your score is .');
+    const xml = expectValid(doc);
+    expect(xml).toMatch(
+      /<qti-assessment-section identifier="A"[^>]*>\s*<qti-rubric-block[^>]*>\s*<qti-content-body>\s*<p>Your score is <qti-printed-variable identifier="SCORE"\/>/,
+    );
+    // An unknown path changes nothing.
+    expect(T.setInstructionsText(doc, [99], text).changed).toBe(false);
+  });
+
+  it('writes the text of a test feedback, making its content body', () => {
+    let doc = T.setScore(T.readTestDocument(SOURCE), {
+      kind: 'sum',
+      weighted: false,
+      categories: [],
+      feedback: [{ threshold: 1, identifier: 'FB_1', title: 'x', partId: null, access: 'atEnd' }],
+    }).doc;
+    const [rubric] = T.instructionsOf(doc, []);
+    if (!rubric) throw new Error('no rubric');
+    const text = T.instructionsText(doc, rubric.path);
+    const set = T.setFeedbackText(doc, 'FB_1', text);
+    expect(set.changed).toBe(true);
+    doc = set.doc;
+    expect(T.feedbackText(doc, 'FB_1').length).toBe(2);
+    expect(T.setFeedbackText(doc, 'NOPE', text).changed).toBe(false);
+    const xml = expectValid(doc);
+    expect(xml).toMatch(/<qti-test-feedback[^>]*identifier="FB_1"[\s\S]*?<p>Your score is/);
+  });
+});
+
 describe('XSD (ASI 3.0.1, libxml2)', () => {
   it('every test written above is valid', async () => {
     expect(Object.keys(written).length).toBeGreaterThan(2);

@@ -22,6 +22,7 @@ import { useSectionFiles } from './SectionFileDialog';
 import { TryPanel } from './TryPanel';
 import { tt, type TestTextKey } from './texts';
 import { useTest } from './useTest';
+import { XmlAttributes } from '../attributes/SharedAttributes';
 
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_-]*$/;
 const ADAPTIVE_ELEMENT: Record<testOutline.AdaptiveRefKey, string> = {
@@ -756,6 +757,20 @@ function NodeProperties({ doc }: { doc: Doc }) {
       </PropertySection>,
     );
   }
+
+  // ---- attributes: class and data-* (ADR 0056) ----
+  sections.push(
+    <XmlAttributes
+      key={`attributes-${pathKey}`}
+      element={el}
+      apply={(next) => {
+        test.apply(
+          testOutline.setNodeAttributes(state.doc, at, next.attributes),
+          `attributes-${pathKey}`,
+        );
+      }}
+    />,
+  );
 
   return (
     <div className="qe-to-props" data-test-properties>

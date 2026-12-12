@@ -1,5 +1,5 @@
 import { createPageEditor, flowItem, sharedText, type PageEditor } from '@qti3-editor/editor';
-import { cp, type ItemDocument, type XmlNode } from '@qti3-editor/qti-model';
+import { cp, type ItemDocument } from '@qti3-editor/qti-model';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { NodeSelection } from '@tiptap/pm/state';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
@@ -17,15 +17,9 @@ import './shared.css';
 const questionNames = (paths: readonly string[]): string =>
   paths.map((p) => (p.split('/').pop() ?? p).replace(/\.xml$/, '')).join(', ');
 
-/** Whether the question places the shared text itself (`data-stimulus-idref`, impl§3.7). */
-function placedInItem(item: ItemDocument | null, refIdentifier: string): boolean {
-  const visit = (nodes: readonly XmlNode[]): boolean =>
-    nodes.some(
-      (n) =>
-        n.kind === 'element' &&
-        (n.attributes['data-stimulus-idref'] === refIdentifier || visit(n.children)),
-    );
-  return item ? visit(item.root.children) : false;
+/** Where the question shows the shared text (impl§3.7.7, ADR 0040), as `sharedText.placeOf` says. */
+function placeIn(item: ItemDocument | null, refIdentifier: string): sharedText.SharedTextPlace {
+  return item ? sharedText.placeOf(item, refIdentifier) : 'player';
 }
 
 /** The open package with the question as the page has it now, or null. */
@@ -51,6 +45,18 @@ export function SharedHeads({ doc }: { doc: Doc }) {
     return pkg && item ? sharedText.sharedTextsIn(pkg, doc.id, item) : [];
     // `doc` changes with every edit of the question and every write into the package.
   }, [controller, doc]);
+  // The focus back in the question (or anywhere else in the document): Properties follows the page.
+  useEffect(() => {
+    const onFocus = (e: FocusEvent) => {
+      const target = e.target instanceof Element ? e.target : null;
+      if (!target || target.closest('[data-shared-heads]')) return;
+      if (target.closest('#qe-doc-panel')) useHeadStore.getState().select(null);
+    };
+    document.addEventListener('focusin', onFocus);
+    return () => {
+      document.removeEventListener('focusin', onFocus);
+    };
+  }, []);
   if (heads.length === 0) return null;
   const item = controller.page.currentItem(doc.id);
   return (
@@ -60,7 +66,7 @@ export function SharedHeads({ doc }: { doc: Doc }) {
           key={head.refIdentifier}
           doc={doc}
           head={head}
-          placed={placedInItem(item, head.refIdentifier)}
+          place={placeIn(item, head.refIdentifier)}
         />
       ))}
     </div>
@@ -70,11 +76,11 @@ export function SharedHeads({ doc }: { doc: Doc }) {
 function SharedHead({
   doc,
   head,
-  placed,
+  place,
 }: {
   doc: Doc;
   head: sharedText.SharedTextHead;
-  placed: boolean;
+  place: sharedText.SharedTextPlace;
 }) {
   const { env, controller } = useShell();
   const editing = useHeadStore((s) =>
@@ -295,7 +301,7 @@ function SharedHead({
     { id: 'cancel', label: st('dialog.cancel'), role: 'cancel' },
   ];
 
-  const placeText = st(placed ? 'head.placeHere' : 'head.placePlayer');
+  const placeText = st(`head.place.${place}`);
   return (
     <section
       ref={groupRef}
@@ -312,6 +318,10 @@ function SharedHead({
       onCutCapture={guardInput}
       onDropCapture={guardInput}
       onDoubleClick={open}
+      onFocus={(e) => {
+        if (e.target === groupRef.current)
+          useHeadStore.getState().select({ docId: doc.id, refIdentifier: head.refIdentifier });
+      }}
     >
       <p className="qe-shared-head-label" aria-hidden="true">
         {label}

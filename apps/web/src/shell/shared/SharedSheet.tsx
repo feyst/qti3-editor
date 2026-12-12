@@ -2,6 +2,7 @@ import { sharedText } from '@qti3-editor/editor';
 import { cp } from '@qti3-editor/qti-model';
 import { useMemo } from 'react';
 import { useShell, useShellState } from '../context';
+import type { ShellController } from '../controller';
 import type { Doc } from '../store';
 import { MaterialDialog } from './MaterialDialog';
 import { MaterialsDialog } from './MaterialsDialog';
@@ -62,34 +63,46 @@ export function useSheetEdit() {
       controller.announce(st('openInTab', { title: open.attrs.title || open.id }));
       return null;
     }
-    const data = controller.packageData();
-    const pkg = data ? cp.openPackageData(data).opened?.package : undefined;
-    if (!data || !pkg) return null;
-    const { changed } = run(pkg);
-    if (!changed.length) {
-      controller.announce(st('nothing'));
-      return [];
-    }
-    const before = new Map<string, Uint8Array | null>();
-    const after = new Map<string, Uint8Array | null>();
-    // The manifest is not among the package's files: written as the model writes it.
-    const manifest = changed.includes(sharedText.MANIFEST)
-      ? cp
-          .toPackageData(pkg, { finalize: false })
-          .data.files.find((f) => f.path === sharedText.MANIFEST)?.bytes
-      : undefined;
-    for (const path of changed) {
-      before.set(path, data.files.find((f) => f.path === path)?.bytes ?? null);
-      after.set(
-        path,
-        path === sharedText.MANIFEST ? (manifest ?? null) : (pkg.files.get(path) ?? null),
-      );
-    }
-    controller.setPackageFiles(after, SHARED_SHEET_ID, key);
-    const store = useSheetStore.getState();
-    store.push({ before, after, at: store.sheet.active });
-    return changed;
+    return applySheetEdit(controller, run, key);
   };
+}
+
+/**
+ * Applies an edit to a fresh copy of the open package and writes the files that changed back as
+ * one undo step of the sheet. Used by the sheet and by File › New › Shared text (no React).
+ */
+export function applySheetEdit(
+  controller: ShellController,
+  run: (pkg: cp.QtiPackage) => sharedText.SheetEdit,
+  key: string,
+): readonly string[] | null {
+  const data = controller.packageData();
+  const pkg = data ? cp.openPackageData(data).opened?.package : undefined;
+  if (!data || !pkg) return null;
+  const { changed } = run(pkg);
+  if (!changed.length) {
+    controller.announce(st('nothing'));
+    return [];
+  }
+  const before = new Map<string, Uint8Array | null>();
+  const after = new Map<string, Uint8Array | null>();
+  // The manifest is not among the package's files: written as the model writes it.
+  const manifest = changed.includes(sharedText.MANIFEST)
+    ? cp
+        .toPackageData(pkg, { finalize: false })
+        .data.files.find((f) => f.path === sharedText.MANIFEST)?.bytes
+    : undefined;
+  for (const path of changed) {
+    before.set(path, data.files.find((f) => f.path === path)?.bytes ?? null);
+    after.set(
+      path,
+      path === sharedText.MANIFEST ? (manifest ?? null) : (pkg.files.get(path) ?? null),
+    );
+  }
+  controller.setPackageFiles(after, SHARED_SHEET_ID, key);
+  const store = useSheetStore.getState();
+  store.push({ before, after, at: store.sheet.active });
+  return changed;
 }
 
 /**

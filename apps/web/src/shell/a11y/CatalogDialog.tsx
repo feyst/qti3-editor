@@ -562,6 +562,8 @@ interface Row {
   isDefault: boolean;
   data: DataPair[];
   contentData: DataPair[];
+  /** `xml:lang` of the text (`qti-html-content`), '' when not set. */
+  contentLang: string;
 }
 
 function TranslateDialog({
@@ -586,8 +588,19 @@ function TranslateDialog({
           isDefault: e.isDefault,
           data: pairsOf(e.data),
           contentData: pairsOf(e.contentData),
+          contentLang: e.contentLang,
         }))
-      : [{ from: undefined, lang: 'es', text: '', isDefault: true, data: [], contentData: [] }],
+      : [
+          {
+            from: undefined,
+            lang: 'es',
+            text: '',
+            isDefault: true,
+            data: [],
+            contentData: [],
+            contentLang: '',
+          },
+        ],
   );
   const [error, setError] = useState<string | null>(null);
   const patch = (i: number, change: Partial<Row>) => {
@@ -614,6 +627,7 @@ function TranslateDialog({
         text: r.text,
         data: data.data,
         contentData: contentData.data,
+        contentLang: r.contentLang,
       });
     }
     if (entries.length === 0) {
@@ -728,8 +742,19 @@ function TranslateDialog({
                   </button>
                 ) : null}
               </div>
-              <details open={r.data.length + r.contentData.length > 0 || undefined}>
+              <details
+                open={r.data.length + r.contentData.length > 0 || r.contentLang !== '' || undefined}
+              >
                 <summary>{editorT('a11y.catalog.data.more', { n: i + 1 })}</summary>
+                <LangPicker
+                  controlId="catalog.translate.contentLang"
+                  label={editorT('a11y.catalog.translate.contentLang', { n: i + 1 })}
+                  value={r.contentLang}
+                  allowNone
+                  onChange={(code) => {
+                    patch(i, { contentLang: code });
+                  }}
+                />
                 <DataList
                   which="data"
                   n={i + 1}
@@ -764,6 +789,7 @@ function TranslateDialog({
                   isDefault: false,
                   data: [],
                   contentData: [],
+                  contentLang: '',
                 },
               ]);
             }}

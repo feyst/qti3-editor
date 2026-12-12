@@ -6,6 +6,7 @@ import type { ControllerDeps } from './controller';
 import { activeDoc, START_ID } from './store';
 import { drawAgainCommand, focusDraws, hasDraws, toggleShownCommand } from './template/drawsStore';
 import { toggleReadAloud } from './a11y/readAloudStore'; // ---- a11y speech ----
+import { newSharedText } from './shared/newSharedText';
 
 /**
  * Connects command ids to the controller. A command that is not bound here is "planned":
@@ -31,6 +32,9 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
 
   bind('file.new', () => c.newItem());
   bind('file.new.test', () => c.newTest()); // ---- 8 test ----
+  bind('file.new.stimulus', () => {
+    newSharedText(c);
+  }); // ---- 9 shared (ADR 0057) ----
   bind('file.new.multipleChoice', () => c.newItem({ withChoice: true }));
   bind('file.open', () => void c.openPackage('file'));
   if (env.canSaveInPlace) bind('file.openFolder', () => void c.openPackage('folder'));

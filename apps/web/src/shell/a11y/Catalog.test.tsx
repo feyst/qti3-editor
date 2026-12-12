@@ -241,6 +241,29 @@ describe(`Shift+F10 › translate (${CAT})`, () => {
     expect(await xsdErrors(xml)).toEqual([]);
   });
 
+  it('[asi-3.0.1:qti-html-content/@xml:lang] info§5.63.1: the language of the text of a translation is written on qti-html-content, and Not set takes it away (ADR 0056 §1)', async () => {
+    const t = setup();
+    t.view(<Dialogs />);
+    t.select(5, 18);
+    t.menu('a11y.translate');
+    change(t, 'catalog.translate.text', 'velocidad', 0);
+    change(t, 'catalog.translate.contentLang', 'es', 0);
+    t.press('ok');
+    const xml = t.xml();
+    expect(xml).toMatch(/<qti-card-entry [^>]*xml:lang="es"/);
+    expect(xml).toMatch(/<qti-html-content [^>]*xml:lang="es"[^>]*>velocidad</);
+    expect(await xsdErrors(xml)).toEqual([]);
+    // Open again: the dialog shows it; Not set takes it away.
+    t.select(5, 18);
+    t.menu('a11y.translate');
+    expect(
+      (t.control('catalog.translate.contentLang', 0) as unknown as HTMLSelectElement).value,
+    ).toBe('es');
+    change(t, 'catalog.translate.contentLang', '', 0);
+    t.press('ok');
+    expect(t.xml()).toMatch(/<qti-html-content>velocidad</);
+  });
+
   it('the default is one of the languages: choosing another moves it (CAT-02)', () => {
     const t = setup();
     t.view(<Dialogs />);

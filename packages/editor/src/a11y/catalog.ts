@@ -95,6 +95,8 @@ export interface EntryData {
   data: Record<string, string>;
   /** `data-*` attributes of its `qti-html-content` (info§5.63.2). */
   contentData: Record<string, string>;
+  /** `xml:lang` of its `qti-html-content` (info§5.63.1), else ''. */
+  contentLang: string;
 }
 
 export interface CardData {
@@ -105,6 +107,8 @@ export interface CardData {
   files: FileRef[];
   /** `data-*` attributes of the card's own `qti-html-content`. */
   contentData: Record<string, string>;
+  /** `xml:lang` of the card's own `qti-html-content`, else ''. */
+  contentLang: string;
   entries: EntryData[];
 }
 
@@ -153,12 +157,16 @@ const contentDataOf = (el: XmlElement): Record<string, string> => {
   return html ? dataOf(html) : {};
 };
 
+const contentLangOf = (el: XmlElement): string =>
+  elementsOf(el, 'qti-html-content')[0]?.attributes['xml:lang'] ?? '';
+
 export function cardData(card: XmlElement): CardData {
   return {
     support: card.attributes['support'] ?? '',
     lang: card.attributes['xml:lang'] ?? '',
     ...contentOf(card),
     contentData: contentDataOf(card),
+    contentLang: contentLangOf(card),
     entries: elementsOf(card, 'qti-card-entry').map((e) => ({
       lang: e.attributes['xml:lang'] ?? '',
       isDefault: e.attributes['default'] === 'true',
@@ -166,6 +174,7 @@ export function cardData(card: XmlElement): CardData {
       ...contentOf(e),
       data: dataOf(e),
       contentData: contentDataOf(e),
+      contentLang: contentLangOf(e),
     })),
   };
 }
@@ -252,6 +261,11 @@ export interface EntryInput {
   data?: Record<string, string>;
   /** `data-*` of its `qti-html-content`; `undefined` keeps them, a list replaces them. */
   contentData?: Record<string, string>;
+  /**
+   * `xml:lang` of its `qti-html-content` (info§5.63.1; ADR 0043 aanvulling 2 vervallen, ADR 0056
+   * §1): `undefined` keeps it, `''` takes it away.
+   */
+  contentLang?: string;
 }
 
 export interface CardInput {
@@ -262,6 +276,8 @@ export interface CardInput {
   files?: FileRef[];
   /** `data-*` of the card's own `qti-html-content`; `undefined` keeps them. */
   contentData?: Record<string, string>;
+  /** `xml:lang` of the card's own `qti-html-content`; `undefined` keeps it, `''` takes it away. */
+  contentLang?: string;
   /** Language versions (`qti-card-entry`); a card has `entries` or its own content, not both. */
   entries?: EntryInput[];
 }
@@ -335,8 +351,16 @@ function contentChildren(
   text: string | undefined,
   files: FileRef[] | undefined,
   contentData?: Record<string, string>,
+  contentLang?: string,
 ): XmlNode[] {
   const out: XmlNode[] = [];
+  const lang = contentLang?.trim();
+  // The language of the text: the given one, or what the old content had.
+  const withLang = (n: XmlNode): XmlNode => {
+    if (lang === undefined || n.kind !== 'element' || n.name !== 'qti-html-content') return n;
+    const rest = Object.fromEntries(Object.entries(n.attributes).filter(([k]) => k !== 'xml:lang'));
+    return { ...n, attributes: lang === '' ? rest : { ...rest, 'xml:lang': lang } };
+  };
   const oldHtml = existing ? elementsOf(existing, 'qti-html-content')[0] : undefined;
   // `data-*` of the text: the given list, or what the old content had (a changed text keeps them).
   const dataFor = (el: XmlElement | undefined): Record<string, string> =>
@@ -364,10 +388,11 @@ function contentChildren(
         : withData(htmlContent(text.trim(), oldHtml?.attributes['xml:lang'])),
     );
   }
+  const html = out.map(withLang);
   if (files === undefined) {
-    if (existing) out.push(...elementsOf(existing, 'qti-file-href'));
-  } else out.push(...files.map(fileHref));
-  return out;
+    if (existing) html.push(...elementsOf(existing, 'qti-file-href'));
+  } else html.push(...files.map(fileHref));
+  return html;
 }
 
 function keepAttributes(
@@ -412,7 +437,7 @@ function cardElement(input: CardInput, existing: XmlElement | undefined): XmlEle
             ...(e.readingType === undefined ? [] : ['data-reading-type']),
           ],
         ),
-        contentChildren(was, e.text, e.files, e.contentData),
+        contentChildren(was, e.text, e.files, e.contentData, e.contentLang),
       );
     });
     return qel('qti-card', attrs, entries);
@@ -420,7 +445,7 @@ function cardElement(input: CardInput, existing: XmlElement | undefined): XmlEle
   return qel(
     'qti-card',
     attrs,
-    contentChildren(existing, input.text, input.files, input.contentData),
+    contentChildren(existing, input.text, input.files, input.contentData, input.contentLang),
   );
 }
 

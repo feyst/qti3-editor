@@ -26,7 +26,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.col.time': 'Time',
   'testView.col.points': 'Points',
   'testView.keys':
-    'Arrow keys move through the outline; Right and Left open and close. Alt+Shift+Up and Down move, Alt+Shift+Right puts it in the section above, Alt+Shift+Left takes it out. Insert adds a section, Delete removes, Enter goes to Properties. Alt+Shift+1 shows parts and sections only, Alt+Shift+A everything; Ctrl+Shift+8 shows the settings on every row. Ctrl+PageDown and Ctrl+PageUp switch sheets; F5 tries the test.',
+    'Arrow keys move through the outline; Right and Left open and close. Alt+Shift+Up and Down move, Alt+Shift+Right puts it in the section above, Alt+Shift+Left takes it out. Insert adds a section, Delete removes, Enter goes to Properties; on instructions Enter opens their text. Alt+Shift+1 shows parts and sections only, Alt+Shift+A everything; Ctrl+Shift+8 shows the settings on every row. Ctrl+PageDown and Ctrl+PageUp switch sheets; F5 tries the test.',
 
   'testView.kind.test': 'Test',
   'testView.kind.part': 'Part',
@@ -289,7 +289,9 @@ export const TEST_VIEW_TEXTS = {
   'testView.score.feedbackAdded': 'Feedback added from {{threshold}} {{unit}}.',
   'testView.score.feedbackRemoved': 'Feedback removed. Ctrl+Z brings it back.',
   'testView.score.feedbackText':
-    'The text of each feedback is written in its own document tab; that comes in a later version.',
+    'Text… opens the text of a feedback in place of this sheet; Esc twice brings you back.',
+  'testView.score.textOf': 'Text of {{title}}…',
+  'testView.score.text': 'Text…',
   'testView.score.unit.points': 'points',
   'testView.score.unit.percent': 'percent',
 
@@ -529,6 +531,23 @@ export const TEST_VIEW_TEXTS = {
   'testView.kind.feedback': 'Feedback',
   'testView.instructions.add': 'Add instructions',
   'testView.instructions.empty': '(no text yet)',
+  'testView.instructions.editText': 'Edit text…',
+
+  'testView.text.headingInstructions': 'Text of Instructions — {{owner}}',
+  'testView.text.headingFeedback': 'Text of Feedback {{name}} — {{owner}}',
+  'testView.text.backOutline': 'Back to the outline',
+  'testView.text.backScore': 'Back to Test score',
+  'testView.text.label': 'Text',
+  'testView.text.help':
+    'Write the text as on a page. Questions, feedback blocks and instructions cannot go in this text. Insert › Printed variable shows a value of the test in a paragraph. Ctrl+Z takes back what you typed here. Esc selects the block, as on a page; Esc again goes back.',
+  'testView.text.opened': '{{heading}}. Esc twice goes back.',
+  'testView.text.closed': 'Text written back. Ctrl+Z takes it back as one step.',
+  'testView.text.printedTitle': 'Show a value of the test',
+  'testView.text.printedLabel': 'Variable',
+  'testView.text.printedNone':
+    'The test has no variables yet. Add one under Rules › Variables, or set Test score first.',
+  'testView.text.printedInsert': 'Insert',
+  'testView.text.cancel': 'Cancel',
   'testView.instructions.for': 'For: {{views}}',
   'testView.feedbackRow': 'Feedback ({{count}})',
   'testView.feedbackRowLabel':

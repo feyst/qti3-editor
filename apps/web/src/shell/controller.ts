@@ -344,6 +344,14 @@ export function createController(deps: ControllerDeps) {
   }
 
   function undoRedo(direction: 'undo' | 'redo'): void {
+    // An open flow plane (text of instructions or test feedback) has its own undo.
+    const plane = flowPlane.current();
+    if (plane) {
+      plane.editor.focus();
+      const { view } = plane.editor;
+      (direction === 'undo' ? undo : redo)(view.state, view.dispatch);
+      return;
+    }
     const current = doc();
     // ---- 9 shared ---- the package sheet has its own history
     if (current?.view === 'shared') {
@@ -602,9 +610,18 @@ export function createController(deps: ControllerDeps) {
     changeKey: string,
   ): void {
     if (!pkgData) return;
-    const kept = pkgData.files.filter((f) => !files.has(f.path));
-    const written = [...files].flatMap(([path, bytes]) => (bytes ? [{ path, bytes }] : []));
-    pkgData = createPackageData([...kept, ...written]);
+    // A changed file keeps its place (the sheet's rows follow the order of the files); new ones
+    // come last, removed ones go.
+    const known = new Set(pkgData.files.map((f) => f.path));
+    const kept = pkgData.files.flatMap((f) => {
+      if (!files.has(f.path)) return [f];
+      const bytes = files.get(f.path);
+      return bytes ? [{ path: f.path, bytes }] : [];
+    });
+    const added = [...files].flatMap(([path, bytes]) =>
+      bytes && !known.has(path) ? [{ path, bytes }] : [],
+    );
+    pkgData = createPackageData([...kept, ...added]);
     refreshPackageContext();
     state().update(docId, () => undefined, changeKey);
     refreshPackageSummary(); // ---- 10 package ----

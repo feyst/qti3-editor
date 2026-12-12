@@ -243,14 +243,17 @@ export function attributeSection(holder: AttributeHolder): AttributeSection | un
     const at = shared.reduce((n, a, i) => (a.group === 'aria' ? i + 1 : n), shared.length);
     shared.splice(at, 0, KEYSHORTCUTS);
   }
+  const hasLang = shared.some((a) => a.name === 'lang');
   const rows = shared
     .map((a): SharedAttributeRow => ({
       ...a,
       value: readAttribute(holder, a.name),
       storedAs: writtenName(element, a.name),
     }))
-    // `xml:lang` and the typo `aria-keyshorts` are kept when read, never offered (ADR 0011, ADR 0016).
-    .filter((r) => (r.offered && r.name !== 'xml:lang') || r.value !== '');
+    // The typo `aria-keyshorts` is kept when read, never offered (ADR 0011). `xml:lang` is offered
+    // only where the element has no `lang` (ADR 0016 §1: the editor writes `lang` where it can, so
+    // on `qti-item-body`, `qti-printed-variable` and the like it writes `xml:lang`).
+    .filter((r) => (r.offered && (r.name !== 'xml:lang' || !hasLang)) || r.value !== '');
   const known = new Set(rows.map((r) => r.storedAs).concat(rows.map((r) => r.name)));
   const data = allDataNames(holder)
     .filter((n) => !known.has(n) && !isSharedDataName(n, info.shared))

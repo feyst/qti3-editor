@@ -195,3 +195,18 @@ Punt 3 en 4 hierboven noemen een "eigen documenttab". Besluit (lead): de tekst w
   en zet de focus op de rij. Ctrl+W sluit de hele testtab met de gewone vraag om op te slaan.
 - Reden: een echte shelltab zou een nieuw soort document vragen in opslaan, sluiten, undo, recovery en
   focus van de shell, terwijl de tekst altijd bij één toets hoort.
+
+### Aanvulling 2026-12-11 (3c-2): Esc in het vlak, en de feedbacktekst
+
+Gebouwd in 3c-2; besluit lead op voorstel van ontwerper-b.
+- Esc in het vlak volgt de regel van de pagina (stap 2): in de tekst selecteert Esc het blok rond de
+  cursor, en Esc op een geselecteerd blok gaat terug naar het overzicht (de rij, of Test score bij
+  feedback). Kortom: Esc, Esc gaat terug. Esc buiten de pagina (op de kop of de knop) gaat direct
+  terug. Enter brengt van een geselecteerd blok terug in de tekst. Reden: één Esc die altijd sluit,
+  zou de blokselectie van de pagina onbereikbaar maken.
+- Elke wijziging wordt meteen teruggeschreven onder één change key, zodat één opening één undo-stap
+  van de toets is en Opslaan altijd de actuele tekst ziet.
+- De tekst van feedback opent met *Text…* per rij in de tabel *Feedback* op Test score (de rij
+  "Feedback (n)" in de Outline gaat daar nog steeds heen); instructies ook met *Edit text…* in
+  Properties.
+- Dezelfde regel geldt voor een gedeelde tekst die vanuit de vraag bewerkt wordt (ADR 0050 stap 3).

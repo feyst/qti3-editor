@@ -62,6 +62,7 @@ export const CATALOG_VIEW_TEXTS = {
   'a11y.catalog.translate.another': 'Another language',
   'a11y.catalog.translate.removeRow': 'Remove language {{n}}',
   'a11y.catalog.data.more': 'Other settings of language {{n}}',
+  'a11y.catalog.translate.contentLang': 'Language of the text of translation {{n}} (xml:lang)',
   'a11y.catalog.data.entry.legend': 'Other settings of language {{n}} (data-…)',
   'a11y.catalog.data.text.legend': 'Other settings of the text of language {{n}} (data-…)',
   'a11y.catalog.data.name': 'Name {{n}}',

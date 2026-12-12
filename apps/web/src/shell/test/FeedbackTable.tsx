@@ -8,6 +8,7 @@ import { editorT } from '../editorTexts';
 import { Row } from '../propsParts';
 import { tt } from './texts';
 import { useTest } from './useTest';
+import { openTextPlane } from './state';
 
 type Score = testOutline.TestScore;
 type Access = 'atEnd' | 'during';
@@ -465,6 +466,17 @@ export function FeedbackTable({
                     )}
                   </td>
                   <td>
+                    <button
+                      type="button"
+                      className="qe-btn"
+                      data-feedback-text={row.identifier}
+                      aria-label={tt('score.textOf', { title: name })}
+                      onClick={() => {
+                        openTextPlane(doc.id, { kind: 'feedback', identifier: row.identifier });
+                      }}
+                    >
+                      {tt('score.text')}
+                    </button>{' '}
                     <button
                       type="button"
                       className="qe-btn"

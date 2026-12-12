@@ -3,11 +3,13 @@ import { PropertySection } from '@qti3-editor/ui';
 import { useMemo } from 'react';
 import { columnName, usePackage, valueName } from './SharedSheet';
 import { useSheetStore } from './state';
+import { StimulusLinkProperties, StimulusProperties } from './StimulusProperties';
 import { st } from './texts';
 
 /**
  * Properties of the active cell of the package sheet: which question, which shared text or
- * material, its value, and whether it differs from most (ADR 0050, variant D).
+ * material, its value, and whether it differs from most (ADR 0050, variant D); for a shared text
+ * also its properties and, when the question shows it, those of the link (ADR 0057).
  */
 export function SheetProperties() {
   const pkg = usePackage();
@@ -43,6 +45,19 @@ export function SheetProperties() {
           </p>
         ) : null}
       </PropertySection>
+      {col.kind === 'stimulus' && !col.missing ? (
+        <>
+          {value ? (
+            <StimulusLinkProperties
+              itemPath={row.path}
+              question={row.title}
+              stimulusPath={col.path}
+              title={col.title}
+            />
+          ) : null}
+          <StimulusProperties path={col.path} />
+        </>
+      ) : null}
     </div>
   );
 }

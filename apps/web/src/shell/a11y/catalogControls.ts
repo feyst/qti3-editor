@@ -27,6 +27,11 @@ export const CATALOG_CONTROLS = {
   'catalog.translate.text': c('qti-html-content', 'a11y.catalog.translate.text'),
   'catalog.translate.default': c('qti-card-entry/@default', 'a11y.catalog.translate.default'),
   'catalog.translate.removeAll': c('qti-card', 'a11y.catalog.translate.removeAll'),
+  // the language of the text itself (info§5.63.1; ADR 0056 §1, ADR 0043 aanvulling 2 vervallen)
+  'catalog.translate.contentLang': c(
+    'qti-html-content/@xml:lang',
+    'a11y.catalog.translate.contentLang',
+  ),
   // free lists of data-* (info 5.27.3, 5.63.2; ADR 0014 nr. 7)
   'catalog.translate.dataName': c('qti-card-entry/@data-*', 'a11y.catalog.data.name'),
   'catalog.translate.dataValue': c('qti-card-entry/@data-*', 'a11y.catalog.data.value'),

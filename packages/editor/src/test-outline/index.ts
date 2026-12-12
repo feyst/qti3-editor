@@ -47,6 +47,7 @@ export {
   placeSection,
   remove,
   setNodeAttribute,
+  setNodeAttributes,
   setSelection,
   setSessionSetting,
   setShuffle,
@@ -140,16 +141,20 @@ export {
   duringAllowed,
   feedbackElement,
   feedbackOf,
+  feedbackText,
   instructionsAt,
   instructionsOf,
   instructionsOwner,
+  instructionsText,
   newTestFeedbackIdentifier,
   removeFeedback,
   replaceFeedbackElement,
   removeInstructions,
   renameFeedback,
   setFeedback,
+  setFeedbackText,
   setInstructions,
+  setInstructionsText,
 } from './rubric';
 export type { InstructionsInfo, TestFeedback } from './rubric';
 export {

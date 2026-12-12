@@ -3,7 +3,9 @@ import {
   linearToMathML,
   parseMathML,
   unsupportedLatexCommands,
+  type CommandResult,
   type DialogRequest,
+  type PageCommandId,
 } from '@qti3-editor/editor';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useRef, useState } from 'react';
@@ -62,6 +64,36 @@ export function PageDialogs({ doc }: { doc: Doc }) {
   );
 }
 
+/**
+ * Where a formula or picture dialog inserts: the page of a document, or an open flow plane (the
+ * text of instructions or test feedback, ADR 0046 aanvulling 2026-12-05).
+ */
+export interface DialogTarget {
+  run: (id: PageCommandId, args: Record<string, unknown>) => CommandResult | null;
+  close: (inserted: boolean) => void;
+  /** *Choose file…* in the picture dialog: puts the file into the package and returns its href. */
+  addMedia: (file: File) => Promise<string>;
+}
+
+/** The page of `doc` as a dialog target. */
+function usePageTarget(doc: Doc): DialogTarget {
+  const { controller } = useShell();
+  const close = useDialogClose(doc);
+  return {
+    run: (id, args) => controller.page.run(doc.id, id, args),
+    close,
+    addMedia: (file) => controller.addMedia(doc.id, file),
+  };
+}
+
+function FormulaDialog({ doc, request }: { doc: Doc; request: FormulaRequest }) {
+  return <FormulaForm target={usePageTarget(doc)} request={request} />;
+}
+
+function ImageDialog({ doc, request }: { doc: Doc; request: ImageRequest }) {
+  return <ImageForm target={usePageTarget(doc)} request={request} />;
+}
+
 /** Closes the dialog; focus never stays on body: cancel returns to the opener or the page. */
 function useDialogClose(doc: Doc) {
   const { controller } = useShell();
@@ -81,9 +113,16 @@ const MATHML_ERROR_KEYS = new Set([
   'editor.page.formula.notMath',
 ]);
 
-function FormulaDialog({ doc, request }: { doc: Doc; request: FormulaRequest }) {
-  const { env, controller } = useShell();
-  const close = useDialogClose(doc);
+/** The formula dialog (Alt+=) for a target. */
+export function FormulaForm({
+  target,
+  request,
+}: {
+  target: DialogTarget;
+  request: FormulaRequest;
+}) {
+  const { env } = useShell();
+  const close = target.close;
   const linearRef = useRef<HTMLInputElement>(null);
   const [linear, setLinear] = useState('');
   const [spoken, setSpoken] = useState(request.spoken);
@@ -114,7 +153,7 @@ function FormulaDialog({ doc, request }: { doc: Doc; request: FormulaRequest }) 
       );
       return;
     }
-    const result = controller.page.run(doc.id, 'insert.formula', {
+    const result = target.run('insert.formula', {
       mathml,
       spoken,
       ...(request.mode === 'edit' && request.pos !== null ? { pos: request.pos } : {}),
@@ -254,9 +293,10 @@ function FormulaDialog({ doc, request }: { doc: Doc; request: FormulaRequest }) 
   );
 }
 
-function ImageDialog({ doc, request }: { doc: Doc; request: ImageRequest }) {
-  const { env, controller } = useShell();
-  const close = useDialogClose(doc);
+/** The picture dialog for a target. */
+export function ImageForm({ target, request }: { target: DialogTarget; request: ImageRequest }) {
+  const { env } = useShell();
+  const close = target.close;
   const [src, setSrc] = useState(request.src);
   const [alt, setAlt] = useState(request.alt);
   const [decorative, setDecorative] = useState(request.decorative);
@@ -267,7 +307,7 @@ function ImageDialog({ doc, request }: { doc: Doc; request: ImageRequest }) {
   const [chosen, setChosen] = useState<{ name: string; path: string } | null>(null);
   const choose = async (file: File | undefined) => {
     if (!file) return;
-    const href = await controller.addMedia(doc.id, file);
+    const href = await target.addMedia(file);
     setSrc(href);
     setChosen({ name: file.name, path: href });
   };
@@ -277,7 +317,7 @@ function ImageDialog({ doc, request }: { doc: Doc; request: ImageRequest }) {
       setAttempted(true);
       return;
     }
-    const result = controller.page.run(doc.id, 'insert.image', {
+    const result = target.run('insert.image', {
       src,
       alt: decorative ? '' : alt,
       decorative,

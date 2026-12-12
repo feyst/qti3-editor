@@ -18,9 +18,12 @@ import { activeDoc, type Doc, type ItemAttributes, type PropsTab } from './store
 import { TestProperties } from './test/TestProperties'; // ---- 8 test ----
 import { SheetProperties } from './shared/SheetProperties'; // ---- 9 shared ----
 import { PackageProperties } from './package/PackageProperties'; // ---- 10 package ----
+import { ItemAttributeSections } from './attributes/ItemAttributes';
+import { HeadProperties } from './shared/HeadProperties'; // ---- 9 shared ----
+import { useHeadStore } from './shared/headState';
 
 export const LANGUAGES = ['en-GB', 'en-US', 'nl', 'de', 'fr'] as const;
-const LANGUAGE_KEY = {
+export const LANGUAGE_KEY = {
   'en-GB': 'props.languageOption.enGB',
   'en-US': 'props.languageOption.enUS',
   nl: 'props.languageOption.nl',
@@ -226,6 +229,7 @@ export function ItemProperties({ doc }: { doc: Doc }) {
           />
         ))}
       </PropertySection>
+      <ItemAttributeSections doc={doc} />
     </>
   );
 }
@@ -234,6 +238,8 @@ export function ItemProperties({ doc }: { doc: Doc }) {
 export function SelectionProperties({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
   const sel = doc.selection;
+  // ---- 9 shared ---- a grey head of a shared text has the focus (ADR 0050 step 3b)
+  const head = useHeadStore((s) => (s.selected?.docId === doc.id ? s.selected : null));
 
   // In the XML and Structure views the selection of the page is not shown, so its properties
   // are not either (user test #16): XML says where they are, Structure follows its own tree.
@@ -248,6 +254,8 @@ export function SelectionProperties({ doc }: { doc: Doc }) {
       </>
     );
   }
+  if (head && doc.view === 'page')
+    return <HeadProperties doc={doc} refIdentifier={head.refIdentifier} />;
   return <PageProperties doc={doc} />;
 }
 

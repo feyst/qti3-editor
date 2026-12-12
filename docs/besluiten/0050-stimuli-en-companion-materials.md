@@ -56,3 +56,19 @@ Overnemen uit C:
 - Bouw in `packages/editor`/`apps/web` na de toets-samensteller (ADR 0046); het pakketblad deelt de
   rekenbladbediening met het pakketontwerp van stap 10.
 - Model: `usedBy` als functie in `packages/qti-model/src/cp`, gedeeld door alle weergaven.
+
+## Aanvulling 2026-12-12 (stap 3b): de gedeelde tekst in de vraag in Properties
+- Heeft de grijze kop de focus (Tab, of klikken), dan toont Properties **Shared text in this
+  question**: welke vragen de tekst gebruiken (*Used by: q1, q2*, één telling uit `usedBy`), *Where the
+  question shows it* (zoals in het pakketblad, ADR 0057 §2), en de knoppen *Edit the text*, *Use in other
+  questions…* (herstelpunt 5: het pakketblad opent op die kolom met zijn dialoog) en *Remove from this
+  question* (`cp.unlinkSharedText`: de ref en zijn plaatsingen; de tekst blijft in het pakket).
+- Een andere plaats is één stap van de pagina: Ctrl+Z in de vraag neemt hem terug. Hetzelfde geldt
+  voor *Remove from this question*.
+- De kop zegt waar de tekst staat, als zin uit variant C: *Shown above / to the left of / to the right
+  of the question*, *Shown where the question places it*, of *The player decides where it shows*.
+  De kop zelf blijft boven de vraag staan. Een kolomweergave naast de vraag laat ik weg: de speler
+  bepaalt de breedte, en de zin zegt het al.
+- Nog niet: *Hier, op de cursor* als plek, de formule- en afbeeldingsdialogen in de kop (die wachten
+  op `DialogTarget` uit 0046 3c-2), en undo van de tekstbytes vanuit de vraag (binnen de kop werkt
+  undo wel).

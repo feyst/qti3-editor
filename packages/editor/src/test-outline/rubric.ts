@@ -1,4 +1,4 @@
-import { getAttribute, isElement, rp, type XmlElement } from '@qti3-editor/qti-model';
+import { getAttribute, isElement, rp, type XmlElement, type XmlNode } from '@qti3-editor/qti-model';
 import { chainAt, elementAt, kindOf, type NodePath, type TestDocument } from './document';
 import type { EditResult } from './edit';
 
@@ -170,6 +170,27 @@ export function removeInstructions(doc: TestDocument, path: NodePath): EditResul
   };
 }
 
+/** The text of the instructions at `path`: the children of its `qti-content-body` (info§5.160). */
+export function instructionsText(doc: TestDocument, path: NodePath): readonly XmlNode[] {
+  const info = instructionsAt(doc, path);
+  return info ? rp.rubricBlockContent(doc.root, info.ownerId, info.index) : [];
+}
+
+/**
+ * Replaces the text of the instructions at `path` (ADR 0046 aanvulling 2026-12-05: the text plane
+ * in the test tab writes back here). The row stays selected.
+ */
+export function setInstructionsText(
+  doc: TestDocument,
+  path: NodePath,
+  nodes: readonly XmlNode[],
+): EditResult {
+  const info = instructionsAt(doc, path);
+  if (!info) return unchanged(doc, path);
+  const root = rp.setRubricBlockContent(doc.root, info.ownerId, info.index, nodes);
+  return { doc: { ...doc, root }, selected: path, changed: root !== doc.root, message: 'changed' };
+}
+
 // ---- test feedback -------------------------------------------------------------------------------
 
 export type TestFeedback = rp.TestFeedbackEntry;
@@ -273,4 +294,19 @@ export function newTestFeedbackIdentifier(doc: TestDocument): string {
   let n = 1;
   while (used.has(`FB_${String(n)}`)) n += 1;
   return `FB_${String(n)}`;
+}
+
+/** The text of a test feedback: the children of its `qti-content-body` (info§5.157). */
+export function feedbackText(doc: TestDocument, identifier: string): readonly XmlNode[] {
+  return rp.testFeedbackContent(doc.root, identifier);
+}
+
+/** Replaces the text of a test feedback; the body is made when it is missing. */
+export function setFeedbackText(
+  doc: TestDocument,
+  identifier: string,
+  nodes: readonly XmlNode[],
+): EditResult {
+  const root = rp.setTestFeedbackContent(doc.root, identifier, nodes);
+  return { doc: { ...doc, root }, selected: [], changed: root !== doc.root, message: 'changed' };
 }

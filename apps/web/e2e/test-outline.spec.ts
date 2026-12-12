@@ -614,8 +614,7 @@ test.describe('Test outline', () => {
       '4:(no text yet)',
       '4:q1',
     ]);
-    // Properties: For needs at least one; Use may be empty.
-    await press(page, 'Enter');
+    // Properties (shown for the selected row): For needs at least one; Use may be empty.
     const panel = page.locator('[data-instructions-props]');
     await expect(panel).toBeVisible();
     await panel.getByRole('checkbox', { name: 'Proctors' }).check();
@@ -705,6 +704,88 @@ test.describe('Test outline', () => {
     ])
       expect(feedback).toContain(attr);
     expectXsdValid(xml, 'rubric-exam.xml', xsdDir());
+  });
+
+  test('the text of instructions and test feedback, edited in the test tab (slice 3c-2)', async ({
+    page,
+  }) => {
+    test.setTimeout(150_000);
+    await openPackage(page);
+    await page.getByRole('treeitem').filter({ hasText: /exam/i }).first().focus();
+    await press(page, 'Enter');
+    await expect(grid(page)).toBeVisible();
+    await focusRowOf(page, 'section', 'Section A');
+    await toolbar(page).getByRole('button', { name: 'Add instructions' }).click();
+    const instructions = grid(page).locator('tr[data-kind="instructions"]');
+    await expect(instructions).toBeFocused();
+
+    // Enter opens the text in place of the sheet, on a page without questions (info§5.160).
+    await press(page, 'Enter');
+    const plane = page.locator('[data-test-text]');
+    await expect(
+      plane.getByRole('heading', { name: 'Text of Instructions — Section A' }),
+    ).toBeVisible();
+    const text = plane.locator('[contenteditable="true"]').first();
+    await expect(text).toBeFocused();
+    await page.keyboard.type('Read every question twice.');
+    // Insert › Instructions for a role is off, with the reason (info§5.160: not nested).
+    await page.getByRole('menuitem', { name: 'Insert' }).click();
+    const choice = page.getByRole('menuitem', { name: /^Instructions for a role/ });
+    await expect(choice).toHaveAttribute('aria-disabled', 'true');
+    await expect(choice).toHaveAccessibleDescription(/Instructions for a role hold only text/);
+    await press(page, 'Escape');
+    await expect(plane.locator('[data-qe-object="interaction"]')).toHaveCount(0);
+    await expectNoAxeViolations(page, 'text of instructions, light');
+
+    // Esc selects the block, Esc again goes back: on the row, titled by the first line; Ctrl+Z
+    // takes the text back as one step.
+    await text.focus();
+    await press(page, 'Escape');
+    await expect(plane).toHaveCount(1);
+    await press(page, 'Escape');
+    await expect(plane).toHaveCount(0);
+    await expect(instructions).toBeFocused();
+    await expect(instructions).toContainText('Read every question twice.');
+    await press(page, 'Control+z');
+    await expect(instructions).toContainText('(no text yet)');
+    await press(page, 'Control+y');
+    await expect(instructions).toContainText('Read every question twice.');
+
+    // Test feedback: Text… on Test score; a value of the test in the text (impl§4.8.4).
+    await page.getByRole('tab', { name: 'Test score' }).click();
+    const sheet = page.locator('[data-test-sheet="score"]');
+    await sheet.getByRole('radio', { name: 'Sum of the item scores' }).check();
+    await sheet.getByRole('button', { name: 'Add feedback' }).click();
+    await sheet.locator('[data-feedback-text="FB_1"]').click();
+    await expect(
+      plane.getByRole('heading', { name: /^Text of Feedback FB_1 — The test$/ }),
+    ).toBeVisible();
+    await expect(text).toBeFocused();
+    await page.keyboard.type('Your score: ');
+    await press(page, 'Control+F9');
+    const printed = page.getByRole('dialog', { name: 'Show a value of the test' });
+    await expect(printed).toBeVisible();
+    await printed.getByRole('combobox', { name: 'Variable' }).selectOption('SCORE');
+    await expectNoAxeViolations(page, 'printed variable in test feedback, light');
+    await printed.getByRole('button', { name: 'Insert' }).click();
+    await expect(printed).toBeHidden();
+    await expect(text).toBeFocused();
+    // The inserted value is selected; End goes back into the text, then Esc twice goes back.
+    await press(page, 'End');
+    await press(page, 'Escape');
+    await press(page, 'Escape');
+    await expect(sheet.locator('[data-feedback-text="FB_1"]')).toBeFocused();
+
+    await press(page, 'Control+s');
+    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+    const xml = await savedFile(page, PKG, 'tests/exam.xml');
+    expect(xml).toMatch(
+      /<qti-rubric-block [^>]*>\s*<qti-content-body>\s*<p>Read every question twice\.<\/p>/,
+    );
+    expect(xml).toMatch(
+      /<qti-test-feedback [^>]*>[\s\S]*?<p>Your score: <qti-printed-variable [^>]*identifier="SCORE"/,
+    );
+    expectXsdValid(xml, 'text-exam.xml', xsdDir());
   });
 
   test('a new test from Start: one part and a section, questions added, saved valid', async ({
@@ -850,7 +931,13 @@ test.describe('Test outline', () => {
       await expect(grid(page).locator('tr[data-kind="instructions"]')).toBeFocused();
       await expect(grid(page).locator('tr[data-kind="feedback"]')).toBeVisible();
       await expectNoAxeViolations(page, `section file and instructions ${scheme}`);
+      // Slice 3c-2: Enter opens the text of the instructions; Esc goes back.
       await press(page, 'Enter');
+      await expect(page.locator('[data-test-text] [contenteditable="true"]')).toBeFocused();
+      await expectNoAxeViolations(page, `text of instructions ${scheme}`);
+      await press(page, 'Escape');
+      await press(page, 'Escape');
+      await expect(grid(page).locator('tr[data-kind="instructions"]')).toBeFocused();
       // Try the test was the last side tab: back to Properties.
       await page.locator('[data-side-tab="properties"]').click();
       await expect(page.locator('[data-instructions-props]')).toBeVisible();

@@ -398,6 +398,29 @@ export function setNodeAttribute(
   return { doc: next, selected: at, changed: true, message: 'changed' };
 }
 
+/**
+ * Properties › Attributes of a test, part, section or ref (`class` and `data-*`, info§5.4, §5.152,
+ * §5.6, §5.8, §5.5): the element with the attributes as `attributes` says, changing only the names
+ * that differ. Every other attribute stays as it is.
+ */
+export function setNodeAttributes(
+  doc: TestDocument,
+  at: NodePath,
+  attributes: Readonly<Record<string, string | undefined>>,
+): EditResult {
+  const el = elementAt(doc, at);
+  if (!el) return same(doc, at, 'changed');
+  const names = new Set([...Object.keys(el.attributes), ...Object.keys(attributes)]);
+  let result: EditResult = same(doc, at, 'changed');
+  for (const name of names) {
+    const value = attributes[name];
+    if (getAttribute(el, name) === value) continue;
+    const step = setNodeAttribute(result.doc, at, name, value);
+    result = { ...step, changed: result.changed || step.changed };
+  }
+  return result;
+}
+
 /** Sets an attribute on a child element that holds settings, creating or removing it as needed. */
 function setOnChild(
   doc: TestDocument,

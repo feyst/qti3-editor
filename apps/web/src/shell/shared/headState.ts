@@ -14,8 +14,16 @@ export interface EditingHead {
   key: string;
 }
 
+/** The head that has the focus (not editing): Properties shows the shared text (ADR 0050 3b). */
+export interface SelectedHead {
+  docId: string;
+  refIdentifier: string;
+}
+
 interface HeadStore {
   editing: EditingHead | null;
+  selected: SelectedHead | null;
+  select: (head: SelectedHead | null) => void;
   confirmed: ReadonlySet<string>;
   open: (head: Omit<EditingHead, 'key'>) => void;
   close: () => void;
@@ -24,6 +32,14 @@ interface HeadStore {
 
 export const useHeadStore = create<HeadStore>((set) => ({
   editing: null,
+  selected: null,
+  select: (head) => {
+    set((s) =>
+      s.selected?.docId === head?.docId && s.selected?.refIdentifier === head?.refIdentifier
+        ? s
+        : { selected: head },
+    );
+  },
   confirmed: new Set(),
   open: (head) => {
     set({ editing: { ...head, key: `head-${String(Date.now())}-${String(Math.random())}` } });

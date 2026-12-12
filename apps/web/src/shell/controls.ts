@@ -8,6 +8,7 @@ import { SHARED_ATTRIBUTE_CONTROLS, ownAttributeControls } from './attributes/co
 import { FORMAT_CONTROLS } from './format/controls';
 import { LABEL_CONTROLS } from './package/label/controls'; // ---- 10 label ----
 import { PACKAGE_CONTROLS } from './package/controls'; // ---- 10 package ----
+import { SHARED_TEXT_CONTROLS } from './shared/controls'; // ---- 9 shared ----
 
 /**
  * Stable control ids of every UI control in the shell that sets a QTI element or attribute.
@@ -1762,6 +1763,7 @@ const BASE_CONTROLS = {
   ...TEST_CONTROLS, // ---- 8 test (ADR 0046) ----
   ...LABEL_CONTROLS, // ---- 10 label (ADR 0051) ----
   ...PACKAGE_CONTROLS, // ---- 10 package (ADR 0051) ----
+  ...SHARED_TEXT_CONTROLS, // ---- 9 shared (ADR 0057) ----
 } as const satisfies Record<string, ControlInfo>;
 
 export const CONTROLS = {

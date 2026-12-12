@@ -6,6 +6,7 @@ import { useShellState } from '../context';
 import { focusSoon } from '../focus';
 import type { Doc } from '../store';
 import { kindText } from './format';
+import { openTextPlane } from './state';
 import { tt, type TestTextKey } from './texts';
 import { useTest } from './useTest';
 
@@ -50,6 +51,18 @@ export function InstructionsProperties({
           {tt('props.instructionsText')}: {info.firstLine || tt('instructions.empty')}
         </p>
         <p className="qe-prop-hint">{tt('props.instructionsTextHint')}</p>
+        <div className="qe-to-btnrow">
+          <button
+            type="button"
+            className="qe-btn"
+            data-instructions-text
+            onClick={() => {
+              openTextPlane(doc.id, { kind: 'instructions', path: key });
+            }}
+          >
+            {tt('instructions.editText')}
+          </button>
+        </div>
         <fieldset className="qe-to-fieldset" aria-describedby={`${ids}-for`}>
           <legend>
             {tt('props.for')}

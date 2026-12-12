@@ -36,7 +36,7 @@
         "title": "New",
         "item": "Item",
         "multipleChoice": "Multiple choice question",
-        "stimulus": "Stimulus",
+        "stimulus": "Shared text",
         "test": "Test",
         "emptyPackage": "Empty package"
       },

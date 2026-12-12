@@ -175,8 +175,23 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.head.missingHint':
     'The file is not in the package (STIM-01). Repair it on the package sheet (Ctrl+Shift+K).',
   'sharedSheet.head.hint': 'Enter or double-click edits it.',
-  'sharedSheet.head.placeHere': 'Shown where the question places it.',
-  'sharedSheet.head.placePlayer': 'The player decides where it shows.',
+  'sharedSheet.head.place.player': 'The player decides where it shows.',
+  'sharedSheet.head.place.above': 'Shown above the question.',
+  'sharedSheet.head.place.left': 'Shown to the left of the question.',
+  'sharedSheet.head.place.right': 'Shown to the right of the question.',
+  'sharedSheet.head.place.other': 'Shown where the question places it.',
+  'sharedSheet.head.props.title': 'Shared text in this question',
+  'sharedSheet.head.props.crumb': 'Shared text · {{title}}',
+  'sharedSheet.head.props.usedBy': 'Used by',
+  'sharedSheet.head.props.usedByOne': 'Only this question.',
+  'sharedSheet.head.props.edit': 'Edit the text',
+  'sharedSheet.head.props.useIn': 'Use in other questions…',
+  'sharedSheet.head.props.remove': 'Remove from this question',
+  'sharedSheet.head.props.removed':
+    '{{title}} taken out of this question. The shared text stays in the package.',
+  'sharedSheet.head.props.placed': '{{title}}: {{place}}',
+  'sharedSheet.head.props.missing':
+    'The file of this shared text is not in the package. Open the package sheet to point to another one.',
   'sharedSheet.head.editing': 'Editing the shared text “{{title}}”, used by: {{questions}}.',
   'sharedSheet.head.back': 'Back to the question',
   'sharedSheet.head.help':
@@ -190,6 +205,37 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.head.warnCopy': 'Only in this item: make a copy',
   'sharedSheet.head.copied': 'This question now has its own copy: {{path}}.',
   'sharedSheet.head.copyFailed': 'The copy could not be made: {{reason}}',
+  // ---- properties of a shared text and of its link (ADR 0057) ----
+  'sharedSheet.props.text': 'Shared text',
+  'sharedSheet.props.title': 'Title',
+  'sharedSheet.props.titleHint': 'What authors see in the sheet and above the question.',
+  'sharedSheet.props.identifier': 'Identifier',
+  'sharedSheet.props.identifierHint':
+    'The name of the shared text in the package. The questions keep their own name for the link.',
+  'sharedSheet.props.identifierBad':
+    'Start with a letter or _, then letters, digits, _, - or a full stop.',
+  'sharedSheet.props.label': 'Label',
+  'sharedSheet.props.language': 'Language',
+  'sharedSheet.props.languageNone': 'Not set',
+  'sharedSheet.props.toolName': 'Made with (tool)',
+  'sharedSheet.props.toolVersion': 'Tool version',
+  'sharedSheet.props.attributes': 'Attributes of the shared text',
+  'sharedSheet.props.bodyAttributes': 'Attributes of the text',
+  'sharedSheet.props.inQuestion': 'In {{question}}',
+  'sharedSheet.props.place': 'Where the question shows it',
+  'sharedSheet.props.place.player': 'The player decides',
+  'sharedSheet.props.place.above': 'Above the question',
+  'sharedSheet.props.place.left': 'Left of the question',
+  'sharedSheet.props.place.right': 'Right of the question',
+  'sharedSheet.props.place.other': 'Where it is now in the question',
+  'sharedSheet.props.placeHint':
+    'Left and right need the layout style sheet of the player; without it the text comes above or below.',
+  'sharedSheet.props.linkAttributes': 'Attributes of the link',
+  'sharedSheet.props.changed': '{{what}} changed.',
+  'sharedSheet.props.placed': '{{title}}: {{place}}.',
+  'sharedSheet.new.title': 'New shared text',
+  'sharedSheet.new.made':
+    'New shared text {{path}} added to the package. Give it a title here; Space in its column shows it in a question.',
 } as const;
 
 export type SharedTextKey = keyof typeof SHARED_SHEET_TEXTS extends `sharedSheet.${infer K}`

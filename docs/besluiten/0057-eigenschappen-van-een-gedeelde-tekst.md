@@ -1,0 +1,84 @@
+# 0057 — Eigenschappen van een gedeelde tekst, zijn plek in de vraag, en File › New › Shared text
+
+Datum: 2026-12-12 · Status: besloten (lead, 2026-12-12)
+
+## Context
+Triage van de laatste ontwerprijen (`scratchpad/spec-analist/ui-gaten.md`, groep 8; opdracht lead
+2026-12-12): de gedeelde tekst zelf had geen eigenschappenpaneel. Zonder UI-plek waren
+`qti-assessment-stimulus` met identifier, title, label, xml:lang, tool-name, tool-version en `data-*`
+(info§4.3), `qti-assessment-stimulus-ref/@data-*` (info§7.6), de attributen van `qti-stimulus-body`
+(info§5.137), en de plaatsing in de vraag (impl§3.7.7 Shared Stimulus: een element met
+`data-stimulus-idref`, bij voorkeur met de klasse `qti-shared-stimulus`). Die plaatsing werd wel
+gelezen (ADR 0040, `SharedHeads`), maar niet geschreven. *File › New › Shared text* stond in het
+menu, maar had geen binding.
+
+## Besluit
+
+### 1. Het paneel staat in het pakketblad
+Een gedeelde tekst is een ding van het pakket, niet van één vraag. Zijn eigenschappen staan daarom in
+**Properties van het pakketblad** (ADR 0050, variant B met het blad uit D), als de cursor in de kolom
+van die tekst staat:
+- **Shared text**: *Title*, *Identifier*, *Label*, *Language*, *Made with (tool)* en *Tool version*.
+  Tekstvelden schrijven bij Enter of bij verlaten; Esc zet de oude waarde terug. Een identifier die er
+  geen is, blijft staan met de reden en schrijft niets. Title en identifier zijn verplicht, dus leeg
+  maken verandert niets. De taal is een keuzelijst met dezelfde talen als die van het item, plus
+  *Not set*.
+- **Attributes of the shared text** (`XmlAttributes`): de vrije `data-*`. Wat hierboven al staat,
+  komt niet nog een keer.
+- **Attributes of the text** (`qti-stimulus-body`): de rijen uit de XSD. Daar bestaat `lang`, dus
+  volgens ADR 0016 §1 en ADR 0056 §1 biedt de editor `lang` aan; `xml:lang` staat er alleen als het
+  is ingelezen, en blijft dan te wijzigen.
+
+Elke wijziging is één undo-stap van het blad. Ook de vragen die de tekst tonen veranderen niet: de
+tekst staat in zijn eigen bestand.
+
+### 2. De link in een vraag: *In \<vraag\>*
+Staat de cursor op een cel waarin de vraag de tekst toont, dan komt erbij:
+- **Where the question shows it**: *The player decides* (geen dock-element), *Above the question*
+  (een `div class="qti-shared-stimulus" data-stimulus-idref="…"` als eerste in het item body), *Left
+  of the question* en *Right of the question* (de vorm van impl§3.7.7 en ADR 0040 §1: een
+  `qti-layout-row` met de tekstkolom en de vraagkolom). De breedtes die er al staan, blijven (ADR
+  0040 §2); anders is het 6/6. Meer teksten in dezelfde kolom staan in de volgorde van de refs (ADR
+  0040 §5). Een rij waarin alleen de vraag overblijft, wordt weer gewone inhoud. De platte vorm (de
+  kolomklasse op het dock-element zelf) wordt pas bij een wijziging de geneste standaardvorm (ADR
+  0040 §4). Een dock-element ergens anders in de vraag heet *Where it is now in the question* en
+  blijft staan tot de auteur een plek kiest.
+- **Attributes of the link** (`qti-assessment-stimulus-ref`): de vrije `data-*`. Identifier, href en
+  title regelt de editor zelf.
+
+Een vraag die in een tab openstaat, verandert het blad niet. Dat geldt al voor het blad (ADR 0050), en
+het blad zegt het.
+
+*Hier, op de plek van de cursor* (ADR 0040 §1) hoort bij de kop in de vraag (ADR 0050 stap 3b,
+*Place…*), want alleen daar is een cursor.
+
+### 3. File › New › Shared text
+`file.new.stimulus` maakt in het open pakket `stimuli/new-shared-text.xml` (uniek), met als tekst een
+lege alinea en een eigen resource van type `imsqti_stimulus_xmlv3p0`. Het blad opent op zijn kolom en
+de focus gaat naar *Title* in Properties. Met Spatie in de kolom toont een vraag de tekst. Het is één
+undo-stap van het blad. Zonder pakket zegt de editor dat er eerst een pakket open moet. Het menu-item
+heet *Shared text*, net als in de rest van de UI (ADR 0050); daarvoor heette het *Stimulus*. De
+starttegel *Stimulus* blijft uit: op het startscherm is er nog geen pakket.
+
+### 4. Bestanden houden hun plek
+`setPackageFiles` zette een gewijzigd bestand achteraan de bestandenlijst. De rijen van het blad
+volgen die lijst, dus na een wijziging stond de cursor op een andere vraag. Een gewijzigd bestand
+houdt nu zijn plek; nieuwe bestanden komen achteraan.
+
+### 5. De taal van een tekst in de catalogus (aanvulling 2026-12-12, besluit lead)
+`qti-html-content` heeft alleen `xml:lang` en geen `lang` (info§5.63.1). Daarom geldt ADR 0056 §1:
+de editor biedt *Language (xml:lang)* aan. De uitzondering in ADR 0043 (aanvulling 2) is vervallen.
+De plek is het vertaalvenster (Shift+F10 › *Translate…*), onder *Other settings of language n*, met
+het label *Language of the text of translation n (xml:lang)*. *Not set* haalt de taal weg. Zolang de
+auteur hier niets kiest, blijft een ingelezen waarde staan (`EntryInput.contentLang`: `undefined`
+laat hem zoals hij is). Het model kan het ook voor de eigen tekst van een kaart (`CardInput.contentLang`);
+de andere catalogusvensters bieden dat nog niet aan.
+
+## Gevolgen
+- Control-ids `shared.title`, `shared.identifier`, `shared.label`, `shared.language`,
+  `shared.toolName`, `shared.toolVersion` en `shared.place` (`where: 'package'`).
+- Editorfuncties `sharedText.setStimulusAttributes`, `setStimulusBodyAttributes`,
+  `setStimulusRefAttributes`, `placeOf`, `placeSharedText` en `newSharedText`.
+- Matrixrijen met test: `asi-3.0.1:qti-assessment-stimulus/@…`,
+  `asi-3.0.1:qti-assessment-stimulus-ref/@data-*`, `asi-3.0.1:qti-stimulus-body/@…`,
+  `impl:data-stimulus-idref` en `impl:qti-shared-stimulus`.

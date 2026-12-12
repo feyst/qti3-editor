@@ -29,3 +29,16 @@ export type {
 } from './sheet';
 export { setSharedTextBody, sharedTextsIn } from './inItem';
 export type { SharedTextHead } from './inItem';
+export {
+  newSharedText,
+  placeInItem,
+  placeOf,
+  placeSharedText,
+  setStimulusAttributes,
+  setStimulusBodyAttributes,
+  setStimulusRefAttributes,
+  stimulusBodyElement,
+  stimulusElement,
+  stimulusRefElement,
+} from './properties';
+export type { SharedTextPlace } from './properties';
