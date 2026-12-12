@@ -8,14 +8,27 @@ import { tt } from './texts';
  * keeps the tabs and the storage; the test itself lives in `useTestStore`.
  */
 
-/** A new test document, numbered after the tests opened in this session. */
+/** The test score of a new test: the sum of the item scores, no weights, categories or feedback. */
+export const NEW_TEST_SCORE: testOutline.TestScore = {
+  kind: 'sum',
+  weighted: false,
+  categories: [],
+  feedback: [],
+};
+
+/**
+ * A new test document, numbered after the tests opened in this session. It counts from the start:
+ * the test score is the sum of the item scores (ADR 0046, addendum 2026-12-12), so Try the test
+ * gives a total without a visit to the Test score sheet. An opened test is not touched.
+ */
 export function createNewTest(n: number): testOutline.TestDocument {
-  return testOutline.newTestDocument({
+  const doc = testOutline.newTestDocument({
     identifier: `test-${String(n)}`,
     title: n === 1 ? tt('newTitle') : `${tt('newTitle')} ${String(n)}`,
     toolName: 'QTI 3 Editor',
     toolVersion: '0.0.0',
   });
+  return testOutline.setScore(doc, NEW_TEST_SCORE).doc;
 }
 
 /** Puts a test in the store for a tab; returns its title. */

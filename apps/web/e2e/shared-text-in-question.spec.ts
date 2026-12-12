@@ -115,7 +115,7 @@ test.describe('A shared text from the open question', () => {
     page,
   }) => {
     test.setTimeout(240_000);
-    const editor = await openQuestion(page, 'Q3');
+    const editor = await openQuestion(page, 'Question 3');
     await runCommand(page, 'Shared text…');
     const dialog = page.getByRole('dialog', { name: 'Insert a shared text in Question 3' });
     await expect(dialog).toBeVisible();
@@ -147,7 +147,7 @@ test.describe('A shared text from the open question', () => {
     page,
   }) => {
     test.setTimeout(240_000);
-    const editor = await openQuestion(page, 'Q4');
+    const editor = await openQuestion(page, 'Question 4');
     await editor.focus();
     await press(page, 'Control+Home');
     // Nothing selected yet: say how.

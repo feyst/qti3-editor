@@ -1,5 +1,7 @@
 import { createElement, type QtiChild, type XmlElement } from '@qti3-editor/qti-model';
 import type { Translate } from '../types';
+import { rowPicture } from './answerPicture';
+import { patchPictureControls, pictureClick, pictureControls } from './answerPictureRow';
 import { h, setAttr, setText, setValue, syncList } from './dom';
 import type { Binding, EditChange, InteractionKind, RenderContext } from './kind';
 import {
@@ -304,7 +306,7 @@ const rowLabel = (t: Translate, xml: XmlElement, i: number): string =>
 /** The name of a row in messages: its text between quotes, or its placeholder name (E2). */
 export function rowName(t: Translate, xml: XmlElement, c: XmlElement): string {
   const i = choicesOf(xml).indexOf(c);
-  const text = ownText(c).trim();
+  const text = ownText(c).trim() || (rowPicture(c)?.alt ?? '').trim();
   return text ? `“${text}”` : t('editor.interaction.choice.answerName', { letter: letter(i) });
 }
 
@@ -361,6 +363,11 @@ function build(host: HTMLElement): HTMLElement {
     const c = ctx();
     const target = e.target;
     if (!c || !(target instanceof HTMLElement)) return;
+    const nameOf = (id: string) => {
+      const row = choicesOf(c.xml).find((x) => idOf(x) === id);
+      return row ? rowName(c.t, c.xml, row) : id;
+    };
+    if (pictureClick(target, c, nameOf)) return;
     const button = target.closest<HTMLButtonElement>('button[data-ix="mark"]');
     const id = button?.closest<HTMLElement>('.qe-ix-row')?.dataset['id'];
     if (id) mark(c, id, `[data-id="${CSS.escape(id)}"] button[data-ix="mark"]`);
@@ -480,6 +487,7 @@ function build(host: HTMLElement): HTMLElement {
         index === rows.length - 1 &&
         current &&
         ownText(current).trim() === '' &&
+        !rowPicture(current) &&
         !feedbackOf(current) &&
         rows.length >= 3
       ) {
@@ -506,6 +514,9 @@ function build(host: HTMLElement): HTMLElement {
       return;
     }
     if (e.key === 'Backspace' && id && target.value === '' && !e.ctrlKey && !e.altKey) {
+      // An answer that holds a picture is not empty: Delete picture takes it away first.
+      const held = choicesOf(c.xml).find((x) => idOf(x) === id);
+      if (held && rowPicture(held)) return;
       const change = removeChoice(c.xml, c.key, id);
       if (!change) return;
       e.preventDefault();
@@ -557,7 +568,7 @@ function render(host: HTMLElement, ctx: RenderContext): void {
       const li = h('li', 'qe-ix-row');
       const gutter = h('span', 'qe-ix-gutter', { 'aria-hidden': 'true' });
       const input = h('input', 'qe-ix-text', { type: 'text' });
-      li.append(gutter, input);
+      li.append(gutter, input, ...pictureControls());
       return li;
     },
     (li, c, i) => {
@@ -568,6 +579,7 @@ function render(host: HTMLElement, ctx: RenderContext): void {
       setValue(input, ownText(c));
       input.readOnly = !isEditableAnswer(c);
       setAttr(input, 'aria-label', rowLabel(t, xml, i));
+      patchPictureControls(li, t, c, rowLabel(t, xml, i), 'answer.picture');
       setAttr(input, 'placeholder', t('editor.interaction.choice.answerPlaceholder'));
       // Feedback inside the answer (ADR 0042): a second field in the row, only when it has one.
       const feedback = feedbackOf(c);

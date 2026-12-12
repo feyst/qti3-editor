@@ -97,6 +97,12 @@ function treeFolder(path: string): string {
   return folder.replace(/^(?:items|stimuli|tests)(?:\/|$)/, '');
 }
 
+const ROOT_SUMMARY_KIND: Readonly<Record<string, PackageItemSummary['kind']>> = {
+  'qti-assessment-item': 'item',
+  'qti-assessment-stimulus': 'stimulus',
+  'qti-assessment-test': 'test',
+};
+
 const SUMMARY_KIND: Partial<Record<LineKind, PackageItemSummary['kind']>> = {
   item: 'item',
   stimulus: 'stimulus',
@@ -104,7 +110,7 @@ const SUMMARY_KIND: Partial<Record<LineKind, PackageItemSummary['kind']>> = {
 };
 
 /**
- * The documents of an opened package for the tree (ux P1-2): items, shared texts and tests, sorted
+ * The documents of an opened package for the tree (ux P1-2), each with its title: items, shared texts and tests, sorted
  * by what the file is (its root element or its resource type, as the packing list does), not by
  * its folder. Other files (sections, label files, media) are not documents of the tree. In the
  * order of the files of the package.
@@ -114,23 +120,36 @@ export function summarisePackage(
 ): PackageItemSummary[] {
   const pkg = cp.openPackageData(opened.data).opened?.package;
   const kinds = new Map<string, PackageItemSummary['kind']>();
+  const titles = new Map<string, string>();
   if (pkg)
     for (const line of indexPackage(pkg).lines) {
       const kind = SUMMARY_KIND[line.kind];
-      if (kind) kinds.set(line.path, kind);
+      if (!kind) continue;
+      kinds.set(line.path, kind);
+      // The index falls back to the file name; the tree says "Untitled item" instead (rule 4).
+      if (line.title !== line.name) titles.set(line.path, line.title);
+    }
+  // Without a readable manifest: what the root element of each XML file says.
+  if (!pkg)
+    for (const file of opened.data.files) {
+      if (!file.path.endsWith('.xml')) continue;
+      const root = /<(qti-assessment-(?:item|stimulus|test))\b[^>]*>/.exec(
+        cp.bytesToText(file.bytes),
+      );
+      if (!root) continue;
+      kinds.set(file.path, ROOT_SUMMARY_KIND[root[1] ?? ''] ?? 'item');
+      const title = /\stitle\s*=\s*"([^"]*)"/.exec(root[0])?.[1];
+      if (title) titles.set(file.path, title);
     }
   const items: PackageItemSummary[] = [];
   for (const file of opened.data.files) {
-    // Without a readable package every XML file but the manifest counts as an item, as before.
-    const kind = pkg
-      ? kinds.get(file.path)
-      : /\.xml$/.test(file.path) && !file.path.endsWith('imsmanifest.xml')
-        ? 'item'
-        : undefined;
+    const kind = kinds.get(file.path);
     if (!kind) continue;
     items.push({
       id: file.path,
-      title: titleFromPath(file.path),
+      // A document is called by its title everywhere (woordenlijst, rule 4); a shared text or a
+      // test without one by its file name, an item without one is "Untitled item" in the tree.
+      title: titles.get(file.path) ?? (kind === 'item' ? '' : titleFromPath(file.path)),
       folder: treeFolder(file.path),
       draft: false,
       kind,
@@ -330,9 +349,32 @@ export function createController(deps: ControllerDeps) {
           ? { id: gallery.command, ...(gallery.args ? { args: gallery.args } : {}) }
           : null,
     );
-    attach(id, platform.storage.create(suggestedNameFor(id)));
+    if (!joinOpenPackage(id)) attach(id, platform.storage.create(suggestedNameFor(id)));
     focusView('page', id);
     return id;
+  }
+
+  /**
+   * ADR 0057 (aanvulling): with a package open, a new item ("New in this package", File › New) is
+   * an item of that package: its file and its resource go in at once (one change of the item, so
+   * the package is dirty), and it shares the storage of the package; Ctrl+S writes it there
+   * without a dialog. False without an open package.
+   */
+  function joinOpenPackage(id: string): boolean {
+    const storage = pkgStorage;
+    const item = page.currentItem(id);
+    const opened = pkgData ? cp.openPackageData(pkgData).opened?.package : undefined;
+    if (!storage || !item || !opened) return false;
+    cp.addItem(opened, item, { path: id });
+    const written = cp.toPackageData(opened, { finalize: false }).data.files;
+    const files = new Map<string, Uint8Array | null>(
+      written
+        .filter((f) => f.path === id || f.path === 'imsmanifest.xml')
+        .map((f) => [f.path, f.bytes]),
+    );
+    attach(id, storage);
+    setPackageFiles(files, id, `new-in-package-${id}`);
+    return true;
   }
 
   // ---- 8 test ----
@@ -549,7 +591,13 @@ export function createController(deps: ControllerDeps) {
     const item = page.currentItem(docId);
     // ---- 9 shared ---- a document without a page (a shared text): the package as it is
     if (!item && inPackage && pkgData) return pkgData;
-    const path = inPackage ? docId : ITEM_FILE;
+    // A loose item never takes the place of a file of the open package (ADR 0057): its own id is
+    // a free path there.
+    const path = inPackage
+      ? docId
+      : pkgData?.files.some((f) => f.path === ITEM_FILE)
+        ? docId
+        : ITEM_FILE;
     const others = (pkgData?.files ?? []).filter((f) => f.path !== path);
     return createPackageData(item ? [...others, textFile(path, itemToXml(item))] : others);
   };

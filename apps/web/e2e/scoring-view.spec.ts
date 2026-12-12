@@ -35,11 +35,15 @@ async function scoringWithChoice(page: Page): Promise<void> {
 }
 
 test.describe('scoring view (ADR 0034)', () => {
-  test('Ctrl+Shift+4 opens it; the layer bar names the template; Points says how the question is scored', async ({
+  test('Ctrl+Shift+4 opens it; the layer bar says what the template does; Points says how the question is scored', async ({
     page,
   }) => {
     await scoringWithChoice(page);
-    await expect(page.locator('[data-scoring-layerbar]')).toContainText('match_correct');
+    // The template in teacher words; its 1EdTech name only with Show QTI names (woordenlijst rule 3).
+    await expect(page.locator('[data-scoring-layerbar]')).toContainText(
+      'Standard scoring: right or wrong.',
+    );
+    await expect(page.locator('[data-scoring-layerbar]')).not.toContainText('match_correct');
     await expect(page.locator('[data-scoring-how] .qe-sc-how-words').first()).toHaveText(
       'Right or wrong',
     );

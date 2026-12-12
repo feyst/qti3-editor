@@ -148,4 +148,27 @@ describe('the first save of a new item opens the saved package (ADR 0057)', () =
     expect(runtime.controller.packageData()).toBeNull();
     expect(runtime.store.getState().pkg).toBeNull();
   });
+
+  it('New in this package: the item joins the open package; Save writes it there and keeps the rest', async () => {
+    const { runtime, controller } = createTestRuntime();
+    const first = runtime.controller.newItem();
+    type(mountPage(runtime, first), 'One');
+    controller.nextPick('/Documents/pkg.zip');
+    expect(await runtime.controller.performSaveAs(first, 'pkg', 'zip')).toBe(true);
+
+    const second = runtime.controller.newItem();
+    expect(second).not.toBe(first);
+    // In the package at once: its file, its resource, the package storage, dirty.
+    expect(runtime.controller.packageData()?.files.some((f) => f.path === second)).toBe(true);
+    expect(runtime.controller.storages.get(second)).toBe(runtime.controller.storages.get(first));
+    expect(runtime.store.getState().pkg?.items.map((i) => i.id)).toEqual([first, second]);
+    type(mountPage(runtime, second), 'Two');
+    runtime.store.getState().activate(second);
+    await runtime.controller.save();
+    expect(runtime.store.getState().dialog).toBeNull();
+    const saved = filesOn(controller, '/Documents/pkg.zip');
+    expect(saved.get(first)).toContain('One');
+    expect(saved.get(second)).toContain('Two');
+    expect(saved.get('imsmanifest.xml')).toContain(`href="${second}"`);
+  });
 });

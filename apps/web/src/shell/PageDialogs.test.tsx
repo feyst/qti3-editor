@@ -97,6 +97,36 @@ describe('picture dialog', () => {
   });
 });
 
+describe('picture dialog for an answer or option (ux-jury P1-1)', () => {
+  const into: DialogRequest = { ...image, src: 'cat.png', into: { pos: 4, id: 'ChoiceB' } };
+
+  it('puts the picture into that answer, with its description', () => {
+    const { run } = setup(into);
+    const alt = document.querySelector('[data-control-id="page.image.alt"]') as HTMLInputElement;
+    fireEvent.change(alt, { target: { value: 'A grey cat' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }));
+    expect(run).toHaveBeenCalledWith(expect.anything(), 'answer.setPicture', {
+      src: 'cat.png',
+      alt: 'A grey cat',
+      decorative: false,
+      pos: 4,
+      id: 'ChoiceB',
+    });
+  });
+
+  it('shows the reason when the editor refuses, and stays open', () => {
+    const { run, runtime } = setup(into);
+    run.mockReturnValue({ ok: false, reasonKey: 'editor.interaction.picture.complex' });
+    const alt = document.querySelector('[data-control-id="page.image.alt"]') as HTMLInputElement;
+    fireEvent.change(alt, { target: { value: 'x' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }));
+    expect(document.querySelector('[data-control-id="page.image.refused"]')?.textContent).toContain(
+      'more than words',
+    );
+    expect(activeDoc(runtime.store.getState())?.page.dialog).not.toBeNull();
+  });
+});
+
 describe('UI to XML', () => {
   it('the dialogs arguments give MathML and an img with alt in the saved item', () => {
     const mount = document.createElement('div');

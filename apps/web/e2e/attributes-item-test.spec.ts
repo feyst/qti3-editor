@@ -103,7 +103,7 @@ test.describe('Attributes of item and test', () => {
   }) => {
     test.setTimeout(180_000);
     await openPackage(page);
-    await page.getByRole('treeitem', { name: 'Q1' }).focus();
+    await page.getByRole('treeitem', { name: 'Question 1' }).focus();
     await press(page, 'Enter');
     await expect(page.getByRole('document', { name: 'Item text' })).toBeVisible();
     await props(page).getByRole('tab', { name: 'Item' }).click();

@@ -6,7 +6,7 @@ import {
 } from '@qti3-editor/editor';
 import { createItem, parseItem, serializeItem, type ItemDocument } from '@qti3-editor/qti-model';
 import { NodeSelection } from '@tiptap/pm/state';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { CONTROLS } from '../controls';
 import { ShellContextProvider } from '../context';
@@ -111,7 +111,19 @@ function setup(kind = 'extended-text', opened?: ItemDocument) {
     fireEvent.click(control(name));
     view.rerender(ui());
   };
-  return { editor, change, commit, click, control, xml: () => serializeItem(editor.currentItem()) };
+  const rerender = () => {
+    view.rerender(ui());
+  };
+  return {
+    editor,
+    runtime,
+    rerender,
+    change,
+    commit,
+    click,
+    control,
+    xml: () => serializeItem(editor.currentItem()),
+  };
 }
 
 /** An item that already has a key, so that a rule can be written. */
@@ -148,6 +160,20 @@ describe('The scoring choice in Properties sets the XML (overige.md section 3)',
     );
     t.click('scoring.rubric');
     expect(t.xml()).not.toContain('qti-rubric-block');
+  });
+
+  it('"Stored in" names the QTI variable only with Show QTI names (woordenlijst rule 3)', () => {
+    const t = setup();
+    const hint = () =>
+      [...document.querySelectorAll('.qe-hint')].map((p) => p.textContent).join(' | ');
+    expect(hint()).toContain('The score of the item adds up');
+    expect(hint()).not.toContain('SCORE');
+    expect(hint()).not.toContain('Stored in');
+    act(() => {
+      t.runtime.store.getState().set({ showQtiNames: true });
+    });
+    t.rerender();
+    expect(hint()).toContain('Stored in: SCORE.');
   });
 
   it('a slider that counts a range writes the range rule', () => {

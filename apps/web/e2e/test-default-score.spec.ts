@@ -1,0 +1,121 @@
+// A new test counts from the start (ADR 0046, addendum 2026-12-12; doorloop punten geven): its
+// test score is the sum of the item scores, so Try the test gives a total for three questions
+// without a visit to the Test score sheet. The saved test is valid in both validators of
+// spec/tools (info§5.152 outcome processing, info§5.157 qti-sum, qti-test-variables).
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createPackageData, textFile, unzipPackage, zipPackage } from '@qti3-editor/platform';
+import { expect, test, type Page } from './fixtures';
+import { openApp, press } from './helpers';
+
+const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+const PKG = '/Documents/Three questions.zip';
+
+/** A multiple choice question, right or wrong, worth 1 point (template match_correct). */
+const item = (n: number) => `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="q${String(n)}" title="Question ${String(n)}" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier">
+    <qti-correct-response><qti-value>A</qti-value></qti-correct-response>
+  </qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float" normal-maximum="1"/>
+  <qti-item-body>
+    <qti-choice-interaction response-identifier="RESPONSE" max-choices="1">
+      <qti-simple-choice identifier="A">Right</qti-simple-choice>
+      <qti-simple-choice identifier="B">Wrong</qti-simple-choice>
+    </qti-choice-interaction>
+  </qti-item-body>
+  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+</qti-assessment-item>
+`;
+
+async function openPackage(page: Page): Promise<void> {
+  const files = [textFile('imsmanifest.xml', '<manifest/>')];
+  for (const n of [1, 2, 3]) files.push(textFile(`items/q${String(n)}.xml`, item(n)));
+  const bytes = zipPackage(createPackageData(files));
+  await openApp(page);
+  await page.evaluate(
+    ([path, data]) => {
+      const hooks = window.__qti3;
+      if (!hooks) throw new Error('no hooks');
+      hooks.controller.disk.set(path, new Uint8Array(data as number[]));
+      hooks.controller.nextPick(path);
+    },
+    [PKG, [...bytes]] as const,
+  );
+  await page.getByRole('button', { name: /^Open/ }).click();
+  await expect(page.getByRole('treeitem', { name: 'Items 3' })).toBeVisible();
+}
+
+/** A row of the Outcomes table of Try the test, by its name in teacher words (woordenlijst rule 3). */
+const outcome = (page: Page, name: string) =>
+  page
+    .locator('[data-try-outcomes]')
+    .getByRole('row', { name: new RegExp(`^${name} `) })
+    .getByRole('cell');
+
+test('a new test sums the item scores: Try the test gives a total for three questions', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await openPackage(page);
+  await page.getByRole('tab', { name: 'Start' }).click();
+  await page.locator('[data-start-tile="test"]').focus();
+  await press(page, 'Enter');
+  const grid = page.getByRole('treegrid', { name: 'Test outline' });
+  await expect(grid).toBeVisible();
+  await grid.locator('tr[data-kind="section"]').filter({ hasText: 'Section A' }).click();
+  await page.getByRole('button', { name: 'Add questions…' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add questions' });
+  for (const n of [1, 2, 3])
+    await dialog.getByRole('checkbox', { name: new RegExp(`Question ${String(n)}`) }).check();
+  await dialog.getByRole('button', { name: 'Add' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(grid.locator('tr[data-kind="itemRef"]')).toHaveCount(3);
+
+  // Test score: Sum is already chosen; there is no "no score yet".
+  await page.getByRole('tab', { name: 'Test score' }).click();
+  const sheet = page.locator('[data-test-sheet="score"]');
+  await expect(sheet.getByRole('radio', { name: 'Sum of the item scores' })).toBeChecked();
+  await expect(sheet).not.toContainText('The test has no score yet');
+  await expect(sheet.locator('[data-score-max]')).toHaveText('3');
+
+  // Try the test, all right: the total is 3 of 3; all wrong: 0.
+  await page.getByRole('tab', { name: 'Try the test' }).click();
+  await page.getByRole('button', { name: /^Run/ }).click();
+  await expect(outcome(page, 'Score')).toHaveText('3');
+  await expect(outcome(page, 'Maximum points')).toHaveText('3');
+  await page.getByRole('combobox', { name: 'Answers' }).selectOption({ label: 'All wrong' });
+  await page.getByRole('button', { name: /^Run/ }).click();
+  await expect(outcome(page, 'Score')).toHaveText('0');
+
+  // Saved: the rules of the sum are in the test, valid in both validators.
+  await press(page, 'Control+s');
+  if (await page.getByRole('dialog').isVisible()) {
+    await page.evaluate((path) => {
+      window.__qti3?.controller.nextPick(path);
+    }, PKG);
+    await press(page, 'Enter');
+  }
+  await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+  const bytes = await page.evaluate((p) => {
+    const data = window.__qti3?.controller.disk.get(p);
+    return data ? [...data] : null;
+  }, PKG);
+  const saved = unzipPackage(new Uint8Array(bytes ?? [])).files.find((f) =>
+    new TextDecoder().decode(f.bytes).includes('<qti-assessment-test'),
+  );
+  const xml = new TextDecoder().decode(saved?.bytes);
+  expect(xml).toContain('<qti-test-variables variable-identifier="SCORE"/>');
+  const file = join(mkdtempSync(join(tmpdir(), 'qe-default-score-')), 'new-test.xml');
+  writeFileSync(file, xml);
+  for (const tool of ['validate.mjs', 'validate-xerces.mjs']) {
+    const out = execFileSync('node', [join(REPO, 'spec/tools', tool), file], {
+      cwd: REPO,
+      encoding: 'utf8',
+    });
+    expect(out, tool).toMatch(/1 valid, 0 invalid/);
+  }
+});

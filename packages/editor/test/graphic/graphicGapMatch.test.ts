@@ -305,3 +305,23 @@ describe('official items with a graphic gap match', () => {
     }
   });
 });
+
+describe('Choose file… for the pictures to drag (ux-jury P1-1)', () => {
+  it('the button asks the Picture dialog for a new piece; the result is a qti-gap-img with its description; XSD-valid', async () => {
+    const { page, mount, dialogs } = editor();
+    page.run('insert.interaction', { kind: 'graphic-gap-match', ...picture });
+    const choose = mount.querySelector<HTMLButtonElement>('button[data-gg="choose"]');
+    expect(choose?.textContent).toBe('editor.graphic.dialog.chooseFile');
+    choose?.click();
+    const { pos } = object(page);
+    expect(dialogs.at(-1)).toMatchObject({ kind: 'image', mode: 'insert', into: { pos, id: '' } });
+    const before = piecesOf(object(page).xml).length;
+    expect(
+      page.run('answer.setPicture', { pos, id: '', src: 'images/bud.png', alt: 'A bud' }),
+    ).toEqual({ ok: true });
+    const pieces = piecesOf(object(page).xml);
+    expect(pieces).toHaveLength(before + 1);
+    const xml = await valid(page);
+    expect(xml).toMatch(/<qti-gap-img[^>]*>\s*<img alt="A bud" src="images\/bud.png"\/>/);
+  });
+});

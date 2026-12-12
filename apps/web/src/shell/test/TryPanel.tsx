@@ -1,12 +1,29 @@
 import { testOutline, withComputedMaximum } from '@qti3-editor/editor';
 import { parseDocument, rp, type XmlElement } from '@qti3-editor/qti-model';
 import { PropertySection } from '@qti3-editor/ui';
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
+import { useShellState } from '../context';
 import type { Doc } from '../store';
 import { decisionText, kindText, ruleSentence, valueOf } from './format';
 import type { TryAnswers } from './state';
 import { tt, type TestTextKey } from './texts';
 import { useTest } from './useTest';
+
+/** Built-in outcomes of a test in teacher words (woordenlijst rule 3, W17 follow-up). */
+const OUTCOME_NAMES: Readonly<Record<string, TestTextKey>> = {
+  SCORE: 'try.name.score',
+  MAXSCORE: 'try.name.maximum',
+  completionStatus: 'try.name.completion',
+};
+
+/**
+ * The name of an outcome in Try the test: SCORE, MAXSCORE and completionStatus in teacher words,
+ * their QTI names only with Show QTI names. Other variables are the author's own names.
+ */
+function outcomeName(id: string, showQtiNames: boolean): ReactNode {
+  const key = OUTCOME_NAMES[id];
+  return key && !showQtiNames ? tt(key) : <code>{id}</code>;
+}
 
 const ANSWERS: readonly TryAnswers[] = ['right', 'wrong', 'firstWrong', 'blank'];
 
@@ -31,6 +48,7 @@ function firstSectionItems(plan: rp.TestPlan): Set<string> {
 export function TryPanel({ doc }: { doc: Doc }) {
   const test = useTest(doc);
   const ids = useId();
+  const showQtiNames = useShellState((st) => st.showQtiNames);
   const state = test.state;
   if (!state) return null;
   const tried = state.tryRun;
@@ -187,9 +205,7 @@ export function TryPanel({ doc }: { doc: Doc }) {
               <tbody>
                 {Object.entries(tried.run.outcomes).map(([id, v]) => (
                   <tr key={id}>
-                    <th scope="row">
-                      <code>{id}</code>
-                    </th>
+                    <th scope="row">{outcomeName(id, showQtiNames)}</th>
                     <td>{valueOf(v)}</td>
                   </tr>
                 ))}

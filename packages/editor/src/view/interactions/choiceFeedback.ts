@@ -1,4 +1,5 @@
 import { createElement, type XmlElement, type XmlNode } from '@qti3-editor/qti-model';
+import { isRowEditable, withRowText } from './answerPicture';
 import { elementsOf, isPlainText, mapChildren, textOf, withChildren, withText } from './model';
 
 /**
@@ -30,18 +31,11 @@ export const feedbackText = (choice: XmlElement): string => {
 };
 
 /** Whether the row editor can change the answer without losing anything. */
-export const isEditableAnswer = (choice: XmlElement): boolean =>
-  choice.children.every((n) => n.kind === 'text' || (isFeedback(n) && isPlainText(n)));
+export const isEditableAnswer = (choice: XmlElement): boolean => isRowEditable(choice);
 
-/** The answer with other text, its feedback kept after it. */
-export function withOwnText(choice: XmlElement, value: string): XmlElement {
-  const feedback = feedbackOf(choice);
-  if (!feedback) return withText(choice, value);
-  return withChildren(choice, [
-    ...(value === '' ? [] : [{ kind: 'text' as const, value }]),
-    feedback,
-  ]);
-}
+/** The answer with other text; its picture and its feedback stay after it. */
+export const withOwnText = (choice: XmlElement, value: string): XmlElement =>
+  withRowText(choice, value);
 
 /** The feedback of one answer with other text. */
 export function withFeedbackText(choice: XmlElement, value: string): XmlElement {

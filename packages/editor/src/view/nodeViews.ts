@@ -36,6 +36,8 @@ export interface NodeViewEnv {
   announce?: (text: string) => void;
   /** Shift+F10 on a control inside an object. */
   openMenu?: (pos: number, anchor: HTMLElement) => void;
+  /** The Picture button of an answer or option: the app opens the Picture dialog for it. */
+  pickPicture?: (pos: number, id: string) => void;
   /** Template variables filled in into formulas (`math-variable`, ADR 0054 section 1). */
   mathVariables?: () => ReadonlySet<string>;
 }
@@ -251,6 +253,10 @@ function interactionView(env: NodeViewEnv): NodeViewConstructor {
       openMenu: (anchor) => {
         const pos = getPos();
         if (pos !== undefined) env.openMenu?.(pos, anchor);
+      },
+      pickPicture: (id) => {
+        const pos = getPos();
+        if (pos !== undefined) env.pickPicture?.(pos, id);
       },
     });
 

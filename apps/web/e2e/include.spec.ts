@@ -44,7 +44,7 @@ async function openQuestion(page: Page): Promise<void> {
     [PKG, packageBytes()] as const,
   );
   await page.getByRole('button', { name: /^Open/ }).click();
-  await page.getByRole('treeitem', { name: 'Q1' }).focus();
+  await page.getByRole('treeitem', { name: 'Question 1' }).focus();
   await press(page, 'Enter');
   await expect(page.locator('[data-qe-object], .qe-page p').first()).toBeVisible();
 }

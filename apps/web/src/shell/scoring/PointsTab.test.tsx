@@ -508,3 +508,27 @@ describe('Try scoring takes pairs in teacher words (doorloop punten geven, point
     expect(field.hasAttribute('aria-invalid')).toBe(false);
   });
 });
+
+describe('The scoring bar names the standard template in teacher words (woordenlijst rule 3, W17)', () => {
+  const bar = () => document.querySelector('.qe-sc-layertext')?.textContent;
+  it('[rptemplates:match_correct | rptemplates:map_response] right or wrong, or points per answer; the 1EdTech name only with Show QTI names', () => {
+    const { runtime, rerender } = setup(MATCH_ITEM);
+    expect(bar()).toBe('Standard scoring: right or wrong.');
+    act(() => {
+      runtime.store.getState().set({ showQtiNames: true });
+    });
+    rerender();
+    expect(bar()).toBe('Standard scoring: the 1EdTech template match_correct decides the score.');
+    act(() => {
+      runtime.store.getState().set({ showQtiNames: false });
+    });
+    rerender();
+    const how = document.querySelector<HTMLSelectElement>('[data-scoring-how="RESPONSE"] select');
+    if (!how) throw new Error('no choice');
+    act(() => {
+      fireEvent.change(how, { target: { value: 'perAnswer' } });
+    });
+    rerender();
+    expect(bar()).toBe('Standard scoring: each answer gives its own points.');
+  });
+});

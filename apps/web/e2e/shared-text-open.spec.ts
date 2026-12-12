@@ -96,7 +96,7 @@ test.describe('A shared text of its own', () => {
     await openPackage(page);
     await expect(page.getByRole('treeitem', { name: /^Items\s*4$/ })).toBeVisible();
     await expect(page.getByRole('treeitem', { name: /^Shared texts\s*1$/ })).toBeVisible();
-    await page.getByRole('treeitem', { name: 'Bees' }).focus();
+    await page.getByRole('treeitem', { name: 'The life of a bee' }).focus();
     await press(page, 'Enter');
 
     const view = page.locator('[data-shared-text-view]');

@@ -58,13 +58,15 @@ Elements and attributes together: **UI 99.4% (7419/7464)**, **tests 100.0% (7705
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2621; linked to at least one matrix row: 2329.
+- Tests that name a spec reference: 2629; linked to at least one matrix row: 2336.
 - References to a section without a matrix row, in tests that link to no row at all: 99.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 58.
-- References that match no matrix row (typo or stale anchor): 3.
+- References that match no matrix row (typo or stale anchor): 5.
   - `asi-3.0.1:template, info§5.150  (packages/qti-model/test/validation/fixes.test.ts#a template before a div goes after it and the order is accepted)`
   - `info:qti-assessment-stimulus  (apps/web/e2e/shared-text-in-question.spec.ts#Make shared text… moves the selected blocks into a stimulus of their own)`
   - `info§5.79#Data_ItemBody, ADR 0013  (packages/qti-model/test/validation/draft.test.ts#${rule}: the same problem as a note with draft, unchanged without)`
+  - `rptemplates:map_response  (apps/web/src/shell/scoring/PointsTab.test.tsx#right or wrong, or points per answer; the 1EdTech name only with Show QTI names)`
+  - `rptemplates:match_correct  (apps/web/src/shell/scoring/PointsTab.test.tsx#right or wrong, or points per answer; the 1EdTech name only with Show QTI names)`
 - References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 8 test refs, 5 distinct anchors.
   - `impl§6.7#h.nc0z5afcuh5p` (4 tests)
   - `info§2.11.1.2#Derived_Variable` (1 tests)

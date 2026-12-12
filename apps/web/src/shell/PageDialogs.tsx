@@ -301,6 +301,7 @@ export function ImageForm({ target, request }: { target: DialogTarget; request: 
   const [alt, setAlt] = useState(request.alt);
   const [decorative, setDecorative] = useState(request.decorative);
   const [attempted, setAttempted] = useState(false);
+  const [refusal, setRefusal] = useState<string | null>(null);
   const invalid = attempted && !decorative && alt.trim() === '';
   // "Choose file…" (user test #6): the file goes into the package, its name is said.
   const filePicker = useRef<HTMLInputElement>(null);
@@ -317,13 +318,20 @@ export function ImageForm({ target, request }: { target: DialogTarget; request: 
       setAttempted(true);
       return;
     }
-    const result = target.run('insert.image', {
+    const args = {
       src,
       alt: decorative ? '' : alt,
       decorative,
       ...(request.mode === 'edit' && request.pos !== null ? { pos: request.pos } : {}),
-    });
-    if (result && !result.ok) return;
+    };
+    // From the Picture button of an answer or option the picture goes into that row (ux-jury P1-1).
+    const result = request.into
+      ? target.run('answer.setPicture', { ...args, ...request.into })
+      : target.run('insert.image', args);
+    if (result && !result.ok) {
+      setRefusal(editorT(result.reasonKey));
+      return;
+    }
     close(true);
   };
 
@@ -416,6 +424,11 @@ export function ImageForm({ target, request }: { target: DialogTarget; request: 
       {invalid ? (
         <p id="qe-picture-needs" role="alert" className="qe-error">
           {editorT('page.pictureNeedsChoice')}
+        </p>
+      ) : null}
+      {refusal ? (
+        <p role="alert" className="qe-error" data-control-id="page.image.refused">
+          {refusal}
         </p>
       ) : null}
     </ShellDialog>

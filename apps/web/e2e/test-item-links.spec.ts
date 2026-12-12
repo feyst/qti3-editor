@@ -268,7 +268,7 @@ test.describe('Draws of an item that a test gives values (ADR 0054 section 2)', 
   test('a formula and a constant from the test each get a line under their variable', async ({
     page,
   }) => {
-    await openPackage(page, /^Q2$/, EXAM_DEFAULTS, Q2_DRAWN);
+    await openPackage(page, /^Question 2$/, EXAM_DEFAULTS, Q2_DRAWN);
     const draws = page.locator('[data-draws]');
     await expect(draws).toBeVisible();
     await expect(draws.locator('[data-draws-from-test="START"]')).toHaveText(
@@ -319,7 +319,11 @@ test.describe('links of an item in a section file (ADR 0054 section 2)', () => {
     ).toHaveCount(0);
     await expectNoAxeViolations(page, 'Outline with a linked item in a section file');
 
-    await page.getByRole('treeitem').filter({ hasText: /^Q2$/ }).first().focus();
+    await page
+      .getByRole('treeitem')
+      .filter({ hasText: /^Question 2$/ })
+      .first()
+      .focus();
     await press(page, 'Enter');
     const draws = page.locator('[data-draws]');
     await expect(draws.locator('[data-draws-from-test="START"]')).toHaveText(

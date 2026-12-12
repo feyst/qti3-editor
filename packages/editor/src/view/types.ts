@@ -96,6 +96,8 @@ export type DialogRequest =
       src: string;
       alt: string;
       decorative: boolean;
+      /** The picture goes into the answer or option `id` of the interaction at `pos` (ux-jury P1-1). */
+      into?: { pos: number; id: string };
     };
 
 /** State of the paste report bar (vlak.md section 7.4). `null` hides it. */
@@ -192,6 +194,7 @@ export type PageCommandId =
   | 'block.enter'
   | 'interaction.tryIt'
   | 'graphic.setPicture'
+  | 'answer.setPicture'
   | 'make.gap'
   | 'make.hottext'
   | 'make.dropdown'

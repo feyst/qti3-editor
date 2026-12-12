@@ -1,5 +1,7 @@
 import { createElement, type QtiChild, type XmlElement } from '@qti3-editor/qti-model';
 import type { Translate } from '../types';
+import { isRowEditable, rowPicture, withRowText } from './answerPicture';
+import { patchPictureControls, pictureClick, pictureControls } from './answerPictureRow';
 import { h, setAttr, setText, setValue, syncList } from './dom';
 import type { EditChange, RenderContext } from './kind';
 import {
@@ -125,7 +127,7 @@ const itemPrefix = (xml: XmlElement, set: number): string =>
 
 export function setItemText(xml: XmlElement, id: string, value: string): XmlElement {
   const edit = (holder: XmlElement) =>
-    mapItems(holder, (c) => (idOf(c) === id && isPlainText(c) ? withText(c, value) : c));
+    mapItems(holder, (c) => (idOf(c) === id && isRowEditable(c) ? withRowText(c, value) : c));
   return isMatch(xml) ? mapChildren(xml, edit, SET) : edit(xml);
 }
 
@@ -358,14 +360,14 @@ export function placeholderName(t: Translate, xml: XmlElement, id: string): stri
 /** The text of an item, or its placeholder name (E2). */
 export function plainName(t: Translate, xml: XmlElement, id: string): string {
   const el = allItems(xml).find((c) => idOf(c) === id);
-  const text = el ? textOf(el).trim() : '';
+  const text = el ? textOf(el).trim() || (rowPicture(el)?.alt ?? '').trim() : '';
   return text || placeholderName(t, xml, id);
 }
 
 /** In messages: the text between quotes, or the placeholder name. */
 export const quotedName = (t: Translate, xml: XmlElement, id: string): string => {
   const el = allItems(xml).find((c) => idOf(c) === id);
-  const text = el ? textOf(el).trim() : '';
+  const text = el ? textOf(el).trim() || (rowPicture(el)?.alt ?? '').trim() : '';
   return text ? `“${text}”` : placeholderName(t, xml, id);
 };
 
@@ -454,6 +456,12 @@ function build(host: HTMLElement): HTMLElement {
 
   sets.addEventListener('click', (e) => {
     const c = ctx();
+    if (
+      c &&
+      e.target instanceof HTMLElement &&
+      pictureClick(e.target, c, (id) => plainName(c.t, c.xml, id))
+    )
+      return;
     const button = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-ix="add"]');
     if (!c || !button) return;
     const set = Number(button.dataset['set'] ?? '0');
@@ -785,6 +793,7 @@ export function render(host: HTMLElement, ctx: RenderContext): void {
           li.append(
             h('span', 'qe-ix-gutter', { 'aria-hidden': 'true' }),
             h('input', 'qe-ix-text', { type: 'text' }),
+            ...pictureControls(),
           );
           return li;
         },
@@ -795,7 +804,8 @@ export function render(host: HTMLElement, ctx: RenderContext): void {
           const letterLabel = match && s === 1;
           setText(gutter, letterLabel ? letter(i) : String(i + 1));
           setValue(input, textOf(c));
-          input.readOnly = !isPlainText(c);
+          input.readOnly = !isRowEditable(c);
+          patchPictureControls(li, t, c, input.getAttribute('aria-label') ?? '', 'option.picture');
           setAttr(
             input,
             'aria-label',

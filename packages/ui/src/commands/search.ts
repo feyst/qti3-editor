@@ -34,7 +34,14 @@ const normalise = (s: string) =>
     .replace(/[\s_]+/g, ' ')
     .trim();
 
-/** Higher is better; 0 is no match. A match on a QTI name ranks above everything else. */
+/** A label as a name: without the "…" that says a dialog follows ("Picture…" is "Picture"). */
+const nameOf = (label: string) => normalise(label.replace(/(?:…|\.\.\.)$/, ''));
+
+/**
+ * Higher is better; 0 is no match. A match on a QTI name ranks above everything else. When the
+ * query is exactly the name of a command, that command ranks above a setting of the same name:
+ * "Picture" is mostly meant to insert one (lead 2026-12-12, P2-2). Otherwise the order is as it was.
+ */
 export function scoreHit(query: string, hit: SearchHit): number {
   const q = normalise(query);
   if (q === '') return 0;
@@ -46,7 +53,8 @@ export function scoreHit(query: string, hit: SearchHit): number {
     else if (n.includes(q)) best = Math.max(best, 600);
   }
   const label = normalise(hit.label);
-  if (label === q) best = Math.max(best, 500);
+  if (hit.kind === 'command' && nameOf(hit.label) === q) best = Math.max(best, 510);
+  else if (label === q) best = Math.max(best, 500);
   else if (label.startsWith(q)) best = Math.max(best, 400);
   else if (label.includes(q)) best = Math.max(best, 300);
   else if (q.split(' ').every((word) => label.includes(word))) best = Math.max(best, 200);

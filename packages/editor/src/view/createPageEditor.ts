@@ -1,7 +1,7 @@
 import { describeUndo } from './undoText';
 import { isItemStep } from '../template/itemStep';
 import { createTemplateShowPlugin } from '../template/showPlugin';
-import type { ItemDocument } from '@qti3-editor/qti-model';
+import type { ItemDocument, XmlElement } from '@qti3-editor/qti-model';
 import { baseKeymap } from '@tiptap/pm/commands';
 import { history, redo, undo } from '@tiptap/pm/history';
 import { keymap } from '@tiptap/pm/keymap';
@@ -20,6 +20,8 @@ import { flowNodes } from './flowItem';
 import { createFocusGuard, focusSelection } from './focusGuard';
 import { canRunCommand, runCommand, type CommandEnv } from './commands';
 import { initialDoc, pageProblemsFor, writeItem } from './itemBridge';
+import { findRow, rowPicture } from './interactions/answerPicture';
+import { answerTarget } from './interactions/answerPictureCommand';
 import { menuEntries } from './interactions/menus';
 import { mathVariableNames } from '../scoring/templateUse';
 import { createSpeechMarginPlugin } from '../a11y/speechMargin'; // ---- a11y speech ----
@@ -102,6 +104,20 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
       announce: (text) => {
         callbacks.announce(text);
       },
+      pickPicture: (pos, id) => {
+        const xml = view.state.doc.nodeAt(pos)?.attrs['xml'] as XmlElement | undefined;
+        const row = xml ? findRow(xml, id) : undefined;
+        const picture = row ? rowPicture(row) : null;
+        callbacks.requestDialog({
+          kind: 'image',
+          mode: picture ? 'edit' : 'insert',
+          pos: null,
+          src: picture?.src ?? '',
+          alt: picture?.alt ?? '',
+          decorative: picture !== null && picture.alt === '',
+          into: { pos, id },
+        });
+      },
       openMenu: (pos, anchor) => {
         const node = view.state.doc.nodeAt(pos);
         if (node)
@@ -175,7 +191,11 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
       if (id.startsWith('block.') && result.ok) focusSelection(view);
       return result;
     },
-    can: (id: PageCommandId, args?: Record<string, unknown>) => canRunCommand(view.state, id, args),
+    can: (id: PageCommandId, args?: Record<string, unknown>) =>
+      // Picture works in an answer or option (ux-jury P1-1): the row is the place, not the question.
+      id === 'insert.image' && answerTarget(view)
+        ? { ok: true }
+        : canRunCommand(view.state, id, args),
     setSituation(situation) {
       dispatchMeta({ situation });
       if (situation.kind === 'author')

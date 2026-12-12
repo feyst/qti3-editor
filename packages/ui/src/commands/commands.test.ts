@@ -71,6 +71,25 @@ describe('SearchIndex', () => {
     expect(index.search('max-choices')[0]?.id).toBe('prop');
   });
 
+  it('a query that is exactly the name of a command ranks it above a setting of that name', () => {
+    const index = new SearchIndex();
+    // Settings are registered before commands here, so the order alone would put the setting first.
+    index.register({ id: 'props', hits: () => [hit('prop', 'Picture', { kind: 'property' })] });
+    index.register({ id: 'cmds', hits: () => [hit('cmd', 'Picture…', { kind: 'command' })] });
+    expect(index.search('Picture').map((h) => h.id)).toEqual(['cmd', 'prop']);
+    expect(index.search('picture').map((h) => h.id)).toEqual(['cmd', 'prop']);
+    // Otherwise the order stays: a setting that is an exact match beats a command that only starts so.
+    index.register({
+      id: 'more',
+      hits: () => [
+        hit('p2', 'Picture size', { kind: 'property' }),
+        hit('c2', 'Picture size options…', { kind: 'command' }),
+      ],
+    });
+    expect(index.search('picture size').map((h) => h.id)).toEqual(['p2', 'c2']);
+    expect(index.search('pict').map((h) => h.id)).toEqual(['prop', 'cmd', 'p2', 'c2']);
+  });
+
   it('later steps register their own source; unregistering removes it', () => {
     const index = new SearchIndex();
     const unregister = index.register({

@@ -1,6 +1,6 @@
 # 0046 — Toets-samensteller (ontwerpstap 8)
 
-Datum: 2026-12-04 · Status: besloten (team, op advies van de jury); aanvulling bp 5 besloten door de lead 2026-12-05; correctie bp 3 (printed variable in de tekst) door de lead 2026-12-05
+Datum: 2026-12-04 · Status: besloten (team, op advies van de jury); aanvulling bp 5 besloten door de lead 2026-12-05; correctie bp 3 (printed variable in de tekst) door de lead 2026-12-05; aanvulling standaard toetsscore door de lead 2026-12-12
 
 ## Context
 Drie varianten, blind beoordeeld met spec-oordeel in Chromium en WebKit
@@ -210,3 +210,23 @@ Gebouwd in 3c-2; besluit lead op voorstel van ontwerper-b.
   "Feedback (n)" in de Outline gaat daar nog steeds heen); instructies ook met *Edit text…* in
   Properties.
 - Dezelfde regel geldt voor een gedeelde tekst die vanuit de vraag bewerkt wordt (ADR 0050 stap 3).
+
+## Aanvulling 2026-12-12: een nieuwe toets telt meteen
+
+Besluit van de lead, op voorstel van ontwerper-a (doorloop "punten geven",
+`docs/ontwerpen/samenhang-2026-12-12/doorloop-punten.md` punt 4.5).
+
+- Een nieuwe toets krijgt meteen de standaard toetsscore "Sum of the item scores" (§6, `rp.writeTestScore`):
+  - SCORE wordt de som van de SCORE van de items;
+  - MAXSCORE wordt de som van hun maximum (`qti-outcome-maximum`);
+  - geen gewichten, categorieën of feedback.
+
+  Dat geldt voor een toets vanaf Start en via File › New.
+- Het Test score-blad toont die keuze dan al aangevinkt. De docent kan overstappen naar
+  "Percentage of the maximum" of naar *Edit rules myself…*.
+- Een geopende of geïmporteerde toets blijft zoals hij is (byte-gelijk). Zonder regels houdt hij de
+  tekst "The test has no score yet".
+- Reden: wie punten op de items zet, verwacht een totaal, net als de somregel onder een tabel in Word.
+  Zonder die regels gaf Try the test geen score en wist de docent niet waarom.
+- Gevolg: heeft een item geen maximum, dan is MAXSCORE NULL (info§2.11.2.7). Het blad toont dat
+  als "unknown".

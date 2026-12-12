@@ -94,7 +94,7 @@ const props = (page: Page) => page.getByRole('complementary', { name: 'Propertie
 
 async function openQ1(page: Page) {
   await openPackage(page);
-  await page.getByRole('treeitem', { name: 'Q1' }).focus();
+  await page.getByRole('treeitem', { name: 'Question 1' }).focus();
   await press(page, 'Enter');
   const head = page.locator('[data-shared-head="bees"]');
   await expect(head).toBeVisible();

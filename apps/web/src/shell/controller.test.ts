@@ -180,30 +180,36 @@ describe('helpers', () => {
     expect(formatTime(date)).toBe('14:03');
     expect(downloadName('Exam', date)).toBe('Exam 2026-11-26 1403.zip');
   });
-  it('summarises the items of a package from the file paths', () => {
-    const bytes = new Uint8Array();
+  it('without a readable manifest: the root element and the title of each file (ux P1-2)', () => {
+    const bytes = (xml: string) => new TextEncoder().encode(xml);
     const items = summarisePackage({
       document: {} as never,
       data: {
         files: [
-          { path: 'imsmanifest.xml', bytes },
-          { path: 'items/Genetics/dna-replication.xml', bytes },
-          { path: 'items/loose-item.xml', bytes },
+          { path: 'imsmanifest.xml', bytes: bytes('<manifest/>') },
+          {
+            path: 'items/Genetics/dna-replication.xml',
+            bytes: bytes('<qti-assessment-item identifier="d" title="DNA replication"/>'),
+          },
+          { path: 'items/loose-item.xml', bytes: bytes('<qti-assessment-item identifier="l"/>') },
+          { path: 'tests/exam.xml', bytes: bytes('<qti-assessment-test identifier="t"/>') },
+          { path: 'notes.xml', bytes: bytes('<notes/>') },
         ],
       },
     });
     expect(items).toEqual([
       {
         id: 'items/Genetics/dna-replication.xml',
-        title: 'Dna replication',
+        title: 'DNA replication',
         folder: 'Genetics',
         draft: false,
         kind: 'item',
       },
-      { id: 'items/loose-item.xml', title: 'Loose item', folder: '', draft: false, kind: 'item' },
+      { id: 'items/loose-item.xml', title: '', folder: '', draft: false, kind: 'item' },
+      { id: 'tests/exam.xml', title: 'Exam', folder: '', draft: false, kind: 'test' },
     ]);
   });
-  it('sorts the documents of a package by what they are, not by folder (ux P1-2)', () => {
+  it('sorts the documents of a package by what they are, not by folder, each with its title (ux P1-2)', () => {
     const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
     const p = cp.createPackage({ identifier: 'PKG' });
     cp.addStimulus(
@@ -226,6 +232,8 @@ describe('helpers', () => {
       { path: 'tests/exam.xml' },
     );
     const items = summarisePackage({ data: cp.toPackageData(p).data });
+    // Each by its title (woordenlijst, rule 4), not its file name.
+    expect(items.map((i) => i.title)).toEqual(['Tide table', 'Q 1', 'T']);
     expect(items.map((i) => [i.id, i.kind, i.folder])).toEqual([
       ['stimuli/tide-table.xml', 'stimulus', ''],
       ['items/q1.xml', 'item', ''],

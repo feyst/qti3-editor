@@ -53,6 +53,8 @@ export interface RenderContext {
   leaveAfter(): void;
   /** Shift+F10 on a control. */
   openMenu(anchor: HTMLElement): void;
+  /** Opens the Picture dialog for the answer or option `id` (ux-jury P1-1). */
+  pickPicture?(id: string): void;
   /** Unique per object, for ids of its controls. */
   uid: string;
   /** The item as Save would write it now (the score of Try it comes from it). */

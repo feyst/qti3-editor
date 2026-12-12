@@ -81,6 +81,32 @@ const BASE_CONTROLS = {
     labelKey: 'page.props.description',
     where: 'properties',
   },
+  // A picture in an answer or an option (ux-jury P1-1): qti-simple-choice and qti-simple-associable-choice hold flow content.
+  'answer.picture': {
+    xsdPath: 'qti-simple-choice/img',
+    labelKey: 'editor.interaction.picture.add',
+    where: 'page',
+  },
+  'answer.picture.delete': {
+    xsdPath: 'qti-simple-choice/img',
+    labelKey: 'editor.interaction.picture.delete',
+    where: 'page',
+  },
+  'graphic.gap.chooseFile': {
+    xsdPath: 'qti-gap-img/img',
+    labelKey: 'editor.graphic.dialog.chooseFile',
+    where: 'page',
+  },
+  'option.picture': {
+    xsdPath: 'qti-simple-associable-choice/img',
+    labelKey: 'editor.interaction.picture.add',
+    where: 'page',
+  },
+  'option.picture.delete': {
+    xsdPath: 'qti-simple-associable-choice/img',
+    labelKey: 'editor.interaction.picture.delete',
+    where: 'page',
+  },
   'page.role': { xsdPath: 'p/@role', labelKey: 'page.props.role', where: 'accessibility' },
   'page.ariaLabel': {
     xsdPath: 'p/@aria-label',

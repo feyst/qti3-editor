@@ -90,7 +90,7 @@ export function PackagePanel() {
         posInSet: at,
         content: (
           <>
-            <span>{highlight(item.title, f)}</span>
+            <span>{highlight(item.title || t('doc.untitledItem'), f)}</span>
             {item.draft ? <span className="qe-treeitem-tag">{t('package.draft')}</span> : null}
           </>
         ),

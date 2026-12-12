@@ -356,7 +356,7 @@ test.describe('from the UI to XML', () => {
     await expect(page.getByRole('tree', { name: 'Package' })).toBeVisible();
     await page
       .getByRole('treeitem')
-      .filter({ hasText: /qe item/i })
+      .filter({ hasText: /Untitled item/ })
       .first()
       .click();
     await expect(sheet(page).locator('h2')).toHaveText('Plants');

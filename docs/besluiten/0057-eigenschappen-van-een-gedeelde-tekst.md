@@ -110,5 +110,11 @@ Besluit (lead, 2026-12-12):
 - **Herstel bij opslaan.** Elke opslag via de opslag van het open pakket maakt het open pakket
   gelijk aan wat is opgeslagen. Voorheen bleef het oud, en dan overschreef het opslaan van item B
   de net opgeslagen wijziging van item A.
+- **Nieuw item bij een open pakket** (doorloop ontwerper-a, 2026-12-12). Een item dat gemaakt
+  wordt terwijl er een pakket open is, hoort bij dat pakket. Dat geldt voor *New in this package* en
+  ook voor *File › New*. Zijn bestand en resource gaan er meteen in (`cp.addItem`), en het item deelt
+  de opslag van het pakket. Ctrl+S schrijft het daar weg zonder dialoog. Een los item (bijvoorbeeld
+  uit herstel) neemt bij opslaan nooit de plaats in van een bestand van het open pakket: het krijgt
+  zijn eigen vrije pad. Opslaan laat dus geen items uit het pakket vallen.
 - Nog niet: een nieuwe toets in het open pakket opnemen, en de titel uit het document in de boom.
   Nu staat er nog de bestandsnaam ("Qe item").

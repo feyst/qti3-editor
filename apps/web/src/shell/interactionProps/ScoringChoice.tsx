@@ -9,6 +9,7 @@ import {
   type ScoringMode,
 } from '@qti3-editor/editor';
 import { useTranslation } from 'react-i18next';
+import { useShellState } from '../context';
 import { editorT } from '../editorTexts';
 import { Row } from '../propsParts';
 import { AutoScoring } from './AutoScoring';
@@ -27,6 +28,7 @@ export function ScoringChoice({ ctx }: { ctx: InteractionPropsContext }) {
   const external = mode === 'human' || mode === 'externalMachine';
   const reason = options.find((o) => o.mode === mode)?.reasonKey;
   const rid = xml.attributes['response-identifier'] ?? '';
+  const showQtiNames = useShellState((st) => st.showQtiNames);
   const rubric = hasScorerRubric(sel.editor.view, sel.pos);
   const disabledReasons = options.filter((o) => o.disabled && o.reasonKey);
   return (
@@ -84,8 +86,13 @@ export function ScoringChoice({ ctx }: { ctx: InteractionPropsContext }) {
             )}
           </Row>
           <p className="qe-hint">
-            {editorT('page.props.scoring.storedIn')}:{' '}
-            {scoreNameOf(() => sel.editor.currentItem(), rid)}.{' '}
+            {/* The variable is a QTI name: only with Show QTI names (woordenlijst rule 3). */}
+            {showQtiNames ? (
+              <>
+                {editorT('page.props.scoring.storedIn')}:{' '}
+                <code>{scoreNameOf(() => sel.editor.currentItem(), rid)}</code>.{' '}
+              </>
+            ) : null}
             {editorT('editor.ix.scoring.storedHelp')}
           </p>
         </>

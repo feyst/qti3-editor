@@ -32,6 +32,7 @@ import { headingShift } from '../page/schema';
 import { markType, nodeType } from '../page/schemaAccess';
 import { freeResponseIdentifier } from './choice';
 import { createObject } from './interactions/embeddedObject';
+import { answerTarget, putPictureInAnswer } from './interactions/answerPictureCommand';
 import { commandOf, kindById } from './interactions/registry';
 import { selectedWord, takenIdentifiers } from './interactions/textShared';
 import './interactions';
@@ -756,6 +757,11 @@ export function runCommand(
 ): CommandResult {
   const custom = commandOf(id);
   if (custom) return custom(view, env, args);
+  // Picture while the focus is in an answer or option: the picture goes into that row (ux-jury P1-1).
+  if (id === 'insert.image' && typeof args['pos'] !== 'number') {
+    const row = answerTarget(view);
+    if (row) return putPictureInAnswer(view, env, { ...args, ...row });
+  }
   if (id === 'insert.collapsible') return collapsibleCommand(view, env, args);
   if (id === 'insert.ruby') return rubyCommand(view, env, args);
   if (id.startsWith('insert.')) {

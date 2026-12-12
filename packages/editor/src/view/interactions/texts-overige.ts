@@ -1,6 +1,7 @@
 import { ENDATTEMPT_TEXTS } from './texts-endattempt';
 import { MEDIA_TEXTS } from './texts-media';
 import { PCI_TEXTS } from './texts-pci';
+import { PICTURE_TEXTS } from './texts-picture';
 import { SCORING_TEXTS } from './texts-scoring';
 import { SLIDER_TEXTS } from './texts-slider';
 
@@ -16,4 +17,5 @@ export const OVERIGE_TEXTS: Record<string, string> = {
   ...MEDIA_TEXTS,
   ...ENDATTEMPT_TEXTS,
   ...PCI_TEXTS,
+  ...PICTURE_TEXTS,
 };

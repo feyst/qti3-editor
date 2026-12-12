@@ -789,7 +789,7 @@ input[data-invalid='true'] {
 
 .qe-ix-pairs .qe-ix-row {
   display: grid;
-  grid-template-columns: 1.6rem minmax(0, 1fr);
+  grid-template-columns: 1.6rem minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--qe-space-2);
 }
@@ -1336,7 +1336,7 @@ span.qe-flagged.qe-flag-error {
 }
 .qe-sheet .qe-ix > .qe-ix-rows > .qe-ix-row {
   display: grid;
-  grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+  grid-template-columns: 1.6rem minmax(0, 1fr) auto auto;
   align-items: center;
   gap: var(--qe-space-2);
   padding: 0 var(--qe-space-2);
@@ -1891,6 +1891,7 @@ span.qe-flagged.qe-flag-error {
 }
 .qe-gg-remove,
 .qe-gg-add-text,
+.qe-gg-choose,
 .qe-gg-add-img {
   font: var(--qe-fs-m) var(--qe-font-ui);
   min-height: var(--qe-h-ctrl);
@@ -2135,4 +2136,31 @@ span.qe-flagged.qe-flag-error {
 }
 .qe-status-more[hidden] {
   display: none;
+}
+
+/* A picture in an answer or an option (ux-jury P1-1): what it is, Picture, Delete picture; one cell of the row. */
+.qe-ix-pics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qe-space-1);
+}
+.qe-ix-pic {
+  color: var(--qe-page-muted);
+  font: var(--qe-fs-s) var(--qe-font-ui);
+  overflow-wrap: anywhere;
+}
+.qe-ix .qe-ix-pic-pick,
+.qe-ix .qe-ix-pic-delete {
+  font: var(--qe-fs-m) var(--qe-font-ui);
+  min-height: 24px;
+  min-width: 24px;
+  padding: 0 var(--qe-space-2);
+  background: var(--qe-page-bg);
+  color: var(--qe-page-text);
+  border: 1px solid var(--qe-page-control);
+  border-radius: var(--qe-radius);
+}
+.qe-ix .qe-ix-pic-pick:disabled {
+  color: var(--qe-page-muted);
 }

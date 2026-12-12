@@ -1,0 +1,101 @@
+import { closeHistory } from '@tiptap/pm/history';
+import { Plugin } from '@tiptap/pm/state';
+import type { EditorView } from '@tiptap/pm/view';
+import type { XmlElement } from '@qti3-editor/qti-model';
+import type { CommandEnv } from '../commands';
+import type { CommandResult } from '../types';
+import { isRowEditable, findRow, setAnswerPicture } from './answerPicture';
+import { addPiece } from './graphic/graphicGapMatch';
+import { registerCommand, registerPlugin } from './registry';
+
+/**
+ * A picture in an answer or an option (ux-jury P1-1). `answer.setPicture` { pos, id, src, alt,
+ * decorative } puts the picture in the answer `id` of the interaction at `pos` (one undo step).
+ * The Picture command (Insert, toolbar) does the same while the focus is in a row of an answer or
+ * option: `answerTarget` remembers that row until the focus moves anywhere else in the page.
+ */
+
+interface Target {
+  frame: HTMLElement;
+  id: string;
+}
+const targets = new WeakMap<EditorView, Target | null>();
+
+/** Where the interaction with this frame stands now. */
+function positionOf(view: EditorView, frame: HTMLElement): number | null {
+  let at: number | null = null;
+  view.state.doc.descendants((_n, pos) => {
+    if (at === null && view.nodeDOM(pos) === frame) at = pos;
+    return at === null;
+  });
+  return at;
+}
+
+/** The answer the focus was in last, as an interaction position and an answer identifier. */
+export function answerTarget(view: EditorView): { pos: number; id: string } | null {
+  const target = targets.get(view);
+  if (!target) return null;
+  const pos = positionOf(view, target.frame);
+  return pos === null ? null : { pos, id: target.id };
+}
+
+export function putPictureInAnswer(
+  view: EditorView,
+  env: CommandEnv,
+  args: Record<string, unknown>,
+): CommandResult {
+  const pos = args['pos'];
+  const id = args['id'];
+  const src = typeof args['src'] === 'string' ? args['src'].trim() : '';
+  const decorative = args['decorative'] === true;
+  const alt = typeof args['alt'] === 'string' ? args['alt'].trim() : '';
+  const refuse = (reasonKey: string): CommandResult => {
+    env.callbacks.status(env.t(reasonKey));
+    return { ok: false, reasonKey };
+  };
+  if (typeof pos !== 'number' || typeof id !== 'string')
+    return refuse('editor.interaction.picture.gone');
+  const node = view.state.doc.nodeAt(pos);
+  const xml = node?.attrs['xml'] as XmlElement | undefined;
+  if (!node || !xml) return refuse('editor.interaction.picture.gone');
+  // `id` '' on a picture gap question: a new picture to drag (a qti-gap-img, which holds one img).
+  const toDrag = id === '' && xml.name === 'qti-graphic-gap-match-interaction';
+  const row = id === '' ? undefined : findRow(xml, id);
+  if (!toDrag && !row) return refuse('editor.interaction.picture.gone');
+  if (row && !isRowEditable(row)) return refuse('editor.interaction.picture.complex');
+  if (src === '') return refuse('editor.interaction.picture.needsFile');
+  if (!decorative && alt === '') return refuse('editor.interaction.picture.needsDescription');
+  const picture = { src, alt: decorative ? '' : alt };
+  const next = toDrag
+    ? addPiece(xml, { form: 'img', ...picture }).xml
+    : setAnswerPicture(xml, id, picture);
+  view.dispatch(
+    closeHistory(view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, xml: next })),
+  );
+  env.callbacks.announce(env.t('editor.interaction.picture.set', { alt: decorative ? '' : alt }));
+  return { ok: true };
+}
+
+registerCommand('answer.setPicture', (view, env, args) => putPictureInAnswer(view, env, args));
+
+registerPlugin(
+  () =>
+    new Plugin({
+      view(view) {
+        const onFocus = (e: FocusEvent) => {
+          const el = e.target instanceof HTMLElement ? e.target : null;
+          const row = el?.closest<HTMLElement>('.qe-ix-row[data-id]');
+          const frame = row?.closest<HTMLElement>('[data-qe-object="interaction"]');
+          const usable = row?.querySelector('[data-ix="picture"]:not([disabled])');
+          const id = row?.dataset['id'];
+          targets.set(view, frame && usable && id !== undefined ? { frame, id } : null);
+        };
+        view.dom.addEventListener('focusin', onFocus);
+        return {
+          destroy: () => {
+            view.dom.removeEventListener('focusin', onFocus);
+          },
+        };
+      },
+    }),
+);

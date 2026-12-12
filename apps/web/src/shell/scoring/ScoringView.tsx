@@ -7,6 +7,7 @@ import { VariablesTab } from './VariablesTab';
 import { s, useScoring } from './useScoring';
 import type { ScoringTab } from './state';
 import type { Doc } from '../store';
+import { useShellState } from '../context';
 import { editorT } from '../editorTexts';
 import { focusSoon } from '../focus';
 import { hasDraws } from '../template/drawsStore';
@@ -20,6 +21,20 @@ const LANGS = [
 const BASE_TABS: ScoringTab[] = ['points', 'variables', 'rules'];
 
 const templateName = (uri: string): string => /([^/]+?)(?:\.xml)?$/.exec(uri.trim())?.[1] ?? uri;
+
+/**
+ * The standard template in teacher words (woordenlijst rule 3, W17 follow-up): what it does, not
+ * its name. With Show QTI names the bar names the 1EdTech template itself.
+ */
+export function templateBar(uri: string, showQtiNames: boolean): string {
+  const name = templateName(uri);
+  if (showQtiNames) return s('bar.template', { name });
+  if (name === 'match_correct' || name === 'CC2_match' || name === 'CC2_match_basic')
+    return s('bar.templateRight');
+  if (name === 'map_response' || name === 'CC2_map_response') return s('bar.templateMap');
+  if (name === 'map_response_point') return s('bar.templateMapPoint');
+  return s('bar.templateOther');
+}
 
 /**
  * The scoring of an item as a view next to Item and QTI (ADR 0034, scoring.md section 1): tabs Points,
@@ -46,6 +61,7 @@ export function ScoringView({ doc }: { doc: Doc }) {
     [now, ui.students, sc.item, sc.rules, sc.editable],
   );
 
+  const showQtiNames = useShellState((st) => st.showQtiNames);
   const form = model.form;
   const standardForm = form === 'template' || form === 'standard';
   // After "Edit rules myself" the rules may still be the standard ones: the bar then says whose they are.
@@ -57,7 +73,7 @@ export function ScoringView({ doc }: { doc: Doc }) {
   const bar = taken
     ? s('bar.customSame')
     : form === 'template' && model.template
-      ? s('bar.template', { name: templateName(model.template) })
+      ? templateBar(model.template, showQtiNames)
       : form === 'standard'
         ? s('bar.standard')
         : form === 'none'

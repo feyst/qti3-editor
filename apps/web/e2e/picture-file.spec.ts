@@ -165,7 +165,11 @@ test.describe('a picture chosen as a file (user test #6)', () => {
     await page.getByRole('button', { name: /^Open/ }).click();
     const media = page.getByRole('treeitem').filter({ hasText: /^Media/ });
     await expect(media.locator('.qe-treeitem-count')).toHaveText('1');
-    await page.getByRole('treeitem').filter({ hasText: /^Q1/ }).first().focus();
+    await page
+      .getByRole('treeitem')
+      .filter({ hasText: /^Plant/ })
+      .first()
+      .focus();
     await press(page, 'Enter');
     // The picture of the package shows from its bytes.
     await expect(page.locator('#qe-doc-panel [data-qe-object="image"] img')).toHaveAttribute(

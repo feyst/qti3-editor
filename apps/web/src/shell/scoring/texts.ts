@@ -7,6 +7,11 @@ export const SCORING_VIEW_TEXTS = {
   'scoringView.tab.standard': 'standard',
   'scoringView.tab.custom': 'custom',
   'scoringView.bar.template': 'Standard scoring: the 1EdTech template {{name}} decides the score.',
+  'scoringView.bar.templateRight': 'Standard scoring: right or wrong.',
+  'scoringView.bar.templateMap': 'Standard scoring: each answer gives its own points.',
+  'scoringView.bar.templateMapPoint':
+    'Standard scoring: each place on the picture gives its own points.',
+  'scoringView.bar.templateOther': 'Standard scoring: a standard rule decides the score.',
   'scoringView.bar.standard':
     'Standard scoring: rules the editor writes out from the points of each question.',
   'scoringView.bar.none': 'Nothing is scored yet. Give a question a correct answer to start.',
@@ -91,7 +96,7 @@ export const SCORING_VIEW_TEXTS = {
   'scoringView.points.totalSet': '{{q}}: {{what}} is now {{n}}.',
   'scoringView.points.totalOff': '{{q}}: {{what}} is now empty.',
   'scoringView.points.helpEdit':
-    'Change how a question is scored here or in Properties of the question: both change the same setting. Points per answer are set on the question itself.',
+    'Change how a question is scored here or in Properties of the question: both change the same setting. Points per answer are set here, under the question.',
   'scoringView.points.helpCustom':
     'Your own rules decide the score, so the points of automatically scored questions are in the rules. Who scores a question can still be changed here.',
   'scoringView.points.toPage': 'Go to the page',

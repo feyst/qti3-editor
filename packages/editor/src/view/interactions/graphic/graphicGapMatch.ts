@@ -543,7 +543,13 @@ function buildSection(host: HTMLElement, api: PanelApi): HTMLElement {
   const addText = h('button', 'qe-gg-add-text', { type: 'button', 'data-gg': 'add-text' });
   const newSrc = h('input', 'qe-gg-new-src', { type: 'text', 'data-gg': 'new-src' });
   const addImg = h('button', 'qe-gg-add-img', { type: 'button', 'data-gg': 'add-img' });
-  adders.append(addText, newSrc, addImg);
+  // "Choose file…" like Insert > Picture: the same dialog, with the file and its description (ux-jury P1-1).
+  const choose = h('button', 'qe-gg-choose', {
+    type: 'button',
+    'data-gg': 'choose',
+    'data-control-id': 'graphic.gap.chooseFile',
+  });
+  adders.append(addText, choose, newSrc, addImg);
   const gridHost = h('div', 'qe-gg-gridhost');
   root.append(head, list, adders, gridHost);
   host.replaceChildren(root);
@@ -583,6 +589,9 @@ function buildSection(host: HTMLElement, api: PanelApi): HTMLElement {
     }
     newSrc.value = '';
     addPieceNow(a, { form: 'img', src }, 'editor.graphic.gap.pieceAddedPicture');
+  });
+  choose.addEventListener('click', () => {
+    live()?.ctx.pickPicture?.('');
   });
   newSrc.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
@@ -786,12 +795,14 @@ function renderSection(host: HTMLElement, api: PanelApi): void {
   const addText = root.querySelector<HTMLElement>('[data-gg="add-text"]');
   const newSrc = root.querySelector<HTMLInputElement>('[data-gg="new-src"]');
   const addImg = root.querySelector<HTMLElement>('[data-gg="add-img"]');
+  const choose = root.querySelector<HTMLElement>('[data-gg="choose"]');
   const gridHost = root.querySelector<HTMLElement>('.qe-gg-gridhost');
-  if (!head || !list || !addText || !newSrc || !addImg || !gridHost) return;
+  if (!head || !list || !addText || !newSrc || !addImg || !choose || !gridHost) return;
 
   setText(head, t('editor.graphic.gap.piecesHead'));
   setText(addText, t('editor.graphic.gap.addLabel'));
   setText(addImg, t('editor.graphic.gap.addPicture'));
+  setText(choose, t('editor.graphic.dialog.chooseFile'));
   setAttr(newSrc, 'aria-label', t('editor.graphic.gap.newSource'));
   setAttr(newSrc, 'placeholder', t('editor.graphic.gap.newSource'));
 

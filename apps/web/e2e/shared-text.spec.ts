@@ -182,7 +182,7 @@ test.describe('Package sheet', () => {
 
   test('does not change a question that is open in a tab', async ({ page }) => {
     await openPackage(page);
-    await page.getByRole('treeitem', { name: 'Q3' }).focus();
+    await page.getByRole('treeitem', { name: 'Question 3' }).focus();
     await press(page, 'Enter');
     await press(page, 'Control+Shift+K');
     await cell(page, 'items/q3.xml', 'material:calculator').click();
@@ -279,7 +279,7 @@ test.describe('Package sheet', () => {
   }) => {
     test.setTimeout(240_000);
     await openPackage(page);
-    await page.getByRole('treeitem', { name: 'Q1' }).focus();
+    await page.getByRole('treeitem', { name: 'Question 1' }).focus();
     await press(page, 'Enter');
     const head = page.locator('[data-shared-head="bees"]');
     await expect(head).toHaveAccessibleName(
@@ -320,7 +320,7 @@ test.describe('Package sheet', () => {
     expectXsdValid(bees, 'bees.xml');
 
     // q2 shows the new text; the same text does not ask again in this session.
-    await page.getByRole('treeitem', { name: 'Q2' }).focus();
+    await page.getByRole('treeitem', { name: 'Question 2' }).focus();
     await press(page, 'Enter');
     const head2 = page.locator('[data-shared-head="bees"]');
     await expect(head2).toContainText('They make honey.');
@@ -329,7 +329,7 @@ test.describe('Package sheet', () => {
   test('the shared text above the question: only in this item, make a copy', async ({ page }) => {
     test.setTimeout(240_000);
     await openPackage(page);
-    await page.getByRole('treeitem', { name: 'Q2' }).focus();
+    await page.getByRole('treeitem', { name: 'Question 2' }).focus();
     await press(page, 'Enter');
     const head = page.locator('[data-shared-head="bees"]');
     await head.focus();
@@ -379,7 +379,7 @@ test.describe('Package sheet', () => {
       await expectNoAxeViolations(page, `materials dialog ${scheme}`);
       await press(page, 'Escape');
       // The shared text above a question, read and being edited (ADR 0050 step 3).
-      await page.getByRole('treeitem', { name: 'Q1' }).focus();
+      await page.getByRole('treeitem', { name: 'Question 1' }).focus();
       await press(page, 'Enter');
       const head = page.locator('[data-shared-head="bees"]');
       await expect(head).toBeVisible();

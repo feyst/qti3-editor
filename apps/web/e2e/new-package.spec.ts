@@ -36,6 +36,8 @@ test.describe('a new item becomes a package when it is saved', () => {
     // The panel shows where the package is kept, not "Not saved yet".
     await expect(page.locator('.qe-pkg-where')).toHaveText('/Documents/bees.zip');
     await expect(page.getByRole('treeitem', { name: /^Items\s*1$/ })).toBeVisible();
+    // By its title; without one, "Untitled item" (woordenlijst, rule 4).
+    await expect(page.getByRole('treeitem', { name: 'Untitled item' })).toBeVisible();
 
     await press(page, 'Control+Shift+K');
     await expect(page.locator('[data-sheet-grid]')).toBeVisible();
