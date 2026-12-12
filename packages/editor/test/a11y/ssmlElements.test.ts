@@ -184,7 +184,7 @@ describe(`SSML elements in the text (${SPEC})`, () => {
     );
   });
 
-  it('[external:ssml:emphasis] [external:ssml:voice] info§2.13.2: removing nested markup keeps the words of the emphasis and of the voice inside it', async () => {
+  it('[external:ssml:emphasis | external:ssml:voice] info§2.13.2: removing nested markup keeps the words of the emphasis and of the voice inside it', async () => {
     await unwrapKeepsWords(
       'emphasis',
       `<ssml:emphasis>km <ssml:voice name="x">per</ssml:voice> hour</ssml:emphasis>`,
