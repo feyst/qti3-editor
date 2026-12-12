@@ -151,6 +151,41 @@ describe(`SSML elements in the text (${SPEC})`, () => {
     expect(await valid(xml)).toEqual([]);
   });
 
+  it.each([
+    {
+      ids: 'external:ssml:emphasis',
+      name: 'emphasis',
+      inner: `<ssml:emphasis level="strong">km</ssml:emphasis>`,
+    },
+    {
+      ids: 'external:ssml:voice',
+      name: 'voice',
+      inner: `<ssml:voice name="x" gender="female">km</ssml:voice>`,
+    },
+    {
+      ids: 'external:ssml:emphasis | external:ssml:voice',
+      name: 'emphasis',
+      inner: `<ssml:emphasis>km <ssml:voice name="x">per</ssml:voice> hour</ssml:emphasis>`,
+    },
+  ])(
+    '[$ids] info§2.13.2: Remove the SSML markup unwraps $name with its attributes and any element inside it, keeps the words, is XSD-valid, and one undo brings it back',
+    async ({ name, inner }) => {
+      const h = harness(itemWith(inner));
+      selectAtom(h);
+      expect(ssmlElementAt(h.view.state)).toMatchObject({ name });
+      const entry = ssmlEntries(h.view, h.env, 0).find((x) => x.id === 'a11y.ssml.unwrap');
+      expect(entry?.disabled).toBeUndefined();
+      entry?.run();
+      const xml = xmlOf(h);
+      expect(xml).not.toContain('ssml:');
+      expect(xml).not.toMatch(/level=|gender=|name="x"/);
+      expect(xml).toContain(inner.includes('hour') ? 'Drive km per hour now' : 'Drive km now');
+      expect(await valid(xml)).toEqual([]);
+      h.undo();
+      expect(xmlOf(h)).toContain(`<ssml:${name}`);
+    },
+  );
+
   it('[external:ssml:sub] info§2.13.2: SSML is the namespace the ASI schema imports (2001/10); an element in 2010/10 is not SSML', () => {
     expect(SSML_NAMESPACE).toBe('http://www.w3.org/2001/10/synthesis');
     const other = harness(
