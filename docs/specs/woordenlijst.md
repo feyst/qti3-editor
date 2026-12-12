@@ -88,7 +88,7 @@ De sleutels in de laatste kolom zijn de opvallendste. De volledige lijst per beg
 
 1. Item voor het bestand en Question voor de interactie, zoals voorgesteld.
 2. Twee termen: Answer en Option.
-3. "Insert section from file…" en "Include from file…" blijven voorlopig apart. Spec-analist beoordeelt of het gedrag gelijk genoeg is; daarna volgt een besluit.
+3. Eén gebaar "Insert from file…", met de soort als echte keuze in de dialoog (advies spec-analist). In item-inhoud biedt de dialoog alleen "Fragment (include)" (`xi:include`). In een toets is "Section (reference)" (`qti-assessment-section-ref`) de standaard, met het veld Identifier, want alleen die soort kan een sprongdoel zijn. "Fragment (include)" is daar de tweede keuze. De editor zet de twee nooit stilzwijgend in elkaar om; wat gelezen is, wordt teruggeschreven als dezelfde constructie.
 4. Delete voor wat verdwijnt en Remove … from … voor ontkoppelen, zoals voorgesteld.
 
 ## Bijlage · sleutels per begrip
