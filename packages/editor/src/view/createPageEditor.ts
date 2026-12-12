@@ -1,3 +1,4 @@
+import { describeUndo } from './undoText';
 import { isItemStep } from '../template/itemStep';
 import { createTemplateShowPlugin } from '../template/showPlugin';
 import type { ItemDocument } from '@qti3-editor/qti-model';
@@ -122,6 +123,18 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
       const next = before.apply(tr);
       view.updateState(next);
       if (tr.docChanged || tr.steps.some(isItemStep)) callbacks.onChange(next.doc, tr);
+      // Undo and redo say what they took back or brought back (WCAG 4.1.3).
+      const history = tr.getMeta('history$') as { redo?: boolean } | undefined;
+      if (history && tr.steps.length > 0)
+        callbacks.announce(
+          describeUndo(
+            t,
+            history.redo === true ? 'redo' : 'undo',
+            before.doc,
+            next.doc,
+            tr.steps.some(isItemStep),
+          ),
+        );
       if (tr.docChanged || !next.selection.eq(before.selection)) {
         callbacks.onSelection(selectionInfo(next));
         const sel = next.selection;

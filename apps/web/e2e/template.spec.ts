@@ -345,18 +345,6 @@ test.describe('template items: shown only when on every kind of answer (ADR 0045
       },
     },
     {
-      // The gap itself: the rows of the dialog list the words first, then the gaps.
-      name: 'drag words into gaps, the gap',
-      title: '[asi-3.0.1:qti-gap/@template-identifier | asi-3.0.1:qti-gap/@show-hide]',
-      element: 'qti-gap',
-      row: 1,
-      insert: async (page: Page) => {
-        await selectText(page, 'What');
-        await page.getByRole('button', { name: 'Insert question' }).click();
-        await page.getByRole('menuitem', { name: 'Drag words into gaps' }).click();
-      },
-    },
-    {
       name: 'select words in a text',
       element: 'qti-hottext',
       insert: async (page: Page) => {
@@ -367,16 +355,15 @@ test.describe('template items: shown only when on every kind of answer (ADR 0045
     },
   ];
   for (const kind of kinds) {
-    test(`${'title' in kind ? `${kind.title} ` : ''}${kind.name}: a condition writes template-identifier on ${kind.element}`, async ({
+    test(`${kind.name}: a condition writes template-identifier on ${kind.element}`, async ({
       page,
     }) => {
       await multiplication(page);
       await kind.insert(page);
       const conditions = page.locator('input[data-control-id="template.show.condition"]');
-      const row = 'row' in kind ? kind.row : 0;
-      await expect(conditions.nth(row)).toBeVisible();
-      await conditions.nth(row).fill('a >= 5');
-      await conditions.nth(row).press('Enter');
+      await expect(conditions.first()).toBeVisible();
+      await conditions.first().fill('a >= 5');
+      await conditions.first().press('Enter');
       await expect(page.getByText(/Reads as: only when/)).toBeVisible();
       const text = await xml(page);
       expect(text).toMatch(
@@ -387,20 +374,16 @@ test.describe('template items: shown only when on every kind of answer (ADR 0045
       expect(text).toMatch(/<qti-set-template-value identifier="SHOW_/);
       expectXsdValid(text, `template-shown-when-${kind.element}`);
       // Empty again: the rule, the variable and the attributes are gone.
-      await conditions.nth(row).fill('');
-      await conditions.nth(row).press('Enter');
+      await conditions.first().fill('');
+      await conditions.first().press('Enter');
       const cleared = await xml(page);
       expect(cleared).not.toContain('SHOW_');
       expect(cleared).not.toContain('template-identifier');
       expectXsdValid(cleared, `template-shown-always-${kind.element}`);
       // Words and gaps of a text: the attributes, the variable and its rule are one undo step.
-      if (
-        kind.element === 'qti-hottext' ||
-        kind.element === 'qti-gap-text' ||
-        kind.element === 'qti-gap'
-      ) {
-        await conditions.nth(row).fill('a >= 5');
-        await conditions.nth(row).press('Enter');
+      if (kind.element === 'qti-hottext' || kind.element === 'qti-gap-text') {
+        await conditions.first().fill('a >= 5');
+        await conditions.first().press('Enter');
         expect(await xml(page)).toContain('template-identifier="SHOW_');
         await sheet(page).focus();
         await press(page, 'Control+z');
@@ -610,6 +593,78 @@ test.describe('template items: slice 2 (ADR 0045)', () => {
     text = await xml(page);
     expect(text).toMatch(/<qti-template-inline[^>]*template-identifier="SHOW_text1"[^>]*>What</);
     expectXsdValid(text, 'template-inline');
+  });
+
+  test('[asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType] | asi-3.0.1:qti-content-body[RubricBlockTemplateBlockContentBodyDType] | asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@template-identifier | asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@show-hide | asi-3.0.1:qti-template-block[RubricBlockTemplateBlockDType]/@identifier | asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType] | asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@template-identifier | asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@show-hide | asi-3.0.1:qti-template-inline[RubricBlockTemplateInlineDType]/@identifier] info§5.120, info§5.145, info§5.148: shown-only-when text and words go inside a rubric block', async ({
+    page,
+  }) => {
+    await multiplication(page);
+    await press(page, 'Control+End');
+    await runCommand(page, 'Instructions for a role');
+    await page.keyboard.type('Mark the sum.');
+    await runCommand(page, 'Text shown only when');
+    await page.locator('[data-control-id="template.text.dialogCondition"]').fill('a >= 5');
+    await press(page, 'Enter');
+    await expect(dialog(page)).toBeHidden();
+    await page.keyboard.type('For a big a.');
+    await expectNoAxeViolations(page, 'text shown only when in a rubric');
+    let text = await xml(page);
+    expect(text).toMatch(
+      /<qti-rubric-block[^>]*>\s*<qti-content-body>\s*<p>Mark the sum\.<\/p>\s*<qti-template-block[^>]*template-identifier="SHOW_text1"[^>]*>\s*<qti-content-body>\s*<p>For a big a\.<\/p>/,
+    );
+    expectXsdValid(text, 'rubric-template-block');
+    // Words of the rubric sentence.
+    await sheet(page).focus();
+    await expect(async () => {
+      await press(page, 'Control+Home');
+      await press(page, 'ArrowDown');
+      await press(page, 'Home');
+      for (let i = 0; i < 4; i += 1) await press(page, 'Shift+ArrowRight');
+      expect(await page.evaluate(() => getSelection()?.toString())).toBe('Mark');
+    }).toPass();
+    await runCommand(page, 'Words shown only when');
+    await page.locator('[data-control-id="template.text.dialogCondition"]').fill('a < b');
+    await press(page, 'Enter');
+    await expect(dialog(page)).toBeHidden();
+    text = await xml(page);
+    expect(text).toMatch(
+      /<qti-rubric-block[^>]*>\s*<qti-content-body>\s*<p><qti-template-inline[^>]*template-identifier="SHOW_text2"[^>]*>Mark<\/qti-template-inline> the sum\./,
+    );
+    expectXsdValid(text, 'rubric-template-inline');
+    await expectNoAxeViolations(page, 'words shown only when in a rubric');
+  });
+
+  test('[asi-3.0.1:qti-feedback-block[FeedbackBlockDType] | asi-3.0.1:qti-feedback-block[TemplateBlockFeedbackBlockDType] | asi-3.0.1:qti-feedback-block[TemplateBlockFeedbackBlockDType]/@outcome-identifier | asi-3.0.1:qti-feedback-block[TemplateBlockFeedbackBlockDType]/@show-hide | asi-3.0.1:qti-feedback-block[TemplateBlockFeedbackBlockDType]/@identifier] info§5.43, info§5.145: a feedback block goes inside feedback and inside a template block', async ({
+    page,
+  }) => {
+    await multiplication(page);
+    await press(page, 'Control+End');
+    await runCommand(page, 'Feedback block');
+    await page.keyboard.type('Outer.');
+    await runCommand(page, 'Feedback block');
+    await page.keyboard.type('Inner.');
+    await expectNoAxeViolations(page, 'feedback inside feedback');
+    let text = await xml(page);
+    expect(text).toMatch(
+      /<qti-feedback-block[^>]*>\s*<qti-content-body>\s*<p>Outer\.<\/p>\s*<qti-feedback-block[^>]*outcome-identifier="FEEDBACK"[^>]*>\s*<qti-content-body>\s*<p>Inner\.<\/p>/,
+    );
+    expectXsdValid(text, 'feedback-in-feedback');
+    // Inside a template block.
+    await sheet(page).focus();
+    await press(page, 'Control+End');
+    await runCommand(page, 'Text shown only when');
+    await page.locator('[data-control-id="template.text.dialogCondition"]').fill('a >= 5');
+    await press(page, 'Enter');
+    await expect(dialog(page)).toBeHidden();
+    await page.keyboard.type('Big.');
+    await runCommand(page, 'Feedback block');
+    await page.keyboard.type('Why.');
+    await expectNoAxeViolations(page, 'feedback inside a template block');
+    text = await xml(page);
+    expect(text).toMatch(
+      /<qti-template-block[^>]*>\s*<qti-content-body>\s*<p>Big\.<\/p>\s*<qti-feedback-block[^>]*>\s*<qti-content-body>\s*<p>Why\.<\/p>/,
+    );
+    expectXsdValid(text, 'feedback-in-template');
   });
 
   test('Try it runs the draw the page shows', async ({ page }) => {

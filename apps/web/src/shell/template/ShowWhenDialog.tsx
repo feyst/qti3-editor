@@ -3,6 +3,7 @@ import {
   checkConditionText,
   freeElementIdentifier,
   showVariableFor,
+  templateBlockPosition,
   templateVariables,
   type DialogRequest,
 } from '@qti3-editor/editor';
@@ -84,8 +85,8 @@ export function ShowWhenDialog({ doc, request }: { doc: Doc; request: Request })
       const type = schema.nodes['template_block'];
       const paragraph = schema.nodes['paragraph'];
       const $from = page.resolve(from);
-      // After the block the cursor is in, at the depth where blocks of the question stand.
-      const at = $from.depth >= 1 ? $from.after(1) : from;
+      // After the block the cursor is in; inside a rubric block, inside that rubric (info§5.120).
+      const at = templateBlockPosition($from) ?? from;
       const $at = page.resolve(at);
       if (!type || !paragraph || !$at.parent.canReplaceWith($at.index(), $at.index(), type)) {
         setError(editorT('template.text.place'));

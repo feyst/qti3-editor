@@ -45,16 +45,44 @@ describe('exprFromXml / exprToXml (QTI 3.0 ASI section 5, expressions; ADR 0034)
     expect(exprToXml(empty).children).toEqual([]);
   });
 
-  it('keeps a custom operator as the original element (ASI: qti-custom-operator)', () => {
+  it('[asi-3.0.1:qti-custom-operator | asi-3.0.1:qti-custom-operator/@class | asi-3.0.1:qti-custom-operator/@definition | asi-3.0.1:qti-custom-operator/@{##other}*] reads a custom operator with its operands and extra settings, and writes it back (ASI: qti-custom-operator, info§5.37)', () => {
     const el = parseExpr(
       '<qti-custom-operator xmlns:ex="https://example.org/ext" class="org.example.Bonus" ex:mode="generous"><qti-variable identifier="S"/></qti-custom-operator>',
     );
     const x = exprFromXml(el);
     expect(x.q).toBe('custom-operator');
-    expect(x.raw).toEqual(el);
-    expect(x.k).toEqual([]);
+    expect(x.raw).toBeUndefined();
+    expect(x.a).toEqual({ class: 'org.example.Bonus' });
+    expect(x.k).toEqual([{ q: 'variable', a: { identifier: 'S' }, k: [] }]);
+    expect(x.ext).toEqual([
+      { prefix: 'ex', ns: 'https://example.org/ext', name: 'mode', value: 'generous' },
+    ]);
     expect(exprToXml(x)).toEqual(el);
-    expect(exprToXml(x)).not.toBe(x.raw);
+  });
+
+  it('gives a new extra setting a free prefix and declares it; a prefix declared higher up stays', () => {
+    const x: Expr = {
+      q: 'custom-operator',
+      a: { class: 'fuzzyMatch', definition: 'https://example.org/operators/fuzzy-match' },
+      k: [{ q: 'variable', a: { identifier: 'RESPONSE' }, k: [] }],
+      xmlns: { ext: 'https://example.org/other' },
+      ext: [
+        { prefix: '', ns: 'https://example.org/ns/fuzzy', name: 'threshold', value: '0.8' },
+        { prefix: 'up', ns: '', name: 'kept', value: 'yes' },
+      ],
+    };
+    const el = exprToXml(x);
+    expect(el.namespaces).toEqual({
+      ext: 'https://example.org/other',
+      ext2: 'https://example.org/ns/fuzzy',
+    });
+    expect(el.attributes).toMatchObject({ 'ext2:threshold': '0.8', 'up:kept': 'yes' });
+    expect(exprFromXml(el).ext?.[0]).toEqual({
+      prefix: 'ext2',
+      ns: 'https://example.org/ns/fuzzy',
+      name: 'threshold',
+      value: '0.8',
+    });
   });
 
   it('keeps an element it does not know as raw', () => {

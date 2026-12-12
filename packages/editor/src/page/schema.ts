@@ -353,7 +353,8 @@ export const nodeSpecs: Record<string, NodeSpec> = {
   },
   feedback_block: {
     group: 'block',
-    content: 'html_block*',
+    // Feedback may hold feedback (ASI 3.0.1 FeedbackContentBodyDType, FeedbackBlockDType).
+    content: '(html_block | feedback_block)*',
     isolating: true,
     defining: true,
     attrs: {
@@ -367,7 +368,8 @@ export const nodeSpecs: Record<string, NodeSpec> = {
   },
   template_block: {
     group: 'block',
-    content: 'html_block*',
+    // ... and so may a template block (TemplateBlockContentBodyDType, TemplateBlockFeedbackBlockDType).
+    content: '(html_block | feedback_block)*',
     isolating: true,
     defining: true,
     attrs: {
@@ -380,7 +382,8 @@ export const nodeSpecs: Record<string, NodeSpec> = {
     toDOM: (n) => ['div', { ...displayAttrs(n.attrs), class: 'qe-template' }, 0],
   },
   rubric_block: {
-    content: 'html_block*',
+    // A rubric block may hold template blocks (info§5.120); not feedback and not another rubric.
+    content: '(html_block | template_block)*',
     isolating: true,
     defining: true,
     attrs: {

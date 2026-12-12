@@ -210,10 +210,17 @@ export function AccessibilityCheck({
   };
 
   const others = problems.filter((p) => !A11Y_RULES.has(p.ruleId));
+  // One list, one count: the head counts what the list below shows, the findings and the other problems.
   const counts = {
-    errors: findings.filter((f) => f.severity === 'error').length,
-    warnings: findings.filter((f) => f.severity === 'warning').length,
-    tips: findings.filter((f) => f.severity === 'tip').length,
+    errors:
+      findings.filter((f) => f.severity === 'error').length +
+      others.filter((p) => p.severity === 'error').length,
+    warnings:
+      findings.filter((f) => f.severity === 'warning').length +
+      others.filter((p) => p.severity === 'warning').length,
+    tips:
+      findings.filter((f) => f.severity === 'tip').length +
+      others.filter((p) => p.severity === 'note').length,
   };
   const headId = `qe-a11y-check-${doc.id}`;
 
@@ -231,7 +238,7 @@ export function AccessibilityCheck({
             {editorT('page.a11y.check.tips', { n: counts.tips })}
           </span>
         </h3>
-        {findings.length === 0 ? (
+        {findings.length === 0 && others.length === 0 ? (
           <p className="qe-empty">{editorT('page.a11y.check.none')}</p>
         ) : null}
         {/* One list for the findings and the other problems, so the panel has a single `.qe-problems`. */}

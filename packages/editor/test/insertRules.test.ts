@@ -177,15 +177,14 @@ describe('feedback, template and rubric content', () => {
       nodeType('feedback_inline').create(null, schema.text('inl')),
     ),
   );
-  it('feedback and template: nothing but formula and picture (SHOW-02)', () => {
+  it('feedback and template: feedback, formula and picture; no questions (SHOW-02)', () => {
     for (const d of [feedback, template]) {
-      for (const kind of [
-        'blockInteraction',
-        'inlineInteraction',
-        'feedbackBlock',
-      ] as InsertKind[]) {
+      for (const kind of ['blockInteraction', 'inlineInteraction'] as InsertKind[]) {
         expect(check(kind, d), kind).toMatchObject({ ok: false, ruleId: 'SHOW-02' });
       }
+      // Feedback may stand in feedback and in template content (ASI 3.0.1 FeedbackContentBodyDType,
+      // TemplateBlockContentBodyDType); SHOW-02 is about interactions.
+      expect(check('feedbackBlock', d), 'feedbackBlock').toEqual(ok);
       expect(check('rubricBlock', d)).toMatchObject({ ok: false, ruleId: 'RUBRIC-01' });
       expect(check('formula', d)).toEqual(ok);
       expect(check('image', d)).toEqual(ok);
@@ -194,6 +193,8 @@ describe('feedback, template and rubric content', () => {
       ok: false,
       ruleId: 'SHOW-02',
     });
+    // Inside feedback words (inline) a block of feedback has no place.
+    expect(check('feedbackBlock', inlineFeedback)).toMatchObject({ ok: false, ruleId: 'SHOW-02' });
     expect(check('formula', inlineFeedback)).toEqual(ok);
   });
   it('rubric: RUBRIC-01 for everything except formula and picture', () => {

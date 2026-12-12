@@ -90,6 +90,10 @@ describe('control ids of the scoring view (every control that sets QTI has one i
       .filter((key) => key !== 'scoringview.rule.target' && key !== 'scoringview.rule.groupName')
       .filter((key) => key !== 'scoringview.rules.edit' && key !== 'scoringview.rules.back')
       .filter((key) => key !== 'scoringview.maxscore.set')
+      // In the Function arguments dialog of a custom operator (CustomOperator.test.tsx).
+      .filter((key) => !key.startsWith('scoringview.custom.'))
+      // The address field is only there for Another address… (TemplateLocation.test.tsx).
+      .filter((key) => key !== 'scoringview.points.templateLocationOther')
       // The margin is only there for a number answer, opened (PointsTab.test.tsx).
       .filter((key) => !/^scoringview\.points\.(margin|tolerance|lower|upper)$/.test(key))
       // A table's rows and a record's fields need such a variable (VariablesTab.test.tsx).

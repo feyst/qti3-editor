@@ -164,7 +164,9 @@ footer:focus-visible {
 
 .qe-center {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
+  /* The Problems panel takes what it needs but never more than a third of the height, so the
+     page and the Scoring view keep their room (WCAG 1.4.10, 2.4.11); the panel scrolls itself. */
+  grid-template-rows: minmax(0, 1fr) fit-content(min(16.9231rem, 34%));
   min-width: 0;
   min-height: 0;
 }
@@ -1087,7 +1089,7 @@ footer:focus-visible {
 .qe-problems-panel {
   background: var(--qe-panel);
   border-top: 1px solid var(--qe-rule-strong);
-  max-height: 16.9231rem;
+  min-height: 0;
   overflow: auto;
 }
 

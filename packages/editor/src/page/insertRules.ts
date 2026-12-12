@@ -30,7 +30,7 @@ export const INSERT_REASONS = {
   'editor.page.insert.reason.inQuestionPart':
     'Nothing can be inserted inside the text of a question or an answer except text, formulas and pictures.',
   'editor.page.insert.reason.inFeedback':
-    'Questions and feedback cannot go inside feedback or template content.',
+    'Questions cannot go inside feedback or template content.',
   'editor.page.insert.reason.inRubric':
     'Instructions for a role can only hold text, not questions or feedback.',
   'editor.page.insert.reason.rubricNested':
@@ -365,6 +365,13 @@ export function canInsert(
   }
   if (has('rubric_block')) {
     return refuse('RUBRIC-01', 'editor.page.insert.reason.inRubric');
+  }
+  // Feedback may stand in feedback and in template content (FeedbackContentBodyDType,
+  // TemplateBlockContentBodyDType); SHOW-02 is about questions. Not inside words of feedback.
+  if (kind === 'feedbackBlock' && !has('feedback_inline') && !has('template_inline')) {
+    if (FEEDBACK_LIKE.some(has)) {
+      return blockCheck(ELEMENT_OF[kind], 'SHOW-02', 'editor.page.insert.reason.inFeedback');
+    }
   }
   if (FEEDBACK_LIKE.some(has)) {
     return isRubric

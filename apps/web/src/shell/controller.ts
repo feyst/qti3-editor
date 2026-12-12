@@ -378,7 +378,14 @@ export function createController(deps: ControllerDeps) {
     }
     // ---- 4 scoring ---- the scoring view has its own history (rules and declarations)
     if (current?.view === 'scoring') {
-      page.stepItem(current.id, direction);
+      const head = editorT(
+        direction === 'undo' ? 'editor.page.undo.undone' : 'editor.page.undo.redone',
+      );
+      announce(
+        page.stepItem(current.id, direction)
+          ? editorT('page.undo.scoring', { head })
+          : editorT(direction === 'undo' ? 'page.undo.nothingToUndo' : 'page.undo.nothingToRedo'),
+      );
       useRevision.getState().bump();
       return;
     }
@@ -387,7 +394,11 @@ export function createController(deps: ControllerDeps) {
     editor.focus();
     const { view } = editor;
     const run = direction === 'undo' ? undo : redo;
-    run(view.state, view.dispatch);
+    // The editor says what it undid; when there is nothing, this says so.
+    if (!run(view.state, view.dispatch))
+      announce(
+        editorT(direction === 'undo' ? 'page.undo.nothingToUndo' : 'page.undo.nothingToRedo'),
+      );
   }
 
   /** Properties or Accessibility of what is selected on the page, with the focus in the panel. */

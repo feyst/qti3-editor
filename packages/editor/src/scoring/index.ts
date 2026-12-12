@@ -1,7 +1,7 @@
 // Scoring editor (ADR 0034). Each block below is exported by one part of the scoring module.
 
 // --- expression language (functions, formula, check, sentence, texts) ---
-export type { Expr, ExprDecl, ExprEnv, ExprProblem, ExprType } from './expr';
+export type { Expr, ExprDecl, ExprEnv, ExprProblem, ExprType, ExtraSetting } from './expr';
 export {
   ANY,
   BASETYPES,

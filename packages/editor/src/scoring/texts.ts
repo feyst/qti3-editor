@@ -158,7 +158,7 @@ const en: Record<string, string> = {
   'scoring.check.noArea': '{id} has no areas with points (area mapping)',
   'scoring.check.weightTest': 'weight-identifier only works in test scoring',
   'scoring.check.custom':
-    'Custom operator: the editor and preview cannot run this; it is kept as read',
+    'Custom operator: the editor and the preview cannot run this (PREV-03); it is kept as read',
   'scoring.check.condition': 'A condition must be true or false; this is {t}',
 };
 

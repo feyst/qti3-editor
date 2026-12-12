@@ -650,6 +650,21 @@ const withDefault = (el: XmlElement, value: string | null): XmlElement => {
   };
 };
 
+/**
+ * The template-location to keep when the template is written again (ADR 0049 point 4, info§4.6.2):
+ * the same template keeps it; the local copy `rptemplates/<old>.xml` follows a new template name;
+ * another address for another template is dropped.
+ */
+export function keptLocation(children: XmlNode[], name: string): string | undefined {
+  const old = children.find((c): c is XmlElement => isEl(c, 'qti-response-processing'));
+  const loc = old?.attributes['template-location'];
+  const was = old?.attributes['template'];
+  if (!loc || !was) return undefined;
+  if (rp.rpTemplateName(was) === name) return loc;
+  const local = /^(.*\/)?rptemplates\/[A-Za-z0-9_]+\.xml$/.exec(loc);
+  return local ? `${local[1] ?? ''}rptemplates/${name}.xml` : undefined;
+}
+
 function setRp(children: XmlNode[], next: XmlElement | null): void {
   const at = children.findIndex((c) => isEl(c, 'qti-response-processing'));
   if (next === null) {
@@ -1135,7 +1150,15 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
           ? 'map_response'
           : 'match_correct';
     if (before.form === 'standard') info.notices.push('editor.scoring.notice.standardToTemplate');
-    setRp(children, q('qti-response-processing', { template: `${rp.RPTEMPLATE_BASE}${name}.xml` }));
+    const uri = `${rp.RPTEMPLATE_BASE}${name}.xml`;
+    const location = keptLocation(children, name);
+    setRp(
+      children,
+      q(
+        'qti-response-processing',
+        location ? { template: uri, 'template-location': location } : { template: uri },
+      ),
+    );
     // The response processing sets SCORE: never `external-scored` on it; its default stays.
     ensureScore((d) => withAttr(d, 'external-scored', null));
     return finish();

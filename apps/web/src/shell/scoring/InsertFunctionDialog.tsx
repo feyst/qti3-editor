@@ -16,16 +16,20 @@ interface Entry {
 /**
  * Insert function (scoring.md 7.1, Shift+F3): search over the plain name, the formula name and the
  * QTI name; "From this item" first with ready-made values; the groups A-G after it. Choosing a
- * function puts `NAME()` in the formula. Function arguments (7.2) is not built yet.
+ * function puts `NAME()` in the formula; Custom operator opens its Function arguments (ADR 0049
+ * point 2). Function arguments of the other functions (7.2) is not built yet.
  */
 export function InsertFunctionDialog({
   sc,
   onInsert,
+  onCustom,
   onClose,
 }: {
   sc: Scoring;
   rowUid: string | null;
   onInsert: (snippet: string) => void;
+  /** Custom operator: its Function arguments open next (ADR 0049 point 2). */
+  onCustom?: (() => void) | undefined;
   onClose: () => void;
 }) {
   const { env } = useShell();
@@ -110,7 +114,8 @@ export function InsertFunctionDialog({
       disabled: !chosen,
       keepOpen: true,
       onPress: () => {
-        if (chosen) onInsert(chosen.snippet);
+        if (chosen?.id === 'fn-CUSTOM' && onCustom) onCustom();
+        else if (chosen) onInsert(chosen.snippet);
       },
     },
     { id: 'cancel', label: s('picker.cancel'), role: 'cancel' },
@@ -172,7 +177,8 @@ export function InsertFunctionDialog({
                   setActive(i);
                 }}
                 onDoubleClick={() => {
-                  onInsert(e.snippet);
+                  if (e.id === 'fn-CUSTOM' && onCustom) onCustom();
+                  else onInsert(e.snippet);
                 }}
               >
                 {e.label}

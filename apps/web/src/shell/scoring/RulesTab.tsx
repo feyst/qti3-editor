@@ -14,12 +14,14 @@ import {
   visibleRows,
   wrapInIf,
   renameGroup,
+  type Expr,
   type RuleInsertKind,
   type RuleRow,
   type ScoringRun,
   type SummaryNode,
 } from '@qti3-editor/editor';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
+import { CustomOperatorDialog } from './CustomOperatorDialog';
 import { InsertFunctionDialog } from './InsertFunctionDialog';
 import { checkFormulaText, s, type Scoring } from './useScoring';
 import { fmtValue, traceText } from './values';
@@ -46,6 +48,27 @@ export function formulaOf(row: RuleRow): string {
   return '';
 }
 
+/** The custom operator that is a row's whole formula (ADR 0049 point 2), if it is one. */
+export function customOf(row: RuleRow | undefined): Expr | null {
+  const holder = row?.branch ?? row?.rule;
+  if (!holder || 'draft' in holder || !('x' in holder)) return null;
+  return holder.x?.q === 'custom-operator' ? holder.x : null;
+}
+
+/** "(+n extra settings)" after the formula of a row with a custom operator in it. */
+function extraOf(row: RuleRow): string | null {
+  const holder = row.branch ?? row.rule;
+  if ('draft' in holder || !('x' in holder) || !holder.x) return null;
+  let n = 0;
+  const walk = (x: Expr) => {
+    if (x.q === 'custom-operator') n += x.ext?.length ?? 0;
+    x.k.forEach(walk);
+  };
+  walk(holder.x);
+  if (n === 0) return null;
+  return n === 1 ? s('custom.extraOne') : s('custom.extraMany', { n });
+}
+
 export interface Columns {
   name: string;
   run: ScoringRun;
@@ -68,6 +91,7 @@ export function RulesTab({
   const gridRef = useRef<HTMLTableElement>(null);
   const formulaRef = useRef<HTMLInputElement>(null);
   const [picker, setPicker] = useState(false);
+  const [custom, setCustom] = useState(false);
   const pickerSnippet = useRef<((snippet: string) => void) | null>(null);
   const wantFormula = useRef(false);
   const stored = current ? formulaOf(current) : '';
@@ -410,6 +434,12 @@ export function RulesTab({
                   </td>
                   <td role="gridcell" className="qe-sc-formulacell">
                     <code>{formulaOf(row)}</code>
+                    {extraOf(row) ? (
+                      <span className="qe-sc-extra" data-scoring-extra>
+                        {' '}
+                        {extraOf(row)}
+                      </span>
+                    ) : null}
                   </td>
                   {cells.map((c, i) => (
                     <td role="gridcell" key={columns[i]?.name ?? i} className="qe-sc-tracecell">
@@ -439,8 +469,31 @@ export function RulesTab({
             pickerSnippet.current?.(snippet);
             setPicker(false);
           }}
+          onCustom={
+            current && editable
+              ? () => {
+                  setPicker(false);
+                  setCustom(true);
+                }
+              : undefined
+          }
           onClose={() => {
             setPicker(false);
+            window.requestAnimationFrame(() => formulaRef.current?.focus());
+          }}
+        />
+      ) : null}
+      {custom && current ? (
+        <CustomOperatorDialog
+          sc={sc}
+          initial={customOf(current)}
+          onDone={(x) => {
+            if (sc.setExpr(current.u, x)) sc.announce(s('custom.done', { n: current.rowNumber }));
+            setCustom(false);
+            window.requestAnimationFrame(() => formulaRef.current?.focus());
+          }}
+          onClose={() => {
+            setCustom(false);
             window.requestAnimationFrame(() => formulaRef.current?.focus());
           }}
         />

@@ -913,6 +913,46 @@ const BASE_CONTROLS = {
     labelKey: 'scoringView.rules.target',
     where: 'scoring',
   },
+  'scoringview.custom.class': {
+    xsdPath: 'qti-custom-operator/@class',
+    labelKey: 'scoringView.custom.class',
+    where: 'scoring',
+  },
+  'scoringview.custom.definition': {
+    xsdPath: 'qti-custom-operator/@definition',
+    labelKey: 'scoringView.custom.definition',
+    where: 'scoring',
+  },
+  'scoringview.custom.value': {
+    xsdPath: 'qti-custom-operator',
+    labelKey: 'scoringView.custom.values',
+    where: 'scoring',
+  },
+  'scoringview.custom.valueAdd': {
+    xsdPath: 'qti-custom-operator',
+    labelKey: 'scoringView.custom.valueAdd',
+    where: 'scoring',
+  },
+  'scoringview.custom.extNs': {
+    xsdPath: 'qti-custom-operator',
+    labelKey: 'scoringView.custom.extNs',
+    where: 'scoring',
+  },
+  'scoringview.custom.extName': {
+    xsdPath: 'qti-custom-operator',
+    labelKey: 'scoringView.custom.extName',
+    where: 'scoring',
+  },
+  'scoringview.custom.extValue': {
+    xsdPath: 'qti-custom-operator',
+    labelKey: 'scoringView.custom.extValue',
+    where: 'scoring',
+  },
+  'scoringview.custom.extAdd': {
+    xsdPath: 'qti-custom-operator',
+    labelKey: 'scoringView.custom.extAdd',
+    where: 'scoring',
+  },
   'scoringview.rule.formula': {
     xsdPath: 'qti-response-if',
     labelKey: 'scoringView.rules.formula',
@@ -969,6 +1009,17 @@ const BASE_CONTROLS = {
     where: 'scoring',
   },
   // ---- 4 scoring points ---- the Points sheet sets the same state as Properties (ADR 0034)
+  // ADR 0049 point 4: Points › More › Template file location (info§4.6.2)
+  'scoringview.points.templateLocation': {
+    xsdPath: 'qti-response-processing/@template-location',
+    labelKey: 'scoringView.points.location',
+    where: 'scoring',
+  },
+  'scoringview.points.templateLocationOther': {
+    xsdPath: 'qti-response-processing/@template-location',
+    labelKey: 'scoringView.points.location.address',
+    where: 'scoring',
+  },
   'scoringview.points.how': {
     xsdPath: 'qti-outcome-declaration/@external-scored',
     labelKey: 'scoringView.points.colHow',

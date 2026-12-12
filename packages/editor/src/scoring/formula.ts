@@ -458,6 +458,8 @@ export function stripSpans(n: Expr): Expr {
   const o: Expr = { q: n.q, a: { ...n.a }, k: n.k.map(stripSpans) };
   if (n.text !== undefined) o.text = n.text;
   if (n.raw) o.raw = n.raw;
+  if (n.ext) o.ext = n.ext.map((e) => ({ ...e }));
+  if (n.xmlns) o.xmlns = { ...n.xmlns };
   return o;
 }
 
@@ -467,7 +469,13 @@ export function stripSpans(n: Expr): Expr {
  * read from the file; literals at the same place with the same base-type and value get the old text.
  */
 export function keepLexical(n: Expr, old: Expr | null | undefined): Expr {
-  if (!old || n.q !== old.q || n.k.length !== old.k.length) return n;
+  if (!old || n.q !== old.q) return n;
+  // A custom operator typed again keeps its extra settings (ADR 0049 point 2).
+  if (n.q === 'custom-operator') {
+    if (old.ext && !n.ext) n.ext = old.ext.map((e) => ({ ...e }));
+    if (old.xmlns && !n.xmlns) n.xmlns = { ...old.xmlns };
+  }
+  if (n.k.length !== old.k.length) return n;
   if (
     n.q === 'base-value' &&
     n.a['base-type'] === old.a['base-type'] &&

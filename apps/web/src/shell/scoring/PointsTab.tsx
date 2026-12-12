@@ -22,6 +22,7 @@ import { editorT } from '../editorTexts';
 import { kindName } from '../plainNames';
 import { withRoot, type Question } from './model';
 import { CommitInput } from './CommitInput';
+import { TemplateLocation } from './TemplateLocation';
 import { s, useRevision, type Scoring } from './useScoring';
 
 /** The interaction element of a question in the item body. */
@@ -313,6 +314,7 @@ export function PointsTab({ sc }: { sc: Scoring }) {
         </table>
       )}
       <p className="qe-sc-help">{custom ? s('points.helpCustom') : s('points.helpEdit')}</p>
+      {model.template !== undefined ? <TemplateLocation sc={sc} template={model.template} /> : null}
       <button
         type="button"
         className="qe-btn"

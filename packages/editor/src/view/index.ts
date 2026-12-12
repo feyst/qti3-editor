@@ -13,6 +13,7 @@ export * from './scoreItem';
 export * from './selectionInfo';
 export * from './texts';
 export * from './types';
+export * from './undoText';
 export * from './interactions';
 export * from './mediaSrc';
 // ---- 3c pci ----

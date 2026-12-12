@@ -66,3 +66,4 @@ export {
 export type { ShownDraw } from './showPlugin';
 export { withFixedDraw } from './fixedDraw';
 export * from './rules';
+export { templateBlockPosition } from './place';

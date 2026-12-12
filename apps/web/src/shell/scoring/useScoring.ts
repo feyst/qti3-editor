@@ -103,6 +103,8 @@ export interface Scoring {
   backToStandard: () => void;
   /** Applies formula text to a row (a branch condition, or the expression of a Set / Look up). */
   setFormula: (u: string, text: string) => string | null;
+  /** Puts an expression in a row as its whole formula (Function arguments, ADR 0049 point 2). */
+  setExpr: (u: string, x: Expr) => boolean;
   /** Changes the target of a Set / Look up. */
   setTarget: (u: string, id: string) => void;
   edit: (change: (item: ItemDocument) => ItemDocument | null, key: string) => boolean;
@@ -218,6 +220,20 @@ export function useScoring(doc: Doc): Scoring {
     return message;
   };
 
+  const setExpr = (u: string, x: Expr): boolean => {
+    const next = cloneRules(rules);
+    const loc = findByUid(next, u);
+    if (!loc) return false;
+    const holder =
+      loc.branch ?? (loc.rule.t === 'set' || loc.rule.t === 'lookup' ? loc.rule : null);
+    if (!holder || ('t' in holder && holder.t === 'else')) return false;
+    holder.x = x;
+    delete holder.draft;
+    delete holder.draftNew;
+    commit(next, `scoring-expr-${u}`, { selected: [u] });
+    return true;
+  };
+
   const setTarget = (u: string, id: string) => {
     const next = cloneRules(rules);
     const loc = findByUid(next, u);
@@ -247,6 +263,7 @@ export function useScoring(doc: Doc): Scoring {
     equivalent,
     backToStandard,
     setFormula,
+    setExpr,
     setTarget,
     edit,
   };

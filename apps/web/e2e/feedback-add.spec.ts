@@ -46,6 +46,27 @@ test.describe('Add feedback (ADR 0042, Ctrl+Shift+F)', () => {
     expect(text).toContain('RESPONSE_WRONG</qti-base-value>');
   });
 
+  test('a data attribute goes to the feedback block, not to the paragraph in it', async ({
+    page,
+  }) => {
+    await itemWithKeyedChoice(page);
+    await press(page, 'Control+Shift+f');
+    const dialog = page.getByRole('dialog', { name: 'Add feedback' });
+    await dialog.getByLabel('When').selectOption({ label: 'Question 1 is wrong or not answered' });
+    await dialog.getByRole('button', { name: 'Add feedback' }).click();
+    await page.keyboard.type('Not quite');
+    const toggle = page.getByRole('button', { name: /^Attributes/ });
+    await expect(toggle).toBeVisible();
+    if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+    await page.locator('[data-control-id="page.attr.scope"]').selectOption({ label: 'Feedback' });
+    await page.locator('[data-control-id="page.attr.data-name"]').fill('data-topic');
+    await page.locator('[data-control-id="page.attr.data-value"]').last().fill('leaves');
+    await page.getByRole('button', { name: 'Add attribute' }).click();
+    const flat = (await xml(page)).replace(/\s*\n\s*/g, '');
+    expect(flat).toMatch(/<qti-feedback-block [^>]*data-topic="leaves"/);
+    expect(flat).not.toMatch(/<p [^>]*data-topic/);
+  });
+
   test('a question without a right answer offers only "not answered", with the reason', async ({
     page,
   }) => {

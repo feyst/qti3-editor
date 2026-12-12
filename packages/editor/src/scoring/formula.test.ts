@@ -202,3 +202,26 @@ describe('parser errors carry a range in the formula text (scoring.md section 6,
     expect(tokenize('a- b').map((t) => t.v)).toEqual(['a', '-', 'b', '']);
   });
 });
+
+describe('custom operator in the formula bar (ADR 0049 point 2; info§5.37)', () => {
+  it('[asi-3.0.1:qti-custom-operator | asi-3.0.1:qti-custom-operator/@{##other}*] CUSTOM(args, class:, definition:) reads and prints; typing it again keeps the extra settings', () => {
+    const src = 'CUSTOM(RESPONSE, "nl", class: fuzzyMatch, definition: "https://example.org/op")';
+    const x = parse(src);
+    expect(x).toMatchObject({
+      q: 'custom-operator',
+      a: { class: 'fuzzyMatch', definition: 'https://example.org/op' },
+    });
+    expect(x.k).toHaveLength(2);
+    expect(printFormula(x)).toBe(src);
+    const old = {
+      ...x,
+      ext: [{ prefix: 'ext', ns: 'https://example.org/ns', name: 'threshold', value: '0.8' }],
+      xmlns: { ext: 'https://example.org/ns' },
+    };
+    // One value less, the class changed: the extra settings stay.
+    const typed = keepLexical(parse('CUSTOM(RESPONSE, class: fuzzy2)'), old);
+    expect(typed.ext).toEqual(old.ext);
+    expect(typed.xmlns).toEqual(old.xmlns);
+    expect(stripSpans(typed).ext).toEqual(old.ext);
+  });
+});

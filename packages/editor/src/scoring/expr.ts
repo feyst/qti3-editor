@@ -15,8 +15,15 @@ export interface Expr {
   k: Expr[];
   /** Text of a `base-value`. */
   text?: string;
-  /** A custom operator (or anything the editor does not know) is kept as the original element and never reprinted. */
+  /** Anything the editor does not know (a foreign or unknown element) is kept as the original element and never reprinted. */
   raw?: XmlElement;
+  /**
+   * `custom-operator` only: attributes from other namespaces (info§5.37, `@{##other}*`), in the
+   * order read. Not in the formula text; typing the formula again keeps them (`keepLexical`).
+   */
+  ext?: ExtraSetting[];
+  /** `custom-operator` only: the namespace declarations written on the element itself. */
+  xmlns?: Record<string, string>;
   /** Source range [s, e) of this node in the formula text, set by the parser; used for squiggles and Function arguments. */
   s?: number;
   e?: number;
@@ -29,6 +36,16 @@ export interface Expr {
   fe?: number;
   /** Parser only: range of the identifier written first (CORRECT(X), POINTS(X), ...). */
   idSpan?: [number, number];
+}
+
+/** An attribute of a custom operator from another namespace (ADR 0049 point 2). */
+export interface ExtraSetting {
+  /** Namespace URI; '' when the prefix is declared higher up in the file and kept as it was. */
+  ns: string;
+  /** Prefix as read; '' for a new one (the writer picks `ext`, `ext2`, …). */
+  prefix: string;
+  name: string;
+  value: string;
 }
 
 /** Cardinality and base-type as the type checker sees them (`any`/`num` = not known yet / int or float). */
