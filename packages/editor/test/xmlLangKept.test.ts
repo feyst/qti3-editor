@@ -37,6 +37,7 @@ const BODY = `
 <p>Pick <qti-inline-choice-interaction response-identifier="R3"><qti-label${L}>label</qti-label><qti-inline-choice${L} identifier="I1">one</qti-inline-choice><qti-inline-choice identifier="I2">two</qti-inline-choice></qti-inline-choice-interaction></p>
 <qti-hottext-interaction response-identifier="R4" max-choices="1"><p>A <qti-hottext${L} identifier="H1">word</qti-hottext> and <qti-hottext identifier="H2">another</qti-hottext></p></qti-hottext-interaction>
 <qti-graphic-gap-match-interaction response-identifier="R5"><img src="a.png" alt="a" width="100" height="100"/><qti-gap-img${L} identifier="G1" match-max="1"><img src="g.png" alt="g" width="10" height="10"/></qti-gap-img><qti-associable-hotspot identifier="AH1" match-max="1" shape="rect" coords="0,0,10,10"/></qti-graphic-gap-match-interaction>
+<p>Value <qti-printed-variable${L} identifier="N"/> here</p>
 <qti-feedback-block${L} outcome-identifier="FEEDBACK" identifier="fb" show-hide="show"><qti-content-body><p>feedback</p></qti-content-body></qti-feedback-block>
 <p>Inline <qti-feedback-inline${L} outcome-identifier="FEEDBACK" identifier="fb" show-hide="show">fb</qti-feedback-inline></p>`;
 
@@ -45,7 +46,8 @@ const DECLS = `<qti-response-declaration identifier="R1" cardinality="single" ba
 <qti-response-declaration identifier="R3" cardinality="single" base-type="identifier"/>
 <qti-response-declaration identifier="R4" cardinality="single" base-type="identifier"/>
 <qti-response-declaration identifier="R5" cardinality="multiple" base-type="directedPair"/>
-<qti-outcome-declaration identifier="FEEDBACK" cardinality="single" base-type="identifier"/>`;
+<qti-outcome-declaration identifier="FEEDBACK" cardinality="single" base-type="identifier"/>
+<qti-template-declaration identifier="N" cardinality="single" base-type="float"/>`;
 const ITEM = `<?xml version="1.0" encoding="UTF-8"?>
 <qti-assessment-item xmlns="${NS}" identifier="i" title="t" adaptive="false" time-dependent="false" xml:lang="en">
 ${DECLS}
