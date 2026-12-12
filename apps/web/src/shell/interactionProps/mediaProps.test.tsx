@@ -6,7 +6,7 @@ import {
 } from '@qti3-editor/editor';
 import { createItem, serializeItem } from '@qti3-editor/qti-model';
 import { cleanup, fireEvent, render } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { CONTROLS } from '../controls';
 import { ShellContextProvider } from '../context';
 import { editorT } from '../editorTexts';
@@ -98,7 +98,20 @@ function setup(kind: Kind, options: { track?: boolean } = {}) {
   return { editor, change, click, control, xml: () => serializeItem(editor.currentItem()) };
 }
 
+async function xsdErrors(source: string): Promise<string[]> {
+  const path = new URL('../../../../../packages/editor/test/helpers.ts', import.meta.url).pathname;
+  const mod = (await import(/* @vite-ignore */ path)) as {
+    validateXsd: (
+      x: Record<string, string>,
+    ) => Promise<Record<string, { valid: boolean; errors: string[] }>>;
+  };
+  const r = (await mod.validateXsd({ x: source }))['x'];
+  return r?.valid === true ? [] : (r?.errors ?? ['no result']);
+}
+
 const ids = (prefix: string) => Object.keys(CONTROLS).filter((k) => k.startsWith(`${prefix}.`));
+
+vi.setConfig({ testTimeout: 120_000 }); // the first XSD validation compiles the schemas
 
 describe('Media Properties set the XML', () => {
   it('plays, start, loop, size, controls, clickable part and the four player attributes', () => {
@@ -181,8 +194,52 @@ describe('Media Properties set the XML', () => {
 
   it('renders every registered media control (with a text track)', () => {
     setup('media', { track: true });
-    for (const id of ids('media').filter((x) => x !== 'media.objectFile'))
+    // the object's own rows show for an object; the fix for the loop only when the loops differ
+    const object = new Set([
+      'media.objectFile',
+      'media.paramRemove',
+      'media.paramName',
+      'media.paramValue',
+      'media.paramValueType',
+      'media.paramType',
+      'media.paramAdd',
+      'media.loopFix',
+    ]);
+    for (const id of ids('media').filter((x) => !object.has(x)))
       expect(document.querySelector(`[data-control-id="${id}"]`), id).not.toBeNull();
+  });
+
+  it('a file that loops while the question does not gets a note and a fix in one click (ADR 0049 §5, ADR 0055, info§5.9.6)', async () => {
+    const t = setup('media');
+    expect(document.querySelector('[data-control-id="media.loopFix"]')).toBeNull();
+    t.click('page.own.video.loop');
+    expect(t.xml()).toMatch(/<video[^>]*loop="(true|loop)"/);
+    expect(document.body.textContent).toContain(editorT('page.props.media.loopMismatch'));
+    t.click('media.loopFix');
+    expect(t.xml()).toMatch(/<qti-media-interaction[^>]*loop="true"/);
+    expect(document.querySelector('[data-control-id="media.loopFix"]')).toBeNull();
+    expect(await xsdErrors(t.xml())).toEqual([]);
+  });
+
+  it('the settings (param) of an object: name, value, value is and type, add and remove (ADR 0049 §1, info§7.29)', async () => {
+    const t = setup('media');
+    t.change('media.shownAs', 'object');
+    t.change('media.objectFile', 'media/game.swf');
+    t.click('media.paramAdd');
+    t.change('media.paramName', 'speed');
+    t.change('media.paramValue', 'fast');
+    expect(t.xml()).toContain('<param name="speed" value="fast" valuetype="DATA"');
+    t.change('media.paramValueType', 'REF');
+    t.change('media.paramType', 'text/plain');
+    expect(t.xml()).toContain('valuetype="REF"');
+    expect(t.xml()).toContain('type="text/plain"');
+    t.click('media.paramAdd');
+    expect(document.querySelectorAll('[data-control-id="media.paramName"]')).toHaveLength(2);
+    expect(await xsdErrors(t.xml())).toEqual([]);
+    t.change('media.paramType', '');
+    expect(t.xml()).not.toContain('type="text/plain"');
+    t.click('media.paramRemove');
+    expect(document.querySelectorAll('[data-control-id="media.paramName"]')).toHaveLength(1);
   });
 });
 

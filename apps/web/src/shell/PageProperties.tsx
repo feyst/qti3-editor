@@ -8,12 +8,14 @@ import {
   classesFor,
   hasClass,
   headingShift,
+  isObjectElement,
   LIST_NUMBERING_CLASSES,
   searchClasses,
   toggleClass,
   type CuratedClass,
   type PageEditor,
 } from '@qti3-editor/editor';
+import type { XmlElement } from '@qti3-editor/qti-model';
 import { PropertySection } from '@qti3-editor/ui';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { useId, useState } from 'react';
@@ -32,6 +34,7 @@ import {
 } from './interactionProps';
 import { coveredByHost, keepsXml } from './attributes/covered';
 import { SharedAttributes } from './attributes/SharedAttributes';
+import { ObjectProperties } from './interactionProps/ObjectProperties';
 import { IncludeProperties } from './include/IncludeProperties'; // ---- 5 include (ADR 0019) ----
 import type { Doc } from './store';
 
@@ -447,6 +450,11 @@ function OwnFields({ sel }: { sel: Selected }) {
           />
         </>
       );
+    // ---- more: embedded object (ADR 0049 section 1) ----
+    case 'opaque_inline': {
+      const el = node.attrs['xml'] as XmlElement | undefined;
+      return isObjectElement(el) ? <ObjectProperties sel={sel} xml={el} /> : null;
+    }
     // ---- 6 template (ADR 0045) ----
     case 'printed_variable':
       return <FieldProperties sel={sel} />;

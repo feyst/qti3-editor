@@ -34,6 +34,7 @@ import { PointAccessibility } from './graphicPointA11y';
 import { GraphicGapMatchAccessibility, GraphicGapMatchProperties } from './graphicGapMatch'; // ---- 3b graphic-gap ----
 // ---- 3c endattempt ----
 import { CustomProperties } from './custom';
+import { InteractionClasses } from './InteractionClasses';
 import { EndAttemptProperties } from './endAttempt';
 
 /** What a kind's Properties get: the object and one way to change it. */
@@ -139,6 +140,7 @@ export function InteractionProperties({ sel }: { sel: Selected }) {
   return (
     <>
       <Panel ctx={ctx} />
+      <InteractionClasses sel={sel} name={xml.name} />
       {/* ---- 6 template ---- answers shown only when a condition holds (ADR 0045) */}
       {node.attrs['xml'] || hasTextAtoms(node.type.name) ? <AnswerVisibility ctx={ctx} /> : null}
       {OWN_SCORING.has(xml.name) ? null : (

@@ -117,6 +117,39 @@ test.describe('Media question', () => {
     await expectNoAxeViolations(page, 'media properties');
   });
 
+  test('Properties: Loop the file itself with its note and fix, and the settings (param) of an object; axe is clean', async ({
+    page,
+  }) => {
+    await start(page);
+    await insertMedia(page);
+    await page.locator('#qe-doc-panel [data-qe-object="interaction"] .qe-ix-prompt').focus();
+    await page.keyboard.press('Escape');
+    const props = page.getByRole('complementary').first();
+    const folded = props.locator('button[aria-expanded="false"]');
+    const unfold = async () => {
+      while ((await folded.count()) > 0) await folded.first().click();
+    };
+    const field = (name: string) => page.locator(`[data-control-id="${name}"]`);
+    await unfold();
+    await field('page.own.video.loop').check();
+    await expect(props).toContainText('The file loops, but the question does not start it again');
+    await expectNoAxeViolations(page, 'media loop note');
+    await field('media.loopFix').click();
+    await expect(field('media.loopFix')).toHaveCount(0);
+    // an object has settings instead of files
+    await field('media.shownAs').selectOption('object');
+    await unfold();
+    await field('media.paramAdd').click();
+    await field('media.paramName').fill('speed');
+    await field('media.paramValue').fill('fast');
+    await field('media.paramValueType').selectOption('REF');
+    await field('media.paramType').fill('text/plain');
+    await expectNoAxeViolations(page, 'media object settings');
+    const xml = await xmlView(page);
+    for (const part of ['name="speed"', 'value="fast"', 'valuetype="REF"', 'type="text/plain"'])
+      expect(xml).toMatch(new RegExp(`<param[^>]*${part}`));
+  });
+
   test('Try it counts plays and stops at the limit', async ({ page }) => {
     await start(page);
     await insertMedia(page);

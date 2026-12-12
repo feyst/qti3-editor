@@ -5847,13 +5847,14 @@
       ],
       "attributeCount": 57,
       "specRef": "info§5.36#Data_CustomInteraction",
-      "uiLocation": null,
+      "uiLocation": "Insert › More › Custom interaction (deprecated)… (insert.customInteraction; dialog: answer name, class, source); Properties › Source (custom.source)",
       "modelPath": "packages/qti-model/src/rp/preview-signals.ts#previewSignals; packages/editor/src/view/interactions/custom.ts#customKind",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "apps/web/e2e/insert-more.spec.ts::Insert > More > Custom interaction (deprecated): a source that is not well-formed names its line and inserts nothing"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0047",
@@ -7457,10 +7458,12 @@
       "default": null,
       "declaredIn": "BaseSequenceFullDType",
       "specRef": "info§5.18.6#DataCharacteristic_BaseSequenceFull.Attr_response-identifier",
-      "uiLocation": null,
+      "uiLocation": "Insert › More › Custom interaction (deprecated)… › Answer name (custom.answerName), with its response declaration",
       "modelPath": "packages/qti-model/src/rp/preview-signals.ts#previewSignals; packages/editor/src/view/interactions/custom.ts#customKind",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/moreProps.test.tsx::Custom interaction, deprecated (ADR 0047 section 1, ADR 0049 section 3) > [asi-3.0.1:qti-custom-interaction] Insert without a source asks for the dialog; with a source it writes the XML as typed, with its class"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0047",
@@ -38098,13 +38101,14 @@
       ],
       "attributeCount": 57,
       "specRef": "info§5.82#Data_Label",
-      "uiLocation": null,
+      "uiLocation": "Properties › Dropdown › Visible label (inlineChoice.label): written as the first child, shown before the list",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "apps/web/e2e/insert-more.spec.ts::Insert > More > Dropdown: the visible label stands before the list, and is not the text inside it"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023"

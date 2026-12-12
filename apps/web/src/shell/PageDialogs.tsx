@@ -13,6 +13,8 @@ import { ChangeTypeDialog } from './ChangeTypeDialog';
 import { GraphicImageDialog } from './GraphicImageDialog';
 import { SpeechDialog } from './a11y/SpeechDialog'; // ---- a11y speech ----
 import { CatalogDialog } from './a11y/CatalogDialog'; // ---- a11y catalog ----
+import { ObjectInsertDialog } from './ObjectInsertDialog';
+import { CustomInsertDialog } from './CustomInsertDialog';
 import { PciInsertDialog } from './PciInsertDialog';
 import { InteractionFileDialog } from './InteractionFileDialog';
 import { LongDescriptionDialog } from './a11y/LongDescriptionDialog';
@@ -47,6 +49,8 @@ export function PageDialogs({ doc }: { doc: Doc }) {
   // A flow plane (text of a test) shows its own printed-variable dialog.
   if (request.kind === 'flowPrinted') return null;
   // ---- 3c pci ----
+  if (request.kind === 'objectInsert') return <ObjectInsertDialog doc={doc} />; // ---- more ----
+  if (request.kind === 'customInsert') return <CustomInsertDialog doc={doc} />;
   if (request.kind === 'pciInsert') return <PciInsertDialog doc={doc} />;
   // ---- 3c media ----
   if (request.kind === 'interactionFile')

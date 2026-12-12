@@ -33,6 +33,8 @@ export const COMMAND_TEXTS = {
   'editor.page.cmd.printedInserted': 'Printed variable inserted.',
   'editor.page.cmd.formulaChanged': 'Formula changed.',
   'editor.page.cmd.imageInserted': 'Picture inserted.',
+  'editor.page.cmd.objectInserted':
+    'Embedded object inserted. Properties has its file, size and settings.',
   'editor.page.cmd.imageChanged': 'Picture changed.',
   'editor.page.cmd.imageNotDescribed': 'Picture inserted. It is not described yet.',
   'editor.page.cmd.feedbackInserted': 'Feedback inserted.',

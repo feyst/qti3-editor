@@ -651,6 +651,13 @@ input[data-invalid='true'] {
   text-decoration: underline dotted;
 }
 
+/* The embedded object (ADR 0049 section 1): a boxed line with the file it shows. */
+.qe-atom.qe-object {
+  padding: var(--qe-space-1) var(--qe-space-2);
+  border: 1px solid var(--qe-page-object-rule);
+  background: var(--qe-page-ok-weak);
+}
+
 .qe-image[data-needs-description='true'] {
   outline: 2px dashed var(--qe-error);
 }

@@ -38,6 +38,9 @@ export const GALLERY: Readonly<Record<string, GalleryEntry>> = {
   'insert.longAnswer': insert('extended-text'),
   'insert.slider': insert('slider'), // ---- 3c slider ----
   'insert.hintButton': insert('end-attempt'), // ---- 3c endattempt ----
+  // ---- 3c more (ADR 0049 section 1, ADR 0047 section 1) ----
+  'insert.object': { command: 'insert.object' },
+  'insert.customInteraction': insert('custom'),
   // ---- 3c media ----
   'insert.media': insert('media'),
   'insert.drawing': insert('drawing'),

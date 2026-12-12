@@ -150,6 +150,11 @@
         "block": "Feedback block",
         "modal": "Feedback after answering"
       },
+      "moreMenu": {
+        "title": "More",
+        "object": "Embedded object (old)…",
+        "custom": "Custom interaction (deprecated)…"
+      },
       "rubric": "Instructions for a role…",
       "templateMenu": {
         "title": "Template content",

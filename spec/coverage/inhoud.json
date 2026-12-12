@@ -82352,13 +82352,13 @@
       ],
       "attributeCount": 4,
       "specRef": "info§7.29#Derived_Param",
-      "uiLocation": null,
+      "uiLocation": "Properties › Settings for the object (media question shown as object, and Insert › More › Embedded object (old)…) › Add a setting / Remove setting (media.paramAdd, media.paramRemove)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0049",
@@ -82382,10 +82382,10 @@
       "default": null,
       "declaredIn": "ParamDType",
       "specRef": "info§7.29.1#DerivedCharacteristic_Param.Attr_name",
-      "uiLocation": null,
+      "uiLocation": "Properties › Settings for the object (media question shown as object, and Insert › More › Embedded object (old)…) › Name (media.paramName)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0049",
@@ -82409,10 +82409,10 @@
       "default": null,
       "declaredIn": "ParamDType",
       "specRef": "info§7.29.2#DerivedCharacteristic_Param.Attr_value",
-      "uiLocation": null,
+      "uiLocation": "Properties › Settings for the object (media question shown as object, and Insert › More › Embedded object (old)…) › Value (media.paramValue)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0049",
@@ -82440,10 +82440,10 @@
       "default": null,
       "declaredIn": "ParamDType",
       "specRef": "info§7.29.3#DerivedCharacteristic_Param.Attr_valuetype",
-      "uiLocation": null,
+      "uiLocation": "Properties › Settings for the object (media question shown as object, and Insert › More › Embedded object (old)…) › Value is: Data / Reference (media.paramValueType)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0049",
@@ -82471,10 +82471,10 @@
       "default": null,
       "declaredIn": "ParamDType",
       "specRef": "info§7.29.4#DerivedCharacteristic_Param.Attr_type",
-      "uiLocation": null,
+      "uiLocation": "Properties › Settings for the object (media question shown as object, and Insert › More › Embedded object (old)…) › Type of the value (media type) (media.paramType)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0049",
@@ -139511,10 +139511,10 @@
       "pattern": true,
       "doubt": "Patroonnotatie met koppelteken; de echte klassen hebben er geen (qti-layout-col6, §2.11).",
       "specRef": "vocab§1.1.3.2#classes-qti-layout-col",
-      "uiLocation": null,
+      "uiLocation": "Properties › Look › All style classes (search) (page.classes): shown as a pattern and not tickable; the classes it stands for (qti-layout-col1 …) are rows of their own",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019",
@@ -139797,10 +139797,10 @@
       "pattern": true,
       "doubt": "Patroonnotatie met koppelteken; de echte klassen hebben er geen (qti-layout-offset3, §2.11).",
       "specRef": "vocab§1.1.3.3#classes-qti-layout-offset",
-      "uiLocation": null,
+      "uiLocation": "Properties › Look › All style classes (search) (page.classes): shown as a pattern and not tickable; the classes it stands for (qti-layout-offset1 …) are rows of their own",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019",

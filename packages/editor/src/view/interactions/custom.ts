@@ -1,12 +1,20 @@
-import { serializeXml, type XmlElement } from '@qti3-editor/qti-model';
+import {
+  createElement,
+  parseXml,
+  QTI_ASI_NAMESPACE,
+  QtiParseError,
+  serializeXml,
+  type XmlElement,
+} from '@qti3-editor/qti-model';
 import { h, setText } from './dom';
 import type { Binding, InteractionKind, RenderContext } from './kind';
 import { CLOSE_POPOVER } from './popover';
 
 /**
- * The old custom interaction (`qti-custom-interaction`, overige.md 2.7): shown (a card and its
- * XML) and written back unchanged, with everything from other namespaces. Nothing here ever
- * changes the XML. It is not in the gallery and cannot be made; Problems carries a note.
+ * The old custom interaction (`qti-custom-interaction`, overige.md 2.7, ADR 0047 section 1): a card
+ * and a source field. The content is XML the author types; it has to be well-formed (any
+ * namespace is allowed) and goes in as written. It is made with *Insert > More > Custom interaction
+ * (deprecated)...*; it is not converted to a portable custom interaction.
  */
 
 export const CUSTOM_INTERACTION = 'qti-custom-interaction';
@@ -70,10 +78,21 @@ const declare = (): Binding => ({ baseType: 'string', cardinality: 'single' });
 export const customKind: InteractionKind = {
   element: CUSTOM_INTERACTION,
   id: 'custom',
-  inline: true,
-  create: () => {
-    throw new Error('A custom interaction cannot be made');
+  inline: false,
+  create: (responseIdentifier, args = {}) => {
+    const made = createCustom(
+      typeof args['responseIdentifier'] === 'string' && args['responseIdentifier'] !== ''
+        ? args['responseIdentifier']
+        : responseIdentifier,
+      {
+        source: typeof args['source'] === 'string' ? args['source'] : '',
+        className: typeof args['class'] === 'string' ? args['class'] : '',
+      },
+    );
+    if (!made.ok) throw new Error('The source of a custom interaction has to be well-formed');
+    return { xml: made.xml, key: [] };
   },
+  dialog: (args) => (args['source'] === undefined ? { kind: 'customInsert' } : null),
   declare,
   summary: (t) => t('editor.ix.custom.summary'),
   chip: (t) => ({ text: t('editor.ix.custom.chip'), label: t('editor.ix.custom.chipLabel') }),
@@ -81,3 +100,111 @@ export const customKind: InteractionKind = {
   render,
   firstControl: '[data-ix="xml"]',
 };
+
+// ---- the source field (ADR 0047 section 1) ------------------------------------------------------
+
+/** What stands inside the element, as the author edits it. */
+export function customSource(xml: XmlElement): string {
+  const whole = serializeXml(
+    { declaration: null, prologue: [], root: xml, epilogue: [] },
+    { declaration: false, pretty: false },
+  ).trimEnd();
+  if (/^<qti-custom-interaction(?:[^>"]|"[^"]*")*\/>$/.test(whole)) return '';
+  return whole
+    .replace(/^<qti-custom-interaction(?:[^>"]|"[^"]*")*>/, '')
+    .replace(/<\/qti-custom-interaction>$/, '');
+}
+
+export type CustomResult = { ok: true; xml: XmlElement } | { ok: false; line: number | null };
+
+/** `xml` with its content replaced by `source`; not well-formed: the line of the problem, no change. */
+export function setCustomSource(xml: XmlElement, source: string): CustomResult {
+  const declared = Object.entries(xml.namespaces)
+    .filter(([prefix]) => prefix !== '')
+    .map(([prefix, uri]) => ` xmlns:${prefix}="${uri.replaceAll('"', '&quot;')}"`)
+    .join('');
+  try {
+    const doc = parseXml(
+      `<qti-custom-interaction xmlns="${QTI_ASI_NAMESPACE}"${declared}>${source}</qti-custom-interaction>`,
+    );
+    return { ok: true, xml: { ...xml, children: doc.root.children } };
+  } catch (error) {
+    return { ok: false, line: error instanceof QtiParseError ? (error.line ?? null) : null };
+  }
+}
+
+/** A new custom interaction around `source` (may be empty) with an optional class. */
+export function createCustom(
+  responseIdentifier: string,
+  options: { source?: string; className?: string } = {},
+): CustomResult {
+  const base = createElement('qti-custom-interaction' as 'qti-prompt', {
+    'response-identifier': responseIdentifier,
+    ...(options.className?.trim() ? { class: options.className.trim() } : {}),
+  });
+  return setCustomSource(base, options.source ?? '');
+}
+
+// ---- attributes from other tools (ADR 0047 section 1 point 2) ----------------------------------
+
+export interface ForeignAttribute {
+  /** `prefix:name`, as written. */
+  readonly qname: string;
+  readonly prefix: string;
+  readonly name: string;
+  readonly ns: string;
+  readonly value: string;
+}
+
+const NCNAME = /^[A-Za-z_][A-Za-z0-9_.-]*$/;
+
+/** The attributes of the element that belong to another namespace (`##other`), with their namespace. */
+export function foreignAttributes(xml: XmlElement): ForeignAttribute[] {
+  const out: ForeignAttribute[] = [];
+  for (const [qname, value] of Object.entries(xml.attributes)) {
+    const colon = qname.indexOf(':');
+    if (colon < 0 || value === undefined) continue;
+    const prefix = qname.slice(0, colon);
+    if (prefix === 'xml' || prefix === 'xmlns') continue;
+    out.push({
+      qname,
+      prefix,
+      name: qname.slice(colon + 1),
+      ns: xml.namespaces[prefix] ?? '',
+      value,
+    });
+  }
+  return out;
+}
+
+/** Why `prefix`, `ns` and `name` cannot be an attribute from another tool, or `null`. */
+export function foreignAttributeProblem(
+  xml: XmlElement,
+  a: { prefix: string; ns: string; name: string },
+): 'prefix' | 'ns' | 'name' | 'taken' | 'prefixUsed' | null {
+  if (!NCNAME.test(a.prefix) || /^xml/i.test(a.prefix)) return 'prefix';
+  if (a.ns.trim() === '' || a.ns.trim() === QTI_ASI_NAMESPACE) return 'ns';
+  if (!NCNAME.test(a.name)) return 'name';
+  if (`${a.prefix}:${a.name}` in xml.attributes) return 'taken';
+  const declared = xml.namespaces[a.prefix];
+  if (declared !== undefined && declared !== a.ns.trim()) return 'prefixUsed';
+  return null;
+}
+
+/** Adds (or changes the value of) an attribute from another tool; the prefix is declared on the element. */
+export function setForeignAttribute(
+  xml: XmlElement,
+  a: { prefix: string; ns: string; name: string; value: string },
+): XmlElement {
+  return {
+    ...xml,
+    namespaces: { ...xml.namespaces, [a.prefix]: a.ns.trim() },
+    attributes: { ...xml.attributes, [`${a.prefix}:${a.name}`]: a.value },
+  };
+}
+
+export function removeForeignAttribute(xml: XmlElement, qname: string): XmlElement {
+  const attributes = { ...xml.attributes };
+  Reflect.deleteProperty(attributes, qname);
+  return { ...xml, attributes };
+}

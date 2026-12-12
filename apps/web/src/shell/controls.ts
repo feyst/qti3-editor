@@ -620,6 +620,176 @@ const BASE_CONTROLS = {
     labelKey: 'page.props.media.pauseDuration',
     where: 'properties',
   },
+  'custom.source': {
+    xsdPath: 'qti-custom-interaction/*',
+    labelKey: 'page.props.custom.source',
+    where: 'properties',
+  },
+  'custom.answerName': {
+    xsdPath: 'qti-custom-interaction/@response-identifier',
+    labelKey: 'page.props.custom.answerName',
+    where: 'properties',
+  },
+  'custom.class': {
+    xsdPath: 'qti-custom-interaction/@class',
+    labelKey: 'page.props.custom.class',
+    where: 'properties',
+  },
+  'inlineChoice.label': {
+    xsdPath: 'qti-inline-choice-interaction/qti-label',
+    labelKey: 'page.props.inline.visibleLabel',
+    where: 'properties',
+  },
+  'ixclass.labels': {
+    xsdPath: 'qti-choice-interaction/@class',
+    labelKey: 'page.props.ixclass.labels',
+    where: 'properties',
+  },
+  'ixclass.suffix': {
+    xsdPath: 'qti-choice-interaction/@class',
+    labelKey: 'page.props.ixclass.suffix',
+    where: 'properties',
+  },
+  'ixclass.orientation': {
+    xsdPath: 'qti-choice-interaction/@class',
+    labelKey: 'page.props.ixclass.orientation',
+    where: 'properties',
+  },
+  'ixclass.inputControl': {
+    xsdPath: 'qti-choice-interaction/@class',
+    labelKey: 'page.props.ixclass.inputControl',
+    where: 'properties',
+  },
+  'ixclass.stacking': {
+    xsdPath: 'qti-choice-interaction/@class',
+    labelKey: 'page.props.ixclass.stacking',
+    where: 'properties',
+  },
+  'ixclass.writing': {
+    xsdPath: 'qti-choice-interaction/@class',
+    labelKey: 'page.props.ixclass.writing',
+    where: 'properties',
+  },
+  'ixclass.placement': {
+    xsdPath: 'qti-gap-match-interaction/@class',
+    labelKey: 'page.props.ixclass.placement',
+    where: 'properties',
+  },
+  'ixclass.gapPlacement': {
+    xsdPath: 'qti-gap-match-interaction/@class',
+    labelKey: 'page.props.ixclass.gapPlacement',
+    where: 'properties',
+  },
+  'ixclass.headerHidden': {
+    xsdPath: 'qti-match-interaction/@class',
+    labelKey: 'page.props.ixclass.headerHidden',
+    where: 'properties',
+  },
+  'ixclass.inputWidth': {
+    xsdPath: 'qti-gap-match-interaction/@class',
+    labelKey: 'page.props.ixclass.inputWidth',
+    where: 'properties',
+  },
+  'custom.otherValue': {
+    xsdPath: 'qti-custom-interaction/@{##other}',
+    labelKey: 'page.props.custom.other.value',
+    where: 'properties',
+  },
+  'custom.otherRemove': {
+    xsdPath: 'qti-custom-interaction/@{##other}',
+    labelKey: 'page.props.custom.other.remove',
+    where: 'properties',
+  },
+  'custom.otherAdd': {
+    xsdPath: 'qti-custom-interaction/@{##other}',
+    labelKey: 'page.props.custom.other.addButton',
+    where: 'properties',
+  },
+  'custom.otherPrefix': {
+    xsdPath: 'qti-custom-interaction/@{##other}',
+    labelKey: 'page.props.custom.other.prefixLabel',
+    where: 'properties',
+  },
+  'custom.otherNs': {
+    xsdPath: 'qti-custom-interaction/@{##other}',
+    labelKey: 'page.props.custom.other.nsLabel',
+    where: 'properties',
+  },
+  'custom.otherName': {
+    xsdPath: 'qti-custom-interaction/@{##other}',
+    labelKey: 'page.props.custom.other.nameLabel',
+    where: 'properties',
+  },
+  'custom.otherNewValue': {
+    xsdPath: 'qti-custom-interaction/@{##other}',
+    labelKey: 'page.props.custom.other.value',
+    where: 'properties',
+  },
+  'object.file': {
+    xsdPath: 'object/@data',
+    labelKey: 'page.props.object.file',
+    where: 'properties',
+  },
+  'object.type': {
+    xsdPath: 'object/@type',
+    labelKey: 'page.props.object.type',
+    where: 'properties',
+  },
+  'object.width': {
+    xsdPath: 'object/@width',
+    labelKey: 'page.props.object.width',
+    where: 'properties',
+  },
+  'object.height': {
+    xsdPath: 'object/@height',
+    labelKey: 'page.props.object.height',
+    where: 'properties',
+  },
+  'object.fallback': {
+    xsdPath: 'object/p',
+    labelKey: 'page.props.object.fallback',
+    where: 'properties',
+  },
+  'object.remove': {
+    xsdPath: 'object',
+    labelKey: 'page.props.object.remove',
+    where: 'properties',
+  },
+  'media.loopFix': {
+    xsdPath: 'qti-media-interaction/@loop',
+    labelKey: 'page.props.media.loopFix',
+    where: 'properties',
+  },
+  'media.paramAdd': {
+    xsdPath: 'param',
+    labelKey: 'page.props.media.paramAdd',
+    where: 'properties',
+  },
+  'media.paramRemove': {
+    xsdPath: 'param',
+    labelKey: 'page.props.media.paramRemove',
+    where: 'properties',
+  },
+  'media.paramName': {
+    xsdPath: 'param/@name',
+    labelKey: 'page.props.media.paramName',
+    where: 'properties',
+  },
+  'media.paramValue': {
+    xsdPath: 'param/@value',
+    labelKey: 'page.props.media.paramValue',
+    where: 'properties',
+  },
+  'media.paramValueType': {
+    xsdPath: 'param/@valuetype',
+    labelKey: 'page.props.media.paramValueType',
+    where: 'properties',
+  },
+  'media.paramType': {
+    xsdPath: 'param/@type',
+    labelKey: 'page.props.media.paramType',
+    where: 'properties',
+  },
   'media.objectFile': {
     xsdPath: 'object/@data',
     labelKey: 'page.props.media.fileSrc',

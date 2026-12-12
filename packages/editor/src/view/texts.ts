@@ -63,6 +63,8 @@ export const VIEW_TEXTS = {
   'editor.page.object.inline.end-attempt': 'End attempt button',
   'editor.page.object.inline.generic': 'Inline question ({{name}})',
   'editor.page.object.printedVariable': 'Printed variable',
+  'editor.page.object.embedded': 'Embedded object: {{data}}',
+  'editor.page.object.embeddedNone': 'Embedded object: no file chosen',
   'editor.page.object.include': 'Included file: {{href}}',
   'editor.page.object.includeNone': 'Included file: none chosen',
   'editor.page.object.printedVariableOf': 'Value of the variable {{name}}',

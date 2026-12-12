@@ -82,6 +82,10 @@ export type DialogRequest =
   /** Flow content of a test: choose the outcome a printed variable shows, then run `insert.printedVariable`. */
   | { kind: 'flowPrinted'; outcomes: readonly string[] }
   | { kind: 'pciInsert' }
+  /** ADR 0049 section 1: Insert > More > Embedded object (old)... */
+  | { kind: 'objectInsert' }
+  /** ADR 0047 section 1: Insert > More > Custom interaction (deprecated)... */
+  | { kind: 'customInsert' }
   // ---- 3c media ----
   | { kind: 'interactionFile'; which: 'media' | 'drawing' }
   | { kind: 'formula'; mode: 'insert' | 'edit'; pos: number | null; mathml: string; spoken: string }
@@ -161,6 +165,7 @@ export type PageCommandId =
   | 'interaction.changeType'
   | 'insert.formula'
   | 'insert.image'
+  | 'insert.object'
   | 'insert.feedbackBlock'
   | 'insert.feedbackInline'
   | 'insert.include'

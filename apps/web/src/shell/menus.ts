@@ -167,6 +167,10 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     ]),
     sep(),
     item('insert.stimulus', 'menu.insert.stimulus'),
+    sub('insert.moreMenu', 'menu.insert.moreMenu.title', [
+      item('insert.object', 'menu.insert.moreMenu.object'),
+      item('insert.customInteraction', 'menu.insert.moreMenu.custom'),
+    ]),
     sub('insert.toolsMenu', 'menu.insert.toolsMenu.title', [
       item('insert.tools.calculator', 'menu.insert.toolsMenu.calculator'),
       item('insert.tools.ruler', 'menu.insert.toolsMenu.ruler'),
@@ -292,6 +296,8 @@ export const COMMAND_QTI_NAMES: Readonly<Record<string, readonly string[]>> = {
   'insert.graphicGapMatch': ['qti-graphic-gap-match-interaction', 'qti-gap-img'], // ---- 3b graphic-gap ----
   // ---- 3c pci ----
   'insert.pci': ['qti-portable-custom-interaction'],
+  'insert.object': ['object'],
+  'insert.customInteraction': ['qti-custom-interaction'],
   // ---- 3c media ----
   'insert.media': ['qti-media-interaction', 'audio', 'video'],
   'insert.drawing': ['qti-drawing-interaction'],

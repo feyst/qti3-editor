@@ -24,6 +24,25 @@ import { CLOSE_POPOVER } from './popover';
 export const optionsOf = (xml: XmlElement): XmlElement[] => elementsOf(xml, 'qti-inline-choice');
 const idOf = (c: XmlElement): string => c.attributes['identifier'] ?? '';
 
+/**
+ * The visible label (`qti-label`, info§5.82): the first child, shown before the list. It may hold
+ * inline markup; the field in Properties only writes plain text and leaves markup alone (`simple`).
+ */
+export function labelOf(xml: XmlElement): { text: string; simple: boolean } {
+  const label = elementsOf(xml, 'qti-label')[0];
+  if (!label) return { text: '', simple: true };
+  const simple = isPlainText(label);
+  return { text: simple ? textOf(label) : '', simple };
+}
+
+/** Writes the label as the first child; empty text takes it away. */
+export function setLabel(xml: XmlElement, text: string): XmlElement {
+  const rest = xml.children.filter((c) => !(c.kind === 'element' && c.name === 'qti-label'));
+  if (text.trim() === '') return withChildren(xml, rest);
+  const label = withText(createElement('qti-label' as 'qti-inline-choice', {} as never, []), text);
+  return withChildren(xml, [label, ...rest]);
+}
+
 const option = (id: string, value: string): XmlElement =>
   withText(createElement('qti-inline-choice', { identifier: id }, []), value);
 
@@ -121,6 +140,15 @@ function summary(t: Translate, xml: XmlElement, key: readonly string[]): string 
 }
 
 function chip(t: Translate, xml: XmlElement, key: readonly string[]) {
+  const shown = chipOf(t, xml, key);
+  const label = labelOf(xml).text.trim();
+  if (!label) return shown;
+  // The name starts with what is shown, so that the visible words are in it (WCAG 2.5.3).
+  const text = `${label} ${shown.text}`;
+  return { text, label: `${text}. ${shown.label}` };
+}
+
+function chipOf(t: Translate, xml: XmlElement, key: readonly string[]) {
   const right = optionsOf(xml).find((c) => key.includes(idOf(c)));
   const name = right ? textOf(right).trim() : '';
   const count = optionsOf(xml).length;

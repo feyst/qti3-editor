@@ -31,6 +31,7 @@ import { createMathNode } from '../page/formula';
 import { headingShift } from '../page/schema';
 import { markType, nodeType } from '../page/schemaAccess';
 import { freeResponseIdentifier } from './choice';
+import { createObject } from './interactions/embeddedObject';
 import { commandOf, kindById } from './interactions/registry';
 import { selectedWord, takenIdentifiers } from './interactions/textShared';
 import './interactions';
@@ -68,6 +69,7 @@ const INSERT_KIND: Partial<Record<PageCommandId, InsertKind>> = {
   'insert.interaction': 'blockInteraction',
   'insert.formula': 'formula',
   'insert.image': 'image',
+  'insert.object': 'image',
   'insert.feedbackBlock': 'feedbackBlock',
   'insert.feedbackInline': 'feedbackBlock',
   'insert.rubricBlock': 'rubricBlock',
@@ -452,6 +454,23 @@ function insertCommand(
       }
       break;
     }
+    case 'insert.object': {
+      if (str(args['data']).trim() === '') {
+        env.callbacks.requestDialog({ kind: 'objectInsert' });
+        return OK;
+      }
+      const xml = createObject({
+        data: str(args['data']),
+        type: str(args['type']),
+        width: str(args['width']),
+        height: str(args['height']),
+        fallback: str(args['fallback']),
+      });
+      const at = placeInline(tr, nodeType('opaque_inline').create({ xml }), after);
+      tr.setSelection(NodeSelection.create(tr.doc, at));
+      said('editor.page.cmd.objectInserted');
+      break;
+    }
     default:
       return OK;
   }
@@ -728,7 +747,8 @@ function blockCommand(view: EditorView, id: PageCommandId, env: CommandEnv): voi
  * the reason is also sent to the status bar and the live region.
  *
  * Arguments (`args`): `insert.formula`: `mathml` (source), `spoken`, `pos` (edit that formula);
- * `insert.image`: `src`, `alt`, `decorative`, `pos`; `insert.feedbackBlock`: `outcomeIdentifier`,
+ * `insert.image`: `src`, `alt`, `decorative`, `pos`; `insert.object`: `data`, `type`, `width`, `height`,
+ * `fallback`; `insert.feedbackBlock`: `outcomeIdentifier`,
  * `identifier`, `showHide`, `at` (document position to put it at); `insert.rubricBlock`: `view`; `insert.printedVariable`: `identifier` (an
  * outcome of the page's `outcomes`); `insert.afterBlock`: `kind` (the
  * insert command that was refused) plus that command's arguments; `mark.link`: `href`.

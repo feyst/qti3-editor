@@ -69,9 +69,9 @@ export const ENDATTEMPT_TEXTS = {
   'editor.interaction.custom.popoverLabel': 'Custom question (old style)',
   'editor.ix.custom.chip': 'Custom question',
   'editor.ix.custom.chipLabel':
-    'Custom question (old style), read only. It is written back unchanged. Enter shows its XML.',
+    'Custom question (deprecated). The editor cannot show it. Enter shows its XML.',
   'editor.ix.custom.card':
-    'This is an old kind of question (qti-custom-interaction). The editor cannot show it, edit it or run it; it keeps it exactly as it is.',
+    'Deprecated in QTI 3; most players cannot show this. Use a portable custom interaction (PCI) instead.',
   'editor.ix.custom.xml': 'The XML of this question',
   'editor.ix.custom.summary': 'Custom question (old style) · kept as it is',
   // Scoring notices (shown as notes in Problems)

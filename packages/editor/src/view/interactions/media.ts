@@ -143,6 +143,83 @@ export function setPlays(
 export const setMediaElementAttr = (xml: XmlElement, name: string, value: string): XmlElement =>
   setMedia(xml, (m) => withAttr(m, name, value === '' ? null : value));
 
+// ---- the file itself: loop, src, and the parameters of an object (ADR 0049 §1, §5) -----------------
+
+/** `loop` on the `audio` or `video` itself (not the question's `loop`): true or `loop`. */
+export const loopsFile = (xml: XmlElement): boolean => {
+  const v = mediaOf(xml)?.attributes['loop'];
+  return v === 'loop' || v === 'true';
+};
+/** The file loops but the question does not start it again: the loop only works while it plays. */
+export const loopMismatch = (xml: XmlElement): boolean => loopsFile(xml) && !loops(xml);
+export const setLoopFile = (xml: XmlElement, on: boolean): XmlElement =>
+  setMedia(xml, (m) => withAttr(m, 'loop', on ? 'loop' : null));
+
+/** The `param`s of an `object` element (`ParamDType`: name, value and valuetype are required). */
+export const paramsOfObject = (object: XmlElement): XmlElement[] => elementsOf(object, 'param');
+export const PARAM_VALUETYPES = ['DATA', 'REF'] as const;
+
+export type ParamPatch = Partial<Record<'name' | 'value' | 'valuetype' | 'type', string>>;
+
+/** A new setting goes after the last one, so that the params stay in front of the content. */
+export function addParamTo(object: XmlElement): XmlElement {
+  const at = object.children.reduce(
+    (a, c, i) => (c.kind === 'element' && c.name === 'param' ? i + 1 : a),
+    0,
+  );
+  const kids = [...object.children];
+  kids.splice(at, 0, q('param', { name: '', value: '', valuetype: 'DATA' }));
+  return withChildren(object, kids);
+}
+
+/** Sets name, value, valuetype or type of the `index`th param; an empty `type` is taken away. */
+export function setParamOn(object: XmlElement, index: number, patch: ParamPatch): XmlElement {
+  let n = 0;
+  return withChildren(
+    object,
+    object.children.map((c) => {
+      if (c.kind !== 'element' || c.name !== 'param') return c;
+      const at = n;
+      n += 1;
+      if (at !== index) return c;
+      let next = c;
+      for (const [k, v] of Object.entries(patch))
+        next = withAttr(next, k, k === 'type' && v === '' ? null : v);
+      return next;
+    }),
+  );
+}
+
+export function removeParamFrom(object: XmlElement, index: number): XmlElement {
+  let n = 0;
+  return withChildren(
+    object,
+    object.children.filter((c) => {
+      if (c.kind !== 'element' || c.name !== 'param') return true;
+      const at = n;
+      n += 1;
+      return at !== index;
+    }),
+  );
+}
+
+/** Replaces the `object` that shows a media question's file. */
+export const setMediaObject = (xml: XmlElement, next: XmlElement): XmlElement =>
+  setMedia(xml, () => next);
+
+/** The `param`s of the `object` that shows a media question's file. */
+export const paramsOf = (xml: XmlElement): XmlElement[] => {
+  const m = mediaOf(xml);
+  return m?.name === 'object' ? paramsOfObject(m) : [];
+};
+const onObject = (xml: XmlElement, fn: (o: XmlElement) => XmlElement): XmlElement =>
+  setMedia(xml, (m) => (m.name === 'object' ? fn(m) : m));
+export const addParam = (xml: XmlElement): XmlElement => onObject(xml, addParamTo);
+export const setParam = (xml: XmlElement, index: number, patch: ParamPatch): XmlElement =>
+  onObject(xml, (o) => setParamOn(o, index, patch));
+export const removeParam = (xml: XmlElement, index: number): XmlElement =>
+  onObject(xml, (o) => removeParamFrom(o, index));
+
 export function setSource(
   xml: XmlElement,
   index: number,

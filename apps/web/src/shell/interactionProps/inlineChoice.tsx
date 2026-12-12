@@ -1,8 +1,11 @@
 import {
   isRequired,
+  INPUT_WIDTH_SIZES,
+  labelOf,
   optionsOf,
   setAttribute,
   setClassOf,
+  setLabel,
   setRequired,
   textOf,
 } from '@qti3-editor/editor';
@@ -13,7 +16,7 @@ import { Row, TextRow } from '../propsParts';
 import type { InteractionPropsContext } from '.';
 
 /** `qti-input-width-*` classes (interacties.md: Box width). */
-export const WIDTH_SIZES = [2, 3, 4, 6, 10, 15, 20, 25, 30, 35, 40, 50];
+export const WIDTH_SIZES = INPUT_WIDTH_SIZES;
 export const WIDTH_CLASSES = WIDTH_SIZES.map((n) => `qti-input-width-${String(n)}`);
 
 /** The Box width row of the dropdown and the answer box. */
@@ -56,9 +59,30 @@ export function InlineChoiceProperties({ ctx }: { ctx: InteractionPropsContext }
   useTranslation();
   const { xml, key, apply } = ctx;
   const options = optionsOf(xml);
+  const label = labelOf(xml);
   return (
     <>
-      <PropertySection title={editorT('page.props.choice.howAnswer')} count={3}>
+      <PropertySection title={editorT('page.props.choice.howAnswer')} count={4}>
+        {label.simple ? (
+          <TextRow
+            id="inlineChoice.label"
+            label={editorT('page.props.inline.visibleLabel')}
+            value={label.text}
+            hint={editorT('page.props.inline.visibleLabelHint')}
+            onChange={(v) => {
+              apply({ xml: setLabel(xml, v) });
+            }}
+          />
+        ) : (
+          <Row id="inlineChoice.label" label={editorT('page.props.inline.visibleLabel')}>
+            {(f) => (
+              <>
+                <input {...f} type="text" className="qe-input" value="" readOnly />
+                <p className="qe-hint">{editorT('page.props.inline.visibleLabelMarkup')}</p>
+              </>
+            )}
+          </Row>
+        )}
         <Row id="inlineChoice.required" label={editorT('page.props.inline.required')}>
           {(f) => (
             <input
@@ -75,6 +99,7 @@ export function InlineChoiceProperties({ ctx }: { ctx: InteractionPropsContext }
         <TextRow
           id="inlineChoice.prompt"
           label={editorT('page.props.inline.textBefore')}
+          hint={editorT('page.props.inline.textBeforeHint')}
           value={xml.attributes['data-prompt'] ?? ''}
           onChange={(v) => {
             apply({ xml: setAttribute(xml, 'data-prompt', v) });

@@ -1,6 +1,7 @@
 export * from './attrs';
 export * from './blockModel';
 export * from './classes';
+export * from './interactionClasses';
 export * from './formula';
 export * from './insertRules';
 export * from './mapping';

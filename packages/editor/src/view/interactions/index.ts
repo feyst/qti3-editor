@@ -111,7 +111,20 @@ export {
 export { MEDIA_TEXTS } from './texts-media';
 // ---- end 3c media ----
 export * from './endAttempt';
-export { customKind, xmlSource } from './custom';
+export * from './embeddedObject';
+export {
+  createCustom,
+  customKind,
+  customSource,
+  foreignAttributeProblem,
+  foreignAttributes,
+  removeForeignAttribute,
+  setForeignAttribute,
+  type ForeignAttribute,
+  setCustomSource,
+  xmlSource,
+  type CustomResult,
+} from './custom';
 export * from './pci';
 export * from './pciModel';
 export * from './pciEnv';

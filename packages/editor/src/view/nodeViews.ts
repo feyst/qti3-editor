@@ -566,6 +566,50 @@ function includeView(env: NodeViewEnv, block: boolean): NodeViewConstructor {
   };
 }
 
+/**
+ * The embedded object (`object`, ADR 0049 section 1): one line with the file it shows. Any other
+ * kept element stays the plain empty atom it always was.
+ */
+function opaqueInlineView(env: NodeViewEnv): NodeViewConstructor {
+  return (initial) => {
+    if (xmlOf(initial)?.name !== 'object') return undefined as unknown as NodeView;
+    const { t } = env;
+    const dom = make('span', 'qe-atom qe-opaque qe-object');
+    dom.contentEditable = 'false';
+    let shown: PMNode = initial;
+    const render = (node: PMNode) => {
+      const data = xmlOf(node)?.attributes['data'] ?? '';
+      const label = data
+        ? t('editor.page.object.embedded', { data })
+        : t('editor.page.object.embeddedNone');
+      setFrame(dom, 'opaque_inline', 'img', t('editor.page.object.roledescription.atom'), label);
+      const line = document.createElement('span');
+      line.setAttribute('aria-hidden', 'true');
+      line.textContent = label;
+      dom.replaceChildren(line);
+    };
+    render(initial);
+    const view: NodeView = {
+      dom,
+      update(node) {
+        if (node.type !== shown.type || xmlOf(node)?.name !== 'object') return false;
+        shown = node;
+        render(node);
+        return true;
+      },
+      stopEvent: stopControlEvents,
+      ignoreMutation: () => true,
+      selectNode() {
+        dom.classList.add('qe-selected');
+      },
+      deselectNode() {
+        dom.classList.remove('qe-selected');
+      },
+    };
+    return view;
+  };
+}
+
 /** The node views of the page schema, keyed by node type name. */
 export function createNodeViews(env: NodeViewEnv): Record<string, NodeViewConstructor> {
   return {
@@ -616,10 +660,12 @@ export function createNodeViews(env: NodeViewEnv): Record<string, NodeViewConstr
     }),
     // An SSML element from another tool: its words as a dotted word (info§2.13.2, ADR 0043). Any
     // other foreign inline element keeps the plain atom.
-    opaque_inline: ((ssml) => (node, view, getPos, decorations, inner) =>
-      ssmlElementOfNode(node)
-        ? ssml(node, view, getPos, decorations, inner)
-        : (undefined as unknown as NodeView))(
+    opaque_inline: ((ssml, object) => (node, view, getPos, decorations, inner) =>
+      xmlOf(node)?.name === 'object'
+        ? object(node, view, getPos, decorations, inner)
+        : ssmlElementOfNode(node)
+          ? ssml(node, view, getPos, decorations, inner)
+          : (undefined as unknown as NodeView))(
       inlineAtomView(env, 'opaque_inline', ssmlLabel, (node, dom) => {
         const el = ssmlElementOfNode(node);
         const words = el ? textOfXml(el.children).replace(/\s+/g, ' ').trim() : '';
@@ -630,6 +676,7 @@ export function createNodeViews(env: NodeViewEnv): Record<string, NodeViewConstr
         dom.dataset['ssml'] = el?.name ?? '';
         dom.replaceChildren(s);
       }),
+      opaqueInlineView(env),
     ),
     image: inlineAtomView(env, 'image', imageLabel, (node, dom) => {
       const img = document.createElement('img');

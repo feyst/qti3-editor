@@ -1,6 +1,8 @@
 import {
   PLAYER_ATTRS,
+  loopMismatch,
   mediaOf,
+  setMediaObject,
   playerWarning,
   setMediaAttr,
   setMediaElementAttr,
@@ -25,6 +27,7 @@ import type { ControlId } from '../controls';
 import { editorT } from '../editorTexts';
 import { Row, TextRow } from '../propsParts';
 import { OwnAttributesOf } from '../attributes/SharedAttributes';
+import { ObjectParams } from './ObjectParams';
 import { ScoringChoice } from './ScoringChoice';
 import type { InteractionPropsContext } from '.';
 
@@ -62,6 +65,7 @@ export function MediaProperties({ ctx }: { ctx: InteractionPropsContext }) {
   useTranslation();
   const { xml, apply } = ctx;
   const media = mediaOf(xml);
+  const object = media?.name === 'object' ? media : undefined;
   const as = shownAs(xml);
   const files = sourcesOf(xml);
   const tracks = tracksOf(xml);
@@ -267,8 +271,31 @@ export function MediaProperties({ ctx }: { ctx: InteractionPropsContext }) {
               });
             }}
           />
+          {loopMismatch(xml) ? (
+            <p className="qe-hint" role="note">
+              {editorT('page.props.media.loopMismatch')}{' '}
+              <button
+                type="button"
+                className="qe-btn"
+                data-control-id="media.loopFix"
+                onClick={() => {
+                  apply({ xml: setMediaAttr(xml, 'loop', 'true'), step: true });
+                }}
+              >
+                {editorT('page.props.media.loopFix')}
+              </button>
+            </p>
+          ) : null}
         </PropertySection>
       )}
+      {as === 'object' && object ? (
+        <ObjectParams
+          object={object}
+          onChange={(next, step) => {
+            apply({ xml: setMediaObject(xml, next), ...(step ? { step: true } : {}) });
+          }}
+        />
+      ) : null}
       {as === 'object' ? null : (
         <PropertySection
           title={editorT('editor.ix.media.filesTitle')}

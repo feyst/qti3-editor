@@ -13,6 +13,20 @@ export const ENDATTEMPT_PROPS_TEXTS = {
     'Students get only one attempt: the hint cannot be followed by a new answer.',
   'page.props.custom.title': 'Custom question (old style)',
   'page.props.custom.readOnly':
-    'This question type is old and is shown, not edited. It is written back exactly as it was, with everything from other namespaces.',
+    'Deprecated in QTI 3; most players cannot show this. Use a portable custom interaction (PCI) instead.',
   'page.props.custom.xml': 'Its XML',
+  'page.props.custom.source': 'Content (XML)',
+  'page.props.custom.sourceHint':
+    'What stands inside the element. It has to be well-formed XML; any namespace is allowed. Elements from other namespaces declare their own prefix.',
+  'page.props.custom.sourceBad':
+    'Line {{line}}: this is not well-formed XML, so nothing was changed.',
+  'page.props.custom.sourceBadNoLine': 'This is not well-formed XML, so nothing was changed.',
+  'page.props.custom.dialogTitle': 'Custom interaction (deprecated)',
+  'page.props.custom.answerName': 'Answer variable',
+  'page.props.custom.answerNameBad':
+    'Use letters, digits, dots, hyphens or underscores, starting with a letter.',
+  'page.props.custom.answerNameTaken': 'Another question already uses this name.',
+  'page.props.custom.class': 'Class (optional)',
+  'page.props.custom.insert': 'Insert',
+  'page.props.custom.cancel': 'Cancel',
 } as const;
