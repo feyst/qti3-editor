@@ -167,6 +167,7 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     ]),
     sep(),
     item('insert.stimulus', 'menu.insert.stimulus'),
+    item('insert.stimulus.make', 'menu.insert.stimulusMake'),
     sub('insert.moreMenu', 'menu.insert.moreMenu.title', [
       item('insert.object', 'menu.insert.moreMenu.object'),
       item('insert.customInteraction', 'menu.insert.moreMenu.custom'),

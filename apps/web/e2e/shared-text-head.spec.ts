@@ -106,7 +106,7 @@ async function openQ1(page: Page) {
 }
 
 test.describe('The shared text in the question', () => {
-  test('impl:data-stimulus-idref, impl:qti-shared-stimulus: Properties of the head place it, Ctrl+Z takes it back', async ({
+  test('[impl:data-stimulus-idref | impl:qti-shared-stimulus] Properties of the head place it, Ctrl+Z takes it back', async ({
     page,
   }) => {
     test.setTimeout(240_000);
@@ -134,7 +134,7 @@ test.describe('The shared text in the question', () => {
     expectXsdValid(xml, 'q1.xml');
   });
 
-  test('asi-3.0.1:qti-assessment-stimulus-ref: Remove from this question, and Use in other questions…', async ({
+  test('[asi-3.0.1:qti-assessment-stimulus-ref] Remove from this question, and Use in other questions…', async ({
     page,
   }) => {
     test.setTimeout(240_000);

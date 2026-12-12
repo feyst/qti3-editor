@@ -115,7 +115,7 @@ async function addData(page: Page, section: string, name: string, value: string)
 const BEES = 'stimulus:stimuli/bees.xml';
 
 test.describe('Properties of a shared text', () => {
-  test('asi-3.0.1:qti-assessment-stimulus/@title, @label, @xml:lang, @tool-name, @tool-version, @data-* and asi-3.0.1:qti-stimulus-body/@lang: Shared text', async ({
+  test('[asi-3.0.1:qti-assessment-stimulus/@title | asi-3.0.1:qti-assessment-stimulus/@label | asi-3.0.1:qti-assessment-stimulus/@xml:lang | asi-3.0.1:qti-assessment-stimulus/@tool-name | asi-3.0.1:qti-assessment-stimulus/@tool-version | asi-3.0.1:qti-assessment-stimulus/@data-* | asi-3.0.1:qti-stimulus-body/@lang] Shared text', async ({
     page,
   }) => {
     test.setTimeout(240_000);
@@ -163,7 +163,7 @@ test.describe('Properties of a shared text', () => {
     expectXsdValid(xml, 'bees.xml');
   });
 
-  test('impl:data-stimulus-idref, impl:qti-shared-stimulus and asi-3.0.1:qti-assessment-stimulus-ref/@data-*: In this question', async ({
+  test('[impl:data-stimulus-idref | impl:qti-shared-stimulus | asi-3.0.1:qti-assessment-stimulus-ref/@data-*] In this question', async ({
     page,
   }) => {
     test.setTimeout(240_000);
@@ -193,7 +193,7 @@ test.describe('Properties of a shared text', () => {
     expectXsdValid(xml, 'q1.xml');
   });
 
-  test('asi-3.0.1:qti-assessment-stimulus: File › New › Shared text', async ({ page }) => {
+  test('[asi-3.0.1:qti-assessment-stimulus] File › New › Shared text', async ({ page }) => {
     test.setTimeout(240_000);
     await openPackage(page);
     await page.keyboard.press('F10');

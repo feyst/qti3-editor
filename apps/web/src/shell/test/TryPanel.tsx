@@ -1,4 +1,4 @@
-import { testOutline } from '@qti3-editor/editor';
+import { testOutline, withComputedMaximum } from '@qti3-editor/editor';
 import { parseDocument, rp, type XmlElement } from '@qti3-editor/qti-model';
 import { PropertySection } from '@qti3-editor/ui';
 import { useId } from 'react';
@@ -47,7 +47,7 @@ export function TryPanel({ doc }: { doc: Doc }) {
         if (text === null) throw new Error('missing');
         const root = parseDocument(text).root;
         if (row.kind !== 'sectionRef') {
-          items[row.href] = root;
+          items[row.href] = withComputedMaximum(root);
           continue;
         }
         sections[row.href] = root;
@@ -61,7 +61,7 @@ export function TryPanel({ doc }: { doc: Doc }) {
           if (r.kind !== 'itemRef' || !r.href) continue;
           const t = test.controller.packageText(testOutline.resolveHref(sectionFile, r.href));
           if (t === null) missing.push(r.href);
-          else items[r.href] = parseDocument(t).root;
+          else items[r.href] = withComputedMaximum(parseDocument(t).root);
         }
       } catch {
         missing.push(row.href);

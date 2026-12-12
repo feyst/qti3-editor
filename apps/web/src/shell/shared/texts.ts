@@ -131,22 +131,22 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.missing.refused': 'Nothing changed: {{path}} could not be repaired.',
 
   'sharedSheet.item.noPackage':
-    'Shared texts live in a package: open or save the question in a package first.',
+    'Shared texts live in a package: open or save the item in a package first.',
   'sharedSheet.item.notInPackage':
-    'This question is not part of the open package, so it cannot show a shared text of it.',
+    'This item is not part of the open package, so it cannot show a shared text of it.',
   'sharedSheet.item.noTexts':
-    'The package has no shared texts yet. Select the text in a question and choose Make shared text.',
-  'sharedSheet.item.usesAll': 'This question already shows every shared text of the package.',
+    'The package has no shared texts yet. Select the text in an item and choose Make shared text.',
+  'sharedSheet.item.usesAll': 'This item already shows every shared text of the package.',
   'sharedSheet.item.insertTitle': 'Insert a shared text in {{question}}',
   'sharedSheet.item.insertLegend': 'Shared texts in the package',
-  'sharedSheet.item.usedBy': 'used by {{count}} questions',
-  'sharedSheet.item.usedBy_one': 'used by 1 question',
+  'sharedSheet.item.usedBy': 'used by {{count}} items',
+  'sharedSheet.item.usedBy_one': 'used by 1 item',
   'sharedSheet.item.already':
-    '{{question}} already shows {{count}} shared texts; a question can show several.',
+    '{{question}} already shows {{count}} shared texts; an item can show several.',
   'sharedSheet.item.already_one':
-    '{{question}} already shows 1 shared text; a question can show several.',
+    '{{question}} already shows 1 shared text; an item can show several.',
   'sharedSheet.item.insertNote':
-    'The question gets a reference and the package a dependency; the text stays in one file. Until you place it, the player decides where it shows.',
+    'The item gets a reference and the package a dependency; the text stays in one file. Until you place it, the player decides where it shows.',
   'sharedSheet.item.insertOk': 'Insert',
   'sharedSheet.item.inserted':
     '“{{text}}” inserted in {{question}}. It now shows {{count}} shared texts.',
@@ -156,25 +156,35 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.item.defaultTitle': 'Reading text',
   'sharedSheet.item.makeTitle': 'Make a shared text',
   'sharedSheet.item.makeNote':
-    '{{count}} blocks become a document of their own that other questions can use. Like Quick Parts in Word, but linked: one change shows everywhere.',
+    '{{count}} blocks become a document of their own that other items can use. Like Quick Parts in Word, but linked: one change shows everywhere.',
   'sharedSheet.item.makeNote_one':
-    'The block becomes a document of its own that other questions can use. Like Quick Parts in Word, but linked: one change shows everywhere.',
+    'The block becomes a document of its own that other items can use. Like Quick Parts in Word, but linked: one change shows everywhere.',
   'sharedSheet.item.makeTitleLabel': 'Title',
   'sharedSheet.item.makeFile': 'Stored as {{path}} in the package.',
   'sharedSheet.item.makeAlong':
     'The glossary words of the text and the look (style sheet) go along: they work inside the shared text.',
   'sharedSheet.item.makeStays': 'Questions and scoring stay in {{question}}.',
   'sharedSheet.item.makePlace':
-    'Until you place it, the player decides where the text shows next to the question.',
+    'Until you place it, the player decides where the text shows next to the item.',
   'sharedSheet.item.makeOk': 'Make shared text',
   'sharedSheet.item.made':
-    '“{{text}}” is now a shared text ({{path}}). {{question}} uses it; use it in more questions from the package sheet.',
+    '“{{text}}” is now a shared text ({{path}}). {{question}} uses it; use it in more items from Shared texts and tools (Ctrl+Shift+K).',
   'sharedSheet.head.label': 'Shared text · {{title}} · used by {{count}} questions',
   'sharedSheet.head.labelOne': 'Shared text · {{title}} · only this question',
   'sharedSheet.head.missing': 'Missing shared text · {{title}}',
   'sharedSheet.head.missingHint':
     'The file is not in the package (STIM-01). Repair it on the package sheet (Ctrl+Shift+K).',
   'sharedSheet.head.hint': 'Enter or double-click edits it.',
+  'sharedSheet.view.heading': 'Shared text · {{title}}',
+  'sharedSheet.view.label': 'Text of the shared text',
+  'sharedSheet.view.usedBy': 'Used by {{count}} items: {{names}}. A change shows in all of them.',
+  'sharedSheet.view.usedBy_one': 'Used by 1 item: {{names}}.',
+  'sharedSheet.view.usedByNone':
+    'No item uses this shared text yet. Use it in items from Shared texts and tools (Ctrl+Shift+K).',
+  'sharedSheet.view.help':
+    'Students read this text next to the items that use it. Questions, feedback and scoring stay in the items.',
+  'sharedSheet.view.unreadable': 'This shared text cannot be read: {{path}}.',
+  'sharedSheet.view.opened': 'Shared text “{{title}}” opened.',
   'sharedSheet.head.place.player': 'The player decides where it shows.',
   'sharedSheet.head.place.above': 'Shown above the question.',
   'sharedSheet.head.place.left': 'Shown to the left of the question.',

@@ -72,3 +72,36 @@ Overnemen uit C:
 - Nog niet: *Hier, op de cursor* als plek, de formule- en afbeeldingsdialogen in de kop (die wachten
   op `DialogTarget` uit 0046 3c-2), en undo van de tekstbytes vanuit de vraag (binnen de kop werkt
   undo wel).
+
+## Aanvulling 2026-12-12 (ux P1-2): de gedeelde tekst in de boom en op een eigen pagina
+- De pakketboom deelt de documenten in naar wat ze zijn: het root-element, of anders het
+  resourcetype in het manifest (dezelfde indeling als de Packing list, ADR 0051). Dat geeft drie
+  groepen: *Items*, *Shared texts* (woordenlijst W12) en *Tests*. Binnen een groep staan eerst de
+  documenten zonder map en daarna een map per map; de gebruikelijke bovenmap (`items/`, `stimuli/`,
+  `tests/`) telt niet als map. Secties, labelbestanden en media zijn geen documenten van de boom.
+  De statusbalk telt binnen de eigen soort: *Shared text 1 of 2*.
+- Een gedeelde tekst uit de boom opent op een **eigen pagina** (weergave `sharedText`). Die heeft geen
+  onderdelen van een item: geen vragen, scoring, kantlijn of balk met hulpmiddelen. Boven de pagina
+  staan de kop *Shared text · titel* en *Used by 2 items: q1, q2*. De pagina bewerkt
+  `qti-stimulus-body` (`use: 'stimulus'`, §7), is het open stroomvlak (Insert, Format en Ctrl+Z gaan
+  ernaartoe) en schrijft elke wijziging in het stimulusbestand van het open pakket. Properties toont
+  de eigenschappen van de gedeelde tekst (ADR 0057). Opslaan gaat via de pakketopslag, zoals bij het
+  pakketblad.
+- Getypte tekst komt na 300 ms in het pakket, niet bij elke toets. Wat nog wacht, schrijft de shell
+  weg vóór hij de bestanden voor opslaan leest (`pendingWrites`). Dat geldt ook voor de grijze kop
+  in de vraag: Ctrl+S direct na het typen verloor daar het laatste stukje.
+- Nog niet: de titel uit het document in de boom (woordenlijst regel 4). Die raakt elke boomnaam en
+  de e2e die erop zoeken, en volgt apart.
+
+## Aanvulling 2026-12-12 (stap 2b): gedeelde tekst vanuit het open item
+- *Insert › Shared text…* toont de gedeelde teksten van het pakket die het item nog niet toont, elk
+  met *used by n items* (`usedBy`). OK geeft het item een `qti-assessment-stimulus-ref` en de resource
+  van het item de dependency (`cp.linkSharedText`, PKG-03).
+- *Insert › Make shared text…* maakt van de blokken van de selectie een eigen
+  `qti-assessment-stimulus` (`cp.makeSharedText`). De titel komt uit de eerste kop van de selectie.
+  Een selectie die precies aan het begin van een blok eindigt, neemt dat blok niet mee. Een weigering
+  van het model (interactie, plaatsing, id over de snede) of een lege selectie meldt de editor vóór
+  de dialoog. De tekst krijgt geen plaatsing; de speler kiest de plek tot de docent hem plaatst (3b).
+- Beide zijn één stap van de pagina: Ctrl+Z in het item neemt ze terug. Een gemaakte tekst blijft
+  daarna in het pakket staan, als gedeelde tekst die geen item gebruikt.
+- Geen sneltoetsen. Ctrl+Alt is AltGr op Windows en Linux (ADR 0043). Alt+I opent het Insert-menu.

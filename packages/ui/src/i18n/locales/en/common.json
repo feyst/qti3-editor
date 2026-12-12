@@ -163,7 +163,8 @@
         "inline": "Words shown only when… (inside a sentence)",
         "printed": "Value of a variable…"
       },
-      "stimulus": "Shared stimulus…",
+      "stimulus": "Shared text…",
+      "stimulusMake": "Make shared text…",
       "toolsMenu": {
         "title": "Tool for students",
         "calculator": "Calculator",
@@ -433,6 +434,8 @@
     "more": "Status",
     "region": "Status bar",
     "position": "Item {{n}} of {{total}}",
+    "positionStimulus": "Shared text {{n}} of {{total}}",
+    "positionTest": "Test {{n}} of {{total}}",
     "noDocument": "No document",
     "errors_one": "{{count}} error",
     "errors_other": "{{count}} errors",
@@ -531,7 +534,7 @@
     "filterPlaceholder": "Filter items",
     "count": "{{shown}} of {{total}}",
     "items": "Items",
-    "stimuli": "Stimuli",
+    "stimuli": "Shared texts",
     "tests": "Tests",
     "media": "Media",
     "properties": "Package properties",

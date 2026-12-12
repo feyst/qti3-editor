@@ -148,7 +148,14 @@ export function ScoreSheet({ doc }: { doc: Doc }) {
       </table>
       <p className="qe-prop-hint">
         {run
-          ? tt('score.maxRun', { seed: run.seed, max: valueOf(run.run.outcomes['MAXSCORE']) })
+          ? tt('score.maxRun', {
+              seed: run.seed,
+              // NULL when a question has no maximum (info§2.11.2.7): unknown, not "(empty)".
+              max:
+                run.run.outcomes['MAXSCORE'] == null
+                  ? tt('points.unknown')
+                  : valueOf(run.run.outcomes['MAXSCORE']),
+            })
           : tt('score.maxHint')}
       </p>
 

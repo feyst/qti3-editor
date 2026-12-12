@@ -487,6 +487,21 @@ export function writeItem(item: ItemDocument, doc: PMNode): ItemDocument {
   return syncDeclarations(applyDocToItem(item, doc), item, doc).item;
 }
 
+/**
+ * The item after a change outside the body (`next`, made from `before`: a mapping from the scoring
+ * view), with the scoring written again as saving would after that change (ADR 0029): the
+ * declarations are compared with `before`, so a new mapping gets its rule. The body is not
+ * written: it stays as `next` has it.
+ */
+export function rescoreItem(next: ItemDocument, before: ItemDocument, doc: PMNode): ItemDocument {
+  const written = syncDeclarations(applyDocToItem(next, doc), before, doc).item;
+  // The body stays as `next` has it: the page writes its own body on save.
+  const body = next.root.children.find((c) => isEl(c, 'qti-item-body'));
+  if (!body) return written;
+  const children = written.root.children.map((c) => (isEl(c, 'qti-item-body') ? body : c));
+  return { ...written, root: { ...written.root, children } };
+}
+
 /** What the scoring of the item is and what changed in it compared with the opened item. */
 export function scoringStatus(item: ItemDocument, doc: PMNode): ScoringInfo {
   return syncDeclarations(applyDocToItem(item, doc), item, doc).scoring;

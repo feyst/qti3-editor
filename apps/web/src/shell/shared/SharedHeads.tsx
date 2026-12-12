@@ -10,6 +10,7 @@ import { focusSoon } from '../focus';
 import { itemToXml, tryParseItem } from '../itemModel';
 import type { Doc } from '../store';
 import { useHeadStore } from './headState';
+import { pendingWrites } from './pendingWrites';
 import { st } from './texts';
 import './shared.css';
 
@@ -97,6 +98,7 @@ function SharedHead({
     editingRef.current = editing;
   });
   const timer = useRef<number | undefined>(undefined);
+  const dropPending = useRef<() => void>(() => undefined);
   const ids = useId();
   const count = head.usedBy.length;
   const label = head.missing
@@ -114,6 +116,7 @@ function SharedHead({
   const writeBack = () => {
     window.clearTimeout(timer.current);
     timer.current = undefined;
+    dropPending.current();
     const open = editingRef.current;
     const editor = editorRef.current;
     if (!open || !editor) return;
@@ -144,6 +147,9 @@ function SharedHead({
         onChange: () => {
           window.clearTimeout(timer.current);
           timer.current = window.setTimeout(writeBack, 300);
+          // Save right after typing flushes it (see pendingWrites).
+          dropPending.current();
+          dropPending.current = pendingWrites.add(writeBack);
         },
         onSelection: () => undefined,
         onPasteReport: () => undefined,

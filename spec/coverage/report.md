@@ -37,7 +37,7 @@ Elements and attributes together: **UI 98.8% (7373/7465)**, **tests 100.0% (7705
 | Feedback (modal, block, inline, test) | 7.9% (15/191) | 25.8% (50/194) |
 | Templates (declaraties, processing, template-content) | 6.0% (15/249) | 24.1% (61/253) |
 | Toets (test, test part, sections, outcome processing) | 42.2% (49/116) | 59.7% (71/119) |
-| Stimulus | 4.5% (3/67) | 23.9% (16/67) |
+| Stimulus | 4.5% (3/67) | 25.4% (17/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 95.2% (20/21) | 100.0% (21/21) |
 | Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 100.0% (12/12) | 100.0% (81/81) |
 
@@ -58,10 +58,11 @@ Elements and attributes together: **UI 98.8% (7373/7465)**, **tests 100.0% (7705
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2583; linked to at least one matrix row: 2300.
+- Tests that name a spec reference: 2595; linked to at least one matrix row: 2312.
 - References to a section without a matrix row, in tests that link to no row at all: 99.
-- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 41.
-- References that match no matrix row (typo or stale anchor): 0.
+- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 42.
+- References that match no matrix row (typo or stale anchor): 1.
+  - `info:qti-assessment-stimulus  (apps/web/e2e/shared-text-in-question.spec.ts#Make shared text… moves the selected blocks into a stimulus of their own)`
 - References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 8 test refs, 5 distinct anchors.
   - `impl§6.7#h.nc0z5afcuh5p` (4 tests)
   - `info§2.11.1.2#Derived_Variable` (1 tests)

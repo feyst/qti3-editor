@@ -1529,5 +1529,25 @@ export function computedMaxScore(root: XmlElement): number | null {
   return kind ? maxOf(kind, decl, xml, 1) : null;
 }
 
+/**
+ * The item as Try the test runs it (ADR 0046): SCORE gets `normal-maximum` from
+ * {@link computedMaxScore} when it has none. A response processing template writes no maximum,
+ * and the test's `qti-outcome-maximum` is NULL as soon as one item has none (info§2.11.2.7), so
+ * the maximum of the try would be empty. The item itself is not changed; the copy is only run.
+ */
+export function withComputedMaximum(root: XmlElement): XmlElement {
+  const at = root.children.findIndex(
+    (c) => isEl(c, 'qti-outcome-declaration') && c.attributes['identifier'] === RULE_SCORE,
+  );
+  const score = root.children[at];
+  if (at < 0 || !score || !isEl(score) || score.attributes['normal-maximum'] !== undefined)
+    return root;
+  const max = computedMaxScore(root);
+  if (max === null) return root;
+  const children = [...root.children];
+  children[at] = withAttr(score, 'normal-maximum', fmt(max));
+  return { ...root, children };
+}
+
 const scoredOf = (interactions: ReadonlyMap<string, XmlElement>): ScoredInteraction[] =>
   [...interactions].map(([id, xml]) => ({ id, xml }));

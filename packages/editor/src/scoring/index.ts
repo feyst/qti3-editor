@@ -131,6 +131,16 @@ export {
 } from './responseDecl';
 export type { MappingAttr, MappingKind, MappingTotals, ValuesHolder } from './responseDecl';
 
+// --- points per answer: the mapping of a question with answers (scoring.md section 3) ---
+export {
+  answerOptionsOf,
+  answerPoints,
+  setAnswerPoint,
+  startAnswerPoints,
+  stopAnswerPoints,
+} from './answerPoints';
+export type { AnswerOption } from './answerPoints';
+
 // --- where a template value is filled in (ADR 0054 section 1) ---
 export { mathVariableNames, templateUses } from './templateUse';
 export type { TemplateUses } from './templateUse';

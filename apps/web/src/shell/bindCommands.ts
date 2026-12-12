@@ -12,6 +12,7 @@ import { activeDoc, START_ID } from './store';
 import { drawAgainCommand, focusDraws, hasDraws, toggleShownCommand } from './template/drawsStore';
 import { toggleReadAloud } from './a11y/readAloudStore'; // ---- a11y speech ----
 import { newSharedText } from './shared/newSharedText';
+import { openInsertSharedText, openMakeSharedText } from './shared/ItemSharedDialogs';
 
 /**
  * Connects command ids to the controller. A command that is not bound here is "planned":
@@ -81,7 +82,11 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
 
   // ---- 8 test ---- a test has only its outline (no page, item views or preview yet)
   const hasItem = () =>
-    hasDoc() && doc()?.view !== 'test' && doc()?.view !== 'shared' && doc()?.view !== 'package'; // ---- 9 shared, 10 package ----
+    hasDoc() &&
+    doc()?.view !== 'test' &&
+    doc()?.view !== 'shared' &&
+    doc()?.view !== 'sharedText' &&
+    doc()?.view !== 'package'; // ---- 9 shared, 10 package ----
   bind('view.sharedSheet', () => {
     c.openSharedSheet();
   }); // ---- 9 shared ----
@@ -530,6 +535,26 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     onPageUnless('insert.include'),
   );
   bind('insert.rubric', page('insert.rubricBlock'), onPageUnless('insert.rubric'));
+  // ---- 9 shared (ADR 0050 step 2b) ---- a shared text in the open question, or one made from it
+  const onItemPage = () => hasItem() && flowPlane.current() === null;
+  bind(
+    'insert.stimulus',
+    () => {
+      const current = doc();
+      if (!current) return;
+      if (current.view !== 'page') c.setView('page');
+      openInsertSharedText(c, current.id);
+    },
+    onItemPage,
+  );
+  bind(
+    'insert.stimulus.make',
+    () => {
+      const current = doc();
+      if (current?.view === 'page') openMakeSharedText(c, current.id);
+    },
+    () => onItemPage() && doc()?.view === 'page',
+  );
   bind('format.bold', page('mark.strong'), onPage);
   bind('format.italic', page('mark.em'), onPage);
   bind('format.underline', page('mark.underline'), onPage);

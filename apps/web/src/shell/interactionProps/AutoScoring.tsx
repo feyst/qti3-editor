@@ -1,7 +1,15 @@
-import { validTolerance, type MarginChoice } from '@qti3-editor/editor';
-import { useState } from 'react';
+import {
+  answerOptionsOf,
+  answerPoints,
+  validTolerance,
+  type MarginChoice,
+} from '@qti3-editor/editor';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
+import { focusSoon } from '../focus';
+import { useScoringStore } from '../scoring/state';
 import { Row } from '../propsParts';
 import type { InteractionPropsContext } from '.';
 
@@ -20,7 +28,24 @@ const asMargin = (v: unknown): MarginChoice | null => {
  */
 export function AutoScoring({ ctx, numeric }: { ctx: InteractionPropsContext; numeric: boolean }) {
   useTranslation();
-  const { state, apply } = ctx;
+  const { state, apply, xml, sel } = ctx;
+  const { controller } = useShell();
+  const hintId = useId();
+  const docId = useShellState((st) => st.activeId);
+  // Points per answer (scoring.md section 3) for a question with answers to pick: set in the
+  // Scoring view, where the button opens the question; its points then replace this field.
+  const rid = xml.attributes['response-identifier'] ?? '';
+  const offersPerAnswer = (answerOptionsOf(xml)?.length ?? 0) > 0;
+  const perAnswer = offersPerAnswer && answerPoints(sel.editor.currentItem().root, rid) !== null;
+  const openPerAnswer = () => {
+    useScoringStore.getState().patch(docId, { tab: 'points', question: rid });
+    controller.setView('scoring');
+    // Its choice "How points are given" gets the focus (kaart.md section 2: the way in).
+    focusSoon(
+      () => document.querySelector<HTMLElement>(`[data-scoring-how="${CSS.escape(rid)}"] select`),
+      controller.focusDocument,
+    );
+  };
   const stored = typeof state['points'] === 'number' ? state['points'] : 1;
   const margin = asMargin(state['margin']);
   const [points, setPoints] = useState<string | null>(null);
@@ -32,27 +57,47 @@ export function AutoScoring({ ctx, numeric }: { ctx: InteractionPropsContext; nu
   };
   return (
     <>
-      <Row id="scoring.autoPoints" label={editorT('page.props.scoring.autoPoints')}>
-        {(f) => (
-          <input
-            {...f}
-            type="number"
-            min={0.5}
-            step={0.5}
-            className="qe-input"
-            value={points ?? String(stored)}
-            onChange={(e) => {
-              setPoints(e.target.value);
-              const n = Number(e.target.value);
-              if (e.target.value !== '' && Number.isFinite(n) && n > 0)
-                apply({ state: { points: n } });
-            }}
-            onBlur={() => {
-              setPoints(null);
-            }}
-          />
-        )}
-      </Row>
+      {offersPerAnswer ? (
+        <>
+          <p className="qe-hint" id={hintId}>
+            {editorT(
+              perAnswer ? 'page.props.scoring.perAnswerSet' : 'page.props.scoring.perAnswerHint',
+            )}
+          </p>
+          <button
+            type="button"
+            className="qe-btn"
+            data-control-id="scoring.perAnswer"
+            aria-describedby={hintId}
+            onClick={openPerAnswer}
+          >
+            {editorT('page.props.scoring.perAnswer')}
+          </button>
+        </>
+      ) : null}
+      {perAnswer ? null : (
+        <Row id="scoring.autoPoints" label={editorT('page.props.scoring.autoPoints')}>
+          {(f) => (
+            <input
+              {...f}
+              type="number"
+              min={0.5}
+              step={0.5}
+              className="qe-input"
+              value={points ?? String(stored)}
+              onChange={(e) => {
+                setPoints(e.target.value);
+                const n = Number(e.target.value);
+                if (e.target.value !== '' && Number.isFinite(n) && n > 0)
+                  apply({ state: { points: n } });
+              }}
+              onBlur={() => {
+                setPoints(null);
+              }}
+            />
+          )}
+        </Row>
+      )}
       {numeric ? (
         <>
           <Row id="scoring.margin.mode" label={editorT('page.props.scoring.margin')}>

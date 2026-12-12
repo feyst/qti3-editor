@@ -194,11 +194,34 @@ describe('The scoring choice in Properties sets the XML (overige.md section 3)',
     expect(document.querySelector('[data-control-id="scoring.margin.mode"]')).toBeNull();
   });
 
+  it('a choice question offers points per answer; with them its own points field goes (scoring.md section 3)', () => {
+    const t = setup('choice', keyed('choice', 'identifier', 'ChoiceA'));
+    expect(t.control('scoring.perAnswer').textContent).toBe('Points per answer…');
+    expect(t.control('scoring.autoPoints')).toBeDefined();
+    const mapped = parseItem(
+      serializeItem(keyed('choice', 'identifier', 'ChoiceA')).replace(
+        '</qti-correct-response>',
+        '</qti-correct-response><qti-mapping default-value="0"><qti-map-entry map-key="ChoiceA" mapped-value="2"/></qti-mapping>',
+      ),
+    );
+    cleanup();
+    const m = setup('choice', mapped);
+    expect(m.control('scoring.perAnswer')).toBeDefined();
+    expect(document.body.textContent).toContain('Each answer has its own points.');
+    expect(document.querySelector('[data-control-id="scoring.autoPoints"]')).toBeNull();
+  });
+
+  it('a text entry has no points per answer here (its accepted answers have them)', () => {
+    setup('text-entry', keyed('text-entry', 'string', 'Paris'));
+    expect(document.querySelector('[data-control-id="scoring.perAnswer"]')).toBeNull();
+  });
+
   it('has a control id for every control', () => {
     const t = setup();
-    // Rubric, points and margin only show for the modes they belong to (tested below).
+    // Rubric, points and margin only show for the modes they belong to; points per answer only for
+    // a question with answers to pick (tested below).
     for (const id of ids('scoring'))
-      if (!/^scoring\.(rubric|autoPoints|margin)/.test(id))
+      if (!/^scoring\.(rubric|autoPoints|margin|perAnswer)/.test(id))
         expect(document.querySelector(`[data-control-id="${id}"]`), id).not.toBeNull();
     expect(t.editor).toBeDefined();
   });

@@ -45,6 +45,7 @@ export function PackagePanel() {
               title: d.attrs.title.trim() || t('doc.untitledItem'),
               folder: '',
               draft: false,
+              kind: d.view === 'test' ? ('test' as const) : ('item' as const),
             })),
             unsaved: true,
           }
@@ -72,57 +73,72 @@ export function PackagePanel() {
     const shown = f
       ? all.filter((i) => i.title.toLowerCase().includes(f) || i.folder.toLowerCase().includes(f))
       : all;
-    const folders = [...new Set(shown.map((i) => i.folder))];
     const out: TreeRow[] = [];
-    const itemsGroupId = 'group:items';
-    const itemsOpen = f !== '' || !collapsed.has(itemsGroupId);
     const groupCount = 5;
-    out.push({
-      id: itemsGroupId,
-      level: 1,
-      expandable: shown.length > 0,
-      expanded: itemsOpen,
-      setSize: groupCount,
-      posInSet: 1,
-      content: (
-        <>
-          <span>{t('package.items')}</span>
-          <span className="qe-treeitem-count">{shown.length}</span>
-        </>
-      ),
-    });
-    if (itemsOpen) {
+    const itemRow = (
+      item: PackageItemSummary,
+      level: number,
+      parentId: string,
+      of: number,
+      at: number,
+    ) => {
+      out.push({
+        id: `item:${item.id}`,
+        level,
+        parentId,
+        setSize: of,
+        posInSet: at,
+        content: (
+          <>
+            <span>{highlight(item.title, f)}</span>
+            {item.draft ? <span className="qe-treeitem-tag">{t('package.draft')}</span> : null}
+          </>
+        ),
+      });
+    };
+    // Items, shared texts and tests each in their own group, by what the file is (ux P1-2); in a
+    // group, documents without a folder first, then a folder per folder.
+    const kinds = [
+      ['items', 'item'],
+      ['stimuli', 'stimulus'],
+      ['tests', 'test'],
+    ] as const;
+    kinds.forEach(([g, kind], gi) => {
+      const groupId = `group:${g}`;
+      const inGroup = shown.filter((i) => (i.kind ?? 'item') === kind);
+      const groupOpen = f !== '' || !collapsed.has(groupId);
+      out.push({
+        id: groupId,
+        level: 1,
+        expandable: inGroup.length > 0,
+        expanded: groupOpen,
+        setSize: groupCount,
+        posInSet: gi + 1,
+        content: (
+          <>
+            <span>{t(`package.${g}`)}</span>
+            <span className="qe-treeitem-count">{inGroup.length}</span>
+          </>
+        ),
+      });
+      if (!groupOpen) return;
+      const folders = [...new Set(inGroup.map((i) => i.folder))];
       folders.forEach((folder, fi) => {
-        const folderId = `folder:${folder}`;
-        const inFolder = shown.filter((i) => i.folder === folder);
-        const open = f !== '' || !collapsed.has(folderId);
+        const inFolder = inGroup.filter((i) => i.folder === folder);
         if (folder === '') {
-          // Items without a folder stand directly under Items.
           inFolder.forEach((item, ii) => {
-            out.push({
-              id: `item:${item.id}`,
-              level: 2,
-              parentId: itemsGroupId,
-              setSize: inFolder.length,
-              posInSet: ii + 1,
-              content: (
-                <>
-                  <span>{highlight(item.title, f)}</span>
-                  {item.draft ? (
-                    <span className="qe-treeitem-tag">{t('package.draft')}</span>
-                  ) : null}
-                </>
-              ),
-            });
+            itemRow(item, 2, groupId, inFolder.length, ii + 1);
           });
           return;
         }
+        const folderId = `folder:${g}:${folder}`;
+        const open = f !== '' || !collapsed.has(folderId);
         out.push({
           id: folderId,
           level: 2,
           expandable: true,
           expanded: open,
-          parentId: itemsGroupId,
+          parentId: groupId,
           setSize: folders.length,
           posInSet: fi + 1,
           content: (
@@ -132,40 +148,23 @@ export function PackagePanel() {
             </>
           ),
         });
-        if (open) {
+        if (open)
           inFolder.forEach((item, ii) => {
-            out.push({
-              id: `item:${item.id}`,
-              level: 3,
-              parentId: folderId,
-              setSize: inFolder.length,
-              posInSet: ii + 1,
-              content: (
-                <>
-                  <span>{highlight(item.title, f)}</span>
-                  {item.draft ? (
-                    <span className="qe-treeitem-tag">{t('package.draft')}</span>
-                  ) : null}
-                </>
-              ),
-            });
+            itemRow(item, 3, folderId, inFolder.length, ii + 1);
           });
-        }
       });
-    }
-    (['stimuli', 'tests', 'media'] as const).forEach((g, i) => {
-      out.push({
-        id: `group:${g}`,
-        level: 1,
-        setSize: groupCount,
-        posInSet: i + 2,
-        content: (
-          <>
-            <span>{t(`package.${g}`)}</span>
-            <span className="qe-treeitem-count">{g === 'media' ? mediaCount : 0}</span>
-          </>
-        ),
-      });
+    });
+    out.push({
+      id: 'group:media',
+      level: 1,
+      setSize: groupCount,
+      posInSet: 4,
+      content: (
+        <>
+          <span>{t('package.media')}</span>
+          <span className="qe-treeitem-count">{mediaCount}</span>
+        </>
+      ),
     });
     out.push({
       id: 'group:properties',

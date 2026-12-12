@@ -25,7 +25,6 @@ const NOT_BUILT = [
   'help.spec',
   'insert.allQuestions',
   'insert.link',
-  'insert.stimulus',
   'insert.table',
   'item.advanced.stylesheets',
   'item.markDraft',

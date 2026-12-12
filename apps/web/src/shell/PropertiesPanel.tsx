@@ -17,6 +17,7 @@ import { STRUCTURE_NODES } from './structure';
 import { activeDoc, type Doc, type ItemAttributes, type PropsTab } from './store';
 import { TestProperties } from './test/TestProperties'; // ---- 8 test ----
 import { SheetProperties } from './shared/SheetProperties'; // ---- 9 shared ----
+import { StimulusProperties } from './shared/StimulusProperties'; // ---- 9 shared (ux P1-2) ----
 import { PackageProperties } from './package/PackageProperties'; // ---- 10 package ----
 import { ItemAttributeSections } from './attributes/ItemAttributes';
 import { HeadProperties } from './shared/HeadProperties'; // ---- 9 shared ----
@@ -58,6 +59,10 @@ export function PropertiesPanel() {
       ) : doc.view === 'shared' ? ( // ---- 9 shared ----
         <div className="qe-side-body">
           <SheetProperties />
+        </div>
+      ) : doc.view === 'sharedText' ? ( // ---- 9 shared (ux P1-2) ----
+        <div className="qe-side-body">
+          <StimulusProperties path={doc.id} />
         </div>
       ) : doc.view === 'test' ? ( // ---- 8 test ----
         <div className="qe-side-body">

@@ -55,6 +55,8 @@ import { i18n } from '../i18n';
 import { editorT } from './editorTexts';
 import { flags } from './flags';
 import { computeProblems, countBySeverity, type Problem } from './problems';
+import { indexPackage, type LineKind } from './package/lines';
+import { pendingWrites } from './shared/pendingWrites';
 import {
   activeDoc,
   emptyAttrs,
@@ -80,20 +82,58 @@ export const formatTime = (date: Date) => `${pad(date.getHours())}:${pad(date.ge
 export const downloadName = (name: string, date: Date) =>
   `${name} ${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}${pad(date.getMinutes())}.zip`;
 
-/** Items of an opened package, from the paths of its files (until qti-model parses the manifest). */
+/** "q1" from "items/q1.xml"; "Tide table" from "stimuli/tide-table.xml". */
+function titleFromPath(path: string): string {
+  const words = (path.slice(path.lastIndexOf('/') + 1).replace(/\.xml$/, '') || path).replaceAll(
+    /[-_]+/g,
+    ' ',
+  );
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** The folder in the tree: the path's folder without the usual top folder of its kind. */
+function treeFolder(path: string): string {
+  const folder = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
+  return folder.replace(/^(?:items|stimuli|tests)(?:\/|$)/, '');
+}
+
+const SUMMARY_KIND: Partial<Record<LineKind, PackageItemSummary['kind']>> = {
+  item: 'item',
+  stimulus: 'stimulus',
+  test: 'test',
+};
+
+/**
+ * The documents of an opened package for the tree (ux P1-2): items, shared texts and tests, sorted
+ * by what the file is (its root element or its resource type, as the packing list does), not by
+ * its folder. Other files (sections, label files, media) are not documents of the tree. In the
+ * order of the files of the package.
+ */
 export function summarisePackage(
   opened: Pick<OpenedPackage, 'data'> & Partial<OpenedPackage>,
 ): PackageItemSummary[] {
+  const pkg = cp.openPackageData(opened.data).opened?.package;
+  const kinds = new Map<string, PackageItemSummary['kind']>();
+  if (pkg)
+    for (const line of indexPackage(pkg).lines) {
+      const kind = SUMMARY_KIND[line.kind];
+      if (kind) kinds.set(line.path, kind);
+    }
   const items: PackageItemSummary[] = [];
   for (const file of opened.data.files) {
-    const match = /^(?:items\/)?(?:(.*)\/)?([^/]+)\.xml$/.exec(file.path);
-    if (!match || match[2] === 'imsmanifest') continue;
-    const words = (match[2] ?? '').replaceAll(/[-_]+/g, ' ');
+    // Without a readable package every XML file but the manifest counts as an item, as before.
+    const kind = pkg
+      ? kinds.get(file.path)
+      : /\.xml$/.test(file.path) && !file.path.endsWith('imsmanifest.xml')
+        ? 'item'
+        : undefined;
+    if (!kind) continue;
     items.push({
       id: file.path,
-      title: words.charAt(0).toUpperCase() + words.slice(1),
-      folder: match[1] ?? '',
+      title: titleFromPath(file.path),
+      folder: treeFolder(file.path),
       draft: false,
+      kind,
     });
   }
   return items;
@@ -151,6 +191,12 @@ export function createController(deps: ControllerDeps) {
         }
       }
       if (current && current.view !== 'page' && services.cursor.restore(current.id)) return true;
+      // ---- 9 shared ---- the page of a shared text
+      if (current?.view === 'sharedText') {
+        const text = docPanel()?.querySelector<HTMLElement>('[data-shared-text-view] .ProseMirror');
+        text?.focus();
+        if (text && document.activeElement === text) return true;
+      }
       // ---- 9 shared ---- the active cell of the package sheet
       if (current?.view === 'shared') {
         const cell = docPanel()?.querySelector<HTMLElement>('[data-sheet-grid] td[tabindex="0"]');
@@ -214,6 +260,13 @@ export function createController(deps: ControllerDeps) {
       );
     } else if (view === 'xml') {
       focusSoon(() => docPanel()?.querySelector<HTMLElement>('[data-xml-view]') ?? null, fallback);
+    } else if (view === 'sharedText') {
+      // ---- 9 shared ---- the page of the shared text
+      focusSoon(
+        () =>
+          docPanel()?.querySelector<HTMLElement>('[data-shared-text-view] .ProseMirror') ?? null,
+        fallback,
+      );
     } else if (view === 'shared') {
       // ---- 9 shared ----
       focusSoon(
@@ -319,6 +372,7 @@ export function createController(deps: ControllerDeps) {
       !current ||
       current.view === 'test' ||
       current.view === 'shared' ||
+      current.view === 'sharedText' ||
       current.view === 'package'
     )
       return null; // ---- 10 package ----
@@ -484,6 +538,7 @@ export function createController(deps: ControllerDeps) {
 
   /** The files to save for a document: the package's files with this item written into them. */
   const itemDataOf = (docId: string): PackageData => {
+    pendingWrites.flush(); // ---- 9 shared ---- text typed into a shared text a moment ago
     const inPackage = pkgData?.files.some((f) => f.path === docId) ?? false;
     // ---- 8 test ----
     const testFile = testFileOf(docId, inPackage);
@@ -492,6 +547,8 @@ export function createController(deps: ControllerDeps) {
       return createPackageData([...rest, textFile(testFile.path, testFile.xml)]);
     }
     const item = page.currentItem(docId);
+    // ---- 9 shared ---- a document without a page (a shared text): the package as it is
+    if (!item && inPackage && pkgData) return pkgData;
     const path = inPackage ? docId : ITEM_FILE;
     const others = (pkgData?.files ?? []).filter((f) => f.path !== path);
     return createPackageData(item ? [...others, textFile(path, itemToXml(item))] : others);
@@ -690,6 +747,19 @@ export function createController(deps: ControllerDeps) {
         });
         if (pkgStorage) attach(item.id, pkgStorage);
         focusView('test', item.id);
+        return;
+      }
+      // ---- 9 shared ---- a shared text opens on a page of its own (ux P1-2)
+      if (item.kind === 'stimulus') {
+        const title = source
+          ? /<qti-assessment-stimulus\b[^>]*\stitle="([^"]*)"/.exec(source)
+          : null;
+        state().openSummary(item, { title: title?.[1] ?? item.title });
+        state().update(item.id, (d) => {
+          d.view = 'sharedText';
+        });
+        if (pkgStorage) attach(item.id, pkgStorage);
+        focusView('sharedText', item.id);
         return;
       }
       const parsed = source ? tryParseItem(source) : null;

@@ -47,6 +47,7 @@ import { OtherViews } from './OtherViews';
 import { ScoringView } from './scoring/ScoringView';
 import { TestView } from './test/TestView'; // ---- 8 test ----
 import { SharedSheet } from './shared/SharedSheet'; // ---- 9 shared ----
+import { SharedTextView } from './shared/SharedTextView'; // ---- 9 shared (ux P1-2) ----
 import { PackageList } from './package/PackageList'; // ---- 10 package ----
 import { usePackageStore } from './package/state'; // ---- 10 package ----
 import { pk } from './package/texts'; // ---- 10 package ----
@@ -62,6 +63,7 @@ import { editorT } from './editorTexts';
 import { computeProblems } from './problems';
 import { AccessibilityCheck } from './a11y/AccessibilityCheck';
 import { activeDoc, START_ID, type Doc } from './store';
+import { ItemSharedDialogs } from './shared/ItemSharedDialogs'; // ---- 9 shared ----
 
 /** The application shell: regions, toolbar, tabs, panels (schil.md sections 1 and 4). */
 export function Shell() {
@@ -671,7 +673,6 @@ export function Shell() {
           />
         </ToolBar>
       </div>
-
       <div ref={tabsRef}>
         <DocumentTabs
           label={t('regions.tabs')}
@@ -686,7 +687,6 @@ export function Shell() {
           unsavedLabel={t('common.unsavedChanges')}
         />
       </div>
-
       {showInfobar ? (
         <InfoBar
           label={t('infobar.label')}
@@ -700,7 +700,6 @@ export function Shell() {
           {t('infobar.browserCannotSave')}
         </InfoBar>
       ) : null}
-
       <div
         className="qe-body"
         data-package={packageOpen ? 'open' : 'closed'}
@@ -811,7 +810,6 @@ export function Shell() {
           </aside>
         ) : null}
       </div>
-
       <div ref={statusRef}>
         <StatusBarView />
       </div>
@@ -822,6 +820,7 @@ export function Shell() {
         {state.problemDescription}
       </span>
       <Dialogs />
+      <ItemSharedDialogs /> {/* ---- 9 shared (ADR 0050 step 2b) ---- */}
     </div>
   );
 }
@@ -839,6 +838,8 @@ function DocumentBody({ doc }: { doc: Doc }) {
       return <TestView doc={doc} />;
     case 'shared': // ---- 9 shared ----
       return <SharedSheet />;
+    case 'sharedText': // ---- 9 shared (ux P1-2) ----
+      return <SharedTextView doc={doc} />;
     case 'package': // ---- 10 package ----
       return <PackageList />;
     default:

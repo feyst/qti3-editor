@@ -9,6 +9,7 @@ import {
   pageProblemsFor,
   situationLabelKey,
   standardScoringOf,
+  rescoreItem,
   writeItem,
   checkOpenedPci,
   hasPci,
@@ -25,7 +26,7 @@ import {
   type PciSaveDiff,
   type Situation,
 } from '@qti3-editor/editor';
-import { validation, type ItemDocument } from '@qti3-editor/qti-model';
+import { validation, type ItemDocument, type XmlElement } from '@qti3-editor/qti-model';
 import { closeHistory, undoDepth } from '@tiptap/pm/history';
 import type { EditorState } from '@tiptap/pm/state';
 import { applyAttrs, itemToXml } from './itemModel';
@@ -526,6 +527,28 @@ export function createPageHost(deps: PageHostDeps) {
     store.getState().update(docId, () => undefined, changeKey);
     return true;
   }
+  /**
+   * Changes the declarations from the scoring view (points per answer, scoring.md section 3) and
+   * writes the scoring again as saving would after that change: a new mapping gets its rule (ADR
+   * 0029). `change` gets a copy of the item root and says whether it changed anything. One step.
+   */
+  function editDeclarations(
+    docId: string,
+    change: (root: XmlElement) => boolean,
+    changeKey: string,
+  ): boolean {
+    const session = sessions.get(docId);
+    const pm = session?.editor?.view.state.doc ?? session?.state?.doc ?? null;
+    if (!pm) return false;
+    return editItem(
+      docId,
+      (item) => {
+        const next = structuredClone(item);
+        return change(next.root) ? rescoreItem(next, item, pm) : null;
+      },
+      changeKey,
+    );
+  }
   /** The item as "Back to standard" would write it, without changing anything. */
   function standardScoring(docId: string): ItemDocument | null {
     const session = sessions.get(docId);
@@ -596,6 +619,7 @@ export function createPageHost(deps: PageHostDeps) {
     newInvalid,
     editItem,
     editQuestion, // ---- 4 scoring points ----
+    editDeclarations, // ---- 4 scoring points per answer ----
     questionState, // ---- 4 scoring points ----
     replaceItem,
     restoreStandardScoring,

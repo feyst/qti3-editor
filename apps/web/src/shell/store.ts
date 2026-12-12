@@ -16,6 +16,8 @@ export interface PackageItemSummary {
   /** Folder from the manifest path. */
   readonly folder: string;
   readonly draft: boolean;
+  /** What the document is (ux P1-2); without it, an item. */
+  readonly kind?: 'item' | 'stimulus' | 'test';
 }
 
 export interface PackageSummary {
@@ -32,6 +34,7 @@ export type View =
   | 'preview'
   | 'test' // ---- 8 test ----
   | 'shared' // ---- 9 shared: the package sheet ----
+  | 'sharedText' // ---- 9 shared: a shared text of its own (ux P1-2) ----
   | 'package'; // ---- 10 package: the packing list ----
 export type PropsTab = 'properties' | 'item' | 'accessibility';
 export const START_ID = 'start';

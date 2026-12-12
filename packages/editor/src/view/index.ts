@@ -25,6 +25,7 @@ export {
   maxOf,
   ruleKindOf,
   validTolerance,
+  withComputedMaximum,
   type MarginChoice,
   type ScoringForm,
   type ScoringInfo,

@@ -27,6 +27,8 @@ export interface ScoringDocUi {
   students: Student[];
   lang: SayLang;
   variable: string | null;
+  /** The question of the Points tab whose details are open (Properties › Points per answer… opens it). */
+  question: string | null;
 }
 
 export const emptyScoringUi = (): ScoringDocUi => ({
@@ -40,6 +42,7 @@ export const emptyScoringUi = (): ScoringDocUi => ({
   students: [],
   lang: 'en',
   variable: null,
+  question: null,
 });
 
 interface Store {

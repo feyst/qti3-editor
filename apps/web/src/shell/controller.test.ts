@@ -1,3 +1,4 @@
+import { cp, parseItem, parseStimulus } from '@qti3-editor/qti-model';
 import { zipPackage } from '@qti3-editor/platform';
 import { redo, undo } from '@tiptap/pm/history';
 import { describe, expect, it } from 'vitest';
@@ -197,8 +198,38 @@ describe('helpers', () => {
         title: 'Dna replication',
         folder: 'Genetics',
         draft: false,
+        kind: 'item',
       },
-      { id: 'items/loose-item.xml', title: 'Loose item', folder: '', draft: false },
+      { id: 'items/loose-item.xml', title: 'Loose item', folder: '', draft: false, kind: 'item' },
+    ]);
+  });
+  it('sorts the documents of a package by what they are, not by folder (ux P1-2)', () => {
+    const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
+    const p = cp.createPackage({ identifier: 'PKG' });
+    cp.addStimulus(
+      p,
+      parseStimulus(
+        `<qti-assessment-stimulus xmlns="${NS}" identifier="tide" title="Tide table"><qti-stimulus-body><p>High tide</p></qti-stimulus-body></qti-assessment-stimulus>`,
+      ),
+      { path: 'stimuli/tide-table.xml' },
+    );
+    cp.addItem(
+      p,
+      parseItem(
+        `<qti-assessment-item xmlns="${NS}" identifier="q1" title="Q 1" adaptive="false" time-dependent="false"><qti-item-body><p>x</p></qti-item-body></qti-assessment-item>`,
+      ),
+      { path: 'items/q1.xml' },
+    );
+    cp.addTest(
+      p,
+      `<qti-assessment-test xmlns="${NS}" identifier="t" title="T"><qti-test-part identifier="P" navigation-mode="linear" submission-mode="individual"><qti-assessment-section identifier="S" title="S" visible="true"/></qti-test-part></qti-assessment-test>`,
+      { path: 'tests/exam.xml' },
+    );
+    const items = summarisePackage({ data: cp.toPackageData(p).data });
+    expect(items.map((i) => [i.id, i.kind, i.folder])).toEqual([
+      ['stimuli/tide-table.xml', 'stimulus', ''],
+      ['items/q1.xml', 'item', ''],
+      ['tests/exam.xml', 'test', ''],
     ]);
   });
 });

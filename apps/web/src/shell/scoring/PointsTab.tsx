@@ -1,4 +1,6 @@
 import {
+  answerOptionsOf,
+  answerPoints,
   computedMaxScore,
   isFloat,
   mappingTotals,
@@ -8,9 +10,13 @@ import {
   ruleKindOf,
   scoringOf,
   scoringOptions,
+  setAnswerPoint,
   setMappingTotal,
+  startAnswerPoints,
+  stopAnswerPoints,
   validTolerance,
   type MappingAttr,
+  type AnswerOption,
   type MappingTotals,
   type MarginChoice,
   type ScoringMode,
@@ -102,7 +108,10 @@ export function PointsTab({ sc }: { sc: Scoring }) {
   const { controller } = useShell();
   const showQtiNames = useShellState((st) => st.showQtiNames);
   const ids = useId();
-  const [open, setOpen] = useState<string | null>(null);
+  const open = sc.ui.question;
+  const setOpen = (question: string | null) => {
+    sc.patch({ question });
+  };
   const { model } = sc;
   const custom = model.form === 'custom' || sc.ui.editing;
   // A response processing template declares no MAXSCORE: the editor computes it (ADR 0029 section 3).
@@ -133,6 +142,12 @@ export function PointsTab({ sc }: { sc: Scoring }) {
     if (done && said) sc.announce(said);
   };
   const question = (row: Row) => s('try.question', { n: row.q.n });
+  /** Points per answer (scoring.md section 3): the mapping is set on the declaration, one step. */
+  const declarations = (edit: (root: XmlElement) => boolean, key: string): boolean => {
+    const done = controller.page.editDeclarations(sc.doc.id, edit, key);
+    useRevision.getState().bump();
+    return done;
+  };
 
   return (
     <div className="qe-sc-points">
@@ -155,11 +170,19 @@ export function PointsTab({ sc }: { sc: Scoring }) {
             const margin = asMargin(state['margin']);
             const totals = mode === 'auto' ? mappingTotals(sc.model.root, q.id) : null;
             const hasMargin = mode === 'auto' && row.numeric && !custom && totals === null;
+            // Points per answer for a question with answers to pick (choice, dropdown, hotspot).
+            const answers = answerOptionsOf(row.xml);
+            const perAnswer =
+              mode === 'auto' && answers !== null && totals?.kind === 'qti-mapping'
+                ? answers
+                : null;
             const hasDetails = hasMargin || totals !== null;
             const expanded = hasDetails && open === q.id;
             const detailsId = `${ids}-${q.id}-details`;
             const highest = highestOf(row);
             const options = scoringOptions(row.xml.name);
+            const offersPerAnswer = answers !== null && answers.length > 0 && !custom;
+            const how = perAnswer ? 'perAnswer' : mode;
             const byKey = mode === 'auto' && !q.decl.hasMapping && !q.decl.hasAreaMapping;
             return (
               <tbody key={q.id} data-scoring-question={q.id}>
@@ -180,7 +203,11 @@ export function PointsTab({ sc }: { sc: Scoring }) {
                             setOpen(expanded ? null : q.id);
                           }}
                         >
-                          {s('points.details', { q: question(row) })}
+                          {perAnswer
+                            ? s('points.answersOf', { q: question(row) })
+                            : totals
+                              ? s('points.totalsOf', { q: question(row) })
+                              : s('points.details', { q: question(row) })}
                         </button>
                       </>
                     ) : null}
@@ -192,9 +219,33 @@ export function PointsTab({ sc }: { sc: Scoring }) {
                       data-control-id="scoringview.points.how"
                       aria-label={s('points.howOf', { q: question(row) })}
                       aria-describedby={`${ids}-${q.id}-words`}
-                      value={mode}
+                      value={how}
                       onChange={(e) => {
+                        if (e.target.value === 'perAnswer') {
+                          if (mode !== 'auto')
+                            change(row, { scoring: 'auto' }, `scoring-points-how-${q.id}`);
+                          const done = declarations(
+                            (root) =>
+                              startAnswerPoints(root, q.id, answers ?? [], autoPoints(state)),
+                            `scoring-points-per-answer-${q.id}`,
+                          );
+                          if (done) {
+                            setOpen(q.id);
+                            sc.announce(s('points.perAnswerOn', { q: question(row) }));
+                          }
+                          return;
+                        }
                         const next = e.target.value as ScoringMode;
+                        if (perAnswer && next === 'auto') {
+                          if (
+                            declarations(
+                              (root) => stopAnswerPoints(root, q.id),
+                              `scoring-points-per-answer-${q.id}`,
+                            )
+                          )
+                            sc.announce(s('points.perAnswerOff', { q: question(row) }));
+                          return;
+                        }
                         change(
                           row,
                           {
@@ -210,11 +261,22 @@ export function PointsTab({ sc }: { sc: Scoring }) {
                         );
                       }}
                     >
-                      {options.map((o) => (
-                        <option key={o.mode} value={o.mode} disabled={o.disabled}>
-                          {editorT(`editor.ix.scoring.p.${o.mode}`)}
-                        </option>
-                      ))}
+                      {options.flatMap((o) =>
+                        o.mode === 'auto' && offersPerAnswer
+                          ? [
+                              <option key="auto" value="auto" disabled={o.disabled}>
+                                {s('points.rightOrWrong')}
+                              </option>,
+                              <option key="perAnswer" value="perAnswer" disabled={o.disabled}>
+                                {s('points.perAnswer')}
+                              </option>,
+                            ]
+                          : [
+                              <option key={o.mode} value={o.mode} disabled={o.disabled}>
+                                {editorT(`editor.ix.scoring.p.${o.mode}`)}
+                              </option>,
+                            ],
+                      )}
                     </select>{' '}
                     <span className="qe-sc-how-words" id={`${ids}-${q.id}-words`}>
                       {howWords(row)}
@@ -238,6 +300,19 @@ export function PointsTab({ sc }: { sc: Scoring }) {
                       />
                     ) : mode === 'auto' && custom ? (
                       s('points.byRules')
+                    ) : perAnswer ? (
+                      <button
+                        type="button"
+                        className="qe-btn"
+                        aria-expanded={expanded}
+                        aria-controls={detailsId}
+                        data-scoring-per-answer={q.id}
+                        onClick={() => {
+                          setOpen(expanded ? null : q.id);
+                        }}
+                      >
+                        {s('points.setPerAnswer')}
+                      </button>
                     ) : mode === 'auto' && (q.decl.hasMapping || q.decl.hasAreaMapping) ? (
                       s('points.perEntry')
                     ) : (
@@ -255,6 +330,29 @@ export function PointsTab({ sc }: { sc: Scoring }) {
                 {expanded ? (
                   <tr id={detailsId} className="qe-sc-details">
                     <td colSpan={5}>
+                      {perAnswer ? (
+                        <AnswerPoints
+                          label={question(row)}
+                          answers={perAnswer}
+                          points={answerPoints(sc.model.root, q.id) ?? new Map<string, string>()}
+                          showQtiNames={showQtiNames}
+                          onChange={(answer, value) => {
+                            const done = declarations(
+                              (root) => setAnswerPoint(root, q.id, answer.key, value),
+                              `scoring-points-answer-${q.id}-${answer.key}`,
+                            );
+                            if (done)
+                              sc.announce(
+                                value.trim() === ''
+                                  ? s('points.answerOff', { answer: answer.text || answer.key })
+                                  : s('points.answerSet', {
+                                      answer: answer.text || answer.key,
+                                      n: value.trim(),
+                                    }),
+                              );
+                          }}
+                        />
+                      ) : null}
                       {totals ? (
                         <MappingDetails
                           label={question(row)}
@@ -456,6 +554,74 @@ const TOTALS: readonly MappingAttr[] = ['default-value', 'lower-bound', 'upper-b
  * least, Total at most; info§5.88.1–3, info§5.5.1–3). Empty removes the attribute; the bounds are
  * offered for lists and areas, and whenever the item already has one.
  */
+/**
+ * Points per answer (scoring.md section 3, kaart.md section 2): one row per answer of the question
+ * with its points (`qti-map-entry/@mapped-value`, info§7.21.2). An empty field is no entry: that
+ * answer gets "Any other answer" (`default-value`). Negative points take points off.
+ */
+function AnswerPoints({
+  label,
+  answers,
+  points,
+  showQtiNames,
+  onChange,
+}: {
+  label: string;
+  answers: readonly AnswerOption[];
+  points: ReadonlyMap<string, string>;
+  showQtiNames: boolean;
+  onChange: (answer: AnswerOption, value: string) => void;
+}) {
+  const ids = useId();
+  return (
+    <table className="qe-sc-table qe-sc-answers" data-scoring-answers>
+      <caption>{s('points.answersOf', { q: label })}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{s('points.colAnswerText')}</th>
+          <th scope="col">{s('points.colPoints')}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {answers.map((a) => (
+          <tr key={a.key} data-scoring-answer={a.key}>
+            <th scope="row" id={`${ids}-${a.key}`}>
+              {a.text || a.key}
+              {showQtiNames ? (
+                <>
+                  {' '}
+                  <code>{a.key}</code>
+                </>
+              ) : null}
+            </th>
+            <td>
+              <CommitInput
+                inputMode="decimal"
+                className="qe-input qe-sc-points-input"
+                data-control-id="scoringview.points.answer"
+                aria-labelledby={`${ids}-${a.key}`}
+                aria-describedby={`${ids}-hint`}
+                value={points.get(a.key) ?? ''}
+                problem={(t) => (t.trim() === '' || isFloat(t) ? null : s('vars.table.notNumber'))}
+                onCommit={(t) => {
+                  onChange(a, t);
+                }}
+              />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colSpan={2} className="qe-prop-hint" id={`${ids}-hint`}>
+            {s('points.answersHint')}
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  );
+}
+
 function MappingDetails({
   label,
   totals,

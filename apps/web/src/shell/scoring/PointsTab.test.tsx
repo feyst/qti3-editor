@@ -270,3 +270,69 @@ describe('totals of points per answer (scoring.md section 3; info§5.88.1-3 lowe
     expect(document.querySelector('[data-control-id="scoringview.points.lower-bound"]')).toBeNull();
   });
 });
+
+describe('Points sheet: points per answer of a multiple choice question (scoring.md section 3, kaart.md section 2)', () => {
+  it('[asi-3.0.1:qti-mapping | asi-3.0.1:qti-map-entry/@mapped-value] the choice writes a mapping from the key; a field per answer; back to right or wrong; Ctrl+Z', () => {
+    const { xml, step, rerender } = setup();
+    const how = () => control('scoringview.points.how') as unknown as HTMLSelectElement;
+    expect([...how().options].map((o) => o.textContent)).toEqual([
+      'Right or wrong',
+      'Points per answer',
+      'Scored by a person',
+      'Scored by another system',
+      'Not scored',
+    ]);
+    act(() => {
+      fireEvent.change(how(), { target: { value: 'perAnswer' } });
+    });
+    rerender();
+    // info§5.88: default-value 0 and one qti-map-entry per answer; the key (ChoiceB) keeps its 1 point.
+    let written = xml();
+    expect(find(written, 'qti-mapping')?.getAttribute('default-value')).toBe('0');
+    const entries = () =>
+      [
+        ...new DOMParser()
+          .parseFromString(xml(), 'application/xml')
+          .querySelectorAll('qti-map-entry'),
+      ].map((e) => `${e.getAttribute('map-key') ?? ''}=${e.getAttribute('mapped-value') ?? ''}`);
+    expect(entries()).toEqual(['ChoiceA=0', 'ChoiceB=1', 'ChoiceC=0']);
+    // One question with a mapping: map_response (ADR 0029 section 2).
+    expect(written).toContain('rptemplates/map_response.xml');
+    expect(how().value).toBe('perAnswer');
+    // The table of the answers is open, one field per answer.
+    const fields = () => [
+      ...document.querySelectorAll<HTMLInputElement>(
+        '[data-control-id="scoringview.points.answer"]',
+      ),
+    ];
+    expect(fields().map((f) => f.value)).toEqual(['0', '1', '0']);
+    act(() => {
+      const a = fields()[0];
+      if (!a) throw new Error('no field');
+      fireEvent.change(a, { target: { value: '0.5' } });
+      fireEvent.blur(a);
+    });
+    rerender();
+    expect(entries()).toEqual(['ChoiceA=0.5', 'ChoiceB=1', 'ChoiceC=0']);
+    // Empty: no entry, that answer gets Any other answer.
+    act(() => {
+      const c = fields()[2];
+      if (!c) throw new Error('no field');
+      fireEvent.change(c, { target: { value: '' } });
+      fireEvent.blur(c);
+    });
+    rerender();
+    expect(entries()).toEqual(['ChoiceA=0.5', 'ChoiceB=1']);
+    step('undo');
+    expect(entries()).toEqual(['ChoiceA=0.5', 'ChoiceB=1', 'ChoiceC=0']);
+    // Back to right or wrong: the mapping goes, the key stays, match_correct again.
+    act(() => {
+      fireEvent.change(how(), { target: { value: 'auto' } });
+    });
+    rerender();
+    written = xml();
+    expect(written).not.toContain('qti-mapping');
+    expect(written).toContain('rptemplates/match_correct.xml');
+    expect(find(written, 'qti-correct-response qti-value')?.textContent).toBe('ChoiceB');
+  });
+});

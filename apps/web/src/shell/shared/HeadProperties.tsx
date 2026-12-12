@@ -4,23 +4,14 @@ import { PropertyRow, PropertySection } from '@qti3-editor/ui';
 import { useShell, useShellState } from '../context';
 import type { ShellController } from '../controller';
 import { focusSoon } from '../focus';
-import { itemToXml, tryParseItem } from '../itemModel';
+import { tryParseItem } from '../itemModel';
 import type { Doc } from '../store';
 import { useHeadStore } from './headState';
+import { packageNow } from './itemShared';
 import { sheetChangeKey, useSheetStore } from './state';
 import { st } from './texts';
 
 const PLACES = ['player', 'above', 'left', 'right'] as const;
-
-/** The open package with the question as the page has it now, or null. */
-function packageNow(controller: ShellController, docId: string): cp.QtiPackage | null {
-  const data = controller.packageData();
-  if (!data?.files.some((f) => f.path === docId)) return null;
-  const pkg = cp.openPackageData(data).opened?.package ?? null;
-  const item = controller.page.currentItem(docId);
-  if (pkg && item) pkg.files.set(docId, cp.textToBytes(itemToXml(item)));
-  return pkg;
-}
 
 /** "q1, q2": the file names of the questions. */
 const names = (paths: readonly string[]): string =>

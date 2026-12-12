@@ -1050,6 +1050,12 @@ const BASE_CONTROLS = {
     labelKey: 'page.props.scoring.margin.upper',
     where: 'scoring',
   },
+  // ---- 4 scoring points per answer ---- one field per answer of a choice-like question
+  'scoringview.points.answer': {
+    xsdPath: 'qti-map-entry/@mapped-value',
+    labelKey: 'scoringView.points.perAnswer',
+    where: 'scoring',
+  },
   // ---- 4 scoring points ---- totals of points per answer or per area (also qti-area-mapping)
   'scoringview.points.default-value': {
     xsdPath: 'qti-mapping/@default-value',
@@ -1158,6 +1164,11 @@ const BASE_CONTROLS = {
   'scoring.points': {
     xsdPath: 'qti-outcome-declaration/@normal-maximum',
     labelKey: 'page.props.scoring.points',
+    where: 'properties',
+  },
+  'scoring.perAnswer': {
+    xsdPath: 'qti-mapping',
+    labelKey: 'page.props.scoring.perAnswer',
     where: 'properties',
   },
   'scoring.autoPoints': {

@@ -92,11 +92,16 @@ export function createSearchSources(
               return;
             }
             if (info.where === 'scoring') {
+              const points = id.startsWith('scoringview.points');
               useScoringStore.getState().patch(current.id, {
-                tab: id.startsWith('scoringview.rule') ? 'rules' : 'variables',
+                tab: id.startsWith('scoringview.rule') ? 'rules' : points ? 'points' : 'variables',
               });
               controller.setView('scoring');
-              focusSoon(() => controlEl(id), controller.focusDocument);
+              // A field of a question that is closed: its choice "How points are given" instead.
+              focusSoon(
+                () => controlEl(id) ?? (points ? controlEl('scoringview.points.how') : null),
+                controller.focusDocument,
+              );
               return;
             }
             store.getState().update(current.id, (d) => {

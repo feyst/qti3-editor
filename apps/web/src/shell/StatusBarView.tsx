@@ -38,10 +38,23 @@ export function StatusBarView() {
 
   let position = t('status.noDocument');
   if (doc) {
-    const inPackage = pkg?.items.findIndex((i) => i.id === doc.id) ?? -1;
+    // Counted among the documents of the same kind: "Shared text 1 of 2" (ux P1-2).
+    const kind = pkg?.items.find((i) => i.id === doc.id)?.kind ?? 'item';
+    const same = pkg?.items.filter((i) => (i.kind ?? 'item') === kind) ?? [];
+    const inPackage = same.findIndex((i) => i.id === doc.id);
     position =
-      inPackage >= 0 && pkg
-        ? t('status.position', { n: inPackage + 1, total: pkg.items.length })
+      inPackage >= 0
+        ? t(
+            kind === 'stimulus'
+              ? 'status.positionStimulus'
+              : kind === 'test'
+                ? 'status.positionTest'
+                : 'status.position',
+            {
+              n: inPackage + 1,
+              total: same.length,
+            },
+          )
         : t('status.position', {
             n: docs.findIndex((d) => d.id === doc.id) + 1,
             total: docs.length,
@@ -181,7 +194,11 @@ export function StatusBarView() {
                 type="button"
                 // ---- 8 test, 9 shared: an outline or the package sheet only ----
                 disabled={
-                  !doc || doc.view === 'test' || doc.view === 'shared' || doc.view === 'package'
+                  !doc ||
+                  doc.view === 'test' ||
+                  doc.view === 'shared' ||
+                  doc.view === 'sharedText' ||
+                  doc.view === 'package'
                 } // ---- 10 package ----
                 aria-pressed={doc?.view === view}
                 onClick={() => {
