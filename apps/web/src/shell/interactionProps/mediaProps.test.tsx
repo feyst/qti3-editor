@@ -256,25 +256,34 @@ describe('Media Properties set the XML', { timeout: 30_000 }, () => {
       expect(tag('track'), `track ${name}`).toContain(`${name}="${name === 'id' ? 't1' : value}"`);
     }
     expect(tag('source')).toContain('label="Clip"');
-    // A free data attribute goes onto the file.
-    const free = scope('source').querySelector<HTMLInputElement>(
-      '[data-control-id="page.attr.data-name"]',
-    );
-    expect(free).not.toBeNull();
-    const data = [
-      ...scope('source').querySelectorAll<HTMLInputElement>(
-        '[data-control-id="page.attr.data-value"]',
-      ),
-    ].at(-1);
-    fireEvent.change(free as HTMLInputElement, { target: { value: 'data-topic' } });
-    fireEvent.change(data as HTMLInputElement, { target: { value: 'rain' } });
-    t.refresh();
-    fireEvent.click(
-      scope('source').querySelector('button[class*="qe-btn"]:not([aria-label])') as HTMLElement,
-    );
-    expect(t.xml()).toMatch(/<source [^>]*data-topic="rain"/);
     expect(await xsdErrors(t.xml())).toEqual([]);
   }, 120_000);
+
+  it.each(['source', 'track'])(
+    '[asi-3.0.1:%s/@data-*] a free data attribute is written on that element; XSD-valid',
+    async (element) => {
+      const t = setup('media', { track: true });
+      const scope = document.querySelector<HTMLElement>(`[data-attributes-of="${element}"]`);
+      const free = scope?.querySelector<HTMLInputElement>(
+        '[data-control-id="page.attr.data-name"]',
+      );
+      expect(free).not.toBeNull();
+      const data = [
+        ...(scope?.querySelectorAll<HTMLInputElement>('[data-control-id="page.attr.data-value"]') ??
+          []),
+      ].at(-1);
+      fireEvent.change(free as HTMLInputElement, { target: { value: 'data-topic' } });
+      fireEvent.change(data as HTMLInputElement, { target: { value: 'rain' } });
+      t.refresh();
+      const again = document.querySelector<HTMLElement>(`[data-attributes-of="${element}"]`);
+      fireEvent.click(
+        again?.querySelector('button[class*="qe-btn"]:not([aria-label])') as HTMLElement,
+      );
+      expect(t.xml()).toMatch(new RegExp(`<${element} [^>]*data-topic="rain"`));
+      expect(await xsdErrors(t.xml())).toEqual([]);
+    },
+    120_000,
+  );
 
   it('[page.own.audio.crossorigin | page.own.audio.preload | page.own.audio.autoplay | page.own.audio.mediagroup | page.own.audio.muted | page.own.video.crossorigin | page.own.video.mediagroup | page.own.source.sizes] each row writes its attribute on that element; XSD-valid', async () => {
     const t = setup('media');

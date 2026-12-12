@@ -22,6 +22,18 @@ export interface AnswerOption {
   readonly text: string;
   readonly to?: string;
   readonly gap?: number;
+  /**
+   * An answer without text of its own, by what it is and its number from 1: an area on a picture
+   * (`qti-hotspot-choice`, `qti-associable-hotspot` without `hotspot-label`) or a picture to drag
+   * (`qti-gap-img` without `alt`). The shell names it ("Area 2"); `to` is then empty for the second half.
+   */
+  readonly unnamed?: Unnamed;
+  readonly toUnnamed?: Unnamed;
+}
+
+export interface Unnamed {
+  readonly kind: 'area' | 'picture';
+  readonly n: number;
 }
 
 const ANSWERS: Readonly<Record<string, string>> = {
@@ -49,9 +61,58 @@ function deep(el: XmlElement, names: readonly string[]): XmlElement[] {
   return out;
 }
 
+/** An area on a picture: its `hotspot-label`, else unnamed with its number. */
+const area = (el: XmlElement, i: number): { text: string; unnamed?: Unnamed } => {
+  const label = (el.attributes['hotspot-label'] ?? '').trim();
+  return label ? { text: label } : { text: '', unnamed: { kind: 'area', n: i + 1 } };
+};
+
+/** A piece to drag onto a picture: its text, the `alt` of its picture, else unnamed. */
+const piece = (el: XmlElement, i: number): { text: string; unnamed?: Unnamed } => {
+  const text = clean(el);
+  if (text) return { text };
+  const alt = (deep(el, ['img'])[0] ?? el).attributes['alt']?.trim() ?? '';
+  return alt ? { text: alt } : { text: '', unnamed: { kind: 'picture', n: i + 1 } };
+};
+
 /** The pairs of a match, gap match or associate question; null for any other question. */
 function pairsOf(interaction: XmlElement): AnswerOption[] | null {
   const id = (e: XmlElement) => e.attributes['identifier'] ?? '';
+  if (interaction.name === 'qti-graphic-gap-match-interaction') {
+    const pieces = elementsOf(interaction).filter(
+      (c) => c.name === 'qti-gap-text' || c.name === 'qti-gap-img',
+    );
+    const areas = elementsOf(interaction).filter((c) => c.name === 'qti-associable-hotspot');
+    return pieces.flatMap((p, i) => {
+      const from = piece(p, i);
+      return areas.map((a, j) => {
+        const to = area(a, j);
+        return {
+          key: `${id(p)} ${id(a)}`,
+          text: from.text,
+          to: to.text,
+          ...(from.unnamed ? { unnamed: from.unnamed } : {}),
+          ...(to.unnamed ? { toUnnamed: to.unnamed } : {}),
+        };
+      });
+    });
+  }
+  if (interaction.name === 'qti-graphic-associate-interaction') {
+    const areas = elementsOf(interaction).filter((c) => c.name === 'qti-associable-hotspot');
+    return areas.flatMap((a, i) =>
+      areas.slice(i + 1).map((b, k) => {
+        const from = area(a, i);
+        const to = area(b, i + 1 + k);
+        return {
+          key: [id(a), id(b)].sort().join(' '),
+          text: from.text,
+          to: to.text,
+          ...(from.unnamed ? { unnamed: from.unnamed } : {}),
+          ...(to.unnamed ? { toUnnamed: to.unnamed } : {}),
+        };
+      }),
+    );
+  }
   if (interaction.name === 'qti-match-interaction') {
     const sets = elementsOf(interaction).filter((c) => c.name === 'qti-simple-match-set');
     const [from = [], to = []] = sets.map((set) =>
@@ -102,7 +163,8 @@ export function answerOptionsOf(interaction: XmlElement): AnswerOption[] | null 
     for (const c of elementsOf(el)) {
       if (c.name === name) {
         const key = c.attributes['identifier'];
-        if (key) out.push({ key, text: textOf(c).replace(/\s+/g, ' ').trim() });
+        if (key && name === 'qti-hotspot-choice') out.push({ key, ...area(c, out.length) });
+        else if (key) out.push({ key, text: textOf(c).replace(/\s+/g, ' ').trim() });
       } else walk(c);
     }
   };

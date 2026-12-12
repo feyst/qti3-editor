@@ -15133,13 +15133,14 @@
       ],
       "attributeCount": 64,
       "specRef": "info§5.56#Data_GapImg",
-      "uiLocation": "On-page pieces list › picture source + Add picture (data-gg add-img); Insert dialog ticked pictures",
+      "uiLocation": "On-page pieces list › picture source + Add picture (data-gg add-img); Insert dialog ticked pictures; Drag pictures onto a picture › Choose file… (control id graphic.gap.chooseFile): adds a picture to drag, with its description",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/graphicGapMatch.ts#setPieceSrc",
       "tests": [
         "apps/web/e2e/graphic-gap.spec.ts::ticked pictures start undescribed (ALT-01): the row asks, the problem is listed, typing fixes it",
         "packages/editor/test/graphic/graphicGapMatch.test.ts::adds a label and a picture, removes one, never the last",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "apps/web/e2e/answer-pictures.spec.ts::Pictures in answers and options > Drag pictures onto a picture: Choose file… adds a picture to drag, with its description"
       ],
       "status": "getest",
       "design": {
@@ -43465,7 +43466,7 @@
       "uiLocation": "Properties › Media › Autostart (media.autostart) + sentence field",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/media.ts#mediaKind",
       "tests": [
-        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::plays, start, loop, size, controls, clickable part and the four player attributes",
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > plays, start, loop, size, controls, clickable part and the four player attributes",
         "packages/editor/test/view/mediaDrawingUpload.test.ts::the sentence is the form: fields change the XML and keep the same elements"
       ],
       "status": "getest",
@@ -43494,7 +43495,7 @@
       "uiLocation": "Properties › Media › At least (media.minPlays) + sentence field",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/media.ts#mediaKind",
       "tests": [
-        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::plays, start, loop, size, controls, clickable part and the four player attributes",
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > plays, start, loop, size, controls, clickable part and the four player attributes",
         "packages/editor/test/view/mediaDrawingUpload.test.ts::the sentence is the form: fields change the XML and keep the same elements"
       ],
       "status": "getest",
@@ -43523,7 +43524,7 @@
       "uiLocation": "Properties › Media › At most (media.maxPlays) + sentence field",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/media.ts#mediaKind",
       "tests": [
-        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::plays, start, loop, size, controls, clickable part and the four player attributes",
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > plays, start, loop, size, controls, clickable part and the four player attributes",
         "packages/editor/test/view/mediaDrawingUpload.test.ts::the sentence is the form: fields change the XML and keep the same elements"
       ],
       "status": "getest",
@@ -43552,7 +43553,7 @@
       "uiLocation": "Properties › Media › Loop (media.loop) + sentence field",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/media.ts#mediaKind",
       "tests": [
-        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::plays, start, loop, size, controls, clickable part and the four player attributes",
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > plays, start, loop, size, controls, clickable part and the four player attributes",
         "packages/editor/test/view/mediaDrawingUpload.test.ts::the sentence is the form: fields change the XML and keep the same elements"
       ],
       "status": "getest",
@@ -43585,7 +43586,7 @@
       "uiLocation": "Properties › Media › Clickable part (media.coords)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/media.ts#mediaKind",
       "tests": [
-        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::plays, start, loop, size, controls, clickable part and the four player attributes"
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > plays, start, loop, size, controls, clickable part and the four player attributes"
       ],
       "status": "getest",
       "design": {
@@ -52942,12 +52943,15 @@
       ],
       "attributeCount": 62,
       "specRef": "info§5.131#Data_SimpleAssociableChoice",
-      "uiLocation": "Page › match/associate row › Enter adds an item",
+      "uiLocation": "Page › match/associate row › Enter adds an item; Page › match/associate row › Picture (control id option.picture; Delete picture: option.picture.delete): an img in the option",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/qti-model/src/validation/rules/interactions.ts#CHOICE_ELEMENTS",
       "tests": [
         "apps/web/e2e/interaction-match.spec.ts::rows: Enter adds, Backspace on an empty row removes, Esc selects the object",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "apps/web/e2e/answer-pictures.spec.ts::Pictures in answers and options > Match pairs: an option takes a picture too",
+        "packages/editor/test/interactions/answerPictureUi.test.ts::a picture in an option (match) > options take a picture too; XSD-valid",
+        "packages/editor/test/interactions/answerPictureUi.test.ts::a picture in an option (associate) > options take a picture too; XSD-valid"
       ],
       "status": "getest",
       "design": {
@@ -54900,12 +54904,16 @@
       ],
       "attributeCount": 59,
       "specRef": "info§5.132#Data_SimpleChoice",
-      "uiLocation": "Page › choice row › Add answer / Enter",
+      "uiLocation": "Page › choice row › Add answer / Enter; Page › choice row › Picture (control id answer.picture; Delete picture: answer.picture.delete): an img in the answer, next to its words; also the toolbar Picture, Insert › Picture… or Alt+Q with the caret in an answer",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/choice.ts#choicesOf",
       "tests": [
         "packages/editor/test/interactions/choice.test.ts::adds, removes and moves answers; the key follows",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "apps/web/e2e/answer-pictures.spec.ts::Pictures in answers and options > Multiple choice: the Picture button of an answer opens the dialog; the picture goes into that answer, next to its words",
+        "apps/web/e2e/answer-pictures.spec.ts::Pictures in answers and options > The Picture button of the toolbar with the caret in an answer puts the picture in that answer, with the same dialog",
+        "packages/editor/test/interactions/answerPictureUi.test.ts::a picture in an answer (Multiple choice) > the dialog result writes an img in the answer, next to its words; XSD-valid",
+        "packages/editor/test/interactions/answerPicture.test.ts::a picture in an answer (ux-jury P1-1; the XSD allows flow content in qti-simple-choice) > puts the picture after the words and before the feedback, and reads it back"
       ],
       "status": "getest",
       "design": {
@@ -64358,7 +64366,7 @@
       "uiLocation": "Media › Properties › Player of the test",
       "modelPath": null,
       "tests": [
-        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::plays, start, loop, size, controls, clickable part and the four player attributes"
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > plays, start, loop, size, controls, clickable part and the four player attributes"
       ],
       "status": "getest",
       "design": {
@@ -64381,7 +64389,7 @@
       "uiLocation": "Media › Properties › Player of the test",
       "modelPath": null,
       "tests": [
-        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::plays, start, loop, size, controls, clickable part and the four player attributes"
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > plays, start, loop, size, controls, clickable part and the four player attributes"
       ],
       "status": "getest",
       "design": {
@@ -64404,7 +64412,7 @@
       "uiLocation": "Media › Properties › Player of the test",
       "modelPath": null,
       "tests": [
-        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::plays, start, loop, size, controls, clickable part and the four player attributes"
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > plays, start, loop, size, controls, clickable part and the four player attributes"
       ],
       "status": "getest",
       "design": {
@@ -64427,7 +64435,7 @@
       "uiLocation": "Media › Properties › Player of the test",
       "modelPath": null,
       "tests": [
-        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::plays, start, loop, size, controls, clickable part and the four player attributes"
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > plays, start, loop, size, controls, clickable part and the four player attributes"
       ],
       "status": "getest",
       "design": {

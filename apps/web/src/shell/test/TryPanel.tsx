@@ -224,7 +224,13 @@ export function TryPanel({ doc }: { doc: Doc }) {
                   >
                     {titleOf(item.identifier).title}{' '}
                     <span className="qe-to-src">
-                      · {tt(`try.status.${item.status}` as TestTextKey)}
+                      ·{' '}
+                      {tt(
+                        // "Nothing answered": the question was shown, not answered (doorloop 4.6).
+                        item.status === 'presented' && tried.answers === 'blank'
+                          ? 'try.status.blank'
+                          : `try.status.${item.status}`,
+                      )}
                       {by ? ` (${tt('try.skippedBy', { title: by })})` : ''}
                     </span>
                   </li>

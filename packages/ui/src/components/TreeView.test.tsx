@@ -99,4 +99,49 @@ describe('TreeView', () => {
     fireEvent.keyDown(leaf, { key: 'g' });
     expect(onType).toHaveBeenCalledWith('g');
   });
+
+  it('asks for a menu on a right click, Shift+F10 and the Menu key, with the row and where it is', () => {
+    const onMenu = vi.fn();
+    render(
+      <TreeView
+        label="Package"
+        rows={rows(3)}
+        onActivate={() => undefined}
+        onToggle={() => undefined}
+        onMenu={onMenu}
+      />,
+    );
+    const items = screen.getAllByRole('treeitem');
+    fireEvent.contextMenu(items[1] as HTMLElement, { clientX: 5, clientY: 9 });
+    expect(onMenu).toHaveBeenLastCalledWith('r1', items[1], { x: 5, y: 9 });
+    fireEvent.keyDown(items[2] as HTMLElement, { key: 'F10', shiftKey: true });
+    expect(onMenu).toHaveBeenLastCalledWith('r2', items[2], null);
+    fireEvent.keyDown(items[0] as HTMLElement, { key: 'ContextMenu' });
+    expect(onMenu).toHaveBeenLastCalledWith('r0', items[0], null);
+  });
+
+  it('tells which row Delete was pressed on, and does nothing without a handler', () => {
+    const onDelete = vi.fn();
+    const { rerender } = render(
+      <TreeView
+        label="Package"
+        rows={rows(3)}
+        onActivate={() => undefined}
+        onToggle={() => undefined}
+        onDelete={onDelete}
+      />,
+    );
+    fireEvent.keyDown(screen.getAllByRole('treeitem')[1] as HTMLElement, { key: 'Delete' });
+    expect(onDelete).toHaveBeenCalledWith('r1');
+    rerender(
+      <TreeView
+        label="Package"
+        rows={rows(3)}
+        onActivate={() => undefined}
+        onToggle={() => undefined}
+      />,
+    );
+    fireEvent.keyDown(screen.getAllByRole('treeitem')[1] as HTMLElement, { key: 'Delete' });
+    expect(onDelete).toHaveBeenCalledTimes(1);
+  });
 });

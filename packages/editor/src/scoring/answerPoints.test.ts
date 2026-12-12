@@ -242,3 +242,51 @@ describe('points per pair (lead 2026-12-12; info§5.88 map-key of a pair, info§
     expect(computedMaxScore(written.root)).toBe(2);
   });
 });
+
+describe('answers of picture questions (info§5.67 qti-hotspot-choice, info§5.6 qti-associable-hotspot)', () => {
+  const ix = (xml: string): XmlElement => {
+    const root = parseItem(`<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="g" title="G" adaptive="false" time-dependent="false">
+  <qti-item-body>${xml}</qti-item-body>
+</qti-assessment-item>`).root;
+    const body = root.children.find(
+      (c): c is XmlElement => c.kind === 'element' && c.name === 'qti-item-body',
+    );
+    const found = body?.children.find((c): c is XmlElement => c.kind === 'element');
+    if (!found) throw new Error('no interaction');
+    return found;
+  };
+
+  it('[asi-3.0.1:qti-hotspot-choice/@hotspot-label] an area is its label, else unnamed with its number', () => {
+    expect(
+      answerOptionsOf(
+        ix(`<qti-hotspot-interaction response-identifier="R"><img src="m.png" alt="m" width="10" height="10"/>
+          <qti-hotspot-choice identifier="H1" shape="circle" coords="1,1,1"/>
+          <qti-hotspot-choice identifier="H2" shape="circle" coords="5,5,1" hotspot-label="Harbour"/>
+        </qti-hotspot-interaction>`),
+      ),
+    ).toEqual([
+      { key: 'H1', text: '', unnamed: { kind: 'area', n: 1 } },
+      { key: 'H2', text: 'Harbour' },
+    ]);
+  });
+
+  it('[asi-3.0.1:qti-graphic-gap-match-interaction | asi-3.0.1:qti-graphic-associate-interaction] pieces onto areas, and areas in unordered pairs', () => {
+    const gap = answerOptionsOf(
+      ix(`<qti-graphic-gap-match-interaction response-identifier="R"><img src="m.png" alt="m" width="10" height="10"/>
+        <qti-gap-img identifier="I1" match-max="1"><img src="d.png" alt="Duck" width="2" height="2"/></qti-gap-img>
+        <qti-associable-hotspot identifier="A1" shape="circle" coords="1,1,1" match-max="1"/>
+      </qti-graphic-gap-match-interaction>`),
+    );
+    expect(gap).toEqual([
+      { key: 'I1 A1', text: 'Duck', to: '', toUnnamed: { kind: 'area', n: 1 } },
+    ]);
+    const pairs = answerOptionsOf(
+      ix(`<qti-graphic-associate-interaction response-identifier="R"><img src="m.png" alt="m" width="10" height="10"/>
+        <qti-associable-hotspot identifier="B" shape="circle" coords="1,1,1" match-max="1"/>
+        <qti-associable-hotspot identifier="A" shape="circle" coords="5,5,1" match-max="1" hotspot-label="Hill"/>
+      </qti-graphic-associate-interaction>`),
+    );
+    expect(pairs).toEqual([{ key: 'A B', text: '', to: 'Hill', unnamed: { kind: 'area', n: 1 } }]);
+  });
+});

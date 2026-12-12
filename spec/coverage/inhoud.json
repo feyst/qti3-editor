@@ -2062,13 +2062,15 @@
       ],
       "attributeCount": 57,
       "specRef": "info§5.64#Data_HTMLText",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Abbreviation (only a mark, no title: the embedded schematron refuses title on abbr, EXT-01; ADR 0055)",
       "modelPath": "packages/editor/src/page/schema.ts#MARK_TAGS",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "apps/web/e2e/format-more.spec.ts::Format › More formatting > Abbreviation is only a mark: <abbr> without a title (the schematron refuses one); XSD-valid",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > q and bdo ask for their value first; with it they write cite and dir (abbr is only a mark: the schematron refuses title on it, EXT-01)"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -16851,7 +16853,7 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > abbr, q and bdo ask for their value first; with it they write title, cite and dir",
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > q and bdo ask for their value first; with it they write cite and dir (abbr is only a mark: the schematron refuses title on it, EXT-01)",
         "apps/web/e2e/format-more.spec.ts::Format › More formatting > Override text direction asks for the direction, which the standard requires"
       ],
       "status": "getest",
@@ -29534,12 +29536,17 @@
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -29642,6 +29649,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -29668,6 +29680,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -29694,6 +29711,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -29720,6 +29742,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -29746,6 +29773,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -29772,6 +29804,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -29802,6 +29839,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -29833,6 +29875,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -29863,6 +29910,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -29889,6 +29941,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -29915,6 +29972,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -29941,6 +30003,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -29967,6 +30034,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -29999,6 +30071,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30025,6 +30102,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30057,6 +30139,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30083,6 +30170,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30114,6 +30206,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30140,6 +30237,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30172,6 +30274,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30198,6 +30305,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30224,6 +30336,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30254,6 +30371,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30286,6 +30408,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30312,6 +30439,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30349,6 +30481,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30375,6 +30512,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30406,6 +30548,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30432,6 +30579,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30464,6 +30616,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30490,6 +30647,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30516,6 +30678,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30542,6 +30709,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30568,6 +30740,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30594,6 +30771,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30630,6 +30812,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30656,6 +30843,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30682,6 +30874,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30708,6 +30905,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30734,6 +30936,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30760,6 +30967,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30786,6 +30998,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30812,6 +31029,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30867,6 +31089,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30893,6 +31120,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30919,6 +31151,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30946,6 +31183,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -30976,6 +31218,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31002,6 +31249,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31070,6 +31322,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31096,6 +31353,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31127,6 +31389,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31153,6 +31420,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31184,6 +31456,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31201,12 +31478,11 @@
       "default": null,
       "declaredIn": "ColDType",
       "specRef": "info§5.31.1#DataCharacteristic_Col.Attr_span",
-      "uiLocation": "Properties › Specific to this element › Spans columns (page.own.col.span)",
+      "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > col info§5.31: span is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
-        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:col own attributes] each row sets its attribute through the control"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
       ],
       "status": "getest",
       "design": {
@@ -31214,6 +31490,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31243,6 +31524,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31269,12 +31555,17 @@
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31377,6 +31668,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31403,6 +31699,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31429,6 +31730,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31455,6 +31761,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31481,6 +31792,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31507,6 +31823,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31537,6 +31858,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31568,6 +31894,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31598,6 +31929,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31624,6 +31960,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31650,6 +31991,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31676,6 +32022,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31702,6 +32053,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31734,6 +32090,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31760,6 +32121,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31792,6 +32158,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31818,6 +32189,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31849,6 +32225,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31875,6 +32256,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31907,6 +32293,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31933,6 +32324,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31959,6 +32355,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -31989,6 +32390,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32021,6 +32427,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32047,6 +32458,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32084,6 +32500,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32110,6 +32531,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32141,6 +32567,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32167,6 +32598,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32199,6 +32635,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32225,6 +32666,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32251,6 +32697,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32277,6 +32728,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32303,6 +32759,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32329,6 +32790,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32365,6 +32831,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32391,6 +32862,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32417,6 +32893,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32443,6 +32924,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32469,6 +32955,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32495,6 +32986,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32521,6 +33017,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32547,6 +33048,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32573,6 +33079,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32599,6 +33110,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32625,6 +33141,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32651,6 +33172,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32678,6 +33204,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32708,6 +33239,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32734,6 +33270,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32805,6 +33346,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32836,6 +33382,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32862,6 +33413,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32893,6 +33449,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32910,12 +33471,11 @@
       "default": null,
       "declaredIn": "ColGroupDType",
       "specRef": "info§5.32.1#DataCharacteristic_ColGroup.Attr_span",
-      "uiLocation": "Properties › Specific to this element › Spans columns (page.own.colgroup.span)",
+      "uiLocation": null,
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > colgroup info§5.32: span is written as read",
-        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
-        "apps/web/src/shell/attributes/OwnAttributesSweep.test.tsx::ADR 0055 sample: Specific to this element, every row through its control, XSD-valid > [asi-3.0.1:colgroup own attributes] each row sets its attribute through the control"
+        "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid"
       ],
       "status": "getest",
       "design": {
@@ -32923,6 +33483,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -32952,6 +33517,11 @@
           "0019"
         ],
         "stap": "2"
+      },
+      "exception": {
+        "adr": "0055",
+        "scope": "ui",
+        "reason": "col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12)."
       }
     },
     {
@@ -51166,13 +51736,16 @@
       ],
       "attributeCount": 57,
       "specRef": "info§5.64#Data_HTMLText",
-      "uiLocation": null,
+      "uiLocation": "Item › Properties › Top heading level (control id item.topHeading) set to h1; then Format › Style › Heading 1 writes h1 and Properties › Heading level offers h1",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/topHeading.test.ts::Top heading level > with h1 as the top, Heading 1 to 3 are written as h1, h2, h3; XSD-valid",
+        "apps/web/e2e/top-heading.spec.ts::Top heading level > the default is h2; the item setting makes Heading 1 an h1; one Ctrl+Z takes it back",
+        "apps/web/e2e/top-heading.spec.ts::Top heading level > Properties › Heading level offers h1 with the setting"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -67457,13 +68030,14 @@
       ],
       "attributeCount": 61,
       "specRef": "info§5.69#Data_Img",
-      "uiLocation": "Insert › Picture (toolbar Picture) › picture dialog",
+      "uiLocation": "Insert › Picture (toolbar Picture) › picture dialog; Picture in an answer or option (controls answer.picture, option.picture), same picture dialog",
       "modelPath": "packages/qti-model/src/rp/image-size.ts#readImageSizes; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "apps/web/src/shell/PageDialogs.test.tsx::UI to XML > the dialogs arguments give MathML and an img with alt in the saved item",
         "apps/web/src/shell/PageProperties.test.tsx::page properties: UI to XML > image: description, decorative and the not-described state",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "apps/web/e2e/answer-pictures.spec.ts::Pictures in answers and options > Multiple choice: the Picture button of an answer opens the dialog; the picture goes into that answer, next to its words"
       ],
       "status": "getest",
       "design": {
@@ -86210,7 +86784,7 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > abbr, q and bdo ask for their value first; with it they write title, cite and dir"
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > q and bdo ask for their value first; with it they write cite and dir (abbr is only a mark: the schematron refuses title on it, EXT-01)"
       ],
       "status": "getest",
       "design": {
@@ -87910,7 +88484,7 @@
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > q info§5.111: cite is written as read",
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
-        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > abbr, q and bdo ask for their value first; with it they write title, cite and dir"
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > q and bdo ask for their value first; with it they write cite and dir (abbr is only a mark: the schematron refuses title on it, EXT-01)"
       ],
       "status": "getest",
       "design": {
@@ -90436,13 +91010,14 @@
       ],
       "attributeCount": 55,
       "specRef": "info§5.14#Data_BaseHTML5Phrasing",
-      "uiLocation": null,
+      "uiLocation": "Format › More formatting › Ruby annotation… with a Second row of reading (format.ruby.second): the base is written as rb (automatic)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "packages/editor/test/format/moreContexts.test.ts::More formatting in other places than a paragraph (ADR 0055, info§5.2) > ruby: a second line (rtc), characters that need escaping, and changing it again at its place"
       ],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -105952,10 +106527,12 @@
       "default": null,
       "declaredIn": "BaseSequenceEmptyDType",
       "specRef": "info§5.17.1#DataCharacteristic_BaseSequenceEmpty.Attr_id",
-      "uiLocation": null,
+      "uiLocation": "Media question › Properties › Attributes of the source › id (shared attributes section, control id page.attr.id)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > ADR 0055: source and track have the shared attributes, one row each, written on that element; XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -105982,10 +106559,12 @@
       "default": null,
       "declaredIn": "BaseSequenceEmptyDType",
       "specRef": "info§5.17.2#DataCharacteristic_BaseSequenceEmpty.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Media question › Properties › Attributes of the source › class (shared attributes section, control id page.attr.class)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > ADR 0055: source and track have the shared attributes, one row each, written on that element; XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -106008,10 +106587,12 @@
       "default": null,
       "declaredIn": "BaseSequenceEmptyDType",
       "specRef": "info§5.17.3#DataCharacteristic_BaseSequenceEmpty.Attr_lang",
-      "uiLocation": null,
+      "uiLocation": "Media question › Properties › Attributes of the source › lang (shared attributes section, control id page.attr.lang)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > ADR 0055: source and track have the shared attributes, one row each, written on that element; XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -106076,10 +106657,12 @@
       "default": null,
       "declaredIn": "BaseSequenceEmptyDType",
       "specRef": "info§5.17.5#DataCharacteristic_BaseSequenceEmpty.Attr_label",
-      "uiLocation": null,
+      "uiLocation": "Media question › Properties › Attributes of the source › label (shared attributes section, control id page.attr.label)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > ADR 0055: source and track have the shared attributes, one row each, written on that element; XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -106107,10 +106690,12 @@
       "default": "auto",
       "declaredIn": "BaseSequenceEmptyDType",
       "specRef": "info§5.17.6#DataCharacteristic_BaseSequenceEmpty.Attr_dir",
-      "uiLocation": null,
+      "uiLocation": "Media question › Properties › Attributes of the source › dir (shared attributes section, control id page.attr.dir)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > ADR 0055: source and track have the shared attributes, one row each, written on that element; XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -106133,10 +106718,12 @@
       "default": null,
       "declaredIn": "BaseSequenceEmptyDType",
       "specRef": "info§5.17.7#DataCharacteristic_BaseSequenceEmpty.Attr_data-catalog-idref",
-      "uiLocation": null,
+      "uiLocation": "Media question › Properties › Attributes of the source › data-catalog-idref (shared attributes section, control id page.attr.data-catalog-idref)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > ADR 0055: source and track have the shared attributes, one row each, written on that element; XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -106164,10 +106751,12 @@
       "default": null,
       "declaredIn": "BaseSequenceEmptyDType",
       "specRef": "info§5.17.8#DataCharacteristic_BaseSequenceEmpty.Attr_data-qti-suppress-tts",
-      "uiLocation": null,
+      "uiLocation": "Media question › Properties › Attributes of the source › data-qti-suppress-tts (shared attributes section, control id page.attr.data-qti-suppress-tts)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > ADR 0055: source and track have the shared attributes, one row each, written on that element; XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -106343,10 +106932,12 @@
       "default": null,
       "declaredIn": "BaseSequenceEmptyDType",
       "specRef": "info§10.1#Extensions",
-      "uiLocation": null,
+      "uiLocation": "Media question › Properties › Attributes of the source › data-… name and value (control ids page.attr.data-name, page.attr.data-value)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > ADR 0055: source and track have the shared attributes, one row each, written on that element; XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -124447,10 +125038,10 @@
       "default": null,
       "declaredIn": "TDHDType",
       "specRef": "info§5.140.1#DataCharacteristic_TDH.Attr_headers",
-      "uiLocation": null,
+      "uiLocation": "Properties › Specific to this element › Header cells (control id page.own.th.headers; the header cells of the table are ticked)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -129510,10 +130101,12 @@
       "default": null,
       "declaredIn": "BaseSequenceEmptyDType",
       "specRef": "info§5.17.1#DataCharacteristic_BaseSequenceEmpty.Attr_id",
-      "uiLocation": null,
+      "uiLocation": "Media question › Properties › Attributes of the track › id (shared attributes section, control id page.attr.id)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > ADR 0055: source and track have the shared attributes, one row each, written on that element; XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -129540,10 +130133,12 @@
       "default": null,
       "declaredIn": "BaseSequenceEmptyDType",
       "specRef": "info§5.17.2#DataCharacteristic_BaseSequenceEmpty.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Media question › Properties › Attributes of the track › class (shared attributes section, control id page.attr.class)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > ADR 0055: source and track have the shared attributes, one row each, written on that element; XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -129566,10 +130161,12 @@
       "default": null,
       "declaredIn": "BaseSequenceEmptyDType",
       "specRef": "info§5.17.3#DataCharacteristic_BaseSequenceEmpty.Attr_lang",
-      "uiLocation": null,
+      "uiLocation": "Media question › Properties › Attributes of the track › lang (shared attributes section, control id page.attr.lang)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > ADR 0055: source and track have the shared attributes, one row each, written on that element; XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -129665,10 +130262,12 @@
       "default": "auto",
       "declaredIn": "BaseSequenceEmptyDType",
       "specRef": "info§5.17.6#DataCharacteristic_BaseSequenceEmpty.Attr_dir",
-      "uiLocation": null,
+      "uiLocation": "Media question › Properties › Attributes of the track › dir (shared attributes section, control id page.attr.dir)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > ADR 0055: source and track have the shared attributes, one row each, written on that element; XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -129691,10 +130290,12 @@
       "default": null,
       "declaredIn": "BaseSequenceEmptyDType",
       "specRef": "info§5.17.7#DataCharacteristic_BaseSequenceEmpty.Attr_data-catalog-idref",
-      "uiLocation": null,
+      "uiLocation": "Media question › Properties › Attributes of the track › data-catalog-idref (shared attributes section, control id page.attr.data-catalog-idref)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > ADR 0055: source and track have the shared attributes, one row each, written on that element; XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"
@@ -129722,10 +130323,12 @@
       "default": null,
       "declaredIn": "BaseSequenceEmptyDType",
       "specRef": "info§5.17.8#DataCharacteristic_BaseSequenceEmpty.Attr_data-qti-suppress-tts",
-      "uiLocation": null,
+      "uiLocation": "Media question › Properties › Attributes of the track › data-qti-suppress-tts (shared attributes section, control id page.attr.data-qti-suppress-tts)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > ADR 0055: source and track have the shared attributes, one row each, written on that element; XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"

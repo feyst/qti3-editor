@@ -350,6 +350,80 @@ export function specAnchorExists(ref: string): boolean {
   return m?.[1] !== undefined && (docAnchors(m[1])?.has(m[2] ?? '') ?? false);
 }
 
+/**
+ * The hand-written links of the matrix (`tests`, also of a shared coverage) that have the form
+ * `path/to/file.test.ts::Describe > test title` and point to a file or a title that is not there (any more).
+ * A renamed test would otherwise keep counting as coverage. Links without `::` are free text and not checked.
+ * The last part of the title must occur in the file as written (a quote may be escaped, `[refs] ` may be left out).
+ */
+export function danglingManualTests(matrix: Matrix, root: string = REPO_ROOT): string[] {
+  const sources = new Map<string, string | null>();
+  const source = (file: string): string | null => {
+    if (!sources.has(file)) {
+      const path = resolve(root, file);
+      sources.set(file, existsSync(path) ? readFileSync(path, 'utf8') : null);
+    }
+    return sources.get(file) ?? null;
+  };
+  /** A title made at run time (`${name}`, `%s`): a literal of the file with those parts as wildcards matches. */
+  const templated = (text: string, title: string): boolean => {
+    for (const m of text.matchAll(/(['"`])((?:\\[\s\S]|(?!\1)[^\\])*)\1/g)) {
+      const literal = m[2] ?? '';
+      if (!/\$\{|%[sdi$]/.test(literal)) continue;
+      const parts = literal.split(/\$\{.*?\}|%[sdi$]/);
+      if (parts.join('').trim().length < 10) continue; // too little fixed text to say anything
+      const pattern = parts.map((x) =>
+        x.replace(/\\(.)/g, '$1').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+      );
+      if (new RegExp(`^${pattern.join('[\\s\\S]*?')}$`).test(title)) return true;
+    }
+    return false;
+  };
+  /** True when a test of the file has a title that is not (mostly) written out: made from data or from a variable. */
+  const hasDataTitles = (text: string): boolean => {
+    const call =
+      /\b(?:it|test|specTest)(?:\.\w+)*(?:\.each\((?:[^()]|\([^()]*\))*\))?\(\s*(['"`]?)/g;
+    for (const m of text.matchAll(call)) {
+      const quote = m[1] ?? '';
+      if (quote === '') return true;
+      const rest = text.slice(m.index + m[0].length);
+      const end = rest.search(new RegExp(`(?<!\\\\)${quote}`));
+      const literal = end < 0 ? rest : rest.slice(0, end);
+      if (literal.replace(/\$\{.*?\}|%[sdi$]/g, '').trim().length < 10) return true;
+    }
+    return false;
+  };
+  const present = (text: string, title: string): boolean => {
+    const forms = new Set([title, title.replace(/^\[[^\]]*(?:\[[^\]]*\][^\]]*)*\]\s+/, '')]);
+    for (const form of forms) {
+      if (form === '') continue;
+      if (text.includes(form)) return true;
+      if (text.includes(form.replace(/(['"`\\])/g, '\\$1'))) return true;
+      if (templated(text, form)) return true;
+    }
+    return hasDataTitles(text); // titles made from data cannot be read from the source
+  };
+  const found: string[] = [];
+  const check = (owner: string, links: readonly string[] | undefined): void => {
+    for (const link of links ?? []) {
+      const at = link.indexOf('::');
+      if (at < 0) continue;
+      const file = link.slice(0, at);
+      const title =
+        link
+          .slice(at + 2)
+          .split(' > ')
+          .pop() ?? '';
+      const text = source(file);
+      if (text === null) found.push(`${owner}  ${link}  (file not found)`);
+      else if (!present(text, title)) found.push(`${owner}  ${link}  (title not in the file)`);
+    }
+  };
+  for (const r of matrix.rows) check(r.id, r.tests);
+  for (const sc of matrix.shared) check(`${sc.declaredIn}/@${sc.attribute}`, sc.tests);
+  return found.sort();
+}
+
 /** Tests (from the scan and the matrix's own `tests` field) that cover each row. */
 function linkTests(
   rows: readonly MatrixRow[],

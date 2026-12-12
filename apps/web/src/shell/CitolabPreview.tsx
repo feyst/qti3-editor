@@ -32,8 +32,10 @@ import {
   type Sitting,
   type SolutionLine,
 } from './preview/sitting';
+import { previewStimuli } from './preview/stimuli';
 import { engineText, pt } from './preview/texts';
 import { WhatHappened, type HappenedEntry } from './preview/WhatHappened';
+import { packageNow } from './shared/itemShared';
 import type { Doc } from './store';
 
 const lexical = (v: string | string[] | null | undefined): string =>
@@ -129,6 +131,16 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
     () => (item ? withResolvedMedia(serializeItem(item), controller.resolveMedia) : null),
     [item, controller],
   );
+  // The shared texts of the question come from the package: the player never loads them itself.
+  const stimuli = useMemo(
+    () =>
+      item
+        ? previewStimuli(packageNow(controller, doc.id), doc.id, item, controller.resolveMedia)
+        : { shown: [], missing: [] },
+    // Read again at every start: the shared text can have changed while the question did not.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [item, controller, doc.id, doc.preview.run],
+  );
   const { scenario, run, changed } = doc.preview;
   const scenarioKey = JSON.stringify(scenario);
   const adaptive = item?.root.attributes['adaptive'] === 'true';
@@ -158,7 +170,10 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
     attemptStart.current = performance.now();
     setEnded(false);
     setStartError(started.error);
-    mountPreviewItem(el, xml, { contextValues: playerContext(item, current) }).then(
+    mountPreviewItem(el, xml, {
+      contextValues: playerContext(item, current),
+      stimuli: stimuli.shown,
+    }).then(
       (handle) => {
         if (gone) handle.dispose();
         else {
@@ -182,7 +197,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
       player.current = null;
       sitting.current = null;
     };
-  }, [item, xml, run, scenarioKey]);
+  }, [item, xml, stimuli, run, scenarioKey]);
 
   const handIn = () => {
     const handle = player.current;
@@ -398,6 +413,14 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
           {state === 'failed' ? <p role="alert">{pt('notRendered')}</p> : null}
           {startError !== null ? (
             <p role="alert">{pt('notStarted', { error: startError })}</p>
+          ) : null}
+          {stimuli.missing.length > 0 ? (
+            <p role="note" data-shared-missing={stimuli.missing.length}>
+              {pt('sharedMissing', {
+                count: stimuli.missing.length,
+                list: stimuli.missing.join(', '),
+              })}
+            </p>
           ) : null}
           {adjustments.length > 0 ? (
             <p role="note" data-player-adjusted={adjustments.length}>

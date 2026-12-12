@@ -29,8 +29,11 @@ export interface Question {
   kind: string;
   prompt: string;
   decl: Declaration;
-  /** Answer options (choice-like interactions): identifier and text. */
-  options: { id: string; text: string }[];
+  /**
+   * Answer options (choice-like interactions): identifier and text. An area on a picture without
+   * a name has empty text and its number (`area`), so Try scoring can call it "Area 2".
+   */
+  options: { id: string; text: string; area?: number }[];
   /**
    * The pairs a student can make (match, gap match, associate; `answerOptionsOf`), for a pair
    * answer (`pair`, `directedPair`); otherwise empty. Try scoring offers these in teacher words.
@@ -77,11 +80,18 @@ export function questionsOf(root: XmlElement, decls: readonly Declaration[]): Qu
     if (!decl || out.some((q) => q.id === id)) return;
     const options: Question['options'] = [];
     const known: string[] = [];
+    let areas = 0;
     walk(e, (o) => {
       const oid = o.attributes['identifier'];
       if (oid !== undefined && o !== e) known.push(oid);
       if (oid !== undefined && OPTION.has(o.name))
         options.push({ id: oid, text: textOf(o).replace(/\s+/g, ' ').trim() });
+      // Hotspot and graphic order: the areas are the answers (info§5.67 qti-hotspot-choice).
+      if (oid !== undefined && o.name === 'qti-hotspot-choice') {
+        areas += 1;
+        const label = (o.attributes['hotspot-label'] ?? '').trim();
+        options.push(label ? { id: oid, text: label } : { id: oid, text: '', area: areas });
+      }
     });
     const isPair = decl.baseType === 'pair' || decl.baseType === 'directedPair';
     const prompt = elementsIn(e).find((c) => c.name === 'qti-prompt');

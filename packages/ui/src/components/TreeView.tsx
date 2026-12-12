@@ -26,6 +26,13 @@ export interface TreeViewProps {
   /** `Enter`, `Space` or a click on a row. */
   onActivate: (id: string) => void;
   onToggle: (id: string, expanded: boolean) => void;
+  /**
+   * The menu of a row: a right click (`at` is where the pointer was), Shift+F10 or the Menu key
+   * (`at` is `null`: the menu opens at the row).
+   */
+  onMenu?: (id: string, row: HTMLElement, at: { x: number; y: number } | null) => void;
+  /** The Delete key on a row. */
+  onDelete?: (id: string) => void;
   /** A printable key was typed on the tree: the app sends it to the filter. */
   onType?: (char: string) => void;
   /** Above this many rows only the visible rows are rendered (default 500). */
@@ -46,6 +53,8 @@ export function TreeView({
   onActivate,
   onToggle,
   onType,
+  onMenu,
+  onDelete,
   virtualizeAfter = 500,
   ref,
 }: TreeViewProps) {
@@ -139,6 +148,21 @@ export function TreeView({
         if (row.expandable && row.expanded) onToggle(row.id, false);
         else if (row.parentId) focusRow(row.parentId);
         break;
+      case 'F10':
+        if (!event.shiftKey || !onMenu) break;
+        event.preventDefault();
+        onMenu(row.id, target, null);
+        break;
+      case 'ContextMenu':
+        if (!onMenu) break;
+        event.preventDefault();
+        onMenu(row.id, target, null);
+        break;
+      case 'Delete':
+        if (!onDelete) break;
+        event.preventDefault();
+        onDelete(row.id);
+        break;
       case 'Enter':
       case ' ':
         event.preventDefault();
@@ -190,6 +214,12 @@ export function TreeView({
           }}
           onFocus={() => {
             setActiveId(row.id);
+          }}
+          onContextMenu={(event) => {
+            if (!onMenu) return;
+            event.preventDefault();
+            setActiveId(row.id);
+            onMenu(row.id, event.currentTarget, { x: event.clientX, y: event.clientY });
           }}
           onClick={() => {
             setActiveId(row.id);

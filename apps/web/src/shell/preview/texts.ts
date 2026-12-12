@@ -22,6 +22,10 @@ export const TRY_VIEW_TEXTS = {
     'This is one player: Citolab qti-components. Another player may place and style things differently.',
   'tryView.notRendered': 'The player could not show this question.',
   'tryView.notStarted': 'The preview could not start: {{error}}',
+  'tryView.sharedMissing_one':
+    'The shared text “{{list}}” is not in the package, so the preview cannot show it.',
+  'tryView.sharedMissing_other':
+    'The shared texts {{list}} are not in the package, so the preview cannot show them.',
   'tryView.restarted': 'The preview started again with the new settings.',
   'tryView.startedAgain': 'The preview started again.',
   'tryView.emptyScoreSolved':

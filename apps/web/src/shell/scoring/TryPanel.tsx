@@ -72,7 +72,10 @@ function AnswerInput({ sc, q }: { sc: Scoring; q: Question }) {
   const norm = (v: string) => (q.pairs.length > 0 ? pairKey(v, unordered) : v);
   const choices =
     q.options.length > 0
-      ? q.options.map((o) => ({ id: o.id, text: o.text || o.id }))
+      ? q.options.map((o) => ({
+          id: o.id,
+          text: o.text || (o.area !== undefined ? s('points.area', { n: o.area }) : o.id),
+        }))
       : q.pairs.map((a) => ({ id: a.key, text: answerLabel(a) }));
   const label = (c: { id: string; text: string }) => (
     <>

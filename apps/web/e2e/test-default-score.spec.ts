@@ -90,6 +90,14 @@ test('a new test sums the item scores: Try the test gives a total for three ques
   await page.getByRole('combobox', { name: 'Answers' }).selectOption({ label: 'All wrong' });
   await page.getByRole('button', { name: /^Run/ }).click();
   await expect(outcome(page, 'Score')).toHaveText('0');
+  // Nothing answered: each question was shown, not answered (doorloop punten geven 4.6).
+  await page.getByRole('combobox', { name: 'Answers' }).selectOption({ label: 'Nothing answered' });
+  await page.getByRole('button', { name: /^Run/ }).click();
+  await expect(page.locator('[data-try-items] li')).toHaveText([
+    /· shown, not answered$/,
+    /· shown, not answered$/,
+    /· shown, not answered$/,
+  ]);
 
   // Saved: the rules of the sum are in the test, valid in both validators.
   await press(page, 'Control+s');

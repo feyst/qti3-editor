@@ -9,6 +9,10 @@ import {
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from './context';
+import { focusSoon } from './focus';
+import { PopupMenu, type PopupEntry } from './PopupMenu';
+import { DeleteDialog, RenameDialog, usePackageTreeActions } from './package/TreeActions';
+import { pk } from './package/texts';
 import { useMediaStore } from './media';
 import type { PackageItemSummary } from './store';
 
@@ -29,13 +33,25 @@ function highlight(text: string, filter: string): ReactNode {
 /** Left panel: package name, where it is kept, filter, and the tree (schil.md section 9). */
 export function PackagePanel() {
   const { t } = useTranslation();
-  const { controller, env } = useShell();
+  const { controller, env, store } = useShell();
+  const actions = usePackageTreeActions();
   const opened = useShellState((s) => s.pkg);
   const docs = useShellState((s) => s.docs);
   // Before a package is opened or saved, the open items form the new, unsaved package.
   const pkg = useMemo(
     () =>
-      opened ??
+      (opened
+        ? {
+            ...opened,
+            // A question open in a tab shows the title it has there, saved or not.
+            items: opened.items.map((i) => {
+              const open = docs.find((d) => d.id === i.id && d.view !== 'test');
+              return open && (i.kind ?? 'item') === 'item'
+                ? { ...i, title: open.attrs.title.trim() }
+                : i;
+            }),
+          }
+        : null) ??
       (docs.length > 0
         ? {
             name: t('package.untitled'),
@@ -66,6 +82,13 @@ export function PackagePanel() {
   const filterRef = useRef<HTMLInputElement>(null);
   const [filter, setFilter] = useState('');
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  // The menu of a file and its dialogs (ux-jury P2-5).
+  const [menu, setMenu] = useState<{
+    id: string;
+    anchor: HTMLElement;
+    at: { x: number; y: number } | null;
+  } | null>(null);
+  const [dialog, setDialog] = useState<{ kind: 'rename' | 'delete'; id: string } | null>(null);
 
   const { rows, matches, total } = useMemo(() => {
     const all = pkg?.items ?? [];
@@ -181,6 +204,70 @@ export function PackagePanel() {
     [pkg],
   );
 
+  const saved = opened !== null;
+  const itemOf = (rowId: string): PackageItemSummary | undefined => byId.get(rowId);
+  const row = (id: string) => `item:${id}`;
+  /** The row to put the focus on when `rowId` goes: the next file of its group, else the one before. */
+  const neighbourOf = (rowId: string): string | null => {
+    const at = rows.findIndex((r) => r.id === rowId);
+    const level = rows[at]?.level;
+    const near = [rows[at + 1], rows[at - 1]].find(
+      (r) => r?.id.startsWith('item:') && r.level === level,
+    );
+    return near?.id ?? rows[at]?.parentId ?? null;
+  };
+  const focusRowSoon = (rowId: string | null): void => {
+    if (rowId === null) return;
+    focusSoon(
+      () => document.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(rowId)}"]`),
+      () => {
+        treeRef.current?.focusFirst();
+        return true;
+      },
+    );
+  };
+  const openMenu = (id: string, anchor: HTMLElement, at: { x: number; y: number } | null) => {
+    if (byId.has(id)) setMenu({ id, anchor, at });
+  };
+  const entriesFor = (item: PackageItemSummary): PopupEntry[] => {
+    const canDuplicate = saved && (item.kind ?? 'item') === 'item';
+    return [
+      { id: 'open', label: pk('tree.open') },
+      { id: 'rename', label: pk('tree.rename'), controlId: 'package.tree.rename' },
+      {
+        id: 'duplicate',
+        label: pk('tree.duplicate'),
+        controlId: 'package.tree.duplicate',
+        ...(canDuplicate
+          ? {}
+          : { disabled: true, reason: pk(saved ? 'tree.onlyQuestions' : 'tree.saveFirst') }),
+      },
+      { id: 'delete', label: pk('tree.delete'), controlId: 'package.tree.delete' },
+    ];
+  };
+  const closeMenu = (restore: boolean) => {
+    const anchor = menu?.anchor;
+    setMenu(null);
+    if (restore) window.setTimeout(() => anchor?.focus(), 0);
+  };
+  const choose = (action: string) => {
+    const item = menu ? itemOf(menu.id) : undefined;
+    setMenu(null);
+    if (!item) return;
+    if (action === 'open') controller.openItem(item);
+    else if (action === 'rename') setDialog({ kind: 'rename', id: menu?.id ?? '' });
+    else if (action === 'delete') setDialog({ kind: 'delete', id: menu?.id ?? '' });
+    else if (action === 'duplicate') {
+      const to = actions.duplicate(item.id, item.title || t('doc.untitledItem'));
+      if (to) focusRowSoon(row(to));
+    }
+  };
+  const dialogItem = dialog ? itemOf(dialog.id) : undefined;
+  /** The file as the dialogs say it: by its title, or "Untitled item". */
+  const named = dialogItem
+    ? { ...dialogItem, title: dialogItem.title || t('doc.untitledItem') }
+    : undefined;
+
   return (
     <>
       <PanelHeader
@@ -252,6 +339,10 @@ export function PackagePanel() {
                 const item = byId.get(id);
                 if (item) controller.openItem(item);
               }}
+              onMenu={openMenu}
+              onDelete={(id) => {
+                if (byId.has(id)) setDialog({ kind: 'delete', id });
+              }}
               onType={(char) => {
                 setFilter((f) => f + char);
                 filterRef.current?.focus();
@@ -262,6 +353,60 @@ export function PackagePanel() {
       ) : (
         <p className="qe-empty">{t('package.empty')}</p>
       )}
+      {menu && itemOf(menu.id) ? (
+        <PopupMenu
+          label={pk('tree.menu', { name: itemOf(menu.id)?.title || t('doc.untitledItem') })}
+          entries={entriesFor(itemOf(menu.id) as PackageItemSummary)}
+          anchor={menu.anchor}
+          at={menu.at}
+          onChoose={choose}
+          onClose={closeMenu}
+        />
+      ) : null}
+      {dialog?.kind === 'rename' && dialogItem && named ? (
+        <RenameDialog
+          item={named}
+          initial={dialogItem.title}
+          onRename={(name) => {
+            const open = docs.some((d) => d.id === dialogItem.id && d.view !== 'test');
+            const refusal = actions.rename(
+              dialogItem.id,
+              name,
+              open || !saved
+                ? (title) => {
+                    store.getState().update(dialogItem.id, (d) => {
+                      d.attrs.title = title;
+                    });
+                  }
+                : undefined,
+            );
+            if (!refusal) focusRowSoon(row(dialogItem.id));
+            return refusal;
+          }}
+          onClose={() => {
+            setDialog(null);
+          }}
+        />
+      ) : null}
+      {dialog?.kind === 'delete' && dialogItem && named ? (
+        <DeleteDialog
+          item={named}
+          users={saved ? actions.usersOf(dialogItem.id) : 0}
+          onDelete={() => {
+            const next = neighbourOf(row(dialogItem.id));
+            if (saved) {
+              if (actions.remove(dialogItem.id, named.title)) focusRowSoon(next);
+            } else {
+              controller.requestClose(dialogItem.id);
+              focusRowSoon(next);
+            }
+          }}
+          onClose={(done) => {
+            setDialog(null);
+            if (!done) focusRowSoon(row(dialogItem.id));
+          }}
+        />
+      ) : null}
     </>
   );
 }

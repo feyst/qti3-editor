@@ -2164,3 +2164,10 @@ span.qe-flagged.qe-flag-error {
 .qe-ix .qe-ix-pic-pick:disabled {
   color: var(--qe-page-muted);
 }
+
+/* A shared text the preview shows above the question (info§7.6): set apart from the question. */
+.qe-preview [data-qti-preview-stimulus] {
+  margin-bottom: var(--qe-space-4);
+  padding-bottom: var(--qe-space-3);
+  border-bottom: 1px solid var(--qe-page-rule);
+}

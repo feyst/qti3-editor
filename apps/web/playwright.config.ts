@@ -27,6 +27,7 @@ export default defineConfig({
   webServer: {
     command: `pnpm exec vite build --mode e2e --outDir ${out} && pnpm exec vite preview --mode e2e --outDir ${out} --port ${port}`,
     url: `http://localhost:${port}`,
-    reuseExistingServer: !process.env['CI'],
+    // Never reuse: a vite preview left on the port would serve an old build to the run. A busy port fails hard.
+    reuseExistingServer: false,
   },
 });

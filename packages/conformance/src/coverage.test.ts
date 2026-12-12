@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   computeCoverage,
+  danglingManualTests,
   discoverSpecTests,
   specAnchorExists,
   loadMatrix,
@@ -275,6 +276,65 @@ describe('template, outcome and validation case discovery', () => {
   }
 });
 
+describe('manual test links of the matrix', () => {
+  let dir: string;
+  beforeAll(() => {
+    dir = mkdtempSync(join(tmpdir(), 'qti3-links-'));
+    mkdirSync(join(dir, 'pkg'), { recursive: true });
+    writeFileSync(
+      join(dir, 'pkg', 'a.test.ts'),
+      [
+        `describe('Outer', () => {`,
+        `  it('plain title', () => {});`,
+        `  it("it's quoted", () => {});`,
+        `  it('[asi-3.0.1:x/@y] with a ref', () => {});`,
+        `});`,
+      ].join('\n'),
+    );
+  });
+  afterAll(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const matrixWith = (...tests: string[]): Matrix => ({
+    ...synthetic,
+    shared: [],
+    rows: [row({ id: 'r1', tests })],
+  });
+
+  it('accepts links to a file and a title that exist, also with a describe path and quotes', () => {
+    const links = [
+      'pkg/a.test.ts::plain title',
+      'pkg/a.test.ts::Outer > plain title',
+      "pkg/a.test.ts::it's quoted",
+      'pkg/a.test.ts::[asi-3.0.1:x/@y] with a ref',
+      't-free-text',
+    ];
+    expect(danglingManualTests(matrixWith(...links), dir)).toEqual([]);
+  });
+
+  it('reports a link to a title that no longer exists', () => {
+    const found = danglingManualTests(matrixWith('pkg/a.test.ts::Outer > old title'), dir);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain('r1');
+    expect(found[0]).toContain('old title');
+  });
+
+  it('reports a link to a file that no longer exists', () => {
+    const found = danglingManualTests(matrixWith('pkg/gone.test.ts::plain title'), dir);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain('gone.test.ts');
+  });
+
+  it('also checks the tests of a shared coverage', () => {
+    const matrix: Matrix = {
+      ...synthetic,
+      rows: [],
+      shared: [{ declaredIn: 'ARIA', attribute: 'role', tests: ['pkg/a.test.ts::missing'] }],
+    };
+    expect(danglingManualTests(matrix, dir)).toHaveLength(1);
+  });
+});
+
 describe('coverage of the QTI 3.0 matrix', () => {
   it('reports coverage per category and writes spec/coverage/report.md', () => {
     const matrix = loadMatrix();
@@ -285,6 +345,8 @@ describe('coverage of the QTI 3.0 matrix', () => {
     // index or a file that was not read.
     if (matrix.expectedRows !== null) expect(matrix.rows.length).toBe(matrix.expectedRows);
     expect(report.categories.length).toBeGreaterThan(0);
+    // Always on: a hand-written link `file::title` to a test that is gone is a defect of the matrix.
+    expect(danglingManualTests(matrix)).toEqual([]);
     // Always on, also while the matrix is being filled: a mistyped anchor in a spec-bound
     // test is a defect of the test, never a coverage gap.
     if (process.env['QTI_COVERAGE_ENFORCE'] === '1') {

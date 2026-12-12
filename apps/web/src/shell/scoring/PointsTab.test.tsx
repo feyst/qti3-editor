@@ -6,6 +6,8 @@ import { activeDoc } from '../store';
 import { createTestRuntime } from '../testing';
 import { ScoringView } from './ScoringView';
 import { useScoringStore } from './state';
+import { unknownValues } from './TryPanel';
+import type { Question } from './model';
 
 beforeAll(() => {
   const rect = { top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 } as DOMRect;
@@ -413,6 +415,41 @@ const GAP_ITEM = `<?xml version="1.0" encoding="UTF-8"?>
   <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
 </qti-assessment-item>`;
 
+const GRAPHIC_GAP_ITEM = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="gg" title="GG" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="multiple" base-type="directedPair">
+    <qti-correct-response><qti-value>T1 A1</qti-value></qti-correct-response>
+  </qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+  <qti-item-body>
+    <qti-graphic-gap-match-interaction response-identifier="RESPONSE">
+      <img src="garden.png" alt="Garden" width="200" height="100"/>
+      <qti-gap-text identifier="T1" match-max="1">Plant</qti-gap-text>
+      <qti-gap-img identifier="I1" match-max="1"><img src="duck.png" width="20" height="20"/></qti-gap-img>
+      <qti-associable-hotspot identifier="A1" shape="circle" coords="50,50,10" match-max="1"/>
+      <qti-associable-hotspot identifier="A2" shape="circle" coords="150,50,10" match-max="1" hotspot-label="Pond"/>
+    </qti-graphic-gap-match-interaction>
+  </qti-item-body>
+  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+</qti-assessment-item>`;
+
+const GRAPHIC_ASSOCIATE_ITEM = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="ga" title="GA" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="multiple" base-type="pair">
+    <qti-correct-response><qti-value>B A</qti-value></qti-correct-response>
+  </qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+  <qti-item-body>
+    <qti-graphic-associate-interaction response-identifier="RESPONSE" max-associations="1">
+      <img src="map.png" alt="Map" width="200" height="100"/>
+      <qti-associable-hotspot identifier="A" shape="circle" coords="20,50,10" match-max="1"/>
+      <qti-associable-hotspot identifier="B" shape="circle" coords="100,50,10" match-max="1"/>
+      <qti-associable-hotspot identifier="C" shape="circle" coords="180,50,10" match-max="1"/>
+    </qti-graphic-associate-interaction>
+  </qti-item-body>
+  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+</qti-assessment-item>`;
+
 const HOTSPOT_ITEM = `<?xml version="1.0" encoding="UTF-8"?>
 <qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="h" title="H" adaptive="false" time-dependent="false" xml:lang="en">
   <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier">
@@ -423,7 +460,7 @@ const HOTSPOT_ITEM = `<?xml version="1.0" encoding="UTF-8"?>
     <qti-hotspot-interaction response-identifier="RESPONSE" max-choices="1">
       <img src="map.png" alt="Map" width="200" height="100"/>
       <qti-hotspot-choice identifier="H1" shape="circle" coords="50,50,10"/>
-      <qti-hotspot-choice identifier="H2" shape="circle" coords="150,50,10"/>
+      <qti-hotspot-choice identifier="H2" shape="circle" coords="150,50,10" hotspot-label="Harbour"/>
     </qti-hotspot-interaction>
   </qti-item-body>
   <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
@@ -486,26 +523,56 @@ describe('Try scoring takes pairs in teacher words (doorloop punten geven, point
     expect(scoreText()).toBe('1.0');
   });
 
-  it('[asi-3.0.1:qti-hotspot-interaction] a typed answer that is no answer of the question says so', () => {
-    const { rerender } = setup(HOTSPOT_ITEM);
-    const field = tryPanel().querySelector<HTMLInputElement>('input[type="text"]');
-    if (!field) throw new Error('no field');
+  it('[asi-3.0.1:qti-hotspot-interaction] a hotspot offers its areas as "Area 1", or by hotspot-label', () => {
+    const { runtime, rerender } = setup(HOTSPOT_ITEM);
+    expect(tryPanel().querySelector('input[type="text"]')).toBeNull();
+    const radios = () => [...tryPanel().querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+    const names = () => radios().map((r) => r.closest('label')?.textContent.trim());
+    expect(names()).toEqual(['No answer', 'Area 1', 'Harbour']);
     act(() => {
-      fireEvent.change(field, { target: { value: 'Paris' } });
+      fireEvent.click(radios()[1] as HTMLInputElement);
     });
     rerender();
-    const warn = tryPanel().querySelector('[data-try-unknown]');
-    expect(warn?.textContent).toBe(
-      'Not an answer of this question: Paris. It scores as a wrong answer.',
+    expect(scoreText()).toBe('1.0');
+    act(() => {
+      runtime.store.getState().set({ showQtiNames: true });
+    });
+    rerender();
+    expect(names()).toEqual(['No answer', 'Area 1 H1', 'Harbour H2']);
+  });
+
+  it('[asi-3.0.1:qti-graphic-gap-match-interaction] pieces onto areas: "Plant → Area 1"', () => {
+    setup(GRAPHIC_GAP_ITEM);
+    expect(labels()).toEqual([
+      'Plant → Area 1',
+      'Plant → Pond',
+      'Picture 2 → Area 1',
+      'Picture 2 → Pond',
+    ]);
+  });
+
+  it('[asi-3.0.1:qti-graphic-associate-interaction] areas in pairs, either way round: "Area 1 → Area 2"', () => {
+    const { rerender } = setup(GRAPHIC_ASSOCIATE_ITEM);
+    expect(labels()).toEqual(['Area 1 → Area 2', 'Area 1 → Area 3', 'Area 2 → Area 3']);
+    // The key is "B A": the same pair as "A B".
+    const use = [...tryPanel().querySelectorAll('button')].find(
+      (b) => b.textContent === 'Use correct answers',
     );
-    expect(field.getAttribute('aria-invalid')).toBe('true');
-    expect(field.getAttribute('aria-describedby')).toBe(warn?.id);
     act(() => {
-      fireEvent.change(field, { target: { value: 'H1' } });
+      use?.click();
     });
     rerender();
-    expect(tryPanel().querySelector('[data-try-unknown]')).toBeNull();
-    expect(field.hasAttribute('aria-invalid')).toBe(false);
+    expect(boxes().map((b) => b.checked)).toEqual([true, false, false]);
+    expect(scoreText()).toBe('1.0');
+  });
+
+  it('a typed answer of identifiers that the question does not have is named', () => {
+    const q = {
+      decl: { baseType: 'directedPair' },
+      known: ['P', 'F'],
+    } as unknown as Question;
+    expect(unknownValues(q, ['P F', 'Paris France', 'P'])).toEqual(['Paris France', 'P']);
+    expect(unknownValues({ ...q, known: [] }, ['x y'])).toEqual([]);
   });
 });
 

@@ -12,6 +12,7 @@
 import { expandTemplateValues, type TemplateExpansion } from './template-values';
 import { adaptForPlayer, type ContextValues, type PreviewAdjustment } from './adapt';
 import { applySolution, restoreAnswers } from './solution';
+import { placeStimuli, type PlacedStimulus, type StimulusContent } from './stimulus';
 
 export {
   expandTemplateValues,
@@ -19,6 +20,7 @@ export {
   type TemplateVariable,
 } from './template-values';
 export { adaptForPlayer, type ContextValues, type PreviewAdjustment } from './adapt';
+export { type PlacedStimulus } from './stimulus';
 
 /** Custom element that renders a single QTI assessment item. */
 export const PREVIEW_ITEM_ELEMENT = 'qti-assessment-item';
@@ -55,6 +57,12 @@ export interface PreviewOptions {
    * `QTI_CONTEXT.<field>`. Without an entry a context variable keeps its own default.
    */
   contextValues?: ContextValues;
+  /**
+   * The shared texts of the item (info§7.6): per `qti-assessment-stimulus-ref`, in document order,
+   * its identifier and the stimulus document of the package as XML. The player is never left to
+   * load one itself (see `stimulus.ts`).
+   */
+  stimuli?: ReadonlyArray<{ refIdentifier: string; xml: string }>;
 }
 
 /** One item rendered by the player. */
@@ -63,6 +71,8 @@ export interface PreviewItem {
   readonly adjustments: readonly PreviewAdjustment[];
   /** Template values written into formulas and object parameters after the render (see `template-values.ts`). */
   readonly templateExpansions: readonly TemplateExpansion[];
+  /** Where each shared text that was handed over shows (see `stimulus.ts`). */
+  readonly stimuli: readonly PlacedStimulus[];
   /** The candidate's answers now, per response identifier; an empty list is "no answer". */
   responses(): Record<string, string[]>;
   /** Response identifiers of the interactions the player calls not valid (min-choices, …). */
@@ -128,6 +138,8 @@ const FEEDBACK_KINDS = {
  */
 const TEMPLATE_EVENT = 'qti-template-processing-complete';
 const TEMPLATE_LIMIT_MS = 5000;
+/** Sent by a stimulus ref when it connects; cancelling it stops the player from loading the href. */
+const STIMULUS_REF_EVENT = 'qti-assessment-stimulus-ref-connected';
 
 function listenForTemplateProcessing(host: HTMLElement): { done(): Promise<void>; stop(): void } {
   let finished = false;
@@ -190,10 +202,28 @@ export async function mountPreviewItem(
       for (const el of Array.from(doc.querySelectorAll('qti-catalog-info'))) el.remove();
     })
     .htmlDoc();
+  // The stimuli of the package, made into elements the same way as the item.
+  const stimuli: StimulusContent[] = [];
+  for (const { refIdentifier, xml: stimulusXml } of options.stimuli ?? []) {
+    const root = qtiTransformItem()
+      .parse(stimulusXml)
+      .fn((doc) => {
+        for (const el of Array.from(doc.querySelectorAll('qti-catalog-info'))) el.remove();
+      })
+      .htmlDoc()
+      .querySelector('qti-assessment-stimulus');
+    if (root) stimuli.push({ refIdentifier, root });
+  }
+  // The player would fetch the href of a stimulus ref; nothing here talks to the network.
+  const keepOffline = (event: Event): void => {
+    event.preventDefault();
+  };
+  host.addEventListener(STIMULUS_REF_EVENT, keepOffline);
   const processing = listenForTemplateProcessing(host);
   host.replaceChildren(fragment);
   const item = host.querySelector<PlayerItemElement>(PREVIEW_ITEM_ELEMENT);
   if (!item) {
+    host.removeEventListener(STIMULUS_REF_EVENT, keepOffline);
     processing.stop();
     throw new Error('The player rendered no qti-assessment-item.');
   }
@@ -205,6 +235,7 @@ export async function mountPreviewItem(
     processing.stop();
   }
   const templateExpansions = expandTemplateValues(host, item.variables);
+  const placedStimuli = placeStimuli(item, stimuli);
 
   // The variables the copy got in place of context variables are not outcomes of the item.
   const added = new Set(adjustments.map((a) => a.playerIdentifier));
@@ -229,6 +260,7 @@ export async function mountPreviewItem(
   return {
     adjustments,
     templateExpansions,
+    stimuli: placedStimuli,
     showSolution(correct) {
       restoreAnswers(own);
       own = new Map();
@@ -289,6 +321,7 @@ export async function mountPreviewItem(
       };
     },
     dispose() {
+      host.removeEventListener(STIMULUS_REF_EVENT, keepOffline);
       host.replaceChildren();
     },
   };

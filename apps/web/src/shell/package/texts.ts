@@ -270,6 +270,32 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.openInTab':
     '{{title}} is open in a tab. Close it first, or change it there: the packing list does not change an open question.',
 
+  // ---- the menu of a file in the package tree (ux-jury P2-5) ----
+  'packageList.tree.menu': 'Menu of {{name}}',
+  'packageList.tree.open': 'Open',
+  'packageList.tree.rename': 'Rename…',
+  'packageList.tree.duplicate': 'Duplicate',
+  'packageList.tree.delete': 'Delete',
+  'packageList.tree.onlyQuestions': 'Only a question can be duplicated.',
+  'packageList.tree.saveFirst': 'Save the package first.',
+  'packageList.tree.copySuffix': 'copy',
+  'packageList.tree.renameTitle': 'Rename {{name}}',
+  'packageList.tree.renameLabel': 'Name',
+  'packageList.tree.renameOk': 'Rename',
+  'packageList.tree.cancel': 'Cancel',
+  'packageList.tree.deleteTitle': 'Delete {{name}}?',
+  'packageList.tree.deleteBody': '{{name}} is taken out of the package.',
+  'packageList.tree.deleteBodyUsed':
+    '{{name}} is taken out of the package and out of {{count}} documents that use it.',
+  'packageList.tree.deleteBodyUsed_one':
+    '{{name}} is taken out of the package and out of 1 document that uses it.',
+  'packageList.tree.deleteOk': 'Delete',
+  'packageList.tree.deleted': '{{name}} deleted.',
+  'packageList.tree.duplicated': '{{name}} duplicated as {{copy}}.',
+  'packageList.tree.cannotDuplicate': '{{name}} could not be duplicated: it cannot be read.',
+  'packageList.tree.renamed': 'Renamed to {{to}}.',
+  'packageList.tree.emptyTitle': 'A name cannot be empty.',
+
   'packageList.send.title': 'Send it',
   'packageList.send.button': 'Check and save as zip…',
   'packageList.props.title': 'Package',
@@ -296,6 +322,8 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.control.add': 'Add files',
   'packageList.control.replace': 'Replace with another file',
   'packageList.control.remove': 'Remove the file',
+  'packageList.control.duplicate': 'Duplicate the file',
+  'packageList.control.delete': 'Delete the file',
   'packageList.control.keep': 'Keep it in the package',
   'packageList.control.addFile': 'Add the missing file',
   'packageList.control.useFile': 'Use a file from the package',

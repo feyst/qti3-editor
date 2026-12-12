@@ -241,6 +241,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.try.routeNone': 'No jumps or conditions were evaluated.',
   'testView.try.status.presented': 'answered',
   'testView.try.status.skipped': 'skipped',
+  'testView.try.status.blank': 'shown, not answered',
   'testView.try.status.not-selected': 'not chosen',
   'testView.try.status.pending': 'not reached',
   'testView.try.skippedBy': 'skipped by the rule of {{title}}',

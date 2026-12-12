@@ -9788,7 +9788,7 @@
       "uiLocation": "Automatic (one question → match_correct/map_response/map_response_point); removed by Scoring › Edit rules myself",
       "modelPath": "packages/qti-model/src/rp/processing.ts#runResponseProcessing; packages/qti-model/src/rp/templates.ts#standardTemplate",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Ctrl+Shift+4 opens it; the layer bar names the template; Points says how the question is scored",
+        "apps/web/e2e/scoring-view.spec.ts::Ctrl+Shift+4 opens it; the layer bar says what the template does; Points says how the question is scored",
         "apps/web/e2e/scoring.spec.ts::two questions get the standard response processing and score up to 2 (ADR 0029)"
       ],
       "status": "getest",
