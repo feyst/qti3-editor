@@ -88,6 +88,9 @@ moet zijn. De bouw ligt bij frontend-editor.
      blijft de fallback zoals hij was (ADR 0013).
 3. ***Open the included file*** opent het fragment in een eigen documenttab, net als een gedeelde
    tekst (ADR 0050).
+   - **Status: open.** Wacht op een ontwerp voor het fragmentdocument (eigen tab, schema-root, opslag
+     in het pakket, undo). De knop ontbreekt tot dat ontwerp er is; de tekst `include.props.open`
+     staat klaar.
 4. **Voorbeeld van de inhoud**:
    - de gevolgde inhoud, alleen-lezen, via `resolveIncludes` (`packages/qti-model/src/xinclude.ts`);
    - kan de editor de include niet volgen (onbekend bestand, kringverwijzing, `xpointer`,

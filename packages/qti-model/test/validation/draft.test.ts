@@ -28,6 +28,26 @@ describe('ValidateOptions.draft (work not done yet is a note, not an error)', ()
     });
   }
 
+  it('[ADR 0013] a problem of work not done yet carries unfinished: true with draft, and nothing else does', () => {
+    for (const rule of UNFINISHED) {
+      const xml = allCases.find((c) => c.rule === rule && c.polarity === 'negative' && c.xml)?.xml;
+      const doc = parseDocument(xml ?? '');
+      expect(validate(doc, { only: [rule], draft: true }).every((p) => p.unfinished === true)).toBe(
+        true,
+      );
+      expect(validate(doc, { only: [rule] }).some((p) => 'unfinished' in p)).toBe(false);
+    }
+    for (const c of allCases.filter(
+      (x) => x.polarity === 'negative' && x.xml && !UNFINISHED.includes(x.rule),
+    )) {
+      const found = validate(parseDocument(c.xml ?? ''), { only: [c.rule], draft: true });
+      expect(
+        found.some((p) => 'unfinished' in p),
+        c.name,
+      ).toBe(false);
+    }
+  });
+
   it('a new empty item has no error with draft and one without', () => {
     const xml =
       allCases.find((c) => c.rule === 'AUTH-07' && c.polarity === 'negative' && c.xml)?.xml ?? '';

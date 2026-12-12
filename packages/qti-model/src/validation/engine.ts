@@ -44,6 +44,7 @@ export function validate(doc: XmlDocument, options: ValidateOptions = {}): Probl
       const location =
         opts.attribute === undefined ? { steps } : { steps, attribute: opts.attribute };
       const id = identifierOf(el);
+      const todo = options.draft === true && rule.unfinished?.includes(variant) === true;
       const problem: Problem = opts.forward
         ? {
             ...opts.forward,
@@ -54,10 +55,7 @@ export function validate(doc: XmlDocument, options: ValidateOptions = {}): Probl
         : {
             ruleId: rule.id,
             category: meta.category,
-            severity:
-              options.draft && rule.unfinished?.includes(variant)
-                ? 'note'
-                : (opts.severity ?? meta.severity),
+            severity: todo ? 'note' : (opts.severity ?? meta.severity),
             kind: 'incomplete' satisfies ProblemKind,
             path: pathToString(location),
             location,
@@ -65,6 +63,7 @@ export function validate(doc: XmlDocument, options: ValidateOptions = {}): Probl
             messageKey: `validation.${rule.id}.${variant}`,
             params,
             specRef: meta.specRef,
+            ...(todo ? { unfinished: true as const } : {}),
             ...(opts.literalSchematron ? { literalSchematron: true as const } : {}),
           };
       found.push({ problem, order: ctx.order(el), seq: seq++ });

@@ -667,6 +667,35 @@ test.describe('template items: slice 2 (ADR 0045)', () => {
     expectXsdValid(text, 'feedback-in-template');
   });
 
+  test('[asi-3.0.1:qti-feedback-block[TemplateBlockFeedbackBlockDType]] info§5.43, info§5.145: a data attribute goes to a feedback block inside a template block, not to the paragraph', async ({
+    page,
+  }) => {
+    await multiplication(page);
+    await press(page, 'Control+End');
+    await runCommand(page, 'Text shown only when');
+    await page.locator('[data-control-id="template.text.dialogCondition"]').fill('a >= 5');
+    await press(page, 'Enter');
+    await expect(dialog(page)).toBeHidden();
+    await page.keyboard.type('Big.');
+    await runCommand(page, 'Feedback block');
+    await page.keyboard.type('Why.');
+    const toggle = page.getByRole('button', { name: /^Attributes/ });
+    await expect(toggle).toBeVisible();
+    if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+    await page.locator('[data-control-id="page.attr.scope"]').selectOption({ label: 'Feedback' });
+    await page.locator('[data-control-id="page.attr.data-name"]').fill('data-topic');
+    await page.locator('[data-control-id="page.attr.data-value"]').last().fill('leaves');
+    await page.getByRole('button', { name: 'Add attribute' }).click();
+    const text = await xml(page);
+    const flat = text.replace(/\s*\n\s*/g, '');
+    expect(flat).toMatch(
+      /<qti-template-block [^>]*>.*<qti-feedback-block [^>]*data-topic="leaves"[^>]*>.*Why\./,
+    );
+    expect(flat).not.toMatch(/<p [^>]*data-topic/);
+    expect(flat).not.toMatch(/<qti-template-block [^>]*data-topic/);
+    expectXsdValid(text, 'feedback-in-template-data');
+  });
+
   test('Try it runs the draw the page shows', async ({ page }) => {
     await multiplication(page);
     await press(page, 'Alt+F9', 'Control+F2');

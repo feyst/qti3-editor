@@ -421,6 +421,7 @@
       "warning": "Warning",
       "note": "Note"
     },
+    "todo": "To do",
     "noCorrect": "Students can never score this point.",
     "noCorrectPlace": "Multiple choice, no correct answer",
     "emptyPrompt": "Students will not know what to answer.",
@@ -437,6 +438,7 @@
     "positionStimulus": "Shared text {{n}} of {{total}}",
     "positionTest": "Test {{n}} of {{total}}",
     "noDocument": "No document",
+    "todo": "{{count}} to do",
     "errors_one": "{{count}} error",
     "errors_other": "{{count}} errors",
     "warnings_one": "{{count}} warning",

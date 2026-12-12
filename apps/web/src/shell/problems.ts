@@ -24,7 +24,13 @@ export interface Problem {
    * Absent for a note that does not come from that layer (the accessibility check).
    */
   readonly source?: validation.Problem;
+  /** Work not done yet in a new item (an empty body, an empty choice): shown as "To do", not as a problem. */
+  readonly todo?: boolean;
 }
+
+/** Work not done yet in a draft: the validation layer marks it (`Problem.unfinished`, with `ValidateOptions.draft`). */
+export const isTodo = (problem: validation.Problem): boolean =>
+  problem.severity === 'note' && problem.unfinished === true;
 
 const humanize = (name: string): string => name.replace(/^qti-/, '').replaceAll('-', ' ');
 
@@ -57,6 +63,7 @@ function listProblems(doc: Doc): Problem[] {
             ? 'graphic.order.mix'
             : null,
       source: problem,
+      todo: isTodo(problem),
     };
   });
 }
@@ -65,5 +72,14 @@ export function countBySeverity(problems: readonly Problem[]) {
   return {
     errors: problems.filter((p) => p.severity === 'error').length,
     warnings: problems.filter((p) => p.severity === 'warning').length,
+    todo: problems.filter((p) => p.todo === true).length,
   };
+}
+
+/** The i18n key of what the list calls a problem: a to-do note says "To do" in place of "Note". */
+export function severityKey(problem: {
+  readonly severity: ProblemSeverity;
+  readonly todo?: boolean;
+}): 'problems.todo' | `problems.severity.${ProblemSeverity}` {
+  return problem.todo === true ? 'problems.todo' : `problems.severity.${problem.severity}`;
 }

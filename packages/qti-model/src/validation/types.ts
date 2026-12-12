@@ -37,6 +37,11 @@ export interface Problem {
   readonly category: 'spec' | 'authoring';
   readonly severity: Severity;
   readonly kind: ProblemKind;
+  /**
+   * Set (to `true`) by `validate` with `ValidateOptions.draft` on a problem that reports work not
+   * done yet (`RuleDef.unfinished`): shown as "To do". Absent otherwise.
+   */
+  readonly unfinished?: true;
   /** Stable text form of {@link location}: `/qti-assessment-item[1]/qti-item-body[1]@id`. */
   readonly path: string;
   readonly location: ModelPath;

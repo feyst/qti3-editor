@@ -53,6 +53,7 @@ export const FEEDBACK_VIEW_TEXTS = {
     'There is no example student yet: mark the right answer of a question first.',
   'whosees.error': 'The item could not be run: {{why}}',
   'whosees.feedback': 'Feedback',
+  'whosees.count': 'Feedback shown',
   'whosees.score': 'Score',
   'whosees.scoreNone': 'none',
   'whosees.shown': 'shown',

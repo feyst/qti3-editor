@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShell } from '../context';
 import { indexPackage } from '../package/lines';
-import { computeProblems, type Problem } from '../problems';
+import { computeProblems, severityKey, type Problem } from '../problems';
 import type { Doc } from '../store';
 import { afterSolved } from './order';
 import { fixText, mt } from './texts';
@@ -90,7 +90,7 @@ function Card({
   const { controller } = useShell();
   const [values, setValues] = useState<Record<string, string>>({});
   const [first, ...others] = fixes ?? [];
-  const severity = t(`problems.severity.${problem.severity}`);
+  const severity = t(severityKey(problem));
   const button = (fix: validation.Fix, main: boolean) =>
     fix.input ? (
       <span className="qe-note-input" key={fix.id}>

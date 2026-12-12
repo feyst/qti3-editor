@@ -50,7 +50,9 @@ test.describe('Who sees what (ADR 0042)', () => {
     await expect(row('Not quite').locator('td[data-shown="true"]')).toHaveCount(3, SLOW);
     await expect(row('Not quite').locator('td').first()).toContainText('not shown', SLOW);
     // The foot: the score of each student, from the session.
-    await expect(table.locator('tfoot td')).toHaveText(['1', '0', '0', '0'], SLOW);
+    await expect(table.locator('tfoot [data-score-row] td')).toHaveText(['1', '0', '0', '0'], SLOW);
+    // The count of each column: how much feedback that student sees.
+    await expect(table.locator('tfoot [data-count-row] td')).toHaveText(['1', '1', '1', '1'], SLOW);
     await expectNoAxeViolations(page, 'who sees what');
   });
 });

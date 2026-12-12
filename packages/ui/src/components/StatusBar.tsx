@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { IconCheck, IconError, IconWarning } from './Icons';
+import { IconCheck, IconError, IconNote, IconWarning } from './Icons';
 
 export function StatusBar({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -19,12 +19,20 @@ export function ProblemCounter({
   label,
   onPress,
 }: {
-  kind: 'error' | 'warning' | 'none';
+  kind: 'error' | 'warning' | 'note' | 'none';
   label: string;
   onPress?: () => void;
 }) {
   const icon =
-    kind === 'error' ? <IconError /> : kind === 'warning' ? <IconWarning /> : <IconCheck />;
+    kind === 'error' ? (
+      <IconError />
+    ) : kind === 'warning' ? (
+      <IconWarning />
+    ) : kind === 'note' ? (
+      <IconNote />
+    ) : (
+      <IconCheck />
+    );
   return (
     <button type="button" className={`qe-problem-counter qe-sev-${kind}`} onClick={onPress}>
       {icon}

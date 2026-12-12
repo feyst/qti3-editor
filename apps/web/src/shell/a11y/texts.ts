@@ -10,6 +10,7 @@ export const CHECK_APP_TEXTS = {
   'page.a11y.check.errors': 'Errors: {{n}}',
   'page.a11y.check.warnings': 'Warnings: {{n}}',
   'page.a11y.check.tips': 'Tips: {{n}}',
+  'page.a11y.check.todo': 'To do: {{n}}',
   'page.a11y.check.sev.tip': 'Tip',
   'page.a11y.check.otherTitle': 'Other problems',
   'page.a11y.check.actions': 'Recommended actions',

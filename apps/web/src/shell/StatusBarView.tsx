@@ -34,7 +34,7 @@ export function StatusBarView() {
   const folded = compact && !open;
 
   const problems = doc ? computeProblems(doc) : [];
-  const { errors, warnings } = countBySeverity(problems);
+  const { errors, warnings, todo } = countBySeverity(problems);
 
   let position = t('status.noDocument');
   if (doc) {
@@ -141,7 +141,16 @@ export function StatusBarView() {
               }}
             />
           ) : null}
-          {errors + warnings === 0 && !doc.page.checkFailed ? (
+          {todo > 0 ? (
+            <ProblemCounter
+              kind="note"
+              label={t('status.todo', { count: todo })}
+              onPress={() => {
+                controller.setPanel('problems', true);
+              }}
+            />
+          ) : null}
+          {errors + warnings + todo === 0 && !doc.page.checkFailed ? (
             <ProblemCounter
               kind="none"
               label={t('status.noProblems')}

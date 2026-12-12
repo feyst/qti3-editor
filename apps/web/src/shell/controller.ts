@@ -54,7 +54,7 @@ import { createPageHost } from './pageHost';
 import { i18n } from '../i18n';
 import { editorT } from './editorTexts';
 import { flags } from './flags';
-import { computeProblems, countBySeverity, type Problem } from './problems';
+import { computeProblems, countBySeverity, severityKey, type Problem } from './problems';
 import { indexPackage, type LineKind } from './package/lines';
 import { pendingWrites } from './shared/pendingWrites';
 import {
@@ -570,7 +570,8 @@ export function createController(deps: ControllerDeps) {
   const attrsSeen = new Map<string, string>();
   store.subscribe((s) => {
     for (const d of s.docs) {
-      const key = JSON.stringify(d.attrs);
+      // The first save ends the draft: what was a to-do note is a problem from then on.
+      const key = JSON.stringify([d.attrs, d.status.kind === 'never']);
       const before = attrsSeen.get(d.id);
       attrsSeen.set(d.id, key);
       if (before !== undefined && before !== key) page.refresh(d.id);
@@ -1228,7 +1229,7 @@ export function createController(deps: ControllerDeps) {
       } else goToProblem(target);
       announce(
         i18n.t('announce.problem', {
-          severity: i18n.t(`problems.severity.${target.severity}`),
+          severity: i18n.t(severityKey(target)),
           n: next + 1,
           total: list.length,
           message: target.message,

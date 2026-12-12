@@ -149,7 +149,10 @@ export function createPageHost(deps: PageHostDeps) {
       let problems: PageProblem[] = [];
       let checkFailed = false;
       try {
-        problems = pageProblemsFor(applyAttrs(session.item, attrs), pmDoc);
+        // A new item that was never saved is a draft: work not done yet is a to-do note. Check,
+        // Export and Check package run without `draft` and keep blocking.
+        const draft = store.getState().docs.find((d) => d.id === docId)?.status.kind === 'never';
+        problems = pageProblemsFor(applyAttrs(session.item, attrs), pmDoc, { draft });
         // One note per cause (ADR 0052, 4): what only the schema check finds comes after the
         // rule problems; what a rule already says in plain words is not said twice.
         const saved = currentItem(docId);

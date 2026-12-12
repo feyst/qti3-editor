@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useShell } from '../context';
 import { editorT, type AppTextKey } from '../editorTexts';
-import { type Problem } from '../problems';
+import { severityKey, type Problem } from '../problems';
 import type { Doc } from '../store';
 import './check.css';
 
@@ -220,7 +220,8 @@ export function AccessibilityCheck({
       others.filter((p) => p.severity === 'warning').length,
     tips:
       findings.filter((f) => f.severity === 'tip').length +
-      others.filter((p) => p.severity === 'note').length,
+      others.filter((p) => p.severity === 'note' && p.todo !== true).length,
+    todo: others.filter((p) => p.todo === true).length,
   };
   const headId = `qe-a11y-check-${doc.id}`;
 
@@ -236,6 +237,7 @@ export function AccessibilityCheck({
             {editorT('page.a11y.check.errors', { n: counts.errors })} ·{' '}
             {editorT('page.a11y.check.warnings', { n: counts.warnings })} ·{' '}
             {editorT('page.a11y.check.tips', { n: counts.tips })}
+            {counts.todo > 0 ? <> · {editorT('page.a11y.check.todo', { n: counts.todo })}</> : null}
           </span>
         </h3>
         {findings.length === 0 && others.length === 0 ? (
@@ -345,7 +347,7 @@ export function AccessibilityCheck({
               >
                 <span className="qe-problem-sev">
                   <SeverityIcon severity={p.severity === 'note' ? 'tip' : p.severity} />
-                  <span>{t(`problems.severity.${p.severity}`)}</span>
+                  <span>{t(severityKey(p))}</span>
                 </span>
                 <span className="qe-problem-msg">{p.message}</span>
                 <span className="qe-problem-place">{p.place}</span>

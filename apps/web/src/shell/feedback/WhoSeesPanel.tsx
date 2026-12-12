@@ -65,7 +65,13 @@ export function WhoSeesPanel({ doc }: { doc: Doc }) {
                 ))}
               </tbody>
               <tfoot>
-                <tr>
+                <tr data-count-row>
+                  <th scope="row">{editorT('whosees.count')}</th>
+                  {students.map((s, i) => (
+                    <td key={s.id}>{String(rows.filter((r) => r.shown[i] === true).length)}</td>
+                  ))}
+                </tr>
+                <tr data-score-row>
                   <th scope="row">{editorT('whosees.score')}</th>
                   {scores.map((score, i) => (
                     <td key={students[i]?.id ?? i}>

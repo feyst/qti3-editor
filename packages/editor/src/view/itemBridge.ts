@@ -3,6 +3,7 @@ import {
   type ItemDocument,
   type QtiChild,
   text,
+  type validation,
   type XmlElement,
   type XmlNode,
 } from '@qti3-editor/qti-model';
@@ -512,10 +513,14 @@ export function scoringStatus(item: ItemDocument, doc: PMNode): ScoringInfo {
  * is not described yet, `data-qte-needs-description`) comes from the validation layer; the
  * `category` of each problem is kept.
  */
-export function pageProblemsFor(item: ItemDocument, doc: PMNode): PageProblem[] {
+export function pageProblemsFor(
+  item: ItemDocument,
+  doc: PMNode,
+  options: validation.ValidateOptions = {},
+): PageProblem[] {
   const { item: written, scoring } = syncDeclarations(applyDocToItem(item, doc), item, doc);
   return [
-    ...pageProblems(written, doc),
+    ...pageProblems(written, doc, options),
     ...editorProblems(doc),
     ...pciProblems(doc),
     ...scoringProblems(scoring),
