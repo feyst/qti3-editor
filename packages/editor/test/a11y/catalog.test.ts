@@ -202,6 +202,44 @@ describe(`catalog model (${CAT})`, () => {
     expect(xml).toContain('<em>there</em>');
   });
 
+  it('[asi-3.0.1:qti-card-entry/@data-* | asi-3.0.1:qti-html-content/@data-*] info§5.27.3 (data extension): data-* on an entry and on its text are read, kept when the text changes, and set from a list', async () => {
+    const base = parseItem(
+      `<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i" title="t" time-dependent="false"><qti-item-body><p data-catalog-idref="c">x</p></qti-item-body><qti-catalog-info><qti-catalog id="c"><qti-card support="keyword-translation"><qti-card-entry xml:lang="es" data-who="Anna" default="true"><qti-html-content xml:lang="es" data-tone="soft">hola</qti-html-content></qti-card-entry></qti-card></qti-catalog></qti-catalog-info></qti-assessment-item>`,
+    );
+    expect(catalogOf(base, 'c')?.cards[0]?.entries[0]).toMatchObject({
+      data: { 'data-who': 'Anna' },
+      contentData: { 'data-tone': 'soft' },
+    });
+    // the text changes: both lists stay
+    const changed = serializeItem(
+      upsertCard(base, 'c', {
+        support: 'keyword-translation',
+        entries: [{ from: 0, lang: 'es', isDefault: true, text: 'buenas' }],
+      }) as ItemDocument,
+    );
+    expect(changed).toContain('data-who="Anna"');
+    expect(changed).toMatch(/<qti-html-content [^>]*data-tone="soft"[^>]*>buenas</);
+    // the lists are replaced when they are given
+    const set = serializeItem(
+      upsertCard(base, 'c', {
+        support: 'keyword-translation',
+        entries: [
+          {
+            from: 0,
+            lang: 'es',
+            isDefault: true,
+            data: { 'data-who': 'Berta', 'data-new': '1' },
+            contentData: {},
+          },
+        ],
+      }) as ItemDocument,
+    );
+    expect(set).toContain('data-who="Berta"');
+    expect(set).toContain('data-new="1"');
+    expect(set).not.toContain('data-tone');
+    expect((await validateXsd({ i: set })).i).toMatchObject({ valid: true });
+  });
+
   it('ids are valid and unique, also against ids in the body', () => {
     const { item } = setup();
     expect(glossaryIdBase('Average Speed')).toBe('glossary-average-speed');

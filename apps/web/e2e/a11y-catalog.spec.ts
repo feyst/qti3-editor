@@ -10,6 +10,7 @@ import {
   insertChoice,
   newItem,
   openApp,
+  openItemXml,
   press,
   sheet,
 } from './helpers';
@@ -139,12 +140,21 @@ test('translate a word: one entry per language with xml:lang and one default', a
     .locator('[data-control-id="catalog.translate.text"]')
     .first()
     .fill('velocidad media');
+  await dialog.locator('summary').first().click();
+  await dialog.locator('[data-control-id="catalog.translate.dataAdd"]').click();
+  await dialog.locator('[data-control-id="catalog.translate.dataName"]').fill('data-speaker');
+  await dialog.locator('[data-control-id="catalog.translate.dataValue"]').fill('Anna');
+  await dialog.locator('[data-control-id="catalog.translate.contentDataAdd"]').click();
+  await dialog.locator('[data-control-id="catalog.translate.contentDataName"]').fill('data-tone');
+  await dialog.locator('[data-control-id="catalog.translate.contentDataValue"]').fill('soft');
   await dialog.locator('[data-button-id="ok"]').click();
   await expect(dialog).toBeHidden();
   const xml = await xmlView(page);
   expect(xml).toContain('<qti-card support="keyword-translation">');
   expect(xml).toMatch(/xml:lang="es"/);
   expect(xml).toContain('velocidad media');
+  expect(xml).toMatch(/<qti-card-entry [^>]*data-speaker="Anna"/);
+  expect(xml).toMatch(/<qti-html-content [^>]*data-tone="soft"/);
 });
 
 test('a calculator in the tools line', async ({ page }) => {
@@ -243,6 +253,11 @@ for (const mode of MODES) {
     await press(page, 'Shift+F10');
     await page.locator('[data-object-menu] [data-item-id="a11y.translate"]').click();
     await expectNoAxeViolations(page, `${mode.name}: translate`);
+    const translate = page.locator('[data-dialog-id="catalog-translate"]');
+    await translate.locator('summary').first().click();
+    await translate.locator('[data-control-id="catalog.translate.dataAdd"]').click();
+    await translate.locator('[data-control-id="catalog.translate.contentDataAdd"]').click();
+    await expectNoAxeViolations(page, `${mode.name}: translate with data lists`);
     await press(page, 'Escape');
     await press(page, 'Shift+F10');
     await page.locator('[data-object-menu] [data-item-id="a11y.alternatives"]').click();
@@ -253,5 +268,30 @@ for (const mode of MODES) {
     for (const name of ['A calculator', 'A ruler', 'A protractor', 'A file for students'])
       await tools.getByRole('button', { name }).click();
     await expectNoAxeViolations(page, `${mode.name}: tools`);
+  });
+}
+
+const SSML_ITEM = `<?xml version="1.0" encoding="UTF-8"?><qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" xmlns:ssml="http://www.w3.org/2001/10/synthesis" identifier="i" title="t" time-dependent="false" xml:lang="en"><qti-item-body><p>Drive at 50 <ssml:sub alias="kilometres per hour">km/h</ssml:sub> now</p></qti-item-body></qti-assessment-item>`;
+
+for (const mode of MODES) {
+  test(`SSML element from another tool: shown as a word, written as data-ssml (${mode.name})`, async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia(mode.media);
+    await openApp(page);
+    await openItemXml(page, SSML_ITEM);
+    const word = page.locator('[data-ssml="sub"]');
+    await expect(word).toHaveText('km/h');
+    await expect(word).toHaveAttribute('aria-label', /Spoken as marked: sub, “km\/h”/);
+    await word.click();
+    await press(page, 'Shift+F10');
+    await expectNoAxeViolations(page, `${mode.name}: SSML element menu`);
+    await page.locator('[data-object-menu] [data-item-id="a11y.ssml.toData"]').click();
+    await expect(page.locator('[data-ssml="sub"]')).toHaveCount(0);
+    const xml = await xmlView(page);
+    expect(xml).not.toContain('ssml:');
+    expect(xml).toContain('data-ssml=');
+    expect(xml).toContain('kilometres per hour');
   });
 }

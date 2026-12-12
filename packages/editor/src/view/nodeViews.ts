@@ -9,6 +9,7 @@ import { closeHistory } from '@tiptap/pm/history';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { NodeSelection, Selection } from '@tiptap/pm/state';
 import type { Decoration, EditorView, NodeView, NodeViewConstructor } from '@tiptap/pm/view';
+import { ssmlElementOfNode } from '../a11y/ssmlElements';
 import { mathToAriaLabel } from '../page/formula';
 import { defaultConditionOf } from '../page/show';
 import { blockName } from './announce';
@@ -440,6 +441,20 @@ function printedLabel(t: Translate, node: PMNode, shownText: string | null = nul
     : t('editor.page.object.printedVariable');
 }
 
+const textOfXml = (nodes: readonly XmlNode[]): string =>
+  nodes
+    .map((n) => (n.kind === 'text' ? n.value : n.kind === 'element' ? textOfXml(n.children) : ''))
+    .join('');
+
+/** "Spoken as marked: sub, “km/h”": the accessible name of an SSML element on the page. */
+function ssmlLabel(t: Translate, node: PMNode): string {
+  const el = ssmlElementOfNode(node);
+  const words = el ? textOfXml(el.children).replace(/\s+/g, ' ').trim() : '';
+  return words === ''
+    ? t('editor.ssml.objectEmpty', { name: el?.name ?? '' })
+    : t('editor.ssml.object', { name: el?.name ?? '', words });
+}
+
 function inlineAtomView(
   env: NodeViewEnv,
   type: string,
@@ -569,6 +584,23 @@ export function createNodeViews(env: NodeViewEnv): Record<string, NodeViewConstr
       dom.dataset['display'] = el?.attributes['display'] === 'block' ? 'block' : 'inline';
       dom.replaceChildren(wrap);
     }),
+    // An SSML element from another tool: its words as a dotted word (info§2.13.2, ADR 0043). Any
+    // other foreign inline element keeps the plain atom.
+    opaque_inline: ((ssml) => (node, view, getPos, decorations, inner) =>
+      ssmlElementOfNode(node)
+        ? ssml(node, view, getPos, decorations, inner)
+        : (undefined as unknown as NodeView))(
+      inlineAtomView(env, 'opaque_inline', ssmlLabel, (node, dom) => {
+        const el = ssmlElementOfNode(node);
+        const words = el ? textOfXml(el.children).replace(/\s+/g, ' ').trim() : '';
+        const s = document.createElement('span');
+        s.setAttribute('aria-hidden', 'true');
+        s.className = 'qe-ssml-words';
+        s.textContent = words === '' ? `<${el?.name ?? ''}>` : words;
+        dom.dataset['ssml'] = el?.name ?? '';
+        dom.replaceChildren(s);
+      }),
+    ),
     image: inlineAtomView(env, 'image', imageLabel, (node, dom) => {
       const img = document.createElement('img');
       img.setAttribute('alt', '');

@@ -3,5 +3,6 @@ export * from './catalog';
 export * from './catalogBody';
 export * from './companion';
 export { CATALOG_TEXTS, supportLabelKey } from './catalogTexts';
+export { SSML_TEXTS } from './ssmlTexts';
 
 export { catalogBlockName, catalogRowName } from './catalogMenu';

@@ -28,6 +28,7 @@ import {
   unlinkedPlaces,
   type CatalogHost,
 } from './catalogActions';
+import { DataList, dataOfPairs, pairsOf, type DataPair } from './CatalogData';
 import { LangPicker, languageName } from './LangPicker';
 import { useCatalogHost } from './useCatalogHost';
 import './a11y.css';
@@ -510,6 +511,8 @@ interface Row {
   lang: string;
   text: string;
   isDefault: boolean;
+  data: DataPair[];
+  contentData: DataPair[];
 }
 
 function TranslateDialog({
@@ -532,8 +535,10 @@ function TranslateDialog({
           lang: e.lang,
           text: e.text,
           isDefault: e.isDefault,
+          data: pairsOf(e.data),
+          contentData: pairsOf(e.contentData),
         }))
-      : [{ from: undefined, lang: 'es', text: '', isDefault: true }],
+      : [{ from: undefined, lang: 'es', text: '', isDefault: true, data: [], contentData: [] }],
   );
   const [error, setError] = useState<string | null>(null);
   const patch = (i: number, change: Partial<Row>) => {
@@ -543,12 +548,25 @@ function TranslateDialog({
 
   const apply = () => {
     const filled = rows.filter((r) => r.text.trim() !== '');
-    const entries: EntryInput[] = filled.map((r) => ({
-      ...(r.from === undefined ? {} : { from: r.from }),
-      lang: r.lang,
-      isDefault: r.isDefault,
-      text: r.text,
-    }));
+    const entries: EntryInput[] = [];
+    for (const r of filled) {
+      const data = dataOfPairs(r.data);
+      const contentData = dataOfPairs(r.contentData);
+      const bad = 'error' in data ? data : 'error' in contentData ? contentData : null;
+      if (bad) {
+        setError(editorT(`a11y.catalog.data.problem.${bad.error}`));
+        return;
+      }
+      if ('error' in data || 'error' in contentData) return;
+      entries.push({
+        ...(r.from === undefined ? {} : { from: r.from }),
+        lang: r.lang,
+        isDefault: r.isDefault,
+        text: r.text,
+        data: data.data,
+        contentData: contentData.data,
+      });
+    }
     if (entries.length === 0) {
       setError(editorT('editor.catalog.problem.empty'));
       return;
@@ -614,51 +632,72 @@ function TranslateDialog({
           aria-label={editorT('a11y.catalog.translate.title', { word: target.text })}
         >
           {rows.map((r, i) => (
-            <div className="qe-a11y-trow" key={r.from ?? `new-${String(i)}`}>
-              <LangPicker
-                controlId="catalog.translate.lang"
-                label={editorT('a11y.catalog.translate.language', { n: i + 1 })}
-                value={r.lang}
-                onChange={(code) => {
-                  patch(i, { lang: code });
-                }}
-                hideLabel
-              />
-              <input
-                type="text"
-                className="qe-input"
-                data-control-id="catalog.translate.text"
-                data-autofocus={i === 0 || undefined}
-                aria-label={editorT('a11y.catalog.translate.text', { n: i + 1 })}
-                value={r.text}
-                onChange={(e) => {
-                  patch(i, { text: e.target.value });
-                }}
-              />
-              <label className="qe-a11y-check">
+            <div key={r.from ?? `new-${String(i)}`}>
+              <div className="qe-a11y-trow">
+                <LangPicker
+                  controlId="catalog.translate.lang"
+                  label={editorT('a11y.catalog.translate.language', { n: i + 1 })}
+                  value={r.lang}
+                  onChange={(code) => {
+                    patch(i, { lang: code });
+                  }}
+                  hideLabel
+                />
                 <input
-                  type="radio"
-                  name="qe-translate-default"
-                  data-control-id="catalog.translate.default"
-                  checked={r.isDefault}
-                  onChange={() => {
-                    setRows((rs) => rs.map((x, k) => ({ ...x, isDefault: k === i })));
+                  type="text"
+                  className="qe-input"
+                  data-control-id="catalog.translate.text"
+                  data-autofocus={i === 0 || undefined}
+                  aria-label={editorT('a11y.catalog.translate.text', { n: i + 1 })}
+                  value={r.text}
+                  onChange={(e) => {
+                    patch(i, { text: e.target.value });
                   }}
                 />
-                <span>{editorT('a11y.catalog.translate.default')}</span>
-              </label>
-              {rows.length > 1 ? (
-                <button
-                  type="button"
-                  className="qe-btn qe-a11y-btn"
-                  aria-label={editorT('a11y.catalog.translate.removeRow', { n: i + 1 })}
-                  onClick={() => {
-                    setRows((rs) => rs.filter((_, k) => k !== i));
+                <label className="qe-a11y-check">
+                  <input
+                    type="radio"
+                    name="qe-translate-default"
+                    data-control-id="catalog.translate.default"
+                    checked={r.isDefault}
+                    onChange={() => {
+                      setRows((rs) => rs.map((x, k) => ({ ...x, isDefault: k === i })));
+                    }}
+                  />
+                  <span>{editorT('a11y.catalog.translate.default')}</span>
+                </label>
+                {rows.length > 1 ? (
+                  <button
+                    type="button"
+                    className="qe-btn qe-a11y-btn"
+                    aria-label={editorT('a11y.catalog.translate.removeRow', { n: i + 1 })}
+                    onClick={() => {
+                      setRows((rs) => rs.filter((_, k) => k !== i));
+                    }}
+                  >
+                    ×
+                  </button>
+                ) : null}
+              </div>
+              <details open={r.data.length + r.contentData.length > 0 || undefined}>
+                <summary>{editorT('a11y.catalog.data.more', { n: i + 1 })}</summary>
+                <DataList
+                  which="data"
+                  n={i + 1}
+                  pairs={r.data}
+                  onChange={(next) => {
+                    patch(i, { data: next });
                   }}
-                >
-                  ×
-                </button>
-              ) : null}
+                />
+                <DataList
+                  which="contentData"
+                  n={i + 1}
+                  pairs={r.contentData}
+                  onChange={(next) => {
+                    patch(i, { contentData: next });
+                  }}
+                />
+              </details>
             </div>
           ))}
         </fieldset>
@@ -667,7 +706,17 @@ function TranslateDialog({
             type="button"
             className="qe-btn"
             onClick={() => {
-              setRows((rs) => [...rs, { from: undefined, lang: '', text: '', isDefault: false }]);
+              setRows((rs) => [
+                ...rs,
+                {
+                  from: undefined,
+                  lang: '',
+                  text: '',
+                  isDefault: false,
+                  data: [],
+                  contentData: [],
+                },
+              ]);
             }}
           >
             {editorT('a11y.catalog.translate.another')}

@@ -18,6 +18,7 @@ import {
   OVERIGE_TEXTS,
   A11Y_CHECK_EDITOR_TEXTS,
   CATALOG_TEXTS, // ---- a11y catalog ----
+  SSML_TEXTS,
   PASTE_TEXTS_EN,
   SHOW_TEXTS,
   SPEECH_TEXTS, // ---- a11y speech ----
@@ -391,6 +392,7 @@ export const EDITOR_RESOURCES: Record<string, string> = {
   ...OVERIGE_TEXTS,
   ...A11Y_CHECK_EDITOR_TEXTS,
   ...CATALOG_TEXTS, // ---- a11y catalog ----
+  ...SSML_TEXTS,
   ...COMMAND_TEXTS,
   ...APP_TEXTS,
   ...validation,

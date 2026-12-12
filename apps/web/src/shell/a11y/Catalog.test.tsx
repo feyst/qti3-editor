@@ -218,6 +218,28 @@ describe(`Shift+F10 › translate (${CAT})`, () => {
     expect(await xsdErrors(xml)).toEqual([]);
   });
 
+  it('[asi-3.0.1:qti-card-entry/@data-* | asi-3.0.1:qti-html-content/@data-*] info§5.27.3 (data extension): a free list of data-* on a language and on its text is written, and a name that is not data-* is refused', async () => {
+    const t = setup();
+    t.view(<Dialogs />);
+    t.select(5, 18);
+    t.menu('a11y.translate');
+    change(t, 'catalog.translate.text', 'velocidad', 0);
+    fireEvent.click(t.control('catalog.translate.dataAdd', 0));
+    change(t, 'catalog.translate.dataName', 'speaker', 0);
+    change(t, 'catalog.translate.dataValue', 'Anna', 0);
+    t.press('ok');
+    expect(document.body.textContent).toContain(editorT('a11y.catalog.data.problem.name'));
+    change(t, 'catalog.translate.dataName', 'data-speaker', 0);
+    fireEvent.click(t.control('catalog.translate.contentDataAdd', 0));
+    change(t, 'catalog.translate.contentDataName', 'data-tone', 0);
+    change(t, 'catalog.translate.contentDataValue', 'soft', 0);
+    t.press('ok');
+    const xml = t.xml();
+    expect(xml).toMatch(/<qti-card-entry [^>]*data-speaker="Anna"/);
+    expect(xml).toMatch(/<qti-html-content [^>]*data-tone="soft"/);
+    expect(await xsdErrors(xml)).toEqual([]);
+  });
+
   it('the default is one of the languages: choosing another moves it (CAT-02)', () => {
     const t = setup();
     t.view(<Dialogs />);
@@ -636,6 +658,8 @@ describe('control ids and texts', () => {
     a.press('cancel');
     a.select(5, 18);
     a.menu('a11y.translate');
+    fireEvent.click(a.control('catalog.translate.dataAdd', 0));
+    fireEvent.click(a.control('catalog.translate.contentDataAdd', 0));
     collect();
     cleanup();
     const m = setup();

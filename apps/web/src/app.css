@@ -629,6 +629,11 @@ input[data-invalid='true'] {
   border-radius: var(--qe-radius);
 }
 
+.qe-atom[data-ssml] .qe-ssml-words {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.25em;
+}
+
 .qe-atom:focus-visible {
   outline: 2px solid var(--qe-page-focus);
   outline-offset: 2px;

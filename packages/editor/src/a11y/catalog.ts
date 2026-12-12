@@ -89,8 +89,10 @@ export interface EntryData {
   /** The content holds elements (HTML or MathML): the text is shown, the content is kept. */
   rich: boolean;
   files: FileRef[];
-  /** `data-*` attributes (kept, not edited here). */
+  /** `data-*` attributes of `qti-card-entry` (info§5.27.3). */
   data: Record<string, string>;
+  /** `data-*` attributes of its `qti-html-content` (info§5.63.2). */
+  contentData: Record<string, string>;
 }
 
 export interface CardData {
@@ -99,6 +101,8 @@ export interface CardData {
   text: string;
   rich: boolean;
   files: FileRef[];
+  /** `data-*` attributes of the card's own `qti-html-content`. */
+  contentData: Record<string, string>;
   entries: EntryData[];
 }
 
@@ -142,16 +146,23 @@ function dataOf(el: XmlElement): Record<string, string> {
   return out;
 }
 
+const contentDataOf = (el: XmlElement): Record<string, string> => {
+  const html = elementsOf(el, 'qti-html-content')[0];
+  return html ? dataOf(html) : {};
+};
+
 export function cardData(card: XmlElement): CardData {
   return {
     support: card.attributes['support'] ?? '',
     lang: card.attributes['xml:lang'] ?? '',
     ...contentOf(card),
+    contentData: contentDataOf(card),
     entries: elementsOf(card, 'qti-card-entry').map((e) => ({
       lang: e.attributes['xml:lang'] ?? '',
       isDefault: e.attributes['default'] === 'true',
       ...contentOf(e),
       data: dataOf(e),
+      contentData: contentDataOf(e),
     })),
   };
 }
@@ -229,6 +240,10 @@ export interface EntryInput {
   /** Plain text; `undefined` keeps the content the entry has. */
   text?: string;
   files?: FileRef[];
+  /** `data-*` of the entry; `undefined` keeps them, a list replaces them. */
+  data?: Record<string, string>;
+  /** `data-*` of its `qti-html-content`; `undefined` keeps them, a list replaces them. */
+  contentData?: Record<string, string>;
 }
 
 export interface CardInput {
@@ -237,6 +252,8 @@ export interface CardInput {
   /** Plain text; `undefined` keeps the content the card has (rich HTML stays as it is). */
   text?: string;
   files?: FileRef[];
+  /** `data-*` of the card's own `qti-html-content`; `undefined` keeps them. */
+  contentData?: Record<string, string>;
   /** Language versions (`qti-card-entry`); a card has `entries` or its own content, not both. */
   entries?: EntryInput[];
 }
@@ -306,18 +323,35 @@ function contentChildren(
   existing: XmlElement | undefined,
   text: string | undefined,
   files: FileRef[] | undefined,
+  contentData?: Record<string, string>,
 ): XmlNode[] {
   const out: XmlNode[] = [];
   const oldHtml = existing ? elementsOf(existing, 'qti-html-content')[0] : undefined;
+  // `data-*` of the text: the given list, or what the old content had (a changed text keeps them).
+  const dataFor = (el: XmlElement | undefined): Record<string, string> =>
+    contentData ?? (el ? dataOf(el) : {});
+  const withData = (el: XmlElement): XmlElement => ({
+    ...el,
+    attributes: {
+      ...Object.fromEntries(Object.entries(el.attributes).filter(([k]) => !k.startsWith('data-'))),
+      ...dataFor(oldHtml),
+    },
+  });
   if (text === undefined) {
-    if (oldHtml) out.push(oldHtml);
+    if (oldHtml) out.push(contentData ? withData(oldHtml) : oldHtml);
   } else if (text.trim() !== '') {
     // The same text as before keeps rich content (HTML, MathML) untouched.
     const unchanged =
       oldHtml &&
       hasElements(oldHtml.children) &&
       plainText(oldHtml.children).trim() === text.trim();
-    out.push(unchanged ? oldHtml : htmlContent(text.trim(), oldHtml?.attributes['xml:lang']));
+    out.push(
+      unchanged
+        ? contentData
+          ? withData(oldHtml)
+          : oldHtml
+        : withData(htmlContent(text.trim(), oldHtml?.attributes['xml:lang'])),
+    );
   }
   if (files === undefined) {
     if (existing) out.push(...elementsOf(existing, 'qti-file-href'));
@@ -338,6 +372,8 @@ function keepAttributes(
   return out;
 }
 
+const emptyEl = qel('x', {}, []);
+
 function cardElement(input: CardInput, existing: XmlElement | undefined): XmlElement {
   const attrs = keepAttributes(
     existing,
@@ -352,15 +388,25 @@ function cardElement(input: CardInput, existing: XmlElement | undefined): XmlEle
         'qti-card-entry',
         keepAttributes(
           was,
-          { 'xml:lang': e.lang.trim(), default: e.isDefault ? 'true' : undefined },
-          ['xml:lang', 'default'],
+          {
+            'xml:lang': e.lang.trim(),
+            default: e.isDefault ? 'true' : undefined,
+            ...(e.data ?? {}),
+          },
+          e.data
+            ? ['xml:lang', 'default', ...Object.keys(dataOf(was ?? emptyEl))]
+            : ['xml:lang', 'default'],
         ),
-        contentChildren(was, e.text, e.files),
+        contentChildren(was, e.text, e.files, e.contentData),
       );
     });
     return qel('qti-card', attrs, entries);
   }
-  return qel('qti-card', attrs, contentChildren(existing, input.text, input.files));
+  return qel(
+    'qti-card',
+    attrs,
+    contentChildren(existing, input.text, input.files, input.contentData),
+  );
 }
 
 function catalogElements(item: ItemDocument): XmlElement[] {
