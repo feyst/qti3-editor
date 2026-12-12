@@ -800,13 +800,15 @@
       ],
       "attributeCount": 3,
       "specRef": "info§7.5#Derived_AssessmentSectionRef",
-      "uiLocation": "Test › toolbar › Insert section from file…",
+      "uiLocation": "Test › toolbar › Insert section from file…; the links of an item in the section file show in the Outline row (⇄)",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::a section from a file, read-only rows, Copy into this test and an adaptive engine (slice 3)",
         "packages/editor/test/test-outline/sections.test.ts::inserts a ref after the selected section, named after the file",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "apps/web/src/shell/test/itemInTests.test.ts::template values a test gives an item > follows a section file: its hrefs are relative to the file, not to the test",
+        "apps/web/e2e/test-item-links.spec.ts::links of an item in a section file (ADR 0054 section 2) > the Outline row in the file has ⇄, and the Draws of the item say the test value"
       ],
       "status": "getest",
       "design": {

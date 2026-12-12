@@ -4780,7 +4780,7 @@
       "default": "false",
       "declaredIn": "TemplateDeclarationDType",
       "specRef": "info§5.151.5#DataCharacteristic_TemplateDeclaration.Attr_math-variable",
-      "uiLocation": "Scoring › Variables › <template variable> › Fill in the value › In formulas (control id scoringview.variable.mathVariable); filled in by Try it",
+      "uiLocation": "Scoring › Variables › <template variable> › Fill in the value › In formulas (control id scoringview.variable.mathVariable); filled in by Try it; on the page every mi or ci with that name gets a dotted line with the variable in its tooltip, and Draws shows the drawn value in its place",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [
         "apps/web/src/shell/scoring/VariablesTab.test.tsx::Fill in the value (ADR 0054 section 1; info§5.151.4 param-variable, §5.151.5 math-variable, §2.3.3) > two boxes, closed until one is ticked, with where the value would go; false is written as no attribute",
@@ -4788,7 +4788,9 @@
         "apps/web/e2e/scoring-points-variables.spec.ts::Fill in the value (ADR 0054 section 1; info§5.151.4-5) > a template value: In formulas writes math-variable, XSD-valid; the block passes axe",
         "packages/editor/src/scoring/templateUse.test.ts::where a template value is filled in (ADR 0054 section 1) > formulas with mi or ci named like it (info§2.3.3), params whose value is it (info§7.29.2)",
         "packages/editor/src/scoring/templateUse.test.ts::where a template value is filled in (ADR 0054 section 1) > math-variable and param-variable are written as true and left out as false (info§5.151.4-5), XSD-valid",
-        "apps/web/e2e/citolab-preview.spec.ts::Try it with the Citolab player (ADR 0052) > a template value with math-variable or param-variable stands in the formula and in the object parameter (ADR 0054 §1)"
+        "apps/web/e2e/citolab-preview.spec.ts::Try it with the Citolab player (ADR 0052) > a template value with math-variable or param-variable stands in the formula and in the object parameter (ADR 0054 §1)",
+        "packages/editor/test/template/mathVariableMark.test.ts::template variables in formulas on the page > marks every mi named like the variable; the formula says it is filled in",
+        "apps/web/e2e/template-in-formulas.spec.ts::template values in formulas (ADR 0054 section 1) > the letter is marked on the page, Draws shows the drawn value in its place"
       ],
       "status": "getest",
       "design": {
@@ -4880,13 +4882,16 @@
       ],
       "attributeCount": 1,
       "specRef": "info§5.152#Data_TemplateDefault",
-      "uiLocation": "Test › select a question in the outline › Properties › Links to the test › Template values… (control ids test.links.values, test.links.formula)",
+      "uiLocation": "Test › select a question in the outline › Properties › Links to the test › Template values… (control ids test.links.values, test.links.formula); Draws of the item names the value the test gives (data-draws-from-test), also for an item in a section file",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
         "apps/web/e2e/test-item-links.spec.ts::links of an item in the test (ADR 0054 section 2) > Variable names… and Template values… write the item ref in XSD order; problems keep OK off",
-        "packages/editor/test/test-outline/itemRefLinks.test.ts::links of an item ref (ADR 0054 section 2) > template values: an expression of the test after the weight (info§5.6.14, info§5.152), read back as a formula"
+        "packages/editor/test/test-outline/itemRefLinks.test.ts::links of an item ref (ADR 0054 section 2) > template values: an expression of the test after the weight (info§5.6.14, info§5.152), read back as a formula",
+        "apps/web/src/shell/test/itemInTests.test.ts::template values a test gives an item > reads a formula and a constant; the Outline summary uses the same source",
+        "apps/web/e2e/test-item-links.spec.ts::Draws of an item that a test gives values (ADR 0054 section 2) > a formula and a constant from the test each get a line under their variable",
+        "apps/web/e2e/test-item-links.spec.ts::links of an item in a section file (ADR 0054 section 2) > the Outline row in the file has ⇄, and the Draws of the item say the test value"
       ],
       "status": "getest",
       "design": {
