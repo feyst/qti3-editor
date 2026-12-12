@@ -7608,10 +7608,10 @@
       "default": null,
       "declaredIn": "CustomInteractionDType",
       "specRef": "info§10.1#Extensions",
-      "uiLocation": null,
+      "uiLocation": "Custom interaction › Properties › Attributes from other tools (custom.otherPrefix, custom.otherNs, custom.otherName, custom.otherAdd, custom.otherValue, custom.otherRemove)",
       "modelPath": "packages/qti-model/src/rp/preview-signals.ts#previewSignals; packages/editor/src/view/interactions/custom.ts#customKind",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0047",
@@ -64516,10 +64516,10 @@
       "token": "qti-choices-stacking-1",
       "section": "1.2.1.5 Choice Stacking",
       "specRef": "vocab§1.2.1.5#choice-stacking",
-      "uiLocation": null,
+      "uiLocation": "Choice › Properties › Layout classes › Choices in columns (ixclass.stacking)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -64537,10 +64537,10 @@
       "token": "qti-choices-stacking-2",
       "section": "1.2.1.5 Choice Stacking",
       "specRef": "vocab§1.2.1.5#choice-stacking",
-      "uiLocation": null,
+      "uiLocation": "Choice › Properties › Layout classes › Choices in columns (ixclass.stacking)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -64558,10 +64558,10 @@
       "token": "qti-choices-stacking-3",
       "section": "1.2.1.5 Choice Stacking",
       "specRef": "vocab§1.2.1.5#choice-stacking",
-      "uiLocation": null,
+      "uiLocation": "Choice › Properties › Layout classes › Choices in columns (ixclass.stacking)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -64579,10 +64579,10 @@
       "token": "qti-choices-stacking-4",
       "section": "1.2.1.5 Choice Stacking",
       "specRef": "vocab§1.2.1.5#choice-stacking",
-      "uiLocation": null,
+      "uiLocation": "Choice › Properties › Layout classes › Choices in columns (ixclass.stacking)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -64600,10 +64600,10 @@
       "token": "qti-choices-stacking-5",
       "section": "1.2.1.5 Choice Stacking",
       "specRef": "vocab§1.2.1.5#choice-stacking",
-      "uiLocation": null,
+      "uiLocation": "Choice › Properties › Layout classes › Choices in columns (ixclass.stacking)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -64691,10 +64691,10 @@
       "section": "1.2 INTERACTION CLASSES",
       "doubt": "Staat alleen in het overzicht van §1.2, wordt nergens gedefinieerd of uitgelegd.",
       "specRef": "vocab§1.2#interaction-classes",
-      "uiLocation": null,
+      "uiLocation": "Gap match › Properties › Layout classes › Gap placement (ixclass.gapPlacement)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -64712,10 +64712,10 @@
       "token": "qti-header-hidden",
       "section": "1.2.8.2 Tabular Match Interactions",
       "specRef": "vocab§1.2.8.2#tabular-match-interactions",
-      "uiLocation": null,
+      "uiLocation": "Match › Properties › Layout classes › Hide the column headings (ixclass.headerHidden)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -64802,7 +64802,7 @@
       "token": "qti-input-control-hidden",
       "section": "1.2.1.7 Choice with No Input Control",
       "specRef": "vocab§1.2.1.7#choice-with-no-input-control",
-      "uiLocation": "Hottext › Properties › Look",
+      "uiLocation": "Hottext › Properties › Look; Choice › Properties › Layout classes › Hide the buttons or checkboxes (ixclass.inputControl)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [
         "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Text questions: Properties write the XML (ASI 3.0.1) > vocab§1.2.1.7 qti-input-control-hidden and vocab§1.2.5.1 qti-unselected-hidden: Hottext › Look"
@@ -64825,10 +64825,10 @@
       "token": "qti-input-width-1",
       "section": "1.2.2.1 Input Width",
       "specRef": "vocab§1.2.2.1#input-width",
-      "uiLocation": null,
+      "uiLocation": "Dropdown / answer box › Properties › Look › Box width; Gap match › Properties › Layout classes › Width of the gaps (ixclass.inputWidth)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -65053,10 +65053,10 @@
       "token": "qti-input-width-45",
       "section": "1.2.2.1 Input Width",
       "specRef": "vocab§1.2.2.1#input-width",
-      "uiLocation": null,
+      "uiLocation": "Dropdown / answer box › Properties › Look › Box width; Gap match › Properties › Layout classes › Width of the gaps (ixclass.inputWidth)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -65120,10 +65120,10 @@
       "token": "qti-input-width-72",
       "section": "1.2.2.1 Input Width",
       "specRef": "vocab§1.2.2.1#input-width",
-      "uiLocation": null,
+      "uiLocation": "Dropdown / answer box › Properties › Look › Box width; Gap match › Properties › Layout classes › Width of the gaps (ixclass.inputWidth)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -65141,10 +65141,10 @@
       "token": "qti-labels-cjk-ideographic",
       "section": "1.2.1.9 Vertical Writing for Choice",
       "specRef": "vocab§1.2.1.9#vertical-writing-for-choice",
-      "uiLocation": null,
+      "uiLocation": "Choice › Properties › Layout classes › Choice labels (ixclass.labels)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -65162,10 +65162,10 @@
       "token": "qti-labels-decimal",
       "section": "1.2.1.1 Choice Label",
       "specRef": "vocab§1.2.1.1#choice-label",
-      "uiLocation": null,
+      "uiLocation": "Choice › Properties › Layout classes › Choice labels (ixclass.labels)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -65183,10 +65183,10 @@
       "token": "qti-labels-lower-alpha",
       "section": "1.2.1.1 Choice Label",
       "specRef": "vocab§1.2.1.1#choice-label",
-      "uiLocation": null,
+      "uiLocation": "Choice › Properties › Layout classes › Choice labels (ixclass.labels)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -65204,10 +65204,10 @@
       "token": "qti-labels-none",
       "section": "1.2.1.1 Choice Label",
       "specRef": "vocab§1.2.1.1#choice-label",
-      "uiLocation": null,
+      "uiLocation": "Choice › Properties › Layout classes › Choice labels (ixclass.labels)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -65225,10 +65225,10 @@
       "token": "qti-labels-suffix-none",
       "section": "1.2.1.2 Choice Label Suffix",
       "specRef": "vocab§1.2.1.2#choice-label-suffix",
-      "uiLocation": null,
+      "uiLocation": "Choice › Properties › Layout classes › After the label (ixclass.suffix)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -65246,10 +65246,10 @@
       "token": "qti-labels-suffix-parenthesis",
       "section": "1.2.1.2 Choice Label Suffix",
       "specRef": "vocab§1.2.1.2#choice-label-suffix",
-      "uiLocation": null,
+      "uiLocation": "Choice › Properties › Layout classes › After the label (ixclass.suffix)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -65267,10 +65267,10 @@
       "token": "qti-labels-suffix-period",
       "section": "1.2.1.2 Choice Label Suffix",
       "specRef": "vocab§1.2.1.2#choice-label-suffix",
-      "uiLocation": null,
+      "uiLocation": "Choice › Properties › Layout classes › After the label (ixclass.suffix)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -65288,10 +65288,10 @@
       "token": "qti-labels-upper-alpha",
       "section": "1.2.1.1 Choice Label",
       "specRef": "vocab§1.2.1.1#choice-label",
-      "uiLocation": null,
+      "uiLocation": "Choice › Properties › Layout classes › Choice labels (ixclass.labels)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -65332,10 +65332,10 @@
       "token": "qti-orientation-horizontal",
       "section": "1.2.1.4 Choice Orientation",
       "specRef": "vocab§1.2.1.4#h.wwbbogz9iw9r",
-      "uiLocation": null,
+      "uiLocation": "Choice and Order › Properties › Layout classes › Choices go (ixclass.orientation)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -65353,10 +65353,10 @@
       "token": "qti-orientation-vertical",
       "section": "1.2.1.4 Choice Orientation",
       "specRef": "vocab§1.2.1.4#h.wwbbogz9iw9r",
-      "uiLocation": null,
+      "uiLocation": "Choice and Order › Properties › Layout classes › Choices go (ixclass.orientation)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -65445,10 +65445,10 @@
       "section": "1.2.1.9 Vertical Writing for Choice",
       "doubt": "Alleen in voorbeelden van §1.2 (choice, text entry, extended text); niet in de CSS-lijst van §2.",
       "specRef": "vocab§1.2.1.9#vertical-writing-for-choice",
-      "uiLocation": null,
+      "uiLocation": "Choice › Properties › Layout classes › Vertical writing (ixclass.writing)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
@@ -65467,10 +65467,10 @@
       "section": "1.2.1.9 Vertical Writing for Choice",
       "doubt": "Alleen in voorbeelden van §1.2 (choice, text entry, extended text, inline choice); niet in de CSS-lijst van §2.",
       "specRef": "vocab§1.2.1.9#vertical-writing-for-choice",
-      "uiLocation": null,
+      "uiLocation": "Choice › Properties › Layout classes › Vertical writing (ixclass.writing)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [],
-      "status": "ontwerp",
+      "status": "getest",
       "design": {
         "adr": [
           "0023",
