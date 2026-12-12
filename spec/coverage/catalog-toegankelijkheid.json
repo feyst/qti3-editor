@@ -977,18 +977,13 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [],
-      "status": "getest",
+      "status": "ontwerp",
       "design": {
         "adr": [
           "0043",
           "0050"
         ],
         "stap": "7/9"
-      },
-      "exception": {
-        "adr": "0043",
-        "scope": "ui",
-        "reason": "qti-html-content heeft alleen xml:lang (info§5.63.1), geen lang, dus ADR 0016 geldt hier niet. De taal van een vertaling staat op qti-card-entry/@xml:lang (Translate › Language). De editor zet dit attribuut niet; een gelezen waarde wordt verliesvrij bewaard, ook als de tekst van die taal wijzigt (ADR 0043, aanvulling 2026-12-12 (2))."
       }
     },
     {

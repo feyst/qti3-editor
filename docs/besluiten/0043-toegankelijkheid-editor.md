@@ -95,3 +95,12 @@ info§5.20.3–5.20.4) geldt hier niet. De taal van een vertaling staat al op he
 **Besluit.** De editor zet `qti-html-content/@xml:lang` niet. Een gelezen waarde wordt verliesvrij
 bewaard, ook als de auteur de tekst van die taal wijzigt. In de matrix: UI-uitzondering (ADR 0043,
 scope `ui`), getest: `catalog.test.ts` bewijst het bewaren.
+
+**Wijziging 2026-12-12 (vervalt).** Besluit van de lead. De UI-uitzondering hierboven vervalt. Visie §2
+vraagt dat alles uit de spec in de UI instelbaar is, en de redenering van ADR 0016 §1 geldt hier net
+als bij `qti-printed-variable`: het element heeft alleen `xml:lang` en geen `lang`
+(HTMLContentDType, info§5.63.1), dus de editor biedt `xml:lang` zelf aan. De rij wordt gebouwd bij
+het gedeelde-tekstblad van ontwerper-b (ADR 0056, consistent met `qti-printed-variable`). Tot die tijd
+staat de matrixrij op `ontwerp`, zonder uitzondering. Het verliesvrij bewaren van een gelezen waarde
+blijft gelden (`catalog.test.ts`). De spec zegt nog steeds niet wat een afwijkende taal ten opzichte
+van `qti-card-entry/@xml:lang` betekent; de editor schrijft wat de auteur kiest.
