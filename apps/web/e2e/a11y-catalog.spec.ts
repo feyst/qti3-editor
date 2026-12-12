@@ -262,6 +262,10 @@ for (const mode of MODES) {
     await press(page, 'Shift+F10');
     await page.locator('[data-object-menu] [data-item-id="a11y.alternatives"]').click();
     await expectNoAxeViolations(page, `${mode.name}: alternative`);
+    await page
+      .locator('[data-dialog-id="catalog-alternative"] [data-control-id="catalog.alt.support"]')
+      .selectOption('spoken');
+    await expectNoAxeViolations(page, `${mode.name}: alternative, text to read aloud with Read by`);
     await press(page, 'Escape');
     await page.locator('[data-materials-open]').click();
     const tools = page.locator('[data-dialog-id="materials"]');
@@ -270,6 +274,24 @@ for (const mode of MODES) {
     await expectNoAxeViolations(page, `${mode.name}: tools`);
   });
 }
+
+test('Read by: the card Text to read aloud instead is written on one entry per reader', async ({
+  page,
+}) => {
+  await itemWithWords(page);
+  await press(page, 'Shift+F10');
+  await page.locator('[data-object-menu] [data-item-id="a11y.alternatives"]').click();
+  const dialog = page.locator('[data-dialog-id="catalog-alternative"]');
+  await dialog.locator('[data-control-id="catalog.alt.support"]').selectOption('spoken');
+  await dialog.locator('[data-control-id="catalog.alt.text"]').fill('Average speed, said in full.');
+  await dialog.locator('[data-control-id="catalog.alt.readBy"]').selectOption('screen-reader');
+  await dialog.locator('[data-button-id="ok"]').click();
+  await expect(dialog).toBeHidden();
+  const xml = await xmlView(page);
+  expect(xml).toContain('<qti-card support="spoken">');
+  expect(xml).toContain('<qti-card-entry data-reading-type="screen-reader">');
+  expect(xml).toContain('Average speed, said in full.');
+});
 
 const SSML_ITEM = `<?xml version="1.0" encoding="UTF-8"?><qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" xmlns:ssml="http://www.w3.org/2001/10/synthesis" identifier="i" title="t" time-dependent="false" xml:lang="en"><qti-item-body><p>Drive at 50 <ssml:sub alias="kilometres per hour">km/h</ssml:sub> now</p></qti-item-body></qti-assessment-item>`;
 

@@ -105,6 +105,12 @@ function AlternativeDialog({
   const [href, setHref] = useState(card?.files[0]?.href ?? '');
   const [mime, setMime] = useState(card?.files[0]?.mimeType ?? '');
   const [lang, setLang] = useState(card?.lang ?? '');
+  // Who reads the card `spoken` (impl§5.2.7.6): the one entry's `data-reading-type`; with several
+  // entries (one per reader) the card is kept as it is and the choice is not offered.
+  const [readBy, setReadBy] = useState(
+    card?.entries.length === 1 ? (card.entries[0]?.readingType ?? '') : '',
+  );
+  const readByOffered = card === null || card.entries.length <= 1;
   const [error, setError] = useState<string | null>(null);
 
   const own = support === 'ext:';
@@ -123,12 +129,25 @@ function AlternativeDialog({
     let input: CardInput;
     if (card && card.entries.length > 0) {
       // Language versions are kept as they are; only the language of the card can change here.
+      const single = card.entries.length === 1 && resolved === 'spoken';
       const entries: EntryInput[] = card.entries.map((e, i) => ({
         from: i,
         lang: e.lang,
         isDefault: e.isDefault,
+        readingType: single ? readBy : e.readingType,
       }));
-      input = { ...base, entries };
+      const only = card.entries[0];
+      // Both readers and no language: the entry has nothing left to say, the card is plain again.
+      input =
+        single && readBy === '' && only?.lang === '' && !only.rich
+          ? { ...base, text: only.text }
+          : { ...base, entries };
+    } else if (resolved === 'spoken' && readBy !== '') {
+      // One entry for one reader; the language, when given, goes on the entry.
+      input = {
+        support: resolved,
+        entries: [{ lang: lang.trim(), isDefault: false, text, readingType: readBy }],
+      };
     } else if (kind === 'file') {
       const type = mime.trim() || mimeTypeOfPath(href);
       input = { ...base, files: href.trim() === '' ? [] : [{ href: href.trim(), mimeType: type }] };
@@ -291,11 +310,41 @@ function AlternativeDialog({
             </span>
           </label>
         ) : null}
+        {resolved === 'spoken' && readByOffered ? (
+          <label className="qe-field">
+            <span className="qe-field-label">{editorT('a11y.catalog.alt.readBy')}</span>
+            <select
+              className="qe-input"
+              data-control-id="catalog.alt.readBy"
+              value={readBy}
+              onChange={(e) => {
+                setReadBy(e.target.value);
+                setError(null);
+              }}
+            >
+              <option value="">{editorT('a11y.catalog.alt.readBy.both')}</option>
+              <option value="computer-read-aloud">
+                {editorT('a11y.catalog.alt.readBy.computer')}
+              </option>
+              <option value="screen-reader">
+                {editorT('a11y.catalog.alt.readBy.screenReader')}
+              </option>
+            </select>
+          </label>
+        ) : null}
         {card && card.entries.length > 0 ? (
           <ul className="qe-a11y-list">
             {card.entries.map((e) => (
-              <li key={e.lang + e.text}>
-                {languageName(e.lang) || e.lang}: {e.text}
+              <li key={e.lang + e.readingType + e.text}>
+                {languageName(e.lang) || e.lang}
+                {e.readingType
+                  ? `${e.lang ? ' ' : ''}(${editorT(
+                      e.readingType === 'screen-reader'
+                        ? 'a11y.catalog.alt.readBy.screenReader'
+                        : 'a11y.catalog.alt.readBy.computer',
+                    )})`
+                  : ''}
+                : {e.text}
               </li>
             ))}
           </ul>

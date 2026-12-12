@@ -89,6 +89,8 @@ export interface EntryData {
   /** The content holds elements (HTML or MathML): the text is shown, the content is kept. */
   rich: boolean;
   files: FileRef[];
+  /** `data-reading-type` of the entry: `computer-read-aloud`, `screen-reader`, or `''` (both readers, impl§5.2.7.6). */
+  readingType: string;
   /** `data-*` attributes of `qti-card-entry` (info§5.27.3). */
   data: Record<string, string>;
   /** `data-*` attributes of its `qti-html-content` (info§5.63.2). */
@@ -160,6 +162,7 @@ export function cardData(card: XmlElement): CardData {
     entries: elementsOf(card, 'qti-card-entry').map((e) => ({
       lang: e.attributes['xml:lang'] ?? '',
       isDefault: e.attributes['default'] === 'true',
+      readingType: e.attributes['data-reading-type'] ?? '',
       ...contentOf(e),
       data: dataOf(e),
       contentData: contentDataOf(e),
@@ -240,6 +243,11 @@ export interface EntryInput {
   /** Plain text; `undefined` keeps the content the entry has. */
   text?: string;
   files?: FileRef[];
+  /**
+   * Who reads this entry (`data-reading-type`, impl§5.2.7.6): `computer-read-aloud` or
+   * `screen-reader`; `''` is both readers (the attribute is left out). `undefined` keeps it.
+   */
+  readingType?: string;
   /** `data-*` of the entry; `undefined` keeps them, a list replaces them. */
   data?: Record<string, string>;
   /** `data-*` of its `qti-html-content`; `undefined` keeps them, a list replaces them. */
@@ -267,9 +275,12 @@ export function cardProblem(card: CardInput): CardProblem | null {
   if (card.entries) {
     if (card.entries.length === 0) return 'empty';
     if (card.entries.filter((e) => e.isDefault).length > 1) return 'twoDefaults';
-    if (card.entries.some((e) => e.lang.trim() === '')) return 'noLanguage';
-    const langs = card.entries.map((e) => e.lang.trim().toLowerCase());
-    if (new Set(langs).size < langs.length) return 'sameLanguage';
+    // An entry needs a language, unless it is the one for a reader (`data-reading-type`): the
+    // entries of a card differ by language or by reader.
+    const forReader = (e: EntryInput): boolean => (e.readingType ?? '') !== '';
+    if (card.entries.some((e) => e.lang.trim() === '' && !forReader(e))) return 'noLanguage';
+    const keys = card.entries.map((e) => `${e.lang.trim().toLowerCase()}|${e.readingType ?? ''}`);
+    if (new Set(keys).size < keys.length) return 'sameLanguage';
     if (card.entries.some((e) => e.text !== undefined && e.text.trim() === '' && !e.files?.length))
       return 'empty';
     return null;
@@ -392,10 +403,14 @@ function cardElement(input: CardInput, existing: XmlElement | undefined): XmlEle
             'xml:lang': e.lang.trim(),
             default: e.isDefault ? 'true' : undefined,
             ...(e.data ?? {}),
+            ...(e.readingType ? { 'data-reading-type': e.readingType } : {}),
           },
-          e.data
-            ? ['xml:lang', 'default', ...Object.keys(dataOf(was ?? emptyEl))]
-            : ['xml:lang', 'default'],
+          [
+            'xml:lang',
+            'default',
+            ...(e.data ? Object.keys(dataOf(was ?? emptyEl)) : []),
+            ...(e.readingType === undefined ? [] : ['data-reading-type']),
+          ],
         ),
         contentChildren(was, e.text, e.files, e.contentData),
       );

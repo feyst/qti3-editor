@@ -240,6 +240,96 @@ describe(`catalog model (${CAT})`, () => {
     expect((await validateXsd({ i: set })).i).toMatchObject({ valid: true });
   });
 
+  it('[asi-3.0.1:qti-html-content/@xml:lang] info§5.63.2 (xml:lang): the language of the text of an entry is read and kept, also when the text changes through Translate; the language of the entry is set on the card entry', async () => {
+    const base = parseItem(
+      `<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i" title="t" time-dependent="false"><qti-item-body><p data-catalog-idref="c">x</p></qti-item-body><qti-catalog-info><qti-catalog id="c"><qti-card support="keyword-translation"><qti-card-entry xml:lang="de" default="true"><qti-html-content xml:lang="de">Durchschnitt</qti-html-content></qti-card-entry></qti-card></qti-catalog></qti-catalog-info></qti-assessment-item>`,
+    );
+    const entry = catalogOf(base, 'c')?.cards[0]?.entries[0];
+    expect(entry).toMatchObject({ lang: 'de', text: 'Durchschnitt' });
+    // as the Translate dialog writes it: from, language, default, text, and the data-* lists
+    for (const text of ['Durchschnitt', 'Mittelwert']) {
+      const xml = serializeItem(
+        upsertCard(base, 'c', {
+          support: 'keyword-translation',
+          entries: [
+            {
+              from: 0,
+              lang: 'de',
+              isDefault: true,
+              text,
+              data: entry?.data ?? {},
+              contentData: entry?.contentData ?? {},
+            },
+          ],
+        }) as ItemDocument,
+      );
+      expect(xml).toMatch(/<qti-html-content [^>]*xml:lang="de"[^>]*>/);
+      expect(xml).toContain(text);
+      expect((await validateXsd({ i: xml })).i).toMatchObject({ valid: true });
+    }
+  });
+
+  it('[impl:data-reading-type] impl§5.2.7.6: the card spoken is read by the computer voice or the screen reader, or by both; the choice is one entry with data-reading-type, and Both leaves it out', async () => {
+    const base = parseItem(
+      `<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i" title="t" time-dependent="false"><qti-item-body><p data-catalog-idref="c">x</p></qti-item-body><qti-catalog-info><qti-catalog id="c"><qti-card support="spoken"><qti-html-content>km per hour</qti-html-content></qti-card></qti-catalog></qti-catalog-info></qti-assessment-item>`,
+    );
+    expect(catalogOf(base, 'c')?.cards[0]).toMatchObject({ entries: [], text: 'km per hour' });
+    for (const type of ['computer-read-aloud', 'screen-reader']) {
+      const set = upsertCard(base, 'c', {
+        support: 'spoken',
+        entries: [{ lang: '', isDefault: false, text: 'km per hour', readingType: type }],
+      }) as ItemDocument;
+      const xml = serializeItem(set);
+      expect(xml).toContain(`<qti-card-entry data-reading-type="${type}">`);
+      expect(xml).not.toContain('xml:lang');
+      expect(catalogOf(set, 'c')?.cards[0]?.entries[0]).toMatchObject({
+        readingType: type,
+        text: 'km per hour',
+      });
+      expect((await validateXsd({ i: xml })).i).toMatchObject({ valid: true });
+      // the text changes: the choice stays (the dialog passes it); Both is a plain card again
+      const kept = serializeItem(
+        upsertCard(set, 'c', {
+          support: 'spoken',
+          entries: [{ from: 0, lang: '', isDefault: false, text: 'kilometres', readingType: type }],
+        }) as ItemDocument,
+      );
+      expect(kept).toContain(`data-reading-type="${type}"`);
+      const both = serializeItem(
+        upsertCard(set, 'c', { support: 'spoken', text: 'kilometres' }) as ItemDocument,
+      );
+      expect(both).not.toContain('data-reading-type');
+      expect(both).not.toContain('qti-card-entry');
+      expect((await validateXsd({ i: both })).i).toMatchObject({ valid: true });
+    }
+  });
+
+  it('one entry for each reader is allowed without a language; two entries for the same reader are not', () => {
+    const two = {
+      support: 'spoken',
+      entries: [
+        { lang: '', isDefault: false, text: 'a', readingType: 'computer-read-aloud' },
+        { lang: '', isDefault: false, text: 'b', readingType: 'screen-reader' },
+      ],
+    };
+    expect(cardProblem(two)).toBeNull();
+    expect(
+      cardProblem({
+        support: 'spoken',
+        entries: [two.entries[0] as never, { ...two.entries[0], text: 'c' } as never],
+      }),
+    ).toBe('sameLanguage');
+    expect(
+      cardProblem({
+        support: 'spoken',
+        entries: [
+          { lang: '', isDefault: false, text: 'a' },
+          { lang: '', isDefault: false, text: 'b' },
+        ],
+      }),
+    ).toBe('noLanguage');
+  });
+
   it('ids are valid and unique, also against ids in the body', () => {
     const { item } = setup();
     expect(glossaryIdBase('Average Speed')).toBe('glossary-average-speed');

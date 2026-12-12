@@ -319,6 +319,59 @@ describe(`Shift+F10 › alternatives for a paragraph (${CAT})`, () => {
     expect(await xsdErrors(xml)).toEqual([]);
   });
 
+  it('[impl:data-reading-type] impl§5.2.7.6: Read by on the card Text to read aloud instead: Both leaves the attribute out, the others write it on one entry; one undo step undoes the whole change', async () => {
+    const t = setup();
+    t.view(<Dialogs />);
+    t.select(3);
+    t.menu('a11y.alternatives');
+    change(t, 'catalog.alt.support', 'spoken');
+    change(t, 'catalog.alt.text', 'kilometres per hour');
+    expect(t.control('catalog.alt.readBy').value).toBe('');
+    t.press('ok');
+    expect(t.xml()).toContain('<qti-card support="spoken">');
+    expect(t.xml()).not.toContain('data-reading-type');
+    const edit = () => {
+      t.select(3);
+      t.menu('a11y.alternatives');
+      fireEvent.click(
+        must(
+          [...document.querySelectorAll('button')].find((b) =>
+            b.textContent.startsWith('Edit Text to read aloud instead'),
+          ),
+        ),
+      );
+    };
+    for (const [value, label] of [
+      ['computer-read-aloud', 'Computer voice'],
+      ['screen-reader', 'Screen reader'],
+    ] as const) {
+      edit();
+      expect(
+        [...t.control('catalog.alt.readBy').querySelectorAll('option')].map((o) => o.textContent),
+      ).toEqual(['Both', 'Computer voice', 'Screen reader']);
+      change(t, 'catalog.alt.readBy', value);
+      t.press('ok');
+      const xml = t.xml();
+      expect(xml).toContain(`<qti-card-entry data-reading-type="${value}">`);
+      expect(xml).toContain('kilometres per hour');
+      expect(await xsdErrors(xml)).toEqual([]);
+      edit();
+      expect(t.control('catalog.alt.readBy').value).toBe(value);
+      expect(document.body.textContent).toContain(`(${label})`);
+      t.press('cancel');
+    }
+    // back to Both: a plain card again
+    edit();
+    change(t, 'catalog.alt.readBy', '');
+    t.press('ok');
+    expect(t.xml()).not.toContain('data-reading-type');
+    expect(t.xml()).not.toContain('qti-card-entry');
+    // one step of the item history brings the choice back (the change is one edit)
+    expect(t.runtime.controller.page.stepItem(t.id, 'undo')).toBe(true);
+    expect(t.xml()).toContain('data-reading-type="screen-reader"');
+    expect(await xsdErrors(t.xml())).toEqual([]);
+  });
+
   it('edit in the same dialog; Remove this alternative; the last one takes catalog and link away', () => {
     const t = setup();
     t.view(<Dialogs />);
@@ -651,7 +704,7 @@ describe('control ids and texts', () => {
     a.view(<Dialogs />);
     a.select(3);
     a.menu('a11y.alternatives');
-    for (const s of ['sign-language', 'transcript', 'ext:']) {
+    for (const s of ['sign-language', 'transcript', 'spoken', 'ext:']) {
       change(a, 'catalog.alt.support', s);
       collect();
     }
