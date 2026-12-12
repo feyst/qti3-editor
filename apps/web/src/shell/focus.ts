@@ -14,6 +14,9 @@ export function focusSoon(
   // none, so counting frames gave up before the view was there. `tries` frames at 16 ms is the budget.
   const deadline = Date.now() + Math.max(tries * 16, 3000);
   const attempt = () => {
+    // The page is gone (a closed window, or a test environment torn down while a retry waited):
+    // nothing to focus, and no frames to wait for.
+    if (typeof document === 'undefined' || typeof requestAnimationFrame !== 'function') return;
     const el = find();
     if (el?.isConnected) {
       el.focus();

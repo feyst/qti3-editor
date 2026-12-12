@@ -24,7 +24,7 @@ export const SCORING_PROBLEM_TEXTS: Record<string, string> = {
   'scoring.problem.OUT-01.passed': 'PASSED must be true/false',
   'scoring.problem.DECL-02.record': 'A record has no type of its own',
   'scoring.problem.DECL-02.type': 'Choose a type',
-  'scoring.problem.OUTCOME-01.negativeMax': 'The normal maximum cannot be negative',
+  'scoring.problem.OUTCOME-01.negativeMax': 'The maximum cannot be negative',
   'scoring.problem.OUTCOME-01.minAboveMax': 'The normal minimum is above the maximum',
   'scoring.problem.OUTCOME-01.masteryOutside': 'The pass mark lies outside the normal range',
   'scoring.problem.VAL-01.value': '"{value}" is not {type}',

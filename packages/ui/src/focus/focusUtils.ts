@@ -19,6 +19,8 @@ export function isFocusable(el: HTMLElement): boolean {
 /** The first element in `root` that can receive focus with Tab (tabindex >= 0). */
 export function firstTabbable(root: HTMLElement): HTMLElement | null {
   for (const el of root.querySelectorAll<HTMLElement>(TABBABLE)) {
+    // A splitter is a handle, not where a region starts: F6 into an empty panel must not land on it.
+    if (el.getAttribute('role') === 'separator') continue;
     if (el.tabIndex >= 0 && isFocusable(el)) return el;
   }
   return null;

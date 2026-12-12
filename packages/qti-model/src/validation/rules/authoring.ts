@@ -90,6 +90,7 @@ export const AUTH_02 = defineRule({
   id: 'AUTH-02',
   scopes: ITEM,
   messages: ['empty-choice'],
+  unfinished: ['empty-choice'],
   check(ctx, report) {
     for (const el of ctx.elements) {
       if (
@@ -197,6 +198,7 @@ export const AUTH_07 = defineRule({
   id: 'AUTH-07',
   scopes: ['item', 'stimulus'],
   messages: ['empty-body'],
+  unfinished: ['empty-body'],
   check(ctx, report) {
     for (const body of ctx.elements) {
       if (!isQ(body, 'qti-item-body', 'qti-stimulus-body')) continue;
@@ -528,6 +530,7 @@ export const AUTH_14 = defineRule({
   id: 'AUTH-14',
   scopes: ITEM,
   messages: ['not-drawn'],
+  unfinished: ['not-drawn'],
   check(ctx, report) {
     for (const el of ctx.elements) {
       if (!isQ(el, ...NOT_DRAWN_ON)) continue;

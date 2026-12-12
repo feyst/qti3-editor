@@ -140,6 +140,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [AUTH-20](#auth-20) | Vraagelementen in een gedeelde tekst | nakomelingen van qti-stimulus-body | authoring | warning | – |
 | [VOCAB-01](#vocab-01) | Waarden van de mediaspeler-attributen | qti-media-interaction/@data-qti-media-player-controls, -pause-delay, -pause-d… | spec | warning | – |
 | [DETAILS-01](#details-01) | details alleen waar flow-inhoud mag | details (ASI 3.0.1). | spec | error | opmerking |
+| [CHILD-01](#child-01) | Kinderen in de volgorde en aantallen van het contentmodel | Elk element in de ASI-namespace waarvan het contentmodel een volgorde of maxi… | spec | error | opmerking |
 
 ### Preview-signalen
 
@@ -1541,6 +1542,18 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - specRef: `info§5.42#Data_Details`, `info§5.79#Data_ItemBody`, `info§5.137#Data_StimulusBody`, `info§5.50#Data_FeedbackContentBody`
 - Bron: xsd (ASI 3.0.1: DetailsDType staat in de flow-contentmodellen, niet in ItemBodyDType, StimulusBodyDType, FeedbackContentBodyDType, GapMatchInteractionDType en HotTextInteractionDType), info-model (Details: parent FlowContentModel), editor (ADR 0055 §5)
 - **Correctie (opmerking):** De oplossing 'Put it in a section' (ADR 0055 §5: wikkelt in een div) is geldig in alle vijf blok-ouders: div staat in hun contentmodel en details staat in DivDType (nagerekend met libxml2: details direct in qti-item-body en in de content-body van een feedback-block ongeldig, in een div daarbinnen geldig). Bied hem alleen aan als div in de ouder mag; in p of een inline-element mag div ook niet; de oplossing daar is 'Move after the paragraph' (besluit lead): de details komt als zelfstandig blok direct na de p (bij een inline-element: na het blok waarin het staat), zoals de insert-regel 'na het blok'. Staat die p in een ouder die details niet toestaat (qti-item-body, qti-stimulus-body, de content-body van een feedback-block, gap-match of hottext; precies de vijf blok-ouders), dan komt de details na de p in een div, anders is het resultaat opnieuw XSD-ongeldig. In al die ouders mag div.
+
+## CHILD-01
+
+**Kinderen in de volgorde en aantallen van het contentmodel.** De kind-elementen van een QTI-element staan in een volgorde en in aantallen die het XSD-contentmodel van het type van de ouder toestaat (xs:sequence-volgorde, minOccurs, maxOccurs). Voorbeeld: in qti-interaction-markup (InteractionMarkupDType) komt eerst de flow-inhoud en daarna pas template* (info§5.76: kinderen flowStaticGroup, dan template); een template vóór een div is XSD-ongeldig ('Element div: This element is not expected. Expected is ( template )'). Andere vaste volgordes die de editor zelf schrijft: summary als eerste kind van details (DetailsDType), caption, col, colgroup, thead, tbody|tr, tfoot in table (TableDType), source* vóór img in picture (PictureDType), source* vóór track* in audio en video (AudioDType/VideoDType; die hebben geen andere inhoud), qti-label vóór de qti-inline-choice-elementen (InlineChoiceInteractionDType), en de kinderen van qti-portable-custom-interaction (modules, markup, template-variable, context-variable, stylesheet, catalog-info).
+
+- Context: Elk element in de ASI-namespace waarvan het contentmodel een volgorde of maximum vastlegt; in elk geval qti-interaction-markup, details, table, picture, audio, video, qti-inline-choice-interaction en qti-portable-custom-interaction.
+- Controle: `alle element-kinderen zijn elk afzonderlijk toegestaan (allowsChild(ouder, kind) is waar voor elk kind) en toch is acceptsChildren(pad van de ouder, namen van de kinderen in documentvolgorde) onwaar ⇒ error. Een kind dat op zich al niet in de ouder mag, meldt deze regel niet: dat is aan de specifieke regel (bijv. DETAILS-01, NEST-01, RUBRIC-01) of aan de XSD-controle, zodat er geen dubbele melding komt. Kinderen in een andere namespace onder een lax-wildcard (qti-interaction-markup, template, PCI-modules) tellen niet mee. Ontbrekende verplichte kinderen (minOccurs) meldt de regel alleen als het element niet net door de editor is aangemaakt en nog leeg is (onvoltooid werk is voor de AUTH-regels).`
+- Categorie: spec
+- Ernst: error
+- specRef: `info§5.76#Data_InteractionMarkup`, `info§5.76.2#DataAttribute_InteractionMarkup_template`
+- Bron: xsd (ASI 3.0.1: xs:sequence in InteractionMarkupDType, DetailsDType, TableDType, PictureDType, AudioDType, VideoDType, InlineChoiceInteractionDType, PortableCustomInteractionDType en de andere typen met een vaste volgorde), info-model (InteractionMarkup: children flowStaticGroup, template)
+- **Correctie (opmerking):** Fix alleen voor template in qti-interaction-markup: 'Move templates to the end' zet alle template-elementen, in hun eigen volgorde, achter de laatste andere kind van de markup; dat is altijd geldig, omdat template* het laatste deel van de sequence is en template geen attributen heeft (TemplateDType). Voor de andere volgordes geen automatische fix: de melding noemt de verwachte volgorde uit allowedChildren(ouder). Nagerekend met libxml2 (validateQti): markup met div en daarna template geldig; template vóór div ongeldig; template met een id ongeldig (TemplateDType heeft geen attributen, dat is een attribuutfout en valt niet onder deze regel).
 
 ## PREV-01
 

@@ -1,5 +1,6 @@
 import { engineMessageText, setMaxScore, type Answer, type ScoringRun } from '@qti3-editor/editor';
 import type { XmlElement } from '@qti3-editor/qti-model';
+import { useShellState } from '../context';
 import { s, type Scoring } from './useScoring';
 import { withRoot, type Question } from './model';
 import { fmtValue } from './values';
@@ -105,9 +106,21 @@ function AnswerInput({ sc, q }: { sc: Scoring; q: Question }) {
   );
 }
 
+/**
+ * The name of an outcome in Try scoring: SCORE and MAXSCORE in teacher words (woordenlijst W17b,
+ * W17c), their QTI names only with Show QTI names. Other variables are the author's own names.
+ */
+function outcomeName(id: string, showQtiNames: boolean): string {
+  if (showQtiNames) return id;
+  if (id === 'SCORE') return s('try.score');
+  if (id === 'MAXSCORE') return s('try.maximum');
+  return id;
+}
+
 /** Try scoring (scoring.md section 8): answers in, the engine's outcomes out. */
 export function TryPanel({ sc, now }: { sc: Scoring; now: ScoringRun }) {
   const { model, ui, tr } = sc;
+  const showQtiNames = useShellState((st) => st.showQtiNames);
   const score = now.outcomes['SCORE'];
   const max = now.values.get('MAXSCORE');
   const scoreNum = score?.cardinality === 'single' ? Number(score.value) : NaN;
@@ -123,7 +136,9 @@ export function TryPanel({ sc, now }: { sc: Scoring; now: ScoringRun }) {
   ];
 
   const check = () => {
-    const parts = Object.entries(now.outcomes).map(([k, v]) => `${k} ${fmtValue(v)}`);
+    const parts = Object.entries(now.outcomes).map(
+      ([k, v]) => `${outcomeName(k, showQtiNames)} ${fmtValue(v)}`,
+    );
     sc.announce(s('try.checked', { outcomes: parts.join(', ') }));
   };
 
@@ -192,7 +207,7 @@ export function TryPanel({ sc, now }: { sc: Scoring; now: ScoringRun }) {
         <tbody>
           {Object.entries(now.outcomes).map(([id, v]) => (
             <tr key={id}>
-              <th scope="row">{id}</th>
+              <th scope="row">{outcomeName(id, showQtiNames)}</th>
               <td className={id === 'SCORE' ? 'qe-sc-score' : undefined}>{fmtValue(v)}</td>
             </tr>
           ))}

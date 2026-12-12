@@ -297,7 +297,7 @@ describe('Add a grade… (scoring.md section 4, ADR 0029 section 2.3, info§5.87
     expect(last?.getAttribute('identifier')).toBe('GRADE');
   });
 
-  it('refused without a highest score, with the reason next to it', () => {
+  it('refused without a maximum, with the reason next to it', () => {
     const t = setup(
       READ_ITEM.replace(/<qti-correct-response>.*<\/qti-correct-response>/, '').replace(
         /<qti-response-processing[^>]*\/>/,
@@ -307,7 +307,7 @@ describe('Add a grade… (scoring.md section 4, ADR 0029 section 2.3, info§5.87
     const button = control('scoringview.variable.grade');
     expect(button.getAttribute('aria-disabled')).toBe('true');
     const why = document.getElementById(button.getAttribute('aria-describedby') ?? '');
-    expect(why?.textContent).toMatch(/needs a highest score/);
+    expect(why?.textContent).toMatch(/needs a maximum/);
     const before = t.xml();
     fireEvent.click(button);
     expect(t.xml()).toBe(before);

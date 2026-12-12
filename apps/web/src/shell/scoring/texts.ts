@@ -52,10 +52,10 @@ export const SCORING_VIEW_TEXTS = {
   'scoringView.points.byPerson': 'Scored by a person',
   'scoringView.points.byMachine': 'Scored by another system',
   'scoringView.points.notScored': 'Not scored',
-  'scoringView.points.highest': 'Highest score',
+  'scoringView.points.highest': 'Maximum points',
   'scoringView.points.unknown': 'unknown',
   'scoringView.points.colPoints': 'Points',
-  'scoringView.points.colHighest': 'Highest',
+  'scoringView.points.colHighest': 'Maximum',
   'scoringView.points.perAccepted': 'Points per accepted answer',
   'scoringView.points.withMargin': 'Number with a margin',
   'scoringView.points.details': 'Margin of {{q}}',
@@ -67,6 +67,8 @@ export const SCORING_VIEW_TEXTS = {
   'scoringView.points.setPerAnswer': 'Set per answer',
   'scoringView.points.answersOf': 'Points per answer of {{q}}',
   'scoringView.points.colAnswerText': 'Answer',
+  'scoringView.points.pair': '{{from}} → {{to}}',
+  'scoringView.points.pairGap': '{{from}} in gap {{n}}',
   'scoringView.points.answersHint':
     'An empty field gives that answer the points of Any other answer. A negative number takes points off.',
   'scoringView.points.perAnswerOn': '{{q}} now gives points per answer.',
@@ -173,12 +175,12 @@ export const SCORING_VIEW_TEXTS = {
   'scoringView.vars.fill.on': '{{name}}: {{what}} is on.',
   'scoringView.vars.fill.off': '{{name}}: {{what}} is off.',
   'scoringView.vars.normalMin': 'Normal minimum',
-  'scoringView.vars.normalMax': 'Normal maximum',
+  'scoringView.vars.normalMax': 'Maximum',
   'scoringView.vars.mastery': 'Pass mark',
   'scoringView.vars.shownTo': 'Shown to',
-  'scoringView.vars.maxscore': 'MAXSCORE',
+  'scoringView.vars.maxscore': 'Maximum points',
   'scoringView.vars.maxscoreNote':
-    'The highest score of this item. A test uses it to scale the item.',
+    'The maximum points of this item. A test uses it to scale the item.',
   'scoringView.vars.maxscoreAuto':
     'Computed from the points of the questions. Edit the rules yourself to change it.',
   'scoringView.vars.maxscoreCustom':
@@ -229,11 +231,11 @@ export const SCORING_VIEW_TEXTS = {
   'scoringView.vars.record.twice': 'Two fields are called {{name}}.',
   'scoringView.vars.grade.add': 'Add a grade…',
   'scoringView.vars.grade.added':
-    'Added GRADE: a grade from 1 to 10, worked out from the score (highest score {{max}}).',
+    'Added GRADE: a grade from 1 to 10, worked out from the score (maximum {{max}}).',
   'scoringView.vars.grade.interpretation': 'Grade from 1 to 10, worked out from the score',
   'scoringView.vars.grade.why.exists': 'There is a GRADE already.',
   'scoringView.vars.grade.why.noMax':
-    'A grade needs a highest score. Give the questions points first, or set MAXSCORE.',
+    'A grade needs a maximum. Give the questions points first, or set the maximum.',
 
   'scoringView.rules.toolbar': 'Rules',
   'scoringView.rules.insert': 'Insert',
@@ -329,9 +331,11 @@ export const SCORING_VIEW_TEXTS = {
   'scoringView.try.saved': '{{name}} saved as a column.',
   'scoringView.try.forgetStudents': 'Remove example students',
   'scoringView.try.results': 'Results',
-  'scoringView.try.overMax': 'SCORE {{score}} is above MAXSCORE {{max}}.',
-  'scoringView.try.setMax': 'Set MAXSCORE to {{score}}',
-  'scoringView.try.maxSet': 'MAXSCORE is now {{max}}.',
+  'scoringView.try.score': 'Score',
+  'scoringView.try.maximum': 'Maximum points',
+  'scoringView.try.overMax': 'The score {{score}} is above the maximum {{max}}.',
+  'scoringView.try.setMax': 'Set the maximum to {{score}}',
+  'scoringView.try.maxSet': 'The maximum is now {{max}}.',
   'scoringView.try.badAnswer':
     'The answer to question {{q}} is not a valid value; it counts as no answer.',
 

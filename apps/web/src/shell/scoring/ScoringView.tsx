@@ -8,6 +8,7 @@ import { s, useScoring } from './useScoring';
 import type { ScoringTab } from './state';
 import type { Doc } from '../store';
 import { editorT } from '../editorTexts';
+import { focusSoon } from '../focus';
 import { hasDraws } from '../template/drawsStore';
 import { TemplateRulesTab } from '../template/TemplateRulesTab';
 import './scoring.css';
@@ -76,9 +77,7 @@ export function ScoringView({ doc }: { doc: Doc }) {
       const next = TABS[(n + TABS.length) % TABS.length];
       if (next) {
         sc.patch({ tab: next });
-        window.requestAnimationFrame(() =>
-          document.querySelector<HTMLElement>(`[data-scoring-tab="${next}"]`)?.focus(),
-        );
+        focusSoon(() => document.querySelector<HTMLElement>(`[data-scoring-tab="${next}"]`));
       }
     };
     if (e.key === 'ArrowRight') {

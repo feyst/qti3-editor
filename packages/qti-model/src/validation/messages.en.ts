@@ -113,6 +113,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.Q-01.quote-inside':
     'Quotation marks at the {position} of a q element are added by the browser; leave them out.',
   'validation.DETAILS-01.not-allowed': 'A details element cannot be placed directly in {parent}.',
+  'validation.CHILD-01.unexpected-position':
+    'The element {child} is not expected at this place inside {parent}; the order of the content is fixed.',
   'validation.PV-01.not-printable':
     'The {kind} variable "{identifier}" cannot be printed: use an outcome or template variable.',
   'validation.PV-01.undeclared': 'The variable "{identifier}" is not declared.',
@@ -121,10 +123,9 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.RUBRIC-01.nested': 'A rubric block cannot contain another rubric block.',
   'validation.OUTCOME-01.below-minimum':
     'The mastery value ({mastery}) is below the normal minimum ({minimum}).',
-  'validation.OUTCOME-01.maximum-not-positive':
-    'The normal maximum ({maximum}) must be a positive value.',
+  'validation.OUTCOME-01.maximum-not-positive': 'The maximum ({maximum}) must be a positive value.',
   'validation.OUTCOME-01.above-maximum':
-    'The mastery value ({mastery}) is above the normal maximum ({maximum}).',
+    'The mastery value ({mastery}) is above the maximum ({maximum}).',
   'validation.ARIA-01.role-on-source': 'The element "source" cannot have a role.',
   'validation.ARIA-02.role-on-h1':
     'The role "{role}" is not allowed on h1: use heading, tab or presentation.',
@@ -195,9 +196,9 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'In {attribute}, "^" and "$" are ordinary characters, not anchors: the whole text must match anyway.',
   'validation.RPT-01.no-response':
     'The template "{template}" needs a response declaration named RESPONSE.',
-  'validation.RPT-01.no-score':
-    'The template "{template}" needs an outcome declaration named SCORE.',
-  'validation.RPT-01.score-type': 'The template "{template}" needs SCORE to be a single float.',
+  'validation.RPT-01.no-score': 'The template "{template}" needs a variable for the score.',
+  'validation.RPT-01.score-type':
+    'The template "{template}" needs the score to be one decimal number.',
   'validation.RPT-01.needs-correct-response':
     'The template "{template}" needs a correct response on RESPONSE.',
   'validation.RPT-01.needs-mapping': 'The template "{template}" needs a mapping on RESPONSE.',
@@ -381,7 +382,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'An ordering question needs at least two choices, found {count}.',
   'validation.AUTH-04.single-choice': 'This {interaction} has only one choice.',
   'validation.AUTH-05.score-never-set':
-    'The outcome SCORE is declared but there is no response processing, so it never changes.',
+    'The score is declared, but no scoring rules give it a value, so it never changes.',
   'validation.AUTH-06.never-set':
     'The printed variable "{identifier}" never gets a value, so the candidate sees nothing useful.',
   'validation.AUTH-07.empty-body':

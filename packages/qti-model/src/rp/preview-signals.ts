@@ -166,7 +166,7 @@ export const previewMessagesEn: Readonly<Record<string, string>> = {
   'preview.template-constraint-unsatisfiable':
     'No template values met the template constraint in {attempts} attempts; the default values are used.',
   'preview.null-score':
-    'The score is empty (NULL) after this attempt: response processing gave SCORE no value.',
+    'The score is empty after this attempt: the scoring rules gave it no value.',
   'preview.custom-operator':
     'This item uses a custom operator ({definition}) that the preview cannot run; its result is empty.',
   'preview.custom-interaction':

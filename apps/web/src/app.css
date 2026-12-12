@@ -75,6 +75,12 @@
   flex-wrap: wrap;
 }
 
+/* A text button in the status bar is at least 24 px high and has room around it (2.5.8). */
+.qe-statusbar .qe-linkbtn {
+  min-height: 1.8462rem;
+  padding: 0 var(--qe-space-2);
+}
+
 .qe-linkbtn {
   background: none;
   border: 0;

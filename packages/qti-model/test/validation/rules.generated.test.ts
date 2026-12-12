@@ -1523,6 +1523,22 @@ describe('validation rules (catalog cases)', () => {
       'DETAILS-01 deviation: the content body of a feedback block takes details through a div',
     );
   });
+  it('[info§5.76#Data_InteractionMarkup | info§5.76.2#DataAttribute_InteractionMarkup_template] CHILD-01 positive: a template after the other content of the interaction markup, and the item parts in order', () => {
+    runCase(
+      'CHILD-01 positive: a template after the other content of the interaction markup, and the item parts in order',
+    );
+  });
+  it('[info§5.76#Data_InteractionMarkup | info§5.76.2#DataAttribute_InteractionMarkup_template] CHILD-01 negative: a template before a div in the interaction markup', () => {
+    runCase('CHILD-01 negative: a template before a div in the interaction markup');
+  });
+  it('[info§5.76#Data_InteractionMarkup | info§5.76.2#DataAttribute_InteractionMarkup_template] CHILD-01 negative: the item body before a declaration', () => {
+    runCase('CHILD-01 negative: the item body before a declaration');
+  });
+  it('[info§5.76#Data_InteractionMarkup | info§5.76.2#DataAttribute_InteractionMarkup_template] CHILD-01 deviation: a missing required child is not an order problem (the XSD reports that)', () => {
+    runCase(
+      'CHILD-01 deviation: a missing required child is not an order problem (the XSD reports that)',
+    );
+  });
   it('[info§5.44.1#DataAttribute_DrawingInteraction_object | info§5.128.3#DataAttribute_SelectPointInteraction_object | info§6.18.1#AbstractAttribute_GraphicAssociateInteractionSelection_object | info§6.19.1#AbstractAttribute_GraphicGapMatchInteractionSelection_object | info§6.20.1#AbstractAttribute_GraphicOrderInteractionSelection_object | info§6.22.1#AbstractAttribute_HotspotInteractionSelection_object | info§5.96#Data_Object | info§5.96.2#DataCharacteristic_Object.Attr_type] MEDIA-02 positive: object of an image type in a select point interaction', () => {
     runCase('MEDIA-02 positive: object of an image type in a select point interaction');
   });
@@ -1957,5 +1973,8 @@ describe('rule catalog (ADR 0007): cases per rule', () => {
   });
   it('[info§5.42#Data_Details | info§5.79#Data_ItemBody | info§5.137#Data_StimulusBody | info§5.50#Data_FeedbackContentBody] DETAILS-01 has a positive and a negative test and a deviation test', () => {
     checkRuleCoverage('DETAILS-01', true);
+  });
+  it('[info§5.76#Data_InteractionMarkup | info§5.76.2#DataAttribute_InteractionMarkup_template] CHILD-01 has a positive and a negative test and a deviation test', () => {
+    checkRuleCoverage('CHILD-01', true);
   });
 });

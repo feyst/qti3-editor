@@ -374,3 +374,28 @@ describe('DECL-04 (info§4.1.12, §4.1.13): remove a declaration nothing reads',
     );
   });
 });
+
+describe('CHILD-01 Move templates to the end', () => {
+  const MODULES =
+    '<qti-interaction-modules><qti-interaction-module id="m" primary-path="a.js"/></qti-interaction-modules>';
+  const pci = (markup: string): string =>
+    item(
+      body(
+        `<qti-portable-custom-interaction response-identifier="RESPONSE" custom-interaction-type-identifier="urn:x" module="m">${MODULES}<qti-interaction-markup>${markup}</qti-interaction-markup></qti-portable-custom-interaction>`,
+      ),
+    );
+
+  it('[asi-3.0.1:template, info§5.150] a template before a div goes after it and the order is accepted', () => {
+    const xml = pci('<template><b>x</b></template><div>a</div><p>b</p>');
+    expect(problemsOf(xml, 'CHILD-01')).toHaveLength(1);
+    const after = fixes(xml, 'CHILD-01', 'move-templates-to-end');
+    expect(after.after).toContain('<div>a</div><p>b</p><template><b>x</b></template>');
+  });
+
+  it('is not offered when moving the templates does not fix the order', () => {
+    const doc = parseDocument(item(body('<p>x</p>') + resp()));
+    const problem = validate(doc, { only: ['CHILD-01'] })[0];
+    expect(problem).toBeDefined();
+    expect(fixesFor(doc, problem as never)).toEqual([]);
+  });
+});

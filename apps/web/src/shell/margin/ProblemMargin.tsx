@@ -87,6 +87,7 @@ function Card({
   failed: string | null;
 }) {
   const { t } = useTranslation();
+  const { controller } = useShell();
   const [values, setValues] = useState<Record<string, string>>({});
   const [first, ...others] = fixes ?? [];
   const severity = t(`problems.severity.${problem.severity}`);
@@ -151,6 +152,12 @@ function Card({
       data-note-rule={problem.ruleId}
       data-note-severity={problem.severity}
       tabIndex={-1}
+      onKeyDown={(e) => {
+        // Esc in a note goes back to the sheet, like a dialog goes back to its opener.
+        if (e.key !== 'Escape' || e.defaultPrevented) return;
+        e.preventDefault();
+        controller.focusDocument();
+      }}
       aria-label={mt('card', { severity, message: problem.message })}
     >
       <p className="qe-note-text">

@@ -1,0 +1,51 @@
+// The first save of a new item opens the saved package (ADR 0057, aanvulling 2026-12-12; ux P1-2
+// point 3, ontwerper-a fault 6): after Save the tree shows the package, the package sheet opens,
+// and Add questions… of a new test sees the item.
+import { unzipPackage } from '@qti3-editor/platform';
+import { expect, test, type Page } from './fixtures';
+import { newItem, openApp, press } from './helpers';
+
+async function saveAs(page: Page, path: string): Promise<string[]> {
+  await press(page, 'Control+s');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.evaluate((p) => {
+    window.__qti3?.controller.nextPick(p);
+  }, path);
+  await press(page, 'Enter');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+  const bytes = await page.evaluate((p) => {
+    const data = window.__qti3?.controller.disk.get(p);
+    return data ? [...data] : null;
+  }, path);
+  expect(bytes, `nothing saved at ${path}`).not.toBeNull();
+  return unzipPackage(new Uint8Array(bytes ?? [])).files.map((f) => f.path);
+}
+
+test.describe('a new item becomes a package when it is saved', () => {
+  test('after Save: the tree shows the package, the package sheet opens, Add questions… sees the item', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await openApp(page);
+    await newItem(page);
+    await page.keyboard.type('Bees live in a hive.');
+    const files = await saveAs(page, '/Documents/bees.zip');
+    expect(files.sort()).toEqual(['imsmanifest.xml', 'qe-item.xml']);
+
+    // The panel shows where the package is kept, not "Not saved yet".
+    await expect(page.locator('.qe-pkg-where')).toHaveText('/Documents/bees.zip');
+    await expect(page.getByRole('treeitem', { name: /^Items\s*1$/ })).toBeVisible();
+
+    await press(page, 'Control+Shift+K');
+    await expect(page.locator('[data-sheet-grid]')).toBeVisible();
+    await expect(page.getByText(/^Open a package first/)).toHaveCount(0);
+
+    await page.getByRole('tab', { name: 'Start' }).click();
+    await page.locator('[data-start-tile="test"]').focus();
+    await press(page, 'Enter');
+    await page.getByRole('button', { name: 'Add questions…' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Add questions' });
+    await expect(dialog.getByRole('checkbox')).toHaveCount(1);
+  });
+});

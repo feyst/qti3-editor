@@ -82,3 +82,33 @@ de andere catalogusvensters bieden dat nog niet aan.
 - Matrixrijen met test: `asi-3.0.1:qti-assessment-stimulus/@…`,
   `asi-3.0.1:qti-assessment-stimulus-ref/@data-*`, `asi-3.0.1:qti-stimulus-body/@…`,
   `impl:data-stimulus-idref` en `impl:qti-shared-stimulus`.
+
+## Aanvulling 2026-12-12: na de eerste opslag is het opgeslagen pakket het open pakket
+Context: ux-jury P1-2 (punt 3) en fout 6 van ontwerper-a. Een nieuw item werd opgeslagen als pakket,
+maar de editor bleef doen alsof er geen pakket open was. Het pakketblad zei "Open a package first",
+*New › Shared text* deed niets en *Add questions…* van een nieuwe toets zag het item niet.
+Besluit (lead, 2026-12-12):
+- Na de eerste opslag van een item dat in geen pakket zit (Save as als zip of map, of de eerste
+  download) is het opgeslagen pakket het open pakket. De boom, het pakketblad, de Packing list en
+  *Add questions…* werken er meteen mee.
+- **Meer dan één onopgeslagen item.** De boom toont alle open items die in geen pakket zitten als
+  één onopgeslagen pakket. De eerste opslag van één ervan bewaart ze dus allemaal in dat ene pakket,
+  elk met een eigen bestand. Daarna delen ze de opslag van het pakket, net als de items van een
+  geopend pakket.
+- **Pad en id.** Een nieuw item krijgt als id een vrij pakketpad: `qe-item.xml`, en anders
+  `qe-item-2.xml`, `qe-item-3.xml`, enzovoort. Een item uit herstel krijgt er ook zo een. Daardoor
+  verandert er bij de overname niets aan de tabs: de pagina, de undo-geschiedenis en de cursor
+  blijven. De bestanden staan in de hoofdmap, dus de relatieve paden van gekozen afbeeldingen
+  (`images/…`) blijven kloppen.
+- **Manifest.** Het nieuwe pakket krijgt een manifest met een resource per item. `cp.toPackageData`
+  maakt dat; de editor schrijft geen eigen manifestcode (ADR 0050).
+- **Status en undo.** Na de overname zijn alle overgenomen items opgeslagen: ze zijn niet dirty en
+  hebben 0 wijzigingen. De losse opslag van de andere items sluit. Ctrl+Z werkt daarna gewoon en
+  maakt het item weer dirty.
+- **Geen pakket.** Opslaan als los XML-bestand (*Save as › XML*) maakt geen pakket. Een nieuwe toets
+  doet niet mee: die heeft zijn eigen opslag (`qe-test.xml`), zoals voorheen.
+- **Herstel bij opslaan.** Elke opslag via de opslag van het open pakket maakt het open pakket
+  gelijk aan wat is opgeslagen. Voorheen bleef het oud, en dan overschreef het opslaan van item B
+  de net opgeslagen wijziging van item A.
+- Nog niet: een nieuwe toets in het open pakket opnemen, en de titel uit het document in de boom.
+  Nu staat er nog de bestandsnaam ("Qe item").

@@ -336,3 +336,63 @@ describe('Points sheet: points per answer of a multiple choice question (scoring
     expect(find(written, 'qti-correct-response qti-value')?.textContent).toBe('ChoiceB');
   });
 });
+
+describe('Try scoring names SCORE and MAXSCORE in teacher words (woordenlijst W17b, W17c)', () => {
+  it('Score and Maximum points; the QTI names only with Show QTI names', () => {
+    const { runtime, rerender } = setup();
+    const heads = () =>
+      [...document.querySelectorAll('[data-scoring-results] th')].map((th) => th.textContent);
+    expect(heads()).toContain('Score');
+    expect(heads()).not.toContain('SCORE');
+    expect(heads()).not.toContain('MAXSCORE');
+    act(() => {
+      runtime.store.getState().set({ showQtiNames: true });
+    });
+    rerender();
+    expect(heads()).toContain('SCORE');
+  });
+});
+
+const MATCH_ITEM = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="m" title="M" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="multiple" base-type="directedPair">
+    <qti-correct-response><qti-value>P F</qti-value><qti-value>B G</qti-value></qti-correct-response>
+  </qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+  <qti-item-body>
+    <qti-match-interaction response-identifier="RESPONSE" max-associations="2">
+      <qti-simple-match-set><qti-simple-associable-choice identifier="P" match-max="1">Paris</qti-simple-associable-choice><qti-simple-associable-choice identifier="B" match-max="1">Berlin</qti-simple-associable-choice></qti-simple-match-set>
+      <qti-simple-match-set><qti-simple-associable-choice identifier="F" match-max="1">France</qti-simple-associable-choice><qti-simple-associable-choice identifier="G" match-max="1">Germany</qti-simple-associable-choice></qti-simple-match-set>
+    </qti-match-interaction>
+  </qti-item-body>
+  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+</qti-assessment-item>`;
+
+describe('Points sheet: points per pair of a match question (lead 2026-12-12, kaart.md section 2)', () => {
+  it('[asi-3.0.1:qti-map-entry/@map-key] one row per pair, named by both halves; the key gives its points', () => {
+    const { xml, rerender } = setup(MATCH_ITEM);
+    const how = () => control('scoringview.points.how') as unknown as HTMLSelectElement;
+    expect([...how().options].map((o) => o.textContent)).toContain('Points per answer');
+    act(() => {
+      fireEvent.change(how(), { target: { value: 'perAnswer' } });
+    });
+    rerender();
+    const rows = [...document.querySelectorAll('[data-scoring-answers] tbody th')].map(
+      (th) => th.textContent,
+    );
+    expect(rows).toEqual([
+      'Paris → France',
+      'Paris → Germany',
+      'Berlin → France',
+      'Berlin → Germany',
+    ]);
+    const fields = [
+      ...document.querySelectorAll<HTMLInputElement>(
+        '[data-control-id="scoringview.points.answer"]',
+      ),
+    ];
+    expect(fields.map((f) => f.value)).toEqual(['1', '0', '0', '1']);
+    expect(xml()).toContain('<qti-map-entry map-key="P F" mapped-value="1"/>');
+    expect(xml()).toContain('rptemplates/map_response.xml');
+  });
+});

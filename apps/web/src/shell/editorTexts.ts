@@ -410,7 +410,7 @@ export const APP_TEXTS = {
   // ---- end 3c media ----
   'page.props.id': 'Identifier',
   'page.props.scoring.mode': 'Scoring',
-  'page.props.scoring.points': 'Highest score',
+  'page.props.scoring.points': 'Maximum points',
   'page.props.scoring.autoPoints': 'Points for a right answer',
   'page.props.scoring.perAnswer': 'Points per answer…',
   'page.props.scoring.perAnswerSet': 'Each answer has its own points.',

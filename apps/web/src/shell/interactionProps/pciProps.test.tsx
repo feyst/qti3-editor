@@ -193,28 +193,23 @@ describe('PCI Properties: UI to XML', () => {
     expect(await xsdErrors(s.xml())).toEqual([]);
   }, 120_000);
 
-  // FOUND: the ASI schema allows a `template` in qti-interaction-markup only after the other content
+  // The ASI schema allows a `template` in qti-interaction-markup only after the other content
   // (the XSD says: after a template only `template` is expected). The editor writes `<template>` before a
-  // `<div>` as typed, the item is XSD-invalid and neither the field nor the validation layer says so.
-  // Remove `.fails` once the editor refuses it with a reason or reports it.
-  it.fails(
-    '[asi-3.0.1:template] a template before the div is refused with a reason, or reported by validation, or the item stays XSD-valid',
-    async () => {
-      const s = setup(parseItem(item(CLEAN_BODY)));
-      const known = validate(s.editor.currentItem()).length;
-      fireEvent.change(control('pci.markup'), {
-        target: { value: '<template><b>x</b></template><div>a</div>' },
-      });
-      s.again();
-      const refused =
-        s.xml().includes('<div>Start</div>') &&
-        /not well-formed|not allowed/i.test(document.body.textContent);
-      const reported = validate(s.editor.currentItem()).length > known;
-      const valid = (await xsdErrors(s.xml())).length === 0;
-      expect(refused || reported || valid).toBe(true);
-    },
-    120_000,
-  );
+  // `<div>` as typed, the item is XSD-invalid; validation reports it as CHILD-01 (info§5.76).
+  it('[asi-3.0.1:template] a template before the div is refused with a reason, or reported by validation, or the item stays XSD-valid', async () => {
+    const s = setup(parseItem(item(CLEAN_BODY)));
+    const known = validate(s.editor.currentItem()).length;
+    fireEvent.change(control('pci.markup'), {
+      target: { value: '<template><b>x</b></template><div>a</div>' },
+    });
+    s.again();
+    const refused =
+      s.xml().includes('<div>Start</div>') &&
+      /not well-formed|not allowed/i.test(document.body.textContent);
+    const reported = validate(s.editor.currentItem()).length > known;
+    const valid = (await xsdErrors(s.xml())).length === 0;
+    expect(refused || reported || valid).toBe(true);
+  }, 120_000);
 
   it('fallback-configuration stays until the author confirms, then becomes secondary-configuration', async () => {
     const s = setup(parseItem(item(PCI_BODY)));

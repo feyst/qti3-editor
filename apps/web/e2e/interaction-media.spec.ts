@@ -187,7 +187,7 @@ test.describe('Drawing question', () => {
     });
     await expect(sentence).toContainText('This answer is');
     await expect(sentence.getByLabel('Who scores this answer')).toHaveValue('human');
-    await expect(sentence.getByLabel('Highest score, in points')).toHaveValue('1');
+    await expect(sentence.getByLabel('Maximum points')).toHaveValue('1');
     // a rule cannot check a drawing: the choice stays visible but cannot be picked
     await expect(
       sentence.getByLabel('Who scores this answer').locator('option[value="auto"]'),

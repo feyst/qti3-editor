@@ -24,7 +24,6 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.lang = i18n.language;
-    document.title = i18n.t('app.name');
   }, []);
 
   return (

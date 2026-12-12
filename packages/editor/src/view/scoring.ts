@@ -1160,7 +1160,20 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
       ),
     );
     // The response processing sets SCORE: never `external-scored` on it; its default stays.
-    ensureScore((d) => withAttr(d, 'external-scored', null));
+    // A template declares no maximum, so SCORE carries it (ADR 0029 section 3, addendum): a test's
+    // qti-outcome-maximum then knows it (info§2.11.2.7). Unbounded or 0: no normal-maximum.
+    const first = planned[0];
+    const size = first
+      ? maxOf(first.kind, responseDecl(children, first.i.id), first.i.xml, first.n)
+      : null;
+    ensureScore((d) =>
+      withAttr(
+        withAttr(d, 'external-scored', null),
+        'normal-maximum',
+        // info§4.5.7: a positive value; 0 (nothing to score) gets no attribute.
+        size === null || size <= 0 ? null : fmt(size),
+      ),
+    );
     return finish();
   }
 

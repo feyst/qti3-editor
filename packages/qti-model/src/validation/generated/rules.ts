@@ -934,6 +934,15 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     ],
     correction: 'opmerking',
   },
+  'CHILD-01': {
+    severity: 'error',
+    category: 'spec',
+    specRef: [
+      'info§5.76#Data_InteractionMarkup',
+      'info§5.76.2#DataAttribute_InteractionMarkup_template',
+    ],
+    correction: 'opmerking',
+  },
 };
 
 /** BIND-02: base types and cardinalities allowed for the response declaration of an interaction. */

@@ -392,6 +392,12 @@ uitbreiding van EXPR-03 dicht.
 - **Onbegrensd of niet te berekenen** (positieve `default-value` zonder `upper-bound`, of een
   sleutel uit template processing): de editor schrijft geen MAXSCORE en geen `normal-maximum`, en
   toont "maximum unknown".
+- **Aanvulling (2026-12-12, lead): `normal-maximum` ook bij een RP-template.**
+  - Een template (`match_correct`, `map_response`, `map_response_point`) declareert geen MAXSCORE. Dan stond er ook geen `normal-maximum` op `SCORE`.
+  - Een toets rekent zijn maximum met `qti-outcome-maximum`. Die geeft NULL zodra één item geen `normal-maximum` heeft (info§2.11.2.7). Een export had dan geen toetsmaximum, terwijl Try the test er wel een toonde.
+  - Nu schrijft de editor bij de templatevorm `normal-maximum` op `SCORE`: het maximum per responsvariabele hierboven. MAXSCORE komt er niet bij, want het template zet SCORE zelf. Onbegrensd: geen `normal-maximum`.
+  - Dat gebeurt alleen als de editor de scoring zelf (opnieuw) schrijft: bij een nieuwe vraag, een gewijzigde vraag of sleutel, of Back to standard. Een geïmporteerd item dat niemand aanraakt, blijft byte-gelijk.
+  - Geïmporteerde items zonder maximum draait Try the test met het berekende maximum (`withComputedMaximum`). Het item zelf verandert daarbij niet.
 
 ### 4. Herkennen en bijwerken
 - Bij openen herkent de editor de vorm als de response processing exact bestaat uit:

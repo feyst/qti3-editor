@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { parseDocument } from '../../src';
+import { blocksExport, validate } from '../../src/validation';
+import { allCases } from './cases';
+
+/**
+ * ADR 0013 (onvoltooid is niet ongeldig), P2-8: a new, empty item opens without an error. With
+ * `draft` the rules that catch work not done yet report a note ("To do"); without it nothing changes,
+ * so Check, Export for delivery and Check package still block.
+ */
+const UNFINISHED = ['AUTH-07', 'AUTH-02', 'AUTH-14'];
+
+describe('ValidateOptions.draft (work not done yet is a note, not an error)', () => {
+  for (const rule of UNFINISHED) {
+    const negative = allCases.find((c) => c.rule === rule && c.polarity === 'negative' && c.xml);
+    it(`[info§5.79#Data_ItemBody, ADR 0013] ${rule}: the same problem as a note with draft, unchanged without`, () => {
+      expect(negative, `a negative case for ${rule}`).toBeDefined();
+      const doc = parseDocument(negative?.xml ?? '');
+      const plain = validate(doc, { only: [rule] });
+      const draft = validate(doc, { only: [rule], draft: true });
+      expect(plain.length).toBeGreaterThan(0);
+      expect(draft.map((p) => [p.ruleId, p.messageKey, p.path, p.kind])).toEqual(
+        plain.map((p) => [p.ruleId, p.messageKey, p.path, p.kind]),
+      );
+      expect(draft.every((p) => p.severity === 'note')).toBe(true);
+      expect(plain.some((p) => p.severity !== 'note')).toBe(true);
+      expect(blocksExport(draft)).toBe(false);
+    });
+  }
+
+  it('a new empty item has no error with draft and one without', () => {
+    const xml =
+      allCases.find((c) => c.rule === 'AUTH-07' && c.polarity === 'negative' && c.xml)?.xml ?? '';
+    const doc = parseDocument(xml);
+    expect(blocksExport(validate(doc))).toBe(true);
+    expect(blocksExport(validate(doc, { draft: true }))).toBe(false);
+  });
+
+  it('other problems keep their severity with draft', () => {
+    for (const c of allCases.filter(
+      (x) => x.polarity === 'negative' && x.xml && !UNFINISHED.includes(x.rule),
+    )) {
+      const doc = parseDocument(c.xml ?? '');
+      const plain = validate(doc, { only: [c.rule] });
+      const draft = validate(doc, { only: [c.rule], draft: true });
+      expect(
+        draft.map((p) => p.severity),
+        c.name,
+      ).toEqual(plain.map((p) => p.severity));
+    }
+  });
+});

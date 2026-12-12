@@ -65,6 +65,10 @@ import { AccessibilityCheck } from './a11y/AccessibilityCheck';
 import { activeDoc, START_ID, type Doc } from './store';
 import { ItemSharedDialogs } from './shared/ItemSharedDialogs'; // ---- 9 shared ----
 
+const PAGE_VIEWS = ['page', 'structure', 'xml', 'scoring', 'preview'] as const;
+const isPageView = (v: string): v is (typeof PAGE_VIEWS)[number] =>
+  (PAGE_VIEWS as readonly string[]).includes(v);
+
 /** The application shell: regions, toolbar, tabs, panels (schil.md sections 1 and 4). */
 export function Shell() {
   const { t } = useTranslation();
@@ -84,7 +88,7 @@ export function Shell() {
   const problemsRef = useRef<HTMLElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
 
-  // ---- regions: F6 order = DOM order (schil.md section 1) ----
+  // ---- regions: F6 order = visual order: commands, tabs, package, document, problems, properties, status ----
   const layout = useLayout(state.interfaceScale);
   const narrow = layout.narrow;
   const commandsRef = useRef<HTMLDivElement>(null);
@@ -148,14 +152,14 @@ export function Shell() {
   useRegion(
     {
       id: 'package',
-      order: 2,
+      order: 3,
       isActive: () => packageOpen || narrow,
       keepInRing: narrow,
       ...(narrow ? { enter: enterPackageDrawer } : {}),
     },
     packageRef,
   );
-  useRegion({ id: 'tabs', order: 3 }, tabsRef);
+  useRegion({ id: 'tabs', order: 2 }, tabsRef);
   useRegion({ id: 'document', order: 4, enter: enterDocument }, docRef);
   useRegion(
     { id: 'problems', order: 5, isActive: () => problemsOpen, enter: enterProblems },
@@ -372,6 +376,12 @@ export function Shell() {
   const toolbarDisabled = preview;
 
   const problems = doc ? computeProblems(doc) : [];
+  // The window title says which document and view this is (2.4.2), so windows can be told apart.
+  const titleName = doc ? doc.attrs.title || t('doc.untitledItem') : null;
+  const titleView = doc && isPageView(doc.view) ? t(`status.view.${doc.view}`) : null;
+  useEffect(() => {
+    document.title = [titleName, titleView, t('app.name')].filter(Boolean).join(' - ');
+  }, [titleName, titleView, t]);
   const tabs = [
     { id: START_ID, title: t('start.title'), closable: false as const },
     ...state.docs.map((d) => ({
@@ -753,6 +763,14 @@ export function Shell() {
               aria-label={t('regions.problems')}
               data-region="problems"
               tabIndex={-1}
+              onKeyDown={(event) => {
+                // Esc in a note goes back to the sheet, like a dialog goes back to its opener.
+                if (event.key !== 'Escape' || event.defaultPrevented) return;
+                if (!(event.target instanceof HTMLElement) || !event.target.closest('.qe-problem'))
+                  return;
+                event.preventDefault();
+                controller.focusDocument();
+              }}
             >
               <PanelHeader
                 title={t('problems.title')}

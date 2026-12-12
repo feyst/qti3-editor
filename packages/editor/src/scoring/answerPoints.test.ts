@@ -16,6 +16,7 @@ import { computedMaxScore } from '../view/scoring';
 import {
   answerOptionsOf,
   answerPoints,
+  pointsFor,
   setAnswerPoint,
   startAnswerPoints,
   stopAnswerPoints,
@@ -66,14 +67,14 @@ const score = (root: XmlElement, ...answers: string[]): unknown => {
 };
 
 describe('points per answer (info§5.88 qti-mapping, info§7.21 qti-map-entry)', () => {
-  it('[asi-3.0.1:qti-map-entry | asi-3.0.1:qti-map-entry/@map-key | asi-3.0.1:qti-map-entry/@mapped-value] lists the answers of a multiple choice question; pairs are not offered', () => {
+  it('[asi-3.0.1:qti-map-entry | asi-3.0.1:qti-map-entry/@map-key | asi-3.0.1:qti-map-entry/@mapped-value] lists the answers of a multiple choice question; a slider has none', () => {
     const doc = item(0);
     expect(answerOptionsOf(choiceOf(doc.root))).toEqual([
       { key: 'A', text: '2' },
       { key: 'B', text: '4' },
       { key: 'C', text: '7' },
     ]);
-    expect(answerOptionsOf({ ...choiceOf(doc.root), name: 'qti-match-interaction' })).toBeNull();
+    expect(answerOptionsOf({ ...choiceOf(doc.root), name: 'qti-slider-interaction' })).toBeNull();
   });
 
   it('[asi-3.0.1:qti-mapping | asi-3.0.1:qti-mapping/@default-value] starts from the key: its answers get the points, the others 0, and the score stays', async () => {
@@ -133,5 +134,111 @@ describe('points per answer (info§5.88 qti-mapping, info§7.21 qti-map-entry)',
     expect(xml).toContain('rptemplates/match_correct.xml');
     const result = await validateXsd({ item: xml });
     expect(result['item']?.valid, result['item']?.errors.join('\n')).toBe(true);
+  });
+});
+
+const pairItem = (kind: 'match' | 'associate' | 'gap', key: string) => {
+  const baseType = kind === 'associate' ? 'pair' : 'directedPair';
+  const body =
+    kind === 'match'
+      ? `<qti-match-interaction response-identifier="RESPONSE" max-associations="2">
+      <qti-simple-match-set><qti-simple-associable-choice identifier="P" match-max="1">Paris</qti-simple-associable-choice><qti-simple-associable-choice identifier="B" match-max="1">Berlin</qti-simple-associable-choice></qti-simple-match-set>
+      <qti-simple-match-set><qti-simple-associable-choice identifier="F" match-max="1">France</qti-simple-associable-choice><qti-simple-associable-choice identifier="G" match-max="1">Germany</qti-simple-associable-choice></qti-simple-match-set>
+    </qti-match-interaction>`
+      : kind === 'associate'
+        ? `<qti-associate-interaction response-identifier="RESPONSE" max-associations="1">
+      <qti-simple-associable-choice identifier="A" match-max="1">cat</qti-simple-associable-choice>
+      <qti-simple-associable-choice identifier="B" match-max="1">kitten</qti-simple-associable-choice>
+      <qti-simple-associable-choice identifier="C" match-max="1">dog</qti-simple-associable-choice>
+    </qti-associate-interaction>`
+        : `<qti-gap-match-interaction response-identifier="RESPONSE" max-associations="0">
+      <qti-gap-text identifier="W1" match-max="1">red</qti-gap-text>
+      <qti-gap-text identifier="W2" match-max="1">blue</qti-gap-text>
+      <p>The sky is <qti-gap identifier="G1"/> and roses are <qti-gap identifier="G2"/>.</p>
+    </qti-gap-match-interaction>`;
+  return parseItem(`<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i" title="Pairs" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="multiple" base-type="${baseType}">
+    <qti-correct-response>${key
+      .split(',')
+      .map((k) => `<qti-value>${k}</qti-value>`)
+      .join('')}</qti-correct-response>
+  </qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>
+  <qti-item-body>${body}</qti-item-body>
+  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+</qti-assessment-item>`);
+};
+
+const interactionOf = (root: XmlElement): XmlElement => {
+  let found: XmlElement | undefined;
+  const walk = (el: XmlElement) => {
+    if (el.name.endsWith('-interaction')) found ??= el;
+    for (const c of el.children) if (c.kind === 'element') walk(c);
+  };
+  walk(root);
+  if (!found) throw new Error('no interaction');
+  return found;
+};
+
+const scorePairs = (root: XmlElement, baseType: 'pair' | 'directedPair', pairs: string[]) => {
+  const session = rp.createItemSession(root);
+  const value = rp.container(
+    'multiple',
+    baseType,
+    pairs.map((p) => p.split(' ') as [string, string]),
+  );
+  return rp.scalars(session.submit({ RESPONSE: value }).outcomes['SCORE'] ?? null)[0];
+};
+
+describe('points per pair (lead 2026-12-12; info§5.88 map-key of a pair, info§4.5 pair and directedPair)', () => {
+  it('[asi-3.0.1:qti-map-entry/@map-key] match: every left × right pair, "source target"; the key gives its points; partial points', async () => {
+    const doc = pairItem('match', 'P F,B G');
+    const options = answerOptionsOf(interactionOf(doc.root)) ?? [];
+    expect(options).toEqual([
+      { key: 'P F', text: 'Paris', to: 'France' },
+      { key: 'P G', text: 'Paris', to: 'Germany' },
+      { key: 'B F', text: 'Berlin', to: 'France' },
+      { key: 'B G', text: 'Berlin', to: 'Germany' },
+    ]);
+    let written = change(doc, (root) => startAnswerPoints(root, 'RESPONSE', options, 1));
+    const points = answerPoints(written.root, 'RESPONSE') ?? new Map<string, string>();
+    expect(options.map((o) => pointsFor(points, o.key))).toEqual(['1', '0', '0', '1']);
+    expect(serializeItem(written)).toContain('rptemplates/map_response.xml');
+    // One right pair of two: 1 point, not 0 as with match_correct.
+    expect(scorePairs(written.root, 'directedPair', ['P F', 'B F'])).toBe(1);
+    expect(scorePairs(written.root, 'directedPair', ['P F', 'B G'])).toBe(2);
+    written = change(written, (root) => setAnswerPoint(root, 'RESPONSE', 'B F', '-0.5'));
+    expect(scorePairs(written.root, 'directedPair', ['P F', 'B F'])).toBe(0.5);
+    const result = await validateXsd({ item: serializeItem(written) });
+    expect(result['item']?.valid, result['item']?.errors.join('\n')).toBe(true);
+  });
+
+  it('associate: unordered pairs, once each; a key written "B A" is the pair "A B"', () => {
+    const doc = pairItem('associate', 'B A');
+    const options = answerOptionsOf(interactionOf(doc.root)) ?? [];
+    expect(options.map((o) => o.key)).toEqual(['A B', 'A C', 'B C']);
+    let written = change(doc, (root) => startAnswerPoints(root, 'RESPONSE', options, 2));
+    const points = answerPoints(written.root, 'RESPONSE') ?? new Map<string, string>();
+    expect(pointsFor(points, 'B A')).toBe('2');
+    expect(scorePairs(written.root, 'pair', ['B A'])).toBe(2);
+    written = change(written, (root) => setAnswerPoint(root, 'RESPONSE', 'B A', '3'));
+    expect(
+      [...(answerPoints(written.root, 'RESPONSE') ?? [])].filter(([k]) => k === 'A B'),
+    ).toEqual([['A B', '3']]);
+  });
+
+  it('gap match: every word × gap, the gap by its number in the text', () => {
+    const doc = pairItem('gap', 'W2 G1,W1 G2');
+    const options = answerOptionsOf(interactionOf(doc.root)) ?? [];
+    expect(options).toEqual([
+      { key: 'W1 G1', text: 'red', gap: 1 },
+      { key: 'W1 G2', text: 'red', gap: 2 },
+      { key: 'W2 G1', text: 'blue', gap: 1 },
+      { key: 'W2 G2', text: 'blue', gap: 2 },
+    ]);
+    const written = change(doc, (root) => startAnswerPoints(root, 'RESPONSE', options, 1));
+    expect(scorePairs(written.root, 'directedPair', ['W2 G1', 'W2 G2'])).toBe(1);
+    expect(computedMaxScore(written.root)).toBe(2);
   });
 });

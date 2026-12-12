@@ -57,7 +57,7 @@ test.describe('scoring view (ADR 0034)', () => {
     await expect(grid).toBeVisible();
     expect(await grid.getByRole('row').count()).toBeGreaterThan(2);
     await page.getByRole('button', { name: 'Use correct answers' }).click();
-    await expect(page.locator('[data-scoring-results]')).toContainText('SCORE');
+    await expect(page.locator('[data-scoring-results]')).toContainText('Score');
     await expect(page.locator('[data-scoring-results] .qe-sc-score')).toHaveText('1.0');
     await page.getByRole('button', { name: 'Clear' }).click();
     await expect(page.locator('[data-scoring-results] .qe-sc-score')).toHaveText('0.0');
@@ -215,7 +215,9 @@ test.describe('scoring view, tester', () => {
     await expect(page.locator('[data-announcer]')).toContainText('This formula gives TRUE');
   });
 
-  test('SCORE above MAXSCORE is warned about, with Set MAXSCORE to x', async ({ page }) => {
+  test('a score above the maximum is warned about, with Set the maximum to x (W17b, W17c)', async ({
+    page,
+  }) => {
     await scoringWithChoice(page);
     await page.getByRole('tab', { name: /Rules/ }).click();
     await takeOver(page);
@@ -229,8 +231,8 @@ test.describe('scoring view, tester', () => {
     await page.locator('[data-scoring-formula]').fill('3.0');
     await press(page, 'Enter');
     await page.getByRole('button', { name: 'Use correct answers' }).click();
-    await expect(page.locator('.qe-sc-warnings')).toContainText('above MAXSCORE');
-    await page.getByRole('button', { name: 'Set MAXSCORE to 3' }).click();
+    await expect(page.locator('.qe-sc-warnings')).toContainText('above the maximum');
+    await page.getByRole('button', { name: 'Set the maximum to 3' }).click();
     await expect(page.locator('.qe-sc-warnings')).toHaveCount(0);
     expect(await xml(page)).toMatch(/identifier="MAXSCORE"[\s\S]*?<qti-value>3<\/qti-value>/);
   });

@@ -11,7 +11,8 @@
  */
 import type { ModelMessage } from '../messages';
 import type { XmlDocument, XmlElement } from '../xml/nodes';
-import { allowsChild, placesFor } from '../allows-child';
+import { acceptsOrder, allowsChild, placesFor } from '../allows-child';
+import { QTI_ASI_NAMESPACE } from '../namespaces';
 import { attr, isQ, qDescendants, textOf } from './context';
 import { validate } from './engine';
 import { resolvePath } from './path';
@@ -74,6 +75,30 @@ function parentOf(root: XmlElement, target: XmlElement): XmlElement | undefined 
     if (p) return p;
   }
   return undefined;
+}
+
+/**
+ * The children of `parent` with its `template` elements moved after the rest, when that is a change
+ * and the order then fits the content model of the parent; otherwise `undefined`.
+ */
+function templatesToEnd(
+  path: readonly string[],
+  parent: XmlElement,
+): XmlElement['children'] | undefined {
+  const isTemplate = (n: XmlElement['children'][number]): boolean =>
+    n.kind === 'element' && n.name === 'template';
+  const moved = [
+    ...parent.children.filter((n) => !isTemplate(n)),
+    ...parent.children.filter(isTemplate),
+  ];
+  if (moved.every((n, i) => n === parent.children[i])) return undefined;
+  const names = moved.filter((n): n is XmlElement => n.kind === 'element');
+  return acceptsOrder(
+    path,
+    names.map((n) => ({ name: n.name, ns: n.ns ?? QTI_ASI_NAMESPACE })),
+  )
+    ? moved
+    : undefined;
 }
 
 /** The elements from the root down to the parent of `target`, or `undefined` when it is not in the tree. */
@@ -238,6 +263,34 @@ const MAKERS: Readonly<Record<string, Maker>> = {
             return undefined;
           }),
         ];
+  },
+  'CHILD-01': (el, doc) => {
+    // Templates belong after the other content (info§5.150); offered only when that makes the row fit.
+    const chain = chainTo(doc.root, el);
+    const parent = chain?.[chain.length - 1];
+    if (
+      !chain ||
+      !parent ||
+      !templatesToEnd(
+        chain.map((c) => c.name),
+        parent,
+      )
+    )
+      return [];
+    return [
+      def('move-templates-to-end', 'CHILD-01', (e, d) => {
+        const c = chainTo(d.root, e);
+        const p = c?.[c.length - 1];
+        if (!c || !p) return { code: 'fix.gone' };
+        const moved = templatesToEnd(
+          c.map((x) => x.name),
+          p,
+        );
+        if (!moved) return { code: 'fix.gone' };
+        p.children = moved;
+        return undefined;
+      }),
+    ];
   },
   'ALT-01': () => [
     def(
@@ -602,9 +655,10 @@ export const fixMessagesEn: Readonly<Record<string, string>> = {
   'fix.AUTH-08.remove': 'Remove the empty feedback',
   'fix.ARIA-02.remove-role': 'Take the role off',
   'fix.OUTCOME-01.move-into-range': 'Make it {value}',
-  'fix.OUTCOME-01.remove-normal-maximum': 'Take the normal maximum off',
+  'fix.OUTCOME-01.remove-normal-maximum': 'Take the maximum off',
   'fix.DETAILS-01.wrap-in-div': 'Put it in a section',
   'fix.DETAILS-01.move-after-block': 'Move after the paragraph',
+  'fix.CHILD-01.move-templates-to-end': 'Move templates to the end',
   'fix.OUTCOME-01.remove-mastery': 'Take the mastery value off',
   'fix.PKG-07.remove': 'Remove the element from the file metadata',
   'fix.EXT-01.lang-to-xml-lang': 'Make "{value}" the language of the question',

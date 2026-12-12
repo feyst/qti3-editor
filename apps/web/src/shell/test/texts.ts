@@ -452,7 +452,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.vars.interpretation': 'Meaning',
   'testView.vars.longInterpretation': 'More about the meaning (web address)',
   'testView.vars.normalMin': 'Lowest normal value',
-  'testView.vars.normalMax': 'Highest normal value',
+  'testView.vars.normalMax': 'Maximum',
   'testView.vars.mastery': 'Pass mark',
   'testView.vars.shownTo': 'Shown to',
   'testView.vars.external': 'Scored outside the test',

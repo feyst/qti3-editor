@@ -187,7 +187,7 @@ export function createController(deps: ControllerDeps) {
         const editor = page.editor(current.id);
         if (editor) {
           editor.focus();
-          if (document.activeElement === editor.view.dom) return true;
+          if (editor.view.dom.contains(document.activeElement)) return true;
         }
       }
       if (current && current.view !== 'page' && services.cursor.restore(current.id)) return true;
@@ -316,7 +316,7 @@ export function createController(deps: ControllerDeps) {
 
   /** Puts a new, empty item in a new tab; it can start with a question. */
   function newItem(opts: { withChoice?: boolean; insert?: string } = {}): string {
-    const id = state().newItem();
+    const id = state().newItem({ id: freeItemId() }); // ADR 0057: the id is its path in a package
     itemCounter += 1;
     const attrs = state().docs.find((d) => d.id === id)?.attrs ?? emptyAttrs();
     // Start › Short answer (user test #19): the question of a gallery command, put in at once.
@@ -807,7 +807,7 @@ export function createController(deps: ControllerDeps) {
         showPackage(restored);
         return;
       }
-      const id = state().openFromAttrs(attrsFromItem(parsed));
+      const id = state().openFromAttrs(attrsFromItem(parsed), freeItemId());
       page.register(id, parsed, null, source); // ---- 3c pci ----
       attach(id, restored.document);
       focusView('page', id);
@@ -840,11 +840,97 @@ export function createController(deps: ControllerDeps) {
     return outcome.kind === 'saved' || outcome.kind === 'downloaded';
   }
 
+  // ---- ADR 0057 aanvulling ---- the first save of new items makes the open package
+  /** "qe-item.xml", else "qe-item-2.xml"...: an id of a new item that is also a free package path. */
+  function freeItemId(): string {
+    const taken = new Set([
+      ...state().docs.map((d) => d.id),
+      ...(pkgData?.files ?? []).map((f) => f.path),
+    ]);
+    if (!taken.has(ITEM_FILE)) return ITEM_FILE;
+    for (let n = 2; ; n += 1) {
+      const id = ITEM_FILE.replace(/\.xml$/, `-${String(n)}.xml`);
+      if (!taken.has(id)) return id;
+    }
+  }
+  /** An open item in no package: a page of its own and a storage of its own. */
+  const isLooseItem = (id: string): boolean => {
+    const d = state().docs.find((x) => x.id === id);
+    return (
+      d !== undefined &&
+      d.view !== 'test' &&
+      d.view !== 'shared' &&
+      d.view !== 'sharedText' &&
+      d.view !== 'package' &&
+      /^qe-item(?:-\d+)?\.xml$/.test(id) &&
+      page.currentItem(id) !== null &&
+      storages.has(id) &&
+      storages.get(id) !== pkgStorage
+    );
+  };
+  /**
+   * The items that form the new package when `docId` is saved first: without an open package, the
+   * item and every other open item that is in no package (the tree shows them as one unsaved
+   * package). Each is stored under its id. Null when the save makes no package (an XML file).
+   */
+  function newPackageOf(docId: string, format: PackageFormat | null): string[] | null {
+    if (pkgData || format === 'xml' || !isLooseItem(docId)) return null;
+    return state()
+      .docs.map((d) => d.id)
+      .filter(isLooseItem);
+  }
+  /** The files of the new package: the items with their chosen media, and a manifest. */
+  function newPackageData(ids: readonly string[]): PackageData {
+    let data = createPackageData(
+      ids.flatMap((id) => {
+        const item = page.currentItem(id);
+        return item ? [textFile(id, itemToXml(item))] : [];
+      }),
+    );
+    for (const id of ids) data = packageDataWithMedia(data, id, media.files(id)).data;
+    const opened = cp.openPackageData(data).opened?.package;
+    return opened ? createPackageData(cp.toPackageData(opened).data.files) : data;
+  }
+  /** After the save: the saved package is the open package; its items share its storage. */
+  function adoptPackage(ids: readonly string[], storage: StorageDocument, data: PackageData): void {
+    pkgStorage = storage;
+    pkgData = data;
+    knownModules = scanModules(data); // ---- 3c pci ----
+    for (const id of ids) {
+      const own = storages.get(id);
+      if (own && own !== storage) {
+        attach(id, storage);
+        void own.close();
+      }
+      media.forget(id); // the chosen media are files of the package now
+      page.markSaved(id);
+    }
+    refreshPackageContext();
+    state().setPackage({
+      name: storage.name,
+      where: storage.location ?? '',
+      items: summarisePackage({ data }),
+    });
+  }
+  /** A save through the storage of the open package: the package is now what was saved. */
+  function savedInPackage(storage: StorageDocument, data: PackageData): void {
+    if (storage !== pkgStorage || !pkgData) return;
+    pkgData = data;
+    refreshPackageContext();
+    refreshPackageSummary();
+  }
+
   async function runSave(docId: string): Promise<boolean> {
     const storage = storages.get(docId);
     if (!storage) return false;
     try {
-      return afterSave(await storage.save(dataOf(docId)));
+      const fresh = storage.status.kind === 'never' || storage.status.kind === 'kept-never';
+      const group = fresh ? newPackageOf(docId, null) : null;
+      const data = group ? newPackageData(group) : dataOf(docId);
+      const ok = afterSave(await storage.save(data));
+      if (ok && group) adoptPackage(group, storage, data);
+      else if (ok) savedInPackage(storage, data);
+      return ok;
     } catch (error) {
       void platform.dialogs.message({
         title: 'QTI 3 Editor',
@@ -863,8 +949,13 @@ export function createController(deps: ControllerDeps) {
     const storage = storages.get(docId);
     if (!storage) return false;
     try {
-      const outcome = await storage.saveAs({ name, format }, dataOf(docId));
-      return outcome.kind === 'saved' || outcome.kind === 'downloaded';
+      const group = newPackageOf(docId, format);
+      const data = group ? newPackageData(group) : dataOf(docId);
+      const outcome = await storage.saveAs({ name, format }, data);
+      const ok = outcome.kind === 'saved' || outcome.kind === 'downloaded';
+      if (ok && group) adoptPackage(group, storage, data);
+      else if (ok) savedInPackage(storage, data);
+      return ok;
     } catch (error) {
       void platform.dialogs.message({
         title: 'QTI 3 Editor',

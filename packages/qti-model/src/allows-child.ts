@@ -201,6 +201,16 @@ export function acceptsChildren(parent: ParentRef, children: readonly ChildRef[]
 }
 
 /**
+ * Whether the order and the maximum numbers of `children` fit the content model of `parent`, leaving
+ * out what is still missing (`minOccurs`). A row that fits this but not {@link acceptsChildren} is
+ * incomplete, not out of order; a prefix of a valid row always fits.
+ */
+export function acceptsOrder(parent: ParentRef, children: readonly ChildRef[]): boolean {
+  const names = children.map(ns);
+  return typesOf(parent).some((t) => fits(t, names, true));
+}
+
+/**
  * Whether `child` can be inserted into `parent` at `index` (an index in `parent.children`, text
  * and comments included; default at the end) and leave the order and the maximum numbers valid.
  * What is still missing for the content to be complete (`minOccurs`) does not count: an item body

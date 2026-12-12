@@ -215,6 +215,17 @@ describe('one cause, one report: a specific rule replaces the generic schema mes
     ).toEqual(['DETAILS-01.not-allowed']);
   });
 
+  it('[asi-3.0.1:template] a template before a div in the interaction markup is reported once, by CHILD-01', () => {
+    const xml = item(
+      body(
+        '<qti-portable-custom-interaction response-identifier="RESPONSE" custom-interaction-type-identifier="urn:x" module="m"><qti-interaction-modules><qti-interaction-module id="m" primary-path="a.js"/></qti-interaction-modules><qti-interaction-markup><template><b>x</b></template><div>a</div></qti-interaction-markup></qti-portable-custom-interaction>',
+      ),
+    );
+    expect(reportsOf(xml).filter((k) => k.startsWith('CHILD') || k.startsWith('XSD'))).toEqual([
+      'CHILD-01.unexpected-position',
+    ]);
+  });
+
   it('[info§5.42#Data_Details] an unrelated unexpected child is still reported by the schema check', () => {
     const keys = reportsOf(
       item(body('<p>x<qti-simple-choice identifier="A">a</qti-simple-choice></p>')),

@@ -135,6 +135,7 @@ export type { MappingAttr, MappingKind, MappingTotals, ValuesHolder } from './re
 export {
   answerOptionsOf,
   answerPoints,
+  pointsFor,
   setAnswerPoint,
   startAnswerPoints,
   stopAnswerPoints,

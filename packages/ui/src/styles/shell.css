@@ -1373,7 +1373,7 @@ footer:focus-visible {
   position: absolute;
   top: 0;
   bottom: 0;
-  right: -3px;
+  right: -12px;
   z-index: 5;
 }
 
@@ -1381,12 +1381,13 @@ footer:focus-visible {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: -3px;
+  left: -12px;
   z-index: 5;
 }
 
 .qe-splitter {
-  width: 6px;
+  /* The hit area is 24 px wide (2.5.8); the visible line is the 6 px in the middle. */
+  width: 24px;
   cursor: col-resize;
   background: transparent;
   border: 0;
@@ -1396,13 +1397,25 @@ footer:focus-visible {
 }
 
 .qe-splitter:hover {
-  background: var(--qe-ctrl-border);
+  background: linear-gradient(
+    to right,
+    transparent 9px,
+    var(--qe-ctrl-border) 9px,
+    var(--qe-ctrl-border) 15px,
+    transparent 15px
+  );
 }
 
 .qe-splitter:focus-visible {
   outline: var(--qe-focus-width) solid var(--qe-focus);
   outline-offset: -2px;
-  background: var(--qe-focus);
+  background: linear-gradient(
+    to right,
+    transparent 9px,
+    var(--qe-focus) 9px,
+    var(--qe-focus) 15px,
+    transparent 15px
+  );
 }
 
 .qe-narrow-only,

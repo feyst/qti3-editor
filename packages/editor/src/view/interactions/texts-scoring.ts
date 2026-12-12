@@ -6,7 +6,7 @@ export const SCORING_TEXTS: Record<string, string> = {
   'editor.ix.scoring.externalMachine': 'scored by another system',
   'editor.ix.scoring.none': 'not scored',
   'editor.ix.scoring.label': 'Who scores this answer',
-  'editor.ix.scoring.pointsLabel': 'Highest score, in points',
+  'editor.ix.scoring.pointsLabel': 'Maximum points',
   'editor.ix.scoring.storedIn': 'Score stored in',
   'editor.ix.scoring.chosen': 'This answer is now {{how}}.',
   // The four words as they stand in Properties.
@@ -19,5 +19,5 @@ export const SCORING_TEXTS: Record<string, string> = {
   'editor.ix.scoring.reason.pci': 'Needs a correct answer: Scoring (step 4).',
   'editor.ix.scoring.reason.button': 'A button has no answer to score.',
   'editor.ix.scoring.storedHelp':
-    'SCORE is the score of the item. When something in the item is scored automatically, a question scored by a person gets a score of its own (SCORE_…).',
+    'The score of the item adds up the points of its questions. When something in the item is scored automatically, a question scored by a person gets a score of its own.',
 };

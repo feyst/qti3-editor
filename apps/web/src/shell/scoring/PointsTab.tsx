@@ -2,6 +2,7 @@ import {
   answerOptionsOf,
   answerPoints,
   computedMaxScore,
+  pointsFor,
   isFloat,
   mappingTotals,
   maxOf,
@@ -344,9 +345,9 @@ export function PointsTab({ sc }: { sc: Scoring }) {
                             if (done)
                               sc.announce(
                                 value.trim() === ''
-                                  ? s('points.answerOff', { answer: answer.text || answer.key })
+                                  ? s('points.answerOff', { answer: answerLabel(answer) })
                                   : s('points.answerSet', {
-                                      answer: answer.text || answer.key,
+                                      answer: answerLabel(answer),
                                       n: value.trim(),
                                     }),
                               );
@@ -554,6 +555,14 @@ const TOTALS: readonly MappingAttr[] = ['default-value', 'lower-bound', 'upper-b
  * least, Total at most; info§5.88.1–3, info§5.5.1–3). Empty removes the attribute; the bounds are
  * offered for lists and areas, and whenever the item already has one.
  */
+/** The words for an answer: its text, or for a pair both halves ("Paris → France", "Paris in gap 2"). */
+function answerLabel(a: AnswerOption): string {
+  const from = a.text || a.key;
+  if (a.gap !== undefined) return s('points.pairGap', { from, n: a.gap });
+  if (a.to !== undefined) return s('points.pair', { from, to: a.to });
+  return from;
+}
+
 /**
  * Points per answer (scoring.md section 3, kaart.md section 2): one row per answer of the question
  * with its points (`qti-map-entry/@mapped-value`, info§7.21.2). An empty field is no entry: that
@@ -586,7 +595,7 @@ function AnswerPoints({
         {answers.map((a) => (
           <tr key={a.key} data-scoring-answer={a.key}>
             <th scope="row" id={`${ids}-${a.key}`}>
-              {a.text || a.key}
+              {answerLabel(a)}
               {showQtiNames ? (
                 <>
                   {' '}
@@ -601,7 +610,7 @@ function AnswerPoints({
                 data-control-id="scoringview.points.answer"
                 aria-labelledby={`${ids}-${a.key}`}
                 aria-describedby={`${ids}-hint`}
-                value={points.get(a.key) ?? ''}
+                value={pointsFor(points, a.key)}
                 problem={(t) => (t.trim() === '' || isFloat(t) ? null : s('vars.table.notNumber'))}
                 onCommit={(t) => {
                   onChange(a, t);

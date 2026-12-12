@@ -80,6 +80,12 @@ export interface ValidateOptions {
   readonly package?: PackageInfo;
   /** Path of this document in the package, to resolve relative references. */
   readonly documentPath?: string;
+  /**
+   * The document is a draft that has not been saved yet (a new item): the variants a rule lists in
+   * `RuleDef.unfinished` come out as severity `note` ("To do"), not as the error or warning of the
+   * catalog. Check, Export for delivery and Check package run without it and keep blocking.
+   */
+  readonly draft?: boolean;
 }
 
 export type RuleScope = DocumentKind;
@@ -96,6 +102,11 @@ export interface RuleDef {
    * same place.
    */
   readonly supersedes?: readonly string[];
+  /**
+   * Variants that report work not done yet (an empty body, an empty choice, an area not drawn).
+   * With `ValidateOptions.draft` they are reported as a note.
+   */
+  readonly unfinished?: readonly string[];
   readonly check: (ctx: RuleContext, report: Reporter) => void;
 }
 

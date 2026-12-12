@@ -218,6 +218,40 @@ export const normativeCases: RuleCase[] = [
     ),
     expect: [],
   },
+  // CHILD-01
+  {
+    rule: 'CHILD-01',
+    polarity: 'positive',
+    name: 'a template after the other content of the interaction markup, and the item parts in order',
+    xml: pciDoc(
+      'm',
+      `${modules('m')}<qti-interaction-markup><div>a</div><template><b>x</b></template></qti-interaction-markup>`,
+    ),
+  },
+  {
+    rule: 'CHILD-01',
+    polarity: 'negative',
+    name: 'a template before a div in the interaction markup',
+    xml: pciDoc(
+      'm',
+      `${modules('m')}<qti-interaction-markup><template><b>x</b></template><div>a</div></qti-interaction-markup>`,
+    ),
+    expect: ['unexpected-position'],
+  },
+  {
+    rule: 'CHILD-01',
+    polarity: 'negative',
+    name: 'the item body before a declaration',
+    xml: item(body('<p>x</p>') + resp()),
+    expect: ['unexpected-position'],
+  },
+  {
+    rule: 'CHILD-01',
+    polarity: 'deviation',
+    name: 'a missing required child is not an order problem (the XSD reports that)',
+    xml: item(resp() + '<qti-item-body/>'),
+    expect: [],
+  },
   // MEDIA-02
   {
     rule: 'MEDIA-02',

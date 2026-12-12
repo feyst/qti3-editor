@@ -7,15 +7,21 @@ import { isFloat } from './responseDecl';
  * response declaration with one `qti-map-entry` per answer that has points (info§5.88, info§7.21).
  * A filled-in field is an entry, an empty field is none; the rule `sum(SCORE, map-response R)` or
  * the template `map_response` follows from the mapping (`ruleKindOf`, ADR 0029 section 2). It is
- * offered for questions whose answers are single identifiers the student picks: multiple choice,
- * dropdown in text, select words, hotspots. Pairs (match, connect, gaps) have pair keys and are not
- * offered here. Each function changes `root` in place (call it on a copy, as `withRoot` gives).
+ * offered for questions whose answers the student picks: multiple choice, dropdown in text, select
+ * words, hotspots; and for pairs (lead 2026-12-12, kaart.md section 2, the same gesture): match and
+ * gap match (`directedPair`, "source target", info§5.88 map-key) and associate (`pair`, unordered).
+ * Each function changes `root` in place (call it on a copy, as `withRoot` gives).
  */
 
-/** One answer of the question: its identifier (the `map-key`) and its own text. */
+/**
+ * One answer of the question: its `map-key` and its own text. A pair also has the text of its
+ * second half (`to`), or, for a gap, the number of the gap in the text (`gap`, from 1).
+ */
 export interface AnswerOption {
   readonly key: string;
   readonly text: string;
+  readonly to?: string;
+  readonly gap?: number;
 }
 
 const ANSWERS: Readonly<Record<string, string>> = {
@@ -28,8 +34,67 @@ const ANSWERS: Readonly<Record<string, string>> = {
 const textOf = (n: XmlNode): string =>
   n.kind === 'text' ? n.value : n.kind === 'element' ? n.children.map(textOf).join('') : '';
 
+const clean = (el: XmlElement): string => textOf(el).replace(/\s+/g, ' ').trim();
+
+/** Elements named `names`, in document order, anywhere under `el`. */
+function deep(el: XmlElement, names: readonly string[]): XmlElement[] {
+  const out: XmlElement[] = [];
+  const walk = (e: XmlElement) => {
+    for (const c of elementsOf(e)) {
+      if (names.includes(c.name)) out.push(c);
+      else walk(c);
+    }
+  };
+  walk(el);
+  return out;
+}
+
+/** The pairs of a match, gap match or associate question; null for any other question. */
+function pairsOf(interaction: XmlElement): AnswerOption[] | null {
+  const id = (e: XmlElement) => e.attributes['identifier'] ?? '';
+  if (interaction.name === 'qti-match-interaction') {
+    const sets = elementsOf(interaction).filter((c) => c.name === 'qti-simple-match-set');
+    const [from = [], to = []] = sets.map((set) =>
+      elementsOf(set).filter((c) => c.name === 'qti-simple-associable-choice'),
+    );
+    return from.flatMap((a) =>
+      to.map((b) => ({ key: `${id(a)} ${id(b)}`, text: clean(a), to: clean(b) })),
+    );
+  }
+  if (interaction.name === 'qti-gap-match-interaction') {
+    const words = elementsOf(interaction).filter(
+      (c) => c.name === 'qti-gap-text' || c.name === 'qti-gap-img',
+    );
+    const gaps = deep(interaction, ['qti-gap']);
+    return words.flatMap((w) =>
+      gaps.map((g, i) => ({ key: `${id(w)} ${id(g)}`, text: clean(w), gap: i + 1 })),
+    );
+  }
+  if (interaction.name === 'qti-associate-interaction') {
+    const all = elementsOf(interaction).filter((c) => c.name === 'qti-simple-associable-choice');
+    return all.flatMap((a, i) =>
+      all
+        .slice(i + 1)
+        .map((b) => ({ key: [id(a), id(b)].sort().join(' '), text: clean(a), to: clean(b) })),
+    );
+  }
+  return null;
+}
+
+/**
+ * A `map-key` as the editor compares it: one space between the halves, and for an unordered pair
+ * (`pair`, info§4.5 base-type) the halves sorted, so "B A" and "A B" are the same answer.
+ */
+const norm = (key: string, unordered: boolean): string => {
+  const parts = key.trim().split(/\s+/);
+  return (unordered ? parts.sort() : parts).join(' ');
+};
+const unorderedOf = (decl: XmlElement): boolean => decl.attributes['base-type'] === 'pair';
+
 /** The answers points can be given to, in order; null when the question has no such answers. */
 export function answerOptionsOf(interaction: XmlElement): AnswerOption[] | null {
+  const pairs = pairsOf(interaction);
+  if (pairs) return pairs.filter((p) => !p.key.startsWith(' ') && !p.key.endsWith(' '));
   const name = ANSWERS[interaction.name];
   if (!name) return null;
   const out: AnswerOption[] = [];
@@ -52,17 +117,28 @@ const responseOf = (root: XmlElement, id: string): XmlElement | undefined =>
 const mappingOf = (decl: XmlElement): XmlElement | undefined =>
   elementsOf(decl).find((c) => c.name === 'qti-mapping');
 
-/** The points per answer of response `id` (map-key → mapped-value); null without a mapping. */
+/**
+ * The points per answer of response `id` (map-key → mapped-value); null without a mapping. The
+ * keys are compared as {@link norm} writes them; look one up with {@link pointsFor}.
+ */
 export function answerPoints(root: XmlElement, id: string): Map<string, string> | null {
   const decl = responseOf(root, id);
   const map = decl ? mappingOf(decl) : undefined;
-  if (!map) return null;
+  if (!decl || !map) return null;
+  const unordered = unorderedOf(decl);
   return new Map(
     elementsOf(map)
       .filter((e) => e.name === 'qti-map-entry')
-      .map((e) => [e.attributes['map-key'] ?? '', e.attributes['mapped-value'] ?? '']),
+      .map((e) => [
+        norm(e.attributes['map-key'] ?? '', unordered),
+        e.attributes['mapped-value'] ?? '',
+      ]),
   );
 }
+
+/** The points of one answer in {@link answerPoints}; '' when it has no entry. */
+export const pointsFor = (points: ReadonlyMap<string, string>, key: string): string =>
+  points.get(norm(key, false)) ?? points.get(norm(key, true)) ?? '';
 
 const entry = (key: string, value: string): XmlElement =>
   qel('qti-map-entry', { 'map-key': key, 'mapped-value': value });
@@ -81,14 +157,15 @@ export function startAnswerPoints(
 ): boolean {
   const decl = responseOf(root, id);
   if (!decl || options.length === 0 || mappingOf(decl)) return false;
+  const unordered = unorderedOf(decl);
   const key = elementsOf(decl)
     .filter((c) => c.name === 'qti-correct-response')
     .flatMap((c) => elementsOf(c))
-    .map((v) => textOf(v).trim());
+    .map((v) => norm(textOf(v), unordered));
   const map = qel(
     'qti-mapping',
     { 'default-value': '0' },
-    options.map((o) => entry(o.key, key.includes(o.key) ? fmtNum(points) : '0')),
+    options.map((o) => entry(o.key, key.includes(norm(o.key, unordered)) ? fmtNum(points) : '0')),
   );
   // XSD order: qti-default-value?, qti-correct-response?, qti-mapping?, qti-area-mapping?
   const at = decl.children.findIndex(
@@ -112,12 +189,13 @@ export function setAnswerPoint(root: XmlElement, id: string, key: string, value:
   if (!map) return false;
   const v = value.trim();
   if (v !== '' && !isFloat(v)) return false;
-  const others = map.children.filter(
-    (c) => !(c.kind === 'element' && c.name === 'qti-map-entry' && c.attributes['map-key'] === key),
-  );
-  const at = map.children.findIndex(
-    (c) => c.kind === 'element' && c.name === 'qti-map-entry' && c.attributes['map-key'] === key,
-  );
+  const unordered = decl ? unorderedOf(decl) : false;
+  const mine = (c: XmlNode): boolean =>
+    c.kind === 'element' &&
+    c.name === 'qti-map-entry' &&
+    norm(c.attributes['map-key'] ?? '', unordered) === norm(key, unordered);
+  const others = map.children.filter((c) => !mine(c));
+  const at = map.children.findIndex(mine);
   const keep = others.some((c) => c.kind === 'element' && c.name === 'qti-map-entry');
   if (v === '' && keep) {
     map.children = others;

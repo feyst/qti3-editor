@@ -64,6 +64,7 @@ describe('fixes keep the document valid and solve their problem', () => {
         "AUTH-08",
         "AUTH-16",
         "BIND-03",
+        "CHILD-01",
         "DECL-04",
         "DETAILS-01",
         "EXT-01",

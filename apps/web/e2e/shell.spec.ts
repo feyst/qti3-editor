@@ -80,9 +80,9 @@ test.describe('shell, keyboard only', () => {
       await press(page, 'F6');
       seen.push(await regionName(page));
     }
-    expect(seen).toEqual(['properties', 'status', 'commands', 'package', 'tabs', 'document']);
+    expect(seen).toEqual(['properties', 'status', 'commands', 'tabs', 'package', 'document']);
     await press(page, 'Shift+F6');
-    expect(await regionName(page)).toBe('tabs');
+    expect(await regionName(page)).toBe('package');
     // F7 opens the Problems panel and goes to the first problem (a new item has one: no title);
     // the panel joins the F6 ring after the document.
     await press(page, 'F7');

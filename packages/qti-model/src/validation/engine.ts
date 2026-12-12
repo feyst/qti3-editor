@@ -49,7 +49,10 @@ export function validate(doc: XmlDocument, options: ValidateOptions = {}): Probl
         : {
             ruleId: rule.id,
             category: meta.category,
-            severity: opts.severity ?? meta.severity,
+            severity:
+              options.draft && rule.unfinished?.includes(variant)
+                ? 'note'
+                : (opts.severity ?? meta.severity),
             kind: 'incomplete' satisfies ProblemKind,
             path: pathToString(location),
             location,
