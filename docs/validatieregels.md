@@ -36,18 +36,23 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [HOT-01](#hot-01) | Default-hotspot alleen als laatste, nooit bij graphic gap match | qti-hotspot-choice, qti-associable-hotspot | spec | error | – |
 | [COORDS-01](#coords-01) | coords passen bij shape | qti-hotspot-choice, qti-associable-hotspot, qti-area-map-entry, qti-media-int… | spec | error | tegenstrijdigheid |
 | [PCI-03](#pci-03) | PCI heeft een module of interaction-modules | qti-portable-custom-interaction | spec | error | – |
+| [PCI-05](#pci-05) | Module van een PCI staat in de resolutieconfiguratie | qti-portable-custom-interaction in een pakket | spec | warning | – |
 | [SCOPE-01](#scope-01) | Gaps en hottexts alleen in hun eigen interactie | qti-gap, qti-hottext | spec | error | – |
 | [ID-01](#id-01) | Identifiers van keuzes zijn uniek | qti-simple-choice, qti-simple-associable-choice, qti-inline-choice, qti-gap, … | spec | error | – |
 | [INC-01](#inc-01) | Een include volgt QTI: geen xpointer, alleen XML | xi:include in items, stimuli, tests, secties en fragmenten | spec | error | opmerking |
+| [INC-02](#inc-02) | Ingevoegde inhoud klopt in de context van het document | xi:include in items, stimuli, toetsen en secties (ook in response- en outcome… | spec | error | – |
 | [SHOW-01](#show-01) | Zichtbaarheid hangt aan een passende variabele | qti-feedback-block, qti-feedback-inline, qti-modal-feedback (outcome-identifi… | spec | error | – |
-| [SHOW-02](#show-02) | Geen interacties in feedback (niet-adaptief) en template-content | qti-feedback-block, qti-feedback-inline, qti-template-block, qti-template-inline | spec | error | – |
+| [SHOW-02](#show-02) | Geen interacties in feedback (niet-adaptief), template-content, rubric blocks, modal feedback en test feedback | qti-feedback-block, qti-feedback-inline, qti-template-block, qti-template-inl… | spec | error | – |
 | [PV-01](#pv-01) | Printed variable toont een outcome- of templatevariabele | qti-printed-variable | spec | error | – |
 | [RP-01](#rp-01) | Geen toetsniveau-expressies in item-response-processing | qti-assessment-item/qti-response-processing (en alle nakomelingen). | spec | error | – |
 | [RUBRIC-01](#rubric-01) | Rubric blocks nesten niet | qti-rubric-block (item, sectie, toets). | spec | error | – |
 | [RUBRIC-02](#rubric-02) | Instructies zijn voor minstens één rol | qti-rubric-block (toets, test part, sectie, item) | spec | error | opmerking |
-| [OUTCOME-01](#outcome-01) | mastery-value ligt tussen normal-minimum en normal-maximum | qti-outcome-declaration | spec | error | opmerking |
+| [OUTCOME-01](#outcome-01) | mastery-value ligt tussen normal-minimum en normal-maximum; normal-maximum is positief | qti-outcome-declaration | spec | error | opmerking |
 | [ARIA-01](#aria-01) | Geen role op source | source | spec | error | – |
 | [ARIA-02](#aria-02) | Beperkte role op h1 | h1 | spec | error | opmerking |
+| [ARIA-03](#aria-03) | aria-valuemax niet kleiner dan aria-valuemin | elk element met aria-valuemin en aria-valuemax | spec | error | – |
+| [ARIA-04](#aria-04) | aria-checked='mixed' niet op radio, menuitemradio of switch | elk element met aria-checked | spec | warning | opmerking |
+| [Q-01](#q-01) | Geen aanhalingstekens rond of in q | q | spec | warning | opmerking |
 | [PCI-01](#pci-01) | Contextvariabele van een PCI bestaat | qti-portable-custom-interaction/qti-context-variable | spec | error | – |
 | [PCI-02](#pci-02) | Templatevariabele van een PCI bestaat | qti-portable-custom-interaction/qti-template-variable | spec | error | attribuutnaam |
 | [LABEL-01](#label-01) | label vraagt tool-name en tool-version | qti-item-body en zijn nakomelingen met @label, behalve qti-printed-variable e… | spec | error | – |
@@ -68,6 +73,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [TPL-02](#tpl-02) | Variabelereferentie in operatorattributen | operatorattributen van type IntegerOrVariableRef, FloatOrVariableRef, StringO… | spec | error | – |
 | [TPL-03](#tpl-03) | Template-constraint alleen direct in template processing | qti-template-constraint in qti-template-processing van een item | spec | error | opmerking |
 | [TPL-04](#tpl-04) | Templateregels lezen alleen templatevariabelen | qti-variable, qti-map-response, qti-map-response-point en variabeleverwijzing… | spec | error | opmerking |
+| [TPL-05](#tpl-05) | Parameter met REF krijgt een uri-variabele | param (in object) met @value gelijk aan de identifier van een qti-template-de… | spec | error | – |
 | [FB-01](#fb-01) | Feedback is te zien | qti-modal-feedback, qti-feedback-block, qti-feedback-inline, qti-test-feedback | spec | warning | – |
 | [ADAPT-01](#adapt-01) | Adaptief item zet completionStatus | qti-assessment-item[@adaptive='true'] | spec | warning | – |
 | [CAT-01](#cat-01) | data-catalog-idref wijst naar een catalog | elk element met @data-catalog-idref | spec | error | – |
@@ -78,6 +84,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [TTS-01](#tts-01) | Voorleesinstelling spreekt die van een voorouder tegen | elementen met data-qti-suppress-tts in qti-assessment-item en qti-assessment-… | spec | warning | – |
 | [OUT-01](#out-01) | Vaste outcome-namen hebben een vast type | qti-outcome-declaration met identifier SCORE, MAXSCORE of PASSED | spec | error | opmerking |
 | [BIND-04](#bind-04) | Eén interactie per responsevariabele | alle interacties, qti-response-declaration | spec | error | – |
+| [BIND-05](#bind-05) | Velden van een record-antwoord bij tekstinvoer | qti-value[@field-identifier] in qti-correct-response en qti-default-value van… | spec | warning | – |
 | [TIME-01](#time-01) | duration alleen in tijdsafhankelijke items | qti-variable[@identifier='duration'] in items; ITEM.duration in outcome proce… | spec | error | – |
 | [TEST-01](#test-01) | Pre-conditions en branch rules alleen bij lineair | qti-pre-condition, qti-branch-rule in sections en item-refs | spec | warning | – |
 | [TEST-02](#test-02) | Branch target bestaat en wijst vooruit | qti-branch-rule | spec | error | – |
@@ -95,13 +102,16 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [PKG-05](#pkg-05) | Veilig importeren | import van elk XML-bestand en elk zip-bestand | spec | error | opmerking |
 | [PKG-06](#pkg-06) | Taal in de LOM-metadata ontbreekt of is onvolledig | lom:lom in manifest/metadata en in resource/metadata | spec | warning | – |
 | [PKG-07](#pkg-07) | Vreemd element in de metadata van een bestand | imscp:file/imscp:metadata in het manifest | spec | error | opmerking |
+| [PKG-08](#pkg-08) | Items in een pakket hebben verschillende identifiers | qti-assessment-item-documenten van verschillende resources in één pakket | spec | warning | – |
 | [TEST-08](#test-08) | Geen lege secties | qti-assessment-section | spec | error | – |
 | [TEST-09](#test-09) | Uitkomsten tijdens een simultaan test part | qti-pre-condition, qti-branch-rule onder qti-assessment-item-ref of qti-asses… | spec | warning | – |
+| [TEST-10](#test-10) | Identifier van een item-ref is die van het item | qti-assessment-item-ref met een href die naar een item in het pakket wijst | spec | warning | – |
 | [LANG-01](#lang-01) | lang en xml:lang spreken elkaar niet tegen | de 117 elementen met zowel lang als xml:lang | spec | warning | – |
 | [LANG-02](#lang-02) | Taalcode is een BCP 47-tag | @lang, @xml:lang (alle elementen in item, stimulus, toets en sectie) en track… | spec | error | – |
 | [TABLE-01](#table-01) | Kolommen in een tabel | table, col, colgroup | spec | error | opmerking |
 | [TABLE-02](#table-02) | Kopcellen van een cel bestaan | td/@headers, th/@headers | spec | error | – |
 | [MEDIA-01](#media-01) | Mediabron is niet leeg | audio, video, source (in audio of video), track | spec | error | – |
+| [MEDIA-02](#media-02) | Achtergrond als object is een afbeelding | object als kind van qti-drawing-interaction, qti-select-point-interaction, qt… | spec | error | – |
 | [TRACK-01](#track-01) | Ondertiteling heeft een taal | track | spec | error | – |
 | [BDO-01](#bdo-01) | Tekstrichting van bdo is ltr of rtl | bdo | spec | error | opmerking |
 | [PAT-01](#pat-01) | Patroon is een geldige reguliere expressie | qti-text-entry-interaction/@pattern-mask, qti-extended-text-interaction/@patt… | spec | error | – |
@@ -129,6 +139,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [AUTH-19](#auth-19) | Het mediabestand loopt, de vraag niet | audio[@loop], video[@loop] binnen qti-media-interaction | authoring | warning | – |
 | [AUTH-20](#auth-20) | Vraagelementen in een gedeelde tekst | nakomelingen van qti-stimulus-body | authoring | warning | – |
 | [VOCAB-01](#vocab-01) | Waarden van de mediaspeler-attributen | qti-media-interaction/@data-qti-media-player-controls, -pause-delay, -pause-d… | spec | warning | – |
+| [DETAILS-01](#details-01) | details alleen waar flow-inhoud mag | details (ASI 3.0.1). | spec | error | opmerking |
 
 ### Preview-signalen
 
@@ -368,6 +379,17 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - specRef: `info§5.106.2#DataCharacteristic_PortableCustomInteraction.Attr_module`
 - Bron: info-model
 
+## PCI-05
+
+**Module van een PCI staat in de resolutieconfiguratie.** 'The value of the module attribute (or the qti-interaction-modules element) MUST be the name of an AMD module defined in the module resolution configuration' (impl §3.7.12.4). Alleen te controleren als de configuratie in het pakket staat; anders geen melding.
+
+- Context: qti-portable-custom-interaction in een pakket
+- Controle: `namen = ids van qti-interaction-module-kinderen ∪ sleutels van 'paths' in de resolutieconfiguratie (primary-configuration/secondary-configuration van qti-interaction-modules, of modules/module_resolution.js) voor zover die in het pakket staat en leesbaar is; @module ∉ namen ⇒ warning 'module-not-configured' (parameter: module). Geen configuratie te lezen ⇒ geen melding.`
+- Categorie: spec
+- Ernst: warning
+- specRef: `impl§3.7.12.4#h.kcjqymxla265`, `info§5.106#Data_PortableCustomInteraction`
+- Bron: impl
+
 ## SCOPE-01
 
 **Gaps en hottexts alleen in hun eigen interactie.** qti-gap mag alleen binnen een qti-gap-match-interaction staan en qti-hottext alleen binnen een qti-hottext-interaction. De XSD staat ze in gewone lopende tekst toe. Een qti-hottext 'must not contain any nested interactions or other hottext areas' (info §6.15.3); ook genest via span is dat XSD-geldig (nagerekend met libxml2, 2026-12-11), dus deze regel vangt het, en NEST-01 vangt interacties.
@@ -402,6 +424,17 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Bron: info-model
 - **Correctie (opmerking):** XSD-geldig (XInclude.xsd: xpointer optioneel, parse xml|text); alleen de QTI-spec verbiedt het. Fix: Remove van het attribuut; bij xpointer kan de include daarna naar een ander deel wijzen, dus de auteur kiest zelf of het fragmentbestand klopt.
 
+## INC-02
+
+**Ingevoegde inhoud klopt in de context van het document.** 'When including externally defined fragments the content of the fragment must satisfy the requirements of the specification in the context of the item in which it is being included. For example, interactions included from fragments must be correctly bound to response variables declared in the items' (info §2.12). ADR 0019 (aanvulling 2026-12-05, punt 6) besliste al hoe: Checkup controleert het document met de includes gevolgd.
+
+- Context: xi:include in items, stimuli, toetsen en secties (ook in response- en outcome-regels)
+- Controle: `Volg de includes met resolveIncludes (packages/qti-model/src/xinclude.ts) en voer de XSD-validatie en de overige catalogusregels uit op het gevolgde document. Een melding op een knoop die uit een fragment komt, wordt gemeld op het xi:include-element met de oorspronkelijke regel-id en severity, plus parameter fragment (href). Een include die niet te volgen is (onbekend bestand, kring, xpointer, parse=text) krijgt de melding van het model of INC-01, niet deze regel. Fragmenten zelf worden niet los gecontroleerd.`
+- Categorie: spec
+- Ernst: error
+- specRef: `info§2.12#Main2p12`
+- Bron: info-model, editor (ADR 0019)
+
 ## SHOW-01
 
 **Zichtbaarheid hangt aan een passende variabele.** outcome-identifier van feedback verwijst naar een outcome-declaratie met base-type identifier en cardinality single of multiple; template-identifier van template-content en van keuzes verwijst naar een template-declaratie met base-type identifier en cardinality single of multiple.
@@ -415,13 +448,13 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 
 ## SHOW-02
 
-**Geen interacties in feedback (niet-adaptief) en template-content.** Feedback in een niet-adaptief item (adaptive niet true) en template-blocks/-inlines mogen geen interactie bevatten, direct of indirect.
+**Geen interacties in feedback (niet-adaptief), template-content, rubric blocks, modal feedback en test feedback.** Feedback in een niet-adaptief item (adaptive niet true) en template-blocks/-inlines mogen geen interactie bevatten, direct of indirect. Ook rubric blocks ('must not contain interactions but may contain template blocks', info §5.120, §2.8.6), modal feedback ('must not contain any interactions', info §5.93) en test feedback ('must not contain an interaction object, either directly or indirectly', info §5.157) bevatten geen interactie; daar geldt geen uitzondering voor adaptieve items. De XSD laat interacties via div toe, dus de schemacontrole meldt ze niet.
 
-- Context: qti-feedback-block, qti-feedback-inline, qti-template-block, qti-template-inline
-- Controle: `feedback: ancestor-item @adaptive != 'true' ⇒ geen nakomeling *-interaction; template-block/-inline: nooit een nakomeling *-interaction.`
+- Context: qti-feedback-block, qti-feedback-inline, qti-template-block, qti-template-inline, qti-rubric-block (item en toets), qti-modal-feedback, qti-test-feedback
+- Controle: `feedback: ancestor-item @adaptive != 'true' ⇒ geen nakomeling *-interaction; template-block/-inline: nooit een nakomeling *-interaction. qti-rubric-block ⇒ geen nakomeling *-interaction: variant 'interaction-in-rubric'; qti-modal-feedback ⇒ variant 'interaction-in-modal-feedback'; qti-test-feedback ⇒ variant 'interaction-in-test-feedback'.`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§5.49#Data_FeedbackBlock`, `info§5.145#Data_TemplateBlock`
+- specRef: `info§5.49#Data_FeedbackBlock`, `info§5.145#Data_TemplateBlock`, `info§5.120#Data_RubricBlock`, `info§2.8.6#Main2p8p6`, `info§5.93#Data_ModalFeedback`, `info§5.157#Data_TestFeedback`
 - Bron: info-model
 
 ## PV-01
@@ -471,13 +504,13 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 
 ## OUTCOME-01
 
-**mastery-value ligt tussen normal-minimum en normal-maximum.** Als mastery-value gezet is, mag die niet onder normal-minimum en niet boven normal-maximum liggen (voor zover die gezet zijn).
+**mastery-value ligt tussen normal-minimum en normal-maximum; normal-maximum is positief.** Als mastery-value gezet is, mag die niet onder normal-minimum en niet boven normal-maximum liggen (voor zover die gezet zijn). Daarnaast: 'normal-maximum … must be a positive value' (info §4.5.7, impl §3.5). Het datatype is NonNegativeDouble, dus 0 is XSD-geldig: de spec spreekt zichzelf tegen. Daarom is normal-maximum = 0 een waarschuwing. Met 0 kan een score niet genormaliseerd worden.
 
 - Context: qti-outcome-declaration
-- Controle: `not(@mastery-value < @normal-minimum) and not(@mastery-value > @normal-maximum).`
+- Controle: `not(@mastery-value < @normal-minimum) and not(@mastery-value > @normal-maximum). @normal-maximum = 0 ⇒ warning 'maximum-not-positive' (item en toets).`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§4.5.9#RootCharacteristic_OutcomeDeclaration.Attr_mastery-value`, `bind-3.0.1#SchematronRules`
+- specRef: `info§4.5.9#RootCharacteristic_OutcomeDeclaration.Attr_mastery-value`, `bind-3.0.1#SchematronRules`, `info§4.5.7#RootCharacteristic_OutcomeDeclaration.Attr_normal-maximum`
 - Bron: schematron:RULE_SET_SPECIFIC_CLASS_OUTCOMEDEC
 - **Correctie (opmerking):** Let op: normal-minimum heeft in 3.0.1 default 0.0. Een mastery-value onder 0 is dus ook zonder expliciete normal-minimum fout.
 
@@ -503,6 +536,41 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - specRef: `bind-3.0.1#SchematronRules`
 - Bron: schematron:RULE_SET_ARIA_ROLES_1
 - **Correctie (opmerking):** De spec beperkt alleen h1, niet h2-h6. Wij breiden de regel niet uit; de editor kan voor h2-h6 wel dezelfde keuzes aanbieden (ontwerpkeuze).
+
+## ARIA-03
+
+**aria-valuemax niet kleiner dan aria-valuemin.** 'Authors MUST ensure the value of aria-valuemax is greater than or equal to the value of aria-valuemin' (info §5.2.31), en omgekeerd voor aria-valuemin (info §5.2.32). De XSD typeert beide als xs:decimal, maar vergelijkt ze niet. De editor biedt ze aan via Properties › Attributes (shared-dekking ARIABase).
+
+- Context: elk element met aria-valuemin en aria-valuemax
+- Controle: `@aria-valuemin en @aria-valuemax beide aanwezig ∧ number(@aria-valuemax) < number(@aria-valuemin) ⇒ error.`
+- Categorie: spec
+- Ernst: error
+- specRef: `info§5.2.31#DataCharacteristic_ARIABase.Attr_aria-valuemax`, `info§5.2.32#DataCharacteristic_ARIABase.Attr_aria-valuemin`
+- Bron: info-model
+
+## ARIA-04
+
+**aria-checked='mixed' niet op radio, menuitemradio of switch.** 'The mixed value is not supported on radio, menuitemradio, switch or any element that inherits from these in the taxonomy, and user agents MUST treat a mixed value as equivalent to false for those roles' (info §5.2.16). De eis rust op de user agent; voor de auteur betekent het dat 'mixed' daar niet overkomt. Daarom is het een warning. De XSD staat 'mixed' op elk element toe.
+
+- Context: elk element met aria-checked
+- Controle: `@aria-checked = 'mixed' ∧ @role ∈ {radio, menuitemradio, switch} ⇒ warning. Andere rollen die in de ARIA-taxonomie van deze rollen erven, kent QTI niet als aparte rol; die worden niet gecontroleerd.`
+- Categorie: spec
+- Ernst: warning
+- specRef: `info§5.2.16#DataCharacteristic_ARIABase.Attr_aria-checked`
+- Bron: info-model
+- **Correctie (opmerking):** Fix: aria-checked = false (de waarde waarmee de user agent 'mixed' toch al vervangt).
+
+## Q-01
+
+**Geen aanhalingstekens rond of in q.** 'Quotation punctuation (such as quotation marks) that is quoting the contents of the tag must not appear immediately before, after, or inside q tags; they will be inserted into the rendering by the user agent' (info §5.111). De XSD kan tekst rond een element niet controleren. Het is een warning, omdat de controle op tekens werkt: een apostrof of aanhalingsteken dat niet citeert, is niet te onderscheiden. De andere twee zinnen van §5.111 (de inhoud moet een citaat zijn; geen q voor ironie) zijn inhoudelijk en niet te controleren.
+
+- Context: q
+- Controle: `Het laatste teken van de tekst direct vóór q, het eerste teken direct ná q, of het eerste of laatste teken binnen q is een aanhalingsteken (" “ ” „ ‘ ’ ‚ « » ‹ ›) ⇒ warning.`
+- Categorie: spec
+- Ernst: warning
+- specRef: `info§5.111#Data_Q`
+- Bron: info-model
+- **Correctie (opmerking):** Fix: de aanhalingstekens rond of in q weghalen.
 
 ## PCI-01
 
@@ -729,6 +797,17 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Bron: info-model
 - **Correctie (opmerking):** Nagelopen in het officiële corpus: 20 items met template processing, geen enkele verwijzing naar een niet-templatevariabele (ook niet in attributen, nagerekend 2026-12-11); error is dus niet te streng. De editor weigert zulke verwijzingen al bij het typen (templateFormulaViolations in rp/template-rules.ts, plak 2 van ADR 0045); de regel vangt binnengekomen bestanden. Die helper meldt ook qti-correct/qti-default als advies; de regel niet.
 
+## TPL-05
+
+**Parameter met REF krijgt een uri-variabele.** Een param-waarde die de naam is van een templatevariabele met param-variable=true wordt vervangen door de waarde van die variabele. 'If the valuetype is REF the template variable must be of base-type uri' en 'Values of base-type file cannot be used in parameter expansion' (info §7.29.2).
+
+- Context: param (in object) met @value gelijk aan de identifier van een qti-template-declaration met @param-variable = true
+- Controle: `@valuetype = 'REF' ∧ base-type(declaratie) ≠ uri ⇒ error 'ref-not-uri'; base-type(declaratie) = file ⇒ error 'file-in-param' (parameter: variabele).`
+- Categorie: spec
+- Ernst: error
+- specRef: `info§7.29.2#DerivedCharacteristic_Param.Attr_value`
+- Bron: info-model
+
 ## FB-01
 
 **Feedback is te zien.** Feedback die aan een outcome hangt waaraan in de response processing nooit een waarde wordt toegekend, of aan een identifier die nooit wordt gezet, verschijnt nooit (show) of altijd (hide). De editor waarschuwt.
@@ -838,6 +917,17 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Categorie: spec
 - Ernst: error
 - specRef: `info§2.2.2#Variables`, `info§5.115#Data_ResponseDeclaration`
+- Bron: info-model
+
+## BIND-05
+
+**Velden van een record-antwoord bij tekstinvoer.** Een text-entry of extended-text-interactie met een response van record cardinality levert de velden stringValue (string), floatValue (float), integerValue, leftDigits, rightDigits, ndp, nsf en exponent (alle integer) (info §2.4.2.2). §5.48 en §5.162 noemen 'stringValue, floatValue, etc.' en verwijzen daarmee naar die lijst. Lezing van de spec-analist: de lijst in §2.4.2.2 is volledig. Omdat de klassebeschrijving 'etc.' zegt, is een ander veld een waarschuwing en geen error.
+
+- Context: qti-value[@field-identifier] in qti-correct-response en qti-default-value van een record-responsedeclaratie die aan qti-text-entry-interaction of qti-extended-text-interaction gekoppeld is; qti-field-value/@field-identifier in de response processing op zo'n variabele
+- Controle: `field-identifier ∉ {stringValue, floatValue, integerValue, leftDigits, rightDigits, ndp, nsf, exponent} ⇒ warning 'unknown-field'; base-type van de qti-value past niet bij het veld ⇒ warning 'field-type'.`
+- Categorie: spec
+- Ernst: warning
+- specRef: `info§2.4.2.2#TextIng`, `info§5.48#Data_ExtendedTextInteraction`, `info§5.162#Data_TextEntryInteraction`
 - Bron: info-model
 
 ## TIME-01
@@ -970,8 +1060,8 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Categorie: spec
 - Ernst: error
 - specRef: `impl§6#h.5esb962k7g83`
-- Bron: impl
-- **Correctie (tegenstrijdigheid):** Het Implementation Guide noemt imsqti_responseprocessing_xmlv3p0 en voor usage data imsqti_usagedata_xmlv3p0; de CP 3.0.1-XSD kent alleen imsqti_resprocessing_xmlv3p0 en qtiusagedata/xml. De editor schrijft de XSD-waarden en herkent beide bij lezen.
+- Bron: impl, editor (impl§1.3)
+- **Correctie (tegenstrijdigheid):** Het Implementation Guide noemt imsqti_responseprocessing_xmlv3p0 en voor usage data imsqti_usagedata_xmlv3p0; de CP 3.0.1-XSD kent alleen imsqti_resprocessing_xmlv3p0 en qtiusagedata/xml. De editor schrijft de XSD-waarden en herkent beide bij lezen. Ernst: keuze van de editor (impl§6 is niet normatief, impl§1.3).
 
 ## PKG-03
 
@@ -987,13 +1077,13 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 
 ## PKG-04
 
-**Identifier in metadata en item stemmen overeen.** Staat in de resource-metadata (LOM general/identifier) een identifier voor het item, dan is die gelijk aan de identifier van het item; een LOM-titel is gelijk aan de title van het item of de toets.
+**Identifier in metadata en item stemmen overeen.** Staat in de resource-metadata (LOM general/identifier) een identifier voor het item of de toets, dan is die gelijk aan de identifier van het item resp. de toets ('When the test resource has metadata supplied in the QTI content package, the unique identifier supplied in that metadata MUST be the same as for the qti-assessment-test instance', info §4.4.1; voor items info §4.1.1). Een LOM-titel is gelijk aan de title van het item of de toets.
 
 - Context: lom:general/lom:identifier, lom:general/lom:title in de resource-metadata
 - Controle: `gelijkheid met item/test @identifier resp. @title.`
 - Categorie: spec
 - Ernst: error
-- specRef: `md§2.7#LOM`, `info§4.1.1#RootCharacteristic_AssessmentItem.Attr_identifier`
+- specRef: `md§2.7#LOM`, `info§4.1.1#RootCharacteristic_AssessmentItem.Attr_identifier`, `info§4.4.1#RootCharacteristic_AssessmentTest.Attr_identifier`
 - Bron: info-model, md-bind
 
 ## PKG-05
@@ -1005,8 +1095,8 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Categorie: spec
 - Ernst: error
 - specRef: `impl§6.7#h.nc0z5afcuh5p`
-- Bron: impl
-- **Correctie (opmerking):** XXE staat in impl §6.7; zip-slip is een algemene beveiligingseis die wij toevoegen.
+- Bron: impl, editor (impl§1.3)
+- **Correctie (opmerking):** XXE staat in impl §6.7; zip-slip is een algemene beveiligingseis die wij toevoegen. Ernst: keuze van de editor (impl§6 is niet normatief, impl§1.3).
 
 ## PKG-06
 
@@ -1031,6 +1121,17 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Bron: xsd (cp-3.0.1: FileMetadataDType, grpStrict.any: xs:any namespace="##other" processContents="strict"), editor (ADR 0051, 0013)
 - **Correctie (opmerking):** Een gewone XSD-eis: libxml2 en Xerces melden beide de fout (nagerekend: 'No matching global element declaration available, but demanded by the strict wildcard' / cvc-complex-type.2.4.c). De regel staat hier zodat de melding per element de fix Remove krijgt en Export en Check package blokkeren; Save niet (ADR 0013).
 
+## PKG-08
+
+**Items in een pakket hebben verschillende identifiers.** 'It is sometimes desirable to have several different items that appear the same to the candidate but which are scored differently. In this specification, these are distinct items by definition and must therefore have distinct identifiers' (info §2.2). De spec zegt niet binnen welke verzameling (pakket, itembank); de editor controleert het pakket. Daarom een waarschuwing.
+
+- Context: qti-assessment-item-documenten van verschillende resources in één pakket
+- Controle: `twee verschillende bestanden met root qti-assessment-item en gelijke @identifier ⇒ warning 'duplicate-item-identifier' (parameters: identifier, andere bestand). Hetzelfde bestand twee keer gerefereerd telt niet.`
+- Categorie: spec
+- Ernst: warning
+- specRef: `info§2.2#Main2p2`, `info§4.1.1#RootCharacteristic_AssessmentItem.Attr_identifier`
+- Bron: info-model
+
 ## TEST-08
 
 **Geen lege secties.** Een sectie bevat minstens één item-ref, sectie of section-ref. De XSD staat een lege sectie toe; het Information Model niet.
@@ -1052,6 +1153,17 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Ernst: warning
 - specRef: `info§2.8.2#Main2p8p2`, `info§2.8.3#Main2p8p3`, `info§5.159.5#DataCharacteristic_TestPart.Attr_submission-mode`, `info§5.157.1#DataCharacteristic_TestFeedback.Attr_access`, `info§5.23#Data_BranchRule`, `info§5.86#Data_LogicSingle`
 - Bron: info-model, editor (ADR 0046)
+
+## TEST-10
+
+**Identifier van een item-ref is die van het item.** 'When an Item is referenced using a qti-assessment-item-ref the values of the two identifier characteristics MUST be the same' (info §4.1.1). Elders eist de spec een unieke identifier per verwijzing (TEST-04), dus een item dat twee keer in de toets staat kan niet aan beide voldoen. ADR 0015 punt 8: afwijken mag met een waarschuwing; bij een tweede opname van hetzelfde item een eigen identifier.
+
+- Context: qti-assessment-item-ref met een href die naar een item in het pakket wijst
+- Controle: `@identifier ≠ identifier van het item waar @href naar wijst ⇒ warning 'ref-identifier-differs' (parameters: ref, item). Geen melding als hetzelfde item (zelfde opgeloste href) meer dan eens in de toets staat en een andere ref van dat item de identifier van het item draagt. Href niet op te lossen: TEST-07.`
+- Categorie: spec
+- Ernst: warning
+- specRef: `info§4.1.1#RootCharacteristic_AssessmentItem.Attr_identifier`, `info§5.6#Data_AssessmentItemRef`
+- Bron: info-model, editor (ADR 0015)
 
 ## LANG-01
 
@@ -1109,6 +1221,17 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - specRef: `info§5.9.1#DataCharacteristic_Audio.Attr_src`, `info§5.166.1#DataCharacteristic_Video.Attr_src`, `info§5.166.9#DataCharacteristic_Video.Attr_poster`, `info§5.163.2#DataCharacteristic_Track.Attr_src`, `info§5.135.1#DataCharacteristic_Source.Attr_src`
 - Bron: info-model
 
+## MEDIA-02
+
+**Achtergrond als object is een afbeelding.** Wordt de afbeelding van een grafische interactie als object gegeven, dan 'must be of an image type, as specified by the type attribute' (info §5.44.1 drawing, §5.128.3 select point, §6.18.1 graphic associate, §6.19.1 graphic gap match, §6.20.1 graphic order, §6.22.1 hotspot). De XSD eist alleen een MIME-type. Het gebruik van object is daar bovendien afgeraden (img of picture), maar dat is geen fout.
+
+- Context: object als kind van qti-drawing-interaction, qti-select-point-interaction, qti-graphic-associate-interaction, qti-graphic-gap-match-interaction, qti-graphic-order-interaction, qti-hotspot-interaction
+- Controle: `not(starts-with(lower-case(@type), 'image/')) ⇒ error 'not-an-image' (parameter: type).`
+- Categorie: spec
+- Ernst: error
+- specRef: `info§5.44.1#DataAttribute_DrawingInteraction_object`, `info§5.128.3#DataAttribute_SelectPointInteraction_object`, `info§6.18.1#AbstractAttribute_GraphicAssociateInteractionSelection_object`, `info§6.19.1#AbstractAttribute_GraphicGapMatchInteractionSelection_object`, `info§6.20.1#AbstractAttribute_GraphicOrderInteractionSelection_object`, `info§6.22.1#AbstractAttribute_HotspotInteractionSelection_object`
+- Bron: info-model
+
 ## TRACK-01
 
 **Ondertiteling heeft een taal.** srclang: 'This attribute must be present if the tag's kind attribute is in the subtitles state' (info §5.163.3). De XSD maakt srclang optioneel. Welke state een track zonder kind heeft, zegt de spec niet: de tabel waarnaar info §5.163.1 verwijst ontbreekt. In HTML is dat subtitles. Daarom bij een ontbrekende kind een warning en geen error. Nagerekend met libxml2 (2026-12-11): XSD-geldig, dus de XSD-validatie meldt het niet.
@@ -1145,13 +1268,13 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 
 ## EXPR-04
 
-**Verboden attribuutwaarden in expressies.** Letterlijke attribuutwaarden die de spec uitsluit zijn ongeldig: figures 0 of negatief bij significantFigures en negatief bij decimalPlaces (qti-round-to, qti-equal-rounded), n kleiner dan 1 bij qti-index, number-repeats kleiner dan 1 bij qti-repeat. Een ^ of $ in pattern of pattern-mask is een waarschuwing: in XML Schema-regex zijn het gewone tekens (ADR 0018).
+**Verboden attribuutwaarden in expressies.** Letterlijke attribuutwaarden die de spec uitsluit zijn ongeldig: figures 0 of negatief bij significantFigures en negatief bij decimalPlaces (qti-round-to, qti-equal-rounded), n kleiner dan 1 bij qti-index, number-repeats kleiner dan 1 bij qti-repeat. Een ^ of $ in pattern of pattern-mask is een waarschuwing: in XML Schema-regex zijn het gewone tekens (ADR 0018). Bij qti-equal: 'If the tolerance mode is absolute or relative then the tolerance must be specified. The tolerance consists of two positive numbers, t0 and t1 … If only one value is given it is used for both' (info §5.46.2); de XSD maakt tolerance optioneel.
 
-- Context: qti-round-to, qti-equal-rounded, qti-index, qti-repeat, qti-pattern-match/@pattern, @pattern-mask
-- Controle: `letterlijke waarden binnen het toegestane bereik; '^' of '$' in een patroon ⇒ waarschuwing.`
+- Context: qti-round-to, qti-equal-rounded, qti-index, qti-repeat, qti-pattern-match/@pattern, @pattern-mask, qti-equal
+- Controle: `letterlijke waarden binnen het toegestane bereik; '^' of '$' in een patroon ⇒ waarschuwing. qti-equal: @tolerance-mode ∈ {absolute, relative} ∧ ¬@tolerance ⇒ error 'tolerance-missing'; meer dan twee waarden in @tolerance ⇒ error 'tolerance-count'; een letterlijke negatieve waarde ⇒ error 'tolerance-negative' (een waarde in accolades valt onder TPL-02).`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures`, `info§5.72#Data_Index`, `info§2.11#Main2p11`
+- specRef: `info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures`, `info§5.72#Data_Index`, `info§2.11#Main2p11`, `info§5.46.2#DataCharacteristic_Equal.Attr_tolerance`
 - Bron: info-model
 
 ## INLINE-01
@@ -1406,6 +1529,18 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Ernst: warning
 - specRef: `vocab§1.2.11.1#data-attribute-data-qti-media-player-controls`, `vocab§1.2.11.2#data-attribute-qti-media-player-pause-delay`, `vocab§1.2.11.3#data-attribute-qti-media-player-pause-duration`, `vocab§1.2.11.4#data-attribute-qti-media-player-pause-count`
 - Bron: vocab
+
+## DETAILS-01
+
+**details alleen waar flow-inhoud mag.** Een details-element mag alleen staan in een ouder waarvan het XSD-contentmodel details bevat (flow-inhoud: div, li, td, th, dd, blockquote, figure, section en de andere HTML5-secties, qti-prompt, qti-simple-choice, qti-simple-associable-choice, qti-interaction-markup, qti-html-content, en qti-content-body van modal feedback, test feedback, rubric- en template-blocks). Direct in qti-item-body, qti-stimulus-body, de qti-content-body van een qti-feedback-block, qti-gap-match-interaction en qti-hottext-interaction is het XSD-ongeldig: die staan alleen blokinhoud toe, en details hoort bij FlowContentModel, niet bij de blokgroep. Ook in p en in inline-elementen is details ongeldig.
+
+- Context: details (ASI 3.0.1).
+- Controle: `het contentmodel van het XSD-type van de ouder (bij qti-content-body: het type dat bij zijn ouder hoort) bevat details niet. Toetsen met allowsChild(parent, 'details') van qti-model (uit de XSD, ADR 0055 §5), niet met een vaste lijst in de code.`
+- Categorie: spec
+- Ernst: error
+- specRef: `info§5.42#Data_Details`, `info§5.79#Data_ItemBody`, `info§5.137#Data_StimulusBody`, `info§5.50#Data_FeedbackContentBody`
+- Bron: xsd (ASI 3.0.1: DetailsDType staat in de flow-contentmodellen, niet in ItemBodyDType, StimulusBodyDType, FeedbackContentBodyDType, GapMatchInteractionDType en HotTextInteractionDType), info-model (Details: parent FlowContentModel), editor (ADR 0055 §5)
+- **Correctie (opmerking):** De oplossing 'Put it in a section' (ADR 0055 §5: wikkelt in een div) is geldig in alle vijf blok-ouders: div staat in hun contentmodel en details staat in DivDType (nagerekend met libxml2: details direct in qti-item-body en in de content-body van een feedback-block ongeldig, in een div daarbinnen geldig). Bied hem alleen aan als div in de ouder mag; in p of een inline-element mag div ook niet; de oplossing daar is 'Move after the paragraph' (besluit lead): de details komt als zelfstandig blok direct na de p (bij een inline-element: na het blok waarin het staat), zoals de insert-regel 'na het blok'. Staat die p in een ouder die details niet toestaat (qti-item-body, qti-stimulus-body, de content-body van een feedback-block, gap-match of hottext; precies de vijf blok-ouders), dan komt de details na de p in een div, anders is het resultaat opnieuw XSD-ongeldig. In al die ouders mag div.
 
 ## PREV-01
 

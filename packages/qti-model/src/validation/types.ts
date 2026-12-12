@@ -69,6 +69,8 @@ export type DocumentKind = 'item' | 'stimulus' | 'test' | 'section' | 'manifest'
 export interface ValidateOptions {
   /** Run only these rules (ids). Default: all. */
   readonly only?: readonly string[];
+  /** Skip these rules (ids). */
+  readonly except?: readonly string[];
   /** The package the document is part of; enables the rules that look at other files. */
   readonly package?: PackageInfo;
   /** Path of this document in the package, to resolve relative references. */
@@ -90,6 +92,11 @@ export interface ReportOptions {
   readonly attribute?: string;
   readonly severity?: Severity;
   readonly literalSchematron?: boolean;
+  /**
+   * Report a problem found elsewhere (INC-02: in an included fragment) as it was found, with its
+   * own rule id, message and severity, at this element.
+   */
+  readonly forward?: Problem;
 }
 
 export type Reporter = (

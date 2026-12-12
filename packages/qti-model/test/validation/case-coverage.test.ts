@@ -23,7 +23,13 @@ describe('rule cases cover every rule and variant', () => {
       const variants = Object.keys(validationMessagesEn)
         .filter((k) => k.startsWith(prefix))
         .map((k) => k.slice(prefix.length));
-      const hit = new Set(cases.flatMap((c) => c.expect ?? []));
+      // INC-02 forwards the problems of a fragment under their own ids (`RULE.variant`).
+      const hit = new Set(
+        cases.flatMap((c) => [
+          ...(c.expect ?? []),
+          ...(c.rule === 'INC-02' && c.expect?.length ? ['fragment-problem'] : []),
+        ]),
+      );
       expect(
         variants.filter((v) => !hit.has(v)),
         'variants no case triggers',

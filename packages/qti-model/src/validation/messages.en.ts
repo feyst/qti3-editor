@@ -85,6 +85,34 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'Feedback ({container}) in a non-adaptive item cannot contain an interaction.',
   'validation.SHOW-02.interaction-in-template':
     'Template content ({container}) cannot contain an interaction.',
+  'validation.MEDIA-02.not-an-image':
+    'The object has type {type}; the picture of this interaction must be of an image type.',
+  'validation.TEST-10.ref-identifier-differs':
+    'The identifier "{ref}" differs from the identifier "{item}" of the item it points to.',
+  'validation.PKG-08.duplicate-item-identifier':
+    'The item identifier "{identifier}" is also used by {other}; distinct items need distinct identifiers.',
+  'validation.TPL-05.ref-not-uri':
+    'The parameter refers to "{identifier}", which has type {found}; a REF parameter needs a variable of type uri.',
+  'validation.TPL-05.file-in-param':
+    'The variable "{identifier}" has type file, which cannot be used in a parameter.',
+  'validation.BIND-05.unknown-field':
+    '"{field}" is not a field of a text entry record; use stringValue, floatValue, integerValue, leftDigits, rightDigits, ndp, nsf or exponent.',
+  'validation.BIND-05.field-type': 'The field {field} has type {expected}, not {found}.',
+  'validation.PCI-05.module-not-configured':
+    'The module "{module}" is not one of the modules configured for this interaction.',
+  'validation.SHOW-02.interaction-in-rubric': 'A rubric block cannot contain an interaction.',
+  'validation.SHOW-02.interaction-in-modal-feedback':
+    'Modal feedback cannot contain an interaction.',
+  'validation.SHOW-02.interaction-in-test-feedback': 'Test feedback cannot contain an interaction.',
+  'validation.ARIA-03.max-below-min':
+    'aria-valuemax ({max}) cannot be less than aria-valuemin ({min}).',
+  'validation.ARIA-04.mixed-unsupported':
+    'aria-checked "mixed" is not supported on role {role}; it is read as false.',
+  'validation.Q-01.quote-outside':
+    'Quotation marks {position} a q element are added by the browser; leave them out.',
+  'validation.Q-01.quote-inside':
+    'Quotation marks at the {position} of a q element are added by the browser; leave them out.',
+  'validation.DETAILS-01.not-allowed': 'A details element cannot be placed directly in {parent}.',
   'validation.PV-01.not-printable':
     'The {kind} variable "{identifier}" cannot be printed: use an outcome or template variable.',
   'validation.PV-01.undeclared': 'The variable "{identifier}" is not declared.',
@@ -93,6 +121,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.RUBRIC-01.nested': 'A rubric block cannot contain another rubric block.',
   'validation.OUTCOME-01.below-minimum':
     'The mastery value ({mastery}) is below the normal minimum ({minimum}).',
+  'validation.OUTCOME-01.maximum-not-positive':
+    'The normal maximum ({maximum}) must be a positive value.',
   'validation.OUTCOME-01.above-maximum':
     'The mastery value ({mastery}) is above the normal maximum ({maximum}).',
   'validation.ARIA-01.role-on-source': 'The element "source" cannot have a role.',
@@ -157,6 +187,10 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.EXPR-04.index-out-of-range': 'The index n ({n}) must be at least 1.',
   'validation.EXPR-04.repeats-out-of-range':
     'The number of repeats ({repeats}) must be at least 1.',
+  'validation.EXPR-04.tolerance-count': 'The tolerance has {count} values; give one or two.',
+  'validation.EXPR-04.tolerance-negative': 'The tolerance value {value} must be positive.',
+  'validation.EXPR-04.tolerance-missing':
+    'The tolerance mode is {mode}, so the tolerance must be given.',
   'validation.EXPR-04.regex-anchor':
     'In {attribute}, "^" and "$" are ordinary characters, not anchors: the whole text must match anyway.',
   'validation.RPT-01.no-response':
@@ -181,6 +215,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'A template constraint belongs directly in the template processing, not inside {parent}.',
   'validation.TPL-04.not-a-template-variable':
     'A template rule may only read template variables; "{identifier}" is a {kind} variable.',
+  'validation.INC-02.fragment-problem':
+    'The fragment "{fragment}" breaks a rule in the context of this item.',
   'validation.INC-01.xpointer': 'The include of "{href}" uses xpointer, which QTI forbids.',
   'validation.INC-01.parse-text':
     'The include of "{href}" asks for parse="text"; QTI fragments are parsed XML.',

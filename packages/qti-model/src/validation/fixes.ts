@@ -5,12 +5,13 @@
  * (`fixMessagesEn` has the English texts), `input` says whether the fix needs a value from the
  * user. `all` marks fixes that are safe to apply to every problem of the rule at once.
  *
- * Rules with fixes: ALT-01, MINMAX-01, ID-01, AUTH-02, AUTH-08, ARIA-02, OUTCOME-01, EXT-01,
+ * Rules with fixes: ALT-01, DETAILS-01 (only where the parent takes a div), MINMAX-01, ID-01, AUTH-02, AUTH-08, ARIA-02, OUTCOME-01, EXT-01,
  * AUTH-16, BIND-03, PKG-07, INC-01, FB-01 (only `identifier-never-set`), and PREV-02 (a preview
  * signal: `previewSignalProblem` turns it into a problem to hand to `fixesFor`).
  */
 import type { ModelMessage } from '../messages';
 import type { XmlDocument, XmlElement } from '../xml/nodes';
+import { allowsChild, placesFor } from '../allows-child';
 import { attr, isQ, qDescendants, textOf } from './context';
 import { validate } from './engine';
 import { resolvePath } from './path';
@@ -58,6 +59,42 @@ function parentOf(root: XmlElement, target: XmlElement): XmlElement | undefined 
   return undefined;
 }
 
+/** The elements from the root down to the parent of `target`, or `undefined` when it is not in the tree. */
+function chainTo(root: XmlElement, target: XmlElement): XmlElement[] | undefined {
+  for (const c of elements(root)) {
+    if (c === target) return [root];
+    const below = chainTo(c, target);
+    if (below) return [root, ...below];
+  }
+  return undefined;
+}
+
+const divAround = (details: XmlElement): XmlElement => ({
+  ...details,
+  name: 'div',
+  attributes: {},
+  namespaces: {},
+  children: [details],
+});
+
+/**
+ * Where a details goes that stands in a paragraph or an inline element: after the nearest ancestor
+ * that is a block, in that block's parent, in a div when the parent does not take details itself.
+ * `index` is the position of that block in `chain`.
+ */
+function moveTarget(
+  chain: readonly XmlElement[],
+): { readonly index: number; readonly wrap: boolean } | undefined {
+  for (let i = chain.length - 1; i >= 1; i--) {
+    const block = chain[i] as XmlElement;
+    const above = chain.slice(0, i).map((c) => c.name);
+    if (placesFor(above, block.name) === 'inline') continue;
+    if (allowsChild(above, 'details')) return { index: i, wrap: false };
+    return allowsChild(above, 'div') ? { index: i, wrap: true } : undefined;
+  }
+  return undefined;
+}
+
 function remove(doc: XmlDocument, el: XmlElement): void {
   const p = parentOf(doc.root, el);
   if (p) p.children = p.children.filter((c) => c !== el);
@@ -94,6 +131,39 @@ function assignedConstants(root: XmlElement, outcome: string): string[] {
 }
 
 const MAKERS: Readonly<Record<string, Maker>> = {
+  'DETAILS-01': (el, doc) => {
+    // ADR 0055: a details where the schema does not take it goes in a div, when the parent takes a div;
+    // in a paragraph or an inline element it moves after the block it stands in.
+    const chain = chainTo(doc.root, el);
+    if (!chain) return [];
+    const names = chain.map((c) => c.name);
+    if (allowsChild(names, 'div')) {
+      return [
+        def('wrap-in-div', 'DETAILS-01', (e, d) => {
+          const p = parentOf(d.root, e);
+          if (!p) return { code: 'fix.gone' };
+          p.children = p.children.map((c) => (c === e ? divAround(e) : c));
+          return undefined;
+        }),
+      ];
+    }
+    return moveTarget(chain) === undefined
+      ? []
+      : [
+          def('move-after-block', 'DETAILS-01', (e, d) => {
+            const c = chainTo(d.root, e);
+            const target = c && moveTarget(c);
+            const owner = parentOf(d.root, e);
+            if (!c || !target || !owner) return { code: 'fix.gone' };
+            const container = c[target.index - 1];
+            if (!container) return { code: 'fix.gone' };
+            owner.children = owner.children.filter((x) => x !== e);
+            const at = container.children.indexOf(c[target.index] as XmlElement);
+            container.children.splice(at + 1, 0, target.wrap ? divAround(e) : e);
+            return undefined;
+          }),
+        ];
+  },
   'ALT-01': () => [
     def(
       'save-description',
@@ -189,7 +259,15 @@ const MAKERS: Readonly<Record<string, Maker>> = {
       { all: true },
     ),
   ],
-  'OUTCOME-01': (el) => {
+  'OUTCOME-01': (el, _doc, problem) => {
+    if (problem.messageKey === 'validation.OUTCOME-01.maximum-not-positive') {
+      return [
+        def('remove-normal-maximum', 'OUTCOME-01', (e) => {
+          drop(e, 'normal-maximum');
+          return undefined;
+        }),
+      ];
+    }
     const max = attr(el, 'normal-maximum');
     const min = attr(el, 'normal-minimum');
     const mastery = Number(attr(el, 'mastery-value'));
@@ -441,6 +519,9 @@ export const fixMessagesEn: Readonly<Record<string, string>> = {
   'fix.AUTH-08.remove': 'Remove the empty feedback',
   'fix.ARIA-02.remove-role': 'Take the role off',
   'fix.OUTCOME-01.move-into-range': 'Make it {value}',
+  'fix.OUTCOME-01.remove-normal-maximum': 'Take the normal maximum off',
+  'fix.DETAILS-01.wrap-in-div': 'Put it in a section',
+  'fix.DETAILS-01.move-after-block': 'Move after the paragraph',
   'fix.OUTCOME-01.remove-mastery': 'Take the mastery value off',
   'fix.PKG-07.remove': 'Remove the element from the file metadata',
   'fix.EXT-01.lang-to-xml-lang': 'Make "{value}" the language of the question',

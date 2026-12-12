@@ -6,8 +6,12 @@ import {
   correct,
   item,
   outc,
+  part,
   resp,
+  section,
+  itemRef,
   stimulus,
+  test,
   type RuleCase,
 } from '../builders';
 
@@ -123,6 +127,62 @@ export const contentCases: RuleCase[] = [
       ),
     ),
     expect: ['nested'],
+  },
+  // SHOW-02 (rubric block, modal feedback and test feedback, info§5.120, §5.93, §5.157)
+  {
+    rule: 'SHOW-02',
+    polarity: 'negative',
+    name: 'interaction in a rubric block of an item, also inside a div',
+    xml: item(
+      body(
+        '<qti-rubric-block view="scorer" use="x"><qti-content-body><div><qti-text-entry-interaction response-identifier="R"/></div></qti-content-body></qti-rubric-block>',
+      ),
+    ),
+    expect: ['interaction-in-rubric'],
+  },
+  {
+    rule: 'SHOW-02',
+    polarity: 'negative',
+    name: 'interaction in a rubric block of a section',
+    xml: test(
+      part(
+        section(
+          '<qti-rubric-block view="scorer" use="x"><qti-content-body><qti-text-entry-interaction response-identifier="R"/></qti-content-body></qti-rubric-block>' +
+            itemRef('a'),
+        ),
+      ),
+    ),
+    expect: ['interaction-in-rubric'],
+  },
+  {
+    rule: 'SHOW-02',
+    polarity: 'negative',
+    name: 'interaction in modal feedback',
+    xml: item(
+      outc('F', 'identifier') +
+        body('<p>x</p>') +
+        '<qti-modal-feedback outcome-identifier="F" identifier="a" show-hide="show"><qti-content-body><qti-text-entry-interaction response-identifier="R"/></qti-content-body></qti-modal-feedback>',
+    ),
+    expect: ['interaction-in-modal-feedback'],
+  },
+  {
+    rule: 'SHOW-02',
+    polarity: 'negative',
+    name: 'interaction in test feedback',
+    xml: test(
+      part(section(itemRef('a'))) +
+        '<qti-test-feedback outcome-identifier="F" identifier="a" access="atEnd" show-hide="show"><qti-content-body><qti-text-entry-interaction response-identifier="R"/></qti-content-body></qti-test-feedback>',
+    ),
+    expect: ['interaction-in-test-feedback'],
+  },
+  {
+    rule: 'SHOW-02',
+    polarity: 'positive',
+    name: 'modal feedback and test feedback with text only',
+    xml: test(
+      part(section(itemRef('a'))) +
+        '<qti-test-feedback outcome-identifier="F" identifier="a" access="atEnd" show-hide="show"><qti-content-body><p>x</p></qti-content-body></qti-test-feedback>',
+    ),
   },
   // ARIA
   {

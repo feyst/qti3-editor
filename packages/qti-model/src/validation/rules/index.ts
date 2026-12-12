@@ -7,6 +7,7 @@ import * as tests from './tests';
 import * as pkg from './package';
 import * as authoring from './authoring';
 import * as markup from './markup';
+import * as normative from './normative';
 
 const modules: ReadonlyArray<Record<string, unknown>> = [
   structure,
@@ -17,6 +18,7 @@ const modules: ReadonlyArray<Record<string, unknown>> = [
   pkg,
   authoring,
   markup,
+  normative,
 ];
 
 /** Every implemented rule. */

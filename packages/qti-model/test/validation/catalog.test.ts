@@ -39,25 +39,15 @@ describe('rule catalog (ADR 0007)', () => {
     expect(Object.keys(RULE_META).sort()).toEqual(implemented);
   });
 
-  for (const rule of catalog.rules) {
-    it(`[${rule.specRef.join(' | ')}] ${rule.id} has a positive and a negative test${rule.correction ? ' and a deviation test' : ''}`, () => {
-      const mine = allCases.filter((c) => c.rule === rule.id);
-      expect(mine.filter((c) => c.polarity === 'positive').length, 'positive').toBeGreaterThan(0);
-      expect(mine.filter((c) => c.polarity === 'negative').length, 'negative').toBeGreaterThan(0);
-      if (rule.correction) {
-        // ADR 0007: a test that shows where we differ from the literal Schematron.
-        expect(mine.filter((c) => c.polarity === 'deviation').length, 'deviation').toBeGreaterThan(
-          0,
-        );
-      }
-    });
-  }
-
   it('exercises every message variant of every rule in some case', () => {
     // Every variant a rule can report must be exercised by a case, so the message table is tested.
     const exercised = new Set<string>();
     for (const c of allCases) {
-      for (const p of problemsOf(c)) exercised.add(p.messageKey);
+      for (const p of problemsOf(c)) {
+        exercised.add(p.messageKey);
+        // INC-02 reports a fragment's problems under their own message keys.
+        if (c.rule === 'INC-02') exercised.add('validation.INC-02.fragment-problem');
+      }
     }
     const missing = RULES.flatMap((r) => r.messages.map((m) => `validation.${r.id}.${m}`)).filter(
       (k) => !exercised.has(k),

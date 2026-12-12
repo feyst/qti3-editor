@@ -69,7 +69,7 @@ describe('groupPackageProblems (ADR 0052, decision 6)', () => {
     expect(keys(checkup.package)).toEqual(['PKG-01.organizations-not-empty']);
   });
 
-  it('[TEST-04, TEST-07] test rules per place of the outline, with the section as group', () => {
+  it('[TEST-04, TEST-07, TEST-10] test rules per place of the outline, with the section as group', () => {
     expect(checkup.tests).toHaveLength(1);
     const t = checkup.tests[0];
     expect(t).toMatchObject({ documentPath: 'tests/t.xml', kind: 'test', identifier: 'T' });
@@ -77,7 +77,8 @@ describe('groupPackageProblems (ADR 0052, decision 6)', () => {
       t?.places.map((p) => [p.kind, p.identifier, p.section, p.part, keys(p.problems)]),
     ).toEqual([
       ['item-ref', 'q1', 'S1', 'P1', ['TEST-07.file-missing']],
-      ['item-ref', 'q1', 'S1', 'P1', ['TEST-04.duplicate']],
+      // The second ref points at item q2, so its identifier q1 differs from the item's (TEST-10).
+      ['item-ref', 'q1', 'S1', 'P1', ['TEST-04.duplicate', 'TEST-10.ref-identifier-differs']],
     ]);
     expect(t?.places[0]?.path).toBe(
       '/qti-assessment-test[1]/qti-test-part[1]/qti-assessment-section[1]/qti-assessment-item-ref[1]',

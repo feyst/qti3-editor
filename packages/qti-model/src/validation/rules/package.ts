@@ -328,11 +328,11 @@ export const PKG_04 = defineRule({
       if (!lom) continue;
       const identifier = lomText(kids(lom, 'identifier')[0], 'entry');
       const title = lomText(kids(lom, 'title')[0], 'string');
-      const isItem = isQ(doc.root, 'qti-assessment-item');
+      const hasIdentifier = isQ(doc.root, 'qti-assessment-item', 'qti-assessment-test');
       const docId = attr(doc.root, 'identifier');
       const docTitle = attr(doc.root, 'title');
       if (
-        isItem &&
+        hasIdentifier &&
         identifier !== undefined &&
         identifier !== '' &&
         docId !== undefined &&

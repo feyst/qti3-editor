@@ -27,6 +27,7 @@ export function validate(doc: XmlDocument, options: ValidateOptions = {}): Probl
   let seq = 0;
   for (const rule of RULES) {
     if (options.only && !options.only.includes(rule.id)) continue;
+    if (options.except?.includes(rule.id)) continue;
     if (!rule.scopes.includes(ctx.kind)) continue;
     const meta = RULE_META[rule.id];
     if (!meta) throw new Error(`rule ${rule.id} is not in the catalog`);
@@ -38,19 +39,26 @@ export function validate(doc: XmlDocument, options: ValidateOptions = {}): Probl
       const location =
         opts.attribute === undefined ? { steps } : { steps, attribute: opts.attribute };
       const id = identifierOf(el);
-      const problem: Problem = {
-        ruleId: rule.id,
-        category: meta.category,
-        severity: opts.severity ?? meta.severity,
-        kind: 'incomplete' satisfies ProblemKind,
-        path: pathToString(location),
-        location,
-        ...(id === undefined ? {} : { elementIdentifier: id }),
-        messageKey: `validation.${rule.id}.${variant}`,
-        params,
-        specRef: meta.specRef,
-        ...(opts.literalSchematron ? { literalSchematron: true as const } : {}),
-      };
+      const problem: Problem = opts.forward
+        ? {
+            ...opts.forward,
+            path: pathToString(location),
+            location,
+            ...(id === undefined ? {} : { elementIdentifier: id }),
+          }
+        : {
+            ruleId: rule.id,
+            category: meta.category,
+            severity: opts.severity ?? meta.severity,
+            kind: 'incomplete' satisfies ProblemKind,
+            path: pathToString(location),
+            location,
+            ...(id === undefined ? {} : { elementIdentifier: id }),
+            messageKey: `validation.${rule.id}.${variant}`,
+            params,
+            specRef: meta.specRef,
+            ...(opts.literalSchematron ? { literalSchematron: true as const } : {}),
+          };
       found.push({ problem, order: ctx.order(el), seq: seq++ });
     };
     rule.check(ctx, report);

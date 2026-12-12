@@ -1,8 +1,11 @@
 import { COMPLEX_TYPES, ELEMENTS } from '../../generated/schema';
 import { XINCLUDE_NAMESPACE } from '../../namespaces';
+import { findIncludes, resolveIncludes } from '../../xinclude';
 import { typeChain } from '../../schema-info';
-import type { XmlElement } from '../../xml/nodes';
+import type { XmlElement, XmlNode } from '../../xml/nodes';
+import type { Problem, ValidateOptions } from '../types';
 import { attr, isQ, kids, qDescendants, textOf } from '../context';
+import { validate } from '../engine';
 import { ALL_QTI_DOCS, CONTENT_DOCS, defineRule } from './define';
 
 // ---- EXT-01 ------------------------------------------------------------------------------------
@@ -501,6 +504,96 @@ export const INC_01 = defineRule({
         report(el, 'xpointer', { href }, { attribute: 'xpointer' });
       if (el.attributes['parse'] === 'text')
         report(el, 'parse-text', { href }, { attribute: 'parse' });
+    }
+  },
+});
+
+// ---- INC-02 -----------------------------------------------------------------------------------
+
+/** `root` with the include `target` replaced by `nodes` (copies the elements on the way down). */
+function replaceInclude(root: XmlElement, target: XmlElement, nodes: XmlNode[]): XmlElement {
+  const walk = (el: XmlElement): XmlElement => {
+    let changed = false;
+    const children: XmlNode[] = [];
+    for (const c of el.children) {
+      if (c === target) {
+        children.push(...nodes);
+        changed = true;
+      } else if (c.kind === 'element') {
+        const next = walk(c);
+        if (next !== c) changed = true;
+        children.push(next);
+      } else children.push(c);
+    }
+    return changed ? { ...el, children } : el;
+  };
+  return walk(root);
+}
+
+/** The identity of a problem, to tell what a fragment adds. */
+const problemKey = (p: Problem): string =>
+  `${p.ruleId}|${p.messageKey}|${p.elementIdentifier ?? ''}|${JSON.stringify(p.params)}`;
+
+/**
+ * INC-02 (info§2.12): 'the content of the fragment must satisfy the requirements of the
+ * specification in the context of the item in which it is being included' (ADR 0019, addition of
+ * 2026-12-05, point 6). Follows each include (`resolveIncludes`), runs the other rules on the
+ * followed document and reports what the fragment adds at the `xi:include`, with the rule id,
+ * message and severity of the original problem and the `href` as parameter `fragment`. An include
+ * that cannot be followed is left to the model and INC-01. Fragments are not checked on their own.
+ */
+export const INC_02 = defineRule({
+  id: 'INC-02',
+  scopes: ['item', 'stimulus', 'test', 'section'],
+  messages: ['fragment-problem'],
+  check(ctx, report) {
+    const documents = ctx.options.package?.documents;
+    if (!documents) return;
+    const includes = findIncludes(ctx.root);
+    if (includes.length === 0) return;
+    const fragments: Record<string, XmlElement> = {};
+    for (const [path, doc] of documents) fragments[path] = doc.root;
+    const base = ctx.options.documentPath ?? '';
+    // Every other rule runs on the followed document, whatever subset the caller asked for.
+    const rest: ValidateOptions = { ...ctx.options };
+    delete (rest as { only?: unknown }).only;
+    const options = { ...rest, except: [...(rest.except ?? []), 'INC-02'] };
+    const baseline = new Map<string, number>();
+    let seen: Set<string> | undefined;
+    for (const include of includes) {
+      const href = include.attributes['href'] ?? '';
+      seen ??= new Set<string>();
+      if (seen.has(href)) continue;
+      seen.add(href);
+      const { element } = resolveIncludes(
+        { ...ctx.root, children: [include] },
+        { fragments, base },
+      );
+      if (element.children.length === 1 && element.children[0] === include) continue;
+      if (baseline.size === 0) {
+        for (const p of validate(ctx.doc, options)) {
+          baseline.set(problemKey(p), (baseline.get(problemKey(p)) ?? 0) + 1);
+        }
+      }
+      const followed = { ...ctx.doc, root: replaceInclude(ctx.root, include, element.children) };
+      const counts = new Map(baseline);
+      for (const p of validate(followed, options)) {
+        const key = problemKey(p);
+        const left = counts.get(key) ?? 0;
+        if (left > 0) {
+          counts.set(key, left - 1);
+          continue;
+        }
+        report(
+          include,
+          'fragment-problem',
+          { fragment: href },
+          {
+            attribute: 'href',
+            forward: { ...p, params: { ...p.params, fragment: href } },
+          },
+        );
+      }
     }
   },
 });

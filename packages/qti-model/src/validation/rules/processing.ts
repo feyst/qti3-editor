@@ -1,5 +1,5 @@
 import type { XmlElement } from '../../xml/nodes';
-import { attr, isQ, kids, qDescendants, textOf } from '../context';
+import { attr, isQ, num, kids, qDescendants, textOf } from '../context';
 import {
   describeTy,
   isExpression,
@@ -617,7 +617,15 @@ export function hasRegexAnchor(pattern: string): boolean {
 export const EXPR_04 = defineRule({
   id: 'EXPR-04',
   scopes: ['item', 'test', 'other'],
-  messages: ['figures-out-of-range', 'index-out-of-range', 'repeats-out-of-range', 'regex-anchor'],
+  messages: [
+    'figures-out-of-range',
+    'index-out-of-range',
+    'repeats-out-of-range',
+    'regex-anchor',
+    'tolerance-missing',
+    'tolerance-count',
+    'tolerance-negative',
+  ],
   check(ctx, report) {
     for (const el of ctx.elements) {
       if (!isQ(el)) continue;
@@ -630,6 +638,25 @@ export const EXPR_04 = defineRule({
           (el.name === 'qti-equal-rounded' ? 'significantFigures' : undefined);
         if (n !== undefined && mode !== undefined && n < (mode === 'decimalPlaces' ? 0 : 1)) {
           report(el, 'figures-out-of-range', { figures: n, mode }, { attribute: 'figures' });
+        }
+      }
+      if (el.name === 'qti-equal') {
+        // info§5.46.2: if the tolerance mode is absolute or relative the tolerance must be specified.
+        const mode = attr(el, 'tolerance-mode');
+        if (mode === 'absolute' || mode === 'relative') {
+          const tokens = (attr(el, 'tolerance') ?? '').split(/\s+/).filter((t) => t !== '');
+          if (tokens.length === 0) {
+            report(el, 'tolerance-missing', { mode }, { attribute: 'tolerance' });
+          } else {
+            if (tokens.length > 2) {
+              report(el, 'tolerance-count', { count: tokens.length }, { attribute: 'tolerance' });
+            }
+            // A value in braces is a template reference (TPL-02).
+            const negative = tokens.find((t) => !t.includes('{') && (num(t) ?? 0) < 0);
+            if (negative !== undefined) {
+              report(el, 'tolerance-negative', { value: negative }, { attribute: 'tolerance' });
+            }
+          }
         }
       }
       if (el.name === 'qti-index') {

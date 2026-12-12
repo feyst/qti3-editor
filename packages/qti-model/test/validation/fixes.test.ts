@@ -220,3 +220,41 @@ describe('INC-01 fix: take xpointer or parse off an include', () => {
     expect(problemsOf(second.after, 'INC-01')).toEqual([]);
   });
 });
+
+describe('DETAILS-01 (info§5.42, ADR 0055): put a details that the parent does not take in a div', () => {
+  const DETAILS = '<details><summary>s</summary><p>t</p></details>';
+
+  it('[info§5.42#Data_Details] wraps a details in the item body and leaves the rest in place', () => {
+    const { offered, result, after } = fixes(
+      item(body(`<p>a</p>${DETAILS}<p>b</p>`)),
+      'DETAILS-01',
+      'wrap-in-div',
+    );
+    expect(offered).toEqual(['wrap-in-div']);
+    expect(result.error).toBeUndefined();
+    expect(after).toContain(`<p>a</p><div>${DETAILS}</div><p>b</p>`);
+    expect(problemsOf(after, 'DETAILS-01')).toHaveLength(0);
+  });
+
+  it('[info§5.42#Data_Details] in a paragraph the only fix moves it after the paragraph, in a div in the item body', () => {
+    const { offered, result, after } = fixes(
+      item(body(`<p>x${DETAILS}y</p><p>z</p>`)),
+      'DETAILS-01',
+      'move-after-block',
+    );
+    expect(offered).toEqual(['move-after-block']);
+    expect(result.error).toBeUndefined();
+    expect(after).toContain(`<p>xy</p><div>${DETAILS}</div><p>z</p>`);
+    expect(problemsOf(after, 'DETAILS-01')).toHaveLength(0);
+  });
+
+  it('[info§5.42#Data_Details] in an inline element it moves after the block; no div where the parent takes details', () => {
+    const { after } = fixes(
+      item(body(`<div><p>a<em>b${DETAILS}</em></p></div>`)),
+      'DETAILS-01',
+      'move-after-block',
+    );
+    expect(after).toContain(`<div><p>a<em>b</em></p>${DETAILS}</div>`);
+    expect(problemsOf(after, 'DETAILS-01')).toHaveLength(0);
+  });
+});

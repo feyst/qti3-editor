@@ -630,27 +630,34 @@ export const SHOW_01 = defineRule({
 
 export const SHOW_02 = defineRule({
   id: 'SHOW-02',
-  scopes: ITEM,
-  messages: ['interaction-in-feedback', 'interaction-in-template'],
+  scopes: ['item', 'test', 'section'],
+  messages: [
+    'interaction-in-feedback',
+    'interaction-in-template',
+    'interaction-in-rubric',
+    'interaction-in-modal-feedback',
+    'interaction-in-test-feedback',
+  ],
   check(ctx, report) {
     const adaptive = attr(ctx.root, 'adaptive') === 'true';
     for (const el of ctx.elements) {
-      if (
-        !isQ(
-          el,
-          'qti-feedback-block',
-          'qti-feedback-inline',
-          'qti-template-block',
-          'qti-template-inline',
-        )
-      )
-        continue;
-      const isFeedback = el.name.startsWith('qti-feedback');
-      if (isFeedback && adaptive) continue;
+      // info§5.49, §5.145 (feedback and template content), §5.120 and §2.8.6 (rubric block),
+      // §5.93 (modal feedback), §5.157 (test feedback): none may contain an interaction.
+      let variant: string;
+      if (isQ(el, 'qti-feedback-block', 'qti-feedback-inline')) {
+        if (adaptive) continue;
+        variant = 'interaction-in-feedback';
+      } else if (isQ(el, 'qti-template-block', 'qti-template-inline')) {
+        variant = 'interaction-in-template';
+      } else if (isQ(el, 'qti-rubric-block')) {
+        variant = 'interaction-in-rubric';
+      } else if (isQ(el, 'qti-modal-feedback')) {
+        variant = 'interaction-in-modal-feedback';
+      } else if (isQ(el, 'qti-test-feedback')) {
+        variant = 'interaction-in-test-feedback';
+      } else continue;
       for (const inner of qDescendants(el).filter((d) => INTERACTIONS.has(d.name))) {
-        report(inner, isFeedback ? 'interaction-in-feedback' : 'interaction-in-template', {
-          container: el.name,
-        });
+        report(inner, variant, { container: el.name });
       }
     }
   },

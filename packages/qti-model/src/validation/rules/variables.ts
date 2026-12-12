@@ -205,9 +205,19 @@ export const OUT_01 = defineRule({
 export const OUTCOME_01 = defineRule({
   id: 'OUTCOME-01',
   scopes: ['item', 'test'],
-  messages: ['below-minimum', 'above-maximum'],
+  messages: ['below-minimum', 'above-maximum', 'maximum-not-positive'],
   check(ctx, report) {
     for (const d of ctx.variables.ofKind('outcome')) {
+      // impl§3.5: normal-maximum 'must be a positive value'; the XSD still allows 0.
+      const maximum = num(attr(d.el, 'normal-maximum'));
+      if (maximum !== undefined && maximum <= 0) {
+        report(
+          d.el,
+          'maximum-not-positive',
+          { maximum },
+          { attribute: 'normal-maximum', severity: 'warning' },
+        );
+      }
       const mastery = num(attr(d.el, 'mastery-value'));
       if (mastery === undefined) continue;
       const min = num(attr(d.el, 'normal-minimum')) ?? 0;

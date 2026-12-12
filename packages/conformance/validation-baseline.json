@@ -570,6 +570,18 @@
     "note": "Rule is right, the example breaks the spec; confirmed by the spec-analist.",
     "documents": ["qti-examples/qtiv3-examples/packaging/englishHighLevelV2/Test_976288596.xml"]
   },
+  "TEST-10": {
+    "status": "example-violates-spec",
+    "note": "info§4.1.1 says the identifiers of ref and item MUST be the same; these packages give each ref its own identifier. A warning (ADR 0015 point 8); confirmed by the spec-analist.",
+    "documents": [
+      "qti-examples/qtiv3-examples/packaging/BBQsTest/assessment.xml",
+      "qti-examples/qtiv3-examples/packaging/basicFeedbackTest/assessment.xml",
+      "qti-examples/qtiv3-examples/packaging/ccPackage/testitems/testQDB_1.xml",
+      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/Test_258641331.xml",
+      "qti-examples/qtiv3-examples/packaging/feedbackTest/assessment.xml",
+      "qti-examples/qtiv3-examples/packaging/test_package_minfiles/example/rtest.xml"
+    ]
+  },
   "TPL-01": {
     "status": "example-violates-spec",
     "note": "Rule is right, the example breaks the spec; confirmed by the spec-analist.",

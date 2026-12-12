@@ -3,6 +3,7 @@ import { authoringCases } from './authoring';
 import { contentCases } from './content';
 import { interactionCases } from './interactions';
 import { markupCases } from './markup';
+import { normativeCases } from './normative';
 import { nearMissCases } from './near-misses';
 import { packageCases } from './package';
 import { processingCases } from './processing';
@@ -17,6 +18,7 @@ export const allCases: readonly RuleCase[] = [
   ...authoringCases,
   ...nearMissCases,
   ...markupCases,
+  ...normativeCases,
 ];
 
 /** Stable key of a case: rule, polarity and name. */

@@ -470,6 +470,58 @@ export const processingCases: RuleCase[] = [
     severities: ['warning'],
   },
   {
+    rule: 'EXPR-04',
+    polarity: 'positive',
+    name: 'tolerance with an absolute mode, and an exact comparison without tolerance',
+    xml: base(
+      '',
+      score(
+        `<qti-equal tolerance-mode="absolute" tolerance="0.5">${bv('float', '1')}${bv('float', '1')}</qti-equal>`,
+      ) + score(`<qti-equal>${bv('float', '1')}${bv('float', '1')}</qti-equal>`),
+    ),
+  },
+  {
+    rule: 'EXPR-04',
+    polarity: 'negative',
+    name: 'absolute or relative tolerance mode without a tolerance (info§5.46.2)',
+    xml: base(
+      '',
+      score(
+        `<qti-equal tolerance-mode="absolute">${bv('float', '1')}${bv('float', '1')}</qti-equal>`,
+      ) +
+        score(
+          `<qti-equal tolerance-mode="relative">${bv('float', '1')}${bv('float', '1')}</qti-equal>`,
+        ),
+    ),
+    expect: ['tolerance-missing', 'tolerance-missing'],
+  },
+  {
+    rule: 'EXPR-04',
+    polarity: 'negative',
+    name: 'more than two tolerance values, and a negative one; a template reference is left to TPL-02',
+    xml: base(
+      '',
+      score(
+        `<qti-equal tolerance-mode="absolute" tolerance="1 2 3">${bv('float', '1')}${bv('float', '1')}</qti-equal>`,
+      ) +
+        score(
+          `<qti-equal tolerance-mode="absolute" tolerance="-1">${bv('float', '1')}${bv('float', '1')}</qti-equal>`,
+        ) +
+        score(
+          `<qti-equal tolerance-mode="absolute" tolerance="{T}">${bv('float', '1')}${bv('float', '1')}</qti-equal>`,
+        ),
+    ),
+    expect: ['tolerance-count', 'tolerance-negative'],
+  },
+  {
+    rule: 'OUTCOME-01',
+    polarity: 'negative',
+    name: 'normal-maximum 0 is not a positive magnitude (impl§3.5), only a warning',
+    xml: item(outc('SCORE', 'float', 'single', '', 'normal-maximum="0"')),
+    expect: ['maximum-not-positive'],
+    severities: ['warning'],
+  },
+  {
     rule: 'RPT-01',
     polarity: 'positive',
     name: 'match_correct with correct response and SCORE',

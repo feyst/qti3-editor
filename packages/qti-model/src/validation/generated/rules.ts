@@ -139,6 +139,11 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     category: 'spec',
     specRef: ['info§5.106.2#DataCharacteristic_PortableCustomInteraction.Attr_module'],
   },
+  'PCI-05': {
+    severity: 'warning',
+    category: 'spec',
+    specRef: ['impl§3.7.12.4#h.kcjqymxla265', 'info§5.106#Data_PortableCustomInteraction'],
+  },
   'SCOPE-01': {
     severity: 'error',
     category: 'spec',
@@ -159,6 +164,11 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     specRef: ['info§2.12#Main2p12'],
     correction: 'opmerking',
   },
+  'INC-02': {
+    severity: 'error',
+    category: 'spec',
+    specRef: ['info§2.12#Main2p12'],
+  },
   'SHOW-01': {
     severity: 'error',
     category: 'spec',
@@ -171,7 +181,14 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
   'SHOW-02': {
     severity: 'error',
     category: 'spec',
-    specRef: ['info§5.49#Data_FeedbackBlock', 'info§5.145#Data_TemplateBlock'],
+    specRef: [
+      'info§5.49#Data_FeedbackBlock',
+      'info§5.145#Data_TemplateBlock',
+      'info§5.120#Data_RubricBlock',
+      'info§2.8.6#Main2p8p6',
+      'info§5.93#Data_ModalFeedback',
+      'info§5.157#Data_TestFeedback',
+    ],
   },
   'PV-01': {
     severity: 'error',
@@ -205,6 +222,7 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     specRef: [
       'info§4.5.9#RootCharacteristic_OutcomeDeclaration.Attr_mastery-value',
       'bind-3.0.1#SchematronRules',
+      'info§4.5.7#RootCharacteristic_OutcomeDeclaration.Attr_normal-maximum',
     ],
     correction: 'opmerking',
   },
@@ -217,6 +235,26 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     severity: 'error',
     category: 'spec',
     specRef: ['bind-3.0.1#SchematronRules'],
+    correction: 'opmerking',
+  },
+  'ARIA-03': {
+    severity: 'error',
+    category: 'spec',
+    specRef: [
+      'info§5.2.31#DataCharacteristic_ARIABase.Attr_aria-valuemax',
+      'info§5.2.32#DataCharacteristic_ARIABase.Attr_aria-valuemin',
+    ],
+  },
+  'ARIA-04': {
+    severity: 'warning',
+    category: 'spec',
+    specRef: ['info§5.2.16#DataCharacteristic_ARIABase.Attr_aria-checked'],
+    correction: 'opmerking',
+  },
+  'Q-01': {
+    severity: 'warning',
+    category: 'spec',
+    specRef: ['info§5.111#Data_Q'],
     correction: 'opmerking',
   },
   'PCI-01': {
@@ -371,6 +409,11 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     ],
     correction: 'opmerking',
   },
+  'TPL-05': {
+    severity: 'error',
+    category: 'spec',
+    specRef: ['info§7.29.2#DerivedCharacteristic_Param.Attr_value'],
+  },
   'FB-01': {
     severity: 'warning',
     category: 'spec',
@@ -439,6 +482,15 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     severity: 'error',
     category: 'spec',
     specRef: ['info§2.2.2#Variables', 'info§5.115#Data_ResponseDeclaration'],
+  },
+  'BIND-05': {
+    severity: 'warning',
+    category: 'spec',
+    specRef: [
+      'info§2.4.2.2#TextIng',
+      'info§5.48#Data_ExtendedTextInteraction',
+      'info§5.162#Data_TextEntryInteraction',
+    ],
   },
   'TIME-01': {
     severity: 'error',
@@ -533,7 +585,11 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
   'PKG-04': {
     severity: 'error',
     category: 'spec',
-    specRef: ['md§2.7#LOM', 'info§4.1.1#RootCharacteristic_AssessmentItem.Attr_identifier'],
+    specRef: [
+      'md§2.7#LOM',
+      'info§4.1.1#RootCharacteristic_AssessmentItem.Attr_identifier',
+      'info§4.4.1#RootCharacteristic_AssessmentTest.Attr_identifier',
+    ],
   },
   'PKG-05': {
     severity: 'error',
@@ -551,6 +607,11 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     category: 'spec',
     specRef: ['impl§6#h.5esb962k7g83'],
     correction: 'opmerking',
+  },
+  'PKG-08': {
+    severity: 'warning',
+    category: 'spec',
+    specRef: ['info§2.2#Main2p2', 'info§4.1.1#RootCharacteristic_AssessmentItem.Attr_identifier'],
   },
   'TEST-08': {
     severity: 'error',
@@ -572,6 +633,14 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§5.157.1#DataCharacteristic_TestFeedback.Attr_access',
       'info§5.23#Data_BranchRule',
       'info§5.86#Data_LogicSingle',
+    ],
+  },
+  'TEST-10': {
+    severity: 'warning',
+    category: 'spec',
+    specRef: [
+      'info§4.1.1#RootCharacteristic_AssessmentItem.Attr_identifier',
+      'info§5.6#Data_AssessmentItemRef',
     ],
   },
   'LANG-01': {
@@ -618,6 +687,18 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§5.135.1#DataCharacteristic_Source.Attr_src',
     ],
   },
+  'MEDIA-02': {
+    severity: 'error',
+    category: 'spec',
+    specRef: [
+      'info§5.44.1#DataAttribute_DrawingInteraction_object',
+      'info§5.128.3#DataAttribute_SelectPointInteraction_object',
+      'info§6.18.1#AbstractAttribute_GraphicAssociateInteractionSelection_object',
+      'info§6.19.1#AbstractAttribute_GraphicGapMatchInteractionSelection_object',
+      'info§6.20.1#AbstractAttribute_GraphicOrderInteractionSelection_object',
+      'info§6.22.1#AbstractAttribute_HotspotInteractionSelection_object',
+    ],
+  },
   'TRACK-01': {
     severity: 'error',
     category: 'spec',
@@ -648,6 +729,7 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§5.47.2#DataCharacteristic_EqualRounded.Attr_figures',
       'info§5.72#Data_Index',
       'info§2.11#Main2p11',
+      'info§5.46.2#DataCharacteristic_Equal.Attr_tolerance',
     ],
   },
   'INLINE-01': {
@@ -835,6 +917,17 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'vocab§1.2.11.3#data-attribute-qti-media-player-pause-duration',
       'vocab§1.2.11.4#data-attribute-qti-media-player-pause-count',
     ],
+  },
+  'DETAILS-01': {
+    severity: 'error',
+    category: 'spec',
+    specRef: [
+      'info§5.42#Data_Details',
+      'info§5.79#Data_ItemBody',
+      'info§5.137#Data_StimulusBody',
+      'info§5.50#Data_FeedbackContentBody',
+    ],
+    correction: 'opmerking',
   },
 };
 
