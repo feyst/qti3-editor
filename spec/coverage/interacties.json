@@ -32005,10 +32005,12 @@
       "default": null,
       "declaredIn": "HotTextDType",
       "specRef": "info§5.65.2#DataCharacteristic_HotText.Attr_template-identifier",
-      "uiLocation": null,
+      "uiLocation": "Properties › When is each answer shown? (template.show.condition), select words in a text; the editor names the variable SHOW_<id> and writes its rule",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/e2e/template.spec.ts::template items: shown only when on every kind of answer (ADR 0045 point 2) > select words in a text: a condition writes template-identifier on qti-hottext"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -32035,10 +32037,12 @@
       "default": "show",
       "declaredIn": "HotTextDType",
       "specRef": "info§5.65.3#DataCharacteristic_HotText.Attr_show-hide",
-      "uiLocation": null,
+      "uiLocation": "Properties › When is each answer shown? (template.show.condition), select words in a text; the editor names the variable SHOW_<id> and writes its rule; always written as \"show\" with the condition (no \"hide\" choice)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/e2e/template.spec.ts::template items: shown only when on every kind of answer (ADR 0045 point 2) > select words in a text: a condition writes template-identifier on qti-hottext"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -35727,10 +35731,12 @@
       "default": null,
       "declaredIn": "InlineChoiceDType",
       "specRef": "info§5.73.3#DataCharacteristic_InlineChoice.Attr_template-identifier",
-      "uiLocation": null,
+      "uiLocation": "Properties › When is each answer shown? (template.show.condition), dropdown in text; the editor names the variable SHOW_<id> and writes its rule",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#CHOICE_ELEMENTS; packages/editor/src/view/interactions/inlineChoice.ts#optionsOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/e2e/template.spec.ts::template items: shown only when on every kind of answer (ADR 0045 point 2) > dropdown in a text: a condition writes template-identifier on qti-inline-choice"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -35757,10 +35763,12 @@
       "default": "show",
       "declaredIn": "InlineChoiceDType",
       "specRef": "info§5.73.4#DataCharacteristic_InlineChoice.Attr_show-hide",
-      "uiLocation": null,
+      "uiLocation": "Properties › When is each answer shown? (template.show.condition), dropdown in text; the editor names the variable SHOW_<id> and writes its rule; always written as \"show\" with the condition (no \"hide\" choice)",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#CHOICE_ELEMENTS; packages/editor/src/view/interactions/inlineChoice.ts#optionsOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/e2e/template.spec.ts::template items: shown only when on every kind of answer (ADR 0045 point 2) > dropdown in a text: a condition writes template-identifier on qti-inline-choice"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -48789,10 +48797,12 @@
       "default": null,
       "declaredIn": "BaseSequenceRIdentDType",
       "specRef": "info§5.19.1#DataCharacteristic_BaseSequenceRIdent.Attr_id",
-      "uiLocation": null,
+      "uiLocation": "Properties › This object › Attributes (written to the position object, not the stage)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/graphicPosition.test.tsx::Position object Properties set the XML > Attributes: id, label and a data attribute go to the position object, not the stage"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -48819,10 +48829,12 @@
       "default": null,
       "declaredIn": "BaseSequenceRIdentDType",
       "specRef": "info§5.19.2#DataCharacteristic_BaseSequenceRIdent.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › This object › Attributes (written to the position object, not the stage)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/graphicPosition.test.tsx::Position object Properties set the XML > Attributes: id, label and a data attribute go to the position object, not the stage"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -48845,10 +48857,12 @@
       "default": null,
       "declaredIn": "BaseSequenceRIdentDType",
       "specRef": "info§5.19.3#DataCharacteristic_BaseSequenceRIdent.Attr_lang",
-      "uiLocation": null,
+      "uiLocation": "Properties › This object › Attributes (written to the position object, not the stage)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/graphicPosition.test.tsx::Position object Properties set the XML > Attributes: id, label and a data attribute go to the position object, not the stage"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -48913,10 +48927,12 @@
       "default": null,
       "declaredIn": "BaseSequenceRIdentDType",
       "specRef": "info§5.19.5#DataCharacteristic_BaseSequenceRIdent.Attr_label",
-      "uiLocation": null,
+      "uiLocation": "Properties › This object › Attributes (written to the position object, not the stage)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/graphicPosition.test.tsx::Position object Properties set the XML > Attributes: id, label and a data attribute go to the position object, not the stage"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -48973,10 +48989,12 @@
       "default": "auto",
       "declaredIn": "BaseSequenceRIdentDType",
       "specRef": "info§5.19.7#DataCharacteristic_BaseSequenceRIdent.Attr_dir",
-      "uiLocation": null,
+      "uiLocation": "Properties › This object › Attributes (written to the position object, not the stage)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/graphicPosition.test.tsx::Position object Properties set the XML > Attributes: id, label and a data attribute go to the position object, not the stage"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -48999,10 +49017,12 @@
       "default": null,
       "declaredIn": "BaseSequenceRIdentDType",
       "specRef": "info§5.19.8#DataCharacteristic_BaseSequenceRIdent.Attr_data-catalog-idref",
-      "uiLocation": null,
+      "uiLocation": "Properties › This object › Attributes (written to the position object, not the stage)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/graphicPosition.test.tsx::Position object Properties set the XML > Attributes: id, label and a data attribute go to the position object, not the stage"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -49030,10 +49050,12 @@
       "default": null,
       "declaredIn": "BaseSequenceRIdentDType",
       "specRef": "info§5.19.9#DataCharacteristic_BaseSequenceRIdent.Attr_data-qti-suppress-tts",
-      "uiLocation": null,
+      "uiLocation": "Properties › This object › Attributes (written to the position object, not the stage)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/graphicPosition.test.tsx::Position object Properties set the XML > Attributes: id, label and a data attribute go to the position object, not the stage"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -49145,10 +49167,12 @@
       "default": null,
       "declaredIn": "BaseSequenceRIdentDType",
       "specRef": "info§10.1#Extensions",
-      "uiLocation": null,
+      "uiLocation": "Properties › This object › Attributes (written to the position object, not the stage)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/graphicPosition.test.tsx::Position object Properties set the XML > Attributes: id, label and a data attribute go to the position object, not the stage"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -54618,10 +54642,12 @@
       "default": null,
       "declaredIn": "SimpleAssociableChoiceDType",
       "specRef": "info§5.131.3#DataCharacteristic_SimpleAssociableChoice.Attr_template-identifier",
-      "uiLocation": null,
+      "uiLocation": "Properties › When is each answer shown? (template.show.condition), connect pairs; the editor names the variable SHOW_<id> and writes its rule",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/qti-model/src/validation/rules/interactions.ts#CHOICE_ELEMENTS",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/e2e/template.spec.ts::template items: shown only when on every kind of answer (ADR 0045 point 2) > connect pairs: a condition writes template-identifier on qti-simple-associable-choice"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -54648,10 +54674,12 @@
       "default": null,
       "declaredIn": "SimpleAssociableChoiceDType",
       "specRef": "info§5.131.4#DataCharacteristic_SimpleAssociableChoice.Attr_show-hide",
-      "uiLocation": null,
+      "uiLocation": "Properties › When is each answer shown? (template.show.condition), connect pairs; the editor names the variable SHOW_<id> and writes its rule; always written as \"show\" with the condition (no \"hide\" choice)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/qti-model/src/validation/rules/interactions.ts#CHOICE_ELEMENTS",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/e2e/template.spec.ts::template items: shown only when on every kind of answer (ADR 0045 point 2) > connect pairs: a condition writes template-identifier on qti-simple-associable-choice"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -56695,10 +56723,12 @@
       "default": null,
       "declaredIn": "SimpleMatchSetDType",
       "specRef": "info§5.133.1#DataCharacteristic_SimpleMatchSet.Attr_id",
-      "uiLocation": null,
+      "uiLocation": "Properties › Pairs (Match) › Attributes › Applies to: Left list / Right list (page.attr.scope)",
       "modelPath": "packages/editor/src/view/interactions/grid.ts#SET",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/pairs.test.tsx::Match Properties set the XML > Attributes of the lists: id goes to the left or the right qti-simple-match-set"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -56724,10 +56754,12 @@
       "default": null,
       "declaredIn": "SimpleMatchSetDType",
       "specRef": "info§5.133.2#DataCharacteristic_SimpleMatchSet.Attr_dataExtension",
-      "uiLocation": null,
+      "uiLocation": "Properties › Pairs (Match) › Attributes › Applies to: Left list / Right list (page.attr.scope)",
       "modelPath": "packages/editor/src/view/interactions/grid.ts#SET",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/pairs.test.tsx::Match Properties set the XML > Attributes of the lists: id goes to the left or the right qti-simple-match-set"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -65273,10 +65305,12 @@
       "token": "qti-match-tabular",
       "section": "1.2.8.2 Tabular Match Interactions",
       "specRef": "vocab§1.2.8.2#tabular-match-interactions",
-      "uiLocation": null,
+      "uiLocation": "Properties › Pairs › Look › Show as a table with checkboxes (match.tabular)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/pairs.test.tsx::Match Properties set the XML > table with checkboxes (class) and the top-left text"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023",

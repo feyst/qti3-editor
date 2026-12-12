@@ -2499,10 +2499,12 @@
       "default": null,
       "declaredIn": "ValueDType",
       "specRef": "info§7.46.1#DerivedCharacteristic_Value.Attr_field-identifier",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Variables › a record variable › Fields › Field / Add field (scoringview.variable.record.name, scoringview.variable.record.add)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readValueList",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/scoring/VariablesTab.test.tsx::record fields (info§7.46.1 field-identifier, info§7.46.2 base-type) > a record starts with its fields: qti-value with field-identifier and base-type"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
@@ -2539,10 +2541,12 @@
       "default": null,
       "declaredIn": "ValueDType",
       "specRef": "info§7.46.2#DerivedCharacteristic_Value.Attr_base-type",
-      "uiLocation": null,
+      "uiLocation": "Scoring › Variables › a record variable › Fields › Type (scoringview.variable.record.type)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readValueList",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/scoring/VariablesTab.test.tsx::record fields (info§7.46.1 field-identifier, info§7.46.2 base-type) > a record starts with its fields: qti-value with field-identifier and base-type"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0034",
