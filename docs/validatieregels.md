@@ -420,7 +420,7 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Controle: `xi:include met @xpointer ⇒ error 'xpointer' (parameter: href); xi:include met @parse = 'text' ⇒ error 'parse-text' (parameter: href). @parse = 'xml' of afwezig is goed.`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§2.12#Main2p12`
+- specRef: `info§2.12#Main2p12`, `info§6.4.23#AbstractAttribute_BlockGroup_include`
 - Bron: info-model
 - **Correctie (opmerking):** XSD-geldig (XInclude.xsd: xpointer optioneel, parse xml|text); alleen de QTI-spec verbiedt het. Fix: Remove van het attribuut; bij xpointer kan de include daarna naar een ander deel wijzen, dus de auteur kiest zelf of het fragmentbestand klopt.
 
@@ -432,7 +432,7 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Controle: `Volg de includes met resolveIncludes (packages/qti-model/src/xinclude.ts) en voer de XSD-validatie en de overige catalogusregels uit op het gevolgde document. Een melding op een knoop die uit een fragment komt, wordt gemeld op het xi:include-element met de oorspronkelijke regel-id en severity, plus parameter fragment (href). Een include die niet te volgen is (onbekend bestand, kring, xpointer, parse=text) krijgt de melding van het model of INC-01, niet deze regel. Fragmenten zelf worden niet los gecontroleerd.`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§2.12#Main2p12`
+- specRef: `info§2.12#Main2p12`, `info§6.4.23#AbstractAttribute_BlockGroup_include`
 - Bron: info-model, editor (ADR 0019)
 
 ## SHOW-01
@@ -647,7 +647,7 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Controle: `outcome: identifier ∉ {SCORE, MAXSCORE}, geen @external-scored, en de identifier komt nergens in het item voor buiten de declaratie (geen qti-variable/@identifier, qti-set-outcome-value/@identifier, qti-lookup-outcome-value/@identifier, outcome-identifier, qti-printed-variable/@identifier, template-identifier, variabeleverwijzing in een attribuut of {X} in een patroon), ⇒ warning 'unused-outcome' (parameter: identifier). Verwijzen telt in de hele response processing, ook lezen (qti-variable) en niet alleen zetten. Bij qti-response-processing/@template tellen daarnaast de outcomes waarnaar het standaardtemplate verwijst als gebruikt: match_correct, map_response en map_response_point en CC2_match verwijzen naar SCORE; CC2_map_response naar SCORE, MAXSCORE en FEEDBACK; CC2_match_basic naar SCORE, MAXSCORE en FEEDBACKBASIC (spec/rptemplates). Een onbekend template (een andere URI) ⇒ geen 'unused-outcome' voor dat item, want wat het template leest is onbekend. template: identifier komt niet voor in qti-template-processing (zelfde soorten verwijzingen) ⇒ warning 'unused-template' (parameter: identifier). Ook als de variabele wel in de item body staat (template-block, template-inline, printed variable, template-identifier): info §4.1.13 eist een verwijzing in template processing, en zonder die verwijzing houdt de variabele altijd haar default. De melding zegt dat.`
 - Categorie: spec
 - Ernst: warning
-- specRef: `info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration`, `info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration`
+- specRef: `info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration`, `info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration`, `info§4.5#Root_OutcomeDeclaration`, `info§5.151#Data_TemplateDeclaration`
 - Bron: info-model
 - **Correctie (opmerking):** Fix: Remove declaration, alleen als de identifier ook niet in een toets van het pakket voorkomt (ITEM.X of test-variables); anders alleen de melding. Een toets kan een outcome van het item lezen; het item kan dat niet zien.
 
@@ -793,7 +793,7 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Controle: `voor elke qti-variable in qti-template-processing: identifier is een qti-template-declaration ⇒ goed; is een response-, outcome- of context-declaratie of ingebouwde variabele (completionStatus, numAttempts, duration, QTI_CONTEXT) ⇒ error 'not-a-template-variable' (parameters: identifier, kind = response | outcome | context | builtin); niet gedeclareerd ⇒ niets (DECL-03). qti-map-response/qti-map-response-point in qti-template-processing ⇒ error 'not-a-template-variable' met kind = response. Attribuutverwijzingen: dezelfde attributen als TPL-02 (qti-random-integer min/max/step, qti-random-float min/max, qti-any-n min/max, qti-equal-rounded/qti-round-to figures, qti-index n, qti-repeat number-repeats) en elke {X} in qti-pattern-match/@pattern, binnen qti-template-processing: waarde is geen getal en verwijst naar een response-, outcome- of context-declaratie of ingebouwde variabele ⇒ error 'not-a-template-variable' (parameters: identifier, kind) met attribute = het attribuut; niet gedeclareerd ⇒ niets (TPL-02 meldt dat).`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§6.50#Abstract_TemplateRuleGroup`, `info§9.3.3#Union_IntegerOrVariableRef`, `info§9.3.1#Union_FloatOrVariableRef`, `info§9.3.4#Union_StringOrVariableRef`
+- specRef: `info§6.50#Abstract_TemplateRuleGroup`, `info§9.3.3#Union_IntegerOrVariableRef`, `info§9.3.1#Union_FloatOrVariableRef`, `info§9.3.4#Union_StringOrVariableRef`, `info§5.156#Data_TemplateProcessing`
 - Bron: info-model
 - **Correctie (opmerking):** Nagelopen in het officiële corpus: 20 items met template processing, geen enkele verwijzing naar een niet-templatevariabele (ook niet in attributen, nagerekend 2026-12-11); error is dus niet te streng. De editor weigert zulke verwijzingen al bij het typen (templateFormulaViolations in rp/template-rules.ts, plak 2 van ADR 0045); de regel vangt binnengekomen bestanden. Die helper meldt ook qti-correct/qti-default als advies; de regel niet.
 
@@ -1229,7 +1229,7 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Controle: `not(starts-with(lower-case(@type), 'image/')) ⇒ error 'not-an-image' (parameter: type).`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§5.44.1#DataAttribute_DrawingInteraction_object`, `info§5.128.3#DataAttribute_SelectPointInteraction_object`, `info§6.18.1#AbstractAttribute_GraphicAssociateInteractionSelection_object`, `info§6.19.1#AbstractAttribute_GraphicGapMatchInteractionSelection_object`, `info§6.20.1#AbstractAttribute_GraphicOrderInteractionSelection_object`, `info§6.22.1#AbstractAttribute_HotspotInteractionSelection_object`
+- specRef: `info§5.44.1#DataAttribute_DrawingInteraction_object`, `info§5.128.3#DataAttribute_SelectPointInteraction_object`, `info§6.18.1#AbstractAttribute_GraphicAssociateInteractionSelection_object`, `info§6.19.1#AbstractAttribute_GraphicGapMatchInteractionSelection_object`, `info§6.20.1#AbstractAttribute_GraphicOrderInteractionSelection_object`, `info§6.22.1#AbstractAttribute_HotspotInteractionSelection_object`, `info§5.96#Data_Object`, `info§5.96.2#DataCharacteristic_Object.Attr_type`
 - Bron: info-model
 
 ## TRACK-01

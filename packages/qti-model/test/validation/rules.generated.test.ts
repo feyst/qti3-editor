@@ -616,30 +616,30 @@ describe('validation rules (catalog cases)', () => {
   it('[info§2.2.1#Lifecycle | info§4.1.7#RootCharacteristic_AssessmentItem.Attr_adaptive] ADAPT-01 negative: adaptive item that never completes', () => {
     runCase('ADAPT-01 negative: adaptive item that never completes');
   });
-  it('[info§6.50#Abstract_TemplateRuleGroup | info§9.3.3#Union_IntegerOrVariableRef | info§9.3.1#Union_FloatOrVariableRef | info§9.3.4#Union_StringOrVariableRef] TPL-04 positive: a template variable and constants are read', () => {
+  it('[info§6.50#Abstract_TemplateRuleGroup | info§9.3.3#Union_IntegerOrVariableRef | info§9.3.1#Union_FloatOrVariableRef | info§9.3.4#Union_StringOrVariableRef | info§5.156#Data_TemplateProcessing] TPL-04 positive: a template variable and constants are read', () => {
     runCase('TPL-04 positive: a template variable and constants are read');
   });
-  it('[info§6.50#Abstract_TemplateRuleGroup | info§9.3.3#Union_IntegerOrVariableRef | info§9.3.1#Union_FloatOrVariableRef | info§9.3.4#Union_StringOrVariableRef] TPL-04 negative: response, outcome, context and built-in variables, and a mapping, are read', () => {
+  it('[info§6.50#Abstract_TemplateRuleGroup | info§9.3.3#Union_IntegerOrVariableRef | info§9.3.1#Union_FloatOrVariableRef | info§9.3.4#Union_StringOrVariableRef | info§5.156#Data_TemplateProcessing] TPL-04 negative: response, outcome, context and built-in variables, and a mapping, are read', () => {
     runCase(
       'TPL-04 negative: response, outcome, context and built-in variables, and a mapping, are read',
     );
   });
-  it('[info§6.50#Abstract_TemplateRuleGroup | info§9.3.3#Union_IntegerOrVariableRef | info§9.3.1#Union_FloatOrVariableRef | info§9.3.4#Union_StringOrVariableRef] TPL-04 negative: an attribute reference to a response or outcome variable, and in a pattern (info§9.3.1/9.3.3/9.3.4)', () => {
+  it('[info§6.50#Abstract_TemplateRuleGroup | info§9.3.3#Union_IntegerOrVariableRef | info§9.3.1#Union_FloatOrVariableRef | info§9.3.4#Union_StringOrVariableRef | info§5.156#Data_TemplateProcessing] TPL-04 negative: an attribute reference to a response or outcome variable, and in a pattern (info§9.3.1/9.3.3/9.3.4)', () => {
     runCase(
       'TPL-04 negative: an attribute reference to a response or outcome variable, and in a pattern (info§9.3.1/9.3.3/9.3.4)',
     );
   });
-  it('[info§6.50#Abstract_TemplateRuleGroup | info§9.3.3#Union_IntegerOrVariableRef | info§9.3.1#Union_FloatOrVariableRef | info§9.3.4#Union_StringOrVariableRef] TPL-04 positive: near miss: attribute references to template variables, a number, and an undeclared name (TPL-02)', () => {
+  it('[info§6.50#Abstract_TemplateRuleGroup | info§9.3.3#Union_IntegerOrVariableRef | info§9.3.1#Union_FloatOrVariableRef | info§9.3.4#Union_StringOrVariableRef | info§5.156#Data_TemplateProcessing] TPL-04 positive: near miss: attribute references to template variables, a number, and an undeclared name (TPL-02)', () => {
     runCase(
       'TPL-04 positive: near miss: attribute references to template variables, a number, and an undeclared name (TPL-02)',
     );
   });
-  it('[info§6.50#Abstract_TemplateRuleGroup | info§9.3.3#Union_IntegerOrVariableRef | info§9.3.1#Union_FloatOrVariableRef | info§9.3.4#Union_StringOrVariableRef] TPL-04 positive: near miss: the same attribute reference to an outcome outside template processing', () => {
+  it('[info§6.50#Abstract_TemplateRuleGroup | info§9.3.3#Union_IntegerOrVariableRef | info§9.3.1#Union_FloatOrVariableRef | info§9.3.4#Union_StringOrVariableRef | info§5.156#Data_TemplateProcessing] TPL-04 positive: near miss: the same attribute reference to an outcome outside template processing', () => {
     runCase(
       'TPL-04 positive: near miss: the same attribute reference to an outcome outside template processing',
     );
   });
-  it('[info§6.50#Abstract_TemplateRuleGroup | info§9.3.3#Union_IntegerOrVariableRef | info§9.3.1#Union_FloatOrVariableRef | info§9.3.4#Union_StringOrVariableRef] TPL-04 deviation: an undeclared variable is DECL-03, and qti-correct is not reported (info§6.50 does not say)', () => {
+  it('[info§6.50#Abstract_TemplateRuleGroup | info§9.3.3#Union_IntegerOrVariableRef | info§9.3.1#Union_FloatOrVariableRef | info§9.3.4#Union_StringOrVariableRef | info§5.156#Data_TemplateProcessing] TPL-04 deviation: an undeclared variable is DECL-03, and qti-correct is not reported (info§6.50 does not say)', () => {
     runCase(
       'TPL-04 deviation: an undeclared variable is DECL-03, and qti-correct is not reported (info§6.50 does not say)',
     );
@@ -1140,13 +1140,13 @@ describe('validation rules (catalog cases)', () => {
       'AUTH-15 negative: a gap that no pair targets, by correct response or positive mapping',
     );
   });
-  it('[info§2.12#Main2p12] INC-01 positive: an include with parse="xml" or without parse', () => {
+  it('[info§2.12#Main2p12 | info§6.4.23#AbstractAttribute_BlockGroup_include] INC-01 positive: an include with parse="xml" or without parse', () => {
     runCase('INC-01 positive: an include with parse="xml" or without parse');
   });
-  it('[info§2.12#Main2p12] INC-01 negative: an include with xpointer and one with parse="text"', () => {
+  it('[info§2.12#Main2p12 | info§6.4.23#AbstractAttribute_BlockGroup_include] INC-01 negative: an include with xpointer and one with parse="text"', () => {
     runCase('INC-01 negative: an include with xpointer and one with parse="text"');
   });
-  it('[info§2.12#Main2p12] INC-01 deviation: only xpointer and parse="text" are refused (info§2.12); an include with a fallback is left alone', () => {
+  it('[info§2.12#Main2p12 | info§6.4.23#AbstractAttribute_BlockGroup_include] INC-01 deviation: only xpointer and parse="text" are refused (info§2.12); an include with a fallback is left alone', () => {
     runCase(
       'INC-01 deviation: only xpointer and parse="text" are refused (info§2.12); an include with a fallback is left alone',
     );
@@ -1440,36 +1440,36 @@ describe('validation rules (catalog cases)', () => {
   it('[info§4.4.11#RootAttribute_AssessmentTest_qti-rubric-block | info§5.159.11#DataAttribute_TestPart_qti-rubric-block | info§5.160.1#DataCharacteristic_TestRubricBlock.Attr_view | info§5.120.2#DataCharacteristic_RubricBlock.Attr_view] RUBRIC-02 positive: a rubric block with a role', () => {
     runCase('RUBRIC-02 positive: a rubric block with a role');
   });
-  it('[info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration | info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration] DECL-04 negative: an outcome and a template variable that nothing uses', () => {
+  it('[info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration | info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration | info§4.5#Root_OutcomeDeclaration | info§5.151#Data_TemplateDeclaration] DECL-04 negative: an outcome and a template variable that nothing uses', () => {
     runCase('DECL-04 negative: an outcome and a template variable that nothing uses');
   });
-  it('[info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration | info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration] DECL-04 positive: near miss: the outcome is set, the template variable is set, SCORE and MAXSCORE stay unset, external-scored, and an outcome read by feedback', () => {
+  it('[info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration | info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration | info§4.5#Root_OutcomeDeclaration | info§5.151#Data_TemplateDeclaration] DECL-04 positive: near miss: the outcome is set, the template variable is set, SCORE and MAXSCORE stay unset, external-scored, and an outcome read by feedback', () => {
     runCase(
       'DECL-04 positive: near miss: the outcome is set, the template variable is set, SCORE and MAXSCORE stay unset, external-scored, and an outcome read by feedback',
     );
   });
-  it('[info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration | info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration] DECL-04 deviation: a standard template sets the outcomes it names; others are reported; an unknown template is not judged', () => {
+  it('[info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration | info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration | info§4.5#Root_OutcomeDeclaration | info§5.151#Data_TemplateDeclaration] DECL-04 deviation: a standard template sets the outcomes it names; others are reported; an unknown template is not judged', () => {
     runCase(
       'DECL-04 deviation: a standard template sets the outcomes it names; others are reported; an unknown template is not judged',
     );
   });
-  it('[info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration | info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration] DECL-04 positive: near miss: a template we do not know is not judged', () => {
+  it('[info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration | info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration | info§4.5#Root_OutcomeDeclaration | info§5.151#Data_TemplateDeclaration] DECL-04 positive: near miss: a template we do not know is not judged', () => {
     runCase('DECL-04 positive: near miss: a template we do not know is not judged');
   });
-  it('[info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration | info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration] DECL-04 positive: an outcome that response processing only reads counts as used', () => {
+  it('[info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration | info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration | info§4.5#Root_OutcomeDeclaration | info§5.151#Data_TemplateDeclaration] DECL-04 positive: an outcome that response processing only reads counts as used', () => {
     runCase('DECL-04 positive: an outcome that response processing only reads counts as used');
   });
-  it('[info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration | info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration] DECL-04 negative: a template variable used only in the body keeps its default: reported', () => {
+  it('[info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration | info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration | info§4.5#Root_OutcomeDeclaration | info§5.151#Data_TemplateDeclaration] DECL-04 negative: a template variable used only in the body keeps its default: reported', () => {
     runCase(
       'DECL-04 negative: a template variable used only in the body keeps its default: reported',
     );
   });
-  it('[info§2.12#Main2p12] INC-02 positive: an included fragment with plain text, and an include that cannot be followed', () => {
+  it('[info§2.12#Main2p12 | info§6.4.23#AbstractAttribute_BlockGroup_include] INC-02 positive: an included fragment with plain text, and an include that cannot be followed', () => {
     runCase(
       'INC-02 positive: an included fragment with plain text, and an include that cannot be followed',
     );
   });
-  it('[info§2.12#Main2p12] INC-02 negative: an included interaction bound to a response that the item does not declare', () => {
+  it('[info§2.12#Main2p12 | info§6.4.23#AbstractAttribute_BlockGroup_include] INC-02 negative: an included interaction bound to a response that the item does not declare', () => {
     runCase(
       'INC-02 negative: an included interaction bound to a response that the item does not declare',
     );
@@ -1523,10 +1523,10 @@ describe('validation rules (catalog cases)', () => {
       'DETAILS-01 deviation: the content body of a feedback block takes details through a div',
     );
   });
-  it('[info§5.44.1#DataAttribute_DrawingInteraction_object | info§5.128.3#DataAttribute_SelectPointInteraction_object | info§6.18.1#AbstractAttribute_GraphicAssociateInteractionSelection_object | info§6.19.1#AbstractAttribute_GraphicGapMatchInteractionSelection_object | info§6.20.1#AbstractAttribute_GraphicOrderInteractionSelection_object | info§6.22.1#AbstractAttribute_HotspotInteractionSelection_object] MEDIA-02 positive: object of an image type in a select point interaction', () => {
+  it('[info§5.44.1#DataAttribute_DrawingInteraction_object | info§5.128.3#DataAttribute_SelectPointInteraction_object | info§6.18.1#AbstractAttribute_GraphicAssociateInteractionSelection_object | info§6.19.1#AbstractAttribute_GraphicGapMatchInteractionSelection_object | info§6.20.1#AbstractAttribute_GraphicOrderInteractionSelection_object | info§6.22.1#AbstractAttribute_HotspotInteractionSelection_object | info§5.96#Data_Object | info§5.96.2#DataCharacteristic_Object.Attr_type] MEDIA-02 positive: object of an image type in a select point interaction', () => {
     runCase('MEDIA-02 positive: object of an image type in a select point interaction');
   });
-  it('[info§5.44.1#DataAttribute_DrawingInteraction_object | info§5.128.3#DataAttribute_SelectPointInteraction_object | info§6.18.1#AbstractAttribute_GraphicAssociateInteractionSelection_object | info§6.19.1#AbstractAttribute_GraphicGapMatchInteractionSelection_object | info§6.20.1#AbstractAttribute_GraphicOrderInteractionSelection_object | info§6.22.1#AbstractAttribute_HotspotInteractionSelection_object] MEDIA-02 negative: object of a non-image type in a select point interaction', () => {
+  it('[info§5.44.1#DataAttribute_DrawingInteraction_object | info§5.128.3#DataAttribute_SelectPointInteraction_object | info§6.18.1#AbstractAttribute_GraphicAssociateInteractionSelection_object | info§6.19.1#AbstractAttribute_GraphicGapMatchInteractionSelection_object | info§6.20.1#AbstractAttribute_GraphicOrderInteractionSelection_object | info§6.22.1#AbstractAttribute_HotspotInteractionSelection_object | info§5.96#Data_Object | info§5.96.2#DataCharacteristic_Object.Attr_type] MEDIA-02 negative: object of a non-image type in a select point interaction', () => {
     runCase('MEDIA-02 negative: object of a non-image type in a select point interaction');
   });
   it('[info§4.1.1#RootCharacteristic_AssessmentItem.Attr_identifier | info§5.6#Data_AssessmentItemRef] TEST-10 positive: ref identifier equals the item identifier; a second ref of the same item may differ', () => {
@@ -1641,10 +1641,10 @@ describe('rule catalog (ADR 0007): cases per rule', () => {
   it('[info§5.132.1#DataCharacteristic_SimpleChoice.Attr_identifier] ID-01 has a positive and a negative test', () => {
     checkRuleCoverage('ID-01', false);
   });
-  it('[info§2.12#Main2p12] INC-01 has a positive and a negative test and a deviation test', () => {
+  it('[info§2.12#Main2p12 | info§6.4.23#AbstractAttribute_BlockGroup_include] INC-01 has a positive and a negative test and a deviation test', () => {
     checkRuleCoverage('INC-01', true);
   });
-  it('[info§2.12#Main2p12] INC-02 has a positive and a negative test', () => {
+  it('[info§2.12#Main2p12 | info§6.4.23#AbstractAttribute_BlockGroup_include] INC-02 has a positive and a negative test', () => {
     checkRuleCoverage('INC-02', false);
   });
   it('[info§5.49.1#DataCharacteristic_FeedbackBlock.Attr_outcome-identifier | info§5.145.1#DataCharacteristic_TemplateBlock.Attr_template-identifier | info§5.132.3#DataCharacteristic_SimpleChoice.Attr_template-identifier] SHOW-01 has a positive and a negative test', () => {
@@ -1701,7 +1701,7 @@ describe('rule catalog (ADR 0007): cases per rule', () => {
   it('[info§2.2.2#Variables | info§7.47.1#DerivedCharacteristic_Variable.Attr_identifier | info§7.12.1#DerivedCharacteristic_Default.Attr_identifier | info§7.10.1#DerivedCharacteristic_Correct.Attr_identifier | info§7.22.1#DerivedCharacteristic_MapResponse.Attr_identifier | info§2.11.1.6#ExpMapResponsePoint] DECL-03 has a positive and a negative test', () => {
     checkRuleCoverage('DECL-03', false);
   });
-  it('[info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration | info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration] DECL-04 has a positive and a negative test and a deviation test', () => {
+  it('[info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration | info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration | info§4.5#Root_OutcomeDeclaration | info§5.151#Data_TemplateDeclaration] DECL-04 has a positive and a negative test and a deviation test', () => {
     checkRuleCoverage('DECL-04', true);
   });
   it('[info§7.46#Derived_Value | info§5.35#Data_CorrectResponse | info§8.13#Enumerated_BaseTypeEnum | info§5.115.3#DataCharacteristic_ResponseDeclaration.Attr_base-type | info§7.46.2#DerivedCharacteristic_Value.Attr_base-type] VAL-01 has a positive and a negative test', () => {
@@ -1740,7 +1740,7 @@ describe('rule catalog (ADR 0007): cases per rule', () => {
   it('[info§5.150#Data_TemplateConstraint] TPL-03 has a positive and a negative test and a deviation test', () => {
     checkRuleCoverage('TPL-03', true);
   });
-  it('[info§6.50#Abstract_TemplateRuleGroup | info§9.3.3#Union_IntegerOrVariableRef | info§9.3.1#Union_FloatOrVariableRef | info§9.3.4#Union_StringOrVariableRef] TPL-04 has a positive and a negative test and a deviation test', () => {
+  it('[info§6.50#Abstract_TemplateRuleGroup | info§9.3.3#Union_IntegerOrVariableRef | info§9.3.1#Union_FloatOrVariableRef | info§9.3.4#Union_StringOrVariableRef | info§5.156#Data_TemplateProcessing] TPL-04 has a positive and a negative test and a deviation test', () => {
     checkRuleCoverage('TPL-04', true);
   });
   it('[info§7.29.2#DerivedCharacteristic_Param.Attr_value] TPL-05 has a positive and a negative test', () => {
@@ -1857,7 +1857,7 @@ describe('rule catalog (ADR 0007): cases per rule', () => {
   it('[info§5.9.1#DataCharacteristic_Audio.Attr_src | info§5.166.1#DataCharacteristic_Video.Attr_src | info§5.166.9#DataCharacteristic_Video.Attr_poster | info§5.163.2#DataCharacteristic_Track.Attr_src | info§5.135.1#DataCharacteristic_Source.Attr_src] MEDIA-01 has a positive and a negative test', () => {
     checkRuleCoverage('MEDIA-01', false);
   });
-  it('[info§5.44.1#DataAttribute_DrawingInteraction_object | info§5.128.3#DataAttribute_SelectPointInteraction_object | info§6.18.1#AbstractAttribute_GraphicAssociateInteractionSelection_object | info§6.19.1#AbstractAttribute_GraphicGapMatchInteractionSelection_object | info§6.20.1#AbstractAttribute_GraphicOrderInteractionSelection_object | info§6.22.1#AbstractAttribute_HotspotInteractionSelection_object] MEDIA-02 has a positive and a negative test', () => {
+  it('[info§5.44.1#DataAttribute_DrawingInteraction_object | info§5.128.3#DataAttribute_SelectPointInteraction_object | info§6.18.1#AbstractAttribute_GraphicAssociateInteractionSelection_object | info§6.19.1#AbstractAttribute_GraphicGapMatchInteractionSelection_object | info§6.20.1#AbstractAttribute_GraphicOrderInteractionSelection_object | info§6.22.1#AbstractAttribute_HotspotInteractionSelection_object | info§5.96#Data_Object | info§5.96.2#DataCharacteristic_Object.Attr_type] MEDIA-02 has a positive and a negative test', () => {
     checkRuleCoverage('MEDIA-02', false);
   });
   it('[info§5.163.3#DataCharacteristic_Track.Attr_srclang | info§5.163.1#DataCharacteristic_Track.Attr_kind] TRACK-01 has a positive and a negative test', () => {

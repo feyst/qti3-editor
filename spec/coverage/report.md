@@ -31,13 +31,13 @@ Elements and attributes together: **UI 97.6% (7286/7465)**, **tests 100.0% (7705
 | Category | UI | Tests |
 |---|---:|---:|
 | Item (declaraties, item body, stylesheets) | 83.9% (47/56) | 100.0% (59/59) |
-| Interacties en hun kind-elementen | 6.9% (139/2012) | 13.6% (279/2050) |
+| Interacties en hun kind-elementen | 6.9% (139/2012) | 17.7% (363/2050) |
 | Response processing en expressietaal | 97.2% (70/72) | 100.0% (72/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.9% (40/4282) | 10.2% (446/4363) |
-| Feedback (modal, block, inline, test) | 7.9% (15/191) | 21.1% (41/194) |
-| Templates (declaraties, processing, template-content) | 6.0% (15/249) | 19.4% (49/253) |
-| Toets (test, test part, sections, outcome processing) | 42.2% (49/116) | 57.1% (68/119) |
-| Stimulus | 4.5% (3/67) | 19.4% (13/67) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 0.9% (40/4282) | 15.0% (653/4363) |
+| Feedback (modal, block, inline, test) | 7.9% (15/191) | 25.8% (50/194) |
+| Templates (declaraties, processing, template-content) | 6.0% (15/249) | 24.1% (61/253) |
+| Toets (test, test part, sections, outcome processing) | 42.2% (49/116) | 59.7% (71/119) |
+| Stimulus | 4.5% (3/67) | 23.9% (16/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 95.2% (20/21) | 100.0% (21/21) |
 | Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 100.0% (12/12) | 100.0% (81/81) |
 
@@ -58,22 +58,16 @@ Elements and attributes together: **UI 97.6% (7286/7465)**, **tests 100.0% (7705
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2355; linked to at least one matrix row: 2065.
+- Tests that name a spec reference: 2523; linked to at least one matrix row: 2245.
 - References to a section without a matrix row, in tests that link to no row at all: 97.
-- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 43.
+- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 41.
 - References that match no matrix row (typo or stale anchor): 0.
-- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 46 test refs, 11 distinct anchors.
-  - `impl§6.7#h.nc0z5afcuh5p` (3 tests)
+- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 8 test refs, 5 distinct anchors.
+  - `impl§6.7#h.nc0z5afcuh5p` (4 tests)
   - `info§2.11.1.2#Derived_Variable` (1 tests)
-  - `info§2.12#Main2p12` (4 tests)
-  - `info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration` (6 tests)
-  - `info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration` (6 tests)
+  - `info§2.12#Main2p12` (1 tests)
   - `info§5.88#Data_Img` (1 tests)
   - `info§6.50.5#AbstractAttribute_TemplateRuleGroup_qti-set-correct-response` (1 tests)
-  - `info§6.50#Abstract_TemplateRuleGroup` (6 tests)
-  - `info§9.3.1#Union_FloatOrVariableRef` (6 tests)
-  - `info§9.3.3#Union_IntegerOrVariableRef` (6 tests)
-  - `info§9.3.4#Union_StringOrVariableRef` (6 tests)
 
 ## Exceptions
 

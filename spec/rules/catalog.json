@@ -638,7 +638,8 @@
       "check": "xi:include met @xpointer ⇒ error 'xpointer' (parameter: href); xi:include met @parse = 'text' ⇒ error 'parse-text' (parameter: href). @parse = 'xml' of afwezig is goed.",
       "severity": "error",
       "specRef": [
-        "info§2.12#Main2p12"
+        "info§2.12#Main2p12",
+        "info§6.4.23#AbstractAttribute_BlockGroup_include"
       ],
       "source": [
         "info-model"
@@ -657,7 +658,8 @@
       "check": "Volg de includes met resolveIncludes (packages/qti-model/src/xinclude.ts) en voer de XSD-validatie en de overige catalogusregels uit op het gevolgde document. Een melding op een knoop die uit een fragment komt, wordt gemeld op het xi:include-element met de oorspronkelijke regel-id en severity, plus parameter fragment (href). Een include die niet te volgen is (onbekend bestand, kring, xpointer, parse=text) krijgt de melding van het model of INC-01, niet deze regel. Fragmenten zelf worden niet los gecontroleerd.",
       "severity": "error",
       "specRef": [
-        "info§2.12#Main2p12"
+        "info§2.12#Main2p12",
+        "info§6.4.23#AbstractAttribute_BlockGroup_include"
       ],
       "source": [
         "info-model",
@@ -1008,7 +1010,9 @@
       "severity": "warning",
       "specRef": [
         "info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration",
-        "info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration"
+        "info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration",
+        "info§4.5#Root_OutcomeDeclaration",
+        "info§5.151#Data_TemplateDeclaration"
       ],
       "source": [
         "info-model"
@@ -1247,7 +1251,8 @@
         "info§6.50#Abstract_TemplateRuleGroup",
         "info§9.3.3#Union_IntegerOrVariableRef",
         "info§9.3.1#Union_FloatOrVariableRef",
-        "info§9.3.4#Union_StringOrVariableRef"
+        "info§9.3.4#Union_StringOrVariableRef",
+        "info§5.156#Data_TemplateProcessing"
       ],
       "source": [
         "info-model"
@@ -1958,7 +1963,9 @@
         "info§6.18.1#AbstractAttribute_GraphicAssociateInteractionSelection_object",
         "info§6.19.1#AbstractAttribute_GraphicGapMatchInteractionSelection_object",
         "info§6.20.1#AbstractAttribute_GraphicOrderInteractionSelection_object",
-        "info§6.22.1#AbstractAttribute_HotspotInteractionSelection_object"
+        "info§6.22.1#AbstractAttribute_HotspotInteractionSelection_object",
+        "info§5.96#Data_Object",
+        "info§5.96.2#DataCharacteristic_Object.Attr_type"
       ],
       "source": [
         "info-model"

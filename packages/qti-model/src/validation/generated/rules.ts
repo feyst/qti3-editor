@@ -161,13 +161,13 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
   'INC-01': {
     severity: 'error',
     category: 'spec',
-    specRef: ['info§2.12#Main2p12'],
+    specRef: ['info§2.12#Main2p12', 'info§6.4.23#AbstractAttribute_BlockGroup_include'],
     correction: 'opmerking',
   },
   'INC-02': {
     severity: 'error',
     category: 'spec',
-    specRef: ['info§2.12#Main2p12'],
+    specRef: ['info§2.12#Main2p12', 'info§6.4.23#AbstractAttribute_BlockGroup_include'],
   },
   'SHOW-01': {
     severity: 'error',
@@ -312,6 +312,8 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     specRef: [
       'info§4.1.12#RootAttribute_AssessmentItem_qti-outcome-declaration',
       'info§4.1.13#RootAttribute_AssessmentItem_qti-template-declaration',
+      'info§4.5#Root_OutcomeDeclaration',
+      'info§5.151#Data_TemplateDeclaration',
     ],
     correction: 'opmerking',
   },
@@ -406,6 +408,7 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§9.3.3#Union_IntegerOrVariableRef',
       'info§9.3.1#Union_FloatOrVariableRef',
       'info§9.3.4#Union_StringOrVariableRef',
+      'info§5.156#Data_TemplateProcessing',
     ],
     correction: 'opmerking',
   },
@@ -697,6 +700,8 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§6.19.1#AbstractAttribute_GraphicGapMatchInteractionSelection_object',
       'info§6.20.1#AbstractAttribute_GraphicOrderInteractionSelection_object',
       'info§6.22.1#AbstractAttribute_HotspotInteractionSelection_object',
+      'info§5.96#Data_Object',
+      'info§5.96.2#DataCharacteristic_Object.Attr_type',
     ],
   },
   'TRACK-01': {
