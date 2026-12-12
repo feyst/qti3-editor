@@ -4,7 +4,13 @@ import {
   type PageEditor,
   type PageEditorCallbacks,
 } from '@qti3-editor/editor';
-import { createItem, parseItem, serializeItem, type ItemDocument } from '@qti3-editor/qti-model';
+import {
+  createItem,
+  parseItem,
+  serializeItem,
+  validate,
+  type ItemDocument,
+} from '@qti3-editor/qti-model';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NodeSelection } from '@tiptap/pm/state';
 import type { ReactNode } from 'react';
@@ -24,6 +30,8 @@ const PCI_BODY = `<qti-portable-custom-interaction response-identifier="RESPONSE
 </qti-interaction-modules>
 <qti-interaction-markup><div>Start</div></qti-interaction-markup>
 </qti-portable-custom-interaction>`;
+// The PCI without the legacy fallback-configuration, which the XSD does not know (ADR 0010).
+const CLEAN_BODY = PCI_BODY.replace(' fallback-configuration="fb.js"', '');
 const item = (body: string) => `<?xml version="1.0" encoding="UTF-8"?>
 <qti-assessment-item xmlns="${NS}" identifier="i1" title="T" time-dependent="false" xml:lang="en">
 <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="string"/>
@@ -104,6 +112,17 @@ function setup(source: ItemDocument, prepare?: (editor: PageEditor) => void) {
   };
 }
 
+async function xsdErrors(source: string): Promise<string[]> {
+  const path = new URL('../../../../../packages/editor/test/helpers.ts', import.meta.url).pathname;
+  const mod = (await import(/* @vite-ignore */ path)) as {
+    validateXsd: (
+      x: Record<string, string>,
+    ) => Promise<Record<string, { valid: boolean; errors: string[] }>>;
+  };
+  const r = (await mod.validateXsd({ x: source }))['x'];
+  return r?.valid === true ? [] : (r?.errors ?? ['no result']);
+}
+
 const control = (id: string, nth = 0) =>
   document.querySelectorAll<HTMLElement>(`[data-control-id="${id}"]`)[nth] as HTMLInputElement;
 
@@ -161,6 +180,41 @@ describe('PCI Properties: UI to XML', () => {
     expect(s.xml()).toContain('<div>Start</div>');
     expect(document.body.textContent).toContain('not well-formed');
   });
+
+  it('[asi-3.0.1:template] info§5.150 (TemplateDType, HTML template): typed into pci.markup after a div it is written inside qti-interaction-markup and the item is XSD-valid', async () => {
+    const s = setup(parseItem(item(CLEAN_BODY)));
+    fireEvent.change(control('pci.markup'), {
+      target: { value: '<div>a</div><template><b>x</b></template>' },
+    });
+    s.again();
+    expect(s.xml()).toMatch(
+      /<qti-interaction-markup[^>]*><div>a<\/div><template><b>x<\/b><\/template><\/qti-interaction-markup>/,
+    );
+    expect(await xsdErrors(s.xml())).toEqual([]);
+  }, 120_000);
+
+  // FOUND: the ASI schema allows a `template` in qti-interaction-markup only after the other content
+  // (the XSD says: after a template only `template` is expected). The editor writes `<template>` before a
+  // `<div>` as typed, the item is XSD-invalid and neither the field nor the validation layer says so.
+  // Remove `.fails` once the editor refuses it with a reason or reports it.
+  it.fails(
+    '[asi-3.0.1:template] a template before the div is refused with a reason, or reported by validation, or the item stays XSD-valid',
+    async () => {
+      const s = setup(parseItem(item(CLEAN_BODY)));
+      const known = validate(s.editor.currentItem()).length;
+      fireEvent.change(control('pci.markup'), {
+        target: { value: '<template><b>x</b></template><div>a</div>' },
+      });
+      s.again();
+      const refused =
+        s.xml().includes('<div>Start</div>') &&
+        /not well-formed|not allowed/i.test(document.body.textContent);
+      const reported = validate(s.editor.currentItem()).length > known;
+      const valid = (await xsdErrors(s.xml())).length === 0;
+      expect(refused || reported || valid).toBe(true);
+    },
+    120_000,
+  );
 
   it('fallback-configuration stays until the author confirms, then becomes secondary-configuration', async () => {
     const s = setup(parseItem(item(PCI_BODY)));
