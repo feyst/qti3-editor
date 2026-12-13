@@ -66,6 +66,13 @@ function literals(): { file: string; key: string; text: string }[] {
   return out;
 }
 
+/** A text a person reads: not an i18n key, a QTI name or a type name that happens to sit in a pair. */
+function isUiText(text: string, keyed: boolean): boolean {
+  if (/^[a-z][\w-]*(\.[\w-]+)+$/.test(text)) return false; // another key
+  if (/DType$/.test(text)) return false;
+  return keyed || /\s/.test(text) || /^[A-Z]/.test(text);
+}
+
 const TEXTS = collect();
 
 describe('word list (docs/specs/woordenlijst.md)', () => {
@@ -83,7 +90,8 @@ describe('word list (docs/specs/woordenlijst.md)', () => {
       const found = TEXTS.filter((t) =>
         rule.keys ? rule.keys.includes(t.key) : !(rule.allow ?? []).includes(t.key),
       )
-        .filter((t) => rule.reject.test(t.text))
+        .filter((t) => isUiText(t.text, rule.keys !== undefined))
+        .filter((t) => rule.reject.test(t.text.replace(/\{\{?[^}]*\}\}?/g, '')))
         .map((t) => `${t.file} ${t.key}: ${t.text}`);
       expect(found).toEqual([]);
     });

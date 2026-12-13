@@ -208,9 +208,9 @@ test.describe('Fill in the value (ADR 0054 section 1; info§5.151.4-5)', () => {
       .click();
     await page.locator('[data-scoring-fill] summary').click();
     await expect(page.locator('[data-scoring-uses="mathVariable"]')).toHaveText(
-      'No formula on the page has n.',
+      'No equation on the page has n.',
     );
-    await page.getByRole('checkbox', { name: 'In formulas' }).check();
+    await page.getByRole('checkbox', { name: 'In equations' }).check();
     await expectNoAxeViolations(page, 'Variables, Fill in the value');
     const written = await xml(page);
     expect(written).toMatch(/<qti-template-declaration [^>]*math-variable="true"/);

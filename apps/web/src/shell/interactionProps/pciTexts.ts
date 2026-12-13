@@ -57,8 +57,8 @@ export const PCI_PROPS_TEXTS = {
     'XML the module starts from. The page shows it as a picture; nothing in it is run.',
   'page.props.pci.markupBad':
     'This is not well-formed XML yet: every tag needs its closing tag. The last valid version is kept.',
-  'page.props.pci.templateVariables': 'Template variables',
-  'page.props.pci.templateVariable': 'Pass template variable {{name}}',
+  'page.props.pci.templateVariables': 'Drawn variables',
+  'page.props.pci.templateVariable': 'Pass drawn variable {{name}}',
   'page.props.pci.templateNone': 'This item has none.',
   'page.props.pci.contextVariables': 'Context variables',
   'page.props.pci.contextVariable': 'Pass context variable {{name}}',

@@ -58,7 +58,7 @@ Elements and attributes together: **UI 99.7% (7325/7350)**, **tests 100.0% (7705
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2633; linked to at least one matrix row: 2340.
+- Tests that name a spec reference: 2635; linked to at least one matrix row: 2342.
 - References to a section without a matrix row, in tests that link to no row at all: 99.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 58.
 - References that match no matrix row (typo or stale anchor): 5.
@@ -85,7 +85,7 @@ exception covers, and listed here. Tests stay required unless the scope says oth
 - ADR 0016, scope ui: 117 row(s). xml:lang op een element dat ook lang heeft. De editor schrijft alleen lang (info§5.20.3: lang is 'the preferred approach'; xml:lang is 'deprecated', info§5.20.4). Een gelezen xml:lang wordt verliesvrij bewaard en in Properties › Attributes alleen-lezen getoond; verschilt het van lang, dan waarschuwt LANG-01. Wijzigt de auteur de taal, dan vervalt xml:lang (ADR 0016 §1).
 - ADR 0043, scope ui: 7 row(s). Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12).
 - ADR 0051, scope ui: 77 row(s). Gelezen en verliesvrij bewaard, en gebruikt voor het oplossen van bestandspaden. Er is geen bedienelement en de editor schrijft het zelf niet (CP 3.0.1-XSD; ADR 0051 aanvulling 2026-12-11).
-- ADR 0055, scope ui: 114 row(s). col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12).
+- ADR 0055, scope ui: 114 row(s). col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12).
 
 ## Status (all rows)
 

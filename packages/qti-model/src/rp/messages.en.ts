@@ -16,13 +16,13 @@ export const testSessionMessagesEn: Readonly<Record<string, string>> = {
     '"{identifier}" is not a single string response and does not receive the text.',
   'rp.entered-text-undeclared': 'The response "{identifier}" is not declared.',
   'rp.template-math-not-single':
-    'The template variable "{identifier}" has more than one value and is left as a letter in the formula.',
+    'The drawn variable "{identifier}" has more than one value and is left as a letter in the equation.',
   'rp.template-param-file':
-    'The template variable "{identifier}" is a file and cannot be used as an object parameter.',
+    'The drawn variable "{identifier}" is a file and cannot be used as an object parameter.',
   'rp.template-value-null':
-    'The template variable "{identifier}" has no value and is left as written.',
+    'The drawn variable "{identifier}" has no value and is left as written.',
   'rp.template-value-unusable':
-    'The value of the template variable "{identifier}" cannot be written as text and is left as written.',
+    'The value of the drawn variable "{identifier}" cannot be written as text and is left as written.',
   'rp.item-missing': 'The item "{href}" was not supplied and is left out of the test.',
   'rp.section-ref-unresolved': 'The section reference "{href}" could not be resolved.',
   'rp.adaptive-selection-unsupported':
@@ -72,7 +72,7 @@ export const processingMessagesEn: Readonly<Record<string, string>> = {
   'rp.printed-variable-index-range': 'The index {index} is outside the container of {size} values.',
   'rp.printed-variable-size-limit': 'The number is longer than {limit} characters.',
   'rp.printed-variable-unresolved': 'The variable "{value}" in {attribute} could not be resolved.',
-  'rp.locked-value-unknown': '"{identifier}" is not a template variable; it cannot be locked.',
+  'rp.locked-value-unknown': '"{identifier}" is not a drawn variable; it cannot be locked.',
   'rp.session-closed': 'The item session has ended.',
   'rp.template-constraint-exhausted':
     'The template constraint was not met after {attempts} attempts. The declared defaults are used and the rules after the constraint still run.',

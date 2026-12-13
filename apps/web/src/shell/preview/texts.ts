@@ -60,7 +60,7 @@ export const TRY_VIEW_TEXTS = {
   'tryView.props.showSolution': 'The student may see the solution',
   'tryView.props.validate': 'Refuse an answer that is not valid',
   'tryView.props.outside': 'Values from outside',
-  'tryView.props.supports': 'Supports the student asks for',
+  'tryView.props.supports': 'Student needs',
   'tryView.props.supportsHint':
     'What the question offers for these supports stands below the question. The score does not change.',
   'tryView.sentence.supports': 'The student asks for: {{list}}.',

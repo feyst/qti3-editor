@@ -1,7 +1,7 @@
 /** UI texts of "Simulate PNP" in the status bar (ADR 0043, keys `a11y.simulate.*`). */
 export const SIMULATE_TEXTS = {
-  'a11y.simulate.open': 'Simulate PNP',
-  'a11y.simulate.title': 'Simulate PNP',
+  'a11y.simulate.open': 'Preview with student needs…',
+  'a11y.simulate.title': 'Preview with student needs',
   'a11y.simulate.close': 'Close',
   'a11y.simulate.intro':
     'Choose what a student needs and see what changes in this item. Nothing is saved.',

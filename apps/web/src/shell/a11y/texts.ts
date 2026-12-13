@@ -17,11 +17,11 @@ export const CHECK_APP_TEXTS = {
   'page.a11y.check.fixes': 'Fixes for: {{message}}',
   'page.a11y.check.blocksExport': 'Blocks export',
   'page.a11y.check.formulaNoVoice':
-    'The formula is read the way the player reads MathML. Say how it should sound, or let it be skipped.',
+    'The equation is read the way the player reads MathML. Say how it should sound, or let it be skipped.',
   // object names
   'page.a11y.object.picture': 'picture {{name}}',
   'page.a11y.object.pictureUnnamed': 'picture',
-  'page.a11y.object.formula': 'formula',
+  'page.a11y.object.formula': 'equation',
   'page.a11y.object.item': 'the question',
   'page.a11y.object.alternative': 'alternative {{support}}',
   // fixes: the visible label, then the accessible name with the object in it
@@ -44,7 +44,7 @@ export const CHECK_APP_TEXTS = {
   'page.a11y.announce.linkRemoved': 'The link to alternatives is removed.',
   'page.a11y.announce.languageSet': 'The language of the question is now {{language}}.',
   'page.a11y.announce.formulaSkipped':
-    'Read-aloud tools skip the formula. Screen readers still read it.',
+    'Read-aloud tools skip the equation. Screen readers still read it.',
   'page.a11y.announce.fixedLast': 'Fixed. Nothing else found.',
   // ---- export blocked ----
   'page.a11y.export.title': 'Fix these before exporting',

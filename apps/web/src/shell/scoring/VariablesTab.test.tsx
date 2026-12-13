@@ -387,7 +387,7 @@ describe('Fill in the value (ADR 0054 section 1; infoÂ§5.151.4 param-variable, Â
     const block = document.querySelector<HTMLDetailsElement>('[data-scoring-fill]');
     expect(block?.open).toBe(false);
     expect(document.querySelector('[data-scoring-uses="mathVariable"]')?.textContent).toBe(
-      'In 1 formula on the page.',
+      'In 1 equation on the page.',
     );
     expect(document.querySelector('[data-scoring-uses="paramVariable"]')?.textContent).toBe(
       'In 1 object setting on the page.',
@@ -412,7 +412,7 @@ describe('Fill in the value (ADR 0054 section 1; infoÂ§5.151.4 param-variable, Â
     const t = setup(TEMPLATE_ITEM.replace('<mi>A</mi>', '<mi>x</mi>'));
     t.select('A');
     expect(document.querySelector('[data-scoring-uses="mathVariable"]')?.textContent).toBe(
-      'No formula on the page has A.',
+      'No equation on the page has A.',
     );
   });
 });

@@ -26,7 +26,7 @@ export const INLINE_TEXTS = {
   'editor.interaction.inline-choice.optionName': 'Option {{n}}',
   'editor.interaction.inline-choice.optionCorrect': 'Option {{n}} is correct',
   'editor.interaction.inline-choice.optionPlaceholder': 'Option',
-  'editor.interaction.inline-choice.add': 'Add option',
+  'editor.interaction.inline-choice.add': 'Add answer',
   'editor.interaction.inline-choice.summary':
     'Dropdown, {{count}} options · the correct one is “{{name}}”',
   'editor.interaction.inline-choice.summaryNone': 'Dropdown, {{count}} options · no correct answer',

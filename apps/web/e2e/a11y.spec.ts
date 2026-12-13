@@ -41,7 +41,7 @@ test.describe('accessibility requirements of schil.md', () => {
     await press(page, 'F8');
     await expect(page.locator('[data-announcer]')).toContainText(/of 4: /);
     // The note in the margin has the focus and says the problem itself (ADR 0052).
-    await expect(page.locator(':focus')).toHaveAttribute('aria-label', /^Warning: This choice/);
+    await expect(page.locator(':focus')).toHaveAttribute('aria-label', /^Warning: This answer/);
   });
 
   test('B4: the question object has a constant name and role, the selection is a state', async ({

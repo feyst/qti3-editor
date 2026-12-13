@@ -28,9 +28,9 @@ export const INSERT_REASONS = {
   'editor.page.insert.reason.inQuote':
     'Questions and feedback cannot go inside a quote, figure or details block.',
   'editor.page.insert.reason.inQuestionPart':
-    'Nothing can be inserted inside the text of a question or an answer except text, formulas and pictures.',
+    'Nothing can be inserted inside the text of a question or an answer except text, equations and pictures.',
   'editor.page.insert.reason.inFeedback':
-    'Questions cannot go inside feedback or template content.',
+    'Questions cannot go inside feedback or text that varies per student.',
   'editor.page.insert.reason.inRubric':
     'Instructions for a role can only hold text, not questions or feedback.',
   'editor.page.insert.reason.rubricNested':
@@ -43,13 +43,13 @@ export const INSERT_REASONS = {
     'An included file cannot go here: the standard does not allow it inside a summary, inside text with a direction or inside ruby text.',
   'editor.page.insert.reason.inCaption': 'A caption or summary can only hold text.',
   'editor.page.insert.reason.formulaNotHere':
-    'A formula cannot go inside a summary or inside text with a direction.',
+    'An equation cannot go inside a summary or inside text with a direction.',
   'editor.page.insert.reason.flowTestRubric':
-    'Instructions for a role hold only text, pictures, formulas and media, not questions, feedback or other instructions.',
+    'Instructions for a role hold only text, pictures, equations and media, not questions, feedback or other instructions.',
   'editor.page.insert.reason.flowTestFeedback':
-    'Test feedback holds only text, pictures, formulas and media, not questions, feedback or instructions.',
+    'Test feedback holds only text, pictures, equations and media, not questions, feedback or instructions.',
   'editor.page.insert.reason.flowStimulus':
-    'A shared text holds only text, pictures, formulas, audio and video, not questions, feedback or instructions.',
+    'A shared text holds only text, pictures, equations, audio and video, not questions, feedback or instructions.',
   'editor.page.insert.reason.printedNotHere':
     'A printed variable shows an outcome of the test, so it goes in the text of instructions or test feedback, inside a paragraph.',
   'editor.page.insert.reason.printedNoOutcome': 'This test has no outcome of that name.',

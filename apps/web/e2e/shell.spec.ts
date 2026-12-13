@@ -149,7 +149,7 @@ test.describe('shell, keyboard only', () => {
     await expect.poll(async () => (await active(page)).controlId).toBe('item.title');
 
     await press(page, 'Alt+q');
-    await page.keyboard.type('template processing');
+    await page.keyboard.type('rules before the question');
     await press(page, 'Enter');
     await expect(page.getByRole('tree', { name: 'Item structure' })).toBeVisible();
     await expect.poll(async () => (await active(page)).role).toBe('treeitem');

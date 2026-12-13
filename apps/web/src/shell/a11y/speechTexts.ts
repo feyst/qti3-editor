@@ -24,7 +24,7 @@ export const SPEECH_APP_TEXTS = {
   'a11y.speech.langSet': 'Language: {{language}}',
   'a11y.speech.keyword': 'Emphasise for key-word emphasis',
   'a11y.speech.formulaNote':
-    'The spoken text of a formula is an alternative of the kind “spoken” (Alternatives), not a pronunciation.',
+    'The spoken text of an equation is an alternative of the kind “spoken” (Alternatives), not a pronunciation.',
   // Dialog: how it sounds
   'a11y.speech.dialog.title': 'How “{{text}}” sounds',
   'a11y.speech.dialog.say': 'Say it',
@@ -107,7 +107,7 @@ export const SPEECH_APP_TEXTS = {
   'a11y.read.skippedWhy.tool': 'read-aloud tools skip it',
   'a11y.read.skippedWhy.reader': 'screen readers skip it',
   'a11y.read.skippedPiece': 'Skipped: “{{text}}”',
-  'a11y.read.formula': 'the formula',
+  'a11y.read.formula': 'the equation',
   'a11y.read.fromCard': 'spoken text from an alternative',
   'a11y.read.empty': 'There is nothing to read aloud.',
   'a11y.read.noVoice':

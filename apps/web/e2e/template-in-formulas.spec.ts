@@ -37,7 +37,7 @@ test.describe('template values in formulas (ADR 0054 section 1)', () => {
     );
 
     const filled = page.locator('[data-draws] tr[data-filled="math:a"]');
-    await expect(filled.locator('th')).toContainText('«a» in formulas');
+    await expect(filled.locator('th')).toContainText('«a» in equations');
     const values = await cells(page, '[data-variable="a"]');
     expect(values).toHaveLength(5);
     expect(await cells(page, '[data-filled="math:a"]')).toEqual(values);
@@ -52,7 +52,7 @@ test.describe('template values in formulas (ADR 0054 section 1)', () => {
       .click();
     // A box that is ticked keeps the block open.
     await expect(page.locator('[data-scoring-fill]')).toHaveAttribute('open', '');
-    await page.getByRole('checkbox', { name: 'In formulas' }).uncheck();
+    await page.getByRole('checkbox', { name: 'In equations' }).uncheck();
     await press(page, 'Control+Shift+1');
     await expect(sheet(page).locator('.qe-math')).toBeVisible();
     await expect(sheet(page).locator('.qe-template-var')).toHaveCount(0);

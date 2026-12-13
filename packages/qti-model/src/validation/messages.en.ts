@@ -84,7 +84,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.SHOW-02.interaction-in-feedback':
     'Feedback ({container}) in a non-adaptive item cannot contain an interaction.',
   'validation.SHOW-02.interaction-in-template':
-    'Template content ({container}) cannot contain an interaction.',
+    'Text that varies per student ({container}) cannot contain an interaction.',
   'validation.MEDIA-02.not-an-image':
     'The object has type {type}; the picture of this interaction must be of an image type.',
   'validation.TEST-10.ref-identifier-differs':
@@ -100,9 +100,9 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.BIND-05.field-type': 'The field {field} has type {expected}, not {found}.',
   'validation.PCI-05.module-not-configured':
     'The module "{module}" is not one of the modules configured for this interaction.',
-  'validation.SHOW-02.interaction-in-rubric': 'A rubric block cannot contain an interaction.',
+  'validation.SHOW-02.interaction-in-rubric': 'Instructions cannot contain an interaction.',
   'validation.SHOW-02.interaction-in-modal-feedback':
-    'Modal feedback cannot contain an interaction.',
+    'Pop-up feedback cannot contain an interaction.',
   'validation.SHOW-02.interaction-in-test-feedback': 'Test feedback cannot contain an interaction.',
   'validation.ARIA-03.max-below-min':
     'aria-valuemax ({max}) cannot be less than aria-valuemin ({min}).',
@@ -116,11 +116,11 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.CHILD-01.unexpected-position':
     'The element {child} is not expected at this place inside {parent}; the order of the content is fixed.',
   'validation.PV-01.not-printable':
-    'The {kind} variable "{identifier}" cannot be printed: use an outcome or template variable.',
+    'The {kind} variable "{identifier}" cannot be printed: use an outcome or drawn variable.',
   'validation.PV-01.undeclared': 'The variable "{identifier}" is not declared.',
   'validation.RP-01.test-level-expression':
     '{expression} only works in the outcome processing of a test, not in an item.',
-  'validation.RUBRIC-01.nested': 'A rubric block cannot contain another rubric block.',
+  'validation.RUBRIC-01.nested': 'Instructions cannot contain other instructions.',
   'validation.OUTCOME-01.below-minimum':
     'The mastery value ({mastery}) is below the normal minimum ({minimum}).',
   'validation.OUTCOME-01.maximum-not-positive': 'The maximum ({maximum}) must be a positive value.',
@@ -130,9 +130,9 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.ARIA-02.role-on-h1':
     'The role "{role}" is not allowed on h1: use heading, tab or presentation.',
   'validation.PCI-01.undeclared': 'The context variable "{identifier}" is not declared.',
-  'validation.PCI-02.undeclared': 'The template variable "{identifier}" is not declared.',
+  'validation.PCI-02.undeclared': 'The drawn variable "{identifier}" is not declared.',
   'validation.PCI-02.literal-schematron':
-    'A template variable in a portable custom interaction is valid, but a validator that applies the Schematron rules literally rejects it.',
+    'A drawn variable in a portable custom interaction is valid, but a validator that applies the Schematron rules literally rejects it.',
   'validation.LABEL-01.missing-tool-name':
     'This item uses labels, so tool-name must be set on the item.',
   'validation.LABEL-01.missing-tool-version':
@@ -200,7 +200,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.RPT-01.score-type':
     'The template "{template}" needs the score to be one decimal number.',
   'validation.RPT-01.needs-correct-response':
-    'The template "{template}" needs a correct response on RESPONSE.',
+    'The template "{template}" needs a correct answer on RESPONSE.',
   'validation.RPT-01.needs-mapping': 'The template "{template}" needs a mapping on RESPONSE.',
   'validation.RPT-01.needs-point-area-mapping':
     'The template "{template}" needs RESPONSE to be of type point with an area mapping.',
@@ -211,18 +211,18 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'The variable "{identifier}" is a {found} variable; this rule needs a {expected} variable.',
   'validation.TPL-01.type-mismatch':
     'The variable "{identifier}" has type {expected}, but the expression gives {found}.',
-  'validation.TPL-01.template-default-unknown': 'The item has no template variable "{identifier}".',
+  'validation.TPL-01.template-default-unknown': 'The item has no drawn variable "{identifier}".',
   'validation.TPL-03.nested':
-    'A template constraint belongs directly in the template processing, not inside {parent}.',
+    'A template constraint belongs directly in the rules before the question, not inside {parent}.',
   'validation.TPL-04.not-a-template-variable':
-    'A template rule may only read template variables; "{identifier}" is a {kind} variable.',
+    'A template rule may only read drawn variables; "{identifier}" is a {kind} variable.',
   'validation.INC-02.fragment-problem':
     'The fragment "{fragment}" breaks a rule in the context of this item.',
   'validation.INC-01.xpointer': 'The include of "{href}" uses xpointer, which QTI forbids.',
   'validation.INC-01.parse-text':
     'The include of "{href}" asks for parse="text"; QTI fragments are parsed XML.',
   'validation.STIM-02.no-reference':
-    'The shared text "{identifier}" is not one of the stimulus references of this question.',
+    'The shared text "{identifier}" is not one of the shared text references of this question.',
   'validation.STIM-02.not-in-item':
     'A place for the shared text "{identifier}" belongs in a question, not here.',
   'validation.AUTH-20.question-element':
@@ -296,13 +296,14 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.TEST-07.wrong-root': 'The file "{href}" is a {found}, but a {expected} is expected.',
   'validation.TEST-07.unknown-weight': 'There is no weight "{weight}" for this item.',
   'validation.TEST-07.unknown-source-variable': 'The item has no outcome "{identifier}".',
-  'validation.STIM-01.duplicate': 'The stimulus reference "{identifier}" is used more than once.',
-  'validation.STIM-01.file-missing': 'The stimulus file "{href}" is not in the package.',
-  'validation.STIM-01.wrong-root': 'The file "{href}" is a {found}, not a stimulus.',
+  'validation.STIM-01.duplicate':
+    'The shared text reference "{identifier}" is used more than once.',
+  'validation.STIM-01.file-missing': 'The shared text file "{href}" is not in the package.',
+  'validation.STIM-01.wrong-root': 'The file "{href}" is a {found}, not a shared text.',
   'validation.STIM-01.not-a-resource':
-    'The stimulus "{href}" is not a resource of its own in the package.',
+    'The shared text "{href}" is not a resource of its own in the package.',
   'validation.STIM-01.wrong-resource-type':
-    'The stimulus "{href}" is a resource of type "{type}", not a stimulus resource.',
+    'The shared text "{href}" is a resource of type "{type}", not a shared text resource.',
   'validation.PKG-01.referenced-file-missing':
     'This refers to the file "{href}", which is not in the package.',
   'validation.PKG-01.no-manifest': 'The package has no imsmanifest.xml in its root.',
@@ -363,7 +364,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.DECL-04.unused-outcome':
     'The outcome {identifier} is declared but nothing uses it: remove it, or use it.',
   'validation.DECL-04.unused-template':
-    'The template variable {identifier} is declared but template processing does not use it, so it always keeps its default: remove it, or use it.',
+    'The drawn variable {identifier} is declared but the rules before the question do not use it, so it always keeps its default: remove it, or use it.',
 
   'validation.TTS-01.conflict':
     'The read-aloud setting "{value}" does not cover what an enclosing element already turns off ("{ancestor-value}"); the inner content looks as if it is read to that reader.',
@@ -376,10 +377,10 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'required="{required}" and a minimum of {min} contradict each other; the stricter one applies.',
 
   'validation.AUTH-01.no-correct-response':
-    'This {interaction} has no correct response or mapping yet, so there is nothing to score against.',
-  'validation.AUTH-02.empty-choice': 'This choice is empty: add text or a picture.',
+    'This {interaction} has no correct answer or points per answer yet, so there is nothing to score against.',
+  'validation.AUTH-02.empty-choice': 'This answer is empty: add text or a picture.',
   'validation.AUTH-03.too-few-choices':
-    'An ordering question needs at least two choices, found {count}.',
+    'An ordering question needs at least two answers, found {count}.',
   'validation.AUTH-04.single-choice': 'This {interaction} has only one choice.',
   'validation.AUTH-05.score-never-set':
     'The score is declared, but no scoring rules give it a value, so it never changes.',
@@ -391,30 +392,30 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.AUTH-09.no-label':
     'This area has no description for screen readers: add a hotspot label.',
   'validation.AUTH-11.too-many-values':
-    'The correct response has {count} values, but a student can give at most {max}.',
+    'The correct answer has {count} values, but a student can give at most {max}.',
   'validation.AUTH-11.too-few-values':
-    'The correct response has {count} values, but a student must give at least {min}.',
+    'The correct answer has {count} values, but a student must give at least {min}.',
   'validation.AUTH-11.match-max-exceeded':
-    'The correct response uses "{identifier}" more than the {max} times it can be used.',
-  'validation.AUTH-11.gap-reused': 'The correct response puts more than one choice in gap "{gap}".',
+    'The correct answer uses "{identifier}" more than the {max} times it can be used.',
+  'validation.AUTH-11.gap-reused': 'The correct answer puts more than one choice in gap "{gap}".',
   'validation.AUTH-11.unknown-or-reversed':
-    'The correct response value "{value}" does not match the choices of this {interaction}, or its parts are in the wrong order.',
+    'The correct answer value "{value}" does not match the choices of this {interaction}, or its parts are in the wrong order.',
   'validation.AUTH-12.no-scorer-rubric':
-    'This item is scored by a person, but has no rubric block for the scorer.',
+    'This item is scored by a person, but has no instructions for the scorer.',
   'validation.AUTH-13.key-outside-areas':
     'The correct point {point} is not in an area that scores points, so the shown solution scores nothing.',
   'validation.AUTH-14.not-drawn': 'This area is not drawn yet: draw it or remove it.',
   'validation.AUTH-11.required-not-in-key':
-    'The {element} "{identifier}" must be paired, but the correct response does not use it enough.',
-  'validation.AUTH-15.gap-without-word': 'The gap "{gap}" has no correct word in the key.',
+    'The {element} "{identifier}" must be paired, but the correct answer does not use it enough.',
+  'validation.AUTH-15.gap-without-word': 'The gap "{gap}" has no correct word.',
   'validation.AUTH-16.no-language':
     'This document has no language (xml:lang), so read-aloud and screen readers do not know which language it is in.',
   'validation.AUTH-16.translation-without-language':
     'A translation entry in catalog "{catalog-id}" has no language (xml:lang), so the player cannot choose it.',
   'validation.AUTH-17.fixed-key':
-    'The correct response of "{response}" is fixed, but the question changes per clone: every clone gets the same key. Set the key in template processing.',
+    'The correct answer of "{response}" is fixed, but the question changes per student: every student gets the same correct answer. Set it in the rules before the question.',
   'validation.AUTH-18.shared-visibility':
-    'Another choice in a different question has the same identifier "{identifier}" and template variable "{template-identifier}", so they are always shown or hidden together.',
+    'Another choice in a different question has the same identifier "{identifier}" and drawn variable "{template-identifier}", so they are always shown or hidden together.',
   'validation.AUTH-19.media-loops':
     'The {element} file repeats by itself, but the question does not count that as repeating: set "loop" on the question instead of the file.',
   'validation.AUTH-10.document-order-is-answer':

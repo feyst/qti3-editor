@@ -111,7 +111,7 @@ test.describe('template items: a variable in one go (ADR 0045)', () => {
   }) => {
     await multiplication(page);
     await press(page, 'End', 'Control+F9');
-    await expect(dialog(page)).toContainText('Insert the value of a variable');
+    await expect(dialog(page)).toContainText('Insert a drawn value');
     // A name that is taken is refused, with the reason, and the dialog stays.
     await page.locator('[data-control-id="template.value.name"]').fill('a');
     await press(page, 'Enter');

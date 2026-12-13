@@ -343,11 +343,12 @@
       "default": null,
       "declaredIn": "AssessmentItemDType",
       "specRef": "info§4.1.2#RootCharacteristic_AssessmentItem.Attr_title",
-      "uiLocation": "Properties › Item › Title",
+      "uiLocation": "Properties › Item › Title; Package tree › right click or Shift+F10 on a file › Rename… (control id package.tree.rename): changes the title in the item file, not the file name",
       "modelPath": "packages/qti-model/src/item.ts#parseItem",
       "tests": [
         "apps/web/src/shell/shell.test.tsx::the Item tab attributes end up on qti-assessment-item",
-        "apps/web/src/shell/shell.test.tsx::the Item tab sets the item attributes under their XSD names"
+        "apps/web/src/shell/shell.test.tsx::the Item tab sets the item attributes under their XSD names",
+        "apps/web/e2e/package-tree-menu.spec.ts::The menu of a file in the package tree > Rename… changes the title in the file and in the tree, not the file name; an empty name is refused"
       ],
       "status": "getest",
       "design": {

@@ -353,8 +353,8 @@ export const nodeSpecs: Record<string, NodeSpec> = {
   },
   feedback_block: {
     group: 'block',
-    // Feedback may hold feedback (ASI 3.0.1 FeedbackContentBodyDType, FeedbackBlockDType).
-    content: '(html_block | feedback_block)*',
+    // Feedback may hold feedback and template blocks (ASI 3.0.1 FeedbackContentBodyDType).
+    content: '(html_block | feedback_block | template_block)*',
     isolating: true,
     defining: true,
     attrs: {
@@ -368,8 +368,8 @@ export const nodeSpecs: Record<string, NodeSpec> = {
   },
   template_block: {
     group: 'block',
-    // ... and so may a template block (TemplateBlockContentBodyDType, TemplateBlockFeedbackBlockDType).
-    content: '(html_block | feedback_block)*',
+    // ... and so may a template block (TemplateBlockContentBodyDType).
+    content: '(html_block | feedback_block | template_block)*',
     isolating: true,
     defining: true,
     attrs: {

@@ -55,7 +55,7 @@
       },
       "importMenu": {
         "title": "Import into package",
-        "items": "Items, stimuli or media…"
+        "items": "Items, shared texts or media…"
       },
       "packageProperties": "Package properties…",
       "checkPackage": "Check package",
@@ -146,7 +146,7 @@
         "add": "Add feedback…",
         "inline": "Inline feedback",
         "block": "Feedback block",
-        "modal": "Feedback after answering"
+        "modal": "Pop-up feedback"
       },
       "moreMenu": {
         "title": "More",
@@ -155,10 +155,10 @@
       },
       "rubric": "Instructions for a role…",
       "templateMenu": {
-        "title": "Template content",
+        "title": "Varies per student",
         "block": "Text shown only when…",
         "inline": "Words shown only when… (inside a sentence)",
-        "printed": "Value of a variable…"
+        "printed": "Drawn value…"
       },
       "stimulus": "Shared text…",
       "stimulusMake": "Make shared text…",
@@ -167,7 +167,7 @@
         "calculator": "Calculator",
         "ruler": "Ruler",
         "protractor": "Protractor",
-        "other": "Other material…"
+        "other": "Other tool…"
       }
     },
     "format": {
@@ -242,10 +242,10 @@
         "title": "Advanced",
         "variables": "Variables",
         "responseProcessing": "Response processing",
-        "templateProcessing": "Template processing",
+        "templateProcessing": "Rules before the question",
         "stylesheets": "Stylesheets",
         "catalog": "Catalog",
-        "companion": "Companion materials"
+        "companion": "Tools for students"
       }
     },
     "help": {
@@ -316,7 +316,7 @@
       "multipleChoice": "Multiple choice",
       "shortAnswer": "Short answer",
       "test": "Test",
-      "stimulus": "Stimulus",
+      "stimulus": "Shared text",
       "emptyPackage": "Empty package"
     }
   },
@@ -338,7 +338,7 @@
     "answerPlaceholder": "Type an answer",
     "correct": "✓ Correct",
     "markCorrect": "Mark correct",
-    "addAnswer": "+ Add answer",
+    "addAnswer": "Add answer",
     "placeholderView": "The {{view}} view comes with design step 2. This is a placeholder.",
     "structureTitle": "Item structure",
     "xmlTitle": "XML",
@@ -555,11 +555,11 @@
       "variables": "Variables",
       "itemText": "Item text",
       "responseProcessing": "Response processing",
-      "templateProcessing": "Template processing",
-      "feedback": "Feedback in a window after answering",
+      "templateProcessing": "Rules before the question",
+      "feedback": "Pop-up feedback",
       "stylesheets": "Stylesheets",
       "catalog": "Catalog",
-      "companion": "Companion materials",
+      "companion": "Tools for students",
       "metadata": "Metadata"
     }
   },

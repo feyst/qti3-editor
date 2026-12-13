@@ -497,7 +497,7 @@ export const readAsMessagesEn: Readonly<Record<string, string>> = {
   'readas.card-word': '"{word}" gets an alternative ({support}).',
   'readas.emphasis': '"{word}" is emphasised.',
   'readas.not-read': 'Not read aloud: "{word}".',
-  'readas.formula': 'The formula is read as "{text}" (from {source}).',
+  'readas.formula': 'The equation is read as "{text}" (from {source}).',
   'readas.image-skipped': 'An image without a description is skipped.',
   'readas.spoken-card': 'For "{word}" the voice reads "{text}".',
   'readas.aria-label': 'A screen reader says "{label}" for "{word}".',

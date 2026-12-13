@@ -124,10 +124,10 @@ test.describe('multiple choice on the page', () => {
     await itemWithQuestion(page);
     await runCommand(page, 'Check');
     const list = page.locator('.qe-problems');
-    await expect(list).toContainText('needs a correct response on RESPONSE');
+    await expect(list).toContainText('needs a correct answer on RESPONSE');
     await page.locator('.qe-ix-row input').nth(0).focus();
     await press(page, 'Control+Enter');
-    await expect(list).not.toContainText('needs a correct response on RESPONSE');
+    await expect(list).not.toContainText('needs a correct answer on RESPONSE');
 
     // A key that students cannot give: at least 2 values with one correct (AUTH-11, from validation).
     await page.locator('select[data-control-id="choice.pick"]').selectOption('upto');

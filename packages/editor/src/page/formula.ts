@@ -18,7 +18,7 @@ import { nodeType } from './schemaAccess';
 export const FORMULA_TEXTS = {
   'editor.page.formula.notWellFormed': 'This MathML is not well-formed XML.',
   'editor.page.formula.notMath': 'The root element must be math.',
-  'editor.page.formula.empty': 'Type a formula first.',
+  'editor.page.formula.empty': 'Type an equation first.',
 } as const;
 export type FormulaReasonKey = keyof typeof FORMULA_TEXTS;
 

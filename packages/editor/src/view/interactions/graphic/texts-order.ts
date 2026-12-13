@@ -3,7 +3,7 @@ export const GRAPHIC_ORDER_TEXTS = {
   // ---- graphic order
   'editor.graphic.order.rows': 'Areas, in the correct order',
   'editor.graphic.order.summary':
-    'Graphic order. {{picture}} {{areas}} areas, {{correct}} in the key ({{which}})',
+    'Graphic order. {{picture}} {{areas}} areas, {{correct}} in the correct answer ({{which}})',
   'editor.graphic.order.all': 'all areas',
   'editor.graphic.order.onlySome': 'only the first {{count}}',
   'editor.graphic.order.moved':

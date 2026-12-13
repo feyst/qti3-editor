@@ -1402,7 +1402,7 @@
       ],
       "attributeCount": 1,
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; also in an opened package: the chosen picture becomes a file of the item resource; Packing list (View › Packing list, Ctrl+Shift+P) › Contents: Add files…, Rename (F2), Move to a folder…, Remove…; Not right yet: Keep it in the package, Add the file…, Take it off the list (control ids package.file.*, package.fix.*)",
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; also in an opened package: the chosen picture becomes a file of the item resource; Packing list (View › Packing list, Ctrl+Shift+P) › Contents: Add files…, Rename (F2), Move to a folder…, Remove…; Not right yet: Keep it in the package, Add the file…, Take it off the list (control ids package.file.*, package.fix.*); Package tree › right click or Shift+F10 on a file › Duplicate (package.tree.duplicate): the copy gets its own file entry; Delete (package.tree.delete, also the Delete key, asks first): the file leaves the package",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource; packages/qti-model/src/cp/package-props.ts#moveFileToResource",
       "tests": [
         "apps/web/e2e/picture-file.spec.ts::goes into the package as images/<name>; the manifest lists it; a second gets -2",
@@ -1415,7 +1415,9 @@
         "apps/web/e2e/package-list.spec.ts::Add files…: not used yet, added just now, saved with the package",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > rename keeps the extension, refuses capitals-only differences and writes %20 for a kept space",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > move takes the folder and every question follows",
-        "apps/web/e2e/package-list.spec.ts::Contents: five groups, Find, Show…, a line opens to its actions, rename (F2), move, remove and Ctrl+Z"
+        "apps/web/e2e/package-list.spec.ts::Contents: five groups, Find, Show…, a line opens to its actions, rename (F2), move, remove and Ctrl+Z",
+        "apps/web/e2e/package-tree-menu.spec.ts::The menu of a file in the package tree > Duplicate makes a copy next to it, with its own identifier; the copy is XSD-valid",
+        "apps/web/e2e/package-tree-menu.spec.ts::The menu of a file in the package tree > the Delete key asks first; Cancel keeps the file, Delete takes it out of the package, and the focus goes to the next row"
       ],
       "status": "getest",
       "design": {
@@ -1724,7 +1726,7 @@
       ],
       "attributeCount": 4,
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (one resource for the item); Packing list (View › Packing list, Ctrl+Shift+P) › Contents: Add files…, Rename (F2), Move to a folder…, Remove…; Not right yet: Keep it in the package, Add the file…, Take it off the list (control ids package.file.*, package.fix.*)",
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (one resource for the item); Packing list (View › Packing list, Ctrl+Shift+P) › Contents: Add files…, Rename (F2), Move to a folder…, Remove…; Not right yet: Keep it in the package, Add the file…, Take it off the list (control ids package.file.*, package.fix.*); Package tree › right click or Shift+F10 on a file › Duplicate (control id package.tree.duplicate): a new resource for the copy; Delete (package.tree.delete): the resource of the item leaves the manifest",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
       "tests": [
         "apps/web/e2e/picture-file.spec.ts::goes into the package as images/<name>; the manifest lists it; a second gets -2",
@@ -1732,7 +1734,10 @@
         "apps/web/src/shell/package/list.test.ts::Not right yet: PKG-01 and its solutions > Keep it in the package lists the file as a webcontent resource and survives finalising (CP 3.0.1 XSD)",
         "apps/web/e2e/package-list.spec.ts::Not right yet: every report with its solution; the list of files waits for Enter; F8 reads one report",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > Add files: a resource of its own, kept; a name taken is refused with its reason",
-        "apps/web/e2e/package-list.spec.ts::Add files…: not used yet, added just now, saved with the package"
+        "apps/web/e2e/package-list.spec.ts::Add files…: not used yet, added just now, saved with the package",
+        "apps/web/e2e/package-tree-menu.spec.ts::The menu of a file in the package tree > Duplicate makes a copy next to it, with its own identifier; the copy is XSD-valid",
+        "apps/web/e2e/package-tree-menu.spec.ts::The menu of a file in the package tree > the Delete key asks first; Cancel keeps the file, Delete takes it out of the package, and the focus goes to the next row",
+        "apps/web/src/shell/package/duplicate.test.ts::Duplicate an item in the package (ux-jury P2-5) > writes a copy next to it, with its own identifier and a title that says copy; same pictures"
       ],
       "status": "getest",
       "design": {

@@ -3,13 +3,13 @@ import { editorT } from '../editorTexts';
 /** UI texts of the package sheet (`sharedSheet.*`, ADR 0050). English is the source language. */
 export const SHARED_SHEET_TEXTS = {
   'sharedSheet.title': 'Package sheet',
-  'sharedSheet.heading': 'Shared texts and materials',
+  'sharedSheet.heading': 'Shared texts and tools',
   'sharedSheet.intro':
-    'Every question of the package, with the shared texts it shows and the materials it gives along. QTI keeps materials per question; here you see them side by side.',
-  'sharedSheet.grid': 'Questions, shared texts and materials',
+    'Every question of the package, with the shared texts it shows and the tools it gives along. QTI keeps tools per question; here you see them side by side.',
+  'sharedSheet.grid': 'Questions, shared texts and tools',
   'sharedSheet.question': 'Question',
   'sharedSheet.keys':
-    'Arrow keys move; Shift+Up and Down take more questions along. Space shows or takes away a shared text; Enter on a shared text uses it in other questions, or repairs a missing one. Enter sets a material, Delete clears it, Ctrl+D makes it the same as above (or the top of the selection). Ctrl+Z undoes.',
+    'Arrow keys move; Shift+Up and Down take more questions along. Space shows or takes away a shared text; Enter on a shared text uses it in other questions, or repairs a missing one. Enter sets a tool, Delete clears it, Ctrl+D makes it the same as above (or the top of the selection). Ctrl+Z undoes.',
   'sharedSheet.tools': 'Package sheet tools',
   'sharedSheet.noPackage': 'Open a package first: the sheet shows the questions of a package.',
   'sharedSheet.unreadable': 'The package cannot be read, so the sheet cannot show it.',
@@ -20,7 +20,7 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.col.calculator': 'Calculator',
   'sharedSheet.col.rule': 'Ruler',
   'sharedSheet.col.protractor': 'Protractor',
-  'sharedSheet.col.other': 'Other material',
+  'sharedSheet.col.other': 'Other tool',
 
   'sharedSheet.value.calc.basic': 'Basic',
   'sharedSheet.value.calc.standard': 'Standard',
@@ -72,12 +72,12 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.dialog.ok_one': 'Set',
   'sharedSheet.dialog.cancel': 'Cancel',
 
-  'sharedSheet.materials.open': 'Materials for {{count}} questions…',
-  'sharedSheet.materials.open_one': 'Materials for 1 question…',
-  'sharedSheet.materials.title': 'Materials for {{count}} questions',
-  'sharedSheet.materials.title_one': 'Materials for 1 question',
+  'sharedSheet.materials.open': 'Tools for {{count}} questions…',
+  'sharedSheet.materials.open_one': 'Tools for 1 question…',
+  'sharedSheet.materials.title': 'Tools for {{count}} questions',
+  'sharedSheet.materials.title_one': 'Tools for 1 question',
   'sharedSheet.materials.note':
-    'QTI sets materials per question; this writes them into each question. Where the questions differ, the box says “Different — keep each”, as Word does for a selection with mixed fonts, and nothing is written for it.',
+    'QTI sets tools per question; this writes them into each question. Where the questions differ, the box says “Different — keep each”, as Word does for a selection with mixed fonts, and nothing is written for it.',
   'sharedSheet.materials.perQuestion': 'Per question',
   'sharedSheet.materials.action': 'Action',
   'sharedSheet.materials.same': 'Make the same',
@@ -85,14 +85,14 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.materials.isSame': 'same',
   'sharedSheet.materials.noMost': 'no majority',
   'sharedSheet.materials.madeSame':
-    '{{title}} gets the same materials as most. Press Apply to write it.',
+    '{{title}} gets the same tools as most. Press Apply to write it.',
   'sharedSheet.materials.files':
-    'Files for students (such as a formula sheet) stay with each question: Accessibility › Materials of that question.',
+    'Files for students (such as a formula sheet) stay with each question: Accessibility › Tools of that question.',
   'sharedSheet.materials.ok': 'Apply to {{count}} questions',
   'sharedSheet.materials.ok_one': 'Apply',
-  'sharedSheet.materials.done': '{{count}} questions now have the same materials.',
-  'sharedSheet.materials.done_one': 'Materials saved for 1 question.',
-  'sharedSheet.materials.doneDiffer': 'Materials saved; the questions still differ.',
+  'sharedSheet.materials.done': '{{count}} questions now have the same tools.',
+  'sharedSheet.materials.done_one': 'Tools saved for 1 question.',
+  'sharedSheet.materials.doneDiffer': 'Tools saved; the questions still differ.',
 
   'sharedSheet.useIn.open': 'Use “{{title}}” in other questions…',
   'sharedSheet.useIn.title': 'Use “{{title}}” in other questions',
@@ -153,7 +153,7 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.item.inserted_one': '“{{text}}” inserted in {{question}}.',
   'sharedSheet.item.selectFirst':
     'Select the blocks of the text first (Shift+Down takes the next block along), then choose Make shared text.',
-  'sharedSheet.item.defaultTitle': 'Reading text',
+  'sharedSheet.item.defaultTitle': 'Shared text',
   'sharedSheet.item.makeTitle': 'Make a shared text',
   'sharedSheet.item.makeNote':
     '{{count}} blocks become a document of their own that other items can use. Like Quick Parts in Word, but linked: one change shows everywhere.',

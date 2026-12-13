@@ -22,7 +22,7 @@ describe('the Structure view follows the item (user test #18)', () => {
     render(<StructureView doc={doc} />, { wrapper });
     expect(rowText(/^Question 1/)).toBe('Question 1: Multiple choice');
     expect(rowText(/^Variables/)).not.toContain('None');
-    expect(rowText(/^Feedback in a window/)).toMatch(/none/i);
+    expect(rowText(/^Pop-up feedback/)).toMatch(/none/i);
     const question = screen.getAllByRole('treeitem').find((r) => /^Question 1/.test(r.textContent));
     expect(question?.getAttribute('aria-level')).toBe('2');
   });

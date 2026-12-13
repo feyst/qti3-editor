@@ -40,7 +40,7 @@ test.describe('the margin of the page', () => {
     await choiceItem(page);
     expect(await severities(page)).toEqual(['error', 'warning', 'warning', 'warning']);
     await expect(margin(page)).toHaveAccessibleName('In the margin');
-    await expect(notes(page).first()).toHaveAttribute('aria-label', /^Error: .*correct response/);
+    await expect(notes(page).first()).toHaveAttribute('aria-label', /^Error: .*correct answer/);
 
     await press(page, 'F8');
     await expect.poll(() => focusedNote(page)).toBe(0);
@@ -61,7 +61,7 @@ test.describe('the margin of the page', () => {
     await press(page, 'F8', 'F8');
     await expect.poll(() => focusedNote(page)).toBe(1);
     await press(page, 'Tab');
-    expect((await active(page)).text).toBe('Remove the empty choice');
+    expect((await active(page)).text).toBe('Remove the empty answer');
     await press(page, 'Enter');
 
     await expect(rows(page)).toHaveCount(2);
@@ -137,11 +137,11 @@ test.describe('undo after a fix from a note', () => {
   }) => {
     await openApp(page);
     await openItemXml(page, EMPTY_CORRECT);
-    const noCorrect = margin(page).locator('[data-note]', { hasText: /correct response/ });
+    const noCorrect = margin(page).locator('[data-note]', { hasText: /correct answer/ });
     await expect(rows(page)).toHaveCount(3);
     await expect(noCorrect).toHaveCount(0);
 
-    await margin(page).locator('[data-fix-main]', { hasText: 'Remove the empty choice' }).click();
+    await margin(page).locator('[data-fix-main]', { hasText: 'Remove the empty answer' }).click();
     await expect(rows(page)).toHaveCount(2);
     await expect(noCorrect).toHaveCount(1);
 

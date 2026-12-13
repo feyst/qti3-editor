@@ -29,7 +29,7 @@ test('an item with an error is not exported; the dialog says what to fix and goe
   await runCommand(page, 'Export item');
   const dialog = page.getByRole('dialog', { name: 'Fix these before exporting' });
   await expect(dialog).toBeVisible();
-  await expect(dialog.locator('[data-export-errors] li').first()).toContainText(/correct response/);
+  await expect(dialog.locator('[data-export-errors] li').first()).toContainText(/correct answer/);
   for (const [name, media] of [
     ['light', { colorScheme: 'light', forcedColors: 'none' }],
     ['dark', { colorScheme: 'dark', forcedColors: 'none' }],

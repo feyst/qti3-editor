@@ -1,7 +1,7 @@
 /** English source texts of the gap match and hottext editors (`editor.interaction.*`). */
 export const TEXT_TEXTS = {
   'editor.interaction.insert.selectWord': 'Select a word in your text first.',
-  'editor.interaction.insert.plainWord': 'Select plain text only: no pictures or formulas.',
+  'editor.interaction.insert.plainWord': 'Select plain text only: no pictures or equations.',
   'editor.interaction.insert.notHere':
     'Make gap and Make selectable work on a plain paragraph of the page, or in the text of the question itself.',
   'editor.interaction.insert.sentenceHasInline':
@@ -20,7 +20,7 @@ export const TEXT_TEXTS = {
     'Gap {{n}} · no correct word yet. Enter to choose, Delete removes the gap.',
   'editor.interaction.gap.removeWord': 'Remove word, {{w}}',
   'editor.interaction.gap.lastWordTitle': 'A gap match needs at least one word',
-  'editor.interaction.gap.addWord': '+ Extra word',
+  'editor.interaction.gap.addWord': 'Add word',
   'editor.interaction.gap.lastWord':
     'A gap match needs at least one word. Remove the gaps first, or add another word.',
   'editor.interaction.gap.firstMade':

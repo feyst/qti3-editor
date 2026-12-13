@@ -64,8 +64,7 @@ async function openPackage(page: Page, missing = false): Promise<void> {
   await expect(page.getByRole('treeitem').first()).toBeVisible();
 }
 
-const grid = (page: Page) =>
-  page.getByRole('grid', { name: 'Questions, shared texts and materials' });
+const grid = (page: Page) => page.getByRole('grid', { name: 'Questions, shared texts and tools' });
 
 async function savedItem(page: Page, file: string): Promise<string> {
   const bytes = await page.evaluate((p) => {

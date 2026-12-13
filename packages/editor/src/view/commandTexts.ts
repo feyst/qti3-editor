@@ -15,7 +15,7 @@ export const COMMAND_TEXTS = {
   'editor.page.block.interaction': 'Question',
   'editor.page.block.feedback': 'Feedback',
   'editor.page.block.rubric': 'Instructions for a role',
-  'editor.page.block.template': 'Template content',
+  'editor.page.block.template': 'Varies per student',
   'editor.page.block.media': 'Audio or video',
   'editor.page.block.other': 'Block',
   'editor.page.block.include': 'Included file',
@@ -29,9 +29,9 @@ export const COMMAND_TEXTS = {
   'editor.page.cmd.deleted': '{{label}} deleted. Ctrl+Z restores it.',
   'editor.page.cmd.choiceInserted':
     'Multiple choice inserted. Type the question, Enter goes to the first answer.',
-  'editor.page.cmd.formulaInserted': 'Formula inserted.',
+  'editor.page.cmd.formulaInserted': 'Equation inserted.',
   'editor.page.cmd.printedInserted': 'Printed variable inserted.',
-  'editor.page.cmd.formulaChanged': 'Formula changed.',
+  'editor.page.cmd.formulaChanged': 'Equation changed.',
   'editor.page.cmd.imageInserted': 'Picture inserted.',
   'editor.page.cmd.objectInserted':
     'Embedded object inserted. Properties has its file, size and settings.',

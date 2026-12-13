@@ -5,7 +5,7 @@
  */
 export const TEMPLATE_VIEW_TEXTS = {
   // ---- dialog ----
-  'template.value.title': 'Insert the value of a variable',
+  'template.value.title': 'Insert a drawn value',
   'template.value.titleConvert': 'Make “{{text}}” a variable',
   'template.value.intro':
     'The text gets a field. Every student sees another value there; the Draws table under the page shows which.',
@@ -57,7 +57,7 @@ export const TEMPLATE_VIEW_TEXTS = {
   // ---- draws ----
   'template.draws.title': 'Draws',
   'template.draws.help':
-    'What five students get. The values come from the template processing of the item itself.',
+    'What five students get. The values come from the rules before the question of the item itself.',
   'template.draws.again': 'Draw again',
   'template.draws.againHint': 'Shift+F9',
   'template.draws.column': 'Draw {{n}}',
@@ -75,7 +75,7 @@ export const TEMPLATE_VIEW_TEXTS = {
   'template.draws.notInText': 'not in the text',
   'template.draws.fromTest': 'In the test «{{name}}» starts from a formula (Template values…).',
   'template.draws.fromTestValue': 'In the test «{{name}}» starts at {{value}} (Template values…).',
-  'template.draws.filled.math': '«{{name}}» in formulas',
+  'template.draws.filled.math': '«{{name}}» in equations',
   'template.draws.filled.param': '«{{name}}» in object settings',
   'template.draws.filled.hint': 'What the student sees in its place',
   'template.draws.filled.null': 'stays «{{name}}»: no value',
@@ -159,7 +159,8 @@ export const TEMPLATE_VIEW_TEXTS = {
   'template.text.condition': 'Condition',
   'template.text.conditionHint': 'For example a >= 5 or a <> b. Use the names of the variables.',
   'template.text.insert': 'Insert',
-  'template.text.noVariables': 'Make a variable first: Insert, Value of a variable (Ctrl+F9).',
+  'template.text.noVariables':
+    'Make a variable first: Insert, Varies per student, Drawn value (Ctrl+F9).',
   'template.text.place': 'Put the cursor in the text first.',
   'template.text.selectWords': 'Select the words inside one sentence first.',
   'template.text.inserted': 'A text shown only when {{reads}}. Type the text.',
@@ -207,7 +208,7 @@ export const TEMPLATE_VIEW_TEXTS = {
   'template.rules.taken': 'The formula is in the rule.',
   'template.rules.noFormula': 'This row has no formula.',
   'template.rules.noTarget.variable':
-    'There is no variable yet. Make one on the page with Insert, Value of a variable.',
+    'There is no variable yet. Make one on the page with Insert, Varies per student, Drawn value.',
   'template.rules.noTarget.correct': 'There is no question with an answer yet.',
   'template.rules.noTarget.default': 'There is nothing with a starting value yet.',
 } as const;

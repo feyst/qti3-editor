@@ -202,9 +202,7 @@ test.describe('user test fixes', () => {
     await expect(question).toBeVisible();
     await expect(question).toHaveAttribute('aria-level', '2');
     await expect(tree.getByRole('treeitem', { name: /^Variables/ })).not.toContainText(/none/i);
-    await expect(tree.getByRole('treeitem', { name: /^Feedback in a window/ })).toContainText(
-      /none/i,
-    );
+    await expect(tree.getByRole('treeitem', { name: /^Pop-up feedback/ })).toContainText(/none/i);
     await expectNoAxeViolations(page, 'structure view');
   });
 });

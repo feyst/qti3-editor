@@ -64,8 +64,7 @@ async function openPackage(page: Page, missing = false): Promise<void> {
   await expect(page.getByRole('treeitem').first()).toBeVisible();
 }
 
-const grid = (page: Page) =>
-  page.getByRole('grid', { name: 'Questions, shared texts and materials' });
+const grid = (page: Page) => page.getByRole('grid', { name: 'Questions, shared texts and tools' });
 const cell = (page: Page, row: string, column: string) =>
   grid(page).locator(`tr[data-sheet-row="${row}"] td[data-column="${column}"]`);
 
@@ -245,8 +244,8 @@ test.describe('Package sheet', () => {
     await cell(page, 'items/q1.xml', calc).click();
     await press(page, 'Shift+ArrowDown');
     await press(page, 'Shift+ArrowDown');
-    await page.getByRole('button', { name: 'Materials for 3 questions…' }).click();
-    const mats = page.getByRole('dialog', { name: 'Materials for 3 questions' });
+    await page.getByRole('button', { name: 'Tools for 3 questions…' }).click();
+    const mats = page.getByRole('dialog', { name: 'Tools for 3 questions' });
     await expect(mats).toBeVisible();
     await expect(mats.getByRole('combobox', { name: 'Calculator' })).toHaveValue(/different/);
     await expect(mats.getByRole('button', { name: 'Apply to 3 questions' })).toBeDisabled();

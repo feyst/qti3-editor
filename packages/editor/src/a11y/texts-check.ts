@@ -5,12 +5,12 @@
  */
 export const A11Y_CHECK_EDITOR_TEXTS: Record<string, string> = {
   // Shift+F10 on a picture
-  'editor.a11y.menu.editAlt': 'Edit alt text',
+  'editor.a11y.menu.editAlt': 'Edit description…',
   'editor.a11y.menu.decorative': 'Mark as decorative',
   'editor.a11y.menu.longDescription': 'Long description…',
   'editor.a11y.announce.decorative': 'Marked as decorative. Screen readers skip the picture.',
   'editor.a11y.announce.needsDescription': 'The picture needs a description again.',
   // the check
   'editor.a11y.check.formulaNoVoice':
-    'The formula is read the way the player reads MathML. Say how it should sound, or let it be skipped.',
+    'The equation is read the way the player reads MathML. Say how it should sound, or let it be skipped.',
 };

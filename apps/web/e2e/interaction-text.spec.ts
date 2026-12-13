@@ -130,7 +130,7 @@ test.describe('Gap match', () => {
     await expect(
       tree.getByRole('button', { name: /^Gap 1 · green, the correct word/ }),
     ).toBeVisible();
-    await expect(tree.getByRole('button', { name: '+ Extra word' })).toBeVisible();
+    await expect(tree.getByRole('button', { name: 'Add word' })).toBeVisible();
   });
 
   test('without a selected word the gallery says why', async ({ page }) => {

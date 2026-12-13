@@ -108,7 +108,8 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
   'cp.file-exists': 'The file "{path}" already exists.',
   'cp.lom-external':
     'The metadata of "{resource}" is in the file "{path}"; edit it there instead of in the manifest.',
-  'cp.not-qti': 'The file "{path}" is not a QTI item, stimulus or test, and there is no manifest.',
+  'cp.not-qti':
+    'The file "{path}" is not a QTI item, shared text or test, and there is no manifest.',
   'cp.not-lom': 'The file "{path}" is not a LOM metadata record.',
   'cp.item-unreadable':
     'The document "{path}" is not a readable item (or has no item body or reference).',

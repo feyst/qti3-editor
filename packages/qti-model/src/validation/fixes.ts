@@ -651,7 +651,7 @@ export const fixMessagesEn: Readonly<Record<string, string>> = {
   'fix.MINMAX-01.lower-max': 'At most {value}',
   'fix.MINMAX-01.raise-min': 'At least {value}',
   'fix.ID-01.new-identifier': 'Give it an identifier of its own',
-  'fix.AUTH-02.remove': 'Remove the empty choice',
+  'fix.AUTH-02.remove': 'Remove the empty answer',
   'fix.AUTH-08.remove': 'Remove the empty feedback',
   'fix.ARIA-02.remove-role': 'Take the role off',
   'fix.OUTCOME-01.move-into-range': 'Make it {value}',
@@ -667,8 +667,8 @@ export const fixMessagesEn: Readonly<Record<string, string>> = {
   'fix.AUTH-16.set-language': 'Set the language',
   'fix.AUTH-16.language-label': 'Language of the question',
   'fix.AUTH-16.need-language': 'Choose a language first.',
-  'fix.BIND-03.one-choice': 'Allow one choice only',
-  'fix.BIND-03.make-multiple': 'Let the answer hold several choices',
+  'fix.BIND-03.one-choice': 'Allow one answer only',
+  'fix.BIND-03.make-multiple': 'Let the question hold several answers',
   'fix.PREV-02.zero-when-null': 'Give a score of 0 when it is empty',
 };
 

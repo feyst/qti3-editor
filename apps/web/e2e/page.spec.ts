@@ -115,7 +115,7 @@ test.describe('accessibility tree', () => {
     expect(snapshot).toContain('document "Item text"');
     expect(snapshot).toMatch(/group "Multiple choice question, 3 answers/);
     expect(snapshot).toContain('img "Picture: A leaf"');
-    expect(snapshot).toContain('img "Formula: x squared"');
+    expect(snapshot).toContain('img "Equation: x squared"');
     expect(snapshot).toContain('group "Feedback, shown when the answer is right"');
 
     if (browserName === 'chromium') {
@@ -129,7 +129,7 @@ test.describe('accessibility tree', () => {
       expect(named('group', /^Multiple choice question, 3 answers/)).toHaveLength(1);
       expect(named('group', /^Feedback, shown when/)).toHaveLength(1);
       expect(named('image', /^Picture: A leaf$/).length).toBeGreaterThan(0);
-      expect(named('image', /^Formula: x squared$/).length).toBeGreaterThan(0);
+      expect(named('image', /^Equation: x squared$/).length).toBeGreaterThan(0);
       await cdp.detach();
     }
     const dom = await page.evaluate(() => ({
@@ -361,7 +361,7 @@ test.describe('from the UI to XML', () => {
       .click();
     await expect(sheet(page).locator('h2')).toHaveText('Plants');
     await expect(sheet(page).locator('[data-qe-object="feedback_block"]')).toHaveCount(1);
-    await expect(sheet(page).locator('[aria-label="Formula: x squared"]')).toHaveCount(1);
+    await expect(sheet(page).locator('[aria-label="Equation: x squared"]')).toHaveCount(1);
   });
 });
 

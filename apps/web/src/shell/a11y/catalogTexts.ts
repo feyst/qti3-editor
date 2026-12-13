@@ -113,7 +113,7 @@ export const CATALOG_VIEW_TEXTS = {
   // ---- companion materials ----
   'a11y.materials.line': 'With this question the student may use:',
   'a11y.materials.none': 'nothing yet',
-  'a11y.materials.add': '+ Tool',
+  'a11y.materials.add': 'Add tool',
   'a11y.materials.change': 'Change tools…',
   'a11y.materials.title': 'Tools students can use',
   'a11y.materials.intro':

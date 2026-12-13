@@ -24,7 +24,7 @@ test.describe('flags on objects', () => {
     // (an error) belongs to the response processing, so it is in the list but not on the frame.
     await expect(frame(page)).toHaveClass(/qe-flagged/);
     await expect(frame(page)).toHaveClass(/qe-flag-warning/);
-    await expect(frame(page)).toHaveAttribute('data-flag', /^This choice is empty/);
+    await expect(frame(page)).toHaveAttribute('data-flag', /^This answer is empty/);
     // The flag is not in the tree: the frame keeps its own name.
     await expect(frame(page)).toHaveAttribute('role', 'group');
     await expect(frame(page).locator('.qe-flag')).toHaveCount(0);

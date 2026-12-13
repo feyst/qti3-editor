@@ -207,4 +207,9 @@ daarom beschikbaar op de plek waar auteurs het het eerst zoeken.
 - **`col` en `colgroup` (`@span`) hebben geen UI** (uitzondering, akkoord lead): geen commando maakt deze
   elementen, en de caret staat er nooit in, dus er is geen plek waar Properties ze kan tonen. Ze zijn uitgesloten
   in `attributes/own.ts` (`NOT_SELECTABLE`). Komt er ooit een commando dat ze maakt, dan vervalt de uitzondering.
+  De uitzondering geldt voor `col` en `colgroup` met **al** hun attributen, ook de gedeelde (`id`, `class`,
+  `lang`, `dir`, `aria-*`, `data-*` enzovoort; ADR 0008): zonder plek in Properties is er ook geen gedeelde
+  attribuutsectie, dus een getest-status zonder UI-route zou niet kloppen. Gelezen waarden blijven verliesvrij
+  bewaard. Rijen die al een UI-uitzondering hebben (`xml:lang` volgens ADR 0016, `aria-keyshorts` volgens ADR
+  0011) houden die (besluit lead, 2026-12-12).
 - Met een tweede rij (`rtc`) schrijft *Ruby* de basis als `<rb>`, zoals het XSD voor die vorm vereist.
