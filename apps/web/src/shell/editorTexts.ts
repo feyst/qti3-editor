@@ -422,6 +422,7 @@ export const APP_TEXTS = {
   'page.props.scoring.margin.lower': 'Lowest value counts',
   'page.props.scoring.margin.upper': 'Highest value counts',
   'page.export.itemDone': 'Exported {{name}}.',
+  'page.export.deliveryDone': 'Wrote {{name}} for delivery.',
   'page.export.fresh': 'Made by your changes',
   'page.export.inherited': 'Already wrong when the item arrived',
   'page.props.scoring.storedIn': 'Stored in',

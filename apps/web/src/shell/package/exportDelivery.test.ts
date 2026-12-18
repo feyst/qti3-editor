@@ -1,0 +1,42 @@
+import { cp, parseItem } from '@qti3-editor/qti-model';
+import { describe, expect, it } from 'vitest';
+import { deliveryBlockers } from './exportDelivery';
+
+/**
+ * The gate of Export for delivery at package level (ADR 0013, ADR 0030, ADR 0051): errors of the
+ * validation layer, ALT-01 among them, block; a clean package does not.
+ */
+const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
+const item = (n: number, body: string) =>
+  parseItem(`<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="${NS}" identifier="q${String(n)}" title="Question ${String(n)}" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier"><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>
+  <qti-item-body><p>Q</p>${body}<qti-choice-interaction response-identifier="RESPONSE" max-choices="1"><qti-simple-choice identifier="A">a</qti-simple-choice><qti-simple-choice identifier="B">b</qti-simple-choice></qti-choice-interaction></qti-item-body>
+  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct"/>
+</qti-assessment-item>`);
+
+function data(second: string) {
+  const p = cp.createPackage({ identifier: 'PKG' });
+  cp.addItem(p, item(1, '<p><img src="../i/a.png" alt="A tide table"/></p>'), {
+    path: 'items/q1.xml',
+  });
+  cp.addItem(p, item(2, second), { path: 'items/q2.xml' });
+  cp.addFile(p, 'i/a.png', new Uint8Array([1]));
+  cp.addFile(p, 'i/b.png', new Uint8Array([2]));
+  return cp.toPackageData(p).data;
+}
+
+describe('[impl§6.1] Export for delivery: the gate over the whole package', () => {
+  it('a clean package passes', () => {
+    expect(deliveryBlockers(data('<p><img src="../i/b.png" alt="A moon"/></p>'))).toEqual([]);
+  });
+
+  it('ALT-01 in any question of the package blocks, and says where', () => {
+    const blockers = deliveryBlockers(
+      data('<p><img src="../i/b.png" alt="" data-qte-needs-description="true"/></p>'),
+    );
+    expect(blockers.length).toBeGreaterThan(0);
+    expect(blockers.map((b) => b.place).join(' ')).toContain('Question 2');
+  });
+});

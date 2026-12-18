@@ -1,8 +1,10 @@
+// @vitest-environment jsdom
 import { parseItem, serializeItem } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import { validateXsd } from '../../test/helpers';
 import { readDeclarations, writeDeclaration } from './outcomes';
-import { templateUses } from './templateUse';
+import { createPageEditor } from '../view/createPageEditor';
+import { firstTemplateUse, templateUses } from './templateUse';
 
 const ITEM = `<?xml version="1.0" encoding="UTF-8"?>
 <qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="t" title="T" time-dependent="false" xml:lang="en">
@@ -39,5 +41,42 @@ describe('where a template value is filled in (ADR 0054 section 1)', () => {
     writeDeclaration(item.root, b);
     xml = serializeItem(item);
     expect(xml).not.toContain('math-variable');
+  });
+});
+
+describe('the first place where a template value is filled in', () => {
+  const page = () => {
+    const mount = document.createElement('div');
+    document.body.appendChild(mount);
+    const noop = () => undefined;
+    return createPageEditor(mount, {
+      item: parseItem(ITEM),
+      t: (key: string) => key,
+      itemLanguage: 'en',
+      callbacks: {
+        announce: noop,
+        status: noop,
+        onChange: noop,
+        onSelection: noop,
+        onPasteReport: noop,
+        requestDialog: noop,
+        requestBlockMenu: noop,
+        requestLeave: noop,
+      },
+      label: 'Item text',
+      describedBy: 'help',
+    });
+  };
+
+  it('finds the first formula with the name and the first param with it as value (info§2.3.3, info§7.29.2)', () => {
+    const { view } = page();
+    const formula = firstTemplateUse(view.state.doc, 'A', 'mathVariable');
+    const param = firstTemplateUse(view.state.doc, 'A', 'paramVariable');
+    expect(formula).not.toBeNull();
+    expect(view.state.doc.nodeAt(formula ?? -1)?.type.name).toBe('math');
+    expect(param).not.toBeNull();
+    expect(param ?? 0).toBeGreaterThan(formula ?? 0);
+    expect(firstTemplateUse(view.state.doc, 'Z', 'mathVariable')).toBeNull();
+    expect(firstTemplateUse(view.state.doc, 'AB', 'paramVariable')).toBeNull();
   });
 });

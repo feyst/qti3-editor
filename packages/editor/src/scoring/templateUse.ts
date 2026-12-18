@@ -1,4 +1,5 @@
 import { MATHML_NAMESPACE, isElement, type XmlElement } from '@qti3-editor/qti-model';
+import type { Node as PMNode } from '@tiptap/pm/model';
 import { elementsOf } from './xmlUtil';
 
 /**
@@ -55,4 +56,32 @@ export function mathVariableNames(root: XmlElement): ReadonlySet<string> {
     if (id !== undefined && (on === 'true' || on === '1')) names.add(id);
   }
   return names;
+}
+
+const hasParam = (el: XmlElement, name: string): boolean =>
+  (el.name === 'param' && el.attributes['value'] === name) ||
+  elementsOf(el).some((c) => hasParam(c, name));
+
+/**
+ * The position in the page of the first place where the value of template variable `name` would be
+ * filled in: a formula (`mathVariable`) or a `param` of a file (`paramVariable`), the same rule as
+ * `templateUses`. `null` when there is none.
+ */
+export function firstTemplateUse(
+  doc: PMNode,
+  name: string,
+  flag: 'mathVariable' | 'paramVariable',
+): number | null {
+  let found: number | null = null;
+  doc.descendants((node, pos) => {
+    if (found !== null) return false;
+    const xml = node.attrs['xml'] as XmlElement | null | undefined;
+    if (!xml || typeof xml !== 'object' || !('name' in xml)) return true;
+    if (flag === 'mathVariable' ? isMath(xml) && hasName(xml, name) : hasParam(xml, name)) {
+      found = pos;
+      return false;
+    }
+    return true;
+  });
+  return found;
 }

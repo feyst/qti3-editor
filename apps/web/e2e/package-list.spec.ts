@@ -160,8 +160,13 @@ function expectXsdValid(xml: string, name: string): void {
 }
 
 async function saveAndCheck(page: Page): Promise<Map<string, string>> {
-  await page.getByRole('button', { name: 'Check and save as zip…' }).click();
-  await expect.poll(async () => (await savedFiles(page)).size).toBeGreaterThan(0);
+  const before = JSON.stringify([...(await savedFiles(page))]);
+  // Save has no gate (ADR 0030): this package has its errors on purpose, "Check and save as zip…"
+  // would stop at them (export-delivery.spec.ts).
+  await press(page, 'Control+s');
+  await expect
+    .poll(async () => JSON.stringify([...(await savedFiles(page))]) !== before, { timeout: 30_000 })
+    .toBe(true);
   const files = await savedFiles(page);
   expectXsdValid(files.get('imsmanifest.xml') ?? '', 'imsmanifest.xml');
   return files;

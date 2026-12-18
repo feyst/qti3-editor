@@ -26,15 +26,22 @@ test('a focused add button is not under the toolbar, however the page was scroll
       if (doc) doc.scrollTop = to === 0 ? doc.scrollHeight : 0;
     }, i % 2);
     await adds.nth(i).focus();
-    const hidden = await adds.nth(i).evaluate((el) => {
-      const doc = document.querySelector('.qe-doc')?.getBoundingClientRect();
-      const r = el.getBoundingClientRect();
-      const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      return {
-        covered: at !== el && !el.contains(at),
-        insideDoc: doc ? r.top >= doc.top && r.bottom <= doc.bottom : false,
-      };
-    });
-    expect(hidden, `add button ${String(i)}`).toEqual({ covered: false, insideDoc: true });
+    // WebKit animates the scroll that a focus causes, so the button is only in its place once that
+    // scroll has ended; poll for the end state instead of reading the position in mid-scroll.
+    await expect
+      .poll(
+        () =>
+          adds.nth(i).evaluate((el) => {
+            const doc = document.querySelector('.qe-doc')?.getBoundingClientRect();
+            const r = el.getBoundingClientRect();
+            const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return {
+              covered: at !== el && !el.contains(at),
+              insideDoc: doc ? r.top >= doc.top && r.bottom <= doc.bottom : false,
+            };
+          }),
+        { message: `add button ${String(i)}` },
+      )
+      .toEqual({ covered: false, insideDoc: true });
   }
 });

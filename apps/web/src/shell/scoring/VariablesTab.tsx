@@ -430,6 +430,19 @@ export function VariablesTab({ sc }: { sc: Scoring }) {
                             count: n,
                           })}
                     </span>
+                    {n > 0 ? (
+                      <button
+                        type="button"
+                        className="qe-linkbtn"
+                        data-scoring-jump={flag}
+                        aria-describedby={`${ids}-${flag}-uses`}
+                        onClick={() => {
+                          controller.goToTemplateUse(selected.id, flag);
+                        }}
+                      >
+                        {s('vars.fill.jump')}
+                      </button>
+                    ) : null}
                   </div>
                 );
               })}

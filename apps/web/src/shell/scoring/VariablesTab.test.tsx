@@ -408,6 +408,15 @@ describe('Fill in the value (ADR 0054 section 1; infoÂ§5.151.4 param-variable, Â
     expect(decl()?.getAttribute('math-variable')).toBe('true');
   });
 
+  it('Show the first place is there only where the value has a place', () => {
+    const t = setup(TEMPLATE_ITEM.replace('<mi>A</mi>', '<mi>x</mi>'));
+    t.select('A');
+    expect(document.querySelector('[data-scoring-jump="mathVariable"]')).toBeNull();
+    expect(document.querySelector('[data-scoring-jump="paramVariable"]')?.textContent).toBe(
+      'Show the first place',
+    );
+  });
+
   it('a name in no formula says so', () => {
     const t = setup(TEMPLATE_ITEM.replace('<mi>A</mi>', '<mi>x</mi>'));
     t.select('A');

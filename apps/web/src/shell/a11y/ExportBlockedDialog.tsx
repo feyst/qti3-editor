@@ -1,6 +1,7 @@
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
+import { pk as packageT } from '../package/texts';
 import { activeDoc } from '../store';
 
 /**
@@ -10,31 +11,48 @@ import { activeDoc } from '../store';
 export function ExportBlockedDialog() {
   const { env, controller, store } = useShell();
   const doc = useShellState((s) => activeDoc(s));
+  const dialog = useShellState((s) => s.dialog);
+  // The errors of a whole package (Export for delivery), as the gate found them.
+  const packageEntries = dialog?.kind === 'exportBlocked' ? dialog.entries : undefined;
   const errors = doc ? controller.problemsOf(doc).filter((p) => p.severity === 'error') : [];
   // What the author's changes made, apart from what was wrong when the item arrived (ADR 0013).
   const { fresh, inherited } = doc ? controller.exportErrors() : { fresh: [], inherited: [] };
   const groups = [
     { key: 'fresh', title: editorT('page.export.fresh'), list: fresh },
     { key: 'inherited', title: editorT('page.export.inherited'), list: inherited },
-  ].filter((g) => g.list.length > 0);
+  ].filter((g) => g.list.length > 0 && !packageEntries);
   const split = groups.length > 1;
   const close = () => {
     store.getState().setDialog(null);
   };
-  const buttons: DialogButton[] = [
-    {
-      id: 'go',
-      label: editorT('page.a11y.export.goToFirst'),
-      role: 'default',
-      onPress: () => {
-        const first = errors[0];
-        close();
-        if (first) controller.goToProblem(first);
-      },
-      keepOpen: true,
-    },
-    { id: 'close', label: editorT('page.a11y.export.close'), role: 'cancel' },
-  ];
+  const buttons: DialogButton[] = packageEntries
+    ? [
+        {
+          id: 'go',
+          label: packageT('tabTitle'),
+          role: 'default',
+          onPress: () => {
+            close();
+            controller.openPackageList();
+          },
+          keepOpen: true,
+        },
+        { id: 'close', label: editorT('page.a11y.export.close'), role: 'cancel' },
+      ]
+    : [
+        {
+          id: 'go',
+          label: editorT('page.a11y.export.goToFirst'),
+          role: 'default',
+          onPress: () => {
+            const first = errors[0];
+            close();
+            if (first) controller.goToProblem(first);
+          },
+          keepOpen: true,
+        },
+        { id: 'close', label: editorT('page.a11y.export.close'), role: 'cancel' },
+      ];
   return (
     <ShellDialog
       isOpen
@@ -44,8 +62,17 @@ export function ExportBlockedDialog() {
       onClose={close}
       dialogId="export-blocked"
     >
-      <p>{editorT('page.a11y.export.intro')}</p>
+      <p>{editorT(packageEntries ? 'page.a11y.export.introPackage' : 'page.a11y.export.intro')}</p>
       <div data-export-errors>
+        {packageEntries ? (
+          <ul className="qe-a11y-export-list">
+            {packageEntries.map((e, i) => (
+              <li key={`${e.text}|${String(i)}`}>
+                {e.text} <span className="qe-prop-hint">{e.place}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         {groups.map((g) => (
           <section key={g.key} data-export-group={g.key}>
             {split ? <h3 className="qe-prop-hint">{g.title}</h3> : null}

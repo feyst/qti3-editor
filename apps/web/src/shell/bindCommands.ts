@@ -46,6 +46,13 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   if (env.canSaveInPlace) bind('file.openFolder', () => void c.openPackage('folder'));
   bind('file.save', () => void c.save(), hasDoc);
   bind(
+    'file.exportDelivery',
+    () => {
+      void c.exportDelivery();
+    },
+    () => hasDoc() || c.packageData() !== null,
+  );
+  bind(
     'file.export.item',
     () => {
       c.exportItem();

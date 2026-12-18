@@ -1,5 +1,11 @@
 import { readCursor } from '@qti3-editor/ui';
 
+const isTextEntry = (el: Element | null): boolean =>
+  el instanceof HTMLInputElement ||
+  el instanceof HTMLTextAreaElement ||
+  el instanceof HTMLSelectElement ||
+  (el instanceof HTMLElement && el.isContentEditable);
+
 /**
  * Focus helpers for the shell. After a state change React renders a moment later, so a
  * target is looked up again for a few frames before giving up. Callers always pass a
@@ -13,10 +19,17 @@ export function focusSoon(
   // Bounded by time, not by frames: on a busy machine a frame takes long, and a background page runs
   // none, so counting frames gave up before the view was there. `tries` frames at 16 ms is the budget.
   const deadline = Date.now() + Math.max(tries * 16, 3000);
+  const start = typeof document === 'undefined' ? null : document.activeElement;
+  let first = true;
   const attempt = () => {
+    const retry = !first;
+    first = false;
     // The page is gone (a closed window, or a test environment torn down while a retry waited):
     // nothing to focus, and no frames to wait for.
     if (typeof document === 'undefined' || typeof requestAnimationFrame !== 'function') return;
+    // A retry that finds the author typing in another field than the one focus was in when we started
+    // (the view needed a frame, and the author did not wait) must not pull the focus away from it.
+    if (retry && isTextEntry(document.activeElement) && document.activeElement !== start) return;
     const el = find();
     if (el?.isConnected) {
       el.focus();

@@ -179,6 +179,7 @@ export const SCORING_VIEW_TEXTS = {
   'scoringView.vars.fill.params.none': 'No object setting on the page has the value {{name}}.',
   'scoringView.vars.fill.params.some_one': 'In {{count}} object setting on the page.',
   'scoringView.vars.fill.params.some_other': 'In {{count}} object settings on the page.',
+  'scoringView.vars.fill.jump': 'Show the first place',
   'scoringView.vars.fill.on': '{{name}}: {{what}} is on.',
   'scoringView.vars.fill.off': '{{name}}: {{what}} is off.',
   'scoringView.vars.normalMin': 'Normal minimum',

@@ -49,6 +49,7 @@
       "save": "Save",
       "download": "Download package (.zip)",
       "saveAs": "Save as…",
+      "exportDelivery": "Export for delivery…",
       "exportMenu": {
         "title": "Export",
         "item": "This item as .xml…"

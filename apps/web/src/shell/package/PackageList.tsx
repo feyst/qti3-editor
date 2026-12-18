@@ -8,7 +8,6 @@ import { Contents } from './Contents';
 import { Label, LabelForMany } from './label';
 import { NotRightYet } from './NotRightYet';
 import { usePackageActions } from './actions';
-import { sendIt } from './sendIt';
 import { setWalkList } from './stepProblem';
 import { usePackageStore } from './state';
 import { pk } from './texts';
@@ -158,8 +157,7 @@ export function PackageList() {
             className="qe-btn"
             data-send-it
             onClick={() => {
-              if (sendIt.handler) sendIt.handler();
-              else void controller.save();
+              void controller.exportDelivery();
             }}
           >
             {pk('send.button')}

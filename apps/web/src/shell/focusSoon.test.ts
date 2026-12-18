@@ -32,3 +32,33 @@ describe('focusSoon after the page is gone', () => {
     button.remove();
   });
 });
+
+// A retry must not take the focus from a field the author started typing in meanwhile (a Playwright
+// fill under load typed the address of a learning goal into the goal's name field).
+describe('focusSoon and an author who did not wait', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    document.body.replaceChildren();
+  });
+
+  it('leaves the focus in a text field that got it after the call', () => {
+    vi.useFakeTimers();
+    const typing = document.createElement('input');
+    const target = document.createElement('input');
+    document.body.append(typing);
+    focusSoon(() => (target.isConnected ? target : null));
+    typing.focus();
+    document.body.append(target);
+    vi.advanceTimersByTime(200);
+    expect(document.activeElement).toBe(typing);
+  });
+
+  it('still focuses when the focus only left for the body', () => {
+    vi.useFakeTimers();
+    const target = document.createElement('input');
+    focusSoon(() => (target.isConnected ? target : null));
+    document.body.append(target);
+    vi.advanceTimersByTime(200);
+    expect(document.activeElement).toBe(target);
+  });
+});

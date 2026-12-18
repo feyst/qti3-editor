@@ -58,8 +58,8 @@ Elements and attributes together: **UI 99.7% (7325/7350)**, **tests 100.0% (7705
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2649; linked to at least one matrix row: 2347.
-- References to a section without a matrix row, in tests that link to no row at all: 100.
+- Tests that name a spec reference: 2650; linked to at least one matrix row: 2347.
+- References to a section without a matrix row, in tests that link to no row at all: 101.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 58.
 - References that match no matrix row (typo or stale anchor): 5.
   - `asi-3.0.1:template, info§5.150  (packages/qti-model/test/validation/fixes.test.ts#a template before a div goes after it and the order is accepted)`

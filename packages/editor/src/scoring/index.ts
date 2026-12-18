@@ -143,5 +143,5 @@ export {
 export type { AnswerOption, Unnamed } from './answerPoints';
 
 // --- where a template value is filled in (ADR 0054 section 1) ---
-export { mathVariableNames, templateUses } from './templateUse';
+export { firstTemplateUse, mathVariableNames, templateUses } from './templateUse';
 export type { TemplateUses } from './templateUse';

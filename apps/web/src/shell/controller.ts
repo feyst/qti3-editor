@@ -17,6 +17,7 @@ import type { ShellEnvironment } from './env';
 import { controlEl, docPanel, focusSoon } from './focus';
 import {
   exportBlockers,
+  firstTemplateUse,
   setMediaResolver,
   setPackageContext,
   type KnownModule,
@@ -40,6 +41,7 @@ import {
 import { packageNeedsLook } from './package/autoOpen';
 import { resetPackageList, stepPackage } from './package/history';
 import { PACKAGE_TAB_ID, usePackageStore } from './package/state';
+import { deliveryBlockers } from './package/exportDelivery';
 import { buildArrivalReport } from './package/report';
 import { stepPackageProblem } from './package/stepProblem';
 import { pk as packageT } from './package/texts';
@@ -1111,6 +1113,53 @@ export function createController(deps: ControllerDeps) {
     announce(editorT('page.export.itemDone', { name: `${name}.xml` }));
   }
 
+  /**
+   * The files of the open package as "Export for delivery" writes them: the package with every
+   * open question and test written into it, or the package that the first save of loose items makes.
+   */
+  function deliveryData(): PackageData | null {
+    const current = doc();
+    if (!current) return null;
+    const loose = newPackageOf(current.id, null);
+    if (loose) return newPackageData(loose);
+    const files = new Map(dataOf(current.id).files.map((f) => [f.path, f]));
+    for (const d of state().docs) {
+      if (d.id === current.id) continue;
+      for (const f of dataOf(d.id).files) {
+        if (d.id === f.path || !files.has(f.path)) files.set(f.path, f);
+      }
+    }
+    return createPackageData([...files.values()]);
+  }
+
+  /**
+   * "Export for delivery…" and the button "Check and save as zip…" of the packing list (ADR 0013,
+   * ADR 0030, ADR 0051): one function. The package goes through the gate of the validation layer
+   * (every error of it, ALT-01 among them, stops it and the dialog lists them); then it is written
+   * as a zip with its manifest, the way Save writes it. A package that lives in a folder is
+   * written through Save as, where the author chooses the zip. Save itself has no gate.
+   */
+  async function exportDelivery(): Promise<void> {
+    // A package without an open tab: the packing list is its tab.
+    if (!doc() && pkgData) openPackageList();
+    const current = doc();
+    if (!current) return;
+    const data = deliveryData();
+    if (!data) return;
+    const blockers = deliveryBlockers(data);
+    if (blockers.length > 0) {
+      state().setDialog({ kind: 'exportBlocked', entries: blockers });
+      return;
+    }
+    const storage = pkgStorage ?? storages.get(current.id);
+    if (storage?.format && storage.format !== 'zip') {
+      state().setDialog({ kind: 'save' });
+      return;
+    }
+    await save();
+    announce(editorT('page.export.deliveryDone', { name: suggestedNameFor(current.id) }));
+  }
+
   function saveAs(): void {
     if (doc() && env.canSaveInPlace) state().setDialog({ kind: 'save' });
   }
@@ -1208,6 +1257,30 @@ export function createController(deps: ControllerDeps) {
         state().setPanel('properties', true);
         focusSoon(() => controlEl(problem.controlId ?? ''), focusDocument);
       }
+      return editor.view.dom;
+    };
+    if (page.editor(id)) open();
+    else focusSoon(open, focusDocument);
+  }
+
+  /**
+   * The page shows the first place where the value of a template variable is filled in (ADR 0054
+   * section 1): the first formula with its name or the first object setting with it as value.
+   */
+  function goToTemplateUse(name: string, flag: 'mathVariable' | 'paramVariable'): void {
+    const current = doc();
+    if (!current) return;
+    const id = current.id;
+    if (current.view !== 'page')
+      state().update(id, (d) => {
+        d.view = 'page';
+      });
+    const open = (): HTMLElement | null => {
+      const editor = page.editor(id);
+      if (!editor) return null;
+      const pos = firstTemplateUse(editor.view.state.doc, name, flag);
+      if (pos !== null) selectInPage(id, pos);
+      else editor.focus();
       return editor.view.dom;
     };
     if (page.editor(id)) open();
@@ -1359,6 +1432,7 @@ export function createController(deps: ControllerDeps) {
     guardExport,
     exportErrors,
     exportItem,
+    exportDelivery,
     requestClose,
     closeNow,
     suggestedName,
@@ -1369,6 +1443,7 @@ export function createController(deps: ControllerDeps) {
     afterProblemSolved,
     goToFirstOfSeverity,
     goToFirstOfRule,
+    goToTemplateUse,
     setPanel,
   };
 }
