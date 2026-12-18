@@ -599,6 +599,65 @@ export const INC_02 = defineRule({
   },
 });
 
+// ---- INC-03 ------------------------------------------------------------------------------------
+
+/** The parts of a section (info§4.2.15, `sectionPart`). */
+const SECTION_PARTS = new Set([
+  'qti-assessment-item-ref',
+  'qti-assessment-section',
+  'qti-assessment-section-ref',
+]);
+
+/**
+ * INC-03 (info§2.12, §4.2.15; ADR 0058): an include "is treated as if it was actually an instance of
+ * the root element of the fragment", and in a section it stands where a `sectionPart` stands. So
+ * the file an include in a section refers to has an item-ref, a section or a section-ref as root.
+ * The XSD does not look into the file, and INC-02 runs the rules on the followed document, not the
+ * XSD. Silent when the include cannot be followed (the model, PKG-01, INC-01), without a package,
+ * and when the root is an include itself (QTI says nothing about that).
+ */
+export const INC_03 = defineRule({
+  id: 'INC-03',
+  scopes: ['test', 'section'],
+  messages: ['wrong-root'],
+  check(ctx, report) {
+    const documents = ctx.options.package?.documents;
+    if (!documents) return;
+    const fragments: Record<string, XmlElement> = {};
+    for (const [path, doc] of documents) fragments[path] = doc.root;
+    const base = ctx.options.documentPath ?? '';
+    for (const section of ctx.elements) {
+      if (!isQ(section, 'qti-assessment-section')) continue;
+      for (const include of section.children) {
+        if (include.kind !== 'element') continue;
+        if (include.ns !== XINCLUDE_NAMESPACE || include.name !== 'include') continue;
+        // Only the include itself: its fallback is not the file.
+        const alone: XmlElement = {
+          ...include,
+          children: include.children.filter(
+            (c) => !(c.kind === 'element' && c.ns === XINCLUDE_NAMESPACE),
+          ),
+        };
+        const { element, followed } = resolveIncludes(
+          { ...section, children: [alone] },
+          { fragments, base },
+        );
+        if (followed.length === 0) continue;
+        const root = element.children.find((c): c is XmlElement => c.kind === 'element');
+        if (!root) continue;
+        if (root.ns === XINCLUDE_NAMESPACE && root.name === 'include') continue;
+        if (isQ(root) && SECTION_PARTS.has(root.name)) continue;
+        report(
+          include,
+          'wrong-root',
+          { href: include.attributes['href'] ?? '', root: root.name },
+          { attribute: 'href' },
+        );
+      }
+    }
+  },
+});
+
 // ---- STIM-02 -----------------------------------------------------------------------------------
 
 /**

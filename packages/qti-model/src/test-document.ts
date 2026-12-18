@@ -11,7 +11,8 @@ import {
   type TestElement,
   type TestPartElement,
 } from './model';
-import { QTI_ASI_NAMESPACE, XSI_NAMESPACE } from './namespaces';
+import { QTI_ASI_NAMESPACE, XINCLUDE_NAMESPACE, XSI_NAMESPACE } from './namespaces';
+import { isInclude } from './xinclude';
 import type { XmlDocument, XmlElement } from './xml/nodes';
 
 /**
@@ -130,6 +131,22 @@ export function createItemRef(init: { identifier: string; href: string }): ItemR
   return createElement('qti-assessment-item-ref', init);
 }
 
+/**
+ * An `xi:include` for a section (info§2.12, XSD AssessmentSectionDType: a section part next to the
+ * item ref, section and section ref). Only `href` is written: never `xpointer`, never `parse`.
+ */
+export function createInclude(init: { href: string }): XmlElement {
+  return {
+    kind: 'element',
+    name: 'include',
+    prefix: 'xi',
+    ns: XINCLUDE_NAMESPACE,
+    namespaces: { xi: XINCLUDE_NAMESPACE },
+    attributes: { href: init.href },
+    children: [],
+  };
+}
+
 export function createSectionRef(init: { identifier: string; href: string }): SectionRefElement {
   return createElement('qti-assessment-section-ref', init);
 }
@@ -139,7 +156,9 @@ export function createSectionRef(init: { identifier: string; href: string }): Se
 export type StructureNode =
   | { kind: 'section'; id: string; element: SectionElement; children: StructureNode[] }
   | { kind: 'section-ref'; id: string; element: SectionRefElement }
-  | { kind: 'item-ref'; id: string; element: ItemRefElement };
+  | { kind: 'item-ref'; id: string; element: ItemRefElement }
+  /** `xi:include` in a section (info§2.12); it has no identifier, `id` is its `href`. */
+  | { kind: 'include'; id: string; element: XmlElement };
 
 export interface TestPartNode {
   id: string;
@@ -154,6 +173,10 @@ export interface TestStructure {
 function nodesOf(parent: XmlElement): StructureNode[] {
   const out: StructureNode[] = [];
   for (const c of childElements(parent)) {
+    if (parent.name === 'qti-assessment-section' && isInclude(c)) {
+      out.push({ kind: 'include', id: c.attributes['href'] ?? '', element: c });
+      continue;
+    }
     if (c.ns !== QTI_ASI_NAMESPACE) continue;
     const id = c.attributes['identifier'] ?? '';
     if (c.name === 'qti-assessment-section') {
@@ -277,6 +300,37 @@ export function addSection(
 /** Adds an item ref to a section (the XSD does not allow an item ref directly in a test part). */
 export function addItemRef(test: TestElement, parentId: string, ref: ItemRefElement): TestElement {
   return insertInto(test, parentId, ['qti-assessment-section'], ref);
+}
+
+/**
+ * Adds an `xi:include` to a section (info§2.12: a section may include a fragment as one of its
+ * parts; a test part cannot). Returns the test unchanged for an unknown or non-section parent.
+ */
+export function addInclude(test: TestElement, sectionId: string, include: XmlElement): TestElement {
+  if (!isInclude(include)) return test;
+  const next = structuredClone(test);
+  const owner = allStructure(next).find(
+    (e) => e.name === 'qti-assessment-section' && idOf(e) === sectionId,
+  );
+  if (!owner) return test;
+  insertInOrder(owner, structuredClone(include));
+  return next;
+}
+
+/** Removes the first `xi:include` of a section with this `href`; unchanged when there is none. */
+export function removeInclude(test: TestElement, href: string): TestElement {
+  const next = structuredClone(test);
+  for (const e of allStructure(next)) {
+    if (e.name !== 'qti-assessment-section') continue;
+    const at = e.children.findIndex(
+      (c) => c.kind === 'element' && isInclude(c) && c.attributes['href'] === href,
+    );
+    if (at >= 0) {
+      e.children.splice(at, 1);
+      return next;
+    }
+  }
+  return test;
 }
 
 /** Removes a part, section, section ref or item ref (with everything in it) by identifier. */

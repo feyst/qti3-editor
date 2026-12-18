@@ -218,6 +218,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'A template rule may only read drawn variables; "{identifier}" is a {kind} variable.',
   'validation.INC-02.fragment-problem':
     'The fragment "{fragment}" breaks a rule in the context of this item.',
+  'validation.INC-03.wrong-root':
+    'The included file "{href}" starts with {root}; in a section it must be an item, a section or a section reference.',
   'validation.INC-01.xpointer': 'The include of "{href}" uses xpointer, which QTI forbids.',
   'validation.INC-01.parse-text':
     'The include of "{href}" asks for parse="text"; QTI fragments are parsed XML.',

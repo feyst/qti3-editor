@@ -9,6 +9,7 @@ import {
 } from '@qti3-editor/qti-model';
 import {
   elementAt,
+  isRefLike,
   kindOf,
   relativeHref,
   resolveHref,
@@ -53,7 +54,7 @@ export function rebaseSection(
   const visit = (el: XmlElement) => {
     const kind = kindOf(el);
     const href = getAttribute(el, 'href');
-    if ((kind === 'itemRef' || kind === 'sectionRef') && href !== undefined)
+    if (isRefLike(kind) && href !== undefined)
       el.attributes['href'] = relativeHref(testPath, resolveHref(sectionPath, href));
     for (const c of el.children) if (isElement(c)) visit(c);
   };

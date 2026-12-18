@@ -11,7 +11,12 @@ import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from './context';
 import { focusSoon } from './focus';
 import { PopupMenu, type PopupEntry } from './PopupMenu';
-import { DeleteDialog, RenameDialog, usePackageTreeActions } from './package/TreeActions';
+import {
+  AddToTestDialog,
+  DeleteDialog,
+  RenameDialog,
+  usePackageTreeActions,
+} from './package/TreeActions';
 import { pk } from './package/texts';
 import { useMediaStore } from './media';
 import type { PackageItemSummary } from './store';
@@ -88,10 +93,16 @@ export function PackagePanel() {
     anchor: HTMLElement;
     at: { x: number; y: number } | null;
   } | null>(null);
-  const [dialog, setDialog] = useState<{ kind: 'rename' | 'delete'; id: string } | null>(null);
+  const [dialog, setDialog] = useState<{
+    kind: 'rename' | 'delete' | 'addToTest';
+    id: string;
+  } | null>(null);
 
   const { rows, matches, total } = useMemo(() => {
-    const all = pkg?.items ?? [];
+    // A fixed order: by title, numbers by value and without regard for case; ties keep the file order.
+    const byTitle = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+    const label = (i: PackageItemSummary) => i.title || t('doc.untitledItem');
+    const all = [...(pkg?.items ?? [])].sort((a, b) => byTitle.compare(label(a), label(b)));
     const f = filter.trim().toLowerCase();
     const shown = f
       ? all.filter((i) => i.title.toLowerCase().includes(f) || i.folder.toLowerCase().includes(f))
@@ -145,7 +156,7 @@ export function PackagePanel() {
         ),
       });
       if (!groupOpen) return;
-      const folders = [...new Set(inGroup.map((i) => i.folder))];
+      const folders = [...new Set(inGroup.map((i) => i.folder))].sort(byTitle.compare);
       folders.forEach((folder, fi) => {
         const inFolder = inGroup.filter((i) => i.folder === folder);
         if (folder === '') {
@@ -229,6 +240,7 @@ export function PackagePanel() {
   const openMenu = (id: string, anchor: HTMLElement, at: { x: number; y: number } | null) => {
     if (byId.has(id)) setMenu({ id, anchor, at });
   };
+  const tests = (pkg?.items ?? []).filter((i) => i.kind === 'test');
   const entriesFor = (item: PackageItemSummary): PopupEntry[] => {
     const canDuplicate = saved && (item.kind ?? 'item') === 'item';
     return [
@@ -242,6 +254,15 @@ export function PackagePanel() {
           ? {}
           : { disabled: true, reason: pk(saved ? 'tree.onlyQuestions' : 'tree.saveFirst') }),
       },
+      ...(saved && (item.kind ?? 'item') === 'item' && tests.length > 0
+        ? [
+            {
+              id: 'addToTest',
+              label: pk('tree.addToTest'),
+              controlId: 'package.tree.addToTest.menu',
+            },
+          ]
+        : []),
       { id: 'delete', label: pk('tree.delete'), controlId: 'package.tree.delete' },
     ];
   };
@@ -256,6 +277,7 @@ export function PackagePanel() {
     if (!item) return;
     if (action === 'open') controller.openItem(item);
     else if (action === 'rename') setDialog({ kind: 'rename', id: menu?.id ?? '' });
+    else if (action === 'addToTest') setDialog({ kind: 'addToTest', id: menu?.id ?? '' });
     else if (action === 'delete') setDialog({ kind: 'delete', id: menu?.id ?? '' });
     else if (action === 'duplicate') {
       const to = actions.duplicate(item.id, item.title || t('doc.untitledItem'));
@@ -385,6 +407,20 @@ export function PackagePanel() {
           }}
           onClose={() => {
             setDialog(null);
+          }}
+        />
+      ) : null}
+      {dialog?.kind === 'addToTest' && dialogItem && named ? (
+        <AddToTestDialog
+          item={named}
+          tests={tests.map((x) => ({ ...x, title: x.title || t('doc.untitledItem') }))}
+          sectionsOf={actions.sectionsOf}
+          onAdd={(test, section) => {
+            actions.addToTest(dialogItem.id, named.title, test.id, test.title, section);
+          }}
+          onClose={() => {
+            setDialog(null);
+            focusRowSoon(row(dialogItem.id));
           }}
         />
       ) : null}

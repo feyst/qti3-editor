@@ -21,6 +21,7 @@ export const TEST_CONTROLS = {
   'test.category': c('qti-assessment-item-ref/@category', 'testView.props.category'),
   'test.href': c('qti-assessment-item-ref/@href', 'testView.props.file'),
   'test.sectionFile': c('qti-assessment-section-ref/@href', 'testView.props.file'),
+  'test.include.href': c('xi:include/@href', 'testView.props.file'),
   'test.navigation': c('qti-test-part/@navigation-mode', 'testView.props.navigation'),
   'test.submission': c('qti-test-part/@submission-mode', 'testView.props.submission'),
   // ---- Properties: selection and order ----

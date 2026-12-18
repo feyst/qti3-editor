@@ -263,7 +263,8 @@ export function namedNode(
   const path = pathOfIdentifier(doc, id);
   const el = path ? elementAt(doc, path) : undefined;
   const kind = el ? kindOf(el) : null;
-  if (!el || !kind || kind === 'test') return { identifier: id, kind: 'itemRef', title: id };
+  if (!el || !kind || kind === 'test' || kind === 'include')
+    return { identifier: id, kind: 'itemRef', title: id };
   return { identifier: id, kind, title: titleOf(el, itemTitle) };
 }
 

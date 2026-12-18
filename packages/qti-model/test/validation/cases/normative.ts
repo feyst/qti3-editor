@@ -54,6 +54,7 @@ const recordItem = (field: string, base: string, extra = ''): string =>
   );
 
 const XI = 'xmlns:xi="http://www.w3.org/2001/XInclude"';
+const NS_ASI = 'xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"';
 const fragment = (inner: string): string =>
   `<div xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0">${inner}</div>`;
 const includingItem = (): string =>
@@ -92,6 +93,48 @@ export const normativeCases: RuleCase[] = [
     },
     target: 'a.xml',
     expect: ['IDREF-01.dangling', 'BIND-01.undeclared'],
+  },
+  // INC-03
+  {
+    rule: 'INC-03',
+    polarity: 'positive',
+    name: 'includes in a section of an item-ref, a section, a section-ref and an include, and one that cannot be followed',
+    pkg: {
+      files: {
+        'imsmanifest.xml': manifest(''),
+        'a.xml': itemDoc(),
+        't.xml': t1(
+          sec(
+            '<xi:include href="ref.xml"/><xi:include href="s.xml"/><xi:include href="sref.xml"/><xi:include href="inc.xml"/><xi:include href="gone.xml"><xi:fallback>no file</xi:fallback></xi:include>',
+          ),
+        ).replace('<qti-assessment-test ', `<qti-assessment-test ${XI} `),
+        'ref.xml': itemRef('i1', 'a.xml').replace(' identifier=', ` ${NS_ASI} identifier=`),
+        's.xml': section(itemRef('i2', 'a.xml'), 's2').replace(
+          ' identifier=',
+          ` ${NS_ASI} identifier=`,
+        ),
+        'sref.xml': `<qti-assessment-section-ref ${NS_ASI} identifier="s3" href="s.xml"/>`,
+        'inc.xml': `<xi:include ${XI} href="ref.xml"/>`,
+      },
+    },
+    target: 't.xml',
+  },
+  {
+    rule: 'INC-03',
+    polarity: 'negative',
+    name: 'an include in a section of a paragraph and of a whole item (info§2.12: only a sectionPart fits there)',
+    pkg: {
+      files: {
+        'imsmanifest.xml': manifest(''),
+        'a.xml': itemDoc(),
+        't.xml': t1(
+          sec(itemRef('i1', 'a.xml') + '<xi:include href="p.xml"/><xi:include href="a.xml"/>'),
+        ).replace('<qti-assessment-test ', `<qti-assessment-test ${XI} `),
+        'p.xml': fragment('<p>t</p>'),
+      },
+    },
+    target: 't.xml',
+    expect: ['wrong-root', 'wrong-root'],
   },
   // ARIA-03
   {

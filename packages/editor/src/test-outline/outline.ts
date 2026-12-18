@@ -8,6 +8,7 @@ import {
 import { rulesOf, type RuleInfo } from './rules';
 import { feedbackOf, instructionsOf, type InstructionsInfo } from './rubric';
 import {
+  isRefLike,
   kindOf,
   pathKey,
   titleOf,
@@ -228,12 +229,12 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
   const visit = (el: XmlElement, path: NodePath, level: number) => {
     const kind = kindOf(el);
     if (!kind) return;
-    if (opts.show === 'headings' && (kind === 'itemRef' || kind === 'sectionRef')) return;
+    if (opts.show === 'headings' && isRefLike(kind)) return;
     const key = pathKey(path);
     const file =
       kind === 'sectionRef' ? opts.sectionFile?.(getAttribute(el, 'href') ?? '') : undefined;
     const kids = outlineChildren(file ?? el).filter(
-      (c) => opts.show === 'all' || (kindOf(c.el) !== 'itemRef' && kindOf(c.el) !== 'sectionRef'),
+      (c) => opts.show === 'all' || !isRefLike(kindOf(c.el)),
     );
     const expanded = !opts.collapsed.has(key);
     const settings =
@@ -245,7 +246,8 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
     const selection = kind === 'section' ? qtiChild(el, 'qti-selection') : undefined;
     const ordering = kind === 'section' ? qtiChild(el, 'qti-ordering') : undefined;
     const select = selection ? Number(getAttribute(selection, 'select')) : NaN;
-    const rules = kind === 'test' || kind === 'sectionRef' ? [] : rulesOf(doc, path);
+    const rules =
+      kind === 'test' || kind === 'sectionRef' || kind === 'include' ? [] : rulesOf(doc, path);
     // Instructions at the top of the level, "Feedback (n)" at its end (not with headings only).
     const extras =
       opts.show === 'all' && (kind === 'test' || kind === 'part' || kind === 'section');
@@ -304,7 +306,7 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
       level,
       title: file ? titleOf(file) : titleOf(el, opts.itemTitle),
       identifier: getAttribute(el, 'identifier') ?? '',
-      href: kind === 'itemRef' || kind === 'sectionRef' ? (getAttribute(el, 'href') ?? '') : null,
+      href: isRefLike(kind) ? (getAttribute(el, 'href') ?? '') : null,
       hasChildren: kids.length + instructions.length + (feedback ? 1 : 0) > 0,
       expanded,
       part:
@@ -374,11 +376,9 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
   ) => {
     const kind = kindOf(el);
     if (!kind) return;
-    if (opts.show === 'headings' && (kind === 'itemRef' || kind === 'sectionRef')) return;
+    if (opts.show === 'headings' && isRefLike(kind)) return;
     const key = inFileKey(refPath, sub);
-    const kids = outlineChildren(el).filter(
-      (c) => opts.show === 'all' || (kindOf(c.el) !== 'itemRef' && kindOf(c.el) !== 'sectionRef'),
-    );
+    const kids = outlineChildren(el).filter((c) => opts.show === 'all' || !isRefLike(kindOf(c.el)));
     const expanded = !opts.collapsed.has(key);
     const file = opts.sectionFile?.(href);
     // The chain inside the file, from its section down to this node.
@@ -416,7 +416,7 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
       level,
       title: titleOf(el, opts.itemTitle),
       identifier: getAttribute(el, 'identifier') ?? '',
-      href: kind === 'itemRef' || kind === 'sectionRef' ? (getAttribute(el, 'href') ?? '') : null,
+      href: isRefLike(kind) ? (getAttribute(el, 'href') ?? '') : null,
       hasChildren: kids.length > 0,
       expanded,
       part: null,

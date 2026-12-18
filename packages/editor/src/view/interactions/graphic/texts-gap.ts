@@ -22,6 +22,8 @@ export const GRAPHIC_GAP_TEXTS = {
   'editor.graphic.gap.needsSource': 'Type the file or address of the picture first.',
   'editor.graphic.gap.removePiece': 'Remove {{name}}',
   'editor.graphic.gap.remove': 'Remove',
+  'editor.graphic.gap.changePicture': 'Change picture',
+  'editor.graphic.gap.changePictureOf': 'Change picture of {{name}}',
   'editor.graphic.gap.pieceAddedLabel': 'New label {{n}}. Type its text.',
   'editor.graphic.gap.pieceAddedPicture': 'New picture {{n}}. Describe it.',
   'editor.graphic.gap.pieceRemoved': '{{name}} removed. {{count}} left.',

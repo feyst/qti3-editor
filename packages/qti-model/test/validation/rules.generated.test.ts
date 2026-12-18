@@ -1474,6 +1474,16 @@ describe('validation rules (catalog cases)', () => {
       'INC-02 negative: an included interaction bound to a response that the item does not declare',
     );
   });
+  it('[info§2.12#Main2p12 | info§4.2.15#RootAttribute_AssessmentSection_sectionPart] INC-03 positive: includes in a section of an item-ref, a section, a section-ref and an include, and one that cannot be followed', () => {
+    runCase(
+      'INC-03 positive: includes in a section of an item-ref, a section, a section-ref and an include, and one that cannot be followed',
+    );
+  });
+  it('[info§2.12#Main2p12 | info§4.2.15#RootAttribute_AssessmentSection_sectionPart] INC-03 negative: an include in a section of a paragraph and of a whole item (info§2.12: only a sectionPart fits there)', () => {
+    runCase(
+      'INC-03 negative: an include in a section of a paragraph and of a whole item (info§2.12: only a sectionPart fits there)',
+    );
+  });
   it('[info§5.2.31#DataCharacteristic_ARIABase.Attr_aria-valuemax | info§5.2.32#DataCharacteristic_ARIABase.Attr_aria-valuemin] ARIA-03 positive: aria-valuemax at least aria-valuemin, equal, or only one of them', () => {
     runCase('ARIA-03 positive: aria-valuemax at least aria-valuemin, equal, or only one of them');
   });
@@ -1676,6 +1686,9 @@ describe('rule catalog (ADR 0007): cases per rule', () => {
   });
   it('[info§2.12#Main2p12 | info§6.4.23#AbstractAttribute_BlockGroup_include] INC-02 has a positive and a negative test', () => {
     checkRuleCoverage('INC-02', false);
+  });
+  it('[info§2.12#Main2p12 | info§4.2.15#RootAttribute_AssessmentSection_sectionPart] INC-03 has a positive and a negative test', () => {
+    checkRuleCoverage('INC-03', false);
   });
   it('[info§5.49.1#DataCharacteristic_FeedbackBlock.Attr_outcome-identifier | info§5.145.1#DataCharacteristic_TemplateBlock.Attr_template-identifier | info§5.132.3#DataCharacteristic_SimpleChoice.Attr_template-identifier] SHOW-01 has a positive and a negative test', () => {
     checkRuleCoverage('SHOW-01', false);

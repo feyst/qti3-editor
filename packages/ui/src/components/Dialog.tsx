@@ -13,6 +13,8 @@ export interface DialogButton {
   readonly keepOpen?: boolean;
   /** The button is shown but cannot be used (a default button that is disabled also stops Enter). */
   readonly disabled?: boolean;
+  /** The control id of the button in the coverage matrix (`data-control-id`). */
+  readonly controlId?: string;
 }
 
 /**
@@ -110,6 +112,7 @@ export function ShellDialog({
                   className={`qe-btn${button.role === 'default' ? ' qe-btn-default' : ''}`}
                   data-default-button={button.role === 'default' ? 'true' : undefined}
                   data-button-id={button.id}
+                  data-control-id={button.controlId}
                   disabled={button.disabled === true}
                   onClick={
                     button.role === 'default'

@@ -125,3 +125,28 @@ moet zijn. De bouw ligt bij frontend-editor.
   toont Checkup dat op de include.
 - Catalogusregel INC-01 (error, info§2.12) meldt een gelezen `xpointer` of `parse="text"`. De
   XSD keurt beide goed, dus zonder deze regel ziet Checkup ze niet.
+
+## Aanvulling 2026-12-18: Include from file in een toetssectie (besluit lead, ontwerp model-pakket)
+
+De toets-outline kan een include tonen, verplaatsen en verwijderen (rij "Fragment (include)"), maar nog
+niet toevoegen. Het invoegen krijgt **geen eigen ingang**: het wordt een keuze in de bestaande dialoog
+*Insert from file…* van de toets (ADR 0046 aanvulling 2026-12-05 §2).
+
+- **Lijst:** de sectiebestanden (`imsqti_section_xmlv3p0`) en de fragmenten (`imsqti_fragment_xmlv3p0`)
+  van het pakket, plus *Import a file…* (`cp.importFile`, zoals hierboven). Een fragment waarvan de root
+  geen item-ref, sectie of section-ref is staat uit, met de reden van INC-03.
+- **Insert as** (keuzerondjes): *Section (reference)* (`qti-assessment-section-ref`, het bestaande
+  gedrag en de standaard) en *Fragment (include)* (`xi:include`, info§2.12). Een fragmentbestand biedt
+  alleen *Fragment (include)* aan. *Identifier* hoort bij *Section (reference)*; bij *Fragment
+  (include)* verdwijnt het veld, want een include heeft geen identifier.
+- **Plek:** zoals bij een section ref: in een sectie, na de geselecteerde rij; op de toets of een testpart
+  in de laatste sectie. Zonder sectie staat het commando uit, met reden (de XSD staat een include alleen in
+  een sectie toe: AssessmentSectionDType).
+- **Schrijven:** `testOutline.addInclude(doc, at, href)` naast `addSectionRef`; alleen `href`, nooit
+  `xpointer` of `parse`; één undo-stap. De dependency van de toets op het fragment volgt uit
+  `documentReferences` (ADR 0015); undo haalt beide weg.
+- **Properties van de include-rij:** *File* wordt een keuzelijst met dezelfde bestanden, zodat de href te
+  wijzigen is zonder opnieuw invoegen (`test.include.href`). Geen *Fallback text* in een sectie (ADR 0058
+  punt 4).
+- **Menu:** in de toets blijft *Insert from file…* het enige item; *Include from file…* blijft voor blokken
+  in items en stimuli.

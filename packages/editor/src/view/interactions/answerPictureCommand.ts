@@ -5,7 +5,7 @@ import type { XmlElement } from '@qti3-editor/qti-model';
 import type { CommandEnv } from '../commands';
 import type { CommandResult } from '../types';
 import { isRowEditable, findRow, setAnswerPicture } from './answerPicture';
-import { addPiece } from './graphic/graphicGapMatch';
+import { addPiece, piecePictureOf, setPiecePicture } from './graphic/graphicGapMatch';
 import { registerCommand, registerPlugin } from './registry';
 
 /**
@@ -60,19 +60,30 @@ export function putPictureInAnswer(
   if (!node || !xml) return refuse('editor.interaction.picture.gone');
   // `id` '' on a picture gap question: a new picture to drag (a qti-gap-img, which holds one img).
   const toDrag = id === '' && xml.name === 'qti-graphic-gap-match-interaction';
-  const row = id === '' ? undefined : findRow(xml, id);
-  if (!toDrag && !row) return refuse('editor.interaction.picture.gone');
+  // A picture to drag that is already there (a qti-gap-img): its file and description change.
+  const piece =
+    xml.name === 'qti-graphic-gap-match-interaction' &&
+    id !== '' &&
+    piecePictureOf(xml, id) !== null;
+  const row = id === '' || piece ? undefined : findRow(xml, id);
+  if (!toDrag && !piece && !row) return refuse('editor.interaction.picture.gone');
   if (row && !isRowEditable(row)) return refuse('editor.interaction.picture.complex');
   if (src === '') return refuse('editor.interaction.picture.needsFile');
-  if (!decorative && alt === '') return refuse('editor.interaction.picture.needsDescription');
-  const picture = { src, alt: decorative ? '' : alt };
+  // A picture to drag is told apart by its description, so it cannot be decorative.
+  if ((!decorative || piece) && alt === '')
+    return refuse('editor.interaction.picture.needsDescription');
+  const picture = { src, alt: decorative && !piece ? '' : alt };
   const next = toDrag
     ? addPiece(xml, { form: 'img', ...picture }).xml
-    : setAnswerPicture(xml, id, picture);
+    : piece
+      ? setPiecePicture(xml, id, picture)
+      : setAnswerPicture(xml, id, picture);
   view.dispatch(
     closeHistory(view.state.tr.setNodeMarkup(pos, undefined, { ...node.attrs, xml: next })),
   );
-  env.callbacks.announce(env.t('editor.interaction.picture.set', { alt: decorative ? '' : alt }));
+  env.callbacks.announce(
+    env.t('editor.interaction.picture.set', { alt: decorative && !piece ? '' : alt }),
+  );
   return { ok: true };
 }
 

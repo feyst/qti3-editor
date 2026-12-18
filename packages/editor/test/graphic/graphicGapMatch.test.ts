@@ -325,3 +325,59 @@ describe('Choose file… for the pictures to drag (ux-jury P1-1)', () => {
     expect(xml).toMatch(/<qti-gap-img[^>]*>\s*<img alt="A bud" src="images\/bud.png"\/>/);
   });
 });
+
+describe('Change picture for a picture to drag (ux-jury P2)', () => {
+  it('the button of a picture piece asks the dialog with its file and description; the result keeps the identifier; a label has no button', async () => {
+    const { page, mount, dialogs } = editor();
+    page.run('insert.interaction', { kind: 'graphic-gap-match', ...picture });
+    const { pos } = object(page);
+    page.run('answer.setPicture', { pos, id: '', src: 'images/bud.png', alt: 'A bud' });
+    const bud = piecesOf(object(page).xml).find((p) => p.src === 'images/bud.png');
+    expect(bud).toBeDefined();
+    const li = mount.querySelector<HTMLElement>(`.qe-gg-piece[data-id="${bud?.id ?? ''}"]`);
+    const change = li?.querySelector<HTMLButtonElement>('[data-gg="change"]');
+    expect(change?.hidden).toBe(false);
+    expect(change?.dataset['controlId']).toBe('graphic.gap.pieceChange');
+    change?.click();
+    expect(dialogs.at(-1)).toMatchObject({
+      kind: 'image',
+      mode: 'edit',
+      src: 'images/bud.png',
+      alt: 'A bud',
+      into: { pos, id: bud?.id },
+    });
+    expect(
+      page.run('answer.setPicture', {
+        pos,
+        id: bud?.id,
+        src: 'images/flower.png',
+        alt: 'A flower',
+      }),
+    ).toEqual({ ok: true });
+    const after = piecesOf(object(page).xml).find((p) => p.id === bud?.id);
+    expect(after?.src).toBe('images/flower.png');
+    expect(after?.text).toBe('A flower');
+    expect(after?.undescribed).toBe(false);
+    await valid(page);
+  });
+
+  it('a picture to drag needs a description: an empty one, or Decorative, is refused and nothing changes', () => {
+    const { page } = editor();
+    page.run('insert.interaction', { kind: 'graphic-gap-match', ...picture });
+    const { pos } = object(page);
+    page.run('answer.setPicture', { pos, id: '', src: 'images/bud.png', alt: 'A bud' });
+    const id = piecesOf(object(page).xml).find((p) => p.src === 'images/bud.png')?.id;
+    const before = object(page).xml;
+    const empty = page.run('answer.setPicture', { pos, id, src: 'images/x.png', alt: '' });
+    expect(empty).toMatchObject({ ok: false });
+    const decorative = page.run('answer.setPicture', {
+      pos,
+      id,
+      src: 'images/x.png',
+      alt: '',
+      decorative: true,
+    });
+    expect(decorative).toMatchObject({ ok: false });
+    expect(object(page).xml).toBe(before);
+  });
+});

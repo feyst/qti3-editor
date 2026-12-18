@@ -93,7 +93,9 @@ export {
 export {
   addItemRef,
   addSection,
+  addInclude,
   addTestPart,
+  createInclude,
   createItemRef,
   createSection,
   createSectionDocument,
@@ -103,6 +105,7 @@ export {
   listItemRefs,
   parseSection,
   parseTest,
+  removeInclude,
   removeStructureNode,
   sectionStructure,
   serializeSection,

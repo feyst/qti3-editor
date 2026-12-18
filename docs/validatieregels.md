@@ -41,6 +41,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [ID-01](#id-01) | Identifiers van keuzes zijn uniek | qti-simple-choice, qti-simple-associable-choice, qti-inline-choice, qti-gap, … | spec | error | – |
 | [INC-01](#inc-01) | Een include volgt QTI: geen xpointer, alleen XML | xi:include in items, stimuli, tests, secties en fragmenten | spec | error | opmerking |
 | [INC-02](#inc-02) | Ingevoegde inhoud klopt in de context van het document | xi:include in items, stimuli, toetsen en secties (ook in response- en outcome… | spec | error | – |
+| [INC-03](#inc-03) | Een include in een sectie levert een sectiedeel | xi:include als kind van qti-assessment-section, in een toets of in een sectie… | spec | error | – |
 | [SHOW-01](#show-01) | Zichtbaarheid hangt aan een passende variabele | qti-feedback-block, qti-feedback-inline, qti-modal-feedback (outcome-identifi… | spec | error | – |
 | [SHOW-02](#show-02) | Geen interacties in feedback (niet-adaptief), template-content, rubric blocks, modal feedback en test feedback | qti-feedback-block, qti-feedback-inline, qti-template-block, qti-template-inl… | spec | error | – |
 | [PV-01](#pv-01) | Printed variable toont een outcome- of templatevariabele | qti-printed-variable | spec | error | – |
@@ -435,6 +436,17 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Ernst: error
 - specRef: `info§2.12#Main2p12`, `info§6.4.23#AbstractAttribute_BlockGroup_include`
 - Bron: info-model, editor (ADR 0019)
+
+## INC-03
+
+**Een include in een sectie levert een sectiedeel.** Een fragment mag staan waar een sectionPart mag staan, en 'the instance of include is treated as if it was actually an instance of the root element of the fragment referred to by the href' (info §2.12). Een xi:include als kind van een sectie moet dus wijzen naar een bestand waarvan het root-element een sectiedeel is: qti-assessment-item-ref, qti-assessment-section of qti-assessment-section-ref (info §4.2.15). De spec zegt dit niet letterlijk; het volgt uit die twee zinnen (ADR 0058). De XSD kijkt niet in het ingevoegde bestand en INC-02 draait op het gevolgde document alleen de catalogusregels, niet de XSD; zonder deze regel ziet Checkup een verkeerd fragment niet. Geen automatische fix: de auteur kiest een ander bestand of haalt de include weg. Stil bij een include die niet te volgen is (geen of onbekende href: PKG-01 en het model; xpointer of parse="text": INC-01), bij een los document zonder pakket, en als de root van het bestand zelf een xi:include is (QTI zegt daar niets over; ADR 0058).
+
+- Context: xi:include als kind van qti-assessment-section, in een toets of in een sectiebestand
+- Controle: `bestand van href (relatief aan het document) gevonden ∧ root ∉ {qti-assessment-item-ref, qti-assessment-section, qti-assessment-section-ref} in de ASI-namespace ∧ root ≠ xi:include ⇒ error 'wrong-root' (parameters: href, root = lokale naam van het root-element).`
+- Categorie: spec
+- Ernst: error
+- specRef: `info§2.12#Main2p12`, `info§4.2.15#RootAttribute_AssessmentSection_sectionPart`
+- Bron: info-model, editor (ADR 0058)
 
 ## SHOW-01
 

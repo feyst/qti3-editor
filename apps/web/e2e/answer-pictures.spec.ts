@@ -198,6 +198,69 @@ test.describe('Pictures in answers and options', () => {
     expectXsdValid(xml, 'gap-img');
   });
 
+  test('Drag pictures onto a picture: Change picture on a piece opens the dialog with its file and description; the piece keeps its identifier and pairs', async ({
+    page,
+  }) => {
+    await start(page);
+    await page.getByRole('button', { name: 'Insert question' }).click();
+    await page.getByRole('menuitem', { name: 'Drag pictures onto a picture' }).click();
+    const first = page.getByRole('dialog');
+    await page.locator('[data-control-id="graphic.dialog.src"]').fill('images/leaf.png');
+    await page.locator('[data-control-id="graphic.dialog.alt"]').fill('A leaf');
+    await page.locator('[data-control-id="graphic.dialog.width"]').fill('600');
+    await page.locator('[data-control-id="graphic.dialog.height"]').fill('380');
+    await first.getByRole('button', { name: 'Insert' }).click();
+    await expect(first).toBeHidden();
+    await sheet(page).locator('[data-control-id="graphic.gap.chooseFile"]').click();
+    await fillDialog(page, 'sun.png', 'The sun');
+    // The new picture is the last piece; a label piece has no such button.
+    const change = sheet(page)
+      .locator('[data-control-id="graphic.gap.pieceChange"]:visible')
+      .last();
+    await expect(change).toHaveText('Change picture');
+    const before = await itemXml(page);
+    const id = [...before.matchAll(/<qti-gap-img identifier="([^"]+)"/g)].pop()?.[1];
+    expect(id).toBeTruthy();
+    await change.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(page.locator('[data-control-id="page.image.alt"]')).toHaveValue('The sun');
+    await expect(page.locator('[data-control-id="page.image.src"]')).toHaveValue(/sun/);
+    await fillDialog(page, 'moon.png', 'The moon');
+    const xml = await itemXml(page);
+    expect(xml).toMatch(
+      new RegExp(
+        `<qti-gap-img[^>]*identifier="${id ?? ''}"[^>]*>\\s*<img alt="The moon" src="images\\/moon[^"]*\\.png"\\/>\\s*</qti-gap-img>`,
+      ),
+    );
+    expect(xml).not.toContain('The sun');
+    expect(xml.match(/<qti-gap-img/g)).toHaveLength(before.match(/<qti-gap-img/g)?.length ?? 0);
+    expectXsdValid(xml, 'gap-img-change');
+  });
+
+  test('Drag pictures onto a picture: a picture to drag needs a description, so Decorative is refused', async ({
+    page,
+  }) => {
+    await start(page);
+    await page.getByRole('button', { name: 'Insert question' }).click();
+    await page.getByRole('menuitem', { name: 'Drag pictures onto a picture' }).click();
+    const first = page.getByRole('dialog');
+    await page.locator('[data-control-id="graphic.dialog.src"]').fill('images/leaf.png');
+    await page.locator('[data-control-id="graphic.dialog.alt"]').fill('A leaf');
+    await page.locator('[data-control-id="graphic.dialog.width"]').fill('600');
+    await page.locator('[data-control-id="graphic.dialog.height"]').fill('380');
+    await first.getByRole('button', { name: 'Insert' }).click();
+    await sheet(page).locator('[data-control-id="graphic.gap.chooseFile"]').click();
+    await fillDialog(page, 'sun.png', 'The sun');
+    await sheet(page).locator('[data-control-id="graphic.gap.pieceChange"]:visible').last().click();
+    const dialog = page.getByRole('dialog');
+    await page.locator('[data-control-id="page.image.alt"]').fill('');
+    await dialog.getByRole('button', { name: /^Apply$/ }).click();
+    await expect(dialog.getByRole('alert')).toBeVisible();
+    await press(page, 'Escape');
+    expect(await itemXml(page)).toContain('alt="The sun"');
+  });
+
   for (const mode of MODES) {
     test(`axe passes with the rows and the dialog open (${mode.name})`, async ({ page }) => {
       await page.emulateMedia(mode.media);

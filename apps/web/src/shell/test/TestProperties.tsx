@@ -151,6 +151,7 @@ function NodeProperties({ doc }: { doc: Doc }) {
 
   const chain = testOutline.chainAt(state.doc, at);
   const crumbs = chain.map((e) => testOutline.titleOf(e, test.itemTitle)).join(' › ');
+  const here = getAttribute(el, 'href') ?? '';
   const href = kind === 'itemRef' ? (getAttribute(el, 'href') ?? '') : '';
   const sections: ReactNode[] = [];
 
@@ -159,7 +160,6 @@ function NodeProperties({ doc }: { doc: Doc }) {
   if (kind === 'sectionRef') {
     const section = test.sectionFile(getAttribute(el, 'href') ?? '');
     const files = sectionFiles;
-    const here = getAttribute(el, 'href') ?? '';
     const herePath = testOutline.resolveHref(state.filePath, here);
     general.push(
       row(
@@ -194,6 +194,16 @@ function NodeProperties({ doc }: { doc: Doc }) {
           ))}
         </select>
       )),
+    );
+  } else if (kind === 'include') {
+    general.push(
+      row(
+        'test.include.href',
+        tt('props.file'),
+        'href',
+        (f) => <input {...f} type="text" className="qe-input" readOnly value={here} />,
+        { hint: tt('props.includeNote') },
+      ),
     );
   } else if (kind === 'itemRef') {
     general.push(
@@ -555,7 +565,7 @@ function NodeProperties({ doc }: { doc: Doc }) {
       }
     />
   );
-  if (kind !== 'sectionRef')
+  if (kind !== 'sectionRef' && kind !== 'include')
     sections.push(
       <PropertySection key="time" title={tt('props.time')}>
         {timeField('max-time', tt('props.maxTime'))}
@@ -583,7 +593,7 @@ function NodeProperties({ doc }: { doc: Doc }) {
     );
 
   // ---- per item (session control) ----
-  if (kind !== 'test' && kind !== 'sectionRef') {
+  if (kind !== 'test' && kind !== 'sectionRef' && kind !== 'include') {
     const parentAt = at.slice(0, -1);
     sections.push(
       <PropertySection key="session" title={tt('props.session')}>

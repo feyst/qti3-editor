@@ -290,3 +290,64 @@ describe('answers of picture questions (info§5.67 qti-hotspot-choice, info§5.6
     expect(pairs).toEqual([{ key: 'A B', text: '', to: 'Hill', unnamed: { kind: 'area', n: 1 } }]);
   });
 });
+
+const graphicItem = (kind: 'gap' | 'associate', key: string) => {
+  const baseType = kind === 'associate' ? 'pair' : 'directedPair';
+  const body =
+    kind === 'gap'
+      ? `<qti-graphic-gap-match-interaction response-identifier="RESPONSE">
+      <img src="garden.png" alt="Garden" width="200" height="100"/>
+      <qti-gap-text identifier="T1" match-max="1">Plant</qti-gap-text>
+      <qti-gap-text identifier="T2" match-max="1">Duck</qti-gap-text>
+      <qti-associable-hotspot identifier="A1" shape="circle" coords="50,50,10" match-max="1"/>
+      <qti-associable-hotspot identifier="A2" shape="circle" coords="150,50,10" match-max="1" hotspot-label="Pond"/>
+    </qti-graphic-gap-match-interaction>`
+      : `<qti-graphic-associate-interaction response-identifier="RESPONSE" max-associations="1">
+      <img src="map.png" alt="Map" width="200" height="100"/>
+      <qti-associable-hotspot identifier="A" shape="circle" coords="20,50,10" match-max="1"/>
+      <qti-associable-hotspot identifier="B" shape="circle" coords="100,50,10" match-max="1"/>
+      <qti-associable-hotspot identifier="C" shape="circle" coords="180,50,10" match-max="1"/>
+    </qti-graphic-associate-interaction>`;
+  return parseItem(`<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="g" title="Picture pairs" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="multiple" base-type="${baseType}">
+    <qti-correct-response>${key
+      .split(',')
+      .map((k) => `<qti-value>${k}</qti-value>`)
+      .join('')}</qti-correct-response>
+  </qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>
+  <qti-item-body>${body}</qti-item-body>
+  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+</qti-assessment-item>`);
+};
+
+describe('points per pair on a picture (lead 2026-12-12; info§5.88 map-key, info§4.5 pair and directedPair)', () => {
+  it('[asi-3.0.1:qti-graphic-gap-match-interaction | asi-3.0.1:qti-map-entry/@map-key] piece onto area, "piece area"; valid against the XSD; partial points', async () => {
+    const doc = graphicItem('gap', 'T1 A2,T2 A1');
+    const options = answerOptionsOf(interactionOf(doc.root)) ?? [];
+    expect(options.map((o) => o.key)).toEqual(['T1 A1', 'T1 A2', 'T2 A1', 'T2 A2']);
+    const written = change(doc, (root) => startAnswerPoints(root, 'RESPONSE', options, 1));
+    const xml = serializeItem(written);
+    expect(xml).toContain('<qti-map-entry map-key="T1 A2" mapped-value="1"/>');
+    expect(xml).toContain('<qti-map-entry map-key="T2 A1" mapped-value="1"/>');
+    expect(xml).toContain('<qti-map-entry map-key="T1 A1" mapped-value="0"/>');
+    expect(xml).toContain('rptemplates/map_response.xml');
+    expect(scorePairs(written.root, 'directedPair', ['T1 A2', 'T2 A2'])).toBe(1);
+    const result = await validateXsd({ item: xml });
+    expect(result['item']?.valid, result['item']?.errors.join('\n')).toBe(true);
+  });
+
+  it('[asi-3.0.1:qti-graphic-associate-interaction | asi-3.0.1:qti-map-entry/@map-key] unordered pairs of areas; a key "B A" is the pair "A B"; valid against the XSD', async () => {
+    const doc = graphicItem('associate', 'B A');
+    const options = answerOptionsOf(interactionOf(doc.root)) ?? [];
+    expect(options.map((o) => o.key)).toEqual(['A B', 'A C', 'B C']);
+    const written = change(doc, (root) => startAnswerPoints(root, 'RESPONSE', options, 2));
+    const xml = serializeItem(written);
+    expect(xml).toContain('<qti-map-entry map-key="A B" mapped-value="2"/>');
+    expect(xml).toContain('<qti-map-entry map-key="B C" mapped-value="0"/>');
+    expect(scorePairs(written.root, 'pair', ['B A'])).toBe(2);
+    const result = await validateXsd({ item: xml });
+    expect(result['item']?.valid, result['item']?.errors.join('\n')).toBe(true);
+  });
+});

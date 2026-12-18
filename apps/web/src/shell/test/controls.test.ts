@@ -67,7 +67,7 @@ describe('test controls in the registry', () => {
   it('labels are texts and paths are QTI elements or attributes', () => {
     for (const [id, info] of Object.entries(TEST_CONTROLS)) {
       expect(info.where, id).toBe('test');
-      expect(info.xsdPath, id).toMatch(/^qti-[a-z-]+(\/@[a-z-]+)?$/);
+      expect(info.xsdPath, id).toMatch(/^(qti-[a-z-]+|xi:include)(\/@[a-z-]+)?$/);
       expect(editorT(info.labelKey), id).not.toBe(info.labelKey);
     }
   });

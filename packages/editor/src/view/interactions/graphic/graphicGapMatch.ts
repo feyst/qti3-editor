@@ -255,6 +255,37 @@ export function setPieceSrc(xml: XmlElement, id: string, value: string): XmlElem
   );
 }
 
+/** The file and description of a picture piece, or `null` for a label (and for a piece without a picture). */
+export function piecePictureOf(xml: XmlElement, id: string): { src: string; alt: string } | null {
+  const piece = piecesOf(xml).find((p) => p.id === id);
+  const img = piece?.form === 'img' ? elementsOf(piece.el, 'img')[0] : undefined;
+  return img ? { src: img.attributes['src'] ?? '', alt: img.attributes['alt'] ?? '' } : null;
+}
+
+/** A picture piece with another file and description; its identifier, its pairs and its other attributes stay. */
+export function setPiecePicture(
+  xml: XmlElement,
+  id: string,
+  picture: { src: string; alt: string },
+): XmlElement {
+  return mapPieces(xml, (el) =>
+    idOf(el) === id && el.name === 'qti-gap-img'
+      ? withChildren(
+          el,
+          el.children.map((c) =>
+            c.kind === 'element' && c.name === 'img'
+              ? withAttr(
+                  withAttr(withAttr(c, 'src', picture.src), 'alt', picture.alt),
+                  'data-qte-needs-description',
+                  picture.alt.trim() === '' ? 'true' : null,
+                )
+              : c,
+          ),
+        )
+      : el,
+  );
+}
+
 export function setPieceAttr(
   xml: XmlElement,
   id: string,
@@ -608,9 +639,16 @@ function buildSection(host: HTMLElement, api: PanelApi): HTMLElement {
     a.ctx.edit({ xml: setPieceText(a.ctx.xml, id, input.value) });
   });
   list.addEventListener('click', (e) => {
-    const button = (e.target as HTMLElement).closest<HTMLElement>('[data-gg="remove"]');
-    const id = button?.closest<HTMLElement>('.qe-gg-piece')?.dataset['id'];
+    const target = e.target as HTMLElement;
+    const change = target.closest<HTMLElement>('[data-gg="change"]');
     const a = live();
+    if (change && a) {
+      const pieceId = change.closest<HTMLElement>('.qe-gg-piece')?.dataset['id'];
+      if (pieceId) a.ctx.pickPicture?.(pieceId);
+      return;
+    }
+    const button = target.closest<HTMLElement>('[data-gg="remove"]');
+    const id = button?.closest<HTMLElement>('.qe-gg-piece')?.dataset['id'];
     if (!button || !id || !a) return;
     removeNow(a, id);
   });
@@ -821,6 +859,11 @@ function renderSection(host: HTMLElement, api: PanelApi): void {
         h('span', 'qe-gg-num', { 'aria-hidden': 'true' }),
         h('span', 'qe-gg-kind', { 'aria-hidden': 'true' }),
         h('input', 'qe-gg-text', { type: 'text', 'data-gg': 'text' }),
+        h('button', 'qe-gg-change', {
+          type: 'button',
+          'data-gg': 'change',
+          'data-control-id': 'graphic.gap.pieceChange',
+        }),
         h('button', 'qe-gg-remove', { type: 'button', 'data-gg': 'remove' }),
       );
     }
@@ -828,7 +871,8 @@ function renderSection(host: HTMLElement, api: PanelApi): void {
     const kind = li.querySelector<HTMLElement>('.qe-gg-kind');
     const input = li.querySelector<HTMLInputElement>('[data-gg="text"]');
     const remove = li.querySelector<HTMLElement>('[data-gg="remove"]');
-    if (num && kind && input && remove) {
+    const change = li.querySelector<HTMLElement>('[data-gg="change"]');
+    if (num && kind && input && remove && change) {
       const label = pieceName(t, api.ctx.xml, piece.id);
       setText(num, String(i + 1));
       setText(
@@ -860,6 +904,9 @@ function renderSection(host: HTMLElement, api: PanelApi): void {
       );
       input.classList.toggle('qe-gg-undescribed', piece.form === 'img' && piece.undescribed);
       li.classList.toggle('qe-gg-needs-description', piece.form === 'img' && piece.undescribed);
+      change.hidden = piece.form !== 'img';
+      setText(change, t('editor.graphic.gap.changePicture'));
+      setAttr(change, 'aria-label', t('editor.graphic.gap.changePictureOf', { name: label }));
       setAttr(remove, 'aria-label', t('editor.graphic.gap.removePiece', { name: label }));
       setText(remove, t('editor.graphic.gap.remove'));
       if (pieces.length <= 1) {

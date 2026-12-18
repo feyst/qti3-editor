@@ -97,6 +97,11 @@ const BASE_CONTROLS = {
     labelKey: 'editor.graphic.dialog.chooseFile',
     where: 'page',
   },
+  'graphic.gap.pieceChange': {
+    xsdPath: 'qti-gap-img/img',
+    labelKey: 'editor.graphic.gap.changePicture',
+    where: 'page',
+  },
   'option.picture': {
     xsdPath: 'qti-simple-associable-choice/img',
     labelKey: 'editor.interaction.picture.add',

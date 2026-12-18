@@ -2,6 +2,7 @@ import { computedMaxScore, testOutline } from '@qti3-editor/editor';
 import { getAttribute, isElement, parseItem, type XmlElement } from '@qti3-editor/qti-model';
 import { useCallback } from 'react';
 import { useShell } from '../context';
+import { itemName } from '../documentTitle';
 import type { Doc } from '../store';
 import { tt, type TestTextKey } from './texts';
 import { useTestStore, type TestDocState } from './state';
@@ -36,7 +37,8 @@ function defaultNumber(decl: XmlElement | undefined): number | undefined {
 /** Title, identifier and highest score of an item file (`null` when it is not an item). */
 export function itemInfoOf(xml: string): ItemInfo | null {
   try {
-    const { root } = parseItem(xml);
+    const doc = parseItem(xml);
+    const { root } = doc;
     const max = getAttribute(outcome(root, 'SCORE') ?? root, 'normal-maximum');
     const points =
       max !== undefined && Number.isFinite(Number(max))
@@ -44,7 +46,8 @@ export function itemInfoOf(xml: string): ItemInfo | null {
         : (defaultNumber(outcome(root, 'MAXSCORE')) ?? computedMaxScore(root) ?? undefined);
     return {
       identifier: getAttribute(root, 'identifier') ?? '',
-      title: getAttribute(root, 'title') ?? '',
+      // Its name for the teacher: title, else its first line of text (documentTitle.ts).
+      title: itemName(doc),
       points,
     };
   } catch {

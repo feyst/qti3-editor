@@ -366,7 +366,12 @@ export function TestView({ doc }: { doc: Doc }) {
   const canMove =
     sel !== undefined && sel.kind !== 'test' && sel.kind !== 'rule' && !inFile && !extra;
   const canRule =
-    sel !== undefined && sel.kind !== 'test' && sel.kind !== 'sectionRef' && !inFile && !extra;
+    sel !== undefined &&
+    sel.kind !== 'test' &&
+    sel.kind !== 'sectionRef' &&
+    sel.kind !== 'include' &&
+    !inFile &&
+    !extra;
   const lastRun = state.tryRun && state.tryRun.doc === state.doc ? state.tryRun.run : null;
   const toolButton = (label: string, onPress: () => void, extra: { disabled?: boolean } = {}) => (
     <button

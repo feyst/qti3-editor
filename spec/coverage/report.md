@@ -58,8 +58,8 @@ Elements and attributes together: **UI 99.7% (7325/7350)**, **tests 100.0% (7705
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2635; linked to at least one matrix row: 2342.
-- References to a section without a matrix row, in tests that link to no row at all: 99.
+- Tests that name a spec reference: 2649; linked to at least one matrix row: 2347.
+- References to a section without a matrix row, in tests that link to no row at all: 100.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 58.
 - References that match no matrix row (typo or stale anchor): 5.
   - `asi-3.0.1:template, info§5.150  (packages/qti-model/test/validation/fixes.test.ts#a template before a div goes after it and the order is accepted)`
@@ -67,10 +67,11 @@ Elements and attributes together: **UI 99.7% (7325/7350)**, **tests 100.0% (7705
   - `info§5.79#Data_ItemBody, ADR 0013  (packages/qti-model/test/validation/draft.test.ts#${rule}: the same problem as a note with draft, unchanged without)`
   - `rptemplates:map_response  (apps/web/src/shell/scoring/PointsTab.test.tsx#right or wrong, or points per answer; the 1EdTech name only with Show QTI names)`
   - `rptemplates:match_correct  (apps/web/src/shell/scoring/PointsTab.test.tsx#right or wrong, or points per answer; the 1EdTech name only with Show QTI names)`
-- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 8 test refs, 5 distinct anchors.
+- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 14 test refs, 6 distinct anchors.
   - `impl§6.7#h.nc0z5afcuh5p` (4 tests)
   - `info§2.11.1.2#Derived_Variable` (1 tests)
-  - `info§2.12#Main2p12` (1 tests)
+  - `info§2.12#Main2p12` (4 tests)
+  - `info§4.2.15#RootAttribute_AssessmentSection_sectionPart` (3 tests)
   - `info§5.88#Data_Img` (1 tests)
   - `info§6.50.5#AbstractAttribute_TemplateRuleGroup_qti-set-correct-response` (1 tests)
 

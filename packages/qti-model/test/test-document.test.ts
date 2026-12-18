@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addInclude,
   addItemRef,
   addSection,
   addTestPart,
   asiVersionOf,
   canonicalForm,
   childElements,
+  createInclude,
   createItemRef,
   createSection,
   createSectionDocument,
@@ -17,6 +19,7 @@ import {
   parseTest,
   parseXml,
   QtiParseError,
+  removeInclude,
   removeStructureNode,
   sectionStructure,
   serializeSection,
@@ -161,5 +164,46 @@ describe('create and edit (info§4.4, §5.159, §6.46)', () => {
     const xml = serializeSection(doc, { pretty: true });
     expect((await validateXsd({ 's.xml': xml }, 'asi-3.0.1'))['s.xml']?.errors).toEqual([]);
     expect(sectionStructure(parseSection(xml).root)).toEqual([]);
+  });
+});
+
+describe('xi:include in an assessment section (info§2.12, XSD AssessmentSectionDType)', () => {
+  const XML = `<qti-assessment-test xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" xmlns:xi="http://www.w3.org/2001/XInclude" identifier="T" title="t">
+  <qti-test-part identifier="P" navigation-mode="linear" submission-mode="individual">
+    <qti-assessment-section identifier="S" title="s" visible="true">
+      <qti-assessment-item-ref identifier="q1" href="q1.xml"/>
+      <xi:include href="fragments/q2.xml"/>
+      <qti-assessment-section-ref identifier="SR" href="s.xml"/>
+    </qti-assessment-section>
+  </qti-test-part>
+</qti-assessment-test>
+`;
+  it('[info§2.12] reads an include as a structure node, between its siblings and lossless', () => {
+    const doc = parseTest(XML);
+    const part = testStructure(doc.root).parts[0];
+    const section = part?.children[0];
+    expect(section?.kind === 'section' && section.children.map((n) => `${n.kind}:${n.id}`)).toEqual(
+      ['item-ref:q1', 'include:fragments/q2.xml', 'section-ref:SR'],
+    );
+    expect(canonicalForm(parseTest(serializeTest(doc)))).toBe(canonicalForm(doc));
+  });
+  it('[info§2.12] adds an include to a section only; XSD-valid; removed by href', async () => {
+    const doc = parseTest(XML);
+    const inc = createInclude({ href: 'fragments/q3.xml' });
+    expect(addInclude(doc.root, 'P', inc)).toBe(doc.root);
+    expect(addInclude(doc.root, 'nope', inc)).toBe(doc.root);
+    const next = addInclude(doc.root, 'S', inc);
+    const section = testStructure(next).parts[0]?.children[0];
+    expect(section?.kind === 'section' && section.children.map((n) => n.kind)).toEqual([
+      'item-ref',
+      'include',
+      'section-ref',
+      'include',
+    ]);
+    const r = await validateXsd({ 'i.xml': serializeTest({ ...doc, root: next }) }, 'asi-3.0.1');
+    expect(r['i.xml']?.errors).toEqual([]);
+    const back = removeInclude(next, 'fragments/q3.xml');
+    expect(canonicalForm({ ...doc, root: back })).toBe(canonicalForm(doc));
+    expect(removeInclude(doc.root, 'absent.xml')).toBe(doc.root);
   });
 });

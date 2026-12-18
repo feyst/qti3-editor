@@ -138133,7 +138133,7 @@
       ],
       "attributeCount": 0,
       "specRef": "info§6.4.23#AbstractAttribute_BlockGroup_include",
-      "uiLocation": "Insert › Include from file… (Choose a file of the package, or import one; Where: As a block / In the text); Properties › Included file › Included file, Fallback text (control ids include.*)",
+      "uiLocation": "Insert › Include from file… (Choose a file of the package, or import one; Where: As a block / In the text); Properties › Included file › Included file, Fallback text (control ids include.*); Test › outline › row Fragment (include) in a section (Move up/down, Delete); Properties › General › File, read-only (control id test.include.href)",
       "modelPath": "packages/qti-model/src/xinclude.ts#resolveIncludes; packages/qti-model/src/xinclude.ts#findIncludes",
       "tests": [
         "packages/qti-model/test/xinclude.test.ts::the official example: an item body that includes an interaction (rtest01) > replaces the include by the root of the fragment and leaves the input alone",
@@ -138148,7 +138148,15 @@
         "apps/web/src/shell/include/ops.test.ts::include operations (ADR 0019) > writes the href relative to the document, with %20 for a space",
         "apps/web/src/shell/include/ops.test.ts::include operations (ADR 0019) > imports a fragment as a resource and a dependency of the document",
         "packages/editor/test/insertRules.test.ts::an included file (xi:include, info§6.4.23) > cannot go as a block inside a quote; it offers to go after it",
-        "packages/editor/test/insertRules.test.ts::an included file (xi:include, info§6.4.23) > may stand in the text of a quote, and anywhere in a plain paragraph"
+        "packages/editor/test/insertRules.test.ts::an included file (xi:include, info§6.4.23) > may stand in the text of a quote, and anywhere in a plain paragraph",
+        "packages/qti-model/test/validation/rules.generated.test.ts::validation rules (catalog cases) > INC-03 negative: an include in a section of a paragraph and of a whole item (info§2.12: only a sectionPart fits there)",
+        "packages/qti-model/test/validation/rules.generated.test.ts::validation rules (catalog cases) > INC-03 positive: includes in a section of an item-ref, a section, a section-ref and an include, and one that cannot be followed",
+        "packages/qti-model/test/test-document.test.ts::xi:include in an assessment section (info§2.12, XSD AssessmentSectionDType) > [info§2.12] reads an include as a structure node, between its siblings and lossless",
+        "packages/qti-model/test/test-document.test.ts::xi:include in an assessment section (info§2.12, XSD AssessmentSectionDType) > [info§2.12] adds an include to a section only; XSD-valid; removed by href",
+        "packages/editor/test/test-outline/includeRow.test.ts::xi:include row (info§2.12) > [info§2.12] is a row of kind include with its href as the title, without rules or points",
+        "packages/editor/test/test-outline/includeRow.test.ts::xi:include row (info§2.12) > [info§2.12] headings view hides it like an item ref",
+        "packages/editor/test/test-outline/includeRow.test.ts::xi:include row (info§2.12) > [info§2.12] moves up and down, and is removed; the XML stays XSD-valid",
+        "apps/web/e2e/test-outline-include.spec.ts::Test outline: fragment (xi:include) in a section > [info§2.12] shows the row with its file, offers no jumps, and Delete removes it"
       ],
       "status": "getest",
       "design": {

@@ -22,6 +22,10 @@ export const PACKAGE_CONTROLS = {
   // The menu of a file in the package tree (ux-jury P2-5): the same changes as the packing list, from the tree
   'package.tree.rename': c('qti-assessment-item/@title', 'control.rename'),
   'package.tree.duplicate': c('imscp:resource', 'control.duplicate'),
+  'package.tree.addToTest': c('qti-assessment-item-ref/@href', 'control.addToTest'),
+  'package.tree.addToTest.menu': c('qti-assessment-item-ref/@href', 'control.addToTestMenu'),
+  'package.tree.addToTest.test': c('qti-assessment-test', 'control.addToTestTest'),
+  'package.tree.addToTest.section': c('qti-assessment-section', 'control.addToTestSection'),
   'package.tree.delete': c('imscp:file', 'control.delete'),
   // Add files…: a file and a resource of its own (`webcontent`)
   'package.file.add': c('imscp:file', 'control.add'),

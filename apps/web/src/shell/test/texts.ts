@@ -33,6 +33,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.kind.section': 'Section',
   'testView.kind.itemRef': 'Item',
   'testView.kind.sectionRef': 'Section file',
+  'testView.kind.include': 'Fragment (include)',
 
   'testView.sel.items': '{{count}} items',
   'testView.sel.items_one': '{{count}} item',
@@ -112,6 +113,8 @@ export const TEST_VIEW_TEXTS = {
   'testView.props.identifierHint': 'Letters, digits, - and _; no dots (TEST-04).',
   'testView.props.identifierBad': 'Not a valid identifier: use letters, digits, - and _.',
   'testView.props.file': 'File',
+  'testView.props.includeNote':
+    'A fragment included in this section (xi:include). It is read at the place of the include; the file itself is not edited here.',
   'testView.props.navigation': 'Navigation',
   'testView.props.navigation.linear': 'Linear: one way, no going back',
   'testView.props.navigation.nonlinear': 'Nonlinear: free to go back',

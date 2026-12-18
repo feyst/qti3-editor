@@ -1,6 +1,7 @@
 import {
   ASI_301_SCHEMA_LOCATION,
   QTI_ASI_NAMESPACE,
+  XINCLUDE_NAMESPACE,
   XSI_NAMESPACE,
   asiVersionOf,
   createElement,
@@ -22,7 +23,7 @@ export type TestDocument = XmlDocument;
 /** Where a node sits: the indices into `children` from the root (the root itself is `[]`). */
 export type NodePath = readonly number[];
 
-export type TestNodeKind = 'test' | 'part' | 'section' | 'itemRef' | 'sectionRef';
+export type TestNodeKind = 'test' | 'part' | 'section' | 'itemRef' | 'sectionRef' | 'include';
 
 const KIND_OF: Readonly<Record<string, TestNodeKind>> = {
   'qti-assessment-test': 'test',
@@ -32,8 +33,14 @@ const KIND_OF: Readonly<Record<string, TestNodeKind>> = {
   'qti-assessment-section-ref': 'sectionRef',
 };
 
+/** A leaf of a section that is not a section: an item ref, a section ref or an included fragment. */
+export const isRefLike = (kind: TestNodeKind | null): boolean =>
+  kind === 'itemRef' || kind === 'sectionRef' || kind === 'include';
+
 /** The outline kind of an element, or `null` for everything that is not a row of the outline. */
 export function kindOf(el: XmlElement): TestNodeKind | null {
+  // xi:include as a part of a section: a fragment (info§2.12), one row without identifier.
+  if (el.ns === XINCLUDE_NAMESPACE && el.name === 'include') return 'include';
   if (el.ns !== QTI_ASI_NAMESPACE) return null;
   return KIND_OF[el.name] ?? null;
 }
@@ -224,5 +231,6 @@ export function titleOf(el: XmlElement, itemTitle?: (href: string) => string | u
     const href = getAttribute(el, 'href') ?? '';
     return itemTitle?.(href) ?? getAttribute(el, 'identifier') ?? href;
   }
+  if (kind === 'include') return getAttribute(el, 'href') ?? '';
   return getAttribute(el, 'title') ?? getAttribute(el, 'identifier') ?? '';
 }

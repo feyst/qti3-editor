@@ -14,15 +14,19 @@ import { openApp, press } from './helpers';
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const PKG = '/Documents/Three questions.zip';
 
-/** A multiple choice question, right or wrong, worth 1 point (template match_correct). */
+/**
+ * A multiple choice question, right or wrong, worth 1 point (template match_correct). Question 3
+ * has no title: it is named by its prompt (documentTitle.ts, woordenlijst rule 4).
+ */
 const item = (n: number) => `<?xml version="1.0" encoding="UTF-8"?>
-<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="q${String(n)}" title="Question ${String(n)}" adaptive="false" time-dependent="false" xml:lang="en">
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="q${String(n)}" title="${n === 3 ? '' : `Question ${String(n)}`}" adaptive="false" time-dependent="false" xml:lang="en">
   <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier">
     <qti-correct-response><qti-value>A</qti-value></qti-correct-response>
   </qti-response-declaration>
   <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float" normal-maximum="1"/>
   <qti-item-body>
     <qti-choice-interaction response-identifier="RESPONSE" max-choices="1">
+      <qti-prompt>Pick the right answer, number ${String(n)}</qti-prompt>
       <qti-simple-choice identifier="A">Right</qti-simple-choice>
       <qti-simple-choice identifier="B">Wrong</qti-simple-choice>
     </qti-choice-interaction>
@@ -69,11 +73,15 @@ test('a new test sums the item scores: Try the test gives a total for three ques
   await grid.locator('tr[data-kind="section"]').filter({ hasText: 'Section A' }).click();
   await page.getByRole('button', { name: 'Add questions…' }).click();
   const dialog = page.getByRole('dialog', { name: 'Add questions' });
-  for (const n of [1, 2, 3])
-    await dialog.getByRole('checkbox', { name: new RegExp(`Question ${String(n)}`) }).check();
+  for (const name of [/Question 1/, /Question 2/, /Pick the right answer, number 3/])
+    await dialog.getByRole('checkbox', { name }).check();
   await dialog.getByRole('button', { name: 'Add' }).click();
   await expect(dialog).toBeHidden();
   await expect(grid.locator('tr[data-kind="itemRef"]')).toHaveCount(3);
+  // The untitled question is named by its first line, not by its identifier.
+  await expect(grid.locator('tr[data-kind="itemRef"]').nth(2)).toContainText(
+    'Pick the right answer, number 3',
+  );
 
   // Test score: Sum is already chosen; there is no "no score yet".
   await page.getByRole('tab', { name: 'Test score' }).click();
@@ -81,6 +89,9 @@ test('a new test sums the item scores: Try the test gives a total for three ques
   await expect(sheet.getByRole('radio', { name: 'Sum of the item scores' })).toBeChecked();
   await expect(sheet).not.toContainText('The test has no score yet');
   await expect(sheet.locator('[data-score-max]')).toHaveText('3');
+  await expect(sheet.locator('[data-score-item="q3"]')).toContainText(
+    'Pick the right answer, number 3',
+  );
 
   // Try the test, all right: the total is 3 of 3; all wrong: 0.
   await page.getByRole('tab', { name: 'Try the test' }).click();

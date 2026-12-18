@@ -1,6 +1,7 @@
+import { testOutline } from '@qti3-editor/editor';
 import { cp, parseXml, serializeXml } from '@qti3-editor/qti-model';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useShell } from '../context';
 import type { PackageItemSummary } from '../store';
 import { duplicateItem } from './duplicate';
@@ -85,7 +86,58 @@ export function usePackageTreeActions() {
     return changed;
   };
 
-  return { rename, duplicate, remove, usersOf };
+  /** The sections of a test of the package, in order: where a question can be added. */
+  const sectionsOf = (testPath: string): { path: testOutline.NodePath; title: string }[] => {
+    const bytes = open()?.files.get(testPath);
+    if (!bytes) return [];
+    try {
+      const doc = testOutline.readTestDocument(cp.bytesToText(bytes));
+      return testOutline
+        .outlineRows(doc, { show: 'headings', collapsed: new Set() })
+        .filter((r) => r.kind === 'section')
+        .map((r) => ({ path: r.path, title: r.title }));
+    } catch {
+      return [];
+    }
+  };
+
+  /** Adds the question as the last item of a section of a test: an item ref with its identifier and a relative `href`. */
+  const addToTest = (
+    questionPath: string,
+    title: string,
+    testPath: string,
+    testTitle: string,
+    section: { path: testOutline.NodePath; title: string },
+  ): boolean => {
+    const outcome = { again: false };
+    const changed = edit((p) => {
+      const question = p.files.get(questionPath);
+      const target = p.files.get(testPath);
+      if (!question || !target) return;
+      const doc = testOutline.readTestDocument(cp.bytesToText(target));
+      const identifier =
+        /<qti-assessment-item\b[^>]*\sidentifier\s*=\s*"([^"]*)"/.exec(
+          cp.bytesToText(question),
+        )?.[1] ?? '';
+      const result = testOutline.addItems(doc, section.path, [
+        {
+          identifier: identifier || questionPath.replace(/^.*\/|\.xml$/g, ''),
+          href: testOutline.relativeHref(testPath, questionPath),
+        },
+      ]);
+      if (!result.changed) return;
+      outcome.again = result.message === 'itemAddedAgain';
+      p.files.set(testPath, cp.textToBytes(testOutline.writeTestDocument(result.doc)));
+    }, packageChangeKey('addToTest'));
+    if (changed)
+      say(
+        pk('tree.added', { name: title, section: section.title, test: testTitle }) +
+          (outcome.again ? ` ${pk('tree.addAgain', { name: title })}` : ''),
+      );
+    return changed;
+  };
+
+  return { rename, duplicate, remove, usersOf, sectionsOf, addToTest };
 }
 
 /** The Rename… dialog: the name of the file without its extension; a refused name keeps it open. */
@@ -191,6 +243,95 @@ export function DeleteDialog({
           ? pk('tree.deleteBodyUsed', { name: item.title, count: users })
           : pk('tree.deleteBody', { name: item.title })}
       </p>
+    </ShellDialog>
+  );
+}
+
+/** The Add to test… dialog: the test (when the package has more than one) and the section. */
+export function AddToTestDialog({
+  item,
+  tests,
+  sectionsOf,
+  onAdd,
+  onClose,
+}: {
+  item: PackageItemSummary;
+  tests: readonly PackageItemSummary[];
+  sectionsOf: (testPath: string) => { path: testOutline.NodePath; title: string }[];
+  onAdd: (test: PackageItemSummary, section: { path: testOutline.NodePath; title: string }) => void;
+  onClose: (added: boolean) => void;
+}) {
+  const { env } = useShell();
+  const [testId, setTestId] = useState(tests[0]?.id ?? '');
+  const [sectionKey, setSectionKey] = useState('');
+  const sections = useMemo(() => sectionsOf(testId), [sectionsOf, testId]);
+  const section = sections.find((s) => s.path.join('.') === sectionKey) ?? sections[0];
+  const test = tests.find((t) => t.id === testId);
+  const buttons: DialogButton[] = [
+    {
+      id: 'add',
+      controlId: 'package.tree.addToTest',
+      label: pk('tree.addOk'),
+      role: 'default',
+      disabled: !section || !test,
+      onPress: () => {
+        if (!section || !test) return;
+        onAdd(test, section);
+        onClose(true);
+      },
+      keepOpen: true,
+    },
+    { id: 'cancel', label: pk('tree.cancel'), role: 'cancel' },
+  ];
+  return (
+    <ShellDialog
+      isOpen
+      title={pk('tree.addTitle', { name: item.title })}
+      os={env.os}
+      buttons={buttons}
+      onClose={() => {
+        onClose(false);
+      }}
+      dialogId="package-tree-add-to-test"
+    >
+      {tests.length > 1 ? (
+        <label className="qe-field">
+          <span className="qe-field-label">{pk('tree.addTest')}</span>
+          <select
+            className="qe-input"
+            value={testId}
+            data-control-id="package.tree.addToTest.test"
+            onChange={(e) => {
+              setTestId(e.target.value);
+              setSectionKey('');
+            }}
+          >
+            {tests.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+      <label className="qe-field">
+        <span className="qe-field-label">{pk('tree.addSection')}</span>
+        <select
+          className="qe-input"
+          value={section?.path.join('.') ?? ''}
+          data-control-id="package.tree.addToTest.section"
+          onChange={(e) => {
+            setSectionKey(e.target.value);
+          }}
+        >
+          {sections.map((s) => (
+            <option key={s.path.join('.')} value={s.path.join('.')}>
+              {s.title}
+            </option>
+          ))}
+        </select>
+      </label>
+      {sections.length === 0 ? <p role="alert">{pk('tree.addNoSection')}</p> : null}
     </ShellDialog>
   );
 }

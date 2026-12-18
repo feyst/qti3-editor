@@ -8,6 +8,7 @@ import {
 } from '@qti3-editor/qti-model';
 import {
   elementAt,
+  isRefLike,
   kindOf,
   toIdentifier,
   uniqueIdentifier,
@@ -247,7 +248,7 @@ export function targetSection(
     const lastKid = kids[kids.length - 1];
     return { section: at, after: lastKid ? lastKid.index + 1 : el.children.length };
   }
-  if (el && (kind === 'itemRef' || kind === 'sectionRef')) {
+  if (el && isRefLike(kind)) {
     return { section: parentPath(at), after: lastIndex(at) + 1 };
   }
   // The test or a part: its last section, at the end.
@@ -365,7 +366,7 @@ export function move(doc: TestDocument, at: NodePath, direction: MoveDirection):
   const gAt = parentPath(pAt);
   const grand = elementAt(next, gAt);
   if (!grand) return same(doc, at, 'alreadyOuter');
-  if ((kind === 'itemRef' || kind === 'sectionRef') && kindOf(grand) !== 'section') {
+  if (isRefLike(kind) && kindOf(grand) !== 'section') {
     return same(doc, at, 'itemMustStayInSection');
   }
   parent.children.splice(lastIndex(at), 1);
