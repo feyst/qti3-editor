@@ -676,6 +676,13 @@ input[data-invalid='true'] {
   display: none;
 }
 
+/* Show hidden (ADR 0052): what the situation hides stays, with a dotted line as for hidden text. */
+.qe-cond-shown {
+  outline: 1px dotted var(--qe-page-control);
+  outline-offset: 2px;
+  opacity: 0.85;
+}
+
 .qe-notshown {
   display: flex;
   flex-wrap: wrap;

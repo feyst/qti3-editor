@@ -17,7 +17,8 @@ het overzicht (zin, formule, wat ze overslaan); bladen Outline · Test score · 
 0034, outcome processing bewerkbaar); Try the test met één kandidaat en een seed via
 `createTestSession`. Volgt ADR 0036 en 0037 exact.
 
-Overnemen uit B: *Show settings* (Ctrl+Shift+8), Alt+Shift+1 voor alleen de koppen, de uitslag van
+Overnemen uit B: *Show settings* (Alt+Shift+S; eerst Ctrl+Shift+8, gewijzigd in
+ADR 0052 aanvulling C), Alt+Shift+1 voor alleen de koppen, de uitslag van
 een doorloop op de regels.
 Overnemen uit C: afnamekolommen in het overzicht (optioneel, uit dezelfde `createTestSession`), een
 kolom per afname op het Rules-blad, "Add the next n unused questions".

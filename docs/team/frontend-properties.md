@@ -9,12 +9,12 @@
 - Herstel na de herstart van 18-12: knop "Preview with student needs…" (`a11y/SimulateButton.tsx`) is nu `qe-btn` (24 px, WCAG 2.5.8); `template.spec` en `own-attributes.spec` openen eerst More (`openMore`); knop "Add data attribute" via control-id `page.attr.data-add`.
 - Tests: volledige Chromium-suite (475) groen met `--workers=1`, de acht rode specs daarna opnieuw groen; vitest apps/web, typecheck, eslint, prettier schoon. WebKit niet opnieuw gedraaid na het herstel.
 
-**Bezig**: niets; wacht op landing van de patch door de lead.
+**Bezig**: T4 af op `4d353da` (patch `.git/lead-patches/frontend-properties-t4.patch`): Shift+F10 Accessibility en Format > Screen-reader label gaan naar de tab Accessibility met focus op de eerste sectie; Item > Accessibility… naar de Item-tab, sectie "Accessibility and tools". Wacht op landing.
 
 **Gewijzigd bij herbasering**: `MarkAttributes` staat als `legacy` in het panel; de Attributes-tabel van custom interaction (ForeignAttributesTable) is van main overgenomen zonder Delete-melding (niet omgezet); woordenlijst-namen "Student needs" en "Preview with student needs" van main overgenomen; item.topHeading-rij in General; e2e-specs bijgewerkt (aria-* nu in tab Accessibility, Attributes in More, sectie "Correct answer and points").
 
 **Volgende stap**:
-- T4: Shift+F10-item "Accessibility" naar de tab Accessibility met focus op de eerste sectie; menu Format/Item "Accessibility…" zonder "later" (niet gedaan).
+- T4 is gebouwd (zie Bezig); de menu's hadden al geen "later" meer.
 - Stap 4: overige soorten verhuizen naar `SECTION_PANELS` (eigenaren); test/gedeelde tekst/pakket-weergaven krijgen de drie tabs (`props.tabs.test` en `props.tabs.sharedText` staan klaar).
 - Speech-sectie gebruikt nog de bestaande dialogen (geen "Add pronunciation…"-lijst).
 - Lijsten in dialogen, `a11y/CatalogData.tsx`, ModalFeedbackPanel en testlijsten buiten Properties nog niet op Add/Delete-primitieven.

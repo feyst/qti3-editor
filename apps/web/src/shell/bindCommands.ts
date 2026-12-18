@@ -143,6 +143,13 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   bind('view.whoSees', () => {
     state().set({ whoSees: !state().whoSees });
   });
+  bind(
+    'view.showHidden',
+    () => {
+      c.toggleShowHidden();
+    },
+    () => doc()?.view === 'page',
+  );
   bind('view.showQtiNames', () => {
     state().set({ showQtiNames: !state().showQtiNames });
   });
@@ -405,8 +412,9 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   bind(
     'item.accessibility',
     () => {
-      openProperties('accessibility', () =>
-        document.querySelector<HTMLElement>('.qe-tab[data-tab-id="accessibility"]'),
+      // Item > Accessibility...: the item's own section "Accessibility and tools" (T2).
+      openProperties('item', () =>
+        document.querySelector<HTMLElement>('section[data-section-id="tools"] > h3 > button'),
       );
     },
     hasItem,
@@ -514,7 +522,7 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   bind(
     'format.screenReaderLabel',
     () => {
-      openProperties('properties', () => controlEl('page.ariaLabel'));
+      openProperties('accessibility', () => controlEl('page.ariaLabel'));
     },
     hasItem,
   );

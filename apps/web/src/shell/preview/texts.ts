@@ -7,6 +7,12 @@ import { editorT } from '../editorTexts';
  * `TRY_ENGINE_TEXTS` below); no text here repeats one of those.
  */
 export const TRY_VIEW_TEXTS = {
+  // Names for the inputs of the player that the question itself gives no name (WCAG 4.1.2).
+  'tryView.input.textEntry': 'Answer',
+  'tryView.input.extendedText': 'Answer',
+  'tryView.input.slider': 'Slider',
+  'tryView.input.upload': 'Choose a file',
+  'tryView.input.noValue': 'No value',
   'tryView.sentence.lead': 'You preview this as a student with {{attempts}}, {{feedback}}.',
   'tryView.sentence.adaptive':
     'You preview this as a student, {{feedback}}. The question repeats itself until it is done.',

@@ -164,11 +164,14 @@ describe('menu items without "later"', () => {
       kind: 'speech',
       mode: 'sounds',
     });
-    // Item menu: Accessibility opens its Properties tab, Settings the item tab, Feedback the dialog
+    // Item menu: Accessibility opens the item tab (its section "Accessibility and tools"), Settings
+    // the item tab, Feedback the dialog
     runtime.store.getState().update(id, (d) => {
       d.page.dialog = null;
     });
     commands.execute('item.accessibility');
+    expect(runtime.store.getState().propsTab).toBe('item');
+    commands.execute('format.screenReaderLabel');
     expect(runtime.store.getState().propsTab).toBe('accessibility');
     commands.execute('item.settings');
     expect(runtime.store.getState().propsTab).toBe('item');

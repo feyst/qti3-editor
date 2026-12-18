@@ -65,6 +65,8 @@ export interface PageUi {
   situation: Situation;
   situations: Situation[];
   margin: boolean;
+  /** Show hidden (¶, ADR 0052): what the situation hides stays on the page, marked. */
+  showHidden: boolean;
   /** What the cursor is on; `null` until the page reported it. */
   selection: PageSelectionInfo | null;
   /** Validation problems of the item as it would be saved, mapped to places in the page. */
@@ -81,6 +83,7 @@ export function emptyPageUi(): PageUi {
     situation: AUTHOR,
     situations: [AUTHOR],
     margin: false,
+    showHidden: false,
     selection: null,
     problems: [],
     checkFailed: false,

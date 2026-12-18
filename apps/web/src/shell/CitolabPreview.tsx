@@ -173,6 +173,13 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
     mountPreviewItem(el, xml, {
       contextValues: playerContext(item, current),
       stimuli: stimuli.shown,
+      inputNames: {
+        textEntry: pt('input.textEntry'),
+        extendedText: pt('input.extendedText'),
+        slider: pt('input.slider'),
+        upload: pt('input.upload'),
+        noValue: pt('input.noValue'),
+      },
     }).then(
       (handle) => {
         if (gone) handle.dispose();

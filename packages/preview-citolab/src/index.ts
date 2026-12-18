@@ -11,6 +11,7 @@
 
 import { expandTemplateValues, type TemplateExpansion } from './template-values';
 import { adaptForPlayer, type ContextValues, type PreviewAdjustment } from './adapt';
+import { DEFAULT_INPUT_NAMES, nameInputs, syncSliders, type InputNames } from './names';
 import { applySolution, restoreAnswers } from './solution';
 import { placeStimuli, type PlacedStimulus, type StimulusContent } from './stimulus';
 
@@ -20,6 +21,7 @@ export {
   type TemplateVariable,
 } from './template-values';
 export { adaptForPlayer, type ContextValues, type PreviewAdjustment } from './adapt';
+export { DEFAULT_INPUT_NAMES, type InputNames } from './names';
 export { type PlacedStimulus } from './stimulus';
 
 /** Custom element that renders a single QTI assessment item. */
@@ -63,6 +65,11 @@ export interface PreviewOptions {
    * load one itself (see `stimulus.ts`).
    */
   stimuli?: ReadonlyArray<{ refIdentifier: string; xml: string }>;
+  /**
+   * The words for an input the item gives no name: a text entry, long answer, slider or upload
+   * without a prompt (see `names.ts`). Without them the English defaults are used.
+   */
+  inputNames?: InputNames;
 }
 
 /** One item rendered by the player. */
@@ -112,6 +119,7 @@ interface PlayerItemElement extends HTMLElement {
   updateComplete?: Promise<unknown>;
 }
 interface PlayerInteractionElement extends HTMLElement {
+  updateComplete?: Promise<unknown>;
   validate?: () => boolean;
   response?: string | string[] | null;
 }
@@ -138,6 +146,8 @@ const FEEDBACK_KINDS = {
  */
 const TEMPLATE_EVENT = 'qti-template-processing-complete';
 const TEMPLATE_LIMIT_MS = 5000;
+/** Sent by an interaction when the candidate changed its answer (bubbling, composed). */
+const RESPONSE_EVENT = 'qti-interaction-response';
 /** Sent by a stimulus ref when it connects; cancelling it stops the player from loading the href. */
 const STIMULUS_REF_EVENT = 'qti-assessment-stimulus-ref-connected';
 
@@ -235,6 +245,20 @@ export async function mountPreviewItem(
     processing.stop();
   }
   const templateExpansions = expandTemplateValues(host, item.variables);
+
+  // WCAG 4.1.2: every input has a name, and a slider the value its role requires. A field that is
+  // not rendered yet is named after the next render of its interaction.
+  const inputNames = options.inputNames ?? DEFAULT_INPUT_NAMES;
+  const late = nameInputs(host, inputNames) as PlayerInteractionElement[];
+  if (late.length > 0) {
+    for (const el of late) await el.updateComplete;
+    nameInputs(host, inputNames);
+  }
+  const onResponse = (): void => {
+    syncSliders(host, inputNames);
+  };
+  host.addEventListener(RESPONSE_EVENT, onResponse);
+  syncSliders(host, inputNames);
   const placedStimuli = placeStimuli(item, stimuli);
 
   // The variables the copy got in place of context variables are not outcomes of the item.
@@ -264,9 +288,13 @@ export async function mountPreviewItem(
     showSolution(correct) {
       restoreAnswers(own);
       own = new Map();
-      if (correct === null) return [];
+      if (correct === null) {
+        syncSliders(host, inputNames);
+        return [];
+      }
       const result = applySolution(interactions(), correct);
       own = result.own;
+      syncSliders(host, inputNames);
       return result.shown;
     },
     showFeedback(shown) {
@@ -322,6 +350,7 @@ export async function mountPreviewItem(
     },
     dispose() {
       host.removeEventListener(STIMULUS_REF_EVENT, keepOffline);
+      host.removeEventListener(RESPONSE_EVENT, onResponse);
       host.replaceChildren();
     },
   };

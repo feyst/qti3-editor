@@ -226,6 +226,8 @@ export interface PageEditor {
   can(id: PageCommandId, args?: Record<string, unknown>): CommandResult;
   setSituation(situation: Situation): void;
   setMargin(on: boolean): void;
+  /** Show hidden: blocks the situation hides stay on the page, marked as hidden (ADR 0052). */
+  setShowHidden(on: boolean): void;
   /**
    * The problems of the objects on the page. Each object shows a flag for its first problem
    * (interacties.md 1.1). No document change; positions follow the document.

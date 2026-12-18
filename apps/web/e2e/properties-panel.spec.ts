@@ -1,5 +1,12 @@
 import { expect, test } from './fixtures';
-import { expectNoAxeViolations, insertChoice, newItem, openApp, press } from './helpers';
+import {
+  expectNoAxeViolations,
+  insertChoice,
+  newItem,
+  openApp,
+  press,
+  runCommand,
+} from './helpers';
 
 // properties-opbouw.md sections 1 and 2: three tabs, the kind in the head, fixed sections.
 test.describe('Properties panel', () => {
@@ -131,5 +138,38 @@ test.describe('Properties: accessibility', () => {
     await expect(group.getByText('Student needs', { exact: true })).toBeVisible();
     await expect(page.locator('[data-simulate-open]')).toBeVisible();
     await expectNoAxeViolations(page, 'Preview settings');
+  });
+
+  // properties-opbouw.md T4: Shift+F10 and the menus lead to the tab Accessibility or the Item tab.
+  test('Shift+F10 Accessibility opens the tab with the focus on its first section', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await newItem(page);
+    await insertChoice(page);
+    await press(page, 'Shift+F10');
+    await page.locator('[data-object-menu] [data-item-id="accessibility"]').click();
+    const panel = page.getByRole('complementary', { name: 'Properties' });
+    await expect(panel.getByRole('tab', { name: 'Accessibility' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(
+      panel.locator('section[data-section-id^="a11y-"] > h3 > button').first(),
+    ).toBeFocused();
+  });
+
+  test('Item > Accessibility… opens the section Accessibility and tools of the Item tab', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await newItem(page);
+    await runCommand(page, 'Accessibility…');
+    const panel = page.getByRole('complementary', { name: 'Properties' });
+    await expect(panel.getByRole('tab', { name: 'Item', exact: true })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(panel.getByRole('button', { name: 'Accessibility and tools' })).toBeFocused();
   });
 });

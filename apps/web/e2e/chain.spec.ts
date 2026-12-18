@@ -37,10 +37,6 @@ async function axe(page: Page, step: string): Promise<void> {
     'wcag21aa',
     'wcag22aa',
   ]);
-  // FOUND: in Try it the player's inputs (text entry, long answer, slider, upload) can lack an accessible
-  // name (WCAG 4.1.2); owner ontwerper-c. Left out until fixed; remove with the fix.
-  if (step === 'preview')
-    builder.disableRules(['label', 'aria-input-field-name', 'aria-required-attr']);
   const results = await builder.analyze();
   expect(
     results.violations.map(

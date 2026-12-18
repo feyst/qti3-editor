@@ -140,3 +140,18 @@ Besluit (lead, 2026-12-05), op advies van de spec-analist (spec-brief stap 11, �
   template (`qti-is-null` → 0) als oplossing.
 - Er komen dus geen twee losse regels (de NULL-score van PREV-02 en *Players can differ*).
 - In het verschillenlog blijft de score van de engine `null`, niet 0 (spec-brief stap 11, §6.4).
+
+**C. Sneltoets van *Show hidden*: Ctrl+Shift+8 heeft één betekenis** (2026-12-11)
+- Ctrl+Shift+8 stond in drie besluiten: voor de kantlijn (ADR 0019, punt 2; nooit gebonden), voor
+  *Show settings* in de toetsweergave (ADR 0046; een eigen toetshandler buiten de sneltoetstabel)
+  en voor *Show hidden* (dit besluit). Een sneltoets mag maar één ding doen.
+- Besluit:
+  1. **Ctrl+Shift+8 is *View › Show hidden*** op de pagina, zoals ¶ in Word. Het staat als
+     `view.showHidden` in de sneltoetstabel (`packages/ui/src/keys/keymap.ts`), de enige plek waar
+     een Ctrl-sneltoets hoort.
+  2. ***Show settings* in de toetsweergave wordt Alt+Shift+S.** Het hoort daarmee bij de andere
+     toetsen van het overzicht (Alt+Shift+1 alleen de koppen, Alt+Shift+A alles, Alt+Shift+pijlen
+     verplaatsen), die net als in de overzichtsweergave van Word alleen in het overzicht werken.
+     Dit vervangt de toets in ADR 0046.
+  3. De kantlijn (*Margin*) houdt zijn vinkje naast *Show as* en krijgt geen sneltoets; de toets uit
+     ADR 0019 punt 2 vervalt.

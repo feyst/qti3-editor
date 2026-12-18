@@ -1,6 +1,6 @@
 // Test outline (ADR 0046, design step 8 variant A, slice 1): open and make a test, the outline as a
 // treegrid with inherited values and their source, Properties with "Same as above", add, move and
-// remove with the keyboard, Alt+Shift+1, Ctrl+Shift+8, and saving as XSD-valid XML (info §4.2,
+// remove with the keyboard, Alt+Shift+1, Alt+Shift+S, and saving as XSD-valid XML (info §4.2,
 // §5.157, §5.6, §5.4, §7.19, §7.40; both validators of spec/tools). Slice 2: jumps and conditions
 // (info§7.4, §7.31, ADR 0037 §2), Try the test on rp.runTest and the Rules sheet. Slice 3: Edit
 // rules myself (info§5.152, outcome processing), Rules › Variables (info§5.34) and the style sheets
@@ -194,15 +194,15 @@ test.describe('Test outline', () => {
     await press(page, 'Alt+Shift+a');
     expect(await idsInOrder(page)).toHaveLength(8);
 
-    // Ctrl+Shift+8: every row shows its settings with their source.
-    await press(page, 'Control+Shift+8');
+    // Alt+Shift+S: every row shows its settings with their source.
+    await press(page, 'Alt+Shift+s');
     await expect(q1.locator('.qe-to-settings')).toHaveText('Attempts: 3 (from section Section A)');
     await expect(page.getByRole('button', { name: 'Show settings' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
     await expectNoAxeViolations(page, 'settings shown');
-    await press(page, 'Control+Shift+8');
+    await press(page, 'Alt+Shift+s');
     await expect(q1.locator('.qe-to-settings')).toHaveCount(0);
 
     // Move q2 up and back down.
@@ -600,7 +600,7 @@ test.describe('Test outline', () => {
     await expect(
       page.getByRole('status').filter({ hasText: 'cannot be changed here' }),
     ).toBeAttached();
-    await press(page, 'Control+Shift+8');
+    await press(page, 'Alt+Shift+s');
     await expect(inside.locator('.qe-to-settings')).toContainText('Attempts: 2 (from part p1)');
     await expect(inside.locator('.qe-to-settings')).toContainText('Show feedback: yes');
     await expect(props(page).locator('[data-in-file-note]')).toContainText('sections/extra.xml');
@@ -882,7 +882,7 @@ test.describe('Test outline', () => {
     await focusRowOf(page, 'part', 'part-1');
     await props(page).getByLabel('Show feedback', { exact: true }).selectOption('true');
     await focusRowOf(page, 'itemRef', 'q1');
-    await press(page, 'Control+Shift+8');
+    await press(page, 'Alt+Shift+s');
     await expect(rowOf(page, 'itemRef', 'q1').locator('.qe-to-settings')).toHaveText(
       'Show feedback: yes (from part part-1)',
     );
@@ -926,7 +926,7 @@ test.describe('Test outline', () => {
       await press(page, 'Enter');
       await expect(grid(page)).toBeVisible();
       await focusRowOf(page, 'itemRef', 'q1');
-      await press(page, 'Control+Shift+8');
+      await press(page, 'Alt+Shift+s');
       await expectNoAxeViolations(page, `outline ${scheme}`);
       if (scheme === 'forced') {
         // The selected row keeps readable text and carries a bar at its start.

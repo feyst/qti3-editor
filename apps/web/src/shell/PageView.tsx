@@ -37,6 +37,12 @@ export function PageView({ doc }: { doc: Doc }) {
     };
   }, [controller, id]);
 
+  // Show hidden is a state of the document; the page follows it, also after it was mounted again.
+  const showHidden = doc.page.showHidden;
+  useEffect(() => {
+    controller.page.editor(id)?.setShowHidden(showHidden);
+  }, [controller, id, showHidden]);
+
   return (
     <div className="qe-pageview">
       <div className="qe-pagebars">

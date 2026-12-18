@@ -214,6 +214,9 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
     setMargin(on) {
       dispatchMeta({ margin: on });
     },
+    setShowHidden(on) {
+      dispatchMeta({ showHidden: on });
+    },
     setProblems(list) {
       dispatchMeta({ flags: [...list] });
     },

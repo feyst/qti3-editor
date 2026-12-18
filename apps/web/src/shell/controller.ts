@@ -505,6 +505,11 @@ export function createController(deps: ControllerDeps) {
     state().set({ propsTab: tab });
     state().setPanel('properties', true);
     services.regions.enter('properties');
+    // The tab Accessibility starts at its first section (properties-opbouw T4).
+    if (tab === 'accessibility')
+      focusSoon(() =>
+        document.querySelector<HTMLElement>('section[data-section-id^="a11y-"] > h3 > button'),
+      );
   }
 
   function setInterfaceScale(scale: number): void {
@@ -532,6 +537,25 @@ export function createController(deps: ControllerDeps) {
       d.preview.run += 1;
       d.preview.changed = false;
     });
+  }
+
+  /** View › Show hidden (Ctrl+Shift+8, ADR 0052): the page keeps what the situation hides, marked. */
+  function toggleShowHidden(): void {
+    const current = doc();
+    if (current?.view !== 'page') return;
+    const on = !current.page.showHidden;
+    state().update(current.id, (d) => {
+      d.page.showHidden = on;
+    });
+    announce(
+      editorT(
+        !on
+          ? 'page.showHidden.off'
+          : current.page.situation.kind === 'author'
+            ? 'page.showHidden.nothing'
+            : 'page.showHidden.on',
+      ),
+    );
   }
 
   function backToEditing(): void {
@@ -1505,6 +1529,7 @@ export function createController(deps: ControllerDeps) {
     setView,
     backToEditing,
     startAgain,
+    toggleShowHidden,
     activate,
     openPackage,
     openItem,

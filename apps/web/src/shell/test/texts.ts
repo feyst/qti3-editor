@@ -26,7 +26,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.col.time': 'Time',
   'testView.col.points': 'Points',
   'testView.keys':
-    'Arrow keys move through the outline; Right and Left open and close. Alt+Shift+Up and Down move, Alt+Shift+Right puts it in the section above, Alt+Shift+Left takes it out. Insert adds a section, Delete removes, Enter goes to Properties; on instructions Enter opens their text. Alt+Shift+1 shows parts and sections only, Alt+Shift+A everything; Ctrl+Shift+8 shows the settings on every row. Ctrl+PageDown and Ctrl+PageUp switch sheets; F5 tries the test.',
+    'Arrow keys move through the outline; Right and Left open and close. Alt+Shift+Up and Down move, Alt+Shift+Right puts it in the section above, Alt+Shift+Left takes it out. Insert adds a section, Delete removes, Enter goes to Properties; on instructions Enter opens their text. Alt+Shift+1 shows parts and sections only, Alt+Shift+A everything; Alt+Shift+S shows the settings on every row. Ctrl+PageDown and Ctrl+PageUp switch sheets; F5 tries the test.',
 
   'testView.kind.test': 'Test',
   'testView.kind.part': 'Part',

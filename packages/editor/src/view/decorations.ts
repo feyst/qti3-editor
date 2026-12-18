@@ -20,6 +20,11 @@ export interface PageFlag {
 export interface PageViewState {
   situation: Situation;
   margin: boolean;
+  /**
+   * Show hidden (ADR 0052): outside Author a block that the situation hides stays on the page,
+   * marked as hidden, the way a word processor shows hidden text.
+   */
+  showHidden?: boolean;
   /** Flags of the objects; positions are mapped through every change of the document. */
   flags?: readonly PageFlag[];
 }
@@ -92,6 +97,7 @@ export function createPageViewPlugin(
             'qe-sheet',
             author ? 'qe-situation-author' : 'qe-situation-other',
             v?.margin && author ? 'qe-margin' : '',
+            v?.showHidden && !author ? 'qe-show-hidden' : '',
           ]
             .filter(Boolean)
             .join(' '),
@@ -168,10 +174,14 @@ export function createPageViewPlugin(
         } else {
           for (const hidden of hiddenBlocks(state.doc, v.situation)) {
             decorations.push(
-              Decoration.node(hidden.pos, hidden.pos + hidden.node.nodeSize, {
-                class: 'qe-cond-hidden',
-                style: 'display:none',
-              }),
+              Decoration.node(
+                hidden.pos,
+                hidden.pos + hidden.node.nodeSize,
+                // Show hidden: the block stays, marked; the line before it still says why.
+                v.showHidden
+                  ? { class: 'qe-cond-shown', 'data-shown-hidden': 'true' }
+                  : { class: 'qe-cond-hidden', style: 'display:none' },
+              ),
             );
             const text = t(hidden.reasonKey, hidden.params);
             decorations.push(
@@ -209,7 +219,7 @@ export function createPageViewPlugin(
       const after = pageViewKey.getState(newState);
       if (!trs.some((tr) => tr.getMeta(pageViewKey)) || before?.situation === after?.situation)
         return null;
-      if (!after || after.situation.kind === 'author') return null;
+      if (!after || after.situation.kind === 'author' || after.showHidden) return null;
       const hidden = hiddenBlocks(newState.doc, after.situation);
       const { from } = newState.selection;
       const inside = hidden.find((h) => from >= h.pos && from <= h.pos + h.node.nodeSize);

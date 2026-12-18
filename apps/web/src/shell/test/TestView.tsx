@@ -296,11 +296,12 @@ export function TestView({ doc }: { doc: Doc }) {
         setShow('all');
         return;
       }
-    }
-    if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && e.code === 'Digit8') {
-      handled();
-      toggleSettings();
-      return;
+      // Alt+Shift+S, not Ctrl+Shift+8: that one is View › Show hidden on the page (ADR 0052).
+      if (e.code === 'KeyS') {
+        handled();
+        toggleSettings();
+        return;
+      }
     }
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     switch (key) {
@@ -487,7 +488,7 @@ export function TestView({ doc }: { doc: Doc }) {
           type="button"
           className="qe-btn qe-to-btn"
           aria-pressed={state.showSettings}
-          aria-keyshortcuts="Control+Shift+8"
+          aria-keyshortcuts="Alt+Shift+S"
           onClick={toggleSettings}
         >
           {tt('showSettings')}

@@ -6,7 +6,7 @@ import type { Doc } from './store';
 /** "Show as" list, the margin switch and the fixed banner outside Author (vlak.md section 8). */
 export function ShowBar({ doc }: { doc: Doc }) {
   const { controller } = useShell();
-  const { situation, situations, margin } = doc.page;
+  const { situation, situations, margin, showHidden } = doc.page;
   const label = (s: Situation) => controller.page.situationLabel(s);
   const author = situation.kind === 'author';
   return (
@@ -47,6 +47,19 @@ export function ShowBar({ doc }: { doc: Doc }) {
             }}
           />
           <span>{editorT('page.margin')}</span>
+        </label>
+        <label className="qe-showbar-margin">
+          <input
+            type="checkbox"
+            className="qe-checkbox"
+            data-control-id="page.showHidden"
+            aria-keyshortcuts="Control+Shift+8"
+            checked={showHidden}
+            onChange={() => {
+              controller.toggleShowHidden();
+            }}
+          />
+          <span>{editorT('page.showHidden')}</span>
         </label>
       </div>
       {!author ? (

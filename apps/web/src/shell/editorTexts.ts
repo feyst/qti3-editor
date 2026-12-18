@@ -91,6 +91,11 @@ export const APP_TEXTS = {
   'page.showBanner': 'Showing as: {{situation}}. Editor labels are hidden; you can keep typing.',
   'page.showEverything': 'Show everything',
   'page.margin': 'Paragraph marks',
+  'page.showHidden': 'Show hidden',
+  'page.showHidden.on': 'Hidden blocks are shown, with a dotted line around them.',
+  'page.showHidden.off': 'Hidden blocks are hidden again.',
+  'page.showHidden.nothing':
+    'Show hidden is on. In Author nothing is hidden; choose another situation in Show as.',
   'page.pasteReport': 'Paste report',
   'page.pasteDetails': 'Details',
   'page.pasteKeepTextOnly': 'Keep text only',
