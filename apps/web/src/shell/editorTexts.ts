@@ -423,6 +423,11 @@ export const APP_TEXTS = {
   'page.props.scoring.margin.upper': 'Highest value counts',
   'page.export.itemDone': 'Exported {{name}}.',
   'page.export.deliveryDone': 'Wrote {{name}} for delivery.',
+  'page.export.title.dialog': 'Name this item',
+  'page.export.title.field': 'Title',
+  'page.export.title.help':
+    'The title names the file and is written into the item. Students and other tools see it.',
+  'page.export.title.export': 'Export',
   'page.export.fresh': 'Made by your changes',
   'page.export.inherited': 'Already wrong when the item arrived',
   'page.props.scoring.storedIn': 'Stored in',

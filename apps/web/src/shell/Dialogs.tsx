@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from './context';
 import type { PackageFormat } from '@qti3-editor/platform';
 import { downloadName, FLAG_SKIP_DOWNLOAD_EXPLAIN } from './controller';
+import { editorT } from './editorTexts';
 import { flags } from './flags';
 import { PciSaveDialog } from './PciSaveDialog';
 import { ExportBlockedDialog } from './a11y/ExportBlockedDialog';
@@ -21,6 +22,8 @@ export function Dialogs() {
     case 'exportBlocked':
       return <ExportBlockedDialog />;
     // ---- 3c pci ----
+    case 'exportTitle':
+      return <ExportTitleDialog />;
     case 'pciSave':
       return <PciSaveDialog docId={dialog.docId} />;
     case 'closeConfirm':
@@ -41,6 +44,51 @@ function useClose() {
   return () => {
     store.getState().setDialog(null);
   };
+}
+
+function ExportTitleDialog() {
+  const { t } = useTranslation();
+  const { env, controller } = useShell();
+  const close = useClose();
+  const [title, setTitle] = useState('');
+  const buttons: DialogButton[] = [
+    {
+      id: 'export',
+      label: editorT('page.export.title.export'),
+      role: 'default',
+      disabled: title.trim() === '',
+      onPress: () => {
+        controller.exportItemTitled(title);
+      },
+    },
+    { id: 'cancel', label: t('common.cancel'), role: 'cancel' },
+  ];
+  return (
+    <ShellDialog
+      isOpen
+      title={editorT('page.export.title.dialog')}
+      os={env.os}
+      buttons={buttons}
+      onClose={close}
+      dialogId="export-title"
+    >
+      <label className="qe-field">
+        <span className="qe-field-label">{editorT('page.export.title.field')}</span>
+        <input
+          type="text"
+          className="qe-input"
+          value={title}
+          aria-describedby="qe-export-title-help"
+          onChange={(e) => {
+            setTitle(e.target.value);
+          }}
+        />
+      </label>
+      <p id="qe-export-title-help" className="qe-hint">
+        {editorT('page.export.title.help')}
+      </p>
+    </ShellDialog>
+  );
 }
 
 function SaveDialog() {

@@ -45,10 +45,25 @@ export function buildMenus(
     /** Enter on a disabled item with a reason. */
     onDisabled: (reason: string) => void;
   },
+  /** Opens an entry of File > Open recent. */
+  openRecent?: (id: string) => void,
 ): MenuDef[] {
   const { commands, bindings } = services;
   const convert = (spec: Spec): MenuNode => {
     if (spec.t === 'sep') return { kind: 'separator', id: spec.id };
+    if (spec.t === 'sub' && spec.id === 'file.openRecent' && state.recent.length > 0) {
+      // The list is the author's own: one item per file opened before, newest first.
+      const entries: MenuNode[] = state.recent.slice(0, 10).map((entry) => ({
+        kind: 'item',
+        id: `file.openRecent.${entry.id}`,
+        label: entry.name,
+        state: 'ready',
+        onSelect: () => {
+          openRecent?.(entry.id);
+        },
+      }));
+      return { kind: 'submenu', id: spec.id, label: t(spec.key), items: entries };
+    }
     if (spec.t === 'sub') {
       return { kind: 'submenu', id: spec.id, label: t(spec.key), items: spec.items.map(convert) };
     }

@@ -168,6 +168,7 @@ function build(host: HTMLElement): HTMLElement {
   const root = h('div', 'qe-ix qe-ix-pop');
   const title = h('p', 'qe-ix-title');
   const list = h('ol', 'qe-ix-rows');
+  const noPicture = h('p', 'qe-ix-hint', { 'data-ix': 'no-picture' });
   const add = h('button', 'qe-ix-add', { type: 'button', 'data-ix': 'add' });
   const trying = h('div', 'qe-ix-try', { role: 'group' });
   const select = h('select', 'qe-ix-try-select', { 'data-ix': 'try-select' });
@@ -176,7 +177,7 @@ function build(host: HTMLElement): HTMLElement {
   const status = h('p', 'qe-ix-try-status', { role: 'status' });
   trying.append(select, check, fill, status);
   const done = h('button', 'qe-ix-done', { type: 'button', 'data-ix': 'done' });
-  root.append(title, list, add, trying, done);
+  root.append(title, list, noPicture, add, trying, done);
   host.replaceChildren(root);
   const ctx = () => live.get(root);
   const textInputs = () =>
@@ -269,6 +270,13 @@ function render(host: HTMLElement, ctx: RenderContext): void {
   const fill = root.querySelector<HTMLElement>('.qe-ix-try-fill');
   if (!title || !list || !add || !done || !trying || !select || !check || !fill) return;
   setText(title, t('editor.interaction.inline-choice.popoverLabel'));
+  // A choice of a drop-down list is a run of text (ASI 3.0.1 InlineChoiceDType): no picture. The
+  // button says so instead of being missing (ux-jury P1-1); it stays focusable so the reason is read.
+  const noPicture = root.querySelector<HTMLElement>('.qe-ix-hint[data-ix="no-picture"]');
+  if (noPicture) {
+    setAttr(noPicture, 'id', `${ctx.uid}-no-picture`);
+    setText(noPicture, t('editor.interaction.picture.wordsOnly'));
+  }
   syncList(
     list,
     options,
@@ -278,6 +286,11 @@ function render(host: HTMLElement, ctx: RenderContext): void {
       li.append(
         h('input', 'qe-ix-radio', { type: 'radio' }),
         h('input', 'qe-ix-text', { type: 'text' }),
+        h('button', 'qe-ix-pic-pick', {
+          type: 'button',
+          'data-ix': 'picture-off',
+          'aria-disabled': 'true',
+        }),
       );
       return li;
     },
@@ -296,6 +309,18 @@ function render(host: HTMLElement, ctx: RenderContext): void {
       input.readOnly = !isPlainText(c);
       setAttr(input, 'aria-label', t('editor.interaction.inline-choice.optionName', { n: i + 1 }));
       setAttr(input, 'placeholder', t('editor.interaction.inline-choice.optionPlaceholder'));
+      const off = li.querySelector<HTMLElement>('button[data-ix="picture-off"]');
+      if (off) {
+        setText(off, t('editor.interaction.picture.add'));
+        setAttr(
+          off,
+          'aria-label',
+          t('editor.interaction.picture.addFor', {
+            name: t('editor.interaction.inline-choice.optionName', { n: i + 1 }),
+          }),
+        );
+        setAttr(off, 'aria-describedby', `${ctx.uid}-no-picture`);
+      }
     },
   );
   setText(add, t('editor.interaction.inline-choice.add'));

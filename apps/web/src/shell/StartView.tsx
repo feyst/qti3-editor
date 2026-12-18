@@ -18,6 +18,7 @@ export function StartView() {
   const { t } = useTranslation();
   const { controller, env } = useShell();
   const recovered = useShellState((s) => s.recovered);
+  const recent = useShellState((s) => s.recent);
   const keptMode = !env.canSaveInPlace;
 
   return (
@@ -133,7 +134,25 @@ export function StartView() {
             <h2 id="qe-recent" className="qe-start-h">
               {t('start.recent')}
             </h2>
-            <p className="qe-muted">{t('start.noRecent')}</p>
+            {recent.length === 0 ? (
+              <p className="qe-muted">{t('start.noRecent')}</p>
+            ) : (
+              <ul className="qe-kept-list">
+                {recent.map((entry) => (
+                  <li key={entry.id}>
+                    <button
+                      type="button"
+                      className="qe-linkbtn"
+                      data-open-recent={entry.id}
+                      onClick={() => void controller.openRecent(entry.id)}
+                    >
+                      {entry.name}
+                    </button>
+                    <span className="qe-muted"> {entry.location}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
           <section className="qe-start-block" aria-labelledby="qe-know">
             <h2 id="qe-know" className="qe-start-h">

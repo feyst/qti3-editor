@@ -2161,7 +2161,8 @@ span.qe-flagged.qe-flag-error {
   border: 1px solid var(--qe-page-control);
   border-radius: var(--qe-radius);
 }
-.qe-ix .qe-ix-pic-pick:disabled {
+.qe-ix .qe-ix-pic-pick:disabled,
+.qe-ix .qe-ix-pic-pick[aria-disabled='true'] {
   color: var(--qe-page-muted);
 }
 

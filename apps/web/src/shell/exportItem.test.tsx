@@ -49,12 +49,15 @@ describe('export item', () => {
   it('a clean item is downloaded as XML that reads back as the same item', async () => {
     const { runtime, id } = itemWithChoice();
     const got = captureDownload();
+    // Without a title the export asks for one first and writes nothing yet.
     runtime.controller.exportItem();
-    expect(runtime.store.getState().dialog).toBeNull();
-    expect(got.names).toHaveLength(1);
-    expect(got.names[0]).toMatch(/\.xml$/);
+    expect(runtime.store.getState().dialog).toEqual({ kind: 'exportTitle' });
+    expect(got.names).toHaveLength(0);
+    runtime.controller.exportItemTitled('Sums');
+    expect(got.names).toEqual(['Sums.xml']);
     const text = await got.blobs[0]?.text();
     expect(text).toContain('<qti-assessment-item');
+    expect(text).toContain('title="Sums"');
     const current = runtime.controller.page.currentItem(id);
     expect(current && serializeItem(parseItem(text ?? ''))).toBe(current && serializeItem(current));
   });

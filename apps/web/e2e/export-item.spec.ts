@@ -54,6 +54,10 @@ test('a clean item is downloaded as XML that both validators accept', async ({ p
   await page.getByRole('button', { name: /^Mark correct, answer A/ }).click();
   const download = page.waitForEvent('download');
   await runCommand(page, 'Export item');
+  // An item without a title is named first, like a file in Word.
+  const naming = page.getByRole('dialog', { name: 'Name this item' });
+  await naming.getByLabel('Title').fill('Clean item');
+  await naming.getByRole('button', { name: 'Export' }).click();
   const file = await download;
   expect(file.suggestedFilename()).toMatch(/\.xml$/);
   const path = join(OUT, 'item.xml');

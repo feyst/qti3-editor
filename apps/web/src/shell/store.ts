@@ -7,7 +7,7 @@ import type {
   Situation,
 } from '@qti3-editor/editor';
 import { AUTHOR } from '@qti3-editor/editor';
-import type { RecoverySummary, SaveStatus } from '@qti3-editor/platform';
+import type { RecentEntry, RecoverySummary, SaveStatus } from '@qti3-editor/platform';
 import { defaultScenario, type Scenario } from './preview/sitting';
 
 export interface PackageItemSummary {
@@ -120,6 +120,7 @@ export type DialogState =
   // ---- a11y check ----
   /** With `entries`: the errors of a whole package (Export for delivery); without: those of the open item. */
   | { kind: 'exportBlocked'; entries?: readonly { text: string; place: string }[] }
+  | { kind: 'exportTitle' }
   // ---- 3c pci ----
   | { kind: 'pciSave'; docId: string }
   | { kind: 'closeConfirm'; docId: string }
@@ -132,6 +133,8 @@ export interface ShellState {
   activeId: string;
   pkg: PackageSummary | null;
   recovered: RecoverySummary[];
+  /** Files opened before (Start › Recent), newest first. */
+  recent: RecentEntry[];
   panels: { package: boolean; properties: boolean; problems: boolean };
   showQtiNames: boolean;
   /** View › Who sees what (ADR 0042): the table under the page. */
@@ -163,6 +166,7 @@ export interface ShellActions {
   update: (id: string, fn: (doc: Doc) => void, changeKey?: string | null) => void;
   setPackage: (pkg: PackageSummary | null) => void;
   setRecovered: (entries: RecoverySummary[]) => void;
+  setRecent: (entries: RecentEntry[]) => void;
   setPanel: (name: keyof ShellState['panels'], open: boolean) => void;
   setDialog: (dialog: DialogState | null) => void;
   set: (partial: Partial<ShellState>) => void;
@@ -206,6 +210,7 @@ export function createShellStore(): ShellStore {
     activeId: START_ID,
     pkg: null,
     recovered: [],
+    recent: [],
     panels: { package: true, properties: true, problems: false },
     showQtiNames: false,
     whoSees: false,
@@ -286,6 +291,9 @@ export function createShellStore(): ShellStore {
     },
     setRecovered: (recovered) => {
       set({ recovered });
+    },
+    setRecent: (recent) => {
+      set({ recent });
     },
     setPanel(name, open) {
       set((s) => ({ panels: { ...s.panels, [name]: open } }));

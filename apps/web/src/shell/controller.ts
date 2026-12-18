@@ -65,6 +65,7 @@ import {
   START_ID,
   type Doc,
   type PackageItemSummary,
+  type PackageSummary,
   type ShellStore,
   type View,
 } from './store';
@@ -577,8 +578,10 @@ export function createController(deps: ControllerDeps) {
   });
   setMediaResolver(resolveMedia);
   /** The files to save for a document, with the pictures that were chosen (manifest by qti-model). */
-  const dataOf = (docId: string): PackageData =>
-    packageDataWithMedia(itemDataOf(docId), itemPathOf(docId), media.files(docId)).data;
+  const dataOf = (docId: string): PackageData => {
+    ensurePackageOf(docId);
+    return packageDataWithMedia(itemDataOf(docId), itemPathOf(docId), media.files(docId)).data;
+  };
 
   /** The files to save for a document: the package's files with this item written into them. */
   const itemDataOf = (docId: string): PackageData => {
@@ -694,7 +697,74 @@ export function createController(deps: ControllerDeps) {
   });
 
   let pkgStorage: StorageDocument | null = null;
+
+  // ---- open like Word ---- every opened file is a package of its own; the panel shows the package of
+  // the tab in front. The packages of the other tabs wait here with what the panel needs.
+  interface StashedPackage {
+    readonly data: PackageData;
+    readonly modules: KnownModule[];
+    readonly summary: PackageSummary | null;
+    readonly sheets: ReturnType<typeof usePackageStore.getState>;
+  }
+  const stashed = new Map<StorageDocument, StashedPackage>();
+  function stashCurrentPackage(except?: StorageDocument): void {
+    if (!pkgStorage || !pkgData || pkgStorage === except) return;
+    stashed.set(pkgStorage, {
+      data: pkgData,
+      modules: knownModules,
+      summary: state().pkg,
+      sheets: usePackageStore.getState(),
+    });
+  }
+  /** Makes the package of `storage` the one the panel and the saves work on. */
+  function switchPackage(storage: StorageDocument): void {
+    if (storage === pkgStorage) return;
+    const other = stashed.get(storage);
+    if (!other) return;
+    stashCurrentPackage(storage);
+    stashed.delete(storage);
+    pkgStorage = storage;
+    pkgData = other.data;
+    knownModules = other.modules;
+    usePackageStore.setState(other.sheets, true);
+    state().setPackage(other.summary);
+    refreshPackageContext();
+  }
+  /** The package a document belongs to becomes the current one (before its files are read). */
+  function ensurePackageOf(docId: string): void {
+    const storage = storages.get(docId);
+    if (storage && stashed.has(storage)) switchPackage(storage);
+  }
+  store.subscribe((s, before) => {
+    if (s.activeId !== before.activeId) ensurePackageOf(s.activeId);
+  });
+
+  async function refreshRecent(): Promise<void> {
+    if (!platform.storage.capabilities.recent) return;
+    try {
+      state().setRecent([...(await platform.storage.recent())]);
+    } catch {
+      // The list is a convenience: a failing one stays as it was.
+    }
+  }
+  async function openRecent(id: string): Promise<void> {
+    try {
+      showPackage(await platform.storage.openRecent(id));
+    } catch (error) {
+      // The file is gone or may not be read now: the entry leaves the list and the author is told.
+      void platform.storage.forgetRecent(id).then(refreshRecent);
+      void platform.dialogs.message({
+        title: 'QTI 3 Editor',
+        message: platformErrorMessage(error),
+        kind: 'error',
+      });
+      focusDocument();
+    }
+  }
+
   function showPackage(opened: OpenedPackage): void {
+    stashCurrentPackage(opened.document);
+    void refreshRecent();
     pkgStorage = opened.document;
     pkgData = opened.data;
     // ---- 10 package ---- what arrived is reported once, and stays on the packing list
@@ -707,8 +777,11 @@ export function createController(deps: ControllerDeps) {
       where: opened.document.location ?? '',
       items: summarisePackage(opened),
     });
+    const only = state().pkg?.items.length === 1 ? state().pkg?.items[0] : undefined;
     if (packageNeedsLook(opened.data.files, arrival))
       openPackageList(); // ---- 10 package ----
+    else if (only)
+      openItem(only); // a file with one question opens as that question, like a document in Word
     else
       focusSoon(
         () => document.querySelector<HTMLElement>('[data-region="package"] [role="treeitem"]'),
@@ -944,6 +1017,7 @@ export function createController(deps: ControllerDeps) {
   }
   /** After the save: the saved package is the open package; its items share its storage. */
   function adoptPackage(ids: readonly string[], storage: StorageDocument, data: PackageData): void {
+    stashCurrentPackage(storage);
     pkgStorage = storage;
     pkgData = data;
     knownModules = scanModules(data); // ---- 3c pci ----
@@ -1097,6 +1171,12 @@ export function createController(deps: ControllerDeps) {
   function exportItem(): void {
     const current = doc();
     if (!current || !guardExport()) return;
+    // An item without a title is not written with `title=""`: the author names it first (like the
+    // file name in Word); the title is the item's from then on.
+    if (current.attrs.title.trim() === '') {
+      state().setDialog({ kind: 'exportTitle' });
+      return;
+    }
     const item = page.currentItem(current.id);
     if (!item) return;
     const name = suggestedNameFor(current.id).replaceAll(/[^\w.-]+/g, '-') || 'item';
@@ -1158,6 +1238,21 @@ export function createController(deps: ControllerDeps) {
     }
     await save();
     announce(editorT('page.export.deliveryDone', { name: suggestedNameFor(current.id) }));
+  }
+
+  /** The "Name this item" dialog: the title goes into the item, then the export goes on. */
+  function exportItemTitled(title: string): void {
+    const current = doc();
+    const clean = title.trim();
+    if (!current || clean === '') return;
+    state().update(
+      current.id,
+      (d) => {
+        d.attrs.title = clean;
+      },
+      'attr-title',
+    );
+    exportItem();
   }
 
   function saveAs(): void {
@@ -1414,6 +1509,8 @@ export function createController(deps: ControllerDeps) {
     openPackage,
     openItem,
     openRecovered,
+    openRecent,
+    refreshRecent,
     discardRecovered,
     runSave,
     confirmPciSave,
@@ -1433,6 +1530,7 @@ export function createController(deps: ControllerDeps) {
     exportErrors,
     exportItem,
     exportDelivery,
+    exportItemTitled,
     requestClose,
     closeNow,
     suggestedName,

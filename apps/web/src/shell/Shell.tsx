@@ -320,6 +320,7 @@ export function Shell() {
   // ---- start-up: recovery entries ("Recovered" / "Kept in this browser"); focus on Start ----
   useEffect(() => {
     let cancelled = false;
+    void controller.refreshRecent();
     void platform.recovery.list().then((entries) => {
       if (cancelled) return;
       store.getState().setRecovered([...entries]);
@@ -342,17 +343,26 @@ export function Shell() {
     return () => {
       cancelled = true;
     };
-  }, [platform, store]);
+  }, [platform, store, controller]);
 
   // ---- menu model ----
   const menus = useMemo(
     () =>
-      buildMenus(menuSpecs(env), t, services, state, {
-        reasonOf: (id) => galleryReason(controller, doc, id),
-        onDisabled: (reason) => {
-          controller.announce(reason);
+      buildMenus(
+        menuSpecs(env),
+        t,
+        services,
+        state,
+        {
+          reasonOf: (id) => galleryReason(controller, doc, id),
+          onDisabled: (reason) => {
+            controller.announce(reason);
+          },
         },
-      }),
+        (id) => {
+          void controller.openRecent(id);
+        },
+      ),
     // `state` and the command version change what the menus show.
     [env, t, services, state, controller, doc],
   );
