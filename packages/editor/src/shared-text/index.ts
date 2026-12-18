@@ -31,6 +31,7 @@ export { setSharedTextBody, sharedTextsIn } from './inItem';
 export type { SharedTextHead } from './inItem';
 export {
   newSharedText,
+  placeAtBlock,
   placeInItem,
   placeOf,
   placeSharedText,

@@ -171,4 +171,29 @@ describe('the first save of a new item opens the saved package (ADR 0057)', () =
     expect(saved.get(second)).toContain('Two');
     expect(saved.get('imsmanifest.xml')).toContain(`href="${second}"`);
   });
+  it('New test with a package open: the test joins it; Save writes it there without a dialog (doorloop 4.8)', async () => {
+    const { runtime, controller } = createTestRuntime();
+    const item = runtime.controller.newItem();
+    type(mountPage(runtime, item), 'One');
+    controller.nextPick('/Documents/pkg.zip');
+    expect(await runtime.controller.performSaveAs(item, 'pkg', 'zip')).toBe(true);
+
+    const first = runtime.controller.newTest();
+    const second = runtime.controller.newTest();
+    expect(second).not.toBe(first);
+    for (const id of [first, second]) {
+      expect(runtime.controller.packageData()?.files.some((f) => f.path === id)).toBe(true);
+      expect(runtime.controller.storages.get(id)).toBe(runtime.controller.storages.get(item));
+    }
+    runtime.store.getState().activate(second);
+    await runtime.controller.save();
+    expect(runtime.store.getState().dialog).toBeNull();
+    const saved = filesOn(controller, '/Documents/pkg.zip');
+    expect(saved.get(item)).toContain('One');
+    expect(saved.get(first)).toContain('qti-assessment-test');
+    expect(saved.get(second)).toContain('qti-assessment-test');
+    expect(saved.get(first)).not.toBe(saved.get(second));
+    expect(saved.get('imsmanifest.xml')).toContain('imsqti_test_xmlv3p0');
+    expect(saved.get('imsmanifest.xml')).toContain(`href="${second}"`);
+  });
 });

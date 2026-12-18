@@ -62,7 +62,7 @@ test.describe('graphic gap match on the page', () => {
 
     await insertGapMatch(page);
     await expect(frame(page)).toHaveAttribute('role', 'group');
-    await expect(frame(page)).toHaveAttribute('aria-label', /Picture gap question.*A leaf/);
+    await expect(frame(page)).toHaveAttribute('aria-label', /Drag pictures onto a picture.*A leaf/);
     await expect(page.locator('.qe-gx-prompt')).toBeFocused();
     await expect(pieces(page)).toHaveCount(1);
     await expect(rows(page)).toHaveCount(1);
@@ -209,7 +209,7 @@ test.describe('graphic gap match on the page', () => {
     await rows(page).first().locator('[data-gx="name"]').fill('Top of the leaf');
     await expectNoAxeViolations(page, 'graphic gap match object');
     const snapshot = await frame(page).ariaSnapshot();
-    expect(snapshot).toContain('group "Picture gap question');
+    expect(snapshot).toContain('group "Drag pictures onto a picture');
     expect(snapshot).toContain('application');
     expect(snapshot).toContain('table "Correct pairs"');
     expect(snapshot).toMatch(/columnheader/);

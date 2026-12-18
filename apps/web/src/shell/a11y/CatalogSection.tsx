@@ -75,7 +75,7 @@ function CardList({
   catalog: CatalogData | null;
   target: CatalogTarget;
   idref: string | null;
-  /** Glossary rows say "Remove from the glossary". */
+  /** Glossary rows say "Delete from the glossary". */
   glossaryOnly?: boolean;
 }) {
   const { host, open, state } = parts;

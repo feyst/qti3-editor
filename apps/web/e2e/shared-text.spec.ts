@@ -64,7 +64,7 @@ async function openPackage(page: Page, missing = false): Promise<void> {
   await expect(page.getByRole('treeitem').first()).toBeVisible();
 }
 
-const grid = (page: Page) => page.getByRole('grid', { name: 'Questions, shared texts and tools' });
+const grid = (page: Page) => page.getByRole('grid', { name: 'Items, shared texts and tools' });
 const cell = (page: Page, row: string, column: string) =>
   grid(page).locator(`tr[data-sheet-row="${row}"] td[data-column="${column}"]`);
 
@@ -91,7 +91,7 @@ function expectXsdValid(xml: string, name: string): void {
   }
 }
 
-test.describe('Package sheet', () => {
+test.describe('Shared texts and tools', () => {
   test('shows who uses what, sets and copies materials per question, undoes and saves valid', async ({
     page,
   }) => {
@@ -99,7 +99,7 @@ test.describe('Package sheet', () => {
     await openPackage(page);
     await press(page, 'Control+Shift+K');
     await expect(grid(page)).toBeVisible();
-    await expect(page.getByRole('tab', { name: /Package sheet/ })).toBeVisible();
+    await expect(page.getByRole('tab', { name: /Shared texts and tools/ })).toBeVisible();
     // The shared text: q1 and q2 show it; the foot counts 2 of 4.
     await expect(grid(page).locator('[data-foot="stimulus:stimuli/bees.xml"]')).toHaveText(
       '2 of 4',
@@ -127,10 +127,10 @@ test.describe('Package sheet', () => {
     await press(page, 'Shift+ArrowDown');
     await expect(grid(page).locator('tr[aria-selected="true"]')).toHaveCount(2);
     await press(page, 'Enter');
-    const dialog = page.getByRole('dialog', { name: 'Calculator for 2 questions' });
+    const dialog = page.getByRole('dialog', { name: 'Calculator for 2 items' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('radio', { name: 'Different — keep each' })).toBeChecked();
-    await expect(dialog.getByRole('button', { name: 'Set for 2 questions' })).toBeDisabled();
+    await expect(dialog.getByRole('button', { name: 'Set for 2 items' })).toBeDisabled();
     await expectNoAxeViolations(page, 'materials dialog, light');
     await dialog.getByRole('radio', { name: 'Graphing' }).check();
     await press(page, 'Enter');
@@ -160,7 +160,7 @@ test.describe('Package sheet', () => {
     await expect(cell(page, 'items/q4.xml', bees)).toHaveText('✓shows it');
     await expect(grid(page).locator(`[data-foot="${bees}"]`)).toHaveText('3 of 4');
     await expect(
-      page.getByRole('status').filter({ hasText: 'now shown in 1 question' }),
+      page.getByRole('status').filter({ hasText: 'now shown in 1 item' }),
     ).toBeAttached();
 
     await press(page, 'Control+s');
@@ -192,7 +192,7 @@ test.describe('Package sheet', () => {
     await expect(cell(page, 'items/q3.xml', 'material:calculator')).toContainText('Basic');
   });
 
-  test('dialogs: use in other questions, repair a missing text, materials for a selection', async ({
+  test('dialogs: use in other items, repair a missing text, materials for a selection', async ({
     page,
   }) => {
     test.setTimeout(240_000);
@@ -202,21 +202,21 @@ test.describe('Package sheet', () => {
     const gone = 'stimulus:stimuli/Bees.xml';
     await expect(grid(page).locator(`[data-foot="${bees}"]`)).toHaveText('2 of 5');
 
-    // Enter on a shared text: Use in other questions, the selected row ticked to start with.
+    // Enter on a shared text: Use in other items, the selected row ticked to start with.
     await cell(page, 'items/q3.xml', bees).click();
     await press(page, 'Enter');
-    const use = page.getByRole('dialog', { name: 'Use “The life of a bee” in other questions' });
+    const use = page.getByRole('dialog', { name: 'Use “The life of a bee” in other items' });
     await expect(use).toBeVisible();
     await expect(use.getByRole('checkbox', { name: /Question 3/ })).toBeChecked();
     await expect(use.getByRole('checkbox', { name: /Question 4/ })).not.toBeChecked();
     await expect(use.getByRole('checkbox', { name: /Question 1/ })).toHaveCount(0);
     await use.getByRole('checkbox', { name: /Question 4/ }).check();
-    await expectNoAxeViolations(page, 'use in other questions, light');
-    await use.getByRole('button', { name: 'Use it in 2 questions' }).click();
+    await expectNoAxeViolations(page, 'use in other items, light');
+    await use.getByRole('button', { name: 'Use it in 2 items' }).click();
     await expect(use).toBeHidden();
     await expect(grid(page).locator(`[data-foot="${bees}"]`)).toHaveText('4 of 5');
     await expect(
-      page.getByRole('status').filter({ hasText: 'is now used by 4 questions' }),
+      page.getByRole('status').filter({ hasText: 'is now used by 4 items' }),
     ).toBeAttached();
     await expect(grid(page).locator('td[tabindex="0"]')).toBeFocused();
 
@@ -244,16 +244,16 @@ test.describe('Package sheet', () => {
     await cell(page, 'items/q1.xml', calc).click();
     await press(page, 'Shift+ArrowDown');
     await press(page, 'Shift+ArrowDown');
-    await page.getByRole('button', { name: 'Tools for 3 questions…' }).click();
-    const mats = page.getByRole('dialog', { name: 'Tools for 3 questions' });
+    await page.getByRole('button', { name: 'Tools for 3 items…' }).click();
+    const mats = page.getByRole('dialog', { name: 'Tools for 3 items' });
     await expect(mats).toBeVisible();
     await expect(mats.getByRole('combobox', { name: 'Calculator' })).toHaveValue(/different/);
-    await expect(mats.getByRole('button', { name: 'Apply to 3 questions' })).toBeDisabled();
-    await expectNoAxeViolations(page, 'materials for 3 questions, light');
+    await expect(mats.getByRole('button', { name: 'Apply to 3 items' })).toBeDisabled();
+    await expectNoAxeViolations(page, 'materials for 3 items, light');
     await mats.getByRole('button', { name: /Make the same for Question 3/ }).click();
     await expect(mats.getByRole('combobox', { name: 'Calculator' })).toHaveValue('scientific');
     await mats.getByRole('combobox', { name: 'Ruler' }).selectOption('si');
-    await mats.getByRole('button', { name: 'Apply to 3 questions' }).click();
+    await mats.getByRole('button', { name: 'Apply to 3 items' }).click();
     await expect(mats).toBeHidden();
     await expect(cell(page, 'items/q3.xml', calc)).toHaveText('Scientific');
     await expect(grid(page).locator('[data-foot="material:rule"]')).toHaveText('3 × Metric');
@@ -273,7 +273,7 @@ test.describe('Package sheet', () => {
     expect(q5res).toContain('<dependency');
   });
 
-  test('the shared text above the question: step in, the warning, change it in all questions', async ({
+  test('the shared text above the question: step in, the warning, change it in all items', async ({
     page,
   }) => {
     test.setTimeout(240_000);
@@ -281,9 +281,7 @@ test.describe('Package sheet', () => {
     await page.getByRole('treeitem', { name: 'Question 1' }).focus();
     await press(page, 'Enter');
     const head = page.locator('[data-shared-head="bees"]');
-    await expect(head).toHaveAccessibleName(
-      'Shared text · The life of a bee · used by 2 questions',
-    );
+    await expect(head).toHaveAccessibleName('Shared text · The life of a bee · used by 2 items');
     await expect(head).toContainText('Bees live in a hive.');
     await expect(head).toContainText('The player decides where it shows.');
     await expectNoAxeViolations(page, 'shared text head, light');
@@ -297,9 +295,9 @@ test.describe('Package sheet', () => {
     // The first key asks first (ADR 0050 beslispunt 1); Enter changes it in all questions.
     await press(page, 'End');
     await press(page, 'x');
-    const warn = page.getByRole('dialog', { name: 'Change the text for all questions?' });
+    const warn = page.getByRole('dialog', { name: 'Change the text for all items?' });
     await expect(warn).toBeVisible();
-    await expect(warn).toContainText('It is used by 2 questions: q1, q2.');
+    await expect(warn).toContainText('It is used by 2 items: q1, q2.');
     await expectNoAxeViolations(page, 'shared text warning, light');
     await press(page, 'Enter');
     await expect(warn).toBeHidden();
@@ -337,17 +335,17 @@ test.describe('Package sheet', () => {
     await expect(text).toBeFocused();
     await press(page, 'End');
     await press(page, 'x');
-    const warn = page.getByRole('dialog', { name: 'Change the text for all questions?' });
+    const warn = page.getByRole('dialog', { name: 'Change the text for all items?' });
     await warn.getByRole('button', { name: 'Only in this item: make a copy' }).click();
     await expect(warn).toBeHidden();
     await expect(
-      page.getByRole('status').filter({ hasText: 'This question now has its own copy' }),
+      page.getByRole('status').filter({ hasText: 'This item now has its own copy' }),
     ).toBeAttached();
     await expect(text).toBeFocused();
     await page.keyboard.type(' Only for q2.');
     await press(page, 'Escape');
     await press(page, 'Escape');
-    await expect(head).toHaveAccessibleName('Shared text · The life of a bee · only this question');
+    await expect(head).toHaveAccessibleName('Shared text · The life of a bee · only this item');
 
     await press(page, 'Control+s');
     await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();

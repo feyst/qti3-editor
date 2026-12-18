@@ -10,9 +10,9 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.noPackage': 'Open a package first: the packing list shows what is in a package.',
   'packageList.unreadable': 'The package cannot be read, so the packing list cannot show it.',
   'packageList.keys':
-    'Up and Down move between lines, Enter or Right opens a line, Left closes it or goes to its tick box. Shift+Up and Down choose a range of questions, Ctrl+A all of them. F2 renames, Delete removes, Ctrl+Enter opens the question. F8 goes to the next report in Not right yet. Ctrl+Z undoes.',
-  'packageList.count.questions': '{{count}} questions',
-  'packageList.count.questions_one': '1 question',
+    'Up and Down move between lines, Enter or Right opens a line, Left closes it or goes to its tick box. Shift+Up and Down choose a range of items, Ctrl+A all of them. F2 renames, Delete removes, Ctrl+Enter opens the item. F8 goes to the next report in Not right yet. Ctrl+Z undoes.',
+  'packageList.count.questions': '{{count}} items',
+  'packageList.count.questions_one': '1 item',
   'packageList.count.tests': '{{count}} tests',
   'packageList.count.tests_one': '1 test',
   'packageList.count.shared': '{{count}} shared texts',
@@ -24,7 +24,7 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.andMore': 'and {{count}} more',
 
   // ---- the kinds of file, in words ----
-  'packageList.kind.item': 'question',
+  'packageList.kind.item': 'item',
   'packageList.kind.test': 'test',
   'packageList.kind.stimulus': 'shared text',
   'packageList.kind.picture': 'picture',
@@ -36,8 +36,8 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.kind.outcomes': 'outcomes file',
   'packageList.kind.template': 'processing file',
   'packageList.kind.file': 'file',
-  'packageList.doc.question': '{{count}} questions',
-  'packageList.doc.question_one': '1 question',
+  'packageList.doc.question': '{{count}} items',
+  'packageList.doc.question_one': '1 item',
   'packageList.doc.test': '{{count}} tests',
   'packageList.doc.test_one': '1 test',
   'packageList.doc.document': '{{count}} documents',
@@ -69,17 +69,17 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.report.adapted.variant':
     '“{{file}}” has another version: {{others}} (a language or accessibility variant, AfA DRD). QTI 3.0.1 cannot store that, so it is lost when you save. Both files stay in the package, and nothing is lost before you save.',
   'packageList.report.adapted.documents':
-    '{{count}} files say QTI 3.0.0 (questions, tests, shared texts). They will say 3.0.1. Nothing else in them changes.',
+    '{{count}} files say QTI 3.0.0 (items, tests, shared texts). They will say 3.0.1. Nothing else in them changes.',
   'packageList.report.adapted.documents_one':
     '1 file says QTI 3.0.0. It will say 3.0.1. Nothing else in it changes.',
   'packageList.report.adapted.metadata':
-    'The label of “{{title}}” said things about the question that the question itself does not say ({{fields}}). The label now follows the question.',
+    'The label of “{{title}}” said things about the item that the item itself does not say ({{fields}}). The label now follows the item.',
   'packageList.report.adapted.dependency':
     '“{{file}}” uses “{{on}}”. The list of the package did not say so; it does now.',
   'packageList.report.adapted.file':
     '“{{file}}” uses “{{used}}”. The list of the package did not say so; it does now.',
   'packageList.report.adapted.sharedMedia':
-    '“{{file}}” is used by more than one question. It gets a line of its own on the list.',
+    '“{{file}}” is used by more than one item. It gets a line of its own on the list.',
   'packageList.report.kept.lomLine':
     '{{owner}}: a label line from another program ({{element}}). Written back unchanged.',
   'packageList.report.kept.labelFile':
@@ -119,7 +119,7 @@ export const PACKAGE_LIST_TEXTS = {
   // ---- not right yet ----
   'packageList.attention.title': 'Not right yet',
   'packageList.attention.none':
-    'Nothing. Every file is used or kept on purpose, and everything a question shows is in the package.',
+    'Nothing. Every file is used or kept on purpose, and everything an item shows is in the package.',
   'packageList.attention.blocksExport':
     'Errors stop Export for delivery until they are solved. Saving is never stopped.',
   'packageList.attention.error': 'Error',
@@ -127,18 +127,18 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.attention.note': 'Note',
   'packageList.attention.step': '{{severity}} {{n}} of {{total}}: {{message}}',
   'packageList.attention.kind.package': 'The package',
-  'packageList.attention.kind.question': 'Question',
+  'packageList.attention.kind.question': 'Item',
   'packageList.attention.kind.test': 'Test',
   'packageList.attention.kind.section': 'Section',
   'packageList.attention.kind.stimulus': 'Shared text',
   'packageList.attention.kind.file': 'File',
   'packageList.attention.foreign':
-    'The file “{{file}}” has a note from another program ({{element}}) in the list of the package. It is kept, but it cannot be checked and makes the package invalid: Export is blocked until you remove it.',
+    'The file “{{file}}” has a note from another program ({{element}}) in the list of the package. It is kept, but it cannot be checked and makes the package invalid: Export is blocked until you delete it.',
 
   // ---- the fixes ----
-  'packageList.fix.removeStray': 'Remove it',
+  'packageList.fix.removeStray': 'Delete it',
   'packageList.fix.keepStray': 'Keep it in the package',
-  'packageList.fix.keepStray.note': 'Keep it if you still want to put it in a question.',
+  'packageList.fix.keepStray.note': 'Keep it if you still want to put it in an item.',
   'packageList.fix.addFile': 'Add the file…',
   'packageList.fix.useFile': 'Use a file from the package…',
   'packageList.fix.useFile.label': 'Use a file from the package instead of {{file}}',
@@ -151,9 +151,9 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.fix.languages.note':
     'Missing: {{languages}}. After this the editor keeps the list right.',
   'packageList.fix.openDoc': 'Open the {{kind}}',
-  'packageList.fix.removeForeign': 'Remove',
+  'packageList.fix.removeForeign': 'Delete',
   'packageList.fix.nothing': 'Nothing changed.',
-  'packageList.fix.removed': '{{file}} removed from the package. Ctrl+Z puts it back.',
+  'packageList.fix.removed': '{{file}} deleted from the package. Ctrl+Z puts it back.',
   'packageList.fix.kept': '{{file}} is now on the list of the package.',
   'packageList.fix.added': '{{file}} added to the package.',
   'packageList.fix.pointed': '“{{title}}” now shows {{file}}.',
@@ -161,7 +161,7 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.fix.unlisted': '{{file}} taken off the list of the package.',
   'packageList.fix.completed': 'The list of the package is complete.',
   'packageList.fix.languages': 'The label now names the languages: {{languages}}.',
-  'packageList.fix.foreign': 'The note {{element}} on {{file}} is removed.',
+  'packageList.fix.foreign': 'The note {{element}} on {{file}} is deleted.',
 
   // ---- contents ----
   'packageList.contents.title': 'Contents',
@@ -178,7 +178,7 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.contents.moreLeft': '{{left}} more lines; type in Find to narrow the list.',
   'packageList.contents.none': 'No line matches.',
   'packageList.contents.clear': 'Show everything',
-  'packageList.group.questions': 'Questions',
+  'packageList.group.questions': 'Items',
   'packageList.group.tests': 'Tests',
   'packageList.group.shared': 'Shared texts',
   'packageList.group.media': 'Pictures and media',
@@ -187,21 +187,21 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.show.attention': 'Not right yet',
   'packageList.show.unused': 'Not used by anything',
   'packageList.show.shared': 'Used by more than one',
-  'packageList.show.nogoal': 'Questions without a learning goal',
+  'packageList.show.nogoal': 'Items without a learning goal',
   'packageList.show.draft': 'Drafts',
   'packageList.line.tick': 'Tick {{title}} for one label action',
-  'packageList.ticked': '{{count}} questions ticked.',
-  'packageList.ticked_one': '1 question ticked.',
-  'packageList.bulk.ticked': '{{count}} questions ticked',
-  'packageList.bulk.ticked_one': '1 question ticked',
+  'packageList.ticked': '{{count}} items ticked.',
+  'packageList.ticked_one': '1 item ticked.',
+  'packageList.bulk.ticked': '{{count}} items ticked',
+  'packageList.bulk.ticked_one': '1 item ticked',
   'packageList.bulk.label': 'Label for these {{count}}…',
   'packageList.bulk.labelOne': 'Label for it…',
   'packageList.bulk.untick': 'Untick',
   'packageList.use.inTests': 'in {{names}}',
   'packageList.use.inNoTest': 'in no test',
   'packageList.use.uses': 'uses {{names}}',
-  'packageList.use.questions': '{{count}} questions',
-  'packageList.use.questions_one': '1 question',
+  'packageList.use.questions': '{{count}} items',
+  'packageList.use.questions_one': '1 item',
   'packageList.use.usedBy': 'used by {{kind}}: {{names}}',
   'packageList.use.variantOf': 'another version of “{{file}}”',
   'packageList.use.results': 'results of earlier use',
@@ -220,15 +220,15 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.card.rename': 'Rename the file',
   'packageList.card.move': 'Move to a folder…',
   'packageList.card.replace': 'Replace with another file…',
-  'packageList.card.remove': 'Remove…',
-  'packageList.card.remove.label': 'Remove',
+  'packageList.card.remove': 'Delete…',
+  'packageList.card.remove.label': 'Delete',
   'packageList.card.confirm':
     '{{count}} documents use this {{kind}}: {{names}}. Removing it takes it out of all of them as well.',
   'packageList.card.confirm_one':
     '1 document uses this {{kind}}: {{names}}. Removing it takes it out of that one as well.',
   'packageList.card.keep': 'Keep it',
-  'packageList.card.removeGo': 'Remove it and take it out of {{count}} documents',
-  'packageList.card.removeGo_one': 'Remove it and take it out of 1 document',
+  'packageList.card.removeGo': 'Delete it and take it out of {{count}} documents',
+  'packageList.card.removeGo_one': 'Delete it and take it out of 1 document',
   'packageList.card.cancel': 'Cancel',
   'packageList.card.folder': 'Folder',
   'packageList.card.moveGo': 'Move',
@@ -238,28 +238,28 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.card.inDocs': 'in',
   'packageList.card.usedBy': 'used by',
   'packageList.card.nothingUses':
-    'nothing uses it yet. It stays in the package and is saved with it; put it in a question with Insert › Picture, or in the question itself under “File”.',
-  'packageList.card.variantOf': 'another version of {{file}}; no question shows it',
+    'nothing uses it yet. It stays in the package and is saved with it; put it in an item with Insert › Picture, or in the item itself under “File”.',
+  'packageList.card.variantOf': 'another version of {{file}}; no item shows it',
   'packageList.card.afa':
     'This file is another version of {{file}}: {{afa}}. QTI 3.0.1 cannot store that, so the relation is lost when you save. The file stays in the package.',
   'packageList.card.afa.none': 'no description given',
   'packageList.card.variants':
     'Other versions of this file: {{files}}. QTI 3.0.1 cannot store that, so the relation is lost when you save. The files stay in the package.',
   'packageList.card.noLabel':
-    'This file has no label of its own: it belongs to the question that uses it.',
+    'This file has no label of its own: it belongs to the item that uses it.',
   'packageList.rename.label': 'New name for {{file}}',
   'packageList.rename.ok': 'Rename',
   'packageList.rename.useHyphen': 'Use hyphens instead',
   'packageList.topOfPackage': 'the top of the package',
 
   // ---- what happened ----
-  'packageList.renamed': '{{from}} is now {{to}}. Every question that uses it follows.',
-  'packageList.moved': '{{file}} moved to {{folder}}. Every question that uses it follows.',
-  'packageList.removedFile': '{{file}} removed. Ctrl+Z puts it back.',
+  'packageList.renamed': '{{from}} is now {{to}}. Every item that uses it follows.',
+  'packageList.moved': '{{file}} moved to {{folder}}. Every item that uses it follows.',
+  'packageList.removedFile': '{{file}} deleted. Ctrl+Z puts it back.',
   'packageList.removedFrom':
-    '{{file}} removed and taken out of {{count}} documents. Ctrl+Z puts everything back.',
+    '{{file}} deleted and taken out of {{count}} documents. Ctrl+Z puts everything back.',
   'packageList.removedFrom_one':
-    '{{file}} removed and taken out of 1 document. Ctrl+Z puts everything back.',
+    '{{file}} deleted and taken out of 1 document. Ctrl+Z puts everything back.',
   'packageList.added': '{{count}} files added; the first is {{file}}. They are not used yet.',
   'packageList.added_one': '{{file}} added. It is not used yet.',
   'packageList.addRefused': '{{file}} was not added: {{reason}}',
@@ -268,7 +268,7 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.redone': 'Redone.',
   'packageList.nothingToUndo': 'Nothing to undo.',
   'packageList.openInTab':
-    '{{title}} is open in a tab. Close it first, or change it there: the packing list does not change an open question.',
+    '{{title}} is open in a tab. Close it first, or change it there: the packing list does not change an open item.',
 
   // ---- the menu of a file in the package tree (ux-jury P2-5) ----
   'packageList.tree.menu': 'Menu of {{name}}',
@@ -284,7 +284,7 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.tree.addNoSection': 'This test has no section yet. Open it and add one first.',
   'packageList.tree.added': '{{name}} added to {{section}} of {{test}}.',
   'packageList.tree.addAgain': '{{name}} is already in this test; it is added once more.',
-  'packageList.tree.onlyQuestions': 'Only a question can be duplicated.',
+  'packageList.tree.onlyQuestions': 'Only an item can be duplicated.',
   'packageList.tree.saveFirst': 'Save the package first.',
   'packageList.tree.copySuffix': 'copy',
   'packageList.tree.renameTitle': 'Rename {{name}}',
@@ -329,13 +329,13 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.control.move': 'Move to a folder',
   'packageList.control.add': 'Add files',
   'packageList.control.replace': 'Replace with another file',
-  'packageList.control.remove': 'Remove the file',
+  'packageList.control.remove': 'Delete the file',
   'packageList.control.duplicate': 'Duplicate the file',
   'packageList.control.delete': 'Delete the file',
-  'packageList.control.addToTestMenu': 'Add the question to a test',
-  'packageList.control.addToTestTest': 'The test to add the question to',
-  'packageList.control.addToTestSection': 'The section of the test to add the question to',
-  'packageList.control.addToTest': 'Add the question to a section of a test',
+  'packageList.control.addToTestMenu': 'Add the item to a test',
+  'packageList.control.addToTestTest': 'The test to add the item to',
+  'packageList.control.addToTestSection': 'The section of the test to add the item to',
+  'packageList.control.addToTest': 'Add the item to a section of a test',
   'packageList.control.keep': 'Keep it in the package',
   'packageList.control.addFile': 'Add the missing file',
   'packageList.control.useFile': 'Use a file from the package',
@@ -343,7 +343,7 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.control.unlist': 'Take it off the list',
   'packageList.control.dependencies': 'Complete the list of the package',
   'packageList.control.languages': 'Add the languages the package uses',
-  'packageList.control.foreign': 'Remove the note from another program',
+  'packageList.control.foreign': 'Delete the note from another program',
 } as const;
 
 export type PackageTextKey = keyof typeof PACKAGE_LIST_TEXTS extends `packageList.${infer K}`

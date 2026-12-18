@@ -31,7 +31,7 @@ export const GRAPHIC_CANVAS_TEXTS = {
   'editor.graphic.canvas.said.pointSelected': 'Point {{i}} of {{n}} selected.',
   'editor.graphic.canvas.said.resizedPointByPoint':
     'This free shape is resized point by point: use Page Down to go to a point.',
-  'editor.graphic.canvas.said.pointRemoved': 'Point removed. {{count}} left.',
+  'editor.graphic.canvas.said.pointRemoved': 'Point deleted. {{count}} left.',
   'editor.graphic.canvas.said.pointInserted': 'Point added halfway. {{count}} points.',
   'editor.graphic.canvas.said.minPoints': 'A free shape needs at least three points.',
   'editor.graphic.canvas.said.noArea': 'There is no area {{n}}.',

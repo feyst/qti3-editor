@@ -76,7 +76,7 @@ test('a realistic item: every kind of question, key, feedback, package, reopen, 
   await check(page, 'new item with text');
 
   // Multiple choice with a key.
-  await runCommand(page, 'Multiple choice');
+  await runCommand(page, 'Multiple choice', /Insert › Question › Multiple choice/, true);
   await page.keyboard.type('Which pigment makes leaves green?');
   await press(page, 'Enter');
   await page.keyboard.type('Xanthophyll');

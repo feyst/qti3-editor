@@ -41,7 +41,7 @@ export const GRAPHIC_ORDER_TEXTS = {
   'editor.graphic.associate.pairsCaption': 'Correct pairs',
   'editor.graphic.associate.cellName': '{{a}} connects with {{b}}',
   'editor.graphic.pair.added': '{{a}} and {{b}} are a pair. {{count}} pairs.',
-  'editor.graphic.pair.removed': 'Pair removed: {{a}} and {{b}}. {{count}} pairs.',
+  'editor.graphic.pair.removed': 'Pair deleted: {{a}} and {{b}}. {{count}} pairs.',
   'editor.graphic.pair.matchMaxRaised': '{{name}} can now be used {{count}} times.',
   'editor.graphic.pair.overMax': 'More than students can make ({{max}}).',
   'editor.graphic.try.associateLabel':

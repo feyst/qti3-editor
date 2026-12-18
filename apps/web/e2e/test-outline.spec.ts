@@ -216,7 +216,7 @@ test.describe('Test outline', () => {
     // An item stays in its section; a section moves into the one above and Ctrl+Z undoes it.
     await focusRowOf(page, 'itemRef', 'q4');
     await press(page, 'Alt+Shift+ArrowLeft');
-    await expect(page.locator('[data-announcer]')).toHaveText('A question must stay in a section.');
+    await expect(page.locator('[data-announcer]')).toHaveText('An item must stay in a section.');
     await focusRowOf(page, 'section', 'Section B');
     await press(page, 'Alt+Shift+ArrowRight');
     await expect(rowOf(page, 'section', 'Section B')).toHaveAttribute('aria-level', '4');
@@ -224,13 +224,13 @@ test.describe('Test outline', () => {
     await expect(rowOf(page, 'section', 'Section B')).toHaveAttribute('aria-level', '3');
     await expectFocusNotBody(page, 'undo');
 
-    // Insert adds Section C after B; Add questions… puts question 5 in it.
+    // Insert adds Section C after B; Add items… puts question 5 in it.
     await focusRowOf(page, 'section', 'Section B');
     await press(page, 'Insert');
     await expect(rowOf(page, 'section', 'Section C')).toBeFocused();
-    await page.getByRole('button', { name: 'Add questions…' }).focus();
+    await page.getByRole('button', { name: 'Add items…' }).focus();
     await press(page, 'Enter');
-    const dialog = page.getByRole('dialog', { name: 'Add questions' });
+    const dialog = page.getByRole('dialog', { name: 'Add items' });
     await expect(dialog).toContainText('To: Section C');
     await expect.poll(async () => (await active(page)).tag).toBe('INPUT');
     await page.keyboard.type('Question 5');
@@ -578,10 +578,17 @@ test.describe('Test outline', () => {
     await press(page, 'Enter');
     await expect(grid(page)).toBeVisible();
     await focusRowOf(page, 'section', 'Section B');
-    await toolbar(page).getByRole('button', { name: 'Insert section from file…' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Insert section from file' });
+    await toolbar(page).getByRole('button', { name: 'Insert from file…' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Insert from file' });
     await expect(dialog.getByRole('radio', { name: /Extra questions/ })).toBeChecked();
     await expectNoAxeViolations(page, 'insert section from file, light');
+    // [asi-3.0.1:qti-assessment-section-ref/@identifier] Identifier: a bad or used one blocks Insert, a valid one is written.
+    const idField = dialog.locator('[data-control-id="test.sectionFile.identifier"]');
+    await idField.fill('1 bad');
+    await expect(dialog.getByRole('alert')).toContainText('Not a valid identifier');
+    await expect(dialog.getByRole('button', { name: 'Insert' })).toBeDisabled();
+    await idField.fill('S_extra');
+    await expect(dialog.getByRole('alert')).toHaveCount(0);
     await dialog.getByRole('button', { name: 'Insert' }).click();
     await expect(dialog).toBeHidden();
     const ref = rowOf(page, 'sectionRef', 'Extra questions');
@@ -608,6 +615,7 @@ test.describe('Test outline', () => {
     // Properties of the ref: the title comes from the file.
     await focusRowOf(page, 'sectionRef', 'Extra questions');
     await expect(props(page).getByLabel('Title', { exact: true })).toHaveValue('Extra questions');
+    await expect(props(page).getByLabel('Identifier', { exact: true })).toHaveValue('S_extra');
 
     // Section B: chosen by an adaptive engine. Choose n and Shuffle go (XSD choice).
     await focusRowOf(page, 'section', 'Section B');
@@ -629,7 +637,7 @@ test.describe('Test outline', () => {
     await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
     let xml = await savedFile(page, PKG, 'tests/exam.xml');
     expect(xml).toContain(
-      '<qti-assessment-section-ref href="../sections/extra.xml" identifier="extra"/>',
+      '<qti-assessment-section-ref href="../sections/extra.xml" identifier="S_extra"/>',
     );
     expect(xml).toContain(
       '<qti-adaptive-engine-ref href="../cat/engine.xml" identifier="engine"/>',
@@ -865,8 +873,8 @@ test.describe('Test outline', () => {
     await expect.poll(async () => (await active(page)).role).toBe('row');
 
     await focusRowOf(page, 'section', 'Section A');
-    await page.getByRole('button', { name: 'Add questions…' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Add questions' });
+    await page.getByRole('button', { name: 'Add items…' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Add items' });
     await dialog.getByRole('checkbox', { name: /Question 1/ }).check();
     await dialog.getByRole('checkbox', { name: /Question 2/ }).check();
     await dialog.getByRole('button', { name: 'Add' }).click();
@@ -898,16 +906,16 @@ test.describe('Test outline', () => {
     await title.fill('Mock exam');
     await expect(page.getByRole('tab', { name: /Mock exam/ })).toBeVisible();
 
+    // The new test belongs to the open package (ADR 0057, doorloop 4.8): Ctrl+S writes it there
+    // without a "Save package" dialog, next to the test that was there.
     await focusRowOf(page, 'itemRef', 'q1');
     await press(page, 'Control+s');
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await page.evaluate(() => {
-      window.__qti3?.controller.nextPick('/Documents/mock exam.zip');
-    });
-    await press(page, 'Enter');
-    await expect(page.getByRole('dialog')).toBeHidden();
     await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
-    const xml = await savedFile(page, '/Documents/mock exam.zip', 'qe-test.xml');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(await savedFile(page, PKG, 'tests/exam.xml')).toContain('qti-assessment-test');
+    // (This package's manifest is a bare <manifest/>: only the file goes in; adoptPackage.test.ts
+    // covers the resource in a readable manifest.)
+    const xml = await savedFile(page, PKG, 'qe-test.xml');
     expect(xml).toContain('title="Mock exam"');
     expect(xml).toContain('<qti-item-session-control show-feedback="true"/>');
     expectXsdValid(xml, 'new-test.xml', xsdDir());
@@ -983,9 +991,9 @@ test.describe('Test outline', () => {
       // A section file with its read-only rows.
       await page.getByRole('tab', { name: 'Outline' }).click();
       await focusRowOf(page, 'section', 'Section B');
-      await toolbar(page).getByRole('button', { name: 'Insert section from file…' }).click();
+      await toolbar(page).getByRole('button', { name: 'Insert from file…' }).click();
       await page
-        .getByRole('dialog', { name: 'Insert section from file' })
+        .getByRole('dialog', { name: 'Insert from file' })
         .getByRole('button', { name: 'Insert' })
         .click();
       await expect(grid(page).locator('tr[data-in-file]').first()).toBeVisible();

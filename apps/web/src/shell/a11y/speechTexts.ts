@@ -75,7 +75,7 @@ export const SPEECH_APP_TEXTS = {
     'This browser has no voice, so Listen is not available. The text above shows what would be said.',
   'a11y.speech.dialog.same': 'The same for the other {{count}} places where “{{text}}” appears',
   'a11y.speech.dialog.apply': 'Apply',
-  'a11y.speech.dialog.remove': 'Remove pronunciation',
+  'a11y.speech.dialog.remove': 'Delete pronunciation',
   'a11y.speech.dialog.cancel': 'Cancel',
   'a11y.speech.dialog.invalid':
     'The current pronunciation is not valid JSON for data-ssml. Applying replaces it.',

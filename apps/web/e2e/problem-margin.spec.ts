@@ -61,7 +61,7 @@ test.describe('the margin of the page', () => {
     await press(page, 'F8', 'F8');
     await expect.poll(() => focusedNote(page)).toBe(1);
     await press(page, 'Tab');
-    expect((await active(page)).text).toBe('Remove the empty answer');
+    expect((await active(page)).text).toBe('Delete the empty answer');
     await press(page, 'Enter');
 
     await expect(rows(page)).toHaveCount(2);
@@ -69,7 +69,7 @@ test.describe('the margin of the page', () => {
     // The note that followed, not the toolbar and not the first note.
     await expect.poll(() => focusedNote(page)).toBe(1);
     await expect(margin(page).locator('[data-margin-status]')).toHaveText(
-      'Solved. 3 notes are left.',
+      'Solved. 3 problems are left.',
     );
     await press(page, 'F8');
     await expect.poll(() => focusedNote(page)).toBe(2);
@@ -91,7 +91,7 @@ test.describe('the margin of the page', () => {
     await notes(page).nth(1).locator('[data-note-show]').click();
     await expectFocusNotBody(page, 'Show where');
     await expect.poll(async () => (await active(page)).role).toBe('group');
-    expect((await active(page)).label).toContain('Multiple choice question');
+    expect((await active(page)).label).toContain('Multiple choice');
   });
 
   test('the last note solved leaves the focus in the page', async ({ page }) => {
@@ -141,7 +141,7 @@ test.describe('undo after a fix from a note', () => {
     await expect(rows(page)).toHaveCount(3);
     await expect(noCorrect).toHaveCount(0);
 
-    await margin(page).locator('[data-fix-main]', { hasText: 'Remove the empty answer' }).click();
+    await margin(page).locator('[data-fix-main]', { hasText: 'Delete the empty answer' }).click();
     await expect(rows(page)).toHaveCount(2);
     await expect(noCorrect).toHaveCount(1);
 

@@ -15,7 +15,7 @@ export const INTERACTION_TEXTS = {
   'editor.interaction.choice.mark': 'Mark correct',
   'editor.interaction.choice.add': 'Add answer',
   'editor.interaction.choice.newAnswer': 'New answer {{letter}}.',
-  'editor.interaction.choice.emptyRemoved': 'Empty answer removed. {{count}} left.',
+  'editor.interaction.choice.emptyRemoved': 'Empty answer deleted. {{count}} left.',
   'editor.interaction.choice.moved': 'Moved to position {{i}} of {{n}}.',
   'editor.interaction.order.summary':
     'Put in order, {{count}} answers · the order on the page is the correct order',

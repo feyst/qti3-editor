@@ -7,6 +7,8 @@ import type { Doc } from '../store';
 import { tt } from './texts';
 import { useTest } from './useTest';
 
+const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_-]*$/;
+
 export interface SectionFileInfo {
   readonly path: string;
   readonly title: string;
@@ -58,6 +60,7 @@ export function SectionFileDialog({
   const ids = useId();
   const files = useSectionFiles(doc);
   const [chosen, setChosen] = useState(files[0]?.path ?? '');
+  const [identifier, setIdentifier] = useState('');
   const state = test.state;
   if (!state) return null;
   const inTest = new Set(
@@ -67,6 +70,15 @@ export function SectionFileDialog({
       .map((r) => testOutline.resolveHref(state.filePath, r.href ?? '')),
   );
   const file = files.find((f) => f.path === chosen);
+  const typed = identifier.trim();
+  const problem =
+    typed === ''
+      ? null
+      : !IDENTIFIER.test(typed)
+        ? tt('props.identifierBad')
+        : testOutline.identifiersIn(state.doc).has(typed)
+          ? tt('sectionFile.identifierTaken')
+          : null;
 
   const add = () => {
     if (!file) return;
@@ -76,11 +88,18 @@ export function SectionFileDialog({
         at,
         testOutline.relativeHref(state.filePath, file.path),
         file.title,
+        typed,
       ),
     );
   };
   const buttons: DialogButton[] = [
-    { id: 'add', label: tt('sectionFile.ok'), role: 'default', disabled: !file, onPress: add },
+    {
+      id: 'add',
+      label: tt('sectionFile.ok'),
+      role: 'default',
+      disabled: !file || problem !== null,
+      onPress: add,
+    },
     { id: 'cancel', label: tt('add.cancel'), role: 'cancel' },
   ];
 
@@ -94,6 +113,7 @@ export function SectionFileDialog({
       dialogId="test-section-file"
     >
       <p className="qe-to-note">{tt('sectionFile.intro')}</p>
+      <p className="qe-to-note">{tt('sectionFile.kind')}</p>
       {files.length === 0 ? (
         <p>{tt('sectionFile.none')}</p>
       ) : (
@@ -126,6 +146,28 @@ export function SectionFileDialog({
           </ul>
         </fieldset>
       )}
+      {files.length > 0 ? (
+        <label className="qe-field">
+          <span className="qe-field-label">{tt('sectionFile.identifier')}</span>
+          <input
+            type="text"
+            className="qe-input"
+            value={identifier}
+            spellCheck={false}
+            aria-invalid={problem ? true : undefined}
+            data-control-id="test.sectionFile.identifier"
+            placeholder={tt('sectionFile.identifierAuto')}
+            onChange={(e) => {
+              setIdentifier(e.target.value);
+            }}
+          />
+          {problem ? (
+            <span role="alert" className="qe-field-error">
+              {problem}
+            </span>
+          ) : null}
+        </label>
+      ) : null}
     </ShellDialog>
   );
 }

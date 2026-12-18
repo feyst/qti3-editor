@@ -125,7 +125,7 @@ test.describe('links of an item in the test (ADR 0054 section 2)', () => {
     await expect(dialog.getByRole('button', { name: 'OK' })).toBeDisabled();
     await target.fill('SCORE_B');
     await expect(dialog.locator('[data-links-said="1"]')).toHaveText(
-      'The test reads SCORE of this question as SCORE_B.',
+      'The test reads SCORE of this item as SCORE_B.',
     );
     await expectNoAxeViolations(page, 'Variable names dialog');
     await dialog.getByRole('button', { name: 'OK' }).click();
@@ -143,7 +143,7 @@ test.describe('links of an item in the test (ADR 0054 section 2)', () => {
     await props(page).getByRole('button', { name: 'Template values…' }).click();
     const values = page.getByRole('dialog', { name: 'Template values' });
     await expect(values.locator('[data-links-when]')).toHaveText(
-      'Worked out just before the question starts, after its conditions.',
+      'Worked out just before the item starts, after its conditions.',
     );
     await values.getByRole('button', { name: 'Add' }).click();
     const formula = values.getByRole('textbox', { name: 'Starts from, row 1' });

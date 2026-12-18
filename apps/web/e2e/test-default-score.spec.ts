@@ -71,8 +71,8 @@ test('a new test sums the item scores: Try the test gives a total for three ques
   const grid = page.getByRole('treegrid', { name: 'Test outline' });
   await expect(grid).toBeVisible();
   await grid.locator('tr[data-kind="section"]').filter({ hasText: 'Section A' }).click();
-  await page.getByRole('button', { name: 'Add questions…' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Add questions' });
+  await page.getByRole('button', { name: 'Add items…' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add items' });
   for (const name of [/Question 1/, /Question 2/, /Pick the right answer, number 3/])
     await dialog.getByRole('checkbox', { name }).check();
   await dialog.getByRole('button', { name: 'Add' }).click();

@@ -56,7 +56,7 @@ test.describe('select point on the page', () => {
     await expect(frame(page)).toHaveAttribute('role', 'group');
     await expect(frame(page)).toHaveAttribute(
       'aria-label',
-      /Select a point question.*The sun over a field/,
+      /Click a point on a picture.*The sun over a field/,
     );
     await expect(rows(page)).toHaveCount(0);
     await expect(page.locator('.qe-gx-prompt')).toBeFocused();
@@ -166,7 +166,7 @@ test.describe('select point on the page', () => {
     await putPoint(page, 3, 3);
     await expectNoAxeViolations(page, 'select point');
     const snapshot = await frame(page).ariaSnapshot();
-    expect(snapshot).toContain('group "Select a point question');
+    expect(snapshot).toContain('group "Click a point on a picture');
     expect(snapshot).toContain('application');
   });
 });
@@ -178,7 +178,7 @@ test.describe('position object on the page', () => {
     await insertPosition(page);
     await expect(frame(page)).toHaveAttribute(
       'aria-label',
-      /Position the object question.*A room with a floor/,
+      /Place an object on a picture.*A room with a floor/,
     );
     await expect(rows(page)).toHaveCount(1);
     await expect(rows(page).first()).toContainText('not placed yet');
@@ -240,6 +240,6 @@ test.describe('position object on the page', () => {
     await insertPosition(page);
     await expectNoAxeViolations(page, 'position object');
     const snapshot = await frame(page).ariaSnapshot();
-    expect(snapshot).toContain('group "Position the object question');
+    expect(snapshot).toContain('group "Place an object on a picture');
   });
 });

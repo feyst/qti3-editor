@@ -46,6 +46,6 @@ test('two questions get the standard response processing and score up to 2 (ADR 
 
 /** Inserts a second multiple choice question (Alt+Q) and waits for two frames. */
 async function insertChoice2(page: import('./fixtures').Page): Promise<void> {
-  await runCommand(page, 'Multiple choice');
+  await runCommand(page, 'Multiple choice', /Insert › Question › Multiple choice/, true);
   await expect(page.locator('.qe-sheet [data-qe-object="interaction"]')).toHaveCount(2);
 }

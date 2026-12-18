@@ -186,7 +186,7 @@ test.describe('Long answer', () => {
     await expect.poll(async () => (await active(page)).label).toContain('Question or instruction');
     await page.keyboard.type('Explain photosynthesis.');
     await expectNoAxeViolations(page, 'long answer');
-    await expect(frame).toHaveAccessibleName(/Long answer question/);
+    await expect(frame).toHaveAccessibleName(/Long answer/);
     const xml = await xmlView(page);
     expect(xml).toContain('<qti-extended-text-interaction');
     expect(xml).toContain('expected-lines="8"');

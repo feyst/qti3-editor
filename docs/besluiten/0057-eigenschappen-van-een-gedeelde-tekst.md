@@ -116,5 +116,9 @@ Besluit (lead, 2026-12-12):
   de opslag van het pakket. Ctrl+S schrijft het daar weg zonder dialoog. Een los item (bijvoorbeeld
   uit herstel) neemt bij opslaan nooit de plaats in van een bestand van het open pakket: het krijgt
   zijn eigen vrije pad. Opslaan laat dus geen items uit het pakket vallen.
-- Nog niet: een nieuwe toets in het open pakket opnemen, en de titel uit het document in de boom.
+- **Nieuwe toets bij een open pakket** (doorloop 4.8). Voor een nieuwe toets geldt hetzelfde. Hij
+  krijgt een vrij pad (`qe-test.xml`, `qe-test-2.xml` …), zijn bestand en resource gaan erin
+  (`cp.addTest`), en Ctrl+S opent geen *Save package* meer. Een los toetsbestand overschrijft bij
+  opslaan nooit de toets van het open pakket. Is het manifest van het pakket onleesbaar, dan gaat
+  bij een nieuw item of een nieuwe toets alleen het bestand erin.
   Nu staat er nog de bestandsnaam ("Qe item").

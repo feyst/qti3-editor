@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { cp, parseItem, parseStimulus } from '@qti3-editor/qti-model';
 import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, openApp, press } from './helpers';
+import { expectNoAxeViolations, openApp, press, runCommand } from './helpers';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const PKG = '/Documents/Bees.zip';
@@ -132,5 +132,44 @@ test.describe('A shared text of its own', () => {
     expectXsdValid(xml, 'bees.xml');
     // The items stay as they were.
     expect(await savedItem(page, 'items/q1.xml')).toContain('href="../stimuli/bees.xml"');
+  });
+
+  test('[asi-3.0.1:qti-stimulus-body | PKG-01] a picture chosen as a file goes next to the shared text and into the manifest', async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    await openPackage(page);
+    await page.getByRole('treeitem', { name: 'The life of a bee' }).focus();
+    await press(page, 'Enter');
+    const text = page.locator('[data-shared-text-view] .ProseMirror');
+    await expect(text).toBeFocused();
+    await press(page, 'Control+End');
+    await runCommand(page, 'Picture', /^Picture/);
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await page.locator('[data-control-id="page.image.file"]').setInputFiles({
+      name: 'hive.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+        'base64',
+      ),
+    });
+    await expect(page.locator('[data-control-id="page.image.src"]')).toHaveValue('images/hive.png');
+    await page.locator('[data-control-id="page.image.alt"]').fill('A hive');
+    await dialog.getByRole('button', { name: /^Insert$/ }).click();
+    await expect(dialog).toBeHidden();
+    await expect(text.getByRole('img', { name: /A hive/ })).toHaveCount(1);
+
+    await press(page, 'Control+s');
+    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+    const xml = await savedItem(page, 'stimuli/bees.xml');
+    expect(xml).toMatch(/<img [^>]*src="images\/hive\.png"/);
+    expectXsdValid(xml, 'bees.xml');
+    await savedItem(page, 'stimuli/images/hive.png');
+    const manifest = await savedItem(page, 'imsmanifest.xml');
+    expect(manifest).toMatch(
+      /<resource [^>]*href="stimuli\/bees\.xml"[\s\S]*?<file href="stimuli\/images\/hive\.png"\s*\/>/,
+    );
   });
 });

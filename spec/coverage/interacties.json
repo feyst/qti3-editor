@@ -5852,7 +5852,7 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/e2e/insert-more.spec.ts::Insert > More > Custom interaction (deprecated): a source that is not well-formed names its line and inserts nothing"
+        "apps/web/e2e/insert-more.spec.ts::Insert > More > Custom question (deprecated): a source that is not well-formed names its line and inserts nothing"
       ],
       "status": "getest",
       "design": {

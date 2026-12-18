@@ -14,7 +14,7 @@ export const FEEDBACK_VIEW_TEXTS = {
   'feedback.add.aboutQuestion': 'About',
   'feedback.add.whichAnswer': 'Which answer',
   'feedback.add.answerN': 'Answer {{n}}',
-  'feedback.add.answersOnly': 'only for multiple choice questions',
+  'feedback.add.answersOnly': 'only for Multiple choice',
   'feedback.add.whenChosen': 'It is shown when the student chooses that answer.',
   'feedback.add.when': 'When',
   'feedback.add.question': 'Question {{n}}: {{kind}}',
@@ -41,9 +41,9 @@ export const FEEDBACK_VIEW_TEXTS = {
     'This pop-up holds more than paragraphs of text. It is kept as it is; its text cannot be changed here.',
   'feedback.modal.showHide': 'When it applies',
   'feedback.modal.outcome': 'Feedback variable',
-  'feedback.modal.remove': 'Remove this pop-up',
-  'feedback.modal.removeName': 'Remove this pop-up, number {{n}}',
-  'feedback.modal.removed': 'Pop-up removed.',
+  'feedback.modal.remove': 'Delete this pop-up',
+  'feedback.modal.removeName': 'Delete this pop-up, number {{n}}',
+  'feedback.modal.removed': 'Pop-up deleted.',
   // Who sees what (the table under the page).
   'whosees.title': 'Who sees what',
   'whosees.intro':

@@ -70,6 +70,31 @@ export function HeadProperties({ doc, refIdentifier }: { doc: Doc; refIdentifier
         st('head.props.placed', { title: head.title, place: st(`head.place.${next}`) }),
       );
   };
+  /**
+   * *Place at the cursor* (ADR 0050 step 3b): before the block of the page with the cursor (one
+   * block is one element of `qti-item-body`), one step of the page. Not while the text stands
+   * beside the item: then the row is one block.
+   */
+  const placeHere = () => {
+    const view = controller.page.editor(doc.id)?.view;
+    const body = item.root.children.find((c) => c.kind === 'element' && c.name === 'qti-item-body');
+    const blocks =
+      body?.kind === 'element' ? body.children.filter((c) => c.kind === 'element').length : -1;
+    if (place === 'left' || place === 'right') {
+      controller.announce(st('head.props.placeHereRow'));
+      return;
+    }
+    if (!view || blocks !== view.state.doc.childCount) return;
+    const index = view.state.selection.$from.index(0);
+    const done = controller.page.replaceItem(
+      doc.id,
+      (now) => sharedText.placeAtBlock(now, refIdentifier, index),
+      sheetChangeKey(`head-here-${refIdentifier}`),
+    );
+    controller.announce(
+      st(done ? 'head.props.placedHere' : 'head.props.placeHereNone', { title: head.title }),
+    );
+  };
   const remove = () => {
     const p = packageNow(controller, doc.id);
     if (!p) return;
@@ -131,6 +156,12 @@ export function HeadProperties({ doc, refIdentifier }: { doc: Doc; refIdentifier
                 </select>
               )}
             </PropertyRow>
+            <p className="qe-to-line">
+              <button type="button" className="qe-btn" data-head-place-here onClick={placeHere}>
+                {st('head.props.placeHere')}
+              </button>{' '}
+              <span className="qe-prop-hint">{st('head.props.placeHereHint')}</span>
+            </p>
           </>
         )}
         <p className="qe-to-line">

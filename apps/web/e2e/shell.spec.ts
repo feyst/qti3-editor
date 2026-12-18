@@ -31,7 +31,7 @@ test.describe('shell, keyboard only', () => {
     await expect(page.locator('.qe-sheet')).toHaveAttribute('role', 'document');
     const frame = page.locator('.qe-sheet [data-qe-object="interaction"]');
     await expect(frame).toHaveAttribute('role', 'group');
-    await expect(frame).toHaveAttribute('aria-label', /Multiple choice question, 3 answers/);
+    await expect(frame).toHaveAttribute('aria-label', /Multiple choice, 3 answers/);
     await expectFocusNotBody(page, 'insert question');
     // The problems come from validation: the empty choices and the missing correct response.
     await expect(page.getByRole('button', { name: '1 error' })).toBeVisible();

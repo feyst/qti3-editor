@@ -8,8 +8,8 @@ import { editorT } from '../editorTexts';
  */
 export const MARGIN_VIEW_TEXTS = {
   'marginView.title': 'In the margin',
-  'marginView.count_one': '{{count}} note',
-  'marginView.count_other': '{{count}} notes',
+  'marginView.count_one': '{{count}} problem',
+  'marginView.count_other': '{{count}} problems',
   'marginView.card': '{{severity}}: {{message}}',
   'marginView.showWhere': 'Show where',
   'marginView.why': 'Why',
@@ -19,8 +19,8 @@ export const MARGIN_VIEW_TEXTS = {
   'marginView.otherWays': 'Other ways',
   'marginView.apply': 'Apply',
   'marginView.looking': 'Looking for a way to solve this…',
-  'marginView.solved_one': 'Solved. {{count}} note is left.',
-  'marginView.solved_other': 'Solved. {{count}} notes are left.',
+  'marginView.solved_one': 'Solved. {{count}} problem is left.',
+  'marginView.solved_other': 'Solved. {{count}} problems are left.',
   'marginView.solvedAll': 'Solved. Nothing is left in the margin.',
   'marginView.notSolved': 'That did not solve it.',
 } as const;

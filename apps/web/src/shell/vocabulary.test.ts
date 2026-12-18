@@ -88,9 +88,13 @@ describe('word list (docs/specs/woordenlijst.md)', () => {
   for (const rule of VOCABULARY) {
     it(`${rule.concept}: no rejected variant in the English UI texts`, () => {
       const found = TEXTS.filter((t) =>
-        rule.keys ? rule.keys.includes(t.key) : !(rule.allow ?? []).includes(t.key),
+        (rule.keys ?? rule.keyPrefixes)
+          ? (rule.keys?.includes(t.key) ?? false) ||
+            (!(rule.allow ?? []).includes(t.key) &&
+              (rule.keyPrefixes?.some((p) => t.key.startsWith(p)) ?? false))
+          : !(rule.allow ?? []).includes(t.key),
       )
-        .filter((t) => isUiText(t.text, rule.keys !== undefined))
+        .filter((t) => isUiText(t.text, rule.keys !== undefined || rule.keyPrefixes !== undefined))
         .filter((t) => rule.reject.test(t.text.replace(/\{\{?[^}]*\}\}?/g, '')))
         .map((t) => `${t.file} ${t.key}: ${t.text}`);
       expect(found).toEqual([]);

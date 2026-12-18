@@ -48,7 +48,7 @@ test.describe('graphic order on the page', () => {
     await openApp(page);
     await newItem(page);
     await insertKind(page, 'Put areas of a picture in order', 'Stages of a plant');
-    await expect(frame(page)).toHaveAttribute('aria-label', /Picture ordering question/);
+    await expect(frame(page)).toHaveAttribute('aria-label', /Put areas of a picture in order/);
     await expect(rows(page)).toHaveCount(1);
     await expect(page.locator('.qe-gx-prompt')).toBeFocused();
     const xml = await xmlView(page);
@@ -167,7 +167,7 @@ test.describe('graphic order on the page', () => {
     await page.keyboard.type('Seed');
     await expectNoAxeViolations(page, 'graphic order object');
     const snapshot = await frame(page).ariaSnapshot();
-    expect(snapshot).toContain('group "Picture ordering question');
+    expect(snapshot).toContain('group "Put areas of a picture in order');
     expect(snapshot).toContain('application');
     expect(snapshot).toContain('textbox "Name of area 1"');
   });
@@ -240,7 +240,7 @@ test.describe('graphic associate on the page', () => {
     await frame(page).getByRole('checkbox', { name: 'Sun connects with Leaf' }).check();
     await expectNoAxeViolations(page, 'graphic associate object');
     const snapshot = await frame(page).ariaSnapshot();
-    expect(snapshot).toContain('group "Picture pairing question');
+    expect(snapshot).toContain('group "Connect areas of a picture');
     expect(snapshot).toContain('table "Correct pairs"');
     expect(snapshot).toContain('checkbox "Sun connects with Leaf"');
     await press(page, 'Control+Shift+F2');

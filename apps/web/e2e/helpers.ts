@@ -69,9 +69,24 @@ export async function runCommand(
   query: string,
   /** The option to take when the first hit is not the one (a name or a pattern). */
   option?: string | RegExp,
+  /** Take the option by keyboard: a click leaves the mouse over the page (hover opens menus). */
+  byKeyboard = false,
 ): Promise<void> {
   await press(page, 'Alt+q');
   await page.keyboard.type(query);
+  if (option && byKeyboard) {
+    const options = page.getByRole('option');
+    await expect(options.first()).toBeVisible();
+    const pattern = typeof option === 'string' ? option : option.source;
+    const at = await options.evaluateAll(
+      (els, p) => els.findIndex((el) => new RegExp(p).test(el.textContent)),
+      pattern,
+    );
+    expect(at, `no option like ${pattern}`).toBeGreaterThanOrEqual(0);
+    for (let i = 0; i < at; i += 1) await press(page, 'ArrowDown');
+    await press(page, 'Enter');
+    return;
+  }
   if (option) {
     const hit = page.getByRole('option', { name: option }).first();
     await expect(hit).toBeVisible();
@@ -91,7 +106,7 @@ export async function runCommand(
 
 /** Inserts a multiple choice question at the cursor and waits for the object frame. */
 export async function insertChoice(page: Page): Promise<void> {
-  await runCommand(page, 'Multiple choice');
+  await runCommand(page, 'Multiple choice', /Insert › Question › Multiple choice/, true);
   await expect(page.locator('.qe-sheet [data-qe-object="interaction"]')).toHaveCount(1);
 }
 

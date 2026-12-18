@@ -63,10 +63,10 @@ export const CHECK_APP_TEXTS = {
   'page.a11y.long.title': 'Long description',
   'page.a11y.long.label': 'Description',
   'page.a11y.long.save': 'Save',
-  'page.a11y.long.remove': 'Remove the long description',
+  'page.a11y.long.remove': 'Delete the long description',
   'page.a11y.long.cancel': 'Cancel',
   'page.a11y.long.saved': 'The long description is saved.',
-  'page.a11y.long.removed': 'The long description is removed.',
+  'page.a11y.long.removed': 'The long description is deleted.',
   // ---- ARIA rows ----
   'page.aria.live': 'Announce changes',
   'page.aria.live.off': 'No',

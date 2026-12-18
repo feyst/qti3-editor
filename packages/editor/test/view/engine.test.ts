@@ -146,7 +146,7 @@ describe('node views', () => {
     const frame = r.mount.querySelector<HTMLElement>('[data-qe-object=interaction]');
     expect(frame?.getAttribute('role')).toBe('group');
     expect(frame?.getAttribute('aria-roledescription')).toBe('question');
-    expect(frame?.getAttribute('aria-label')).toContain('Multiple choice question');
+    expect(frame?.getAttribute('aria-label')).toContain('Multiple choice');
     expect(frame?.getAttribute('aria-label')).toContain('"count":3');
     expect(frame?.tabIndex).toBe(0);
     expect(frame?.querySelectorAll('.qe-ix-row')).toHaveLength(3);

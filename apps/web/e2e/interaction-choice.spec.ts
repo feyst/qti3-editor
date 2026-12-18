@@ -149,7 +149,7 @@ test.describe('multiple choice on the page', () => {
     await expect(page.locator('.qe-ix-row input').nth(1)).toBeFocused();
     await expectNoAxeViolations(page, 'choice object');
     const snapshot = await frame(page).ariaSnapshot();
-    expect(snapshot).toContain('group "Multiple choice question');
+    expect(snapshot).toContain('group "Multiple choice');
     expect(snapshot).toContain('button "Mark correct, answer A"');
     expect(snapshot).toContain('textbox "Answer A"');
   });

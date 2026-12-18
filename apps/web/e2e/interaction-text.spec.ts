@@ -122,11 +122,11 @@ test.describe('Gap match', () => {
     await expect(frame(page, 'gap_match_interaction')).toHaveAttribute('role', 'group');
     await expect(frame(page, 'gap_match_interaction')).toHaveAttribute(
       'aria-label',
-      /Fill the gaps question\. Drag words into gaps, 1 gaps/,
+      /Drag words into gaps\. Drag words into gaps, 1 gaps/,
     );
     await expectNoAxeViolations(page, 'gap match');
     const tree = frame(page, 'gap_match_interaction');
-    await expect(tree.getByRole('button', { name: /^Remove word, green/ })).toBeVisible();
+    await expect(tree.getByRole('button', { name: /^Delete word, green/ })).toBeVisible();
     await expect(
       tree.getByRole('button', { name: /^Gap 1 · green, the correct word/ }),
     ).toBeVisible();

@@ -34,12 +34,16 @@ async function insertGraphic(page: Page, menu: string, alt: string): Promise<voi
 }
 
 const KINDS = [
-  { menu: 'Click areas on a picture', phrase: /Hotspot question/, rows: true },
-  { menu: 'Put areas of a picture in order', phrase: /Picture ordering question/, rows: true },
-  { menu: 'Connect areas of a picture', phrase: /Picture pairing question/, rows: true },
-  { menu: 'Drag pictures onto a picture', phrase: /Picture gap question/, rows: true },
-  { menu: 'Click a point on a picture', phrase: /Select a point question/, rows: false },
-  { menu: 'Place an object on a picture', phrase: /Position the object question/, rows: false },
+  { menu: 'Click areas on a picture', phrase: /Click areas on a picture/, rows: true },
+  {
+    menu: 'Put areas of a picture in order',
+    phrase: /Put areas of a picture in order/,
+    rows: true,
+  },
+  { menu: 'Connect areas of a picture', phrase: /Connect areas of a picture/, rows: true },
+  { menu: 'Drag pictures onto a picture', phrase: /Drag pictures onto a picture/, rows: true },
+  { menu: 'Click a point on a picture', phrase: /Click a point on a picture/, rows: false },
+  { menu: 'Place an object on a picture', phrase: /Place an object on a picture/, rows: false },
 ] as const;
 
 test.describe('accessibility tree of the graphic objects (vlak.md 5.5)', () => {
@@ -141,7 +145,7 @@ test.describe('change question type between graphic kinds', () => {
     await dialog.getByRole('button', { name: 'Change' }).click();
     await expect(dialog).toBeHidden();
     await expect(frame(page)).toHaveAttribute('aria-roledescription', /question$/);
-    await expect(frame(page)).toHaveAttribute('aria-label', /Picture ordering question/);
+    await expect(frame(page)).toHaveAttribute('aria-label', /Put areas of a picture in order/);
     await expectFocusNotBody(page, 'after the change');
     const text = await xmlView(page);
     expect(text).toContain('<qti-graphic-order-interaction');

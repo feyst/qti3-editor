@@ -10,6 +10,8 @@ export interface VocabularyRule {
   readonly concept: string;
   readonly reject: RegExp;
   readonly keys?: readonly string[];
+  /** Like `keys`, for every text whose key starts with one of these (minus `allow`). */
+  readonly keyPrefixes?: readonly string[];
   readonly allow?: readonly string[];
 }
 
@@ -96,5 +98,105 @@ export const VOCABULARY: readonly VocabularyRule[] = [
       'testView.score.maxRun',
       'testView.rules.col.try',
     ],
+  },
+  {
+    concept: 'W2 Question names equal the menu names (not "... question", not interaction)',
+    reject:
+      /\b(multiple choice|matching|pairing|ordering|picture gap|picture pairing|picture ordering|hotspot|slider|long answer|file upload|drawing|media) question\b|\binteractions?\b|text entry box|inline choice/i,
+    allow: ['page.props.custom.readOnly'],
+  },
+  {
+    concept: 'W3a Answer (not choice) in questions',
+    reject: /\b(?<!multiple )choices?\b/i,
+    allow: ['marginView.whyAuthoring', 'a11y.simulate.preset.custom'],
+  },
+  {
+    concept: 'W21 Problems (not notes) in the margin',
+    reject: /\b\d+ notes?\b|\{\{count\}\} notes?|^Note$/,
+    keys: [
+      'marginView.count_one',
+      'marginView.count_other',
+      'marginView.solved_one',
+      'marginView.solved_other',
+      'problems.severity.note',
+    ],
+  },
+  { concept: 'W22 Shared texts and tools (not package sheet)', reject: /package sheet/i },
+  { concept: 'W23 Item properties (not item settings)', reject: /item settings/i },
+  {
+    concept: 'W1 Item (not question) for the file in the package, the sheet and the test',
+    reject: /(?<![{\w])questions?(?![}\w])/i,
+    keyPrefixes: [
+      'sharedSheet.',
+      'packageList.',
+      'pkgLabel.auto.count',
+      'pkgLabel.kindOfFile',
+      'testView.add.',
+      'testView.sectionFile.',
+      'testView.links.',
+      'testView.edit.item',
+      'testView.addQuestions',
+    ],
+    allow: [
+      'sharedSheet.head.place.above',
+      'sharedSheet.head.place.left',
+      'sharedSheet.head.place.right',
+      'sharedSheet.head.place.other',
+      'sharedSheet.props.place',
+      'sharedSheet.props.place.above',
+      'sharedSheet.props.place.left',
+      'sharedSheet.props.place.right',
+      'sharedSheet.props.place.other',
+      'sharedSheet.head.help',
+      'sharedSheet.view.help',
+      'sharedSheet.item.makeStays',
+      'sharedSheet.item.already',
+      'sharedSheet.item.already_one',
+    ],
+  },
+  {
+    concept:
+      'V4 Delete (not Remove) for something that goes away; Remove stays for links, formatting and "Remove ... from ..."',
+    reject: /\bRemove[sd]?\b|\bremoved?\b/,
+    keyPrefixes: [
+      'a11y.catalog.',
+      'a11y.materials.',
+      'page.attr.',
+      'page.props.',
+      'feedback.modal.',
+      'include.props.',
+      'pkgLabel.',
+      'packageList.',
+      'scoringView.',
+      'template.draws.',
+      'testView.edit.',
+      'testView.score.',
+      'testView.vars.',
+      'testView.links.',
+      'editor.graphic.',
+      'editor.ix.',
+      'editor.interaction.',
+      'editor.menu.',
+      'fix.',
+      'validation.DECL-04',
+      'validation.AUTH-14',
+    ],
+    allow: [
+      'a11y.catalog.glossary.remove',
+      'sharedSheet.head.props.remove',
+      'testView.props.adaptiveFileHint',
+      'editor.ix.endAttempt.chipLabel',
+      'editor.interaction.gap.name',
+      'editor.interaction.gap.nameEmpty',
+      'editor.graphic.canvas.hint.area',
+      'packageList.keys',
+      'testView.keys',
+      'testView.own.keys',
+    ],
+  },
+  {
+    concept:
+      'W28 One gesture: Insert from file… (not Include from file, not Insert section from file)',
+    reject: /include from file|insert section from file/i,
   },
 ];

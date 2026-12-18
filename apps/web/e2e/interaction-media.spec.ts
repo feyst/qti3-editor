@@ -32,7 +32,7 @@ async function insertMedia(page: Page, src = 'media/rain.mp4'): Promise<void> {
   await expect(frame(page)).toHaveCount(1);
 }
 
-test.describe('Media question', () => {
+test.describe('Media', () => {
   test('Insert asks for the file; the sentence is the form; Tab goes to the next field', async ({
     page,
   }) => {
@@ -166,7 +166,7 @@ test.describe('Media question', () => {
   });
 });
 
-test.describe('Drawing question', () => {
+test.describe('Drawing on a picture', () => {
   test('Insert needs a picture and a description; the scoring word is in the sentence', async ({
     page,
   }) => {
@@ -225,8 +225,8 @@ test.describe('Upload question', () => {
     const xml = await xmlView(page);
     expect(xml).toContain('type="application/pdf image/svg+xml"');
     await expectNoAxeViolations(page, 'upload question');
-    await page.getByRole('button', { name: /^Remove PDF document/ }).click();
-    await page.getByRole('button', { name: /^Remove image\/svg\+xml/ }).click();
+    await page.getByRole('button', { name: /^Delete PDF document/ }).click();
+    await page.getByRole('button', { name: /^Delete image\/svg\+xml/ }).click();
     expect(await xmlView(page)).not.toContain('type="application');
   });
 });

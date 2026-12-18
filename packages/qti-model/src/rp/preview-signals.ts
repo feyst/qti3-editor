@@ -170,9 +170,9 @@ export const previewMessagesEn: Readonly<Record<string, string>> = {
   'preview.custom-operator':
     'This item uses a custom operator ({definition}) that the preview cannot run; its result is empty.',
   'preview.custom-interaction':
-    'The custom interaction for "{identifier}" is deprecated and cannot be shown in the preview.',
+    'The custom question for "{identifier}" is deprecated and cannot be shown in the preview.',
   'preview.pci-module':
-    'The custom interaction for "{identifier}" cannot be shown in the preview: its module could not be loaded.',
+    'The custom question for "{identifier}" cannot be shown in the preview: its module could not be loaded.',
 };
 
 /**

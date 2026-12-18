@@ -10,9 +10,9 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.EXT-01.invalid-data-attribute':
     'The attribute name "{attribute}" is not valid: after "data-" use at least one character, without capital letters.',
   'validation.NEST-01.nested':
-    'An interaction ({interaction}) cannot be placed inside another interaction ({outer}).',
+    'A question ({interaction}) cannot be placed inside another question ({outer}).',
   'validation.MINMAX-01.max-below-min':
-    'The maximum number of choices ({max}) is smaller than the minimum ({min}).',
+    'The maximum number of answers ({max}) is smaller than the minimum ({min}).',
   'validation.MINMAX-02.max-below-min':
     'The maximum number of associations ({max}) is smaller than the minimum ({min}).',
   'validation.MINMAX-03.max-below-min':
@@ -41,12 +41,12 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.BIND-03.gaps-need-multiple':
     'More than one gap needs a response with cardinality multiple, not {found}.',
   'validation.ORDER-01.min-out-of-range':
-    'The minimum number of choices ({min}) must be between 1 and the number of choices ({count}).',
+    'The minimum number of answers ({min}) must be between 1 and the number of answers ({count}).',
   'validation.ORDER-01.max-out-of-range':
-    'The maximum number of choices ({max}) must be between the minimum ({min}) and the number of choices ({count}).',
+    'The maximum number of answers ({max}) must be between the minimum ({min}) and the number of answers ({count}).',
   'validation.ORDER-01.max-ignored':
-    'The maximum number of choices ({max}) is ignored without a minimum: all choices must be ordered.',
-  'validation.POS-01.min-below-one': 'The minimum number of choices ({min}) must be at least 1.',
+    'The maximum number of answers ({max}) is ignored without a minimum: all answers must be ordered.',
+  'validation.POS-01.min-below-one': 'The minimum number of answers ({min}) must be at least 1.',
   'validation.STR-01.max-strings-required':
     'A response with cardinality {cardinality} needs a maximum number of strings.',
   'validation.STR-01.min-above-max':
@@ -65,15 +65,14 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.COORDS-01.poly-not-closed': 'The first and last point of the polygon differ.',
   'validation.COORDS-01.ellipse-deprecated':
     'The shape "ellipse" is deprecated: use "circle" or "poly".',
-  'validation.PCI-03.no-module':
-    'A portable custom interaction needs a module or interaction modules.',
+  'validation.PCI-03.no-module': 'A custom question (PCI) needs a module or question modules.',
   'validation.SCOPE-01.gap-outside-gap-match':
-    'A gap can only be used inside a gap match interaction.',
+    'A gap can only be used inside a “Drag words into gaps” question.',
   'validation.SCOPE-01.hottext-outside-hottext':
-    'Hot text can only be used inside a hottext interaction.',
+    'Hot text can only be used inside a “Select words in a text” question.',
   'validation.SCOPE-01.hottext-in-hottext': 'Hot text cannot be placed inside other hot text.',
   'validation.ID-01.duplicate':
-    'The identifier "{identifier}" is used by more than one choice in this interaction.',
+    'The identifier "{identifier}" is used by more than one answer in this question.',
   'validation.ID-01.clashes-with-variable':
     'The identifier "{identifier}" is also the name of a variable of this item.',
   'validation.SHOW-01.undeclared': 'The {kind} variable "{identifier}" is not declared.',
@@ -82,11 +81,11 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.SHOW-01.wrong-cardinality':
     'The variable "{identifier}" has cardinality {found}; showing and hiding needs single or multiple.',
   'validation.SHOW-02.interaction-in-feedback':
-    'Feedback ({container}) in a non-adaptive item cannot contain an interaction.',
+    'Feedback ({container}) in a non-adaptive item cannot contain a question.',
   'validation.SHOW-02.interaction-in-template':
-    'Text that varies per student ({container}) cannot contain an interaction.',
+    'Text that varies per student ({container}) cannot contain a question.',
   'validation.MEDIA-02.not-an-image':
-    'The object has type {type}; the picture of this interaction must be of an image type.',
+    'The object has type {type}; the picture of this question must be of an image type.',
   'validation.TEST-10.ref-identifier-differs':
     'The identifier "{ref}" differs from the identifier "{item}" of the item it points to.',
   'validation.PKG-08.duplicate-item-identifier':
@@ -99,11 +98,10 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     '"{field}" is not a field of a text entry record; use stringValue, floatValue, integerValue, leftDigits, rightDigits, ndp, nsf or exponent.',
   'validation.BIND-05.field-type': 'The field {field} has type {expected}, not {found}.',
   'validation.PCI-05.module-not-configured':
-    'The module "{module}" is not one of the modules configured for this interaction.',
-  'validation.SHOW-02.interaction-in-rubric': 'Instructions cannot contain an interaction.',
-  'validation.SHOW-02.interaction-in-modal-feedback':
-    'Pop-up feedback cannot contain an interaction.',
-  'validation.SHOW-02.interaction-in-test-feedback': 'Test feedback cannot contain an interaction.',
+    'The module "{module}" is not one of the modules configured for this question.',
+  'validation.SHOW-02.interaction-in-rubric': 'Instructions cannot contain a question.',
+  'validation.SHOW-02.interaction-in-modal-feedback': 'Pop-up feedback cannot contain a question.',
+  'validation.SHOW-02.interaction-in-test-feedback': 'Test feedback cannot contain a question.',
   'validation.ARIA-03.max-below-min':
     'aria-valuemax ({max}) cannot be less than aria-valuemin ({min}).',
   'validation.ARIA-04.mixed-unsupported':
@@ -132,7 +130,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.PCI-01.undeclared': 'The context variable "{identifier}" is not declared.',
   'validation.PCI-02.undeclared': 'The drawn variable "{identifier}" is not declared.',
   'validation.PCI-02.literal-schematron':
-    'A drawn variable in a portable custom interaction is valid, but a validator that applies the Schematron rules literally rejects it.',
+    'A drawn variable in a custom question (PCI) is valid, but a validator that applies the Schematron rules literally rejects it.',
   'validation.LABEL-01.missing-tool-name':
     'This item uses labels, so tool-name must be set on the item.',
   'validation.LABEL-01.missing-tool-version':
@@ -265,9 +263,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.OUT-01.passed-not-single':
     'The outcome PASSED must have cardinality single, not {found}.',
   'validation.BIND-04.duplicate':
-    'The response "{identifier}" already belongs to another interaction.',
-  'validation.BIND-04.unused':
-    'The response "{identifier}" is not used by any interaction or rule.',
+    'The response "{identifier}" already belongs to another question.',
+  'validation.BIND-04.unused': 'The response "{identifier}" is not used by any question or rule.',
   'validation.TIME-01.duration-needs-time-dependent':
     'The duration can only be used in a time-dependent item.',
   'validation.TEST-02.exit-section-at-top':
@@ -364,9 +361,9 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.RUBRIC-02.no-view-nested':
     'No role is chosen for these instructions, so nobody sees them.',
   'validation.DECL-04.unused-outcome':
-    'The outcome {identifier} is declared but nothing uses it: remove it, or use it.',
+    'The outcome {identifier} is declared but nothing uses it: delete it, or use it.',
   'validation.DECL-04.unused-template':
-    'The drawn variable {identifier} is declared but the rules before the question do not use it, so it always keeps its default: remove it, or use it.',
+    'The drawn variable {identifier} is declared but the rules before the question do not use it, so it always keeps its default: delete it, or use it.',
 
   'validation.TTS-01.conflict':
     'The read-aloud setting "{value}" does not cover what an enclosing element already turns off ("{ancestor-value}"); the inner content looks as if it is read to that reader.',
@@ -374,22 +371,21 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'Picture is not described yet. Saved with an empty description; export is blocked until you describe it or mark it decorative.',
 
   'validation.INLINE-01.min-above-one':
-    'The minimum number of choices ({min}) cannot be more than 1 for an inline choice.',
+    'The minimum number of answers ({min}) cannot be more than 1 for a dropdown in text.',
   'validation.INLINE-01.required-min-mismatch':
     'required="{required}" and a minimum of {min} contradict each other; the stricter one applies.',
 
   'validation.AUTH-01.no-correct-response':
     'This {interaction} has no correct answer or points per answer yet, so there is nothing to score against.',
   'validation.AUTH-02.empty-choice': 'This answer is empty: add text or a picture.',
-  'validation.AUTH-03.too-few-choices':
-    'An ordering question needs at least two answers, found {count}.',
-  'validation.AUTH-04.single-choice': 'This {interaction} has only one choice.',
+  'validation.AUTH-03.too-few-choices': 'This question needs at least two answers, found {count}.',
+  'validation.AUTH-04.single-choice': 'This {interaction} has only one answer.',
   'validation.AUTH-05.score-never-set':
     'The score is declared, but no scoring rules give it a value, so it never changes.',
   'validation.AUTH-06.never-set':
     'The printed variable "{identifier}" never gets a value, so the student sees nothing useful.',
   'validation.AUTH-07.empty-body':
-    'There is nothing to show yet: add text, a picture or an interaction.',
+    'There is nothing to show yet: add text, a picture or a question.',
   'validation.AUTH-08.empty-feedback': 'This feedback is empty.',
   'validation.AUTH-09.no-label':
     'This area has no description for screen readers: add a hotspot label.',
@@ -399,14 +395,14 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'The correct answer has {count} values, but a student must give at least {min}.',
   'validation.AUTH-11.match-max-exceeded':
     'The correct answer uses "{identifier}" more than the {max} times it can be used.',
-  'validation.AUTH-11.gap-reused': 'The correct answer puts more than one choice in gap "{gap}".',
+  'validation.AUTH-11.gap-reused': 'The correct answer puts more than one word in gap "{gap}".',
   'validation.AUTH-11.unknown-or-reversed':
-    'The correct answer value "{value}" does not match the choices of this {interaction}, or its parts are in the wrong order.',
+    'The correct answer value "{value}" does not match the answers of this {interaction}, or its parts are in the wrong order.',
   'validation.AUTH-12.no-scorer-rubric':
     'This item is scored by a person, but has no instructions for the scorer.',
   'validation.AUTH-13.key-outside-areas':
     'The correct point {point} is not in an area that scores points, so the shown solution scores nothing.',
-  'validation.AUTH-14.not-drawn': 'This area is not drawn yet: draw it or remove it.',
+  'validation.AUTH-14.not-drawn': 'This area is not drawn yet: draw it or delete it.',
   'validation.AUTH-11.required-not-in-key':
     'The {element} "{identifier}" must be paired, but the correct answer does not use it enough.',
   'validation.AUTH-15.gap-without-word': 'The gap "{gap}" has no correct word.',
@@ -417,11 +413,11 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.AUTH-17.fixed-key':
     'The correct answer of "{response}" is fixed, but the question changes per student: every student gets the same correct answer. Set it in the rules before the question.',
   'validation.AUTH-18.shared-visibility':
-    'Another choice in a different question has the same identifier "{identifier}" and drawn variable "{template-identifier}", so they are always shown or hidden together.',
+    'Another answer in a different question has the same identifier "{identifier}" and drawn variable "{template-identifier}", so they are always shown or hidden together.',
   'validation.AUTH-19.media-loops':
     'The {element} file repeats by itself, but the question does not count that as repeating: set "loop" on the question instead of the file.',
   'validation.AUTH-10.document-order-is-answer':
-    'The correct order is the same as the order of the choices in the document, so a screen reader reads out the answer.',
+    'The correct order is the same as the order of the answers in the document, so a screen reader reads out the answer.',
 
   // checkSerializable: the model would not be XSD-valid QTI
   'validation.XSD.unknown-root': 'The root element "{element}" is not a QTI document element.',

@@ -84,6 +84,14 @@ describe('section files', () => {
     expectValid(again.doc);
   });
 
+  it('[asi-3.0.1:qti-assessment-section-ref/@identifier] a typed identifier is used; empty is made from the file name', () => {
+    const doc = open();
+    const typed = T.addSectionRef(doc, at(doc, 'A'), '../sections/extra.xml', 'Extra', ' S_extra ');
+    expect(T.elementAt(typed.doc, typed.selected)?.attributes['identifier']).toBe('S_extra');
+    const auto = T.addSectionRef(doc, at(doc, 'A'), '../sections/extra.xml', 'Extra', '');
+    expect(T.elementAt(auto.doc, auto.selected)?.attributes['identifier']).toBe('extra');
+  });
+
   it('shows the content of the file read-only, with settings from the file or above the ref', () => {
     const doc = T.addSectionRef(open(), at(open(), 'B'), '../sections/extra.xml', '').doc;
     const rows = T.outlineRows(doc, {

@@ -13,7 +13,7 @@ export const ENDATTEMPT_PROPS_TEXTS = {
     'Students get only one attempt: the hint cannot be followed by a new answer.',
   'page.props.custom.title': 'Custom question (old style)',
   'page.props.custom.readOnly':
-    'Deprecated in QTI 3; most players cannot show this. Use a portable custom interaction (PCI) instead.',
+    'Deprecated in QTI 3; most players cannot show this. Use a custom question (PCI) instead.',
   'page.props.custom.xml': 'Its XML',
   'page.props.custom.source': 'Content (XML)',
   'page.props.custom.sourceHint':
@@ -21,7 +21,7 @@ export const ENDATTEMPT_PROPS_TEXTS = {
   'page.props.custom.sourceBad':
     'Line {{line}}: this is not well-formed XML, so nothing was changed.',
   'page.props.custom.sourceBadNoLine': 'This is not well-formed XML, so nothing was changed.',
-  'page.props.custom.dialogTitle': 'Custom interaction (deprecated)',
+  'page.props.custom.dialogTitle': 'Custom question (deprecated)',
   'page.props.custom.answerName': 'Answer variable',
   'page.props.custom.answerNameBad':
     'Use letters, digits, dots, hyphens or underscores, starting with a letter.',

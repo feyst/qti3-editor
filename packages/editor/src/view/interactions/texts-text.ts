@@ -12,27 +12,27 @@ export const TEXT_TEXTS = {
   'editor.interaction.gap.panelLabel': 'Correct word for gap {{n}}',
   'editor.interaction.gap.emptyWord': 'word {{n}} (empty)',
   'editor.interaction.gap.required': 'Students must fill this gap',
-  'editor.interaction.gap.removeGap': 'Remove gap',
+  'editor.interaction.gap.removeGap': 'Delete gap',
   'editor.interaction.gap.done': 'Done',
   'editor.interaction.gap.name':
     'Gap {{n}} · {{word}}, the correct word. Enter to choose, Delete removes the gap.',
   'editor.interaction.gap.nameEmpty':
     'Gap {{n}} · no correct word yet. Enter to choose, Delete removes the gap.',
-  'editor.interaction.gap.removeWord': 'Remove word, {{w}}',
+  'editor.interaction.gap.removeWord': 'Delete word, {{w}}',
   'editor.interaction.gap.lastWordTitle': 'A gap match needs at least one word',
   'editor.interaction.gap.addWord': 'Add word',
   'editor.interaction.gap.lastWord':
-    'A gap match needs at least one word. Remove the gaps first, or add another word.',
+    'A gap match needs at least one word. Delete the gaps first, or add another word.',
   'editor.interaction.gap.firstMade':
     'Gap match made from this sentence. “{{w}}” is gap 1, the only word in the word bank, and the correct word. Select another word and press Ctrl+G for the next gap.',
   'editor.interaction.gap.made':
     'Gap {{k}} made. “{{w}}” is in the word bank and is the correct word for this gap. {{n}} gaps; students fill up to {{max}}.',
   'editor.interaction.gap.removed':
-    'Gap removed; “{{w}}” is back in the sentence. {{n}} gap(s) left.',
+    'Gap deleted; “{{w}}” is back in the sentence. {{n}} gap(s) left.',
   'editor.interaction.gap.lastRemoved':
-    'Last gap removed; “{{w}}” is back in the sentence. Drag words into gaps is plain text again. Ctrl+Z brings it back.',
+    'Last gap deleted; “{{w}}” is back in the sentence. Drag words into gaps is plain text again. Ctrl+Z brings it back.',
   'editor.interaction.gap.wordRemoved':
-    'Word “{{w}}” removed. {{count}} gap(s) need a new correct word.',
+    'Word “{{w}}” deleted. {{count}} gap(s) need a new correct word.',
   'editor.interaction.gap.newWord': 'New word in the word bank. Type it.',
   'editor.interaction.gap.correctWord': 'Correct word for gap {{k}}: “{{w}}”.',
   'editor.interaction.hottext.summary':

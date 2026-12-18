@@ -131,7 +131,7 @@ describe('custom operator: dialog to XML (ADR 0049 point 2; info§5.37)', () => 
     const second = openCustom();
     expect((field(second, 'class') as HTMLInputElement).value).toBe('fuzzyMatch');
     expect((field(second, 'extNs') as HTMLInputElement).value).toBe('https://example.org/ns/fuzzy');
-    fireEvent.click(within(second).getByRole('button', { name: 'Remove setting 1' }));
+    fireEvent.click(within(second).getByRole('button', { name: 'Delete setting 1' }));
     fireEvent.click(within(second).getByRole('button', { name: 'OK' }));
     expect(xml()).not.toContain('threshold');
     expect(document.querySelector('[data-scoring-extra]')).toBeNull();

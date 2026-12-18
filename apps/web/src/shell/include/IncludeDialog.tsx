@@ -107,6 +107,7 @@ export function IncludeDialog({ doc }: { doc: Doc }) {
       </p>
       {pkg ? (
         <>
+          <p className="qe-hint">{editorT('include.dialog.kind')}</p>
           <label className="qe-field">
             <span className="qe-field-label">{editorT('include.dialog.choose')}</span>
             <select

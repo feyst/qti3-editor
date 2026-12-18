@@ -486,7 +486,7 @@ describe('More lines: Add a line…', () => {
       },
     );
     fireEvent.click(
-      within(document.body).getByRole('button', { name: 'Remove the line Difficulty' }),
+      within(document.body).getByRole('button', { name: 'Delete the line Difficulty' }),
     );
     const f = cp.readLomRecords(h.pkg(), RES(h.pkg()))[0]?.fields;
     expect(f?.difficulty).toBeUndefined();

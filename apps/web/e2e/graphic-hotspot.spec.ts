@@ -76,7 +76,7 @@ test.describe('hotspot on the page', () => {
     await expect(frame(page)).toHaveAttribute('role', 'group');
     await expect(frame(page)).toHaveAttribute(
       'aria-label',
-      /Hotspot question.*A plant with flower/,
+      /Click areas on a picture.*A plant with flower/,
     );
     await expect(rows(page)).toHaveCount(1);
     await expect(rows(page).first()).toContainText('not drawn yet');
@@ -225,7 +225,7 @@ test.describe('hotspot on the page', () => {
     await page.keyboard.type('Roots');
     await expectNoAxeViolations(page, 'hotspot object');
     const snapshot = await frame(page).ariaSnapshot();
-    expect(snapshot).toContain('group "Hotspot question');
+    expect(snapshot).toContain('group "Click areas on a picture');
     expect(snapshot).toContain('application');
     expect(snapshot).toContain('textbox "Name of area 1"');
     expect(snapshot).toMatch(/button "Mark correct, “Roots”"/);

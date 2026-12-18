@@ -15,6 +15,7 @@ import { focusSoon } from '../focus';
 import { FormulaForm, ImageForm, type DialogTarget } from '../PageDialogs';
 import type { Doc } from '../store';
 import { pendingWrites } from './pendingWrites';
+import { addStimulusMedia, withManifest } from './stimulusMedia';
 import { sheetChangeKey } from './state';
 import { st } from './texts';
 
@@ -73,8 +74,11 @@ export function SharedTextView({ doc }: { doc: Doc }) {
       dropPending();
       const editor = editorRef.current;
       const now = openPackage(controller);
+      const manifest = controller
+        .packageData()
+        ?.files.find((f) => f.path === sharedText.MANIFEST)?.bytes;
       if (!editor || !now || !sharedText.setSharedTextBody(now, path, editor.currentFlow())) return;
-      controller.setPackageFiles(new Map([[path, now.files.get(path) ?? null]]), path, key);
+      controller.setPackageFiles(withManifest(now, path, manifest), path, key);
     };
     const editor = createPageEditor(mount, {
       item: flowItem([...(body?.children ?? [])], lang),
@@ -137,7 +141,8 @@ export function SharedTextView({ doc }: { doc: Doc }) {
       setDialog(null);
       editorRef.current?.focus();
     },
-    addMedia: (file) => controller.addMedia(path, file),
+    addMedia: (file) =>
+      addStimulusMedia(controller, path, path, sheetChangeKey(`media-${path}`), file),
   };
   const heading = st('view.heading', { title: info.title });
   const used =

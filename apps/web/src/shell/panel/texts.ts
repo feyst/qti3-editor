@@ -55,7 +55,7 @@ export const PANEL_TEXTS = {
   'a11y.tab.speechNone': 'Select words or an equation to set how they are read aloud.',
   'a11y.tab.glossaryNone': 'Select a word to add it to the glossary.',
   'a11y.tab.glossaryFor': 'Glossary for “{{word}}”',
-  'a11y.tab.removeGlossaryNamed': 'Remove from the glossary: {{kind}}',
+  'a11y.tab.removeGlossaryNamed': 'Delete from the glossary: {{kind}}',
   'a11y.tab.screenReaderNone':
     'Nothing here can have a screen reader setting. Select a block on the page.',
   // Item tab: Accessibility and tools (T2)

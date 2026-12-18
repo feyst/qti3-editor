@@ -329,6 +329,37 @@ export function placeInItem(
   return placeIn(copy, refIdentifier, place) ? copy : null;
 }
 
+/**
+ * *Place at the cursor* (ADR 0050 step 3b): one docking element of `refIdentifier` (impl§3.7.7,
+ * ADR 0040) before block `index` of the page (the element children of `qti-item-body`; the length
+ * puts it last); its old docking elements go. The place is then `above` (first) or `other`. Null
+ * when nothing changes, for an unknown reference, and while the item has the left/right form (the
+ * row is one block of the page: choose a place there first).
+ */
+export function placeAtBlock(
+  item: ItemDocument,
+  refIdentifier: string,
+  index: number,
+): ItemDocument | null {
+  const copy = parseItem(serializeItem(item));
+  const body = bodyOf(copy);
+  if (!body || !refsOf(copy).some((r) => r.attributes['identifier'] === refIdentifier)) return null;
+  if (layoutRow(body)) return null;
+  const blocks = body.children.filter((c): c is XmlElement => c.kind === 'element');
+  const target = blocks[index];
+  const ours = (n: XmlNode | undefined): boolean =>
+    n !== undefined && isDock(n) && n.attributes['data-stimulus-idref'] === refIdentifier;
+  if (ours(target) || ours(blocks[index - 1])) return null;
+  removeDocks(body, refIdentifier);
+  const at = target ? body.children.indexOf(target) : body.children.length;
+  body.children = [
+    ...body.children.slice(0, at),
+    dockElement(refIdentifier),
+    ...body.children.slice(at),
+  ];
+  return copy;
+}
+
 /** Moves the docking elements of `refIdentifier` in `item` (in place); false when nothing changes. */
 function placeIn(
   item: ItemDocument,

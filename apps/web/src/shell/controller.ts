@@ -10,7 +10,8 @@ import {
   type SaveOutcome,
   type StorageDocument,
 } from '@qti3-editor/platform';
-import { cp } from '@qti3-editor/qti-model';
+import { cp, getAttribute } from '@qti3-editor/qti-model';
+import { testOutline } from '@qti3-editor/editor';
 import type { CommandSearchHandle, MenuBarHandle, ShellServices } from '@qti3-editor/ui';
 import type { RefObject } from 'react';
 import type { ShellEnvironment } from './env';
@@ -352,29 +353,44 @@ export function createController(deps: ControllerDeps) {
           ? { id: gallery.command, ...(gallery.args ? { args: gallery.args } : {}) }
           : null,
     );
-    if (!joinOpenPackage(id)) attach(id, platform.storage.create(suggestedNameFor(id)));
+    const item = page.currentItem(id);
+    const joined =
+      item !== null &&
+      joinOpenPackage(
+        id,
+        (pkg) => cp.addItem(pkg, item, { path: id }),
+        cp.textToBytes(itemToXml(item)),
+      );
+    if (!joined) attach(id, platform.storage.create(suggestedNameFor(id)));
     focusView('page', id);
     return id;
   }
 
   /**
-   * ADR 0057 (aanvulling): with a package open, a new item ("New in this package", File › New) is
-   * an item of that package: its file and its resource go in at once (one change of the item, so
-   * the package is dirty), and it shares the storage of the package; Ctrl+S writes it there
-   * without a dialog. False without an open package.
+   * ADR 0057 (aanvulling): with a package open, a new document ("New in this package", File › New,
+   * a new test) is a document of that package: its file and its resource go in at once (one change,
+   * so the package is dirty), and it shares the storage of the package; Ctrl+S writes it there
+   * without a dialog. With a manifest that cannot be read only the file goes in. False without an
+   * open package.
    */
-  function joinOpenPackage(id: string): boolean {
+  function joinOpenPackage(
+    id: string,
+    add: (pkg: cp.QtiPackage) => void,
+    bytes: Uint8Array,
+  ): boolean {
     const storage = pkgStorage;
-    const item = page.currentItem(id);
-    const opened = pkgData ? cp.openPackageData(pkgData).opened?.package : undefined;
-    if (!storage || !item || !opened) return false;
-    cp.addItem(opened, item, { path: id });
-    const written = cp.toPackageData(opened, { finalize: false }).data.files;
-    const files = new Map<string, Uint8Array | null>(
-      written
-        .filter((f) => f.path === id || f.path === 'imsmanifest.xml')
-        .map((f) => [f.path, f.bytes]),
-    );
+    if (!storage || !pkgData) return false;
+    const opened = cp.openPackageData(pkgData).opened?.package;
+    let files = new Map<string, Uint8Array | null>([[id, bytes]]);
+    if (opened) {
+      add(opened);
+      const written = cp.toPackageData(opened, { finalize: false }).data.files;
+      files = new Map(
+        written
+          .filter((f) => f.path === id || f.path === 'imsmanifest.xml')
+          .map((f) => [f.path, f.bytes]),
+      );
+    }
     attach(id, storage);
     setPackageFiles(files, id, `new-in-package-${id}`);
     return true;
@@ -385,13 +401,21 @@ export function createController(deps: ControllerDeps) {
   /** Puts a new test (one part, one empty section) in a new tab, in the outline (ADR 0046). */
   function newTest(): string {
     testCounter += 1;
-    const id = state().newItem();
-    const title = registerTest(id, createNewTest(testCounter), TEST_FILE);
+    const id = state().newItem({ id: freeDocPath(TEST_FILE) }); // ADR 0057: its path in a package
+    const test = createNewTest(testCounter);
+    const title = registerTest(id, test, id);
     state().update(id, (d) => {
       d.attrs.title = title;
       d.view = 'test';
     });
-    attach(id, platform.storage.create(suggestedNameFor(id)));
+    const xml = testOutline.writeTestDocument(test);
+    const identifier = getAttribute(test.root, 'identifier');
+    const joined = joinOpenPackage(
+      id,
+      (pkg) => cp.addTest(pkg, xml, { path: id, ...(identifier ? { identifier } : {}) }),
+      cp.textToBytes(xml),
+    ); // doorloop 4.8
+    if (!joined) attach(id, platform.storage.create(suggestedNameFor(id)));
     focusView('test', id);
     return id;
   }
@@ -612,7 +636,11 @@ export function createController(deps: ControllerDeps) {
     pendingWrites.flush(); // ---- 9 shared ---- text typed into a shared text a moment ago
     const inPackage = pkgData?.files.some((f) => f.path === docId) ?? false;
     // ---- 8 test ----
-    const testFile = testFileOf(docId, inPackage);
+    // A loose test never takes the place of the test file of the open package either.
+    const testFile = testFileOf(
+      docId,
+      inPackage || (pkgData?.files.some((f) => f.path === TEST_FILE) ?? false),
+    );
     if (testFile) {
       const rest = (pkgData?.files ?? []).filter((f) => f.path !== testFile.path);
       return createPackageData([...rest, textFile(testFile.path, testFile.xml)]);
@@ -990,16 +1018,19 @@ export function createController(deps: ControllerDeps) {
 
   // ---- ADR 0057 aanvulling ---- the first save of new items makes the open package
   /** "qe-item.xml", else "qe-item-2.xml"...: an id of a new item that is also a free package path. */
-  function freeItemId(): string {
+  function freeDocPath(base: string): string {
     const taken = new Set([
       ...state().docs.map((d) => d.id),
       ...(pkgData?.files ?? []).map((f) => f.path),
     ]);
-    if (!taken.has(ITEM_FILE)) return ITEM_FILE;
+    if (!taken.has(base)) return base;
     for (let n = 2; ; n += 1) {
-      const id = ITEM_FILE.replace(/\.xml$/, `-${String(n)}.xml`);
+      const id = base.replace(/\.xml$/, `-${String(n)}.xml`);
       if (!taken.has(id)) return id;
     }
+  }
+  function freeItemId(): string {
+    return freeDocPath(ITEM_FILE);
   }
   /** An open item in no package: a page of its own and a storage of its own. */
   const isLooseItem = (id: string): boolean => {

@@ -113,7 +113,7 @@ test.describe('accessibility tree', () => {
 
     const snapshot = await sheet(page).ariaSnapshot();
     expect(snapshot).toContain('document "Item text"');
-    expect(snapshot).toMatch(/group "Multiple choice question, 3 answers/);
+    expect(snapshot).toMatch(/group "Multiple choice, 3 answers/);
     expect(snapshot).toContain('img "Picture: A leaf"');
     expect(snapshot).toContain('img "Equation: x squared"');
     expect(snapshot).toContain('group "Feedback, shown when the answer is right"');
@@ -126,7 +126,7 @@ test.describe('accessibility tree', () => {
       const named = (role: string, name: RegExp) =>
         nodes.filter((n) => !n.ignored && n.role?.value === role && name.test(n.name?.value ?? ''));
       expect(named('document', /^Item text$/)).toHaveLength(1);
-      expect(named('group', /^Multiple choice question, 3 answers/)).toHaveLength(1);
+      expect(named('group', /^Multiple choice, 3 answers/)).toHaveLength(1);
       expect(named('group', /^Feedback, shown when/)).toHaveLength(1);
       expect(named('image', /^Picture: A leaf$/).length).toBeGreaterThan(0);
       expect(named('image', /^Equation: x squared$/).length).toBeGreaterThan(0);

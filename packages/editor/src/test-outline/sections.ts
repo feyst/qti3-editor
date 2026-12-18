@@ -74,10 +74,12 @@ export function addSectionRef(
   at: NodePath,
   href: string,
   title: string,
+  /** The identifier the author typed; empty or missing: made from the file name. */
+  identifier?: string,
 ): EditResult {
   const next = structuredClone(doc);
   const ref = createElement('qti-assessment-section-ref', {
-    identifier: refIdentifier(doc, href),
+    identifier: identifier?.trim() || refIdentifier(doc, href),
     href,
   });
   const path = placeSection(next, at, ref);

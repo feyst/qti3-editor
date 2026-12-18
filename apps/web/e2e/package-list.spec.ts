@@ -209,16 +209,14 @@ test.describe('Packing list', () => {
     await showList(page);
     // The stray file (PKG-01): Remove it, or Keep it in the package.
     const stray = page.locator('[data-attn][data-rule="PKG-01"]', { hasText: 'notes.txt' });
-    await expect(stray.getByRole('button', { name: 'Remove it' })).toBeVisible();
+    await expect(stray.getByRole('button', { name: 'Delete it' })).toBeVisible();
     await expect(stray.getByRole('button', { name: 'Keep it in the package' })).toBeVisible();
     // The missing picture (PKG-01 in q3): Add the file…, Use a file from the package…, Take it out.
     const missing = page.locator('[data-attn][data-rule="PKG-01"]', { hasText: /Moon\.png/ });
     await expect(missing.getByRole('button', { name: 'Add the file…' })).toBeVisible();
     const choose = missing.getByRole('combobox');
     await expect(choose).toHaveValue('images/moon.png'); // same name, other capitals is chosen
-    await expect(
-      missing.getByRole('button', { name: /Take it out of the question/ }),
-    ).toBeVisible();
+    await expect(missing.getByRole('button', { name: /Take it out of the item/ })).toBeVisible();
     // An arrow key in the list does nothing to the package (WCAG 3.2.2); Enter does.
     await choose.focus();
     await page.keyboard.press('ArrowDown');
@@ -259,8 +257,8 @@ test.describe('Packing list', () => {
       'a note from another program',
     );
     const foreign = attn(page, 'FILE-METADATA');
-    await expect(foreign).toContainText('Export is blocked until you remove it');
-    await foreign.getByRole('button', { name: 'Remove' }).click();
+    await expect(foreign).toContainText('Export is blocked until you delete it');
+    await foreign.getByRole('button', { name: 'Delete' }).click();
     await expect(foreign).toHaveCount(0);
   });
 
@@ -316,7 +314,7 @@ test.describe('Packing list', () => {
     await expect(confirm).toContainText('2 documents use this picture');
     await expect(confirm).toContainText('Question 1');
     await expect(confirm.getByRole('button', { name: 'Keep it' })).toBeFocused();
-    await confirm.getByRole('button', { name: 'Remove it and take it out of 2 documents' }).click();
+    await confirm.getByRole('button', { name: 'Delete it and take it out of 2 documents' }).click();
     await expect(line(page, 'pictures/spring-tide.png')).toHaveCount(0);
     await press(page, 'Control+z');
     await expect(line(page, 'pictures/spring-tide.png')).toBeVisible();
@@ -347,12 +345,12 @@ test.describe('Packing list', () => {
     await showList(page);
     await lineButton(page, 'items/q1.xml').focus();
     await press(page, 'Shift+ArrowDown', 'Shift+ArrowDown');
-    await expect(page.locator('[data-bulk]')).toContainText('3 questions ticked');
+    await expect(page.locator('[data-bulk]')).toContainText('3 items ticked');
     await expect(page.getByRole('button', { name: 'Label for these 3…' })).toBeVisible();
     await page.getByRole('button', { name: 'Untick' }).click();
     await lineButton(page, 'items/q2.xml').focus();
     await press(page, 'Control+a');
-    await expect(page.locator('[data-bulk]')).toContainText('3 questions ticked');
+    await expect(page.locator('[data-bulk]')).toContainText('3 items ticked');
   });
 
   test('a year bank of 200 questions: groups fold above 40 lines, 60 at a time, Find narrows', async ({

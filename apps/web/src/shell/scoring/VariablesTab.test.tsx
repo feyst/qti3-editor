@@ -152,7 +152,7 @@ describe('conversion table (scoring.md section 4; info§5.78 interpolation table
     typeIn(control('scoringview.variable.table.default'), '0');
     t.rerender();
     expect(table()?.getAttribute('default-value')).toBe('0');
-    fireEvent.click(screen.getByRole('button', { name: 'Remove the table' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete the table' }));
     t.rerender();
     expect(table()).toBeNull();
     // Each change is one step back, also for a declaration that was already there.
@@ -221,9 +221,9 @@ describe('record fields (info§7.46.1 field-identifier, info§7.46.2 base-type)'
     expect(t.xml()).toBe(before);
     fireEvent.blur(second);
     expect(second.value).toBe('field2');
-    fireEvent.click(screen.getByRole('button', { name: 'Remove field 2' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete field 2' }));
     t.rerender();
-    fireEvent.click(screen.getByRole('button', { name: 'Remove field 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete field 1' }));
     t.rerender();
     expect(
       t.parsed().querySelector('qti-outcome-declaration[identifier="INFO"] qti-default-value'),

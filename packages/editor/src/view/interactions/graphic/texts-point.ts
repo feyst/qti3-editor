@@ -47,7 +47,7 @@ export const POINT_TEXTS = {
   'editor.graphic.pprops.objectAlt': 'Description of the object picture',
   'editor.graphic.pprops.objectSrc': 'Object picture file or address',
   'editor.graphic.pprops.noObject': 'Choose an object on the picture or in the list.',
-  'editor.page.object.interaction.position-object-stage': 'Position the object question',
+  'editor.page.object.interaction.position-object-stage': 'Place an object on a picture',
   'editor.graphic.position.rows': 'Objects and their correct places',
   'editor.graphic.position.summary':
     'Position object. {{picture}} {{objects}} objects, {{placed}} placed · students place {{pick}}',
@@ -61,7 +61,7 @@ export const POINT_TEXTS = {
   'editor.graphic.try.which': 'Which object',
   'editor.graphic.position.addObject': 'Add object…',
   'editor.graphic.position.objectLabel': 'Object {{n}}',
-  'editor.graphic.position.lastObject': 'The last object cannot be removed.',
+  'editor.graphic.position.lastObject': 'The last object cannot be deleted.',
   'editor.graphic.try.position': 'Click where the object goes, or use the arrow keys and Space.',
   'editor.graphic.try.distance':
     '{{name}} is {{distance}} px from the correct place (allowed: {{tol}}).',

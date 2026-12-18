@@ -64,7 +64,7 @@ async function openPackage(page: Page, missing = false): Promise<void> {
   await expect(page.getByRole('treeitem').first()).toBeVisible();
 }
 
-const grid = (page: Page) => page.getByRole('grid', { name: 'Questions, shared texts and tools' });
+const grid = (page: Page) => page.getByRole('grid', { name: 'Items, shared texts and tools' });
 const cell = (page: Page, row: string, column: string) =>
   grid(page).locator(`tr[data-sheet-row="${row}"] td[data-column="${column}"]`);
 

@@ -151,7 +151,7 @@ test.describe('Add feedback (ADR 0042, Ctrl+Shift+F)', () => {
     expect(flat).toContain('<qti-content-body><p>Look at the picture again</p></qti-content-body>');
     expect(flat).toMatch(/<qti-outcome-declaration[^>]*identifier="FEEDBACK"/);
     expect(flat).toContain('RESPONSE_WRONG</qti-base-value>');
-    await panel.getByRole('button', { name: 'Remove this pop-up, number 1' }).click();
+    await panel.getByRole('button', { name: 'Delete this pop-up, number 1' }).click();
     await expect(panel).toHaveCount(0);
   });
 

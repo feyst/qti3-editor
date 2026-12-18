@@ -150,7 +150,7 @@ describe(`Shift+F10 › glossary (${CAT})`, () => {
     expect(t.xml()).not.toContain('qti-catalog');
   });
 
-  it('opens again on the same word to edit, and Remove from the glossary takes catalog and links away', () => {
+  it('opens again on the same word to edit, and Delete from the glossary takes catalog and links away', () => {
     const t = setup();
     t.view(<Dialogs />);
     t.select(5, 18);
@@ -613,7 +613,7 @@ describe(`Materials (${MAT})`, () => {
     fireEvent.click(
       must(
         [...document.querySelectorAll('button')].find((b) =>
-          b.getAttribute('aria-label')?.startsWith('Remove Calculator'),
+          b.getAttribute('aria-label')?.startsWith('Delete Calculator'),
         ),
       ),
     );

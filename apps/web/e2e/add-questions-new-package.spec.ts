@@ -1,5 +1,5 @@
 // Doorloop samenhang 2026-12-12, fout (6): a teacher makes an item, saves it, makes a new test and
-// opens Add questions… The item is not there: before File › Open there is no shared package, each
+// opens Add items… The item is not there: before File › Open there is no shared package, each
 // tab saves on its own. Decision of the lead (addendum ADR 0057): an item saved for the first time
 // becomes the open package, so the test that follows sees its questions. ontwerper-b builds it
 // (package takeover, part 3); until then this test is expected to fail.
@@ -33,15 +33,15 @@ test('a new test sees the item that was saved just before (ADR 0057 addendum)', 
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
 
-  // A new test from Start, then Add questions… in its first section.
+  // A new test from Start, then Add items… in its first section.
   await page.getByRole('tab', { name: 'Start' }).click();
   await page.locator('[data-start-tile="test"]').focus();
   await press(page, 'Enter');
   const grid = page.getByRole('treegrid', { name: 'Test outline' });
   await expect(grid).toBeVisible();
   await grid.locator('tr[data-kind="section"]').filter({ hasText: 'Section A' }).click();
-  await page.getByRole('button', { name: 'Add questions…' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Add questions' });
+  await page.getByRole('button', { name: 'Add items…' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add items' });
   await expect(dialog).toBeVisible();
 
   // The saved item is offered, and adding it puts it in the section.

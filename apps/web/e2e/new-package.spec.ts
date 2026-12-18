@@ -1,6 +1,6 @@
 // The first save of a new item opens the saved package (ADR 0057, aanvulling 2026-12-12; ux P1-2
 // point 3, ontwerper-a fault 6): after Save the tree shows the package, the package sheet opens,
-// and Add questions… of a new test sees the item.
+// and Add items… of a new test sees the item.
 import { unzipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
 import { newItem, openApp, press } from './helpers';
@@ -23,7 +23,7 @@ async function saveAs(page: Page, path: string): Promise<string[]> {
 }
 
 test.describe('a new item becomes a package when it is saved', () => {
-  test('after Save: the tree shows the package, the package sheet opens, Add questions… sees the item', async ({
+  test('after Save: the tree shows the package, the package sheet opens, Add items… sees the item', async ({
     page,
   }) => {
     test.setTimeout(120_000);
@@ -46,8 +46,14 @@ test.describe('a new item becomes a package when it is saved', () => {
     await page.getByRole('tab', { name: 'Start' }).click();
     await page.locator('[data-start-tile="test"]').focus();
     await press(page, 'Enter');
-    await page.getByRole('button', { name: 'Add questions…' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Add questions' });
+    // Wait for the outline of the new test and its selected row before Add items….
+    await expect(page.getByRole('treegrid', { name: 'Test outline' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: /New test/ })).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => document.activeElement?.getAttribute('role') ?? null))
+      .toBe('row');
+    await page.getByRole('button', { name: 'Add items…' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Add items' });
     await expect(dialog.getByRole('checkbox')).toHaveCount(1);
   });
 });

@@ -2,7 +2,13 @@
 // (qti-assessment-stimulus), info§5.137 (qti-stimulus-body), info§7.6 (qti-assessment-stimulus-ref),
 // impl§3.7.7 Shared Stimulus (data-stimulus-idref, qti-shared-stimulus; ADR 0040). Every written
 // document is checked against the ASI 3.0.1 XSD in the last test.
-import { cp, parseItem, parseStimulus } from '@qti3-editor/qti-model';
+import {
+  cp,
+  parseItem,
+  parseStimulus,
+  serializeItem,
+  type ItemDocument,
+} from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import { sharedText as S } from '../../src';
 import { validateXsd } from '../helpers';
@@ -35,6 +41,9 @@ const text = (p: cp.QtiPackage, path: string) =>
 const q1 = (p: cp.QtiPackage) => parseItem(text(p, 'items/q1.xml'));
 const bodyXml = (p: cp.QtiPackage) =>
   /<qti-item-body>([\s\S]*)<\/qti-item-body>/.exec(text(p, 'items/q1.xml'))?.[1] ?? '';
+
+const serializeBody = (item: ItemDocument) =>
+  /<qti-item-body>([\s\S]*)<\/qti-item-body>/.exec(serializeItem(item))?.[1] ?? '';
 
 const written: Record<string, string> = {};
 
@@ -177,6 +186,28 @@ describe('where the question shows a shared text (impl§3.7.7, ADR 0040)', () =>
       '<div class="qti-layout-row"><div class="qti-layout-col4"><div class="qti-shared-stimulus" data-stimulus-idref="bees"/><div class="qti-shared-stimulus" data-stimulus-idref="ants"/></div><div class="qti-layout-col8"><p>Question 1</p></div></div>',
     );
     written['place-widths'] = text(p, 'items/q1.xml');
+  });
+
+  it('[impl:data-stimulus-idref | impl:qti-shared-stimulus] placeAtBlock: at the cursor, before the block, the old place gone', () => {
+    const p = pkg(
+      '<div class="qti-shared-stimulus" data-stimulus-idref="bees"/><p>Read this:</p><p>Question 1</p>',
+    );
+    const item = q1(p);
+    // Page blocks 0, 1, 2: the dock, "Read this:", "Question 1". Before block 2:
+    const here = S.placeAtBlock(item, 'bees', 2);
+    expect(here && serializeBody(here)).toBe(
+      '<p>Read this:</p><div class="qti-shared-stimulus" data-stimulus-idref="bees"/><p>Question 1</p>',
+    );
+    expect(here && S.placeOf(here, 'bees')).toBe('other');
+    // At the very start it is "above"; the same block again changes nothing.
+    const top = here && S.placeAtBlock(here, 'bees', 0);
+    expect(top && S.placeOf(top, 'bees')).toBe('above');
+    expect(top && S.placeAtBlock(top, 'bees', 0)).toBeNull();
+    // Not while the text stands beside the question (the row is one block), nor for an unknown ref.
+    const left = S.placeInItem(item, 'bees', 'left');
+    expect(left && S.placeAtBlock(left, 'bees', 0)).toBeNull();
+    expect(S.placeAtBlock(item, 'wasps', 1)).toBeNull();
+    if (here) written['place-here'] = serializeItem(here);
   });
 
   it('calls a docking element elsewhere in the question "other" and leaves it until a place is chosen', () => {

@@ -1,4 +1,4 @@
-// Include from file (ADR 0019, addition of 2026-12-05; info§6.4.23): Insert > Include from file…
+// Insert from file (ADR 0019, addition of 2026-12-05; info§6.4.23): Insert > Insert from file…
 // writes `<xi:include href="…"/>` relative to the document; Properties set the included file and the
 // fallback text; a file can be imported first. The saved item is XSD-valid in both validators.
 import { execFileSync } from 'node:child_process';
@@ -68,14 +68,14 @@ function expectXsdValid(text: string): void {
   }
 }
 
-test.describe('Include from file (ADR 0019)', () => {
+test.describe('Insert from file (ADR 0019)', () => {
   test('chooses a file of the package, sets the fallback and writes valid XML', async ({
     page,
   }) => {
     test.setTimeout(240_000);
     await openQuestion(page);
-    await runCommand(page, 'Include from file');
-    const dialog = page.getByRole('dialog', { name: 'Include from file' });
+    await runCommand(page, 'Insert from file');
+    const dialog = page.getByRole('dialog', { name: 'Insert from file' });
     await expect(dialog).toBeVisible();
     await expectNoAxeViolations(page, 'include dialog');
     await expect(dialog.getByLabel('Choose a file of the package')).toHaveValue(
@@ -106,8 +106,8 @@ test.describe('Include from file (ADR 0019)', () => {
   test('imports a file from the computer and includes it', async ({ page }) => {
     test.setTimeout(240_000);
     await openQuestion(page);
-    await runCommand(page, 'Include from file');
-    const dialog = page.getByRole('dialog', { name: 'Include from file' });
+    await runCommand(page, 'Insert from file');
+    const dialog = page.getByRole('dialog', { name: 'Insert from file' });
     await dialog.getByTestId('include-file-input').setInputFiles({
       name: 'extra.xml',
       mimeType: 'text/xml',
@@ -140,8 +140,8 @@ test.describe('Include from file (ADR 0019)', () => {
 
   test('refuses a file that is not a fragment', async ({ page }) => {
     await openQuestion(page);
-    await runCommand(page, 'Include from file');
-    const dialog = page.getByRole('dialog', { name: 'Include from file' });
+    await runCommand(page, 'Insert from file');
+    const dialog = page.getByRole('dialog', { name: 'Insert from file' });
     await dialog.getByTestId('include-file-input').setInputFiles({
       name: 'other.xml',
       mimeType: 'text/xml',
@@ -159,8 +159,8 @@ test.describe('Include from file (ADR 0019)', () => {
     const quote = page.locator('.qe-page blockquote, #qe-doc-panel blockquote').first();
     await expect(quote).toBeVisible();
     await quote.click();
-    await runCommand(page, 'Include from file');
-    const dialog = page.getByRole('dialog', { name: 'Include from file' });
+    await runCommand(page, 'Insert from file');
+    const dialog = page.getByRole('dialog', { name: 'Insert from file' });
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Include' }).click();
     await expect(dialog).toBeHidden();

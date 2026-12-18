@@ -36,7 +36,7 @@
       "newMenu": {
         "title": "New",
         "item": "Item",
-        "multipleChoice": "Multiple choice question",
+        "multipleChoice": "Multiple choice",
         "stimulus": "Shared text",
         "test": "Test",
         "emptyPackage": "Empty package"
@@ -85,7 +85,7 @@
       "xml": "XML",
       "scoring": "Scoring",
       "preview": "Preview",
-      "sharedSheet": "Package sheet",
+      "sharedSheet": "Shared texts and tools",
       "packageList": "Packing list",
       "panelsMenu": {
         "title": "Panels",
@@ -118,7 +118,7 @@
       "media": "Audio or video…",
       "link": "Link…",
       "glossary": "Glossary term…",
-      "include": "Include from file…",
+      "include": "Insert from file…",
       "question": {
         "title": "Question",
         "multipleChoice": "Multiple choice",
@@ -153,7 +153,7 @@
       "moreMenu": {
         "title": "More",
         "object": "Embedded object (old)…",
-        "custom": "Custom interaction (deprecated)…"
+        "custom": "Custom question (deprecated)…"
       },
       "rubric": "Instructions for a role…",
       "templateMenu": {
@@ -237,7 +237,7 @@
       "changeType": "Change question type…",
       "feedback": "Feedback…",
       "accessibility": "Accessibility…",
-      "settings": "Item settings…",
+      "settings": "Item properties…",
       "metadata": "Metadata…",
       "markDraft": "Mark as not finished (draft)",
       "advancedMenu": {
@@ -421,7 +421,7 @@
     "severity": {
       "error": "Error",
       "warning": "Warning",
-      "note": "Note"
+      "note": "Tip"
     },
     "todo": "To do",
     "noCorrect": "Students can never score this point.",

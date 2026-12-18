@@ -59,12 +59,12 @@ test.describe('Insert > More', () => {
       expect(xml, part).toContain(part);
   });
 
-  test('Custom interaction (deprecated): a source that is not well-formed names its line and inserts nothing', async ({
+  test('Custom question (deprecated): a source that is not well-formed names its line and inserts nothing', async ({
     page,
   }) => {
     await start(page);
-    await runCommand(page, 'Custom interaction');
-    const dialog = page.getByRole('dialog', { name: 'Custom interaction (deprecated)' });
+    await runCommand(page, 'Custom question', /Custom question \(deprecated\)/);
+    const dialog = page.getByRole('dialog', { name: 'Custom question (deprecated)' });
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText('Deprecated in QTI 3');
     await field(page, 'custom.class').fill('x-own');
@@ -84,7 +84,7 @@ test.describe('Insert > More', () => {
     page,
   }) => {
     await start(page);
-    await runCommand(page, 'Custom interaction');
+    await runCommand(page, 'Custom question', /Custom question \(deprecated\)/);
     await field(page, 'custom.source').fill('<x:a xmlns:x="http://example.com/x"/>');
     await page.getByRole('dialog').getByRole('button', { name: 'Insert' }).click();
     await press(page, 'Escape');

@@ -177,6 +177,10 @@ export const TEST_CONTROLS = {
   // ---- Outline: add questions, section files ----
   'test.add.item': c('qti-assessment-item-ref/@href', 'testView.add.list'),
   'test.sectionFile.pick': c('qti-assessment-section-ref/@href', 'testView.sectionFile.list'),
+  'test.sectionFile.identifier': c(
+    'qti-assessment-section-ref/@identifier',
+    'testView.sectionFile.identifier',
+  ),
   'test.rubric.view': c('qti-rubric-block/@view', 'testView.props.for'),
   'test.var.newKind': c('qti-context-declaration', 'testView.vars.kind'),
   'test.var.newType': c('qti-outcome-declaration/@base-type', 'testView.vars.type'),

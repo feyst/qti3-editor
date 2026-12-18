@@ -3,7 +3,8 @@
  * Properties of an included file. Keys `include.*` in the `editor` namespace.
  */
 export const INCLUDE_VIEW_TEXTS = {
-  'include.dialog.title': 'Include from file',
+  'include.dialog.title': 'Insert from file',
+  'include.dialog.kind': 'Kind: Fragment (include)',
   'include.dialog.intro':
     'The included file is shown here as if it were part of this text. It stays a file of its own in the package.',
   'include.dialog.noPackage':
@@ -33,8 +34,8 @@ export const INCLUDE_VIEW_TEXTS = {
   'include.props.markup': 'The fallback contains markup. It is kept as it is.',
   'include.props.noHref': 'This include points to no file, so it shows nothing. Choose a file.',
   'include.props.notQti':
-    'QTI does not allow {{what}} in an include. It is kept as it is; remove it to follow the standard.',
-  'include.props.remove': 'Remove',
+    'QTI does not allow {{what}} in an include. It is kept as it is; delete it to follow the standard.',
+  'include.props.remove': 'Delete',
   'include.props.open': 'Open the included file',
   'include.props.preview': 'What it shows',
   'include.props.previewNone': 'The file could not be followed: {{why}}',

@@ -32,7 +32,7 @@ export const GRAPHIC_TEXTS = {
   'editor.graphic.row.markLabel': 'Mark correct, {{name}}',
   'editor.graphic.row.notDrawn': 'not drawn yet',
   'editor.graphic.row.added': 'New area {{n}}. Name it, then draw it on the picture.',
-  'editor.graphic.row.removed': 'Area removed.',
+  'editor.graphic.row.removed': 'Area deleted.',
   'editor.graphic.row.lastArea': 'A question needs at least one area, so the last one stays.',
   'editor.graphic.row.moved': '{{name}} moved to position {{i}} of {{n}}.',
   'editor.graphic.row.movedListed':
@@ -104,7 +104,7 @@ export const GRAPHIC_TEXTS = {
   'editor.graphic.props.pointX': 'Point {{n}} x',
   'editor.graphic.props.pointY': 'Point {{n}} y',
   'editor.graphic.props.addPoint': 'Add a point after point {{n}}',
-  'editor.graphic.props.removePoint': 'Remove point {{n}}',
+  'editor.graphic.props.removePoint': 'Delete point {{n}}',
   'editor.graphic.props.minPoints': 'A free shape needs at least three points.',
   'editor.graphic.props.showOnlyWhen': 'Show only when',
   'editor.graphic.props.variable': 'Variable',

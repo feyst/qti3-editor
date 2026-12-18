@@ -638,10 +638,10 @@ export function applyFix(
 /** English texts of the `fix.*` label keys and errors; `{name}` is replaced from `params`. */
 export const fixMessagesEn: Readonly<Record<string, string>> = {
   'fix.gone': 'This problem is gone: the document changed.',
-  'fix.DECL-04.remove-declaration': 'Remove the declaration',
+  'fix.DECL-04.remove-declaration': 'Delete the declaration',
   'fix.DECL-04.reason.read-in-item': 'The item still refers to this variable.',
   'fix.DECL-04.reason.needs-package':
-    'A test may read this outcome. Open the package to remove it.',
+    'A test may read this outcome. Open the package to delete it.',
   'fix.DECL-04.reason.read-by-test': 'The test {tests} reads this outcome.',
   'fix.blocked': 'This cannot be done now.',
   'fix.ALT-01.save-description': 'Save the description',
@@ -651,8 +651,8 @@ export const fixMessagesEn: Readonly<Record<string, string>> = {
   'fix.MINMAX-01.lower-max': 'At most {value}',
   'fix.MINMAX-01.raise-min': 'At least {value}',
   'fix.ID-01.new-identifier': 'Give it an identifier of its own',
-  'fix.AUTH-02.remove': 'Remove the empty answer',
-  'fix.AUTH-08.remove': 'Remove the empty feedback',
+  'fix.AUTH-02.remove': 'Delete the empty answer',
+  'fix.AUTH-08.remove': 'Delete the empty feedback',
   'fix.ARIA-02.remove-role': 'Take the role off',
   'fix.OUTCOME-01.move-into-range': 'Make it {value}',
   'fix.OUTCOME-01.remove-normal-maximum': 'Take the maximum off',
@@ -660,7 +660,7 @@ export const fixMessagesEn: Readonly<Record<string, string>> = {
   'fix.DETAILS-01.move-after-block': 'Move after the paragraph',
   'fix.CHILD-01.move-templates-to-end': 'Move templates to the end',
   'fix.OUTCOME-01.remove-mastery': 'Take the mastery value off',
-  'fix.PKG-07.remove': 'Remove the element from the file metadata',
+  'fix.PKG-07.remove': 'Delete the element from the file metadata',
   'fix.EXT-01.lang-to-xml-lang': 'Make "{value}" the language of the question',
   'fix.EXT-01.remove-attribute': 'Take it off',
   'fix.INC-01.remove-attribute': 'Take the {attribute} attribute off the include',

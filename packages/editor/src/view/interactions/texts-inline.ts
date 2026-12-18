@@ -49,7 +49,7 @@ export const INLINE_TEXTS = {
   'editor.interaction.text-entry.customScores':
     'This item has its own scores for the accepted answers. They are kept; new answers get 1 point.',
   'editor.interaction.text-entry.scoresKept':
-    'Not changed: this item has its own scores for the accepted answers, and numbers cannot have them. Remove the scores in Scoring first.',
+    'Not changed: this item has its own scores for the accepted answers, and numbers cannot have them. Delete the scores in Scoring first.',
   'editor.interaction.text-entry.moreHint':
     'Each one gives full points. Fine-tune this in Scoring.',
   'editor.interaction.text-entry.moreSettings': 'More settings in Properties',

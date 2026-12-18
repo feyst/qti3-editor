@@ -45,13 +45,13 @@ export const ENDATTEMPT_TEXTS = {
     'Hint button inserted in the text, with a feedback block below it. The item is now adaptive, so students can answer again after the hint. Ctrl+Z undoes all of it.',
   'editor.ix.endAttempt.insertedOthers':
     'Hint button inserted in the text, with a feedback block below it. The item is now adaptive, so students can answer again after the hint. The other questions in this item now behave adaptively too: students can answer them again until they hand in without the button. Ctrl+Z undoes all of it.',
-  'editor.ix.endAttempt.removed': 'Hint button removed, with its feedback block.',
+  'editor.ix.endAttempt.removed': 'Hint button deleted, with its feedback block.',
   'editor.ix.endAttempt.lastGone':
-    'Last hint button removed, with its feedback block. The item is still adaptive: turn off Adaptive in the Item properties to go back to the plain scoring.',
+    'Last hint button deleted, with its feedback block. The item is still adaptive: turn off Adaptive in the Item properties to go back to the plain scoring.',
   'editor.ix.endAttempt.becameHint':
     'The button shows a hint again; its feedback block is back below the paragraph.',
   'editor.ix.endAttempt.becameFinish':
-    'The button finishes the question; its feedback block is removed.',
+    'The button finishes the question; its feedback block is deleted.',
   'editor.ix.endAttempt.adaptiveOn':
     'The item is adaptive: students can answer again after the hint.',
   'editor.ix.endAttempt.adaptiveOff':
@@ -63,7 +63,7 @@ export const ENDATTEMPT_TEXTS = {
   'editor.interaction.problem.hintNotAdaptive':
     'This hint button is in an item that is not adaptive: students get only one attempt, so they cannot answer again after the hint. Turn on “Students can answer again” on the button.',
   'editor.interaction.problem.customOld':
-    'This custom interaction is an old kind of question. The editor shows it and writes it back unchanged; it cannot edit it.',
+    'This custom question is an old kind of question. The editor shows it and writes it back unchanged; it cannot edit it.',
   // Custom (old) interaction
   'editor.interaction.custom.roledescription': 'custom question',
   'editor.interaction.custom.popoverLabel': 'Custom question (old style)',
@@ -71,7 +71,7 @@ export const ENDATTEMPT_TEXTS = {
   'editor.ix.custom.chipLabel':
     'Custom question (deprecated). The editor cannot show it. Enter shows its XML.',
   'editor.ix.custom.card':
-    'Deprecated in QTI 3; most players cannot show this. Use a portable custom interaction (PCI) instead.',
+    'Deprecated in QTI 3; most players cannot show this. Use a custom question (PCI) instead.',
   'editor.ix.custom.xml': 'The XML of this question',
   'editor.ix.custom.summary': 'Custom question (old style) · kept as it is',
   // Scoring notices (shown as notes in Problems)

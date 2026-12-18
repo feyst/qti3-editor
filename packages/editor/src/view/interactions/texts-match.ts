@@ -15,7 +15,7 @@ export const MATCH_TEXTS = {
   'editor.interaction.match.cornerHeader': 'Left option',
   'editor.interaction.match.cellName': '{{row}} matches {{col}}',
   'editor.interaction.match.pairAdded': 'Pair added: {{row}} matches {{col}}. {{count}} pairs.',
-  'editor.interaction.match.pairRemoved': 'Pair removed: {{row}} matches {{col}}. {{count}} pairs.',
+  'editor.interaction.match.pairRemoved': 'Pair deleted: {{row}} matches {{col}}. {{count}} pairs.',
   'editor.interaction.match.newLeft': 'New left option {{n}}. Students make up to {{max}} pairs.',
   'editor.interaction.match.newRight': 'New right option {{letter}}.',
   'editor.interaction.associate.summary':
@@ -29,11 +29,11 @@ export const MATCH_TEXTS = {
   'editor.interaction.associate.pairAdded':
     'Pair added: {{row}} and {{col}} are a pair. {{count}} pairs.',
   'editor.interaction.associate.pairRemoved':
-    'Pair removed: {{row}} and {{col}} are a pair. {{count}} pairs.',
+    'Pair deleted: {{row}} and {{col}} are a pair. {{count}} pairs.',
   'editor.interaction.associate.newItem': 'New option {{n}}.',
   'editor.interaction.pair.matchMaxRaised': '{{name}} can now be used {{count}} times.',
   'editor.interaction.pair.overMax': 'More than students can make ({{max}}).',
-  'editor.interaction.row.removed': 'Empty item removed. {{count}} left.',
+  'editor.interaction.row.removed': 'Empty item deleted. {{count}} left.',
   'editor.interaction.row.moved': '{{name}} moved to position {{i}} of {{n}}.',
   'editor.interaction.grid.lastRow': 'Last row.',
   'editor.interaction.grid.firstRow': 'First row.',

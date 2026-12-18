@@ -105,3 +105,17 @@ Overnemen uit C:
 - Beide zijn één stap van de pagina: Ctrl+Z in het item neemt ze terug. Een gemaakte tekst blijft
   daarna in het pakket staan, als gedeelde tekst die geen item gebruikt.
 - Geen sneltoetsen. Ctrl+Alt is AltGr op Windows en Linux (ADR 0043). Alt+I opent het Insert-menu.
+
+## Aanvulling 2026-12-12 (stap 3b): plaatsen, formules en afbeeldingen in de gedeelde tekst
+- *Place at the cursor* in Properties van de grijze kop zet de gedeelde tekst vóór het blok waar de
+  cursor in het item staat (`sharedText.placeAtBlock`). Bij de plaatsing hoort een `div` met
+  `data-stimulus-idref` (impl:qti-shared-stimulus). Een oude plaatsing van dezelfde tekst gaat weg.
+  Het is één stap van de pagina, dus Ctrl+Z neemt het terug. Voor een tekst links of rechts naast de
+  vraag (layout-rij) weigert de knop en zegt waarom, want daar bepaalt de rij de plek. Op dezelfde
+  plek verandert er niets en de statusregel zegt dat.
+- In de grijze kop werken *Insert › Formula…* en *Insert › Picture…* ook. Wie de kop bewerkt, ziet
+  eerst de waarschuwing dat de tekst in alle items verandert; de dialoog komt pas daarna.
+- Een afbeelding in een gedeelde tekst komt naast het stimulusbestand (`stimuli/images/…`), niet
+  naast het item. Ze komt als `file` in de resource van de stimulus, en het manifest gaat dan
+  meteen mee in de pakketbestanden (gefinaliseerd), zodat opslaan geen bestand zonder resource
+  schrijft (asi-3.0.1:qti-stimulus-body, PKG-01).

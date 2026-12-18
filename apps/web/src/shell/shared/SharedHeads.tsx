@@ -1,4 +1,10 @@
-import { createPageEditor, flowItem, sharedText, type PageEditor } from '@qti3-editor/editor';
+import {
+  createPageEditor,
+  flowItem,
+  sharedText,
+  type DialogRequest,
+  type PageEditor,
+} from '@qti3-editor/editor';
 import { cp, type ItemDocument } from '@qti3-editor/qti-model';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { NodeSelection } from '@tiptap/pm/state';
@@ -8,9 +14,11 @@ import { editorT } from '../editorTexts';
 import { flowPlane } from '../flowPlane';
 import { focusSoon } from '../focus';
 import { itemToXml, tryParseItem } from '../itemModel';
+import { FormulaForm, ImageForm, type DialogTarget } from '../PageDialogs';
 import type { Doc } from '../store';
 import { useHeadStore } from './headState';
 import { pendingWrites } from './pendingWrites';
+import { addStimulusMedia, withManifest } from './stimulusMedia';
 import { st } from './texts';
 import './shared.css';
 
@@ -90,6 +98,10 @@ function SharedHead({
       : null,
   );
   const [warn, setWarn] = useState(false);
+  // The formula and picture dialogs of the text (ADR 0050 step 3b, DialogTarget of ADR 0046 3c-2).
+  const [dialog, setDialog] = useState<DialogRequest | null>(null);
+  // The editor is made once; it calls the dialog of the latest render.
+  const openDialogRef = useRef<(request: DialogRequest) => void>(() => undefined);
   const groupRef = useRef<HTMLElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<PageEditor | null>(null);
@@ -121,12 +133,11 @@ function SharedHead({
     const editor = editorRef.current;
     if (!open || !editor) return;
     const pkg = packageNow(controller, doc.id);
+    const manifest = controller
+      .packageData()
+      ?.files.find((f) => f.path === sharedText.MANIFEST)?.bytes;
     if (!pkg || !sharedText.setSharedTextBody(pkg, open.path, editor.currentFlow())) return;
-    controller.setPackageFiles(
-      new Map([[open.path, pkg.files.get(open.path) ?? null]]),
-      doc.id,
-      open.key,
-    );
+    controller.setPackageFiles(withManifest(pkg, open.path, manifest), doc.id, open.key);
   };
 
   useEffect(() => {
@@ -153,7 +164,9 @@ function SharedHead({
         },
         onSelection: () => undefined,
         onPasteReport: () => undefined,
-        requestDialog: () => undefined,
+        requestDialog: (request) => {
+          openDialogRef.current(request);
+        },
         requestBlockMenu: () => undefined,
         requestLeave: () => undefined,
       },
@@ -178,7 +191,12 @@ function SharedHead({
     const editor = editorRef.current;
     if (!editingKey || !editor) return undefined;
     editor.view.setProps({ editable: () => true });
-    const off = flowPlane.register({ editor, openDialog: () => undefined });
+    const off = flowPlane.register({
+      editor,
+      openDialog: (request) => {
+        openDialogRef.current(request);
+      },
+    });
     controller.announce(st('head.opened', { title: head.title }));
     focusSoon(() => editor.view.dom);
     return () => {
@@ -205,13 +223,35 @@ function SharedHead({
 
   const needsWarning = (): boolean =>
     editing !== null && count > 1 && !useHeadStore.getState().confirmed.has(editing.path);
+  /** A dialog changes the text too: the warning of a text used by more questions comes first. */
+  function openDialog(request: DialogRequest): void {
+    if (needsWarning()) setWarn(true);
+    else setDialog(request);
+  }
+  useEffect(() => {
+    openDialogRef.current = openDialog;
+  });
+  const target: DialogTarget = {
+    run: (cmd, args) => editorRef.current?.run(cmd, args) ?? null,
+    close: () => {
+      setDialog(null);
+      editorRef.current?.focus();
+    },
+    // A picture goes into the package next to the shared text, not next to the question.
+    addMedia: (file) => {
+      const open = editingRef.current;
+      if (!open) return Promise.reject(new Error('not editing'));
+      return addStimulusMedia(controller, open.path, doc.id, open.key, file);
+    },
+  };
+
   const isEdit = (e: KeyboardEvent): boolean => {
     if (e.altKey) return false;
     if (e.ctrlKey || e.metaKey) return ['v', 'x'].includes(e.key.toLowerCase());
     return e.key.length === 1 || ['Enter', 'Backspace', 'Delete'].includes(e.key);
   };
   const plainEscape = (e: KeyboardEvent): boolean =>
-    e.key === 'Escape' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !warn;
+    e.key === 'Escape' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !warn && !dialog;
 
   const onKeyDownCapture = (e: KeyboardEvent) => {
     if (!editing || warn) return;
@@ -351,6 +391,8 @@ function SharedHead({
         {st('head.help')}
       </p>
       {head.missing ? null : <div ref={hostRef} className="qe-shared-head-text" />}
+      {dialog?.kind === 'formula' ? <FormulaForm target={target} request={dialog} /> : null}
+      {dialog?.kind === 'image' ? <ImageForm target={target} request={dialog} /> : null}
       {warn ? (
         <ShellDialog
           isOpen

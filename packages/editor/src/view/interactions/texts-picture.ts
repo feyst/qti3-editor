@@ -11,7 +11,7 @@ export const PICTURE_TEXTS: Record<string, string> = {
   'editor.interaction.picture.complex':
     'This has more than words (a paragraph or a list), so its picture cannot be changed here.',
   'editor.interaction.picture.wordsOnly':
-    'The choices of a drop-down list hold words only, so they cannot have a picture. Use a multiple choice question for pictures.',
+    'The answers of a drop-down list hold words only, so they cannot have a picture. Use Multiple choice for pictures.',
   'editor.interaction.picture.gone': 'That answer is no longer there. Nothing was changed.',
   'editor.interaction.picture.needsFile': 'Choose a file or type an address for the picture.',
   'editor.interaction.picture.needsDescription':

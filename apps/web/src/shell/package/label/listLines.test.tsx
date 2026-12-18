@@ -89,10 +89,10 @@ describe('More lines: lists of structures (md§2.7)', () => {
       'Second remark',
     ]);
     await expectManifestValid(h.pkg());
-    fireEvent.click(within(rowOf(0)).getByText('Remove this one'));
+    fireEvent.click(within(rowOf(0)).getByText('Delete this one'));
     expect(fields(h.pkg()).annotations?.length).toBe(1);
     expect(document.querySelectorAll('fieldset.qe-label-goal').length).toBe(1);
-    fireEvent.click(within(rowOf(0)).getByText('Remove this one'));
+    fireEvent.click(within(rowOf(0)).getByText('Delete this one'));
     expect(fields(h.pkg()).annotations ?? []).toEqual([]);
     expect(document.querySelectorAll('fieldset.qe-label-goal').length).toBe(0);
     await expectManifestValid(h.pkg());
