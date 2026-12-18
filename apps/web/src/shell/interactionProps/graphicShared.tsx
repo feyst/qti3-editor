@@ -5,6 +5,7 @@ import { useState, useSyncExternalStore } from 'react';
 import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
 import { CommitTextRow, Row, TextRow } from '../propsParts';
+import { AddButton, DeleteButton, List, ListRow } from '../panel/lists';
 import type { InteractionPropsContext } from '.';
 
 type Area = graphic.Area;
@@ -374,75 +375,74 @@ function PolyPoints({ area, set }: { area: Area; set: (a: Area, announce?: strin
   return (
     <Row id="graphic.area.points" label={editorT('editor.graphic.props.points')}>
       {() => (
-        <table className="qe-props-items">
-          <tbody>
-            {area.points.map((p, i) => (
-              <tr key={i}>
-                <td>
-                  <input
-                    type="number"
-                    min={0}
-                    className="qe-input"
-                    aria-label={editorT('editor.graphic.props.pointX', { n: i + 1 })}
-                    data-control-id="graphic.area.points"
-                    value={p.x}
-                    onChange={(e) => {
-                      const points = area.points.map((q, j) =>
-                        j === i ? { ...q, x: int(e.target.value) } : q,
-                      );
-                      set({ ...area, points });
-                    }}
-                  />
-                </td>
-                <td>
-                  <input
-                    type="number"
-                    min={0}
-                    className="qe-input"
-                    aria-label={editorT('editor.graphic.props.pointY', { n: i + 1 })}
-                    data-control-id="graphic.area.points"
-                    value={p.y}
-                    onChange={(e) => {
-                      const points = area.points.map((q, j) =>
-                        j === i ? { ...q, y: int(e.target.value) } : q,
-                      );
-                      set({ ...area, points });
-                    }}
-                  />
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    className="qe-btn"
-                    aria-label={editorT('editor.graphic.props.addPoint', { n: i + 1 })}
-                    onClick={() => {
-                      const next = area.points[(i + 1) % area.points.length] ?? p;
-                      const points = [...area.points];
-                      points.splice(i + 1, 0, {
-                        x: Math.round((p.x + next.x) / 2),
-                        y: Math.round((p.y + next.y) / 2),
-                      });
-                      set({ ...area, points });
-                    }}
-                  >
-                    +
-                  </button>
-                  <button
-                    type="button"
-                    className="qe-btn"
-                    aria-label={editorT('editor.graphic.props.removePoint', { n: i + 1 })}
-                    disabled={area.points.length <= 3}
-                    onClick={() => {
-                      set({ ...area, points: area.points.filter((_, j) => j !== i) });
-                    }}
-                  >
-                    −
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <List label={editorT('editor.graphic.props.points')}>
+          <table className="qe-props-items">
+            <tbody>
+              {area.points.map((p, i) => (
+                <ListRow as="tr" key={i}>
+                  <td>
+                    <input
+                      type="number"
+                      min={0}
+                      className="qe-input"
+                      aria-label={editorT('editor.graphic.props.pointX', { n: i + 1 })}
+                      data-control-id="graphic.area.points"
+                      value={p.x}
+                      onChange={(e) => {
+                        const points = area.points.map((q, j) =>
+                          j === i ? { ...q, x: int(e.target.value) } : q,
+                        );
+                        set({ ...area, points });
+                      }}
+                    />
+                  </td>
+                  <td>
+                    <input
+                      type="number"
+                      min={0}
+                      className="qe-input"
+                      aria-label={editorT('editor.graphic.props.pointY', { n: i + 1 })}
+                      data-control-id="graphic.area.points"
+                      value={p.y}
+                      onChange={(e) => {
+                        const points = area.points.map((q, j) =>
+                          j === i ? { ...q, y: int(e.target.value) } : q,
+                        );
+                        set({ ...area, points });
+                      }}
+                    />
+                  </td>
+                  <td>
+                    <DeleteButton
+                      name={editorT('props.thing.pointN', { n: i + 1 }).toLowerCase()}
+                      thing={editorT('props.thing.pointN', { n: i + 1 })}
+                      controlId="graphic.area.pointRemove"
+                      disabled={area.points.length <= 3}
+                      onDelete={() => {
+                        set({ ...area, points: area.points.filter((_, j) => j !== i) });
+                      }}
+                    />
+                  </td>
+                </ListRow>
+              ))}
+            </tbody>
+          </table>
+          <AddButton
+            thing={editorT('props.thing.point')}
+            controlId="graphic.area.pointAdd"
+            onAdd={() => {
+              const last = area.points[area.points.length - 1];
+              const first = area.points[0];
+              if (!last || !first) return false;
+              const points = [
+                ...area.points,
+                { x: Math.round((last.x + first.x) / 2), y: Math.round((last.y + first.y) / 2) },
+              ];
+              set({ ...area, points });
+              return true;
+            }}
+          />
+        </List>
       )}
     </Row>
   );

@@ -23,6 +23,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
+import { AddButton, DeleteButton, List, ListRow } from '../panel/lists';
 import { Row, TextRow } from '../propsParts';
 import { ScoringChoice } from './ScoringChoice';
 import type { InteractionPropsContext } from '.';
@@ -267,87 +268,84 @@ export function PciProperties({ ctx }: { ctx: InteractionPropsContext }) {
           }}
         />
         <h4 className="qe-subheading">{editorT('page.props.pci.moduleList')}</h4>
-        {info.modules.map((m, n) => {
-          const field = (label: string) =>
-            editorT('page.props.pci.moduleOf', { n: n + 1, field: label });
-          const status = (path: string) => (path === '' ? null : fileStatus(path));
-          return (
-            <div key={n} className="qe-pci-module-form">
-              <Row id="pci.moduleId" label={field(editorT('page.props.pci.moduleId'))}>
-                {(f) => (
-                  <input
-                    {...f}
-                    type="text"
-                    className="qe-input"
-                    spellCheck={false}
-                    value={m.id}
-                    onChange={(e) => {
-                      set(setModuleField(xml, n, 'id', e.target.value));
-                    }}
-                  />
-                )}
-              </Row>
-              <Row id="pci.modulePrimary" label={field(editorT('page.props.pci.modulePrimary'))}>
-                {(f) => (
-                  <input
-                    {...f}
-                    type="text"
-                    className="qe-input"
-                    spellCheck={false}
-                    value={m.primary}
-                    onChange={(e) => {
-                      set(setModuleField(xml, n, 'primary-path', e.target.value));
-                    }}
-                  />
-                )}
-              </Row>
-              <p className="qe-hint" data-status={status(m.primary) ?? ''}>
-                {status(m.primary) ? statusText(status(m.primary) as FileStatus) : ''}
-              </p>
-              <Row id="pci.moduleFallback" label={field(editorT('page.props.pci.moduleFallback'))}>
-                {(f) => (
-                  <input
-                    {...f}
-                    type="text"
-                    className="qe-input"
-                    spellCheck={false}
-                    value={m.fallback}
-                    onChange={(e) => {
-                      set(setModuleField(xml, n, 'fallback-path', e.target.value));
-                    }}
-                  />
-                )}
-              </Row>
-              <button
-                type="button"
-                className="qe-button"
-                data-control-id="pci.moduleRemove"
-                aria-label={editorT('page.props.pci.moduleRemove', { id: m.id })}
-                onClick={() => {
-                  const next = removeModule(xml, n);
-                  if (!next) {
-                    ctx.apply({ announce: editorT('page.props.pci.lastModule') });
-                    return;
-                  }
-                  set(next, { announce: editorT('page.props.pci.moduleRemoved', { id: m.id }) });
-                }}
-              >
-                ×
-              </button>
-            </div>
-          );
-        })}
-        <button
-          type="button"
-          className="qe-button"
-          data-control-id="pci.moduleAdd"
-          onClick={() => {
-            const added = addModule(xml);
-            set(added.xml, { announce: editorT('page.props.pci.moduleAdded') });
-          }}
-        >
-          {editorT('page.props.pci.moduleAdd')}
-        </button>
+        <List label={editorT('page.props.pci.moduleList')}>
+          {info.modules.map((m, n) => {
+            const field = (label: string) =>
+              editorT('page.props.pci.moduleOf', { n: n + 1, field: label });
+            const status = (path: string) => (path === '' ? null : fileStatus(path));
+            return (
+              <ListRow key={n} className="qe-pci-module-form">
+                <Row id="pci.moduleId" label={field(editorT('page.props.pci.moduleId'))}>
+                  {(f) => (
+                    <input
+                      {...f}
+                      type="text"
+                      className="qe-input"
+                      spellCheck={false}
+                      value={m.id}
+                      onChange={(e) => {
+                        set(setModuleField(xml, n, 'id', e.target.value));
+                      }}
+                    />
+                  )}
+                </Row>
+                <Row id="pci.modulePrimary" label={field(editorT('page.props.pci.modulePrimary'))}>
+                  {(f) => (
+                    <input
+                      {...f}
+                      type="text"
+                      className="qe-input"
+                      spellCheck={false}
+                      value={m.primary}
+                      onChange={(e) => {
+                        set(setModuleField(xml, n, 'primary-path', e.target.value));
+                      }}
+                    />
+                  )}
+                </Row>
+                <p className="qe-hint" data-status={status(m.primary) ?? ''}>
+                  {status(m.primary) ? statusText(status(m.primary) as FileStatus) : ''}
+                </p>
+                <Row
+                  id="pci.moduleFallback"
+                  label={field(editorT('page.props.pci.moduleFallback'))}
+                >
+                  {(f) => (
+                    <input
+                      {...f}
+                      type="text"
+                      className="qe-input"
+                      spellCheck={false}
+                      value={m.fallback}
+                      onChange={(e) => {
+                        set(setModuleField(xml, n, 'fallback-path', e.target.value));
+                      }}
+                    />
+                  )}
+                </Row>
+                <DeleteButton
+                  name={`${editorT('props.thing.module')} ${String(n + 1)}`}
+                  thing={`${editorT('props.thing.module')} ${String(n + 1)}`}
+                  controlId="pci.moduleRemove"
+                  className="qe-button"
+                  disabled={removeModule(xml, n) === null}
+                  onDelete={() => {
+                    set(removeModule(xml, n));
+                  }}
+                />
+              </ListRow>
+            );
+          })}
+          <AddButton
+            thing={editorT('props.thing.module')}
+            controlId="pci.moduleAdd"
+            className="qe-button"
+            onAdd={() => {
+              set(addModule(xml).xml);
+              return true;
+            }}
+          />
+        </List>
         <p className="qe-hint">{editorT('page.props.pci.moduleHelp')}</p>
       </PropertySection>
       <PropertySection

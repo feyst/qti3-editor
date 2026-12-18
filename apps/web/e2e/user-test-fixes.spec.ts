@@ -119,7 +119,7 @@ test.describe('user test fixes', () => {
     await newItem(page);
     await page.keyboard.type('Some text');
     const props = page.getByRole('complementary', { name: 'Properties' });
-    await expect(props.locator('.qe-breadcrumb')).toContainText('Paragraph');
+    await expect(props.locator('[data-kind-title]')).toHaveText('Paragraph');
     await press(page, 'Control+Shift+2');
     await expect(props.locator('.qe-breadcrumb')).not.toContainText('Paragraph');
     await press(page, 'Control+Shift+3');

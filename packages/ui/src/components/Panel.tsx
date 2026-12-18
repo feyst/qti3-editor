@@ -1,4 +1,11 @@
-import { useId, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useId,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { IconChevronDown, IconChevronRight } from './Icons';
 
 /** Panel title bar (26 px, 14 px / 600) with optional actions on the right. */
@@ -21,39 +28,88 @@ export function PanelHeader({
   );
 }
 
-/** Collapsible form section; the number on the right says how many settings it holds. */
+/** Which sections (by `sectionId`) are open; shared by every kind, so a choice outlives the selection. */
+const openState = new Map<string, boolean>();
+const listeners = new Set<() => void>();
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+};
+/** Forgets what was opened or closed (tests). */
+export function resetSectionState(): void {
+  openState.clear();
+  for (const l of listeners) l();
+}
+
+/** A section inside a section (Attributes in More) gets a heading one level lower. */
+const NestedSectionContext = createContext(false);
+
+/**
+ * Collapsible form section. It has no counter: a section that differs from the defaults can say
+ * so with `changed`, a plain word that a screen reader reads like any other. With a `sectionId`
+ * the open state is remembered for every selection (per section, not per kind).
+ */
 export function PropertySection({
   title,
-  count,
+  sectionId,
+  changed = false,
+  changedLabel,
   defaultOpen = true,
   children,
 }: {
   title: string;
+  /** Remembers the open state under this id for all kinds. */
+  sectionId?: string;
+  changed?: boolean;
+  /** The word shown behind the title when `changed` (translated by the caller). */
+  changedLabel?: string;
+  /** Ignored: sections show no counters. Kept so existing callers compile; remove it where you touch a caller. */
   count?: number;
   defaultOpen?: boolean;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [local, setLocal] = useState(defaultOpen);
+  const kept = useSyncExternalStore(
+    subscribe,
+    () => (sectionId === undefined ? undefined : openState.get(sectionId)),
+    () => undefined,
+  );
+  const open = sectionId === undefined ? local : (kept ?? defaultOpen);
+  const nested = useContext(NestedSectionContext);
   const bodyId = useId();
+  const Heading = nested ? 'h4' : 'h3';
   return (
-    <section className="qe-section">
-      <h3 className="qe-section-head">
+    <section
+      className="qe-section"
+      data-section-id={sectionId}
+      data-nested={nested ? 'true' : undefined}
+    >
+      <Heading className="qe-section-head">
         <button
           type="button"
           className="qe-section-toggle"
           aria-expanded={open}
           aria-controls={bodyId}
           onClick={() => {
-            setOpen(!open);
+            if (sectionId === undefined) {
+              setLocal(!open);
+            } else {
+              openState.set(sectionId, !open);
+              for (const l of listeners) l();
+            }
           }}
         >
           {open ? <IconChevronDown /> : <IconChevronRight />}
           <span className="qe-section-title">{title}</span>
-          {count === undefined ? null : <span className="qe-section-count">{count}</span>}
+          {changed && changedLabel ? (
+            <span className="qe-section-changed">{changedLabel}</span>
+          ) : null}
         </button>
-      </h3>
+      </Heading>
       <div id={bodyId} hidden={!open} className="qe-section-body">
-        {children}
+        <NestedSectionContext.Provider value>{children}</NestedSectionContext.Provider>
       </div>
     </section>
   );

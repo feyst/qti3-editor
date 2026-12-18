@@ -1,16 +1,12 @@
-import {
-  PanelHeader,
-  PanelTabs,
-  PropertyRow,
-  PropertySection,
-  type FieldA11y,
-} from '@qti3-editor/ui';
+import { PanelHeader, PanelTabs, PropertyRow, type FieldA11y } from '@qti3-editor/ui';
 import { hasHintButton, headingShift, setAdaptiveOnButtons } from '@qti3-editor/editor';
 import { useTranslation } from 'react-i18next';
 import { CONTROLS, qtiName, type ControlId } from './controls';
 import { editorT } from './editorTexts';
 import { useShell, useShellState } from './context';
-import { accessibilityCount, PageAccessibility, PageProperties } from './PageProperties';
+import { PageAccessibility, PageProperties } from './PageProperties';
+import { KindHeader, SectionSet } from './panel/PanelSections';
+import { ToolsSection } from './a11y/ToolsSection';
 import { SittingProperties } from './preview/SittingProperties';
 import { pt } from './preview/texts';
 import { STRUCTURE_NODES } from './structure';
@@ -39,12 +35,6 @@ export function PropertiesPanel() {
   const tab = useShellState((s) => s.propsTab);
   const { store } = useShell();
   const preview = doc?.view === 'preview';
-  const { controller } = useShell();
-  const count = doc ? accessibilityCount(doc, controller.page.editor(doc.id)) : 0;
-  const accessibilityLabel =
-    count > 0
-      ? `${t('props.tabs.accessibility')} (${String(count)})`
-      : t('props.tabs.accessibility');
   const title = preview ? pt('props.title') : t('props.tabs.properties');
 
   return (
@@ -88,7 +78,7 @@ export function PropertiesPanel() {
             { id: 'item', label: t('props.tabs.item'), content: <ItemProperties doc={doc} /> },
             {
               id: 'accessibility',
-              label: accessibilityLabel,
+              label: t('props.tabs.accessibility'),
               content: <PageAccessibility doc={doc} />,
             },
           ]}
@@ -133,134 +123,148 @@ export function ItemProperties({ doc }: { doc: Doc }) {
       {children}
     </PropertyRow>
   );
-  return (
+  const general = (
     <>
-      <p className="qe-breadcrumb">{t('props.section.itemAttributes')}</p>
-      <PropertySection title={t('props.section.general')} count={5}>
-        {row(
-          'item.title',
-          t('props.item.title'),
-          (f) => (
-            <input
-              {...f}
-              type="text"
-              className="qe-input"
-              value={doc.attrs.title}
-              onChange={(e) => {
-                set('title', e.target.value);
-              }}
-            />
-          ),
-          { hint: t('props.item.titleHint') },
-        )}
-        {row('item.label', t('props.item.label'), (f) => (
+      {row(
+        'item.title',
+        t('props.item.title'),
+        (f) => (
           <input
             {...f}
             type="text"
             className="qe-input"
-            value={doc.attrs.label}
+            value={doc.attrs.title}
             onChange={(e) => {
-              set('label', e.target.value);
+              set('title', e.target.value);
             }}
           />
-        ))}
-        {row('item.language', t('props.item.language'), (f) => (
+        ),
+        { hint: t('props.item.titleHint') },
+      )}
+      {row('item.label', t('props.item.label'), (f) => (
+        <input
+          {...f}
+          type="text"
+          className="qe-input"
+          value={doc.attrs.label}
+          onChange={(e) => {
+            set('label', e.target.value);
+          }}
+        />
+      ))}
+      {row('item.language', t('props.item.language'), (f) => (
+        <select
+          {...f}
+          className="qe-input"
+          value={doc.attrs['xml:lang']}
+          onChange={(e) => {
+            set('xml:lang', e.target.value);
+          }}
+        >
+          {doc.attrs['xml:lang'] === '' ? (
+            <option value="">{editorT('page.a11y.languageNotSet')}</option>
+          ) : null}
+          {LANGUAGES.map((l) => (
+            <option key={l} value={l}>
+              {t(LANGUAGE_KEY[l])}
+            </option>
+          ))}
+        </select>
+      ))}
+      {row(
+        'item.topHeading',
+        editorT('page.props.topHeading'),
+        (f) => (
           <select
             {...f}
             className="qe-input"
-            value={doc.attrs['xml:lang']}
+            value={String(doc.topHeading)}
             onChange={(e) => {
-              set('xml:lang', e.target.value);
+              const level = e.target.value === '1' ? 1 : 2;
+              headingShift.value = level - 1;
+              store.getState().update(
+                doc.id,
+                (d) => {
+                  d.topHeading = level;
+                },
+                'top-heading',
+              );
             }}
           >
-            {doc.attrs['xml:lang'] === '' ? (
-              <option value="">{editorT('page.a11y.languageNotSet')}</option>
-            ) : null}
-            {LANGUAGES.map((l) => (
-              <option key={l} value={l}>
-                {t(LANGUAGE_KEY[l])}
-              </option>
-            ))}
+            <option value="2">{editorT('page.props.topHeading.h2')}</option>
+            <option value="1">{editorT('page.props.topHeading.h1')}</option>
           </select>
-        ))}
-        {row(
-          'item.topHeading',
-          editorT('page.props.topHeading'),
-          (f) => (
-            <select
-              {...f}
-              className="qe-input"
-              value={String(doc.topHeading)}
-              onChange={(e) => {
-                const level = e.target.value === '1' ? 1 : 2;
-                headingShift.value = level - 1;
-                store.getState().update(
-                  doc.id,
-                  (d) => {
-                    d.topHeading = level;
-                  },
-                  'top-heading',
-                );
-              }}
-            >
-              <option value="2">{editorT('page.props.topHeading.h2')}</option>
-              <option value="1">{editorT('page.props.topHeading.h1')}</option>
-            </select>
-          ),
-          { hint: editorT('page.props.topHeading.hint') },
-        )}
-        {row('item.adaptive', t('props.item.adaptive'), (f) => (
-          <input
-            {...f}
-            type="checkbox"
-            className="qe-checkbox"
-            checked={doc.attrs.adaptive}
-            onChange={(e) => {
-              // ---- 3c endattempt ---- hint buttons decide it; they say it for the whole item
-              const view = controller.page.editor(doc.id)?.view;
-              if (view && hasHintButton(view.state.doc))
-                setAdaptiveOnButtons(view, e.target.checked);
-              else set('adaptive', e.target.checked);
-            }}
-          />
-        ))}
-      </PropertySection>
-      <PropertySection title={t('props.section.moreOptions')} count={3} defaultOpen={false}>
-        {row('item.timeDependent', t('props.item.timeDependent'), (f) => (
-          <input
-            {...f}
-            type="checkbox"
-            className="qe-checkbox"
-            checked={doc.attrs['time-dependent']}
-            onChange={(e) => {
-              set('time-dependent', e.target.checked);
-            }}
-          />
-        ))}
-        {row('item.toolName', t('props.item.toolName'), (f) => (
-          <input
-            {...f}
-            type="text"
-            className="qe-input"
-            value={doc.attrs['tool-name']}
-            onChange={(e) => {
-              set('tool-name', e.target.value);
-            }}
-          />
-        ))}
-        {row('item.toolVersion', t('props.item.toolVersion'), (f) => (
-          <input
-            {...f}
-            type="text"
-            className="qe-input"
-            value={doc.attrs['tool-version']}
-            onChange={(e) => {
-              set('tool-version', e.target.value);
-            }}
-          />
-        ))}
-      </PropertySection>
+        ),
+        { hint: editorT('page.props.topHeading.hint') },
+      )}
+      {row('item.adaptive', t('props.item.adaptive'), (f) => (
+        <input
+          {...f}
+          type="checkbox"
+          className="qe-checkbox"
+          checked={doc.attrs.adaptive}
+          onChange={(e) => {
+            // ---- 3c endattempt ---- hint buttons decide it; they say it for the whole item
+            const view = controller.page.editor(doc.id)?.view;
+            if (view && hasHintButton(view.state.doc)) setAdaptiveOnButtons(view, e.target.checked);
+            else set('adaptive', e.target.checked);
+          }}
+        />
+      ))}
+    </>
+  );
+  const more = (
+    <>
+      {row('item.timeDependent', t('props.item.timeDependent'), (f) => (
+        <input
+          {...f}
+          type="checkbox"
+          className="qe-checkbox"
+          checked={doc.attrs['time-dependent']}
+          onChange={(e) => {
+            set('time-dependent', e.target.checked);
+          }}
+        />
+      ))}
+      {row('item.toolName', t('props.item.toolName'), (f) => (
+        <input
+          {...f}
+          type="text"
+          className="qe-input"
+          value={doc.attrs['tool-name']}
+          onChange={(e) => {
+            set('tool-name', e.target.value);
+          }}
+        />
+      ))}
+      {row('item.toolVersion', t('props.item.toolVersion'), (f) => (
+        <input
+          {...f}
+          type="text"
+          className="qe-input"
+          value={doc.attrs['tool-version']}
+          onChange={(e) => {
+            set('tool-version', e.target.value);
+          }}
+        />
+      ))}
       <ItemAttributeSections doc={doc} />
+    </>
+  );
+  return (
+    <>
+      <KindHeader name={t('props.tabs.item')} path={[]} />
+      <SectionSet
+        panel={{
+          sections: { general, tools: <ToolsSection doc={doc} />, more },
+          changed: {
+            more:
+              doc.attrs['time-dependent'] ||
+              doc.attrs['tool-name'] !== '' ||
+              doc.attrs['tool-version'] !== '',
+          },
+        }}
+      />
     </>
   );
 }

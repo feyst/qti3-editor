@@ -15133,14 +15133,17 @@
       ],
       "attributeCount": 64,
       "specRef": "info§5.56#Data_GapImg",
-      "uiLocation": "On-page pieces list › picture source + Add picture (data-gg add-img); Insert dialog ticked pictures; Drag pictures onto a picture › Choose file… (control id graphic.gap.chooseFile): adds a picture to drag, with its description",
+      "uiLocation": "On-page pieces list › picture source + Add picture (data-gg add-img); Insert dialog ticked pictures; Drag pictures onto a picture › Choose file… (control id graphic.gap.chooseFile): adds a picture to drag, with its description; on-page piece › Change picture (control id graphic.gap.pieceChange): same picture dialog with its file and description; the piece keeps its identifier and pairs",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/graphicGapMatch.ts#setPieceSrc",
       "tests": [
         "apps/web/e2e/graphic-gap.spec.ts::ticked pictures start undescribed (ALT-01): the row asks, the problem is listed, typing fixes it",
         "packages/editor/test/graphic/graphicGapMatch.test.ts::adds a label and a picture, removes one, never the last",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/e2e/answer-pictures.spec.ts::Pictures in answers and options > Drag pictures onto a picture: Choose file… adds a picture to drag, with its description"
+        "apps/web/e2e/answer-pictures.spec.ts::Pictures in answers and options > Drag pictures onto a picture: Choose file… adds a picture to drag, with its description",
+        "apps/web/e2e/answer-pictures.spec.ts::Pictures in answers and options > Drag pictures onto a picture: Change picture on a piece opens the dialog with its file and description; the piece keeps its identifier and pairs",
+        "packages/editor/test/graphic/graphicGapMatch.test.ts::Change picture for a picture to drag (ux-jury P2) > the button of a picture piece asks the dialog with its file and description; the result keeps the identifier; a label has no button",
+        "packages/editor/test/graphic/graphicGapMatch.test.ts::Change picture for a picture to drag (ux-jury P2) > a picture to drag needs a description: an empty one, or Decorative, is refused and nothing changes"
       ],
       "status": "getest",
       "design": {

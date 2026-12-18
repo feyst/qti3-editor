@@ -39,12 +39,12 @@ export function coveredByHost(host: HostRows): (name: string) => boolean {
         return host.hasLanguage;
       case 'class':
         return common && host.type !== 'image';
-      case 'role':
       case 'data-qti-suppress-tts':
       case 'data-catalog-idref':
         return accessibility;
       default:
-        return name.startsWith('aria-') && accessibility;
+        // The tab Accessibility draws role and every aria-* of every object (Screen reader).
+        return name === 'role' || name.startsWith('aria-') || name === 'data-qti-aria-keyshortcuts';
     }
   };
 }

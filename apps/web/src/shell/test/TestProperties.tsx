@@ -1,5 +1,6 @@
 import { testOutline } from '@qti3-editor/editor';
 import { getAttribute } from '@qti3-editor/qti-model';
+import { DeleteButton } from '../panel/lists';
 import { PropertyRow, PropertySection, type FieldA11y } from '@qti3-editor/ui';
 import { useState, type ReactNode } from 'react';
 import { useShellState } from '../context';
@@ -686,9 +687,9 @@ function NodeProperties({ doc }: { doc: Doc }) {
       <PropertySection key="rules" title={tt('props.rules')}>
         <RuleWarnings doc={state.doc} at={at} />
         {rules.length === 0 ? <p className="qe-to-note">{tt('props.rulesNone')}</p> : null}
-        <ul className="qe-to-list">
+        <ul className="qe-to-list" data-list>
           {rules.map((r) => (
-            <li key={r.index} data-props-rule={r.index}>
+            <li key={r.index} data-props-rule={r.index} data-list-row>
               <span>{ruleSentence(state.doc, r, test.itemTitle)}</span>{' '}
               <button
                 type="button"
@@ -699,13 +700,15 @@ function NodeProperties({ doc }: { doc: Doc }) {
               >
                 {tt('props.ruleEdit')}
               </button>{' '}
-              <button
-                type="button"
+              <DeleteButton
+                name={`${tt('props.ruleThing')} ${String(r.index + 1)}`}
+                controlId="test.rule.remove"
                 className="qe-btn qe-to-linkbtn"
-                onClick={() => test.apply(testOutline.setRule(state.doc, at, r.index, null))}
+                silent
+                onDelete={() => test.apply(testOutline.setRule(state.doc, at, r.index, null))}
               >
                 {tt('props.ruleRemove')}
-              </button>
+              </DeleteButton>
             </li>
           ))}
         </ul>

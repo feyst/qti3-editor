@@ -1701,6 +1701,16 @@ const BASE_CONTROLS = {
     labelKey: 'editor.graphic.props.points',
     where: 'properties',
   },
+  'graphic.area.pointAdd': {
+    xsdPath: 'qti-hotspot-choice/@coords',
+    labelKey: 'props.list.add',
+    where: 'properties',
+  },
+  'graphic.area.pointRemove': {
+    xsdPath: 'qti-hotspot-choice/@coords',
+    labelKey: 'props.list.deleteNamed',
+    where: 'properties',
+  },
   'graphic.area.showWhen': {
     xsdPath: 'qti-hotspot-choice/@show-hide',
     labelKey: 'editor.graphic.props.showOnlyWhen',

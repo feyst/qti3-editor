@@ -108,7 +108,7 @@ async function addData(page: Page, section: string, name: string, value: string)
   const group = props(page).locator(`[data-attributes-of="${section}"]`);
   await group.getByRole('textbox', { name: 'Name (starts with data-)' }).fill(name);
   await group.getByRole('textbox', { name: 'Value', exact: true }).fill(value);
-  await group.getByRole('button', { name: 'Add attribute' }).click();
+  await group.getByRole('button', { name: 'Add data attribute' }).click();
 }
 
 const BEES = 'stimulus:stimuli/bees.xml';

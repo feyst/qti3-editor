@@ -88,6 +88,7 @@ export const CATALOG_VIEW_TEXTS = {
   'a11y.catalog.section.add': 'Add an alternative…',
   'a11y.catalog.section.addForWord': 'Add one for the word…',
   'a11y.catalog.section.glossary': 'Add to the glossary…',
+  'a11y.catalog.section.removeGlossary': 'Remove from the glossary',
   'a11y.catalog.section.translate': 'Translate…',
   'a11y.catalog.section.shared': 'Shared by {{count}} places.',
   'a11y.catalog.section.sharedOne': 'Only used here.',

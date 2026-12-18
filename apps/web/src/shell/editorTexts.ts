@@ -45,6 +45,7 @@ import { INCLUDE_VIEW_TEXTS } from './include/texts'; // ---- 5 include (ADR 001
 import { OWN_ATTRIBUTE_TEXTS } from './attributes/own';
 import { MORE_FORMAT_TEXTS } from './format/texts';
 import { SHARED_ATTRIBUTE_TEXTS } from './attributes/texts';
+import { PANEL_TEXTS } from './panel/texts';
 
 /**
  * The texts of the page: the engine's own keys (`editor.page.*`, `editor.paste.*`), the
@@ -53,6 +54,7 @@ import { SHARED_ATTRIBUTE_TEXTS } from './attributes/texts';
  * `keySeparator: false`. English is the source language (ADR 0002).
  */
 export const APP_TEXTS = {
+  ...PANEL_TEXTS,
   ...SHARED_ATTRIBUTE_TEXTS,
   ...OWN_ATTRIBUTE_TEXTS,
   ...MORE_FORMAT_TEXTS,
@@ -116,7 +118,7 @@ export const APP_TEXTS = {
   'page.pictureDecorative': 'Decorative only (nothing to describe)',
   'page.pictureNeedsChoice': 'Describe the picture, or mark it as decorative.',
   'page.sourceInvalid': 'This is not valid MathML.',
-  'page.props.nothing': 'Nothing is selected on the page.',
+  'page.props.nothing': 'Nothing selected.',
   'page.props.block': 'Block',
   'page.props.headingLevel': 'Heading level',
   'page.props.headingWritten': 'Heading {{n}} · written as h{{level}}',

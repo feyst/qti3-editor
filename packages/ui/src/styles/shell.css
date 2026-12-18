@@ -766,15 +766,54 @@ footer:focus-visible {
   flex: 1;
 }
 
-.qe-section-count {
+.qe-section-changed {
   color: var(--qe-text-muted);
-  font-variant-numeric: tabular-nums;
   font-weight: 400;
-  min-width: 1.5385rem;
-  text-align: center;
-  border-radius: 999px;
-  background: var(--qe-pressed);
   font-size: var(--qe-fs-s);
+}
+
+/* Attributes inside More: a block of its own, lighter than a top-level section. */
+.qe-section[data-nested='true'] {
+  border-bottom: 0;
+  border-top: 1px solid var(--qe-rule);
+  margin: 0 calc(-1 * var(--qe-space-3));
+}
+
+.qe-section[data-nested='true'] .qe-section-toggle {
+  font-weight: var(--qe-weight-regular, 400);
+}
+
+/* The head of a tab: the kind of what is selected, then its path. */
+.qe-kind {
+  padding: var(--qe-space-2) var(--qe-space-3) 0;
+}
+
+.qe-kind-title {
+  font-size: var(--qe-fs-l, 1.0769rem);
+  font-weight: var(--qe-weight-semibold);
+}
+
+.qe-kind-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.3em;
+  padding: 0 var(--qe-space-3) var(--qe-space-2);
+  color: var(--qe-text-muted);
+  font-size: var(--qe-fs-s);
+}
+
+.qe-kind-path button {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  font: inherit;
+}
+
+.qe-kind-path button:focus-visible {
+  outline: 2px solid var(--qe-focus, Highlight);
+  outline-offset: 2px;
 }
 
 .qe-section-body {
@@ -1303,9 +1342,6 @@ footer:focus-visible {
   .qe-problem.qe-sev-error,
   .qe-problem.qe-sev-warning {
     border-left-color: CanvasText;
-  }
-  .qe-section-count {
-    border: 1px solid CanvasText;
   }
   /* the default button: system button colours, marked by the 2px Highlight border already in shell.css
      (WebKit otherwise keeps the accent fill under forced text colours: one axe color-contrast) */

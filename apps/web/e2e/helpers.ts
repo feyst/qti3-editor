@@ -180,3 +180,15 @@ export async function openItemXml(
   await item.dblclick();
   await expect(page.locator('.qe-sheet')).toBeVisible();
 }
+
+/**
+ * Opens the section More of Properties when it is closed (Attributes and the names for the XML
+ * are inside it; properties-opbouw.md section 2).
+ */
+export async function openMore(page: Page): Promise<void> {
+  const more = page
+    .getByRole('complementary', { name: 'Properties' })
+    .locator('section[data-section-id="more"] > h3 > button');
+  await expect(more).toBeVisible();
+  if ((await more.getAttribute('aria-expanded')) !== 'true') await more.click();
+}

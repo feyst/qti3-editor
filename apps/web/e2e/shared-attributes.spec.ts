@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, openApp, openItemXml, press } from './helpers';
+import { expectNoAxeViolations, openApp, openItemXml, openMore, press } from './helpers';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
@@ -36,8 +36,17 @@ async function start(page: Page): Promise<void> {
   await openItemXml(page, ITEM);
 }
 
+/** The ARIA attributes live in the Screen reader section of the tab Accessibility (properties-opbouw.md T1). */
+async function openScreenReader(page: Page): Promise<void> {
+  await page
+    .getByRole('complementary', { name: 'Properties' })
+    .getByRole('tab', { name: 'Accessibility' })
+    .click();
+}
+
 /** Opens the Attributes section of Properties (it starts closed). */
 async function openSection(page: Page): Promise<void> {
+  await openMore(page);
   const toggle = page.getByRole('button', { name: /^Attributes/ });
   await expect(toggle).toBeVisible();
   if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
@@ -82,8 +91,9 @@ test.describe('shared attributes in Properties', () => {
       .click({ position: { x: 8, y: 8 } });
     await openSection(page);
     await type(page, 'class', 'qti-orientation-vertical');
-    await type(page, 'aria-label', 'Pick one of two');
     await control(page, 'dir').selectOption('ltr');
+    await openScreenReader(page);
+    await type(page, 'aria-label', 'Pick one of two');
     await expectNoAxeViolations(page, 'attributes of an interaction');
     const xml = await itemXml(page);
     expect(xml).toMatch(/<qti-choice-interaction[^>]*class="qti-orientation-vertical"/);
@@ -139,8 +149,9 @@ test.describe('shared attributes in Properties', () => {
     await press(page, 'Escape');
     await press(page, 'ArrowDown');
     await openSection(page);
-    await type(page, 'aria-label', 'Clip about leaves');
     await type(page, 'class', 'qti-hide');
+    await openScreenReader(page);
+    await type(page, 'aria-label', 'Clip about leaves');
     await expectNoAxeViolations(page, 'attributes of a video');
     const xml = await itemXml(page);
     expect(xml).toMatch(/<video[^>]*aria-label="Clip about leaves"/);
@@ -166,10 +177,19 @@ test.describe('shared attributes in Properties', () => {
     await control(page, 'scope').selectOption({ label: 'List item' });
     await control(page, 'data-name').fill('data-topic');
     await page.locator('[data-control-id="page.attr.data-value"]').last().fill('leaves');
-    await page.getByRole('button', { name: 'Add attribute' }).click();
-    await expect(page.getByRole('button', { name: 'Remove data-topic' })).toBeVisible();
-    await page.getByRole('button', { name: 'Remove data-topic' }).click();
-    await expect(page.getByRole('button', { name: 'Remove data-topic' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Add data attribute' }).click();
+    await expect(page.getByRole('button', { name: 'Delete data-topic' })).toBeVisible();
+    // properties-opbouw.md section 3: a message, and the focus in the new row
+    await expect(
+      page.locator('[role="status"]').filter({ hasText: 'Data attribute added.' }),
+    ).toHaveCount(1);
+    await expect(page.locator('[data-list-row]').first().locator(':focus')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Delete data-topic' }).click();
+    await expect(page.getByRole('button', { name: 'Delete data-topic' })).toHaveCount(0);
+    await expect(
+      page.locator('[role="status"]').filter({ hasText: 'Ctrl+Z restores it.' }),
+    ).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Add data attribute' })).toBeFocused();
   });
 
   test('a free data attribute reaches the XML', async ({ page }) => {
@@ -179,7 +199,7 @@ test.describe('shared attributes in Properties', () => {
     await control(page, 'scope').selectOption({ label: 'List item' });
     await control(page, 'data-name').fill('data-topic');
     await page.locator('[data-control-id="page.attr.data-value"]').last().fill('leaves');
-    await page.getByRole('button', { name: 'Add attribute' }).click();
+    await page.getByRole('button', { name: 'Add data attribute' }).click();
     const xml = await itemXml(page);
     expect(xml).toMatch(/<li[^>]*data-topic="leaves"/);
     expectXsdValid(xml);

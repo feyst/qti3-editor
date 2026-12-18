@@ -23,6 +23,21 @@ export const CATALOG_CONTROLS = {
   'catalog.glossary.definition': c('qti-html-content', 'a11y.catalog.glossary.definition'),
   'catalog.glossary.also': c('qti-catalog/@id', 'a11y.catalog.glossary.also'),
   'catalog.glossary.remove': c('qti-card', 'a11y.catalog.glossary.remove'),
+  // Properties › Item › Accessibility and tools (T2)
+  'item.tools.add': c('qti-companion-materials-info', 'props.tools.add'),
+  'item.tools.edit': c('qti-companion-materials-info', 'props.tools.editNamed'),
+  'item.tools.delete': c('qti-companion-materials-info', 'props.list.deleteNamed'),
+  'item.alternatives.open': c('qti-catalog-info', 'props.tools.alternatives'),
+  // Properties › Accessibility: Alternatives and Glossary (T1)
+  'catalog.section.addAlternative': c('qti-card', 'a11y.catalog.section.add'),
+  'catalog.section.deleteCard': c('qti-card', 'props.list.deleteNamed'),
+  'catalog.section.addGlossary': c('qti-card/@support', 'a11y.catalog.section.glossary'),
+  'catalog.section.removeFromGlossary': c(
+    'qti-card/@support',
+    'a11y.catalog.section.removeGlossary',
+  ),
+  'catalog.section.translateWord': c('qti-card/@support', 'a11y.catalog.section.translate'),
+  'catalog.section.addWordAlternative': c('qti-card', 'a11y.catalog.section.addForWord'),
   'catalog.translate.lang': c('qti-card-entry/@xml:lang', 'a11y.catalog.translate.language'),
   'catalog.translate.text': c('qti-html-content', 'a11y.catalog.translate.text'),
   'catalog.translate.default': c('qti-card-entry/@default', 'a11y.catalog.translate.default'),

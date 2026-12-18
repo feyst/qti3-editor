@@ -19,7 +19,16 @@ const text = (key: string): string => editorT(key);
  * that belong to this interaction, one choice per group. Only what the vocabulary names for it is
  * offered; any other class stays in the free class field of Attributes.
  */
-export function InteractionClasses({ sel, name }: { sel: Selected; name: string }) {
+export function InteractionClasses({
+  sel,
+  name,
+  bare = false,
+}: {
+  sel: Selected;
+  name: string;
+  /** Only the rows: the caller draws them in the section Look. */
+  bare?: boolean;
+}) {
   useTranslation();
   const groups = INTERACTION_CLASS_GROUPS[name];
   if (!groups) return null;
@@ -41,8 +50,8 @@ export function InteractionClasses({ sel, name }: { sel: Selected; name: string 
     write(withGroupClass(current, g, token));
   };
   const count = groups.filter((g) => groupClassOf(current, g) !== '').length;
-  return (
-    <PropertySection title={editorT('page.props.ixclass.title')} count={count} defaultOpen={false}>
+  const rows = (
+    <>
       {groups.map((g) => {
         const id = `ixclass.${g.id}` as ControlId;
         const label = text(`page.props.ixclass.${g.id}`);
@@ -85,6 +94,12 @@ export function InteractionClasses({ sel, name }: { sel: Selected; name: string 
           </Row>
         );
       })}
+    </>
+  );
+  if (bare) return rows;
+  return (
+    <PropertySection title={editorT('page.props.ixclass.title')} count={count} defaultOpen={false}>
+      {rows}
     </PropertySection>
   );
 }

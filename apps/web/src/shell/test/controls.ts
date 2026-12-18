@@ -96,6 +96,7 @@ export const TEST_CONTROLS = {
     'testView.setting.validate-responses',
   ),
   // ---- Properties: links to the test (ADR 0054 §2) ----
+  'test.rule.remove': c('qti-branch-rule', 'testView.props.ruleRemove'),
   'test.links.names': c('qti-variable-mapping', 'testView.props.linksNames'),
   'test.links.values': c('qti-template-default', 'testView.props.linksValues'),
   'test.links.source': c('qti-variable-mapping/@source-identifier', 'testView.links.names.inItem'),

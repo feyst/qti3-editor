@@ -18,6 +18,7 @@ import { useState, type ReactNode } from 'react';
 import type { ControlId } from '../controls';
 import { editorT } from '../editorTexts';
 import { Row, setAttrs, type Selected } from '../propsParts';
+import { AddButton, DeleteButton, List, ListRow } from '../panel/lists';
 import { CONTROLS } from '../controls';
 import { attributeControlId } from './names';
 import { ownControlId, ownLabelKey, ownValueLabel } from './own';
@@ -350,19 +351,20 @@ function DataAttributes({
   const [name, setName] = useState('');
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | undefined>();
-  const add = () => {
+  const add = (): boolean => {
     const problem = commit(name.trim(), value);
     setError(problem);
     if (problem === undefined) {
       setName('');
       setValue('');
     }
+    return problem === undefined;
   };
   return (
-    <div role="group" aria-label={t('page.attr.dataTitle')} className="qe-attr-data">
+    <List label={t('page.attr.dataTitle')} className="qe-attr-data">
       <h4 className="qe-prop-group">{t('page.attr.dataTitle')}</h4>
       {data.map((d) => (
-        <div key={d.name} className="qe-attr-data-row">
+        <ListRow key={d.name} className="qe-attr-data-row">
           <code>{d.name}</code>
           <Row id={idOf('data-value')} label={d.name}>
             {(f) => (
@@ -373,16 +375,14 @@ function DataAttributes({
               />
             )}
           </Row>
-          <button
-            type="button"
-            className="qe-btn"
-            onClick={() => {
+          <DeleteButton
+            name={d.name}
+            controlId="page.attr.data-remove"
+            onDelete={() => {
               commit(d.name, '');
             }}
-          >
-            {t('page.attr.dataRemove', { name: d.name })}
-          </button>
-        </div>
+          />
+        </ListRow>
       ))}
       <Row
         id={idOf('data-name')}
@@ -412,15 +412,17 @@ function DataAttributes({
               setValue(e.target.value);
             }}
             onKeyDown={(e) => {
-              if (e.key === 'Enter') add();
+              if (e.key === 'Enter')
+                e.currentTarget
+                  .closest('[data-list]')
+                  ?.querySelector<HTMLButtonElement>('[data-list-add]')
+                  ?.click();
             }}
           />
         )}
       </Row>
-      <button type="button" className="qe-btn" disabled={name.trim() === ''} onClick={add}>
-        {t('page.attr.dataAdd')}
-      </button>
-    </div>
+      <AddButton thing={t('page.attr.dataThing')} controlId="page.attr.data-add" onAdd={add} />
+    </List>
   );
 }
 
@@ -506,6 +508,7 @@ function AttributeRows({
   covered,
   at,
   ownOnly,
+  only,
 }: {
   object: AttributeHolder;
   /** Writes the patch of an edit to the object. */
@@ -515,13 +518,15 @@ function AttributeRows({
   at?: { editor: PageEditor; target: Target } | undefined;
   /** Only "Specific to this element" (the element is a part of an object, not the object). */
   ownOnly?: boolean;
+  /** Only the rows this says yes to (the Screen reader section): no own rows, no free data-*. */
+  only?: (name: string) => boolean;
 }) {
   const section = ownOnly ? null : attributeSection(object);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const element = elementNameOf(object);
   // The own attributes no other control sets (the control exists only for those, see attributes/controls.ts).
   const own =
-    element === undefined
+    element === undefined || only
       ? []
       : ownAttributes(object).filter((r) => ownControlId(element, r.name) in CONTROLS);
   if (!section && own.length === 0) return null;
@@ -554,7 +559,9 @@ function AttributeRows({
           ))}
         </div>
       ) : null}
-      {groupedRows((section?.rows ?? []).filter((r) => !covered?.(r.name))).map((g) => (
+      {groupedRows(
+        (section?.rows ?? []).filter((r) => !covered?.(r.name) && (!only || only(r.name))),
+      ).map((g) => (
         <div key={g.group} role="group" aria-label={t(`page.attr.group.${g.group}`)}>
           <h4 className="qe-prop-group">{t(`page.attr.group.${g.group}`)}</h4>
           {g.rows.map((row) => (
@@ -568,10 +575,32 @@ function AttributeRows({
           ))}
         </div>
       ))}
-      {section?.dataAttributes === true && covered?.('data-*') !== true ? (
+      {!only && section?.dataAttributes === true && covered?.('data-*') !== true ? (
         <DataAttributes data={section.data} commit={commit} />
       ) : null}
     </>
+  );
+}
+
+const isScreenReaderName = (name: string): boolean =>
+  name === 'role' || name.startsWith('aria-') || name === 'data-qti-aria-keyshortcuts';
+
+/**
+ * The role and ARIA rows of an object that keeps its attributes in its XML (an interaction, audio,
+ * video): the content of the section Screen reader of the tab Accessibility. Same rows as
+ * Attributes, no other.
+ */
+export function ScreenReaderAttributes({ sel }: { sel: Selected }) {
+  if (!attributeSection(sel.node)) return null;
+  return (
+    <AttributeRows
+      key={`${String(sel.pos)}-${sel.node.type.name}`}
+      object={sel.node}
+      write={(patch) => {
+        setAttrs(sel.editor, sel.pos, patch);
+      }}
+      only={isScreenReaderName}
+    />
   );
 }
 

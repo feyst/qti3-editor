@@ -26,11 +26,13 @@ describe('coveredByHost: what other rows of Properties already set', () => {
     expect(c('id')).toBe(true);
   });
 
-  it('an object that keeps its XML (interaction, video): nothing is covered', () => {
+  it('an object that keeps its XML (interaction, video): only role and ARIA are covered', () => {
     for (const type of ['interaction', 'interaction_inline', 'media']) {
       const c = coveredByHost(host({ type, hasLanguage: false, keepsXml: true }));
-      for (const n of ['id', 'class', 'dir', 'role', 'aria-label', 'data-qti-suppress-tts'])
+      for (const n of ['id', 'class', 'dir', 'data-qti-suppress-tts'])
         expect(c(n), `${type} ${n}`).toBe(false);
+      // role and ARIA are rows of the section Screen reader of the tab Accessibility
+      for (const n of ['role', 'aria-label']) expect(c(n), `${type} ${n}`).toBe(true);
     }
   });
 

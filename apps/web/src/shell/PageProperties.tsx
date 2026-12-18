@@ -4,7 +4,6 @@ import {
   allowedRoles,
   ALL_CLASSES,
   CONTENT_ROLE_ATTRIBUTE,
-  blockLabel,
   classesFor,
   hasClass,
   headingShift,
@@ -12,11 +11,12 @@ import {
   LIST_NUMBERING_CLASSES,
   searchClasses,
   toggleClass,
+  speechRange,
   type CuratedClass,
   type PageEditor,
 } from '@qti3-editor/editor';
 import type { XmlElement } from '@qti3-editor/qti-model';
-import { PropertySection } from '@qti3-editor/ui';
+import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -25,12 +25,16 @@ import { editorT, type AppTextKey } from './editorTexts';
 import { Row, setAttrs, TextRow, type Selected } from './propsParts';
 import { AltTextPanel } from './a11y/AltTextPanel';
 import { AllAriaAttributes, AriaStateRows } from './a11y/AriaRows';
-import { CatalogSection } from './a11y/CatalogSection';
-import { BlockSuppressRow, SpeechSection, suppressCount } from './a11y/SpeechSection';
+import { AlternativesBody, GlossaryBody } from './a11y/CatalogSection';
+import { BlockSuppressRow, SpeechBody, suppressCount } from './a11y/SpeechSection';
+import { ScreenReaderAttributes } from './attributes/SharedAttributes';
+import { A11ySectionSet, KindHeader, SectionSet, type PathStep } from './panel/PanelSections';
+import { kindName } from './panel/kind';
+import { mergeSections, type PanelSections } from './panel/sections';
 import {
   hasOwnAccessibility,
   InteractionAccessibility,
-  InteractionProperties,
+  interactionPanel,
 } from './interactionProps';
 import { coveredByHost, keepsXml } from './attributes/covered';
 import { MarkAttributes, SharedAttributes } from './attributes/SharedAttributes';
@@ -206,19 +210,35 @@ function useSelected(doc: Doc): Selected | null {
 /** Node types that have a language, direction and class of their own. */
 const PLAIN_NO_COMMON = new Set(['text', 'hard_break', 'table_row', 'table_col']);
 
-function breadcrumb(sel: Selected): string {
-  const $pos = sel.editor.view.state.doc.resolve(sel.pos);
-  const names: string[] = [];
-  for (let d = 1; d <= $pos.depth; d += 1) names.push(label($pos.node(d)));
-  names.push(label(sel.node));
-  return names.join(' › ');
+/** The parents of the selection, top first; the item text stays plain, the others select themselves. */
+function pathOf(sel: Selected): PathStep[] {
+  const { editor } = sel;
+  const $pos = editor.view.state.doc.resolve(sel.pos);
+  const steps: PathStep[] = [{ label: editorT('page.label') }];
+  for (let d = 1; d <= $pos.depth; d += 1) {
+    const ancestor = $pos.node(d);
+    const at = $pos.before(d);
+    steps.push({
+      label: kindName(ancestor),
+      onSelect: () => {
+        const { view } = editor;
+        const doc = view.state.doc;
+        const selection =
+          ancestor.type.spec.selectable === false || !ancestor.isBlock
+            ? TextSelection.near(doc.resolve(at + 1))
+            : NodeSelection.create(doc, at);
+        view.dispatch(view.state.tr.setSelection(selection).scrollIntoView());
+        view.focus();
+      },
+    });
+  }
+  return steps;
 }
 
-function label(node: PMNode): string {
-  const { key, params } = blockLabel(node);
-  return editorT(key, params);
-}
+/** Groups of which a node has at most one class: drawn as one choice from a row (properties-opbouw.md section 2). */
+const EXCLUSIVE_GROUPS = new Set<CuratedClass['group']>(['Alignment', 'Indent']);
 
+/** The contents of the section Look of a text block: classes, list numbering, all styles. */
 function ClassPicker({ sel }: { sel: Selected }) {
   const { node, pos, editor } = sel;
   const classes = common(node).classes;
@@ -234,11 +254,46 @@ function ClassPicker({ sel }: { sel: Selected }) {
   const list = isList(node);
   const results = query.trim() === '' ? [] : searchClasses(query).slice(0, 40);
   return (
-    <PropertySection title={editorT('page.props.look')} count={classes.length}>
+    <>
       <div data-control-id="page.classes" role="group" aria-label={editorT('page.props.look')}>
         {groups.map((group) => {
           const items = curated.filter((c) => c.group === group);
           if (items.length === 0) return null;
+          if (EXCLUSIVE_GROUPS.has(group)) {
+            const held = items.find((c) => hasClass(classes, c.token));
+            const none = group === 'Alignment' ? 'props.alignment.default' : 'props.indent.default';
+            return (
+              <fieldset key={group} className="qe-page-classes" data-class-group={group}>
+                <legend>{editorT(GROUP_KEY[group])}</legend>
+                <label className="qe-page-class">
+                  <input
+                    type="radio"
+                    name={`${group}-${String(pos)}`}
+                    checked={!held}
+                    onChange={() => {
+                      set(classes.filter((c) => !items.some((i) => i.token === c)));
+                    }}
+                  />
+                  <span>{editorT(none)}</span>
+                </label>
+                {items.map((c) => (
+                  <label key={c.token} className="qe-page-class">
+                    <input
+                      type="radio"
+                      name={`${group}-${String(pos)}`}
+                      data-class-token={c.token}
+                      checked={held?.token === c.token}
+                      onChange={() => {
+                        set(toggleClass(classes, c.token));
+                      }}
+                    />
+                    <span>{c.name}</span>
+                    {c.hint ? <span className="qe-prop-hint">{c.hint}</span> : null}
+                  </label>
+                ))}
+              </fieldset>
+            );
+          }
           return (
             <fieldset key={group} className="qe-page-classes">
               <legend>{editorT(GROUP_KEY[group])}</legend>
@@ -333,7 +388,7 @@ function ClassPicker({ sel }: { sel: Selected }) {
           )}
         </Row>
       ) : null}
-    </PropertySection>
+    </>
   );
 }
 
@@ -408,11 +463,6 @@ function OwnFields({ sel }: { sel: Selected }) {
   switch (node.type.name) {
     case 'heading':
       return <HeadingFields sel={sel} />;
-    case 'interaction':
-    case 'interaction_inline':
-    case 'gap_match_interaction':
-    case 'hottext_interaction':
-      return <InteractionProperties sel={sel} />;
     case 'feedback_block':
     case 'feedback_inline':
       return (
@@ -515,30 +565,158 @@ const HAS_LANGUAGE = new Set([
   'table_header',
 ]);
 
-/** Properties of what is selected on the page, in the fixed order of vlak.md section 13. */
+const isInteraction = (type: string) =>
+  type === 'interaction' ||
+  type === 'interaction_inline' ||
+  type === 'gap_match_interaction' ||
+  type === 'hottext_interaction';
+
+/** Nothing selected: say so and offer the item's own properties. */
+function NothingSelected() {
+  const { t } = useTranslation();
+  const { store } = useShell();
+  return (
+    <>
+      <p className="qe-empty">{editorT('page.props.nothing')}</p>
+      <p className="qe-contents">
+        <button
+          type="button"
+          className="qe-btn"
+          data-control-id="props.itemProperties"
+          onClick={() => {
+            store.getState().set({ propsTab: 'item' });
+          }}
+        >
+          {t('props.itemProperties')}
+        </button>
+      </p>
+    </>
+  );
+}
+
+/**
+ * Properties of what is selected on the page, in the fixed sections of properties-opbouw.md
+ * section 2: General, How students answer, Correct answer and points, Selected part, Look, More.
+ */
 export function PageProperties({ doc }: { doc: Doc }) {
   const sel = useSelected(doc);
-  if (!sel || PLAIN_NO_COMMON.has(sel.node.type.name)) {
-    return <p className="qe-empty">{editorT('page.props.nothing')}</p>;
-  }
+  if (!sel || PLAIN_NO_COMMON.has(sel.node.type.name)) return <NothingSelected />;
   const { node, pos, editor } = sel;
   const type = node.type.name;
   const note = attrString(node, 'pasteNote');
   const isHeading = type === 'heading';
   const level = Number(node.attrs['level']);
+  const interaction = isInteraction(type);
+  const { classes } = common(node);
+  const shared = !keepsXml(node) && !interaction;
+
+  const general: PanelSections = {
+    sections: {
+      general: (
+        <>
+          {isHeading ? (
+            <p className="qe-page-title">
+              {editorT('page.props.headingWritten', {
+                n: Math.max(1, level - headingShift.value),
+                level,
+              })}
+            </p>
+          ) : null}
+          <OwnFields sel={sel} />
+          {type === 'xinclude_block' || type === 'xinclude_inline' ? (
+            <IncludeProperties editor={editor} node={node} pos={pos} docId={doc.id} />
+          ) : null}
+          {HAS_LANGUAGE.has(type) ? <LanguageRow sel={sel} /> : null}
+        </>
+      ),
+    },
+  };
+  const look: PanelSections =
+    shared && type !== 'image'
+      ? {
+          sections: { look: <ClassPicker key={`${String(pos)}-${type}`} sel={sel} /> },
+          changed: { look: classes.length > 0 },
+        }
+      : { sections: {} };
+  const advanced: PanelSections = shared
+    ? {
+        sections: {
+          more: (
+            <>
+              <TextRow
+                id="page.id"
+                label={editorT('page.props.id')}
+                value={attrString(node, 'id')}
+                onChange={(v) => {
+                  setAttrs(editor, pos, { id: v === '' ? null : v });
+                }}
+              />
+              <TextRow
+                id="page.label"
+                label={editorT('page.props.label')}
+                value={attrString(node, 'label')}
+                onChange={(v) => {
+                  setAttrs(editor, pos, { label: v === '' ? null : v });
+                }}
+              />
+              <Row id="page.dir" label={editorT('page.props.dir')}>
+                {(f) => (
+                  <select
+                    {...f}
+                    className="qe-input"
+                    value={attrString(node, 'dir')}
+                    onChange={(e) => {
+                      setAttrs(editor, pos, {
+                        dir: e.target.value === '' ? null : e.target.value,
+                      });
+                    }}
+                  >
+                    <option value="">{editorT('page.props.dirNone')}</option>
+                    <option value="ltr">{editorT('page.props.dirLtr')}</option>
+                    <option value="rtl">{editorT('page.props.dirRtl')}</option>
+                    <option value="auto">{editorT('page.props.dirAuto')}</option>
+                  </select>
+                )}
+              </Row>
+            </>
+          ),
+        },
+        changed: {
+          more:
+            attrString(node, 'id') !== '' ||
+            attrString(node, 'label') !== '' ||
+            attrString(node, 'dir') !== '',
+        },
+      }
+    : { sections: {} };
+  // Attributes: always the last block of More.
+  const attributes: PanelSections = {
+    // Text marks (direction, own attributes of a mark) keep their own block until their owner moves them.
+    legacy: <MarkAttributes editor={editor} />,
+    sections: {
+      more: (
+        <SharedAttributes
+          sel={sel}
+          covered={coveredByHost({
+            type,
+            hasLanguage: HAS_LANGUAGE.has(type),
+            textKind: TEXT_KIND.has(type),
+            ownAccessibility: type === 'interaction' && hasOwnAccessibility(node),
+            keepsXml: keepsXml(node),
+          })}
+        />
+      ),
+    },
+  };
+  const panel = mergeSections(
+    interaction ? interactionPanel(sel) : general,
+    look,
+    advanced,
+    attributes,
+  );
   return (
     <>
-      <p className="qe-breadcrumb" aria-label={editorT('page.props.breadcrumbLabel')}>
-        {breadcrumb(sel)}
-      </p>
-      {isHeading ? (
-        <p className="qe-page-title">
-          {editorT('page.props.headingWritten', {
-            n: Math.max(1, level - headingShift.value),
-            level,
-          })}
-        </p>
-      ) : null}
+      <KindHeader name={kindName(node)} path={pathOf(sel)} />
       {note !== '' ? (
         <div className="qe-page-note">
           <p>{editorT('page.props.pasteNote', { note })}</p>
@@ -553,69 +731,7 @@ export function PageProperties({ doc }: { doc: Doc }) {
           </button>
         </div>
       ) : null}
-      <OwnFields sel={sel} />
-      {type === 'xinclude_block' || type === 'xinclude_inline' ? (
-        <IncludeProperties editor={editor} node={node} pos={pos} docId={doc.id} />
-      ) : null}
-      {HAS_LANGUAGE.has(type) ? <LanguageRow sel={sel} /> : null}
-      {!keepsXml(node) &&
-      type !== 'image' &&
-      type !== 'interaction' &&
-      type !== 'interaction_inline' &&
-      !TEXT_KIND.has(type) ? (
-        <ClassPicker key={`${String(pos)}-${type}`} sel={sel} />
-      ) : null}
-      {type === 'interaction' ||
-      type === 'interaction_inline' ||
-      TEXT_KIND.has(type) ||
-      keepsXml(node) ? null : (
-        <PropertySection title={editorT('page.props.advanced')} count={3} defaultOpen={false}>
-          <TextRow
-            id="page.id"
-            label={editorT('page.props.id')}
-            value={attrString(node, 'id')}
-            onChange={(v) => {
-              setAttrs(editor, pos, { id: v === '' ? null : v });
-            }}
-          />
-          <TextRow
-            id="page.label"
-            label={editorT('page.props.label')}
-            value={attrString(node, 'label')}
-            onChange={(v) => {
-              setAttrs(editor, pos, { label: v === '' ? null : v });
-            }}
-          />
-          <Row id="page.dir" label={editorT('page.props.dir')}>
-            {(f) => (
-              <select
-                {...f}
-                className="qe-input"
-                value={attrString(node, 'dir')}
-                onChange={(e) => {
-                  setAttrs(editor, pos, { dir: e.target.value === '' ? null : e.target.value });
-                }}
-              >
-                <option value="">{editorT('page.props.dirNone')}</option>
-                <option value="ltr">{editorT('page.props.dirLtr')}</option>
-                <option value="rtl">{editorT('page.props.dirRtl')}</option>
-                <option value="auto">{editorT('page.props.dirAuto')}</option>
-              </select>
-            )}
-          </Row>
-        </PropertySection>
-      )}
-      <MarkAttributes editor={editor} />
-      <SharedAttributes
-        sel={sel}
-        covered={coveredByHost({
-          type,
-          hasLanguage: HAS_LANGUAGE.has(type),
-          textKind: TEXT_KIND.has(type),
-          ownAccessibility: type === 'interaction' && hasOwnAccessibility(node),
-          keepsXml: keepsXml(node),
-        })}
-      />
+      <SectionSet panel={panel} />
     </>
   );
 }
@@ -630,28 +746,65 @@ function idsOf(editor: PageEditor, except: number): string[] {
   return ids;
 }
 
-/** The Accessibility tab for the selected node (vlak.md section 13). */
+/**
+ * The tab Accessibility of the selected object (properties-opbouw.md T1): Description,
+ * Alternatives, Speech, Glossary and Screen reader, the same five for every object.
+ */
 export function PageAccessibility({ doc }: { doc: Doc }) {
   const sel = useSelected(doc);
   if (!sel || PLAIN_NO_COMMON.has(sel.node.type.name)) {
-    return <p className="qe-empty">{editorT('page.props.accessibilityNone')}</p>;
-  }
-  const { node, pos, editor } = sel;
-  if (node.type.name === 'interaction') {
-    const own = InteractionAccessibility({ sel });
-    if (own) return own;
-  }
-  // Interactions, audio and video keep their attributes in their XML: the rows below would write
-  // into node attributes they do not have. Their ARIA attributes are in Properties › Attributes.
-  if (keepsXml(node)) {
     return (
-      <>
-        <p className="qe-empty">{editorT('page.attr.seeProperties')}</p>
-        <CatalogSection sel={sel} />
-        <SpeechSection sel={sel} />
-      </>
+      <A11ySectionSet
+        sections={{
+          description: <p className="qe-hint">{editorT('a11y.tab.descriptionNone')}</p>,
+          alternatives: <p className="qe-hint">{editorT('a11y.tab.alternativesNone')}</p>,
+          speech: <p className="qe-hint">{editorT('a11y.tab.speechNone')}</p>,
+          glossary: <p className="qe-hint">{editorT('a11y.tab.glossaryNone')}</p>,
+          screenReader: <p className="qe-hint">{editorT('a11y.tab.screenReaderNone')}</p>,
+        }}
+      />
     );
   }
+  const { node, pos, editor } = sel;
+  const kept = keepsXml(node);
+  const own = node.type.name === 'interaction' ? InteractionAccessibility({ sel }) : null;
+  const words = speechRange(editor.view.state) !== null;
+  const speech = (
+    <>
+      {kept ? null : <BlockSuppressRow sel={sel} />}
+      {own}
+      {words ? <SpeechBody sel={sel} /> : null}
+      {!kept || own || words ? null : <p className="qe-hint">{editorT('a11y.tab.speechNone')}</p>}
+    </>
+  );
+  return (
+    <>
+      <KindHeader name={kindName(node)} path={pathOf(sel)} />
+      <A11ySectionSet
+        sections={{
+          description:
+            node.type.name === 'image' ? (
+              <AltTextPanel sel={sel} doc={doc} />
+            ) : (
+              <p className="qe-hint">{editorT('a11y.tab.descriptionNone')}</p>
+            ),
+          alternatives: <AlternativesBody sel={sel} doc={doc} />,
+          speech,
+          glossary: <GlossaryBody sel={sel} doc={doc} />,
+          screenReader: kept ? (
+            <ScreenReaderAttributes sel={sel} />
+          ) : (
+            <ScreenReaderRows sel={sel} pos={pos} />
+          ),
+        }}
+      />
+    </>
+  );
+}
+
+/** Label, role, described by, live and hidden, and the other ARIA attributes of a text block or picture. */
+function ScreenReaderRows({ sel, pos }: { sel: Selected; pos: number }) {
+  const { node, editor } = sel;
   const { aria } = common(node);
   const role = attrString(node, 'role');
   const heading = node.type.name === 'heading';
@@ -666,71 +819,62 @@ export function PageAccessibility({ doc }: { doc: Doc }) {
   };
   return (
     <>
-      <PropertySection
-        title={editorT('page.props.accessibility')}
-        count={accessibilityCount(doc, editor)}
+      <TextRow
+        id="page.ariaLabel"
+        label={editorT('page.props.screenReaderLabel')}
+        value={aria['aria-label'] ?? ''}
+        onChange={(v) => {
+          setAria('aria-label', v);
+        }}
+      />
+      <Row
+        id="page.role"
+        label={editorT('page.props.role')}
+        {...(heading ? { extra: { hint: editorT('page.props.noRoleHere') } } : {})}
       >
-        <TextRow
-          id="page.ariaLabel"
-          label={editorT('page.props.screenReaderLabel')}
-          value={aria['aria-label'] ?? ''}
-          onChange={(v) => {
-            setAria('aria-label', v);
-          }}
-        />
-        <Row
-          id="page.role"
-          label={editorT('page.props.role')}
-          {...(heading ? { extra: { hint: editorT('page.props.noRoleHere') } } : {})}
-        >
-          {(f) => (
-            <select
-              {...f}
-              className="qe-input"
-              value={role}
-              onChange={(e) => {
-                setAttrs(editor, pos, { role: e.target.value === '' ? null : e.target.value });
-              }}
-            >
-              <option value="">{editorT('page.props.noRole')}</option>
-              {role !== '' && !roles.includes(role) ? <option value={role}>{role}</option> : null}
-              {roles.map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-            </select>
-          )}
-        </Row>
-        <Row id="page.describedBy" label={editorT('page.props.describedBy')}>
-          {(f) => (
-            <select
-              {...f}
-              className="qe-input"
-              value={describedBy}
-              onChange={(e) => {
-                setAria('aria-describedby', e.target.value);
-              }}
-            >
-              <option value="">{editorT('page.props.noRole')}</option>
-              {describedBy !== '' && !ids.includes(describedBy) ? (
-                <option value={describedBy}>{describedBy}</option>
-              ) : null}
-              {ids.map((id) => (
-                <option key={id} value={id}>
-                  {id}
-                </option>
-              ))}
-            </select>
-          )}
-        </Row>
-        <AriaStateRows sel={sel} />
-        <BlockSuppressRow sel={sel} />
-        {node.type.name === 'image' ? <AltTextPanel sel={sel} doc={doc} /> : null}
-      </PropertySection>
+        {(f) => (
+          <select
+            {...f}
+            className="qe-input"
+            value={role}
+            onChange={(e) => {
+              setAttrs(editor, pos, { role: e.target.value === '' ? null : e.target.value });
+            }}
+          >
+            <option value="">{editorT('page.props.noRole')}</option>
+            {role !== '' && !roles.includes(role) ? <option value={role}>{role}</option> : null}
+            {roles.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </select>
+        )}
+      </Row>
+      <Row id="page.describedBy" label={editorT('page.props.describedBy')}>
+        {(f) => (
+          <select
+            {...f}
+            className="qe-input"
+            value={describedBy}
+            onChange={(e) => {
+              setAria('aria-describedby', e.target.value);
+            }}
+          >
+            <option value="">{editorT('page.props.noRole')}</option>
+            {describedBy !== '' && !ids.includes(describedBy) ? (
+              <option value={describedBy}>{describedBy}</option>
+            ) : null}
+            {ids.map((id) => (
+              <option key={id} value={id}>
+                {id}
+              </option>
+            ))}
+          </select>
+        )}
+      </Row>
+      <AriaStateRows sel={sel} />
       <AllAriaAttributes sel={sel} />
-      <CatalogSection sel={sel} />
-      <SpeechSection sel={sel} />
     </>
   );
 }

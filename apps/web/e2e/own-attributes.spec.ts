@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, openApp, openItemXml, press, sheet } from './helpers';
+import { expectNoAxeViolations, openApp, openItemXml, openMore, press, sheet } from './helpers';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
@@ -37,6 +37,7 @@ async function start(page: Page): Promise<void> {
 }
 
 async function openSection(page: Page): Promise<void> {
+  await openMore(page);
   const toggle = page.getByRole('button', { name: /^Attributes/ });
   await expect(toggle).toBeVisible();
   if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();

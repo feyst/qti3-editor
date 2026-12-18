@@ -15,7 +15,7 @@ test.describe('accessibility requirements of schil.md', () => {
     await openApp(page);
     await newItem(page);
     await press(page, 'F6'); // Properties
-    const tab = page.getByRole('tab', { name: 'Properties' });
+    const tab = page.getByRole('tab', { name: 'Selection' });
     await expect(tab).toBeFocused();
     await press(page, 'ArrowRight');
     await expect(page.getByRole('tab', { name: 'Item', exact: true })).toBeFocused();
@@ -27,7 +27,7 @@ test.describe('accessibility requirements of schil.md', () => {
     await press(page, 'End');
     await expect(page.getByRole('tab', { name: 'Accessibility' })).toBeFocused();
     await press(page, 'ArrowRight');
-    await expect(page.getByRole('tab', { name: 'Properties' })).toBeFocused();
+    await expect(page.getByRole('tab', { name: 'Selection' })).toBeFocused();
   });
 
   test('B2: Check and F8 are announced in the status region', async ({ page }) => {
@@ -193,7 +193,7 @@ test.describe('accessibility requirements of schil.md', () => {
     await openApp(page, 'browser:firefox');
     await newItem(page);
     await page.getByRole('tab', { name: 'Item', exact: true }).click();
-    await page.getByRole('button', { name: 'More options' }).click();
+    await page.getByRole('button', { name: /^More/ }).click();
     await press(page, 'Control+s');
     await expect(page.getByRole('dialog')).toBeVisible();
     const small = await page.evaluate(() =>

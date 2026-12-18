@@ -10,7 +10,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createPackageData, textFile, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, openApp, press } from './helpers';
+import { expectNoAxeViolations, openApp, openMore, press } from './helpers';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const PKG = '/Documents/Attributes.zip';
@@ -80,6 +80,8 @@ const props = (page: Page) => page.getByRole('complementary', { name: 'Propertie
 
 /** Opens a closed Properties section by its heading button. */
 async function openSection(page: Page, title: string) {
+  if ((await props(page).locator('section[data-section-id="more"]').count()) > 0)
+    await openMore(page);
   const button = props(page).getByRole('button', { name: title, exact: true });
   if ((await button.getAttribute('aria-expanded')) === 'false') await button.click();
   return button;
@@ -94,7 +96,7 @@ async function setField(page: Page, label: string | RegExp, value: string): Prom
 async function addData(page: Page, name: string, value: string): Promise<void> {
   await props(page).getByRole('textbox', { name: 'Name (starts with data-)' }).fill(name);
   await props(page).getByRole('textbox', { name: 'Value', exact: true }).fill(value);
-  await props(page).getByRole('button', { name: 'Add attribute' }).click();
+  await props(page).getByRole('button', { name: 'Add data attribute' }).click();
 }
 
 test.describe('Attributes of item and test', () => {

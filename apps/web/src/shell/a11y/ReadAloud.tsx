@@ -6,7 +6,7 @@ import {
   type Utterance,
 } from '@qti3-editor/editor';
 import type { ReadAsBlock } from '@qti3-editor/qti-model';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { setReadAloudOpen, useReadAloudOpen } from './readAloudStore';
 import './speech.css';
 import { useShell, useShellState } from '../context';
@@ -121,15 +121,21 @@ export function ReadAloudBar({ doc }: { doc: Doc }) {
     setPlaying(false);
     announce(T('a11y.read.stopped'));
   };
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  /** Closes the bar and puts the focus back on the button that opened it (Esc does the same). */
   const close = () => {
     stopSpeaking();
     setPlaying(false);
     setOpen(false);
+    window.requestAnimationFrame(() => {
+      toggleRef.current?.focus();
+    });
   };
 
   return (
     <div className="qe-readaloud">
       <button
+        ref={toggleRef}
         type="button"
         className="qe-btn"
         data-read-aloud-toggle
@@ -147,6 +153,12 @@ export function ReadAloudBar({ doc }: { doc: Doc }) {
           id={`qe-readbar-${doc.id}`}
           className="qe-readbar"
           aria-label={T('a11y.read.title')}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.stopPropagation();
+              close();
+            }
+          }}
         >
           <div className="qe-readbar-row">
             <label>

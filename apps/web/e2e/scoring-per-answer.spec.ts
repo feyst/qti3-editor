@@ -29,7 +29,8 @@ test('points per answer of a multiple choice question: from Properties to the ta
   test.setTimeout(120_000);
   await choiceQuestion(page);
   // Properties of the question: the way in.
-  await page.getByRole('button', { name: /^Scoring \d/ }).click();
+  const scoring = page.getByRole('button', { name: /^Correct answer and points/ });
+  if ((await scoring.getAttribute('aria-expanded')) !== 'true') await scoring.click();
   const open = page.locator('[data-control-id="scoring.perAnswer"]');
   await expect(open).toHaveText('Points per answer…');
   await open.click();
@@ -62,7 +63,7 @@ test('points per answer of a multiple choice question: from Properties to the ta
   // Back on the page, Properties says so; the single points field is gone.
   await press(page, 'Control+Shift+1');
   await page.getByRole('textbox', { name: 'Answer A' }).click();
-  const section = page.getByRole('button', { name: /^Scoring \d/ });
+  const section = page.getByRole('button', { name: /^Correct answer and points/ });
   if ((await section.getAttribute('aria-expanded')) !== 'true') await section.click();
   await expect(page.getByText('Each answer has its own points.')).toBeVisible();
   await expect(page.locator('[data-control-id="scoring.autoPoints"]')).toHaveCount(0);

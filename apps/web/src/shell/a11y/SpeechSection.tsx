@@ -116,7 +116,7 @@ function fire(editor: PageEditor, tr: ReturnType<typeof applySuppress>) {
  * Properties › Accessibility for the words or the formula under the caret (ADR 0043): reading
  * aloud, how it sounds, language and key-word emphasis. The block itself is in `BlockSuppressRow`.
  */
-export function SpeechSection({ sel }: { sel: Selected }) {
+export function SpeechBody({ sel }: { sel: Selected }) {
   const { editor } = sel;
   const range = speechRange(editor.view.state);
   if (!range) return null;
@@ -142,15 +142,15 @@ export function SpeechSection({ sel }: { sel: Selected }) {
   );
   if (range.formula) {
     return (
-      <PropertySection title={T('a11y.speech.section')}>
+      <>
         {reading}
         <p className="qe-hint">{T('a11y.speech.formulaNote')}</p>
-      </PropertySection>
+      </>
     );
   }
   const summary = Object.keys(state.ssml).join(', ');
   return (
-    <PropertySection title={T('a11y.speech.section')}>
+    <>
       <p className="qe-hint">{T('a11y.speech.words', { text: range.text })}</p>
       {reading}
       <Row id="speech.words.sounds" label={T('a11y.speech.sounds')}>
@@ -196,6 +196,16 @@ export function SpeechSection({ sel }: { sel: Selected }) {
           />
         )}
       </Row>
+    </>
+  );
+}
+
+/** The words under the caret as one section of their own (the old shape). */
+export function SpeechSection({ sel }: { sel: Selected }) {
+  if (!speechRange(sel.editor.view.state)) return null;
+  return (
+    <PropertySection title={T('a11y.speech.section')}>
+      <SpeechBody sel={sel} />
     </PropertySection>
   );
 }

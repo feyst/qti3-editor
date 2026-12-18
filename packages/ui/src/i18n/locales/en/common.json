@@ -362,11 +362,14 @@
   },
   "props": {
     "tabs": {
-      "properties": "Properties",
+      "properties": "Selection",
       "item": "Item",
+      "test": "Test",
+      "sharedText": "Shared text",
       "accessibility": "Accessibility"
     },
     "nothing": "Nothing selected.",
+    "itemProperties": "Item properties",
     "breadcrumb": "Selection",
     "section": {
       "general": "General",

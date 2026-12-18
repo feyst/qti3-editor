@@ -63,7 +63,13 @@ export {
 } from './components/TreeView';
 export { PanelTabs, type PanelTabDef } from './components/PanelTabs';
 export { DocumentTabs, type DocumentTab } from './components/DocumentTabs';
-export { PanelHeader, PropertyRow, PropertySection, type FieldA11y } from './components/Panel';
+export {
+  PanelHeader,
+  PropertyRow,
+  PropertySection,
+  resetSectionState,
+  type FieldA11y,
+} from './components/Panel';
 export { ProblemCounter, StatusBar, StatusSegment } from './components/StatusBar';
 export { ProblemsList, type ProblemRow, type Severity } from './components/ProblemsList';
 export {

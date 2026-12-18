@@ -1,5 +1,6 @@
 import { PropertyRow } from '@qti3-editor/ui';
 import { useMemo } from 'react';
+import { SimulateButton } from '../a11y/SimulateButton';
 import { SittingSupports } from '../a11y/SittingSupports';
 import { useShell, useShellState } from '../context';
 import type { Doc } from '../store';
@@ -154,6 +155,7 @@ export function SittingProperties({ doc }: { doc: Doc }) {
             });
           }}
         />
+        <SimulateButton doc={doc} />
       </fieldset>
       <button
         type="button"

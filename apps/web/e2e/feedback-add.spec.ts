@@ -5,6 +5,7 @@ import {
   insertChoice,
   newItem,
   openApp,
+  openMore,
   press,
   runCommand,
 } from './helpers';
@@ -55,13 +56,14 @@ test.describe('Add feedback (ADR 0042, Ctrl+Shift+F)', () => {
     await dialog.getByLabel('When').selectOption({ label: 'Question 1 is wrong or not answered' });
     await dialog.getByRole('button', { name: 'Add feedback' }).click();
     await page.keyboard.type('Not quite');
+    await openMore(page);
     const toggle = page.getByRole('button', { name: /^Attributes/ });
     await expect(toggle).toBeVisible();
     if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
     await page.locator('[data-control-id="page.attr.scope"]').selectOption({ label: 'Feedback' });
     await page.locator('[data-control-id="page.attr.data-name"]').fill('data-topic');
     await page.locator('[data-control-id="page.attr.data-value"]').last().fill('leaves');
-    await page.getByRole('button', { name: 'Add attribute' }).click();
+    await page.getByRole('button', { name: 'Add data attribute' }).click();
     const flat = (await xml(page)).replace(/\s*\n\s*/g, '');
     expect(flat).toMatch(/<qti-feedback-block [^>]*data-topic="leaves"/);
     expect(flat).not.toMatch(/<p [^>]*data-topic/);
@@ -139,7 +141,7 @@ test.describe('Add feedback (ADR 0042, Ctrl+Shift+F)', () => {
     await panel.getByRole('button', { name: /Attributes/ }).click();
     await panel.locator('[data-control-id="page.attr.data-name"]').fill('data-topic');
     await panel.locator('[data-control-id="page.attr.data-value"]').last().fill('leaves');
-    await panel.getByRole('button', { name: 'Add attribute' }).click();
+    await panel.getByRole('button', { name: 'Add data attribute' }).click();
     await expectNoAxeViolations(page, 'pop-up panel');
     const flat = (await xml(page)).replace(/\s*\n\s*/g, '');
     expect(flat).toMatch(

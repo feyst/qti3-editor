@@ -14,6 +14,7 @@ import {
   insertChoice,
   newItem,
   openApp,
+  openMore,
   press,
   runCommand,
   sheet,
@@ -205,7 +206,7 @@ test.describe('template items: Draws (ADR 0045)', () => {
     await expect(fields(page)).toHaveCount(1);
     const row = draws(page).locator('tr[data-variable="b"]');
     await expect(row).toContainText('not in the text');
-    await row.getByRole('button', { name: 'Remove the variable b' }).focus();
+    await row.getByRole('button', { name: 'Delete b' }).focus();
     await press(page, 'Enter');
     await expect(row).toHaveCount(0);
     expect(await xml(page)).not.toContain('identifier="b"');
@@ -679,13 +680,14 @@ test.describe('template items: slice 2 (ADR 0045)', () => {
     await page.keyboard.type('Big.');
     await runCommand(page, 'Feedback block');
     await page.keyboard.type('Why.');
+    await openMore(page);
     const toggle = page.getByRole('button', { name: /^Attributes/ });
     await expect(toggle).toBeVisible();
     if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
     await page.locator('[data-control-id="page.attr.scope"]').selectOption({ label: 'Feedback' });
     await page.locator('[data-control-id="page.attr.data-name"]').fill('data-topic');
     await page.locator('[data-control-id="page.attr.data-value"]').last().fill('leaves');
-    await page.getByRole('button', { name: 'Add attribute' }).click();
+    await page.locator('[data-control-id="page.attr.data-add"]').click();
     const text = await xml(page);
     const flat = text.replace(/\s*\n\s*/g, '');
     expect(flat).toMatch(

@@ -34,6 +34,20 @@ function expectXsdValid(xml: string, name: string): void {
 
 /** Catalog and companion materials of the accessibility step (ADR 0043; info 5.26-5.29, 5.33). */
 
+/** The tools and the table of alternatives are in the Item tab of Properties (properties-opbouw.md T2). */
+async function openItemTab(page: Page): Promise<void> {
+  await page
+    .getByRole('complementary', { name: 'Properties' })
+    .getByRole('tab', { name: 'Item', exact: true })
+    .click();
+}
+
+/** Simulating a student's needs is in the Preview settings (T3). */
+async function openSimulate(page: Page): Promise<void> {
+  await page.getByRole('group', { name: 'View' }).getByRole('button', { name: 'Preview' }).click();
+  await page.locator('[data-simulate-open]').click();
+}
+
 async function selectText(page: Page, text: string, nth = 0): Promise<void> {
   await sheet(page).focus();
   await page.evaluate(
@@ -159,12 +173,13 @@ test('translate a word: one entry per language with xml:lang and one default', a
 
 test('a calculator in the tools line', async ({ page }) => {
   await itemWithWords(page);
+  await openItemTab(page);
   await page.locator('[data-materials-open]').click();
   const tools = page.locator('[data-dialog-id="materials"]');
   await tools.getByRole('button', { name: 'A calculator' }).click();
   await tools.locator('[data-control-id="materials.calculator.kind"]').selectOption('scientific');
   await tools.locator('[data-button-id="ok"]').click();
-  await expect(page.locator('[data-materials-list]')).toHaveText('Scientific calculator');
+  await expect(page.locator('[data-materials-list]')).toContainText('Scientific calculator');
   const xml = await xmlView(page);
   expect(xml).toContain('<qti-calculator-type>scientific</qti-calculator-type>');
 });
@@ -175,6 +190,7 @@ test('Ctrl+Z on the page takes back a tool of the tools line and Ctrl+Y brings i
   page,
 }) => {
   await itemWithWords(page);
+  await openItemTab(page);
   await page.locator('[data-materials-open]').click();
   const tools = page.locator('[data-dialog-id="materials"]');
   await tools.getByRole('button', { name: 'A calculator' }).click();
@@ -221,11 +237,12 @@ test('alternatives for a paragraph and the tools line', async ({ page }) => {
   await dialog.locator('[data-control-id="catalog.alt.text"]').fill('Anna cycles.');
   await dialog.locator('[data-button-id="ok"]').click();
   await expect(dialog).toBeHidden();
+  await openItemTab(page);
   await page.locator('[data-materials-open]').click();
   const tools = page.locator('[data-dialog-id="materials"]');
   await tools.getByRole('button', { name: 'A ruler' }).click();
   await tools.locator('[data-button-id="ok"]').click();
-  await expect(page.locator('[data-materials-list]')).toHaveText('Ruler');
+  await expect(page.locator('[data-materials-list]')).toContainText('Ruler');
   const xml = await xmlView(page);
   expect(xml).toContain('<qti-card support="transcript">');
   expect(xml).toContain('<qti-rule-system-si>');
@@ -239,12 +256,13 @@ test('alternatives table: filter and simulate PNP', async ({ page }) => {
   await dialog.locator('[data-control-id="catalog.alt.support"]').selectOption('transcript');
   await dialog.locator('[data-control-id="catalog.alt.text"]').fill('Anna cycles.');
   await dialog.locator('[data-button-id="ok"]').click();
+  await openItemTab(page);
   await page.locator('[data-alternatives-open]').click();
   const table = page.locator('[data-alternatives-table]');
   await expect(table.locator('tbody tr')).toHaveCount(1);
   await expectNoAxeViolations(page, 'alternatives table');
   await press(page, 'Escape');
-  await page.locator('[data-simulate-open]').click();
+  await openSimulate(page);
   const sim = page.locator('[data-dialog-id="simulate-pnp"]');
   await sim.locator('[data-simulate-support="transcript"]').check();
   await expect(sim.locator('[data-simulate-card="transcript"]')).toContainText('Anna cycles.');
@@ -268,7 +286,7 @@ for (const mode of MODES) {
       .fill('How far you go in one hour.');
     await dialog.locator('[data-button-id="ok"]').click();
     await expect(dialog).toBeHidden();
-    await page.locator('[data-simulate-open]').click();
+    await openSimulate(page);
     const sim = page.locator('[data-dialog-id="simulate-pnp"]');
     await sim.locator('[data-simulate-support="glossary-on-screen"]').check();
     const word = sim.locator('[data-glossary-word]').first();
@@ -310,6 +328,7 @@ for (const mode of MODES) {
       .selectOption('spoken');
     await expectNoAxeViolations(page, `${mode.name}: alternative, text to read aloud with Read by`);
     await press(page, 'Escape');
+    await openItemTab(page);
     await page.locator('[data-materials-open]').click();
     const tools = page.locator('[data-dialog-id="materials"]');
     for (const name of ['A calculator', 'A ruler', 'A protractor', 'A file for students'])

@@ -6,7 +6,8 @@ import { PropertySection } from '@qti3-editor/ui';
 import { editorT } from '../editorTexts';
 import type { Selected } from '../propsParts';
 import { AnswerVisibility, hasTextAtoms } from '../template/AnswerVisibility';
-import { ChoiceProperties } from './choice';
+import { choiceSections } from './choice';
+import { mergeSections, type PanelSections } from '../panel/sections';
 import { ScoringChoice } from './ScoringChoice';
 import { ExtendedTextProperties } from './extendedText';
 import { InlineChoiceProperties } from './inlineChoice';
@@ -57,8 +58,6 @@ const PANELS: Record<string, PropsComponent> = {
   'qti-inline-choice-interaction': InlineChoiceProperties,
   'qti-text-entry-interaction': TextEntryProperties,
   'qti-extended-text-interaction': ExtendedTextProperties,
-  'qti-choice-interaction': ChoiceProperties,
-  'qti-order-interaction': ChoiceProperties,
   'qti-match-interaction': MatchProperties,
   'qti-associate-interaction': AssociateProperties,
   'qti-gap-match-interaction': GapMatchProperties,
@@ -82,6 +81,17 @@ const PANELS: Record<string, PropsComponent> = {
   // ---- 3c endattempt ----
   'qti-end-attempt-interaction': EndAttemptProperties,
   'qti-custom-interaction': CustomProperties,
+};
+
+/**
+ * Kinds that are moved to the fixed sections (properties-opbouw.md section 2): the kind says what
+ * goes in How students answer, Correct answer and points, Selected part and More; the shared
+ * rows (layout classes, scoring, answers shown on a condition) are added below. Moving a kind is
+ * taking it from `PANELS` to here.
+ */
+const SECTION_PANELS: Record<string, (ctx: InteractionPropsContext) => PanelSections> = {
+  'qti-choice-interaction': choiceSections,
+  'qti-order-interaction': choiceSections,
 };
 
 /** Kinds whose own panel already holds the scoring choice (3c and extended text). */
@@ -115,15 +125,9 @@ function structuredXml(node: PMNode): XmlElement | null {
   };
 }
 
-export function InteractionProperties({ sel }: { sel: Selected }) {
+function contextOf(sel: Selected, xml: XmlElement): InteractionPropsContext {
   const { node, editor, pos } = sel;
-  const xml = (node.attrs['xml'] as XmlElement | null) ?? structuredXml(node);
-  if (!xml) return null;
-  const Panel = PANELS[xml.name];
-  if (!Panel || !kindOf(xml.name)) {
-    return <p className="qe-empty">{editorT('page.props.interactionLater')}</p>;
-  }
-  const ctx: InteractionPropsContext = {
+  return {
     sel,
     xml,
     key: (node.attrs['key'] as string[] | null) ?? [],
@@ -137,6 +141,45 @@ export function InteractionProperties({ sel }: { sel: Selected }) {
       if (change.announce) editor.announce(change.announce);
     },
   };
+}
+
+function xmlOf(node: PMNode): XmlElement | null {
+  return (node.attrs['xml'] as XmlElement | null) ?? structuredXml(node);
+}
+
+/**
+ * What an interaction puts in the sections of the tab Selection. A kind that is moved gives its
+ * sections; a kind that is not moved yet comes back as `legacy`, drawn as it was.
+ */
+export function interactionPanel(sel: Selected): PanelSections | null {
+  const { node } = sel;
+  const xml = xmlOf(node);
+  if (!xml) return null;
+  const ctx = contextOf(sel, xml);
+  const moved = SECTION_PANELS[xml.name];
+  if (moved && kindOf(xml.name)) {
+    return mergeSections(moved(ctx), {
+      sections: {
+        look: <InteractionClasses sel={sel} name={xml.name} bare />,
+        correct: OWN_SCORING.has(xml.name) ? null : <ScoringChoice ctx={ctx} />,
+        // ---- 6 template ---- answers shown only when a condition holds (ADR 0045)
+        answer:
+          node.attrs['xml'] || hasTextAtoms(node.type.name) ? <AnswerVisibility ctx={ctx} /> : null,
+      },
+    });
+  }
+  return { sections: {}, legacy: <InteractionProperties sel={sel} /> };
+}
+
+export function InteractionProperties({ sel }: { sel: Selected }) {
+  const { node } = sel;
+  const xml = xmlOf(node);
+  if (!xml) return null;
+  const Panel = PANELS[xml.name];
+  if (!Panel || !kindOf(xml.name)) {
+    return <p className="qe-empty">{editorT('page.props.interactionLater')}</p>;
+  }
+  const ctx = contextOf(sel, xml);
   return (
     <>
       <Panel ctx={ctx} />
@@ -144,7 +187,7 @@ export function InteractionProperties({ sel }: { sel: Selected }) {
       {/* ---- 6 template ---- answers shown only when a condition holds (ADR 0045) */}
       {node.attrs['xml'] || hasTextAtoms(node.type.name) ? <AnswerVisibility ctx={ctx} /> : null}
       {OWN_SCORING.has(xml.name) ? null : (
-        <PropertySection title={editorT('page.props.scoring.mode')} count={1} defaultOpen={false}>
+        <PropertySection title={editorT('page.props.scoring.mode')} defaultOpen={false}>
           <ScoringChoice ctx={ctx} />
         </PropertySection>
       )}

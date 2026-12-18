@@ -727,7 +727,7 @@ test.describe('Test outline', () => {
     await sheet.getByRole('button', { name: /^Attributes/ }).click();
     await sheet.locator('[data-control-id="page.attr.data-name"]').fill('data-topic');
     await sheet.locator('[data-control-id="page.attr.data-value"]').last().fill('leaves');
-    await sheet.getByRole('button', { name: 'Add attribute' }).click();
+    await sheet.getByRole('button', { name: 'Add data attribute' }).click();
     await fb.locator('[data-feedback-field="showHide"]').selectOption('show');
     await fb.locator('[data-feedback-field="showHide"]').selectOption('hide');
     await expectNoAxeViolations(page, 'test feedback, light');

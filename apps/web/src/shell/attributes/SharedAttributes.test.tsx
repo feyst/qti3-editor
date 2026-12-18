@@ -172,9 +172,7 @@ describe('shared attributes: one section for every element, written into the XML
     ];
     fireEvent.change(values[values.length - 1] as HTMLInputElement, { target: { value: 'maths' } });
     fireEvent.click(
-      [...document.querySelectorAll('button')].find(
-        (b) => b.textContent === editorT('page.attr.dataAdd'),
-      ) as HTMLElement,
+      document.querySelector('[data-control-id="page.attr.data-add"]') as HTMLElement,
     );
     expect(s.xmlOut()).toMatch(/<p[^>]*data-topic="maths"/);
   });

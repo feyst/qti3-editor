@@ -42,11 +42,17 @@ test.describe('focus order and targets', () => {
     expect(seen[iCommands + 2]).toBe('package');
   });
 
-  test('2.5.8 Target Size: the resize bars and Simulate PNP are at least 24 px', async ({
+  test('2.5.8 Target Size: the resize bars and Preview with student needs are at least 24 px', async ({
     page,
   }) => {
     await openApp(page);
     await newItem(page);
+    await insertChoice(page);
+    await page
+      .getByRole('group', { name: 'View' })
+      .getByRole('button', { name: 'Preview' })
+      .click();
+    await expect(page.locator('[data-simulate-open]')).toBeVisible();
     const sizes = await page.evaluate(() =>
       [...document.querySelectorAll('.qe-splitter, [data-simulate-open]')].map((e) => {
         const r = e.getBoundingClientRect();

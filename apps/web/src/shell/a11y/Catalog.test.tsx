@@ -766,6 +766,13 @@ describe('control ids and texts', () => {
       'catalog.glossary.remove',
       'catalog.translate.removeAll',
       'catalog.glossary.also',
+      // rows of Properties › Accessibility, not of a dialog (checked in the Properties tests)
+      'catalog.section.addAlternative',
+      'catalog.section.deleteCard',
+      'catalog.section.addGlossary',
+      'catalog.section.removeFromGlossary',
+      'catalog.section.translateWord',
+      'catalog.section.addWordAlternative',
     ]);
     for (const id of ids)
       if (!unreachable.has(id)) expect(seen.has(id), `not rendered: ${id}`).toBe(true);
