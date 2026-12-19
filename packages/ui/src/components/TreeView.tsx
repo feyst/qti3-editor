@@ -8,6 +8,8 @@ export interface TreeRow {
   readonly expandable?: boolean;
   readonly expanded?: boolean;
   readonly selected?: boolean;
+  /** The row of the document that is open in front (like the navigation pane of Word). */
+  readonly current?: boolean;
   /** Number of siblings at this level and the position among them (1-based). */
   readonly setSize: number;
   readonly posInSet: number;
@@ -205,6 +207,7 @@ export function TreeView({
           aria-posinset={row.posInSet}
           aria-expanded={row.expandable ? (row.expanded ?? false) : undefined}
           aria-selected={row.selected ?? false}
+          aria-current={row.current ? 'page' : undefined}
           tabIndex={row.id === effectiveActive ? 0 : -1}
           className="qe-treeitem"
           data-selected={row.selected ? '' : undefined}

@@ -1,8 +1,55 @@
+import { existsSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from '@playwright/test';
 
 // E2E_PORT / E2E_OUT let parallel agents each build and serve their own copy.
 const port = process.env['E2E_PORT'] ?? '4173';
 const out = process.env['E2E_OUT'] ?? 'dist-e2e';
+
+// E2E_PREBUILT=1 serves an existing build of E2E_OUT (made by `vite build --mode e2e --outDir <E2E_OUT>`)
+// and does not build: the build takes a minute or more on a busy machine. It fails hard when the build is
+// missing or older than the source it was made from, so a run never tests an old build.
+const here = dirname(fileURLToPath(import.meta.url));
+const prebuilt = process.env['E2E_PREBUILT'] === '1';
+const outDir = resolve(here, out);
+
+function newestSource(dir: string): number {
+  let newest = 0;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name.startsWith('dist-'))
+      continue;
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) newest = Math.max(newest, newestSource(path));
+    else if (!/\.(test|spec)\.[tj]sx?$/.test(entry.name))
+      newest = Math.max(newest, statSync(path).mtimeMs);
+  }
+  return newest;
+}
+
+function checkPrebuilt(): void {
+  const marker = join(outDir, 'index.html');
+  if (!existsSync(marker))
+    throw new Error(
+      `E2E_PREBUILT=1 but there is no build in ${outDir}: run vite build --mode e2e first.`,
+    );
+  const built = statSync(marker).mtimeMs;
+  const repo = resolve(here, '../..');
+  const sources = [
+    join(here, 'src'),
+    ...readdirSync(join(repo, 'packages')).map((p) => join(repo, 'packages', p, 'src')),
+  ].filter(existsSync);
+  const newest = Math.max(
+    ...sources.map(newestSource),
+    statSync(join(here, 'index.html')).mtimeMs,
+    statSync(join(here, 'vite.config.ts')).mtimeMs,
+  );
+  if (newest > built)
+    throw new Error(
+      `E2E_PREBUILT=1 but the build in ${outDir} is older than the source: build again.`,
+    );
+}
+if (prebuilt) checkPrebuilt();
 
 // Chromium and WebKit: macOS and Linux run the app in a WebKit webview (ADR 0004).
 export default defineConfig({
@@ -25,7 +72,9 @@ export default defineConfig({
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
   webServer: {
-    command: `pnpm exec vite build --mode e2e --outDir ${out} && pnpm exec vite preview --mode e2e --outDir ${out} --port ${port}`,
+    command: prebuilt
+      ? `pnpm exec vite preview --mode e2e --outDir ${out} --port ${port}`
+      : `pnpm exec vite build --mode e2e --outDir ${out} && pnpm exec vite preview --mode e2e --outDir ${out} --port ${port}`,
     url: `http://localhost:${port}`,
     // Never reuse: a vite preview left on the port would serve an old build to the run. A busy port fails hard.
     reuseExistingServer: false,

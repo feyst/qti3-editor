@@ -1,4 +1,6 @@
 import { fork } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -55,6 +57,32 @@ function attempt(job, script) {
   });
 }
 
+const XMLLINT_VERSION = createRequire(import.meta.url)('xmllint-wasm/package.json').version;
+
+/**
+ * Result cache. A run of xmllint is a pure function of its job (documents, schema, options) and the
+ * xmllint-wasm version, and one run costs seconds because the ASI schema is parsed again every time
+ * (about 4 s of CPU, whatever the number of documents). A job that was validated before is therefore
+ * answered from disk; any change to a document, a schema file or the version is a miss and runs
+ * xmllint for real. Off with XMLLINT_CACHE=0 and on CI, where every run must validate for itself;
+ * the directory is XMLLINT_CACHE_DIR (default `node_modules/.cache/xmllint-runner` of this package).
+ */
+const cacheOn = process.env.XMLLINT_CACHE !== '0' && !process.env.CI;
+const cacheDir =
+  process.env.XMLLINT_CACHE_DIR ??
+  join(dirname(fileURLToPath(import.meta.url)), '../node_modules/.cache/xmllint-runner');
+
+/** Cache hits and misses seen in this process. */
+export const cacheStats = { hits: 0, misses: 0 };
+
+function cacheFile(job) {
+  const hash = createHash('sha256')
+    .update(XMLLINT_VERSION)
+    .update('\0')
+    .update(JSON.stringify(job));
+  return join(cacheDir, `${hash.digest('hex')}.json`);
+}
+
 /**
  * Runs xmllint once (validation, or C14N with `normalization`). Throws xmllint's own error for input it cannot handle (a schema that does
  * not compile), `XmllintCrashError` when the child crashed on every try.
@@ -64,6 +92,17 @@ function attempt(job, script) {
  */
 export async function runXmllint(job, options = {}) {
   const { script = DEFAULT_SCRIPT, attempts = 3 } = options;
+  // A test of the runner itself passes its own child script: never cached.
+  const file = cacheOn && script === DEFAULT_SCRIPT ? cacheFile(job) : undefined;
+  if (file) {
+    try {
+      const hit = JSON.parse(readFileSync(file, 'utf8'));
+      cacheStats.hits++;
+      return hit;
+    } catch {
+      cacheStats.misses++;
+    }
+  }
   let last = '';
   for (let i = 1; i <= attempts; i++) {
     const r = await attempt(job, script);
@@ -77,6 +116,16 @@ export async function runXmllint(job, options = {}) {
       continue;
     }
     if (!r.ok) throw Object.assign(new Error(r.message), { code: r.code });
+    if (file) {
+      try {
+        mkdirSync(cacheDir, { recursive: true });
+        const tmp = `${file}.${String(process.pid)}.tmp`;
+        writeFileSync(tmp, JSON.stringify(r.result));
+        renameSync(tmp, file);
+      } catch {
+        // A cache that cannot be written only costs time.
+      }
+    }
     return r.result;
   }
   throw new XmllintCrashError(

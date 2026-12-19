@@ -42,6 +42,7 @@ export function PackagePanel() {
   const actions = usePackageTreeActions();
   const opened = useShellState((s) => s.pkg);
   const docs = useShellState((s) => s.docs);
+  const activeId = useShellState((s) => s.activeId);
   // Before a package is opened or saved, the open items form the new, unsaved package.
   const pkg = useMemo(
     () =>
@@ -103,6 +104,9 @@ export function PackagePanel() {
     id: string;
   } | null>(null);
 
+  // The question in front, by its path in the package (a tab of another package does not count).
+  const activePath =
+    activeId !== '' && controller.inOpenPackage(activeId) ? controller.pathOfDoc(activeId) : null;
   const { rows, matches, total } = useMemo(() => {
     // A fixed order: by title, numbers by value and without regard for case; ties keep the file order.
     const byTitle = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
@@ -123,6 +127,7 @@ export function PackagePanel() {
     ) => {
       out.push({
         id: `item:${item.id}`,
+        ...(item.id === activePath ? { current: true } : {}),
         level,
         parentId,
         setSize: of,
@@ -213,7 +218,7 @@ export function PackagePanel() {
       content: <span>{t('package.properties')}</span>,
     });
     return { rows: out, matches: shown, total: all.length };
-  }, [pkg, filter, collapsed, t, mediaCount]);
+  }, [pkg, filter, collapsed, t, mediaCount, activePath]);
 
   const byId = useMemo(
     () => new Map<string, PackageItemSummary>((pkg?.items ?? []).map((i) => [`item:${i.id}`, i])),

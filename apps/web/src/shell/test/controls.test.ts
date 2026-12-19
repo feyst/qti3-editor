@@ -31,6 +31,9 @@ function idsInSources(): { literal: Set<string>; patterns: RegExp[] } {
       patterns.push(new RegExp(`^${body}$`));
     } else literal.add(id);
   }
+  // A sheet shared with other places gets its control ids from a prefix: `idPrefix="test.css"`.
+  for (const m of sources.matchAll(/\bidPrefix="([a-z][\w.]*)"/g))
+    patterns.push(new RegExp(`^${(m[1] ?? '').replaceAll('.', '\\.')}\\.[\\w-]+$`));
   return { literal, patterns };
 }
 

@@ -5,6 +5,8 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { XmlAttributes } from '../attributes/SharedAttributes';
 import { useShell, useShellState } from '../context';
+import { editorT } from '../editorTexts';
+import { StylesheetsSection } from '../stylesheets/StylesheetsSection';
 import { LANGUAGE_KEY, LANGUAGES } from '../PropertiesPanel';
 import { usePackage, useSheetEdit } from './SharedSheet';
 import { sheetChangeKey } from './state';
@@ -176,6 +178,20 @@ export function StimulusProperties({ path }: { path: string }) {
         {text('shared.toolName', 'tool-name', st('props.toolName'))}
         {text('shared.toolVersion', 'tool-version', st('props.toolVersion'))}
       </PropertySection>
+      <StylesheetsSection
+        key={`css-${path}`}
+        owner="stimulus"
+        sheets={sharedText.stimulusStylesheets(pkg, path)}
+        onSave={(rows) => {
+          const done = edit(
+            [],
+            (p) => sharedText.setStimulusStylesheets(p, path, rows),
+            sheetChangeKey('stylesheets'),
+          );
+          if (done?.length)
+            controller.announce(st('props.changed', { what: editorT('props.styles.title') }));
+        }}
+      />
       <XmlAttributes
         key={`stimulus-${path}`}
         element={root}

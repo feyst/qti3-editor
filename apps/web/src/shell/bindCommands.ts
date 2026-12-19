@@ -439,6 +439,15 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     focusSoon(focus, c.focusDocument);
   };
   bind(
+    'format.itemStylesheets',
+    () => {
+      // Format > Item stylesheets…: the dialog of Test > Style sheets… for the item (qti-stylesheet, info§7.36).
+      const current = doc();
+      if (current) state().setDialog({ kind: 'itemStylesheets', docId: current.id });
+    },
+    () => hasItem() && doc()?.view !== 'preview',
+  );
+  bind(
     'item.accessibility',
     () => {
       // Item > Accessibility...: the item's own section "Accessibility and tools" (T2).

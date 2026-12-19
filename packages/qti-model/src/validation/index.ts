@@ -37,5 +37,19 @@ export {
   type FixResult,
 } from './fixes';
 export { createPackageValidator, type PackageValidator } from './incremental';
-export { invalidQti, invalidQtiBaseline, newInvalidQti, type InvalidQtiBaseline } from './baseline';
+export {
+  invalidQti,
+  invalidQtiBaseline,
+  newAmong,
+  newInvalidQti,
+  type InvalidQtiBaseline,
+} from './baseline';
+export {
+  checkXmlEdit,
+  formatXmlEditProblem,
+  xmlEditMessagesEn,
+  type XmlEditCheck,
+  type XmlEditOptions,
+  type XmlEditProblem,
+} from './xml-edit';
 export { expressionType, type Ty as ExpressionType } from './expressions';

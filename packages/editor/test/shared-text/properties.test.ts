@@ -220,6 +220,29 @@ describe('where the question shows a shared text (impl§3.7.7, ADR 0040)', () =>
   });
 });
 
+describe('style sheets of a shared text', () => {
+  it('asi-3.0.1:qti-stylesheet: sets them before the text, reads them back, removes them again', () => {
+    const p = pkg();
+    expect(S.stimulusStylesheets(p, 'stimuli/bees.xml')).toEqual([]);
+    const r = S.setStimulusStylesheets(p, 'stimuli/bees.xml', [
+      { href: 'bees.css', type: '', media: 'screen', title: 'Bees' },
+    ]);
+    expect(r.changed).toEqual(['stimuli/bees.xml']);
+    expect(S.stimulusStylesheets(p, 'stimuli/bees.xml')).toEqual([
+      { href: 'bees.css', type: 'text/css', media: 'screen', title: 'Bees' },
+    ]);
+    const xml = text(p, 'stimuli/bees.xml');
+    expect(xml.indexOf('qti-stylesheet')).toBeLessThan(xml.indexOf('qti-stimulus-body'));
+    expect(
+      S.setStimulusStylesheets(p, 'stimuli/bees.xml', S.stimulusStylesheets(p, 'stimuli/bees.xml'))
+        .changed,
+    ).toEqual([]);
+    written['stimulus-css'] = xml;
+    S.setStimulusStylesheets(p, 'stimuli/bees.xml', []);
+    expect(text(p, 'stimuli/bees.xml')).not.toContain('qti-stylesheet');
+  });
+});
+
 describe('a new shared text', () => {
   it('asi-3.0.1:qti-assessment-stimulus: File › New › Shared text', () => {
     const p = pkg();

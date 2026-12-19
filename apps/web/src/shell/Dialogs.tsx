@@ -7,6 +7,7 @@ import { downloadName, FLAG_SKIP_DOWNLOAD_EXPLAIN } from './controller';
 import { editorT } from './editorTexts';
 import { flags } from './flags';
 import { PciSaveDialog } from './PciSaveDialog';
+import { ItemStylesheetsDialog } from './stylesheets/ItemStylesheetsDialog';
 import { ExportBlockedDialog } from './a11y/ExportBlockedDialog';
 import { activeDoc } from './store';
 
@@ -26,6 +27,8 @@ export function Dialogs() {
       return <ExportTitleDialog />;
     case 'pciSave':
       return <PciSaveDialog docId={dialog.docId} />;
+    case 'itemStylesheets':
+      return <ItemStylesheetsDialog docId={dialog.docId} />;
     case 'closeConfirm':
       return <CloseDialog docId={dialog.docId} />;
     case 'shortcuts':

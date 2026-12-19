@@ -155,3 +155,51 @@ Besluit (lead, 2026-12-05), op advies van de spec-analist (spec-brief stap 11, �
      Dit vervangt de toets in ADR 0046.
   3. De kantlijn (*Margin*) houdt zijn vinkje naast *Show as* en krijgt geen sneltoets; de toets uit
      ADR 0019 punt 2 vervalt.
+
+## Aanvulling 2026-12-19: preview van een toets, de kopie voor de player
+
+Besluit van de lead, op review van de architect en het voorstel van ontwerper-a (ontwerpvraag 12.1,
+`docs/ontwerpen/12-ontwerpvragen/variant-a/toets-preview/`).
+
+**Aanleiding.** Preview van een toets zet de Citolab-player (`qti-test` 9.6.2) in het midden en de
+route van `createTestSession` in de kantlijn. Ze moeten dezelfde vragen in dezelfde volgorde tonen.
+- Dezelfde seed is daarvoor niet genoeg. `createTestSession` geeft per seed altijd hetzelfde plan,
+  maar de player heeft een eigen random en een eigen manier van schudden.
+- `qti-test` negeert `qti-selection` (spike ontwerper-a, 2026-12-19). Section-refs laadt hij via
+  een URL, en die is er in het pakket niet.
+
+**Besluit.**
+1. **De player krijgt een kopie met het plan uitgeschreven**: `rp.resolvedTestForPlayer(session)`,
+   uit dezelfde sessie die de kantlijn volgt. Nooit een tweede sessie met dezelfde seed.
+   - Selectie (info§5.129) en ordening (info§5.98) zijn opgelost: alleen de gekozen onderdelen, in
+     de geplande volgorde, zonder `qti-selection` en `qti-ordering`.
+   - `qti-assessment-section-ref` staat ingevoegd (info§7.5) en `xi:include` is gevolgd, zoals de
+     sessie dat deed. Een vraag die niet in het pakket staat, ontbreekt, net als in de sessie.
+   - Een onzichtbare sectie met `keep-together="false"` die in het schudden opging (info§4.2.7),
+     is in de kopie verdwenen. Melding `rp.player-section-dissolved`, als kaartje *Players can
+     differ*: regels die de sectie noemen, zien haar in de player niet.
+   - Een onderdeel dat met `with-replacement` vaker getrokken is (info§5.129.2), krijgt vanaf de
+     tweede keer een eigen identifier (`a-2`). Dezelfde identifier twee keer is wel XSD-geldig
+     (`IdentifierDType` is geen `xs:ID`), maar breekt TEST-04 (info§4.4.1, info§5.6: uniek in de
+     toets), en een player bewaart zijn toestand per identifier. Branch rules (info§5.23) wijzen in
+     de kopie naar de herhaling waar de sessie naartoe springt: de eerste na de regel. Melding
+     `rp.player-occurrence-renamed`. `items` in het resultaat koppelt elke identifier van de kopie
+     aan identifier en herhaling in het plan.
+   - Al het andere (declaraties, tijdslimieten, item session control, regels, rubric blocks, test
+     feedback, outcome processing) blijft zoals het is. Daar mogen players verschillen, en de
+     kantlijn zegt het.
+2. **Opnieuw beginnen** (Shift+F5) gebruikt dezelfde seed en geeft dezelfde kopie. Een nieuwe
+   trekking is een nieuwe sessie met een nieuwe seed (*Preview settings*).
+3. **Vaste regels *Players can differ*** (in de kantlijn, niet te verhelpen met de kopie):
+   - template-items en het schudden van keuzes in een item: de player trekt eigen waarden, dus de
+     punten in de kantlijn kunnen afwijken van wat de leerling ziet;
+   - tijdslimieten: de player negeert ze, de klok van de kantlijn is leidend.
+4. **Paden.** De `href` van een vraag in de kopie is relatief aan het toetsbestand. De preview lost
+   die op tegen het pad van de toets in het pakket.
+
+**Gevolgen.**
+- model (architect, patch `architect-player-test-copy.patch`): `resolvedTestForPlayer` in
+  `packages/qti-model/src/rp/player-test.ts`, getest op volgorde, route met sprongregels,
+  section-refs, opgeloste secties en XSD-geldigheid.
+- UI (ontwerper-a): de toets-preview volgens ontwerpvraag 12.1, met de kopie als `testXML` van
+  `qti-test` en `items` om antwoorden en uitkomsten van de player terug te vertalen naar het plan.

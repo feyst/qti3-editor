@@ -996,6 +996,11 @@ footer:focus-visible {
   box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent);
 }
 
+.qe-treeitem[aria-current='page'] {
+  font-weight: 600;
+  box-shadow: inset var(--qe-bar) 0 0 var(--qe-accent);
+}
+
 .qe-treeitem[data-focus-visible] {
   outline: var(--qe-focus-width) solid var(--qe-focus);
   outline-offset: -2px;
@@ -1306,6 +1311,9 @@ footer:focus-visible {
   .qe-tab[data-selected] {
     border-top: 0.2308rem solid Highlight;
     text-decoration: underline;
+  }
+  .qe-treeitem[aria-current='page'] {
+    border-left: 0.2308rem solid Highlight;
   }
   .qe-treeitem[data-selected],
   .qe-search-opt[aria-selected='true'] {

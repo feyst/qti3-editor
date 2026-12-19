@@ -4,6 +4,9 @@ import {
   parseStimulus,
   parseXml,
   QTI_ASI_NAMESPACE,
+  readStylesheets,
+  writeStylesheets,
+  type Stylesheet,
   serializeItem,
   serializeXml,
   type ItemDocument,
@@ -114,6 +117,24 @@ export function setStimulusAttributes(
   const before = serializeXml(doc);
   if (!replaceAttributes(doc.root, attributes)) return { changed: [] };
   return write(pkg, path, serializeXml(doc), before);
+}
+
+/** The style sheets (`qti-stylesheet`, info§7.36) of the stimulus at `path`. */
+export function stimulusStylesheets(pkg: cp.QtiPackage, path: string): Stylesheet[] {
+  const doc = stimulusDoc(pkg, path);
+  return doc ? readStylesheets(doc.root) : [];
+}
+
+/** The stimulus at `path` with exactly these style sheets, before its text (XSD order). */
+export function setStimulusStylesheets(
+  pkg: cp.QtiPackage,
+  path: string,
+  list: readonly Stylesheet[],
+): SheetEdit {
+  const doc = stimulusDoc(pkg, path);
+  if (!doc) return { changed: [] };
+  const before = serializeXml(doc);
+  return write(pkg, path, serializeXml({ ...doc, root: writeStylesheets(doc.root, list) }), before);
 }
 
 /** The stimulus at `path` with exactly these attributes on its `qti-stimulus-body`. */

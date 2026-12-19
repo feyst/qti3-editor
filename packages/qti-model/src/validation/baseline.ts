@@ -95,9 +95,23 @@ export function newInvalidQti(
   options: ValidateOptions = {},
 ): Problem[] {
   const baseline = 'counts' in before ? before : invalidQtiBaseline(before, options);
+  return newAmong(baseline, after, invalidQti(after, options));
+}
+
+/**
+ * {@link newInvalidQti} for errors already found on `after` (the errors of
+ * `mergeProblems(validate(after), checkSerializable(after))`), so a caller that needs the whole
+ * problem list does not validate twice.
+ */
+export function newAmong(
+  baseline: InvalidQtiBaseline,
+  after: XmlDocument,
+  errors: readonly Problem[],
+): Problem[] {
   const left = new Map(Object.entries(baseline.counts));
   const fresh: Problem[] = [];
-  for (const p of invalidQti(after, options)) {
+  for (const p of errors) {
+    if (p.severity !== 'error') continue;
     const k = keyOf(after, p);
     const n = left.get(k) ?? 0;
     if (n > 0) left.set(k, n - 1);

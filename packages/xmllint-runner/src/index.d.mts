@@ -47,3 +47,4 @@ export const childCrashes: { count: number; last: string | undefined };
 export class XmllintCrashError extends Error {}
 
 export function runXmllint(job: XmllintJob, options?: XmllintRunOptions): Promise<XmllintResult>;
+export const cacheStats: { hits: number; misses: number };

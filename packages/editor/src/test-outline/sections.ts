@@ -1,6 +1,7 @@
 import {
   QTI_ASI_NAMESPACE,
   createElement,
+  createInclude,
   getAttribute,
   isElement,
   parseDocument,
@@ -17,7 +18,7 @@ import {
   type NodePath,
   type TestDocument,
 } from './document';
-import { placeSection, type EditResult } from './edit';
+import { placeSection, targetSection, type EditResult } from './edit';
 import { qtiChild } from './outline';
 
 /**
@@ -90,6 +91,27 @@ export function addSectionRef(
     changed: true,
     message: 'sectionRefAdded',
     params: { title },
+  };
+}
+
+/**
+ * *Insert from file…* › *Fragment (include)* (ADR 0019 aanvulling 2026-12-18): an `xi:include` is a
+ * part of a section (info§2.12, XSD AssessmentSectionDType), so it goes where an item ref would go:
+ * after the selected row, at the end of the selected section, in the last section of a part or the
+ * test. Without a section nothing changes. Only `href` is written, never `xpointer` or `parse`.
+ */
+export function addInclude(doc: TestDocument, at: NodePath, href: string): EditResult {
+  const next = structuredClone(doc);
+  const target = targetSection(next, at);
+  const section = target ? elementAt(next, target.section) : undefined;
+  if (!target || !section) return { doc, selected: at, changed: false, message: 'noSection' };
+  section.children.splice(target.after, 0, createInclude({ href }));
+  return {
+    doc: next,
+    selected: [...target.section, target.after],
+    changed: true,
+    message: 'includeAdded',
+    params: { title: href },
   };
 }
 

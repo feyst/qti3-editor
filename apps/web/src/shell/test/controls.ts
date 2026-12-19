@@ -177,6 +177,8 @@ export const TEST_CONTROLS = {
   // ---- Outline: add questions, section files ----
   'test.add.item': c('qti-assessment-item-ref/@href', 'testView.add.list'),
   'test.sectionFile.pick': c('qti-assessment-section-ref/@href', 'testView.sectionFile.list'),
+  'test.sectionFile.as': c('qti-assessment-section-ref', 'testView.sectionFile.as'),
+  'test.sectionFile.import': c('xi:include/@href', 'testView.sectionFile.import'),
   'test.sectionFile.identifier': c(
     'qti-assessment-section-ref/@identifier',
     'testView.sectionFile.identifier',

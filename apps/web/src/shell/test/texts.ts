@@ -508,6 +508,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.props.stylesheets': 'Style sheets: {{count}}',
   'testView.props.variables': 'Variables: {{count}} — Edit on Rules',
   'testView.props.toRules': 'Go to Rules',
+  'testView.edit.includeAdded': 'Fragment {{title}} added. It stays in its file.',
   'testView.edit.sectionRefAdded': 'Section file {{title}} added. Its items stay in the file.',
   'testView.edit.sectionCopied':
     '{{title}} is now a section of this test. The file stays in the package.',
@@ -523,13 +524,23 @@ export const TEST_VIEW_TEXTS = {
   'testView.sectionFile.intro':
     'The section stays in its own file: the test points to it. Use the same file in more tests, or copy it into this test later.',
   'testView.sectionFile.none':
-    'The package has no section files. A section file has one section as its root.',
-  'testView.sectionFile.list': 'Section files in the package',
+    'The package has no section files or fragments. Import a file to include it.',
+  'testView.sectionFile.list': 'Files in the package',
   'testView.sectionFile.count': '{{count}} sections and items',
   'testView.sectionFile.count_one': '1 section or item',
   'testView.sectionFile.inTest': 'already in the test',
   'testView.sectionFile.ok': 'Insert',
-  'testView.sectionFile.kind': 'Kind: Section (reference)',
+  'testView.sectionFile.as': 'Insert as',
+  'testView.sectionFile.as.ref': 'Section (reference)',
+  'testView.sectionFile.as.include': 'Fragment (include)',
+  'testView.sectionFile.asHint':
+    'A reference keeps the section in its own file with its own identifier. An include is read as if its content stood here.',
+  'testView.sectionFile.fragment': 'fragment',
+  'testView.sectionFile.wrongRoot':
+    'starts with {{root}}; in a section it must be an item, a section or a section reference',
+  'testView.sectionFile.import': 'Import a file…',
+  'testView.sectionFile.imported': 'Imported {{path}}.',
+  'testView.sectionFile.importFailed': '{{name}} could not be imported as a fragment.',
   'testView.sectionFile.identifier': 'Identifier',
   'testView.sectionFile.identifierAuto': 'Made from the file name',
   'testView.sectionFile.identifierTaken': 'This identifier is already used in the test.',

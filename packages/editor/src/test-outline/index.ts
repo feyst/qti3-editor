@@ -124,6 +124,7 @@ export {
   ADAPTIVE_REFS,
   adaptiveOf,
   adaptiveRefIdentifier,
+  addInclude,
   addSectionRef,
   copySectionIntoTest,
   readSectionFile,

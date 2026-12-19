@@ -228,6 +228,7 @@ export {
   type PrintedVariableOptions,
   type PrintedVariableResult,
 } from './printed-variable';
+export { resolvedTestForPlayer, type PlayerItem, type PlayerTest } from './player-test';
 export {
   createTestSession,
   type Decision,

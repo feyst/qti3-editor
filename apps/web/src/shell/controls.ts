@@ -33,6 +33,28 @@ const BASE_CONTROLS = {
     labelKey: 'props.item.title',
     where: 'item',
   },
+  // info§7.36: the style sheets of the item (Properties › Item › Stylesheets)
+  'item.css.edit': { xsdPath: 'qti-stylesheet', labelKey: 'props.styles.edit', where: 'item' },
+  'item.css.href': {
+    xsdPath: 'qti-stylesheet/@href',
+    labelKey: 'testView.css.hrefOf',
+    where: 'properties',
+  },
+  'item.css.type': {
+    xsdPath: 'qti-stylesheet/@type',
+    labelKey: 'testView.css.typeOf',
+    where: 'properties',
+  },
+  'item.css.media': {
+    xsdPath: 'qti-stylesheet/@media',
+    labelKey: 'testView.css.mediaOf',
+    where: 'properties',
+  },
+  'item.css.title': {
+    xsdPath: 'qti-stylesheet/@title',
+    labelKey: 'testView.css.titleOf',
+    where: 'properties',
+  },
   'item.label': {
     xsdPath: 'qti-assessment-item/@label',
     labelKey: 'props.item.label',

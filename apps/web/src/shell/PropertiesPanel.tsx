@@ -15,6 +15,8 @@ import { TestProperties } from './test/TestProperties'; // ---- 8 test ----
 import { SheetProperties } from './shared/SheetProperties'; // ---- 9 shared ----
 import { StimulusProperties } from './shared/StimulusProperties'; // ---- 9 shared (ux P1-2) ----
 import { PackageProperties } from './package/PackageProperties'; // ---- 10 package ----
+import { readStylesheets } from '@qti3-editor/qti-model';
+import { StylesheetsSection } from './stylesheets/StylesheetsSection';
 import { ItemAttributeSections } from './attributes/ItemAttributes';
 import { HeadProperties } from './shared/HeadProperties'; // ---- 9 shared ----
 import { useHeadStore } from './shared/headState';
@@ -97,6 +99,7 @@ export function ItemProperties({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
   const { store, controller } = useShell();
   const show = useQtiNames();
+  const item = controller.page.currentItem(doc.id);
   const set = <K extends keyof ItemAttributes>(key: K, value: ItemAttributes[K]) => {
     store.getState().update(
       doc.id,
@@ -263,6 +266,14 @@ export function ItemProperties({ doc }: { doc: Doc }) {
               doc.attrs['tool-name'] !== '' ||
               doc.attrs['tool-version'] !== '',
           },
+        }}
+      />
+      <StylesheetsSection
+        owner="item"
+        sheets={item ? readStylesheets(item.root) : []}
+        onSave={() => undefined}
+        onEdit={() => {
+          store.getState().setDialog({ kind: 'itemStylesheets', docId: doc.id });
         }}
       />
     </>

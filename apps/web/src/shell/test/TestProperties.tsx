@@ -19,7 +19,7 @@ import {
   valueText,
 } from './format';
 import { FeedbackRowProperties, InstructionsProperties } from './InstructionsProperties';
-import { useSectionFiles } from './SectionFileDialog';
+import { useFragmentFiles, useSectionFiles } from './SectionFileDialog';
 import { TryPanel } from './TryPanel';
 import { tt, type TestTextKey } from './texts';
 import { useTest } from './useTest';
@@ -93,6 +93,7 @@ function NodeProperties({ doc }: { doc: Doc }) {
   const showQti = useShellState((s) => s.showQtiNames);
   const pkgItems = useShellState((s) => s.pkg?.items);
   const sectionFiles = useSectionFiles(doc);
+  const fragmentFiles = useFragmentFiles();
   const { controller } = test;
   const state = test.state;
   if (!state) return null;
@@ -202,7 +203,32 @@ function NodeProperties({ doc }: { doc: Doc }) {
         'test.include.href',
         tt('props.file'),
         'href',
-        (f) => <input {...f} type="text" className="qe-input" readOnly value={here} />,
+        (f) => {
+          const herePath = testOutline.resolveHref(state.filePath, here);
+          const options = [
+            ...sectionFiles.map((x) => ({ path: x.path, label: `${x.title} (${x.path})` })),
+            ...fragmentFiles.filter((x) => x.fits).map((x) => ({ path: x.path, label: x.path })),
+          ];
+          return (
+            <select
+              {...f}
+              className="qe-input"
+              value={herePath}
+              onChange={(e) => {
+                setAttr('href', testOutline.relativeHref(state.filePath, e.target.value));
+              }}
+            >
+              {options.some((x) => x.path === herePath) ? null : (
+                <option value={herePath}>{here}</option>
+              )}
+              {options.map((x) => (
+                <option key={x.path} value={x.path}>
+                  {x.label}
+                </option>
+              ))}
+            </select>
+          );
+        },
         { hint: tt('props.includeNote') },
       ),
     );

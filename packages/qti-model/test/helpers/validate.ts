@@ -98,7 +98,7 @@ export function schemaOf(xml: string): SchemaId {
   return /imsqti_asiv3p0_v1p0\.xsd/.test(hint) ? 'asi-3.0.0' : 'asi-3.0.1';
 }
 
-const BATCH = 25;
+const BATCH = 100;
 
 /**
  * Validates documents (keyed by any name) against the ASI schema named in their own

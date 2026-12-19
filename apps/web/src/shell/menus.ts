@@ -225,6 +225,8 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     item('format.makeDropdown', 'menu.format.makeDropdown'),
     item('format.makeAnswerBox', 'menu.format.makeAnswerBox'),
     item('format.makeSelectable', 'menu.format.makeSelectable'),
+    sep(),
+    item('format.itemStylesheets', 'menu.format.itemStylesheets'),
   ];
 
   const itemMenu: Spec[] = [

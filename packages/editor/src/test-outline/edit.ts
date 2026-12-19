@@ -59,6 +59,7 @@ export type EditMessage =
   | 'variableByEditor'
   | 'stylesheetsChanged'
   | 'sectionRefAdded'
+  | 'includeAdded'
   | 'sectionCopied'
   | 'sectionCopiedRenamed'
   | 'inSectionFile'

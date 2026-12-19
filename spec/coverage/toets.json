@@ -849,11 +849,12 @@
       "default": null,
       "declaredIn": "AssessmentSectionRefDType",
       "specRef": "info§7.5.1#DerivedCharacteristic_AssessmentSectionRef.Attr_identifier",
-      "uiLocation": "Insert section from file… (automatic from file name); Properties › Identifier",
+      "uiLocation": "Test › Insert from file… › Identifier (control id test.sectionFile.identifier); empty: made from the file name; Properties › Identifier",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::a section from a file, read-only rows, Copy into this test and an adaptive engine (slice 3)",
-        "packages/editor/test/test-outline/sections.test.ts::inserts a ref after the selected section, named after the file"
+        "packages/editor/test/test-outline/sections.test.ts::inserts a ref after the selected section, named after the file",
+        "packages/editor/test/test-outline/sections.test.ts::section files > [asi-3.0.1:qti-assessment-section-ref/@identifier] a typed identifier is used; empty is made from the file name"
       ],
       "status": "getest",
       "design": {

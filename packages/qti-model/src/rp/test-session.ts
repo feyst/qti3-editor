@@ -371,6 +371,32 @@ interface Node {
   href?: string | undefined;
 }
 
+/**
+ * @internal What `resolvedTestForPlayer` needs of a session: the test as planned (xi:include
+ * followed), the planned tree and the invisible sections that were dissolved into a shuffle.
+ */
+export interface PlannedTest {
+  readonly test: XmlElement;
+  readonly parts: readonly PlannedNode[];
+  readonly dissolved: readonly string[];
+}
+
+/** @internal A node of the planned tree (read-only view of the engine's own node). */
+export interface PlannedNode {
+  readonly kind: 'part' | 'section' | 'item';
+  readonly id: string;
+  readonly el: XmlElement;
+  readonly children: readonly PlannedNode[];
+  readonly occurrence: number;
+}
+
+const planned = new WeakMap<TestSession, PlannedTest>();
+
+/** @internal The plan of a session made by {@link createTestSession}. */
+export function plannedTest(session: TestSession): PlannedTest | undefined {
+  return planned.get(session);
+}
+
 interface RawChild {
   readonly kind: 'section' | 'item';
   readonly id: string;
@@ -438,6 +464,7 @@ export function createTestSession(
         Object.entries(options.sections).map(([href, doc]) => [href, followed(doc, href)]),
       )
     : undefined;
+  const dissolved: string[] = [];
   const notSelected: Array<{
     identifier: string;
     kind: 'section' | 'item';
@@ -589,6 +616,7 @@ export function createTestSession(
         !truthy(n.el.attributes['keep-together']) &&
         !first(n.el, 'qti-pre-condition') &&
         !first(n.el, 'qti-branch-rule');
+      for (const n of nodes) if (dissolves(n)) dissolved.push(n.id);
       nodes = nodes.flatMap((n) =>
         dissolves(n)
           ? n.children.map((c) => {
@@ -1704,6 +1732,7 @@ export function createTestSession(
     }
   }
 
+  planned.set(session, { test, parts, dissolved });
   return session;
 }
 

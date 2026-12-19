@@ -37,9 +37,11 @@ export {
   placeSharedText,
   setStimulusAttributes,
   setStimulusBodyAttributes,
+  setStimulusStylesheets,
   setStimulusRefAttributes,
   stimulusBodyElement,
   stimulusElement,
+  stimulusStylesheets,
   stimulusRefElement,
 } from './properties';
 export type { SharedTextPlace } from './properties';

@@ -222,6 +222,12 @@ export {
   type Place,
   type ParentRef,
 } from './allows-child';
+export {
+  readStylesheets,
+  writeStylesheets,
+  STYLESHEET_PARENTS,
+  type Stylesheet,
+} from './stylesheets';
 export { childRanks, childOrder, insertInOrder, isInOrder, type ChildRanks } from './child-order';
 export {
   attributesOf,
@@ -285,3 +291,19 @@ export {
   type PackageMessage,
   type QtiPackage,
 } from './cp/index';
+export {
+  TEXT_ATTRIBUTES,
+  TRANSPARENT_INLINE,
+  findInDocument,
+  findInPackage,
+  findMessagesEn,
+  replaceMatches,
+  type FindKind,
+  type FindMatch,
+  type FindOptions,
+  type FindPart,
+  type FindResult,
+  type ReplaceResult,
+  type SkipReason,
+  type TextPoint,
+} from './find/index';

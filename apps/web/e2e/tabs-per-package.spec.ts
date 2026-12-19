@@ -79,4 +79,47 @@ test.describe('tabs per package', () => {
     await lists.last().click();
     await expect(page.getByRole('treeitem', { name: /Beta two/ })).toBeVisible();
   });
+
+  test('a file open in a tab of one package can be renamed in the other package', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await open(page, '/Documents/Alpha.zip', build('Alpha'));
+    await page.getByRole('treeitem', { name: /Alpha one/ }).click();
+    await open(page, '/Documents/Beta.zip', build('Beta'));
+    // Beta's packing list is in front: its items/q1.xml is not open, so it can be renamed.
+    const line = page.locator('[data-line-item="items/q1.xml"]');
+    await page.locator('[data-line="items/q1.xml"]').focus();
+    await press(page, 'Enter');
+    await press(page, 'F2');
+    const name = page.getByLabel('New name for q1.xml');
+    await name.fill('q9');
+    await press(page, 'Enter');
+    await expect(page.locator('[data-line-item="items/q9.xml"]')).toBeVisible();
+    await expect(line).toHaveCount(0);
+    // Alpha still has its question in the tab, under the old path.
+    await tab(page, /Alpha one/).click();
+    await expect(page.locator('#qe-doc-panel .ProseMirror')).toContainText('Alpha one');
+    await expect(page.getByRole('treeitem', { name: /Alpha two/ })).toBeVisible();
+    await expect(page.getByRole('treeitem', { name: /Beta/ })).toHaveCount(0);
+  });
+
+  test('the tree marks the question in front, also when its tab has an @ id', async ({ page }) => {
+    await openApp(page);
+    await open(page, '/Documents/Alpha.zip', build('Alpha'));
+    await page.getByRole('treeitem', { name: /Alpha one/ }).click();
+    const current = page.locator('[role="treeitem"][aria-current="page"]');
+    await expect(current).toHaveCount(1);
+    await expect(current).toContainText('Alpha one');
+    await open(page, '/Documents/Beta.zip', build('Beta'));
+    // Beta has nothing open: its tree marks nothing, though Alpha's items/q1.xml is in front elsewhere.
+    await expect(current).toHaveCount(0);
+    await page.getByRole('treeitem', { name: /Beta one/ }).click();
+    await expect(current).toContainText('Beta one');
+    await expect(tab(page, /Beta one/)).toHaveAttribute('aria-selected', 'true');
+    // Back in Alpha, its row is marked again and the focus is where it was.
+    await tab(page, /Alpha one/).click();
+    await expect(current).toContainText('Alpha one');
+    await expect(current).not.toBeFocused();
+  });
 });

@@ -126,6 +126,7 @@ export type DialogState =
   | { kind: 'exportTitle' }
   // ---- 3c pci ----
   | { kind: 'pciSave'; docId: string }
+  | { kind: 'itemStylesheets'; docId: string }
   | { kind: 'closeConfirm'; docId: string }
   | { kind: 'shortcuts' }
   | { kind: 'settings' }

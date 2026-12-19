@@ -216,7 +216,8 @@
       "makeGap": "Make gap",
       "makeDropdown": "Make dropdown",
       "makeAnswerBox": "Make answer box",
-      "makeSelectable": "Make selectable"
+      "makeSelectable": "Make selectable",
+      "itemStylesheets": "Item stylesheets…"
     },
     "item": {
       "title": "Item",

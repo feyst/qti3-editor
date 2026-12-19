@@ -162,6 +162,34 @@ test.describe('Properties of a shared text', () => {
     expectXsdValid(xml, 'bees.xml');
   });
 
+  test('[asi-3.0.1:qti-stylesheet] Stylesheets of a shared text: set before the text, XSD-valid, one undo step', async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    await openPackage(page);
+    await press(page, 'Control+Shift+K');
+    await cell(page, 'items/q3.xml', BEES).click();
+    await openSection(page, 'Stylesheets');
+    await props(page).getByRole('button', { name: 'Edit stylesheets…' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Stylesheets of this text' });
+    await expect(dialog).toContainText('this text only');
+    await dialog.getByRole('button', { name: 'Add a style sheet' }).click();
+    await dialog.getByRole('textbox', { name: 'File of style sheet 1' }).fill('bees.css');
+    await dialog.getByRole('textbox', { name: 'Media of style sheet 1' }).fill('screen');
+    await dialog.getByRole('button', { name: 'OK' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(props(page).locator('[data-styles-list]')).toContainText('bees.css');
+    await expectNoAxeViolations(page, 'stimulus stylesheets, light');
+
+    await press(page, 'Control+s');
+    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+    const xml = await savedItem(page, 'stimuli/bees.xml');
+    expect(xml).toMatch(/<qti-stylesheet [^>]*href="bees.css"[^>]*\/>\s*<qti-stimulus-body>/);
+    expect(xml).toContain('media="screen"');
+    expect(xml).toContain('type="text/css"');
+    expectXsdValid(xml, 'bees.xml');
+  });
+
   test('[impl:data-stimulus-idref | impl:qti-shared-stimulus | asi-3.0.1:qti-assessment-stimulus-ref/@data-*] In this question', async ({
     page,
   }) => {

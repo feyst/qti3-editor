@@ -25,6 +25,10 @@ export const testSessionMessagesEn: Readonly<Record<string, string>> = {
     'The value of the drawn variable "{identifier}" cannot be written as text and is left as written.',
   'rp.item-missing': 'The item "{href}" was not supplied and is left out of the test.',
   'rp.section-ref-unresolved': 'The section reference "{href}" could not be resolved.',
+  'rp.player-section-dissolved':
+    'The hidden section "{section}" is mixed into the shuffle, so the player does not know it: rules that name it can differ.',
+  'rp.player-occurrence-renamed':
+    '"{identifier}" is drawn more than once; in the player its occurrence {occurrence} is called "{as}".',
   'rp.adaptive-selection-unsupported':
     'Adaptive selection in section "{section}" is not simulated; the section is left out.',
   'rp.branch-target-invalid':
