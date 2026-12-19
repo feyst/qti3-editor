@@ -6,6 +6,7 @@ import { useShell, useShellState } from './context';
 import { editorT } from './editorTexts';
 import { formatTime } from './controller';
 import { computeProblems, countBySeverity } from './problems';
+import { usePackageProblemCounts } from './package/problemCounts';
 import { activeDoc, type View } from './store';
 import { useLayout } from './useNarrow';
 import { useXmlDrafts } from './xml/draft';
@@ -34,8 +35,18 @@ export function StatusBarView() {
   const folded = compact && !open;
 
   const xmlPending = useXmlDrafts((s) => (doc ? doc.id in s.drafts : false));
-  const problems = doc ? computeProblems(doc) : [];
-  const { errors, warnings, todo } = countBySeverity(problems);
+  // On the packing list, the sheet and a test the counts are those of the package (one answer in
+  // the status bar, the Problems panel and "Not right yet").
+  const pc = usePackageProblemCounts(doc);
+  const problems = doc && !pc ? computeProblems(doc) : [];
+  const own = countBySeverity(problems);
+  const errors = pc ? pc.errors : own.errors;
+  const warnings = pc ? pc.warnings : own.warnings;
+  const todo = pc ? 0 : own.todo;
+  const showProblems = (severity: 'error' | 'warning') => {
+    if (pc) controller.setPanel('problems', true);
+    else controller.goToFirstOfSeverity(severity);
+  };
 
   let position = t('status.noDocument');
   if (doc) {
@@ -44,22 +55,24 @@ export function StatusBarView() {
     const same = pkg?.items.filter((i) => (i.kind ?? 'item') === kind) ?? [];
     const inPackage = same.findIndex((i) => i.id === controller.pathOfDoc(doc.id));
     position =
-      inPackage >= 0
-        ? t(
-            kind === 'stimulus'
-              ? 'status.positionStimulus'
-              : kind === 'test'
-                ? 'status.positionTest'
-                : 'status.position',
-            {
-              n: inPackage + 1,
-              total: same.length,
-            },
-          )
-        : t('status.position', {
-            n: docs.findIndex((d) => d.id === doc.id) + 1,
-            total: docs.length,
-          });
+      doc.view === 'package'
+        ? (pkg?.name ?? '')
+        : inPackage >= 0
+          ? t(
+              kind === 'stimulus'
+                ? 'status.positionStimulus'
+                : kind === 'test'
+                  ? 'status.positionTest'
+                  : 'status.position',
+              {
+                n: inPackage + 1,
+                total: same.length,
+              },
+            )
+          : t('status.position', {
+              n: docs.findIndex((d) => d.id === doc.id) + 1,
+              total: docs.length,
+            });
   }
 
   let saveText = '';
@@ -120,7 +133,7 @@ export function StatusBarView() {
               kind="error"
               label={t('status.errors', { count: errors })}
               onPress={() => {
-                controller.goToFirstOfSeverity('error');
+                showProblems('error');
               }}
             />
           ) : null}
@@ -129,7 +142,7 @@ export function StatusBarView() {
               kind="warning"
               label={t('status.warnings', { count: warnings })}
               onPress={() => {
-                controller.goToFirstOfSeverity('warning');
+                showProblems('warning');
               }}
             />
           ) : null}

@@ -426,6 +426,20 @@ export const testCases: RuleCase[] = [
     expect: ['empty-section'],
   },
   {
+    rule: 'TEST-08',
+    polarity: 'negative',
+    name: 'section without anything in it',
+    xml: t1(sec('')),
+    expect: ['empty-section'],
+  },
+  {
+    rule: 'TEST-08',
+    polarity: 'negative',
+    name: 'an empty section next to a section with an item',
+    xml: t1(sec(itemRef('a'), 's1') + sec('', 's2')),
+    expect: ['empty-section'],
+  },
+  {
     rule: 'TPL-01',
     polarity: 'negative',
     name: 'test: template-default for a variable the item does not have',

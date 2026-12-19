@@ -1,5 +1,5 @@
-// Test outline (ADR 0046, kaart.md of design step 8 variant A). Spec: info §4.2 (assessment test),
-// §5.157 (test part), §5.6 (section), §5.4 (item ref), §7.19 (item session control), §7.40 (time
+// Test outline (ADR 0046, kaart.md of design step 8 variant A). Spec: info§4.4 (assessment test),
+// §5.159 (test part), §4.2 (section), §5.6 (item ref), §7.19 (item session control), §7.40 (time
 // limits), §5.129/§5.98 (selection, ordering). Every written test is checked against the ASI 3.0.1 XSD.
 import { getAttribute, validate } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
@@ -91,7 +91,7 @@ describe('test document', () => {
   });
 });
 
-describe('outline and inheritance (info §7.19)', () => {
+describe('outline and inheritance (info§7.19)', () => {
   const doc = T.readTestDocument(TEST_300);
 
   it('lists parts, sections and items in order, with levels', () => {

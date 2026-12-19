@@ -94,12 +94,20 @@ export const TRY_VIEW_TEXTS = {
   'tryView.happened.answered': 'Answered: {{list}}.',
   'tryView.happened.answeredNothing': 'Nothing was answered.',
   'tryView.happened.score': 'Score: {{score}}.',
-  'tryView.happened.fb.shown': '“{{name}}” shows: {{outcome}} is {{value}}.',
+  'tryView.happened.fb.shown': '“{{name}}” shows.',
   'tryView.happened.fb.shownByHide':
+    '“{{name}}” shows: it hides only when it is chosen, and it was not.',
+  'tryView.happened.fb.null': '“{{name}}” does not show: no rule chose any feedback.',
+  'tryView.happened.fb.other': '“{{name}}” does not show: the rules chose other feedback.',
+  'tryView.happened.fb.hide':
+    '“{{name}}” does not show: it was chosen, and it is set to hide when chosen.',
+  'tryView.happened.fb.shown.qti': '“{{name}}” shows: {{outcome}} is {{value}}.',
+  'tryView.happened.fb.shownByHide.qti':
     '“{{name}}” shows: it hides when {{outcome}} holds it, and {{outcome}} is {{value}}.',
-  'tryView.happened.fb.null': '“{{name}}” does not show: nothing gave {{outcome}} a value.',
-  'tryView.happened.fb.other': '“{{name}}” does not show: {{outcome}} is {{value}}.',
-  'tryView.happened.fb.hide': '“{{name}}” does not show: {{outcome}} holds it, and then it hides.',
+  'tryView.happened.fb.null.qti': '“{{name}}” does not show: nothing gave {{outcome}} a value.',
+  'tryView.happened.fb.other.qti': '“{{name}}” does not show: {{outcome}} is {{value}}.',
+  'tryView.happened.fb.hide.qti':
+    '“{{name}}” does not show: {{outcome}} holds it, and then it hides.',
   'tryView.happened.fb.modalOff':
     '“{{name}}” does not show: feedback is off after the last attempt in this preview.',
   'tryView.happened.fb.off':

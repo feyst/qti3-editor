@@ -19,7 +19,7 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
   'cp.no-manifest': 'The package has no imsmanifest.xml.',
   'cp.unexpected-root': 'The manifest is not a content-packaging manifest (found {found}).',
   'cp.doctype-present':
-    'The manifest has a DOCTYPE declaration, which is not allowed and will be left out.',
+    'The manifest has a DOCTYPE line, which is not allowed and will be left out.',
   'cp.organizations-not-empty':
     'The manifest has organizations; QTI packages use none, they are kept as they are.',
   'cp.duplicate-resource-identifier': 'Two resources have the identifier "{resource}".',
@@ -112,10 +112,10 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
     'The file "{path}" is not a QTI item, shared text or test, and there is no manifest.',
   'cp.not-lom': 'The file "{path}" is not a LOM metadata record.',
   'cp.item-unreadable':
-    'The document "{path}" is not a readable item (or has no item body or reference).',
+    'The document "{path}" is not a readable item (it has no text and no reference to one).',
   'cp.blocks-invalid': 'The selection of blocks in "{path}" is empty or does not exist.',
   'cp.shared-text-not-allowed':
-    'A shared text cannot hold {element}: only text, tables, pictures, MathML, audio and video.',
+    'A shared text cannot hold {element}: only text, tables, pictures, equations, audio and video.',
   'cp.shared-text-placement':
     'A shared text cannot hold the place of another shared text ("{reference}"): leave that block in the item.',
   'cp.shared-text-id-referenced':

@@ -34,6 +34,7 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.uses': 'shows it',
   'sharedSheet.usesNot': 'does not show it',
   'sharedSheet.differs': 'differs',
+  'sharedSheet.differsWhy': 'Most items have something else in this column.',
   'sharedSheet.cell': '{{question}}, {{column}}: {{value}}',
   'sharedSheet.foot.uses': '{{count}} of {{total}}',
   'sharedSheet.foot.count': '{{count}} × {{value}}',
@@ -117,7 +118,7 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.missing.takeOutChoice': 'Take the reference out of {{count}} items',
   'sharedSheet.missing.takeOutChoice_one': 'Take the reference out of the item',
   'sharedSheet.missing.dependency':
-    'Pointing also adds the dependency in the package (PKG-03). The item keeps its own text.',
+    'Pointing also records in the package that the item uses this text. The item keeps its own text.',
   'sharedSheet.missing.point': 'Point to “{{title}}”',
   'sharedSheet.missing.takeOut': 'Take it out of {{count}} items',
   'sharedSheet.missing.takeOut_one': 'Take it out',
@@ -170,7 +171,7 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.head.labelOne': 'Shared text · {{title}} · only this item',
   'sharedSheet.head.missing': 'Missing shared text · {{title}}',
   'sharedSheet.head.missingHint':
-    'The file is not in the package (STIM-01). Repair it on Shared texts and tools (Ctrl+Shift+K).',
+    'The file is not in the package. Repair it on Shared texts and tools (Ctrl+Shift+K).',
   'sharedSheet.head.hint': 'Enter or double-click edits it.',
   'sharedSheet.view.heading': 'Shared text · {{title}}',
   'sharedSheet.view.label': 'Text of the shared text',

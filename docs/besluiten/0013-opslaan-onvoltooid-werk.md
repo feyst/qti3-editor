@@ -49,3 +49,15 @@ Verliesvrij bewaren en "Save schrijft altijd XSD-geldige QTI" gaan dan niet same
 - conformance-tester: de test "opslaan met open problemen geeft XSD-geldige output" geldt voor
   inhoud die de editor maakt. Een tweede test: een ongeldig binnengekomen bestand komt na openen en
   Save inhoudelijk gelijk terug (gelijk na c14n), en het ongeldige deel staat als XSD-fout in de lijst.
+
+## Aanvulling (2026-12-19) — Een export schrijft nooit over een werkpakket
+
+*Export for delivery* schrijft altijd een nieuw bestand (`StorageDocument.exportCopy`). Het
+werkpakket wordt niet geschreven, niet omgekoppeld en niet als opgeslagen gemarkeerd. In de tweede
+desktop-rooktest bleek dat de auteur in de opslagdialoog toch het eigen pakketbestand kon kiezen. Het
+werkpakket werd dan overschreven, terwijl de melding zei dat het niet veranderd was.
+
+Besluit: kiest de auteur het bestand van een pakket dat open is (dit pakket of een ander), dan
+schrijft `exportCopy` niets. De uitkomst is dan `in-use`, en de app zegt in een melding dat een
+export altijd een nieuw bestand is en dat er niets is geschreven. Het platform vergelijkt de
+`targetRef`s, dus het werkt voor een pad op de desktop en voor een handle in de browser.

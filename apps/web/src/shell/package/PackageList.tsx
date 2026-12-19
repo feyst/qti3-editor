@@ -33,9 +33,10 @@ export function PackageList() {
   const patch = usePackageStore((s) => s.patch);
   const actions = usePackageActions(loaded?.index ?? null, loaded?.pkg ?? null);
 
+  const showQtiNames = useShellState((s) => s.showQtiNames);
   const attention = useMemo(
-    () => (loaded ? attentionOf(loaded.pkg, loaded.index) : null),
-    [loaded],
+    () => (loaded ? attentionOf(loaded.pkg, loaded.index, showQtiNames) : null),
+    [loaded, showQtiNames],
   );
   useEffect(() => {
     setWalkList(attention?.flat ?? []);
@@ -87,7 +88,8 @@ export function PackageList() {
         {title}
       </h2>
       <p className="qe-to-note">
-        {groupCounts.join(' · ')}. {pk('intro')}
+        {groupCounts.length > 0 ? `${groupCounts.join(' · ')}. ` : ''}
+        {pk('intro')}
       </p>
       <ArrivalReport
         attention={attention.errors + attention.warnings}

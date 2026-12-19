@@ -22,7 +22,7 @@ describe('expressionType', () => {
     return el;
   };
 
-  it('[info§2.11.1 | info§7.65] gives the type of a declared variable and of an operator over it', () => {
+  it('[info§2.11.1 | info§2.11.3] gives the type of a declared variable and of an operator over it', () => {
     expect(expressionType(doc.root, find('qti-variable', 0))).toEqual({
       base: 'float',
       card: 'single',

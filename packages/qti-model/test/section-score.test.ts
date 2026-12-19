@@ -136,8 +136,8 @@ describe('section scores (ADR 0037 §2)', () => {
   });
 });
 
-describe('setPathRule keeps the order (info§7.4)', () => {
-  it('[info§7.4] replacing a branch rule keeps its place among several', () => {
+describe('setPathRule keeps the order (info§5.23)', () => {
+  it('[info§5.23] replacing a branch rule keeps its place among several', () => {
     const r = (v: number, target: string): rp.PathRule => ({
       kind: 'branch-rule',
       outcome: 'SCORE_S_A',

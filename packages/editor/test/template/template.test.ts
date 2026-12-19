@@ -51,7 +51,7 @@ async function expectValid(item: ItemDocument, label: string): Promise<string> {
   return xml;
 }
 
-describe('template variables (info 5.150 qti-template-declaration, 5.153 qti-template-processing)', () => {
+describe('template variables (info§5.151 qti-template-declaration, info§5.156 qti-template-processing)', () => {
   it('suggests a, then b; refuses a name that is taken, reserved or not an identifier (DECL-01)', () => {
     const item = plain();
     expect(suggestName(item.root)).toBe('a');
@@ -161,7 +161,7 @@ const multiply = (): ItemDocument =>
   <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
 </qti-assessment-item>`);
 
-describe('draws (ADR 0045 points 3 to 5, ADR 0014; info 2.7.3 template processing)', () => {
+describe('draws (ADR 0045 points 3 to 5, ADR 0014; info§2.7.3 template processing)', () => {
   it('the first five draws use fixed seeds, differ from each other and are repeatable', () => {
     const root = multiply().root;
     const draws = firstDraws(root);
@@ -243,7 +243,7 @@ describe('draws (ADR 0045 points 3 to 5, ADR 0014; info 2.7.3 template processin
   });
 });
 
-describe('shown only when (ADR 0045 point 2, ADR 0044; info 5.132.4, 5.145)', () => {
+describe('shown only when (ADR 0045 point 2, ADR 0044; info§5.132.4, info§5.145)', () => {
   const choiceOf = (item: ItemDocument) => {
     const xml = serializeItem(item);
     return parseItem(xml).root; // a fresh tree: the body as written

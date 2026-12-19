@@ -1,9 +1,9 @@
 // Test outline (ADR 0046, design step 8 variant A, slice 1): open and make a test, the outline as a
 // treegrid with inherited values and their source, Properties with "Same as above", add, move and
-// remove with the keyboard, Alt+Shift+1, Alt+Shift+S, and saving as XSD-valid XML (info §4.2,
-// §5.157, §5.6, §5.4, §7.19, §7.40; both validators of spec/tools). Slice 2: jumps and conditions
-// (info§7.4, §7.31, ADR 0037 §2), Run to the end of the test preview on rp.runTest and the Rules sheet. Slice 3: Edit
-// rules myself (info§5.152, outcome processing), Rules › Variables (info§5.34) and the style sheets
+// remove with the keyboard, Alt+Shift+1, Alt+Shift+S, and saving as XSD-valid XML (info§4.4,
+// §5.159, §4.2, §5.6, §7.19, §7.40; both validators of spec/tools). Slice 2: jumps and conditions
+// (info§2.8.3, §5.23, ADR 0037 §2), Run to the end of the test preview on rp.runTest and the Rules sheet. Slice 3: Edit
+// rules myself (info§5.102, outcome processing), Rules › Variables (info§4.4.8) and the style sheets
 // of the test (info§7.36).
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
@@ -89,7 +89,23 @@ const idsInOrder = (page: Page) =>
         return `${r.getAttribute('aria-level') ?? ''}:${id ?? r.querySelector('.qe-to-title')?.textContent ?? ''}`;
       }),
     );
-const toolbar = (page: Page) => page.getByRole('group', { name: 'Outline' });
+const toolbar = (page: Page) => page.getByRole('toolbar', { name: 'Outline' });
+
+/**
+ * Presses a button of the outline toolbar. On a laptop of 1280 px the bar keeps Add, Jump after
+ * this… and Show settings; the rest is in More actions (test-outline-toolbar.spec.ts).
+ */
+async function pressTool(page: Page, name: string): Promise<void> {
+  const button = toolbar(page).getByRole('button', { name, exact: true });
+  if (await button.isVisible()) {
+    await button.click();
+    return;
+  }
+  await toolbar(page).getByRole('button', { name: 'More actions' }).click();
+  await page
+    .getByRole('menuitem', { name: new RegExp(`^${name.replace(/[.…]/g, '\\$&')}`) })
+    .click();
+}
 const props = (page: Page) => page.getByRole('complementary', { name: 'Properties' });
 
 /** Focus on a row: click it, which selects it, and keep the focus there. */
@@ -310,6 +326,27 @@ test.describe('Test outline', () => {
     expectXsdValid(xml, 'opened-exam.xml', xsdDir());
   });
 
+  test('walkthrough K5: Add items… puts the items in the order they were ticked', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await openPackage(page);
+    await page.getByRole('treeitem').filter({ hasText: /exam/i }).first().focus();
+    await press(page, 'Enter');
+    await expect(grid(page)).toBeVisible();
+    await focusRowOf(page, 'section', 'Section B');
+    await press(page, 'Insert');
+    await expect(rowOf(page, 'section', 'Section C')).toBeFocused();
+    await page.getByRole('button', { name: 'Add items…' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Add items' });
+    // Question 6 first, then 5: the package lists 5 before 6.
+    await dialog.getByRole('checkbox', { name: /Question 6/ }).check();
+    await dialog.getByRole('checkbox', { name: /Question 5/ }).check();
+    await dialog.getByRole('button', { name: 'Add' }).click();
+    await expect(dialog).toBeHidden();
+    expect((await idsInOrder(page)).slice(-3)).toEqual(['3:Section C', '4:q6', '4:q5']);
+  });
+
   // Walkthrough docent 2026-12-19, H9: the dialog says so while the rule is made.
   test('a jump on a score that the section cannot have earned says so in the dialog', async ({
     page,
@@ -328,6 +365,35 @@ test.describe('Test outline', () => {
     await dialog.getByLabel('Value').fill('99');
     await expect(dialog.locator('[data-rule-never]')).toContainText('never happens');
     await expect(dialog.locator('[data-rule-never]')).toContainText('at most');
+  });
+
+  // Toets-walkthrough ontwerper-a, 6: a rule can read the score of one question; SCORE and MAXSCORE are QTI's.
+  test('a rule can read the score of one question; SCORE and MAXSCORE only show with QTI names', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await openPackage(page);
+    await page.getByRole('treeitem').filter({ hasText: /exam/i }).first().focus();
+    await press(page, 'Enter');
+    await expect(grid(page)).toBeVisible();
+    await focusRowOf(page, 'section', 'Section B');
+    await toolbar(page).getByRole('button', { name: 'Jump after this…' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Jump after Section B' });
+    const what = dialog.getByLabel('If');
+    const labels = await what.locator('option').allTextContents();
+    expect(labels.filter((l) => /^the score of /.test(l)).length).toBeGreaterThan(2);
+    expect(labels).not.toContain('SCORE');
+    expect(labels).not.toContain('MAXSCORE');
+    const question = labels.find((l, i) => i > 0 && /^the score of /.test(l) && !/Section/.test(l));
+    expect(question).toBeDefined();
+    await what.selectOption({ label: question ?? '' });
+    await dialog.getByLabel('Value').fill('1');
+    await expect(dialog.locator('[data-rule-preview]')).toContainText(`If ${question ?? ''} is`);
+    await press(page, 'Enter');
+    await expect(dialog).toHaveCount(0);
+    await expect(grid(page).locator('tr[data-rule-kind="branch-rule"]')).toContainText(
+      question ?? '',
+    );
   });
 
   test('jumps and conditions, Try the test and the Rules sheet (slice 2)', async ({ page }) => {
@@ -371,11 +437,13 @@ test.describe('Test outline', () => {
 
     // A condition on Section B with an own formula; test functions are refused (EXPR-02).
     await focusRowOf(page, 'section', 'Section B');
-    await toolbar(page).getByRole('button', { name: 'Only show this if…' }).click();
+    await pressTool(page, 'Only show this if…');
     const cond = page.getByRole('dialog', { name: 'Only show Section B if…' });
     await cond.getByLabel('If').selectOption({ label: 'my own formula' });
     await cond.getByLabel('Formula', { exact: true }).fill('NUMBERCORRECT() > 1');
-    await expect(cond.getByRole('status')).toContainText('EXPR-02');
+    await expect(cond.getByRole('status')).toContainText(
+      'can only be used in the test score rules',
+    );
     await expect(cond.getByRole('button', { name: 'OK' })).toBeDisabled();
     await cond.getByLabel('Formula', { exact: true }).fill('SCORE_A >= 1');
     await expect(cond.locator('[data-rule-preview]')).toContainText('Only if');
@@ -393,7 +461,7 @@ test.describe('Test outline', () => {
     await settings.getByRole('button', { name: 'Run to the end' }).click();
     const route = page.locator('[data-try-route]');
     await expect(route).toContainText('If the score of Section A is less than 2');
-    await expect(route).toContainText('SCORE_A = 0');
+    await expect(route).toContainText('Score of Section A = 0');
     await expect(route).toContainText('jumped');
     // Section B chooses one of two; whichever was chosen, the jump skipped it.
     await expect(page.locator('[data-try-items]')).toContainText(
@@ -412,9 +480,10 @@ test.describe('Test outline', () => {
     await expect(rules).toBeVisible();
     await expect(rules).toContainText('Set SCORE_A');
     await expect(rules).toContainText('written by the editor');
-    await expect(
-      rules.locator('[data-rules-row]').filter({ hasText: 'Set SCORE_A' }),
-    ).toContainText('0');
+    const setRow = rules.locator('[data-rules-row]').filter({ hasText: 'Set SCORE_A' });
+    await expect(setRow).toContainText('0');
+    // The expert view keeps the variable name and puts the ordinary name under it (H4).
+    await expect(setRow.locator('[data-plain-name]')).toHaveText('Score of Section A');
     await expectNoAxeViolations(page, 'rules sheet, light');
     await page.getByRole('tab', { name: 'Outline' }).click();
     await expect(grid(page)).toBeVisible();
@@ -609,7 +678,7 @@ test.describe('Test outline', () => {
     await expect(rules.locator('[data-own-row]')).toHaveCount(6);
 
     // Style sheets of the test, and what Properties of the test says.
-    await toolbar(page).getByRole('button', { name: 'Style sheets…' }).click();
+    await pressTool(page, 'Style sheets…');
     const css = page.getByRole('dialog', { name: 'Style sheets of the test' });
     await css.getByRole('button', { name: 'Add a style sheet' }).click();
     await expect(css.getByLabel('File of style sheet 1')).toBeFocused();
@@ -741,7 +810,7 @@ test.describe('Test outline', () => {
     await expect(grid(page)).toBeVisible();
     // Instructions at the top of Section A, for students.
     await focusRowOf(page, 'section', 'Section A');
-    await toolbar(page).getByRole('button', { name: 'Add instructions' }).click();
+    await pressTool(page, 'Add instructions');
     const instructions = grid(page).locator('tr[data-kind="instructions"]');
     await expect(instructions).toBeFocused();
     await expect(instructions).toContainText('For: students');
@@ -887,7 +956,7 @@ test.describe('Test outline', () => {
     await press(page, 'Enter');
     await expect(grid(page)).toBeVisible();
     await focusRowOf(page, 'section', 'Section A');
-    await toolbar(page).getByRole('button', { name: 'Add instructions' }).click();
+    await pressTool(page, 'Add instructions');
     const instructions = grid(page).locator('tr[data-kind="instructions"]');
     await expect(instructions).toBeFocused();
 
@@ -1092,7 +1161,7 @@ test.describe('Test outline', () => {
       await page.getByRole('button', { name: 'Select SCORE', exact: true }).click();
       await expect(page.locator('[data-var-detail="SCORE"]')).toBeVisible();
       await expectNoAxeViolations(page, `own rules and variables ${scheme}`);
-      await toolbar(page).getByRole('button', { name: 'Style sheets…' }).click();
+      await pressTool(page, 'Style sheets…');
       await page.getByRole('button', { name: 'Add a style sheet' }).click();
       await expectNoAxeViolations(page, `style sheets dialog ${scheme}`);
       await press(page, 'Escape');
@@ -1106,7 +1175,7 @@ test.describe('Test outline', () => {
         .click();
       await expect(grid(page).locator('tr[data-in-file]').first()).toBeVisible();
       // Slice 3c: instructions and "Feedback (1)" rows.
-      await toolbar(page).getByRole('button', { name: 'Add instructions' }).click();
+      await pressTool(page, 'Add instructions');
       await expect(grid(page).locator('tr[data-kind="instructions"]')).toBeFocused();
       await expect(grid(page).locator('tr[data-kind="feedback"]')).toBeVisible();
       await expectNoAxeViolations(page, `section file and instructions ${scheme}`);

@@ -16,8 +16,13 @@ export function createStorage(deps: SessionDeps): PlatformStorage & {
   const { backend } = deps;
   const open = new Set<DocumentSession>();
 
+  // An export may not write over the file of any open package, not only its own (ADR 0013).
+  const sessionDeps: SessionDeps = {
+    ...deps,
+    isOpenTarget: (ref) => [...open].some((s) => s.targetRef === ref),
+  };
   const track = (init: SessionInit): DocumentSession => {
-    const session: DocumentSession = new DocumentSession(deps, {
+    const session: DocumentSession = new DocumentSession(sessionDeps, {
       ...init,
       onClosed: () => open.delete(session),
     });

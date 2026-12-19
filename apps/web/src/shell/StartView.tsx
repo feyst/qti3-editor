@@ -2,6 +2,7 @@ import { IconDocument } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from './context';
 import { formatTime } from './controller';
+import { newSharedText } from './shared/newSharedText';
 
 const TILES = [
   'item',
@@ -11,7 +12,6 @@ const TILES = [
   'stimulus',
   'emptyPackage',
 ] as const;
-const BUILT = new Set(['item', 'multipleChoice', 'shortAnswer', 'test']); // ---- 8 test: 'test' ----
 
 /** Start tab: New tiles and Open on the left; recovery, kept work, recent on the right. */
 export function StartView() {
@@ -32,25 +32,24 @@ export function StartView() {
             </h2>
             <ul className="qe-tiles">
               {TILES.map((tile) => {
-                const built = BUILT.has(tile);
                 return (
                   <li key={tile}>
                     <button
                       type="button"
                       className="qe-tile"
                       data-start-tile={tile}
-                      disabled={!built}
                       onClick={() => {
                         // ---- 8 test ----
                         if (tile === 'test') controller.newTest();
                         else if (tile === 'shortAnswer')
                           controller.newItem({ insert: 'insert.shortAnswer' }); // user test #19
+                        else if (tile === 'stimulus') newSharedText(controller);
+                        else if (tile === 'emptyPackage') controller.newPackage();
                         else controller.newItem({ withChoice: tile === 'multipleChoice' });
                       }}
                     >
                       <IconDocument className="qe-icon qe-tile-icon" />
                       <span>{t(`start.tiles.${tile}`)}</span>
-                      {built ? null : <span className="qe-sr"> {t('common.notBuilt')}</span>}
                     </button>
                   </li>
                 );

@@ -1,0 +1,447 @@
+{
+  "generatedAt": "2026-12-19T10:55:01.749Z",
+  "files": {
+    "xsd-qti2/www.imsglobal.org/xsd/imsqti_v2p1.xsd": {
+      "url": "https://www.imsglobal.org/xsd/imsqti_v2p1.xsd",
+      "size": 567414,
+      "sha256": "3fcdd1673908d553434529828032031e6bc6a0cf5ae310ccc40645b4382d1c89"
+    },
+    "xsd-qti2/purl.imsglobal.org/spec/qti/v2p2/schema/xsd/imsqti_v2p2p4.xsd": {
+      "url": "https://purl.imsglobal.org/spec/qti/v2p2/schema/xsd/imsqti_v2p2p4.xsd",
+      "size": 2363721,
+      "sha256": "aa1ea66908fe7d50f50362a511ee13e7c6ce2b1afea5c1382aaf3c47d3c0f63c"
+    },
+    "xsd-qti2/www.imsglobal.org/xsd/qti/qtiv2p2/imsqti_v2p2.xsd": {
+      "url": "http://www.imsglobal.org/xsd/qti/qtiv2p2/imsqti_v2p2.xsd",
+      "size": 2360805,
+      "sha256": "1ee3606fa89e602dd568f374ee6e2c6ecc45b1b7d0360b63c182693c615126d9"
+    },
+    "xsd-qti2/www.imsglobal.org/xsd/qti/qtiv2p1/qtiv2p1_imscpv1p2_v1p0.xsd": {
+      "url": "https://www.imsglobal.org/xsd/qti/qtiv2p1/qtiv2p1_imscpv1p2_v1p0.xsd",
+      "size": 31846,
+      "sha256": "0c230903d0edabfbbe7bfb84b5cb98b5e3b4d6dd4c9a8839c961bf8fe4021b62"
+    },
+    "xsd-qti2/www.imsglobal.org/xsd/qti/qtiv2p2/qtiv2p2_imscpv1p2_v1p0.xsd": {
+      "url": "https://www.imsglobal.org/xsd/qti/qtiv2p2/qtiv2p2_imscpv1p2_v1p0.xsd",
+      "size": 33615,
+      "sha256": "31bdc96aee85d39fcb88ca2bd46b9d8138a8f5ea0bdccfe353ee0665986a3ecb"
+    },
+    "xsd-qti2/www.imsglobal.org/xsd/qti/qtiv2p1/imsqti_metadata_v2p1.xsd": {
+      "url": "https://www.imsglobal.org/xsd/qti/qtiv2p1/imsqti_metadata_v2p1.xsd",
+      "size": 15746,
+      "sha256": "9b990d0507748ca303e8a2cc46c09d71b3fbe0534608258b2583187bc1711ce2"
+    },
+    "xsd-qti2/www.imsglobal.org/xsd/qti/qtiv2p2/imsqti_metadata_v2p2.xsd": {
+      "url": "http://www.imsglobal.org/xsd/qti/qtiv2p2/imsqti_metadata_v2p2.xsd",
+      "size": 14167,
+      "sha256": "80efc82753b70b83f84e4996d60794f6a10fd8bc674e9b777fd8e0f245e92caf"
+    },
+    "xsd-qti2/www.imsglobal.org/xsd/w3/2001/xml.xsd": {
+      "url": "http://www.imsglobal.org/xsd/w3/2001/xml.xsd",
+      "size": 9121,
+      "sha256": "1d8a08f612250dcb59b9e4a9568afd764bb5acf0fc52fc5837ae22379f75f630"
+    },
+    "xsd-qti2/www.imsglobal.org/xsd/w3/2001/XInclude.xsd": {
+      "url": "https://www.imsglobal.org/xsd/w3/2001/XInclude.xsd",
+      "size": 3818,
+      "sha256": "b72e1d2a0ab90aca502b827ce12572bfb4ef787fee89b4dcc1ce474dd3c00df0"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/mathml2.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/mathml2.xsd",
+      "size": 2250,
+      "sha256": "ec7caf6358de24b2011aa7144a1ab4e6e9d00a25ed163a13a03c6dfbb6b80f3e"
+    },
+    "xsd-qti2/www.imsglobal.org/profile/apip/apipv1p0/apipv1p0_qtiextv2p1_v1p0.xsd": {
+      "url": "http://www.imsglobal.org/profile/apip/apipv1p0/apipv1p0_qtiextv2p1_v1p0.xsd",
+      "size": 60931,
+      "sha256": "9c4c35f4a4a6901281152a46d4704d990212ac7c4926113f450403012709df5c"
+    },
+    "xsd-qti2/purl.imsglobal.org/spec/w3/2001/schema/xsd/xml.xsd": {
+      "url": "https://purl.imsglobal.org/spec/w3/2001/schema/xsd/xml.xsd",
+      "size": 9061,
+      "sha256": "4c637d0381d988dbf24b680becde6e1c8301b4c4ceef8bfa45a1ee130e77a682"
+    },
+    "xsd-qti2/www.imsglobal.org/profile/apip/apipv1p0/apipv1p0_qtiextv2p2_v1p0p1.xsd": {
+      "url": "http://www.imsglobal.org/profile/apip/apipv1p0/apipv1p0_qtiextv2p2_v1p0p1.xsd",
+      "size": 65133,
+      "sha256": "b2dd1e5b325af4a7377e258a55e44c5cce605ca8b159b69bd9b0bf1a943ab861"
+    },
+    "xsd-qti2/www.imsglobal.org/xsd/w3/Math/XMLSchema/mathml3/mathml3.xsd": {
+      "url": "http://www.imsglobal.org/xsd/w3/Math/XMLSchema/mathml3/mathml3.xsd",
+      "size": 432,
+      "sha256": "928ccc49bc68324bc936b1e85602670b24b7d35f5f7be80b6e3ac44e0325d5d0"
+    },
+    "xsd-qti2/purl.imsglobal.org/spec/qti/v2p2/schema/xsd/imsqtiv2p2p4_html5_v1p0.xsd": {
+      "url": "https://purl.imsglobal.org/spec/qti/v2p2/schema/xsd/imsqtiv2p2p4_html5_v1p0.xsd",
+      "size": 484489,
+      "sha256": "05d9d985a70116fa88ac38261eafddda4dabcbaebfe1b18cbc4d29096c0532fb"
+    },
+    "xsd-qti2/www.imsglobal.org/xsd/w3/2010/ssmlv1p1-core.xsd": {
+      "url": "http://www.imsglobal.org/xsd/w3/2010/ssmlv1p1-core.xsd",
+      "size": 3071,
+      "sha256": "d4d62da89ef8584bf28114512a9e172e156c5824e040fa114456ce27db1dc7d0"
+    },
+    "xsd-qti2/www.imsglobal.org/xsd/qti/qtiv2p2/imsqtiv2p2_html5_v1p0.xsd": {
+      "url": "http://www.imsglobal.org/xsd/qti/qtiv2p2/imsqtiv2p2_html5_v1p0.xsd",
+      "size": 453265,
+      "sha256": "114f054108b8930e507f56587e0dc4aa0a453cedccd5657129acc37f04ade074"
+    },
+    "xsd-qti2/www.imsglobal.org/xsd/imsmd_loose_v1p3p2.xsd": {
+      "url": "http://www.imsglobal.org/xsd/imsmd_loose_v1p3p2.xsd",
+      "size": 93244,
+      "sha256": "1ae9e77aba63b6789574631213c97fd00a3d43aeffb58050ac7befb665fba9f6"
+    },
+    "xsd-qti2/www.imsglobal.org/xsd/qti/qtiv2p1/imsqti_metadata_v2p1p1.xsd": {
+      "url": "http://www.imsglobal.org/xsd/qti/qtiv2p1/imsqti_metadata_v2p1p1.xsd",
+      "size": 12864,
+      "sha256": "31ddb2ab45f58f033750eec5da3f2310634984387a0babdc4dad859e9724f9dc"
+    },
+    "xsd-qti2/www.imsglobal.org/xsd/qti/qtiv2p2/qtiv2p2_csm_v2p2.xsd": {
+      "url": "http://www.imsglobal.org/xsd/qti/qtiv2p2/qtiv2p2_csm_v2p2.xsd",
+      "size": 12939,
+      "sha256": "959adcb2b51f399ddcae2b1eeef84e75458c2ae946f5b8d9f7042d746b96915c"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/common/math.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/common/math.xsd",
+      "size": 3873,
+      "sha256": "8b5c502d74c3df7f4008dea98d4e876841721a69e492e0a2909ccc324c0c3739"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/common/common-attribs.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/common/common-attribs.xsd",
+      "size": 1362,
+      "sha256": "4d5de0a3e1be3b0848f7b9cde6474dde4e91c19f691d3c3b989fff37e5544c12"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/presentation/common-types.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/presentation/common-types.xsd",
+      "size": 2870,
+      "sha256": "35038ae8d324d7fb012925a8bc9717dd3a9d62c90d93bcaf36f31ee1c917a719"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/presentation/common-attribs.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/presentation/common-attribs.xsd",
+      "size": 4258,
+      "sha256": "1620530c7d2c69c02b03d2caaad55abe70f9e9cc96a735871a81e5aaca799c3d"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/presentation/characters.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/presentation/characters.xsd",
+      "size": 1052,
+      "sha256": "ab3cdba7c60668ed538f5091d66b29ffbceb61c47611f8bdcc8b56a2bfbe56b3"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/presentation/tokens.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/presentation/tokens.xsd",
+      "size": 3603,
+      "sha256": "e61ddae3b2e16d7fcb5906798ed71891782fe176b284b3d0f2a5cc9db0829ca3"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/presentation/scripts.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/presentation/scripts.xsd",
+      "size": 5302,
+      "sha256": "b4a4b3a1671393b16085898a10c81cdfc853cb7ba6ad465f9f7a537780fd4d28"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/presentation/space.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/presentation/space.xsd",
+      "size": 1671,
+      "sha256": "3fa2b55a75e9b2721dd25ae372e1cd0027b15f029d76dc080feca3b7a3ad6aec"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/presentation/layout.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/presentation/layout.xsd",
+      "size": 6336,
+      "sha256": "533693d7b1758904f88518bbf612ad165dd8a9b39eced28c74f71dd476f62bcf"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/presentation/table.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/presentation/table.xsd",
+      "size": 6722,
+      "sha256": "c2d3d5c92e4e2ed9af7c4ed29d86a83c4c01f1c6d5ec167483b5f4d5f8aa7982"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/presentation/style.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/presentation/style.xsd",
+      "size": 2538,
+      "sha256": "76ad5dc2f60304b5d80e7a2028bede255e5cf3b84f01095dd39e897d26276e7a"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/presentation/error.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/presentation/error.xsd",
+      "size": 1133,
+      "sha256": "f90f2bc05f50d295c82a2b08dc85d382c42a88a5a61ba9c14613f952fb0de200"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/presentation/action.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/presentation/action.xsd",
+      "size": 1285,
+      "sha256": "9e1dfc3d0f9368f2247ef2346cd060e897954da86408a0aa780da302cacec54e"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/content/common-attrib.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/content/common-attrib.xsd",
+      "size": 887,
+      "sha256": "1d1698b91f2d425d522dbdd06b0735a81924e0fda8180902ee01ba5950fe3f8d"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/content/tokens.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/content/tokens.xsd",
+      "size": 3280,
+      "sha256": "33a36e2df4af73a6401359efa4f325894217f0448cf91f78f5fb7991798d145d"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/content/arith.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/content/arith.xsd",
+      "size": 2679,
+      "sha256": "b203e803db7010550cd76474f81c4a9316b7588d7567263921ce5e206b334541"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/content/functions.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/content/functions.xsd",
+      "size": 1951,
+      "sha256": "1fab2b4008fd9ec111620649aea7155608a87566a7e82ce83982714f1eaae8c7"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/content/logic.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/content/logic.xsd",
+      "size": 1485,
+      "sha256": "704c70b9fcdb3ed2cdf8e42da7b759c1d88882bf170cda08449590da7fdd0184"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/content/constructs.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/content/constructs.xsd",
+      "size": 6883,
+      "sha256": "6b66cde43783dcfa5133cbada91b8cdae7eed11065665d3eaa5fea9ed9086780"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/content/constants.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/content/constants.xsd",
+      "size": 2352,
+      "sha256": "2c9535bd0b0e4f4221dbc64e00fcc6df760711a8fbef405d308a8f839126ba16"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/content/elementary-functions.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/content/elementary-functions.xsd",
+      "size": 3901,
+      "sha256": "f21e5cf7bf5a4233f6207e8b7d600da428a4acb96c10c42122c8930e38bc2ea3"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/content/relations.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/content/relations.xsd",
+      "size": 1665,
+      "sha256": "32c1d030ff75ea3a01731ce5069ad834d9b637a5fdbcab69a7e95af648c85a9e"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/content/semantics.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/content/semantics.xsd",
+      "size": 2432,
+      "sha256": "6e4f7c1aa901f31f09039cc9a8bee0de04dfbb0e6769c696ed4c4ee5605edb25"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/content/sets.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/content/sets.xsd",
+      "size": 6112,
+      "sha256": "2bc963ad8455308046c8c5ff4201a8f730a7c3f50345d3083948cd16b8715d0c"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/content/linear-algebra.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/content/linear-algebra.xsd",
+      "size": 4620,
+      "sha256": "944dc4cbfd7a2de204e994e06dcdf3e078a5dd92d11dc941814b10484ab675e1"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/content/calculus.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/content/calculus.xsd",
+      "size": 3736,
+      "sha256": "839003dc4f19234aae570f351bd5217acdbf30ac2f05a55db32c86208a61be66"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/content/vector-calculus.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/content/vector-calculus.xsd",
+      "size": 2258,
+      "sha256": "ca678f3018432009f111c78df09be7627652d5f89b40f5095ad9ee710436866b"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/content/statistics.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/content/statistics.xsd",
+      "size": 3488,
+      "sha256": "e48517a6b60bd07a9699a62f47dc08eea1ef2573da3ef5dbabb5f368d5c5d2a1"
+    },
+    "xsd-qti2/www.imsglobal.org/xsd/w3/2001/ssmlv1p0.xsd": {
+      "url": "http://www.imsglobal.org/xsd/w3/2001/ssmlv1p0.xsd",
+      "size": 2745,
+      "sha256": "472ebe085e42d4077f9cc9e7b7a9702ec024d4d8b669a8d6072a96a45085f437"
+    },
+    "xsd-qti2/www.imsglobal.org/xsd/w3/Math/XMLSchema/mathml3/mathml3-content.xsd": {
+      "url": "http://www.imsglobal.org/xsd/w3/Math/XMLSchema/mathml3/mathml3-content.xsd",
+      "size": 28448,
+      "sha256": "6b9fc8cb5b6575001126fd7ee4f9240f8537c55d9819de8d0ee3e088004f8d8d"
+    },
+    "xsd-qti2/www.imsglobal.org/xsd/w3/Math/XMLSchema/mathml3/mathml3-presentation.xsd": {
+      "url": "http://www.imsglobal.org/xsd/w3/Math/XMLSchema/mathml3/mathml3-presentation.xsd",
+      "size": 84120,
+      "sha256": "9ad3a2c03b32d277d2d27fa04a9e571c40bf15bdbbc37ba5397a33c1d2b33645"
+    },
+    "xsd-qti2/www.imsglobal.org/xsd/w3/Math/XMLSchema/mathml3/mathml3-common.xsd": {
+      "url": "http://www.imsglobal.org/xsd/w3/Math/XMLSchema/mathml3/mathml3-common.xsd",
+      "size": 4058,
+      "sha256": "fc20174734a3c8d683a7acc2791dfb3287f7c79d2de8a1a2ca507e1170713780"
+    },
+    "xsd-qti2/www.imsglobal.org/xsd/w3/2010/synthesis-nonamespace.xsd": {
+      "url": "http://www.imsglobal.org/xsd/w3/2010/synthesis-nonamespace.xsd",
+      "size": 36360,
+      "sha256": "7f519251321f9df15281c58132914a15cfe218e6fe89dd52143ca3750aea541e"
+    },
+    "xsd-qti2/www.w3.org/Math/XMLSchema/mathml2/common/xlink-href.xsd": {
+      "url": "http://www.w3.org/Math/XMLSchema/mathml2/common/xlink-href.xsd",
+      "size": 679,
+      "sha256": "08c9410c87a16bb9e3623f74d818277ec92308c85e61fda1b3857c778b787ecc"
+    },
+    "xsd-qti2/www.imsglobal.org/xsd/w3/2001/synthesis-core.xsd": {
+      "url": "http://www.imsglobal.org/xsd/w3/2001/synthesis-core.xsd",
+      "size": 13385,
+      "sha256": "8a677ebc0797b090731d3417e1db83ed76ba6006cb4e563eb54a681d949d807b"
+    },
+    "xsd-qti2/www.imsglobal.org/xsd/w3/Math/XMLSchema/mathml3/mathml3-strict-content.xsd": {
+      "url": "http://www.imsglobal.org/xsd/w3/Math/XMLSchema/mathml3/mathml3-strict-content.xsd",
+      "size": 6837,
+      "sha256": "3f912e4fdcea82a370dac33cfbceeabfbccaf450d520dea4694680df37dc022e"
+    },
+    "examples-qti2.tar.gz": {
+      "url": "https://github.com/1EdTech/qti-examples",
+      "commit": "7cde716e59319d1a65e23a8ca5ed48dbf4ea4c00",
+      "size": 34116590,
+      "sha256": "81221d5df1e65941f869d95891a7435b545abc2b84e18495bbc586e86adcad8c"
+    },
+    "examples-qti21/adaptive.xml": {
+      "size": 11850,
+      "sha256": "f0d0280742179332d6b48a0664b30d3720e18f7a554eee1504810b696b18df3e"
+    },
+    "examples-qti21/adaptive_template.xml": {
+      "size": 13985,
+      "sha256": "8ac9f80f76e0fb6b90dd1e129ba1a45421bd6aea81b3d2d47c3232acd037eece"
+    },
+    "examples-qti21/associate.xml": {
+      "size": 1787,
+      "sha256": "8ebebe69a2e107d96e142013c76059b4be308cca906d230b13e41a4fcfc3627b"
+    },
+    "examples-qti21/choice.xml": {
+      "size": 1509,
+      "sha256": "18d0c72d55a3231cb651e30dd3b3756d622394e380d77eb3d67fe7ef691af89b"
+    },
+    "examples-qti21/choice_fixed.xml": {
+      "size": 1678,
+      "sha256": "395a6989f61dee1a352b1a1882fec22c9b843d0db78104a9a270ca7ca917e624"
+    },
+    "examples-qti21/choice_multiple.xml": {
+      "size": 1585,
+      "sha256": "d3b028c6a0f0d68f924db796834afe1e4fb4a12c74a87348fe1296ad0f0224da"
+    },
+    "examples-qti21/choice_multiple_chocolade.xml": {
+      "size": 3959,
+      "sha256": "5728f0be76d09d8cd4af05cf5dcb646f7f4790bda40ca2aea7321b6d2a1f2f00"
+    },
+    "examples-qti21/drawing.xml": {
+      "size": 904,
+      "sha256": "3170a03a6c0c93a1dff8114fb49559ac407451cc1614ff1ed34b22b5f74d6e42"
+    },
+    "examples-qti21/extended_text.xml": {
+      "size": 1286,
+      "sha256": "3a2e9a2e5007f13ebc39aa8f5917be773e9f723fcf57ff2fc167d483c26999bf"
+    },
+    "examples-qti21/feedback.xml": {
+      "size": 2589,
+      "sha256": "86c406ebd8a931a3699a1d068167dff12606b6f5c2359d71fcc1eee581f5632b"
+    },
+    "examples-qti21/feedback_adaptive.xml": {
+      "size": 5441,
+      "sha256": "4ef70c817b499eab15c616b37a7243259020222f575c76ab0d1d587313db84c0"
+    },
+    "examples-qti21/gap_match.xml": {
+      "size": 1629,
+      "sha256": "ea54eb1b6c2927e0bd7eab581ff4b71c302dc8a927fe74f29b695782e49c5a50"
+    },
+    "examples-qti21/graphic_associate.xml": {
+      "size": 1973,
+      "sha256": "6d2552202ba00c9b73f427de6388c189f310e44d5c7aad8c5da6b21a1e1449db"
+    },
+    "examples-qti21/graphic_gap_match.xml": {
+      "size": 2670,
+      "sha256": "c3be5baf06f41993fd959c1786dd4436028e2f1d8ba00b15ab78aa261b87fe00"
+    },
+    "examples-qti21/graphic_order.xml": {
+      "size": 1772,
+      "sha256": "2321ec41f399b91b9985fd4340ba764fe16fdd1760f85308aa6258fe11683c01"
+    },
+    "examples-qti21/hint.xml": {
+      "size": 3752,
+      "sha256": "673f5139bceeec05fe80120473486d656ff2c3059e7e0d0ca93f8696b5245943"
+    },
+    "examples-qti21/hotspot.xml": {
+      "size": 1428,
+      "sha256": "44ac238b7d3d45b16b828ceb7e1c1cf9759cd2741aaeaafa05c6ef2aa3aed077"
+    },
+    "examples-qti21/hottext.xml": {
+      "size": 1496,
+      "sha256": "7eb0046cf3b3445ca85918673892bf946d5b645b09c66145677d0b47cb507849"
+    },
+    "examples-qti21/inline_choice.xml": {
+      "size": 1351,
+      "sha256": "403195a7dbf21169487d0d1477848a69762d0cd338a28e178ea8d5dc3e29bd14"
+    },
+    "examples-qti21/likert.xml": {
+      "size": 1137,
+      "sha256": "f23045750c13c0d2611de949711865fd7e9dc5a6eb78804265ef7f65ad0df2d7"
+    },
+    "examples-qti21/match.xml": {
+      "size": 1990,
+      "sha256": "6ae737b0a673fb21f6ecb2e27d77875e677a3e2cffac978bc14e76087e192bd6"
+    },
+    "examples-qti21/math.xml": {
+      "size": 1500,
+      "sha256": "3e4880723c5ab30281f337087df9fc319ceb39b2f2a8361d48edf772e7b73669"
+    },
+    "examples-qti21/nested_object.xml": {
+      "size": 1359,
+      "sha256": "544edbf2a08010dfeeb841b82f1da9822f6af66ad98ea610fa25009905671667"
+    },
+    "examples-qti21/order.xml": {
+      "size": 1302,
+      "sha256": "2340b3f5af988a090e32e45447aaac12b2581942076e913bba171a92bac4b575"
+    },
+    "examples-qti21/order_partial_scoring.xml": {
+      "size": 2147,
+      "sha256": "d545744a6391423106979ed018b9649a1161852ae89260b78b80a57796d5538f"
+    },
+    "examples-qti21/position_object.xml": {
+      "size": 1607,
+      "sha256": "fc4c5f1827567c677a0c8cc289e64353298ad73436a554b9a793dedb90409b86"
+    },
+    "examples-qti21/select_point.xml": {
+      "size": 1151,
+      "sha256": "e29d5019c0c515bec1e0c7c3d79752ec89aa64d48ecc28dfca86155cb336f0e2"
+    },
+    "examples-qti21/shufflechoice.xml": {
+      "size": 1503,
+      "sha256": "07f83dd5ac7f3740aaf75a1bcfde01aaa8eb70f7c432a8c83ab8413fa18d3375"
+    },
+    "examples-qti21/shufflegap_match.xml": {
+      "size": 1628,
+      "sha256": "f141192e1cb6a3d24414be65665574117f5b89a061e1ed13b6b175704b23c4c6"
+    },
+    "examples-qti21/shuffleinline_choice.xml": {
+      "size": 1350,
+      "sha256": "065642a4369abb367246da522ff021023820b5139757c9a8b545e50281538cfe"
+    },
+    "examples-qti21/slider.xml": {
+      "size": 1702,
+      "sha256": "d693d31461ed9c17c9ba443e5d2187285a79c91d1bc4264e0d6ef56cbd9f1281"
+    },
+    "examples-qti21/template.xml": {
+      "size": 3287,
+      "sha256": "101570c0f75ab55b2c0399fa57d663d50cbdd6aabbf81ff97c41998086531dd2"
+    },
+    "examples-qti21/template_image.xml": {
+      "size": 2999,
+      "sha256": "d541d2074e62beff140ae323edad35a71553678e153766948e9632ff145fd709"
+    },
+    "examples-qti21/text_entry.xml": {
+      "size": 1286,
+      "sha256": "a0a69dcafd7f8fce658912963dd212ff2b791cee06ba8dea282da5979f0ec9ed"
+    },
+    "examples-qti21/text_entry1.xml": {
+      "size": 1197,
+      "sha256": "bcca0032cd6b692875e0f8e07e11225f9544cb5d0e83929531ca478c9658e156"
+    },
+    "examples-qti21/text_entry2.xml": {
+      "size": 1172,
+      "sha256": "12637185a91a97cfc55c73fde4c233041e34ade0b25b0ce9fdb7994450aafbf4"
+    },
+    "examples-qti21/towns.xml": {
+      "size": 14035,
+      "sha256": "f9fe9ea4635190c085d061da7c8612a989f847f25fd58efc8a5a7b441de94d7a"
+    },
+    "examples-qti21/upload.xml": {
+      "size": 1224,
+      "sha256": "aece8c68836c25a73addf8f3f736ef2191c553e4e33026281e1393720e80efa3"
+    },
+    "examples-qti21/upload_composite.xml": {
+      "size": 1659,
+      "sha256": "60f3059f7f6591bfcdb73c7e23ce342c76765657510183cf8240b7ee47ef49d6"
+    }
+  }
+}

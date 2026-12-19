@@ -1,8 +1,9 @@
-import { engineMessageText, setMaxScore, type Answer, type ScoringRun } from '@qti3-editor/editor';
+import { setMaxScore, type Answer, type ScoringRun } from '@qti3-editor/editor';
 import { useViewHandler } from '../viewHandlers';
 import type { XmlElement } from '@qti3-editor/qti-model';
 import { useId } from 'react';
 import { useShellState } from '../context';
+import { modelMessageText } from '../plainParams';
 import { answerLabel } from './answerLabel';
 import { s, type Scoring } from './useScoring';
 import { withRoot, type Question } from './model';
@@ -178,7 +179,7 @@ function outcomeName(id: string, showQtiNames: boolean): string {
 
 /** Try scoring (scoring.md section 8): answers in, the engine's outcomes out. */
 export function TryPanel({ sc, now }: { sc: Scoring; now: ScoringRun }) {
-  const { model, ui, tr } = sc;
+  const { model, ui } = sc;
   const showQtiNames = useShellState((st) => st.showQtiNames);
   const score = now.outcomes['SCORE'];
   const max = now.values.get('MAXSCORE');
@@ -191,7 +192,7 @@ export function TryPanel({ sc, now }: { sc: Scoring; now: ScoringRun }) {
       const q = model.questions.find((x) => x.id === id);
       return s('try.badAnswer', { q: q ? String(q.n) : id });
     }),
-    ...now.errors.map((e) => engineMessageText(e, tr)),
+    ...now.errors.map((e) => modelMessageText(e, showQtiNames)),
   ];
 
   const check = () => {

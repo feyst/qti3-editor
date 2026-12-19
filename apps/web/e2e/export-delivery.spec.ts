@@ -153,7 +153,9 @@ for (const via of ['menu', 'button'] as const) {
     await start(page);
     const dialog = page.getByRole('dialog', { name: 'Fix these before exporting' });
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText('This package cannot be exported yet.');
+    await expect(dialog).toContainText(
+      /This package cannot be exported yet: these errors stop it\. Warnings and tips do not/,
+    );
     await expect(entries(page).first()).toBeVisible();
     await expectNoAxeViolations(page, `export blocked in a package (${via})`);
     await dialog.getByRole('button', { name: 'Close' }).click();
@@ -172,4 +174,39 @@ test('[ADR 0013] cancelling the save picker of the export writes nothing at all'
   await expect(page.getByRole('dialog')).toBeHidden();
   expect([...(await diskFiles(page)).keys()]).toEqual(['sentinel.txt']);
   expect(await page.evaluate((p) => window.__qti3?.controller.disk.has(p), OUT)).toBe(false);
+});
+
+test('[ADR 0013] choosing the file of the working package writes nothing and says why', async ({
+  page,
+}) => {
+  await openPackage(page, packageBytes(false));
+  await putSentinel(page);
+  // The author picks the working package itself in the save picker of the export.
+  await page.evaluate((path) => {
+    window.__qti3?.controller.nextPick(path);
+  }, PKG);
+  await page.getByRole('menuitem', { name: 'File', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Export for delivery…' }).click();
+  await expect
+    .poll(() => page.evaluate(() => window.__qti3?.controller.messages.map((m) => m.message)))
+    .toEqual([
+      'Delivery.zip is the file of a package that is open. An export is always a new file, so nothing was written: choose another name or place.',
+    ]);
+  expect([...(await diskFiles(page)).keys()]).toEqual(['sentinel.txt']);
+  await expect(page.locator('[aria-live]').filter({ hasText: /Wrote Delivery/ })).toHaveCount(0);
+});
+
+test('walkthrough H5: on the packing list the status bar and the Problems panel say what Not right yet says', async ({
+  page,
+}) => {
+  await openPackage(page, packageBytes(true));
+  await runCommand(page, 'Packing list');
+  await expect(page.locator('[data-package-list]')).toBeVisible();
+  const status = page.locator('.qe-statusbar');
+  await expect(status).toContainText(/\d+ errors?/);
+  await status.getByRole('button', { name: /\d+ errors?/ }).click();
+  const panel = page.locator('[data-region="problems"]');
+  await expect(panel).toContainText('not right yet');
+  await expect(panel).not.toContainText('No problems');
+  await expect(panel).not.toContainText('in this item');
 });

@@ -1,6 +1,7 @@
 import { sharedText } from '@qti3-editor/editor';
 import { cp } from '@qti3-editor/qti-model';
 import { useMemo } from 'react';
+import { i18n } from '../../i18n';
 import { useShell, useShellState } from '../context';
 import type { ShellController } from '../controller';
 import type { Doc } from '../store';
@@ -17,6 +18,11 @@ import './shared.css';
 type Column = sharedText.SheetColumn;
 
 /** The header text of a column. */
+/** The name of a question in the sheet: its title, else "Untitled item" (woordenlijst rule 4). */
+export function rowName(row: { readonly title: string }): string {
+  return row.title.trim() || i18n.t('doc.untitledItem');
+}
+
 export function columnName(c: Column): string {
   if (c.kind === 'stimulus') return c.missing ? st('col.missing', { path: c.path }) : c.title;
   return st(`col.${c.material}`);
@@ -294,7 +300,7 @@ export function SharedSheet() {
               key: r.path,
               header: (
                 <>
-                  <span>{r.title}</span> <code className="qe-to-id">{r.identifier}</code>
+                  <span>{rowName(r)}</span> <code className="qe-to-id">{r.identifier}</code>
                 </>
               ),
             }))}

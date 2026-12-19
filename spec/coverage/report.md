@@ -58,29 +58,32 @@ Elements and attributes together: **UI 100.0% (7349/7350)**, **tests 100.0% (770
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2778; linked to at least one matrix row: 2388.
-- References to a section without a matrix row, in tests that link to no row at all: 125.
-- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 64.
-- References that match no matrix row (typo or stale anchor): 13.
+- Tests that name a spec reference: 2831; linked to at least one matrix row: 2397.
+- References to a section without a matrix row, in tests that link to no row at all: 143.
+- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 70.
+- References that match no matrix row (typo or stale anchor): 18.
   - `asi-3.0.1:${element}/@data-choices-container-width  (apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx#whole pixels are written, anything else is not)`
   - `asi-3.0.1:${element}/@data-min-selections-message  (apps/web/src/shell/interactionProps/openRows.test.tsx#[asi-3.0.1:${element}/@data-max-selections-message] ${prefix}.messageFew and ${prefix}.messageMany write both attributes and empty removes them)`
   - `asi-3.0.1:${element}/@orientation  (apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx#one choice sets orientation and qti-orientation-*, and clears both)`
-  - `asi-3.0.1:template, info§5.150  (packages/qti-model/test/validation/fixes.test.ts#a template before a div goes after it and the order is accepted)`
-  - `cp-1.2:resources  (apps/web/src/shell/itemLabelMenu.test.ts#opens a package without questions in the packing list; a question saved into it joins it)`
-  - `cp-1.2:resources  (packages/qti-model/test/package-empty.test.ts#has a manifest with an empty resources element that is valid against the CP XSD)`
-  - `cp-1.2:resources  (packages/qti-model/test/package-empty.test.ts#is read again as a package without resources and has no validation errors)`
+  - `asi-3.0.1:template, info§5.144  (packages/qti-model/test/validation/fixes.test.ts#a template before a div goes after it and the order is accepted)`
+  - `import:at:choiceInteraction:@maxChoices  (packages/qti-import/test/convert.test.ts#writes max-choices="0" for a QTI 2.1 choice interaction without it, not for 2.2 (whose default is 1))`
+  - `import:at:matchTableEntry:@targetType  (packages/qti-import/test/convert.test.ts#reads targetType of a 2.1 entry (a 2.1 schema error) as the target value)`
+  - `import:at:sliderInteraction:@lowerBound  (packages/qti-import/test/convert.test.ts#replaces a slider with a negative bound (only 2.1 allows it) by a marker, keeps the old values in the report and makes the item a draft)`
+  - `import:el:infoControl  (packages/qti-import/test/convert.test.ts#an information control becomes a details element with its title as the summary, reported as a warning)`
+  - `import:el:matchTable  (packages/qti-import/test/convert.test.ts#writes a table with a defaultValue as an interpolation table with the same result)`
+  - `import:el:matchTableEntry  (packages/qti-import/test/convert.test.ts#does not convert a table without defaultValue (NULL cannot be a target): error, no table, draft)`
+  - `import:rp-template-score-type  (packages/qti-import/test/convert.test.ts#declares an integer SCORE as a float when a standard template sets it)`
+  - `import:rq:rubricBlock:@use  (packages/qti-import/test/convert.test.ts#gives a rubric block without use the use QTI 3.0 requires, and says so)`
   - `info:qti-assessment-stimulus  (apps/web/e2e/shared-text-in-question.spec.ts#Make shared text… moves the selected blocks into a stimulus of their own)`
   - `info§5.79#Data_ItemBody, ADR 0013  (packages/qti-model/test/validation/draft.test.ts#${rule}: the same problem as a note with draft, unchanged without)`
   - `rptemplates:map_response  (apps/web/src/shell/scoring/PointsTab.test.tsx#right or wrong, or points per answer; the 1EdTech name only with Show QTI names)`
   - `rptemplates:match_correct  (apps/web/src/shell/scoring/PointsTab.test.tsx#right or wrong, or points per answer; the 1EdTech name only with Show QTI names)`
   - `vocab:qti-labels-${t}  (apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx#[vocab§1.2.9.1] order: ticks into the class of the interaction and takes it away again)`
   - `vocab:qti-labels-suffix-${t}  (apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx#[vocab§1.2.9.2] order: ticks into the class of the interaction and takes it away again)`
-- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 14 test refs, 6 distinct anchors.
+- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 12 test refs, 4 distinct anchors.
   - `impl§6.7#h.nc0z5afcuh5p` (4 tests)
-  - `info§2.11.1.2#Derived_Variable` (1 tests)
   - `info§2.12#Main2p12` (4 tests)
   - `info§4.2.15#RootAttribute_AssessmentSection_sectionPart` (3 tests)
-  - `info§5.88#Data_Img` (1 tests)
   - `info§6.50.5#AbstractAttribute_TemplateRuleGroup_qti-set-correct-response` (1 tests)
 
 ## Exceptions

@@ -54,7 +54,7 @@ async function insertAfterParagraph(body: string, text: string): Promise<string>
   return xml;
 }
 
-describe(`info§5.43, info§5.145: a feedback block goes inside a feedback block and a template block`, () => {
+describe(`info§5.49, info§5.145: a feedback block goes inside a feedback block and a template block`, () => {
   it('[asi-3.0.1:qti-feedback-block[FeedbackBlockDType] | asi-3.0.1:qti-feedback-block[TemplateBlockFeedbackBlockDType] | asi-3.0.1:qti-feedback-block[TemplateBlockFeedbackBlockDType]/@outcome-identifier | asi-3.0.1:qti-feedback-block[TemplateBlockFeedbackBlockDType]/@show-hide | asi-3.0.1:qti-feedback-block[TemplateBlockFeedbackBlockDType]/@identifier] inside a template block: written in its content body, XSD-valid', async () => {
     const xml = await insertAfterParagraph(TB('<p>tpl</p>'), 'tpl');
     expect(xml).toMatch(

@@ -1,6 +1,6 @@
 # Concept-issues voor Citolab `qti-components`
 
-Datum: 2026-12-04, aangevuld 2026-12-19 (issues 7–12, `qti-test`; issues 13–18, response processing) · **Niet ingediend.** De opdrachtgever beslist of en hoe we dit melden.
+Datum: 2026-12-04, aangevuld 2026-12-19 (issues 7–12, `qti-test`; issues 13–19, response processing; stand in 10.0.0-next.97) · **Niet ingediend.** De opdrachtgever beslist of en hoe we dit melden.
 
 Gevonden tijdens de spike ([citolab-spike.md](citolab-spike.md)) met `@citolab/qti-components`
 **9.6.2** (`cdn/index.js` en `dist/item.css`), in Playwright 1.65.1 met Chromium 159 en WebKit 27.2.
@@ -16,30 +16,38 @@ De items hebben alle dezelfde kop; die staat één keer onderaan.
 
 **Wat we zeker weten en wat niet**
 
-| # | Onderwerp | Zekerheid | Grond voor "expected" (spec-analist) |
-|---|---|---|---|
-| 1 | `qti-variable` naar een contextvariabele of een niet-gedeclareerde variabele laat `processResponse()` crashen | zeker, beide engines | **spec** voor `QTI_CONTEXT` (MUST NOT); spec, maar vaag, voor de default van een contextvariabele; **geen spec** voor een niet-gedeclareerde variabele (dat item is zelf ongeldig) |
-| 2 | `max-choices` wordt in Chromium niet afgedwongen; in WebKit verdwijnen eerdere keuzes | Chromium zeker; WebKit alleen in Playwright gezien, nog niet in Safari zelf | **spec** voor WebKit (een keuze binnen het maximum mag niet verdwijnen); de spec **laat open** of een keuze boven het maximum geweigerd of gemeld wordt |
-| 3 | Tekstinvoer heeft geen toegankelijke naam | zeker, beide engines | **spec** (Implementation Guide, SHOULD): `aria-label`/`aria-labelledby` zijn toegestaan en horen in de presentatie te komen. Onze eerdere bewering "geen `aria-label` in het schema" was **fout** |
-| 4 | Pijltjestoetsen doen niets in een radiogroep | zeker, beide engines | **geen spec-eis** en geen WCAG-fout; alleen WAI-ARIA APG (niet-normatief) |
-| 5 | `qti-catalog-info` verschijnt als gewone tekst onder de vraag | zeker, beide engines (ontwerper B, 2026-12-04) | **spec** (Implementation Guide, beschrijvend): catalog-inhoud is "dormant" en wordt alleen getoond op grond van de PNP (`impl§3.7.10`, `§3.1.1.9`) |
-| 6 | `completionStatus` wordt na `processResponse()` door de player gezet: `completed`, of `incomplete` bij een ongeldig antwoord | zeker, beide engines (spec-analist, 2026-12-04) | **spec**: de waarde blijft `unknown`, tenzij de response processing hem zet (`info§2.2.2.3`) |
-| 7 | `qti-test`: `qti-selection` wordt genegeerd | zeker, beide engines (ontwerper-a, 2026-12-19) | **spec**: `select` kiest het aantal kinderen dat de kandidaat krijgt (`info§7.37`) |
-| 8 | `qti-test`: `qti-time-limits` wordt genegeerd | zeker, beide engines | **spec**: `max-time` wordt afgedwongen door de delivery engine (`info§7.40`); de spec laat open hoe dat getoond wordt |
-| 9 | `qti-test`: `test-next` staat uit op het laatste item van een test part | zeker, beide engines | **geen spec-eis**; de spec kent de knop niet, wel dat een toets meer parts heeft (`info§7.39`) |
-| 10 | `qti-test`: `navigateTo` gaat vanuit een niet-lineair part terug een lineair part in | zeker, beide engines | **spec**: in een lineair part kan de kandidaat niet terug (`info§7.39`, navigation-mode) |
-| 11 | `qti-test`: aan het eind geen outcome processing en geen eindscherm | zeker, beide engines | **spec laat open** wanneer outcome processing draait; `info§2.2.3` noemt het einde van de toets |
-| 12 | `qti-test`: `qti-outcome-maximum` bestaat niet; outcome processing stopt met "e.calculate is not a function" | zeker, Chromium (e2e `test-default-score`) | **spec**: `qti-outcome-maximum` is een expressie van outcome processing (`info§5.149`, na te lopen door de spec-analist) |
-| 13 | Response processing: een template-URI uit de standaardset anders dan `match_correct`, `map_response` en `map_response_point` (zoals `CC2_match`) doet niets | zeker, beide engines (model-dev met de verschiltest; spec-analist minimaal, 2026-12-19) | **spec, maar geen MUST**: `info§2.5.1` noemt zes standaardtemplates, waaronder de drie CC2-templates; `info§4.6.1` zegt dat de template-URI "may be used" |
-| 14 | `qti-multiple` zet een NULL-waarde als `[object Object]` in de container | zeker, beide engines | **spec**: NULL-subexpressies worden genegeerd (`info§2.11.3.8`); een lege container is NULL (`info§2.2.2`) |
-| 15 | `qti-multiple` vlakt een container niet af | zeker, beide engines | **spec**: "containers cannot contain other containers" (`info§2.11.3.8`) |
-| 16 | `qti-response-if` met een booleaanse variabele `false` voert de regels uit | zeker, beide engines | **spec**: alleen bij `true` worden de regels uitgevoerd (`info§5.117`) |
-| 17 | `processResponse()` crasht bij `qti-string-match` met een NULL-operand | zeker, beide engines | **spec**: het resultaat is NULL (`info§2.11.3.45`) |
-| 18 | `processResponse()` crasht bij `qti-correct` zonder correct response | zeker, beide engines | **spec**: `qti-correct` geeft dan NULL (`info§2.11.1.4`) |
+| # | Onderwerp | Zekerheid | Grond voor "expected" (spec-analist) | Stand in 10.0.0-next.97 |
+|---|---|---|---|---|
+| 1 | `qti-variable` naar een contextvariabele of een niet-gedeclareerde variabele laat `processResponse()` crashen | zeker, beide engines | **spec** voor `QTI_CONTEXT` (MUST NOT); spec, maar vaag, voor de default van een contextvariabele; **geen spec** voor een niet-gedeclareerde variabele (dat item is zelf ongeldig) | niet nagegaan |
+| 2 | `max-choices` wordt in Chromium niet afgedwongen; in WebKit verdwijnen eerdere keuzes | Chromium zeker; WebKit alleen in Playwright gezien, nog niet in Safari zelf | **spec** voor WebKit (een keuze binnen het maximum mag niet verdwijnen); de spec **laat open** of een keuze boven het maximum geweigerd of gemeld wordt | niet nagegaan |
+| 3 | Tekstinvoer heeft geen toegankelijke naam | zeker, beide engines | **spec** (Implementation Guide, SHOULD): `aria-label`/`aria-labelledby` zijn toegestaan en horen in de presentatie te komen. Onze eerdere bewering "geen `aria-label` in het schema" was **fout** | niet nagegaan |
+| 4 | Pijltjestoetsen doen niets in een radiogroep | zeker, beide engines | **geen spec-eis** en geen WCAG-fout; alleen WAI-ARIA APG (niet-normatief) | niet nagegaan |
+| 5 | `qti-catalog-info` verschijnt als gewone tekst onder de vraag | zeker, beide engines (ontwerper B, 2026-12-04) | **spec** (Implementation Guide, beschrijvend): catalog-inhoud is "dormant" en wordt alleen getoond op grond van de PNP (`impl§3.7.10`, `§3.1.1.9`) | opgelost volgens de release-notes; nog niet door ons getest |
+| 6 | `completionStatus` wordt na `processResponse()` door de player gezet: `completed`, of `incomplete` bij een ongeldig antwoord | zeker, beide engines (spec-analist, 2026-12-04) | **spec**: de waarde blijft `unknown`, tenzij de response processing hem zet (`info§2.2.2.3`) | niet nagegaan |
+| 7 | `qti-test`: `qti-selection` wordt genegeerd | zeker, beide engines (ontwerper-a, 2026-12-19) | **spec**: `select` kiest het aantal kinderen dat de kandidaat krijgt (`info§7.37`) | opgelost volgens de release-notes; nog niet door ons getest |
+| 8 | `qti-test`: `qti-time-limits` wordt genegeerd | zeker, beide engines | **spec**: `max-time` wordt afgedwongen door de delivery engine (`info§7.40`); de spec laat open hoe dat getoond wordt | opgelost volgens de release-notes; nog niet door ons getest |
+| 9 | `qti-test`: `test-next` staat uit op het laatste item van een test part | zeker, beide engines | **geen spec-eis**; de spec kent de knop niet, wel dat een toets meer parts heeft (`info§7.39`) | niet nagegaan |
+| 10 | `qti-test`: `navigateTo` gaat vanuit een niet-lineair part terug een lineair part in | zeker, beide engines | **spec**: in een lineair part kan de kandidaat niet terug (`info§7.39`, navigation-mode) | opgelost volgens de release-notes; nog niet door ons getest |
+| 11 | `qti-test`: aan het eind geen outcome processing en geen eindscherm | zeker, beide engines | **spec laat open** wanneer outcome processing draait; `info§2.2.3` noemt het einde van de toets | opgelost volgens de release-notes; nog niet door ons getest |
+| 12 | `qti-test`: `qti-outcome-maximum` bestaat niet; outcome processing stopt met "e.calculate is not a function" | zeker, Chromium (e2e `test-default-score`) | **spec**: `qti-outcome-maximum` is een expressie van outcome processing (`info§5.149`, na te lopen door de spec-analist) | **open** (build gelezen) |
+| 13 | Response processing: een template-URI uit de standaardset anders dan `match_correct`, `map_response` en `map_response_point` (zoals `CC2_match`) doet niets | zeker, beide engines (model-dev met de verschiltest; spec-analist minimaal, 2026-12-19) | **spec, maar geen MUST**: `info§2.5.1` noemt zes standaardtemplates, waaronder de drie CC2-templates; `info§4.6.1` zegt dat de template-URI "may be used" | **open** (verschiltest) |
+| 14 | `qti-multiple` zet een NULL-waarde als `[object Object]` in de container | zeker, beide engines | **spec**: NULL-subexpressies worden genegeerd (`info§2.11.3.8`); een lege container is NULL (`info§2.2.2`) | **opgelost** (verschiltest) |
+| 15 | `qti-multiple` vlakt een container niet af | zeker, beide engines | **spec**: "containers cannot contain other containers" (`info§2.11.3.8`) | **opgelost** (verschiltest) |
+| 16 | `qti-response-if` met een booleaanse variabele `false` voert de regels uit | zeker, beide engines | **spec**: alleen bij `true` worden de regels uitgevoerd (`info§5.117`) | **opgelost** (verschiltest) |
+| 17 | `processResponse()` crasht bij `qti-string-match` met een NULL-operand | zeker, beide engines | **spec**: het resultaat is NULL (`info§2.11.3.45`) | **open** (verschiltest) |
+| 18 | `processResponse()` crasht bij `qti-correct` zonder correct response | zeker, beide engines | **spec**: `qti-correct` geeft dan NULL (`info§2.11.1.4`) | **open** (verschiltest) |
+| 19 | `qti-not` van NULL geeft `true` | zeker, beide engines, 9.6.2 en next.97 (spec-analist, 2026-12-19) | **spec**: `qti-not` van NULL is NULL (`info§2.11.3.35`); een NULL-voorwaarde slaat de `qti-response-if` over (`info§5.117`) | **open** (minimaal item) |
 
 Eerder stond in de spike-notitie dat `qti-custom-operator` de crash van punt 1 veroorzaakte. Dat was
 fout: een custom operator zonder geregistreerde implementatie geeft een lege waarde en een
 waarschuwing in de console, en dat is goed gedrag. Daar is geen issue voor.
+
+**Stand in 10.0.0-next.97** (2026-12-19). Ontwerper-a heeft de verschiltest en de e2e met
+10.0.0-next.97 gedraaid (`scripts/citolab-watch.mjs`; gegevens in
+`/home/mark/qti3-work/ontwerper-a/citolab/`). Uit die run blijken 14, 15 en 16 opgelost. Bij
+5, 7, 8, 10 en 11 zeggen de release-notes dat ze opgelost zijn; dat hebben wij zelf nog niet
+getest. 12, 13, 17, 18 en 19 zijn open. De andere punten zijn in next.97 niet nagegaan.
+Indienen hoeft alleen nog voor de open issues.
 
 **Spec-verwijzingen nagelopen** door de spec-analist op 2026-12-04, tegen de ASI 3.0.1-XSD, het
 Information Model (`info`) en de Implementation Guide (`impl`). Onder elk issue staat een blok
@@ -592,6 +600,16 @@ a new test); answer the items and call `outcomeProcessing()`.
 **What happens:** it throws `e.calculate is not a function`. `SCORE`, set by an earlier rule, has
 its value; `MAXSCORE` keeps its default.
 **What we expected:** the sum of the maxima of the items (info, `qti-outcome-maximum`).
+**Also:** `qti-outcome-minimum` is missing in the same way, and the player never reads
+`normal-minimum` or `normal-maximum` of an outcome declaration (no occurrence of either name in
+9.6.2; found by reading the build, not by running it). For `qti-outcome-minimum` we expect the
+items without a declared minimum to be left out (info§2.11.2.6: "Items with no declared minimum
+are ignored"), not counted as 0.
+**Still in 10.0.0-next.97** (spec-analist, 2026-12-19, by reading the npm package): the
+documentation of `qti-outcome-declaration` in `dist/elements.d.ts` and `dist/custom-elements.json`
+says `normal-minimum` and `normal-maximum` are "Not implemented", "read by `qti-outcome-minimum`
+[resp. `-maximum`], which is not implemented either". No JavaScript file of the build contains
+either expression name.
 
 **Spec-toets** (niet indienen, ontwerper-a; nog door de spec-analist na te lopen):
 - 7 en 8 zijn spec-afwijkingen. 9 en 11 gaan over het gedrag van de host-componenten; 11 is
@@ -604,7 +622,7 @@ its value; `MAXSCORE` keeps its default.
 
 ---
 
-## 13–18. Response processing compared with our engine
+## 13–19. Response processing compared with our engine
 
 Added by the spec analyst, 2026-12-19, from the engine comparison of model-dev
 (`packages/preview-citolab/src/engine-diff`: every scoring item of the official examples, answered
@@ -671,6 +689,8 @@ be parsed directly". Items from Common Cartridge use these templates.
 
 ### 14. `qti-multiple` puts `[object Object]` where a NULL value was
 
+**Opgelost in 10.0.0-next.97** (verschiltest van ontwerper-a, 2026-12-19). Niet meer indienen.
+
 **Item**
 
 ```xml
@@ -707,6 +727,8 @@ Model says of `qti-multiple`: "All sub-expressions with NULL values are ignored"
 
 ### 15. `qti-multiple` keeps a container as one value
 
+**Opgelost in 10.0.0-next.97** (verschiltest van ontwerper-a, 2026-12-19). Niet meer indienen.
+
 **Item:** as in issue 14, but `RESPONSE` has `cardinality="multiple"` and the expression is
 `<qti-multiple><qti-variable identifier="RESPONSE"/><qti-base-value base-type="identifier">X</qti-base-value></qti-multiple>`.
 
@@ -720,6 +742,8 @@ individual values added to the result: containers cannot contain other container
 In de voorbeelden geeft `multi-input.xml` daardoor andere feedback.
 
 ### 16. `qti-response-if` runs its rules when the condition is the boolean `false`
+
+**Opgelost in 10.0.0-next.97** (verschiltest van ontwerper-a, 2026-12-19). Niet meer indienen.
 
 **Item**
 
@@ -802,6 +826,42 @@ NULL if no correct value was declared" (§2.11.1.4). `qti-match` with a NULL ope
 - `info§2.11.1.4#ExpCorrect` en `info§2.11.3.28#OpMatch`, letterlijk geciteerd.
 - Spec-afwijking.
 - Het item is geldig: een `qti-correct-response` is optioneel.
+
+### 19. `qti-not` of NULL gives `true`
+
+**Title:** `qti-not` returns `true` when its sub-expression is NULL, so rules run that should be
+skipped
+
+**Item:** as in issue 14, but `RESPONSE` has `cardinality="multiple"` and there is no `FB`. The
+response processing is `qti-response-if` on
+`<qti-not><qti-member><qti-base-value base-type="identifier">A</qti-base-value><qti-variable identifier="RESPONSE"/></qti-member></qti-not>`,
+setting `SCORE` to 1, with a `qti-response-else` that sets `SCORE` to 2.
+
+**What happens:** with no response, `SCORE` is `1`. The `qti-member` itself is right: wrapped in
+`qti-is-null` it gives `true`. The fault is in `qti-not`: the same happens with
+`<qti-not><qti-variable identifier="NB"/></qti-not>`, where `NB` is a boolean outcome without a
+default value. With response `['B']` (`SCORE` 1) and `['A']` (`SCORE` 2) it works as expected.
+Same result in 9.6.2 and 10.0.0-next.97.
+
+**What we expected:** `SCORE` is `2`. "If either sub-expression is NULL then the result of the
+operator is NULL" (§2.11.3.29, `qti-member`); "If the sub-expression is NULL then the qti-not
+operator also results in NULL" (§2.11.3.35). A NULL condition skips the `qti-response-if`
+(§5.117), so the `qti-response-else` runs.
+
+**Spec-toets** (niet indienen):
+- `info§2.11.3.29#OpMember`, `info§2.11.3.35#OpNot`, `info§2.11.3.10#OpAnd` en
+  `info§5.117#Data_ResponseIf`, letterlijk geciteerd.
+- Spec-afwijking.
+- Gevonden door de verschiltest met next.97: in de voorbeelden geeft
+  `interactionMixSaxonyV3/Choicemultiple_871212949.xml` zonder antwoord drie
+  feedback-identifiers in `FEEDBACKMODAL`, waar die NULL hoort te blijven. Het item gebruikt
+  `qti-and(qti-not(qti-member(…, RESPONSE)))`. In 9.6.2 viel dat verschil weg achter issue 14.
+- De melding "qti-member met een NULL-operand" klopte niet helemaal. Met `qti-is-null`
+  rond `qti-member` is te zien dat de player daar NULL geeft; de fout zit in `qti-not`.
+  `qti-and` met NULL gaat wel goed.
+- Verdict `not-of-null-is-true` in `packages/preview-citolab/src/engine-diff/known-differences.json`.
+- Minimale items: `/home/mark/qti3-work/spec-analist/repro/items/19-*.xml`, geldig tegen
+  `imsqti_asiv3p0p1_v1p0.xsd` (onze validator).
 
 ---
 

@@ -5,6 +5,17 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.title': 'Packing list',
   'packageList.tabTitle': 'Packing list',
   'packageList.untitled': 'Untitled package',
+  'packageList.problems.nonePackage': 'No problems in this package.',
+  'packageList.problems.noneTest': 'No problems in this test.',
+  'packageList.problems.somePackage_one':
+    '{{count}} thing in this package is not right yet. It is listed under Not right yet on the packing list.',
+  'packageList.problems.somePackage':
+    '{{count}} things in this package are not right yet. They are listed under Not right yet on the packing list.',
+  'packageList.problems.someTest_one':
+    '{{count}} thing in this test is not right yet. It is listed under Not right yet on the packing list.',
+  'packageList.problems.someTest':
+    '{{count}} things in this test are not right yet. They are listed under Not right yet on the packing list.',
+  'packageList.problems.go': 'Go to Not right yet',
   'packageList.intro':
     'Everything that goes into the zip is on this page; the editor writes the list of the package from it.',
   'packageList.noPackage': 'Open a package first: the packing list shows what is in a package.',
@@ -12,7 +23,7 @@ export const PACKAGE_LIST_TEXTS = {
     'This item is not in the open package yet, so it has no label. Save it into a package first.',
   'packageList.draftMarked': 'The label status is now draft.',
   'packageList.draftAlready': 'The label status was already draft.',
-  'packageList.newPackageName': 'Package',
+  'packageList.newPackageName': 'My package',
   'packageList.contents.empty':
     'This package has no items yet. Add files here, or make an item and save it into this package.',
   'packageList.unreadable': 'The package cannot be read, so the packing list cannot show it.',

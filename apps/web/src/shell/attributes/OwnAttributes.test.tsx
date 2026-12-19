@@ -15,7 +15,7 @@ import { MarkAttributes, SharedAttributes } from './SharedAttributes';
 
 /**
  * ADR 0055: the "Specific to this element" rows write the own attributes of table cells, tables, quotes,
- * `details`, `a` and `img` into the XML. Spec: info§5.172 td/th (`headers`, `scope`, `abbr`, `axis`,
+ * `details`, `a` and `img` into the XML. Spec: info§5.140 td/th (`headers`, `scope`, `abbr`, `axis`,
  * `align`, `valign`, `colspan`, `rowspan`), table/@summary, col/@span, blockquote/@cite, details/@open,
  * a/@type, img/@longdesc (ASI 3.0.1 XSD).
  */
@@ -98,14 +98,14 @@ const control = (element: string, name: string) =>
 const type = (name: string) => (n: PMNode) => n.type.name === name;
 
 describe('own attributes: Specific to this element (ADR 0055)', () => {
-  it('info§5.172 th/@scope: a choice of the four words writes the XML value', () => {
+  it('info§5.140.2 th/@scope: a choice of the four words writes the XML value', () => {
     const t = setup();
     t.show(type('table_header'));
     fireEvent.change(control('th', 'scope') as HTMLSelectElement, { target: { value: 'col' } });
     expect(t.out()).toMatch(/<th[^>]*scope="col"/);
   });
 
-  it('info§5.172 td/@align and td/@valign: choices; empty again removes the attribute', () => {
+  it('info§5.140.7, info§5.140.8 td/@align and td/@valign: choices; empty again removes the attribute', () => {
     const t = setup();
     t.show(type('table_cell'));
     fireEvent.change(control('td', 'align') as HTMLSelectElement, { target: { value: 'center' } });
@@ -119,7 +119,7 @@ describe('own attributes: Specific to this element (ADR 0055)', () => {
     expect(t.out()).toMatch(/ valign="top"/);
   });
 
-  it('info§5.172 td/@headers: tick header cells of the table; one without an id gets one in the same undo step', () => {
+  it('info§5.140.1 td/@headers: tick header cells of the table; one without an id gets one in the same undo step', () => {
     const t = setup();
     t.show(type('table_cell'));
     const boxes = [
@@ -134,7 +134,7 @@ describe('own attributes: Specific to this element (ADR 0055)', () => {
     expect(t.out()).not.toContain('headers=');
   });
 
-  it('info§5.172 td/@abbr and td/@axis: text', () => {
+  it('info§5.140.3, info§5.140.4 td/@abbr and td/@axis: text', () => {
     const t = setup();
     t.show(type('table_cell'));
     for (const name of ['abbr', 'axis']) {
@@ -146,7 +146,7 @@ describe('own attributes: Specific to this element (ADR 0055)', () => {
     expect(t.out()).toMatch(/<td[^>]*axis="axis text"/);
   });
 
-  it('info§5.172 td/@colspan: a whole number of one or more; anything else is refused with the reason', () => {
+  it('info§5.140.6 td/@colspan: a whole number of one or more; anything else is refused with the reason', () => {
     const t = setup();
     t.show(type('table_cell'));
     const field = control('td', 'colspan') as HTMLInputElement;
@@ -162,7 +162,7 @@ describe('own attributes: Specific to this element (ADR 0055)', () => {
     expect(document.body.textContent).toContain('The table gets uneven rows');
   });
 
-  it('info§5.172 table/@summary and col/@span', () => {
+  it('info§5.142.1, info§5.31.1 table/@summary and col/@span', () => {
     const t = setup();
     t.show(type('table'));
     const field = control('table', 'summary') as HTMLInputElement;

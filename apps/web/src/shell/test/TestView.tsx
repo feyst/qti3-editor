@@ -1,7 +1,8 @@
 import { testOutline } from '@qti3-editor/editor';
 import { useViewHandler, type OutlineCommand } from '../viewHandlers';
 import { isElement, type XmlElement } from '@qti3-editor/qti-model';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { OverflowToolbar, PointMenu, type PointMenuItem } from '@qti3-editor/ui';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { focusSoon } from '../focus';
 import { useShell, useShellState } from '../context';
 import type { Doc } from '../store';
@@ -20,6 +21,7 @@ import {
   valueText,
 } from './format';
 import { OwnRuleDialog } from './OwnRuleDialog';
+import { outlineToolbarEntries, reasonFor } from './outlineToolbar';
 import { RuleDialog } from './RuleDialog';
 import { focusOwnRow, RulesSheet } from './RulesSheet';
 import { ScoreSheet } from './ScoreSheet';
@@ -58,7 +60,15 @@ export function focusRow(key: string, afterDialog = false): void {
       () => {
         const row = find();
         if (row && hold > 0) requestAnimationFrame(keep);
-        return row;
+        // The author may have moved on in the frames since (Enter on a row goes to Properties): a
+        // late focus on the row would take them back. It only takes the focus from nowhere, from the
+        // test view itself or from a dialog that is closing.
+        const active = document.activeElement;
+        const mine =
+          !active ||
+          active === document.body ||
+          active.closest('[data-test-view], [role="dialog"], [role="alertdialog"]') !== null;
+        return row && !mine && active instanceof HTMLElement ? active : row;
       },
       () => {
         const row = document.querySelector<HTMLElement>('[data-test-row][tabindex="0"]');
@@ -94,6 +104,8 @@ export function TestView({ doc }: { doc: Doc }) {
   const [addingFile, setAddingFile] = useState(false);
   /** The file of the last refused edit in a section file: the note offers to open it. */
   const [refused, setRefused] = useState<string | null>(null);
+  /** The row menu (right click, Shift+F10, the ⋯ of a row): the row it is for and where it opens. */
+  const [rowMenu, setRowMenu] = useState<{ key: string; x: number; y: number } | null>(null);
   const gridRef = useRef<HTMLTableElement>(null);
 
   const collapsed = useMemo(() => new Set(state?.collapsed ?? []), [state?.collapsed]);
@@ -317,6 +329,14 @@ export function TestView({ doc }: { doc: Doc }) {
         return;
       }
     }
+    if ((key === 'F10' && e.shiftKey && !e.ctrlKey && !e.altKey) || key === 'ContextMenu') {
+      handled();
+      const box = document
+        .querySelector<HTMLElement>(`[data-test-row="${CSS.escape(row.key)}"]`)
+        ?.getBoundingClientRect();
+      openRowMenu(row.key, (box?.left ?? 0) + 24, (box?.top ?? 0) + (box?.height ?? 0) / 2);
+      return;
+    }
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     switch (key) {
       case 'ArrowDown':
@@ -388,15 +408,116 @@ export function TestView({ doc }: { doc: Doc }) {
     !inFile &&
     !extra;
   const lastRun = state.tryRun && state.tryRun.doc === state.doc ? state.tryRun.run : null;
-  const toolButton = (label: string, onPress: () => void, extra: { disabled?: boolean } = {}) => (
+  const toolbarState = {
+    canMove,
+    canRule,
+    canDelete: canMove || sel?.kind === 'rule' || sel?.kind === 'instructions',
+    partSelected: sel?.kind === 'part',
+    inFile: inFile !== null,
+    asFile,
+    show: state.show,
+    showSettings: state.showSettings,
+  } as const;
+  const toolbarActions = {
+    addPart,
+    addSection,
+    addItems: () => {
+      if (!refuseInFile()) setAdding(true);
+    },
+    fromFile: () => {
+      if (!refuseInFile()) setAddingFile(true);
+    },
+    moveUp: () => {
+      moveBy('up');
+    },
+    moveDown: () => {
+      moveBy('down');
+    },
+    moveIn: () => {
+      moveBy('in');
+    },
+    moveOut: () => {
+      moveBy('out');
+    },
+    delete: removeSelected,
+    jump: () => {
+      openRule('branch-rule');
+    },
+    condition: () => {
+      openRule('pre-condition');
+    },
+    instructions: addInstructions,
+    styleSheets: () => {
+      patch({ stylesheetsOpen: true });
+    },
+    showSettings: toggleSettings,
+    setShow,
+  };
+
+  /** The menu of a row: Edit or Open, what belongs to the kind, Move, Delete, Properties, Accessibility. */
+  const rowMenuItems = (row: testOutline.OutlineRow): PointMenuItem[] => {
+    const items: PointMenuItem[] = [];
+    const reason = (id: string) => reasonFor(id, toolbarState);
+    const add = (
+      id: string,
+      label: string,
+      onAction: () => void,
+      extra: Partial<PointMenuItem> = {},
+    ) => {
+      items.push({ id, label, onAction, ...extra });
+    };
+    const off = (id: string) => {
+      const why = reason(id);
+      return why ? { disabled: true, reason: why } : {};
+    };
+    if (row.kind === 'rule') add('edit', tt('rowMenu.edit'), editRule);
+    else if (row.kind === 'instructions')
+      add('open', tt('rowMenu.open'), () => {
+        openText(row.path);
+      });
+    else if (row.kind === 'feedback') add('open', tt('rowMenu.open'), toFeedback);
+    if (row.kind !== 'rule' && row.kind !== 'feedback') {
+      if (row.kind !== 'instructions') {
+        add('jump', tt('addJump'), toolbarActions.jump, off('jump'));
+        add('condition', tt('addCondition'), toolbarActions.condition, off('condition'));
+      }
+      add('instructions', tt('instructions.add'), addInstructions);
+    }
+    add('moveUp', tt('moveUp'), toolbarActions.moveUp, {
+      separatorBefore: true,
+      shortcut: 'Alt+Shift+Up',
+      ...off('moveUp'),
+    });
+    add('moveDown', tt('moveDown'), toolbarActions.moveDown, {
+      shortcut: 'Alt+Shift+Down',
+      ...off('moveDown'),
+    });
+    add('delete', tt('delete'), removeSelected, { shortcut: 'Delete', ...off('delete') });
+    add('properties', tt('rowMenu.properties'), goToProperties, { separatorBefore: true });
+    add('accessibility', tt('rowMenu.accessibility'), () => {
+      controller.openProperties('accessibility');
+    });
+    return items;
+  };
+  const openRowMenu = (key: string, x: number, y: number) => {
+    select(key);
+    setRowMenu({ key, x, y });
+  };
+  /** The ⋯ of a row: not a tab stop (the row menu has Shift+F10), but a target for the pointer. */
+  const rowMenuButton = (row: testOutline.OutlineRow) => (
     <button
       type="button"
-      className="qe-btn qe-to-btn"
-      disabled={extra.disabled}
-      onClick={onPress}
-      data-test-action={label}
+      className="qe-to-rowmenu"
+      tabIndex={-1}
+      aria-label={tt('toolbar.rowMenu')}
+      aria-haspopup="menu"
+      onClick={(e: MouseEvent<HTMLButtonElement>) => {
+        e.stopPropagation();
+        const box = e.currentTarget.getBoundingClientRect();
+        openRowMenu(row.key, box.left, box.bottom);
+      }}
     >
-      {label}
+      <span aria-hidden="true">{'⋯'}</span>
     </button>
   );
 
@@ -442,90 +563,11 @@ export function TestView({ doc }: { doc: Doc }) {
           </button>
         </p>
       ) : null}
-      <div className="qe-to-bar" role="group" aria-label={tt('toolbar')}>
-        {asFile ? null : toolButton(tt('addPart'), addPart)}
-        {toolButton(tt('addSection'), addSection)}
-        {toolButton(tt('addQuestions'), () => {
-          if (!refuseInFile()) setAdding(true);
-        })}
-        {toolButton(tt('sectionFile.open'), () => {
-          if (!refuseInFile()) setAddingFile(true);
-        })}
-        <span className="qe-to-sep" aria-hidden="true" />
-        {toolButton(
-          tt('moveUp'),
-          () => {
-            moveBy('up');
-          },
-          { disabled: !canMove },
-        )}
-        {toolButton(
-          tt('moveDown'),
-          () => {
-            moveBy('down');
-          },
-          { disabled: !canMove },
-        )}
-        {toolButton(
-          tt('moveIn'),
-          () => {
-            moveBy('in');
-          },
-          { disabled: !canMove || sel.kind === 'part' },
-        )}
-        {toolButton(
-          tt('moveOut'),
-          () => {
-            moveBy('out');
-          },
-          { disabled: !canMove || sel.kind === 'part' },
-        )}
-        {toolButton(tt('delete'), removeSelected, {
-          disabled: !canMove && sel?.kind !== 'rule' && sel?.kind !== 'instructions',
-        })}
-        <span className="qe-to-sep" aria-hidden="true" />
-        {toolButton(
-          tt('addJump'),
-          () => {
-            openRule('branch-rule');
-          },
-          { disabled: !canRule },
-        )}
-        {toolButton(
-          tt('addCondition'),
-          () => {
-            openRule('pre-condition');
-          },
-          { disabled: !canRule },
-        )}
-        {toolButton(tt('instructions.add'), addInstructions)}
-        {toolButton(tt('css.open'), () => {
-          patch({ stylesheetsOpen: true });
-        })}
-        <span className="qe-to-sep" aria-hidden="true" />
-        <label className="qe-to-show">
-          <span>{tt('show')}</span>
-          <select
-            className="qe-input"
-            value={state.show}
-            onChange={(e) => {
-              setShow(e.target.value === 'headings' ? 'headings' : 'all');
-            }}
-          >
-            <option value="all">{tt('show.all')}</option>
-            <option value="headings">{tt('show.headings')}</option>
-          </select>
-        </label>
-        <button
-          type="button"
-          className="qe-btn qe-to-btn"
-          aria-pressed={state.showSettings}
-          aria-keyshortcuts="Alt+Shift+S"
-          onClick={toggleSettings}
-        >
-          {tt('showSettings')}
-        </button>
-      </div>
+      <OverflowToolbar
+        label={tt('toolbar')}
+        moreLabel={tt('toolbar.more')}
+        entries={outlineToolbarEntries(toolbarState, toolbarActions)}
+      />
       <OutlineViewHandler
         show={state.show}
         showSettings={state.showSettings}
@@ -606,6 +648,10 @@ export function TestView({ doc }: { doc: Doc }) {
                       data-kind="rule"
                       data-rule-kind={rule.kind}
                       className="qe-to-row qe-to-rule"
+                      onContextMenu={(e) => {
+                        e.preventDefault();
+                        openRowMenu(row.key, e.clientX, e.clientY);
+                      }}
                       onClick={() => {
                         select(row.key);
                       }}
@@ -630,6 +676,7 @@ export function TestView({ doc }: { doc: Doc }) {
                           </span>
                           <span className="qe-to-kind">{ruleKind}</span>
                           <span className="qe-to-title">{sentence}</span>
+                          {rowMenuButton(row)}
                         </div>
                         {skips || tried ? (
                           <p
@@ -677,6 +724,10 @@ export function TestView({ doc }: { doc: Doc }) {
                       data-field-id={`test-row-${row.key}`}
                       data-kind={row.kind}
                       className="qe-to-row qe-to-extra"
+                      onContextMenu={(e) => {
+                        e.preventDefault();
+                        openRowMenu(row.key, e.clientX, e.clientY);
+                      }}
                       onClick={() => {
                         select(row.key);
                       }}
@@ -699,6 +750,7 @@ export function TestView({ doc }: { doc: Doc }) {
                             {title}
                           </span>
                           {sub ? <span className="qe-to-src">{sub}</span> : null}
+                          {rowMenuButton(row)}
                         </div>
                       </td>
                       <td role="gridcell" />
@@ -747,6 +799,10 @@ export function TestView({ doc }: { doc: Doc }) {
                     data-kind={row.kind}
                     data-in-file={row.inFile ?? undefined}
                     className={row.inFile ? 'qe-to-row qe-to-infile' : 'qe-to-row'}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      openRowMenu(row.key, e.clientX, e.clientY);
+                    }}
                     onClick={() => {
                       select(row.key);
                     }}
@@ -785,6 +841,7 @@ export function TestView({ doc }: { doc: Doc }) {
                             {'⇄'}
                           </span>
                         ) : null}
+                        {rowMenuButton(row)}
                       </div>
                       {lines.length ? (
                         <ul
@@ -881,6 +938,20 @@ export function TestView({ doc }: { doc: Doc }) {
           onClose={() => {
             setAddingFile(false);
             focusRow(useTestStore.getState().docs[doc.id]?.selected ?? selectedKey, true);
+          }}
+        />
+      ) : null}
+      {rowMenu && rows.some((r) => r.key === rowMenu.key) ? (
+        <PointMenu
+          label={tt('toolbar.rowMenu')}
+          x={rowMenu.x}
+          y={rowMenu.y}
+          // Only builds closures; the ref (gridRef) is read when an item is chosen, not now.
+          // eslint-disable-next-line react-hooks/refs
+          items={rowMenuItems(rows.find((r) => r.key === rowMenu.key) ?? rows[0] ?? ({} as never))}
+          onClose={(chosen) => {
+            setRowMenu(null);
+            if (!chosen) focusRow(rowMenu.key);
           }}
         />
       ) : null}

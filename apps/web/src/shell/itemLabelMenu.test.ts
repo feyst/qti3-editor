@@ -70,7 +70,7 @@ describe('menu items that open the label of the item', () => {
 });
 
 describe('File > New > Empty package', () => {
-  it('[cp-1.2:resources] opens a package without questions in the packing list; a question saved into it joins it', async () => {
+  it('[cp-3.0.1:imscp:resources] opens a package without questions in the packing list; a question saved into it joins it', async () => {
     const { runtime, controller, unbind } = boot();
     runtime.services.commands.execute('file.new.package');
     expect(activeDoc(runtime.store.getState())?.view).toBe('package');

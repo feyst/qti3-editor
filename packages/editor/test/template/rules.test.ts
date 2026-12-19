@@ -18,7 +18,7 @@ const int = (n: number): string =>
 const random = (id: string): string =>
   `<qti-set-template-value identifier="${id}"><qti-random-integer min="1" max="9"/></qti-set-template-value>`;
 
-/** Every kind of rule a template processing can have (info §5.156). */
+/** Every kind of rule a template processing can have (info§5.156). */
 const TP = `<qti-template-processing>
     ${random('a')}
     ${random('b')}
@@ -63,7 +63,7 @@ const say = (): string => 'x';
 const tr = (key: string, params?: Record<string, string | number>): string =>
   `${key}${params ? ` ${JSON.stringify(params)}` : ''}`;
 
-describe('the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50)', () => {
+describe('the template processing as rules (ADR 0045; info§5.156, §5.149, §5.150, §5.130, §6.50)', () => {
   it('reads every kind of rule and writes the same elements back, XSD-valid', async () => {
     const doc = item();
     const before = names(serializeItem(doc, { pretty: true }));
@@ -142,7 +142,7 @@ describe('the template processing as rules (ADR 0045; info §5.156, §5.149, §5
     expect(withTemplateRules(item(''), [])).toEqual(item(''));
   });
 
-  it('Draw again stands only at the top (info §5.150): from inside an If it goes after it, and it does not move in', () => {
+  it('Draw again stands only at the top (info§5.150): from inside an If it goes after it, and it does not move in', () => {
     const rules = readTemplateRules(item().root);
     const cond = rules.find((r) => r.t === 'cond');
     const inside = cond?.t === 'cond' ? (cond.br[0]?.rules[0]?.u ?? '') : '';
@@ -172,7 +172,7 @@ describe('the template processing as rules (ADR 0045; info §5.156, §5.149, §5
     expect(isOpError(moved) && moved.error).toBe('scoring.notice.constraintStays');
   });
 
-  it('a formula reads only template variables (info §6.50) and fits what it sets (info §5.130.2)', () => {
+  it('a formula reads only template variables (info§6.50) and fits what it sets (info§5.130.2)', () => {
     const doc = item(
       `<qti-template-processing>${random('a')}${random('b')}</qti-template-processing>`,
     );

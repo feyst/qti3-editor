@@ -27,6 +27,23 @@ documenten en voorbeelden worden niet gecommit.** `spec/fetch.sh` haalt ze op na
 `spec/xsd/`, `spec/docs/` en `spec/examples/` (alle drie in `spec/.gitignore`). CI moet
 dus `spec/fetch.sh` draaien voordat het valideert.
 
+**QTI 2.1 en 2.2 (ADR 0063).** Voor de import haalt `spec/fetch-qti2.sh` de XSD's van 2.1, 2.2.0 en
+2.2.4 (ASI, content packaging en metadata, plus wat ze importeren: MathML 2 en 3, SSML, APIP) op naar
+`spec/xsd-qti2/` (in `spec/.gitignore`), met `spec/sources-qti2.json` als lijst en
+`spec/sources-qti2.lock.json` voor de controlesommen. Wat wel gecommit wordt, is afgeleid en bevat
+alleen namen, typen en inhoudsmodellen, geen documentatietekst: `spec/mapping/` (inventarissen en
+`qti2-to-qti3.json`, gegenereerd door `spec/tools/inventory-qti2.mjs` en `spec/tools/mapping.mjs`).
+
+**Voorbeelditems QTI 2.x.** De 2.2-voorbeelden komen uit de 1EdTech-repository `qti-examples`
+(vastgepind op een commit, 1EdTech-copyright) naar `spec/examples-qti2/`. 1EdTech publiceert geen
+2.1-voorbeelden; daarvoor haalt dezelfde fetch alleen de item-XML (39 bestanden) uit
+`qtiworks-samples` van QTIWorks (University of Edinburgh, commit in `spec/sources-qti2.json`) naar
+`spec/examples-qti21/`. De QTIWorks-code staat onder de 3-clause BSD-licentie (`LICENSE.txt` van de
+repository, copyright 2014 University of Edinburgh); voor de samples zelf staat geen eigen
+licentiebestand in de repository, en een deel is overgenomen uit 1EdTech- en PET-materiaal
+(University of Cambridge ESOL Examinations). Daarom worden ze alleen opgehaald voor de tests, nooit
+in de repo opgenomen of meegeleverd.
+
 De W3C-schema's die de ASI-XSD importeert (MathML 3, SSML 1.1, XInclude, `xml.xsd`,
 XLink) staan onder de W3C Software and Document License en mógen met copyrightvermelding
 worden meegeleverd. We halen ze toch op met hetzelfde script, omdat we de kopieën van

@@ -352,7 +352,7 @@ describe('declProblems (DECL-01/02, OUT-01, OUTCOME-01, VAL-01)', () => {
   });
 });
 
-describe('ruleProblems (RP-02, RP-03; info 2.5 response processing)', () => {
+describe('ruleProblems (RP-02, RP-03; info§2.5 response processing)', () => {
   const env = () => envOf(root('every-expression'), tr);
 
   it('RP-02: an integer for a float outcome, with the fix TOFLOAT', () => {
@@ -378,18 +378,14 @@ describe('ruleProblems (RP-02, RP-03; info 2.5 response processing)', () => {
   it('RP-02: an outcome that is scored outside the editor must not be set', () => {
     const p = ruleProblems(env(), set('ESSAY_SCORE', '1.5'), tr);
     expect(p.map((x) => x.rule)).toEqual(['RP-02']);
-    expect(p[0]?.msg).toBe(
-      'ESSAY_SCORE is scored outside the editor (external-scored); rules must not set it',
-    );
+    expect(p[0]?.msg).toBe('ESSAY_SCORE is scored outside the editor; rules must not set it');
   });
 
   it('RP-02: an answer, a template variable, an unknown variable and an empty target cannot be set', () => {
     const msgs = (id: string) =>
       ruleProblems(env(), { ...set('SCORE', '1.5'), id }, tr).map((x) => x.msg);
     expect(msgs('RESPONSE_3')[0]).toContain('is an answer');
-    expect(msgs('T_X')[0]).toBe(
-      'T_X is a template variable; rules can only set results (outcomes)',
-    );
+    expect(msgs('T_X')[0]).toBe('T_X is a template variable; rules can only set results');
     expect(msgs('NOPE')[0]).toBe('There is no variable NOPE');
     expect(msgs('')[0]).toBe('Choose which result to set');
   });

@@ -9,6 +9,7 @@ import {
   type XmlElement,
 } from '@qti3-editor/qti-model';
 import { editorT } from '../editorTexts';
+import { plainParams, withRuleCode } from '../plainParams';
 import { baseName, type LineKind, type PackageIndex } from './lines';
 
 /**
@@ -186,7 +187,7 @@ export const lastRecheck = (): { rules: readonly string[]; xsd: readonly string[
  * validation layer finds the problems; nothing here decides what is a problem, except the one
  * thing the layer cannot see: a foreign element in `file/metadata` that stays but cannot be checked.
  */
-export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex): AttentionList {
+export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex, qti = false): AttentionList {
   const checkup = checkupValidator.update(index.info);
   const counts = new Map<string, number>();
   const made = new Map<CheckupProblem, Attention>();
@@ -198,7 +199,11 @@ export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex): AttentionL
       key: `${base}\u0001${String(n)}`,
       severity: e.problem.severity,
       rule: e.problem.ruleId,
-      text: editorT(e.problem.messageKey, { ...e.problem.params }),
+      text: withRuleCode(
+        editorT(e.problem.messageKey, plainParams(e.problem.params, qti)),
+        e.problem.ruleId,
+        qti,
+      ),
       place,
       qn: qnOf(e),
       fixes: fixesOf(pkg, index, e, kind),

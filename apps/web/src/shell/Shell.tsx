@@ -64,6 +64,8 @@ import { TextSelection } from '@tiptap/pm/state';
 import { editorT } from './editorTexts';
 import { computeProblems } from './problems';
 import { AccessibilityCheck } from './a11y/AccessibilityCheck';
+import { PackageProblemsNote } from './package/PackageProblemsNote';
+import { packagePageScope } from './package/problemCounts';
 import { activeDoc, START_ID, type Doc } from './store';
 import { ItemSharedDialogs } from './shared/ItemSharedDialogs'; // ---- 9 shared ----
 
@@ -399,7 +401,7 @@ export function Shell() {
   };
   const toolbarDisabled = preview;
 
-  const problems = doc ? computeProblems(doc) : [];
+  const problems = doc ? computeProblems(doc, state.showQtiNames) : [];
   // The window title says which document and view this is (2.4.2), so windows can be told apart.
   const titleName = doc ? doc.attrs.title || t('doc.untitledItem') : null;
   const titleView = doc && isPageView(doc.view) ? t(`status.view.${doc.view}`) : null;
@@ -809,7 +811,9 @@ export function Shell() {
                   </button>
                 }
               />
-              {doc ? (
+              {doc && packagePageScope(doc.view) ? (
+                <PackageProblemsNote doc={doc} />
+              ) : doc ? (
                 <AccessibilityCheck
                   doc={doc}
                   problems={problems}

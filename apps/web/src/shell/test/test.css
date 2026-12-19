@@ -424,3 +424,24 @@ h3.qe-to-h {
   border-bottom: 1px solid var(--qe-rule);
   background: var(--qe-surface-2, transparent);
 }
+
+/* The ⋯ of a row opens the row menu; it shows on the selected or hovered row and when focused. */
+.qe-to-rowmenu {
+  margin-inline-start: auto;
+  padding: 0 var(--qe-space-2);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--qe-radius);
+  color: var(--qe-text-muted);
+  cursor: default;
+  opacity: 0;
+}
+.qe-to-row:hover .qe-to-rowmenu,
+.qe-to-row[aria-selected='true'] .qe-to-rowmenu,
+.qe-to-rowmenu:focus-visible {
+  opacity: 1;
+}
+.qe-to-rowmenu:hover {
+  background: var(--qe-hover);
+  border-color: var(--qe-rule-strong);
+}

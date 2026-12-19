@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<assessmentStimulus xmlns="http://www.imsglobal.org/xsd/imsqti_v2p2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" identifier="ST1" title="Reading text" xml:lang="en">
+  <stylesheet href="style/s.css" type="text/css" media="screen"/>
+  <stimulusBody><h2>Title</h2><p>Some <b>text</b> to read.</p></stimulusBody>
+</assessmentStimulus>

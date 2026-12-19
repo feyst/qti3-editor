@@ -44,7 +44,7 @@ describe('checkSerializable (ADR 0013)', () => {
     expect(variants(item(body('<p aria-details="gone">x</p>')))).toEqual(['dangling-idref']);
   });
 
-  it('[info§7.47] a text entry for a response that is not declared is dangling-idref (xs:IDREF to the declaration)', () => {
+  it('[info§5.162.1] a text entry for a response that is not declared is dangling-idref (xs:IDREF to the declaration)', () => {
     const entry = '<p><qti-text-entry-interaction response-identifier="RESPONSE"/></p>';
     expect(variants(item(body(entry)))).toEqual(['dangling-idref']);
     expect(variants(item(resp('RESPONSE', 'single', 'string') + body(entry)))).toEqual([]);

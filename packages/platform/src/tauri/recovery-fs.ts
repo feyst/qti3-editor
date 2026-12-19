@@ -145,20 +145,32 @@ export function createFsRecoveryPersistence(deps: TauriDeps): RecoveryPersistenc
 }
 
 const DRAFTS_DIR = 'recovery-drafts';
-/** A file name for a key that may hold any character: its code units in hex. */
-const draftFile = (docKey: string) =>
+/**
+ * The file name of a draft: the SHA-256 of its key in hex (64 characters). The key may be long (a
+ * whole path, ADR 0059 addendum 1) and a file name may not pass 255 bytes; the key itself is in the
+ * file. Files from before this name (the code units of the key in hex) are still read and removed.
+ */
+async function draftFile(docKey: string): Promise<string> {
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(docKey));
+  return `${Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')}.json`;
+}
+const legacyDraftFile = (docKey: string) =>
   `${Array.from(docKey, (ch) => ch.codePointAt(0)?.toString(16) ?? '').join('-')}.json`;
 
 /**
- * XML drafts in the app-data folder: `recovery-drafts/<key>.json`, one atomic write each. They are
- * separate from the recovery copies and never part of a package.
+ * XML drafts in the app-data folder: `recovery-drafts/<sha256 of key>.json`, one atomic write each.
+ * They are separate from the recovery copies and never part of a package.
  */
 export function createFsDraftPersistence(deps: TauriDeps): DraftPersistence {
   const { fs } = deps;
   return {
     async put(row) {
       await fs.mkdir(DRAFTS_DIR, 'appData');
-      await fs.writeFileAtomic(`${DRAFTS_DIR}/${draftFile(row.docKey)}`, encode(row), 'appData');
+      await fs.writeFileAtomic(
+        `${DRAFTS_DIR}/${await draftFile(row.docKey)}`,
+        encode(row),
+        'appData',
+      );
     },
     async list() {
       if (!(await fs.exists(DRAFTS_DIR, 'appData'))) return [];
@@ -176,8 +188,10 @@ export function createFsDraftPersistence(deps: TauriDeps): DraftPersistence {
       return rows;
     },
     async delete(docKey) {
-      const path = `${DRAFTS_DIR}/${draftFile(docKey)}`;
-      if (await fs.exists(path, 'appData')) await fs.remove(path, 'appData');
+      for (const name of [await draftFile(docKey), legacyDraftFile(docKey)]) {
+        const path = `${DRAFTS_DIR}/${name}`;
+        if (await fs.exists(path, 'appData')) await fs.remove(path, 'appData');
+      }
     },
   };
 }

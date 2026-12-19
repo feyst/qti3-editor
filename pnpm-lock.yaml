@@ -428,6 +428,25 @@ importers:
         specifier: 5.1.1
         version: 5.1.1(@types/node@24.19.2)(jsdom@31.0.1)(vite@8.3.8(@types/node@24.19.2))
 
+  packages/qti-import:
+    dependencies:
+      '@qti3-editor/qti-model':
+        specifier: workspace:*
+        version: link:../qti-model
+    devDependencies:
+      '@qti3-editor/xmllint-runner':
+        specifier: workspace:*
+        version: link:../xmllint-runner
+      '@types/node':
+        specifier: 24.19.2
+        version: 24.19.2
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: 5.1.1
+        version: 5.1.1(@types/node@24.19.2)(jsdom@31.0.1)(vite@8.3.8(@types/node@24.19.2))
+
   packages/qti-model:
     devDependencies:
       '@qti3-editor/xmllint-runner':

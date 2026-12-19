@@ -814,7 +814,7 @@
       ],
       "correction": {
         "kind": "opmerking",
-        "note": "Let op: normal-minimum heeft in 3.0.1 default 0.0. Een mastery-value onder 0 is dus ook zonder expliciete normal-minimum fout."
+        "note": "Een afwezige normal-minimum is geen 0: de XSD-default 0.0 bepaalt alleen geldigheid, de tekst (info§4.5.8) geeft geen default en noemt het minimum optioneel en mogelijk negatief. De schematron-assert not(@mastery-value < @normal-minimum) slaat zonder het attribuut niet aan. Zonder normal-minimum dus geen below-minimum-melding (lead, 2026-12-19)."
       },
       "category": "spec"
     },

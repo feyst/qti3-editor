@@ -1,6 +1,8 @@
 import type { validation } from '@qti3-editor/qti-model';
 import { editorT } from './editorTexts';
 import { inMarginOrder } from './margin/order';
+import { MARGIN_VIEW_TEXTS } from './margin/texts';
+import { plainParams } from './plainParams';
 import type { Doc } from './store';
 
 export type ProblemSeverity = 'error' | 'warning' | 'note';
@@ -32,17 +34,25 @@ export interface Problem {
 export const isTodo = (problem: validation.Problem): boolean =>
   problem.severity === 'note' && problem.unfinished === true;
 
+/** A to-do note in plain words, when the shell has them for this rule (no QTI names, ADR 0013). */
+function todoMessage(problem: validation.Problem): string | null {
+  if (!isTodo(problem)) return null;
+  const key = `marginView.todo.${problem.ruleId}.${problem.messageKey.split('.').pop() ?? ''}`;
+  return key in MARGIN_VIEW_TEXTS ? editorT(key) : null;
+}
+
 const humanize = (name: string): string => name.replace(/^qti-/, '').replaceAll('-', ' ');
 
 /**
  * The problems of a document, from the validation of the item as it would be saved (ADR 0013), in
- * the order of the margin and of F8: errors, warnings, notes (ADR 0052, decision 3).
+ * the order of the margin and of F8: errors, warnings, notes (ADR 0052, decision 3). The messages
+ * are in teacher words; with `showQtiNames` the QTI names follow (walkthrough H4).
  */
-export function computeProblems(doc: Doc): Problem[] {
-  return inMarginOrder(listProblems(doc));
+export function computeProblems(doc: Doc, showQtiNames = false): Problem[] {
+  return inMarginOrder(listProblems(doc, showQtiNames));
 }
 
-function listProblems(doc: Doc): Problem[] {
+function listProblems(doc: Doc, qti: boolean): Problem[] {
   return doc.page.problems.map(({ problem, pos }, n) => {
     const last = problem.location.steps.at(-1);
     return {
@@ -50,9 +60,13 @@ function listProblems(doc: Doc): Problem[] {
       severity: problem.severity,
       category: problem.category,
       ruleId: problem.ruleId,
-      message: editorT(problem.messageKey, { ...problem.params }),
+      // The rule code is in "Why" of the margin, with Show QTI names (woordenlijst rule 3).
+      message:
+        todoMessage(problem) ?? editorT(problem.messageKey, plainParams(problem.params, qti)),
       place: last
-        ? editorT('page.problem.place', { element: humanize(last.name) })
+        ? editorT('page.problem.place', {
+            element: plainParams({ element: last.name }, qti)['element'] ?? humanize(last.name),
+          })
         : editorT('page.problem.nowhere'),
       pos,
       controlId:

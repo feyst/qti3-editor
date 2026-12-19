@@ -7,6 +7,7 @@ import {
   newItem,
   openApp,
   press,
+  saveNewItem,
   runCommand,
   sheet,
 } from './helpers';
@@ -122,12 +123,14 @@ test.describe('multiple choice on the page', () => {
     page,
   }) => {
     await itemWithQuestion(page);
+    // Once saved, what a new question lacks is a problem, not a "To do" (ADR 0013).
+    await saveNewItem(page);
     await runCommand(page, 'Check');
     const list = page.locator('.qe-problems');
-    await expect(list).toContainText('needs a correct answer on RESPONSE');
+    await expect(list).toContainText('needs a correct answer for the question');
     await page.locator('.qe-ix-row input').nth(0).focus();
     await press(page, 'Control+Enter');
-    await expect(list).not.toContainText('needs a correct answer on RESPONSE');
+    await expect(list).not.toContainText('needs a correct answer for the question');
 
     // A key that students cannot give: at least 2 values with one correct (AUTH-11, from validation).
     await page.locator('select[data-control-id="choice.pick"]').selectOption('upto');

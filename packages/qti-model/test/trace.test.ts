@@ -106,7 +106,7 @@ describe('trace: the shape of the events (ADR 0034 nr. 2)', () => {
     expect(result.messages.map((m) => m.code)).toContain('rp.undeclared-variable');
   });
 
-  it('[info§5.114 | info§5.115 | info§5.116 | info§5.117] a condition reports the branch it took', () => {
+  it('[info§5.114 | info§5.114.2 | info§5.116 | info§5.117] a condition reports the branch it took', () => {
     const xml = (cond: string): string =>
       item(
         `<qti-response-declaration identifier="R" cardinality="single" base-type="integer"/>${OUT}

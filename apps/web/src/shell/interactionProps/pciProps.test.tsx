@@ -181,7 +181,7 @@ describe('PCI Properties: UI to XML', () => {
     expect(document.body.textContent).toContain('not well-formed');
   });
 
-  it('[asi-3.0.1:template] info§5.150 (TemplateDType, HTML template): typed into pci.markup after a div it is written inside qti-interaction-markup and the item is XSD-valid', async () => {
+  it('[asi-3.0.1:template] info§5.144 (TemplateDType, HTML template): typed into pci.markup after a div it is written inside qti-interaction-markup and the item is XSD-valid', async () => {
     const s = setup(parseItem(item(CLEAN_BODY)));
     fireEvent.change(control('pci.markup'), {
       target: { value: '<div>a</div><template><b>x</b></template>' },

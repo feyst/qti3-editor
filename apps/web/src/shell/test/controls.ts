@@ -176,6 +176,15 @@ export const TEST_CONTROLS = {
   'test.feedback.showHide': c('qti-test-feedback/@show-hide', 'testView.score.col.showHide'),
   // ---- Outline: add questions, section files ----
   'test.add.item': c('qti-assessment-item-ref/@href', 'testView.add.list'),
+  // ---- the outline toolbar (ADR 0046 aanvulling 2026-12-19): the buttons that make an element ----
+  'test.toolbar.addPart': c('qti-test-part', 'testView.addPart'),
+  'test.toolbar.addSection': c('qti-assessment-section', 'testView.addSection'),
+  'test.toolbar.addItems': c('qti-assessment-item-ref', 'testView.addQuestions'),
+  'test.toolbar.fromFile': c('qti-assessment-section-ref', 'testView.sectionFile.open'),
+  'test.toolbar.jump': c('qti-branch-rule', 'testView.addJump'),
+  'test.toolbar.condition': c('qti-pre-condition', 'testView.addCondition'),
+  'test.toolbar.instructions': c('qti-rubric-block', 'testView.instructions.add'),
+  'test.toolbar.styleSheets': c('qti-stylesheet', 'testView.css.open'),
   'test.sectionFile.pick': c('qti-assessment-section-ref/@href', 'testView.sectionFile.list'),
   'test.sectionFile.as': c('qti-assessment-section-ref', 'testView.sectionFile.as'),
   'test.moveToFile.name': c('qti-assessment-section-ref/@href', 'testView.moveToFile.name'),

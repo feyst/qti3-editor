@@ -82,10 +82,14 @@ Soorten omzetting, elk met een eigen rij in de mapping en een eigen meldingscode
 - De rijen worden gekoppeld aan de 3.0-inventaris. Waar de naamregel (A) klopt en beide schema's
   het element kennen, volgt de mapping automatisch; **alle afwijkingen en alle rijen zonder
   3.0-tegenhanger worden met de hand geclassificeerd (B of C)** door de spec-analist en staan als
-  tabel in `spec/mapping/qti2-naar-qti3.json`.
-- De dekkingsmatrix krijgt een categorie `import`: elke 2.x-rij heeft een status (`getest`,
-  `niet-omzetbaar`) en test-ids, en de dekkingstest faalt als een rij niet is geclassificeerd.
-  Daarmee kan geen 2.x-element ongemerkt ontbreken.
+  tabel in `spec/mapping/qti2-to-qti3.json`.
+- De importmatrix staat in `spec/mapping/qti2-to-qti3.json`, met een eigen dekkingstest
+  (`packages/conformance/src/import-coverage.test.ts`); er komt geen categorie in `spec/coverage`.
+  Elke rij heeft een klasse en een status (`getest`, `niet-omzetbaar`, `open`) en testlinks; de
+  test faalt als een rij geen klasse heeft, als een C-rij niet `niet-omzetbaar` is of geen
+  `import.*`-code noemt, als een link naar een niet bestaande test wijst of als een geteste rij
+  geen test heeft. Het aantal `open`-rijen en rijen met `review` staat in een baseline die alleen
+  mag krimpen. Daarmee kan geen 2.x-element ongemerkt ontbreken.
 
 ### 5. Wat we melden als iets niet kan
 - Eén **rapport** per import: per bestand de lijst van meldingen, elk met `code` (`import.*`, in

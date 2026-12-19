@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<assessmentTest xmlns="http://www.imsglobal.org/xsd/imsqti_v2p2" identifier="TX" title="Operators">
+  <outcomeDeclaration identifier="X" cardinality="single" baseType="float">
+    <defaultValue><value>0</value></defaultValue>
+  </outcomeDeclaration>
+  <outcomeDeclaration identifier="Y" cardinality="single" baseType="float">
+    <interpolationTable defaultValue="0"><interpolationTableEntry sourceValue="0" targetValue="1"/></interpolationTable>
+  </outcomeDeclaration>
+  <testPart identifier="P" navigationMode="linear" submissionMode="individual"><assessmentSection identifier="S" title="s" visible="true"><assessmentItemRef identifier="I1" href="i1.xml"/></assessmentSection></testPart>
+  <outcomeProcessing>
+    <setOutcomeValue identifier="X"><and><baseValue baseType="boolean">true</baseValue><baseValue baseType="boolean">false</baseValue></and></setOutcomeValue>
+    <setOutcomeValue identifier="X"><or><baseValue baseType="boolean">true</baseValue><baseValue baseType="boolean">false</baseValue></or></setOutcomeValue>
+    <setOutcomeValue identifier="X"><not><baseValue baseType="boolean">true</baseValue></not></setOutcomeValue>
+    <setOutcomeValue identifier="X"><anyN min="1" max="2"><baseValue baseType="boolean">true</baseValue><baseValue baseType="boolean">false</baseValue><baseValue baseType="boolean">true</baseValue></anyN></setOutcomeValue>
+    <setOutcomeValue identifier="X"><baseValue baseType="float">1.5</baseValue></setOutcomeValue>
+    <setOutcomeValue identifier="X"><containerSize><variable identifier="C"/></containerSize></setOutcomeValue>
+    <setOutcomeValue identifier="X"><contains><variable identifier="C"/><variable identifier="D"/></contains></setOutcomeValue>
+    <setOutcomeValue identifier="X"><correct identifier="I1.RESPONSE"/></setOutcomeValue>
+    <setOutcomeValue identifier="X"><default identifier="I1.SCORE"/></setOutcomeValue>
+    <setOutcomeValue identifier="X"><customOperator class="org.example.op" definition="http://example.org/op"><variable identifier="SCORE"/></customOperator></setOutcomeValue>
+    <setOutcomeValue identifier="X"><delete><baseValue baseType="integer">1</baseValue><variable identifier="C"/></delete></setOutcomeValue>
+    <setOutcomeValue identifier="X"><divide><baseValue baseType="float">1</baseValue><baseValue baseType="float">2</baseValue></divide></setOutcomeValue>
+    <setOutcomeValue identifier="X"><durationGTE><variable identifier="D1"/><variable identifier="D2"/></durationGTE></setOutcomeValue>
+    <setOutcomeValue identifier="X"><durationLT><variable identifier="D1"/><variable identifier="D2"/></durationLT></setOutcomeValue>
+    <setOutcomeValue identifier="X"><equal toleranceMode="exact"><baseValue baseType="float">1</baseValue><baseValue baseType="float">1</baseValue></equal></setOutcomeValue>
+    <setOutcomeValue identifier="X"><equalRounded roundingMode="decimalPlaces" figures="2"><baseValue baseType="float">1.001</baseValue><baseValue baseType="float">1.002</baseValue></equalRounded></setOutcomeValue>
+    <setOutcomeValue identifier="X"><fieldValue fieldIdentifier="f"><variable identifier="R"/></fieldValue></setOutcomeValue>
+    <setOutcomeValue identifier="X"><gcd><baseValue baseType="integer">4</baseValue><baseValue baseType="integer">6</baseValue></gcd></setOutcomeValue>
+    <setOutcomeValue identifier="X"><gt><baseValue baseType="float">2</baseValue><baseValue baseType="float">1</baseValue></gt></setOutcomeValue>
+    <setOutcomeValue identifier="X"><gte><baseValue baseType="float">2</baseValue><baseValue baseType="float">1</baseValue></gte></setOutcomeValue>
+    <setOutcomeValue identifier="X"><index n="1"><variable identifier="C"/></index></setOutcomeValue>
+    <setOutcomeValue identifier="X"><inside shape="rect" coords="0,0,10,10"><variable identifier="P"/></inside></setOutcomeValue>
+    <setOutcomeValue identifier="X"><integerDivide><baseValue baseType="integer">7</baseValue><baseValue baseType="integer">2</baseValue></integerDivide></setOutcomeValue>
+    <setOutcomeValue identifier="X"><integerModulus><baseValue baseType="integer">7</baseValue><baseValue baseType="integer">2</baseValue></integerModulus></setOutcomeValue>
+    <setOutcomeValue identifier="X"><integerToFloat><baseValue baseType="integer">7</baseValue></integerToFloat></setOutcomeValue>
+    <setOutcomeValue identifier="X"><isNull><variable identifier="SCORE"/></isNull></setOutcomeValue>
+    <setOutcomeValue identifier="X"><lcm><baseValue baseType="integer">4</baseValue><baseValue baseType="integer">6</baseValue></lcm></setOutcomeValue>
+    <setOutcomeValue identifier="X"><lt><baseValue baseType="float">1</baseValue><baseValue baseType="float">2</baseValue></lt></setOutcomeValue>
+    <setOutcomeValue identifier="X"><lte><baseValue baseType="float">1</baseValue><baseValue baseType="float">2</baseValue></lte></setOutcomeValue>
+    <setOutcomeValue identifier="X"><mapResponse identifier="I1.RESPONSE"/></setOutcomeValue>
+    <setOutcomeValue identifier="X"><mapResponsePoint identifier="I1.RESPONSE"/></setOutcomeValue>
+    <setOutcomeValue identifier="X"><match><variable identifier="A"/><variable identifier="B"/></match></setOutcomeValue>
+    <setOutcomeValue identifier="X"><mathConstant name="pi"/></setOutcomeValue>
+    <setOutcomeValue identifier="X"><mathOperator name="sin"><baseValue baseType="float">1</baseValue></mathOperator></setOutcomeValue>
+    <setOutcomeValue identifier="X"><max><baseValue baseType="float">1</baseValue><baseValue baseType="float">2</baseValue></max></setOutcomeValue>
+    <setOutcomeValue identifier="X"><member><baseValue baseType="string">a</baseValue><variable identifier="C"/></member></setOutcomeValue>
+    <setOutcomeValue identifier="X"><min><baseValue baseType="float">1</baseValue><baseValue baseType="float">2</baseValue></min></setOutcomeValue>
+    <setOutcomeValue identifier="X"><multiple><baseValue baseType="string">a</baseValue><baseValue baseType="string">b</baseValue></multiple></setOutcomeValue>
+    <setOutcomeValue identifier="X"><null/></setOutcomeValue>
+    <setOutcomeValue identifier="X"><numberCorrect sectionIdentifier="S1" includeCategory="easy" excludeCategory="hard"/></setOutcomeValue>
+    <setOutcomeValue identifier="X"><numberIncorrect sectionIdentifier="S1"/></setOutcomeValue>
+    <setOutcomeValue identifier="X"><numberPresented/></setOutcomeValue>
+    <setOutcomeValue identifier="X"><numberResponded/></setOutcomeValue>
+    <setOutcomeValue identifier="X"><numberSelected/></setOutcomeValue>
+    <setOutcomeValue identifier="X"><ordered><baseValue baseType="string">a</baseValue><baseValue baseType="string">b</baseValue></ordered></setOutcomeValue>
+    <setOutcomeValue identifier="X"><outcomeMaximum outcomeIdentifier="SCORE" sectionIdentifier="S1" weightIdentifier="W1"/></setOutcomeValue>
+    <setOutcomeValue identifier="X"><outcomeMinimum outcomeIdentifier="SCORE"/></setOutcomeValue>
+    <setOutcomeValue identifier="X"><patternMatch pattern="a.*"><variable identifier="R"/></patternMatch></setOutcomeValue>
+    <setOutcomeValue identifier="X"><power><baseValue baseType="float">2</baseValue><baseValue baseType="float">3</baseValue></power></setOutcomeValue>
+    <setOutcomeValue identifier="X"><product><baseValue baseType="float">2</baseValue><baseValue baseType="float">3</baseValue></product></setOutcomeValue>
+    <setOutcomeValue identifier="X"><random><variable identifier="C"/></random></setOutcomeValue>
+    <setOutcomeValue identifier="X"><randomFloat min="0" max="1"/></setOutcomeValue>
+    <setOutcomeValue identifier="X"><randomInteger min="0" max="10" step="2"/></setOutcomeValue>
+    <setOutcomeValue identifier="X"><repeat numberRepeats="2"><baseValue baseType="string">a</baseValue></repeat></setOutcomeValue>
+    <setOutcomeValue identifier="X"><round><baseValue baseType="float">1.4</baseValue></round></setOutcomeValue>
+    <setOutcomeValue identifier="X"><roundTo roundingMode="significantFigures" figures="3"><baseValue baseType="float">1.4142</baseValue></roundTo></setOutcomeValue>
+    <setOutcomeValue identifier="X"><statsOperator name="mean"><variable identifier="C"/></statsOperator></setOutcomeValue>
+    <setOutcomeValue identifier="X"><stringMatch caseSensitive="false" substring="true"><variable identifier="R"/><baseValue baseType="string">a</baseValue></stringMatch></setOutcomeValue>
+    <setOutcomeValue identifier="X"><substring caseSensitive="true"><baseValue baseType="string">a</baseValue><variable identifier="R"/></substring></setOutcomeValue>
+    <setOutcomeValue identifier="X"><subtract><baseValue baseType="float">2</baseValue><baseValue baseType="float">1</baseValue></subtract></setOutcomeValue>
+    <setOutcomeValue identifier="X"><sum><baseValue baseType="float">2</baseValue><baseValue baseType="float">1</baseValue></sum></setOutcomeValue>
+    <setOutcomeValue identifier="X"><testVariables variableIdentifier="SCORE" weightIdentifier="W1" includeCategory="easy" excludeCategory="hard" sectionIdentifier="S1"/></setOutcomeValue>
+    <setOutcomeValue identifier="X"><truncate><baseValue baseType="float">1.9</baseValue></truncate></setOutcomeValue>
+    <setOutcomeValue identifier="X"><variable identifier="I1.SCORE" weightIdentifier="W1"/></setOutcomeValue>
+    <lookupOutcomeValue identifier="X"><variable identifier="Y"/></lookupOutcomeValue>
+    <outcomeProcessingFragment><exitTest/></outcomeProcessingFragment>
+  </outcomeProcessing>
+</assessmentTest>

@@ -14,32 +14,32 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.MINMAX-01.max-below-min':
     'The maximum number of answers ({max}) is smaller than the minimum ({min}).',
   'validation.MINMAX-02.max-below-min':
-    'The maximum number of associations ({max}) is smaller than the minimum ({min}).',
+    'The maximum number of pairs ({max}) is smaller than the minimum ({min}).',
   'validation.MINMAX-03.max-below-min':
-    'The maximum number of matches ({max}) is smaller than the minimum ({min}).',
+    'The maximum number of times this can be used ({max}) is smaller than the minimum ({min}).',
   'validation.MINMAX-04.max-below-min':
     'The maximum number of plays ({max}) is smaller than the minimum ({min}).',
   'validation.MINMAX-04.literal-schematron':
-    'A maximum of 0 plays means unlimited, which the specification allows with a minimum of {min}. A validator that applies the Schematron rules literally rejects it.',
+    'A maximum of 0 plays means unlimited, which the specification allows with a minimum of {min}. A validator that applies the 1EdTech check rules literally rejects it.',
   'validation.MINMAX-05.upper-below-lower':
     'The upper bound ({upper}) is smaller than the lower bound ({lower}).',
   'validation.STRID-01.same-as-response':
-    'The string identifier "{identifier}" must differ from the response identifier.',
+    'The variable for the typed text "{identifier}" must differ from the answer variable of the question.',
   'validation.BIND-01.undeclared':
-    'The response "{identifier}" of this {interaction} is not declared.',
+    'The answer variable "{identifier}" of this question ({interaction}) does not exist in the item.',
   'validation.IDREF-01.dangling':
-    'The value "{id}" of {attribute} does not refer to an element in this file.',
+    'The value "{id}" of {attribute} does not refer to anything in this file.',
   'validation.IDREF-01.duplicate-id': 'The identifier "{id}" is used more than once in this file.',
   'validation.BIND-02.wrong-base-type':
-    'A {interaction} needs a response of type {expected}, but the declaration has type {found}.',
+    'This question ({interaction}) needs an answer variable that holds {expected}, but the variable holds {found}.',
   'validation.BIND-02.wrong-cardinality':
-    'A {interaction} needs a response with cardinality {expected}, but the declaration has {found}.',
+    'This question ({interaction}) needs an answer variable with room for {expected}, but the variable has room for {found}.',
   'validation.BIND-02.literal-schematron':
-    'A record response on a {interaction} is valid, but a validator that applies the Schematron rules literally rejects it unless another string, integer or float response exists.',
+    'An answer variable with fields on this question ({interaction}) is valid, but a validator that applies the 1EdTech check rules literally rejects it unless the item has another answer variable with text or a number.',
   'validation.BIND-03.needs-multiple':
-    'With a maximum of {max} this {interaction} needs a response with cardinality multiple, not {found}.',
+    'With a maximum of {max} this question ({interaction}) needs room for several values in its answer variable, not {found}.',
   'validation.BIND-03.gaps-need-multiple':
-    'More than one gap needs a response with cardinality multiple, not {found}.',
+    'With more than one gap the answer variable needs room for several values, not {found}.',
   'validation.ORDER-01.min-out-of-range':
     'The minimum number of answers ({min}) must be between 1 and the number of answers ({count}).',
   'validation.ORDER-01.max-out-of-range':
@@ -48,12 +48,13 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'The maximum number of answers ({max}) is ignored without a minimum: all answers must be ordered.',
   'validation.POS-01.min-below-one': 'The minimum number of answers ({min}) must be at least 1.',
   'validation.STR-01.max-strings-required':
-    'A response with cardinality {cardinality} needs a maximum number of strings.',
+    'An answer variable with room for {cardinality} needs a maximum number of texts.',
   'validation.STR-01.min-above-max':
-    'The minimum number of strings ({min}) is larger than the maximum ({max}).',
-  'validation.HOT-01.default-not-last': 'A hotspot with shape "default" must be the last hotspot.',
+    'The minimum number of texts ({min}) is larger than the maximum ({max}).',
+  'validation.HOT-01.default-not-last':
+    'An area with shape "default" (the whole picture) must be the last area.',
   'validation.HOT-01.default-in-graphic-gap-match':
-    'A graphic gap match cannot have a hotspot with shape "default".',
+    'In “Drag pictures onto a picture” an area cannot have shape "default" (the whole picture).',
   'validation.VOCAB-01.invalid-value':
     'The value "{value}" of {attribute} is not valid: expected {expected}.',
   'validation.COORDS-01.bad-value':
@@ -61,11 +62,11 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.COORDS-01.wrong-count':
     'The shape "{shape}" needs {expected} coordinates, found {found}.',
   'validation.COORDS-01.percent-in-area-map':
-    'Percentages in an area map entry have no defined reference: use pixels.',
+    'Percentages in an area that scores points have no defined reference: use pixels.',
   'validation.COORDS-01.poly-not-closed': 'The first and last point of the polygon differ.',
   'validation.COORDS-01.ellipse-deprecated':
     'The shape "ellipse" is deprecated: use "circle" or "poly".',
-  'validation.PCI-03.no-module': 'A custom question (PCI) needs a module or question modules.',
+  'validation.PCI-03.no-module': 'A custom question needs a module or a list of modules.',
   'validation.SCOPE-01.gap-outside-gap-match':
     'A gap can only be used inside a “Drag words into gaps” question.',
   'validation.SCOPE-01.hottext-outside-hottext':
@@ -75,11 +76,12 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'The identifier "{identifier}" is used by more than one answer in this question.',
   'validation.ID-01.clashes-with-variable':
     'The identifier "{identifier}" is also the name of a variable of this item.',
-  'validation.SHOW-01.undeclared': 'The {kind} variable "{identifier}" is not declared.',
+  'validation.SHOW-01.undeclared':
+    'The {kind} variable "{identifier}" does not exist in this item.',
   'validation.SHOW-01.wrong-base-type':
-    'The variable "{identifier}" has type {found}; showing and hiding needs type identifier.',
+    'The variable "{identifier}" holds {found}; showing and hiding needs a variable that holds answer codes.',
   'validation.SHOW-01.wrong-cardinality':
-    'The variable "{identifier}" has cardinality {found}; showing and hiding needs single or multiple.',
+    'The variable "{identifier}" has room for {found}; showing and hiding needs room for one value or several values.',
   'validation.SHOW-02.interaction-in-feedback':
     'Feedback ({container}) in a non-adaptive item cannot contain a question.',
   'validation.SHOW-02.interaction-in-template':
@@ -91,12 +93,12 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.PKG-08.duplicate-item-identifier':
     'The item identifier "{identifier}" is also used by {other}; distinct items need distinct identifiers.',
   'validation.TPL-05.ref-not-uri':
-    'The parameter refers to "{identifier}", which has type {found}; a REF parameter needs a variable of type uri.',
+    'The setting refers to "{identifier}", which holds {found}; a reference setting needs a variable that holds a web address.',
   'validation.TPL-05.file-in-param':
-    'The variable "{identifier}" has type file, which cannot be used in a parameter.',
+    'The variable "{identifier}" holds a file, which cannot be used as a parameter.',
   'validation.BIND-05.unknown-field':
-    '"{field}" is not a field of a text entry record; use stringValue, floatValue, integerValue, leftDigits, rightDigits, ndp, nsf or exponent.',
-  'validation.BIND-05.field-type': 'The field {field} has type {expected}, not {found}.',
+    '"{field}" is not a field of the typed answer; use stringValue, floatValue, integerValue, leftDigits, rightDigits, ndp, nsf or exponent.',
+  'validation.BIND-05.field-type': 'The field {field} holds {expected}, not {found}.',
   'validation.PCI-05.module-not-configured':
     'The module "{module}" is not one of the modules configured for this question.',
   'validation.SHOW-02.interaction-in-rubric': 'Instructions cannot contain a question.',
@@ -107,80 +109,82 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.ARIA-04.mixed-unsupported':
     'aria-checked "mixed" is not supported on role {role}; it is read as false.',
   'validation.Q-01.quote-outside':
-    'Quotation marks {position} a q element are added by the browser; leave them out.',
+    'Quotation marks {position} a quotation (q) are added by the browser; leave them out.',
   'validation.Q-01.quote-inside':
-    'Quotation marks at the {position} of a q element are added by the browser; leave them out.',
-  'validation.DETAILS-01.not-allowed': 'A details element cannot be placed directly in {parent}.',
+    'Quotation marks at the {position} of a quotation (q) are added by the browser; leave them out.',
+  'validation.DETAILS-01.not-allowed': 'A details block cannot be placed directly in {parent}.',
   'validation.CHILD-01.unexpected-position':
-    'The element {child} is not expected at this place inside {parent}; the order of the content is fixed.',
+    'A {child} is not expected at this place inside {parent}; the order of the content is fixed.',
   'validation.PV-01.not-printable':
-    'The {kind} variable "{identifier}" cannot be printed: use an outcome or drawn variable.',
-  'validation.PV-01.undeclared': 'The variable "{identifier}" is not declared.',
+    'The {kind} variable "{identifier}" cannot be shown in the text: use a result or a drawn value.',
+  'validation.PV-01.undeclared': 'The variable "{identifier}" does not exist in this item.',
   'validation.RP-01.test-level-expression':
-    '{expression} only works in the outcome processing of a test, not in an item.',
+    '{expression} only works in the score rules of a test, not in an item.',
   'validation.RUBRIC-01.nested': 'Instructions cannot contain other instructions.',
   'validation.OUTCOME-01.below-minimum':
-    'The mastery value ({mastery}) is below the normal minimum ({minimum}).',
+    'The pass mark ({mastery}) is below the minimum ({minimum}).',
   'validation.OUTCOME-01.maximum-not-positive': 'The maximum ({maximum}) must be a positive value.',
   'validation.OUTCOME-01.above-maximum':
-    'The mastery value ({mastery}) is above the maximum ({maximum}).',
-  'validation.ARIA-01.role-on-source': 'The element "source" cannot have a role.',
+    'The pass mark ({mastery}) is above the maximum ({maximum}).',
+  'validation.ARIA-01.role-on-source': 'A media source cannot have a role.',
   'validation.ARIA-02.role-on-h1':
-    'The role "{role}" is not allowed on h1: use heading, tab or presentation.',
-  'validation.PCI-01.undeclared': 'The context variable "{identifier}" is not declared.',
-  'validation.PCI-02.undeclared': 'The drawn variable "{identifier}" is not declared.',
+    'The role "{role}" is not allowed on a main heading (h1): use heading, tab or presentation.',
+  'validation.PCI-01.undeclared':
+    'The value from outside "{identifier}" does not exist in this item.',
+  'validation.PCI-02.undeclared': 'The drawn value "{identifier}" does not exist in this item.',
   'validation.PCI-02.literal-schematron':
-    'A drawn variable in a custom question (PCI) is valid, but a validator that applies the Schematron rules literally rejects it.',
+    'A drawn value in a custom question is valid, but a validator that applies the 1EdTech check rules literally rejects it.',
   'validation.LABEL-01.missing-tool-name':
-    'This item uses labels, so tool-name must be set on the item.',
+    'This item uses labels, so "Made with (tool)" must be set in the item properties.',
   'validation.LABEL-01.missing-tool-version':
-    'This item uses labels, so tool-version must be set on the item.',
-  'validation.DECL-01.duplicate': 'The variable "{identifier}" is declared more than once.',
+    'This item uses labels, so "Tool version" must be set in the item properties.',
+  'validation.DECL-01.duplicate': 'The variable "{identifier}" is defined more than once.',
   'validation.DECL-01.reserved': 'The name "{identifier}" is reserved for a built-in variable.',
   'validation.DECL-02.base-type-required':
-    'The variable "{identifier}" has cardinality {cardinality} and needs a base type.',
+    'The variable "{identifier}" has room for {cardinality}, so it must say what kind of value it holds.',
   'validation.DECL-02.base-type-not-allowed':
-    'The variable "{identifier}" has cardinality record and cannot have a base type.',
-  'validation.VAL-01.invalid-value': 'The value "{value}" is not a valid {baseType}.',
+    'The variable "{identifier}" holds fields, so it cannot have one kind of value for all of them.',
+  'validation.VAL-01.invalid-value': 'The value "{value}" is not valid for {baseType}.',
   'validation.VAL-01.wrong-count':
-    'The variable "{identifier}" has cardinality single and needs exactly one value, found {found}.',
+    'The variable "{identifier}" holds one value, but {found} are given.',
   'validation.VAL-01.record-attributes-missing':
-    'Every value of the record "{identifier}" needs a field identifier and a base type.',
+    'Every value of the variable with fields "{identifier}" needs a field name and a kind of value.',
   'validation.VAL-01.record-attributes-unexpected':
-    'Only values of a record have a field identifier and a base type ("{identifier}").',
+    'Only values of a variable with fields have a field name and a kind of value ("{identifier}").',
   'validation.MAP-01.area-mapping-needs-point':
-    'An area mapping needs a response of type point, not {baseType}.',
-  'validation.MAP-01.mapping-base-type': 'A mapping cannot be used with type {baseType}.',
+    'Points per area needs an answer that is a point on a picture, not {baseType}.',
+  'validation.MAP-01.mapping-base-type': 'Points per answer cannot be used with {baseType}.',
   'validation.MAP-01.mapping-float':
-    'Mapping float values is unreliable because floats are compared exactly.',
-  'validation.MAP-01.invalid-map-key': 'The key "{key}" is not a valid {baseType}.',
-  'validation.MAP-01.duplicate-map-key': 'The key "{key}" is mapped more than once.',
+    'Points per answer for numbers with decimals are unreliable, because these numbers are compared exactly.',
+  'validation.MAP-01.invalid-map-key':
+    'The answer "{key}" in the points per answer is not valid for {baseType}.',
+  'validation.MAP-01.duplicate-map-key': 'The answer "{key}" has points more than once.',
   'validation.PKG-07.foreign-element':
     'The metadata of the file "{path}" (resource {resource}) contains {element}, which the package schema does not know.',
-  'validation.DECL-03.undeclared': 'The variable "{identifier}" is not declared.',
+  'validation.DECL-03.undeclared': 'The variable "{identifier}" does not exist in this item.',
   'validation.DECL-03.not-a-response':
-    '"{identifier}" is declared, but not as a response variable; {element} needs a response variable.',
+    '"{identifier}" exists, but it is not an answer variable; {element} needs an answer variable.',
   'validation.DECL-03.no-mapping':
-    'The response variable "{identifier}" has no mapping for {element} to use.',
-  'validation.RP-02.undeclared': 'The outcome "{identifier}" is not declared.',
+    'The answer variable "{identifier}" has no points per answer for {element} to use.',
+  'validation.RP-02.undeclared': 'The result "{identifier}" does not exist in this item.',
   'validation.RP-02.type-mismatch':
-    'The outcome "{identifier}" has type {expected}, but the expression gives {found}. Integers and floats are not converted automatically.',
+    'The result "{identifier}" holds {expected}, but the formula gives {found}. Whole numbers and numbers with decimals are not converted automatically.',
   'validation.RP-02.no-lookup-table':
-    'The outcome "{identifier}" has no match table or interpolation table to look up.',
+    'The result "{identifier}" has no conversion table to look up.',
   'validation.RP-02.lookup-input-type':
-    'The lookup table of "{identifier}" needs {expected}, but the expression gives {found}.',
-  'validation.RP-03.not-boolean': 'The condition must be a single boolean, found {found}.',
-  'validation.EXPR-01.operand-count': '{operator} needs {expected} operands, found {found}.',
+    'The conversion table of "{identifier}" needs {expected}, but the formula gives {found}.',
+  'validation.RP-03.not-boolean': 'The condition must give one yes or no, found {found}.',
+  'validation.EXPR-01.operand-count': '{operator} needs {expected} inputs, found {found}.',
   'validation.EXPR-01.operand-type':
-    'Operand {position} of {operator} must be {expected}, found {found}.',
+    'Input {position} of {operator} must be {expected}, found {found}.',
   'validation.EXPR-01.operand-mismatch':
-    'The operands of {operator} must have the same type ({first} and {second}).',
+    'The inputs of {operator} must hold the same kind of value ({first} and {second}).',
   'validation.EXPR-02.test-level-expression':
-    '{expression} only works in the outcome processing of a test, not inside {host}.',
+    '{expression} only works in the score rules of a test, not inside {host}.',
   'validation.EXPR-03.duration-operand':
     '{operator} cannot compare durations: use duration-lt or duration-gte.',
   'validation.EXPR-03.float-operand':
-    '{operator} compares floats exactly, which is unreliable: use equal or equal-rounded.',
+    '{operator} compares numbers with decimals exactly, which is unreliable: use equal or equal-rounded.',
   'validation.EXPR-04.figures-out-of-range':
     'The number of figures ({figures}) is not allowed with {mode}.',
   'validation.EXPR-04.index-out-of-range': 'The index n ({n}) must be at least 1.',
@@ -193,51 +197,53 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.EXPR-04.regex-anchor':
     'In {attribute}, "^" and "$" are ordinary characters, not anchors: the whole text must match anyway.',
   'validation.RPT-01.no-response':
-    'The template "{template}" needs a response declaration named RESPONSE.',
-  'validation.RPT-01.no-score': 'The template "{template}" needs a variable for the score.',
+    'The scoring "{template}" needs the standard answer variable of the question, which this item does not have.',
+  'validation.RPT-01.no-score': 'The scoring "{template}" needs a variable for the score.',
   'validation.RPT-01.score-type':
-    'The template "{template}" needs the score to be one decimal number.',
+    'The scoring "{template}" needs the score to be one number with decimals.',
   'validation.RPT-01.needs-correct-response':
-    'The template "{template}" needs a correct answer on RESPONSE.',
-  'validation.RPT-01.needs-mapping': 'The template "{template}" needs a mapping on RESPONSE.',
+    'The scoring "{template}" needs a correct answer for the question.',
+  'validation.RPT-01.needs-mapping':
+    'The scoring "{template}" needs points per answer for the question.',
   'validation.RPT-01.needs-point-area-mapping':
-    'The template "{template}" needs RESPONSE to be of type point with an area mapping.',
+    'The scoring "{template}" needs a question that takes a point on a picture, with points per area.',
   'validation.RPT-02.template-and-rules':
-    'This response processing has a template and its own rules; only the rules are used.',
-  'validation.TPL-01.undeclared': 'The variable "{identifier}" is not declared.',
+    'This scoring has both standard scoring and its own rules; only the rules are used.',
+  'validation.TPL-01.undeclared': 'The variable "{identifier}" does not exist in this item.',
   'validation.TPL-01.wrong-kind':
     'The variable "{identifier}" is a {found} variable; this rule needs a {expected} variable.',
   'validation.TPL-01.type-mismatch':
-    'The variable "{identifier}" has type {expected}, but the expression gives {found}.',
-  'validation.TPL-01.template-default-unknown': 'The item has no drawn variable "{identifier}".',
+    'The variable "{identifier}" holds {expected}, but the formula gives {found}.',
+  'validation.TPL-01.template-default-unknown': 'The item has no drawn value "{identifier}".',
   'validation.TPL-03.nested':
-    'A template constraint belongs directly in the rules before the question, not inside {parent}.',
+    'A condition for the draw belongs directly in the rules before the question, not inside {parent}.',
   'validation.TPL-04.not-a-template-variable':
-    'A template rule may only read drawn variables; "{identifier}" is a {kind} variable.',
+    'A rule before the question may only read drawn values; "{identifier}" is a {kind} variable.',
   'validation.INC-02.fragment-problem':
     'The fragment "{fragment}" breaks a rule in the context of this item.',
   'validation.INC-03.wrong-root':
     'The included file "{href}" starts with {root}; in a section it must be an item, a section or a section reference.',
-  'validation.INC-01.xpointer': 'The include of "{href}" uses xpointer, which QTI forbids.',
+  'validation.INC-01.xpointer': 'The included file "{href}" uses xpointer, which is not allowed.',
   'validation.INC-01.parse-text':
-    'The include of "{href}" asks for parse="text"; QTI fragments are parsed XML.',
+    'The included file "{href}" is read as plain text (parse="text"); an included file must be read as XML.',
   'validation.STIM-02.no-reference':
-    'The shared text "{identifier}" is not one of the shared text references of this question.',
+    'The shared text "{identifier}" is not one of the shared texts of this item.',
   'validation.STIM-02.not-in-item':
     'A place for the shared text "{identifier}" belongs in a question, not here.',
   'validation.AUTH-20.question-element':
     'A shared text cannot hold {element}: it has no answer, score or variables of its own.',
-  'validation.TPL-02.undeclared': 'The variable "{name}" used in {attribute} is not declared.',
+  'validation.TPL-02.undeclared':
+    'The variable "{name}" used in {attribute} does not exist in this item.',
   'validation.TPL-02.not-single':
-    'The variable "{name}" used in {attribute} has cardinality {found}; it must be single.',
+    'The variable "{name}" used in {attribute} has room for {found}; it must hold one value.',
   'validation.TPL-02.wrong-base-type':
-    'The variable "{name}" used in {attribute} has type {found}; it must be {expected}.',
+    'The variable "{name}" used in {attribute} holds {found}; it must hold {expected}.',
   'validation.FB-01.never-set':
-    'The outcome "{identifier}" is never given a value, so this feedback is never (or always) shown.',
+    'The result "{identifier}" never gets a value, so this feedback is never (or always) shown.',
   'validation.FB-01.identifier-never-set':
-    'The outcome "{identifier}" is never set to "{shown}", so this feedback is never shown.',
+    'The result "{identifier}" is never set to "{shown}", so this feedback is never shown.',
   'validation.ADAPT-01.no-completed':
-    'An adaptive item should set completionStatus to "completed" when it is done.',
+    'An adaptive item should mark itself as completed when it is done.',
   'validation.CAT-04.empty-card': 'The card ({support}) in catalog "{catalog-id}" has no content.',
   'validation.CAT-04.empty-entry':
     'An entry of the card ({support}) in catalog "{catalog-id}" has no content: add text or a file.',
@@ -257,31 +263,30 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'In data-ssml, the field "{field}" of "{key}" has an invalid value.',
   'validation.SSML-01.missing-field': 'In data-ssml, "{key}" needs the field "{field}".',
   'validation.OUT-01.score-not-float':
-    'The outcome {identifier} must be of type float, not {found}.',
-  'validation.OUT-01.passed-not-boolean':
-    'The outcome PASSED must be of type boolean, not {found}.',
-  'validation.OUT-01.passed-not-single':
-    'The outcome PASSED must have cardinality single, not {found}.',
+    'The result "{identifier}" must hold a number with decimals, not {found}.',
+  'validation.OUT-01.passed-not-boolean': 'The pass/fail result must hold yes or no, not {found}.',
+  'validation.OUT-01.passed-not-single': 'The pass/fail result must hold one value, not {found}.',
   'validation.BIND-04.duplicate':
-    'The response "{identifier}" already belongs to another question.',
-  'validation.BIND-04.unused': 'The response "{identifier}" is not used by any question or rule.',
+    'The answer variable "{identifier}" already belongs to another question.',
+  'validation.BIND-04.unused':
+    'The answer variable "{identifier}" is not used by any question or rule.',
   'validation.TIME-01.duration-needs-time-dependent':
     'The duration can only be used in a time-dependent item.',
   'validation.TEST-02.exit-section-at-top':
-    'EXIT_SECTION on a section directly in a test part has no enclosing section to leave.',
+    'A jump to the end of the section has no section to leave here: this section is directly in a test part.',
   'validation.TEST-09.during-feedback':
-    'This feedback is set to show during the test, but the test part {element} is submitted all at once: its outcomes only exist after submitting, so the feedback shows at the end.',
+    'This feedback is set to show during the test, but the test part {element} is submitted all at once: its results only exist after submitting, so the feedback shows at the end.',
   'validation.TEST-09.reads-outcome-before-submission':
-    'The {kind} of "{element}" reads an outcome, but a simultaneous test part computes outcomes only after submission, so it sees defaults or values from an earlier part.',
+    'The {kind} of "{element}" reads a result, but a test part that is submitted all at once works out its results only after submitting, so it sees starting values or values from an earlier part.',
   'validation.TEST-01.nonlinear-ignored':
     '{rule} is ignored in a test part with non-linear navigation.',
-  'validation.TEST-02.unknown-target': 'The branch target "{target}" does not exist.',
+  'validation.TEST-02.unknown-target': 'The jump target "{target}" does not exist.',
   'validation.TEST-02.not-forward':
-    'The branch target "{target}" is not further on in the test; jumping back is not allowed.',
+    'The jump target "{target}" is not further on in the test; jumping back is not allowed.',
   'validation.TEST-03.required-exceeds-select':
-    'More children are required ({required}) than are selected ({select}).',
+    'More parts must be included ({required}) than are selected ({select}).',
   'validation.TEST-03.select-exceeds-children':
-    'The selection ({select}) is larger than the number of children ({children}).',
+    'The selection ({select}) is larger than the number of parts ({children}).',
   'validation.TEST-04.duplicate':
     'The identifier "{identifier}" is used more than once in this test.',
   'validation.TEST-04.dot-in-identifier': 'The identifier "{identifier}" cannot contain a dot.',
@@ -294,9 +299,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.TEST-07.file-missing': 'The file "{href}" is not in the package.',
   'validation.TEST-07.wrong-root': 'The file "{href}" is a {found}, but a {expected} is expected.',
   'validation.TEST-07.unknown-weight': 'There is no weight "{weight}" for this item.',
-  'validation.TEST-07.unknown-source-variable': 'The item has no outcome "{identifier}".',
-  'validation.STIM-01.duplicate':
-    'The shared text reference "{identifier}" is used more than once.',
+  'validation.TEST-07.unknown-source-variable': 'The item has no result "{identifier}".',
+  'validation.STIM-01.duplicate': 'The shared text "{identifier}" is linked more than once.',
   'validation.STIM-01.file-missing': 'The shared text file "{href}" is not in the package.',
   'validation.STIM-01.wrong-root': 'The file "{href}" is a {found}, not a shared text.',
   'validation.STIM-01.not-a-resource':
@@ -334,7 +338,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.TEST-08.empty-section':
     'A section needs at least one item, section or section reference.',
   'validation.LANG-01.conflict':
-    'The language "{lang}" (lang) differs from "{xmlLang}" (xml:lang); lang is used.',
+    'The language "{lang}" differs from the second language setting of the same element ("{xmlLang}"); the first one is used.',
 
   'validation.TABLE-01.col-and-colgroup':
     'A table has either col elements or colgroup elements, not both.',
@@ -361,9 +365,9 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.RUBRIC-02.no-view-nested':
     'No role is chosen for these instructions, so nobody sees them.',
   'validation.DECL-04.unused-outcome':
-    'The outcome {identifier} is declared but nothing uses it: delete it, or use it.',
+    'The result {identifier} exists but nothing uses it: delete it, or use it.',
   'validation.DECL-04.unused-template':
-    'The drawn variable {identifier} is declared but the rules before the question do not use it, so it always keeps its default: delete it, or use it.',
+    'The drawn value {identifier} exists but the rules before the question do not use it, so it always keeps its starting value: delete it, or use it.',
 
   'validation.TTS-01.conflict':
     'The read-aloud setting "{value}" does not cover what an enclosing element already turns off ("{ancestor-value}"); the inner content looks as if it is read to that reader.',
@@ -373,22 +377,22 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.INLINE-01.min-above-one':
     'The minimum number of answers ({min}) cannot be more than 1 for a dropdown in text.',
   'validation.INLINE-01.required-min-mismatch':
-    'required="{required}" and a minimum of {min} contradict each other; the stricter one applies.',
+    'The setting "answer required" ({required}) and a minimum of {min} contradict each other; the stricter one applies.',
 
   'validation.AUTH-01.no-correct-response':
-    'This {interaction} has no correct answer or points per answer yet, so there is nothing to score against.',
+    'This question ({interaction}) has no correct answer or points per answer yet, so there is nothing to score against.',
   'validation.AUTH-02.empty-choice': 'This answer is empty: add text or a picture.',
   'validation.AUTH-03.too-few-choices': 'This question needs at least two answers, found {count}.',
-  'validation.AUTH-04.single-choice': 'This {interaction} has only one answer.',
+  'validation.AUTH-04.single-choice': 'This question ({interaction}) has only one answer.',
   'validation.AUTH-05.score-never-set':
-    'The score is declared, but no scoring rules give it a value, so it never changes.',
+    'The item has a score, but no scoring rules give it a value, so it never changes.',
   'validation.AUTH-06.never-set':
-    'The printed variable "{identifier}" never gets a value, so the student sees nothing useful.',
+    'The value shown in the text ("{identifier}") never gets a value, so the student sees nothing useful.',
   'validation.AUTH-07.empty-body':
     'There is nothing to show yet: add text, a picture or a question.',
   'validation.AUTH-08.empty-feedback': 'This feedback is empty.',
   'validation.AUTH-09.no-label':
-    'This area has no description for screen readers: add a hotspot label.',
+    'This area has no description for screen readers: add a label for the area.',
   'validation.AUTH-11.too-many-values':
     'The correct answer has {count} values, but a student can give at most {max}.',
   'validation.AUTH-11.too-few-values':
@@ -397,7 +401,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'The correct answer uses "{identifier}" more than the {max} times it can be used.',
   'validation.AUTH-11.gap-reused': 'The correct answer puts more than one word in gap "{gap}".',
   'validation.AUTH-11.unknown-or-reversed':
-    'The correct answer value "{value}" does not match the answers of this {interaction}, or its parts are in the wrong order.',
+    'The correct answer value "{value}" does not match the answers of this question ({interaction}), or its parts are in the wrong order.',
   'validation.AUTH-12.no-scorer-rubric':
     'This item is scored by a person, but has no instructions for the scorer.',
   'validation.AUTH-13.key-outside-areas':
@@ -407,13 +411,13 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'The {element} "{identifier}" must be paired, but the correct answer does not use it enough.',
   'validation.AUTH-15.gap-without-word': 'The gap "{gap}" has no correct word.',
   'validation.AUTH-16.no-language':
-    'This document has no language (xml:lang), so read-aloud and screen readers do not know which language it is in.',
+    'This document has no language, so read-aloud and screen readers do not know which language it is in.',
   'validation.AUTH-16.translation-without-language':
-    'A translation entry in catalog "{catalog-id}" has no language (xml:lang), so the player cannot choose it.',
+    'A translation entry in catalog "{catalog-id}" has no language, so the player cannot choose it.',
   'validation.AUTH-17.fixed-key':
     'The correct answer of "{response}" is fixed, but the question changes per student: every student gets the same correct answer. Set it in the rules before the question.',
   'validation.AUTH-18.shared-visibility':
-    'Another answer in a different question has the same identifier "{identifier}" and drawn variable "{template-identifier}", so they are always shown or hidden together.',
+    'Another answer in a different question has the same identifier "{identifier}" and drawn value "{template-identifier}", so they are always shown or hidden together.',
   'validation.AUTH-19.media-loops':
     'The {element} file repeats by itself, but the question does not count that as repeating: set "loop" on the question instead of the file.',
   'validation.AUTH-21.conflict':
@@ -439,9 +443,9 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.XSD.unexpected-text': 'The element {element} cannot contain text.',
   'validation.XSD.unexpected-child': 'The element {child} is not allowed here, inside {parent}.',
   'validation.XSD.dangling-idref':
-    'The value "{value}" of "{attribute}" does not refer to an id in this file (xs:IDREF).',
+    'The value "{value}" of "{attribute}" does not refer to an id in this file.',
   'validation.XSD.duplicate-id':
-    'The value "{value}" of "{attribute}" is used more than once in this file (xs:ID).',
+    'The value "{value}" of "{attribute}" is used more than once in this file.',
   'validation.XSD.incomplete-content': 'The element {parent} is missing required content.',
 };
 

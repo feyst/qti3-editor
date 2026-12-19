@@ -2,6 +2,7 @@ import { testOutline } from '@qti3-editor/editor';
 import { rp } from '@qti3-editor/qti-model';
 import type { ReactNode } from 'react';
 import { useShellState } from '../context';
+import { modelMessageText, plainValue, type PlainNames } from '../plainParams';
 import type { Doc } from '../store';
 import { testFiles } from '../preview/testFiles';
 import { decisionText, kindText, ruleSentence, valueOf } from './format';
@@ -17,12 +18,21 @@ const OUTCOME_NAMES: Readonly<Record<string, TestTextKey>> = {
 };
 
 /**
- * The name of an outcome: SCORE, MAXSCORE and completionStatus in teacher words, their QTI names
- * only with Show QTI names. Other variables are the author's own names.
+ * The name of an outcome: SCORE, MAXSCORE, completionStatus and the section scores in teacher
+ * words (a section score by the title of its section, H4), their QTI names only with Show QTI
+ * names. Other variables are the author's own names.
  */
-export function outcomeName(id: string, showQtiNames: boolean): ReactNode {
+export function outcomeName(id: string, showQtiNames: boolean, names: PlainNames = {}): ReactNode {
+  if (showQtiNames) return <code>{id}</code>;
   const key = OUTCOME_NAMES[id];
-  return key && !showQtiNames ? tt(key) : <code>{id}</code>;
+  if (key) return tt(key);
+  return plainValue('identifier', id, names) ?? <code>{id}</code>;
+}
+
+/** The names a message or an outcome needs in this test: sections by their title. */
+export function usePlainNames(doc: Doc): PlainNames {
+  const titleOf = useTitleOf(doc);
+  return { sectionTitle: (id) => titleOf(id).title };
 }
 
 /** The items of the first section the candidate meets (for "First section wrong"). */
@@ -93,6 +103,11 @@ export const withOccurrence = (title: string, occurrence: number): string =>
 export function useDecisionLine(doc: Doc): (d: rp.Decision) => string {
   const test = useTest(doc);
   const titleOf = useTitleOf(doc);
+  const names = usePlainNames(doc);
+  const showQtiNames = useShellState((st) => st.showQtiNames);
+  /** A value the rule read, by its name in words ("Score of Section A"); the QTI name on request (H4). */
+  const valueName = (id: string): string =>
+    showQtiNames ? id : (plainValue('identifier', id, names) ?? id);
   return (d) => {
     const state = test.state;
     if (!state) return d.kind;
@@ -104,7 +119,7 @@ export function useDecisionLine(doc: Doc): (d: rp.Decision) => string {
       sentence: rule ? ruleSentence(state.doc, rule, test.itemTitle) : d.kind,
       values:
         Object.entries(d.values)
-          .map(([k, v]) => `${k} = ${valueOf(v)}`)
+          .map(([k, v]) => `${valueName(k)} = ${valueOf(v)}`)
           .join(', ') || tt('try.empty'),
       result: decisionText(d.kind, d),
     });
@@ -117,9 +132,12 @@ export function useDecisionLine(doc: Doc): (d: rp.Decision) => string {
 export function OutcomesTable({
   editor,
   player,
+  names,
 }: {
   editor: Readonly<Record<string, rp.Value>>;
   player?: Readonly<Record<string, string | string[] | null>> | undefined;
+  /** Section titles for the section scores (`usePlainNames`). */
+  names?: PlainNames | undefined;
 }) {
   const showQtiNames = useShellState((st) => st.showQtiNames);
   const lexical = (v: string | string[] | null | undefined) =>
@@ -149,7 +167,7 @@ export function OutcomesTable({
             (mine !== '' && theirs !== '' && Number(mine) === Number(theirs));
           return (
             <tr key={id} data-outcome={id} data-differs={same ? undefined : ''}>
-              <th scope="row">{outcomeName(id, showQtiNames)}</th>
+              <th scope="row">{outcomeName(id, showQtiNames, names)}</th>
               <td>{mine}</td>
               {player ? (
                 <td>
@@ -168,6 +186,8 @@ export function OutcomesTable({
 /** What *Run to the end* found: notes, outcomes, the questions and the route. */
 export function RunResult({ doc, tried }: { doc: Doc; tried: TryRunState }) {
   const titleOf = useTitleOf(doc);
+  const names = usePlainNames(doc);
+  const showQtiNames = useShellState((st) => st.showQtiNames);
   const line = useDecisionLine(doc);
   return (
     <>
@@ -183,7 +203,7 @@ export function RunResult({ doc, tried }: { doc: Doc; tried: TryRunState }) {
                 {m.code === 'rp.adaptive-selection-unsupported' ? (
                   <strong>{tt('try.notSimulated')}: </strong>
                 ) : null}
-                {rp.formatModelMessage(m, rp.testSessionMessagesEn)}
+                {modelMessageText(m, showQtiNames, names)}
               </li>
             ))}
           </ul>

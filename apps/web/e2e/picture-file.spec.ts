@@ -1,6 +1,6 @@
 // A picture chosen as a file goes into the package (user test #6, lead decision option b):
 // `images/<name>` next to the item, a relative `src` in the item, a `file` in the manifest written by
-// the cp functions of qti-model (CP 3.0.1, impl §6), never overwriting a file that is there. The saved
+// the cp functions of qti-model (CP 3.0.1, impl§6), never overwriting a file that is there. The saved
 // item and manifest are checked by both validators of spec/tools.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';

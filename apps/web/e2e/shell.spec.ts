@@ -33,13 +33,9 @@ test.describe('shell, keyboard only', () => {
     await expect(frame).toHaveAttribute('role', 'group');
     await expect(frame).toHaveAttribute('aria-label', /Multiple choice, 3 answers/);
     await expectFocusNotBody(page, 'insert question');
-    // The problems come from validation: the empty choices and the missing correct response.
-    await expect(page.getByRole('button', { name: '1 error' })).toBeVisible();
-    await expect(page.getByRole('button', { name: '3 warnings' })).toBeVisible();
-
-    // F8 goes to the note of the first problem in the margin, the error (ADR 0052).
-    await press(page, 'F8');
-    await expect.poll(async () => (await active(page)).label).toMatch(/^Error: /);
+    // A new item is a draft (ADR 0013): what is not done yet is "To do", not an error.
+    await expect(page.getByRole('button', { name: /to do/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: '1 error' })).toHaveCount(0);
 
     // Preview: focus on the first choice in the player, the choices come from the item.
     await press(page, 'Control+F2');
@@ -70,6 +66,14 @@ test.describe('shell, keyboard only', () => {
     await expect(page.getByRole('dialog')).toBeHidden();
     await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
     await expectFocusNotBody(page, 'after save');
+
+    // After the first save the same gaps are problems from validation: the missing correct
+    // response and the empty choices.
+    await expect(page.getByRole('button', { name: '1 error' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '3 warnings' })).toBeVisible();
+    // F8 goes to the note of the first problem in the margin, the error (ADR 0052).
+    await press(page, 'F8');
+    await expect.poll(async () => (await active(page)).label).toMatch(/^Error: /);
   });
 
   test('F6 walks all regions and Shift+F6 goes back', async ({ page }) => {

@@ -307,7 +307,7 @@ export const SCORING_VIEW_TEXTS = {
   'scoringView.custom.extBad':
     'An extra setting needs its own namespace (an address, not the QTI one) and a name, once.',
   'scoringView.custom.preview':
-    'The preview cannot run this: it treats the result as empty (NULL) and lists it under what it found (PREV-03).',
+    'The preview cannot run this: it treats the result as empty and lists it under what it found.',
   'scoringView.custom.ok': 'OK',
   'scoringView.custom.cancel': 'Cancel',
   'scoringView.custom.notApplied': 'Not applied: {{why}}',

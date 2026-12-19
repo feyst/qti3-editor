@@ -39,6 +39,7 @@ import { CHECK_APP_TEXTS } from './a11y/texts';
 import { SPEECH_APP_TEXTS } from './a11y/speechTexts'; // ---- a11y speech ----
 import { SIMULATE_TEXTS } from './a11y/simulateTexts'; // ---- a11y simulate ----
 import { PCI_PROPS_TEXTS } from './interactionProps/pciTexts';
+import { PLAIN_TEXTS } from './plainTexts';
 import { ENDATTEMPT_PROPS_TEXTS } from './interactionProps/endAttemptTexts';
 import { TEMPLATE_VIEW_TEXTS } from './template/texts';
 import { FEEDBACK_VIEW_TEXTS } from './feedback/texts'; // ---- 5 feedback (ADR 0042) ----
@@ -460,6 +461,8 @@ export const APP_TEXTS = {
     'Wrote {{name}} for delivery to {{place}}. Your working package was not changed.',
   'page.export.deliveryDownloaded':
     'Downloaded {{name}} for delivery. Your browser decides where it goes. Your working package was not changed.',
+  'page.export.deliveryInUse':
+    '{{name}} is the file of a package that is open. An export is always a new file, so nothing was written: choose another name or place.',
   'page.export.title.dialog': 'Name this item',
   'page.export.title.field': 'Title',
   'page.export.title.help':
@@ -573,6 +576,7 @@ export const EDITOR_RESOURCES: Record<string, string> = {
   ...SSML_TEXTS,
   ...COMMAND_TEXTS,
   ...APP_TEXTS,
+  ...PLAIN_TEXTS,
   ...validation,
   ...XML_EDIT_TEXTS, // ---- ADR 0059 ----
 };

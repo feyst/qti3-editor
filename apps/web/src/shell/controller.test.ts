@@ -53,6 +53,15 @@ describe('controller with the memory platform', () => {
     expect(activeDoc(runtime.store.getState())?.status.kind).toBe('dirty');
   });
 
+  it('[ADR 0013] a new item stays a draft while it is edited, so its to-do notes stay calm', () => {
+    const { runtime } = createTestRuntime();
+    const id = runtime.controller.newItem();
+    expect(activeDoc(runtime.store.getState())?.draft).toBe(true);
+    type(mountPage(runtime, id), 'x');
+    expect(activeDoc(runtime.store.getState())?.status.kind).toBe('dirty');
+    expect(activeDoc(runtime.store.getState())?.draft).toBe(true);
+  });
+
   it('a run of typing is one change; a structural command is a new one', () => {
     const { runtime } = createTestRuntime();
     const id = runtime.controller.newItem();

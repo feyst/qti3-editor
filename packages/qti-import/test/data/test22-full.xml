@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<assessmentTest xmlns="http://www.imsglobal.org/xsd/imsqti_v2p2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqti_v2p2 http://www.imsglobal.org/xsd/qti/qtiv2p2/imsqti_v2p2.xsd" identifier="T1" title="Maths test" toolName="authoring" toolVersion="1.2">
+  <outcomeDeclaration identifier="SCORE" cardinality="single" baseType="float" normalMaximum="10" normalMinimum="0" masteryValue="5.5">
+    <defaultValue><value>0</value></defaultValue>
+  </outcomeDeclaration>
+  <outcomeDeclaration identifier="PASSED" cardinality="single" baseType="boolean"/>
+  <timeLimits minTime="10" maxTime="3600" allowLateSubmission="true"/>
+  <testPart identifier="P1" navigationMode="nonlinear" submissionMode="simultaneous">
+    <preCondition><baseValue baseType="boolean">true</baseValue></preCondition>
+    <branchRule target="P2"><baseValue baseType="boolean">false</baseValue></branchRule>
+    <itemSessionControl maxAttempts="2" showFeedback="true" allowReview="true" showSolution="false" allowComment="true" allowSkipping="false" validateResponses="true"/>
+    <timeLimits maxTime="1800"/>
+    <assessmentSection identifier="S1" title="Section one" visible="true" required="true" fixed="false" keepTogether="false">
+      <preCondition><baseValue baseType="boolean">true</baseValue></preCondition>
+      <branchRule target="EXIT_SECTION"><baseValue baseType="boolean">false</baseValue></branchRule>
+      <itemSessionControl maxAttempts="1"/>
+      <timeLimits maxTime="600"/>
+      <selection select="2" withReplacement="false"/>
+      <ordering shuffle="true"/>
+      <rubricBlock view="candidate"><p>Read the questions carefully.</p></rubricBlock>
+      <rubricBlock view="scorer tutor"><p>Marking guide.</p></rubricBlock>
+      <assessmentItemRef identifier="I1" href="items/i1.xml" category="easy math" required="true" fixed="false">
+        <preCondition><baseValue baseType="boolean">true</baseValue></preCondition>
+        <branchRule target="I2"><baseValue baseType="boolean">false</baseValue></branchRule>
+        <itemSessionControl maxAttempts="3"/>
+        <timeLimits maxTime="120"/>
+        <variableMapping sourceIdentifier="SCORE" targetIdentifier="ITEM_SCORE"/>
+        <weight identifier="W1" value="2.5"/>
+        <templateDefault templateIdentifier="T"><baseValue baseType="integer">3</baseValue></templateDefault>
+      </assessmentItemRef>
+      <assessmentItemRef identifier="I2" href="items/i2.xml"/>
+      <assessmentSection identifier="S1A" title="Sub" visible="false">
+        <assessmentItemRef identifier="I3" href="items/i3.xml"/>
+      </assessmentSection>
+      <assessmentSectionRef identifier="S2R" href="sections/s2.xml"/>
+    </assessmentSection>
+  </testPart>
+  <testPart identifier="P2" navigationMode="linear" submissionMode="individual">
+    <assessmentSection identifier="S3" title="Section three" visible="true">
+      <assessmentItemRef identifier="I4" href="items/i4.xml"/>
+    </assessmentSection>
+  </testPart>
+  <outcomeProcessing>
+    <setOutcomeValue identifier="SCORE">
+      <sum><testVariables variableIdentifier="SCORE" weightIdentifier="W1"/><variable identifier="I1.SCORE"/></sum>
+    </setOutcomeValue>
+    <outcomeCondition>
+      <outcomeIf>
+        <gte><variable identifier="SCORE"/><baseValue baseType="float">5.5</baseValue></gte>
+        <setOutcomeValue identifier="PASSED"><baseValue baseType="boolean">true</baseValue></setOutcomeValue>
+      </outcomeIf>
+      <outcomeElseIf>
+        <isNull><variable identifier="SCORE"/></isNull>
+        <exitTest/>
+      </outcomeElseIf>
+      <outcomeElse>
+        <setOutcomeValue identifier="PASSED"><baseValue baseType="boolean">false</baseValue></setOutcomeValue>
+      </outcomeElse>
+    </outcomeCondition>
+  </outcomeProcessing>
+  <testFeedback access="atEnd" outcomeIdentifier="PASSED" showHide="show" identifier="yes" title="Passed"><p>Well done.</p></testFeedback>
+</assessmentTest>

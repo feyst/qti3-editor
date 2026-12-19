@@ -29,7 +29,7 @@ import { writeItem } from '../../src/view/itemBridge';
 import { validateXsd } from '../helpers';
 import { harness } from '../view-commands/harness';
 
-const CAT = 'info§5.26 to §5.29, §5.63; impl §3.7.10.2; spec-brief 1';
+const CAT = 'info§5.26 to §5.29, §5.63; impl§3.7.10.2; spec-brief 1';
 
 const valid = async (xml: string) => {
   const r = (await validateXsd({ x: xml }))['x'];
@@ -367,7 +367,7 @@ describe(`catalog in the body (${CAT})`, () => {
     expect(catalogWordTarget(h.view.state)?.text).toBe('The');
   });
 
-  it('a glossary word writes data-catalog-idref on one span for every place, one catalog (impl 3.7.10.2)', async () => {
+  it('a glossary word writes data-catalog-idref on one span for every place, one catalog (impl§3.7.10.2)', async () => {
     const { h, xml, item, select } = setup();
     select(5, 18);
     const w = catalogWordTarget(h.view.state);

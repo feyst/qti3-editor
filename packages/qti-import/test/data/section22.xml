@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<assessmentSection xmlns="http://www.imsglobal.org/xsd/imsqti_v2p2" identifier="S2" title="Second" visible="true">
+  <rubricBlock view="candidate"><p>Hi</p></rubricBlock>
+  <assessmentItemRef identifier="J1" href="../items/j1.xml"/>
+</assessmentSection>

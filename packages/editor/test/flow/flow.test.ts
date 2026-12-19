@@ -325,7 +325,7 @@ describe('a printed variable in the text of a test (impl§4.8.4, info§5.161)', 
   });
 });
 
-describe('opaque question elements (info§5.157)', () => {
+describe('opaque question elements (info§5.157, info§5.160, info§5.137)', () => {
   it.each(['testRubric', 'testFeedback', 'stimulus'] as const)(
     'a copied qti-custom-interaction is left out of a paste in %s, other foreign elements stay',
     (use) => {

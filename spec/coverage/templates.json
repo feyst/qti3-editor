@@ -236,7 +236,7 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > reads every kind of rule and writes the same elements back, XSD-valid"
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info§5.156, §5.149, §5.150, §5.130, §6.50) > reads every kind of rule and writes the same elements back, XSD-valid"
       ],
       "status": "getest",
       "design": {
@@ -338,9 +338,9 @@
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
         "packages/qti-model/test/template-rules.test.ts::the type of a value against its target (info§5.130, TPL-01) > the targets per rule: response / response or outcome / template",
         "packages/qti-model/test/template-rules.test.ts::the type of a value against its target (info§5.130, TPL-01) > wrong kind: correct response of an outcome, default of a template variable (TPL-01)",
-        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > reads every kind of rule and writes the same elements back, XSD-valid",
-        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > a Set rule for the correct answer or a starting value, with the targets that fit",
-        "packages/editor/test/template/slice2.test.ts::the correct answer as a formula (info 5.131 qti-set-correct-response; ADR 0029 section 2d) > writes one rule for the response and reads it back; XSD-valid",
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info§5.156, §5.149, §5.150, §5.130, §6.50) > reads every kind of rule and writes the same elements back, XSD-valid",
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info§5.156, §5.149, §5.150, §5.130, §6.50) > a Set rule for the correct answer or a starting value, with the targets that fit",
+        "packages/editor/test/template/slice2.test.ts::the correct answer as a formula (info§6.50.5 qti-set-correct-response; ADR 0029 section 2d) > writes one rule for the response and reads it back; XSD-valid",
         "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > the correct answer as a formula; a float key is rounded on both sides"
       ],
       "status": "getest",
@@ -371,8 +371,8 @@
       "uiLocation": "Scoring (View › Scoring, Ctrl+Shift+4) › Before the question › Set the correct answer › what it sets (control id template.rules.target); automatic for Correct answer from the variables",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
-        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > a Set rule for the correct answer or a starting value, with the targets that fit",
-        "packages/editor/test/template/slice2.test.ts::the correct answer as a formula (info 5.131 qti-set-correct-response; ADR 0029 section 2d) > writes one rule for the response and reads it back; XSD-valid"
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info§5.156, §5.149, §5.150, §5.130, §6.50) > a Set rule for the correct answer or a starting value, with the targets that fit",
+        "packages/editor/test/template/slice2.test.ts::the correct answer as a formula (info§6.50.5 qti-set-correct-response; ADR 0029 section 2d) > writes one rule for the response and reads it back; XSD-valid"
       ],
       "status": "getest",
       "design": {
@@ -474,8 +474,8 @@
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
         "packages/qti-model/test/template-rules.test.ts::the type of a value against its target (info§5.130, TPL-01) > the targets per rule: response / response or outcome / template",
         "packages/qti-model/test/template-rules.test.ts::the type of a value against its target (info§5.130, TPL-01) > wrong kind: correct response of an outcome, default of a template variable (TPL-01)",
-        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > reads every kind of rule and writes the same elements back, XSD-valid",
-        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > a Set rule for the correct answer or a starting value, with the targets that fit"
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info§5.156, §5.149, §5.150, §5.130, §6.50) > reads every kind of rule and writes the same elements back, XSD-valid",
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info§5.156, §5.149, §5.150, §5.130, §6.50) > a Set rule for the correct answer or a starting value, with the targets that fit"
       ],
       "status": "getest",
       "design": {
@@ -505,7 +505,7 @@
       "uiLocation": "Scoring (View › Scoring, Ctrl+Shift+4) › Before the question › Set a starting value › what it sets (control id template.rules.target)",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
-        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > a Set rule for the correct answer or a starting value, with the targets that fit"
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info§5.156, §5.149, §5.150, §5.130, §6.50) > a Set rule for the correct answer or a starting value, with the targets that fit"
       ],
       "status": "getest",
       "design": {
@@ -4397,7 +4397,7 @@
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > a text shown only when: block and words, with their rule, undone in one step",
-        "packages/editor/test/template/slice2.test.ts::answers, gaps and areas shown only when (info 5.132.4) > finds a free identifier for a new text"
+        "packages/editor/test/template/slice2.test.ts::answers, gaps and areas shown only when (info§5.132.4) > finds a free identifier for a new text"
       ],
       "status": "getest",
       "design": {
@@ -4569,9 +4569,9 @@
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
         "packages/qti-model/test/template-rules.test.ts::where a rule may stand (info§5.150, TPL-03) > a constraint only directly in qti-template-processing; other rules also in a branch",
         "packages/qti-model/test/template-rules.test.ts::after the maximum number of attempts (info§5.150, ADR 0014) > the defaults apply and the rules after the constraint still run",
-        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > reads every kind of rule and writes the same elements back, XSD-valid",
-        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > a new Draw again rule is a draft until its condition is valid; then every draw obeys it",
-        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > Draw again stands only at the top (info §5.150): from inside an If it goes after it, and it does not move in",
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info§5.156, §5.149, §5.150, §5.130, §6.50) > reads every kind of rule and writes the same elements back, XSD-valid",
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info§5.156, §5.149, §5.150, §5.130, §6.50) > a new Draw again rule is a draft until its condition is valid; then every draw obeys it",
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info§5.156, §5.149, §5.150, §5.130, §6.50) > Draw again stands only at the top (info§5.150): from inside an If it goes after it, and it does not move in",
         "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > Before the question: the template processing as rows; a Draw again rule holds in every draw"
       ],
       "status": "getest",
@@ -4961,7 +4961,7 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > reads every kind of rule and writes the same elements back, XSD-valid"
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info§5.156, §5.149, §5.150, §5.130, §6.50) > reads every kind of rule and writes the same elements back, XSD-valid"
       ],
       "status": "getest",
       "design": {
@@ -5064,7 +5064,7 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info §5.156, §5.149, §5.150, §5.130, §6.50) > reads every kind of rule and writes the same elements back, XSD-valid"
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info§5.156, §5.149, §5.150, §5.130, §6.50) > reads every kind of rule and writes the same elements back, XSD-valid"
       ],
       "status": "getest",
       "design": {
@@ -9044,7 +9044,7 @@
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > a text shown only when: block and words, with their rule, undone in one step",
-        "packages/editor/test/template/slice2.test.ts::answers, gaps and areas shown only when (info 5.132.4) > finds a free identifier for a new text"
+        "packages/editor/test/template/slice2.test.ts::answers, gaps and areas shown only when (info§5.132.4) > finds a free identifier for a new text"
       ],
       "status": "getest",
       "design": {

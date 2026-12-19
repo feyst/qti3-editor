@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import './editorTexts';
+import { modelMessageText, plainParams, plainValue, withRuleCode } from './plainParams';
+
+describe('message parameters in teacher words (walkthrough H4, woordenlijst rule 3)', () => {
+  it('names a question type by its menu name, with the QTI name only on request', () => {
+    expect(plainParams({ interaction: 'qti-hotspot-interaction' }, false)).toEqual({
+      interaction: 'Click areas on a picture',
+    });
+    expect(plainParams({ interaction: 'qti-hotspot-interaction' }, true)).toEqual({
+      interaction: 'Click areas on a picture (qti-hotspot-interaction)',
+    });
+  });
+
+  it('names the variables the editor manages and keeps the names of the author', () => {
+    expect(plainValue('identifier', 'SCORE')).toBe('Score');
+    expect(plainValue('identifier', 'MAXSCORE')).toBe('Maximum');
+    expect(plainValue('identifier', 'FEEDBACK')).toBe('Feedback');
+    expect(plainValue('identifier', 'SCORE_section-1')).toBe('Score of section-1');
+    expect(plainValue('identifier', 'RESPONSE')).toBe('the answer');
+    expect(plainValue('name', 'RESPONSE_RIGHT')).toBe('Feedback when right');
+    expect(plainValue('identifier', 'MY_TOTAL')).toBeUndefined();
+  });
+
+  it('names a section score by the title of its section when the caller knows it', () => {
+    const names = { sectionTitle: (id: string) => (id === 'S1' ? 'Fractions' : undefined) };
+    expect(plainValue('identifier', 'SCORE_S1', names)).toBe('Score of Fractions');
+    expect(plainValue('identifier', 'SCORE_S2', names)).toBe('Score of S2');
+    expect(plainParams({ outcome: 'SCORE_S1' }, true, names)).toEqual({
+      outcome: 'Score of Fractions (SCORE_S1)',
+    });
+  });
+
+  it('names a standard scoring, parts of an item and kinds of values', () => {
+    expect(plainValue('template', 'match_correct')).toBe('right or wrong');
+    expect(
+      plainValue(
+        'template',
+        'https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/map_response.xml',
+      ),
+    ).toBe('points per answer');
+    expect(plainValue('element', 'qti-simple-choice')).toBe('answer');
+    expect(plainValue('found', 'multiple')).toBe('several values');
+    expect(plainValue('expected', 'integer')).toBe('whole numbers');
+    expect(plainValue('kind', 'outcome')).toBe('result');
+    // A word in another parameter is not a QTI value.
+    expect(plainValue('text', 'multiple')).toBeUndefined();
+  });
+
+  it('adds the rule code and the message code only with Show QTI names', () => {
+    expect(withRuleCode('Text.', 'TEST-04', false)).toBe('Text.');
+    expect(withRuleCode('Text.', 'TEST-04', true)).toBe('Text. (TEST-04)');
+    const plain = modelMessageText(
+      { code: 'rp.entered-text-undeclared', params: { identifier: 'RESPONSE' } },
+      false,
+    );
+    expect(plain).not.toMatch(/RESPONSE|rp\./);
+    const qti = modelMessageText(
+      { code: 'rp.entered-text-undeclared', params: { identifier: 'RESPONSE' } },
+      true,
+    );
+    expect(qti).toContain('RESPONSE');
+    expect(qti).toContain('rp.entered-text-undeclared');
+  });
+});

@@ -191,7 +191,7 @@ const scorePairs = (root: XmlElement, baseType: 'pair' | 'directedPair', pairs: 
   return rp.scalars(session.submit({ RESPONSE: value }).outcomes['SCORE'] ?? null)[0];
 };
 
-describe('points per pair (lead 2026-12-12; info§5.88 map-key of a pair, info§4.5 pair and directedPair)', () => {
+describe('points per pair (lead 2026-12-12; info§5.88 map-key of a pair, info§8.13 pair and directedPair)', () => {
   it('[asi-3.0.1:qti-map-entry/@map-key] match: every left × right pair, "source target"; the key gives its points; partial points', async () => {
     const doc = pairItem('match', 'P F,B G');
     const options = answerOptionsOf(interactionOf(doc.root)) ?? [];
@@ -243,7 +243,7 @@ describe('points per pair (lead 2026-12-12; info§5.88 map-key of a pair, info§
   });
 });
 
-describe('answers of picture questions (info§5.67 qti-hotspot-choice, info§5.6 qti-associable-hotspot)', () => {
+describe('answers of picture questions (info§5.67 qti-hotspot-choice, info§5.7 qti-associable-hotspot)', () => {
   const ix = (xml: string): XmlElement => {
     const root = parseItem(`<?xml version="1.0" encoding="UTF-8"?>
 <qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="g" title="G" adaptive="false" time-dependent="false">
@@ -322,7 +322,7 @@ const graphicItem = (kind: 'gap' | 'associate', key: string) => {
 </qti-assessment-item>`);
 };
 
-describe('points per pair on a picture (lead 2026-12-12; info§5.88 map-key, info§4.5 pair and directedPair)', () => {
+describe('points per pair on a picture (lead 2026-12-12; info§5.88 map-key, info§8.13 pair and directedPair)', () => {
   it('[asi-3.0.1:qti-graphic-gap-match-interaction | asi-3.0.1:qti-map-entry/@map-key] piece onto area, "piece area"; valid against the XSD; partial points', async () => {
     const doc = graphicItem('gap', 'T1 A2,T2 A1');
     const options = answerOptionsOf(interactionOf(doc.root)) ?? [];

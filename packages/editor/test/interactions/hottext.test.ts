@@ -129,7 +129,7 @@ describe('a hottext that is read', () => {
   });
 });
 
-describe('a picture in a selectable word (HotTextDType allows img, info§7.19)', () => {
+describe('a picture in a selectable word (HotTextDType allows img, info§5.65)', () => {
   it('goes in as an img after the words, XSD-valid, one undo step; plain text again is refused while it is there', async () => {
     const { page } = editor();
     selectWord(page, 'leaves');

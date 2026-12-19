@@ -199,4 +199,21 @@ export const VOCABULARY: readonly VocabularyRule[] = [
       'W28 One gesture: Insert from file… (not Include from file, not Insert section from file)',
     reject: /include from file|insert section from file/i,
   },
+  {
+    concept:
+      'W29 No rule codes in UI texts (TEST-04, AUTH-12): only with Show QTI names, added by the code',
+    reject: /^(?=.*\s).*\b[A-Z]{2,8}-\d{2}\b/,
+  },
+  {
+    concept: 'W30a Messages without QTI variable names (RESPONSE, SCORE): Show QTI names adds them',
+    reject: /\b(?:RESPONSE|SCORE|MAXSCORE|PERCENT|FEEDBACK|QTI_CONTEXT)\b/,
+    keyPrefixes: ['validation.', 'rp.', 'cp.', 'fix.', 'scoring.problem.', 'tryView.happened.'],
+  },
+  {
+    concept:
+      'W30b Messages in teacher words: no QTI element names or QTI terms (cardinality, outcome)',
+    reject:
+      /\bqti-[a-z]|\bcardinality\b|\bbase[- ]?types?\b|\bdeclar(?:e|ed|es|ation|ations)\b|\bschematron\b|\boutcomes?\b|\bresponses?\b|\btemplates?\b|\bxml:lang\b|\bxi:include\b|\bidref\b/i,
+    keyPrefixes: ['validation.', 'rp.', 'cp.', 'fix.', 'scoring.problem.', 'tryView.happened.'],
+  },
 ];

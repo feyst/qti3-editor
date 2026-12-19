@@ -5,6 +5,8 @@
  * (`fixMessagesEn` has the English texts), `input` says whether the fix needs a value from the
  * user. `all` marks fixes that are safe to apply to every problem of the rule at once.
  *
+ * More rules with fixes are in `fixes-more.ts` (numbers that contradict each other, attributes to set or take off).
+ *
  * Rules with fixes: ALT-01, DETAILS-01 (only where the parent takes a div), MINMAX-01, ID-01, AUTH-02, AUTH-08, ARIA-02, OUTCOME-01, EXT-01,
  * AUTH-16, BIND-03, PKG-07, INC-01, FB-01 (only `identifier-never-set`), and PREV-02 (a preview
  * signal: `previewSignalProblem` turns it into a problem to hand to `fixesFor`).
@@ -21,6 +23,20 @@ import { NEEDS_DESCRIPTION_ATTRIBUTE } from './rules/structure';
 import { isNamedOutsideDeclarations } from './rules/variables';
 import { resolvePackagePath } from './refs';
 import type { PackageInfo, Problem } from './types';
+import { BIND_02_LABELS, CREATE_MAKERS, CREATE_MESSAGES_EN } from './fixes-create';
+import { PACKAGE_MAKERS, PACKAGE_MESSAGES_EN } from './fixes-package';
+import { ELEMENT_MAKERS, ELEMENT_MESSAGES_EN } from './fixes-elements';
+import { MORE_MAKERS, MORE_MESSAGES_EN } from './fixes-more';
+import {
+  allElements,
+  def,
+  drop,
+  elements,
+  parentOf,
+  remove,
+  type FixDef,
+  type Maker,
+} from './fix-kit';
 
 export interface FixInput {
   /** `text`: free text; `language`: a language code (`nl`, `en-GB`). */
@@ -57,24 +73,6 @@ export interface FixResult {
   /** The edited copy; the input document when the fix did not apply (see `error`). */
   readonly document: XmlDocument;
   readonly error?: ModelMessage;
-}
-
-interface FixDef extends Fix {
-  run: (el: XmlElement, doc: XmlDocument, input: string | undefined) => ModelMessage | undefined;
-}
-
-type Maker = (el: XmlElement, doc: XmlDocument, problem: Problem, context: FixContext) => FixDef[];
-
-const elements = (el: XmlElement): XmlElement[] =>
-  el.children.filter((c): c is XmlElement => c.kind === 'element');
-
-function parentOf(root: XmlElement, target: XmlElement): XmlElement | undefined {
-  for (const c of elements(root)) {
-    if (c === target) return root;
-    const p = parentOf(c, target);
-    if (p) return p;
-  }
-  return undefined;
 }
 
 /**
@@ -137,27 +135,6 @@ function moveTarget(
   return undefined;
 }
 
-function remove(doc: XmlDocument, el: XmlElement): void {
-  const p = parentOf(doc.root, el);
-  if (p) p.children = p.children.filter((c) => c !== el);
-}
-
-/** Removes an attribute (an absent key, not `undefined`). */
-function drop(el: XmlElement, name: string): void {
-  Reflect.deleteProperty(el.attributes, name);
-}
-
-function allElements(root: XmlElement): XmlElement[] {
-  return [root, ...qDescendants(root)];
-}
-
-const def = (
-  id: string,
-  rule: string,
-  run: FixDef['run'],
-  extra: Partial<Pick<Fix, 'params' | 'input' | 'all'>> = {},
-): FixDef => ({ id, labelKey: `fix.${rule}.${id}`, params: {}, ...extra, run });
-
 /** Constants a `qti-set-outcome-value` of `outcome` assigns as a plain `qti-base-value`. */
 function assignedConstants(root: XmlElement, outcome: string): string[] {
   const out: string[] = [];
@@ -208,7 +185,7 @@ function testsReading(pkg: PackageInfo, documentPath: string, name: string): str
 
 const escapeRegExp = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const MAKERS: Readonly<Record<string, Maker>> = {
+const BASE_MAKERS: Readonly<Record<string, Maker>> = {
   'DECL-04': (el, doc, problem, context) => {
     // Only the declaration goes. A template variable the item still names, and an outcome a test
     // may read, are shown with the reason instead.
@@ -576,6 +553,14 @@ const MAKERS: Readonly<Record<string, Maker>> = {
   },
 };
 
+const MAKERS: Readonly<Record<string, Maker>> = {
+  ...BASE_MAKERS,
+  ...MORE_MAKERS,
+  ...ELEMENT_MAKERS,
+  ...CREATE_MAKERS,
+  ...PACKAGE_MAKERS,
+};
+
 /** Counts the errors of a document by rule and variant, XSD errors included. */
 function errorCounts(doc: XmlDocument): Map<string, number> {
   const out = new Map<string, number>();
@@ -651,19 +636,23 @@ export function applyFix(
 
 /** English texts of the `fix.*` label keys and errors; `{name}` is replaced from `params`. */
 export const fixMessagesEn: Readonly<Record<string, string>> = {
+  ...MORE_MESSAGES_EN,
+  ...ELEMENT_MESSAGES_EN,
+  ...CREATE_MESSAGES_EN,
+  ...PACKAGE_MESSAGES_EN,
+  ...BIND_02_LABELS,
   'fix.gone': 'This problem is gone: the document changed.',
-  'fix.DECL-04.remove-declaration': 'Delete the declaration',
+  'fix.DECL-04.remove-declaration': 'Delete the variable',
   'fix.DECL-04.reason.read-in-item': 'The item still refers to this variable.',
-  'fix.DECL-04.reason.needs-package':
-    'A test may read this outcome. Open the package to delete it.',
-  'fix.DECL-04.reason.read-by-test': 'The test {tests} reads this outcome.',
+  'fix.DECL-04.reason.needs-package': 'A test may read this result. Open the package to delete it.',
+  'fix.DECL-04.reason.read-by-test': 'The test {tests} reads this result.',
   'fix.blocked': 'This cannot be done now.',
   'fix.ALT-01.save-description': 'Save the description',
   'fix.ALT-01.description-label': 'What the picture shows',
   'fix.ALT-01.need-description': 'Type what the picture shows first, or choose "It is decoration".',
   'fix.ALT-01.decorative': 'It is decoration',
-  'fix.MINMAX-01.lower-max': 'At most {value}',
-  'fix.MINMAX-01.raise-min': 'At least {value}',
+  'fix.MINMAX-01.lower-max': 'Make the maximum {value}',
+  'fix.MINMAX-01.raise-min': 'Make the minimum {value}',
   'fix.ID-01.new-identifier': 'Give it an identifier of its own',
   'fix.AUTH-02.remove': 'Delete the empty answer',
   'fix.AUTH-08.remove': 'Delete the empty feedback',
@@ -672,15 +661,15 @@ export const fixMessagesEn: Readonly<Record<string, string>> = {
   'fix.OUTCOME-01.remove-normal-maximum': 'Take the maximum off',
   'fix.DETAILS-01.wrap-in-div': 'Put it in a section',
   'fix.DETAILS-01.move-after-block': 'Move after the paragraph',
-  'fix.CHILD-01.move-templates-to-end': 'Move templates to the end',
+  'fix.CHILD-01.move-templates-to-end': 'Move the hidden HTML parts to the end',
   'fix.OUTCOME-01.remove-mastery': 'Take the mastery value off',
   'fix.PKG-07.remove': 'Delete the element from the file metadata',
-  'fix.EXT-01.lang-to-xml-lang': 'Make "{value}" the language of the question',
+  'fix.EXT-01.lang-to-xml-lang': 'Make "{value}" the language of the item',
   'fix.EXT-01.remove-attribute': 'Take it off',
   'fix.AUTH-21.use-orientation-attribute': 'Use the orientation attribute',
-  'fix.INC-01.remove-attribute': 'Take the {attribute} attribute off the include',
+  'fix.INC-01.remove-attribute': 'Take the {attribute} setting off the included file',
   'fix.AUTH-16.set-language': 'Set the language',
-  'fix.AUTH-16.language-label': 'Language of the question',
+  'fix.AUTH-16.language-label': 'Language of the item',
   'fix.AUTH-16.need-language': 'Choose a language first.',
   'fix.BIND-03.one-choice': 'Allow one answer only',
   'fix.BIND-03.make-multiple': 'Let the question hold several answers',

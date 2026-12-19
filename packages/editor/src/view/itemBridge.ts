@@ -521,7 +521,7 @@ export function pageProblemsFor(
   const { item: written, scoring } = syncDeclarations(applyDocToItem(item, doc), item, doc);
   return [
     ...pageProblems(written, doc, options),
-    ...editorProblems(doc),
+    ...editorProblems(doc, options),
     ...pciProblems(doc),
     ...scoringProblems(scoring),
   ];

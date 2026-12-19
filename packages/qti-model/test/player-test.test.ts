@@ -186,7 +186,7 @@ describe('resolvedTestForPlayer', () => {
     expect(rewritten).toBeGreaterThan(0);
   });
 
-  it('[info§5.3] leaves out an item that is not in the package, as the session does', () => {
+  it('[info§5.6] leaves out an item that is not in the package, as the session does', () => {
     const test = testOf(part('P', section('S', ref('a') + ref('zz') + ref('b'))));
     const s = rp.createTestSession(test, { items, seed: 0 });
     const c = rp.resolvedTestForPlayer(s);

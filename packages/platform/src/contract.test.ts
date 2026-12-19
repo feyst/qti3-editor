@@ -120,6 +120,50 @@ describe.each<StorageMode>(['native', 'fs-access'])('write-back mode (%s)', (mod
     expect(again?.document.targetRef).toBe(ref);
   });
 
+  it('exportCopy writes a new file and leaves the working package alone (ADR 0013)', async () => {
+    const { platform, controller } = createMemoryPlatform({ mode });
+    const doc = platform.storage.create('Exam');
+    controller.nextPick('/home/me/Exam.zip');
+    await doc.saveAs({ name: 'Exam', format: 'zip' }, pkg());
+    const working = controller.disk.get('/home/me/Exam.zip');
+    doc.recordChange();
+    controller.nextPick('/home/me/Exam-delivery.zip');
+    const outcome = await doc.exportCopy({ name: 'Exam-delivery' }, pkg('<exported/>'));
+    expect(outcome).toMatchObject({ kind: 'exported' });
+    expect(controller.disk.get('/home/me/Exam.zip')).toBe(working);
+    expect(doc.location).toBe('/home/me/Exam.zip');
+    expect(doc.status).toMatchObject({ kind: 'dirty' });
+  });
+
+  it('exportCopy never writes over the file of an open package, its own or another', async () => {
+    const { platform, controller } = createMemoryPlatform({ mode });
+    const exam = platform.storage.create('Exam');
+    controller.nextPick('/home/me/Exam.zip');
+    await exam.saveAs({ name: 'Exam', format: 'zip' }, pkg());
+    const other = platform.storage.create('Other');
+    controller.nextPick('/home/me/Other.zip');
+    await other.saveAs({ name: 'Other', format: 'zip' }, pkg());
+    const examBytes = controller.disk.get('/home/me/Exam.zip');
+    const otherBytes = controller.disk.get('/home/me/Other.zip');
+
+    controller.nextPick('/home/me/Exam.zip');
+    expect(await exam.exportCopy({ name: 'Exam' }, pkg('<x/>'))).toEqual({
+      kind: 'in-use',
+      fileName: 'Exam.zip',
+    });
+    controller.nextPick('/home/me/Other.zip');
+    expect(await exam.exportCopy({ name: 'Other' }, pkg('<x/>'))).toMatchObject({ kind: 'in-use' });
+    expect(controller.disk.get('/home/me/Exam.zip')).toBe(examBytes);
+    expect(controller.disk.get('/home/me/Other.zip')).toBe(otherBytes);
+
+    // Once the other package is closed, its file is an ordinary file again.
+    await other.close();
+    controller.nextPick('/home/me/Other.zip');
+    expect(await exam.exportCopy({ name: 'Other' }, pkg('<x/>'))).toMatchObject({
+      kind: 'exported',
+    });
+  });
+
   it('opens a zip, an xml and a folder, and lists them as recent', async () => {
     const { platform, controller } = createMemoryPlatform({ mode });
     controller.disk.set('/a/Exam.zip', zipPackage(pkg()));

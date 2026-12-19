@@ -166,6 +166,11 @@ export type ExportOutcome =
   | { readonly kind: 'exported'; readonly fileName: string; readonly location: string }
   /** Download mode: handed to the browser, which decides where it goes. */
   | { readonly kind: 'downloaded'; readonly fileName: string }
+  /**
+   * The author chose the file of a package that is open (this one or another): an export never
+   * writes over a working package (ADR 0013), so nothing was written.
+   */
+  | { readonly kind: 'in-use'; readonly fileName: string }
   | { readonly kind: 'cancelled' };
 
 export interface SaveOptions {

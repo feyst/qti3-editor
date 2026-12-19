@@ -44,6 +44,15 @@
     "note": "A NULL operand gives NULL (qti-match, qti-string-match), and qti-correct without a declared correct response is NULL. The player throws and leaves all outcomes empty for these answers (no answer given; a qti-correct without correct response). Ours is right."
   },
   {
+    "id": "not-of-null-is-true",
+    "item": "Choicemultiple_871212949\\.xml$",
+    "outcome": "FEEDBACKMODAL",
+    "ours": "^NULL$",
+    "verdict": "player-differs",
+    "specRef": "info\u00a72.11.3.35 (qti-not), info\u00a72.11.3.29 (qti-member), info\u00a72.11.3.10 (qti-and), info\u00a75.117 (qti-response-if)",
+    "note": "With no answer the response is NULL, so qti-member is NULL, and so are qti-not and qti-and around it: 'If the sub-expression is NULL then the qti-not operator also results in NULL'. A NULL condition skips the qti-response-if, so FEEDBACKMODAL stays NULL. The player gets qti-member right (NULL) but takes qti-not of NULL as true, so it adds three feedback identifiers. Ours is right."
+  },
+  {
     "id": "map-response-without-mapping",
     "item": "slider-1\\.xml$",
     "verdict": "invalid-item",

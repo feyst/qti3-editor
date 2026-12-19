@@ -57,6 +57,19 @@ export const packageCases: RuleCase[] = [
   {
     rule: 'PKG-01',
     polarity: 'negative',
+    name: 'a picture that an item uses but no resource lists',
+    pkg: {
+      files: {
+        'imsmanifest.xml': manifest(res('a', ITEM, 'a.xml', ['a.xml'])),
+        'a.xml': itemDoc('<qti-item-body><img src="media/a.png" alt="x"/></qti-item-body>'),
+        'media/a.png': 'x',
+      },
+    },
+    expect: ['file-not-in-resource'],
+  },
+  {
+    rule: 'PKG-01',
+    polarity: 'negative',
     name: 'resource href that is not an XML file',
     pkg: { files: { 'imsmanifest.xml': manifest(res('a', ITEM, 'a.txt')), 'a.txt': 'x' } },
     expect: ['href-not-xml'],
@@ -78,7 +91,7 @@ export const packageCases: RuleCase[] = [
   {
     rule: 'PKG-01',
     polarity: 'deviation',
-    name: 'primary-path may be unreachable when there is a fallback-path (info 7.17.3)',
+    name: 'primary-path may be unreachable when there is a fallback-path (info§7.17.3)',
     pkg: {
       files: {
         'imsmanifest.xml': manifest(res('a', ITEM, 'a.xml', ['a.xml', 'm/fb.js'])),

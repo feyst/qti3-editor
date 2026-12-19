@@ -110,6 +110,20 @@ export async function insertChoice(page: Page): Promise<void> {
   await expect(page.locator('.qe-sheet [data-qe-object="interaction"]')).toHaveCount(1);
 }
 
+/**
+ * Saves a new item for the first time (in the memory disk). Until then it is a draft and what is
+ * not done yet is a "To do" note (ADR 0013); after it the same gaps are errors and warnings.
+ */
+export async function saveNewItem(page: Page, path = '/Documents/draft.zip'): Promise<void> {
+  await press(page, 'Control+s');
+  await page.evaluate((to) => {
+    window.__qti3?.controller.nextPick(to);
+  }, path);
+  await press(page, 'Enter');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+}
+
 export const sheet = (page: Page) => page.locator('#qe-doc-panel .qe-sheet');
 
 /** Axe on the whole page with the WCAG 2.2 AA tags; fails with a readable list. */

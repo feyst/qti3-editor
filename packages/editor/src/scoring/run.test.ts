@@ -52,7 +52,7 @@ describe('runScoring (ASI 3.0 response processing, qti-response-condition; scori
     expect(run.outcomes['SCORE']).toEqual(float(1));
   });
 
-  it('nothing right and no answer (NULL counts as false, info 5.114-5.117): the Otherwise is taken', () => {
+  it('nothing right and no answer (NULL counts as false, info§5.114-5.117): the Otherwise is taken', () => {
     const { item, rules } = threeWays();
     const run = runScoring(item, {}, { rules });
     const [a, b, c] = branches(rules);

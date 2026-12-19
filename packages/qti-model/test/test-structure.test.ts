@@ -382,14 +382,14 @@ describe('copyIntoTest (ADR 0046; TEST-04, TEST-07)', () => {
   });
 });
 
-describe('adaptive selection (info§5.5)', () => {
+describe('adaptive selection (info§5.3)', () => {
   const refs = {
     engine: { identifier: 'E', href: 'engine.xml' },
     settings: { identifier: 'S', href: 'settings.xml' },
     usageData: { identifier: 'U', href: 'usage.xml' },
     metadata: { identifier: 'M', href: 'meta.xml' },
   };
-  it('[info§5.5] writes the four refs in order, replaces selection and ordering, XSD-valid, reads back', async () => {
+  it('[info§5.3] writes the four refs in order, replaces selection and ordering, XSD-valid, reads back', async () => {
     const t = rp.setAdaptiveSelection(test, 'S_A', refs);
     expect(rp.readAdaptiveSelection(t, 'S_A')).toEqual(refs);
     const section = t.children
@@ -402,7 +402,7 @@ describe('adaptive selection (info§5.5)', () => {
     ]);
     await expectValid(t);
   });
-  it('[info§5.5] only the engine is required; null removes it', () => {
+  it('[info§5.3] only the engine is required; null removes it', () => {
     const t = rp.setAdaptiveSelection(test, 'S_A', { engine: refs.engine });
     expect(rp.readAdaptiveSelection(t, 'S_A')).toEqual({ engine: refs.engine });
     expect(rp.readAdaptiveSelection(rp.setAdaptiveSelection(t, 'S_A', null), 'S_A')).toBeNull();
@@ -410,8 +410,8 @@ describe('adaptive selection (info§5.5)', () => {
   });
 });
 
-describe('own outcome declarations of the test (info§5.113)', () => {
-  it('[info§5.113] adds after the existing declarations, keeps the order, reads defaults and limits, XSD-valid', async () => {
+describe('own outcome declarations of the test (info§4.4.8)', () => {
+  it('[info§4.4.8] adds after the existing declarations, keeps the order, reads defaults and limits, XSD-valid', async () => {
     let t = rp.setTestOutcome(test, {
       identifier: 'PASSED',
       cardinality: 'single',
@@ -445,7 +445,7 @@ describe('own outcome declarations of the test (info§5.113)', () => {
     ]);
     await expectValid(t);
   });
-  it('[info§5.113] replacing keeps the place; delete after outcomeUsers', () => {
+  it('[info§4.4.8] replacing keeps the place; delete after outcomeUsers', () => {
     let t = rp.setTestOutcome(test, {
       identifier: 'X',
       cardinality: 'single',

@@ -2070,7 +2070,8 @@
           "0023"
         ],
         "stap": "4"
-      }
+      },
+      "note": "De XSD geeft default 0.0, de tekst (info§4.5.8, ook 2.x) geen: 'optionally defines the minimum value …, it may be negative'. Besluit (lead, 2026-12-19): de XSD bepaalt geldigheid, de tekst de betekenis. Afwezig betekent dus: geen minimum. Niet uitschrijven, niet als 0 lezen. De schematron OUTCOME-DEC 1 (not(@mastery-value < @normal-minimum)) slaat dan niet aan; qti-outcome-minimum slaat het item over ('Items with no declared minimum are ignored', info§2.11.2.6). Engine en editor volgen dit; OUTCOME-01 las tot nu toe 0 (zie catalogus)."
     },
     {
       "id": "asi-3.0.1:qti-outcome-declaration/@mastery-value",

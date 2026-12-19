@@ -56,8 +56,9 @@ export function AddQuestionsDialog({
 
   const add = () => {
     if (!state) return;
-    const items = candidates
-      .filter((c) => chosen.includes(c.path))
+    // In the order the author ticked them, not the order of the package.
+    const items = chosen
+      .flatMap((path) => candidates.filter((c) => c.path === path))
       .map((c) => ({
         identifier: c.identifier || c.path.replace(/^.*\/|\.xml$/g, ''),
         href: testOutline.relativeHref(state.filePath, c.path),

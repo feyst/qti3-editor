@@ -6,6 +6,17 @@ export const TEST_VIEW_TEXTS = {
   'testView.untitled': 'Untitled test',
 
   'testView.toolbar': 'Outline',
+  'testView.toolbar.more': 'More actions',
+  'testView.toolbar.reason.select': 'Select a part, section or item of this test first.',
+  'testView.toolbar.reason.part': 'A test part cannot go into or out of a section.',
+  'testView.toolbar.reason.delete': 'Select something to delete first.',
+  'testView.toolbar.reason.rule': 'Select a part, section or item of this test first.',
+  'testView.toolbar.reason.inFile': 'This row is in a section file: change it in the file.',
+  'testView.toolbar.rowMenu': 'Row actions',
+  'testView.rowMenu.edit': 'Edit…',
+  'testView.rowMenu.open': 'Open',
+  'testView.rowMenu.properties': 'Properties',
+  'testView.rowMenu.accessibility': 'Accessibility',
   'testView.addPart': 'Add test part',
   'testView.addSection': 'Add section',
   'testView.addQuestions': 'Add items…',
@@ -82,7 +93,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.edit.itemsAdded_one': '1 item added.',
   'testView.edit.itemAddedAgain':
     'Added. The item was already in the test, so it got its own identifier.',
-  'testView.edit.removed': '{{title}} deleted. Ctrl+Z brings it back.',
+  'testView.edit.removed': '{{title}} deleted. Ctrl+Z restores it.',
   'testView.edit.movedUp': 'Moved up.',
   'testView.edit.movedDown': 'Moved down.',
   'testView.edit.movedIn': 'Moved into {{title}}.',
@@ -110,7 +121,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.props.title': 'Title',
   'testView.props.titleItem': 'The title of the item itself.',
   'testView.props.identifier': 'Identifier',
-  'testView.props.identifierHint': 'Letters, digits, - and _; no dots (TEST-04).',
+  'testView.props.identifierHint': 'Letters, digits, - and _; no dots.',
   'testView.props.identifierBad': 'Not a valid identifier: use letters, digits, - and _.',
   'testView.props.file': 'File',
   'testView.props.includeNote':
@@ -141,7 +152,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.props.time': 'Time',
   'testView.props.maxTime': 'At most (minutes)',
   'testView.props.minTime': 'At least (minutes)',
-  'testView.props.minTimeHint': 'Only in linear parts (TEST-06).',
+  'testView.props.minTimeHint': 'Only in linear parts.',
   'testView.props.timeBad': 'A number of minutes, or empty.',
   'testView.props.late': 'Accept answers after the time',
   'testView.props.session': 'Attempts and review',
@@ -180,10 +191,9 @@ export const TEST_VIEW_TEXTS = {
   'testView.rule.result.skipped': 'skipped',
   'testView.rule.result.ignored': 'ignored',
   'testView.rule.result.notReached': 'not reached',
-  'testView.rule.nonlinear':
-    'This part is nonlinear: players ignore jumps and conditions here (TEST-01).',
+  'testView.rule.nonlinear': 'This part is nonlinear: players ignore jumps and conditions here.',
   'testView.rule.simultaneous':
-    'This part is submitted all at the end: scores are not known yet when this rule runs (TEST-09).',
+    'This part is submitted all at the end: scores are not known yet when this rule runs.',
   'testView.rule.adaptive':
     'An adaptive engine chooses the items of this section during the test; the preview does not simulate it.',
 
@@ -209,14 +219,14 @@ export const TEST_VIEW_TEXTS = {
   'testView.dlg.formulaHint':
     'A condition that is true or false, on test values only, for example SCORE_A < 3 and PERCENT >= 50.',
   'testView.dlg.formulaTestOnly':
-    'Test functions such as TESTVARIABLES can only be used in the test score rules (EXPR-02).',
+    'Test functions such as TESTVARIABLES can only be used in the test score rules.',
   'testView.dlg.target': 'Then go to',
   'testView.dlg.preview': 'Reads as',
   'testView.dlg.noTargets': 'There is nothing later in this part to jump to.',
   'testView.dlg.ok': 'OK',
   'testView.dlg.cancel': 'Cancel',
   'testView.edit.ruleSaved': 'Rule saved: {{sentence}}.',
-  'testView.edit.ruleRemoved': 'Rule deleted. Ctrl+Z brings it back.',
+  'testView.edit.ruleRemoved': 'Rule deleted. Ctrl+Z restores it.',
 
   'testView.sheets': 'Sheets',
   'testView.sheet.outline': 'Outline',
@@ -422,7 +432,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.add.ok': 'Add',
   'testView.add.cancel': 'Cancel',
   'testView.edit.variableAdded': 'Variable {{name}} added.',
-  'testView.edit.variableRemoved': 'Variable {{name}} deleted. Ctrl+Z brings it back.',
+  'testView.edit.variableRemoved': 'Variable {{name}} deleted. Ctrl+Z restores it.',
   'testView.edit.variableExists': 'There is already a variable called {{name}}.',
   'testView.edit.variableInUse':
     '{{name}} is still used by a rule, a condition or feedback. Change those first.',
@@ -697,8 +707,8 @@ export const TEST_VIEW_TEXTS = {
   'testView.use.other': 'Other: {{value}}',
   'testView.edit.instructionsAdded': 'Instructions added at the top of {{title}}, for students.',
   'testView.edit.instructionsNeedView': 'Instructions are for at least one group.',
-  'testView.edit.instructionsRemoved': 'Instructions deleted. Ctrl+Z brings them back.',
-  'testView.edit.feedbackRemoved': 'Feedback deleted. Ctrl+Z brings it back.',
+  'testView.edit.instructionsRemoved': 'Instructions deleted. Ctrl+Z restores them.',
+  'testView.edit.feedbackRemoved': 'Feedback deleted. Ctrl+Z restores it.',
   'testView.edit.feedbackRenameBad':
     '{{name}} cannot be the value: use letters, digits, - and _, not the value of another feedback.',
   'testView.edit.feedbackOnScore':
@@ -748,7 +758,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.score.duringNot':
     '{{part}} is submitted all at once: response processing cannot take place until the part is complete, so feedback cannot be seen during the test. After each answer is not offered there.',
   'testView.score.duringWarn':
-    'This feedback is set to show after each answer, but {{part}} is submitted all at once: it shows at the end (TEST-09).',
+    'This feedback is set to show after each answer, but {{part}} is submitted all at once: it shows at the end.',
   'testView.score.ownFeedback': 'Feedback',
   'testView.score.ownFeedbackHint':
     'With your own rules you choose the variable and the value that shows each text. The variable needs the base type identifier.',

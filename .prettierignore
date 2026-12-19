@@ -15,3 +15,4 @@ CLAUDE.md
 packages/conformance/clipboard-corpus/
 packages/ui/src/tokens/tokens.css
 packages/editor/test/fixtures/
+packages/qti-import/src/generated/

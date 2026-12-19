@@ -154,7 +154,7 @@ test.describe('Test outline: a section in a file of its own', () => {
     await openExam(page);
     await selectSection(page, 'Extra');
     await page
-      .getByRole('group', { name: 'Outline' })
+      .getByRole('toolbar', { name: 'Outline' })
       .getByRole('button', { name: 'Insert from file…' })
       .click();
     const dialog = page.getByRole('dialog', { name: 'Insert from file' });

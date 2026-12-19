@@ -7,6 +7,7 @@ import {
   newItem,
   openApp,
   press,
+  saveNewItem,
   regionName,
 } from './helpers';
 
@@ -34,6 +35,7 @@ test.describe('accessibility requirements of schil.md', () => {
     await openApp(page);
     await newItem(page);
     await insertChoice(page);
+    await saveNewItem(page);
     await press(page, 'F7');
     await expect(page.locator('[data-announcer]')).toContainText(
       'Check finished: 1 error, 3 warnings',

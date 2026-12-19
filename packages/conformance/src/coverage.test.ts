@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -18,6 +18,14 @@ import {
   type SpecTestRef,
 } from './index';
 import { REPO_ROOT } from './paths';
+import {
+  checkRefs,
+  collectTests,
+  isAboutQti,
+  specDocsAvailable,
+  testKey,
+  type FoundTest,
+} from './spec-refs';
 
 // The coverage test itself (bottom) reads the real matrix. The unit tests above it use a small
 // synthetic matrix so the counting rules are pinned down independently of the matrix content.
@@ -377,3 +385,75 @@ describe('the matrix and its generator', () => {
     expect(run.status).toBe(0);
   });
 });
+
+describe('spec references in test names', () => {
+  const docs = specDocsAvailable() || Boolean(process.env['CI']);
+  it.skipIf(!docs)('reads documents, sections, anchors, lists and matrix rows', () => {
+    const problems = (name: string) => checkRefs([name]).problems;
+    expect(problems('[info\u00a75.69#Data_Img] alt text')).toEqual([]);
+    expect(problems('[info\u00a75.88#Data_Img] alt text')).toEqual([
+      'info\u00a75.88#Data_Img: the anchor is in info\u00a75.69',
+    ]);
+    expect(problems('(info\u00a75.172 th/@scope)')).toEqual([
+      'info\u00a75.172: info has no section 5.172',
+    ]);
+    expect(problems('(info\u00a77.19.3, \u00a77.19.99)')).toEqual([
+      'info\u00a77.19.99: info has no section 7.19.99',
+    ]);
+    expect(problems('(ADR 0033 \u00a71, XML 1.0 \u00a72.11)')).toEqual([]);
+    expect(problems('template variables (info 5.151)')).toEqual([
+      '"info 5.151": write info\u00a75.151',
+    ]);
+    expect(problems('template variables (info \u00a75.151)')).toEqual([
+      '"info \u00a75.151": write info\u00a75.151',
+    ]);
+    expect(problems('(info\u00a75.26 to \u00a75.29)')).toEqual([]);
+    expect(problems('[asi-3.0.1:qti-gap/@match-group] one')).toEqual([]);
+    expect(problems('[cp-1.2:resources] two')).toEqual(['cp-1.2:resources: no row in the matrix']);
+    expect(problems('[cp-3.0.1:imscp:resourcez] two')).toEqual([
+      'cp-3.0.1:imscp:resourcez: no row in the matrix',
+    ]);
+  });
+
+  const tests: FoundTest[] = collectTests();
+
+  // 06-teststrategie: a test that pins down spec behaviour names the paragraph. A reference that
+  // does not exist, or points at another paragraph than its anchor, misleads the reader.
+  it.skipIf(!docs)(
+    'every reference names an existing document, section, anchor or matrix row',
+    () => {
+      const wrong = tests.flatMap((t) =>
+        checkRefs(t.names).problems.map((p) => `${t.file}:${String(t.line)}  ${p}`),
+      );
+      expect(wrong).toEqual([]);
+    },
+  );
+
+  // The tests about QTI without a reference that were there when this check came (spec-analist,
+  // 2026-12-19) are listed in spec-refs.baseline.json. The list may only get shorter: a new test
+  // about QTI names its paragraph; a test that gets one leaves the list
+  // (UPDATE_SPEC_REF_BASELINE=1 rewrites it).
+  it('a test about QTI names its spec paragraph; the list of old exceptions only gets shorter', () => {
+    const file = join(REPO_ROOT, 'packages/conformance/src/spec-refs.baseline.json');
+    const without = tests
+      .filter((t) => isAboutQti(t.names) && checkRefs(t.names).refs.length === 0)
+      .map(testKey);
+    const unique = [...new Set(without)].sort();
+    if (process.env['UPDATE_SPEC_REF_BASELINE']) {
+      writeFileSync(
+        file,
+        `${JSON.stringify({ $comment: BASELINE_COMMENT, tests: unique }, null, 2)}\n`,
+      );
+    }
+    const baseline = existsSync(file)
+      ? (JSON.parse(readFileSync(file, 'utf8')) as { tests: string[] }).tests
+      : [];
+    const known = new Set(baseline);
+    expect(unique.filter((k) => !known.has(k))).toEqual([]);
+    const now = new Set(unique);
+    expect(baseline.filter((k) => !now.has(k))).toEqual([]);
+  });
+});
+
+const BASELINE_COMMENT =
+  'Tests about QTI (a qti- name or XSD in the test name or a describe around it) that name no spec paragraph. Debt from before the check; the list only gets shorter. Add the paragraph to the test or its describe and remove the line, or run UPDATE_SPEC_REF_BASELINE=1. See spec-refs.ts.';

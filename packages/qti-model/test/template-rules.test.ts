@@ -261,7 +261,7 @@ describe('after the maximum number of attempts (info§5.150, ADR 0014)', () => {
     expect(r.templateValues['B']).toEqual(rp.int(7));
     const m = r.messages.find((x) => x.code === 'rp.template-constraint-exhausted');
     expect(m?.params).toEqual({ attempts: 100 });
-    expect(rp.formatModelMessage(m as never)).toContain('rules after the constraint still run');
+    expect(rp.formatModelMessage(m as never)).toContain('rules after the condition still run');
   });
   it('the maximum follows the policy', () => {
     const r = rp.runTemplateProcessing(itemOf(`${setA(5)}${never}`).root, {

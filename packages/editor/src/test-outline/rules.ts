@@ -214,19 +214,39 @@ export interface ConditionSource {
   readonly outcome: string;
   /** For a section score: the section it adds up. */
   readonly section: { readonly identifier: string; readonly title: string } | null;
+  /** For the score of one question: its item reference (read as `<identifier>.SCORE`, info§2.11.2 qti-variable). */
+  readonly item?: { readonly identifier: string; readonly title: string };
 }
 
 /**
  * What a simple rule can read: the score of each section (made when used, ADR 0037 §2) and the
  * outcomes the test declares itself.
  */
-export function conditionSources(doc: TestDocument): ConditionSource[] {
+export function conditionSources(
+  doc: TestDocument,
+  options: {
+    itemTitle?: (href: string) => string | undefined;
+    /** Only the questions up to and including this node (a rule cannot read a score not earned yet). */
+    upTo?: NodePath;
+  } = {},
+): ConditionSource[] {
   const root = doc.root;
   const out: ConditionSource[] = [];
   const sectionOutcomes = new Set(rp.findSectionScores(root).map((s) => s.outcome));
+  const limit = options.upTo ? elementAt(doc, options.upTo) : undefined;
+  let passed = false;
   const visit = (el: XmlElement) => {
     for (const c of el.children) {
       if (!isElement(c)) continue;
+      if (kindOf(c) === 'itemRef' && !passed) {
+        const id = getAttribute(c, 'identifier') ?? '';
+        if (id)
+          out.push({
+            outcome: `${id}.SCORE`,
+            section: null,
+            item: { identifier: id, title: titleOf(c, options.itemTitle) },
+          });
+      }
       if (kindOf(c) === 'section') {
         const id = getAttribute(c, 'identifier') ?? '';
         if (id)
@@ -236,6 +256,7 @@ export function conditionSources(doc: TestDocument): ConditionSource[] {
           });
       }
       if (kindOf(c) === 'part' || kindOf(c) === 'section') visit(c);
+      if (c === limit) passed = true;
     }
   };
   visit(root);

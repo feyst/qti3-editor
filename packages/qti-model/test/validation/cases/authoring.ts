@@ -486,7 +486,7 @@ export const authoringCases: RuleCase[] = [
   {
     rule: 'AUTH-11',
     polarity: 'positive',
-    name: 'graphic gap match: two choices on one area with match-max 2, no max-associations (info 5.60)',
+    name: 'graphic gap match: two choices on one area with match-max 2, no max-associations (info§5.60)',
     xml: item(
       resp('G', 'multiple', 'directedPair', correct('W1 H1', 'W2 H1', 'W1 H2')) +
         body(

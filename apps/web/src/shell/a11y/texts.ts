@@ -51,7 +51,7 @@ export const CHECK_APP_TEXTS = {
   'page.a11y.export.intro':
     'This item cannot be exported yet. You can still save it. Fix the following first:',
   'page.a11y.export.introPackage':
-    'This package cannot be exported yet. You can still save it. Fix the following first:',
+    'This package cannot be exported yet: these errors stop it. Warnings and tips do not stop it, and you can still save the package. Fix the following first:',
   'page.a11y.export.goToFirst': 'Go to the first one',
   'page.a11y.export.close': 'Close',
   // ---- alt text panel and long description ----

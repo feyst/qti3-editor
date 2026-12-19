@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode, type Ref } from 'react';
 import {
   Button,
   Group,
@@ -38,9 +38,23 @@ function runAfterMenuClosed(action: () => void): void {
   });
 }
 
-export function ToolBar({ label, children }: { label: string; children: ReactNode }) {
+export function ToolBar({
+  label,
+  children,
+  className,
+  toolbarRef,
+}: {
+  label: string;
+  children: ReactNode;
+  className?: string;
+  toolbarRef?: Ref<HTMLDivElement>;
+}) {
   return (
-    <Toolbar aria-label={label} className="qe-toolbar">
+    <Toolbar
+      aria-label={label}
+      className={`qe-toolbar${className ? ` ${className}` : ''}`}
+      {...(toolbarRef ? { ref: toolbarRef } : {})}
+    >
       {children}
     </Toolbar>
   );
@@ -68,6 +82,13 @@ export interface ToolButtonProps {
   controlId?: string;
   pressed?: boolean;
   disabled?: boolean;
+  /**
+   * Like `disabled`, but the button stays reachable with the arrow keys of the toolbar and says why
+   * it does nothing now (tooltip and description). Pressing it does nothing.
+   */
+  disabledReason?: string;
+  /** Written as `data-test-action`, the stable name tests find the button by. */
+  testAction?: string;
   /** Set on a button for a feature that is not built yet; adds the note to the tooltip. */
   plannedNote?: string;
   hasMenu?: boolean;
@@ -90,12 +111,20 @@ export function ToolButton(props: ToolButtonProps) {
     controlId,
     pressed,
     disabled,
+    disabledReason,
+    testAction,
     plannedNote,
     hasMenu,
     onPress,
     className: extra,
   } = props;
-  const tip = [label, shortcut ? `(${shortcut})` : '', plannedNote ? `- ${plannedNote}` : '']
+  const reasonId = useId();
+  const tip = [
+    label,
+    shortcut ? `(${shortcut})` : '',
+    plannedNote ? `- ${plannedNote}` : '',
+    disabledReason ? `- ${disabledReason}` : '',
+  ]
     .filter(Boolean)
     .join(' ');
   const className = `qe-tbtn${text ? ' qe-tbtn-text' : ''}${extra ? ` ${extra}` : ''}`;
@@ -110,19 +139,34 @@ export function ToolButton(props: ToolButtonProps) {
     'aria-label': label,
     ...(ariaKeyShortcuts ? { 'aria-keyshortcuts': ariaKeyShortcuts } : {}),
     ...(controlId ? { 'data-control-id': controlId } : {}),
+    ...(testAction ? { 'data-test-action': testAction } : {}),
+    ...(disabledReason
+      ? { 'aria-disabled': true, 'data-soft-disabled': true, 'aria-describedby': reasonId }
+      : {}),
     isDisabled: disabled ?? false,
     preventFocusOnPress: true,
     className,
   } as const;
+  const press = disabledReason ? undefined : onPress;
   return (
     <TooltipTrigger delay={600} closeDelay={0}>
       {pressed === undefined ? (
-        <Button {...common} {...(onPress ? { onPress } : {})}>
+        <Button {...common} {...(press ? { onPress: press } : {})}>
           {content}
+          {disabledReason ? (
+            <span id={reasonId} className="qe-tbtn-reason">
+              {disabledReason}
+            </span>
+          ) : null}
         </Button>
       ) : (
-        <ToggleButton {...common} isSelected={pressed} {...(onPress ? { onChange: onPress } : {})}>
+        <ToggleButton {...common} isSelected={pressed} {...(press ? { onChange: press } : {})}>
           {content}
+          {disabledReason ? (
+            <span id={reasonId} className="qe-tbtn-reason">
+              {disabledReason}
+            </span>
+          ) : null}
         </ToggleButton>
       )}
       <Tooltip className="qe-tooltip" offset={6}>

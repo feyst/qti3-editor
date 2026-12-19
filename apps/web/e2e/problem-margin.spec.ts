@@ -10,6 +10,7 @@ import {
   openItemXml,
   openApp,
   press,
+  saveNewItem,
   sheet,
 } from './helpers';
 
@@ -30,7 +31,9 @@ async function choiceItem(page: Page): Promise<void> {
   await openApp(page);
   await newItem(page);
   await insertChoice(page);
-  // A new question: no correct answer yet (error) and three empty choices (warnings).
+  // Until its first save a new item is a draft and says "To do" (ADR 0013); once saved the same
+  // new question has no correct answer yet (error) and three empty choices (warnings).
+  await saveNewItem(page, '/Documents/margin.zip');
   await expect(notes(page)).toHaveCount(4);
   await expect(notes(page).locator('[data-fix-main]')).toHaveCount(3);
 }
@@ -218,9 +221,9 @@ test.describe('a fix that cannot be done now', () => {
     const fix = note.locator('[data-fix="remove-declaration"]');
     await expect(fix).toHaveAttribute('aria-disabled', 'true');
     await expect(note.locator('[data-fix-blocked]')).toHaveText(
-      /tests\/exam\.xml reads this outcome/,
+      /tests\/exam\.xml reads this result/,
     );
-    await expect(fix).toHaveAccessibleDescription(/reads this outcome/);
+    await expect(fix).toHaveAccessibleDescription(/reads this result/);
     // Playwright waits for an enabled button: force the click, as a student with a mouse would.
     await fix.click({ force: true });
     await expect(note).toHaveCount(1);

@@ -3,6 +3,7 @@ import { ShellDialog } from '@qti3-editor/ui';
 import { useState, type KeyboardEvent } from 'react';
 import { useShell } from '../context';
 import { focusSoon } from '../focus';
+import { plainValue, type PlainNames } from '../plainParams';
 import type { Doc } from '../store';
 import { outcomeLabel, posKey, ruleHead, valueOf } from './format';
 import { headAt } from './OwnRuleDialog';
@@ -10,6 +11,7 @@ import { tt, type TestTextKey } from './texts';
 import { useTestStore } from './state';
 import { CommitInput } from '../scoring/CommitInput';
 import { useTest } from './useTest';
+import { usePlainNames } from './RunResult';
 import { VariablesPanel } from './VariablesPanel';
 
 /**
@@ -123,8 +125,32 @@ export function RulesSheet({ doc }: { doc: Doc }) {
 }
 
 /** The rules of the standard score, read-only. */
+/**
+ * The ordinary name of the variable a rule sets, under its QTI name ("Score of Section A" under
+ * "Set SCORE_A"): the sheet shows the variable names because it is the expert view of the rules.
+ */
+function PlainName({
+  kind,
+  identifier,
+  names,
+}: {
+  kind: string;
+  identifier: string | null | undefined;
+  names: PlainNames;
+}) {
+  if ((kind !== 'set' && kind !== 'lookup') || !identifier) return null;
+  const plain = plainValue('identifier', identifier, names);
+  if (!plain || plain === identifier) return null;
+  return (
+    <div className="qe-to-src" data-plain-name>
+      {plain}
+    </div>
+  );
+}
+
 function StandardRules({ doc }: { doc: Doc }) {
   const test = useTest(doc);
+  const names = usePlainNames(doc);
   const state = test.state;
   if (!state) return null;
   const rows = testOutline.processingRows(state.doc);
@@ -160,6 +186,7 @@ function StandardRules({ doc }: { doc: Doc }) {
               >
                 {head}
                 {row.byEditor ? <span className="qe-to-src"> · {tt('rules.byEditor')}</span> : null}
+                <PlainName kind={row.kind} identifier={row.identifier} names={names} />
               </th>
               <td>
                 <code>{expr ? printFormula(expr) : ''}</code>
@@ -177,6 +204,7 @@ function StandardRules({ doc }: { doc: Doc }) {
 /** The rules as an editable list: a toolbar and a grid with one focusable row per rule. */
 function OwnRules({ doc }: { doc: Doc }) {
   const test = useTest(doc);
+  const names = usePlainNames(doc);
   const { controller } = test;
   const state = test.state;
   if (!state) return null;
@@ -413,6 +441,10 @@ function OwnRules({ doc }: { doc: Doc }) {
               const key = posKey(row.pos);
               const isSel = key === selectedKey;
               const head = ruleHead(row.kind, row.identifier);
+              const plain =
+                (row.kind === 'set' || row.kind === 'lookup') && row.identifier
+                  ? plainValue('identifier', row.identifier, names)
+                  : undefined;
               const formula = row.expr ? printFormula(row.expr) : '';
               const words = row.expr ? sayExpr(row.expr, { label }, trEn) : '';
               const shown =
@@ -426,7 +458,10 @@ function OwnRules({ doc }: { doc: Doc }) {
                   tabIndex={isSel ? 0 : -1}
                   aria-selected={isSel}
                   aria-label={[
-                    tt('own.rowLabel', { rule: head, formula: words || formula }),
+                    tt('own.rowLabel', {
+                      rule: plain && plain !== row.identifier ? `${head} (${plain})` : head,
+                      formula: words || formula,
+                    }),
                     row.locked ? tt('own.locked') : '',
                     shown,
                   ]
@@ -457,6 +492,7 @@ function OwnRules({ doc }: { doc: Doc }) {
                       </span>
                     ) : null}
                     {row.locked ? <span className="qe-to-src"> · {tt('own.locked')}</span> : null}
+                    <PlainName kind={row.kind} identifier={row.identifier} names={names} />
                   </th>
                   <td role="gridcell">
                     <code>{formula}</code>

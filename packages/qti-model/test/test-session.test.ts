@@ -655,7 +655,7 @@ describe('test session: item session control, attempts, time limits, template de
 });
 
 describe('test session: repeated items and trace', () => {
-  it('[info§2.11.1.2#Derived_Variable] REF.n.VAR reads the n-th occurrence of a repeated item reference', () => {
+  it('[info§2.11.1.2 | info§7.47#Derived_Variable] REF.n.VAR reads the n-th occurrence of a repeated item reference', () => {
     const op = `<qti-outcome-processing>
       <qti-set-outcome-value identifier="FIRST"><qti-variable identifier="a.1.SCORE"/></qti-set-outcome-value>
       <qti-set-outcome-value identifier="SECOND"><qti-variable identifier="a.2.SCORE"/></qti-set-outcome-value>

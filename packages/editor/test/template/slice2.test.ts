@@ -61,7 +61,7 @@ async function expectValid(doc: ItemDocument, label: string): Promise<string> {
 const single = (v: rp.Value | undefined): unknown =>
   v && v.cardinality === 'single' ? v.value : undefined;
 
-describe('the correct answer as a formula (info 5.131 qti-set-correct-response; ADR 0029 section 2d)', () => {
+describe('the correct answer as a formula (info§6.50.5 qti-set-correct-response; ADR 0029 section 2d)', () => {
   it('writes one rule for the response and reads it back; XSD-valid', async () => {
     const set = setCorrectFormula(withAB(item()), 'RESPONSE', '= a * b');
     if (!set.ok) throw new Error(set.problem);
@@ -167,7 +167,7 @@ describe('Try it with a draw: the values written out (ADR 0045)', () => {
   });
 });
 
-describe('answers, gaps and areas shown only when (info 5.132.4)', () => {
+describe('answers, gaps and areas shown only when (info§5.132.4)', () => {
   const choice = (): XmlElement => {
     const root = item().root;
     const body = root.children.find(

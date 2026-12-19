@@ -1,7 +1,7 @@
 import { sharedText } from '@qti3-editor/editor';
 import { PropertySection } from '@qti3-editor/ui';
 import { useMemo } from 'react';
-import { columnName, usePackage, valueName } from './SharedSheet';
+import { columnName, rowName, usePackage, valueName } from './SharedSheet';
 import { useSheetStore } from './state';
 import { StimulusLinkProperties, StimulusProperties } from './StimulusProperties';
 import { st } from './texts';
@@ -26,11 +26,15 @@ export function SheetProperties() {
   return (
     <div data-sheet-properties>
       <p className="qe-breadcrumb">
-        {row.title} · {columnName(col)}
+        {rowName(row)} · {columnName(col)}
       </p>
       <PropertySection title={columnName(col)}>
-        <p>{st('cell', { question: row.title, column: columnName(col), value: text })}</p>
-        {odd ? <p className="qe-to-warn">{st('differs')}</p> : null}
+        <p>{st('cell', { question: rowName(row), column: columnName(col), value: text })}</p>
+        {odd ? (
+          <p className="qe-to-warn">
+            {st('differs')}: {st('differsWhy')}
+          </p>
+        ) : null}
         {foot ? (
           <p className="qe-to-note">
             {col.kind === 'stimulus'
@@ -50,7 +54,7 @@ export function SheetProperties() {
           {value ? (
             <StimulusLinkProperties
               itemPath={row.path}
-              question={row.title}
+              question={rowName(row)}
               stimulusPath={col.path}
               title={col.title}
             />

@@ -39,7 +39,7 @@ const L = 'xml:lang="en"';
 const withLang = (inner: string, attrs = ''): string => item(inner, `${L} ${attrs}`);
 
 describe('fixes per rule (design 11 C, finding 9)', () => {
-  it('[info§5.88#Data_Img] ALT-01: describe the picture, or mark it as decoration', () => {
+  it('[info§5.69#Data_Img] ALT-01: describe the picture, or mark it as decoration', () => {
     const xml = withLang(
       body('<p><img src="a.png" alt="" data-qte-needs-description="true"/></p>'),
     );
@@ -122,7 +122,7 @@ describe('fixes per rule (design 11 C, finding 9)', () => {
     expect(d.after).not.toContain('role=');
   });
 
-  it('[info§5.124] OUTCOME-01: move the mastery value into the range, or take it off', () => {
+  it('[info§4.5.9] OUTCOME-01: move the mastery value into the range, or take it off', () => {
     const xml = withLang(
       outc(
         'SCORE',
@@ -400,7 +400,7 @@ describe('CHILD-01 Move templates to the end', () => {
       ),
     );
 
-  it('[asi-3.0.1:template, info§5.150] a template before a div goes after it and the order is accepted', () => {
+  it('[asi-3.0.1:template, info§5.144] a template before a div goes after it and the order is accepted', () => {
     const xml = pci('<template><b>x</b></template><div>a</div><p>b</p>');
     expect(problemsOf(xml, 'CHILD-01')).toHaveLength(1);
     const after = fixes(xml, 'CHILD-01', 'move-templates-to-end');

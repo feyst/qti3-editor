@@ -8,11 +8,36 @@ import { allCases } from './cases';
  * `draft` the rules that catch work not done yet report a note ("To do"); without it nothing changes,
  * so Check, Export for delivery and Check package still block.
  */
-const UNFINISHED = ['AUTH-07', 'AUTH-02', 'AUTH-14'];
+const UNFINISHED = [
+  'AUTH-07',
+  'AUTH-02',
+  'AUTH-14',
+  'AUTH-01',
+  'AUTH-03',
+  'AUTH-08',
+  'AUTH-15',
+  'RPT-01',
+];
+
+/**
+ * RPT-01 has variants that are not unfinished work (no RESPONSE, the score type): its case here is
+ * the one that only has the unfinished variant (a key or mapping not made yet).
+ */
+const CASE_NAME: Record<string, string> = {
+  'RPT-01': 'map_response_point on a response that is not a point',
+};
+const negativeOf = (rule: string) =>
+  allCases.find(
+    (c) =>
+      c.rule === rule &&
+      c.polarity === 'negative' &&
+      c.xml &&
+      (CASE_NAME[rule] === undefined || c.name === CASE_NAME[rule]),
+  );
 
 describe('ValidateOptions.draft (work not done yet is a note, not an error)', () => {
   for (const rule of UNFINISHED) {
-    const negative = allCases.find((c) => c.rule === rule && c.polarity === 'negative' && c.xml);
+    const negative = negativeOf(rule);
     it(`[info§5.79#Data_ItemBody, ADR 0013] ${rule}: the same problem as a note with draft, unchanged without`, () => {
       expect(negative, `a negative case for ${rule}`).toBeDefined();
       const doc = parseDocument(negative?.xml ?? '');
@@ -30,7 +55,7 @@ describe('ValidateOptions.draft (work not done yet is a note, not an error)', ()
 
   it('[ADR 0013] a problem of work not done yet carries unfinished: true with draft, and nothing else does', () => {
     for (const rule of UNFINISHED) {
-      const xml = allCases.find((c) => c.rule === rule && c.polarity === 'negative' && c.xml)?.xml;
+      const xml = negativeOf(rule)?.xml;
       const doc = parseDocument(xml ?? '');
       expect(validate(doc, { only: [rule], draft: true }).every((p) => p.unfinished === true)).toBe(
         true,

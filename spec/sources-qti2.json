@@ -1,0 +1,54 @@
+{
+  "$comment": "Official 1EdTech QTI 2.1 and 2.2 schemas, for the QTI 2.x import (ADR 0063). Files are NOT redistributed in this repo (1EdTech licence, see docs/bronnen.md); run spec/fetch-qti2.sh to download them to spec/xsd-qti2. Imports/includes of XSDs are followed recursively. QTI 2.2.1 to 2.2.4 share the namespace of 2.2.0; 2.2.4 is the primary, 2.2.0 is kept to compare.",
+  "xsd": [
+    {
+      "id": "asi-2.1",
+      "url": "https://www.imsglobal.org/xsd/imsqti_v2p1.xsd",
+      "role": "primary"
+    },
+    {
+      "id": "asi-2.2.4",
+      "url": "https://purl.imsglobal.org/spec/qti/v2p2/schema/xsd/imsqti_v2p2p4.xsd",
+      "role": "primary"
+    },
+    {
+      "id": "asi-2.2.0",
+      "url": "https://www.imsglobal.org/xsd/qti/qtiv2p2/imsqti_v2p2.xsd",
+      "role": "comparison"
+    },
+    {
+      "id": "cp-2.1",
+      "url": "https://www.imsglobal.org/xsd/qti/qtiv2p1/qtiv2p1_imscpv1p2_v1p0.xsd",
+      "role": "primary"
+    },
+    {
+      "id": "cp-2.2",
+      "url": "https://www.imsglobal.org/xsd/qti/qtiv2p2/qtiv2p2_imscpv1p2_v1p0.xsd",
+      "role": "primary"
+    },
+    {
+      "id": "md-2.1",
+      "url": "https://www.imsglobal.org/xsd/qti/qtiv2p1/imsqti_metadata_v2p1.xsd",
+      "role": "primary"
+    },
+    {
+      "id": "md-2.2",
+      "url": "https://www.imsglobal.org/xsd/qti/qtiv2p2/imsqti_metadata_v2p2.xsd",
+      "role": "primary"
+    }
+  ],
+  "examples": {
+    "repo": "https://github.com/1EdTech/qti-examples",
+    "commit": "7cde716e59319d1a65e23a8ca5ed48dbf4ea4c00",
+    "paths": [
+      "qtiv2p2-examples"
+    ],
+    "$comment": "The QTI 2.2 examples live in the same repo and at the same commit as the 3.0 examples of spec/sources.json (same NOTICE: not redistributable, so not committed). There are no official 2.1 examples there."
+  },
+  "examples21": {
+    "repo": "https://github.com/davemckain/qtiworks",
+    "commit": "f1465aad49d575f7fc44ff9eaae3d0d57a323abb",
+    "path": "qtiworks-samples/src/main/resources/uk/ac/ed/ph/qtiworks/samples/ims",
+    "$comment": "1EdTech publishes no QTI 2.1 examples; the QTIWorks project ships the IMS sample items in the 2.1 namespace. Only the item XML files are fetched, to spec/examples-qti21, not committed (the repo has no licence file for the samples)."
+  }
+}

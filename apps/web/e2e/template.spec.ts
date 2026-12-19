@@ -635,7 +635,7 @@ test.describe('template items: slice 2 (ADR 0045)', () => {
     await expectNoAxeViolations(page, 'words shown only when in a rubric');
   });
 
-  test('[asi-3.0.1:qti-feedback-block[FeedbackBlockDType] | asi-3.0.1:qti-feedback-block[TemplateBlockFeedbackBlockDType] | asi-3.0.1:qti-feedback-block[TemplateBlockFeedbackBlockDType]/@outcome-identifier | asi-3.0.1:qti-feedback-block[TemplateBlockFeedbackBlockDType]/@show-hide | asi-3.0.1:qti-feedback-block[TemplateBlockFeedbackBlockDType]/@identifier] info§5.43, info§5.145: a feedback block goes inside feedback and inside a template block', async ({
+  test('[asi-3.0.1:qti-feedback-block[FeedbackBlockDType] | asi-3.0.1:qti-feedback-block[TemplateBlockFeedbackBlockDType] | asi-3.0.1:qti-feedback-block[TemplateBlockFeedbackBlockDType]/@outcome-identifier | asi-3.0.1:qti-feedback-block[TemplateBlockFeedbackBlockDType]/@show-hide | asi-3.0.1:qti-feedback-block[TemplateBlockFeedbackBlockDType]/@identifier] info§5.49, info§5.145: a feedback block goes inside feedback and inside a template block', async ({
     page,
   }) => {
     await multiplication(page);
@@ -668,7 +668,7 @@ test.describe('template items: slice 2 (ADR 0045)', () => {
     expectXsdValid(text, 'feedback-in-template');
   });
 
-  test('[asi-3.0.1:qti-feedback-block[TemplateBlockFeedbackBlockDType]] info§5.43, info§5.145: a data attribute goes to a feedback block inside a template block, not to the paragraph', async ({
+  test('[asi-3.0.1:qti-feedback-block[TemplateBlockFeedbackBlockDType]] info§5.49, info§5.145: a data attribute goes to a feedback block inside a template block, not to the paragraph', async ({
     page,
   }) => {
     await multiplication(page);

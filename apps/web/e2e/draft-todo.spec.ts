@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { newItem, openApp, press } from './helpers';
+import { insertChoice, newItem, openApp, press } from './helpers';
 
 // ADR 0013, P2-8: a new, empty item opens without an error; what is not done yet is a to-do note.
 test.describe('a new item is a draft until its first save', () => {
@@ -18,6 +18,24 @@ test.describe('a new item is a draft until its first save', () => {
     await expect(
       panel.locator('.qe-problem.qe-sev-note').filter({ hasText: 'To do' }),
     ).not.toHaveCount(0);
+  });
+
+  test('a question that was just inserted shows to-do notes, not an error, and the margin stays calm', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await newItem(page);
+    await insertChoice(page);
+    const status = page.locator('.qe-statusbar');
+    await expect(status.getByRole('button', { name: /to do/i })).toBeVisible();
+    await expect(status.getByRole('button', { name: /\d+ errors?/ })).toHaveCount(0);
+    await press(page, 'F7');
+    const panel = page.locator('[data-region="problems"]');
+    await expect(panel.locator('.qe-problem.qe-sev-error')).toHaveCount(0);
+    await expect(panel.locator('.qe-problem.qe-sev-warning')).toHaveCount(0);
+    await expect(panel).toContainText('Mark the correct answer.');
+    await expect(panel).not.toContainText('template');
+    await expect(panel).not.toContainText('RESPONSE');
   });
 
   test('after the first save the same empty item has an error', async ({ page }) => {

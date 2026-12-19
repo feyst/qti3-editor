@@ -114,7 +114,7 @@ test.describe('Test outline: fragment (xi:include) in a section', () => {
     await section.click();
     await section.focus();
     await page
-      .getByRole('group', { name: 'Outline' })
+      .getByRole('toolbar', { name: 'Outline' })
       .getByRole('button', { name: 'Insert from file…' })
       .click();
     const dialog = page.getByRole('dialog', { name: 'Insert from file' });

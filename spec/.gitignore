@@ -1,6 +1,9 @@
 # 1EdTech-copyright material, downloaded by spec/fetch.sh (not redistributable, see docs/bronnen.md)
 /xsd/
+/xsd-qti2/
 /docs/
 /examples/
 /tools/node_modules/
 /rptemplates/
+/examples-qti2/
+/examples-qti21/

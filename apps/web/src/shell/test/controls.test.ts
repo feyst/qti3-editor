@@ -11,7 +11,7 @@ import { TEST_CONTROLS } from './controls';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const sources = readdirSync(here)
-  .filter((f) => f.endsWith('.tsx') && !f.endsWith('.test.tsx'))
+  .filter((f) => (f.endsWith('.tsx') && !f.endsWith('.test.tsx')) || f === 'outlineToolbar.ts')
   .map((f) => readFileSync(join(here, f), 'utf8'))
   .join('\n');
 
@@ -20,7 +20,7 @@ function idsInSources(): { literal: Set<string>; patterns: RegExp[] } {
   const literal = new Set<string>();
   const patterns: RegExp[] = [];
   const re =
-    /(?:data-control-id=\{?|controlId=\{?|\brow\(|\bcheck\()\s*([`'"])([a-z][\w.${}-]*)\1/g;
+    /(?:data-control-id=\{?|controlId[=:]\s*\{?|\brow\(|\bcheck\()\s*([`'"])([a-z][\w.${}-]*)\1/g;
   for (const m of sources.matchAll(re)) {
     const id = m[2] ?? '';
     if (id.includes('${')) {

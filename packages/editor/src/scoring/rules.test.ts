@@ -197,7 +197,7 @@ describe('paths (the trace paths of the engine: packages/qti-model rp/trace.ts)'
     ]);
   });
 
-  it('shows the rules of a standard template when the item has none of its own (ASI 3.0 info 2.5.1 RPTemplate)', () => {
+  it('shows the rules of a standard template when the item has none of its own (ASI 3.0 info§2.5.1 RPTemplate)', () => {
     const own = rulesFrom(num('S', '1'));
     expect(shownRules(own, TEMPLATE)).toBe(own);
     expect(shownRules([], TEMPLATE)).toBe(templateRules(TEMPLATE));

@@ -6,11 +6,9 @@
 export const SCORING_PROBLEM_TEXTS: Record<string, string> = {
   'scoring.problem.RP-02.chooseTarget': 'Choose which result to set',
   'scoring.problem.RP-02.noVariable': 'There is no variable {id}',
-  'scoring.problem.RP-02.isResponse': '{id} is an answer; rules can only set results (outcomes)',
-  'scoring.problem.RP-02.isOther':
-    '{id} is a {kind} variable; rules can only set results (outcomes)',
-  'scoring.problem.RP-02.external':
-    '{id} is scored outside the editor (external-scored); rules must not set it',
+  'scoring.problem.RP-02.isResponse': '{id} is an answer; rules can only set results',
+  'scoring.problem.RP-02.isOther': '{id} is a {kind} variable; rules can only set results',
+  'scoring.problem.RP-02.external': '{id} is scored outside the editor; rules must not set it',
   'scoring.problem.RP-02.mismatch': '{id} holds {have}, this formula gives {got}',
   'scoring.problem.RP-02.mismatchFix':
     '{id} holds {have}, this formula gives {got}; wrap it in {fix}(…)',
@@ -20,7 +18,7 @@ export const SCORING_PROBLEM_TEXTS: Record<string, string> = {
   'scoring.problem.DECL-01.name': 'A name starts with a letter and has no spaces',
   'scoring.problem.DECL-01.twice': 'The name {id} is used twice',
   'scoring.problem.DECL-01.reserved': '{id} is a built-in name',
-  'scoring.problem.OUT-01.number': '{id} must be a single number (float)',
+  'scoring.problem.OUT-01.number': '{id} must be a single number',
   'scoring.problem.OUT-01.passed': 'PASSED must be true/false',
   'scoring.problem.DECL-02.record': 'A record has no type of its own',
   'scoring.problem.DECL-02.type': 'Choose a type',

@@ -1,0 +1,788 @@
+/**
+ * Converts one QTI 2.1 or 2.2 item to QTI 3.0.1 (ADR 0063, step 2).
+ *
+ * The converter works on the XML tree of `qti-model` and is driven by the generated mapping
+ * (`generated/mapping.ts`, from `spec/mapping/qti2-to-qti3.json`):
+ *  - class A (mechanical): element and attribute names, namespaces, the schema location, the URI of
+ *    a response processing template; nothing is reported;
+ *  - class B (form changed): the content of a feedback or template block goes in a
+ *    `qti-content-body`; an attribute whose default changed is written out; an attribute with a
+ *    corrected name is renamed; each is reported as `info`;
+ *  - class C (not convertible): an element without a 3.0 counterpart, a place 3.0 does not allow, an
+ *    attribute or value 3.0 does not have; reported as `error` (element: a visible marker takes its
+ *    place) or `warning` (attribute or value dropped).
+ *
+ * What 3.0 allows is read from `qti-model` (`allowsChild`, `attributesOf`), the same tables the
+ * editor and the validator use, so the output is valid by construction. The model itself stays
+ * pure 3.0 and never reads 2.x.
+ */
+import {
+  allowsChild,
+  attributesOf,
+  isDataAttributeName,
+  parseXml,
+  QTI_ASI_NAMESPACE,
+  rp,
+  serializeXml,
+  SourcePositions,
+  XSI_NAMESPACE,
+  type XmlDocument,
+  type XmlElement,
+  type XmlNode,
+} from '@qti3-editor/qti-model';
+import {
+  ATTRIBUTE_REMOVED,
+  ATTRIBUTE_REMOVED_SILENT,
+  ATTRIBUTE_RENAME,
+  ELEMENT_MAP,
+  NO_ELEMENT,
+  NON_NEGATIVE,
+  REQUIRED_IN_3,
+  VALUE_MAP,
+  VALUES_NOT_ALLOWED,
+  WRAP_IN_CONTENT_BODY,
+  WRITE_DEFAULTS,
+} from './generated/mapping';
+import {
+  makeReport,
+  type ConvertResult,
+  type ImportCode,
+  type ImportLevel,
+  type ImportMessage,
+} from './report';
+
+const NS_ASI_21 = 'http://www.imsglobal.org/xsd/imsqti_v2p1';
+const NS_ASI_22 = 'http://www.imsglobal.org/xsd/imsqti_v2p2';
+const NS_HTML5_22 = 'http://www.imsglobal.org/xsd/imsqtiv2p2_html5_v1p0';
+const NS_APIP = 'http://www.imsglobal.org/xsd/apip/apipv1p0/imsapip_qtiv1p0';
+/** QTI namespaces of 2.x whose elements become elements of the 3.0 ASI namespace. */
+const QTI2_NAMESPACES: ReadonlySet<string> = new Set([NS_ASI_21, NS_ASI_22, NS_HTML5_22]);
+/** Namespaces that were moved between 2.x and 3.0 (the element names stay). */
+const NAMESPACE_MOVED: Readonly<Record<string, string>> = {
+  'http://www.w3.org/2010/10/synthesis': 'http://www.w3.org/2001/10/synthesis',
+  'http://www.w3.org/2010/Math/MathML': 'http://www.w3.org/1998/Math/MathML',
+};
+export const ASI_SCHEMA_LOCATION =
+  'https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd';
+
+const kebab = (n: string): string => n.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
+
+/** The marker class on the sheet for a part that could not be converted. */
+export const IMPORT_MARKER_CLASS = 'import-marker';
+
+export interface ConvertOptions {
+  /**
+   * The text of a marker on the sheet. The default is English; the app passes a translation
+   * (the converter has no i18n of its own).
+   */
+  markerText?: (message: ImportMessage) => string;
+}
+
+const defaultMarkerText = (m: ImportMessage): string => `Not converted from QTI 2.x: ${m.text}`;
+
+interface Ctx {
+  readonly messages: ImportMessage[];
+  readonly positions: SourcePositions;
+  readonly options: ConvertOptions;
+  readonly ids: Set<string>;
+  readonly version: '2.1' | '2.2';
+  /** The item names a standard template, which sets SCORE as a float. */
+  scoreFloat?: boolean;
+  /** Identifier of the outcomeDeclaration being converted (for the match table report). */
+  outcomeId?: string;
+  /** Nodes of the source tree by converted element, for the line numbers. */
+}
+
+/**
+ * Converts a QTI 2.1 or 2.2 item (XML text) to QTI 3.0.1. `roots` are the root elements accepted: the
+ * item by default; `convert-test.ts` takes the test, section and stimulus through the same mapping.
+ */
+export function convertQti2(
+  input: string,
+  options: ConvertOptions = {},
+  roots: readonly string[] = ['assessmentItem'],
+): ConvertResult {
+  const messages: ImportMessage[] = [];
+  const fail = (
+    code: ImportCode,
+    text: string,
+    version: '2.1' | '2.2' | null = null,
+  ): ConvertResult => {
+    messages.push({ level: 'error', code, text, path: '/' });
+    return { output: null, report: makeReport(version, messages) };
+  };
+  const positions = new SourcePositions();
+  let doc: XmlDocument;
+  try {
+    doc = parseXml(input, { positions });
+  } catch (e) {
+    return fail('import.not-xml', `The file is not well-formed XML: ${(e as Error).message}`);
+  }
+  const root = doc.root;
+  if (root.ns === QTI_ASI_NAMESPACE)
+    return fail('import.already-qti3', 'This is already QTI 3.0; nothing to convert.');
+  const version = root.ns === NS_ASI_21 ? '2.1' : root.ns === NS_ASI_22 ? '2.2' : null;
+  if (version === null) {
+    const old = root.ns?.match(/imsqti_v(\d)p(\d)/);
+    return old
+      ? fail(
+          'import.unsupported-version',
+          `QTI ${old[1] ?? '?'}.${old[2] ?? '?'} is not supported; only QTI 2.1 and 2.2 are converted.`,
+        )
+      : fail('import.not-qti2', 'The file is not a QTI 2.1 or 2.2 document.');
+  }
+  if (!roots.includes(root.name))
+    return fail(
+      'import.unsupported-root',
+      `A <${root.name}> is not converted here; this function converts ${roots.join(', ')}.`,
+      version,
+    );
+
+  const ctx: Ctx = {
+    messages,
+    positions,
+    options,
+    ids: new Set(),
+    version,
+    scoreFloat: usesStandardTemplate(root),
+  };
+  const out = convertElement(root, ctx, [], '', 1, true);
+  const converted = Array.isArray(out) ? out[0] : out;
+  if (!converted || converted.kind !== 'element')
+    return fail('import.unsupported-root', 'The item could not be converted.', version);
+
+  const result: XmlDocument = {
+    declaration: doc.declaration ?? { version: '1.0', encoding: 'UTF-8' },
+    prologue: doc.prologue,
+    root: converted,
+    epilogue: doc.epilogue,
+  };
+  return { output: serializeXml(result), report: makeReport(version, messages) };
+}
+
+/**
+ * Converts one element of a 2.x document that is not an item (a rubric block or a stimulus body
+ * of a test, a section or a stimulus file) with the rules of the item converter. `trail` is the
+ * path of 3.0 names of its ancestors (what `allowsChild` takes); `positions` are those of the
+ * parsed source, for the line numbers. Messages are appended to `messages`.
+ */
+export function convertSubtree(
+  el: XmlElement,
+  version: '2.1' | '2.2',
+  trail: readonly string[],
+  messages: ImportMessage[],
+  positions: SourcePositions,
+  options: ConvertOptions = {},
+  parentPath = '',
+  ids: Set<string> = new Set(),
+): XmlNode[] {
+  const ctx: Ctx = { messages, positions, options, ids, version };
+  const r = convertElement(el, ctx, trail, parentPath, 1);
+  return Array.isArray(r) ? r : [r];
+}
+
+/**
+ * Converts one 2.x matchTable (ADR 0065 decision 4) to a qti-interpolation-table, with the same
+ * result, or reports an error and returns no node when that is not possible (no defaultValue).
+ * `outcomeId` names the outcome in the report. Same arguments as convertSubtree.
+ */
+export function convertMatchTable(
+  el: XmlElement,
+  version: '2.1' | '2.2',
+  trail: readonly string[],
+  messages: ImportMessage[],
+  positions: SourcePositions,
+  options: ConvertOptions = {},
+  parentPath = '',
+  outcomeId?: string,
+): XmlNode[] {
+  const ctx: Ctx = { messages, positions, options, ids: new Set(), version };
+  if (outcomeId !== undefined) ctx.outcomeId = outcomeId;
+  return matchTableToInterpolation(el, ctx, trail, pathOf(parentPath, el, 1));
+}
+
+/** Whether the item names one of the standard response processing templates. */
+function usesStandardTemplate(root: XmlElement): boolean {
+  return root.children.some(
+    (c) =>
+      c.kind === 'element' &&
+      c.name === 'responseProcessing' &&
+      convertTemplateUri(c.attributes['template'] ?? '').known,
+  );
+}
+
+// ---- helpers -------------------------------------------------------------------------------
+
+function say(
+  ctx: Ctx,
+  level: ImportLevel,
+  code: ImportCode,
+  text: string,
+  at: { el: XmlElement; path: string; attribute?: string; was?: string },
+): ImportMessage {
+  const range = ctx.positions.of(at.el);
+  const line = range ? ctx.positions.lineColumn(range.start).line : undefined;
+  const m: ImportMessage = {
+    level,
+    code,
+    text,
+    path: at.path,
+    ...(line !== undefined ? { line } : {}),
+    element: at.el.name,
+    ...(at.attribute !== undefined ? { attribute: at.attribute } : {}),
+    ...(at.was !== undefined ? { was: at.was } : {}),
+  };
+  ctx.messages.push(m);
+  return m;
+}
+
+/** The index among the siblings with the same name, for the path. */
+function pathOf(parentPath: string, el: XmlElement, index: number): string {
+  return `${parentPath}/${el.name}${index > 1 ? `[${String(index)}]` : ''}`;
+}
+
+function newElement(
+  name: string,
+  attributes: Record<string, string>,
+  children: XmlNode[],
+): XmlElement {
+  return {
+    kind: 'element',
+    name,
+    prefix: null,
+    ns: QTI_ASI_NAMESPACE,
+    namespaces: {},
+    attributes,
+    children,
+  };
+}
+
+function text(value: string): XmlNode {
+  return { kind: 'text', value };
+}
+
+/** The marker that stands where a construct could not be converted: a div, or a span inline. */
+function marker(
+  trail: readonly string[],
+  message: ImportMessage,
+  ctx: Ctx,
+  keep: XmlNode[] = [],
+): XmlElement | null {
+  const label = (ctx.options.markerText ?? defaultMarkerText)(message);
+  if (allowsChild(trail, 'div'))
+    return newElement('div', { class: IMPORT_MARKER_CLASS }, [text(label), ...keep]);
+  if (allowsChild(trail, 'span') && keep.length === 0)
+    return newElement('span', { class: IMPORT_MARKER_CLASS }, [text(label)]);
+  return null;
+}
+
+function convertTemplateUri(value: string): { uri: string; known: boolean } {
+  const m = /\/rptemplates\/([A-Za-z0-9_]+)(?:\.xml)?$/.exec(value);
+  if (!m?.[1] || !/^https?:\/\/(www|purl)\.imsglobal\.org\//.test(value))
+    return { uri: value, known: false };
+  return { uri: rp.rpTemplateUri(m[1]), known: rp.STANDARD_RP_TEMPLATES.includes(m[1]) };
+}
+
+// ---- the tree --------------------------------------------------------------------------------
+
+/**
+ * Converts one node. `trail` is the path of 3.0 element names of the ancestors (what
+ * `allowsChild` takes). Returns the replacement nodes (a marker, a wrapper, nothing).
+ */
+function convertElement(
+  el: XmlElement,
+  ctx: Ctx,
+  trail: readonly string[],
+  parentPath: string,
+  index: number,
+  isRoot = false,
+): XmlNode | XmlNode[] {
+  const path = pathOf(parentPath, el, index);
+  const at = { el, path };
+
+  // Elements of other vocabularies: kept as they are, apart from moved namespaces.
+  if (el.ns === null || !QTI2_NAMESPACES.has(el.ns)) return convertForeign(el, ctx, path);
+
+  if (el.name === 'infoControl') return convertInfoControl(el, ctx, trail, path);
+  if (el.name === 'matchTable') return matchTableToInterpolation(el, ctx, trail, path);
+  const target = ELEMENT_MAP[el.name];
+  if (target === undefined) {
+    const reason = NO_ELEMENT[el.name] ?? 'This element has no QTI 3.0 counterpart.';
+    const m = say(
+      ctx,
+      'error',
+      'import.element-not-converted',
+      `<${el.name}> is not converted: ${reason}`,
+      at,
+    );
+    return replacement(el, ctx, trail, m, path, false);
+  }
+
+  if (!isRoot && trail.length > 0 && !allowsChild(trail, target)) {
+    const parent = trail[trail.length - 1] ?? '';
+    const m = say(
+      ctx,
+      'error',
+      'import.child-not-allowed',
+      `<${el.name}> is not converted: QTI 3.0 does not allow ${target} inside ${parent}.`,
+      at,
+    );
+    return replacement(el, ctx, trail, m, path, false);
+  }
+
+  const here = [...trail, target];
+  const invalid: string[] = [];
+  const attributes = convertAttributes(el, target, trail, ctx, path, isRoot, invalid);
+  if (invalid.length > 0) {
+    // A required attribute has a value 3.0 does not allow. It cannot be left out or moved without
+    // changing the answers, so the element is not converted: a marker stands there and the old
+    // values are in the report (decision of the lead).
+    const was = el.attributes;
+    const values = (names: readonly string[]): string =>
+      names.map((n) => `${n}=${was[n] ?? ''}`).join(' ');
+    const text =
+      el.name === 'sliderInteraction'
+        ? `This slider went from ${was['lowerBound'] ?? '?'} to ${was['upperBound'] ?? '?'}; QTI 3 only allows from 0. Set it up again.`
+        : `<${el.name}> is not converted: ${invalid.join(', ')} has a value QTI 3.0 does not allow. Set it up again.`;
+    const m = say(ctx, 'error', 'import.value-not-valid', text, {
+      el,
+      path,
+      attribute: invalid[0] ?? '',
+      was: values(Object.keys(was).filter((k) => !k.includes(':'))),
+    });
+    return replacement(el, ctx, trail, m, path, false);
+  }
+
+  if (el.name === 'outcomeDeclaration') {
+    const id = el.attributes['identifier'];
+    if (id !== undefined) ctx.outcomeId = id;
+  }
+  // Children, numbered per name for the path.
+  const wrap = WRAP_IN_CONTENT_BODY.includes(target);
+  const childTrail = wrap ? [...here, 'qti-content-body'] : here;
+  const seen = new Map<string, number>();
+  const children: XmlNode[] = [];
+  for (const child of el.children) {
+    if (child.kind !== 'element') {
+      children.push(child);
+      continue;
+    }
+    const n = (seen.get(child.name) ?? 0) + 1;
+    seen.set(child.name, n);
+    const r = convertElement(child, ctx, childTrail, path, n);
+    if (Array.isArray(r)) children.push(...r);
+    else children.push(r);
+  }
+
+  let content = children;
+  if (wrap) {
+    say(
+      ctx,
+      'info',
+      'import.content-wrapped',
+      `The content of <${el.name}> now stands in a qti-content-body, as QTI 3.0 requires.`,
+      at,
+    );
+    content = [newElement('qti-content-body', {}, children)];
+  }
+
+  const namespaces: Record<string, string> = {};
+  for (const [prefix, uri] of Object.entries(el.namespaces)) {
+    if (QTI2_NAMESPACES.has(uri)) continue;
+    namespaces[prefix] = NAMESPACE_MOVED[uri] ?? uri;
+  }
+  if (isRoot) {
+    namespaces[''] = QTI_ASI_NAMESPACE;
+    namespaces['xsi'] = XSI_NAMESPACE;
+  }
+  return {
+    kind: 'element',
+    name: target,
+    prefix: null,
+    ns: QTI_ASI_NAMESPACE,
+    namespaces,
+    attributes,
+    children: content,
+  };
+}
+
+/**
+ * An information control offers extra information (a hint) when the candidate triggers it. QTI 3.0
+ * has no such element; a details element with a summary does the same and keeps the content hidden
+ * until the candidate opens it (decision of the lead after the second reading of the mapping).
+ */
+/**
+ * A 2.x matchTable (info§5.90) becomes a qti-interpolation-table (info§5.78): the 3.0 XSD only allows
+ * base-type names as target-value of a match table (ADR 0065 decision 4). With a defaultValue the
+ * result is the same: per source k, from high to low, an entry k+1 with the default and then an entry k
+ * with the value (the entry k+1 is left out when k+1 is a source itself). Without a defaultValue an
+ * unmatched source must give NULL, which an interpolation table cannot express: not converted.
+ */
+function matchTableToInterpolation(
+  el: XmlElement,
+  ctx: Ctx,
+  trail: readonly string[],
+  path: string,
+): XmlNode[] {
+  const def = el.attributes['defaultValue'];
+  const entries = new Map<number, string>();
+  for (const c of el.children) {
+    if (c.kind !== 'element' || c.name !== 'matchTableEntry') continue;
+    const k = Number(c.attributes['sourceValue']);
+    const v = c.attributes['targetValue'] ?? c.attributes['targetType'] ?? '';
+    if (Number.isInteger(k) && !entries.has(k)) entries.set(k, v);
+  }
+  const outcome = ctx.outcomeId ?? '';
+  if (def === undefined || entries.size === 0) {
+    const m = say(
+      ctx,
+      'error',
+      'import.element-not-converted',
+      `<matchTable> is not converted: ${
+        def === undefined
+          ? 'without a defaultValue an unmatched source must give NULL, which an interpolation table cannot express'
+          : 'it has no entries'
+      } (ADR 0065).`,
+      { el, path },
+    );
+    return replacement(el, ctx, trail, m, path, false);
+  }
+  const at = { el, path };
+  say(
+    ctx,
+    'info',
+    'import.match-table-converted',
+    `<matchTable>${outcome ? ` of ${outcome}` : ''} is written as a qti-interpolation-table with the same result, because the QTI 3.0 schema does not allow a value as target-value of a match table.`,
+    at,
+  );
+  const out: XmlNode[] = [];
+  const entry = (k: number, v: string): XmlElement =>
+    newElement(
+      'qti-interpolation-table-entry',
+      { 'source-value': String(k), 'target-value': v, 'include-boundary': 'true' },
+      [],
+    );
+  for (const k of [...entries.keys()].sort((a, b) => b - a)) {
+    if (!entries.has(k + 1)) out.push(entry(k + 1, def));
+    out.push(entry(k, entries.get(k) ?? ''));
+  }
+  return [newElement('qti-interpolation-table', { 'default-value': def }, out)];
+}
+
+function convertInfoControl(
+  el: XmlElement,
+  ctx: Ctx,
+  trail: readonly string[],
+  path: string,
+): XmlNode[] {
+  const m = say(
+    ctx,
+    'warning',
+    'import.element-replaced',
+    `<infoControl> has no QTI 3.0 element; it is converted to a details element with its title as the summary.`,
+    { el, path },
+  );
+  // 3.0 allows a details element in a div but not among the blocks of the item body itself.
+  const wrapInDiv = !allowsChild(trail, 'details') && allowsChild(trail, 'div');
+  const outer = wrapInDiv ? [...trail, 'div'] : trail;
+  if (!allowsChild(outer, 'details')) {
+    const text2 = `<infoControl> is not converted: QTI 3.0 does not allow details inside ${trail[trail.length - 1] ?? 'here'}.`;
+    ctx.messages.push({ ...m, level: 'error', code: 'import.element-not-converted', text: text2 });
+    const mk = marker(
+      trail,
+      { ...m, level: 'error', code: 'import.element-not-converted', text: text2 },
+      ctx,
+    );
+    return mk ? [mk] : [];
+  }
+  const here = [...outer, 'details'];
+  const seen = new Map<string, number>();
+  const content: XmlNode[] = [];
+  for (const child of el.children) {
+    if (child.kind !== 'element') {
+      content.push(child);
+      continue;
+    }
+    const n = (seen.get(child.name) ?? 0) + 1;
+    seen.set(child.name, n);
+    const r = convertElement(child, ctx, here, path, n);
+    content.push(...(Array.isArray(r) ? r : [r]));
+  }
+  const summary = newElement('summary', {}, [text(el.attributes['title'] ?? '')]);
+  const details = newElement('details', {}, [summary, ...content]);
+  return [wrapInDiv ? newElement('div', {}, [details]) : details];
+}
+
+/** What stands where an element could not be converted: a marker (and, for an information control, its content). */
+function replacement(
+  el: XmlElement,
+  ctx: Ctx,
+  trail: readonly string[],
+  m: ImportMessage,
+  path: string,
+  keepContent: boolean,
+): XmlNode[] {
+  let keep: XmlNode[] = [];
+  if (keepContent) {
+    const seen = new Map<string, number>();
+    for (const child of el.children) {
+      if (child.kind !== 'element') {
+        if (child.kind === 'text' && child.value.trim() === '') continue;
+        keep.push(child);
+        continue;
+      }
+      const n = (seen.get(child.name) ?? 0) + 1;
+      seen.set(child.name, n);
+      const r = convertElement(child, ctx, [...trail, 'div'], path, n);
+      keep.push(...(Array.isArray(r) ? r : [r]));
+    }
+    if (!allowsChild(trail, 'div')) keep = [];
+  }
+  const mk = marker(trail, m, ctx, keep);
+  return mk ? [mk] : [];
+}
+
+function convertForeign(el: XmlElement, ctx: Ctx, path: string): XmlNode {
+  if (el.ns === NS_APIP) {
+    say(
+      ctx,
+      'warning',
+      'import.apip-dropped',
+      `<${el.name}> (APIP accessibility information) is not converted; QTI 3.0 carries it in catalogs and the candidate profile.`,
+      { el, path },
+    );
+    return text('');
+  }
+  const ns = el.ns === null ? null : (NAMESPACE_MOVED[el.ns] ?? el.ns);
+  const namespaces: Record<string, string> = {};
+  for (const [p, uri] of Object.entries(el.namespaces)) namespaces[p] = NAMESPACE_MOVED[uri] ?? uri;
+  const seen = new Map<string, number>();
+  const children = el.children.flatMap((c): XmlNode[] => {
+    if (c.kind !== 'element') return [c];
+    const n = (seen.get(c.name) ?? 0) + 1;
+    seen.set(c.name, n);
+    const r = convertForeign(c, ctx, pathOf(path, c, n));
+    return [r];
+  });
+  return { ...el, ns, namespaces, children };
+}
+
+const valueFits = (rule: 'non-negative-integer' | 'non-negative-number', raw: string): boolean =>
+  rule === 'non-negative-integer'
+    ? /^\+?\d+$/.test(raw.trim())
+    : raw.trim() !== '' && Number.isFinite(Number(raw)) && Number(raw) >= 0;
+
+/**
+ * A value for an attribute that 3.0 requires and 2.x left out. Only where the rest of the element
+ * says what it must be: a rubric block for the scorer only is a scoring rubric, any other is
+ * instructions (the two purposes the 3.0 implementation guide names for item rubrics).
+ */
+function deriveRequired(
+  element: string,
+  attr: string,
+  written: Readonly<Record<string, string>>,
+): string | undefined {
+  if (element === 'rubricBlock' && attr === 'use')
+    return (written['view'] ?? '').trim() === 'scorer' ? 'scoring' : 'instructions';
+  return undefined;
+}
+
+// ---- attributes ------------------------------------------------------------------------------
+
+function convertAttributes(
+  el: XmlElement,
+  target: string,
+  trail: readonly string[],
+  ctx: Ctx,
+  path: string,
+  isRoot: boolean,
+  invalid: string[],
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  const info = attributesOf(target);
+  const known = new Set(info?.all.map((a) => a.name) ?? []);
+  const removed = ATTRIBUTE_REMOVED[el.name] ?? [];
+  const renames = ATTRIBUTE_RENAME[el.name] ?? {};
+  const valueRules = NON_NEGATIVE[el.name] ?? {};
+
+  for (const [qname, raw] of Object.entries(el.attributes)) {
+    if (raw === undefined) continue;
+    const at = { el, path, attribute: qname, was: raw };
+    if (qname === 'xsi:schemaLocation') continue; // written for the root below
+    if (qname === 'xsi:noNamespaceSchemaLocation') continue;
+    if (qname.includes(':')) {
+      out[qname] = raw; // xml:lang, xml:base, other namespaces
+      continue;
+    }
+    if (ATTRIBUTE_REMOVED_SILENT[el.name]?.includes(qname)) continue; // had no effect
+    if (removed.includes(qname)) {
+      say(
+        ctx,
+        'warning',
+        'import.attribute-not-converted',
+        `The attribute ${qname} of <${el.name}> is not converted: QTI 3.0 no longer has it.`,
+        at,
+      );
+      continue;
+    }
+    const to = renames[qname] ?? kebab(qname);
+    if (renames[qname] !== undefined)
+      say(
+        ctx,
+        'info',
+        'import.attribute-renamed',
+        `The attribute ${qname} of <${el.name}> is called ${to} in QTI 3.0.`,
+        at,
+      );
+    if (!known.has(to) && !(info?.dataAttributes && isDataAttributeName(to))) {
+      say(
+        ctx,
+        'warning',
+        'import.attribute-not-converted',
+        `The attribute ${qname} of <${el.name}> is not converted: QTI 3.0 has no attribute ${to} here.`,
+        at,
+      );
+      continue;
+    }
+    const mapped = VALUE_MAP[qname]?.[raw];
+    if (mapped !== undefined) {
+      say(
+        ctx,
+        'warning',
+        'import.value-replaced',
+        `The value "${raw}" of ${qname} is not in QTI 3.0 (ARIA 1.2 removed it); "${mapped}" is written instead.`,
+        at,
+      );
+      out[to] = mapped;
+      continue;
+    }
+    if (VALUES_NOT_ALLOWED[qname]?.includes(raw)) {
+      say(
+        ctx,
+        'warning',
+        'import.value-not-converted',
+        `The value "${raw}" of ${qname} is not allowed in QTI 3.0; the attribute is left out.`,
+        at,
+      );
+      continue;
+    }
+    const rule = valueRules[qname];
+    if (rule !== undefined && !valueFits(rule, raw)) {
+      const what =
+        rule === 'non-negative-integer' ? 'a whole number of 0 or more' : 'a number of 0 or more';
+      if (info?.all.find((a) => a.name === to)?.required) {
+        // A required attribute cannot be left out: the element is not converted (see the caller).
+        invalid.push(qname);
+        continue;
+      } else {
+        say(
+          ctx,
+          'warning',
+          'import.value-not-converted',
+          `The value "${raw}" of ${qname} is not ${what}, which QTI 3.0 requires; the attribute is left out.`,
+          at,
+        );
+        continue;
+      }
+    }
+    if (to === 'id') {
+      if (ctx.ids.has(raw)) {
+        say(
+          ctx,
+          'warning',
+          'import.id-duplicate',
+          `The id "${raw}" is used more than once; QTI 3.0 requires it to be unique, so this one is left out.`,
+          at,
+        );
+        continue;
+      }
+      ctx.ids.add(raw);
+    }
+    if (to === 'template' && el.name === 'responseProcessing') {
+      const { uri, known: std } = convertTemplateUri(raw);
+      if (uri !== raw)
+        say(
+          ctx,
+          'info',
+          'import.template-uri',
+          `The response processing template ${raw} is ${uri} in QTI 3.0.`,
+          at,
+        );
+      if (!std)
+        say(
+          ctx,
+          'warning',
+          'import.template-unknown',
+          `The response processing template ${raw} is not one of the standard QTI 3.0 templates.`,
+          at,
+        );
+      out[to] = uri;
+      continue;
+    }
+    out[to] = raw;
+  }
+
+  const parent = trail[trail.length - 1];
+  for (const [attr, parents] of Object.entries(REQUIRED_IN_3[el.name] ?? {})) {
+    if (out[attr] !== undefined) continue;
+    if (parents.length > 0 && (parent === undefined || !parents.includes(parent))) continue;
+    const value = deriveRequired(el.name, attr, out);
+    if (value === undefined) continue;
+    out[attr] = value;
+    say(
+      ctx,
+      'warning',
+      'import.required-attribute-written',
+      `<${el.name}> had no ${attr}, which QTI 3.0 requires here; ${attr}="${value}" is written, derived from the rest of the element. Check that it is the purpose you meant.`,
+      { el, path, attribute: attr },
+    );
+  }
+
+  if (
+    ctx.scoreFloat &&
+    el.name === 'outcomeDeclaration' &&
+    el.attributes['identifier'] === 'SCORE' &&
+    out['base-type'] === 'integer'
+  ) {
+    out['base-type'] = 'float';
+    say(
+      ctx,
+      'info',
+      'import.base-type-changed',
+      'SCORE was an integer; the QTI 3.0 standard templates set it as a float, so it is declared as a float.',
+      { el, path, attribute: 'baseType', was: 'integer' },
+    );
+  }
+
+  if (isRoot) out['xsi:schemaLocation'] = `${QTI_ASI_NAMESPACE} ${ASI_SCHEMA_LOCATION}`;
+
+  if (
+    el.name === 'mapEntry' &&
+    ctx.version === '2.1' &&
+    el.attributes['caseSensitive'] === undefined
+  )
+    say(
+      ctx,
+      'warning',
+      'import.value-undefined',
+      `<mapEntry> has no caseSensitive; QTI 2.1 requires it in its information model but not in its schema, so the meaning is undefined. QTI 3.0 treats it as false.`,
+      { el, path, attribute: 'caseSensitive' },
+    );
+
+  for (const [attr, { value, versions }] of Object.entries(WRITE_DEFAULTS[el.name] ?? {})) {
+    if (out[attr] !== undefined || !versions.includes(ctx.version)) continue;
+    out[attr] = value;
+    const note =
+      el.name === 'choiceInteraction'
+        ? ''
+        : ' The QTI 2.1 information model says 1 here; the schema is followed.';
+    say(
+      ctx,
+      'info',
+      'import.default-written',
+      `<${el.name}> had no ${attr}; the QTI ${ctx.version} schema defaults it to ${value} but QTI 3.0 defaults to something else, so ${attr}="${value}" is written out.${note}`,
+      { el, path, attribute: attr },
+    );
+  }
+  return out;
+}

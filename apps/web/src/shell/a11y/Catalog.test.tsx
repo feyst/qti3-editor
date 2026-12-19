@@ -27,7 +27,7 @@ beforeAll(() => {
 });
 afterEach(cleanup);
 
-const CAT = 'info§5.26 to §5.29, §5.63; impl §3.7.10.2';
+const CAT = 'info§5.26 to §5.29, §5.63; impl§3.7.10.2';
 const MAT = 'info§5.33, §5.24, §5.126, §5.110';
 
 type XsdHelpers = {

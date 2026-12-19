@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<assessmentTest xmlns="http://www.imsglobal.org/xsd/imsqti_v2p2" identifier="TM" title="Match table">
+  <outcomeDeclaration identifier="X" cardinality="single" baseType="float">
+    <matchTable defaultValue="0"><matchTableEntry sourceValue="1" targetValue="10"/></matchTable>
+  </outcomeDeclaration>
+  <testPart identifier="P" navigationMode="linear" submissionMode="individual"><assessmentSection identifier="S" title="s" visible="true"><assessmentItemRef identifier="I1" href="i1.xml"/></assessmentSection></testPart>
+</assessmentTest>

@@ -61,7 +61,7 @@ function isPlaceholder(
 }
 
 /** The editor-level problems of the document, mapped to the object they belong to. */
-export function editorProblems(doc: PMNode): PageProblem[] {
+export function editorProblems(doc: PMNode, options: { draft?: boolean } = {}): PageProblem[] {
   const out: PageProblem[] = [];
   doc.descendants((node, pos) => {
     const type = node.type.name;
@@ -75,7 +75,19 @@ export function editorProblems(doc: PMNode): PageProblem[] {
       });
       if (seen.placeholder)
         out.push({
-          problem: problem('EDITOR-PLACEHOLDER', type, 'editor.interaction.problem.placeholder'),
+          // The sample sentence of a new object is work not done yet: "To do" in a draft (ADR 0013).
+          problem: options.draft
+            ? {
+                ...problem(
+                  'EDITOR-PLACEHOLDER',
+                  type,
+                  'editor.interaction.problem.placeholder',
+                  {},
+                  'note',
+                ),
+                unfinished: true,
+              }
+            : problem('EDITOR-PLACEHOLDER', type, 'editor.interaction.problem.placeholder'),
           pos,
         });
       return false;

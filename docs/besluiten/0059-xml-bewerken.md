@@ -275,6 +275,12 @@ nieuw. Het concept bleef dus op schijf staan zonder dat iets het nog vond. Dat g
   Concepten van dit venster blijven altijd staan. Wie een herstelkopie weggooit, gooit ook de
   concepten ervan weg.
 
+**Bestandsnaam op de desktop.** Een concept staat in `recovery-drafts/<sha256 van de sleutel>.json`.
+De sleutel zelf staat in het bestand. Met de oude naam (de sleutel in hex, drie tekens per teken)
+werd de naam met een `t:`-sleutel al bij een kort pad langer dan 255 bytes, en ging het schrijven
+stil mis. Gevonden in de tweede desktop-rooktest. Bestanden met de oude naam worden nog gelezen en
+verwijderd.
+
 **Bewust niet.** Kan een herstelkopie haar doel na een herstart niet meer bereiken (geen rechten op
 het pad), dan zoekt de app het `t:`-concept niet via de `targetRef` uit de kopie. Dat komt zelden
 voor, en het concept blijft dan 30 dagen bewaard.

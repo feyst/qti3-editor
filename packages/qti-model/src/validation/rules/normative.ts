@@ -361,7 +361,7 @@ export const ARIA_04 = defineRule({
 
 // ---- Q-01 ---------------------------------------------------------------------------------------
 
-const QUOTE_MARKS = new Set(
+export const QUOTE_MARKS = new Set(
   '"\u201C\u201D\u201E\u2018\u2019\u201A\u00AB\u00BB\u2039\u203A'.split(''),
 );
 /**

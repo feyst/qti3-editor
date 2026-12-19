@@ -765,6 +765,12 @@ describe('validation rules (catalog cases)', () => {
   it('[info§2.8#Main2p8 | info§4.2#Root_AssessmentSection | info§5.6#Data_AssessmentItemRef | info§7.5#Derived_AssessmentSectionRef] TEST-08 negative: section with only a rubric block', () => {
     runCase('TEST-08 negative: section with only a rubric block');
   });
+  it('[info§2.8#Main2p8 | info§4.2#Root_AssessmentSection | info§5.6#Data_AssessmentItemRef | info§7.5#Derived_AssessmentSectionRef] TEST-08 negative: section without anything in it', () => {
+    runCase('TEST-08 negative: section without anything in it');
+  });
+  it('[info§2.8#Main2p8 | info§4.2#Root_AssessmentSection | info§5.6#Data_AssessmentItemRef | info§7.5#Derived_AssessmentSectionRef] TEST-08 negative: an empty section next to a section with an item', () => {
+    runCase('TEST-08 negative: an empty section next to a section with an item');
+  });
   it('[info§6.50#Abstract_TemplateRuleGroup | info§5.152#Data_TemplateDefault | info§5.130#Data_SetValue] TPL-01 negative: test: template-default for a variable the item does not have', () => {
     runCase('TPL-01 negative: test: template-default for a variable the item does not have');
   });
@@ -779,6 +785,9 @@ describe('validation rules (catalog cases)', () => {
       'PKG-01 negative: organizations not empty, href not among the files, listed file missing',
     );
   });
+  it('[impl§6#h.5esb962k7g83 | info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path] PKG-01 negative: a picture that an item uses but no resource lists', () => {
+    runCase('PKG-01 negative: a picture that an item uses but no resource lists');
+  });
   it('[impl§6#h.5esb962k7g83 | info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path] PKG-01 negative: resource href that is not an XML file', () => {
     runCase('PKG-01 negative: resource href that is not an XML file');
   });
@@ -787,9 +796,9 @@ describe('validation rules (catalog cases)', () => {
       'PKG-01 negative: document refers to a file that is not in the package: reported in the document (ADR 0025)',
     );
   });
-  it('[impl§6#h.5esb962k7g83 | info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path] PKG-01 deviation: primary-path may be unreachable when there is a fallback-path (info 7.17.3)', () => {
+  it('[impl§6#h.5esb962k7g83 | info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path] PKG-01 deviation: primary-path may be unreachable when there is a fallback-path (info§7.17.3)', () => {
     runCase(
-      'PKG-01 deviation: primary-path may be unreachable when there is a fallback-path (info 7.17.3)',
+      'PKG-01 deviation: primary-path may be unreachable when there is a fallback-path (info§7.17.3)',
     );
   });
   it('[impl§6#h.5esb962k7g83] PKG-02 positive: item resource with an item', () => {
@@ -1009,9 +1018,9 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min | info§5.35#Data_CorrectResponse] AUTH-11 negative: one gap with two choices', () => {
     runCase('AUTH-11 negative: one gap with two choices');
   });
-  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min | info§5.35#Data_CorrectResponse] AUTH-11 positive: graphic gap match: two choices on one area with match-max 2, no max-associations (info 5.60)', () => {
+  it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min | info§5.35#Data_CorrectResponse] AUTH-11 positive: graphic gap match: two choices on one area with match-max 2, no max-associations (info§5.60)', () => {
     runCase(
-      'AUTH-11 positive: graphic gap match: two choices on one area with match-max 2, no max-associations (info 5.60)',
+      'AUTH-11 positive: graphic gap match: two choices on one area with match-max 2, no max-associations (info§5.60)',
     );
   });
   it('[info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response | info§5.30.2#DataCharacteristic_ChoiceInteraction.Attr_max-choices | info§5.8.2#DataCharacteristic_AssociateInteraction.Attr_max-associations | info§5.131.6#DataCharacteristic_SimpleAssociableChoice.Attr_match-max | info§5.57#Data_GapMatchInteraction | info§5.60#Data_GraphicGapMatchInteraction | info§5.55.5#DataCharacteristic_Gap.Attr_required | info§5.7.9#DataCharacteristic_AssociableHotspot.Attr_match-min | info§5.35#Data_CorrectResponse] AUTH-11 negative: graphic gap match: an area used more often than its match-max', () => {

@@ -55,6 +55,14 @@ export {
   type ToolButtonProps,
   type ToolMenuItem,
 } from './components/Toolbar';
+export { PointMenu, type PointMenuItem } from './components/PointMenu';
+export {
+  OverflowToolbar,
+  type OverflowButtonEntry,
+  type OverflowChoiceEntry,
+  type OverflowEntry,
+} from './components/OverflowToolbar';
+export { fitEntries, neededWidth, type FitEntry, type FitSizes } from './components/overflow';
 export {
   TreeView,
   TREE_ROW_HEIGHT,

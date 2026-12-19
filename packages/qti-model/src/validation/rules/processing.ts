@@ -236,6 +236,8 @@ export const RPT_01 = defineRule({
     'needs-mapping',
     'needs-point-area-mapping',
   ],
+  // A new item whose question has no key yet: "To do" in a draft (ADR 0013); Check still blocks.
+  unfinished: ['needs-correct-response', 'needs-mapping', 'needs-point-area-mapping'],
   check(ctx, report) {
     for (const rp of kids(ctx.root, 'qti-response-processing')) {
       const template = attr(rp, 'template');

@@ -1554,3 +1554,51 @@ footer:focus-visible {
     overflow: visible;
   }
 }
+
+/* A button that is off but stays on the arrow-key path of its toolbar, and says why in its tooltip. */
+.qe-tbtn[data-soft-disabled] {
+  color: var(--qe-text-muted);
+  border-style: dashed;
+  border-color: var(--qe-rule-strong);
+  background: transparent;
+}
+.qe-tbtn-reason {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A toolbar that puts whole buttons into a More actions menu when it is too narrow. */
+.qe-toolbar-overflow {
+  position: relative;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+/* Tighter than a button in a dialog: on a laptop of 1280 px the bar keeps what a teacher needs most. */
+.qe-toolbar-overflow .qe-tbtn-text {
+  padding: 0 0.5385rem;
+}
+.qe-ovf-measure {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  display: flex;
+  gap: 2px;
+  height: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* The invisible anchor a context menu opens from. */
+.qe-pointmenu-anchor {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}

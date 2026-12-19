@@ -1,7 +1,9 @@
 import type { PlayerResult } from '@qti3-editor/preview-citolab';
+import { useShellState } from '../context';
 import { fixText } from '../margin/texts';
+import { plainParams } from '../plainParams';
 import type { AttemptEntry, EmptyScoreFix, FeedbackLine, TraceLine } from './sitting';
-import { pt } from './texts';
+import { pt, type TryTextKey } from './texts';
 
 /** One attempt in the margin: what the engine has, and what the player reported beside it. */
 export interface HappenedEntry {
@@ -38,14 +40,21 @@ function ruleLine(line: TraceLine): string {
 }
 
 /** Why the student sees this feedback, or not: the reason of the model in a sentence. */
-function feedbackLine(f: FeedbackLine): string {
-  const params = { name: f.identifier, outcome: f.outcome, value: or(f.value) };
+function feedbackLine(f: FeedbackLine, showQtiNames: boolean): string {
+  // The feedback by its name in words (H4); the variable and its value only with Show QTI names.
+  const params = {
+    ...plainParams({ name: f.identifier }, showQtiNames),
+    outcome: f.outcome,
+    value: or(f.value),
+  };
+  const key = (base: TryTextKey): TryTextKey =>
+    showQtiNames ? (`${base}.qti` as TryTextKey) : base;
   const off = f.feedbackOff ? ` ${pt('happened.fb.off')}` : '';
   if (f.reason === 'shown-by-outcome')
-    return pt(f.hides ? 'happened.fb.shownByHide' : 'happened.fb.shown', params) + off;
-  if (f.reason === 'outcome-null') return pt('happened.fb.null', params) + off;
-  if (f.reason === 'hidden-by-hide') return pt('happened.fb.hide', params) + off;
-  if (f.reason === 'identifier-not-in-value') return pt('happened.fb.other', params) + off;
+    return pt(key(f.hides ? 'happened.fb.shownByHide' : 'happened.fb.shown'), params) + off;
+  if (f.reason === 'outcome-null') return pt(key('happened.fb.null'), params) + off;
+  if (f.reason === 'hidden-by-hide') return pt(key('happened.fb.hide'), params) + off;
+  if (f.reason === 'identifier-not-in-value') return pt(key('happened.fb.other'), params) + off;
   return pt('happened.fb.modalOff', params);
 }
 
@@ -65,6 +74,7 @@ function Attempt({
   onFix: (fix: EmptyScoreFix) => void;
 }) {
   const { entry, player } = item;
+  const showQtiNames = useShellState((st) => st.showQtiNames);
   const answers = Object.entries(entry.given).filter(([, v]) => v.length > 0);
   // The state of the session is not an outcome of the rules; the sitting says it in words.
   const ids = Array.from(
@@ -126,7 +136,7 @@ function Attempt({
               key={`${f.kind}-${f.outcome}-${f.identifier}`}
               data-attempt-feedback={f.visible ? 'shown' : 'hidden'}
             >
-              {feedbackLine(f)}
+              {feedbackLine(f, showQtiNames)}
               {playerShows(player, f) === !f.visible && !f.feedbackOff ? (
                 <span data-players-differ-feedback>
                   {' '}

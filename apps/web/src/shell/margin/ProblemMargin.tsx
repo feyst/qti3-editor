@@ -201,12 +201,13 @@ function Card({
  */
 export function ProblemMargin({ doc }: { doc: Doc }) {
   const { controller } = useShell();
+  const showQtiNames = useShellState((s) => s.showQtiNames);
   const computed = useMemo(
-    () => computeProblems(doc),
+    () => computeProblems(doc, showQtiNames),
     // Only the problems count: any other change of the document (the place of F8) must not make
     // a new list.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [doc.page.problems],
+    [doc.page.problems, showQtiNames],
   );
   // The page checks again after every transaction, also one that only moves the selection (F8
   // shows the place). The same problems are then the same list: otherwise the solutions would be

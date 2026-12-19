@@ -48,7 +48,7 @@ export const PCI_PROPS_TEXTS = {
   'page.props.pci.moduleAdded': 'Module added to the list. Give it its name and path.',
   'page.props.pci.moduleRemoved': 'Module {{id}} deleted from the list.',
   'page.props.pci.lastModule':
-    'A custom question needs a module here or a list of modules (PCI-03). This is the last one.',
+    'A custom question needs a module here or a list of modules. This is the last one.',
   'page.props.pci.moduleNameNeeded': 'A module needs a name.',
   'page.props.pci.moduleHelp':
     'A file from the internet needs a connection during the test; a file that is not in the package cannot be loaded.',
@@ -62,7 +62,7 @@ export const PCI_PROPS_TEXTS = {
   'page.props.pci.templateNone': 'This item has none.',
   'page.props.pci.contextVariables': 'Context variables',
   'page.props.pci.contextVariable': 'Pass context variable {{name}}',
-  'page.props.pci.unknownVariable': '{{name}} does not exist in this item (PCI-01, PCI-02).',
+  'page.props.pci.unknownVariable': '{{name}} does not exist in this item.',
   'page.props.pci.handsBack': 'It hands back',
   'page.props.pci.howMany': 'How many',
   'page.props.pci.cardinality.single': 'one',

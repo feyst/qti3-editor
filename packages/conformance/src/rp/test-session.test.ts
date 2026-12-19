@@ -189,7 +189,7 @@ describe.skipIf(skipWithoutSpec('examples'))(
       ].map((m) => m[1] ?? '');
       for (const id of sums) {
         specTest(
-          ['info§2.9', 'info§2.11.2.9'],
+          ['info§2.9', 'info§2.11.2.8'],
           `${t.name}: outcome ${id} sums the SCORE of the presented items (right and wrong answers)`,
           () => {
             for (const scenario of ['right', 'wrong'] as const) {

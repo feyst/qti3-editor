@@ -411,8 +411,10 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     const block = page.locator('.qe-player-host qti-feedback-block');
     await choice(page, 'Xanthophyll').click();
     await check(page).click();
-    await expect(attempt(page, 1)).toContainText('“wrong” shows: FEEDBACK is wrong.');
-    await expect(attempt(page, 1)).toContainText('“right” does not show: FEEDBACK is wrong.');
+    await expect(attempt(page, 1)).toContainText('“wrong” shows.');
+    await expect(attempt(page, 1)).toContainText(
+      '“right” does not show: the rules chose other feedback.',
+    );
     await expect(attempt(page, 1).locator('[data-players-differ-feedback]')).toHaveCount(0);
     await expect(block).toBeVisible();
     await expect(block).toContainText('Look at the colour again.');

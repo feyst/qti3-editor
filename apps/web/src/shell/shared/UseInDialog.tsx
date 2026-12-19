@@ -2,7 +2,7 @@ import { sharedText } from '@qti3-editor/editor';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useState } from 'react';
 import { useShell, useShellState } from '../context';
-import { useSheetEdit } from './SharedSheet';
+import { rowName, useSheetEdit } from './SharedSheet';
 import { closeSheetDialog, sheetChangeKey, useSheetStore } from './state';
 import { st } from './texts';
 
@@ -94,7 +94,7 @@ export function UseInDialog({ sheet }: { sheet: sharedText.Sheet }) {
                       });
                     }}
                   />{' '}
-                  {r.title} <code className="qe-to-id">{r.identifier}</code>
+                  {rowName(r)} <code className="qe-to-id">{r.identifier}</code>
                   {busy ? <span className="qe-to-note"> · {st('useIn.openInTab')}</span> : null}
                 </label>
               </li>

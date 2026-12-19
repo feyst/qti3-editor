@@ -6,7 +6,10 @@
   "scripts": {
     "fetch": "node fetch-sources.mjs",
     "inventory": "node generate-inventory.mjs",
-    "validate": "node validate.mjs"
+    "validate": "node validate.mjs",
+    "fetch:qti2": "node fetch-qti2.mjs",
+    "inventory:qti2": "node inventory-qti2.mjs",
+    "mapping": "node mapping.mjs"
   },
   "dependencies": {
     "@xmldom/xmldom": "^0.9.12"

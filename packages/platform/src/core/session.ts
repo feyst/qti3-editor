@@ -43,6 +43,8 @@ export interface SessionDeps {
   readonly newId: () => string;
   /** Registers a flush for blur/hide/unload. */
   readonly onBackground: (listener: () => void) => Unsubscribe;
+  /** Whether a package that is open now is saved at the target `ref` (an export must not write there). */
+  readonly isOpenTarget?: (ref: string) => boolean;
 }
 
 export interface SessionInit {
@@ -198,6 +200,8 @@ export class DocumentSession implements StorageDocument {
     }
     const target = await this.deps.backend.pickSaveTarget({ suggestedName: name, format: 'zip' });
     if (!target) return { kind: 'cancelled' };
+    if (target.ref === this.target?.ref || this.deps.isOpenTarget?.(target.ref) === true)
+      return { kind: 'in-use', fileName: target.fileName };
     try {
       await writeToTarget(target, data);
     } catch (cause) {

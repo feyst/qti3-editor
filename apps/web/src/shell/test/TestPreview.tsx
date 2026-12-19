@@ -6,7 +6,7 @@ import {
   type TestPlayerOutcomes,
   type TestPlayerPosition,
 } from '@qti3-editor/preview-citolab';
-import { cp, parseItem, rp, type XmlElement } from '@qti3-editor/qti-model';
+import { cp, parseItem, rp, type ModelMessage, type XmlElement } from '@qti3-editor/qti-model';
 import { ShellDialog } from '@qti3-editor/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { presetOf } from '../a11y/simulate';
@@ -14,15 +14,23 @@ import { SimulatedBlocks } from '../a11y/SimulatedBlocks';
 import { VoiceReads } from '../a11y/VoiceReads';
 import { useTranslation } from 'react-i18next';
 import { withResolvedMedia, mimeOf } from '../media';
+import { modelMessageText, type PlainNames } from '../plainParams';
 import { lexical, responseValuesOf } from '../preview/sitting';
 import { previewStimuli } from '../preview/stimuli';
 import { copyIndex, playerTestXml, type CopyIndex } from '../preview/testCopy';
 import { testFiles } from '../preview/testFiles';
 import { pt } from '../preview/texts';
-import { useShell } from '../context';
+import { useShell, useShellState } from '../context';
 import type { Doc } from '../store';
 import { closeTestPreview, showRuleFromPreview, startTestPreviewAgain } from './previewState';
-import { OutcomesTable, RunResult, useDecisionLine, useTitleOf, withOccurrence } from './RunResult';
+import {
+  OutcomesTable,
+  RunResult,
+  useDecisionLine,
+  usePlainNames,
+  useTitleOf,
+  withOccurrence,
+} from './RunResult';
 import { useTestStore, type TestDocState } from './state';
 import { TestView } from './TestView';
 import { tt } from './texts';
@@ -197,6 +205,7 @@ function EngineRun({ doc, state }: { doc: Doc; state: TestDocState }) {
   const preview = state.preview;
   const tried = preview && preview.ran > 0 ? state.tryRun : null;
   const titleOf = useTitleOf(doc);
+  const names = usePlainNames(doc);
   return (
     <div className="qe-try">
       <article className="qe-page qe-page-preview" data-test-player>
@@ -207,7 +216,7 @@ function EngineRun({ doc, state }: { doc: Doc; state: TestDocState }) {
               {tt('preview.byEngine')}
             </p>
             <h3>{tt('try.outcomes')}</h3>
-            <OutcomesTable editor={tried.run.outcomes} />
+            <OutcomesTable editor={tried.run.outcomes} names={names} />
             <EndFeedback
               test={state.doc.root}
               shown={feedbackShown(state.doc.root, tried.run.outcomes, 'atEnd')}
@@ -287,6 +296,15 @@ function EndFeedback({
   );
 }
 
+/**
+ * A line in the margin: a text of the editor, or a message of the test session that is put in
+ * words when it is shown, so that Show QTI names and the section titles apply (H4).
+ */
+type Note = string | ModelMessage;
+
+const noteText = (n: Note, showQtiNames: boolean, names: PlainNames): string =>
+  typeof n === 'string' ? n : modelMessageText(n, showQtiNames, names);
+
 /** What a run of the preview starts from: the editor's session and the player copy's order. */
 interface Prepared {
   session: rp.TestSession | null;
@@ -299,17 +317,14 @@ interface Prepared {
   order: readonly string[];
   /** Per part of the plan: the identifiers in the copy of its questions. */
   partItems: ReadonlyArray<readonly string[]>;
-  notes: readonly string[];
+  notes: readonly Note[];
   /** Where the player cannot follow the plan or the editor: the *Players can differ* cards. */
-  differ: readonly string[];
+  differ: readonly Note[];
   notDrawn: readonly string[];
 }
 
 /** Where the copy cannot carry the plan exactly, in teacher words: titles, not identifiers. */
-function copyMessage(
-  m: rp.PlayerTest['messages'][number],
-  titleOf: (id: string) => string,
-): string {
+function copyMessage(m: rp.PlayerTest['messages'][number], titleOf: (id: string) => string): Note {
   const p = m.params ?? {};
   if (m.code === 'rp.player-occurrence-renamed')
     return tt('preview.differRenamed', {
@@ -318,7 +333,7 @@ function copyMessage(
     });
   if (m.code === 'rp.player-section-dissolved')
     return tt('preview.differDissolved', { title: titleOf(String(p['section'] ?? '')) });
-  return rp.formatModelMessage(m, rp.testSessionMessagesEn);
+  return m;
 }
 
 /** The fixed *Players can differ* rules that apply to this test (ADR 0052 aanvulling, point 3). */
@@ -391,7 +406,7 @@ function prepare(
     notDrawn: session.plan.notSelected.map((n) => n.identifier),
     notes: [
       ...(files.missing.length ? [tt('try.noItems', { names: files.missing.join(', ') })] : []),
-      ...session.plan.messages.map((m) => rp.formatModelMessage(m, rp.testSessionMessagesEn)),
+      ...session.plan.messages,
     ],
   };
 }
@@ -748,7 +763,10 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
   const left = clock ? engine.left : null;
   const sectionTitle = engine.section === null ? '' : titleOf(engine.section).title;
   const partIndex = engine.partIndex;
-  const notes = prepared.notes;
+  const showQtiNames = useShellState((st) => st.showQtiNames);
+  const names = usePlainNames(doc);
+  const notes = prepared.notes.map((n) => noteText(n, showQtiNames, names));
+  const differ = prepared.differ.map((n) => noteText(n, showQtiNames, names));
   const notDrawn = prepared.notDrawn;
 
   return (
@@ -906,7 +924,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
               {tt('preview.ended')}
             </h2>
             <h3>{tt('try.outcomes')}</h3>
-            <OutcomesTable editor={ending.editor} player={ending.player?.values} />
+            <OutcomesTable editor={ending.editor} player={ending.player?.values} names={names} />
             <EndFeedback
               test={state.doc.root}
               shown={ending.feedbackEditor}
@@ -932,7 +950,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
               <p className="qe-muted">{pt('happened.nothingYet')}</p>
             ) : null}
           </li>
-          {prepared.differ.map((d) => (
+          {differ.map((d) => (
             <li key={d} className="qe-margin-note" data-players-differ>
               <p>
                 <strong>{tt('preview.differ')}</strong>

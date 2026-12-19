@@ -787,7 +787,11 @@ export function createController(deps: ControllerDeps) {
   store.subscribe((s) => {
     for (const d of s.docs) {
       // The first save ends the draft: what was a to-do note is a problem from then on.
-      const key = JSON.stringify([d.attrs, d.status.kind === 'never']);
+      if (d.draft && !['never', 'dirty', 'kept-never'].includes(d.status.kind))
+        state().update(d.id, (x) => {
+          x.draft = false;
+        });
+      const key = JSON.stringify([d.attrs, d.draft]);
       const before = attrsSeen.get(d.id);
       attrsSeen.set(d.id, key);
       if (before !== undefined && before !== key) page.refresh(d.id);
@@ -833,7 +837,10 @@ export function createController(deps: ControllerDeps) {
    */
   function newPackage(): void {
     const data = createPackageData(cp.toPackageData(cp.createEmptyPackage()).data.files);
-    showPackage({ document: platform.storage.create(packageT('newPackageName')), data });
+    showPackage(
+      { document: platform.storage.create(packageT('newPackageName')), data },
+      { made: true },
+    );
     openPackageList();
   }
 
@@ -938,7 +945,7 @@ export function createController(deps: ControllerDeps) {
     }
   }
 
-  function showPackage(opened: OpenedPackage): void {
+  function showPackage(opened: OpenedPackage, opts: { made?: boolean } = {}): void {
     stashCurrentPackage(opened.document);
     void refreshRecent();
     pkgStorage = opened.document;
@@ -946,7 +953,8 @@ export function createController(deps: ControllerDeps) {
     // A window that crashed a moment ago only counts as gone after a while: look again now.
     void loadRecoveredDrafts().catch(() => undefined);
     // ---- 10 package ---- what arrived is reported once, and stays on the packing list
-    const arrival = buildArrivalReport(opened.data.files, opened.document.name);
+    // A package made here has not arrived from anywhere: no arrival report.
+    const arrival = opts.made ? null : buildArrivalReport(opened.data.files, opened.document.name);
     usePackageStore.getState().reset(arrival);
     knownModules = scanModules(opened.data); // ---- 3c pci ----
     refreshPackageContext();
@@ -1417,9 +1425,13 @@ export function createController(deps: ControllerDeps) {
   function guardExport(): boolean {
     const current = doc();
     if (!current) return false;
-    page.refresh(current.id);
+    // A draft is a to-do list while the author works; an export asks for the work as it is.
+    page.refresh(current.id, { draft: false });
     const fresh = doc();
-    if (!fresh || exportBlockers(fresh.page.problems).length === 0) return true;
+    if (!fresh || exportBlockers(fresh.page.problems).length === 0) {
+      page.refresh(current.id);
+      return true;
+    }
     state().setDialog({ kind: 'exportBlocked' });
     return false;
   }
@@ -1525,6 +1537,12 @@ export function createController(deps: ControllerDeps) {
         );
       else if (outcome.kind === 'downloaded')
         announce(editorT('page.export.deliveryDownloaded', { name: outcome.fileName }));
+      else if (outcome.kind === 'in-use')
+        void platform.dialogs.message({
+          title: 'QTI 3 Editor',
+          message: editorT('page.export.deliveryInUse', { name: outcome.fileName }),
+          kind: 'warning',
+        });
     } catch (error) {
       void platform.dialogs.message({
         title: 'QTI 3 Editor',

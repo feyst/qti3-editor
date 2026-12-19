@@ -136,7 +136,11 @@ export function createPageHost(deps: PageHostDeps) {
     if (session && item) session.item = item;
   }
 
-  function refresh(docId: string): void {
+  /**
+   * Checks the page again. A new item that was never saved is a draft and says "To do"; Export and
+   * Check package ask for the check as it is when the work is done: `draft: false`.
+   */
+  function refresh(docId: string, options: { draft?: boolean } = {}): void {
     const session = sessions.get(docId);
     const editor = session?.editor;
     if (!session) return;
@@ -152,7 +156,8 @@ export function createPageHost(deps: PageHostDeps) {
       try {
         // A new item that was never saved is a draft: work not done yet is a to-do note. Check,
         // Export and Check package run without `draft` and keep blocking.
-        const draft = store.getState().docs.find((d) => d.id === docId)?.status.kind === 'never';
+        const draft =
+          options.draft ?? store.getState().docs.find((d) => d.id === docId)?.draft === true;
         problems = pageProblemsFor(applyAttrs(session.item, attrs), pmDoc, { draft });
         // One note per cause (ADR 0052, 4): what only the schema check finds comes after the
         // rule problems; what a rule already says in plain words is not said twice.
@@ -194,14 +199,23 @@ export function createPageHost(deps: PageHostDeps) {
     }
   }
 
+  /** The first change that waits for a check; it never waits longer than MAX_WAIT (walkthrough H10). */
+  const waitingSince = new Map<string, number>();
+  const MAX_WAIT = 600;
   function scheduleRefresh(docId: string, delay = 250): void {
     window.clearTimeout(timers.get(docId));
+    const since = waitingSince.get(docId) ?? Date.now();
+    waitingSince.set(docId, since);
+    // Typing without a pause longer than `delay` would keep the list of problems behind the
+    // text: after MAX_WAIT it is checked anyway, and the next keys start the wait again.
+    const wait = Math.max(0, Math.min(delay, since + MAX_WAIT - Date.now()));
     timers.set(
       docId,
       window.setTimeout(() => {
         timers.delete(docId);
+        waitingSince.delete(docId);
         refresh(docId);
-      }, delay),
+      }, wait),
     );
   }
 
@@ -331,6 +345,7 @@ export function createPageHost(deps: PageHostDeps) {
     const pending = timers.has(docId);
     window.clearTimeout(timers.get(docId));
     timers.delete(docId);
+    waitingSince.delete(docId);
     if (!session?.editor) return;
     if (pending) refresh(docId);
     session.state = session.editor.view.state;

@@ -1,5 +1,14 @@
 # Overdracht model-validatie
 
+## Herstelknoppen per regel (opdracht lead, groepsgewijs)
+- Telling op b1276b2: 17 regels hadden een fix, 44 kregen er een voorgesteld, 65 terecht niet.
+- Groep 1 klaar (23 regels, `validation/fixes-more.ts`, hulpfuncties in `fix-kit.ts`): MINMAX-02..05, ARIA-03, STR-01 (min-above-max), ORDER-01, POS-01, INLINE-01, TEST-03, ARIA-01, ARIA-04, LANG-01, TEST-06, TABLE-01, BDO-01, AUTH-19, LABEL-01, TIME-01, TEST-01, RPT-02, OUT-01, DECL-02 (base-type-not-allowed). Knoptekst zegt wat er gebeurt; bij twee tegenstrijdige getallen twee knoppen. `test/validation/fixes-more.test.ts` (per fix: aangeboden, tekst, bewerking, melding weg) + `fixes-conformance.test.ts` (XSD-geldig, geen nieuwe melding).
+- Groep 2 klaar (12 regels, `validation/fixes-elements.ts`): HOT-01 (default-not-last), COORDS-01 (poly sluiten), RUBRIC-01 (uitpakken, inhoud blijft), Q-01, CAT-04, CAT-02 (multiple-defaults), TEST-08, TABLE-02, BIND-04 (unused), EXPR-04 (alle 7 varianten), IDREF-01 (dubbel `id`), TEST-04 (punt in identifier, verwijzingen volgen). Fixes die iets van de auteur zouden weghalen zijn uitgeschakeld (`blocked`) met reden: TEST-08 bij instructies, een sprong die ernaar wijst, of als het de laatste sectie van het deel is (anders XSD-ongeldig); BIND-04 bij een sleutel/mapping/standaardwaarde.
+- Groep 3 klaar (`validation/fixes-create.ts`): BIND-01 (declaratie maken, kardinaliteit uit max-choices), BIND-02 (een knop per type/kardinaliteit die past), ADAPT-01 (item rondt na het eerste antwoord af; alleen zonder template), AUTH-06 (getal begint bij 0).
+- Groep 4 klaar (`validation/fixes-package.ts`, getest met pakketgevallen in `fixes-package.test.ts`): PKG-01 (listed file missing, href not in files, organizations leeg (uitgeschakeld bij titels), file-not-in-resource als één resource het bestand gebruikt), PKG-02 (type volgens de inhoud), PKG-04 (identifier/titel uit de metadata), PKG-06 (talen toevoegen). Bewust niet: PKG-03 undeclared-dependency (de fix zou het manifest wijzigen bij een melding van het item; een fix wijzigt één bestand).
+- Alle groepen af. Terechte "geen fix"-regels: zie de telling in het bericht aan de lead. Fixes die inhoud weghalen noemen dat in de knop en weigeren bij tekst van de auteur.
+- Bewust niet: MINMAX-04 `literal-schematron` en STR-01 `max-strings-required` (geen bewerking die de betekenis houdt).
+
 ## Opdracht
 De validatielaag in `packages/qti-model/src/validation/`: een regel-engine die elke regel uit
 `spec/rules/catalog.json` implementeert (93 regels). Niet committen; `src/cp/` en `src/rp/` zijn van
@@ -76,3 +85,18 @@ model-dev. qti-model importeert nooit `@qti3-editor/conformance` (ADR 0017).
 - De corpusbaseline in `packages/conformance` moet ververst (conformance-tester): AUTH-09 geeft ongeveer 21 meldingen
   op het corpus (status authoring-expected). AUTH-11 hoort op het corpus 0 treffers te geven; conformance-tester bevestigt dat.
 - Klaar (nog niet gecommit): TPL-04 (`rules/processing.ts`, gebruikt `ctx.variables`, niet model-dev's helper: qti-correct/-default en attribuutverwijzingen bewust niet), INC-01 (`rules/structure.ts`, fix `INC-01.remove-attribute`), STIM-02 (`rules/structure.ts`), AUTH-20 (`rules/authoring.ts`); cases in `test/validation/cases/{processing,authoring}.ts`, fixtest in `fixes.test.ts`, `expressionType` + `test/validation/expression-type.test.ts`.
+
+## to-do in plaats van rood bij een net ingevoegde vraag (ADR 0013)
+
+- Klaar: in een nooit opgeslagen item (draft) zijn ook `RPT-01` (needs-correct-response, needs-mapping,
+  needs-point-area-mapping), `AUTH-01`, `AUTH-03`, `AUTH-08`, `AUTH-15` (via `unfinished` op de regel) en de
+  editor-placeholder (`EDITOR-PLACEHOLDER`, `editorProblems(doc, {draft})`) een rustige "To do"-note.
+  Check, Export, Check package en een opgeslagen item draaien zonder `draft` en blokkeren onveranderd.
+  XSD-geldigheid van het bewaarde XML is niet geraakt; RPT-01 no-response/no-score/score-type en alle XSD.* blijven
+  gewoon error. ALT-01 (afbeelding zonder beschrijving) is bewust geen to-do.
+- Tests: `packages/editor/test/view-commands/draftTodo.test.ts` (alle vraagsoorten: geen error/warning in draft),
+  `packages/qti-model/test/validation/draft.test.ts` (uitgebreid), e2e `apps/web/e2e/draft-todo.spec.ts`.
+- Niet gedaan: overleg met spec-analist (agent niet bereikbaar); "af lijkt"-grens = eerste opslag.
+- Aanvulling: een to-do-note zegt het in gewone woorden (`marginView.todo.<regel>.<variant>` in `shell/margin/texts.ts`, via `todoMessage` in `shell/problems.ts`): geen template/RESPONSE.
+- Sprongdialoog: "the score of <vraag>" per vraag tot en met de plek van de regel (`conditionSources(doc, {itemTitle, upTo})`, gelezen als `<item-ref-id>.SCORE`); SCORE/MAXSCORE alleen met Show QTI names (of als de bewerkte regel ze al gebruikt).
+- e2e: helper `saveNewItem` (helpers.ts); specs die rode fouten op een nog niet opgeslagen item verwachtten slaan eerst op (a11y, a11y-problems-counts, flags, interaction-choice, problem-margin).

@@ -107,6 +107,11 @@ export interface Doc {
   changes: number;
   /** Save state as the platform reports it; drives the status bar. */
   status: SaveStatus;
+  /**
+   * A new item that was never saved (ADR 0013): work not done yet is a "To do" note, not a problem.
+   * Ends with the first save; stays true while the item is edited (the status then says `dirty`).
+   */
+  draft: boolean;
   lastChangeKey: string | null;
   page: PageUi;
   /**
@@ -202,6 +207,7 @@ function blankDoc(id: string, title = ''): Doc {
     edits: 0,
     changes: 0,
     status: { kind: 'never' },
+    draft: false,
     lastChangeKey: null,
     page: emptyPageUi(),
     preview: { scenario: defaultScenario(), run: 0, changed: false },
@@ -233,7 +239,7 @@ export function createShellStore(): ShellStore {
 
     newItem(opts = {}) {
       const id = opts.id ?? `doc-${String(get().nextId)}`;
-      const doc = blankDoc(id, opts.title ?? '');
+      const doc = { ...blankDoc(id, opts.title ?? ''), draft: true };
       Object.assign(doc.attrs, opts.attrs);
       set((s) => ({ docs: [...s.docs, doc], activeId: id, nextId: s.nextId + 1 }));
       return id;

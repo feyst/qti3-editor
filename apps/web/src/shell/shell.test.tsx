@@ -90,6 +90,28 @@ describe('Show QTI names', () => {
 });
 
 describe('problems (ADR 0013)', () => {
+  it('of a question just inserted are in teacher words; QTI names only with Show QTI names (H4)', () => {
+    const { runtime } = createTestRuntime();
+    const id = runtime.controller.newItem({ withChoice: true });
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    runtime.controller.page.mount(id, host);
+    runtime.controller.page.refresh(id);
+    const doc = activeDoc(runtime.store.getState());
+    if (!doc) throw new Error('doc');
+    const qtiName =
+      /\bqti-[a-z]|\bRESPONSE\b|\bSCORE\b|match_correct|map_response|simple choice|\b[A-Z]{2,8}-\d{2}\b/;
+    const plain = computeProblems(doc);
+    expect(plain.length).toBeGreaterThan(0);
+    for (const p of plain) {
+      expect(p.message).not.toMatch(qtiName);
+      expect(p.place).not.toMatch(qtiName);
+    }
+    // With Show QTI names the place keeps its QTI name after the word: "in answer (qti-simple-choice)".
+    const named = computeProblems(doc, true).map((p) => p.place);
+    for (const [i, p] of plain.entries())
+      if (p.place !== named[i]) expect(named[i]).toMatch(/\(qti-[a-z-]+\)/);
+  });
   it('come from the validation of the item as it would be saved, and never block Save', () => {
     const { runtime } = createTestRuntime();
     const id = runtime.controller.newItem({ withChoice: true });

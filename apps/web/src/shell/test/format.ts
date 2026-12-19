@@ -87,17 +87,26 @@ type TestDocument = testOutline.TestDocument;
 type ItemTitle = (href: string) => string | undefined;
 
 /** How a value the rule reads is called: "the score of Section A" for a section score. */
-export function outcomeLabel(doc: TestDocument): (outcome: string) => string {
-  const sources = testOutline.conditionSources(doc);
+export function outcomeLabel(
+  doc: TestDocument,
+  itemTitle?: ItemTitle,
+): (outcome: string) => string {
+  const sources = testOutline.conditionSources(doc, itemTitle ? { itemTitle } : {});
   return (outcome) => {
     const source = sources.find((s) => s.outcome === outcome);
-    return source?.section ? tt('rule.sectionScore', { title: source.section.title }) : outcome;
+    if (source?.section) return tt('rule.sectionScore', { title: source.section.title });
+    if (source?.item) return tt('rule.sectionScore', { title: source.item.title });
+    return outcome;
   };
 }
 
 /** The condition of a rule in words. */
-export function conditionText(doc: TestDocument, rule: testOutline.RuleInfo): string {
-  const label = outcomeLabel(doc);
+export function conditionText(
+  doc: TestDocument,
+  rule: testOutline.RuleInfo,
+  itemTitle?: ItemTitle,
+): string {
+  const label = outcomeLabel(doc, itemTitle);
   if (rule.simple) {
     return tt('rule.cond', {
       what: label(rule.simple.outcome),
@@ -125,7 +134,7 @@ export function ruleSentence(
   rule: testOutline.RuleInfo,
   itemTitle?: ItemTitle,
 ): string {
-  const condition = conditionText(doc, rule);
+  const condition = conditionText(doc, rule, itemTitle);
   return rule.kind === 'branch-rule'
     ? tt('rule.if', { condition, target: targetText(doc, rule.target ?? '', itemTitle) })
     : tt('rule.onlyIf', { condition });

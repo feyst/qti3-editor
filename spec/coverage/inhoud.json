@@ -117841,7 +117841,7 @@
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > table info§5.142: summary is written as read",
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
-        "apps/web/src/shell/attributes/OwnAttributes.test.tsx::own attributes: Specific to this element (ADR 0055) > info§5.172 table/@summary and col/@span"
+        "apps/web/src/shell/attributes/OwnAttributes.test.tsx::own attributes: Specific to this element (ADR 0055) > info§5.142.1, info§5.31.1 table/@summary and col/@span"
       ],
       "status": "getest",
       "design": {
@@ -121325,7 +121325,7 @@
       "uiLocation": "Properties › Specific to this element › Header cells (page.own.td.headers)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/src/shell/attributes/OwnAttributes.test.tsx::own attributes: Specific to this element (ADR 0055) > info§5.172 td/@headers: tick header cells of the table; one without an id gets one in the same undo step"
+        "apps/web/src/shell/attributes/OwnAttributes.test.tsx::own attributes: Specific to this element (ADR 0055) > info§5.140.1 td/@headers: tick header cells of the table; one without an id gets one in the same undo step"
       ],
       "status": "getest",
       "design": {
@@ -121391,7 +121391,7 @@
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > td info§5.140: abbr is written as read",
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
-        "apps/web/src/shell/attributes/OwnAttributes.test.tsx::own attributes: Specific to this element (ADR 0055) > info§5.172 td/@abbr and td/@axis: text"
+        "apps/web/src/shell/attributes/OwnAttributes.test.tsx::own attributes: Specific to this element (ADR 0055) > info§5.140.3, info§5.140.4 td/@abbr and td/@axis: text"
       ],
       "status": "getest",
       "design": {
@@ -121421,7 +121421,7 @@
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > td info§5.140: axis is written as read",
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
-        "apps/web/src/shell/attributes/OwnAttributes.test.tsx::own attributes: Specific to this element (ADR 0055) > info§5.172 td/@abbr and td/@axis: text"
+        "apps/web/src/shell/attributes/OwnAttributes.test.tsx::own attributes: Specific to this element (ADR 0055) > info§5.140.3, info§5.140.4 td/@abbr and td/@axis: text"
       ],
       "status": "getest",
       "design": {
@@ -121520,7 +121520,7 @@
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > td info§5.140: align is written as read",
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
-        "apps/web/src/shell/attributes/OwnAttributes.test.tsx::own attributes: Specific to this element (ADR 0055) > info§5.172 td/@align and td/@valign: choices; empty again removes the attribute"
+        "apps/web/src/shell/attributes/OwnAttributes.test.tsx::own attributes: Specific to this element (ADR 0055) > info§5.140.7, info§5.140.8 td/@align and td/@valign: choices; empty again removes the attribute"
       ],
       "status": "getest",
       "design": {
@@ -121556,7 +121556,7 @@
       "tests": [
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > td info§5.140: valign is written as read",
         "packages/editor/test/keptAttributes.test.ts::content attributes without a control are read and kept through the page model (info§5, ASI 3.0.1) > the item is XSD-valid",
-        "apps/web/src/shell/attributes/OwnAttributes.test.tsx::own attributes: Specific to this element (ADR 0055) > info§5.172 td/@align and td/@valign: choices; empty again removes the attribute"
+        "apps/web/src/shell/attributes/OwnAttributes.test.tsx::own attributes: Specific to this element (ADR 0055) > info§5.140.7, info§5.140.8 td/@align and td/@valign: choices; empty again removes the attribute"
       ],
       "status": "getest",
       "design": {

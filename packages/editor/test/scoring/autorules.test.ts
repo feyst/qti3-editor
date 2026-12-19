@@ -113,7 +113,7 @@ describe('writing the automatic rule of a float response', () => {
     return { out, xml };
   };
 
-  it('a float key is compared with equal-rounded and the decimals of the key (info 2.11.3.4)', async () => {
+  it('a float key is compared with equal-rounded and the decimals of the key (info§2.11.3.4)', async () => {
     const { xml, out } = await written({});
     expect(xml).toContain('<qti-equal-rounded figures="1" rounding-mode="decimalPlaces">');
     expect(xml).not.toContain('<qti-match>');

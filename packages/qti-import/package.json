@@ -1,0 +1,26 @@
+{
+  "name": "@qti3-editor/qti-import",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Converts QTI 2.1 and 2.2 to QTI 3.0.1 and reports what could not be converted (ADR 0063).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "generate": "node scripts/generate-mapping.ts",
+    "generate:check": "node scripts/generate-mapping.ts --check",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@qti3-editor/qti-model": "workspace:*"
+  },
+  "devDependencies": {
+    "@qti3-editor/xmllint-runner": "workspace:*",
+    "@types/node": "24.19.2",
+    "typescript": "6.0.3",
+    "vitest": "5.1.1"
+  }
+}

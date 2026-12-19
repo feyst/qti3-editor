@@ -13,7 +13,7 @@ import {
 import { getAttribute, isElement } from '@qti3-editor/qti-model';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useId, useRef, useState } from 'react';
-import { useShell } from '../context';
+import { useShell, useShellState } from '../context';
 import type { Doc } from '../store';
 import { outcomeLabel, ruleSentence, skipsText, targetText } from './format';
 import { tt, type TestTextKey } from './texts';
@@ -22,7 +22,10 @@ import { useTest } from './useTest';
 const FORMULA = '__formula__';
 
 /** The declarations a path rule may read: the test's outcomes and the section scores (ADR 0037 §2). */
-function ruleEnv(doc: testOutline.TestDocument): ExprEnv {
+function ruleEnv(
+  doc: testOutline.TestDocument,
+  itemTitle?: (href: string) => string | undefined,
+): ExprEnv {
   const decls = new Map<string, ExprDecl>();
   for (const c of doc.root.children) {
     if (!isElement(c) || c.name !== 'qti-outcome-declaration') continue;
@@ -37,7 +40,7 @@ function ruleEnv(doc: testOutline.TestDocument): ExprEnv {
   for (const s of testOutline.conditionSources(doc))
     if (!decls.has(s.outcome)) decls.set(s.outcome, { kind: 'outcome', b: 'float', c: 'single' });
   // A path rule is not outcome processing: no test functions (EXPR-02, info§2.11.2).
-  return { testLevel: false, decl: (id) => decls.get(id), label: outcomeLabel(doc) };
+  return { testLevel: false, decl: (id) => decls.get(id), label: outcomeLabel(doc, itemTitle) };
 }
 
 /**
@@ -56,7 +59,15 @@ export function RuleDialog({ doc, onClose }: { doc: Doc; onClose: (focusKey?: st
   const owner = dialog ? testOutline.pathFromKey(dialog.owner) : [];
   const existing =
     state && dialog ? (testOutline.rulesOf(state.doc, owner)[dialog.index] ?? null) : null;
-  const sources = state ? testOutline.conditionSources(state.doc) : [];
+  const showQtiNames = useShellState((s) => s.showQtiNames);
+  const allSources = state
+    ? testOutline.conditionSources(state.doc, { itemTitle: test.itemTitle, upTo: owner })
+    : [];
+  // The outcomes the test declares itself (SCORE, MAXSCORE) are QTI's: plain words show the
+  // score of a section or of a question; the rule being edited keeps its own.
+  const sources = allSources.filter(
+    (s) => showQtiNames || s.section || s.item || s.outcome === existing?.simple?.outcome,
+  );
   const targets = state ? testOutline.ruleTargets(state.doc, owner, test.itemTitle) : [];
 
   const [what, setWhat] = useState<string>(
@@ -84,7 +95,7 @@ export function RuleDialog({ doc, onClose }: { doc: Doc; onClose: (focusKey?: st
       try {
         const expr = parseFormula(formula, false, trEn);
         const errs: ExprProblem[] = [];
-        checkCondition(expr, ruleEnv(state.doc), errs, trEn);
+        checkCondition(expr, ruleEnv(state.doc, test.itemTitle), errs, trEn);
         const error = errs.find((e) => e.sev === 'error');
         if (error) problem = error.rule === 'EXPR-02' ? tt('dlg.formulaTestOnly') : error.msg;
         else condition = { expr: exprToXml(expr) };
@@ -160,7 +171,11 @@ export function RuleDialog({ doc, onClose }: { doc: Doc; onClose: (focusKey?: st
           >
             {sources.map((s) => (
               <option key={s.outcome} value={s.outcome}>
-                {s.section ? tt('rule.sectionScore', { title: s.section.title }) : s.outcome}
+                {s.section
+                  ? tt('rule.sectionScore', { title: s.section.title })
+                  : s.item
+                    ? tt('rule.sectionScore', { title: s.item.title })
+                    : s.outcome}
               </option>
             ))}
             <option value={FORMULA}>{tt('dlg.ownFormula')}</option>

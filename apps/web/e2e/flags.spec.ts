@@ -6,6 +6,7 @@ import {
   newItem,
   openApp,
   press,
+  saveNewItem,
 } from './helpers';
 
 const frame = (page: Page) => page.locator('.qe-sheet [data-qe-object="interaction"]');
@@ -20,6 +21,9 @@ test.describe('flags on objects', () => {
     await openApp(page);
     await newItem(page);
     await insertChoice(page);
+    // Until its first save a new item only has "To do" notes, which flag nothing (ADR 0013).
+    await expect(frame(page)).not.toHaveClass(/qe-flagged/);
+    await saveNewItem(page);
     // The first problem of the object: an empty choice, a warning. The missing correct response
     // (an error) belongs to the response processing, so it is in the list but not on the frame.
     await expect(frame(page)).toHaveClass(/qe-flagged/);
@@ -46,6 +50,7 @@ test.describe('flags on objects', () => {
     await openApp(page);
     await newItem(page);
     await insertFromMenu(page, 'Drag words into gaps');
+    await saveNewItem(page);
     await expectFocusNotBody(page, 'gap match from the gallery');
     await page
       .getByRole('button', { name: /Problems|warning|error/i })

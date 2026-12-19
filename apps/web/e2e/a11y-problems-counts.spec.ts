@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { insertChoice, newItem, openApp, press } from './helpers';
+import { insertChoice, newItem, openApp, press, saveNewItem } from './helpers';
 
 // WCAG 1.3.1 Info and Relationships and 3.3.1: the head of the Problems panel counts what the list
 // shows and never says "Nothing found" above a list with problems.
@@ -10,6 +10,7 @@ test.describe('Problems panel counts', () => {
     await openApp(page);
     await newItem(page);
     await insertChoice(page);
+    await saveNewItem(page);
     await press(page, 'F7');
     const panel = page.locator('[data-region="problems"]');
     const head = panel.locator('.qe-a11y-check-counts');

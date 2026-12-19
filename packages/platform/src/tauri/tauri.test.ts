@@ -492,6 +492,39 @@ describe('Tauri recovery in the app-data folder', () => {
     expect(await second.recovery.loadDrafts()).toHaveLength(0);
   });
 
+  it('names a draft file within the 255-byte limit, whatever the length of its key (ADR 0059)', async () => {
+    const disk = new Disk();
+    const first = launch(disk);
+    first.storage.create('Exam');
+    const docKey = `t:zip:/Users/someone/Documents/${'Toetsen 2026 '.repeat(8)}Biologie.zip:qe-item-2.xml`;
+    await first.recovery.saveDraft({ docKey, title: '', text: '<half', base: '<b/>' });
+    const written = disk.atomicWrites.filter((p) => p.startsWith('/appdata/recovery-drafts/'));
+    expect(written).toHaveLength(1);
+    const name = written[0]!.split('/').at(-1)!;
+    expect(new TextEncoder().encode(name).length).toBeLessThanOrEqual(255);
+    expect(name).toMatch(/^[0-9a-f]{64}\.json$/);
+
+    // A draft under the name of before is still read, and removed with its key.
+    const legacy = `${Array.from('r:abc:q.xml', (ch) => ch.codePointAt(0)!.toString(16)).join('-')}.json`;
+    disk.files.set(
+      `/appdata/recovery-drafts/${legacy}`,
+      new TextEncoder().encode(
+        JSON.stringify({
+          docKey: 'r:abc:q.xml',
+          ownerId: 'gone',
+          title: '',
+          text: 'x',
+          base: 'y',
+          savedAt: 1,
+        }),
+      ),
+    );
+    const keys = (await first.recovery.loadDrafts()).map((d) => d.docKey);
+    expect(keys).toContain('r:abc:q.xml');
+    await first.recovery.clearDraft('r:abc:q.xml');
+    expect(disk.files.has(`/appdata/recovery-drafts/${legacy}`)).toBe(false);
+  });
+
   it('does not list an entry whose meta.json was not written (crash mid-write)', async () => {
     const disk = new Disk();
     const first = launch(disk);

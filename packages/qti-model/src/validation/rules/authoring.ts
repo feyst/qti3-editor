@@ -62,6 +62,7 @@ export const AUTH_01 = defineRule({
   id: 'AUTH-01',
   scopes: ITEM,
   messages: ['no-correct-response'],
+  unfinished: ['no-correct-response'],
   check(ctx, report) {
     const rp = kids(ctx.root, 'qti-response-processing')[0];
     const template = rp !== undefined && attr(rp, 'template') !== undefined;
@@ -125,6 +126,7 @@ export const AUTH_03 = defineRule({
   id: 'AUTH-03',
   scopes: ITEM,
   messages: ['too-few-choices'],
+  unfinished: ['too-few-choices'],
   check(ctx, report) {
     for (const el of interactionsOf(
       ctx,
@@ -214,6 +216,7 @@ export const AUTH_08 = defineRule({
   id: 'AUTH-08',
   scopes: ['item', 'test'],
   messages: ['empty-feedback'],
+  unfinished: ['empty-feedback'],
   check(ctx, report) {
     for (const el of ctx.elements) {
       if (
@@ -548,6 +551,7 @@ export const AUTH_15 = defineRule({
   id: 'AUTH-15',
   scopes: ITEM,
   messages: ['gap-without-word'],
+  unfinished: ['gap-without-word'],
   check(ctx, report) {
     for (const el of interactionsOf(ctx, 'qti-gap-match-interaction')) {
       const decl = responseOf(ctx, el);

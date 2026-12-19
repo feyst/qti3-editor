@@ -88,6 +88,40 @@ const lessThan = (doc: T.TestDocument, section: string, value: number) => ({
   value,
 });
 
+describe('what a rule can read', () => {
+  // info§2.11.2 (qti-variable in a test reads `<item-ref identifier>.<outcome>`), ADR 0037 §2.
+  it('offers the score of each question up to the place of the rule, read as <identifier>.SCORE', () => {
+    const doc = open();
+    const all = T.conditionSources(doc).filter((s) => s.item);
+    expect(all.map((s) => s.outcome)).toEqual([
+      'q1.SCORE',
+      'q2.SCORE',
+      'q3.SCORE',
+      'q4.SCORE',
+      'q5.SCORE',
+    ]);
+    const upToB = T.conditionSources(doc, { upTo: at(doc, 'B') }).filter((s) => s.item);
+    expect(upToB.map((s) => s.item?.identifier)).toEqual(['q1', 'q2', 'q3', 'q4']);
+    const titled = T.conditionSources(doc, { itemTitle: (href) => `Title of ${href}` }).find(
+      (s) => s.item?.identifier === 'q1',
+    );
+    expect(titled?.item?.title).toBe('Title of q1.xml');
+  });
+
+  it('a jump on the score of one question is written with its item identifier and is XSD-valid', async () => {
+    const doc = open();
+    const r = T.setRule(doc, at(doc, 'A'), 0, {
+      kind: 'branch-rule',
+      condition: { outcome: 'q1.SCORE', op: 'lt', value: 1 },
+      target: 'C',
+    });
+    const xml = T.writeTestDocument(r.doc);
+    expect(xml).toContain('identifier="q1.SCORE"');
+    const result = (await validateXsd({ t: xml }))['t'];
+    expect(result?.valid, result?.errors.join()).toBe(true);
+  });
+});
+
 describe('jumps and conditions', () => {
   it('a jump on the score of a section makes the section score in the standard form', () => {
     let doc = open();
