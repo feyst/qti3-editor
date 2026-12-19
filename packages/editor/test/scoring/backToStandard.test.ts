@@ -22,7 +22,7 @@ ${own}
 </qti-assessment-item>`);
 
 describe('Back to standard (ADR 0034): the scoring is written again from the questions', () => {
-  it('rules of the author are replaced by the standard scoring, XSD-valid', async () => {
+  it('[asi-3.0.1] rules of the author are replaced by the standard scoring, XSD-valid', async () => {
     const before = item();
     expect(formOf(before.root.children, ['RESPONSE'])).toBe('custom');
     const after = standardScoringOf(before, initialDoc(before));

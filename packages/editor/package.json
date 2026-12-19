@@ -26,6 +26,7 @@
     "@tiptap/pm": "3.35.0"
   },
   "devDependencies": {
+    "@qti3-editor/qti-import": "workspace:*",
     "@types/node": "24.19.2",
     "jsdom": "31.0.1",
     "prettier": "3.10.1",

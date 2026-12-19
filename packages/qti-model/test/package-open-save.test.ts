@@ -112,7 +112,7 @@ describe('a space in a name is written as %20 in every href (ADR 0051 §4)', () 
     expect(cp.encodeHref('é/x_y-z.png')).toBe('é/x_y-z.png');
   });
 
-  it('resource and file hrefs of an item, a stimulus, an imported file and a media file; XSD-valid, resolved back', async () => {
+  it('[cp-3.0.1:imscp:resource/@href | cp-3.0.1:imscp:file/@href] resource and file hrefs of an item, a stimulus, an imported file and a media file; XSD-valid, resolved back', async () => {
     const pkg = cp.createPackage({ identifier: 'P' });
     cp.addStimulus(pkg, parseStimulus(stim), { path: 'stimuli/my story.xml' });
     cp.importFile(pkg, { path: 'items/vraag 1.xml', bytes: bytes(item('q1')) });

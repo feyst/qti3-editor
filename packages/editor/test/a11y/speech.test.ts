@@ -85,7 +85,7 @@ describe(`data-ssml reading and writing (${SSML_SPEC})`, () => {
 });
 
 describe('pronunciation on the page (one transaction, same word elsewhere)', () => {
-  it('writes data-ssml in form 2, XSD-valid, for every strength of break', async () => {
+  it('[info§5.20.10] writes data-ssml in form 2, XSD-valid, for every strength of break', async () => {
     for (const strength of ['none', 'x-weak', 'weak', 'medium', 'strong', 'x-strong']) {
       const h = withText('Go to the park');
       const range = { from: 11, to: 15 };
@@ -181,7 +181,7 @@ describe(`data-qti-suppress-tts (${SUPPRESS_SPEC})`, () => {
   });
 });
 
-describe('key-word emphasis and language', () => {
+describe('key-word emphasis and language (vocab§1.1.1.1)', () => {
   it('writes the class qti-keyword-emphasis; the language comes from the author, never guessed', async () => {
     const h = withText('important word');
     h.view.dispatch(applyKeywordEmphasis(h.view.state, { from: 1, to: 10 }, true));

@@ -8,7 +8,7 @@ import { match, num, rpFrom, rpOfItem, rulesFrom, sampleItem, sampleXml } from '
 
 const TEMPLATE = 'https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml';
 
-describe('readRules (ASI 3.0 response processing: qti-response-condition, -fragment, xi:include)', () => {
+describe('readRules (info§5.114, info§5.118, info§9.4.1: qti-response-condition, -fragment, xi:include)', () => {
   it('gives every row its own id and the shape of the rule', () => {
     const rules = readRules(rpOfItem(sampleItem('two-questions')));
     expect(rules.map((r) => r.t)).toEqual(['set', 'cond', 'cond']);
@@ -221,7 +221,7 @@ describe('paths (the trace paths of the engine: packages/qti-model rp/trace.ts)'
   });
 });
 
-describe('XSD: what is written inside a full item is valid (ASI 3.0.1 XSD)', () => {
+describe('XSD: what is written inside a full item is valid (asi-3.0.1)', () => {
   it.each(['two-questions', 'map', 'every-expression', 'half'])(
     '%s with its rules read and written again validates',
     async (name) => {

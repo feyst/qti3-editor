@@ -7,7 +7,7 @@
  *
  * More rules with fixes are in `fixes-more.ts` (numbers that contradict each other, attributes to set or take off).
  *
- * Rules with fixes: ALT-01, DETAILS-01 (only where the parent takes a div), MINMAX-01, ID-01, AUTH-02, AUTH-08, ARIA-02, OUTCOME-01, EXT-01,
+ * Rules with fixes: ALT-01, DETAILS-01 (only where the parent takes a div), MINMAX-01, ID-01, AUTH-02, AUTH-08, ARIA-02, OUTCOME-01, EXT-01, AUTH-05 (only `scored-by-person`),
  * AUTH-16, BIND-03, PKG-07, INC-01, FB-01 (only `identifier-never-set`), and PREV-02 (a preview
  * signal: `previewSignalProblem` turns it into a problem to hand to `fixesFor`).
  */
@@ -397,6 +397,15 @@ const BASE_MAKERS: Readonly<Record<string, Maker>> = {
       }),
     ];
   },
+  'AUTH-05': (_el, _doc, problem) =>
+    problem.messageKey === 'validation.AUTH-05.scored-by-person'
+      ? [
+          def('mark-scored-by-person', 'AUTH-05', (e) => {
+            e.attributes['external-scored'] = 'human';
+            return undefined;
+          }),
+        ]
+      : [],
   'PKG-07': () => [
     def('remove', 'PKG-07', (el, doc) => {
       remove(doc, el);
@@ -655,6 +664,7 @@ export const fixMessagesEn: Readonly<Record<string, string>> = {
   'fix.MINMAX-01.raise-min': 'Make the minimum {value}',
   'fix.ID-01.new-identifier': 'Give it an identifier of its own',
   'fix.AUTH-02.remove': 'Delete the empty answer',
+  'fix.AUTH-05.mark-scored-by-person': 'Mark the score as given by a person',
   'fix.AUTH-08.remove': 'Delete the empty feedback',
   'fix.ARIA-02.remove-role': 'Take the role off',
   'fix.OUTCOME-01.move-into-range': 'Make it {value}',

@@ -16,6 +16,7 @@
     "@citolab/qti-components": "9.6.2"
   },
   "devDependencies": {
+    "@qti3-editor/qti-import": "workspace:*",
     "@qti3-editor/qti-model": "workspace:*",
     "@types/node": "24.19.2",
     "jsdom": "31.0.1",

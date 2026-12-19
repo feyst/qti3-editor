@@ -15,7 +15,7 @@ const controlIdsInDom = () =>
     ),
   );
 
-describe('control ids and UI to document attributes', () => {
+describe('control ids and UI to document attributes (info§4.1)', () => {
   it('every Item control has a stable id from the registry, and every registry id of the Item tab is rendered', () => {
     const { runtime, wrapper } = createTestRuntime();
     runtime.store.getState().newItem();

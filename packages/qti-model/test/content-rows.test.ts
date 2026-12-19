@@ -88,7 +88,7 @@ describe('content attributes and elements are kept as they are', () => {
     expect(out).toContain('<sp:speak');
   });
 
-  it('what was written is valid against the XSD (one run for all of the above)', async () => {
+  it('[asi-3.0.1] what was written is valid against the XSD (one run for all of the above)', async () => {
     const r = await validateXsd(written);
     expect(Object.keys(r).sort()).toEqual(Object.keys(written).sort());
     for (const [name, result] of Object.entries(r)) expect(result.errors, name).toEqual([]);

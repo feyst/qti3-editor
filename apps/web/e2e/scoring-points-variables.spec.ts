@@ -120,7 +120,7 @@ test.describe('Variables of the scoring view (scoring.md section 4)', () => {
     await expect(page.locator('[data-scoring-results]')).toContainText('GRADE');
   });
 
-  test('a conversion table and the fields of a record are written XSD-valid; the sheet passes axe', async ({
+  test('[asi-3.0.1] a conversion table and the fields of a record are written XSD-valid; the sheet passes axe', async ({
     page,
   }) => {
     await scoringWithChoice(page);
@@ -187,7 +187,7 @@ test.describe('meanings in Variables (scoring.md section 4; info§5.35.1 interpr
   });
 });
 
-test.describe('Fill in the value (ADR 0054 section 1; info§5.151.4-5)', () => {
+test.describe('Fill in the value (ADR 0054 section 1; info§5.151.4, §5.151.5)', () => {
   test.slow();
 
   test('a template value: In formulas writes math-variable, XSD-valid; the block passes axe', async ({

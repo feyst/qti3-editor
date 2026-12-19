@@ -7,6 +7,7 @@ import type {
   Situation,
 } from '@qti3-editor/editor';
 import { AUTHOR } from '@qti3-editor/editor';
+import type { ModelPath } from '@qti3-editor/qti-model';
 import type { RecentEntry, RecoverySummary, SaveStatus } from '@qti3-editor/platform';
 import { defaultScenario, type Scenario } from './preview/sitting';
 
@@ -130,6 +131,7 @@ export type DialogState =
   | { kind: 'exportBlocked'; entries?: readonly { text: string; place: string }[] }
   | { kind: 'exportTitle' }
   | { kind: 'saveTitle' }
+  | { kind: 'editXml'; docId: string; path: ModelPath }
   // ---- 3c pci ----
   | { kind: 'pciSave'; docId: string }
   | { kind: 'itemStylesheets'; docId: string }

@@ -1,0 +1,11 @@
+[
+  {
+    "id": "not-of-boolean-false",
+    "item": "towns\\.xml$",
+    "outcome": "FEEDBACK",
+    "ours": "incorrectnonewrong",
+    "verdict": "player-differs",
+    "specRef": "info\u00a72.11.3.35 (qti-not), info\u00a75.117 (qti-response-if)",
+    "note": "qti-not of the boolean false gives false in the player: the value is the text 'false', which is truthy, so qti-not(qti-variable A) with A false does not fire (a minimal item, also with qti-base-value false; citolab-issues.md issue 21). The last qti-response-else-if of the QTI 2.1 item towns.xml (and(not ALLCORRECT, not SOMEWRONG)) therefore never runs. Ours is right."
+  }
+]

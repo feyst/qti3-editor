@@ -307,7 +307,7 @@ describe('official items with a graphic gap match', () => {
 });
 
 describe('Choose file… for the pictures to drag (ux-jury P1-1)', () => {
-  it('the button asks the Picture dialog for a new piece; the result is a qti-gap-img with its description; XSD-valid', async () => {
+  it('[info§5.56] the button asks the Picture dialog for a new piece; the result is a qti-gap-img with its description; XSD-valid', async () => {
     const { page, mount, dialogs } = editor();
     page.run('insert.interaction', { kind: 'graphic-gap-match', ...picture });
     const choose = mount.querySelector<HTMLButtonElement>('button[data-gg="choose"]');

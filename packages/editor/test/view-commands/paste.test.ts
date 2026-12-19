@@ -32,7 +32,7 @@ function paste(h: Harness, html: string, text = '', shift = false): void {
 
 describe('paste plugin', () => {
   it.each(['word-windows.html', 'word-macos.html', 'google-docs.html', 'web-page.html'])(
-    '%s: pasted into an empty item, reported, XSD-valid',
+    '[asi-3.0.1] %s: pasted into an empty item, reported, XSD-valid',
     async (file) => {
       const h = harness();
       paste(h, readFileSync(join(dir, file), 'utf8'));

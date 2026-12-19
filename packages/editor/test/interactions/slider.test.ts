@@ -255,7 +255,7 @@ describe('slider in the page', () => {
   });
 });
 
-describe('every setting of 7.1 gives XSD-valid XML', () => {
+describe('every setting of 7.1 gives XSD-valid XML (info§5.134)', () => {
   it('bounds, step, step-label, orientation, reverse, float, starts at, correct value', async () => {
     const { page } = editor();
     const s0 = slider(page);
@@ -287,7 +287,7 @@ describe('official slider items', () => {
   it('exist in the corpus', () => {
     expect(items.length).toBeGreaterThanOrEqual(2);
   });
-  it('open and save unchanged in meaning and stay XSD-valid; the state is read', async () => {
+  it('[info§5.134] open and save unchanged in meaning and stay XSD-valid; the state is read', async () => {
     for (const example of items) {
       const original = parseItem(example.xml);
       const pm = initialDoc(original);

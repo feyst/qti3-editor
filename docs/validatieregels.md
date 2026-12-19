@@ -139,6 +139,8 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [AUTH-18](#auth-18) | Keuzes in verschillende vragen delen een zichtbaarheidsschakelaar | qti-simple-choice, qti-simple-associable-choice, qti-inline-choice, qti-gap, … | authoring | warning | – |
 | [AUTH-19](#auth-19) | Het mediabestand loopt, de vraag niet | audio[@loop], video[@loop] binnen qti-media-interaction | authoring | warning | – |
 | [AUTH-20](#auth-20) | Vraagelementen in een gedeelde tekst | nakomelingen van qti-stimulus-body | authoring | warning | – |
+| [AUTH-21](#auth-21) | Richting van de keuzes: attribuut en klasse zeggen iets anders | qti-choice-interaction en qti-order-interaction met een orientation-attribuut… | authoring | warning | – |
+| [AUTH-22](#auth-22) | Een sprongregel of voorwaarde op een sectiescore die op dat punt niet gehaald kan worden | qti-branch-rule en qti-pre-condition met een van de vormen lt\|lte\|gt\|gte\|equa… | authoring | warning | – |
 | [VOCAB-01](#vocab-01) | Waarden van de mediaspeler-attributen | qti-media-interaction/@data-qti-media-player-controls, -pause-delay, -pause-d… | spec | warning | – |
 | [DETAILS-01](#details-01) | details alleen waar flow-inhoud mag | details (ASI 3.0.1). | spec | error | opmerking |
 | [CHILD-01](#child-01) | Kinderen in de volgorde en aantallen van het contentmodel | Elk element in de ASI-namespace waarvan het contentmodel een volgorde of maxi… | spec | error | opmerking |
@@ -1361,7 +1363,7 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 **SCORE zonder berekening.** Het item declareert een outcome SCORE, heeft geen qti-response-processing en SCORE heeft geen external-scored. SCORE houdt dan altijd zijn defaultwaarde. Met external-scored (human of externalMachine) wordt de score buiten het item gezet; dan geen melding.
 
 - Context: qti-assessment-item met qti-outcome-declaration[@identifier='SCORE']
-- Controle: `not(qti-response-processing) and not(SCORE/@external-scored) ⇒ warning.`
+- Controle: `not(qti-response-processing) and not(SCORE/@external-scored) ⇒ warning. Meldingsvariant scored-by-person: alle interacties zijn extended-text, drawing of upload (een persoon scoort); fix: external-scored="human" zetten.`
 - Categorie: authoring
 - Ernst: warning
 - specRef: `info§4.6#Root_ResponseProcessing`, `info§4.5.10#RootCharacteristic_OutcomeDeclaration.Attr_external-scored`
@@ -1531,6 +1533,28 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Ernst: warning
 - specRef: `info§5.137#Data_StimulusBody`, `info§4.3#Root_AssessmentStimulus`
 - Bron: editor (ADR 0015, 0050), XSD StimulusBodyDType
+
+## AUTH-21
+
+**Richting van de keuzes: attribuut en klasse zeggen iets anders.** qti-choice-interaction/@orientation en qti-order-interaction/@orientation zijn "a hint to rendering systems that the choices have an inherent vertical or horizontal interpretation" (info §5.30.4, §5.97.4). De klassen qti-orientation-horizontal en qti-orientation-vertical zeggen hetzelfde via de vocabulary (vocab §1.2.1). De spec zegt niet welke van de twee wint als ze elkaar tegenspreken; de ene speler volgt het attribuut, de andere de klasse. Editorbesluit (ADR 0011): de editor houdt ze bij schrijven gelijk, bij lezen wint het attribuut, en een afwijkende klasse wordt gemeld. Warning: blokkeert niets.
+
+- Context: qti-choice-interaction en qti-order-interaction met een orientation-attribuut en een qti-orientation-*-klasse
+- Controle: `attribuut orientation = horizontal of vertical (andere waarden: XSD) én class bevat precies één van qti-orientation-horizontal / qti-orientation-vertical die een andere richting zegt dan het attribuut ⇒ warning "conflict" op de interactie, attribuut class (parameters: attribute = de waarde van orientation, class = de richting van de klasse). Een klasse zonder attribuut, een attribuut zonder klasse en beide gelijk: geen melding. Bevat class beide richtingen, dan telt de laatste in het class-attribuut (de editor schrijft er één). Snelle oplossing: de klasse aan het attribuut aanpassen ("Use the orientation attribute").`
+- Categorie: authoring
+- Ernst: warning
+- specRef: `info§5.30.4#DataCharacteristic_ChoiceInteraction.Attr_orientation`, `info§5.97.4#DataCharacteristic_OrderInteraction.Attr_orientation`, `vocab§1.2.1.4#h.wwbbogz9iw9r`
+- Bron: editor (ADR 0011), dekkingsaudit
+
+## AUTH-22
+
+**Een sprongregel of voorwaarde op een sectiescore die op dat punt niet gehaald kan worden.** Een branch rule (info§5.23) of pre-condition (qti-pre-condition, alleen in de XSD) die de score van een sectie vergelijkt met een getal, kan nooit waar worden als de sectie op dat punt minder punten kan hebben opgebracht dan het getal vraagt: de regel doet dan nooit iets en de auteur merkt dat pas in de toets. De spec zegt niets over zulke regels; dit is editorbeleid (ADR 0013, 0037). Warning: blokkeert niets.
+
+- Context: qti-branch-rule en qti-pre-condition met een van de vormen lt|lte|gt|gte|equal(qti-variable, qti-base-value) op de sectiescore-uitkomst SCORE_<sectie> (ADR 0037 §2)
+- Controle: `S = sectie waarvan de variabele de score is (rp/section-score: sectionOfScoreOutcome). Bereikbaar maximum M = som van de normal-maximum van SCORE van de items van S die op het regelpunt al beantwoord kunnen zijn: bij een branch rule de items tot en met de eigenaar, bij een pre-condition de items vóór de eigenaar; met qti-selection select=n tellen alleen de n hoogste. Een item zonder bekende normal-maximum, een gewicht (qti-weight, weight-identifier), een sectie-ref of een ontbrekend itembestand maakt M onbekend: dan geen melding. gt waar M <= waarde, gte waar M < waarde, equal waar M < waarde (en waarde >= 0) ⇒ warning "never-true" op de regel (parameters: rule = branch-rule|pre-condition, section = titel of identifier, value, max = M). lt en lte worden niet beoordeeld.`
+- Categorie: authoring
+- Ernst: warning
+- specRef: `info§5.23#Data_BranchRule`
+- Bron: editor (ADR 0013, ADR 0037), walkthrough 2026-12-19 (H9)
 
 ## VOCAB-01
 

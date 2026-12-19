@@ -162,7 +162,7 @@ function expectXsdValid(xml: string, name: string, outDir: string): void {
 }
 
 test.describe('Test outline', () => {
-  test('an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save', async ({
+  test('[info§4.4 | asi-3.0.1] an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save', async ({
     page,
   }) => {
     test.setTimeout(120_000);

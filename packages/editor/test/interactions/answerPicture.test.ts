@@ -15,7 +15,7 @@ const choice = (id: string, children: XmlElement['children'] = []) =>
 const interaction = (...rows: XmlElement[]) =>
   q('qti-choice-interaction', { 'response-identifier': 'RESPONSE', 'max-choices': '1' }, rows);
 
-describe('a picture in an answer (ux-jury P1-1; the XSD allows flow content in qti-simple-choice)', () => {
+describe('a picture in an answer (ux-jury P1-1; info§5.132: the XSD allows flow content in qti-simple-choice)', () => {
   it('puts the picture after the words and before the feedback, and reads it back', () => {
     const feedback = q(
       'qti-feedback-inline',

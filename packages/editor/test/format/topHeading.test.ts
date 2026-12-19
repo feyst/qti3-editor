@@ -14,7 +14,7 @@ afterEach(() => {
   headingShift.value = 1;
 });
 
-describe('Top heading level', () => {
+describe('Top heading level (asi-3.0.1)', () => {
   for (const [top, written] of [
     [2, ['h2', 'h3', 'h4']],
     [1, ['h1', 'h2', 'h3']],

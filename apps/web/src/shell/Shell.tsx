@@ -68,6 +68,8 @@ import { PackageProblemsNote } from './package/PackageProblemsNote';
 import { packagePageScope } from './package/problemCounts';
 import { activeDoc, START_ID, type Doc } from './store';
 import { ItemSharedDialogs } from './shared/ItemSharedDialogs'; // ---- 9 shared ----
+import { ImportBar } from './import/ImportBar'; // ---- QTI 2.x import (ADR 0063) ----
+import { DropOverlay } from './import/DropOverlay';
 
 const PAGE_VIEWS = ['page', 'structure', 'xml', 'scoring', 'preview'] as const;
 const isPageView = (v: string): v is (typeof PAGE_VIEWS)[number] =>
@@ -778,6 +780,7 @@ export function Shell() {
               aria-labelledby={`qe-doctab-${state.activeId}`}
               className="qe-doc-panel"
             >
+              {doc === null ? null : <ImportBar doc={doc} />}
               {doc === null ? <StartView /> : <DocumentBody doc={doc} />}
             </div>
           </main>
@@ -861,6 +864,7 @@ export function Shell() {
       <div role="status" aria-live="polite" className="qe-sr" data-announcer>
         <span key={state.announcement.n}>{state.announcement.text}</span>
       </div>
+      <DropOverlay />
       <span id="qe-problem-description" className="qe-sr">
         {state.problemDescription}
       </span>

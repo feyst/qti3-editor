@@ -262,7 +262,7 @@ describe('a new shared text', () => {
     written['new'] = text(p, path);
   });
 
-  it('every document written above is valid against the XSD', async () => {
+  it('[asi-3.0.1] every document written above is valid against the XSD', async () => {
     const result = await validateXsd(written);
     const invalid = Object.entries(result).filter(([, v]) => !v.valid);
     expect(invalid.map(([k, v]) => `${k}: ${v.errors.join('; ')}`)).toEqual([]);

@@ -138140,7 +138140,7 @@
         "packages/qti-model/test/xinclude.test.ts::what is not followed stays, with a message (info§6.4.23 binding note) > an include with xpointer: QTI forbids it",
         "packages/qti-model/test/xinclude.test.ts::the engine follows includes in rules > response rules from a fragment run (ResponseRuleGroup)",
         "packages/qti-model/test/xinclude.test.ts::the test session follows includes in the test, in sections and in items > a whole section included in the test part, with its own relative hrefs",
-        "packages/qti-model/test/xinclude.test.ts::schema validity of an include in a section (SectionPart) > a test with xi:include in a section validates against the ASI 3.0.1 XSD",
+        "packages/qti-model/test/xinclude.test.ts::schema validity of an include in a section (SectionPart) > [asi-3.0.1] a test with xi:include in a section validates against the XSD",
         "apps/web/e2e/include.spec.ts::Include from file (ADR 0019) > chooses a file of the package, sets the fallback and writes valid XML",
         "apps/web/e2e/include.spec.ts::Include from file (ADR 0019) > imports a file from the computer and includes it",
         "apps/web/e2e/include.spec.ts::Include from file (ADR 0019) > refuses a file that is not a fragment",

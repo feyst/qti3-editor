@@ -72,6 +72,8 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     item('edit.paste', 'menu.edit.paste'),
     item('edit.pastePlain', 'menu.edit.pastePlain'),
     sep(),
+    item('edit.xml', 'menu.edit.editXml'),
+    sep(),
     item('context.menu', 'menu.contextMenu'),
     ...(mac ? [] : [sep(), item('edit.settings', 'menu.edit.settings')]),
   ];

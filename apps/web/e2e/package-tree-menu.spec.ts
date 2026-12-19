@@ -145,7 +145,7 @@ test.describe('The menu of a file in the package tree', () => {
     await expect(page.locator('[data-xml-view]')).toHaveValue(/title="Capital of Italy"/);
   });
 
-  test('Duplicate makes a copy next to it, with its own identifier; the copy is XSD-valid', async ({
+  test('[asi-3.0.1] Duplicate makes a copy next to it, with its own identifier; the copy is XSD-valid', async ({
     page,
   }) => {
     await start(page);

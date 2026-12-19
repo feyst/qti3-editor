@@ -115,6 +115,25 @@ describe('fixes per rule (design 11 C, finding 9)', () => {
     expect(b.after).not.toContain('qti-feedback-block');
   });
 
+  it('[info§4.5.10#RootCharacteristic_OutcomeDeclaration.Attr_external-scored] AUTH-05: mark SCORE as scored by a person (only for questions a person scores)', () => {
+    const xml = withLang(
+      resp('RESPONSE', 'single', 'string') +
+        outc() +
+        body('<qti-extended-text-interaction response-identifier="RESPONSE"/>'),
+    );
+    const d = fixes(xml, 'AUTH-05', 'mark-scored-by-person', undefined, 'scored-by-person');
+    expect(d.offered).toEqual(['mark-scored-by-person']);
+    expect(d.after).toMatch(/<qti-outcome-declaration[^>]*external-scored="human"/);
+    expect(problemsOf(d.after, 'AUTH-05')).toEqual([]);
+    // A question with a key may never get the marker from a fix: the author decides there.
+    const keyed = withLang(
+      resp('RESPONSE', 'single', 'identifier', correct('A')) + outc() + body(choiceInt()),
+    );
+    const p = validate(parseDocument(keyed), { only: ['AUTH-05'] })[0];
+    expect(p?.messageKey).toBe('validation.AUTH-05.score-never-set');
+    expect(p && fixesFor(parseDocument(keyed), p)).toEqual([]);
+  });
+
   it('[bind-3.0.1#SchematronRules] ARIA-02: take the role off', () => {
     const xml = withLang(body('<h1 role="button">x</h1>'));
     const d = fixes(xml, 'ARIA-02', 'remove-role');

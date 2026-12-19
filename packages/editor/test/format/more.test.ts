@@ -34,7 +34,7 @@ const selectAll = (h: Harness, text: string) => {
   );
 };
 
-describe('Format › More formatting: marks', () => {
+describe('Format › More formatting: marks (asi-3.0.1)', () => {
   const plain = [
     'dfn',
     'cite',
@@ -95,7 +95,7 @@ describe('Format › More formatting: marks', () => {
   });
 });
 
-describe('Format › More formatting: collapsible text', () => {
+describe('Format › More formatting: collapsible text (info§5.42)', () => {
   const body = '<p>Before</p><p>After</p>';
   it('directly in the item body it goes into a div (details is invalid there); XSD-valid', async () => {
     const h = harness(itemWith(body));
@@ -127,7 +127,7 @@ describe('Format › More formatting: collapsible text', () => {
   });
 });
 
-describe('Format › More formatting: ruby annotation', () => {
+describe('Format › More formatting: ruby annotation (info§5.125)', () => {
   it('writes base, brackets and reading as HTML5 ruby; XSD-valid; reads back for the dialog', async () => {
     const h = harness(itemWith('<p>Some words here</p>'));
     selectAll(h, 'words');
@@ -152,7 +152,7 @@ describe('Format › More formatting: ruby annotation', () => {
   });
 });
 
-describe('Format › More formatting: collapsible text next to a figure', () => {
+describe('Format › More formatting: collapsible text next to a figure (info§5.42, info§5.54)', () => {
   it('with the caret in a figcaption it goes after the figure, in a div (details is invalid directly in the item body); XSD-valid', async () => {
     const h = harness(
       itemWith('<figure><img src="a.png" alt="a"/><figcaption>Before</figcaption></figure>'),

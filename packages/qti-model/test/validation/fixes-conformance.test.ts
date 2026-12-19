@@ -65,6 +65,7 @@ describe('fixes keep the document valid and solve their problem', () => {
         "ARIA-03",
         "ARIA-04",
         "AUTH-02",
+        "AUTH-05",
         "AUTH-06",
         "AUTH-08",
         "AUTH-16",

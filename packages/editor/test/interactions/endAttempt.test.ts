@@ -66,7 +66,7 @@ const els = (el: XmlElement, name: string): XmlElement[] =>
 
 const rpOf = (page: Page) => els(page.currentItem().root, 'qti-response-processing')[0];
 
-describe('hint button: insertion (overige.md 2.5)', () => {
+describe('hint button: insertion (info§5.45; overige.md 2.5)', () => {
   it('is one step: the button, the hint block, an adaptive item and the adaptive-safe scoring', () => {
     const { page } = editor();
     cursorInFirstParagraph(page);

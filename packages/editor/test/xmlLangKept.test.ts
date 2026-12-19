@@ -161,7 +161,7 @@ describe('xml:lang on the rubric block of a test and foreign attributes on selec
     expect(out).toMatch(/<qti-ordering[^>]*ext:note="kept"/);
   });
 
-  it('the written test is XSD-valid, also with xml:base (an attribute of another namespace the XSD declares) on selection and ordering', async () => {
+  it('[asi-3.0.1] the written test is XSD-valid, also with xml:base (an attribute of another namespace the XSD declares) on selection and ordering', async () => {
     // A strict wildcard accepts only global attributes the schema knows; `ext:note` is kept but not XSD-valid.
     const known = TEST.replaceAll('ext:note="kept"', 'xml:base="http://example.org/"');
     const out = T.writeTestDocument(T.readTestDocument(known));

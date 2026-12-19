@@ -1,3 +1,6 @@
+import type { ModelPath } from '@qti3-editor/qti-model';
+import { scoringXmlTarget } from './scoring/xmlTarget';
+import { emptyScoringUi, useScoringStore } from './scoring/state';
 import type { PageCommandId } from '@qti3-editor/editor';
 import { GALLERY, galleryCheck } from './gallery';
 import { flowPlane } from './flowPlane';
@@ -5,7 +8,6 @@ import { controlEl, focusSoon } from './focus';
 import { editorT } from './editorTexts';
 import { activeXmlEditor } from './xml/active';
 import { pasteFromClipboard } from './clipboard';
-import { useScoringStore } from './scoring/state';
 import { PAGE_ENTRIES, pageEntryFor } from './menuOpens';
 import type { ShellController } from './controller';
 import type { ControllerDeps } from './controller';
@@ -268,11 +270,15 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   );
 
   const onPage = () => doc() !== null || flowPlane.current() !== null;
+  // Picture and Equation open their dialog on the page of an item; a test has no page to put them on.
+  const onDialogPage = () => hasItem() || flowPlane.current() !== null;
   // Questions, feedback and instructions are not for a flow plane: the plane says why.
-  const onPageUnless = (id: string) => () => {
-    const check = galleryCheck(c, doc(), id);
-    return check ? check.ok : onPage();
-  };
+  const onPageUnless =
+    (id: string, fallback: () => boolean = onPage) =>
+    () => {
+      const check = galleryCheck(c, doc(), id);
+      return check ? check.ok : fallback();
+    };
   const page = (id: PageCommandId, args?: Record<string, unknown>) => () => {
     c.runPage(id, args);
   };
@@ -291,7 +297,7 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
         d.page.dialog = { kind: 'formula', mode: 'insert', pos: null, mathml: '', spoken: '' };
       });
     },
-    onPage,
+    onDialogPage,
   );
   bind(
     'insert.picture',
@@ -322,7 +328,7 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
         };
       });
     },
-    onPage,
+    onDialogPage,
   );
   // ---- 6 template (ADR 0045) ---- the value of a variable (Ctrl+F9), Draws (F9)
   bind(
@@ -672,7 +678,7 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   bind(
     'item.feedback',
     () => void commands.execute('insert.feedback.add'),
-    onPageUnless('insert.feedback.add'),
+    onPageUnless('insert.feedback.add', onDialogPage),
   );
   bind(
     'insert.feedback.inline',
@@ -690,7 +696,7 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
         d.page.dialog = { kind: 'include' };
       });
     },
-    onPageUnless('insert.include'),
+    onPageUnless('insert.include', onDialogPage),
   );
   bind('insert.rubric', page('insert.rubricBlock'), onPageUnless('insert.rubric'));
   // ---- 9 shared (ADR 0050 step 2b) ---- a shared text in the open question, or one made from it
@@ -747,6 +753,28 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   bind('format.style.numbered', page('list.numbered'), onPage);
   bind('format.style.indent', page('list.indent'), onPage);
   bind('format.style.outdent', page('list.outdent'), onPage);
+  bind(
+    'edit.xml',
+    () => {
+      const current = doc();
+      if (!current) return;
+      // The variable or the rule that has the focus in the scoring view, else the page selection.
+      const item = current.view === 'scoring' ? c.page.currentItem(current.id) : null;
+      const ui = useScoringStore.getState().docs[current.id] ?? emptyScoringUi();
+      const path: ModelPath | null =
+        current.view === 'scoring'
+          ? item
+            ? scoringXmlTarget(item, ui)
+            : null
+          : c.page.xmlTarget(current.id);
+      if (!path) {
+        c.announce(editorT('xmlEdit.noTarget'));
+        return;
+      }
+      state().setDialog({ kind: 'editXml', docId: current.id, path });
+    },
+    () => doc()?.view === 'page' || doc()?.view === 'scoring',
+  );
   bind(
     'edit.undo',
     () => {

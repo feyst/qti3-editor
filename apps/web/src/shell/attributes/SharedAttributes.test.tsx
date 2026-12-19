@@ -94,7 +94,7 @@ const element = (el: string) => (n: PMNode) =>
     ? (n.attrs['xml'] as { name: string } | null)?.name === el
     : false;
 
-describe('shared attributes: one section for every element, written into the XML', () => {
+describe('shared attributes: one section for every element, written into the XML (asi-3.0.1)', () => {
   it('sets class on an interaction', () => {
     const s = setup();
     s.show(element('qti-choice-interaction'));

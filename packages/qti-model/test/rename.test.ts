@@ -447,7 +447,7 @@ describe('renameItemVariableInPackage (tests that use the item; variable-mapping
       ],
     ]);
 
-  it('renames in the item, in the mappings and expressions of the tests that use it, XSD-valid', async () => {
+  it('[asi-3.0.1] renames in the item, in the mappings and expressions of the tests that use it, XSD-valid', async () => {
     const all = docs();
     const r = renameItemVariableInPackage(all, 'items/q1.xml', 'S', 'POINTS');
     expect(r.changed).toBe(true);

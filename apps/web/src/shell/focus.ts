@@ -15,6 +15,8 @@ export function focusSoon(
   find: () => HTMLElement | null,
   fallback?: () => boolean,
   tries = 30,
+  /** True when the author has moved the focus on: the search ends without the fallback. */
+  abandoned?: () => boolean,
 ): void {
   // Bounded by time, not by frames: on a busy machine a frame takes long, and a background page runs
   // none, so counting frames gave up before the view was there. `tries` frames at 16 ms is the budget.
@@ -30,6 +32,7 @@ export function focusSoon(
     // A retry that finds the author typing in another field than the one focus was in when we started
     // (the view needed a frame, and the author did not wait) must not pull the focus away from it.
     if (retry && isTextEntry(document.activeElement) && document.activeElement !== start) return;
+    if (retry && abandoned?.()) return;
     const el = find();
     if (el?.isConnected) {
       el.focus();

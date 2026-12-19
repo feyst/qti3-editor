@@ -156,7 +156,7 @@ describe('the generated tables agree with the QTI 3.0 model', () => {
         ).toBe(true);
   });
 
-  it('the blocks that wrap their content allow a qti-content-body, and that is what 3.0 wants', () => {
+  it('[asi-3.0.1] the blocks that wrap their content allow a qti-content-body, and that is what 3.0 wants', () => {
     for (const w of WRAP_IN_CONTENT_BODY) expect(allowsChild(w, 'qti-content-body'), w).toBe(true);
   });
 

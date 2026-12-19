@@ -38,7 +38,7 @@ describe('meanings and totals of a response declaration (scoring.md sections 3 a
     expect(serializeItem(item)).not.toContain('interpretation');
   });
 
-  it('bounds on qti-mapping (info§5.88.1-3) and qti-area-mapping (info§5.5.1-3), XSD-valid', async () => {
+  it('bounds on qti-mapping (info§5.88.1, §5.88.2, §5.88.3) and qti-area-mapping (info§5.5.1, §5.5.2, §5.5.3), XSD-valid', async () => {
     const item = parseItem(ITEM);
     expect(mappingTotals(item.root, 'RESPONSE')?.boundsOffered).toBe(true);
     expect(mappingTotals(item.root, 'POINT')).toMatchObject({

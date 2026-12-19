@@ -1,7 +1,7 @@
 // View › XML is an editor (ADR 0059, step 3): a draft with problems stays a draft and is shown with
 // its line; a draft that is right is applied as one step of the page.
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, newItem, openApp, press } from './helpers';
+import { expectNoAxeViolations, insertChoice, newItem, openApp, press } from './helpers';
 
 const editor = (page: Page) => page.locator('[data-xml-editor] .cm-content');
 /** The XML of the item as the model has it (not the draft). */
@@ -199,5 +199,67 @@ test.describe('XML editor', () => {
     await writeXml(page, (await model(page)).replace('Hello</p>', 'Hello</q>'));
     await expect(page.getByRole('region', { name: 'Problems in the XML' })).toBeVisible();
     await expectNoAxeViolations(page, 'xml editor');
+  });
+});
+
+test.describe('Edit XML of selection', () => {
+  const dialog = (page: Page) => page.getByRole('dialog', { name: 'Edit XML of selection' });
+  const dialogEditor = (page: Page) => dialog(page).locator('[data-xml-editor] .cm-content');
+  async function openFromMenu(page: Page): Promise<void> {
+    await page.getByRole('menuitem', { name: 'Edit' }).click();
+    await page.getByRole('menuitem', { name: 'Edit XML of selection…' }).click();
+    await expect(dialog(page)).toBeVisible();
+  }
+  async function replaceInDialog(page: Page, from: string | RegExp, to: string): Promise<void> {
+    await dialogEditor(page).click();
+    const current = (await dialogEditor(page).innerText()).replaceAll('\u00a0', ' ');
+    await press(page, 'Control+a');
+    await page.keyboard.insertText(current.replace(from, to));
+  }
+
+  test('an attribute of the interaction around the selection is changed', async ({ page }) => {
+    await openApp(page);
+    await newItem(page);
+    await insertChoice(page);
+    await openFromMenu(page);
+    await expect(dialogEditor(page)).toContainText('<qti-choice-interaction');
+    await replaceInDialog(page, '<qti-choice-interaction', '<qti-choice-interaction class="mine"');
+    await press(page, 'Control+Enter');
+    await expect(dialog(page)).toBeHidden();
+    await press(page, 'Control+Shift+3');
+    await expect.poll(() => model(page)).toMatch(/<qti-choice-interaction[^>]* class="mine"/);
+    await press(page, 'Control+Shift+1');
+    await press(page, 'Control+z');
+    await press(page, 'Control+Shift+3');
+    await expect.poll(() => model(page)).not.toContain('class="mine"');
+  });
+
+  test('a paragraph is replaced by what is written, and what does not fit is blocked', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await newItem(page);
+    await page.keyboard.type('Plain words');
+    await openFromMenu(page);
+    await expect(dialogEditor(page)).toContainText('<p>Plain words</p>');
+    await replaceInDialog(page, 'Plain words', 'Other words');
+    await press(page, 'Control+Enter');
+    await expect(dialog(page)).toBeHidden();
+    await expect(page.locator('#qe-doc-panel .ProseMirror')).toContainText('Other words');
+    // An answer cannot stand in the body of the item: Apply is blocked, with the reason.
+    await openFromMenu(page);
+    await dialogEditor(page).click();
+    await press(page, 'Control+a');
+    await page.keyboard.insertText('<qti-simple-choice identifier="x">a</qti-simple-choice>');
+    await press(page, 'Control+Enter');
+    await expect(dialog(page)).toBeVisible();
+    await expect(dialog(page).getByRole('region', { name: 'Problems in the XML' })).toBeVisible();
+    await expectNoAxeViolations(page, 'edit xml of selection');
+    await page.evaluate(() => {
+      window.__qti3?.controller.nextConfirm(false);
+    });
+    await dialog(page).getByRole('button', { name: 'Cancel' }).click();
+    // Cancel with changes asks first; "Keep editing" brings the dialog back with the text.
+    await expect(page.getByRole('dialog', { name: 'Edit XML of selection' })).toBeVisible();
   });
 });

@@ -50,7 +50,7 @@ const rowsOf = (element: string) =>
     (a) => a.element === element && ownControlId(a.element, a.name) in CONTROLS,
   );
 
-describe('ADR 0055 sample: Specific to this element, every row through its control, XSD-valid', () => {
+describe('ADR 0055 sample: Specific to this element, every row through its control, XSD-valid (asi-3.0.1)', () => {
   const item = parseItem(SOURCE);
   const elements = [...new Set(OWN_ATTRIBUTES.map((a) => a.element))].filter(
     (e) => rowsOf(e).length > 0,

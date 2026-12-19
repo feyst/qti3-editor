@@ -30,7 +30,7 @@ const branches = (rules: Rule[]) => {
   return c.br;
 };
 
-describe('runScoring (ASI 3.0 response processing, qti-response-condition; scoring.md section 8)', () => {
+describe('runScoring (info§2.5, info§5.114: response processing, qti-response-condition; scoring.md section 8)', () => {
   it('both right: the If is taken, the others are not reached; SCORE 3', () => {
     const { item, rules } = threeWays();
     const run = runScoring(item, { RESPONSE_1: 'AMS', RESPONSE_2: '12' }, { rules });
@@ -52,7 +52,7 @@ describe('runScoring (ASI 3.0 response processing, qti-response-condition; scori
     expect(run.outcomes['SCORE']).toEqual(float(1));
   });
 
-  it('nothing right and no answer (NULL counts as false, info§5.114-5.117): the Otherwise is taken', () => {
+  it('nothing right and no answer (NULL counts as false, info§5.114 to §5.117): the Otherwise is taken', () => {
     const { item, rules } = threeWays();
     const run = runScoring(item, {}, { rules });
     const [a, b, c] = branches(rules);

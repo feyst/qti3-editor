@@ -28,7 +28,7 @@ const CASES: ReadonlyArray<[string, string | null]> = [
   ['qti-assessment-item-ref', 'q1'],
 ];
 
-describe('Attributes of the test and its parts write the XML (ASI 3.0.1)', () => {
+describe('Attributes of the test and its parts write the XML (info§4.4, info§5.159; asi-3.0.1)', () => {
   for (const [element, id] of CASES) {
     it(`asi-3.0.1:${element}/@class and asi-3.0.1:${element}/@data-*: Attributes`, () => {
       let doc = open();

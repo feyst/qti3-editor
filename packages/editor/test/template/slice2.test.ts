@@ -148,7 +148,7 @@ describe('one undo step: the variable travels with the page transaction (ADR 004
 });
 
 describe('Try it with a draw: the values written out (ADR 0045)', () => {
-  it('every seed gives the draw again, with its correct answer; XSD-valid', async () => {
+  it('[info§2.7] every seed gives the draw again, with its correct answer; XSD-valid', async () => {
     const set = setCorrectFormula(withAB(item()), 'RESPONSE', 'a * b');
     if (!set.ok) throw new Error(set.problem);
     const shown = setVisibility(set.item, 'A', 'a >= 5');

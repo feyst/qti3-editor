@@ -70,7 +70,7 @@ function place(page: Page, centres: { x: number; y: number }[]) {
   );
 }
 
-describe('position object: a stage with two objects', () => {
+describe('position object: a stage with two objects (info§5.107, info§5.108)', () => {
   it('has a declaration per object, XSD valid, scored separately', async () => {
     const page = editor();
     page.run('insert.interaction', {

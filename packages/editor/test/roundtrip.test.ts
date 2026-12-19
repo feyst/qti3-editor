@@ -18,7 +18,7 @@ describe('item body <-> ProseMirror document (corpus)', () => {
   );
 
   it.each(chunks.map((c, n) => [n, c] as const))(
-    'parse, PM, serialize gives the same meaning, a stable document and XSD-valid XML (chunk %i)',
+    '[asi-3.0.1] parse, PM, serialize gives the same meaning, a stable document and XSD-valid XML (chunk %i)',
     async (_n, chunk) => {
       const failures: string[] = [];
       const outputs: Record<string, string> = {};

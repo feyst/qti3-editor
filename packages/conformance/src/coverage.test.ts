@@ -13,6 +13,7 @@ import {
   thresholdViolations,
   thresholdsFromEnv,
   writeReport,
+  renderImportSection,
   type Matrix,
   type MatrixRow,
   type SpecTestRef,
@@ -386,9 +387,25 @@ describe('the matrix and its generator', () => {
   });
 });
 
+describe('the import section of report.md (ADR 0063)', () => {
+  it('counts rows per section by class and status, and is empty without an import matrix', () => {
+    expect(renderImportSection(null)).toBe('');
+    const text = renderImportSection({
+      elements: [
+        { class: 'A', status: 'getest' },
+        { class: 'C', status: 'niet-omzetbaar', review: true },
+      ],
+      attributes: [{ class: 'B', status: 'open' }],
+    });
+    expect(text).toContain('| elements | 2 | 1 | 0 | 1 | 1 | 1 | 0 | 1 |');
+    expect(text).toContain('| attributes | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |');
+    expect(text).toContain('| **all** | 3 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |');
+  });
+});
+
 describe('spec references in test names', () => {
   const docs = specDocsAvailable() || Boolean(process.env['CI']);
-  it.skipIf(!docs)('reads documents, sections, anchors, lists and matrix rows', () => {
+  it.skipIf(!docs)('reads documents, sections, anchors, lists, matrix rows and schemas', () => {
     const problems = (name: string) => checkRefs([name]).problems;
     expect(problems('[info\u00a75.69#Data_Img] alt text')).toEqual([]);
     expect(problems('[info\u00a75.88#Data_Img] alt text')).toEqual([
@@ -401,6 +418,7 @@ describe('spec references in test names', () => {
       'info\u00a77.19.99: info has no section 7.19.99',
     ]);
     expect(problems('(ADR 0033 \u00a71, XML 1.0 \u00a72.11)')).toEqual([]);
+    expect(problems('(data-ssml 1.0 \u00a74.1, \u00a72; info\u00a75.20.10)')).toEqual([]);
     expect(problems('template variables (info 5.151)')).toEqual([
       '"info 5.151": write info\u00a75.151',
     ]);
@@ -412,6 +430,18 @@ describe('spec references in test names', () => {
     expect(problems('[cp-1.2:resources] two')).toEqual(['cp-1.2:resources: no row in the matrix']);
     expect(problems('[cp-3.0.1:imscp:resourcez] two')).toEqual([
       'cp-3.0.1:imscp:resourcez: no row in the matrix',
+    ]);
+    expect(checkRefs(['[asi-3.0.1] valid against the XSD']).refs).toEqual(['asi-3.0.1']);
+    expect(problems('[asi-3.0.1 | cp-3.0.1 | md-3.0] valid')).toEqual([]);
+    expect(problems('[cp-1.2] valid')).toEqual([
+      'cp-1.2: no such schema in spec/coverage/index.json',
+    ]);
+    expect(checkRefs(['reads imsqti_asi-3.0.1.xsd']).refs).toEqual([]);
+    expect(problems('[import:at:sliderInteraction:@lowerBound | info\u00a75.134.1] one')).toEqual(
+      [],
+    );
+    expect(problems('[import:at:noSuchInteraction:@x] two')).toEqual([
+      'import:at:noSuchInteraction:@x: no row in spec/mapping/qti2-to-qti3.json',
     ]);
   });
 
@@ -430,30 +460,49 @@ describe('spec references in test names', () => {
   );
 
   // The tests about QTI without a reference that were there when this check came (spec-analist,
-  // 2026-12-19) are listed in spec-refs.baseline.json. The list may only get shorter: a new test
-  // about QTI names its paragraph; a test that gets one leaves the list
-  // (UPDATE_SPEC_REF_BASELINE=1 rewrites it).
+  // 2026-12-19) are listed under `tests` in spec-refs.baseline.json. That list may only get
+  // shorter: a new test about QTI names its paragraph; a test that gets one leaves the list
+  // (UPDATE_SPEC_REF_BASELINE=1 rewrites it). Under `exceptions` are the tests that are about
+  // our tooling, not about behaviour the spec describes (the validator itself, generated tables,
+  // fixtures, the bookkeeping of the corpus), each with its reason; they stay.
   it('a test about QTI names its spec paragraph; the list of old exceptions only gets shorter', () => {
     const file = join(REPO_ROOT, 'packages/conformance/src/spec-refs.baseline.json');
     const without = tests
       .filter((t) => isAboutQti(t.names) && checkRefs(t.names).refs.length === 0)
       .map(testKey);
     const unique = [...new Set(without)].sort();
+    const read = existsSync(file)
+      ? (JSON.parse(readFileSync(file, 'utf8')) as Baseline)
+      : { exceptions: [], tests: [] };
+    const exceptions = read.exceptions ?? [];
+    const excepted = new Set(exceptions.map((e) => e.test));
     if (process.env['UPDATE_SPEC_REF_BASELINE']) {
-      writeFileSync(
-        file,
-        `${JSON.stringify({ $comment: BASELINE_COMMENT, tests: unique }, null, 2)}\n`,
-      );
+      const now = new Set(unique);
+      const next: Baseline = {
+        $comment: BASELINE_COMMENT,
+        exceptions: exceptions.filter((e) => now.has(e.test)),
+        tests: unique.filter((k) => !excepted.has(k)),
+      };
+      writeFileSync(file, `${JSON.stringify(next, null, 2)}\n`);
     }
     const baseline = existsSync(file)
-      ? (JSON.parse(readFileSync(file, 'utf8')) as { tests: string[] }).tests
-      : [];
-    const known = new Set(baseline);
+      ? (JSON.parse(readFileSync(file, 'utf8')) as Baseline)
+      : { exceptions: [], tests: [] };
+    expect(
+      (baseline.exceptions ?? []).filter((e) => e.reason.trim() === '').map((e) => e.test),
+    ).toEqual([]);
+    const known = new Set([...(baseline.exceptions ?? []).map((e) => e.test), ...baseline.tests]);
     expect(unique.filter((k) => !known.has(k))).toEqual([]);
     const now = new Set(unique);
-    expect(baseline.filter((k) => !now.has(k))).toEqual([]);
+    expect([...known].filter((k) => !now.has(k))).toEqual([]);
   });
 });
 
+interface Baseline {
+  readonly $comment?: string;
+  readonly exceptions?: readonly { readonly test: string; readonly reason: string }[];
+  readonly tests: readonly string[];
+}
+
 const BASELINE_COMMENT =
-  'Tests about QTI (a qti- name or XSD in the test name or a describe around it) that name no spec paragraph. Debt from before the check; the list only gets shorter. Add the paragraph to the test or its describe and remove the line, or run UPDATE_SPEC_REF_BASELINE=1. See spec-refs.ts.';
+  'Tests about QTI (a qti- name or XSD in the test name or a describe around it) that name no spec paragraph. exceptions: tests of our tooling, not of spec behaviour, each with its reason; they stay. tests: debt from before the check; the list only gets shorter. Add the paragraph to the test or its describe and remove the line, or run UPDATE_SPEC_REF_BASELINE=1. See spec-refs.ts.';

@@ -2170,7 +2170,7 @@
       "title": "SCORE zonder berekening",
       "requirement": "Het item declareert een outcome SCORE, heeft geen qti-response-processing en SCORE heeft geen external-scored. SCORE houdt dan altijd zijn defaultwaarde. Met external-scored (human of externalMachine) wordt de score buiten het item gezet; dan geen melding.",
       "context": "qti-assessment-item met qti-outcome-declaration[@identifier='SCORE']",
-      "check": "not(qti-response-processing) and not(SCORE/@external-scored) ⇒ warning.",
+      "check": "not(qti-response-processing) and not(SCORE/@external-scored) ⇒ warning. Meldingsvariant scored-by-person: alle interacties zijn extended-text, drawing of upload (een persoon scoort); fix: external-scored=\"human\" zetten.",
       "severity": "warning",
       "specRef": [
         "info§4.6#Root_ResponseProcessing",

@@ -795,7 +795,7 @@ describe('percentages in coords (ADR 0030 §2)', () => {
     expect(mixed.codes).toEqual(['rp.coords-percent-no-size']);
   });
 
-  it('[ADR 0030 §2] qti-inside with a percentage and no size is NULL with a message', () => {
+  it('[info§2.11.3.7 | ADR 0030 §2] qti-inside with a percentage and no size is NULL with a message', () => {
     const ctx = createContext(parseDocument(`<root xmlns="${NS}"/>`).root);
     ctx.values.set('P', point(1, 1));
     const expr = parseDocument(

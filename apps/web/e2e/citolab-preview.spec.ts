@@ -284,6 +284,48 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await expect(note).toContainText('LEVEL = advanced');
   });
 
+  test('a player that breaks while it renders gives a message in the preview, not an empty one', async ({
+    page,
+  }) => {
+    // The player (not our code) throws when the choice interaction renders: the failure of a player bug.
+    await page.addInitScript(() => {
+      // The failure is on purpose: it is not reported as an uncaught error of the page.
+      window.addEventListener('unhandledrejection', (e) => {
+        if (String(e.reason).includes('player bug')) e.preventDefault();
+      });
+      const define = customElements.define.bind(customElements);
+      customElements.define = (
+        name: string,
+        ctor: CustomElementConstructor,
+        options?: ElementDefinitionOptions,
+      ) => {
+        if (name === 'qti-choice-interaction') {
+          const proto = ctor.prototype as { render?: () => unknown };
+          proto.render = () => {
+            throw new Error('player bug while rendering');
+          };
+        }
+        define(name, ctor, options);
+      };
+    });
+    await openApp(page);
+    await newItem(page);
+    await insertChoice(page);
+    await page.keyboard.type('Which pigment?');
+    await press(page, 'Enter');
+    await page.keyboard.type('Xanthophyll');
+    await press(page, 'Enter');
+    await page.keyboard.type('Chlorophyll');
+    await press(page, 'Control+Enter');
+    await press(page, 'Control+F2');
+    await expect(page.locator('[data-player-state="failed"]')).toHaveCount(1);
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'could not show this question' }),
+    ).toBeVisible();
+    // The way back to the editor stays: the author is not stuck in an empty preview.
+    await expect(page.locator('[data-back-to-editing]').first()).toBeVisible();
+  });
+
   test('a question without values from outside gets no such note', async ({ page }) => {
     await questionInPlayer(page);
     await expect(page.locator('[data-player-adjusted]')).toHaveCount(0);

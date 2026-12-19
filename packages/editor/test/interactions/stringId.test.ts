@@ -24,7 +24,7 @@ function interaction(page: ReturnType<typeof editor>['page']): { pos: number; xm
 }
 
 describe('text entry: Also keep raw text in (string-identifier)', () => {
-  it('on makes a second single string declaration, off removes both; XSD-valid', async () => {
+  it('[info§5.162.3] on makes a second single string declaration, off removes both; XSD-valid', async () => {
     const { page } = editor(
       parseItem(
         itemXml(

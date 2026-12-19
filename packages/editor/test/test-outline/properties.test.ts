@@ -240,7 +240,7 @@ const CASES: Case[] = [
   },
 ];
 
-describe('Test › Properties: each property of the composer is written, read back and XSD-valid (ASI 3.0.1)', () => {
+describe('Test › Properties: each property of the composer is written, read back and XSD-valid (asi-3.0.1)', () => {
   it.each(CASES)('$spec $property', ({ spec, property, set, read, expected }) => {
     const doc = set(T.readTestDocument(BASE));
     const back = roundTrip(`${spec} ${property}`, doc);

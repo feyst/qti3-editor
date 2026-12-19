@@ -1,0 +1,52 @@
+.qe-import-bar {
+  margin: 0;
+  padding: var(--qe-space-2) var(--qe-space-3);
+  border-bottom: 1px solid var(--qe-rule);
+  background: var(--qe-surface-2, var(--qe-canvas));
+}
+.qe-import-bar[data-attention='true'] {
+  border-inline-start: 4px solid var(--qe-warn, currentColor);
+}
+.qe-import-line {
+  margin: 0 0 var(--qe-space-2);
+}
+.qe-import-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qe-space-2);
+}
+.qe-import-details {
+  margin-top: var(--qe-space-2);
+}
+.qe-import-details h3 {
+  margin: var(--qe-space-2) 0 var(--qe-space-1);
+  font-size: 1em;
+}
+.qe-import-list {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+.qe-import-level {
+  font-weight: 600;
+}
+.qe-import-where {
+  color: var(--qe-text-2, inherit);
+}
+.import-marker {
+  border: 2px dashed var(--qe-warn, currentColor);
+  padding: 0 0.25em;
+}
+.qe-drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--qe-space-2);
+  background: color-mix(in srgb, var(--qe-canvas) 88%, transparent);
+  border: 4px dashed var(--qe-accent, currentColor);
+  font-size: 1.25em;
+  pointer-events: none;
+}

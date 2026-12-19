@@ -94,7 +94,18 @@ async function theirs(xml: string, scenario: Scenario): Promise<PlayerResult> {
   document.body.append(host);
   try {
     const player = await mountPreviewItem(host, xml);
+    // An end-attempt response that is true in the scenario is a press of that button: the attempt
+    // ends through it (info§5.45). Setting the response and ending the attempt another way would
+    // make it false again in a player that follows the spec (10.0 does).
+    let pressed: string | undefined;
     for (const [identifier, value] of Object.entries(scenario.responses)) {
+      const button = Array.from(host.querySelectorAll('qti-end-attempt-interaction')).some(
+        (el) => el.getAttribute('response-identifier') === identifier,
+      );
+      if (button) {
+        if (wire(value) === 'true') pressed = identifier;
+        continue;
+      }
       const target =
         host.querySelector(`[response-identifier="${identifier}"]`) ??
         host.querySelector('qti-assessment-item');
@@ -106,7 +117,7 @@ async function theirs(xml: string, scenario: Scenario): Promise<PlayerResult> {
         }),
       );
     }
-    return player.endAttempt();
+    return player.endAttempt(pressed === undefined ? {} : { pressed });
   } finally {
     host.remove();
   }

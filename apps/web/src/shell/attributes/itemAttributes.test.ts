@@ -54,7 +54,7 @@ const BODY_CASES: ReadonlyArray<[string, string, string]> = [
   ['data-catalog-idref', 'cat1', 'data-catalog-idref="cat1"'],
 ];
 
-describe('Item › Attributes: UI to XML (ASI 3.0.1)', () => {
+describe('Item › Attributes: UI to XML (info§4.1, info§5.79; asi-3.0.1)', () => {
   it('offers on the body the rows of the XSD, xml:lang among them, and nothing twice on the item', () => {
     const doc = initialDoc(ITEM);
     const body = attributeSection({

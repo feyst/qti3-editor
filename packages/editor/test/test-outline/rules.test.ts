@@ -108,7 +108,7 @@ describe('what a rule can read', () => {
     expect(titled?.item?.title).toBe('Title of q1.xml');
   });
 
-  it('a jump on the score of one question is written with its item identifier and is XSD-valid', async () => {
+  it('[info§5.23 | asi-3.0.1] a jump on the score of one question is written with its item identifier and is XSD-valid', async () => {
     const doc = open();
     const r = T.setRule(doc, at(doc, 'A'), 0, {
       kind: 'branch-rule',
@@ -255,7 +255,7 @@ describe('adaptive selection (info§5.3)', () => {
   });
 });
 
-describe('XSD (ASI 3.0.1, libxml2)', () => {
+describe('XSD (asi-3.0.1, libxml2)', () => {
   it('every test written above is valid', async () => {
     expect(Object.keys(written).length).toBeGreaterThan(3);
     const result = await validateXsd(written);

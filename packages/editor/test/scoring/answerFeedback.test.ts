@@ -21,7 +21,7 @@ function shown(root: XmlElement, answer: string): string {
   return JSON.stringify(result.outcomes['FEEDBACK_RESPONSE']);
 }
 
-describe('feedback inside an answer (ADR 0029 section 2b, per chosen answer)', () => {
+describe('feedback inside an answer (info§5.52; ADR 0029 section 2b, per chosen answer)', () => {
   it('declares FEEDBACK_<R> with the cardinality of R, copies R into it, XSD-valid', async () => {
     const item = parseItem(itemXml(1));
     const written = writeItem(item, initialDoc(item));

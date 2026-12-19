@@ -72,7 +72,7 @@ describe('official manifests (CP 3.0.0/3.0.1)', () => {
       expect(invalid.sort()).toEqual([...INVALID_IN_SOURCE].sort());
     });
 
-    it('[ADR 0006] every manifest is valid CP 3.0.1 after the upgrade', () => {
+    it('[cp-3.0.1 | ADR 0006] every manifest is valid CP 3.0.1 after the upgrade', () => {
       expect(
         Object.entries(upgraded).filter(([, r]) => !r.valid || r.schema !== 'cp-3.0.1'),
       ).toEqual([]);

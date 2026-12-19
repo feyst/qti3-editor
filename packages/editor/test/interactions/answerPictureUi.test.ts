@@ -75,7 +75,7 @@ describe('a picture in an answer (Multiple choice)', () => {
     });
   });
 
-  it('the dialog result writes an img in the answer, next to its words; XSD-valid', async () => {
+  it('[info§5.132] the dialog result writes an img in the answer, next to its words; XSD-valid', async () => {
     const { page, mount } = editor();
     page.run('insert.choice');
     const input = row(mount, 'ChoiceA')?.querySelector<HTMLInputElement>('input.qe-ix-text');
@@ -185,7 +185,7 @@ describe('a picture in an answer (Multiple choice)', () => {
 });
 
 describe.each(['match', 'associate'])('a picture in an option (%s)', (kind) => {
-  it('options take a picture too; XSD-valid', async () => {
+  it('[asi-3.0.1] options take a picture too; XSD-valid', async () => {
     const { page, mount, dialogs } = editor();
     page.run('insert.interaction', { kind });
     const { pos, xml } = interactionOf(page);

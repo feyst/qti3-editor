@@ -13,7 +13,9 @@
  * the engine-diff on the pinned version, installs the tried version there and runs it again. The
  * report (markdown) is printed and written to `<dir>/citolab-watch-report.md`. --e2e also runs the
  * player e2e specs in Chromium and WebKit (set E2E_PORT and E2E_OUT as for any e2e run).
- * --clean removes the worktree afterwards.
+ * --clean removes the worktree afterwards. --local takes the uncommitted changes of this checkout
+ * along (tracked and new files), to try an adapter change against the new version before it is
+ * committed.
  *
  * Needs network for `npm view` and the install of the tried version. Installing a version younger
  * than pnpm's minimumReleaseAge makes pnpm add an exclusion to pnpm-workspace.yaml: in the watch
@@ -40,6 +42,7 @@ const ISSUE_OF = {
   'container-in-container': '15',
   'boolean-false-counts-as-true': '16',
   'player-throws-on-null-operand': '17, 18',
+  'not-of-null-is-true': '19',
 };
 
 const args = process.argv.slice(2);
@@ -57,7 +60,7 @@ const say = (line = '') => {
 };
 
 function sh(cmd, argv, opts = {}) {
-  const r = spawnSync(cmd, argv, { encoding: 'utf8', stdio: 'pipe', ...opts });
+  const r = spawnSync(cmd, argv, { encoding: 'utf8', stdio: 'pipe', maxBuffer: 1 << 28, ...opts });
   if (r.status !== 0 && !opts.allowFail)
     throw new Error(`${cmd} ${argv.join(' ')} failed:\n${r.stdout}\n${r.stderr}`);
   return r;
@@ -104,6 +107,17 @@ if (!times[version]) throw new Error(`Unknown version ${tried}`);
 const dir = resolve(option('--dir') ?? join(dirname(root), 'qti3-citolab-watch'));
 if (existsSync(dir)) throw new Error(`${dir} exists; remove it or pass another --dir`);
 sh('git', ['worktree', 'add', '--detach', dir, 'HEAD'], { cwd: root });
+if (flag('--local')) {
+  const diff = sh('git', ['diff', '--binary', 'HEAD'], { cwd: root }).stdout;
+  if (diff.trim()) sh('git', ['apply', '--whitespace=nowarn'], { cwd: dir, input: diff });
+  const untracked = sh('git', ['ls-files', '--others', '--exclude-standard'], { cwd: root })
+    .stdout.split('\n')
+    .filter((p) => p && !p.startsWith('spec/'));
+  for (const p of untracked) {
+    mkdirSync(dirname(join(dir, p)), { recursive: true });
+    cpSync(join(root, p), join(dir, p));
+  }
+}
 for (const d of SPEC_DIRS) {
   const from = join(root, 'spec', d);
   if (!existsSync(from)) continue;

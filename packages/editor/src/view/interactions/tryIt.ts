@@ -10,6 +10,7 @@ import { openChipAt } from './inlineView';
 import { kindOf, registerCommand, registerPlugin } from './registry';
 import { tryLine } from './tryScore';
 import { SPECS } from './tryItViews';
+import { syncSelection } from '../syncSelection';
 
 /**
  * Try it (dit object, interacties.md 1.5): the object turns into the student view in place.
@@ -217,6 +218,7 @@ registerPlugin(
       view(editorView) {
         const onKey = (e: KeyboardEvent) => {
           if (e.key !== 'F2' || !e.shiftKey || !(e.ctrlKey || e.metaKey) || e.altKey) return;
+          syncSelection(editorView);
           if (toggleTry(editorView, env)) {
             e.preventDefault();
             e.stopPropagation();

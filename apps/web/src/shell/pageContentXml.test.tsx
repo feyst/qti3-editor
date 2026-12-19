@@ -169,7 +169,7 @@ describe('Rubric block: Insert writes the XML (info§5.120, info§5.121, ASI 3.0
   });
 });
 
-describe('XSD (ASI 3.0.1, libxml2)', () => {
+describe('XSD (asi-3.0.1, libxml2)', () => {
   it('every item written above is valid', async () => {
     expect(Object.keys(written).length).toBeGreaterThan(0);
     for (const [name, xml] of Object.entries(written))

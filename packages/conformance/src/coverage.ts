@@ -302,6 +302,8 @@ export interface CoverageReport {
   readonly categories: readonly CategoryCoverage[];
   /** Elements + grouped attributes over all categories: the figure 04 asks to enforce. */
   readonly overall: CoverageCounts;
+  /** Elements + attributes with only their own coverage (no shared coverage, ADR 0008). */
+  readonly overallPerRow: CoverageCounts;
   readonly specTestCount: number;
   readonly specTestsLinked: number;
   /** Refs with an anchor or row id that match no matrix row (typos or stale anchors). */
@@ -583,6 +585,7 @@ export function computeCoverage(
     );
   const el = sum((c) => c.elements);
   const at = sum((c) => c.attributes);
+  const atOwn = sum((c) => c.attributesStrict);
   const statusCounts: Record<string, number> = {};
   for (const r of matrix.rows)
     statusCounts[r.status ?? '?'] = (statusCounts[r.status ?? '?'] ?? 0) + 1;
@@ -596,6 +599,13 @@ export function computeCoverage(
       testsExempt: el.testsExempt + at.testsExempt,
       withUi: el.withUi + at.withUi,
       withTests: el.withTests + at.withTests,
+    },
+    overallPerRow: {
+      total: el.total + atOwn.total,
+      uiExempt: el.uiExempt + atOwn.uiExempt,
+      testsExempt: el.testsExempt + atOwn.testsExempt,
+      withUi: el.withUi + atOwn.withUi,
+      withTests: el.withTests + atOwn.withTests,
     },
     specTestCount: new Set(specTests.map((t) => t.testId)).size,
     specTestsLinked: linked.size,
@@ -635,24 +645,18 @@ export function renderReport(r: CoverageReport): string {
         'attribute on every element that inherits it (for example the ARIA attributes).'
       : 'Shared coverage is ignored (grouping off): every row needs its own coverage.',
     '',
-    `Elements and attributes together: **UI ${cell(r.overall, 'withUi')}**, **tests ${cell(r.overall, 'withTests')}**.`,
+    `Elements and attributes together, shared coverage included: **UI ${cell(r.overall, 'withUi')}**, **tests ${cell(r.overall, 'withTests')}**.`,
+    `Per row, own coverage only (no shared coverage): **UI ${cell(r.overallPerRow, 'withUi')}**, **tests ${cell(r.overallPerRow, 'withTests')}**.`,
+    'The first figure counts an inherited attribute as covered when one generic control or test covers',
+    'it on every element (ADR 0008); the second asks each row for its own. Read both.',
     '',
     '## Elements and attributes',
     '',
-    '| Category | Elements UI | Elements tests | Attributes UI | Attributes tests |',
-    '|---|---:|---:|---:|---:|',
+    '| Category | Elements UI | Elements tests | Attributes UI (shared incl.) | Attributes tests (shared incl.) | Attributes UI per row | Attributes tests per row |',
+    '|---|---:|---:|---:|---:|---:|---:|',
     ...r.categories.map(
       (c) =>
-        `| ${c.label} | ${cell(c.elements, 'withUi')} | ${cell(c.elements, 'withTests')} | ${cell(c.attributes, 'withUi')} | ${cell(c.attributes, 'withTests')} |`,
-    ),
-    '',
-    '## Attributes without shared coverage (own coverage only)',
-    '',
-    '| Category | UI | Tests |',
-    '|---|---:|---:|',
-    ...r.categories.map(
-      (c) =>
-        `| ${c.label} | ${cell(c.attributesStrict, 'withUi')} | ${cell(c.attributesStrict, 'withTests')} |`,
+        `| ${c.label} | ${cell(c.elements, 'withUi')} | ${cell(c.elements, 'withTests')} | ${cell(c.attributes, 'withUi')} | ${cell(c.attributes, 'withTests')} | ${cell(c.attributesStrict, 'withUi')} | ${cell(c.attributesStrict, 'withTests')} |`,
     ),
     '',
     '## Constraints (Schematron) and vocabulary',
@@ -695,8 +699,67 @@ export function renderReport(r: CoverageReport): string {
   return out.join('\n');
 }
 
+/** The sections of the QTI 2.x import matrix (ADR 0063), in report order. */
+const IMPORT_SECTIONS = [
+  'elements',
+  'attributes',
+  'structure',
+  'required',
+  'resourceTypes',
+  'metadata',
+  'constructs',
+] as const;
+
+/** The fields of an import row the report counts. */
+export interface ImportRowCounts {
+  readonly class?: string;
+  readonly status?: string;
+  readonly review?: boolean;
+}
+
+/** Rows per section of spec/mapping/qti2-to-qti3.json, `null` when there is no import matrix. */
+export function loadImportMatrix(
+  file: string = join(REPO_ROOT, 'spec', 'mapping', 'qti2-to-qti3.json'),
+): Record<string, readonly ImportRowCounts[]> | null {
+  if (!existsSync(file)) return null;
+  const json = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+  return Object.fromEntries(
+    IMPORT_SECTIONS.map((s) => [s, Array.isArray(json[s]) ? (json[s] as never[]) : []]),
+  );
+}
+
+/**
+ * The import section of report.md: rows per class and status for each section of the QTI 2.x
+ * import matrix. It is kept apart from the QTI 3.0 figures above; its own test is
+ * import-coverage.test.ts.
+ */
+export function renderImportSection(
+  m: Readonly<Record<string, readonly ImportRowCounts[]>> | null,
+): string {
+  if (!m) return '';
+  const count = (rows: readonly ImportRowCounts[], f: (r: (typeof rows)[number]) => boolean) =>
+    String(rows.filter(f).length);
+  const line = (name: string, rows: readonly ImportRowCounts[]) =>
+    `| ${name} | ${String(rows.length)} | ${count(rows, (r) => r.class === 'A')} | ${count(rows, (r) => r.class === 'B')} | ${count(rows, (r) => r.class === 'C')} | ${count(rows, (r) => r.status === 'getest')} | ${count(rows, (r) => r.status === 'niet-omzetbaar')} | ${count(rows, (r) => r.status === 'open')} | ${count(rows, (r) => r.review === true)} |`;
+  const all = IMPORT_SECTIONS.flatMap((s) => m[s] ?? []);
+  return [
+    '## Import QTI 2.x (ADR 0063)',
+    '',
+    'From `spec/mapping/qti2-to-qti3.json`, apart from the QTI 3.0 figures above. Class A: mechanical,',
+    'B: converted with a rule, C: not convertible (reported). Its own test is',
+    '`packages/conformance/src/import-coverage.test.ts`.',
+    '',
+    '| Section | Rows | A | B | C | getest | niet-omzetbaar | open | to review |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
+    ...IMPORT_SECTIONS.map((s) => line(s, m[s] ?? [])),
+    line('**all**', all),
+    '',
+  ].join('\n');
+}
+
 export function writeReport(report: CoverageReport, path = join(COVERAGE_DIR, 'report.md')): void {
-  writeFileSync(path, renderReport(report));
+  const imports = renderImportSection(loadImportMatrix());
+  writeFileSync(path, renderReport(report) + (imports ? `\n${imports}` : ''));
 }
 
 export interface Thresholds {

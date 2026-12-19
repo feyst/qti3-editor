@@ -15,7 +15,11 @@ import { REPO_ROOT, SPEC_DIR } from './paths';
  *
  * A reference is `doc§section`, `doc§section#anchor` (doc: see DOCS), a section that continues a
  * list (`info§7.19.3, §7.19.4`), a matrix row id (`asi-3.0.1:qti-gap/@match-group`, `vocab:…`,
- * `cp-3.0.1:…`, `md-3.0:…`, `external:…`) or a standard template (`rptemplates:match_correct`).
+ * `cp-3.0.1:…`, `md-3.0:…`, `external:…`), a row of the QTI 2.x import matrix
+ * (`import:at:sliderInteraction:@lowerBound`, spec/mapping/qti2-to-qti3.json), a standard template (`rptemplates:match_correct`) or,
+ * for a test whose claim is validity against a schema, the schema itself (`asi-3.0.1`,
+ * `cp-3.0.1`, `md-3.0`, as in `generatedFrom` of spec/coverage/index.json): the XSD is the
+ * normative text there and has no paragraph numbers.
  */
 
 /** Reference prefix → file in spec/docs. */
@@ -52,15 +56,47 @@ function* walk(dir: string): Generator<string> {
   }
 }
 
-/** The text of a title argument; a substitution shows as `${…}`. */
-function text(node: ts.Node | undefined): string {
+/** Top-level `const NAME = <string or array of strings>` of the file being read. */
+let consts = new Map<string, ts.Expression>();
+
+function readConsts(source: ts.SourceFile): Map<string, ts.Expression> {
+  const found = new Map<string, ts.Expression>();
+  for (const st of source.statements) {
+    if (!ts.isVariableStatement(st)) continue;
+    if (!(st.declarationList.flags & ts.NodeFlags.Const)) continue;
+    for (const d of st.declarationList.declarations) {
+      let init = d.initializer;
+      while (init && (ts.isAsExpression(init) || ts.isSatisfiesExpression(init)))
+        init = init.expression;
+      if (ts.isIdentifier(d.name) && init) found.set(d.name.text, init);
+    }
+  }
+  return found;
+}
+
+/**
+ * The text of a title argument; a top-level constant of the file is read through (`REFS` in
+ * `specTest(REFS, …)`), any other substitution shows as `${…}`.
+ */
+function text(node: ts.Node | undefined, seen: ReadonlySet<string> = new Set()): string {
   if (!node) return '';
+  if (ts.isIdentifier(node) && consts.has(node.text) && !seen.has(node.text))
+    return text(consts.get(node.text), new Set([...seen, node.text]));
   if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
   if (ts.isTemplateExpression(node))
-    return node.head.text + node.templateSpans.map((s) => '${…}' + s.literal.text).join('');
-  if (ts.isArrayLiteralExpression(node)) return node.elements.map(text).join(' | ');
+    return (
+      node.head.text +
+      node.templateSpans
+        .map((s) => {
+          const e = s.expression;
+          const own = ts.isIdentifier(e) && consts.has(e.text) ? text(e, seen) : '${…}';
+          return own + s.literal.text;
+        })
+        .join('')
+    );
+  if (ts.isArrayLiteralExpression(node)) return node.elements.map((e) => text(e, seen)).join(' | ');
   if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken)
-    return text(node.left) + text(node.right);
+    return text(node.left, seen) + text(node.right, seen);
   return '${…}';
 }
 
@@ -98,6 +134,7 @@ export function collectTests(roots: readonly string[] = ['apps', 'packages']): F
         file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
       );
       const rel = relative(REPO_ROOT, file).split('\\').join('/');
+      consts = readConsts(source);
       const visit = (node: ts.Node, chain: readonly string[]): void => {
         if (ts.isCallExpression(node)) {
           const name = callee(node);
@@ -111,7 +148,8 @@ export function collectTests(roots: readonly string[] = ['apps', 'packages']): F
           if (
             (base === 'it' || base === 'test' || base === 'specTest') &&
             !mods.some((m) => NOT_A_TEST.has(m) || HOOKS.has(m)) &&
-            node.arguments.length > 0
+            // A test has a body; a call with only a title is a todo or a helper of the same name.
+            node.arguments.length >= (base === 'specTest' ? 3 : 2)
           ) {
             const own =
               base === 'specTest'
@@ -196,15 +234,59 @@ const DOC_REF =
 const BARE_SECTION = /(?<![\w§])§ ?(\d+(?:\.\d+)*)/g;
 /**
  * Sections of other documents or of our own (ADR 0033 §1, XML 1.0 §2.1, RFC 5646 §2.1, schil.md
- * §7), and `info §5.1`, which INFORMAL reports.
+ * §7), also as a list (`data-ssml 1.0 §4.1, §2`), and `info §5.1`, which INFORMAL reports.
  */
 const OTHER_SECTION =
-  /(?:ADR[- ]?\d{3,4}|\b0\d{3}|brief|stap|section|XML 1\.0|RFC \d+|data-ssml 1\.0|SSML 1\.\d|\.md|WCAG[^§]*|\b(?:info|impl|vocab) )[^§\w]{0,3}$/i;
+  /(?:ADR[- ]?\d{3,4}|\b0\d{3}|brief|stap|section|XML 1\.0|RFC \d+|data-ssml 1\.0|SSML 1\.\d|\.md|WCAG[^§]*|\b(?:info|impl|vocab) )(?:[^§\w]{0,3}§ ?\d+(?:\.\d+)*)*[^§\w]{0,3}$/i;
 /** A spec paragraph written apart: `info 5.150` or `info §5.150` (write `info§5.150`). */
 const INFORMAL = /\b(info|impl|vocab) (?:§ ?(\d+(?:\.\d+)*)|(\d+\.\d+(?:\.\d+)*))/g;
 const ROW_ID =
   /\b((?:(?:asi|cp|md)-\d+(?:\.\d+)*|vocab|external|impl):(?:[^\s[\]|,;'"`]|\[[^\]]*\])+)/g;
 const RP_TEMPLATE = /\brptemplates:([\w-]+)/g;
+/** A row of the QTI 2.x import matrix (ADR 0063): `[import:at:sliderInteraction:@lowerBound]`. */
+const IMPORT_ID = /\bimport:([^\s|\],;'"`]+)/g;
+const IMPORT_SECTIONS = [
+  'elements',
+  'attributes',
+  'structure',
+  'required',
+  'resourceTypes',
+  'metadata',
+  'constructs',
+];
+
+let importIds: ReadonlySet<string> | null | undefined;
+/** The ids of spec/mapping/qti2-to-qti3.json, `null` when there is no import matrix. */
+function importRows(): ReadonlySet<string> | null {
+  if (importIds !== undefined) return importIds;
+  const file = join(SPEC_DIR, 'mapping', 'qti2-to-qti3.json');
+  if (!existsSync(file)) return (importIds = null);
+  const json = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+  importIds = new Set(
+    IMPORT_SECTIONS.flatMap((s) => {
+      const rows = json[s];
+      return Array.isArray(rows) ? rows.map((r) => String((r as { id?: unknown }).id)) : [];
+    }),
+  );
+  return importIds;
+}
+
+/** A schema on its own (not the start of a row id): `[asi-3.0.1]`. */
+const SCHEMA = /(?<![\w.-])((?:asi|cp|md)-\d+(?:\.\d+)*)(?![\w.:-]|\.\w)/g;
+
+let schemaIds: ReadonlySet<string> | undefined;
+function schemaExists(id: string): boolean {
+  schemaIds ??= new Set(
+    Object.keys(
+      (
+        JSON.parse(readFileSync(join(SPEC_DIR, 'coverage', 'index.json'), 'utf8')) as {
+          generatedFrom?: Record<string, unknown>;
+        }
+      ).generatedFrom ?? {},
+    ),
+  );
+  return schemaIds.has(id);
+}
 
 let matrixIds: ReadonlySet<string> | undefined;
 function rowExists(id: string): boolean {
@@ -260,6 +342,18 @@ export function checkRefs(names: readonly string[]): RefCheck {
     refs.push(id);
     if (!rowExists(id)) problems.push(`${id}: no row in the matrix`);
   }
+  for (const m of full.matchAll(IMPORT_ID)) {
+    const id = (m[1] ?? '').replace(/[:.]$/, '');
+    refs.push(`import:${id}`);
+    const ids = importRows();
+    if (ids && !/\$\{|%[sdi]/.test(id) && !ids.has(id))
+      problems.push(`import:${id}: no row in spec/mapping/qti2-to-qti3.json`);
+  }
+  for (const m of full.matchAll(SCHEMA)) {
+    const id = m[1] ?? '';
+    refs.push(id);
+    if (!schemaExists(id)) problems.push(`${id}: no such schema in spec/coverage/index.json`);
+  }
   for (const m of full.matchAll(RP_TEMPLATE)) {
     refs.push(m[0]);
     if (!existsSync(join(SPEC_DIR, 'rptemplates', `${m[1] ?? ''}.xml`)))
@@ -273,7 +367,7 @@ export function checkRefs(names: readonly string[]): RefCheck {
  * validity against the XSD. A heuristic: it finds the tests the rule is certainly about, not all.
  */
 export function isAboutQti(names: readonly string[]): boolean {
-  return /\bqti-[a-z]|\bXSD\b/.test(names.join(' > '));
+  return /\bqti-(?!model\b|components\b)[a-z]|\bXSD\b/.test(names.join(' > '));
 }
 
 /** Key of a test in the baseline: file and the names, without line number. */

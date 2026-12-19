@@ -19,7 +19,7 @@ const TEMPLATE = 'https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_cor
  * The editing session of the Rules tab (the web view calls exactly these functions): every step
  * must leave an item that validates against the XSD (QTI 3.0 ASI, response processing).
  */
-describe('a Rules tab session keeps the item XSD-valid at every step', () => {
+describe('a Rules tab session keeps the item XSD-valid at every step (asi-3.0.1)', () => {
   it('template written out, a formula edit, Insert Set, wrap in If, move, delete', async () => {
     const item = sampleItem('half');
     let rules: Rule[] = structuredClone(templateRules(TEMPLATE));

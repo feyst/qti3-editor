@@ -1,0 +1,132 @@
+[
+  {
+    "name": "1 four branches as towns (A=false,B=false)",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"/>\n<qti-outcome-declaration identifier=\"A\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"B\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"F\" cardinality=\"multiple\" base-type=\"identifier\"/>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing>\n<qti-set-outcome-value identifier=\"A\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-set-outcome-value identifier=\"B\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-response-condition><qti-response-if><qti-and><qti-variable identifier=\"A\"/><qti-not><qti-variable identifier=\"B\"/></qti-not></qti-and><qti-set-outcome-value identifier=\"F\"><qti-multiple><qti-base-value base-type=\"identifier\">w</qti-base-value><qti-base-value base-type=\"identifier\">common</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-if><qti-response-else-if><qti-and><qti-variable identifier=\"A\"/><qti-variable identifier=\"B\"/></qti-and><qti-set-outcome-value identifier=\"F\"><qti-multiple><qti-base-value base-type=\"identifier\">x</qti-base-value><qti-base-value base-type=\"identifier\">common</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-else-if><qti-response-else-if><qti-and><qti-not><qti-variable identifier=\"A\"/></qti-not><qti-variable identifier=\"B\"/></qti-and><qti-set-outcome-value identifier=\"F\"><qti-multiple><qti-base-value base-type=\"identifier\">y</qti-base-value><qti-base-value base-type=\"identifier\">common</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-else-if><qti-response-else-if><qti-and><qti-not><qti-variable identifier=\"A\"/></qti-not><qti-not><qti-variable identifier=\"B\"/></qti-not></qti-and><qti-set-outcome-value identifier=\"F\"><qti-multiple><qti-base-value base-type=\"identifier\">z</qti-base-value><qti-base-value base-type=\"identifier\">common</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-else-if></qti-response-condition>\n</qti-response-processing>\n</qti-assessment-item>",
+    "responses": {},
+    "observed": {
+      "threw": null,
+      "SCORE": null,
+      "F": null
+    }
+  },
+  {
+    "name": "2 only the last branch as if: and(not A, not B)",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"/>\n<qti-outcome-declaration identifier=\"A\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"B\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"F\" cardinality=\"multiple\" base-type=\"identifier\"/>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing>\n<qti-set-outcome-value identifier=\"A\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-set-outcome-value identifier=\"B\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-response-condition><qti-response-if><qti-and><qti-not><qti-variable identifier=\"A\"/></qti-not><qti-not><qti-variable identifier=\"B\"/></qti-not></qti-and><qti-set-outcome-value identifier=\"F\"><qti-multiple><qti-base-value base-type=\"identifier\">z</qti-base-value><qti-base-value base-type=\"identifier\">common</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-if></qti-response-condition>\n</qti-response-processing>\n</qti-assessment-item>",
+    "responses": {},
+    "observed": {
+      "threw": null,
+      "SCORE": null,
+      "F": null
+    }
+  },
+  {
+    "name": "3 if(not A)",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"/>\n<qti-outcome-declaration identifier=\"A\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"B\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"F\" cardinality=\"multiple\" base-type=\"identifier\"/>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing>\n<qti-set-outcome-value identifier=\"A\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-set-outcome-value identifier=\"B\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-response-condition><qti-response-if><qti-not><qti-variable identifier=\"A\"/></qti-not><qti-set-outcome-value identifier=\"F\"><qti-multiple><qti-base-value base-type=\"identifier\">z</qti-base-value><qti-base-value base-type=\"identifier\">common</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-if></qti-response-condition>\n</qti-response-processing>\n</qti-assessment-item>",
+    "responses": {},
+    "observed": {
+      "threw": null,
+      "SCORE": null,
+      "F": null
+    }
+  },
+  {
+    "name": "4 if(and(not A))",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"/>\n<qti-outcome-declaration identifier=\"A\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"B\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"F\" cardinality=\"multiple\" base-type=\"identifier\"/>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing>\n<qti-set-outcome-value identifier=\"A\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-set-outcome-value identifier=\"B\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-response-condition><qti-response-if><qti-and><qti-not><qti-variable identifier=\"A\"/></qti-not></qti-and><qti-set-outcome-value identifier=\"F\"><qti-multiple><qti-base-value base-type=\"identifier\">z</qti-base-value><qti-base-value base-type=\"identifier\">common</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-if></qti-response-condition>\n</qti-response-processing>\n</qti-assessment-item>",
+    "responses": {},
+    "observed": {
+      "threw": null,
+      "SCORE": null,
+      "F": null
+    }
+  },
+  {
+    "name": "5 if(and(A, B)) false then elseif(and(not A, not B))",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"/>\n<qti-outcome-declaration identifier=\"A\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"B\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"F\" cardinality=\"multiple\" base-type=\"identifier\"/>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing>\n<qti-set-outcome-value identifier=\"A\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-set-outcome-value identifier=\"B\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-response-condition><qti-response-if><qti-and><qti-variable identifier=\"A\"/><qti-variable identifier=\"B\"/></qti-and><qti-set-outcome-value identifier=\"F\"><qti-multiple><qti-base-value base-type=\"identifier\">x</qti-base-value><qti-base-value base-type=\"identifier\">common</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-if><qti-response-else-if><qti-and><qti-not><qti-variable identifier=\"A\"/></qti-not><qti-not><qti-variable identifier=\"B\"/></qti-not></qti-and><qti-set-outcome-value identifier=\"F\"><qti-multiple><qti-base-value base-type=\"identifier\">z</qti-base-value><qti-base-value base-type=\"identifier\">common</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-else-if></qti-response-condition>\n</qti-response-processing>\n</qti-assessment-item>",
+    "responses": {},
+    "observed": {
+      "threw": null,
+      "SCORE": null,
+      "F": null
+    }
+  },
+  {
+    "name": "6 if(and(A,not B)) false, else-if(and(not A, not B))",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"/>\n<qti-outcome-declaration identifier=\"A\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"B\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"F\" cardinality=\"multiple\" base-type=\"identifier\"/>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing>\n<qti-set-outcome-value identifier=\"A\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-set-outcome-value identifier=\"B\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-response-condition><qti-response-if><qti-and><qti-variable identifier=\"A\"/><qti-not><qti-variable identifier=\"B\"/></qti-not></qti-and><qti-set-outcome-value identifier=\"F\"><qti-multiple><qti-base-value base-type=\"identifier\">w</qti-base-value><qti-base-value base-type=\"identifier\">common</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-if><qti-response-else-if><qti-and><qti-not><qti-variable identifier=\"A\"/></qti-not><qti-not><qti-variable identifier=\"B\"/></qti-not></qti-and><qti-set-outcome-value identifier=\"F\"><qti-multiple><qti-base-value base-type=\"identifier\">z</qti-base-value><qti-base-value base-type=\"identifier\">common</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-else-if></qti-response-condition>\n</qti-response-processing>\n</qti-assessment-item>",
+    "responses": {},
+    "observed": {
+      "threw": null,
+      "SCORE": null,
+      "F": null
+    }
+  },
+  {
+    "name": "7 if(and(not A, not B)) with A,B true (must not fire)",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"/>\n<qti-outcome-declaration identifier=\"A\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"B\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"F\" cardinality=\"multiple\" base-type=\"identifier\"/>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing>\n<qti-set-outcome-value identifier=\"A\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-set-outcome-value identifier=\"B\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-response-condition><qti-response-if><qti-and><qti-not><qti-variable identifier=\"A\"/></qti-not><qti-not><qti-variable identifier=\"B\"/></qti-not></qti-and><qti-set-outcome-value identifier=\"F\"><qti-multiple><qti-base-value base-type=\"identifier\">z</qti-base-value><qti-base-value base-type=\"identifier\">common</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-if></qti-response-condition>\n</qti-response-processing>\n</qti-assessment-item>",
+    "responses": {},
+    "observed": {
+      "threw": null,
+      "SCORE": null,
+      "F": null
+    }
+  },
+  {
+    "name": "8 if(and(not A, B))  A=false,B=false must NOT fire",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"/>\n<qti-outcome-declaration identifier=\"A\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"B\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"F\" cardinality=\"multiple\" base-type=\"identifier\"/>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing>\n<qti-set-outcome-value identifier=\"A\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-set-outcome-value identifier=\"B\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-response-condition><qti-response-if><qti-and><qti-not><qti-variable identifier=\"A\"/></qti-not><qti-variable identifier=\"B\"/></qti-and><qti-set-outcome-value identifier=\"F\"><qti-multiple><qti-base-value base-type=\"identifier\">y</qti-base-value><qti-base-value base-type=\"identifier\">common</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-if></qti-response-condition>\n</qti-response-processing>\n</qti-assessment-item>",
+    "responses": {},
+    "observed": {
+      "threw": null,
+      "SCORE": null,
+      "F": null
+    }
+  },
+  {
+    "name": "9 if(or(not A, not B)) must fire",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"/>\n<qti-outcome-declaration identifier=\"A\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"B\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"F\" cardinality=\"multiple\" base-type=\"identifier\"/>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing>\n<qti-set-outcome-value identifier=\"A\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-set-outcome-value identifier=\"B\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-response-condition><qti-response-if><qti-or><qti-not><qti-variable identifier=\"A\"/></qti-not><qti-not><qti-variable identifier=\"B\"/></qti-not></qti-or><qti-set-outcome-value identifier=\"F\"><qti-multiple><qti-base-value base-type=\"identifier\">z</qti-base-value><qti-base-value base-type=\"identifier\">common</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-if></qti-response-condition>\n</qti-response-processing>\n</qti-assessment-item>",
+    "responses": {},
+    "observed": {
+      "threw": null,
+      "SCORE": null,
+      "F": null
+    }
+  },
+  {
+    "name": "10 if(variable A) must not fire",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"/>\n<qti-outcome-declaration identifier=\"A\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"B\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"F\" cardinality=\"multiple\" base-type=\"identifier\"/>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing>\n<qti-set-outcome-value identifier=\"A\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-set-outcome-value identifier=\"B\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-response-condition><qti-response-if><qti-variable identifier=\"A\"/><qti-set-outcome-value identifier=\"F\"><qti-multiple><qti-base-value base-type=\"identifier\">z</qti-base-value><qti-base-value base-type=\"identifier\">common</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-if></qti-response-condition>\n</qti-response-processing>\n</qti-assessment-item>",
+    "responses": {},
+    "observed": {
+      "threw": null,
+      "SCORE": null,
+      "F": ["z", "common"]
+    }
+  },
+  {
+    "name": "11 A default false, if(not A)",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"/>\n<qti-outcome-declaration identifier=\"A\" cardinality=\"single\" base-type=\"boolean\"><qti-default-value><qti-value>false</qti-value></qti-default-value></qti-outcome-declaration>\n<qti-outcome-declaration identifier=\"B\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"F\" cardinality=\"multiple\" base-type=\"identifier\"/>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing>\n<qti-set-outcome-value identifier=\"B\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-response-condition><qti-response-if><qti-not><qti-variable identifier=\"A\"/></qti-not><qti-set-outcome-value identifier=\"F\"><qti-multiple><qti-base-value base-type=\"identifier\">z</qti-base-value><qti-base-value base-type=\"identifier\">common</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-if></qti-response-condition>\n</qti-response-processing>\n</qti-assessment-item>",
+    "responses": {},
+    "observed": {
+      "threw": null,
+      "SCORE": null,
+      "F": null
+    }
+  },
+  {
+    "name": "12 A set false, if(match(baseValue false, A)) must fire",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"/>\n<qti-outcome-declaration identifier=\"A\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"B\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"F\" cardinality=\"multiple\" base-type=\"identifier\"/>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing>\n<qti-set-outcome-value identifier=\"A\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-set-outcome-value identifier=\"B\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-response-condition><qti-response-if><qti-match><qti-base-value base-type=\"boolean\">false</qti-base-value><qti-variable identifier=\"A\"/></qti-match><qti-set-outcome-value identifier=\"F\"><qti-multiple><qti-base-value base-type=\"identifier\">z</qti-base-value><qti-base-value base-type=\"identifier\">common</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-if></qti-response-condition>\n</qti-response-processing>\n</qti-assessment-item>",
+    "responses": {},
+    "observed": {
+      "threw": null,
+      "SCORE": null,
+      "F": ["z", "common"]
+    }
+  },
+  {
+    "name": "13 if(not(baseValue boolean false)) must fire",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"/>\n<qti-outcome-declaration identifier=\"A\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"B\" cardinality=\"single\" base-type=\"boolean\"/>\n<qti-outcome-declaration identifier=\"F\" cardinality=\"multiple\" base-type=\"identifier\"/>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing>\n<qti-set-outcome-value identifier=\"A\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-set-outcome-value identifier=\"B\"><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-set-outcome-value>\n<qti-response-condition><qti-response-if><qti-not><qti-base-value base-type=\"boolean\">false</qti-base-value></qti-not><qti-set-outcome-value identifier=\"F\"><qti-multiple><qti-base-value base-type=\"identifier\">z</qti-base-value><qti-base-value base-type=\"identifier\">common</qti-base-value></qti-multiple></qti-set-outcome-value></qti-response-if></qti-response-condition>\n</qti-response-processing>\n</qti-assessment-item>",
+    "responses": {},
+    "observed": {
+      "threw": null,
+      "SCORE": null,
+      "F": null
+    }
+  }
+]

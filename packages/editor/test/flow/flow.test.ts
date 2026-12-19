@@ -123,7 +123,7 @@ const SOURCE: Record<FlowUse, string> = {
 };
 
 describe.each(['testRubric', 'testFeedback', 'stimulus'] as const)('flow page for %s', (use) => {
-  it('gives the nodes back, edited, and the body is XSD-valid in its place', async () => {
+  it('[asi-3.0.1] gives the nodes back, edited, and the body is XSD-valid in its place', async () => {
     const { page } = flowPage(use, SOURCE[use]);
     expect(await valid(use, page.currentFlow())).toEqual([]);
     edit(page);

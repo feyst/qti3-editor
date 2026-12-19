@@ -386,6 +386,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.AUTH-04.single-choice': 'This question ({interaction}) has only one answer.',
   'validation.AUTH-05.score-never-set':
     'The item has a score, but no scoring rules give it a value, so it never changes.',
+  'validation.AUTH-05.scored-by-person':
+    'A person scores this question, but the score is not marked as given outside the item, so it looks as if it never gets a value.',
   'validation.AUTH-06.never-set':
     'The value shown in the text ("{identifier}") never gets a value, so the student sees nothing useful.',
   'validation.AUTH-07.empty-body':

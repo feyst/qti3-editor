@@ -211,7 +211,7 @@ function getId(el: XmlElement): string | undefined {
   return el.attributes['identifier'];
 }
 
-describe('XSD (ASI 3.0.1, libxml2)', () => {
+describe('XSD (asi-3.0.1, libxml2)', () => {
   it('every test written above is valid', async () => {
     expect(Object.keys(written).length).toBeGreaterThan(2);
     const result = await validateXsd(written);

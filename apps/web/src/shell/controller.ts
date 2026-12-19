@@ -66,6 +66,10 @@ import { hasXmlDraft } from './xml/draftApply';
 import { flags } from './flags';
 import { computeProblems, countBySeverity, severityKey, type Problem } from './problems';
 import { indexPackage, type LineKind } from './package/lines';
+import { prepareImport } from './import/prepare';
+import { useImports } from './import/state';
+import { ir } from './import/texts';
+import { saveInBrowser, type ReportSaveOutcome, type SaveRequest } from './import/report';
 import { pendingWrites } from './shared/pendingWrites';
 import {
   activeDoc,
@@ -263,10 +267,28 @@ export function createController(deps: ControllerDeps) {
     }
   }
 
+  /**
+   * The first tile of Start gets the focus once Start is there, but only while the focus is still
+   * where it was when Start opened (the tab, `body` or the panel itself): an author who has already
+   * moved on, with a quick Tab or a click, keeps the focus where they put it.
+   */
   function focusStartTile(): void {
+    const start = document.activeElement;
+    const untouched = (): boolean => {
+      const active = document.activeElement;
+      return (
+        active === start ||
+        active === null ||
+        active === document.body ||
+        active === docPanel() ||
+        active.classList.contains('qe-start')
+      );
+    };
     focusSoon(
-      () => document.querySelector<HTMLElement>('[data-start-tile]'),
-      () => services.regions.enter('document'),
+      () => (untouched() ? document.querySelector<HTMLElement>('[data-start-tile]') : null),
+      () => untouched() && services.regions.enter('document'),
+      30,
+      () => !untouched(),
     );
   }
 
@@ -862,7 +884,7 @@ export function createController(deps: ControllerDeps) {
         focusDocument();
         return;
       }
-      showPackage(opened);
+      takeIn(opened);
     } catch (error) {
       void platform.dialogs.message({
         title: 'QTI 3 Editor',
@@ -871,6 +893,121 @@ export function createController(deps: ControllerDeps) {
       });
       focusDocument();
     }
+  }
+
+  /**
+   * What the platform read, opened: QTI 2.1 and 2.2 are converted first and open as a new package
+   * that has never been saved, so the first save asks where to put it and the 2.x original is never
+   * written to (ADR 0063). Everything else opens as it did.
+   */
+  function takeIn(opened: OpenedPackage): void {
+    const prepared = prepareImport(opened.data, (m) => ir('marker', { text: m.text }));
+    if (!prepared) {
+      showPackage(opened);
+      return;
+    }
+    const source = opened.document.name;
+    void opened.document.close(); // the original is not a place to save to
+    if (prepared.kind === 'refused') {
+      void platform.dialogs.message({
+        title: 'QTI 3 Editor',
+        message: ir('refused', {
+          name: source,
+          reason: prepared.reason === '' ? ir('refused.unsupported') : prepared.reason,
+        }),
+        kind: 'error',
+      });
+      focusDocument();
+      return;
+    }
+    const document = platform.storage.create(ir('suffix', { name: source }));
+    useImports.getState().set(pkgKeyOf(document), {
+      source,
+      kind: prepared.kind,
+      version: prepared.version,
+      reports: prepared.reports,
+      manifest: prepared.manifest,
+      omitted: prepared.omitted,
+      drafts: prepared.drafts,
+    });
+    // One converted item opens as that item alone, with its bar; its package is one View away.
+    showPackage({ document, data: prepared.data }, { list: prepared.kind !== 'item' });
+    const only = state().pkg?.items[0];
+    if (prepared.kind === 'item' && only) openItem(only);
+  }
+
+  /** Files dropped on the window (web): the same way in as File > Open. */
+  async function openDropped(files: readonly File[]): Promise<void> {
+    try {
+      const opened = await platform.storage.openFiles(files);
+      if (opened) takeIn(opened);
+      else focusDocument();
+    } catch (error) {
+      void platform.dialogs.message({
+        title: 'QTI 3 Editor',
+        message: platformErrorMessage(error),
+        kind: 'error',
+      });
+      focusDocument();
+    }
+  }
+
+  /**
+   * "Save report…": the save dialog with .txt and .json. The desktop app has the native dialog in the
+   * platform layer (`files.saveText`); the browser has its own, or downloads the text file.
+   */
+  async function saveReport(request: SaveRequest): Promise<void> {
+    const native = (
+      platform as unknown as {
+        files?: { saveText?: (request: SaveRequest) => Promise<ReportSaveOutcome> };
+      }
+    ).files?.saveText;
+    try {
+      const outcome = await (native ? native(request) : saveInBrowser(request));
+      if (outcome.kind === 'saved')
+        announce(ir('saved', { name: outcome.location.split(/[\\/]/).pop() ?? outcome.location }));
+      else if (outcome.kind === 'downloaded') announce(ir('saved', { name: outcome.fileName }));
+    } catch (error) {
+      void platform.dialogs.message({
+        title: 'QTI 3 Editor',
+        message: platformErrorMessage(error),
+        kind: 'error',
+      });
+    }
+  }
+
+  /** The key of the package a document belongs to, and its path in it (for the import report). */
+  function importContextOf(docId: string): { key: number; path: string } | null {
+    const storage = storages.get(docId);
+    if (!storage) return null;
+    const key = pkgKeyOf(storage);
+    return useImports.getState().byKey[key] ? { key, path: pathOfDoc(docId) } : null;
+  }
+
+  /** "Show on the page" of an import report: the item opens on its page and the marker is selected. */
+  function showImportMarker(path: string, label: string | null): void {
+    const summary = state().pkg?.items.find((i) => i.id === path);
+    if (summary) openItem(summary);
+    const id = docIdForPath(path);
+    if (state().docs.find((d) => d.id === id)?.view !== 'page')
+      state().update(id, (d) => {
+        d.view = 'page';
+      });
+    const go = (): HTMLElement | null => {
+      const editor = page.editor(id);
+      if (!editor) return null;
+      const markers = page.importMarkers(id);
+      const marker =
+        (label === null ? undefined : markers.find((m) => m.text.startsWith(label))) ?? markers[0];
+      if (!marker) {
+        announce(ir('gone'));
+        return editor.view.dom;
+      }
+      selectInPage(id, marker.pos);
+      return editor.view.dom;
+    };
+    if (page.editor(id)) go();
+    else focusSoon(go, focusDocument);
   }
 
   /**
@@ -974,7 +1111,7 @@ export function createController(deps: ControllerDeps) {
   }
   async function openRecent(id: string): Promise<void> {
     try {
-      showPackage(await platform.storage.openRecent(id));
+      takeIn(await platform.storage.openRecent(id));
     } catch (error) {
       // The file is gone or may not be read now: the entry leaves the list and the author is told.
       void platform.storage.forgetRecent(id).then(refreshRecent);
@@ -987,7 +1124,7 @@ export function createController(deps: ControllerDeps) {
     }
   }
 
-  function showPackage(opened: OpenedPackage, opts: { made?: boolean } = {}): void {
+  function showPackage(opened: OpenedPackage, opts: { made?: boolean; list?: boolean } = {}): void {
     stashCurrentPackage(opened.document);
     void refreshRecent();
     pkgStorage = opened.document;
@@ -1006,7 +1143,7 @@ export function createController(deps: ControllerDeps) {
       items: summarisePackage(opened),
     });
     const only = state().pkg?.items.length === 1 ? state().pkg?.items[0] : undefined;
-    if (packageNeedsLook(opened.data.files, arrival))
+    if (opts.list !== false && packageNeedsLook(opened.data.files, arrival))
       openPackageList(); // ---- 10 package ----
     else if (only)
       openItem(only); // a file with one question opens as that question, like a document in Word
@@ -1344,6 +1481,12 @@ export function createController(deps: ControllerDeps) {
     const opened = cp.openPackageData(data).opened?.package;
     return opened ? createPackageData(cp.toPackageData(opened).data.files) : data;
   }
+  /** What a package is called: the file or folder it was saved as, else the name it was made with. */
+  const packageNameOf = (storage: StorageDocument): string => {
+    const base = (storage.location ?? '').split(/[\\/]/).filter(Boolean).pop() ?? '';
+    const name = base.replace(/\.(zip|xml)$/i, '');
+    return name === '' ? storage.name : name;
+  };
   /** After the save: the saved package is the open package; its items share its storage. */
   function adoptPackage(ids: readonly string[], storage: StorageDocument, data: PackageData): void {
     stashCurrentPackage(storage);
@@ -1361,7 +1504,7 @@ export function createController(deps: ControllerDeps) {
     }
     refreshPackageContext();
     state().setPackage({
-      name: storage.name,
+      name: packageNameOf(storage),
       where: storage.location ?? '',
       items: summarisePackage({ data }),
     });
@@ -1372,6 +1515,14 @@ export function createController(deps: ControllerDeps) {
     pkgData = data;
     refreshPackageContext();
     refreshPackageSummary();
+    // The first save of a new package gave it a name and a place: the panel says so at once.
+    const summary = state().pkg;
+    if (summary)
+      state().setPackage({
+        ...summary,
+        name: packageNameOf(storage),
+        where: storage.location ?? '',
+      });
   }
 
   async function runSave(docId: string): Promise<boolean> {
@@ -2030,6 +2181,11 @@ export function createController(deps: ControllerDeps) {
     toggleShowHidden,
     activate,
     openPackage,
+    openDropped,
+    saveReport,
+    takeIn,
+    importContextOf,
+    showImportMarker,
     openItem,
     openSectionFile,
     openTestAtSectionFile,

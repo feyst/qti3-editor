@@ -88,7 +88,7 @@ describe('elementNameOf', () => {
   });
 });
 
-describe('attributeSection reads what the XSD says, with no table of its own', () => {
+describe('attributeSection reads what the XSD says, with no table of its own (asi-3.0.1)', () => {
   const doc = initialDoc(item);
   it.each<[Finder, string]>([
     ['paragraph', 'p'],
@@ -170,7 +170,7 @@ describe('attributeSection reads what the XSD says, with no table of its own', (
   });
 });
 
-describe('a shared attribute on each group is written and the XML is XSD-valid (ASI 3.0.1)', () => {
+describe('a shared attribute on each group is written and the XML is XSD-valid (asi-3.0.1)', () => {
   const GROUPS: Array<[string, Finder, string, string]> = [
     ['interaction', 'interaction', 'class', 'qti-orientation-vertical'],
     ['interaction', 'interaction', 'aria-label', 'Pick one'],
@@ -224,7 +224,7 @@ describe('the other storage forms', () => {
     expect(attributeSection(strong)?.rows.map((r) => r.name)).toContain('dir');
   });
 
-  it('gives no section for text or for an element the XSD does not know', () => {
+  it('[asi-3.0.1] gives no section for text or for an element the XSD does not know', () => {
     expect(attributeSection({ type: { name: 'text' }, attrs: {} })).toBeUndefined();
     expect(editAttribute({ type: { name: 'text' }, attrs: {} }, 'id', 'a')).toEqual({
       ok: false,

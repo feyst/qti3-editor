@@ -35,7 +35,7 @@ function write(xml: XmlElement, state: Record<string, unknown> = {}): string {
 
 const base = () => createMedia('RESPONSE', { src: 'media/rain.mp4' }).xml;
 
-describe('media editor: every setting is XML and XSD-valid (overige.md 7.2)', () => {
+describe('media editor: every setting is XML and XSD-valid (info§5.92; overige.md 7.2)', () => {
   it('a fresh media interaction: video, one source, autostart written, integer answer', async () => {
     const out = write(base());
     expect(out).toContain('<qti-media-interaction');

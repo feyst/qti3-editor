@@ -26,7 +26,7 @@ function shown(root: XmlElement, answer: string | null): unknown {
   return result.outcomes['FEEDBACK'];
 }
 
-describe('a feedback block always gets its outcome and its rule (ADR 0029 section 2b)', () => {
+describe('a feedback block always gets its outcome and its rule (info§5.49; ADR 0029 section 2b)', () => {
   it('RESPONSE_RIGHT: declares FEEDBACK, sets it for a right answer only, XSD-valid', async () => {
     const item = parseItem(itemXml(block('RESPONSE_RIGHT')));
     const written = writeItem(item, initialDoc(item));

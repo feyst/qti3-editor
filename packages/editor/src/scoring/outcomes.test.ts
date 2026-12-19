@@ -28,7 +28,7 @@ const set = (id: string, formula: string) => {
   return { ...r, x: parseFormula(formula) };
 };
 
-describe('readDeclarations (ASI 3.0 declarations: qti-outcome-declaration, ...; scoring.md section 4)', () => {
+describe('readDeclarations (info§4.5, info§5.115, info§5.151, info§5.34 declarations: qti-outcome-declaration, ...; scoring.md section 4)', () => {
   it('reads the four kinds in document order with their typed fields', () => {
     const all = readDeclarations(root('every-expression'));
     expect(all.filter((d) => d.kind === 'context').map((d) => d.id)).toEqual(['CTX_SCHOOL']);
@@ -128,7 +128,7 @@ describe('writeDeclaration', () => {
     expect(after?.interpretation).toBe('Grade from 1 to 10');
   });
 
-  it('writes a conversion table in the XSD order (default value first, table after)', () => {
+  it('[asi-3.0.1] writes a conversion table in the XSD order (default value first, table after)', () => {
     const item = sampleItem('two-questions');
     const score = readDeclarations(item.root).find((x) => x.id === 'SCORE');
     if (!score) throw new Error('SCORE');

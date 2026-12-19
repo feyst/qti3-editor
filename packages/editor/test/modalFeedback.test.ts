@@ -15,7 +15,7 @@ const ITEM = `<?xml version="1.0" encoding="UTF-8"?>
 <qti-response-processing template="${TEMPLATE}"/>
 </qti-assessment-item>`;
 
-describe('the pop-up after submitting (ADR 0042, addition)', () => {
+describe('the pop-up after submitting (info§2.6, info§5.93; ADR 0042, addition)', () => {
   it('a pop-up for a wrong answer gets its outcome and rule, is XSD-valid and is shown by the engine', async () => {
     const item = parseItem(ITEM);
     const added = modalFeedback.addModalFeedback(item, {

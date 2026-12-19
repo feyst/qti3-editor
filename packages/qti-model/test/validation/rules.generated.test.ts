@@ -943,6 +943,9 @@ describe('validation rules (catalog cases)', () => {
   it('[info§4.6#Root_ResponseProcessing | info§4.5.10#RootCharacteristic_OutcomeDeclaration.Attr_external-scored] AUTH-05 deviation: external-scored: the score is set outside the item', () => {
     runCase('AUTH-05 deviation: external-scored: the score is set outside the item');
   });
+  it('[info§4.6#Root_ResponseProcessing | info§4.5.10#RootCharacteristic_OutcomeDeclaration.Attr_external-scored] AUTH-05 negative: only a question a person scores, SCORE not marked external-scored', () => {
+    runCase('AUTH-05 negative: only a question a person scores, SCORE not marked external-scored');
+  });
   it('[policy] AUTH-06 positive: printed outcome that response processing sets', () => {
     runCase('AUTH-06 positive: printed outcome that response processing sets');
   });

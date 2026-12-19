@@ -34,9 +34,11 @@ De items hebben alle dezelfde kop; die staat één keer onderaan.
 | 14 | `qti-multiple` zet een NULL-waarde als `[object Object]` in de container | zeker, beide engines | **spec**: NULL-subexpressies worden genegeerd (`info§2.11.3.8`); een lege container is NULL (`info§2.2.2`) | **opgelost** (verschiltest) |
 | 15 | `qti-multiple` vlakt een container niet af | zeker, beide engines | **spec**: "containers cannot contain other containers" (`info§2.11.3.8`) | **opgelost** (verschiltest) |
 | 16 | `qti-response-if` met een booleaanse variabele `false` voert de regels uit | zeker, beide engines | **spec**: alleen bij `true` worden de regels uitgevoerd (`info§5.117`) | **opgelost** (verschiltest) |
-| 17 | `processResponse()` crasht bij `qti-string-match` met een NULL-operand | zeker, beide engines | **spec**: het resultaat is NULL (`info§2.11.3.45`) | **open** (verschiltest) |
+| 17 | `processResponse()` crasht bij `qti-string-match` met een NULL-operand | zeker, beide engines | **spec**: het resultaat is NULL (`info§2.11.3.45`) | **open** (verschiltest; ook minimaal item, next.97 in jsdom, 2026-12-19) |
 | 18 | `processResponse()` crasht bij `qti-correct` zonder correct response | zeker, beide engines | **spec**: `qti-correct` geeft dan NULL (`info§2.11.1.4`) | **open** (verschiltest) |
 | 19 | `qti-not` van NULL geeft `true` | zeker, beide engines, 9.6.2 en next.97 (spec-analist, 2026-12-19) | **spec**: `qti-not` van NULL is NULL (`info§2.11.3.35`); een NULL-voorwaarde slaat de `qti-response-if` over (`info§5.117`) | **open** (minimaal item) |
+| 20 | `processResponse()` crasht bij `qti-match` met een NULL tweede operand (en geeft `false` bij NULL als eerste) | zeker, 9.6.2 in jsdom; next.97 in jsdom (model-dev, 2026-12-19) | **spec**: een NULL-operand geeft NULL (`info§2.11.3.28`) | **open** (minimaal item, `repro/null-operand.json`) |
+| 21 | `qti-not` van de boolean `false` geeft `false` (ook `qti-not(qti-base-value false)`) | zeker, 9.6.2 en next.97 in jsdom (model-dev, 2026-12-19) | **spec**: logische negatie (`info§2.11.3.35`) | **open** (minimaal item, `repro/not-boolean-false.json`) |
 
 Eerder stond in de spike-notitie dat `qti-custom-operator` de crash van punt 1 veroorzaakte. Dat was
 fout: een custom operator zonder geregistreerde implementatie geeft een lege waarde en een
@@ -622,7 +624,7 @@ either expression name.
 
 ---
 
-## 13–19. Response processing compared with our engine
+## 13–21. Response processing compared with our engine
 
 Added by the spec analyst, 2026-12-19, from the engine comparison of model-dev
 (`packages/preview-citolab/src/engine-diff`: every scoring item of the official examples, answered
@@ -803,9 +805,10 @@ in NULL" (§2.11.3.45). A NULL condition skips the `qti-response-if` (§5.117), 
 **Spec-toets** (niet indienen):
 - `info§2.11.3.45#OpStringMatch` en `info§5.117#Data_ResponseIf`, letterlijk geciteerd.
 - Spec-afwijking.
-- `qti-match` met een NULL-operand gaat in een minimaal item wel goed: `SCORE` wordt 2. Het geval dat
-  model-dev bij `TextEntrysubset_806481421.xml` zag, zit dus niet in `qti-match` zelf. Dat staat
-  daarom niet in dit issue.
+- `qti-match` met een NULL-operand gaat in een minimaal item goed als de NULL de **eerste** operand
+  is (het geeft dan `false`, geen NULL; zie issue 20). Het geval dat model-dev bij
+  `TextEntrysubset_806481421.xml` zag, zit in `qti-string-match` zelf (dit issue): met één NULL
+  operand, op welke plaats ook, gooit het (minimale items van model-dev: beide volgordes).
 
 ### 18. `processResponse()` throws on `qti-correct` when no correct response is declared
 
@@ -862,6 +865,65 @@ operator also results in NULL" (§2.11.3.35). A NULL condition skips the `qti-re
 - Verdict `not-of-null-is-true` in `packages/preview-citolab/src/engine-diff/known-differences.json`.
 - Minimale items: `/home/mark/qti3-work/spec-analist/repro/items/19-*.xml`, geldig tegen
   `imsqti_asiv3p0p1_v1p0.xsd` (onze validator).
+
+### 20. `processResponse()` throws on `qti-match` when the second operand is NULL, and gives `false` when the first is
+
+Found by model-dev (2026-12-19) in the engine comparison (`interactionMixSaxonyV3/Choicesingle_853928446.xml`
+with no answer), reduced to a minimal item with the player in jsdom (9.6.2; not run in a browser and
+not run in 10.0.0-next.97).
+
+**Item:** a text entry (`RESPONSE`, single string, correct response `a`, `SCORE` float default 0).
+The response processing is `qti-response-if` on
+`<qti-match><qti-base-value base-type="string">a</qti-base-value><qti-variable identifier="RESPONSE"/></qti-match>`,
+setting `SCORE` to 1. No answer is given.
+
+**What happens:** `processResponse()` throws "Cannot read properties of null (reading 'toString')"; `SCORE` stays `0`
+and no later rule runs. In `QtiMatch.match` (qti-match, `dist/chunk-V3NKEAQY.js`, 9.6.2) only the first
+operand is tested for `null` (`if (valueToMap.value === null) return false`), then
+`correctValueInfo.value.toString()` is called on the second. With the operands the other way round
+(`qti-variable`, then `qti-base-value`) nothing is thrown, and the result is `false`, so `SCORE` is `0`
+and a following `qti-not` of it is `true`.
+
+**What we expected:** a NULL operand gives NULL, whichever operand it is: "If either sub-expression
+is NULL then the operator results in NULL" (§2.11.3.28). The `qti-response-if` is then skipped
+(§5.117) and no error is thrown.
+
+**Spec-toets** (niet indienen):
+- `info§2.11.3.28#OpMatch` en `info§5.117#Data_ResponseIf`.
+- Spec-afwijking. De 'false' bij NULL als eerste operand verandert de uitkomst pas onder een `qti-not`
+  (zie issue 19).
+- Zelfde oorzaak voor `qti-correct` zonder correct response (issue 18): de tweede operand is `undefined`.
+- Minimale items en wat de player ermee doet: `packages/preview-citolab/src/engine-diff/repro/null-operand.json`
+  (en `repro.test.ts`, die dat vastlegt: de test faalt als de player het herstelt).
+
+### 21. `qti-not` of the boolean `false` gives `false`
+
+Found by model-dev (2026-12-19): the item `towns.xml` (QTI 2.1 sample, converted) scores a wrong answer
+differently. Reduced to a minimal item with the player in jsdom (9.6.2; not run in 10.0.0-next.97,
+where issue 16 is said to be fixed for `qti-variable` as a condition).
+
+**Item:** a text entry; outcome `A` (boolean, single). The response processing sets `A` to `false` with
+`<qti-set-outcome-value identifier="A"><qti-base-value base-type="boolean">false</qti-base-value></qti-set-outcome-value>`,
+then a `qti-response-if` on `<qti-not><qti-variable identifier="A"/></qti-not>` sets `F` (multiple
+identifier) to `z`.
+
+**What happens:** `F` stays NULL. The same with `<qti-not><qti-base-value base-type="boolean">false</qti-base-value></qti-not>`
+(no variable involved), and when `A` has a default value `false` instead of being set. In the same
+item `qti-match(qti-base-value boolean false, qti-variable A)` is `true` as it should be, and
+`qti-response-if` on `qti-variable A` runs its rules for `false` (issue 16, 9.6.2).
+`QtiNot.getResult` (`dist/chunk-V3NKEAQY.js`, 9.6.2) is `return !expression.calculate()`; the value of a
+boolean expression is the text `"false"`, which is truthy, so its negation is `false`.
+
+**What we expected:** `true`. "The result is a single boolean with a value obtained by the logical
+negation of the sub-expression's value" (§2.11.3.35); the rules of the `qti-response-if` then run (§5.117).
+`and(not A, not B)` and `or(not A, not B)` are wrong in the same way, which is what the last
+`qti-response-else-if` of `towns.xml` uses.
+
+**Spec-toets** (niet indienen):
+- `info§2.11.3.35#OpNot` (aanhaling vergeleken met `spec/docs/info.html`) en `info§5.117#Data_ResponseIf`.
+- Spec-afwijking, zelfde familie als issue 16 en 19 (de tekst `"false"` telt als waar).
+- Verdict `else-if-after-not-of-false` in `known-differences-qti2.json` (eerder met een onjuiste
+  oorzaak, de else-if-keten; die is niet de oorzaak).
 
 ---
 

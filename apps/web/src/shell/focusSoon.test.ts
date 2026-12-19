@@ -62,3 +62,34 @@ describe('focusSoon and an author who did not wait', () => {
     expect(document.activeElement).toBe(target);
   });
 });
+
+// Start puts the focus on its first tile, but never over a focus the author has moved meanwhile.
+describe('focusSoon and an abandoned search', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('stops without the fallback once the author has moved the focus', () => {
+    vi.useFakeTimers();
+    const tab = document.createElement('button');
+    const other = document.createElement('button');
+    const tile = document.createElement('button');
+    document.body.append(tab, other);
+    tab.focus();
+    const fallback = vi.fn(() => true);
+    focusSoon(
+      () => (tile.isConnected ? tile : null),
+      fallback,
+      30,
+      () => document.activeElement !== tab,
+    );
+    other.focus();
+    document.body.append(tile);
+    vi.advanceTimersByTime(5000);
+    expect(document.activeElement).toBe(other);
+    expect(fallback).not.toHaveBeenCalled();
+    tab.remove();
+    other.remove();
+    tile.remove();
+  });
+});

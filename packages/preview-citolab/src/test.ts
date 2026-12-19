@@ -15,6 +15,7 @@
  */
 
 import { adaptForPlayer, type ContextValues, type PreviewAdjustment } from './adapt';
+import { endAttemptOn, guardOutcomeProcessing, listenToTest, readTestOutcomes } from './compat';
 import type { PlayerFeedback, PlayerResult } from './index';
 import { DEFAULT_INPUT_NAMES, nameInputs, syncSliders, type InputNames } from './names';
 import { ensureStyles, loadPreviewRenderer } from './renderer';
@@ -104,9 +105,13 @@ interface PlayerTest extends HTMLElement {
     navPartId?: string | null;
     navSectionId?: string | null;
   };
-  testContext: {
+  /** 9.x only; 10.0 has `getOutcome()` (see `compat.ts`). */
+  testContext?: {
     testOutcomeVariables?: Array<{ identifier: string; value: string | string[] | null }>;
   };
+  getOutcome?(
+    identifier: string,
+  ): { value: string | string[] | number | boolean | null } | null | undefined;
   _testElement?: HTMLElement;
   postLoadTransformCallback:
     ((transformer: ItemTransformer, itemRef: PlayerItemRef) => ItemTransformer) | null;
@@ -257,11 +262,16 @@ export async function mountPreviewTest(
     const item = activeItem();
     if (item) syncSliders(item, names);
   };
-  test.addEventListener('cito-test-items-skipped', onSkipped);
-  test.addEventListener('cito-test-navigated', onNavigated);
-  test.addEventListener('cito-test-end-reached', onEnd);
-  test.addEventListener('cito-test-navigation-failed', onFailed);
+  const stopListening = listenToTest(test, {
+    skipped: onSkipped,
+    navigated: onNavigated,
+    endReached: onEnd,
+    navigationFailed: onFailed,
+  });
   test.addEventListener('qti-interaction-response', onResponse);
+  // 10.0 runs the test's outcome processing itself after every item; an error there is reported
+  // like one of ours instead of escaping as an uncaught error of the page.
+  const processing = guardOutcomeProcessing(test, (message) => options.onError?.(message));
 
   const ready = new Promise<void>((resolve, reject) => {
     const timer = setTimeout(() => {
@@ -279,11 +289,9 @@ export async function mountPreviewTest(
   container.testXML = testXml;
   host.replaceChildren(test);
   const dispose = (): void => {
-    test.removeEventListener('cito-test-items-skipped', onSkipped);
-    test.removeEventListener('cito-test-navigated', onNavigated);
-    test.removeEventListener('cito-test-end-reached', onEnd);
-    test.removeEventListener('cito-test-navigation-failed', onFailed);
+    stopListening();
     test.removeEventListener('qti-interaction-response', onResponse);
+    processing.restore();
     host.replaceChildren();
   };
   try {
@@ -329,7 +337,7 @@ export async function mountPreviewTest(
       let error: string | undefined;
       try {
         if (!item) throw new Error('No question is shown.');
-        item.processResponse();
+        endAttemptOn(item);
       } catch (e) {
         ok = false;
         error = e instanceof Error ? e.message : String(e);
@@ -366,14 +374,12 @@ export async function mountPreviewTest(
       let ok = true;
       let error: string | undefined;
       try {
-        test.outcomeProcessing();
+        processing.run();
       } catch (e) {
         ok = false;
         error = e instanceof Error ? e.message : String(e);
       }
-      const values: TestPlayerOutcomes['values'] = {};
-      for (const v of test.testContext.testOutcomeVariables ?? []) values[v.identifier] = v.value;
-      return { ok, ...(error === undefined ? {} : { error }), values };
+      return { ok, ...(error === undefined ? {} : { error }), values: readTestOutcomes(test) };
     },
     feedback(access) {
       try {

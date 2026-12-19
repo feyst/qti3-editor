@@ -150,7 +150,7 @@ export interface InteractionKind {
     xml: XmlElement,
     key: readonly string[],
     state: Readonly<Record<string, unknown>>,
-  ): { xml: XmlElement; key: string[]; state: Record<string, unknown> }[];
+  ): { xml: XmlElement; key: string[] | null; state: Record<string, unknown> }[];
   /**
    * Brings the response declaration in step with the object after the key was written: only
    * called for objects of this kind. Return `decl` itself when nothing has to change.

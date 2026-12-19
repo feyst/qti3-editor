@@ -11,6 +11,7 @@ export * from './nodeViews';
 export * from './pastePlugin';
 export * from './scoreItem';
 export * from './selectionInfo';
+export * from './syncSelection';
 export * from './texts';
 export * from './types';
 export * from './undoText';

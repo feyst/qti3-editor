@@ -80,7 +80,7 @@ test.describe('Format › More formatting', () => {
     expectXsdValid(text, 'old-html');
   });
 
-  test('Abbreviation is only a mark: <abbr> without a title (the schematron refuses one); XSD-valid', async ({
+  test('[asi-3.0.1] Abbreviation is only a mark: <abbr> without a title (the schematron refuses one); XSD-valid', async ({
     page,
   }) => {
     await selectedWords(page);
@@ -105,7 +105,7 @@ test.describe('Format › More formatting', () => {
     expectXsdValid(text, 'bdo');
   });
 
-  test('Collapsible text goes into a section when it is directly in the page; XSD-valid; one undo step', async ({
+  test('[info§5.42] Collapsible text goes into a section when it is directly in the page; XSD-valid; one undo step', async ({
     page,
   }) => {
     await openApp(page);

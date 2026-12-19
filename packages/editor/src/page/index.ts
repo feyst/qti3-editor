@@ -12,3 +12,4 @@ export * from './show';
 export * from './sharedAttributes';
 export * from './flowUse';
 export * from './feedbackQuestions';
+export * from './xmlTarget';

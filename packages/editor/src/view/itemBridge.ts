@@ -163,6 +163,12 @@ function interactionsIn(doc: PMNode): Map<string, Placed> {
   const out = new Map<string, Placed>();
   doc.descendants((n) => {
     const xml = interactionNodeXml(n);
+    // A question the page keeps as XML inside a node it does not edit (an opaque block, the parts
+    // of a feedback, rubric or template block): it is still a question of the item, so its
+    // declaration and scoring stay (the page does not change it, so there is no key).
+    if (!xml)
+      for (const hidden of hiddenInteractions(n))
+        if (!out.has(hidden.id)) out.set(hidden.id, hidden.placed);
     // ---- 3b point ---- a stage holds one interaction per object
     const inner = xml
       ? kindOf(xml.name)?.expand?.(
@@ -189,6 +195,26 @@ function interactionsIn(doc: PMNode): Map<string, Placed> {
   return out;
 }
 
+/** Interactions inside the XML a node keeps in its attributes (not found as page nodes). */
+function hiddenInteractions(n: PMNode): { id: string; placed: Placed }[] {
+  const found: { id: string; placed: Placed }[] = [];
+  const walk = (x: unknown): void => {
+    if (Array.isArray(x)) {
+      for (const c of x) walk(c);
+      return;
+    }
+    if (typeof x !== 'object' || x === null) return;
+    const el = x as Partial<XmlElement>;
+    if (el.kind !== 'element' || typeof el.name !== 'string') return;
+    const id = el.attributes?.['response-identifier'];
+    if (el.name.endsWith('-interaction') && id !== undefined)
+      found.push({ id, placed: { xml: el as XmlElement, key: null, state: {} } });
+    else for (const c of el.children ?? []) walk(c);
+  };
+  for (const v of Object.values(n.attrs)) walk(v);
+  return found;
+}
+
 /** The interactions of the item body that was read, by response identifier. */
 function interactionsOfBody(body: XmlElement | undefined): Map<string, XmlElement> {
   const out = new Map<string, XmlElement>();
@@ -201,13 +227,20 @@ function interactionsOfBody(body: XmlElement | undefined): Map<string, XmlElemen
   return out;
 }
 
-/** The element without white-space-only text between its children (the page does not keep it). */
-function withoutBlanks(el: XmlElement): XmlElement {
-  const children = el.children
-    .filter((c) => !(c.kind === 'text' && c.value.trim() === ''))
-    .map((c) => (c.kind === 'element' ? withoutBlanks(c) : c));
-  return { ...el, children };
+/**
+ * What of an interaction decides how it is scored and declared: its elements and attributes, not
+ * the text in it. Typing in a prompt or an answer does not change the scoring, so it must not
+ * write the scoring or the declaration again (a declaration the item has stays as it is).
+ */
+function shapeOf(el: XmlElement): unknown {
+  return [
+    el.name,
+    el.attributes,
+    el.children.filter((c): c is XmlElement => c.kind === 'element').map(shapeOf),
+  ];
 }
+const sameShape = (a: XmlElement, b: XmlElement): boolean =>
+  JSON.stringify(shapeOf(a)) === JSON.stringify(shapeOf(b));
 
 const valueElement = (v: string): XmlElement =>
   createElement('qti-value', {}, [text(v)] as QtiChild<'qti-value'>[]);
@@ -227,9 +260,7 @@ function syncDeclaration(
   if (!kind) return decl;
   let next = decl;
   const key = placed.key;
-  const changed =
-    original === undefined ||
-    JSON.stringify(withoutBlanks(original)) !== JSON.stringify(withoutBlanks(placed.xml));
+  const changed = original === undefined || !sameShape(original, placed.xml);
   if (changed) {
     const binding = kind.declare(placed.xml, key ?? [], placed.state);
     const attributes = {
@@ -465,8 +496,7 @@ function interactionsChanged(
     return true;
   for (const { id, xml, state } of now) {
     const old = originals.get(id);
-    if (!old || JSON.stringify(withoutBlanks(old)) !== JSON.stringify(withoutBlanks(xml)))
-      return true;
+    if (!old || !sameShape(old, xml)) return true;
     // ---- 3c scoring ---- who scores, the points and the slider range are editor state
     if (state && scoringStateChanged(original.root, old, originals.size, state)) return true;
     const before = declarationOf(original.root, id);

@@ -17,7 +17,7 @@ describe('official items with media, drawing or upload (overige.md 11.1)', () =>
       ).toBe(true);
   });
 
-  it('open and save without a change gives the same item, still XSD-valid', async () => {
+  it('[asi-3.0.1] open and save without a change gives the same item, still XSD-valid', async () => {
     const out: Record<string, string> = {};
     for (const example of items) {
       const original = parseItem(example.xml);

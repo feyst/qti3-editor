@@ -49,7 +49,7 @@ function expectXsdValid(xml: string, name: string): void {
 }
 
 test.describe('File > New > Empty package', () => {
-  test('opens an empty packing list, saves a manifest the XSD accepts and takes a question afterwards', async ({
+  test('[cp-3.0.1] opens an empty packing list, saves a manifest the XSD accepts and takes a question afterwards', async ({
     page,
   }) => {
     await openApp(page);

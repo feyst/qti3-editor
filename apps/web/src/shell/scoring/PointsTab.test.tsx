@@ -218,7 +218,7 @@ const MAPPING_ITEM = `<?xml version="1.0" encoding="UTF-8"?>
   <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/map_response.xml"/>
 </qti-assessment-item>`;
 
-describe('totals of points per answer (scoring.md section 3; info§5.88.1-3 lower-bound, upper-bound, default-value)', () => {
+describe('totals of points per answer (scoring.md section 3; info§5.88.1, §5.88.2, §5.88.3 lower-bound, upper-bound, default-value)', () => {
   it('Any other answer, Total at least and Total at most are written on qti-mapping; empty removes; one step each', () => {
     const t = setup(MAPPING_ITEM);
     fireEvent.click(document.querySelector('[data-scoring-details="RESPONSE"]') as Element);

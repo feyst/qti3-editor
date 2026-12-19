@@ -104,7 +104,7 @@ const props = (page: Page) => page.getByRole('complementary', { name: 'Propertie
 test.describe('links of an item in the test (ADR 0054 section 2)', () => {
   test.slow();
 
-  test('Variable names… and Template values… write the item ref in XSD order; problems keep OK off', async ({
+  test('[info§5.6] Variable names… and Template values… write the item ref in XSD order; problems keep OK off', async ({
     page,
   }) => {
     await openPackage(page);

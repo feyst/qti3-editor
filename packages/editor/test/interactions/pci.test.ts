@@ -92,7 +92,7 @@ describe('PCI: official examples are written back unchanged (overige.md 6.1, 11.
     },
   );
 
-  it('writes XSD-valid items (the one that was invalid stays as it was)', async () => {
+  it('[asi-3.0.1] writes XSD-valid items (the one that was invalid stays as it was)', async () => {
     const outputs: Record<string, string> = {};
     for (const e of pciExamples) {
       const item = parseItem(e.xml);
@@ -168,7 +168,7 @@ describe('PCI: model helpers', () => {
     ]);
   });
 
-  it('puts modules and variables where the XSD wants them; the last module cannot go (PCI-03)', () => {
+  it('[info§5.106 | info§5.77] puts modules and variables where the XSD wants them; the last module cannot go (PCI-03)', () => {
     const withModule = addModule(setModuleless(pci()));
     expect(pciInfo(withModule.xml).modules).toHaveLength(1);
     const order = withModule.xml.children

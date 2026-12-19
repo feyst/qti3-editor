@@ -100,7 +100,7 @@ describe('Not right yet: PKG-01 and its solutions', () => {
     expect(list.blocksExport).toBe(true);
   });
 
-  it('Keep it in the package lists the file as a webcontent resource and survives finalising (CP 3.0.1 XSD)', async () => {
+  it('Keep it in the package lists the file as a webcontent resource and survives finalising (cp-3.0.1)', async () => {
     const p = reopen(fixture());
     const idx = indexPackage(p);
     const out = applyFix(p, idx, { id: 'keepStray', path: 'notes.txt' });

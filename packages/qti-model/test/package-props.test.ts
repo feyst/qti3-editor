@@ -47,7 +47,7 @@ const resource = (pkg: cp.QtiPackage, id: string) =>
   cp.getResources(pkg.manifest.root).find((r) => r.identifier === id);
 
 describe('setPackageProperties (ADR 0051 label)', () => {
-  it('sets the identifier, the title and other LOM fields in one step, XSD-valid', async () => {
+  it('[cp-3.0.1] sets the identifier, the title and other LOM fields in one step, XSD-valid', async () => {
     const pkg = build();
     const r = cp.setPackageProperties(pkg, {
       identifier: 'Toets-1',
@@ -79,7 +79,7 @@ describe('setPackageProperties (ADR 0051 label)', () => {
 });
 
 describe('setResourceType', () => {
-  it('changes the type, writes the XSD name of a Guide spelling, and refuses an unknown type', async () => {
+  it('[cp-3.0.1:imscp:resource/@type] changes the type, writes the XSD name of a Guide spelling, and refuses an unknown type', async () => {
     const pkg = build();
     expect(cp.setResourceType(pkg, 'R2', 'imsqti_responseprocessing_xmlv3p0')).toEqual({
       ok: true,

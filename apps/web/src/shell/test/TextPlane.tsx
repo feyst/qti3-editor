@@ -1,6 +1,7 @@
 import {
   createPageEditor,
   flowItem,
+  syncSelection,
   testOutline,
   type DialogRequest,
   type PageEditor,
@@ -169,6 +170,7 @@ export function TextPlane({ doc }: { doc: Doc }) {
   const onKeyDownCapture = (e: KeyboardEvent) => {
     const view = editorRef.current?.view;
     if (!plainEscape(e) || !view?.dom.contains(e.target as Node)) return;
+    syncSelection(view);
     const { selection } = view.state;
     if (selection instanceof NodeSelection && selection.$from.depth === 0) goBack(e);
   };

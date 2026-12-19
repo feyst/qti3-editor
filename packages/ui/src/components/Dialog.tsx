@@ -1,5 +1,6 @@
-import { useEffect, useRef, type SyntheticEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type SyntheticEvent, type ReactNode } from 'react';
 import { Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components';
+import { focusFallback } from '../focus/restore';
 import type { Os } from '../keys/keys';
 
 export type DialogButtonRole = 'default' | 'destructive' | 'normal' | 'cancel';
@@ -75,6 +76,28 @@ export function ShellDialog({
       if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)
         target.select();
     }
+  }, [isOpen]);
+
+  // The element that had the focus when the dialog appeared. React Aria puts the focus back in an animation
+  // frame, so for a moment (longer in WebKit) it sits on body, where a screen reader says "document" and a
+  // keyboard user sees no focus. Give it back synchronously when the dialog goes, unless the focus is already
+  // somewhere that is not the dialog or body.
+  const opener = useRef<Element | null>(isOpen ? document.activeElement : null);
+  useLayoutEffect(() => {
+    if (isOpen) opener.current ??= document.activeElement;
+    return () => {
+      const target = opener.current;
+      opener.current = null;
+      // Not in the cleanup itself: the page is still hidden for assistive technology (and not focusable)
+      // there. A microtask runs right after the commit, before any animation frame or paint.
+      queueMicrotask(() => {
+        const now = document.activeElement;
+        if (now && now !== document.body && now.isConnected) return;
+        if (target instanceof HTMLElement && target.isConnected && target !== document.body)
+          target.focus();
+        if (document.activeElement === document.body) focusFallback();
+      });
+    };
   }, [isOpen]);
 
   const press = (button: DialogButton) => {

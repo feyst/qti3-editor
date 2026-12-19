@@ -13,7 +13,7 @@ describe('checkSerializable (ADR 0013)', () => {
     expect(isSerializable(createItem({ identifier: 'x', title: 'T' }))).toBe(true);
   });
 
-  it('accepts an incomplete item: an empty choice list is a rule problem, not invalid QTI... except where the XSD demands content', () => {
+  it('[asi-3.0.1] accepts an incomplete item: an empty choice list is a rule problem, not invalid QTI... except where the XSD demands content', () => {
     // No correct answer, no response processing: XSD-valid, only problems in the list.
     const incomplete = item(resp('RESPONSE', 'single', 'identifier') + body(choiceInt()));
     expect(isSerializable(parseDocument(incomplete))).toBe(true);
@@ -119,7 +119,7 @@ describe('checkSerializable (ADR 0013)', () => {
     expect(checkSerializable(doc)[0]?.kind).toBe('invalid-qti');
   });
 
-  it('finds no problem in the official examples that the XSD itself accepts', () => {
+  it('[asi-3.0.1] finds no problem in the official examples that the XSD itself accepts', () => {
     // These three fail the XSD themselves (docs/spec-inventaris.md: Validatie werkt, twijfelpunt 9).
     const knownInvalid = new Set([
       'qtiv3-examples/packaging/items/data-attributes.xml',

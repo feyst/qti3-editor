@@ -32,6 +32,7 @@ import { SCORING_VIEW_TEXTS } from './scoring/texts';
 import { TEST_VIEW_TEXTS } from './test/texts'; // ---- 8 test ----
 import { SHARED_SHEET_TEXTS } from './shared/texts'; // ---- 9 shared ----
 import { XML_EDIT_TEXTS } from './xml/texts'; // ---- ADR 0059 ----
+import { IMPORT_TEXTS } from './import/texts'; // ---- QTI 2.x import (ADR 0063) ----
 import { PACKAGE_LIST_TEXTS } from './package/texts'; // ---- 10 package ----
 import { LABEL_TEXTS } from './package/label/texts'; // ---- 10 label ----
 import { CATALOG_VIEW_TEXTS } from './a11y/catalogTexts';
@@ -580,6 +581,7 @@ export const EDITOR_RESOURCES: Record<string, string> = {
   ...PLAIN_TEXTS,
   ...validation,
   ...XML_EDIT_TEXTS, // ---- ADR 0059 ----
+  ...IMPORT_TEXTS, // ---- QTI 2.x import (ADR 0063) ----
 };
 
 i18n.addResourceBundle('en', 'editor', EDITOR_RESOURCES, true, true);

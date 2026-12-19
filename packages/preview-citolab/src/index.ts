@@ -11,6 +11,7 @@
 
 import { expandTemplateValues, type TemplateExpansion } from './template-values';
 import { adaptForPlayer, type ContextValues, type PreviewAdjustment } from './adapt';
+import { endAttemptOn, pressEndAttempt } from './compat';
 import { DEFAULT_INPUT_NAMES, nameInputs, syncSliders, type InputNames } from './names';
 import { applySolution, restoreAnswers } from './solution';
 import { placeStimuli, type PlacedStimulus, type StimulusContent } from './stimulus';
@@ -86,8 +87,12 @@ export interface PreviewItem {
   responses(): Record<string, string[]>;
   /** Response identifiers of the interactions the player calls not valid (min-choices, …). */
   invalid(): string[];
-  /** Ends the attempt: the player runs its own response processing. */
-  endAttempt(): PlayerResult;
+  /**
+   * Ends the attempt: the player runs its own response processing. With `pressed`, the attempt
+   * ends by that `qti-end-attempt-interaction`, as when the candidate presses it: its response is
+   * true, and the other end-attempt responses are false (info§5.45).
+   */
+  endAttempt(options?: { pressed?: string }): PlayerResult;
   /**
    * Shows and hides each feedback element as the caller decides, in document order (blocks, inline
    * and modal together). For the state the player does not know: after the last attempt with
@@ -226,7 +231,23 @@ export async function mountPreviewItem(
     processing.stop();
     throw new Error('The player rendered no qti-assessment-item.');
   }
-  await item.updateComplete;
+  try {
+    await item.updateComplete;
+    // An interaction that throws while it renders does not fail the item: the page would show a
+    // Submit button and no question. Its own update promise says it, so the preview reports it.
+    for (const el of Array.from(host.querySelectorAll<PlayerInteractionElement>('*'))) {
+      if (!el.localName.endsWith('-interaction') || el.updateComplete === undefined) continue;
+      await el.updateComplete;
+    }
+  } catch (e) {
+    host.removeEventListener(STIMULUS_REF_EVENT, keepOffline);
+    processing.stop();
+    host.replaceChildren();
+    throw new Error(
+      `The player could not render the question: ${e instanceof Error ? e.message : String(e)}`,
+      { cause: e },
+    );
+  }
   // info§2.3.3, §7.29.2: what the player leaves of math-variable and param-variable.
   try {
     await processing.done();
@@ -311,11 +332,12 @@ export async function mountPreviewItem(
       }
       return out;
     },
-    endAttempt() {
+    endAttempt(endOptions = {}) {
       let ok = true;
       let error: string | undefined;
       try {
-        item.processResponse();
+        const by = endOptions.pressed;
+        if (by === undefined || !pressEndAttempt(host, by)) endAttemptOn(item);
       } catch (e) {
         // Seen with a qti-variable that points at a context variable or at nothing declared: the
         // player throws and leaves its outcomes empty.

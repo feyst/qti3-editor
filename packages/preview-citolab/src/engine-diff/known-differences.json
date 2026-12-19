@@ -32,7 +32,7 @@
     "id": "boolean-false-counts-as-true",
     "item": "Example03-feedbackBlock-solution\\.xml$",
     "verdict": "player-differs",
-    "specRef": "info\u00a75.114.1 (qti-response-if: an expression of base-type boolean and single cardinality)",
+    "specRef": "info\u00a75.117 (qti-response-if: an expression of base-type boolean and single cardinality)",
     "note": "A qti-response-if whose expression is the boolean variable seenSolution (false) is taken as true by the player, probably because its value is the non-empty text 'false'. Ours is right. The same item then sets SCORE to 0 (the condition on seenSolution runs for every answer), so SCORE and FEEDBACK differ for a right answer."
   },
   {
@@ -40,8 +40,8 @@
     "outcome": "\\*",
     "theirs": "^player threw: Cannot read properties of (null|undefined)",
     "verdict": "player-differs",
-    "specRef": "info\u00a72.11.3.28 (qti-match), info\u00a72.11.3.45 (qti-string-match), info\u00a72.11.1.4 (qti-correct)",
-    "note": "A NULL operand gives NULL (qti-match, qti-string-match), and qti-correct without a declared correct response is NULL. The player throws and leaves all outcomes empty for these answers (no answer given; a qti-correct without correct response). Ours is right."
+    "specRef": "info\u00a72.11.3.28 (qti-match), info\u00a72.11.3.45 (qti-string-match), info\u00a72.11.1.4 (qti-correct), info\u00a75.117 (qti-response-if)",
+    "note": "Cause found with minimal items (citolab-issues.md issues 17, 18, 20): qti-match only checks its first operand for null, so a NULL second operand (an unanswered qti-variable behind a qti-base-value) throws; qti-string-match throws on a NULL operand in either place; qti-match with qti-correct throws when no correct response is declared (the value is undefined). A NULL operand gives NULL, which skips the qti-response-if. The player throws and leaves all outcomes empty. Ours is right."
   },
   {
     "id": "not-of-null-is-true",

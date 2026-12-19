@@ -217,6 +217,18 @@ export const authoringCases: RuleCase[] = [
     xml: item(outc('SCORE', 'float', 'single', '', 'external-scored="human"')),
     expect: [],
   },
+  {
+    rule: 'AUTH-05',
+    polarity: 'negative',
+    name: 'only a question a person scores, SCORE not marked external-scored',
+    xml: item(
+      resp('RESPONSE', 'single', 'string') +
+        outc() +
+        body('<qti-extended-text-interaction response-identifier="RESPONSE"/>'),
+    ),
+    expect: ['scored-by-person'],
+    severities: ['warning'],
+  },
   // AUTH-06
   {
     rule: 'AUTH-06',

@@ -68,6 +68,7 @@
       "cut": "Cut",
       "copy": "Copy",
       "paste": "Paste",
+      "editXml": "Edit XML of selection…",
       "pastePlain": "Paste as plain text",
       "settings": "Settings…",
       "moveUp": "Move up",

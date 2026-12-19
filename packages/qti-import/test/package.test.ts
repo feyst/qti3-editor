@@ -30,7 +30,7 @@ const valid = async (xml: string | null): Promise<string[]> => {
   return r['imsmanifest.xml']?.errors ?? ['no result'];
 };
 
-// [CP 3.0.1 XSD ResourceType] one case per 2.x resource type.
+// [cp-3.0.1:imscp:resource/@type] one case per 2.x resource type.
 const TYPES: Array<[string, string]> = [
   ['imsqti_item_xmlv2p1', 'imsqti_item_xmlv3p0'],
   ['imsqti_item_xmlv2p2', 'imsqti_item_xmlv3p0'],
@@ -49,7 +49,7 @@ const TYPES: Array<[string, string]> = [
 
 describe('resource types', () => {
   for (const [from, to] of TYPES)
-    it(`[CP 3.0.1 ResourceType] ${from} becomes ${to} and the manifest is XSD-valid`, async () => {
+    it(`[cp-3.0.1:imscp:resource/@type] ${from} becomes ${to} and the manifest is XSD-valid`, async () => {
       expect(convertResourceType(from)).toBe(to);
       const r = convertManifest(
         manifest(
@@ -63,7 +63,7 @@ describe('resource types', () => {
 });
 
 describe('the manifest', () => {
-  it('[CP 3.0.1] namespace, schema, schemaversion and schema location are 3.0.1; info for the type', async () => {
+  it('[cp-3.0.1] namespace, schema, schemaversion and schema location are 3.0.1; info for the type', async () => {
     const r = convertManifest(manifest(''));
     expect(r.output).toContain('http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1');
     expect(r.output).toContain('<schema>QTI Package</schema>');
@@ -79,7 +79,7 @@ describe('the manifest', () => {
     ['QTIv2.1 Item Bank Package', 'QTI Item Bank'],
     ['QTIv2.2 Item Bank Package', 'QTI Item Bank'],
     ['QTIv2.2 Object Bank Package', 'QTI Object Bank'],
-  ])('[CP 3.0.1 schema] %s is %s', async (from, to) => {
+  ])('[cp-3.0.1] %s is %s', async (from, to) => {
     const r = convertManifest(manifest('', from));
     expect(r.output).toContain(`<schema>${to}</schema>`);
     expect(await valid(r.output)).toEqual([]);
@@ -95,7 +95,7 @@ describe('the manifest', () => {
     expect(three.report.messages[0]?.code).toBe('import.already-qti3');
   });
 
-  it('[CP 3.0.1] a resource without file gets the href as file; a doubled file is listed once', async () => {
+  it('[cp-3.0.1] a resource without file gets the href as file; a doubled file is listed once', async () => {
     const r = convertManifest(
       manifest(
         `<resource identifier="a" type="imsqti_item_xmlv2p2" href="a.xml"/>
@@ -111,7 +111,7 @@ describe('the manifest', () => {
     expect(await valid(r.output)).toEqual([]);
   });
 
-  it('[CP 3.0.1] dependencies stay; one on a missing or omitted resource is dropped with a warning', async () => {
+  it('[cp-3.0.1] dependencies stay; one on a missing or omitted resource is dropped with a warning', async () => {
     const r = convertManifest(
       manifest(
         `<resource identifier="t" type="imsqti_test_xmlv2p2" href="t.xml"><file href="t.xml"/><dependency identifierref="i1"/><dependency identifierref="i1"/><dependency identifierref="gone"/><dependency identifierref="i2"/></resource>
@@ -129,7 +129,7 @@ describe('the manifest', () => {
     expect(await valid(r.output)).toEqual([]);
   });
 
-  it('[CP 3.0.1 ResourceMetadata] LOM is kept, qtiMetadata moves to the 3.0 namespace, order follows the XSD', async () => {
+  it('[cp-3.0.1:imscp:metadata[ResourceMetadataDType]] LOM is kept, qtiMetadata moves to the 3.0 namespace, order follows the XSD', async () => {
     const lom = `<lom xmlns="http://ltsc.ieee.org/xsd/LOM"><general><title><string language="en">Sum</string></title></general></lom>`;
     const qm = `<qtiMetadata xmlns="http://www.imsglobal.org/xsd/imsqti_metadata_v2p2"><timeDependent>false</timeDependent><interactionType>choiceInteraction</interactionType><toolName>x</toolName></qtiMetadata>`;
     const r = convertManifest(
@@ -146,7 +146,7 @@ describe('the manifest', () => {
     expect(await valid(r.output)).toEqual([]);
   });
 
-  it('[CP 3.0.1] metadata with a prefix (qtim:) and the 2.1 namespace is converted too', async () => {
+  it('[cp-3.0.1] metadata with a prefix (qtim:) and the 2.1 namespace is converted too', async () => {
     const r = convertManifest(
       manifest(
         `<resource identifier="a" type="imsqti_item_xmlv2p1" href="a.xml"><metadata><qtim:qtiMetadata xmlns:qtim="http://www.imsglobal.org/xsd/imsqti_metadata_v2p1"><qtim:feedbackType>adaptive</qtim:feedbackType></qtim:qtiMetadata></metadata><file href="a.xml"/></resource>`,
@@ -158,7 +158,7 @@ describe('the manifest', () => {
     expect(await valid(r.output)).toEqual([]);
   });
 
-  it('[CP 3.0.1] metadata 3.0 has no place for is dropped and reported: legacy imsmd, a second lom, variant', async () => {
+  it('[cp-3.0.1] metadata 3.0 has no place for is dropped and reported: legacy imsmd, a second lom, variant', async () => {
     const legacy = `<lom xmlns="http://www.imsglobal.org/xsd/imsmd_v1p2"><general><title><langstring>x</langstring></title></general></lom>`;
     const lom = `<lom xmlns="http://ltsc.ieee.org/xsd/LOM"/>`;
     const r = convertManifest(
@@ -173,7 +173,7 @@ describe('the manifest', () => {
     expect(await valid(r.output)).toEqual([]);
   });
 
-  it('[CP 3.0.1] organizations content and unknown attributes are dropped with a warning', async () => {
+  it('[cp-3.0.1] organizations content and unknown attributes are dropped with a warning', async () => {
     const r = convertManifest(
       manifest('', 'QTIv2.2 Package', '', ' version="1.1"').replace(
         '<organizations/>',
@@ -295,7 +295,7 @@ describe('the official 2.2 example packages', () => {
     'CAT/CAT_Test01_Adaptive_EchoAdapt/CAT_Test01_Adaptive_EchoAdapt',
   ];
   for (const d of dirs)
-    it(`[CP 3.0.1] the manifest of ${d} converts to an XSD-valid one`, async () => {
+    it(`[cp-3.0.1] the manifest of ${d} converts to an XSD-valid one`, async () => {
       const text = readFileSync(join(examples2Dir, d, 'imsmanifest.xml'), 'utf8');
       const r = convertManifest(text);
       expect(r.output).not.toBeNull();

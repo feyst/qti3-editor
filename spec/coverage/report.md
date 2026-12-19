@@ -9,37 +9,25 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 100.0% (7349/7350)**, **tests 100.0% (7705/7705)**.
+Elements and attributes together, shared coverage included: **UI 100.0% (7349/7350)**, **tests 100.0% (7705/7705)**.
+Per row, own coverage only (no shared coverage): **UI 12.7% (934/7350)**, **tests 24.3% (1875/7705)**.
+The first figure counts an inherited attribute as covered when one generic control or test covers
+it on every element (ADR 0008); the second asks each row for its own. Read both.
 
 ## Elements and attributes
 
-| Category | Elements UI | Elements tests | Attributes UI | Attributes tests |
-|---|---:|---:|---:|---:|
-| Item (declaraties, item body, stylesheets) | 100.0% (15/15) | 100.0% (17/17) | 100.0% (56/56) | 100.0% (59/59) |
-| Interacties en hun kind-elementen | 100.0% (41/41) | 100.0% (41/41) | 100.0% (2012/2012) | 100.0% (2050/2050) |
-| Response processing en expressietaal | 100.0% (73/73) | 100.0% (73/73) | 100.0% (72/72) | 100.0% (72/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (78/78) | 100.0% (80/80) | 100.0% (4169/4170) | 100.0% (4363/4363) |
-| Feedback (modal, block, inline, test) | 100.0% (8/8) | 100.0% (8/8) | 100.0% (191/191) | 100.0% (194/194) |
-| Templates (declaraties, processing, template-content) | 100.0% (18/18) | 100.0% (18/18) | 100.0% (249/249) | 100.0% (253/253) |
-| Toets (test, test part, sections, outcome processing) | 100.0% (27/27) | 100.0% (27/27) | 100.0% (116/116) | 100.0% (119/119) |
-| Stimulus | 100.0% (3/3) | 100.0% (3/3) | 100.0% (66/66) | 100.0% (67/67) |
-| Catalog, companion materials, SSML, toegankelijkheid | 100.0% (35/35) | 100.0% (42/42) | 100.0% (21/21) | 100.0% (21/21) |
-| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 100.0% (87/87) | 100.0% (117/117) | 100.0% (12/12) | 100.0% (81/81) |
-
-## Attributes without shared coverage (own coverage only)
-
-| Category | UI | Tests |
-|---|---:|---:|
-| Item (declaraties, item body, stylesheets) | 100.0% (56/56) | 100.0% (59/59) |
-| Interacties en hun kind-elementen | 9.1% (183/2012) | 17.7% (363/2050) |
-| Response processing en expressietaal | 100.0% (72/72) | 100.0% (72/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 2.3% (94/4170) | 15.0% (654/4363) |
-| Feedback (modal, block, inline, test) | 10.5% (20/191) | 25.8% (50/194) |
-| Templates (declaraties, processing, template-content) | 8.4% (21/249) | 24.1% (61/253) |
-| Toets (test, test part, sections, outcome processing) | 50.9% (59/116) | 59.7% (71/119) |
-| Stimulus | 16.7% (11/66) | 25.4% (17/67) |
-| Catalog, companion materials, SSML, toegankelijkheid | 100.0% (21/21) | 100.0% (21/21) |
-| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 100.0% (12/12) | 100.0% (81/81) |
+| Category | Elements UI | Elements tests | Attributes UI (shared incl.) | Attributes tests (shared incl.) | Attributes UI per row | Attributes tests per row |
+|---|---:|---:|---:|---:|---:|---:|
+| Item (declaraties, item body, stylesheets) | 100.0% (15/15) | 100.0% (17/17) | 100.0% (56/56) | 100.0% (59/59) | 100.0% (56/56) | 100.0% (59/59) |
+| Interacties en hun kind-elementen | 100.0% (41/41) | 100.0% (41/41) | 100.0% (2012/2012) | 100.0% (2050/2050) | 9.1% (183/2012) | 17.7% (363/2050) |
+| Response processing en expressietaal | 100.0% (73/73) | 100.0% (73/73) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (78/78) | 100.0% (80/80) | 100.0% (4169/4170) | 100.0% (4363/4363) | 2.3% (94/4170) | 15.0% (654/4363) |
+| Feedback (modal, block, inline, test) | 100.0% (8/8) | 100.0% (8/8) | 100.0% (191/191) | 100.0% (194/194) | 10.5% (20/191) | 25.8% (50/194) |
+| Templates (declaraties, processing, template-content) | 100.0% (18/18) | 100.0% (18/18) | 100.0% (249/249) | 100.0% (253/253) | 8.4% (21/249) | 24.1% (61/253) |
+| Toets (test, test part, sections, outcome processing) | 100.0% (27/27) | 100.0% (27/27) | 100.0% (116/116) | 100.0% (119/119) | 50.9% (59/116) | 59.7% (71/119) |
+| Stimulus | 100.0% (3/3) | 100.0% (3/3) | 100.0% (66/66) | 100.0% (67/67) | 16.7% (11/66) | 25.4% (17/67) |
+| Catalog, companion materials, SSML, toegankelijkheid | 100.0% (35/35) | 100.0% (42/42) | 100.0% (21/21) | 100.0% (21/21) | 100.0% (21/21) | 100.0% (21/21) |
+| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 100.0% (87/87) | 100.0% (117/117) | 100.0% (12/12) | 100.0% (81/81) | 100.0% (12/12) | 100.0% (81/81) |
 
 ## Constraints (Schematron) and vocabulary
 
@@ -58,10 +46,12 @@ Elements and attributes together: **UI 100.0% (7349/7350)**, **tests 100.0% (770
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2839; linked to at least one matrix row: 2398.
-- References to a section without a matrix row, in tests that link to no row at all: 142.
+- Tests that name a spec reference: 2922; linked to at least one matrix row: 2404.
+- References to a section without a matrix row, in tests that link to no row at all: 153.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 71.
-- References that match no matrix row (typo or stale anchor): 24.
+- References that match no matrix row (typo or stale anchor): 27.
+  - `#11  (apps/web/e2e/walkthrough-regression.spec.ts#the package tree follows the title of an open test before it is saved)`
+  - `#3  (apps/web/e2e/walkthrough-regression.spec.ts#a new package is called by the name it was saved under, at once)`
   - `#4  (apps/web/e2e/walkthrough-dots.spec.ts#adding a test does not mark the saved questions as changed; saving clears every dot)`
   - `#4  (apps/web/e2e/walkthrough-dots.spec.ts#opening a saved package and its parts marks no tab)`
   - `asi-3.0.1:${element}/@data-choices-container-width  (apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx#whole pixels are written, anything else is not)`
@@ -84,6 +74,7 @@ Elements and attributes together: **UI 100.0% (7349/7350)**, **tests 100.0% (770
   - `info§5.79#Data_ItemBody, ADR 0013  (packages/qti-model/test/validation/draft.test.ts#${rule}: the same problem as a note with draft, unchanged without)`
   - `rptemplates:map_response  (apps/web/src/shell/scoring/PointsTab.test.tsx#right or wrong, or points per answer; the 1EdTech name only with Show QTI names)`
   - `rptemplates:match_correct  (apps/web/src/shell/scoring/PointsTab.test.tsx#right or wrong, or points per answer; the 1EdTech name only with Show QTI names)`
+  - `rptemplates:match_correct  (packages/editor/test/view-commands/commands.test.ts#writes the declaration, SCORE and the match-correct template, XSD-valid)`
   - `vocab:qti-labels-${t}  (apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx#[vocab§1.2.9.1] order: ticks into the class of the interaction and takes it away again)`
   - `vocab:qti-labels-suffix-${t}  (apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx#[vocab§1.2.9.2] order: ticks into the class of the interaction and takes it away again)`
 - References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 12 test refs, 4 distinct anchors.
@@ -108,3 +99,20 @@ exception covers, and listed here. Tests stay required unless the scope says oth
 ## Status (all rows)
 
 getest: 8178, ontwerp: 1
+
+## Import QTI 2.x (ADR 0063)
+
+From `spec/mapping/qti2-to-qti3.json`, apart from the QTI 3.0 figures above. Class A: mechanical,
+B: converted with a rule, C: not convertible (reported). Its own test is
+`packages/conformance/src/import-coverage.test.ts`.
+
+| Section | Rows | A | B | C | getest | niet-omzetbaar | open | to review |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| elements | 238 | 235 | 3 | 0 | 238 | 0 | 0 | 0 |
+| attributes | 2154 | 1966 | 166 | 22 | 2132 | 22 | 0 | 6 |
+| structure | 428 | 0 | 295 | 133 | 295 | 133 | 0 | 133 |
+| required | 1 | 0 | 1 | 0 | 1 | 0 | 0 | 1 |
+| resourceTypes | 12 | 11 | 1 | 0 | 0 | 0 | 12 | 0 |
+| metadata | 21 | 21 | 0 | 0 | 0 | 0 | 21 | 0 |
+| constructs | 15 | 12 | 2 | 1 | 9 | 1 | 5 | 4 |
+| **all** | 2869 | 2245 | 468 | 156 | 2675 | 156 | 38 | 144 |

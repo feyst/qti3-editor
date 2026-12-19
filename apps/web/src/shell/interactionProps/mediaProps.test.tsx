@@ -124,248 +124,260 @@ const ids = (prefix: string) => Object.keys(CONTROLS).filter((k) => k.startsWith
 vi.setConfig({ testTimeout: 120_000 }); // the first XSD validation compiles the schemas
 
 // The Properties of a media question have many rows now (every shared attribute of each file and track).
-describe('Media Properties set the XML', { timeout: 30_000 }, () => {
-  it('plays, start, loop, size, controls, clickable part and the four player attributes', () => {
-    const t = setup('media');
-    t.change('media.maxPlays', '2');
-    expect(t.xml()).toContain('max-plays="2"');
-    t.change('media.minPlays', '1');
-    expect(t.xml()).toContain('min-plays="1"');
-    t.change('media.minPlays', '5');
-    expect(t.xml()).toContain('min-plays="1"');
-    t.click('media.autostart');
-    expect(t.xml()).toContain('autostart="true"');
-    t.click('media.loop');
-    expect(t.xml()).toContain('loop="true"');
-    t.change('media.width', '320');
-    t.change('media.height', '180');
-    expect(t.xml()).toMatch(/<video[^>]*width="320"/);
-    t.click('media.controls');
-    expect(t.xml()).not.toMatch(/<video[^>]*controls=/);
-    t.change('media.coords', '10,10,200,120');
-    expect(t.xml()).toContain('coords="10,10,200,120"');
-    t.change('media.playerControls', 'play rewind');
-    t.change('media.playerPauseCount', '2');
-    t.change('media.playerPauseDelay', '5');
-    t.change('media.playerPauseDuration', '30');
-    const xml = t.xml();
-    expect(xml).toContain('data-qti-media-player-controls="play rewind"');
-    expect(xml).toContain('data-qti-media-player-pause-count="2"');
-    expect(xml).toContain('data-qti-media-player-pause-delay="5"');
-    expect(xml).toContain('data-qti-media-player-pause-duration="30"');
-    t.change('media.playerPauseDelay', '');
-    expect(t.xml()).not.toContain('pause-delay');
-  });
+describe(
+  'Media Properties set the XML (info§5.92, info§5.9, info§5.166, info§5.135, info§5.163)',
+  { timeout: 30_000 },
+  () => {
+    it('plays, start, loop, size, controls, clickable part and the four player attributes', () => {
+      const t = setup('media');
+      t.change('media.maxPlays', '2');
+      expect(t.xml()).toContain('max-plays="2"');
+      t.change('media.minPlays', '1');
+      expect(t.xml()).toContain('min-plays="1"');
+      t.change('media.minPlays', '5');
+      expect(t.xml()).toContain('min-plays="1"');
+      t.click('media.autostart');
+      expect(t.xml()).toContain('autostart="true"');
+      t.click('media.loop');
+      expect(t.xml()).toContain('loop="true"');
+      t.change('media.width', '320');
+      t.change('media.height', '180');
+      expect(t.xml()).toMatch(/<video[^>]*width="320"/);
+      t.click('media.controls');
+      expect(t.xml()).not.toMatch(/<video[^>]*controls=/);
+      t.change('media.coords', '10,10,200,120');
+      expect(t.xml()).toContain('coords="10,10,200,120"');
+      t.change('media.playerControls', 'play rewind');
+      t.change('media.playerPauseCount', '2');
+      t.change('media.playerPauseDelay', '5');
+      t.change('media.playerPauseDuration', '30');
+      const xml = t.xml();
+      expect(xml).toContain('data-qti-media-player-controls="play rewind"');
+      expect(xml).toContain('data-qti-media-player-pause-count="2"');
+      expect(xml).toContain('data-qti-media-player-pause-delay="5"');
+      expect(xml).toContain('data-qti-media-player-pause-duration="30"');
+      t.change('media.playerPauseDelay', '');
+      expect(t.xml()).not.toContain('pause-delay');
+    });
 
-  it('an unknown player value stays and warns', () => {
-    const t = setup('media');
-    t.change('media.playerControls', 'fancy');
-    expect(t.xml()).toContain('data-qti-media-player-controls="fancy"');
-    expect(document.body.textContent).toContain(editorT('page.props.media.warn.controls'));
-  });
+    it('an unknown player value stays and warns', () => {
+      const t = setup('media');
+      t.change('media.playerControls', 'fancy');
+      expect(t.xml()).toContain('data-qti-media-player-controls="fancy"');
+      expect(document.body.textContent).toContain(editorT('page.props.media.warn.controls'));
+    });
 
-  it('files, text tracks and shown as', () => {
-    const t = setup('media', { track: true });
-    t.change('media.fileSrc', 'media/rain2.mp4');
-    expect(t.xml()).toContain('src="media/rain2.mp4"');
-    t.change('media.fileType', 'video/webm');
-    expect(t.xml()).toContain('type="video/webm"');
-    t.change('media.trackLabel', 'English');
-    t.change('media.trackKind', 'captions');
-    t.change('media.trackLang', 'en');
-    t.change('media.trackSrc', 'media/rain.en.vtt');
-    t.click('media.trackDefault');
-    const xml = t.xml();
-    for (const part of ['label="English"', 'kind="captions"', 'srclang="en"', 'default="default"'])
-      expect(xml, part).toContain(part);
-    t.change('media.shownAs', 'audio');
-    expect(t.xml()).toContain('<audio');
-    t.change('media.shownAs', 'object');
-    t.change('media.objectFile', 'media/rain.mp3');
-    expect(t.xml()).toContain('<object data="media/rain.mp3"');
-  });
-
-  it('ADR 0055: preload, autoplay, muted, poster of the video and media of a source are written on those elements', () => {
-    const t = setup('media');
-    t.change('page.own.video.preload', 'metadata');
-    t.click('page.own.video.autoplay');
-    t.click('page.own.video.muted');
-    // text rows of Specific to this element commit when the field is left
-    t.change('page.own.video.poster', 'media/still.png');
-    fireEvent.blur(t.control('page.own.video.poster'));
-    t.change('page.own.source.media', '(min-width: 600px)');
-    fireEvent.blur(t.control('page.own.source.media'));
-    const xml = t.xml();
-    expect(xml).toMatch(/<video[^>]*preload="metadata"/);
-    expect(xml).toMatch(/<video[^>]*autoplay="true"/);
-    expect(xml).toMatch(/<video[^>]*muted="true"/);
-    expect(xml).toMatch(/<video[^>]*poster="media\/still.png"/);
-    expect(xml).toMatch(/<source[^>]*media="\(min-width: 600px\)"/);
-  });
-
-  it('ADR 0055: source and track have the shared attributes, one row each, written on that element; XSD-valid', async () => {
-    const t = setup('media', { track: true });
-    const scope = (element: string) =>
-      document.querySelector<HTMLElement>(`[data-attributes-of="${element}"]`) as HTMLElement;
-    const put = (element: string, name: string, value: string) => {
-      const field = scope(element).querySelector<HTMLInputElement | HTMLSelectElement>(
-        `[data-control-id="page.attr.${name}"]`,
-      );
-      if (!field) throw new Error(`no row ${name} on ${element}`);
-      fireEvent.change(field, { target: { value } });
-      if (field.tagName === 'INPUT') fireEvent.blur(field);
-      t.refresh();
-    };
-    // The rows of the two elements: no row for what has its own control (src and type of a file; label of a track).
-    const rowsOf = (element: string) =>
-      [...scope(element).querySelectorAll('[data-control-id^="page.attr."]')].map((e) =>
-        (e.getAttribute('data-control-id') ?? '').replace('page.attr.', ''),
-      );
-    for (const name of [
-      'id',
-      'class',
-      'lang',
-      'dir',
-      'data-catalog-idref',
-      'data-qti-suppress-tts',
-    ])
-      for (const element of ['source', 'track'])
-        expect(rowsOf(element), `${element} ${name}`).toContain(name);
-    expect(rowsOf('source')).toContain('label');
-    expect(rowsOf('track')).not.toContain('label');
-
-    const values: Record<string, string> = {
-      id: 'f1',
-      class: 'qti-hide',
-      lang: 'en',
-      dir: 'ltr',
-      'data-catalog-idref': 'cat1',
-      'data-qti-suppress-tts': 'screen-reader',
-    };
-    for (const element of ['source', 'track']) {
-      for (const [name, value] of Object.entries(values))
-        put(element, name, element === 'track' && name === 'id' ? 't1' : value);
-    }
-    put('source', 'label', 'Clip');
-    const xml = t.xml();
-    const tag = (name: string) => xml.match(new RegExp(`<${name} [^>]*>`))?.[0] ?? '';
-    for (const [name, value] of Object.entries(values)) {
-      expect(tag('source'), `source ${name}`).toContain(
-        `${name}="${name === 'id' ? 'f1' : value}"`,
-      );
-      expect(tag('track'), `track ${name}`).toContain(`${name}="${name === 'id' ? 't1' : value}"`);
-    }
-    expect(tag('source')).toContain('label="Clip"');
-    expect(await xsdErrors(t.xml())).toEqual([]);
-  }, 120_000);
-
-  it.each(['source', 'track'])(
-    '[asi-3.0.1:%s/@data-*] a free data attribute is written on that element; XSD-valid',
-    async (element) => {
+    it('files, text tracks and shown as', () => {
       const t = setup('media', { track: true });
-      const scope = document.querySelector<HTMLElement>(`[data-attributes-of="${element}"]`);
-      const free = scope?.querySelector<HTMLInputElement>(
-        '[data-control-id="page.attr.data-name"]',
-      );
-      expect(free).not.toBeNull();
-      const data = [
-        ...(scope?.querySelectorAll<HTMLInputElement>('[data-control-id="page.attr.data-value"]') ??
-          []),
-      ].at(-1);
-      fireEvent.change(free as HTMLInputElement, { target: { value: 'data-topic' } });
-      fireEvent.change(data as HTMLInputElement, { target: { value: 'rain' } });
-      t.refresh();
-      const again = document.querySelector<HTMLElement>(`[data-attributes-of="${element}"]`);
-      fireEvent.click(
-        again?.querySelector('button[class*="qe-btn"]:not([aria-label])') as HTMLElement,
-      );
-      expect(t.xml()).toMatch(new RegExp(`<${element} [^>]*data-topic="rain"`));
+      t.change('media.fileSrc', 'media/rain2.mp4');
+      expect(t.xml()).toContain('src="media/rain2.mp4"');
+      t.change('media.fileType', 'video/webm');
+      expect(t.xml()).toContain('type="video/webm"');
+      t.change('media.trackLabel', 'English');
+      t.change('media.trackKind', 'captions');
+      t.change('media.trackLang', 'en');
+      t.change('media.trackSrc', 'media/rain.en.vtt');
+      t.click('media.trackDefault');
+      const xml = t.xml();
+      for (const part of [
+        'label="English"',
+        'kind="captions"',
+        'srclang="en"',
+        'default="default"',
+      ])
+        expect(xml, part).toContain(part);
+      t.change('media.shownAs', 'audio');
+      expect(t.xml()).toContain('<audio');
+      t.change('media.shownAs', 'object');
+      t.change('media.objectFile', 'media/rain.mp3');
+      expect(t.xml()).toContain('<object data="media/rain.mp3"');
+    });
+
+    it('ADR 0055: preload, autoplay, muted, poster of the video and media of a source are written on those elements', () => {
+      const t = setup('media');
+      t.change('page.own.video.preload', 'metadata');
+      t.click('page.own.video.autoplay');
+      t.click('page.own.video.muted');
+      // text rows of Specific to this element commit when the field is left
+      t.change('page.own.video.poster', 'media/still.png');
+      fireEvent.blur(t.control('page.own.video.poster'));
+      t.change('page.own.source.media', '(min-width: 600px)');
+      fireEvent.blur(t.control('page.own.source.media'));
+      const xml = t.xml();
+      expect(xml).toMatch(/<video[^>]*preload="metadata"/);
+      expect(xml).toMatch(/<video[^>]*autoplay="true"/);
+      expect(xml).toMatch(/<video[^>]*muted="true"/);
+      expect(xml).toMatch(/<video[^>]*poster="media\/still.png"/);
+      expect(xml).toMatch(/<source[^>]*media="\(min-width: 600px\)"/);
+    });
+
+    it('ADR 0055: source and track have the shared attributes, one row each, written on that element; XSD-valid', async () => {
+      const t = setup('media', { track: true });
+      const scope = (element: string) =>
+        document.querySelector<HTMLElement>(`[data-attributes-of="${element}"]`) as HTMLElement;
+      const put = (element: string, name: string, value: string) => {
+        const field = scope(element).querySelector<HTMLInputElement | HTMLSelectElement>(
+          `[data-control-id="page.attr.${name}"]`,
+        );
+        if (!field) throw new Error(`no row ${name} on ${element}`);
+        fireEvent.change(field, { target: { value } });
+        if (field.tagName === 'INPUT') fireEvent.blur(field);
+        t.refresh();
+      };
+      // The rows of the two elements: no row for what has its own control (src and type of a file; label of a track).
+      const rowsOf = (element: string) =>
+        [...scope(element).querySelectorAll('[data-control-id^="page.attr."]')].map((e) =>
+          (e.getAttribute('data-control-id') ?? '').replace('page.attr.', ''),
+        );
+      for (const name of [
+        'id',
+        'class',
+        'lang',
+        'dir',
+        'data-catalog-idref',
+        'data-qti-suppress-tts',
+      ])
+        for (const element of ['source', 'track'])
+          expect(rowsOf(element), `${element} ${name}`).toContain(name);
+      expect(rowsOf('source')).toContain('label');
+      expect(rowsOf('track')).not.toContain('label');
+
+      const values: Record<string, string> = {
+        id: 'f1',
+        class: 'qti-hide',
+        lang: 'en',
+        dir: 'ltr',
+        'data-catalog-idref': 'cat1',
+        'data-qti-suppress-tts': 'screen-reader',
+      };
+      for (const element of ['source', 'track']) {
+        for (const [name, value] of Object.entries(values))
+          put(element, name, element === 'track' && name === 'id' ? 't1' : value);
+      }
+      put('source', 'label', 'Clip');
+      const xml = t.xml();
+      const tag = (name: string) => xml.match(new RegExp(`<${name} [^>]*>`))?.[0] ?? '';
+      for (const [name, value] of Object.entries(values)) {
+        expect(tag('source'), `source ${name}`).toContain(
+          `${name}="${name === 'id' ? 'f1' : value}"`,
+        );
+        expect(tag('track'), `track ${name}`).toContain(
+          `${name}="${name === 'id' ? 't1' : value}"`,
+        );
+      }
+      expect(tag('source')).toContain('label="Clip"');
       expect(await xsdErrors(t.xml())).toEqual([]);
-    },
-    120_000,
-  );
+    }, 120_000);
 
-  it('[page.own.audio.crossorigin | page.own.audio.preload | page.own.audio.autoplay | page.own.audio.mediagroup | page.own.audio.muted | page.own.video.crossorigin | page.own.video.mediagroup | page.own.source.sizes] each row writes its attribute on that element; XSD-valid', async () => {
-    const t = setup('media');
-    const text = (id: string, value: string) => {
-      t.change(id, value);
-      fireEvent.blur(t.control(id));
-      t.refresh();
-    };
-    // video
-    t.change('page.own.video.crossorigin', 'anonymous');
-    text('page.own.video.mediagroup', 'lesson');
-    text('page.own.source.sizes', '(max-width: 600px) 480px');
-    expect(t.xml()).toMatch(/<video[^>]*crossorigin="anonymous"/);
-    expect(t.xml()).toMatch(/<video[^>]*mediagroup="lesson"/);
-    expect(t.xml()).toMatch(/<source[^>]*sizes="\(max-width: 600px\) 480px"/);
-    expect(await xsdErrors(t.xml())).toEqual([]);
-    // audio
-    t.change('media.shownAs', 'audio');
-    t.change('page.own.audio.crossorigin', 'use-credentials');
-    t.change('page.own.audio.preload', 'auto');
-    t.click('page.own.audio.autoplay');
-    t.click('page.own.audio.muted');
-    text('page.own.audio.mediagroup', 'lesson');
-    const xml = t.xml();
-    expect(xml).toMatch(/<audio[^>]*crossorigin="use-credentials"/);
-    expect(xml).toMatch(/<audio[^>]*preload="auto"/);
-    expect(xml).toMatch(/<audio[^>]*autoplay="true"/);
-    expect(xml).toMatch(/<audio[^>]*muted="true"/);
-    expect(xml).toMatch(/<audio[^>]*mediagroup="lesson"/);
-    expect(await xsdErrors(xml)).toEqual([]);
-  }, 120_000);
+    it.each(['source', 'track'])(
+      '[asi-3.0.1:%s/@data-*] a free data attribute is written on that element; XSD-valid',
+      async (element) => {
+        const t = setup('media', { track: true });
+        const scope = document.querySelector<HTMLElement>(`[data-attributes-of="${element}"]`);
+        const free = scope?.querySelector<HTMLInputElement>(
+          '[data-control-id="page.attr.data-name"]',
+        );
+        expect(free).not.toBeNull();
+        const data = [
+          ...(scope?.querySelectorAll<HTMLInputElement>(
+            '[data-control-id="page.attr.data-value"]',
+          ) ?? []),
+        ].at(-1);
+        fireEvent.change(free as HTMLInputElement, { target: { value: 'data-topic' } });
+        fireEvent.change(data as HTMLInputElement, { target: { value: 'rain' } });
+        t.refresh();
+        const again = document.querySelector<HTMLElement>(`[data-attributes-of="${element}"]`);
+        fireEvent.click(
+          again?.querySelector('button[class*="qe-btn"]:not([aria-label])') as HTMLElement,
+        );
+        expect(t.xml()).toMatch(new RegExp(`<${element} [^>]*data-topic="rain"`));
+        expect(await xsdErrors(t.xml())).toEqual([]);
+      },
+      120_000,
+    );
 
-  it('renders every registered media control (with a text track)', () => {
-    setup('media', { track: true });
-    // the object's own rows show for an object; the fix for the loop only when the loops differ
-    const object = new Set([
-      'media.objectFile',
-      'media.paramRemove',
-      'media.paramName',
-      'media.paramValue',
-      'media.paramValueType',
-      'media.paramType',
-      'media.paramAdd',
-      'media.loopFix',
-    ]);
-    for (const id of ids('media').filter((x) => !object.has(x)))
-      expect(document.querySelector(`[data-control-id="${id}"]`), id).not.toBeNull();
-  });
+    it('[page.own.audio.crossorigin | page.own.audio.preload | page.own.audio.autoplay | page.own.audio.mediagroup | page.own.audio.muted | page.own.video.crossorigin | page.own.video.mediagroup | page.own.source.sizes] each row writes its attribute on that element; XSD-valid', async () => {
+      const t = setup('media');
+      const text = (id: string, value: string) => {
+        t.change(id, value);
+        fireEvent.blur(t.control(id));
+        t.refresh();
+      };
+      // video
+      t.change('page.own.video.crossorigin', 'anonymous');
+      text('page.own.video.mediagroup', 'lesson');
+      text('page.own.source.sizes', '(max-width: 600px) 480px');
+      expect(t.xml()).toMatch(/<video[^>]*crossorigin="anonymous"/);
+      expect(t.xml()).toMatch(/<video[^>]*mediagroup="lesson"/);
+      expect(t.xml()).toMatch(/<source[^>]*sizes="\(max-width: 600px\) 480px"/);
+      expect(await xsdErrors(t.xml())).toEqual([]);
+      // audio
+      t.change('media.shownAs', 'audio');
+      t.change('page.own.audio.crossorigin', 'use-credentials');
+      t.change('page.own.audio.preload', 'auto');
+      t.click('page.own.audio.autoplay');
+      t.click('page.own.audio.muted');
+      text('page.own.audio.mediagroup', 'lesson');
+      const xml = t.xml();
+      expect(xml).toMatch(/<audio[^>]*crossorigin="use-credentials"/);
+      expect(xml).toMatch(/<audio[^>]*preload="auto"/);
+      expect(xml).toMatch(/<audio[^>]*autoplay="true"/);
+      expect(xml).toMatch(/<audio[^>]*muted="true"/);
+      expect(xml).toMatch(/<audio[^>]*mediagroup="lesson"/);
+      expect(await xsdErrors(xml)).toEqual([]);
+    }, 120_000);
 
-  it('a file that loops while the question does not gets a note and a fix in one click (ADR 0049 §5, ADR 0055, info§5.9.6)', async () => {
-    const t = setup('media');
-    expect(document.querySelector('[data-control-id="media.loopFix"]')).toBeNull();
-    t.click('page.own.video.loop');
-    expect(t.xml()).toMatch(/<video[^>]*loop="(true|loop)"/);
-    expect(document.body.textContent).toContain(editorT('page.props.media.loopMismatch'));
-    t.click('media.loopFix');
-    expect(t.xml()).toMatch(/<qti-media-interaction[^>]*loop="true"/);
-    expect(document.querySelector('[data-control-id="media.loopFix"]')).toBeNull();
-    expect(await xsdErrors(t.xml())).toEqual([]);
-  });
+    it('renders every registered media control (with a text track)', () => {
+      setup('media', { track: true });
+      // the object's own rows show for an object; the fix for the loop only when the loops differ
+      const object = new Set([
+        'media.objectFile',
+        'media.paramRemove',
+        'media.paramName',
+        'media.paramValue',
+        'media.paramValueType',
+        'media.paramType',
+        'media.paramAdd',
+        'media.loopFix',
+      ]);
+      for (const id of ids('media').filter((x) => !object.has(x)))
+        expect(document.querySelector(`[data-control-id="${id}"]`), id).not.toBeNull();
+    });
 
-  it('the settings (param) of an object: name, value, value is and type, add and remove (ADR 0049 §1, info§7.29)', async () => {
-    const t = setup('media');
-    t.change('media.shownAs', 'object');
-    t.change('media.objectFile', 'media/game.swf');
-    t.click('media.paramAdd');
-    t.change('media.paramName', 'speed');
-    t.change('media.paramValue', 'fast');
-    expect(t.xml()).toContain('<param name="speed" value="fast" valuetype="DATA"');
-    t.change('media.paramValueType', 'REF');
-    t.change('media.paramType', 'text/plain');
-    expect(t.xml()).toContain('valuetype="REF"');
-    expect(t.xml()).toContain('type="text/plain"');
-    t.click('media.paramAdd');
-    expect(document.querySelectorAll('[data-control-id="media.paramName"]')).toHaveLength(2);
-    expect(await xsdErrors(t.xml())).toEqual([]);
-    t.change('media.paramType', '');
-    expect(t.xml()).not.toContain('type="text/plain"');
-    t.click('media.paramRemove');
-    expect(document.querySelectorAll('[data-control-id="media.paramName"]')).toHaveLength(1);
-  });
-});
+    it('a file that loops while the question does not gets a note and a fix in one click (ADR 0049 §5, ADR 0055, info§5.9.6)', async () => {
+      const t = setup('media');
+      expect(document.querySelector('[data-control-id="media.loopFix"]')).toBeNull();
+      t.click('page.own.video.loop');
+      expect(t.xml()).toMatch(/<video[^>]*loop="(true|loop)"/);
+      expect(document.body.textContent).toContain(editorT('page.props.media.loopMismatch'));
+      t.click('media.loopFix');
+      expect(t.xml()).toMatch(/<qti-media-interaction[^>]*loop="true"/);
+      expect(document.querySelector('[data-control-id="media.loopFix"]')).toBeNull();
+      expect(await xsdErrors(t.xml())).toEqual([]);
+    });
+
+    it('the settings (param) of an object: name, value, value is and type, add and remove (ADR 0049 §1, info§7.29)', async () => {
+      const t = setup('media');
+      t.change('media.shownAs', 'object');
+      t.change('media.objectFile', 'media/game.swf');
+      t.click('media.paramAdd');
+      t.change('media.paramName', 'speed');
+      t.change('media.paramValue', 'fast');
+      expect(t.xml()).toContain('<param name="speed" value="fast" valuetype="DATA"');
+      t.change('media.paramValueType', 'REF');
+      t.change('media.paramType', 'text/plain');
+      expect(t.xml()).toContain('valuetype="REF"');
+      expect(t.xml()).toContain('type="text/plain"');
+      t.click('media.paramAdd');
+      expect(document.querySelectorAll('[data-control-id="media.paramName"]')).toHaveLength(2);
+      expect(await xsdErrors(t.xml())).toEqual([]);
+      t.change('media.paramType', '');
+      expect(t.xml()).not.toContain('type="text/plain"');
+      t.click('media.paramRemove');
+      expect(document.querySelectorAll('[data-control-id="media.paramName"]')).toHaveLength(1);
+    });
+  },
+);
 
 describe('Drawing Properties set the XML', () => {
   it('picture, description (never empty), stored as and size', () => {

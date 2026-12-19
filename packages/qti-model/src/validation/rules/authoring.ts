@@ -158,14 +158,26 @@ export const AUTH_04 = defineRule({
   },
 });
 
+/** Questions without a key: a person (or a service outside the item) gives the score. */
+export const PERSON_SCORED = [
+  'qti-extended-text-interaction',
+  'qti-drawing-interaction',
+  'qti-upload-interaction',
+];
+
 export const AUTH_05 = defineRule({
   id: 'AUTH-05',
   scopes: ITEM,
-  messages: ['score-never-set'],
+  messages: ['score-never-set', 'scored-by-person'],
   check(ctx, report) {
     const score = ctx.variables.find('SCORE', 'outcome');
     if (!score || kids(ctx.root, 'qti-response-processing').length > 0) return;
-    if (attr(score.el, 'external-scored') === undefined) report(score.el, 'score-never-set');
+    if (attr(score.el, 'external-scored') !== undefined) return;
+    // Only questions a person scores (no key to compare with): the score is given outside the item, so
+    // SCORE says so (info§4.5.10 external-scored). A fix marks it; anything else is the author's choice.
+    const questions = ctx.elements.filter((e) => isQ(e) && e.name.endsWith('-interaction'));
+    const byPerson = questions.length > 0 && questions.every((e) => PERSON_SCORED.includes(e.name));
+    report(score.el, byPerson ? 'scored-by-person' : 'score-never-set');
   },
 });
 

@@ -1,0 +1,62 @@
+import { editorT } from '../editorTexts';
+
+/**
+ * UI texts of the QTI 2.x import (`importReport.*`, ADR 0063). English is the source language. The
+ * converter's own sentences (`ImportMessage.text`) are plain English for an author and are shown as
+ * they come; the labels around them are here.
+ */
+export const IMPORT_TEXTS = {
+  'importReport.bar.label': 'Import report',
+  'importReport.bar.title': 'Converted from QTI {{version}}.',
+  'importReport.bar.titleAny': 'Converted from QTI 2.x.',
+  'importReport.bar.changed': '{{count}} things were changed',
+  'importReport.bar.changed_one': '1 thing was changed',
+  'importReport.bar.attention': '{{count}} need your attention',
+  'importReport.bar.attention_one': '1 needs your attention',
+  'importReport.bar.nothing': 'Nothing had to be changed.',
+  'importReport.bar.draft':
+    'It is marked as a draft until you have looked at what needs attention.',
+  'importReport.bar.saveHint':
+    'It is saved as QTI 3.0 in a new file: the QTI 2.x original stays as it is.',
+  'importReport.details': 'Show details',
+  'importReport.hideDetails': 'Hide details',
+  'importReport.copy': 'Copy report',
+  'importReport.copied': 'The import report is copied.',
+  'importReport.save': 'Save report…',
+  'importReport.dismiss': 'Dismiss',
+  'importReport.dismissed': 'The import report is put away.',
+  'importReport.showOnPage': 'Show on the page',
+  'importReport.openItem': 'Open item',
+  'importReport.gone': 'That marker is no longer on the page.',
+  'importReport.level.info': 'Changed',
+  'importReport.level.warning': 'Check this',
+  'importReport.level.error': 'Not converted',
+  'importReport.line': 'line {{line}}',
+  'importReport.messages': 'What was changed',
+  'importReport.noMessages': 'Nothing to report.',
+  'importReport.package.items': 'Items',
+  'importReport.package.item': '{{path}}: {{changed}} changed, {{attention}} need attention',
+  'importReport.package.itemNone': '{{path}}: converted, nothing had to be changed',
+  'importReport.package.left': 'Left out of the package',
+  'importReport.package.manifest': 'The package list',
+  'importReport.marker': 'Not converted from QTI 2.x: {{text}}',
+  'importReport.problem': 'This part could not be converted from QTI 2.x: {{text}}',
+  'importReport.refused': '{{name}} cannot be opened: {{reason}}',
+  'importReport.refused.unsupported':
+    'only QTI 2.1 and 2.2 are converted, and this file is of another kind.',
+  'importReport.suffix': '{{name}}-qti3',
+  'importReport.drop.title': 'Drop the file to open it',
+  'importReport.drop.hint': 'A QTI item or package, also from QTI 2.1 or 2.2.',
+  'importReport.drop.announce': 'Drop the file to open it.',
+  'importReport.drop.refused': 'Drop one .xml or .zip file.',
+  'importReport.file.name': 'import-report',
+  'importReport.file.txt': 'Text file',
+  'importReport.file.json': 'JSON file',
+  'importReport.saved': 'The import report is saved as {{name}}.',
+} as const;
+
+export type ImportTextKey = keyof typeof IMPORT_TEXTS extends `importReport.${infer K}` ? K : never;
+
+/** A text of the import report. */
+export const ir = (key: ImportTextKey, params?: Record<string, string | number>): string =>
+  editorT(`importReport.${key}`, params);

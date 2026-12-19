@@ -40,7 +40,7 @@ describe('newInvalidQti: errors the author made, against what arrived invalid', 
     expect(keys(worse, arrived)).toEqual(['validation.IDREF-01.dangling']);
   });
 
-  it('[ADR 0013] reports a new XSD error of the author, such as a choice without identifier', () => {
+  it('[asi-3.0.1 | ADR 0013] reports a new XSD error of the author, such as a choice without identifier', () => {
     const own = base(choiceInt('', choice('A') + '<qti-simple-choice>B</qti-simple-choice>'));
     const fresh = newInvalidQti(parseDocument(base(choiceInt())), parseDocument(own));
     expect(fresh.map((p) => p.messageKey)).toEqual(['validation.XSD.missing-attribute']);

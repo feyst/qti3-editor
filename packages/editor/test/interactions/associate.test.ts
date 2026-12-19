@@ -90,7 +90,7 @@ describe('associate', () => {
     expect(mount.querySelector('.qe-ix-grid input[data-a="ItemB"][data-b="ItemA"]')).toBeNull();
   });
 
-  it('a pair over the same item raises match-max; XSD-valid after gestures', async () => {
+  it('[info§5.131] a pair over the same item raises match-max; XSD-valid after gestures', async () => {
     const { page, mount } = editor();
     mount.querySelector<HTMLInputElement>('input[data-a="ItemA"][data-b="ItemB"]')?.click();
     mount.querySelector<HTMLInputElement>('input[data-a="ItemA"][data-b="ItemC"]')?.click();

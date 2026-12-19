@@ -38,7 +38,7 @@ function expectXsdValid(text: string, name: string): void {
 const note = (page: Page) =>
   page.locator('[data-problem-margin] [data-note]', { hasText: 'cannot be placed directly' });
 
-test.describe('a collapsible block in the wrong place', () => {
+test.describe('a collapsible block in the wrong place (info§5.42)', () => {
   test('directly in the page: "Put it in a section" wraps it; XSD-valid; one undo step; axe', async ({
     page,
   }) => {

@@ -1,3 +1,4 @@
+import { EditXmlDialog } from './xml/EditXmlDialog';
 import { ShellDialog, useShellServices, type DialogButton } from '@qti3-editor/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -26,6 +27,8 @@ export function Dialogs() {
     // ---- 3c pci ----
     case 'exportTitle':
       return <ExportTitleDialog />;
+    case 'editXml':
+      return <EditXmlDialog docId={dialog.docId} path={dialog.path} />;
     case 'saveTitle':
       return <ExportTitleDialog save />;
     case 'pciSave':

@@ -242,6 +242,9 @@ importers:
       '@qti3-editor/preview-citolab':
         specifier: workspace:*
         version: link:../../packages/preview-citolab
+      '@qti3-editor/qti-import':
+        specifier: workspace:*
+        version: link:../../packages/qti-import
       '@qti3-editor/qti-model':
         specifier: workspace:*
         version: link:../../packages/qti-model
@@ -359,6 +362,9 @@ importers:
         specifier: 3.35.0
         version: 3.35.0
     devDependencies:
+      '@qti3-editor/qti-import':
+        specifier: workspace:*
+        version: link:../qti-import
       '@types/node':
         specifier: 24.19.2
         version: 24.19.2
@@ -412,6 +418,9 @@ importers:
         specifier: 9.6.2
         version: 9.6.2
     devDependencies:
+      '@qti3-editor/qti-import':
+        specifier: workspace:*
+        version: link:../qti-import
       '@qti3-editor/qti-model':
         specifier: workspace:*
         version: link:../qti-model

@@ -188,7 +188,7 @@ describe('formula to XML and back: expression attributes in outcome processing (
     expect(el && getAttribute(el, 'identifier')).toBe('GRADE');
   });
 
-  it('is XSD-valid (one batch)', async () => {
+  it('[asi-3.0.1] is XSD-valid (one batch)', async () => {
     expect(Object.keys(written).length).toBeGreaterThan(12);
     const result = await validateXsd(written);
     const invalid = Object.entries(result).filter(([, v]) => !v.valid);

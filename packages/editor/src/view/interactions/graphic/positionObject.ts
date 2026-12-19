@@ -225,7 +225,7 @@ function expand(
   stage: XmlElement,
   _key: readonly string[],
   state: Readonly<Record<string, unknown>>,
-): { xml: XmlElement; key: string[]; state: Record<string, unknown> }[] {
+): { xml: XmlElement; key: string[] | null; state: Record<string, unknown> }[] {
   const rows = new Map(rowsFor(stage, state).map((e) => [e.attributes['identifier'] ?? '', e]));
   const bases = (state['bases'] as Record<string, string> | undefined) ?? {};
   const std = (state['std'] as Record<string, boolean> | undefined) ?? {};
@@ -251,7 +251,13 @@ function expand(
       std: std[rid] !== false,
       mapped: row?.attributes[MAPPED] ?? null,
     };
-    return { xml: obj, key: point ? [pointText(point)] : [], state: { ...own } };
+    // The page keeps one correct point per object. The correct response stays as the item has it when
+    // the point was not touched, and when the object may be placed more than once (max-choices over 1:
+    // the response then lists several points the page does not model): `null` = the editor does not manage it.
+    const untouched = row !== undefined && own.base !== null && objectSig(point, tol) === own.base;
+    const several = (obj.attributes['max-choices'] ?? '1') !== '1';
+    const key = untouched || several ? null : point ? [pointText(point)] : [];
+    return { xml: obj, key, state: { ...own } };
   });
 }
 

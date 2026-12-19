@@ -10,6 +10,8 @@ import {
 } from '@qti3-editor/qti-model';
 import { editorT } from '../editorTexts';
 import { plainParams, withRuleCode } from '../plainParams';
+import { importMarkerReasons } from '../import/scan';
+import { ir } from '../import/texts';
 import { baseName, type LineKind, type PackageIndex } from './lines';
 
 /**
@@ -292,6 +294,39 @@ export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex, qti = false
       });
   }
 
+  // A part that the QTI 2.x import could not convert stays on the page as a marker until it is taken
+  // away (ADR 0063): an error, so the package is not ready for delivery.
+  const markers: Attention[] = [];
+  for (const line of index.lines) {
+    if (line.kind !== 'item') continue;
+    const bytes = pkg.files.get(line.path);
+    if (!bytes) continue;
+    const reasons = importMarkerReasons(cp.bytesToText(bytes));
+    const entries = reasons.map((reason, n): Attention => ({
+      key: `IMPORT-01\u0000${line.path}\u0000${String(n)}`,
+      severity: 'error',
+      rule: 'IMPORT-01',
+      text: ir('problem', { text: reason }),
+      place: '',
+      qn: 'import-marker',
+      fixes: [{ id: 'openDoc', path: line.path }],
+      path: line.path,
+    }));
+    if (entries.length === 0) continue;
+    markers.push(...entries);
+    const hit = groups.find((g) => g.path === line.path && g.scope !== 'package');
+    if (hit) (hit.entries as Attention[]).push(...entries);
+    else
+      groups.push({
+        key: `question:${line.path}`,
+        scope: 'question',
+        kind: 'attention.kind.question',
+        name: titleOf(line.path),
+        path: line.path,
+        entries,
+      });
+  }
+
   const ordered = orderCheckup(checkup).flatMap((e) => {
     const a = made.get(e);
     return a ? [a] : [];
@@ -300,6 +335,7 @@ export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex, qti = false
   const flat = [
     ...ordered,
     ...groups.flatMap((g) => g.entries).filter((a) => a.rule === 'FILE-METADATA'),
+    ...markers,
   ].sort((a, b) => rank[a.severity] - rank[b.severity]);
   // `sort` is stable: the order of the Checkup stays within a severity.
   const count = (s: AttentionSeverity): number => flat.filter((a) => a.severity === s).length;
@@ -309,7 +345,7 @@ export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex, qti = false
     errors: count('error'),
     warnings: count('warning'),
     notes: count('note'),
-    blocksExport: checkup.blocksExport || foreign.length > 0,
+    blocksExport: checkup.blocksExport || foreign.length > 0 || markers.length > 0,
   };
 }
 

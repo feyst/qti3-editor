@@ -79,7 +79,7 @@ async function type(page: Page, id: string, value: string): Promise<void> {
   await field.press('Enter');
 }
 
-test.describe('shared attributes in Properties', () => {
+test.describe('shared attributes in Properties (asi-3.0.1)', () => {
   // axe on the whole page takes about twenty seconds in WebKit
   test.describe.configure({ timeout: 90_000 });
   test('interaction: a class goes onto the qti-choice-interaction; the XML is valid; axe passes', async ({

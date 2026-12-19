@@ -1409,7 +1409,7 @@
         "apps/web/e2e/picture-file.spec.ts::in an opened package: Media counts its files, a chosen picture never takes a name in use",
         "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out",
         "packages/qti-model/test/package-props.test.ts::moveFileToResource > moves a file entry to another resource; the href of the old one goes, the target without href takes it as its href",
-        "apps/web/src/shell/package/list.test.ts::Not right yet: PKG-01 and its solutions > Keep it in the package lists the file as a webcontent resource and survives finalising (CP 3.0.1 XSD)",
+        "apps/web/src/shell/package/list.test.ts::Not right yet: PKG-01 and its solutions > Keep it in the package lists the file as a webcontent resource and survives finalising (cp-3.0.1)",
         "apps/web/e2e/package-list.spec.ts::Not right yet: every report with its solution; the list of files waits for Enter; F8 reads one report",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > Add files: a resource of its own, kept; a name taken is refused with its reason",
         "apps/web/e2e/package-list.spec.ts::Add files…: not used yet, added just now, saved with the package",
@@ -1519,7 +1519,7 @@
       "uiLocation": "Label of the package › You fill in › Identifier (label.identifier)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#parseManifest; packages/qti-model/src/cp/manifest.ts#createManifest; packages/qti-model/src/cp/package-props.ts#setPackageProperties",
       "tests": [
-        "packages/qti-model/test/package-props.test.ts::setPackageProperties (ADR 0051 label) > sets the identifier, the title and other LOM fields in one step, XSD-valid",
+        "packages/qti-model/test/package-props.test.ts::setPackageProperties (ADR 0051 label) > [cp-3.0.1] sets the identifier, the title and other LOM fields in one step, XSD-valid",
         "packages/qti-model/test/package-props.test.ts::setPackageProperties (ADR 0051 label) > refuses a name that is no xs:ID or is a resource identifier, and then changes nothing at all",
         "apps/web/src/shell/package/label/Label.test.tsx::the label of the package (imscp:schema, imscp:manifest/@identifier) > Kind of package, Identifier and Title; the identifier must be an xs:ID not used by a line"
       ],
@@ -1731,7 +1731,7 @@
       "tests": [
         "apps/web/e2e/picture-file.spec.ts::goes into the package as images/<name>; the manifest lists it; a second gets -2",
         "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out",
-        "apps/web/src/shell/package/list.test.ts::Not right yet: PKG-01 and its solutions > Keep it in the package lists the file as a webcontent resource and survives finalising (CP 3.0.1 XSD)",
+        "apps/web/src/shell/package/list.test.ts::Not right yet: PKG-01 and its solutions > Keep it in the package lists the file as a webcontent resource and survives finalising (cp-3.0.1)",
         "apps/web/e2e/package-list.spec.ts::Not right yet: every report with its solution; the list of files waits for Enter; F8 reads one report",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > Add files: a resource of its own, kept; a name taken is refused with its reason",
         "apps/web/e2e/package-list.spec.ts::Add files…: not used yet, added just now, saved with the package",
@@ -1817,7 +1817,7 @@
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (imsqti_item_xmlv3p0)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#addResource; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [
-        "packages/qti-model/test/package-props.test.ts::setResourceType > changes the type, writes the XSD name of a Guide spelling, and refuses an unknown type",
+        "packages/qti-model/test/package-props.test.ts::setResourceType > [cp-3.0.1:imscp:resource/@type] changes the type, writes the XSD name of a Guide spelling, and refuses an unknown type",
         "packages/qti-model/test/package-props.test.ts::setResourceType > warns when the file is a QTI document of another kind than the type says, but sets it"
       ],
       "status": "getest",

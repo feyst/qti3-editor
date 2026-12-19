@@ -125,7 +125,7 @@ describe('checkAttributeValue and isDataAttributeName', () => {
     if (!found) throw new Error(`${el} has no shared attribute ${n}`);
     return found;
   };
-  it('[XSD] enum, boolean, integer limits, list tokens, identifier', () => {
+  it('[asi-3.0.1] enum, boolean, integer limits, list tokens, identifier', () => {
     expect(checkAttributeValue(info('p', 'dir'), 'rtl')).toBeUndefined();
     expect(checkAttributeValue(info('p', 'dir'), 'sideways')).toBe('invalid-enum-value');
     expect(checkAttributeValue(info('p', 'aria-hidden'), 'true')).toBeUndefined();

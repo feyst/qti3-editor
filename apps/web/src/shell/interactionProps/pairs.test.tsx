@@ -93,7 +93,7 @@ function setup(kind: 'match' | 'associate') {
   return { editor, change, control, view, ui, xml: () => serializeItem(editor.currentItem()) };
 }
 
-describe('Match Properties set the XML', () => {
+describe('Match Properties set the XML (info§5.89)', () => {
   it('max/min associations, left and right match-max, shuffle', () => {
     const t = setup('match');
     t.change('match.maxAssociations', '1');

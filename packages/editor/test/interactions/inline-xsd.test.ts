@@ -25,7 +25,7 @@ function xmlOf(
   return serializeItem(writeItem(item, doc));
 }
 
-describe('XSD after each gesture', () => {
+describe('XSD after each gesture (asi-3.0.1)', () => {
   it('dropdown (empty, from a word, required) is valid', async () => {
     const word = dropdownFromWord('RESPONSE_2', 'sunlight');
     const out = {

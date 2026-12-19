@@ -4,6 +4,7 @@ import {
   isItemStep,
   partsPatch,
   hintAdaptive,
+  xmlTargetAt,
   createPageEditor,
   deriveSituations,
   pageProblemsFor,
@@ -26,13 +27,19 @@ import {
   type PciSaveDiff,
   type Situation,
 } from '@qti3-editor/editor';
-import { validation, type ItemDocument, type XmlElement } from '@qti3-editor/qti-model';
-import { closeHistory, redo, redoDepth, undo, undoDepth } from '@tiptap/pm/history';
-import type { EditorState, Transaction } from '@tiptap/pm/state';
+import {
+  validation,
+  type ItemDocument,
+  type ModelPath,
+  type XmlElement,
+} from '@qti3-editor/qti-model';
+import { closeHistory, history, redo, redoDepth, undo, undoDepth } from '@tiptap/pm/history';
+import { EditorState, type Transaction } from '@tiptap/pm/state';
 import type { Node as PmNode } from '@tiptap/pm/model';
 import { applyAttrs, attrsFromItem, itemToXml } from './itemModel';
 import { editorT } from './editorTexts';
 import { computeProblems } from './problems';
+import { findImportMarkers, importProblems } from './import/markers';
 import { questionStateOf, questionStateTr, type QuestionState } from './scoring/questionState';
 import type { ItemAttributes, ShellStore } from './store';
 
@@ -170,6 +177,8 @@ export function createPageHost(deps: PageHostDeps) {
             ...merged.slice(rules.length).map((problem) => ({ problem, pos: null })),
           ];
         }
+        // ---- QTI 2.x import ---- a part that could not be converted is an error until it is taken away.
+        problems = [...problems, ...importProblems(pmDoc)];
       } catch (error) {
         // Validation must never take editing down with it. The list shows that the check failed
         // (an empty list would say "no problems"); the cause is logged.
@@ -284,7 +293,18 @@ export function createPageHost(deps: PageHostDeps) {
   }
 
   /** A new transaction on the page: of the editor when it is shown, else of the state it keeps. */
+  function ensureState(docId: string): void {
+    const session = sessions.get(docId);
+    // A page that was never shown gets a state of its own, with only the history in it: the
+    // item has one history, shown or not (ADR 0062). Mounting adds the rest of the plugins.
+    if (session && !session.editor && !session.state)
+      session.state = EditorState.create({
+        doc: initialDoc(session.item, session.pciCheck ? { pciCheck: session.pciCheck } : {}),
+        plugins: [history()],
+      });
+  }
   function pageTr(docId: string): Transaction | null {
+    ensureState(docId);
     const session = sessions.get(docId);
     return session?.editor?.view.state.tr ?? session?.state?.tr ?? null;
   }
@@ -413,10 +433,19 @@ export function createPageHost(deps: PageHostDeps) {
     return session.inherited;
   }
 
+  /** Where the selection is in the item, for Edit › Edit XML of selection (ADR 0059). */
+  function xmlTarget(docId: string): ModelPath | null {
+    const session = sessions.get(docId);
+    const item = currentItem(docId);
+    const state = session?.editor?.view.state;
+    if (!state || !item) return null;
+    const { from, to } = state.selection;
+    return xmlTargetAt(item, state.doc, from, to);
+  }
+
   function forget(docId: string): void {
     unmount(docId);
     window.clearTimeout(timers.get(docId));
-    itemHistory.delete(docId);
     sessions.delete(docId);
   }
 
@@ -453,15 +482,6 @@ export function createPageHost(deps: PageHostDeps) {
 
   // ---- 4 scoring ----
   /** Undo and redo of what the scoring view changes outside the body (rules, declarations). */
-  const itemHistory = new Map<string, { undo: ItemDocument[]; redo: ItemDocument[] }>();
-  const historyOf = (docId: string) => {
-    let h = itemHistory.get(docId);
-    if (!h) {
-      h = { undo: [], redo: [] };
-      itemHistory.set(docId, h);
-    }
-    return h;
-  };
   function setBase(docId: string, next: ItemDocument): void {
     const session = sessions.get(docId);
     if (!session) return;
@@ -501,13 +521,7 @@ export function createPageHost(deps: PageHostDeps) {
       store.getState().update(docId, () => undefined, changeKey);
       return true;
     }
-    // A page that was never shown has no state to keep a history in: the item keeps its own.
-    const h = historyOf(docId);
-    h.undo.push(before);
-    h.redo.length = 0;
-    setBase(docId, next);
-    store.getState().update(docId, () => undefined, changeKey);
-    return true;
+    return false;
   }
   /** The key of the last change of an attribute of the item: the same key joins one step. */
   const lastAttr = new Map<string, string>();
@@ -519,12 +533,6 @@ export function createPageHost(deps: PageHostDeps) {
   function setAttrs(docId: string, patch: Partial<ItemAttributes>, changeKey: string): boolean {
     const attrs = attrsOf(docId);
     if (!attrs || !sessions.has(docId)) return false;
-    // A page that was never shown has no history: the item takes the attributes without a step.
-    if (pageTr(docId) === null) {
-      setItemAttrs(docId, patch);
-      store.getState().update(docId, () => undefined, changeKey);
-      return true;
-    }
     const join = lastAttr.get(docId) === changeKey;
     const done = editItem(docId, (item) => applyAttrs(item, { ...attrs, ...patch }), changeKey, {
       join,
@@ -600,10 +608,9 @@ export function createPageHost(deps: PageHostDeps) {
     return true;
   }
   // ---- 4 scoring points ---- a question's scoring changed from the Points sheet (ADR 0034)
-  /** For an undo entry made by `editQuestion`: the question and its editor state at that moment. */
-  const questionSteps = new WeakMap<ItemDocument, { rid: string; state: QuestionState }>();
   /** Gives question `rid` this editor state; returns the state it had, or null when not there. */
   function setQuestionState(docId: string, rid: string, next: QuestionState): QuestionState | null {
+    ensureState(docId);
     const session = sessions.get(docId);
     const pm = session?.editor?.view.state ?? session?.state;
     if (!session || !pm) return null;
@@ -617,6 +624,7 @@ export function createPageHost(deps: PageHostDeps) {
   }
   /** The editor state of question `rid` as the page has it now; null when it is not there. */
   function questionState(docId: string, rid: string): QuestionState | null {
+    ensureState(docId);
     const session = sessions.get(docId);
     const pm = session?.editor?.view.state ?? session?.state;
     return pm ? questionStateOf(pm.doc, rid) : null;
@@ -694,28 +702,13 @@ export function createPageHost(deps: PageHostDeps) {
           .update(docId, () => undefined, `scoring-${direction}-${String(Date.now())}`);
       return made.length > 0;
     }
-    const h = historyOf(docId);
-    const from = direction === 'undo' ? h.undo : h.redo;
-    const to = direction === 'undo' ? h.redo : h.undo;
-    const target = from.pop();
-    const now = currentItem(docId);
-    if (!target || !now) return false;
-    to.push(now);
-    // ---- 4 scoring points ---- the question gets back the state it had; the other way it gets this one
-    const step = questionSteps.get(target);
-    if (step) {
-      const was = setQuestionState(docId, step.rid, step.state);
-      if (was) questionSteps.set(now, { rid: step.rid, state: was });
-    }
-    setBase(docId, target);
-    store.getState().update(docId, () => undefined, `scoring-${direction}-${String(Date.now())}`);
-    return true;
+    return false;
   }
   const canStepItem = (docId: string, direction: 'undo' | 'redo'): boolean => {
     const session = sessions.get(docId);
     const state = session?.editor?.view.state ?? session?.state;
     if (state) return (direction === 'undo' ? undoDepth(state) : redoDepth(state)) > 0;
-    return (direction === 'undo' ? historyOf(docId).undo : historyOf(docId).redo).length > 0;
+    return false;
   };
 
   // ---- 3c pci ----
@@ -750,9 +743,17 @@ export function createPageHost(deps: PageHostDeps) {
     });
   }
 
+  /** The parts of the page that the QTI 2.x import could not convert (ADR 0063). */
+  function importMarkers(docId: string): ReturnType<typeof findImportMarkers> {
+    const session = sessions.get(docId);
+    const pmDoc = session?.editor?.view.state.doc ?? session?.state?.doc;
+    return pmDoc ? findImportMarkers(pmDoc) : [];
+  }
+
   return {
     register,
     has,
+    importMarkers,
     currentItem,
     newInvalid,
     editItem,
@@ -762,6 +763,7 @@ export function createPageHost(deps: PageHostDeps) {
     questionState, // ---- 4 scoring points ----
     replaceItem,
     xmlBaseline,
+    xmlTarget,
     restoreStandardScoring,
     standardScoring,
     stepItem,

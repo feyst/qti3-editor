@@ -29,7 +29,7 @@ describe('insert.choice', () => {
     expect(names(h)).toEqual(['paragraph']);
   });
 
-  it('writes the declaration, SCORE and the match-correct template, XSD-valid', async () => {
+  it('[rptemplates:match_correct] writes the declaration, SCORE and the match-correct template, XSD-valid', async () => {
     const h = harness();
     runCommand(h.view, 'insert.choice', h.env);
     const item = writeItem(h.item, h.view.state.doc);

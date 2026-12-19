@@ -157,7 +157,7 @@ describe.each(files)('paste corpus: %s', (file) => {
 });
 
 describe('paste corpus is XSD-valid after pasting', () => {
-  it('all four captures give valid QTI ASI 3.0.1', async () => {
+  it('[asi-3.0.1] all four captures give valid QTI', async () => {
     const docs = Object.fromEntries(files.map((f) => [f, pasteToXml(f).xml]));
     const results = await validateXsd(docs, 'asi-3.0.1');
     const invalid = Object.entries(results)

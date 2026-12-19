@@ -24,7 +24,7 @@ async function itemWithKeyedChoice(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Mark correct, answer A' }).first().click();
 }
 
-test.describe('Add feedback (ADR 0042, Ctrl+Shift+F)', () => {
+test.describe('Add feedback (info§5.93, info§5.52, info§5.49; ADR 0042, Ctrl+Shift+F)', () => {
   test('Where and When become a feedback block with its mark and its rule, XSD-shaped', async ({
     page,
   }) => {

@@ -1,0 +1,142 @@
+[
+  {
+    "name": "match(var,base) unanswered",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"><qti-correct-response><qti-value>a</qti-value></qti-correct-response></qti-response-declaration>\n<qti-outcome-declaration identifier=\"SCORE\" cardinality=\"single\" base-type=\"float\"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier=\"RESPONSE\"/><qti-base-value base-type=\"string\">a</qti-base-value></qti-match><qti-set-outcome-value identifier=\"SCORE\"><qti-base-value base-type=\"float\">1</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>\n</qti-assessment-item>",
+    "responses": {},
+    "observed": {
+      "threw": null,
+      "SCORE": "0",
+      "F": null
+    }
+  },
+  {
+    "name": "match(var,base) answered a",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"><qti-correct-response><qti-value>a</qti-value></qti-correct-response></qti-response-declaration>\n<qti-outcome-declaration identifier=\"SCORE\" cardinality=\"single\" base-type=\"float\"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier=\"RESPONSE\"/><qti-base-value base-type=\"string\">a</qti-base-value></qti-match><qti-set-outcome-value identifier=\"SCORE\"><qti-base-value base-type=\"float\">1</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>\n</qti-assessment-item>",
+    "responses": {
+      "RESPONSE": "a"
+    },
+    "observed": {
+      "threw": null,
+      "SCORE": "1",
+      "F": null
+    }
+  },
+  {
+    "name": "match(base,var) unanswered",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"><qti-correct-response><qti-value>a</qti-value></qti-correct-response></qti-response-declaration>\n<qti-outcome-declaration identifier=\"SCORE\" cardinality=\"single\" base-type=\"float\"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-base-value base-type=\"string\">a</qti-base-value><qti-variable identifier=\"RESPONSE\"/></qti-match><qti-set-outcome-value identifier=\"SCORE\"><qti-base-value base-type=\"float\">1</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>\n</qti-assessment-item>",
+    "responses": {},
+    "observed": {
+      "threw": "Cannot read properties of null (reading 'toString')",
+      "SCORE": "0",
+      "F": null
+    }
+  },
+  {
+    "name": "match(base,var) answered a",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"><qti-correct-response><qti-value>a</qti-value></qti-correct-response></qti-response-declaration>\n<qti-outcome-declaration identifier=\"SCORE\" cardinality=\"single\" base-type=\"float\"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-base-value base-type=\"string\">a</qti-base-value><qti-variable identifier=\"RESPONSE\"/></qti-match><qti-set-outcome-value identifier=\"SCORE\"><qti-base-value base-type=\"float\">1</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>\n</qti-assessment-item>",
+    "responses": {
+      "RESPONSE": "a"
+    },
+    "observed": {
+      "threw": null,
+      "SCORE": "1",
+      "F": null
+    }
+  },
+  {
+    "name": "match(var,correct) unanswered, key declared",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"><qti-correct-response><qti-value>a</qti-value></qti-correct-response></qti-response-declaration>\n<qti-outcome-declaration identifier=\"SCORE\" cardinality=\"single\" base-type=\"float\"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier=\"RESPONSE\"/><qti-correct identifier=\"RESPONSE\"/></qti-match><qti-set-outcome-value identifier=\"SCORE\"><qti-base-value base-type=\"float\">1</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>\n</qti-assessment-item>",
+    "responses": {},
+    "observed": {
+      "threw": null,
+      "SCORE": "0",
+      "F": null
+    }
+  },
+  {
+    "name": "match(var,correct) answered a, key declared",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"><qti-correct-response><qti-value>a</qti-value></qti-correct-response></qti-response-declaration>\n<qti-outcome-declaration identifier=\"SCORE\" cardinality=\"single\" base-type=\"float\"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier=\"RESPONSE\"/><qti-correct identifier=\"RESPONSE\"/></qti-match><qti-set-outcome-value identifier=\"SCORE\"><qti-base-value base-type=\"float\">1</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>\n</qti-assessment-item>",
+    "responses": {
+      "RESPONSE": "a"
+    },
+    "observed": {
+      "threw": null,
+      "SCORE": "1",
+      "F": null
+    }
+  },
+  {
+    "name": "match(var,correct) answered a, NO key",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"></qti-response-declaration>\n<qti-outcome-declaration identifier=\"SCORE\" cardinality=\"single\" base-type=\"float\"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier=\"RESPONSE\"/><qti-correct identifier=\"RESPONSE\"/></qti-match><qti-set-outcome-value identifier=\"SCORE\"><qti-base-value base-type=\"float\">1</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>\n</qti-assessment-item>",
+    "responses": {
+      "RESPONSE": "a"
+    },
+    "observed": {
+      "threw": "Cannot read properties of undefined (reading 'toString')",
+      "SCORE": "0",
+      "F": null
+    }
+  },
+  {
+    "name": "match(var,correct) unanswered, NO key",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"></qti-response-declaration>\n<qti-outcome-declaration identifier=\"SCORE\" cardinality=\"single\" base-type=\"float\"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing><qti-response-condition><qti-response-if><qti-match><qti-variable identifier=\"RESPONSE\"/><qti-correct identifier=\"RESPONSE\"/></qti-match><qti-set-outcome-value identifier=\"SCORE\"><qti-base-value base-type=\"float\">1</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>\n</qti-assessment-item>",
+    "responses": {},
+    "observed": {
+      "threw": null,
+      "SCORE": "0",
+      "F": null
+    }
+  },
+  {
+    "name": "string-match(var,base) unanswered",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"><qti-correct-response><qti-value>a</qti-value></qti-correct-response></qti-response-declaration>\n<qti-outcome-declaration identifier=\"SCORE\" cardinality=\"single\" base-type=\"float\"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing><qti-response-condition><qti-response-if><qti-string-match case-sensitive=\"false\"><qti-variable identifier=\"RESPONSE\"/><qti-base-value base-type=\"string\">a</qti-base-value></qti-string-match><qti-set-outcome-value identifier=\"SCORE\"><qti-base-value base-type=\"float\">1</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>\n</qti-assessment-item>",
+    "responses": {},
+    "observed": {
+      "threw": "Cannot read properties of null (reading 'toLowerCase')",
+      "SCORE": "0",
+      "F": null
+    }
+  },
+  {
+    "name": "string-match(base,var) unanswered",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"><qti-correct-response><qti-value>a</qti-value></qti-correct-response></qti-response-declaration>\n<qti-outcome-declaration identifier=\"SCORE\" cardinality=\"single\" base-type=\"float\"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing><qti-response-condition><qti-response-if><qti-string-match case-sensitive=\"false\"><qti-base-value base-type=\"string\">a</qti-base-value><qti-variable identifier=\"RESPONSE\"/></qti-string-match><qti-set-outcome-value identifier=\"SCORE\"><qti-base-value base-type=\"float\">1</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>\n</qti-assessment-item>",
+    "responses": {},
+    "observed": {
+      "threw": "Cannot read properties of null (reading 'toLowerCase')",
+      "SCORE": "0",
+      "F": null
+    }
+  },
+  {
+    "name": "string-match(var,base) answered a",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"><qti-correct-response><qti-value>a</qti-value></qti-correct-response></qti-response-declaration>\n<qti-outcome-declaration identifier=\"SCORE\" cardinality=\"single\" base-type=\"float\"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing><qti-response-condition><qti-response-if><qti-string-match case-sensitive=\"false\"><qti-variable identifier=\"RESPONSE\"/><qti-base-value base-type=\"string\">a</qti-base-value></qti-string-match><qti-set-outcome-value identifier=\"SCORE\"><qti-base-value base-type=\"float\">1</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>\n</qti-assessment-item>",
+    "responses": {
+      "RESPONSE": "a"
+    },
+    "observed": {
+      "threw": null,
+      "SCORE": "1",
+      "F": null
+    }
+  },
+  {
+    "name": "is-null(var) unanswered",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"><qti-correct-response><qti-value>a</qti-value></qti-correct-response></qti-response-declaration>\n<qti-outcome-declaration identifier=\"SCORE\" cardinality=\"single\" base-type=\"float\"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing><qti-response-condition><qti-response-if><qti-is-null><qti-variable identifier=\"RESPONSE\"/></qti-is-null><qti-set-outcome-value identifier=\"SCORE\"><qti-base-value base-type=\"float\">1</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>\n</qti-assessment-item>",
+    "responses": {},
+    "observed": {
+      "threw": null,
+      "SCORE": "1",
+      "F": null
+    }
+  },
+  {
+    "name": "not(match(var,base)) unanswered",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:schemaLocation=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd\" identifier=\"i\" title=\"t\" adaptive=\"false\" time-dependent=\"false\">\n<qti-response-declaration identifier=\"RESPONSE\" cardinality=\"single\" base-type=\"string\"><qti-correct-response><qti-value>a</qti-value></qti-correct-response></qti-response-declaration>\n<qti-outcome-declaration identifier=\"SCORE\" cardinality=\"single\" base-type=\"float\"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>\n<qti-item-body><p><qti-text-entry-interaction response-identifier=\"RESPONSE\"/></p></qti-item-body>\n<qti-response-processing><qti-response-condition><qti-response-if><qti-not><qti-match><qti-variable identifier=\"RESPONSE\"/><qti-base-value base-type=\"string\">a</qti-base-value></qti-match></qti-not><qti-set-outcome-value identifier=\"SCORE\"><qti-base-value base-type=\"float\">1</qti-base-value></qti-set-outcome-value></qti-response-if></qti-response-condition></qti-response-processing>\n</qti-assessment-item>",
+    "responses": {},
+    "observed": {
+      "threw": null,
+      "SCORE": "1",
+      "F": null
+    }
+  }
+]

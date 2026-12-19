@@ -4703,7 +4703,7 @@
         "packages/qti-model/test/test-time-limits.test.ts::max-time of the test (info§7.40.2, impl§4.3) > counts from the start of the session and reports what is left",
         "packages/qti-model/test/test-time-limits.test.ts::sections inside a part (info§2.8.5, impl§4.3) > a section runs from the moment the candidate enters it",
         "packages/qti-model/test/test-time-limits.test.ts::items (info§7.40: the controlled time of an item is its duration) > an item over its max-time cannot be submitted, but next() goes on despite allow-skipping false",
-        "packages/qti-model/test/test-time-limits.test.ts::the fixtures are schema-valid > time limits at test, part, section and item level validate against the ASI 3.0.1 XSD",
+        "packages/qti-model/test/test-time-limits.test.ts::the fixtures are schema-valid > [asi-3.0.1] time limits at test, part, section and item level validate against the XSD",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],

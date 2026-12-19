@@ -331,7 +331,7 @@ describe('groups of rules (ADR 0054 section 3 and aanvulling; infoÂ§5.103, infoÂ
   });
 });
 
-describe('XSD (ASI 3.0.1, libxml2)', () => {
+describe('XSD (asi-3.0.1, libxml2)', () => {
   it('every test written above is valid', async () => {
     expect(Object.keys(written).length).toBeGreaterThan(5);
     const result = await validateXsd(written);

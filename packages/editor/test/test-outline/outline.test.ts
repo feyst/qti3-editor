@@ -48,7 +48,7 @@ const row = (doc: T.TestDocument, id: string) => {
 };
 
 describe('test document', () => {
-  it('a new test is one linear part with one empty section, valid against the XSD', () => {
+  it('[info§5.159 | asi-3.0.1] a new test is one linear part with one empty section, valid against the XSD', () => {
     const doc = T.newTestDocument({
       identifier: 'my-test',
       title: 'My test',
@@ -146,7 +146,7 @@ describe('outline and inheritance (info§7.19)', () => {
 });
 
 describe('editing', () => {
-  it('builds a test with the keyboard operations and stays XSD-valid', () => {
+  it('[asi-3.0.1] builds a test with the keyboard operations and stays XSD-valid', () => {
     let doc = T.newTestDocument({ identifier: 'ex', title: 'Example' });
     const section = row(doc, 'section-1').path;
     let r = T.addItems(doc, section, [
@@ -220,7 +220,7 @@ describe('editing', () => {
     expectValid(r.doc);
   });
 
-  it('writes settings in XSD order and removes empty settings elements', () => {
+  it('[asi-3.0.1] writes settings in XSD order and removes empty settings elements', () => {
     let doc = T.readTestDocument(TEST_300);
     const a = row(doc, 'A').path;
     doc = T.setTimeLimit(doc, a, 'max-time', '1800').doc;
@@ -258,7 +258,7 @@ describe('editing', () => {
   });
 });
 
-describe('XSD (ASI 3.0.1, libxml2)', () => {
+describe('XSD (asi-3.0.1, libxml2)', () => {
   it('every test written above is valid', async () => {
     expect(Object.keys(written).length).toBeGreaterThan(6);
     const result = await validateXsd(written);

@@ -97,7 +97,7 @@ const control = (element: string, name: string) =>
   );
 const type = (name: string) => (n: PMNode) => n.type.name === name;
 
-describe('own attributes: Specific to this element (ADR 0055)', () => {
+describe('own attributes: Specific to this element (asi-3.0.1; ADR 0055)', () => {
   it('info§5.140.2 th/@scope: a choice of the four words writes the XML value', () => {
     const t = setup();
     t.show(type('table_header'));

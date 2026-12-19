@@ -143,7 +143,7 @@ describe('match on the page', () => {
     expect(boxes[0]?.getAttribute('aria-label')).toContain('editor.interaction.match.cellName');
   });
 
-  it('checking a cell writes a directed pair to the declaration, XSD-valid', async () => {
+  it('[info§5.89] checking a cell writes a directed pair to the declaration, XSD-valid', async () => {
     const { page, mount, announced } = editor();
     page.run('insert.interaction', { kind: 'match' });
     const box = cell(mount, 'LeftA', 'RightB');

@@ -24,7 +24,7 @@ function expressions(rules: readonly Rule[]): Expr[] {
   return out;
 }
 
-describe('exprFromXml / exprToXml (QTI 3.0 ASI section 5, expressions; ADR 0034)', () => {
+describe('exprFromXml / exprToXml (info§2.11 expressions; ADR 0034)', () => {
   it('reads an expression with its attributes and operands (ASI: qti-equal, tolerance-mode)', () => {
     const x = exprFromXml(
       parseExpr(

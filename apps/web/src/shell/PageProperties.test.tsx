@@ -209,7 +209,7 @@ describe('page properties: UI to XML', () => {
     expect(s.xmlOut()).not.toContain('data-qte-needs-description');
   });
 
-  it('screen reader label, role and do-not-read write aria-label, role and data-qti-suppress-tts', () => {
+  it('[vocab§1.1.1.3] screen reader label, role and do-not-read write aria-label, role and data-qti-suppress-tts', () => {
     const s = setup(caretIn('paragraph'));
     const r = render(s.ui('a11y'), { wrapper: s.Wrapper });
     fireEvent.change(control('page.ariaLabel') as HTMLInputElement, { target: { value: 'Intro' } });

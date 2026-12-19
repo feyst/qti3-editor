@@ -25,7 +25,7 @@ describe('where a template value is filled in (ADR 0054 section 1)', () => {
     expect(templateUses(item.root, 'Z')).toEqual({ formulas: 0, params: 0 });
   });
 
-  it('math-variable and param-variable are written as true and left out as false (info§5.151.4-5), XSD-valid', async () => {
+  it('math-variable and param-variable are written as true and left out as false (info§5.151.4, §5.151.5), XSD-valid', async () => {
     const item = parseItem(ITEM);
     const a = readDeclarations(item.root).find((d) => d.id === 'A');
     if (!a) throw new Error('no A');
