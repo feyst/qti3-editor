@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useRegion } from '@qti3-editor/ui';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ImportMessage } from '@qti3-editor/qti-import';
 import { useShell, useShellState } from '../context';
 import type { Doc } from '../store';
@@ -29,12 +30,40 @@ export function ImportBar({ doc }: { doc: Doc }) {
   return <ItemBar docId={doc.id} entry={entry} keyOf={context.key} path={context.path} />;
 }
 
+/** Announced once per bar, when it first shows (the bar is not a live region: a reader hears nothing otherwise). */
+const announced = new Set<string>();
+
+/**
+ * The bar is a region of its own in the F6 ring (between the package and the document), and its
+ * first sentence is announced when it first shows, as Word reads out its message bars.
+ */
+function useBar(ref: React.RefObject<HTMLElement | null>, id: string, sentence: string): void {
+  const { controller } = useShell();
+  useRegion({ id: 'import-bar', order: 3.5 }, ref);
+  useEffect(() => {
+    if (announced.has(id)) return undefined;
+    announced.add(id);
+    // After the focus has moved into the document: that announces the tab and the position first.
+    let fired = false;
+    const timer = window.setTimeout(() => {
+      fired = true;
+      controller.announce(sentence);
+    }, 600);
+    return () => {
+      window.clearTimeout(timer);
+      // Left before it was said: it is said when the bar shows again.
+      if (!fired) announced.delete(id);
+    };
+    // The sentence of this bar as it first showed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+}
+
+const barTitle = (entry: ImportedPackage): string =>
+  entry.version === null ? ir('bar.titleAny') : ir('bar.title', { version: entry.version });
+
 function Title({ entry }: { entry: ImportedPackage }) {
-  return (
-    <strong>
-      {entry.version === null ? ir('bar.titleAny') : ir('bar.title', { version: entry.version })}
-    </strong>
-  );
+  return <strong>{barTitle(entry)}</strong>;
 }
 
 function Actions({
@@ -44,6 +73,7 @@ function Actions({
   json,
   onDismiss,
   area,
+  near,
 }: {
   open: boolean;
   onToggle: () => void;
@@ -51,6 +81,8 @@ function Actions({
   json: () => string;
   onDismiss: () => void;
   area: string;
+  /** Where the original file is: Save report starts in its folder. */
+  near: string | null;
 }) {
   const { controller } = useShell();
   return (
@@ -86,7 +118,8 @@ function Actions({
         data-import-save
         onClick={() => {
           void controller.saveReport({
-            suggestedName: ir('file.name'),
+            suggestedName: `${ir('file.name')}.txt`,
+            near,
             filters: [
               { name: ir('file.txt'), extensions: ['txt'] },
               { name: ir('file.json'), extensions: ['json'] },
@@ -163,9 +196,13 @@ function ItemBar({
   const counts = report ? countsOf(report) : { changed: 0, attention: 0 };
   const draft = entry.drafts.includes(path);
   const messages = useMemo(() => report?.messages ?? [], [report]);
+  const ref = useRef<HTMLElement>(null);
+  useBar(ref, `${String(keyOf)}:${path}`, `${barTitle(entry)} ${summaryOf(counts)}`);
   if (!report) return null;
   return (
     <section
+      ref={ref}
+      tabIndex={-1}
       className="qe-import-bar"
       data-import-bar="item"
       aria-label={ir('bar.label')}
@@ -177,6 +214,7 @@ function ItemBar({
       </p>
       <Actions
         area={docId}
+        near={entry.sourceLocation ?? null}
         open={open}
         onToggle={() => {
           setOpen(!open);
@@ -220,8 +258,12 @@ function PackageBar({ entry, keyOf }: { entry: ImportedPackage; keyOf: number })
   ]);
   const drafts = paths.filter((p) => entry.drafts.includes(p)).length;
   const known = new Set(pkg?.items.map((i) => i.id));
+  const ref = useRef<HTMLElement>(null);
+  useBar(ref, `${String(keyOf)}:`, `${barTitle(entry)} ${summaryOf(total)}`);
   return (
     <section
+      ref={ref}
+      tabIndex={-1}
       className="qe-import-bar"
       data-import-bar="package"
       aria-label={ir('bar.label')}
@@ -233,6 +275,7 @@ function PackageBar({ entry, keyOf }: { entry: ImportedPackage; keyOf: number })
       </p>
       <Actions
         area="package"
+        near={entry.sourceLocation ?? null}
         open={open}
         onToggle={() => {
           setOpen(!open);

@@ -4,7 +4,7 @@
 import { cp, parseItem, parseXml } from '@qti3-editor/qti-model';
 import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, openApp, press } from './helpers';
+import { expectNoAxeViolations, openApp, press, runCommand } from './helpers';
 
 const PKG = '/Documents/Exam package.zip';
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
@@ -82,6 +82,7 @@ test('[info§7.5 | impl§6.2.8] Open the file: a tab of one section, Save writes
   await tree.focus();
   await press(page, 'Enter');
   await expect(grid(page)).toBeVisible();
+  await runCommand(page, 'Show QTI names');
 
   // The section ref: Properties has Open the file.
   await rowOf(page, 'sectionRef', 'P').click();

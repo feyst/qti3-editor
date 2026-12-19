@@ -17,6 +17,7 @@ const LABEL: Readonly<Record<Fix['id'], PackageTextKey>> = {
   finalize: 'fix.finalize',
   languages: 'fix.languages.button',
   openDoc: 'fix.openDoc',
+  rule: 'fix.rule',
   removeForeign: 'fix.removeForeign',
 };
 
@@ -187,6 +188,32 @@ function Entry({
                     kind: pk(index.byPath.get(f.path)?.kind === 'test' ? 'kind.test' : 'kind.item'),
                   })
                 : pk(LABEL[f.id]);
+          if (f.id === 'rule')
+            return (
+              <span className="qe-note-fix" key={`${f.fixId}-${String(i)}`}>
+                <button
+                  type="button"
+                  className="qe-btn"
+                  data-fix={f.fixId}
+                  {...(f.blocked !== undefined
+                    ? {
+                        'aria-disabled': true,
+                        'aria-describedby': `${idBase}-${String(i)}-why`,
+                      }
+                    : {})}
+                  onClick={() => {
+                    if (f.blocked === undefined) onFix(f);
+                  }}
+                >
+                  {f.label}
+                </button>
+                {f.blocked !== undefined ? (
+                  <span className="qe-note-why" id={`${idBase}-${String(i)}-why`} data-fix-blocked>
+                    {f.blocked}
+                  </span>
+                ) : null}
+              </span>
+            );
           return (
             <button
               key={`${f.id}-${String(i)}`}

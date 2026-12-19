@@ -71,6 +71,10 @@ export function PropertiesPanel() {
           whole={<StimulusProperties path={doc.id} />}
           accessibility={<PageAccessibility doc={doc} />}
         />
+      ) : doc.view === 'test' && testPreview ? ( // the preview of a test: Preview settings only
+        <div className="qe-side-body">
+          <TestProperties doc={doc} />
+        </div>
       ) : doc.view === 'test' ? ( // ---- 8 test ----
         <WholeTabs
           label={t('props.tabs.test')}

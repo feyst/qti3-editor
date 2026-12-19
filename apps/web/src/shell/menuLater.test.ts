@@ -12,7 +12,7 @@ import { createTestRuntime } from './testing';
  * without a handler that is not in it fails. Items that are not built are not in the menus at all
  * (visie: no "later" in menus); only the ones listed here, which ontwerper-d is building, stay. An item that gets a handler can leave the list.
  */
-const NOT_BUILT = ['insert.link', 'insert.table'] as const;
+const NOT_BUILT: readonly string[] = [];
 
 function itemIds(specs: readonly Spec[]): string[] {
   return specs.flatMap((s) => (s.t === 'item' ? [s.id] : s.t === 'sub' ? itemIds(s.items) : []));
@@ -47,7 +47,7 @@ describe('menu items without "later"', () => {
     const runtime = boot();
     const ids = menuSpecs(runtime.env).flatMap((m) => itemIds(m.items));
     const planned = ids.filter((id) => runtime.services.commands.state(id) === 'planned');
-    expect(planned.filter((id) => !(NOT_BUILT as readonly string[]).includes(id))).toEqual([]);
+    expect(planned.filter((id) => !NOT_BUILT.includes(id))).toEqual([]);
   });
 
   it('[asi-3.0.1:qti-assessment-item] every shortcut in the key table has a command behind it', () => {

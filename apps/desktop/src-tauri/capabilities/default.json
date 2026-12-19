@@ -11,6 +11,7 @@
     "allow-release-granted-path",
     "allow-write-file-atomic",
     "allow-open-external",
+    "allow-allow-with-extension",
     "dialog:allow-open",
     "dialog:allow-save",
     "dialog:allow-message",

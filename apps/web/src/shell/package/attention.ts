@@ -12,6 +12,7 @@ import { editorT } from '../editorTexts';
 import { plainParams, withRuleCode } from '../plainParams';
 import { importMarkerReasons } from '../import/scan';
 import { ir } from '../import/texts';
+import { fixText } from '../margin/texts';
 import { baseName, type LineKind, type PackageIndex } from './lines';
 
 /**
@@ -38,6 +39,19 @@ export type Fix =
   | { readonly id: 'finalize' }
   /** The label does not name every language of the content (PKG-06). */
   | { readonly id: 'languages'; readonly owner: cp.MetadataOwner }
+  /**
+   * A solution of the validation layer for a problem of the manifest (PKG-01 href not in the
+   * files, organizations not empty; PKG-02 type): the model's own fix, with its label in words.
+   * `blocked` is why it is switched off now.
+   */
+  | {
+      readonly id: 'rule';
+      readonly rule: string;
+      readonly fixId: string;
+      readonly label: string;
+      readonly problem: validation.Problem;
+      readonly blocked?: string;
+    }
   /** Open the question or test. */
   | { readonly id: 'openDoc'; readonly path: string }
   /** A note from another program in `file/metadata` that the schema cannot check: take it out. */
@@ -65,6 +79,8 @@ export interface Attention {
   readonly fixes: readonly Fix[];
   /** The package path the report is about; `null` for the package itself. */
   readonly path: string | null;
+  /** In a test file: the place of the outline it is about (kind and identifier), to go to it. */
+  readonly at?: { readonly kind: string; readonly identifier: string };
 }
 
 export type AttentionScope = 'package' | 'test' | 'question' | 'file';
@@ -118,6 +134,22 @@ function ownerOfProblem(pkg: cp.QtiPackage, e: CheckupProblem): cp.MetadataOwner
   return 'manifest';
 }
 
+/** The fixes of the validation layer for a problem in the manifest. */
+function ruleFixes(pkg: cp.QtiPackage, index: PackageIndex, p: validation.Problem): Fix[] {
+  try {
+    return validation.fixesFor(pkg.manifest, p, { package: index.info }).map((f) => ({
+      id: 'rule',
+      rule: p.ruleId,
+      fixId: f.id,
+      label: fixText(f.labelKey, f.params),
+      problem: p,
+      ...(f.blocked ? { blocked: fixText(f.blocked.reasonKey, f.blocked.params) } : {}),
+    }));
+  } catch {
+    return [];
+  }
+}
+
 function fixesOf(
   pkg: cp.QtiPackage,
   index: PackageIndex,
@@ -154,8 +186,11 @@ function fixesOf(
           ]
         : [];
     }
+    if (variant === 'href-not-in-files' || variant === 'organizations-not-empty')
+      return ruleFixes(pkg, index, p);
     return [];
   }
+  if (rule === 'PKG-02') return ruleFixes(pkg, index, p);
   if ((rule === 'STIM-01' || rule === 'TEST-07' || rule === 'CAT-03') && variant === 'file-missing')
     return missingFromDoc();
   if (rule === 'PKG-03') return [{ id: 'finalize' }];
@@ -193,7 +228,12 @@ export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex, qti = false
   const checkup = checkupValidator.update(index.info);
   const counts = new Map<string, number>();
   const made = new Map<CheckupProblem, Attention>();
-  const make = (e: CheckupProblem, place: string, kind: FileKind | undefined): Attention => {
+  const make = (
+    e: CheckupProblem,
+    place: string,
+    kind: FileKind | undefined,
+    at?: Attention['at'],
+  ): Attention => {
     const base = problemKey(e);
     const n = counts.get(base) ?? 0;
     counts.set(base, n + 1);
@@ -210,6 +250,7 @@ export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex, qti = false
       qn: qnOf(e),
       fixes: fixesOf(pkg, index, e, kind),
       path: e.file,
+      ...(at ? { at } : {}),
     };
     made.set(e, a);
     return a;
@@ -232,7 +273,12 @@ export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex, qti = false
     const entries: Attention[] = [];
     for (const place of t.places)
       for (const e of place.problems)
-        entries.push(make(e, `${place.kind} ${place.identifier}`.trim(), 'test'));
+        entries.push(
+          make(e, `${place.kind} ${place.identifier}`.trim(), 'test', {
+            kind: place.kind,
+            identifier: place.identifier,
+          }),
+        );
     groups.push({
       key: `test:${t.documentPath}`,
       scope: 'test',

@@ -119,3 +119,15 @@ Overnemen uit C:
   naast het item. Ze komt als `file` in de resource van de stimulus, en het manifest gaat dan
   meteen mee in de pakketbestanden (gefinaliseerd), zodat opslaan geen bestand zonder resource
   schrijft (asi-3.0.1:qti-stimulus-body, PKG-01).
+
+## Aanvulling 2026-12-19 (walkthrough B1): koppelen aan een vraag die open is in een tab
+Besluit van de lead. Een bewerking van het pakketblad of van *Use in other questions…* geldt ook
+voor een vraag die als tab openstaat, zoals Word een wijziging in een geopend document laat doen.
+- Het blad leest elke open vraag zoals haar tab haar nu heeft, ook met wat nog niet is opgeslagen.
+- Verandert de bewerking een open vraag, dan krijgt die tab de nieuwe versie (de
+  `qti-assessment-stimulus-ref`, een tool) als één undo-stap van die tab (`page.replaceItem`).
+  Ctrl+Z in de tab neemt de wijziging terug.
+- De andere bestanden (gesloten vragen en het manifest met de dependency, PKG-03) gaan zoals
+  voorheen als één stap van het blad. Ctrl+Z op het blad neemt alleen die terug, niet de open tabs.
+- De vinkjes zijn niet meer grijs, de melding "open in a tab" vervalt en de sleutels
+  `sharedSheet.openInTab` en `sharedSheet.useIn.openInTab` zijn weg.

@@ -16,6 +16,7 @@ import {
   linksSummary,
   minutes,
   ruleFormula,
+  plainTitle,
   ruleSentence,
   skipsText,
   sourceText,
@@ -145,7 +146,7 @@ function NodeProperties({ doc, selected }: { doc: Doc; selected?: string }) {
   );
 
   const chain = testOutline.chainAt(state.doc, at);
-  const crumbs = chain.map((e) => testOutline.titleOf(e, test.itemTitle)).join(' › ');
+  const crumbs = chain.map((e) => plainTitle(state.doc, e, test.itemTitle)).join(' › ');
   const here = getAttribute(el, 'href') ?? '';
   const href = kind === 'itemRef' ? (getAttribute(el, 'href') ?? '') : '';
   const { put, slots } = createSlots<TestSectionId>();
@@ -267,7 +268,7 @@ function NodeProperties({ doc, selected }: { doc: Doc; selected?: string }) {
       label={tt('props.identifier')}
       qtiName="identifier"
       showQti={showQti}
-      hint={tt('props.identifierHint')}
+      hint={showQti ? `${tt('props.identifierHint')} (TEST-04)` : tt('props.identifierHint')}
       value={getAttribute(el, 'identifier') ?? ''}
       validate={(v) => (IDENTIFIER.test(v) ? null : tt('props.identifierBad'))}
       onCommit={(v) => setAttr('identifier', v)}

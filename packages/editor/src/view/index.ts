@@ -12,6 +12,18 @@ export * from './pastePlugin';
 export * from './scoreItem';
 export * from './selectionInfo';
 export * from './syncSelection';
+export { TABLE_MAX_COLUMNS, TABLE_MAX_ROWS } from './table';
+export { TABLE_SCOPES, captionOf, hasHeaderRow, tableHere, type TableHere } from './tableEdit';
+export { gridOf, type GridCell } from './tableGrid';
+export {
+  COLUMN_WIDTHS,
+  TABLE_MAX_SPAN,
+  withColumnWidth,
+  colgroupsOf,
+  gridWidth,
+  hasHeaderColumn,
+  type ColGroupModel,
+} from './tableSpan';
 export * from './texts';
 export * from './types';
 export * from './undoText';
@@ -35,3 +47,4 @@ export * from './flowItem';
 export { filterForFlow } from './pastePlugin';
 export { flowUseOf } from './flowPlugin';
 export * as modalFeedback from './modalFeedback';
+export { CellSelection, isCellSelection } from './cellSelection';

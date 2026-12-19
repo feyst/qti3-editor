@@ -92,6 +92,8 @@ export function requestWordPicture(
     src: string;
     alt: string;
     decorative: boolean;
+    width: string;
+    height: string;
     into: { pos: number; id: string };
   }) => void,
 ): void {
@@ -107,6 +109,8 @@ export function requestWordPicture(
     src: picture?.src ?? '',
     alt: picture?.alt ?? '',
     decorative: picture !== null && picture.alt === '',
+    width: picture?.width ?? '',
+    height: picture?.height ?? '',
     into: { pos: ixPos, id },
   });
 }

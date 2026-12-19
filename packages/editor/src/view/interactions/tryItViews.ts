@@ -341,13 +341,15 @@ const hottextSpec: TryItSpec = {
       b.textContent =
         textOf(el).trim() ||
         (picture ? '' : t('editor.interaction.choice.answerName', { letter: '' }));
-      if (picture)
-        b.append(
-          h('img', 'qe-try-word-pic', {
-            src: resolveMediaSrc(picture.attributes['src'] ?? ''),
-            alt: picture.attributes['alt'] ?? '',
-          }),
-        );
+      if (picture) {
+        const img = h('img', 'qe-try-word-pic', {
+          src: resolveMediaSrc(picture.attributes['src'] ?? ''),
+          alt: picture.attributes['alt'] ?? '',
+        });
+        for (const name of ['width', 'height'] as const)
+          if (picture.attributes[name]) img.setAttribute(name, picture.attributes[name]);
+        b.append(img);
+      }
       b.addEventListener('click', () => {
         b.setAttribute(
           'aria-pressed',

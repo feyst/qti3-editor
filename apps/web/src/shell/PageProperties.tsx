@@ -13,6 +13,7 @@ import {
   searchClasses,
   toggleClass,
   speechRange,
+  tableHere,
   type CuratedClass,
   type PageEditor,
 } from '@qti3-editor/editor';
@@ -41,6 +42,7 @@ import {
 import { coveredByHost, keepsXml, LOOK_CLASS_TYPES } from './attributes/covered';
 import { ClassAttribute, MarkAttributes, SharedAttributes } from './attributes/SharedAttributes';
 import { ObjectMore, ObjectProperties } from './interactionProps/ObjectProperties';
+import { TableProperties } from './format/TableProperties';
 import { IncludeProperties } from './include/IncludeProperties'; // ---- 5 include (ADR 0019) ----
 import type { Doc } from './store';
 
@@ -732,8 +734,13 @@ export function PageProperties({ doc }: { doc: Doc }) {
       ),
     },
   };
+  // A selection inside a table also gets the table's own block in General.
+  const table: PanelSections = tableHere(editor.view.state)
+    ? { sections: { general: <TableProperties sel={sel} /> } }
+    : { sections: {} };
   const panel = mergeSections(
     interaction ? interactionPanel(sel) : general,
+    table,
     look,
     advanced,
     ownMore,

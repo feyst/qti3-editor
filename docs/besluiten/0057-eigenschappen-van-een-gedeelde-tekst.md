@@ -122,3 +122,34 @@ Besluit (lead, 2026-12-12):
   opslaan nooit de toets van het open pakket. Is het manifest van het pakket onleesbaar, dan gaat
   bij een nieuw item of een nieuwe toets alleen het bestand erin.
   Nu staat er nog de bestandsnaam ("Qe item").
+
+## Aanvulling 2026-12-19 (walkthrough H6): een nieuwe gedeelde tekst opent als tekst
+Besluit van de lead. Dit vervangt in §3 "Het blad opent op zijn kolom en de focus gaat naar *Title*".
+- *File › New › Shared text* opent de nieuwe tekst op zijn eigen pagina (de weergave van ux P1-2),
+  met de cursor in de tekst, zoals *New › Item* een leeg item opent. Het blad opent niet.
+- De tab volgt de titel: elke wijziging van `title` in Properties staat meteen in de tab, de boom
+  en het paneel.
+- Zolang de tekst niet is opgeslagen, volgt de identifier de titel ("Whales and sharks" →
+  `whales-and-sharks`, uniek onder de stimuli van het pakket). Dat gebeurt alleen zolang de
+  identifier nog die van de vorige titel is: een eigen identifier blijft staan. Na opslaan
+  verandert de identifier niet meer met de titel, want een opgeslagen tekst kan elders bekend zijn.
+  Het bestandspad verandert niet mee.
+- De taal (`xml:lang`, info§4.3) is die van de meeste vragen in het pakket, anders de eerste taal
+  uit de LOM van het pakket. Zonder beide blijft hij leeg.
+
+## Aanvulling 2026-12-19 (ux P1-2): het pakketblad van een pakket dat nog niet is opgeslagen
+Context: de open items die nog in geen pakket zitten, vormen in de boom één onopgeslagen pakket (aanvulling
+2026-12-12). Het pakketblad (Ctrl+Shift+K) zei toen alleen "Open a package first". Besluit (lead,
+2026-12-19):
+- Het blad opent als tab, ook voor het onopgeslagen pakket. Het toont wat erin zit: de items, de
+  gedeelde teksten (nog geen, want die hebben de bestanden van een pakket nodig) en de toetsen. Alles
+  staat op naam, zoals in de boom, zonder bestandspad.
+- Een duidelijke knop *Save as…* (op het web *Download…*) slaat het eerste item op, en daarmee alle
+  losse items in één pakket. Na de opslag wordt dezelfde tab het blad van dat pakket.
+- Een toets gaat niet mee in het pakket. Het blad zegt dat erbij.
+- Properties zegt dat de cellen pas na de opslag iets tonen. Zonder enig open item blijft het blad
+  zeggen dat er geen pakket is.
+- De Packing list (Ctrl+Shift+P) doet hetzelfde: dezelfde inhoud, dezelfde knop, en na de opslag
+  wordt dezelfde tab de Packing list van het pakket.
+- Een nieuw pakket (*File › New package*) heeft nog geen plek. Het paneel zegt dan "Not saved yet"
+  en geen lege plek. Er is ook geen *Arrival report*, want het pakket kwam nergens vandaan.

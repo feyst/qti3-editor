@@ -137,6 +137,7 @@ export type DialogState =
   | { kind: 'itemStylesheets'; docId: string }
   | { kind: 'closeConfirm'; docId: string }
   | { kind: 'xmlClose'; docId: string }
+  | { kind: 'importOriginal'; text: string }
   | { kind: 'shortcuts' }
   | { kind: 'settings' }
   | { kind: 'about' };
@@ -324,6 +325,13 @@ export function createShellStore(): ShellStore {
     },
   }));
 }
+
+/**
+ * A tab that shows a whole package (the packing list, the package sheet) or a shared text of it,
+ * not an item or a test of its own: it is not one of the documents of an unsaved package.
+ */
+export const isPackageView = (view: View): boolean =>
+  view === 'shared' || view === 'package' || view === 'sharedText';
 
 export function activeDoc(state: ShellState): Doc | null {
   return state.docs.find((d) => d.id === state.activeId) ?? null;

@@ -122,6 +122,8 @@ function notFound(name: string): Error {
 }
 
 export interface FakePickers extends FsPickers {
+  /** The options of every `showSaveFilePicker` call, in order. */
+  readonly saveOptions: Parameters<FsPickers['showSaveFilePicker']>[0][];
   /** Answers for the next picker call; `'cancel'` throws an `AbortError`. */
   next(handle: FakeFile | FakeDirectory | 'cancel'): void;
 }
@@ -137,13 +139,18 @@ export function createFakePickers(): FakePickers {
     }
     return next;
   };
+  const saveOptions: Parameters<FsPickers['showSaveFilePicker']>[0][] = [];
   return {
+    saveOptions,
     next: (handle) => void queue.push(handle),
     showOpenFilePicker: () => {
       const handle = take();
       return Promise.resolve([handle as FakeFile]);
     },
-    showSaveFilePicker: () => Promise.resolve(take() as FakeFile),
+    showSaveFilePicker: (options) => {
+      saveOptions.push(options);
+      return Promise.resolve(take() as FakeFile);
+    },
     showDirectoryPicker: () => Promise.resolve(take() as FakeDirectory),
   };
 }

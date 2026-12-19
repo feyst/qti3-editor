@@ -128,6 +128,14 @@ export function StimulusProperties({ path }: { path: string }) {
     const next: Record<string, string | undefined> = { ...attrs, [name]: value || undefined };
     // identifier and title are required (info§4.3): empty keeps the old value.
     if ((name === 'identifier' || name === 'title') && value === '') return;
+    // Until it is saved, a shared text takes its identifier from its title, as long as nobody
+    // gave it one of their own (walkthrough H6).
+    if (
+      name === 'title' &&
+      !controller.isSavedFile(path) &&
+      attrs['identifier'] === sharedText.identifierForTitle(pkg, attrs['title'] ?? '', path)
+    )
+      next['identifier'] = sharedText.identifierForTitle(pkg, value, path);
     const done = edit(
       [],
       (p) => sharedText.setStimulusAttributes(p, path, next),

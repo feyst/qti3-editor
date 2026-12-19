@@ -12,6 +12,7 @@ import {
   decisionText,
   kindText,
   linksSummaryOf,
+  plainTitle,
   ruleSentence,
   selectionText,
   settingLines,
@@ -28,6 +29,7 @@ import { ScoreSheet } from './ScoreSheet';
 import { SectionFileDialog } from './SectionFileDialog';
 import { ItemLinksDialog } from './ItemLinksDialog';
 import { StylesheetsDialog } from './StylesheetsDialog';
+import { TestNotes } from './TestNotes';
 import { TextPlane } from './TextPlane';
 import { openTextPlane, type TestSheet } from './state';
 import { useTestStore } from './state';
@@ -100,6 +102,20 @@ export function TestView({ doc }: { doc: Doc }) {
     return at;
   };
   const { state, apply, select, patch, controller } = test;
+  const showQtiNames = useShellState((s) => s.showQtiNames);
+  /** The title of a row; without a title of its own a plain word and number, not the identifier. */
+  const shownTitle = (row: testOutline.OutlineRow): string => {
+    if (
+      showQtiNames ||
+      !state ||
+      row.inFile !== null ||
+      !row.identifier ||
+      row.title !== row.identifier
+    )
+      return row.title;
+    const el = testOutline.elementAt(state.doc, row.path);
+    return el ? plainTitle(state.doc, el, test.itemTitle) : row.title;
+  };
   const [adding, setAdding] = useState(false);
   const [addingFile, setAddingFile] = useState(false);
   /** The file of the last refused edit in a section file: the note offers to open it. */
@@ -768,8 +784,8 @@ export function TestView({ doc }: { doc: Doc }) {
                         .join('; ')
                     : '';
                 const label = [
-                  tt('rowLabel', { kind: kindText(row.kind), title: row.title }),
-                  row.kind === 'itemRef' ? row.identifier : '',
+                  tt('rowLabel', { kind: kindText(row.kind), title: shownTitle(row) }),
+                  row.kind === 'itemRef' && showQtiNames ? row.identifier : '',
                   selText,
                   att
                     ? tt('rowAttempts', {
@@ -827,8 +843,16 @@ export function TestView({ doc }: { doc: Doc }) {
                           {row.hasChildren ? (row.expanded ? '▾' : '▸') : ''}
                         </span>
                         <span className="qe-to-kind">{kindText(row.kind)}</span>
-                        <span className="qe-to-title">{row.title}</span>
-                        {row.kind === 'itemRef' ? (
+                        <span
+                          className={
+                            row.identifier && shownTitle(row) === row.identifier
+                              ? 'qe-to-title qe-to-nobreak'
+                              : 'qe-to-title'
+                          }
+                        >
+                          {shownTitle(row)}
+                        </span>
+                        {row.kind === 'itemRef' && showQtiNames ? (
                           <code className="qe-to-id">{row.identifier}</code>
                         ) : null}
                         {links ? (
@@ -888,6 +912,7 @@ export function TestView({ doc }: { doc: Doc }) {
       ) : (
         <RulesSheet doc={doc} />
       )}
+      <TestNotes doc={doc} />
       <div
         className="qe-to-sheets"
         role="tablist"

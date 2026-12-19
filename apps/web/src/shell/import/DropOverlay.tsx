@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import type { OpenedPackage } from '@qti3-editor/platform';
 import { useShell } from '../context';
 import { ir } from './texts';
 
@@ -42,22 +41,16 @@ export function DropOverlay() {
       const files = Array.from(event.dataTransfer?.files ?? []);
       if (files.length > 0) void controller.openDropped(files);
     };
-    window.addEventListener('dragenter', enter);
-    window.addEventListener('dragover', overEvent);
-    window.addEventListener('dragleave', leave);
-    window.addEventListener('drop', drop);
-    // The desktop app: the window's drag-and-drop gives paths, which the platform layer grants and
-    // opens (`storage.onDrop`); a platform without it leaves the drop to the page.
-    const native = (
-      platform.storage as unknown as {
-        onDrop?: (
-          listener: (opened: OpenedPackage) => void,
-          onError?: (e: unknown) => void,
-        ) => () => void;
-      }
-    ).onDrop;
-    const stopNative = native?.call(
-      platform.storage,
+    // The page listens to the drop where the platform does not (`nativeDrop`: the desktop webview gets
+    // no DOM drop with files; its window event gives paths, which the platform grants and opens).
+    const listenInPage = !platform.storage.capabilities.nativeDrop;
+    if (listenInPage) {
+      window.addEventListener('dragenter', enter);
+      window.addEventListener('dragover', overEvent);
+      window.addEventListener('dragleave', leave);
+      window.addEventListener('drop', drop);
+    }
+    const stopNative = platform.storage.onDrop(
       (opened) => {
         controller.takeIn(opened);
       },
@@ -65,12 +58,23 @@ export function DropOverlay() {
         controller.announce(ir('drop.refused'));
       },
     );
+    // The desktop shows the overlay from the window's own drag events.
+    let nativeOver = false;
+    const stopDrag = platform.storage.onDragOver((active) => {
+      if (active === nativeOver) return; // `over` repeats while the pointer moves
+      nativeOver = active;
+      setOver(active);
+      if (active) controller.announce(ir('drop.announce'));
+    });
     return () => {
-      stopNative?.();
-      window.removeEventListener('dragenter', enter);
-      window.removeEventListener('dragover', overEvent);
-      window.removeEventListener('dragleave', leave);
-      window.removeEventListener('drop', drop);
+      stopNative();
+      stopDrag();
+      if (listenInPage) {
+        window.removeEventListener('dragenter', enter);
+        window.removeEventListener('dragover', overEvent);
+        window.removeEventListener('dragleave', leave);
+        window.removeEventListener('drop', drop);
+      }
     };
   }, [controller, platform]);
   if (!over) return null;

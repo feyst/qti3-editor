@@ -102,6 +102,11 @@
   flex: 0 0 auto;
   color: var(--qe-text-muted);
 }
+.qe-to-id,
+.qe-to-nobreak {
+  /* An identifier never breaks at its hyphen ("item- / 1"). */
+  white-space: nowrap;
+}
 .qe-to-id {
   font-family: var(--qe-font-mono);
   font-size: var(--qe-fs-s);

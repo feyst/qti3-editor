@@ -21,8 +21,14 @@ const item = (n: number, extra = '') =>
 const calc = (kind: string) =>
   `<qti-companion-materials-info><qti-calculator><qti-calculator-type>${kind}</qti-calculator-type><qti-description>A ${kind} calculator</qti-description></qti-calculator></qti-companion-materials-info>`;
 
-/** Three items with a calculator, a shared text, and a stray file the packing list reports. */
-function packageBytes(): number[] {
+const BEES_REF =
+  '<qti-assessment-stimulus-ref identifier="bees" href="../stimuli/bees.xml" title="The life of a bee"/>';
+
+/**
+ * Three items with a calculator, a shared text, and a stray file the packing list reports. With
+ * `withRef` question 1 shows the shared text (ADR 0062 §2d).
+ */
+function packageBytes(withRef = false): number[] {
   const p = cp.createPackage({ identifier: 'PKG-bees' });
   cp.addStimulus(
     p,
@@ -32,7 +38,9 @@ function packageBytes(): number[] {
 </qti-assessment-stimulus>`),
     { path: 'stimuli/bees.xml' },
   );
-  cp.addItem(p, item(1, calc('scientific')), { path: 'items/q1.xml' });
+  cp.addItem(p, item(1, (withRef ? BEES_REF : '') + calc('scientific')), {
+    path: 'items/q1.xml',
+  });
   cp.addItem(p, item(2, calc('scientific')), { path: 'items/q2.xml' });
   cp.addItem(p, item(3, calc('basic')), { path: 'items/q3.xml' });
   const files = [
@@ -42,7 +50,7 @@ function packageBytes(): number[] {
   return [...zipPackage(createPackageData(files))];
 }
 
-async function openPackage(page: Page): Promise<void> {
+async function openPackage(page: Page, withRef = false): Promise<void> {
   await openApp(page);
   await page.evaluate(
     ([path, data]) => {
@@ -51,7 +59,7 @@ async function openPackage(page: Page): Promise<void> {
       hooks.controller.disk.set(path, new Uint8Array(data));
       hooks.controller.nextPick(path);
     },
-    [PKG, packageBytes()] as const,
+    [PKG, packageBytes(withRef)] as const,
   );
   await page.getByRole('button', { name: /^Open/ }).click();
   await expect(page.getByRole('treeitem').first()).toBeVisible();
@@ -141,5 +149,106 @@ test.describe('The history of the package (ADR 0062)', () => {
     await press(page, 'Control+z');
     await expect(said(page)).toHaveText('Undone.');
     await expect(cell(page, 'items/q3.xml', CALC)).toHaveText(/Basic/);
+  });
+
+  test('[ADR 0062 §2d] a delete in the package tree changes a question open in a tab there, and Ctrl+Z takes both back', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await openPackage(page, true);
+    // Question 1 is open in a tab and shows the shared text; something is typed there, not saved.
+    await page.getByRole('treeitem', { name: 'Question 1' }).focus();
+    await press(page, 'Enter');
+    const body = page.getByRole('document', { name: 'Item text', exact: true });
+    await expect(body).toBeVisible();
+    const head = page.locator('[data-shared-head="bees"]');
+    await expect(head).toHaveCount(1);
+    await body.getByText('Question 1').click();
+    await press(page, 'End');
+    await page.keyboard.type(' typed');
+    const tab = page.getByRole('tab', { name: /Question 1/ });
+
+    // Deleting the shared text takes the reference out of the open question, in its tab.
+    const bees = page.getByRole('treeitem', { name: 'The life of a bee' });
+    await bees.focus();
+    await press(page, 'Delete');
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+    await expect(bees).toHaveCount(0);
+    await tab.click();
+    await expect(head).toHaveCount(0);
+    await expect(body).toContainText('Question 1 typed');
+
+    // Ctrl+Z in the packing list: the file is back, and so is the reference in the open question.
+    await press(page, 'Control+Shift+P');
+    await expect(listTab(page)).toHaveAttribute('aria-selected', 'true');
+    await press(page, 'Control+z');
+    await expect(said(page)).toHaveText('Undone.');
+    await expect(bees).toHaveCount(1);
+    await tab.click();
+    await expect(head).toHaveCount(1);
+    await expect(body).toContainText('Question 1 typed');
+
+    // Ctrl+Y deletes again; once the question changed in its tab, Ctrl+Z leaves it alone and says so.
+    await press(page, 'Control+Shift+P');
+    await press(page, 'Control+y');
+    await expect(said(page)).toHaveText('Redone.');
+    await tab.click();
+    await expect(head).toHaveCount(0);
+    await body.getByText('Question 1 typed').click();
+    await press(page, 'End');
+    await page.keyboard.type(' more');
+    await press(page, 'Control+Shift+P');
+    await press(page, 'Control+z');
+    await expect(said(page)).toHaveText(
+      'Undone. Question 1 changed in its tab after this step, so it was left as it is.',
+    );
+    await expect(bees).toHaveCount(1);
+    await tab.click();
+    await expect(head).toHaveCount(0);
+    await expect(body).toContainText('Question 1 typed more');
+  });
+
+  test('New in this package is a step of the package: Ctrl+Z in the packing list takes the new item out once its tab is closed (G8)', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    await openPackage(page);
+    const items = (n: number) =>
+      page.getByRole('treeitem', { name: new RegExp(`^Items\\s*${String(n)}$`) });
+    await expect(items(3)).toBeVisible();
+    await page.getByRole('button', { name: 'New in this package' }).click();
+    await page
+      .getByRole('menu', { name: 'New in this package' })
+      .getByRole('menuitem', { name: 'Short answer', exact: true })
+      .click();
+    const text = page.getByRole('document', { name: 'Item text', exact: true });
+    await expect(text).toBeVisible();
+    await expect(items(4)).toBeVisible();
+
+    // Ctrl+Z in the new question takes back steps of its page only: the item stays.
+    await text.focus();
+    await press(page, 'Control+z');
+    await expect(items(4)).toBeVisible();
+
+    // In the packing list the step waits for the tab to close.
+    await press(page, 'Control+Shift+P');
+    await expect(listTab(page)).toHaveAttribute('aria-selected', 'true');
+    await press(page, 'Control+z');
+    await expect(said(page)).toHaveText(/is open in a tab, and this step would change it/);
+    await expect(items(4)).toBeVisible();
+
+    const newTab = page.getByRole('tab', { name: /Short answer/ });
+    await page.locator('.qe-doctab-wrap', { has: newTab }).locator('.qe-doctab-close').click();
+    const ask = page.getByRole('dialog', { name: 'Save changes?' });
+    if (await ask.isVisible()) await ask.getByRole('button', { name: "Don't save" }).click();
+    await expect(newTab).toHaveCount(0);
+    await listTab(page).click();
+    await press(page, 'Control+z');
+    await expect(said(page)).toHaveText('Undone.');
+    await expect(items(3)).toBeVisible();
+
+    await press(page, 'Control+y');
+    await expect(said(page)).toHaveText('Redone.');
+    await expect(items(4)).toBeVisible();
   });
 });

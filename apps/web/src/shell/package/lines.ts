@@ -5,6 +5,7 @@ import {
   type XmlDocument,
   type XmlElement,
 } from '@qti3-editor/qti-model';
+import { itemName } from '../documentTitle';
 
 /**
  * The index of the packing list (ADR 0051): one line per file of the package, sorted into five
@@ -256,7 +257,10 @@ export function indexPackage(pkg: cp.QtiPackage): PackageIndex {
       folder: folderOf(path),
       kind,
       group: GROUP_OF[kind],
-      title: doc?.root.attributes['title'] || baseName(path),
+      // By its title; an item without one by its first line of text, else "Untitled item", as in
+      // the tree (documentTitle.ts); never its file name.
+      title:
+        doc?.root.attributes['title'] || (kind === 'item' && doc ? itemName(doc) : baseName(path)),
       resource,
       users: users.get(path) ?? [],
       uses: uses.get(path) ?? [],

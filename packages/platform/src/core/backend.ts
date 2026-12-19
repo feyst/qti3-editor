@@ -1,4 +1,9 @@
-import type { PackageFormat, StorageCapabilities } from '../types';
+import type {
+  PackageFormat,
+  SaveTextOutcome,
+  SaveTextRequest,
+  StorageCapabilities,
+} from '../types';
 import type { LoadedPackage, SaveTarget } from './file-io';
 
 export interface PickedPackage {
@@ -30,6 +35,13 @@ export interface StorageBackend {
   pickSaveTarget(request: {
     readonly suggestedName: string;
     readonly format: PackageFormat;
+    /**
+     * The file the document already has: the dialog starts in the folder it is in, as Word does
+     * (schil.md §7). Where a platform cannot start a dialog in a given folder it is ignored.
+     */
+    readonly near?: SaveTarget | null;
+    /** A location to start in when there is no `near` target yet (a converted file's source). */
+    readonly nearLocation?: string | null;
   }): Promise<SaveTarget | null>;
   listRecent(): Promise<readonly RecentRecord[]>;
   openRecent(id: string): Promise<PickedPackage>;
@@ -38,6 +50,15 @@ export interface StorageBackend {
   rememberRecent(target: SaveTarget): Promise<void>;
   /** Re-resolves a `SaveTarget.ref` stored in a recovery entry. `null` when it is gone. */
   restoreTarget(ref: string): Promise<SaveTarget | null>;
-  /** Download mode: hand a file to the browser. */
-  download(fileName: string, bytes: Uint8Array): Promise<void>;
+  /** Download mode: hand a file to the browser. `type` defaults to a zip. */
+  download(fileName: string, bytes: Uint8Array, type?: string): Promise<void>;
+  /** A text file the author chooses where to put (`Platform.files.saveText`). */
+  saveText(request: SaveTextRequest): Promise<SaveTextOutcome>;
+  /**
+   * Paths dropped on the window (desktop): each drop gives the package of its first path, as it
+   * is read. Absent where the platform has no drop of its own.
+   */
+  onDrop?(listener: (picked: Promise<PickedPackage>) => void): () => void;
+  /** A drag with files is over the window or is not any more (desktop). */
+  onDragOver?(listener: (over: boolean) => void): () => void;
 }

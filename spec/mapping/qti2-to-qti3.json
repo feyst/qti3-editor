@@ -29785,7 +29785,8 @@
    "reason": "3.0 gives this attribute the default false; the 2.x schema has none. The 2.x specification text decides whether an absent attribute meant the same; if not it is written out.",
    "status": "getest",
    "tests": [
-    "packages/qti-import/test/mapping.test.ts::every attribute row > is converted as the row says, or reported"
+    "packages/qti-import/test/mapping.test.ts::every attribute row > is converted as the row says, or reported",
+    "packages/qti-import/test/convert.test.ts::class B: converted with a rule, reported as info > [import:at:mapEntry:@caseSensitive | info§7.21.3] a QTI 2.1 mapEntry without caseSensitive gets a warning and no attribute (QTI 3.0 defaults it to false); one with it keeps it; 2.2 has no warning"
    ]
   },
   {
@@ -39094,7 +39095,8 @@
    "status": "getest",
    "tests": [
     "packages/qti-import/test/mapping.test.ts::every attribute row > is converted as the row says, or reported",
-    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > leaves out a value that is not a whole number of 0 or more"
+    "packages/qti-import/test/convert.test.ts::class C: not converted, reported > leaves out a value that is not a whole number of 0 or more",
+    "packages/qti-import/test/convert.test.ts::class B: converted with a rule, reported as info > [import:at:selectPointInteraction:@maxChoices | info§5.128.2] a select-point interaction without maxChoices stays without: the 2.1 and 2.2 schemas and QTI 3.0 all default to 0, so nothing is written (the 2.1 information model says 1, the schema is followed)"
    ]
   },
   {

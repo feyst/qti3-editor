@@ -11,6 +11,7 @@ import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { NodeSelection } from '@tiptap/pm/state';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useShell } from '../context';
+import { plainTitle } from './format';
 import { editorT } from '../editorTexts';
 import { flowPlane } from '../flowPlane';
 import { focusSoon } from '../focus';
@@ -36,16 +37,16 @@ function headingOf(state: TestDocState, plane: TextPlaneState): string {
   if (plane.kind === 'instructions') {
     const owner = pathFromKey(plane.path).slice(0, -1);
     const el = testOutline.elementAt(doc, owner) ?? doc.root;
-    return tt('text.headingInstructions', { owner: testOutline.titleOf(el) });
+    return tt('text.headingInstructions', { owner: plainTitle(doc, el) });
   }
   const entry = testOutline.allFeedback(doc).find((f) => f.identifier === plane.identifier);
   const part = entry?.partId
     ? testOutline.elementAt(doc, testOutline.pathOfIdentifier(doc, entry.partId) ?? [])
     : undefined;
-  return tt('text.headingFeedback', {
-    name: plane.identifier,
-    owner: part ? testOutline.titleOf(part) : tt('score.for.test'),
-  });
+  const owner = part ? plainTitle(doc, part) : tt('score.for.test');
+  return entry?.title
+    ? tt('text.headingFeedback', { name: entry.title, owner })
+    : tt('text.headingFeedbackUntitled', { owner });
 }
 
 /**

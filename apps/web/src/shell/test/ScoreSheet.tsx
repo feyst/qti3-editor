@@ -2,6 +2,7 @@ import { testOutline } from '@qti3-editor/editor';
 import { useId } from 'react';
 import type { Doc } from '../store';
 import { FeedbackTable, NumberField } from './FeedbackTable';
+import { useShellState } from '../context';
 import { valueOf } from './format';
 import { tt } from './texts';
 import { useTest } from './useTest';
@@ -17,6 +18,7 @@ export function ScoreSheet({ doc }: { doc: Doc }) {
   const test = useTest(doc);
   const ids = useId();
   const state = test.state;
+  const showQti = useShellState((s) => s.showQtiNames);
   if (!state) return null;
   const at = testOutline.pathFromKey(state.selected);
   // After *Edit rules myself…* the Rules sheet decides; here only the weights (kaart.md §6).
@@ -95,7 +97,7 @@ export function ScoreSheet({ doc }: { doc: Doc }) {
         <tbody>
           {weights.map((w, n) => {
             const points = test.itemPoints(w.href);
-            const title = test.itemTitle(w.href) ?? w.identifier;
+            const title = test.itemTitle(w.href) ?? `${tt('plain.question')} ${String(n + 1)}`;
             return (
               <tr
                 key={w.inFile === null ? w.path.join('.') : `${w.path.join('.')}:${String(n)}`}
@@ -103,7 +105,7 @@ export function ScoreSheet({ doc }: { doc: Doc }) {
                 data-in-file={w.inFile ?? undefined}
               >
                 <th scope="row">
-                  {title} <code className="qe-to-id">{w.identifier}</code>
+                  {title} {showQti ? <code className="qe-to-id">{w.identifier}</code> : null}
                 </th>
                 <td className="qe-to-num">{points ?? tt('points.unknown')}</td>
                 <td>

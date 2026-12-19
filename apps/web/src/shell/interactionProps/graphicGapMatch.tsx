@@ -1,3 +1,4 @@
+import { ItemsHead } from './ItemsHead';
 import { graphic, withAttr } from '@qti3-editor/editor';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
@@ -206,6 +207,22 @@ export function GraphicGapMatchProperties({ ctx }: { ctx: InteractionPropsContex
           </p>
         ) : null}
         <table className="qe-props-items">
+          <ItemsHead
+            columns={[
+              editorT('editor.graphic.gap.props.pieceMax'),
+              editorT('editor.graphic.gap.props.pieceMin'),
+              ...(pieces.some((p) => p.form === 'img')
+                ? [editorT('editor.graphic.gap.props.spoken')]
+                : []),
+              editorT('editor.graphic.gap.props.top'),
+              editorT('editor.graphic.gap.props.left'),
+              editorT('editor.graphic.gap.props.group'),
+              editorT('editor.graphic.gap.props.showWhen'),
+              ...(pieces.some((p) => p.el.attributes['template-identifier'] !== undefined)
+                ? [editorT('editor.graphic.props.variable')]
+                : []),
+            ]}
+          />
           <tbody>
             {pieces.map((piece) => {
               const name = G.pieceName(editorT, xml, piece.id);
@@ -330,6 +347,9 @@ export function GraphicGapMatchProperties({ ctx }: { ctx: InteractionPropsContex
       </Slot>
       <Slot id="answer">
         <table className="qe-props-items">
+          <ItemsHead
+            columns={[editorT('page.props.pairs.colMax'), editorT('page.props.pairs.colGroup')]}
+          />
           <tbody>
             {areas.map((area, i) => {
               const name = G.areaName(editorT, g.model, area.id);

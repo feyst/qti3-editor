@@ -6,6 +6,8 @@ import {
   type PageEditor,
 } from '@qti3-editor/editor';
 import { cp } from '@qti3-editor/qti-model';
+import { closeHistory } from '@tiptap/pm/history';
+import type { EditorState } from '@tiptap/pm/state';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useShell, useShellState } from '../context';
 import type { ShellController } from '../controller';
@@ -14,6 +16,7 @@ import { flowPlane } from '../flowPlane';
 import { focusSoon } from '../focus';
 import { FormulaForm, ImageForm, type DialogTarget } from '../PageDialogs';
 import type { Doc } from '../store';
+import { filesSince, followTransaction, snapshotFiles, type FilesPatch } from '../undoJournal';
 import { pendingWrites } from './pendingWrites';
 import { addStimulusMedia, withManifest } from './stimulusMedia';
 import { sheetChangeKey } from './state';
@@ -23,6 +26,19 @@ const openPackage = (controller: ShellController): cp.QtiPackage | null => {
   const data = controller.packageData();
   return data ? (cp.openPackageData(data).opened?.package ?? null) : null;
 };
+
+/**
+ * The page of a shared text as it was when its tab was left (ADR 0062 G7): its text, selection and
+ * undo history, with the bytes of the file it had written then. Coming back to the tab, the page
+ * goes on from there, so Ctrl+Z still takes back what was typed before. When the file changed in
+ * the meantime (in the head of a question, by Ctrl+Z on the sheet), the page starts from the file.
+ */
+const kept = new Map<string, { state: EditorState; bytes: Uint8Array | undefined }>();
+const fileBytes = (controller: ShellController, path: string): Uint8Array | undefined =>
+  controller.packageData()?.files.find((f) => f.path === path)?.bytes;
+const sameBytes = (a: Uint8Array | undefined, b: Uint8Array | undefined): boolean =>
+  a === b ||
+  (a !== undefined && b !== undefined && a.length === b.length && a.every((x, i) => x === b[i]));
 
 /** "q1, q2": the file names of the items. */
 const names = (paths: readonly string[]): string =>
@@ -42,6 +58,8 @@ export function SharedTextView({ doc }: { doc: Doc }) {
   const editorRef = useRef<PageEditor | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const [dialog, setDialog] = useState<DialogRequest | null>(null);
+  /** A picture file put in the package by the open dialog, waiting for its step (ADR 0062 G8). */
+  const media = useRef<FilesPatch | null>(null);
   const helpId = useId();
   const path = doc.id;
   // Re-read when the package changes (a new title in Properties, a new user): every change of
@@ -80,8 +98,15 @@ export function SharedTextView({ doc }: { doc: Doc }) {
       if (!editor || !now || !sharedText.setSharedTextBody(now, path, editor.currentFlow())) return;
       controller.setPackageFiles(withManifest(now, path, manifest), path, key);
     };
+    const before = kept.get(doc.id);
+    kept.delete(doc.id);
+    const resume =
+      before && sameBytes(before.bytes, fileBytes(controller, path)) ? before.state : null;
+    // A new history: the files tied to steps of the old one stay as they are (ADR 0062 §2c).
+    if (!resume) controller.undoJournal.forget(doc.id);
     const editor = createPageEditor(mount, {
       item: flowItem([...(body?.children ?? [])], lang),
+      ...(resume ? { state: resume } : {}),
       t: editorT,
       itemLanguage: lang,
       callbacks: {
@@ -91,7 +116,9 @@ export function SharedTextView({ doc }: { doc: Doc }) {
         status: (text) => {
           controller.announce(text);
         },
-        onChange: () => {
+        onChange: (_doc, tr) => {
+          // ---- ADR 0062 §2c ---- a picture file follows the undo and redo of its step
+          followTransaction(controller.undoJournal, doc.id, tr);
           window.clearTimeout(timer.current);
           timer.current = window.setTimeout(writeBack, 300);
           dropPending();
@@ -126,6 +153,9 @@ export function SharedTextView({ doc }: { doc: Doc }) {
     return () => {
       off();
       if (timer.current !== undefined) writeBack();
+      // The tab may come back: keep its page with what the file is now (G7).
+      if (store.getState().docs.some((d) => d.id === doc.id))
+        kept.set(doc.id, { state: editor.view.state, bytes: fileBytes(controller, path) });
       editor.destroy();
       if (editorRef.current === editor) editorRef.current = null;
     };
@@ -141,13 +171,38 @@ export function SharedTextView({ doc }: { doc: Doc }) {
     );
 
   const target: DialogTarget = {
-    run: (cmd, args) => editorRef.current?.run(cmd, args) ?? null,
+    run: (cmd, args) => {
+      const editor = editorRef.current;
+      if (!editor) return null;
+      // The picture's file belongs to the step that put the picture in (ADR 0062 G8): Ctrl+Z in
+      // this tab, also after leaving it and coming back, takes the file out of the package again.
+      const patch = media.current;
+      media.current = null;
+      if (!patch) return editor.run(cmd, args);
+      const markId = controller.undoJournal.newId();
+      const result = editor.run(cmd, args, { markId });
+      if (result.ok) controller.undoJournal.record(doc.id, markId, patch);
+      return result;
+    },
     close: () => {
       setDialog(null);
       editorRef.current?.focus();
     },
-    addMedia: (file) =>
-      addStimulusMedia(controller, path, path, sheetChangeKey(`media-${path}`), file),
+    addMedia: async (file) => {
+      const then = snapshotFiles(controller.packageData()?.files);
+      const href = await addStimulusMedia(
+        controller,
+        path,
+        path,
+        sheetChangeKey(`media-${path}`),
+        file,
+      );
+      media.current = filesSince(then, snapshotFiles(controller.packageData()?.files));
+      // The picture is a step of its own, not part of what was typed just before.
+      const view = editorRef.current?.view;
+      if (view) view.dispatch(closeHistory(view.state.tr));
+      return href;
+    },
   };
   const heading = st('view.heading', { title: info.title });
   const used =

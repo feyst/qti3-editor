@@ -178,6 +178,30 @@ describe('the first save of a new item opens the saved package (ADR 0057)', () =
     expect(saved.get(second)).toContain('Two');
     expect(saved.get('imsmanifest.xml')).toContain(`href="${second}"`);
   });
+  it('New in this package with a kind: a title from the kind, never the file name (toetsflow 13)', async () => {
+    const { runtime, controller } = createTestRuntime();
+    const first = runtime.controller.newItem();
+    type(mountPage(runtime, first), 'One');
+    controller.nextPick('/Documents/pkg.zip');
+    expect(await runtime.controller.performSaveAs(first, 'pkg', 'zip')).toBe(true);
+
+    const a = runtime.controller.newQuestion('shortAnswer');
+    const b = runtime.controller.newQuestion('shortAnswer');
+    const c = runtime.controller.newQuestion('multipleChoice');
+    expect([a, b, c].map((id) => docOf(runtime, id)?.attrs.title)).toEqual([
+      'Short answer 1',
+      'Short answer 2',
+      'Multiple choice 1',
+    ]);
+    // In the package with that title; the item itself has it too.
+    const xml = cp.bytesToText(
+      runtime.controller.packageData()?.files.find((f) => f.path === a)?.bytes ?? new Uint8Array(),
+    );
+    expect(xml).toContain('title="Short answer 1"');
+    expect(runtime.store.getState().pkg?.items.find((i) => i.id === b)?.title).toBe(
+      'Short answer 2',
+    );
+  });
   it('New test with a package open: the test joins it; Save writes it there without a dialog (doorloop 4.8)', async () => {
     const { runtime, controller } = createTestRuntime();
     const item = runtime.controller.newItem();

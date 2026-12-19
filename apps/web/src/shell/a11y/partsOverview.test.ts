@@ -31,6 +31,7 @@ const list = {
     { path: 'q1.xml', entries: [entry('ALT-01'), entry('PKG-01'), entry('AUTH-16')] },
     { path: 'st.xml', entries: [entry('ALT-01')] },
     { path: 'q2.xml', entries: [entry('PKG-01')] },
+    { path: 't1.xml', entries: [entry('AUTH-09'), entry('PKG-01')] },
     { path: null, entries: [entry('ALT-01')] },
   ],
 } as unknown as AttentionList;
@@ -46,6 +47,7 @@ describe('accessibility overview of the parts (properties-opbouw section 4)', ()
   it('a package lists every question and shared text, with zero where there is nothing', () => {
     const rows = partsOf(index, list, null);
     expect(rows.map((r) => [r.path, r.problems])).toEqual([
+      ['t1.xml', 1],
       ['q1.xml', 2],
       ['q2.xml', 0],
       ['st.xml', 1],
@@ -55,7 +57,8 @@ describe('accessibility overview of the parts (properties-opbouw section 4)', ()
 
   it('a test lists what it reaches through its sections and the shared text of its questions', () => {
     const rows = partsOf(index, list, 't1.xml');
-    expect(rows.map((r) => r.path)).toEqual(['q1.xml', 'st.xml', 'q3.xml']);
+    // The test itself is a row because it has a problem of its own; s1.xml has none and is left out.
+    expect(rows.map((r) => r.path)).toEqual(['t1.xml', 'q1.xml', 'st.xml', 'q3.xml']);
     expect(rows.find((r) => r.path === 'st.xml')?.kind).toBe('stimulus');
   });
 });

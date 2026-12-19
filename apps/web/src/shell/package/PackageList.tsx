@@ -12,6 +12,7 @@ import { setWalkList } from './stepProblem';
 import { usePackageStore } from './state';
 import { pk } from './texts';
 import { usePackage, usePackageEdit } from './usePackageEdit';
+import { UnsavedPackage } from '../shared/UnsavedPackage';
 import './package.css';
 
 /**
@@ -45,6 +46,14 @@ export function PackageList() {
     };
   }, [attention]);
 
+  if (!loaded && !hasPkg)
+    return (
+      <UnsavedPackage
+        heading={`${pk('title')} · ${pk('untitled')}`}
+        intro={pk('unsaved')}
+        data-package-list
+      />
+    );
   if (!loaded || !attention) {
     return (
       <div className="qe-pkg" data-package-list>

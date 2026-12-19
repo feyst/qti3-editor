@@ -1,5 +1,11 @@
 import { useSheetStore } from '../shared/state';
-import { packageChangeKey, PACKAGE_TAB_ID, usePackageStore } from './state';
+import {
+  packageChangeKey,
+  PACKAGE_TAB_ID,
+  usePackageStore,
+  type OpenDocChange,
+  type PackageStep,
+} from './state';
 import { pk } from './texts';
 
 /** What a step of the package history needs from the controller. */
@@ -10,6 +16,13 @@ export interface PackageHistoryHost {
   openTabOf(path: string): string | null;
   write(files: ReadonlyMap<string, Uint8Array | null>, docId: string, key: string): void;
   announce(text: string): void;
+  /**
+   * ADR 0062 §2d: takes `change` back in its question (undo) or makes it again (redo). Returns the
+   * change as it stands after that, or null when the question changed since: it is left alone.
+   */
+  stepOpenDoc?(change: OpenDocChange, direction: 'undo' | 'redo'): OpenDocChange | null;
+  /** The title of the tab of `docId` (or of its file, when the tab is gone). */
+  titleOf?(change: OpenDocChange): string;
 }
 
 const sameBytes = (a: Uint8Array | null, b: Uint8Array | null): boolean => {
@@ -57,17 +70,26 @@ export function stepPackage(
       return false;
     }
   host.write(target, docId, packageChangeKey(direction));
+  // ---- ADR 0062 §2d ---- each open question takes its own step back, if nothing happened there since
+  const left: string[] = [];
+  const docs = step.docs?.map((change) => {
+    const next = host.stepOpenDoc?.(change, direction) ?? null;
+    if (next) return next;
+    left.push(host.titleOf?.(change) ?? change.path);
+    return change;
+  });
+  const moved: PackageStep = docs ? { ...step, docs } : step;
   store.patch(
     direction === 'undo'
       ? {
           undo: undo.slice(0, -1),
-          redo: [...redo, step],
+          redo: [...redo, moved],
           ...(step.origin === 'list' ? { row: step.at } : {}),
           revision: store.list.revision + 1,
         }
       : {
           redo: redo.slice(0, -1),
-          undo: [...undo, step],
+          undo: [...undo, moved],
           ...(step.origin === 'list' ? { row: step.at } : {}),
           revision: store.list.revision + 1,
         },
@@ -75,7 +97,12 @@ export function stepPackage(
   if (step.origin === 'sheet' && step.sheetAt)
     useSheetStore.getState().patch({ active: step.sheetAt, anchor: null });
   const done = direction === 'undo' ? 'undone' : 'redone';
-  host.announce(pk(step.origin === from ? done : `${done}.${step.origin}`));
+  host.announce(
+    [
+      pk(step.origin === from ? done : `${done}.${step.origin}`),
+      ...left.map((title) => pk('undo.docChangedSince', { title })),
+    ].join(' '),
+  );
   return true;
 }
 

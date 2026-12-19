@@ -1,6 +1,34 @@
 import { type I18nKey, type KeymapEntry } from '@qti3-editor/ui';
 import type { ShellEnvironment } from './env';
 
+/**
+ * The kinds of question, in the order of Insert › Question; the same choice as New in this package
+ * (toetsflow-walkthrough 13). Command `insert.<kind>`, label `menu.insert.question.<kind>`.
+ */
+export const QUESTION_KINDS = [
+  'multipleChoice',
+  'shortAnswer',
+  'longAnswer',
+  'dropdown',
+  'order',
+  'match',
+  'associate',
+  'gapMatch',
+  'hottext',
+  'hotspot', // ---- 3b graphic ----
+  'selectPoint', // ---- 3b point ----
+  'positionObject',
+  'graphicOrder', // ---- 3b order ----
+  'graphicAssociate',
+  'graphicGapMatch', // ---- 3b graphic-gap ----
+  'pci', // ---- 3c pci ----
+  'drawing', // ---- 3c media ----
+  'upload',
+  'slider', // ---- 3c slider ----
+  'hintButton', // ---- 3c endattempt ----
+] as const;
+export type QuestionKind = (typeof QUESTION_KINDS)[number];
+
 export type Spec =
   | { t: 'item'; id: string; key: I18nKey; role?: 'checkbox' | 'radio' }
   | { t: 'sub'; id: string; key: I18nKey; items: Spec[] }
@@ -129,31 +157,7 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     item('insert.include', 'menu.insert.include'), // ---- 5 include (ADR 0019) ----
     sep(),
     sub('insert.questionMenu', 'menu.insert.question.title', [
-      item('insert.multipleChoice', 'menu.insert.question.multipleChoice'),
-      item('insert.shortAnswer', 'menu.insert.question.shortAnswer'),
-      item('insert.longAnswer', 'menu.insert.question.longAnswer'),
-      item('insert.dropdown', 'menu.insert.question.dropdown'),
-      item('insert.order', 'menu.insert.question.order'),
-      item('insert.match', 'menu.insert.question.match'),
-      item('insert.associate', 'menu.insert.question.associate'),
-      item('insert.gapMatch', 'menu.insert.question.gapMatch'),
-      item('insert.hottext', 'menu.insert.question.hottext'),
-      // ---- 3b graphic ----
-      item('insert.hotspot', 'menu.insert.question.hotspot'),
-      // ---- 3b point ----
-      item('insert.selectPoint', 'menu.insert.question.selectPoint'),
-      item('insert.positionObject', 'menu.insert.question.positionObject'),
-      // ---- 3b order ----
-      item('insert.graphicOrder', 'menu.insert.question.graphicOrder'),
-      item('insert.graphicAssociate', 'menu.insert.question.graphicAssociate'),
-      item('insert.graphicGapMatch', 'menu.insert.question.graphicGapMatch'), // ---- 3b graphic-gap ----
-      // ---- 3c pci ----
-      item('insert.pci', 'menu.insert.question.pci'),
-      // ---- 3c media ----
-      item('insert.drawing', 'menu.insert.question.drawing'),
-      item('insert.upload', 'menu.insert.question.upload'),
-      item('insert.slider', 'menu.insert.question.slider'), // ---- 3c slider ----
-      item('insert.hintButton', 'menu.insert.question.hintButton'), // ---- 3c endattempt ----
+      ...QUESTION_KINDS.map((kind) => item(`insert.${kind}`, `menu.insert.question.${kind}`)),
       sep(),
     ]),
     sub('insert.feedbackMenu', 'menu.insert.feedbackMenu.title', [
@@ -197,6 +201,23 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
       item('format.style.numbered', 'menu.format.styleMenu.numbered'),
       item('format.style.indent', 'menu.format.styleMenu.indent'),
       item('format.style.outdent', 'menu.format.styleMenu.outdent'),
+    ]),
+    sub('format.tableMenu', 'menu.format.tableMenu.title', [
+      item('format.table.rowAbove', 'menu.format.tableMenu.rowAbove'),
+      item('format.table.rowBelow', 'menu.format.tableMenu.rowBelow'),
+      item('format.table.columnLeft', 'menu.format.tableMenu.columnLeft'),
+      item('format.table.columnRight', 'menu.format.tableMenu.columnRight'),
+      sep(),
+      item('format.table.deleteRow', 'menu.format.tableMenu.deleteRow'),
+      item('format.table.deleteColumn', 'menu.format.tableMenu.deleteColumn'),
+      sep(),
+      item('format.table.merge', 'menu.format.tableMenu.merge'),
+      item('format.table.mergeRight', 'menu.format.tableMenu.mergeRight'),
+      item('format.table.mergeBelow', 'menu.format.tableMenu.mergeBelow'),
+      item('format.table.split', 'menu.format.tableMenu.split'),
+      item('format.table.headerColumn', 'menu.format.tableMenu.headerColumn'),
+      sep(),
+      item('format.table.delete', 'menu.format.tableMenu.delete'),
     ]),
     item('format.language', 'menu.format.language'),
     sep(),

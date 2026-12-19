@@ -4,14 +4,14 @@ import type { EditorState } from '@tiptap/pm/state';
 import { create } from 'zustand';
 import type { ShellController } from '../controller';
 import { itemToXml, tryParseItem } from '../itemModel';
+import { filesSince, snapshotFiles } from '../undoJournal';
 
 /**
  * Shared texts from the open question (ADR 0050 step 2b: *Insert › Shared text…*, *Make shared
  * text…*). The question in the tab is the one that counts: the package is opened with the item as
  * the page has it, the `cp` edit runs on that copy, the item goes back into the tab as one step of
  * the page (Ctrl+Z there takes it back) and the other files (a new stimulus, the manifest) go into
- * the open package. A stimulus that was made stays in the package after Ctrl+Z, as a shared text
- * that no question uses.
+ * the open package, tied to that step (ADR 0062 §2c): Ctrl+Z takes the new stimulus away again.
  */
 
 /** The dialogs about shared texts that act on the open question. */
@@ -71,7 +71,9 @@ export function applyToOpenItem(
   const own = controller.pathOfDoc(docId);
   const next = tryParseItem(cp.bytesToText(pkg.files.get(own) ?? new Uint8Array()));
   if (!next) return false;
-  if (!controller.page.replaceItem(docId, () => next, changeKey)) return false;
+  const then = snapshotFiles(controller.packageData()?.files);
+  const markId = controller.undoJournal.newId();
+  if (!controller.page.replaceItem(docId, () => next, changeKey, { markId })) return false;
   const files = new Map<string, Uint8Array | null>();
   for (const [path, bytes] of pkg.files)
     if (path !== own && before.get(path) !== bytes) files.set(path, bytes);
@@ -81,6 +83,13 @@ export function applyToOpenItem(
     .data.files.find((f) => f.path === sharedText.MANIFEST)?.bytes;
   if (manifest) files.set(sharedText.MANIFEST, manifest);
   controller.setPackageFiles(files, docId, changeKey);
+  // ADR 0062 G8: the new stimulus and the manifest belong to the step of the page; Ctrl+Z takes
+  // them back with the item, Ctrl+Y brings them again.
+  controller.recordFiles(
+    docId,
+    filesSince(then, snapshotFiles(controller.packageData()?.files)),
+    markId,
+  );
   return true;
 }
 

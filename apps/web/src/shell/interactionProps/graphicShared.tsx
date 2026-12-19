@@ -1,4 +1,5 @@
 import { graphic, type EditChange, withAttr } from '@qti3-editor/editor';
+import { ItemsHead } from './ItemsHead';
 import type { XmlElement } from '@qti3-editor/qti-model';
 import { PropertySection } from '@qti3-editor/ui';
 import { useState, useSyncExternalStore } from 'react';
@@ -392,6 +393,11 @@ function PolyPoints({ area, set }: { area: Area; set: (a: Area, announce?: strin
       {() => (
         <List label={editorT('editor.graphic.props.points')}>
           <table className="qe-props-items">
+            <ItemsHead
+              named={false}
+              trailing
+              columns={[editorT('editor.graphic.props.colX'), editorT('editor.graphic.props.colY')]}
+            />
             <tbody>
               {area.points.map((p, i) => (
                 <ListRow as="tr" key={i}>

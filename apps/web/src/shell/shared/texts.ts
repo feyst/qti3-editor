@@ -14,6 +14,21 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.noPackage': 'Open a package first: the sheet shows the items of a package.',
   'sharedSheet.unreadable': 'The package cannot be read, so the sheet cannot show it.',
   'sharedSheet.noItems': 'The package has no items.',
+  'sharedSheet.unsaved.title': 'Untitled package',
+  'sharedSheet.unsaved.intro':
+    'This package is not saved yet. Save it, and this sheet shows its items with the shared texts they show and the tools they give along.',
+  'sharedSheet.unsaved.saveAs': 'Save as…',
+  'sharedSheet.unsaved.download': 'Download…',
+  'sharedSheet.unsaved.properties':
+    'The package is not saved yet: once it is, the cells of the sheet show their details here.',
+  'sharedSheet.unsaved.items': 'Items ({{count}})',
+  'sharedSheet.unsaved.shared': 'Shared texts ({{count}})',
+  'sharedSheet.unsaved.tests': 'Tests ({{count}})',
+  'sharedSheet.unsaved.none': 'None yet.',
+  'sharedSheet.unsaved.testsApart':
+    'A test keeps a file of its own: Ctrl+S in its tab saves it. Add items… then finds the saved items.',
+  'sharedSheet.unsaved.sharedNone':
+    'None yet. Once the package is saved, Insert › Shared text… adds one to an item.',
 
   'sharedSheet.col.stimulus': 'Shared text',
   'sharedSheet.col.missing': 'Missing: {{path}}',
@@ -48,8 +63,6 @@ export const SHARED_SHEET_TEXTS = {
     '{{title}} taken out of 1 item. The shared text stays in the package.',
   'sharedSheet.linkRefused':
     '{{title}} could not be linked: the package does not know it as a shared text.',
-  'sharedSheet.openInTab':
-    '{{title}} is open in a tab. Close it first, or change it there: the sheet does not change an open item.',
   'sharedSheet.set': '{{column}} set for {{count}} items.',
   'sharedSheet.set_one': '{{column}} set for 1 item.',
   'sharedSheet.cleared': '{{column}} cleared for {{count}} items.',
@@ -57,6 +70,7 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.same': '{{column}} made the same for {{count}} items.',
   'sharedSheet.same_one': '{{column}} made the same for 1 item.',
   'sharedSheet.nothing': 'Nothing changed.',
+  'sharedSheet.undo.skipped': '{{files}} changed after this step and stays as it is.',
   'sharedSheet.noneAbove': 'There is no item above to copy from.',
 
   'sharedSheet.dialog.title': '{{column}} for {{count}} items',
@@ -97,7 +111,6 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.useIn.usedBy': 'Used by {{count}} items now.',
   'sharedSheet.useIn.usedBy_one': 'Used by 1 item now.',
   'sharedSheet.useIn.questions': 'Items',
-  'sharedSheet.useIn.openInTab': 'open in a tab',
   'sharedSheet.useIn.note':
     'Each item gets a reference and the package a dependency; the text stays in one file. Until you place it in an item, the player decides where it shows.',
   'sharedSheet.useIn.ok': 'Use it in {{count}} items',
@@ -253,7 +266,7 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.props.placed': '{{title}}: {{place}}.',
   'sharedSheet.new.title': 'New shared text',
   'sharedSheet.new.made':
-    'New shared text {{path}} added to the package. Give it a title here; Space in its column shows it in an item.',
+    'New shared text {{path}} added to the package. Type its text here; its title is in Properties.',
 } as const;
 
 export type SharedTextKey = keyof typeof SHARED_SHEET_TEXTS extends `sharedSheet.${infer K}`

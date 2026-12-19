@@ -39,6 +39,7 @@ export interface TauriDialog {
     readonly title?: string;
     readonly directory?: boolean;
     readonly recursive?: boolean;
+    readonly defaultPath?: string;
     readonly filters?: readonly TauriDialogFilter[];
   }): Promise<string | null>;
   save(options: {
@@ -66,6 +67,13 @@ export interface TauriWindowApi {
   destroy(): Promise<void>;
   /** Creates another window of the same app. */
   openWindow(label: string, url: string): Promise<void>;
+  /**
+   * Paths dropped on this window. plugin-fs has put them in the fs scope by then (and the grant
+   * layer has recorded them). Returns the unlisten function.
+   */
+  onDropPaths(handler: (paths: readonly string[]) => void): Promise<() => void>;
+  /** A drag with files entered or left the window (`enter`/`over`: true; `leave`/`drop`: false). */
+  onDragOver(handler: (over: boolean) => void): Promise<() => void>;
 }
 
 export interface TauriDeps {
@@ -77,6 +85,11 @@ export interface TauriDeps {
    * removes, and takes effect from the next start: Tauri cannot shrink the scope in a session.
    */
   releaseGrantedPath(path: string): Promise<void>;
+  /**
+   * Allows the chosen `path` with `.extension` added and returns that path (Rust command
+   * `allow_with_extension`): for a name typed in the save dialog without its extension.
+   */
+  allowWithExtension(path: string, extension: string): Promise<string>;
   /** Opens an `https:` address in the system browser (Rust command `open_external`, which checks the address itself). */
   openExternal(url: string): Promise<void>;
   /** Joins path parts with the native separator (so fs scope matching works on Windows). */

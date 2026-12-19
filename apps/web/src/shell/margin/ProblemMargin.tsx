@@ -1,10 +1,11 @@
-import { cp, validation, type ItemDocument } from '@qti3-editor/qti-model';
+import { cp, validation, type ItemDocument, type XmlDocument } from '@qti3-editor/qti-model';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from '../context';
 import { indexPackage } from '../package/lines';
 import { computeProblems, severityKey, type Problem } from '../problems';
 import type { Doc } from '../store';
+import { ir } from '../import/texts';
 import { afterSolved } from './order';
 import { fixText, mt } from './texts';
 
@@ -12,7 +13,7 @@ type Fixes = readonly validation.Fix[];
 const EMPTY = new Map<string, Fixes>();
 // Every fix is its own step in the history of the item.
 let serial = 0;
-const nextChangeKey = (problem: Problem, fixId: string): string => {
+export const nextChangeKey = (problem: Problem, fixId: string): string => {
   serial += 1;
   return `fix-${problem.ruleId}-${fixId}-${String(serial)}`;
 };
@@ -32,11 +33,46 @@ const signatureOf = (p: Problem): string =>
   ]);
 
 /**
+ * What a part that the QTI 2.x import could not convert offers (ADR 0063): the original as it stood
+ * there, read only, and a way to take the marker away.
+ */
+function ImportMarkerActions({ docId, pos }: { docId: string; pos: number }) {
+  const { controller } = useShell();
+  const original = controller.page.importMarkers(docId).find((m) => m.pos === pos)?.original;
+  return (
+    <>
+      {original ? (
+        <button
+          type="button"
+          className="qe-btn"
+          data-import-original
+          onClick={() => {
+            controller.showImportOriginal(docId, pos);
+          }}
+        >
+          {ir('original.show')}
+        </button>
+      ) : null}
+      <button
+        type="button"
+        className="qe-btn"
+        data-import-remove
+        onClick={() => {
+          controller.removeImportMarker(docId, pos);
+        }}
+      >
+        {ir('marker.remove')}
+      </button>
+    </>
+  );
+}
+
+/**
  * The fixes of every note, worked out one note at a time after the page has drawn: the model tries
  * each fix on a copy and validates again, which is too much to do at once for thirty notes.
  */
-function useFixes(
-  item: ItemDocument | null,
+export function useFixes(
+  item: XmlDocument | null,
   problems: readonly Problem[],
   context: validation.FixContext,
 ): Map<string, Fixes> {
@@ -73,13 +109,16 @@ function useFixes(
   return found.of === problems ? found.fixes : EMPTY;
 }
 
-function Card({
+export function Card({
+  docId,
   problem,
   fixes,
   onFix,
   onShow,
   failed,
 }: {
+  /** The document of the page; a test's notes have none, so they show no import-marker actions. */
+  docId?: string;
   problem: Problem;
   fixes: Fixes | undefined;
   onFix: (fix: validation.Fix, input?: string) => void;
@@ -169,6 +208,9 @@ function Card({
       <div className="qe-note-actions">
         {fixes === undefined ? <span className="qe-sr">{mt('looking')}</span> : null}
         {first ? button(first, true) : null}
+        {docId !== undefined && problem.ruleId === 'IMPORT-01' && problem.pos !== null ? (
+          <ImportMarkerActions docId={docId} pos={problem.pos} />
+        ) : null}
         {problem.pos !== null || problem.controlId ? (
           <button type="button" className="qe-linkbtn" data-note-show onClick={onShow}>
             {mt('showWhere')}
@@ -285,6 +327,7 @@ export function ProblemMargin({ doc }: { doc: Doc }) {
         {problems.map((problem, index) => (
           <Card
             key={problem.id}
+            docId={doc.id}
             problem={problem}
             fixes={fixes.get(problem.id)}
             failed={failed?.id === problem.id ? failed.text : null}

@@ -220,9 +220,12 @@ export const OUTCOME_01 = defineRule({
       }
       const mastery = num(attr(d.el, 'mastery-value'));
       if (mastery === undefined) continue;
-      const min = num(attr(d.el, 'normal-minimum')) ?? 0;
+      // info 4.5.8 gives normal-minimum no default (the 0.0 is only in the XSD) and the schematron
+      // assert `not(@mastery-value < @normal-minimum)` is silent without the attribute: absent
+      // means no minimum.
+      const min = num(attr(d.el, 'normal-minimum'));
       const max = num(attr(d.el, 'normal-maximum'));
-      if (mastery < min)
+      if (min !== undefined && mastery < min)
         report(d.el, 'below-minimum', { mastery, minimum: min }, { attribute: 'mastery-value' });
       if (max !== undefined && mastery > max) {
         report(d.el, 'above-maximum', { mastery, maximum: max }, { attribute: 'mastery-value' });

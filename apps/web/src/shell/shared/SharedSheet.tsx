@@ -4,10 +4,11 @@ import { useMemo } from 'react';
 import { i18n } from '../../i18n';
 import { useShell, useShellState } from '../context';
 import type { ShellController } from '../controller';
-import type { Doc } from '../store';
+import { itemToXml, tryParseItem } from '../itemModel';
 import { MaterialDialog } from './MaterialDialog';
 import { MaterialsDialog } from './MaterialsDialog';
 import { MissingDialog } from './MissingDialog';
+import { UnsavedPackage } from './UnsavedPackage';
 import { UseInDialog } from './UseInDialog';
 import { SheetGrid, type SheetKey, type SheetPosition } from './SheetGrid';
 import { sheetChangeKey, useSheetStore } from './state';
@@ -40,47 +41,55 @@ export function valueName(column: sharedText.MaterialColumn, value: string): str
     .join(' + ');
 }
 
-/** The open package as the model has it (null without one, or when it cannot be read). */
+/**
+ * The open package with every question that is open in a tab as its page has it now (walkthrough
+ * B1), and those questions by their path; null without a package, or when it cannot be read.
+ */
+export function packageNow(
+  controller: ShellController,
+): { pkg: cp.QtiPackage; open: ReadonlyMap<string, string> } | null {
+  const data = controller.packageData();
+  const pkg = data ? cp.openPackageData(data).opened?.package : undefined;
+  if (!pkg) return null;
+  const open = controller.openItemTabs();
+  for (const [path, docId] of open) {
+    const item = controller.page.currentItem(docId);
+    if (item && pkg.files.has(path)) pkg.files.set(path, cp.textToBytes(itemToXml(item)));
+  }
+  return { pkg, open };
+}
+
+/** The open package as the sheet shows it: open questions as their tab has them (null without one). */
 export function usePackage(): cp.QtiPackage | null {
   const { controller } = useShell();
-  const edits = useShellState(
-    (s) => s.docs.find((d) => d.id === controller.sharedTabId())?.edits ?? 0,
-  );
+  // Every edit of a tab (the sheet's own, a question's) and every change of the package.
+  const edits = useShellState((s) => s.docs.map((d) => `${d.id}:${String(d.edits)}`).join(' '));
   const pkg = useShellState((s) => s.pkg);
-  return useMemo(() => {
-    const data = controller.packageData();
-    return data ? (cp.openPackageData(data).opened?.package ?? null) : null;
+  return useMemo(
+    () => packageNow(controller)?.pkg ?? null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [edits, pkg, controller]);
+    [edits, pkg, controller],
+  );
 }
 
 /**
- * Applies an edit of the sheet to a fresh copy of the open package and writes the files that
- * changed back as one undo step of the sheet. Questions open in a tab are not changed (their tab
- * would write its own copy over it); the sheet says so.
+ * Applies an edit of the sheet (see {@link applySheetEdit}). A question open in a tab takes the
+ * edit too, as one step of that tab, the way Word changes a document that is open (walkthrough B1).
  */
 export function useSheetEdit() {
   const { controller } = useShell();
-  const docs = useShellState((s) => s.docs);
   return (
-    items: readonly string[],
+    _items: readonly string[],
     run: (pkg: cp.QtiPackage) => sharedText.SheetEdit,
     key: string,
-  ): readonly string[] | null => {
-    const open = docs.find(
-      (d: Doc) => controller.inOpenPackage(d.id) && items.includes(controller.pathOfDoc(d.id)),
-    );
-    if (open) {
-      controller.announce(st('openInTab', { title: open.attrs.title || open.id }));
-      return null;
-    }
-    return applySheetEdit(controller, run, key);
-  };
+  ): readonly string[] | null => applySheetEdit(controller, run, key);
 }
 
 /**
- * Applies an edit to a fresh copy of the open package and writes the files that changed back as
- * one undo step of the sheet. Used by the sheet and by File › New › Shared text (no React).
+ * Applies an edit to a fresh copy of the open package, with the open questions as their tab has
+ * them. A question that is open in a tab gets its new version in that tab, as one undo step there;
+ * the other files that changed go back into the package as one undo step of the sheet. Used by the
+ * sheet and by File › New › Shared text (no React).
  */
 export function applySheetEdit(
   controller: ShellController,
@@ -88,22 +97,32 @@ export function applySheetEdit(
   key: string,
 ): readonly string[] | null {
   const data = controller.packageData();
-  const pkg = data ? cp.openPackageData(data).opened?.package : undefined;
-  if (!data || !pkg) return null;
+  const now = packageNow(controller);
+  if (!data || !now) return null;
+  const { pkg, open } = now;
   const { changed } = run(pkg);
   if (!changed.length) {
     controller.announce(st('nothing'));
     return [];
   }
+  for (const path of changed) {
+    const docId = open.get(path);
+    const next = docId
+      ? tryParseItem(cp.bytesToText(pkg.files.get(path) ?? new Uint8Array()))
+      : null;
+    if (docId && next) controller.page.replaceItem(docId, () => next, key);
+  }
+  const rest = changed.filter((path) => !open.has(path));
+  if (!rest.length) return changed;
   const before = new Map<string, Uint8Array | null>();
   const after = new Map<string, Uint8Array | null>();
   // The manifest is not among the package's files: written as the model writes it.
-  const manifest = changed.includes(sharedText.MANIFEST)
+  const manifest = rest.includes(sharedText.MANIFEST)
     ? cp
         .toPackageData(pkg, { finalize: false })
         .data.files.find((f) => f.path === sharedText.MANIFEST)?.bytes
     : undefined;
-  for (const path of changed) {
+  for (const path of rest) {
     before.set(path, data.files.find((f) => f.path === path)?.bytes ?? null);
     after.set(
       path,
@@ -137,9 +156,17 @@ export function SharedSheet() {
   const hasPkg = useShellState((s) => s.pkg !== null);
 
   if (!sheet) {
+    if (!hasPkg)
+      return (
+        <UnsavedPackage
+          heading={`${st('heading')} · ${st('unsaved.title')}`}
+          intro={st('unsaved.intro')}
+          data-shared-sheet
+        />
+      );
     return (
       <div className="qe-pkgsheet" data-shared-sheet>
-        <p className="qe-to-note">{st(hasPkg ? 'unreadable' : 'noPackage')}</p>
+        <p className="qe-to-note">{st('unreadable')}</p>
       </div>
     );
   }

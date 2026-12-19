@@ -50,3 +50,15 @@
   font-size: 1.25em;
   pointer-events: none;
 }
+
+.qe-import-original {
+  margin: var(--qe-space-2) 0 0;
+  padding: var(--qe-space-2);
+  max-height: 16rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--qe-font-mono, monospace);
+  border: 1px solid var(--qe-rule);
+  background: var(--qe-surface-2, var(--qe-canvas));
+}

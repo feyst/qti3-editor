@@ -25,6 +25,8 @@ class Disk {
   failAtomic = 0;
   readonly dialogCalls: { kind: string; options: Record<string, unknown> }[] = [];
   readonly picks: (string | null)[] = [];
+  readonly dropHandlers = new Set<(paths: readonly string[]) => void>();
+  readonly dragHandlers = new Set<(over: boolean) => void>();
   closeHandlers: ((event: { preventDefault(): void }) => void | Promise<void>)[] = [];
   destroyed = 0;
   titles: string[] = [];
@@ -33,11 +35,22 @@ class Disk {
   opened: string[] = [];
   /** Paths the dialog plugin has not put in the fs scope yet (after a restart). */
   outOfScope = new Set<string>();
+  /**
+   * As the dialog plugin does: only what the save dialog returned is in the scope (plus what
+   * `allowWithExtension` added). Off by default; the app-data folder is always allowed.
+   */
+  onlySaved = false;
+  readonly saved = new Set<string>();
+  readonly extended: string[] = [];
+  refuseExtension = false;
 
   private abs(path: string, base?: 'appData') {
     return base ? `/appdata/${path}` : path;
   }
   private check(path: string) {
+    if (this.onlySaved && !path.startsWith('/appdata/') && !this.saved.has(path)) {
+      throw new Error(`forbidden path: not allowed on the configured scope: ${path}`);
+    }
     for (const blocked of this.outOfScope) {
       if (path === blocked || path.startsWith(`${blocked}/`)) {
         throw new Error('forbidden path: not allowed on the configured scope');
@@ -79,6 +92,8 @@ class Disk {
         },
         readDir: (path, base) => {
           const p = this.abs(path, base);
+          // As on a real disk: a file is not a folder.
+          if (this.files.has(p)) return Promise.reject(new Error(`Not a directory: ${p}`));
           const entries = new Map<string, TauriFsEntry>();
           for (const f of this.files.keys()) {
             if (f.startsWith(`${p}/`)) {
@@ -130,7 +145,9 @@ class Disk {
         },
         save: (options) => {
           this.dialogCalls.push({ kind: 'save', options });
-          return Promise.resolve(this.picks.shift() ?? null);
+          const pick = this.picks.shift() ?? null;
+          if (pick !== null) this.saved.add(pick);
+          return Promise.resolve(pick);
         },
         message: () => Promise.resolve(),
         ask: () => Promise.resolve(this.asks.shift() ?? true),
@@ -149,6 +166,18 @@ class Disk {
           return Promise.resolve();
         },
         openWindow: () => Promise.resolve(),
+        onDragOver: (handler) => {
+          this.dragHandlers.add(handler);
+          return Promise.resolve(() => {
+            this.dragHandlers.delete(handler);
+          });
+        },
+        onDropPaths: (handler) => {
+          this.dropHandlers.add(handler);
+          return Promise.resolve(() => {
+            this.dropHandlers.delete(handler);
+          });
+        },
       },
       openExternal: (url) => {
         this.opened.push(url);
@@ -157,6 +186,14 @@ class Disk {
       releaseGrantedPath: (path) => {
         this.released.push(path);
         return Promise.resolve();
+      },
+      allowWithExtension: (path, extension) => {
+        if (this.refuseExtension || !this.saved.has(path))
+          return Promise.reject(new Error('not allowed'));
+        const target = `${path}.${extension}`;
+        this.extended.push(target);
+        this.saved.add(target);
+        return Promise.resolve(target);
       },
       join: (...parts) => Promise.resolve(parts.join('/')),
     };
@@ -359,14 +396,155 @@ describe('Tauri paths with spaces, non-ASCII characters and Windows separators',
     });
   }
 
+  it('starts the export and save-as dialogs in the folder of the package (schil.md §7)', async () => {
+    const disk = new Disk();
+    const doc = launch(disk).storage.create('Toets');
+    doc.recordChange();
+    disk.picks.push('C:\\Users\\me\\Mijn toetsen\\Toets.zip');
+    await doc.saveAs({ name: 'Toets', format: 'zip' }, pkg());
+    disk.picks.push('C:\\Users\\me\\Mijn toetsen\\Toets-delivery.zip');
+    await doc.exportCopy({ name: 'Toets-delivery' }, pkg());
+    disk.picks.push(null);
+    await doc.saveAs({ name: 'Toets', format: 'folder' }, pkg());
+    expect(disk.dialogCalls.map((c) => c.options.defaultPath)).toEqual([
+      'Toets.zip', // a new package has no folder yet
+      'C:\\Users\\me\\Mijn toetsen\\Toets-delivery.zip',
+      'C:\\Users\\me\\Mijn toetsen\\',
+    ]);
+  });
+
+  it('opens the first path dropped on the window: a zip as a file, anything else as a folder', async () => {
+    const disk = new Disk();
+    disk.files.set('C:\\Users\\me\\Toets.zip', zipPackage(pkg('<dropped/>')));
+    disk.files.set('/pkgs/Map/imsmanifest.xml', enc('<m/>'));
+    disk.files.set('/pkgs/Map/items/q1.xml', enc('<q/>'));
+    const platform = launch(disk);
+    expect(platform.storage.capabilities.nativeDrop).toBe(true);
+    const opened: string[] = [];
+    const stop = platform.storage.onDrop((o) =>
+      opened.push(`${o.document.format ?? ''}:${o.document.location ?? ''}`),
+    );
+    await settle();
+    for (const handler of disk.dropHandlers) handler(['C:\\Users\\me\\Toets.zip', '/other.zip']);
+    for (const handler of disk.dropHandlers) handler(['/pkgs/Map']);
+    await settle();
+    expect(opened).toEqual(['zip:C:\\Users\\me\\Toets.zip', 'folder:/pkgs/Map']);
+    // A dropped package is in Recent, like one opened through the dialog.
+    expect((await platform.storage.recent()).map((r) => r.location)).toContain(
+      'C:\\Users\\me\\Toets.zip',
+    );
+    stop();
+    expect(disk.dropHandlers.size).toBe(0);
+  });
+
+  it('tells the app while a drag with files is over the window, until it stops listening', async () => {
+    const disk = new Disk();
+    const platform = launch(disk);
+    const seen: boolean[] = [];
+    const stop = platform.storage.onDragOver((over) => seen.push(over));
+    await settle();
+    for (const handler of disk.dragHandlers) handler(true);
+    for (const handler of disk.dragHandlers) handler(false);
+    expect(seen).toEqual([true, false]);
+    stop();
+    expect(disk.dragHandlers.size).toBe(0);
+  });
+
+  it('starts the first save of a created document in the folder it comes from, and Save report next to a file', async () => {
+    const disk = new Disk();
+    const platform = launch(disk);
+    const doc = platform.storage.create('items-qti3', { near: '/home/me/Toetsen/items.zip' });
+    doc.recordChange();
+    disk.picks.push('/home/me/Toetsen/items-qti3.zip');
+    await doc.saveAs({ name: 'items-qti3', format: 'zip' }, pkg());
+    expect(disk.dialogCalls[0]?.options.defaultPath).toBe('/home/me/Toetsen/items-qti3.zip');
+    disk.picks.push(null);
+    await platform.files.saveText({
+      suggestedName: 'Import report.txt',
+      near: '/home/me/Toetsen/items.zip',
+      filters: [{ name: 'Text', extensions: ['txt'] }],
+      text: () => '',
+    });
+    expect(disk.dialogCalls.at(-1)?.options.defaultPath).toBe('/home/me/Toetsen/Import report.txt');
+  });
+
+  it('reports a dropped file that is not a package through onError', async () => {
+    const disk = new Disk();
+    disk.files.set('/a/notes.txt', enc('hi'));
+    const platform = launch(disk);
+    const errors: unknown[] = [];
+    platform.storage.onDrop(
+      () => undefined,
+      (e) => errors.push(e),
+    );
+    await settle();
+    for (const handler of disk.dropHandlers) handler(['/a/notes.txt']);
+    await settle();
+    expect(errors).toHaveLength(1);
+  });
+
+  it('Save report: a save dialog with the filters; the extension chosen decides the content', async () => {
+    const disk = new Disk();
+    const platform = launch(disk);
+    const request = {
+      suggestedName: 'Import report.txt',
+      filters: [
+        { name: 'Text', extensions: ['txt'] },
+        { name: 'JSON', extensions: ['json'] },
+      ],
+      text: (extension: string) => (extension === 'json' ? '{}' : 'plain'),
+    };
+    disk.picks.push('C:\\Users\\me\\Report.json');
+    expect(await platform.files.saveText(request)).toEqual({
+      kind: 'saved',
+      location: 'C:\\Users\\me\\Report.json',
+      extension: 'json',
+    });
+    expect(text(disk.files.get('C:\\Users\\me\\Report.json'))).toBe('{}');
+    expect(disk.dialogCalls.at(-1)).toMatchObject({
+      kind: 'save',
+      options: {
+        defaultPath: 'Import report.txt',
+        filters: [{ extensions: ['txt'] }, { extensions: ['json'] }],
+      },
+    });
+    // Left off by the dialog (GTK): the first extension is added, and that name is allowed too,
+    // as only the name typed in the dialog is in the scope.
+    disk.onlySaved = true;
+    disk.picks.push('/home/me/Report');
+    expect(await platform.files.saveText(request)).toMatchObject({
+      location: '/home/me/Report.txt',
+      extension: 'txt',
+    });
+    expect(text(disk.files.get('/home/me/Report.txt'))).toBe('plain');
+    expect(disk.extended).toEqual(['/home/me/Report.txt']);
+    disk.picks.push(null);
+    expect(await platform.files.saveText(request)).toEqual({ kind: 'cancelled' });
+  });
+
   it('saves a new package under a name with spaces and non-ASCII characters and appends .zip', async () => {
     const disk = new Disk();
     const doc = launch(disk).storage.create('Toets één');
     doc.recordChange();
+    disk.onlySaved = true; // only the name typed in the dialog is in the scope (GTK)
     disk.picks.push('C:\\Users\\me\\Mijn toetsen\\Toets één');
     await doc.saveAs({ name: 'Toets één', format: 'zip' }, pkg());
     expect(disk.dialogCalls[0]).toMatchObject({ options: { defaultPath: 'Toets één.zip' } });
     expect(disk.files.has('C:\\Users\\me\\Mijn toetsen\\Toets één.zip')).toBe(true);
+    expect(disk.extended).toEqual(['C:\\Users\\me\\Mijn toetsen\\Toets één.zip']);
+  });
+
+  it('a name the extension cannot be added to is refused with a message, and nothing is written', async () => {
+    const disk = new Disk();
+    disk.refuseExtension = true;
+    const doc = launch(disk).storage.create('Toets');
+    doc.recordChange();
+    disk.onlySaved = true;
+    disk.picks.push('/home/me/Toets');
+    await expect(doc.saveAs({ name: 'Toets', format: 'zip' }, pkg())).rejects.toMatchObject({
+      message: expect.stringContaining('Could not use that name') as unknown,
+    });
+    expect([...disk.files.keys()].filter((p) => p.startsWith('/home/'))).toEqual([]);
   });
 
   it('writes the files of a folder with spaces, keeping package paths with / and the manifest last', async () => {
@@ -457,9 +635,16 @@ describe('Tauri recovery in the app-data folder', () => {
 
     const second = launch(disk);
     expect(await second.recovery.list()).toHaveLength(0); // first window still beating
+    const heartbeats = [...disk.files.keys()].filter((p) =>
+      p.startsWith('/appdata/recovery-live/'),
+    );
+    expect(heartbeats).toHaveLength(1);
     vi.setSystemTime(Date.now() + STALE_AFTER_MS + 1);
     const [entry] = await second.recovery.list();
     expect(entry).toMatchObject({ id: doc.id, title: 'Exam', intermediateCount: 1 });
+    // offered, and the crashed window's heartbeat is cleared; the copy is still offered after that
+    expect(disk.files.has(heartbeats[0]!)).toBe(false);
+    expect(await second.recovery.list()).toHaveLength(1);
     const restored = (await second.storage.restore(entry!.id))!;
     expect(text(restored.data.files.find((f) => f.path === 'items/q1.xml')?.bytes)).toBe(
       '<unsaved/>',
@@ -468,6 +653,26 @@ describe('Tauri recovery in the app-data folder', () => {
     expect(restored.document.hasUnsavedChanges).toBe(true);
     await second.recovery.discard(entry!.id);
     expect(disk.files.has(`/appdata/recovery/${doc.id}/meta.json`)).toBe(false);
+  });
+
+  it('keeps the open tabs in meta.json and reads a copy from before tabs were kept', async () => {
+    const disk = new Disk();
+    const doc = launch(disk).storage.create('Exam');
+    const tabs = { open: ['items/q1.xml', '#sheet'], active: '#sheet' };
+    doc.setSnapshotSource(() => ({ data: pkg('<unsaved/>'), tabs }));
+    doc.recordChange();
+    await doc.flushRecovery();
+    await settle();
+    vi.setSystemTime(Date.now() + STALE_AFTER_MS + 1);
+    const second = launch(disk);
+    expect((await second.storage.restore(doc.id))?.tabs).toEqual(tabs);
+
+    // An older copy: meta.json without the field.
+    const metaPath = `/appdata/recovery/${doc.id}/meta.json`;
+    const meta = JSON.parse(text(disk.files.get(metaPath))) as Record<string, unknown>;
+    delete meta.tabs;
+    disk.files.set(metaPath, enc(JSON.stringify(meta)));
+    expect(await launch(disk).storage.restore(doc.id)).not.toHaveProperty('tabs');
   });
 
   it('keeps an XML draft in its own file through the atomic command, never in the recovery copy', async () => {

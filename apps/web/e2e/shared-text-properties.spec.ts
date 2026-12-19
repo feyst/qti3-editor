@@ -222,7 +222,9 @@ test.describe('Properties of a shared text', () => {
     expectXsdValid(xml, 'q1.xml');
   });
 
-  test('[asi-3.0.1:qti-assessment-stimulus] File › New › Shared text', async ({ page }) => {
+  test('[asi-3.0.1:qti-assessment-stimulus | asi-3.0.1:qti-assessment-stimulus/@identifier | asi-3.0.1:qti-assessment-stimulus/@xml:lang] File › New › Shared text opens the text to type in (walkthrough H6)', async ({
+    page,
+  }) => {
     test.setTimeout(240_000);
     await openPackage(page);
     await page.keyboard.press('F10');
@@ -232,30 +234,86 @@ test.describe('Properties of a shared text', () => {
       .getByRole('menu', { name: 'New' })
       .getByRole('menuitem', { name: 'Shared text', exact: true })
       .click();
-    await expect(grid(page)).toBeVisible();
-    const title = props(page).getByRole('textbox', { name: 'Title', exact: true });
-    await expect(title).toBeFocused();
-    await expect(title).toHaveValue('New shared text');
-    await title.fill('Ants');
-    await title.press('Enter');
-    await expect(grid(page).locator('th', { hasText: 'Ants' })).toBeVisible();
-    // Space in its column shows it in the question.
-    await cell(page, 'items/q4.xml', 'stimulus:stimuli/new-shared-text.xml').click();
-    await press(page, ' ');
-    await expect(cell(page, 'items/q4.xml', 'stimulus:stimuli/new-shared-text.xml')).toContainText(
-      'shows it',
+    // Its own page, not the sheet, with the cursor in its text.
+    const tab = page.getByRole('tab', { name: /New shared text/ });
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
+    await expect(grid(page)).toHaveCount(0);
+    const text = page.locator('[data-shared-text-view] .ProseMirror');
+    await expect(text).toBeFocused();
+    await page.keyboard.type('Ants live in nests.');
+    await expect(text).toContainText('Ants live in nests.');
+    // The language of the questions; the identifier follows the title until it is saved.
+    await props(page).getByRole('tab', { name: 'Shared text', exact: true }).click();
+    await expect(props(page).getByRole('combobox', { name: 'Language' })).toHaveValue('en');
+    await openSection(page, 'More');
+    await expect(props(page).getByRole('textbox', { name: 'Identifier', exact: true })).toHaveValue(
+      'new-shared-text',
     );
+    await commit(page, 'Title', 'Whales and sharks');
+    await expect(page.getByRole('tab', { name: /Whales and sharks/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(props(page).getByRole('textbox', { name: 'Identifier', exact: true })).toHaveValue(
+      'whales-and-sharks',
+    );
+    await expect(page.getByRole('treeitem', { name: 'Whales and sharks' })).toBeVisible();
     await expectNoAxeViolations(page, 'new shared text, light');
 
     await press(page, 'Control+s');
     await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
     const xml = await savedItem(page, 'stimuli/new-shared-text.xml');
-    expect(/<qti-assessment-stimulus [^>]*>/.exec(xml)?.[0]).toContain('title="Ants"');
+    const root = /<qti-assessment-stimulus [^>]*>/.exec(xml)?.[0] ?? '';
+    expect(root).toContain('title="Whales and sharks"');
+    expect(root).toContain('identifier="whales-and-sharks"');
+    expect(root).toContain('xml:lang="en"');
+    expect(xml).toContain('Ants live in nests.');
     expectXsdValid(xml, 'new-shared-text.xml');
     const manifest = await savedItem(page, 'imsmanifest.xml');
     expect(manifest).toMatch(
       /type="imsqti_stimulus_xmlv3p0"[^>]*href="stimuli\/new-shared-text.xml"|href="stimuli\/new-shared-text.xml"[^>]*type="imsqti_stimulus_xmlv3p0"/,
     );
-    expectXsdValid(await savedItem(page, 'items/q4.xml'), 'q4.xml');
+    // Once saved, the identifier stays when the title changes.
+    await commit(page, 'Title', 'Sharks');
+    await expect(page.getByRole('tab', { name: /Sharks/ })).toBeVisible();
+    await expect(props(page).getByRole('textbox', { name: 'Identifier', exact: true })).toHaveValue(
+      'whales-and-sharks',
+    );
+  });
+
+  test('[asi-3.0.1:qti-assessment-stimulus-ref] the sheet links a shared text to a question that is open in a tab, as one step there (walkthrough B1)', async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    await openPackage(page);
+    // Question 4 is open in a tab, with a change that is not saved.
+    await page.getByRole('treeitem', { name: 'Question 4' }).click();
+    await expect(page.getByRole('tab', { name: /Question 4/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await press(page, 'Control+Shift+K');
+    const q4 = cell(page, 'items/q4.xml', BEES);
+    await q4.click();
+    await press(page, ' ');
+    await expect(q4).toContainText('shows it');
+    // The tab of the question has the link now, as one step of its own.
+    await page.getByRole('tab', { name: /Question 4/ }).click();
+    await expect(page.locator('.qe-shared-head').first()).toContainText('The life of a bee');
+    await press(page, 'Control+z');
+    await expect(page.locator('.qe-shared-head')).toHaveCount(0);
+    await press(page, 'Control+y');
+    await expect(page.locator('.qe-shared-head').first()).toContainText('The life of a bee');
+
+    await press(page, 'Control+s');
+    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+    const xml = await savedItem(page, 'items/q4.xml');
+    expect(xml).toMatch(/<qti-assessment-stimulus-ref [^>]*href="\.\.\/stimuli\/bees\.xml"/);
+    expectXsdValid(xml, 'q4.xml');
+    const manifest = await savedItem(page, 'imsmanifest.xml');
+    const q4Resource = /<resource [^>]*href="items\/q4\.xml"[\s\S]*?<\/resource>/.exec(
+      manifest,
+    )?.[0];
+    expect(q4Resource).toMatch(/<dependency identifierref="[^"]+"/);
   });
 });

@@ -5,6 +5,8 @@ import type { ImportReport } from '@qti3-editor/qti-import';
 export interface ImportedPackage {
   /** The name of the QTI 2.x file or package. */
   readonly source: string;
+  /** Where the original file is (desktop path), so the dialogs open there; `null` where unknown. */
+  readonly sourceLocation?: string | null;
   readonly kind: 'item' | 'package';
   readonly version: '2.1' | '2.2' | null;
   /** The reports of the documents, by package path. */

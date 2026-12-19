@@ -448,16 +448,22 @@ export function stimulusSuggestions(pkg: cp.QtiPackage, missing: string): string
   return cp.suggestReplacement(pkg, missing, { kind: 'stimulus' }).map((s) => s.path);
 }
 
-/** A free package path for a new shared text with this title: `stimuli/the-life-of-a-bee.xml`. */
-export function sharedTextPath(pkg: cp.QtiPackage, title: string): string {
-  const stem =
+/** A title as a file name or identifier: lower case, without accents, `-` between the words. */
+export function titleStem(title: string): string {
+  return (
     title
       .toLowerCase()
       .normalize('NFKD')
-      .replace(/[̀-ͯ]/g, '')
+      .replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '')
-      .slice(0, 60) || 'shared-text';
+      .slice(0, 60) || 'shared-text'
+  );
+}
+
+/** A free package path for a new shared text with this title: `stimuli/the-life-of-a-bee.xml`. */
+export function sharedTextPath(pkg: cp.QtiPackage, title: string): string {
+  const stem = titleStem(title);
   let path = `stimuli/${stem}.xml`;
   for (let i = 2; pkg.files.has(path); i++) path = `stimuli/${stem}-${String(i)}.xml`;
   return path;

@@ -5,6 +5,7 @@ import type {
   RecoveryEntry,
   RecoveryStore,
   RecoverySummary,
+  RecoveryTabs,
   XmlDraftEntry,
 } from '../types';
 
@@ -23,6 +24,8 @@ export interface RecoveryRecord {
   readonly changesSinceDownload: number;
   readonly data: PackageData;
   readonly intermediates: readonly Intermediate[];
+  /** The open tabs and the active one (schil.md §7); `null` when none were known. */
+  readonly tabs: RecoveryTabs | null;
 }
 
 export type RecoveryMeta = Omit<RecoveryRecord, 'data' | 'intermediates'> & {
@@ -112,6 +115,7 @@ export function toMeta(record: RecoveryRecord): RecoveryMeta {
     lastChangeAt: record.lastChangeAt,
     lastDownloadAt: record.lastDownloadAt,
     changesSinceDownload: record.changesSinceDownload,
+    tabs: record.tabs,
     intermediateCount: record.intermediates.length,
   };
 }
@@ -131,6 +135,8 @@ export function fromMeta(
     lastChangeAt: meta.lastChangeAt,
     lastDownloadAt: meta.lastDownloadAt,
     changesSinceDownload: meta.changesSinceDownload,
+    // A copy written before tabs were kept has no such field.
+    tabs: meta.tabs ?? null,
     data,
     intermediates,
   };
@@ -202,6 +208,7 @@ export function createRecoveryService(
         ...toSummary(toMeta(record)),
         data: record.data,
         intermediates: record.intermediates,
+        tabs: record.tabs,
       };
       return entry;
     },

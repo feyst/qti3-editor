@@ -106,6 +106,52 @@ describe('class B: converted with a rule, reported as info', () => {
     expect(codes(r22.report)).not.toContain('import.default-written');
   });
 
+  it('[import:at:selectPointInteraction:@maxChoices | info§5.128.2] a select-point interaction without maxChoices stays without: the 2.1 and 2.2 schemas and QTI 3.0 all default to 0, so nothing is written (the 2.1 information model says 1, the schema is followed)', () => {
+    const decl = `<responseDeclaration identifier="RESPONSE" cardinality="multiple" baseType="point"/>\n`;
+    const body = `<selectPointInteraction responseIdentifier="RESPONSE"><prompt>Where?</prompt><object type="image/png" data="a.png" width="10" height="10"/></selectPointInteraction>`;
+    for (const ns of [NS21, NS22]) {
+      const r = convertQti2(item(body, decl, ns));
+      const el = find(root(r.output), 'qti-select-point-interaction');
+      expect(el?.attributes['max-choices']).toBeUndefined();
+      expect(codes(r.report)).not.toContain('import.default-written');
+      const kept = convertQti2(
+        item(
+          body.replace(
+            'Interaction responseIdentifier',
+            'Interaction maxChoices="3" responseIdentifier',
+          ),
+          decl,
+          ns,
+        ),
+      );
+      expect(
+        find(root(kept.output), 'qti-select-point-interaction')?.attributes['max-choices'],
+      ).toBe('3');
+    }
+  });
+
+  it('[import:at:mapEntry:@caseSensitive | info§7.21.3] a QTI 2.1 mapEntry without caseSensitive gets a warning and no attribute (QTI 3.0 defaults it to false); one with it keeps it; 2.2 has no warning', () => {
+    const decl = (entry: string) =>
+      `<responseDeclaration identifier="RESPONSE" cardinality="single" baseType="string"><mapping defaultValue="0"><mapEntry mapKey="a" mappedValue="1"${entry}/></mapping></responseDeclaration>\n`;
+    const body = `<textEntryInteraction responseIdentifier="RESPONSE"/>`;
+    const bare21 = convertQti2(item(body, decl(''), NS21));
+    expect(
+      find(root(bare21.output), 'qti-map-entry')?.attributes['case-sensitive'],
+    ).toBeUndefined();
+    expect(bare21.report.messages.filter((m) => m.code === 'import.value-undefined')).toHaveLength(
+      1,
+    );
+    expect(bare21.report.messages.find((m) => m.code === 'import.value-undefined')?.level).toBe(
+      'warning',
+    );
+    const given = convertQti2(item(body, decl(' caseSensitive="true"'), NS21));
+    expect(find(root(given.output), 'qti-map-entry')?.attributes['case-sensitive']).toBe('true');
+    expect(codes(given.report)).not.toContain('import.value-undefined');
+    expect(codes(convertQti2(item(body, decl(''), NS22)).report)).not.toContain(
+      'import.value-undefined',
+    );
+  });
+
   it('keeps a max-choices that was written', () => {
     const r = convertQti2(item(choice(' maxChoices="2"'), choiceDecl));
     expect(find(root(r.output), 'qti-choice-interaction')?.attributes['max-choices']).toBe('2');

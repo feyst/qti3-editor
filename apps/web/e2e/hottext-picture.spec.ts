@@ -81,6 +81,8 @@ test.describe('A picture in a selectable word', () => {
       .setInputFiles({ name: 'this.png', mimeType: 'image/png', buffer: PNG });
     await expect(page.locator('[data-control-id="page.image.src"]')).toHaveValue(/^images\//);
     await page.locator('[data-control-id="page.image.alt"]').fill('The word this, pointing');
+    await page.locator('[data-control-id="page.image.width"]').fill('48');
+    await page.locator('[data-control-id="page.image.height"]').fill('32');
     await dialog.getByRole('button', { name: /^(Insert|Apply)$/ }).click();
     await expect(dialog).toBeHidden();
 
@@ -94,7 +96,14 @@ test.describe('A picture in a selectable word', () => {
     expect(xml).toMatch(
       /<qti-hottext identifier="H1">this<img [^>]*alt="The word this, pointing"[^>]*\/><\/qti-hottext>/,
     );
+    expect(xml).toMatch(/<img [^>]*height="32"[^>]*width="48"[^>]*\/>/);
     expectXsdValid(xml);
+    // The dialog opens again with the size the picture has.
+    await word.focus();
+    await press(page, 'Shift+F10');
+    await page.locator('[data-control-id="hottext.picture"]').click();
+    await expect(page.locator('[data-control-id="page.image.width"]')).toHaveValue('48');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
 
     // Plain text again is refused while the word has a picture.
     await word.focus();

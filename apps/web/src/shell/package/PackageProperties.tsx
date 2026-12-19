@@ -24,7 +24,10 @@ export function PackageProperties() {
   const loaded = usePackage();
   const row = usePackageStore((s) => s.list.row);
   const qn = useShellState((s) => s.showQtiNames);
-  if (!loaded) return <p className="qe-to-note">{pk('noPackage')}</p>;
+  const hasPkg = useShellState((s) => s.pkg !== null);
+  // Before the first save the packing list shows what goes in; its lines come after (ux P1-2).
+  if (!loaded)
+    return <p className="qe-to-note">{pk(hasPkg ? 'noPackage' : 'unsavedProperties')}</p>;
   const { index } = loaded;
   const line = row ? index.byPath.get(row) : undefined;
   const names = (paths: readonly string[]): string =>
@@ -80,7 +83,9 @@ export function PackageWhole() {
   const arrival = usePackageStore((s) => s.list.arrival);
   const language = usePackageStore((s) => s.list.labelLanguage['manifest'] ?? null);
   const name = useShellState((s) => s.pkg?.name ?? '');
-  if (!loaded) return <p className="qe-to-note">{pk('noPackage')}</p>;
+  const hasPkg = useShellState((s) => s.pkg !== null);
+  if (!loaded)
+    return <p className="qe-to-note">{pk(hasPkg ? 'noPackage' : 'unsavedProperties')}</p>;
   const { pkg, index } = loaded;
   const { put, slots } = createSlots<PackageSectionId>();
   put(

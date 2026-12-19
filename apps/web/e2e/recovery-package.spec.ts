@@ -49,6 +49,22 @@ async function crash(page: Page): Promise<void> {
   });
 }
 
+const docTab = (page: Page) => page.locator('.qe-doctabs [role="tab"]');
+/**
+ * The document tabs in order, without Start, by what they show: the package path of a question
+ * (two new questions are both "Untitled item") or the packing list (its key is per window).
+ */
+async function docTabs(page: Page): Promise<string[]> {
+  const ids = await docTab(page).evaluateAll((tabs) =>
+    tabs.map((t) => (t.getAttribute('data-tab-id') ?? '').replace(/:\d+$/, '')),
+  );
+  return ids.filter((id) => id !== 'start');
+}
+const activeTab = (page: Page) =>
+  docTab(page)
+    .and(page.locator('[aria-selected="true"]'))
+    .evaluate((t) => t.getAttribute('data-tab-id'));
+
 async function diskTexts(page: Page): Promise<string[]> {
   const bytes = await page.evaluate((p) => {
     const data = window.__qti3?.controller.disk.get(p);
@@ -103,6 +119,31 @@ test('unsaved changes in another tab of the package are in the recovery copy too
   await items(page)
     .filter({ hasText: /^First/ })
     .dblclick();
+  await expect(page.getByRole('document', { name: 'Item text' })).toContainText('First changed');
+});
+
+test('the package comes back with the tabs that were open and the one that was active (schil.md §7)', async ({
+  page,
+}) => {
+  await savedPackage(page, 'First');
+  await page.keyboard.type(' changed');
+  await page.getByRole('tab', { name: 'Start' }).click();
+  await newItem(page);
+  await page.keyboard.type('Second');
+  await runCommand(page, 'Packing list');
+  // The tab in front at the crash is the first question, not the last one opened.
+  await items(page)
+    .filter({ hasText: /^First/ })
+    .dblclick();
+  await expect(page.getByRole('document', { name: 'Item text' })).toContainText('First changed');
+  const before = await docTabs(page);
+  const active = await activeTab(page);
+  expect(before).toHaveLength(3);
+  await crash(page);
+
+  await page.getByRole('button', { name: /Open recovered version/ }).click();
+  await expect.poll(() => docTabs(page)).toEqual(before);
+  expect(await activeTab(page)).toBe(active);
   await expect(page.getByRole('document', { name: 'Item text' })).toContainText('First changed');
 });
 

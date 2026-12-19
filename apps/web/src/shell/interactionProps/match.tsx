@@ -1,3 +1,4 @@
+import { ItemsHead } from './ItemsHead';
 import { pairs, withAttr } from '@qti3-editor/editor';
 import type { XmlElement } from '@qti3-editor/qti-model';
 import { useState } from 'react';
@@ -232,6 +233,14 @@ export function PairsProperties({
       ) : null}
       <Slot id="answer">
         <table className="qe-props-items">
+          <ItemsHead
+            columns={[
+              editorT('page.props.pairs.colMax'),
+              editorT('page.props.pairs.colMin'),
+              editorT('page.props.pairs.colGroup'),
+              editorT('page.props.pairs.colFixed'),
+            ]}
+          />
           <tbody>
             {[...left, ...right].map((c) => {
               const itemId = c.attributes['identifier'] ?? '';

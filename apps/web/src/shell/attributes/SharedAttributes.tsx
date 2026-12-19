@@ -451,38 +451,6 @@ function targetsOf(sel: Selected): Target[] {
   return out;
 }
 
-/**
- * A note beside a column span that leaves the rows of the table with unequal widths (a note, not a
- * block: the XSD and the editor allow it). Not worked out when a row span is in the table.
- */
-function spanHint(editor: PageEditor, target: Target, name: string): string | undefined {
-  if (name !== 'colspan') return undefined;
-  const $pos = editor.view.state.doc.resolve(target.pos);
-  for (let d = $pos.depth; d >= 0; d -= 1) {
-    const node = $pos.node(d);
-    if (node.type.name !== 'table') continue;
-    const widths: number[] = [];
-    const seen = { rowspan: false };
-    node.descendants((n) => {
-      if (n.type.name === 'table_row') {
-        let w = 0;
-        n.forEach((cell) => {
-          w += Math.max(
-            1,
-            Number.parseInt((cell.attrs['colspan'] as string | null) ?? '1', 10) || 1,
-          );
-          if (cell.attrs['rowspan']) seen.rowspan = true;
-        });
-        widths.push(w);
-        return false;
-      }
-      return true;
-    });
-    return !seen.rowspan && new Set(widths).size > 1 ? t('page.own.span.uneven') : undefined;
-  }
-  return undefined;
-}
-
 /** What the object is called in the list of containers (the page labels every container "Block"). */
 const CONTAINER_LABELS: ReadonlySet<string> = new Set([
   'list_item',
@@ -553,7 +521,6 @@ function AttributeRows({
               commit={commit}
               error={errors[row.name]}
               element={element}
-              hint={at ? spanHint(at.editor, at.target, row.name) : undefined}
               {...(at ? { headers: at } : {})}
             />
           ))}

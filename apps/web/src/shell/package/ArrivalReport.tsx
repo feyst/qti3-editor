@@ -56,9 +56,11 @@ export function ArrivalReport({
     <section className="qe-pkg-slip" data-arrival aria-labelledby="qe-arrival-h">
       <p>
         <strong id="qe-arrival-h">{pk('report.title')}</strong> ·{' '}
-        {arrival.version
-          ? pk('report.intro', { name: arrival.name, version: arrival.version })
-          : pk('report.introNoVersion', { name: arrival.name })}
+        {arrival.convertedFrom
+          ? pk('report.introConverted', { name: arrival.name, from: arrival.convertedFrom })
+          : arrival.version
+            ? pk('report.intro', { name: arrival.name, version: arrival.version })
+            : pk('report.introNoVersion', { name: arrival.name })}
       </p>
       {PARTS.filter((p) => p.part !== 'skipped' || arrival.skipped.length > 0).map(
         ({ part, title, none }) => {

@@ -104,7 +104,7 @@ test.describe('Pictures in answers and options', () => {
     await insertChoice(page);
     await row(page, 'ChoiceA').locator('input.qe-ix-text').fill('A cat');
     await row(page, 'ChoiceA').locator('[data-control-id="answer.picture"]').click();
-    await page.locator('[data-control-id="page.own.img.width"]').fill('abc');
+    await page.locator('[data-control-id="page.image.width"]').fill('abc');
     await page
       .locator('[data-control-id="page.image.file"]')
       .setInputFiles({ name: 'cat.png', mimeType: 'image/png', buffer: PNG });
@@ -116,8 +116,8 @@ test.describe('Pictures in answers and options', () => {
       .click();
     // A size that is not a number is refused and the dialog stays.
     await expect(page.getByRole('dialog').getByRole('alert')).toContainText('whole number');
-    await page.locator('[data-control-id="page.own.img.width"]').fill('96');
-    await page.locator('[data-control-id="page.own.img.height"]').fill('64');
+    await page.locator('[data-control-id="page.image.width"]').fill('96');
+    await page.locator('[data-control-id="page.image.height"]').fill('64');
     await page
       .getByRole('dialog')
       .getByRole('button', { name: /^(Insert|Apply)$/ })
@@ -137,7 +137,7 @@ test.describe('Pictures in answers and options', () => {
     expectXsdValid(xml, 'choice-size');
     // The dialog opens again with the size it has.
     await row(page, 'ChoiceA').locator('[data-control-id="answer.picture"]').click();
-    await expect(page.locator('[data-control-id="page.own.img.width"]')).toHaveValue('96');
+    await expect(page.locator('[data-control-id="page.image.width"]')).toHaveValue('96');
     await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
     await expectNoAxeViolations(page, 'a choice with a picture shown');
   });

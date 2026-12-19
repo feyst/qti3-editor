@@ -102,6 +102,15 @@ async function openQuestion(page: Page, name: string) {
   return editor;
 }
 
+/** The paths of the files in the saved package. */
+async function savedPaths(page: Page): Promise<string[]> {
+  const bytes = await page.evaluate((p) => {
+    const data = window.__qti3?.controller.disk.get(p);
+    return data ? [...data] : null;
+  }, PKG);
+  return unzipPackage(new Uint8Array(bytes ?? [])).files.map((f) => f.path);
+}
+
 async function save(page: Page) {
   await press(page, 'Control+s');
   await expect(status(page, /Saved \d\d:\d\d/)).toBeVisible();
@@ -191,5 +200,43 @@ test.describe('A shared text from the open question', () => {
     await editor.focus();
     await press(page, 'Control+z');
     await expect(editor).toContainText('Spiders spin webs.');
+  });
+
+  test('[asi-3.0.1:qti-assessment-stimulus | PKG-01] Ctrl+Z after Make shared text… takes the new stimulus away again, Ctrl+Y brings it back (ADR 0062 G8)', async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    const editor = await openQuestion(page, 'Question 4');
+    await editor.focus();
+    await press(page, 'Control+Home');
+    await press(page, 'Shift+ArrowDown');
+    await press(page, 'Shift+End');
+    await runCommand(page, 'Make shared text');
+    const dialog = page.getByRole('dialog', { name: 'Make a shared text' });
+    await press(page, 'Enter');
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('[data-shared-head]')).toContainText('Spiders');
+    await expect(page.getByRole('treeitem', { name: 'Spiders' })).toBeVisible();
+
+    await editor.focus();
+    await press(page, 'Control+z');
+    await expect(editor).toContainText('Spiders spin webs.');
+    // The stimulus and its resource go with the step: nothing is left behind in the package.
+    await expect(page.getByRole('treeitem', { name: 'Spiders' })).toHaveCount(0);
+    await save(page);
+    expect(await savedPaths(page)).not.toContain('stimuli/spiders.xml');
+    expect(await savedItem(page, 'imsmanifest.xml')).not.toContain('stimuli/spiders.xml');
+
+    await editor.focus();
+    await press(page, 'Control+y');
+    await expect(page.locator('[data-shared-head]')).toContainText('Spiders');
+    await expect(page.getByRole('treeitem', { name: 'Spiders' })).toBeVisible();
+    await save(page);
+    const stimulus = await savedItem(page, 'stimuli/spiders.xml');
+    expect(stimulus).toContain('<p>Spiders spin webs.</p>');
+    expectXsdValid(stimulus, 'spiders.xml');
+    expect(resourceOf(await savedItem(page, 'imsmanifest.xml'), 'stimuli/spiders.xml')).toContain(
+      'type="imsqti_stimulus_xmlv3p0"',
+    );
   });
 });

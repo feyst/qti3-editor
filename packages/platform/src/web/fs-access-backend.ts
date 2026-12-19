@@ -9,6 +9,7 @@ import {
   type SaveTarget,
 } from '../core/file-io';
 import { formatFromFileName, stripExtension } from '../core/package-data';
+import { mimeOf, withOfferedExtension } from '../core/save-text';
 import { readDroppedFiles } from './dropped-files';
 import type { FsDirectoryHandle, FsFileHandle, FsPickers, PickerType } from './fs-access-types';
 import { directoryHandleIO, fileHandleIO } from './handle-io';
@@ -122,6 +123,7 @@ export function createFsAccessBackend(options: FsAccessBackendOptions): StorageB
       saveAs: true,
       saveFormats: ['zip', 'folder', 'xml'],
       recent: true,
+      nativeDrop: false,
     },
 
     async pickPackage() {
@@ -151,15 +153,19 @@ export function createFsAccessBackend(options: FsAccessBackendOptions): StorageB
       return readDroppedFiles(files);
     },
 
-    async pickSaveTarget({ suggestedName, format }) {
+    async pickSaveTarget({ suggestedName, format, near }) {
       try {
         if (format === 'folder') {
           const dir = await pickers.showDirectoryPicker({ mode: 'readwrite' });
           return await targetFor(dir, 'folder');
         }
+        // Next to the package's own file. A folder handle would start the picker inside the
+        // package, where a new file does not belong, so only a file handle is passed.
+        const nearHandle = near ? natives.get(near.ref) : undefined;
         const handle = await pickers.showSaveFilePicker({
           suggestedName: suggestedFileName(suggestedName, format),
           types: saveTypes(format),
+          ...(nearHandle?.kind === 'file' ? { startIn: nearHandle } : {}),
         });
         return await targetFor(handle, format);
       } catch (cause) {
@@ -207,6 +213,34 @@ export function createFsAccessBackend(options: FsAccessBackendOptions): StorageB
       if (!row) return null;
       natives.set(ref, row.handle);
       return targetFor(row.handle, row.format);
+    },
+
+    async saveText({ suggestedName, filters, text }) {
+      let handle: FsFileHandle;
+      try {
+        handle = await pickers.showSaveFilePicker({
+          suggestedName,
+          types: filters.map((f) => ({
+            description: f.name,
+            accept: {
+              [mimeOf(f.extensions[0] ?? '')]: f.extensions.map((e) => `.${e}`),
+            },
+          })),
+        });
+      } catch (cause) {
+        if (isAbort(cause)) return { kind: 'cancelled' };
+        throw toPlatformError(cause, 'Could not choose where to save');
+      }
+      // Chromium adds the extension of the chosen type; the name says which one it was.
+      const { extension } = withOfferedExtension(handle.name, filters);
+      try {
+        const writable = await handle.createWritable();
+        await writable.write(new TextEncoder().encode(text(extension)));
+        await writable.close();
+      } catch (cause) {
+        throw toPlatformError(cause, 'Could not write the file');
+      }
+      return { kind: 'saved', location: handle.name, extension };
     },
 
     download() {

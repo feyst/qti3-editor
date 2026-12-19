@@ -40,6 +40,7 @@ export const TEST_VIEW_TEXTS = {
     'Arrow keys move through the outline; Right and Left open and close. Alt+Shift+Up and Down move, Alt+Shift+Right puts it in the section above, Alt+Shift+Left takes it out. Insert adds a section, Delete removes, Enter goes to Properties; on instructions Enter opens their text. Alt+Shift+1 shows parts and sections only, Alt+Shift+A everything; Alt+Shift+S shows the settings on every row. Ctrl+PageDown and Ctrl+PageUp switch sheets; F5 previews the test.',
 
   'testView.kind.test': 'Test',
+  'testView.plain.question': 'Question',
   'testView.kind.part': 'Part',
   'testView.kind.section': 'Section',
   'testView.kind.itemRef': 'Item',
@@ -676,7 +677,8 @@ export const TEST_VIEW_TEXTS = {
   'testView.instructions.editText': 'Edit text…',
 
   'testView.text.headingInstructions': 'Text of Instructions — {{owner}}',
-  'testView.text.headingFeedback': 'Text of Feedback {{name}} — {{owner}}',
+  'testView.text.headingFeedback': 'Text of feedback “{{name}}” — {{owner}}',
+  'testView.text.headingFeedbackUntitled': 'Text of feedback — {{owner}}',
   'testView.text.backOutline': 'Back to the outline',
   'testView.text.backScore': 'Back to Test score',
   'testView.text.label': 'Text',

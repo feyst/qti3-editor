@@ -180,6 +180,22 @@ describe('Chromium: File System Access', () => {
     expect(opened.document.status).toMatchObject({ kind: 'dirty' });
   });
 
+  it('starts the export picker at the file of the package (schil.md §7)', async () => {
+    const { platform, pickers } = setup({ withFsAccess: true });
+    const file = new FakeFile('Exam.zip');
+    file.bytes = zipPackage(pkg('<v1/>'));
+    pickers.next(file);
+    const opened = (await platform.storage.openPackage())!;
+    pickers.next(new FakeFile('Exam-delivery.zip'));
+    await opened.document.exportCopy({ name: 'Exam-delivery' }, pkg());
+    expect(pickers.saveOptions.at(-1)?.startIn).toBe(file);
+
+    const fresh = platform.storage.create('New');
+    pickers.next(new FakeFile('New.zip'));
+    await fresh.saveAs({ name: 'New', format: 'zip' }, pkg());
+    expect(pickers.saveOptions.at(-1)).not.toHaveProperty('startIn');
+  });
+
   it('save as: new zip file, folder and xml via the pickers; cancel gives cancelled', async () => {
     const { platform, pickers } = setup({ withFsAccess: true });
     const doc = platform.storage.create('Exam');
@@ -276,6 +292,64 @@ describe('Chromium: File System Access', () => {
       code: 'not-found',
     });
     expect(await platform.storage.recent()).toHaveLength(0);
+  });
+});
+
+describe('Save report (platform.files.saveText)', () => {
+  const request = (seen: string[]) => ({
+    suggestedName: 'Import report.txt',
+    filters: [
+      { name: 'Text', extensions: ['txt'] },
+      { name: 'JSON', extensions: ['json'] },
+    ],
+    text: (extension: string) => {
+      seen.push(extension);
+      return extension === 'json' ? '{"ok":true}' : 'ok';
+    },
+  });
+
+  it('Chromium: the save picker offers the types, and the name chosen there decides the content', async () => {
+    const { platform, pickers } = setup({ withFsAccess: true });
+    const seen: string[] = [];
+    const file = new FakeFile('Import report.json');
+    pickers.next(file);
+    expect(await platform.files.saveText(request(seen))).toEqual({
+      kind: 'saved',
+      location: 'Import report.json',
+      extension: 'json',
+    });
+    expect(text(file.bytes)).toBe('{"ok":true}');
+    expect(pickers.saveOptions.at(-1)?.types?.map((t) => t.accept)).toEqual([
+      { 'text/plain': ['.txt'] },
+      { 'application/json': ['.json'] },
+    ]);
+    pickers.next('cancel');
+    expect(await platform.files.saveText(request(seen))).toEqual({ kind: 'cancelled' });
+    expect(seen).toEqual(['json']);
+  });
+
+  it('Firefox/Safari: a download with the extension of the suggested name', async () => {
+    const { win, platform } = setup({ withFsAccess: false });
+    const seen: string[] = [];
+    expect(await platform.files.saveText(request(seen))).toEqual({
+      kind: 'downloaded',
+      fileName: 'Import report.txt',
+      extension: 'txt',
+    });
+    const anchor = win.document.anchors[0]!;
+    expect(anchor.download).toBe('Import report.txt');
+    const blob = await (await fetch(anchor.href)).blob();
+    expect(blob.type).toBe('text/plain');
+    expect(await blob.text()).toBe('ok');
+  });
+
+  it('the web has no drop of its own: the app listens to the DOM drop', () => {
+    const { platform } = setup({ withFsAccess: true });
+    expect(platform.storage.capabilities.nativeDrop).toBe(false);
+    const stop = platform.storage.onDrop(() => {
+      throw new Error('never');
+    });
+    stop();
   });
 });
 

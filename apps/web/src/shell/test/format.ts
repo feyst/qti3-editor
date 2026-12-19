@@ -1,5 +1,5 @@
 import { exprFromXml, printFormula, sayExpr, testOutline, trEn } from '@qti3-editor/editor';
-import type { rp, XmlElement } from '@qti3-editor/qti-model';
+import { getAttribute, isElement, type rp, type XmlElement } from '@qti3-editor/qti-model';
 import { tt, type TestTextKey } from './texts';
 
 type Row = testOutline.OutlineRow;
@@ -237,3 +237,42 @@ export const linksSummary = (
   doc: testOutline.TestDocument,
   path: readonly number[],
 ): { names: string; values: string } => linksSummaryOf(testOutline.elementAt(doc, path));
+
+const WORD: Partial<Record<testOutline.TestNodeKind, TestTextKey>> = {
+  part: 'kind.part',
+  section: 'kind.section',
+  itemRef: 'plain.question',
+};
+
+/**
+ * What an element is called on screen: its title, else the title of its question, else a plain word
+ * and its number ("Part 1", "Question 3"). The identifier is a name for the XML and is only shown with
+ * Show QTI names (`titleOf` falls back to it, which is why this exists).
+ */
+export function plainTitle(
+  doc: testOutline.TestDocument,
+  el: XmlElement,
+  itemTitle?: (href: string) => string | undefined,
+): string {
+  const kind = testOutline.kindOf(el);
+  const own = getAttribute(el, 'title');
+  if (own) return own;
+  if (kind === 'itemRef') {
+    const found = itemTitle?.(getAttribute(el, 'href') ?? '');
+    if (found) return found;
+  }
+  if (kind === 'test') return tt('kind.test');
+  const word = kind ? WORD[kind] : undefined;
+  if (!kind || !word) return testOutline.titleOf(el, itemTitle);
+  let n = 0;
+  let at = 0;
+  const walk = (e: XmlElement): void => {
+    if (testOutline.kindOf(e) === kind) {
+      n += 1;
+      if (e === el) at = n;
+    }
+    for (const c of e.children) if (isElement(c)) walk(c);
+  };
+  walk(doc.root);
+  return `${tt(word)} ${String(at || n)}`;
+}

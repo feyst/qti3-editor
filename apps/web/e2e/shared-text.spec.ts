@@ -179,16 +179,20 @@ test.describe('Shared texts and tools', () => {
     expect(q4res).toContain('<dependency');
   });
 
-  test('does not change a question that is open in a tab', async ({ page }) => {
+  test('changes a question that is open in a tab, as one step of that tab (walkthrough B1)', async ({
+    page,
+  }) => {
     await openPackage(page);
     await page.getByRole('treeitem', { name: 'Question 3' }).focus();
     await press(page, 'Enter');
     await press(page, 'Control+Shift+K');
     await cell(page, 'items/q3.xml', 'material:calculator').click();
     await press(page, 'Delete');
-    await expect(
-      page.getByRole('status').filter({ hasText: 'Question 3 is open in a tab' }),
-    ).toBeAttached();
+    await expect(cell(page, 'items/q3.xml', 'material:calculator')).not.toContainText('Basic');
+    // Ctrl+Z in the tab of the question brings the calculator back.
+    await page.getByRole('tab', { name: /Question 3/ }).click();
+    await press(page, 'Control+z');
+    await press(page, 'Control+Shift+K');
     await expect(cell(page, 'items/q3.xml', 'material:calculator')).toContainText('Basic');
   });
 
@@ -321,6 +325,115 @@ test.describe('Shared texts and tools', () => {
     await press(page, 'Enter');
     const head2 = page.locator('[data-shared-head="bees"]');
     await expect(head2).toContainText('They make honey.');
+  });
+
+  test('the text typed in the head is one step of the question: Ctrl+Z puts it back, Ctrl+Y again (ADR 0062 G6)', async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    await openPackage(page);
+    await page.getByRole('treeitem', { name: 'Question 1' }).focus();
+    await press(page, 'Enter');
+    const head = page.locator('[data-shared-head="bees"]');
+    await head.focus();
+    await press(page, 'Enter');
+    await press(page, 'End');
+    await press(page, 'x');
+    await page
+      .getByRole('dialog', { name: 'Change the text for all items?' })
+      .getByRole('button', { name: /^Change it in all/ })
+      .click();
+    await expect(head.locator('[contenteditable="true"]')).toBeFocused();
+    await page.keyboard.type(' They make honey.');
+    await press(page, 'Escape');
+    await press(page, 'Escape');
+    await expect(head).toContainText('Bees live in a hive. They make honey.');
+
+    const editor = page.getByRole('document', { name: 'Item text', exact: true });
+    await editor.focus();
+    await press(page, 'Control+z');
+    await expect(head).not.toContainText('They make honey.');
+    await press(page, 'Control+s');
+    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+    expect(await savedItem(page, 'stimuli/bees.xml')).not.toContain('They make honey.');
+
+    await editor.focus();
+    await press(page, 'Control+y');
+    await expect(head).toContainText('Bees live in a hive. They make honey.');
+  });
+
+  test('Ctrl+Z after Only in this item: the copy goes and the question shows the shared text again (ADR 0062 G6)', async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    await openPackage(page);
+    await page.getByRole('treeitem', { name: 'Question 2' }).focus();
+    await press(page, 'Enter');
+    const head = page.locator('[data-shared-head="bees"]');
+    await head.focus();
+    await press(page, 'Enter');
+    await press(page, 'End');
+    await press(page, 'x');
+    const warn = page.getByRole('dialog', { name: 'Change the text for all items?' });
+    await warn.getByRole('button', { name: 'Only in this item: make a copy' }).click();
+    await expect(warn).toBeHidden();
+    await page.keyboard.type(' Only for q2.');
+    await press(page, 'Escape');
+    await press(page, 'Escape');
+    await expect(head).toHaveAccessibleName('Shared text · The life of a bee · only this item');
+
+    // Two steps: the text typed in the copy, then the copy itself.
+    const editor = page.getByRole('document', { name: 'Item text', exact: true });
+    await editor.focus();
+    await press(page, 'Control+z');
+    await expect(head).not.toContainText('Only for q2.');
+    await press(page, 'Control+z');
+    await expect(head).toHaveAccessibleName('Shared text · The life of a bee · used by 2 items');
+    await press(page, 'Control+s');
+    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+    const q2 = await savedItem(page, 'items/q2.xml');
+    expect(q2).toContain('href="../stimuli/bees.xml"');
+    expect(q2).not.toContain('bees-copy.xml');
+    expect(await savedItem(page, 'imsmanifest.xml')).not.toContain('bees-copy.xml');
+  });
+
+  test('Ctrl+Z leaves a file alone that is open in another tab, and says so (ADR 0062 §2c, G9 rule)', async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    await openPackage(page);
+    await page.getByRole('treeitem', { name: 'Question 2' }).focus();
+    await press(page, 'Enter');
+    const head = page.locator('[data-shared-head="bees"]');
+    await head.focus();
+    await press(page, 'Enter');
+    await press(page, 'End');
+    await press(page, 'x');
+    const warn = page.getByRole('dialog', { name: 'Change the text for all items?' });
+    await warn.getByRole('button', { name: 'Only in this item: make a copy' }).click();
+    await expect(warn).toBeHidden();
+    await page.keyboard.type(' Only for q2.');
+    await press(page, 'Escape');
+    await press(page, 'Escape');
+    await expect(head).toHaveAccessibleName('Shared text · The life of a bee · only this item');
+
+    // The copy open in a tab of its own.
+    await page.locator('[data-row-id="item:stimuli/bees-copy.xml"]').focus();
+    await press(page, 'Enter');
+    const copy = page.locator('[data-shared-text-view] .ProseMirror');
+    await expect(copy).toContainText('Only for q2.');
+
+    // Back in the question, Ctrl+Z takes back the step, but not the file under the open tab.
+    await page.getByRole('tab', { name: /Question 2/ }).click();
+    const editor = page.getByRole('document', { name: 'Item text', exact: true });
+    await editor.focus();
+    await press(page, 'Control+z');
+    await expect(page.locator('[data-announcer]')).toHaveText(
+      /is open in a tab, and this step would change it\. Close the tab first/,
+    );
+    await press(page, 'Control+s');
+    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+    expect(await savedItem(page, 'stimuli/bees-copy.xml')).toContain('Only for q2.');
   });
 
   test('the shared text above the question: only in this item, make a copy', async ({ page }) => {

@@ -1,5 +1,6 @@
 import { PlatformError } from '../types';
 import type { StorageBackend } from '../core/backend';
+import { mimeOf, withOfferedExtension } from '../core/save-text';
 import { readDroppedFiles } from './dropped-files';
 
 export interface DownloadEnv {
@@ -34,6 +35,26 @@ export function createDownloadBackend(env: DownloadEnv): StorageBackend {
       input.click();
     });
 
+  const download = (
+    fileName: string,
+    bytes: Uint8Array,
+    type = 'application/zip',
+  ): Promise<void> => {
+    const url = env.url.createObjectURL(new Blob([bytes as BlobPart], { type }));
+    const anchor = env.document.createElement('a');
+    anchor.href = url;
+    anchor.download = fileName;
+    anchor.style.display = 'none';
+    env.document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    // Safari needs the URL to stay valid for a moment after the click.
+    env.setTimeout(() => {
+      env.url.revokeObjectURL(url);
+    }, 60_000);
+    return Promise.resolve();
+  };
+
   return {
     capabilities: {
       mode: 'download',
@@ -42,6 +63,7 @@ export function createDownloadBackend(env: DownloadEnv): StorageBackend {
       saveAs: false,
       saveFormats: ['zip'],
       recent: false,
+      nativeDrop: false,
     },
     async pickPackage() {
       return readDroppedFiles(await pickFile());
@@ -54,22 +76,12 @@ export function createDownloadBackend(env: DownloadEnv): StorageBackend {
     forgetRecent: () => Promise.resolve(),
     rememberRecent: () => Promise.resolve(),
     restoreTarget: () => Promise.resolve(null),
-    download(fileName, bytes) {
-      const url = env.url.createObjectURL(
-        new Blob([bytes as BlobPart], { type: 'application/zip' }),
-      );
-      const anchor = env.document.createElement('a');
-      anchor.href = url;
-      anchor.download = fileName;
-      anchor.style.display = 'none';
-      env.document.body.append(anchor);
-      anchor.click();
-      anchor.remove();
-      // Safari needs the URL to stay valid for a moment after the click.
-      env.setTimeout(() => {
-        env.url.revokeObjectURL(url);
-      }, 60_000);
-      return Promise.resolve();
+    async saveText({ suggestedName, filters, text }) {
+      // No save dialog here: the download takes the extension of the suggested name.
+      const { name, extension } = withOfferedExtension(suggestedName, filters);
+      await download(name, new TextEncoder().encode(text(extension)), mimeOf(extension));
+      return { kind: 'downloaded', fileName: name, extension };
     },
+    download,
   };
 }

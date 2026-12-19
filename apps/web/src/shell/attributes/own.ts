@@ -73,7 +73,6 @@ export const OWN_ATTRIBUTE_TEXTS: Record<`page.own.${string}`, string> = {
   'page.own.noHeaderCell': 'No header cell has this id',
   'page.own.headers.empty': 'Header cell without text',
   'page.own.headers.none': 'This table has no header cells yet',
-  'page.own.span.uneven': 'The table gets uneven rows with this number',
   ...Object.fromEntries(
     OWN_ATTRIBUTES.map(({ element, name }) => [ownLabelKey(element, name), labelOf(element, name)]),
   ),

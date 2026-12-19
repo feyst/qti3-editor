@@ -32,6 +32,10 @@ import { headingShift } from '../page/schema';
 import { markType, nodeType } from '../page/schemaAccess';
 import { freeResponseIdentifier } from './choice';
 import { createObject } from './interactions/embeddedObject';
+import { linkCheck } from './link';
+import { tableCheck } from './table';
+import { type TableEditId } from './tableEdit';
+import { tableSpanOrEditCheck, type TableSpanId } from './tableSpan';
 import { listCheck } from './lists';
 import { answerTarget, putPictureInAnswer } from './interactions/answerPictureCommand';
 import { commandOf, kindById } from './interactions/registry';
@@ -116,6 +120,9 @@ export function canRunCommand(
     if (FROM_TEXT_KINDS.has(which)) return textKindCheck(state);
     return OK;
   }
+  if (id === 'link.edit') return linkCheck(state);
+  if (id === 'insert.table') return tableCheck(state);
+  if (id.startsWith('table.')) return tableSpanOrEditCheck(state, id as TableEditId | TableSpanId);
   if (id.startsWith('list.')) return listCheck(state, id as Parameters<typeof listCheck>[1]);
   if (id === 'insert.collapsible') return collapsibleCheck(state);
   if (id === 'insert.ruby') return rubyCheck(state);

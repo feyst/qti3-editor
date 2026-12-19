@@ -15,7 +15,7 @@ const ITEM = `<?xml version="1.0" encoding="UTF-8"?>
 <qti-assessment-item xmlns="${NS}" identifier="own" title="Own attributes" adaptive="false" time-dependent="false" xml:lang="en">
   <qti-item-body>
     <p>As they say: <q>less is more</q>.</p>
-    <table><tbody><tr><th><p>head cell</p></th><td><p>body cell</p></td></tr></tbody></table>
+    <table><tbody><tr><th><p>head cell</p></th><td><p>body cell</p></td><td><p>spare cell</p></td></tr></tbody></table>
     <video controls="controls"><source src="media/clip.mp4" type="video/mp4"/></video>
   </qti-item-body>
 </qti-assessment-item>`;
@@ -62,6 +62,17 @@ function expectXsdValid(xml: string, name: string): void {
   }
 }
 
+/** The span of the cell is in Properties › Table (page.table.td.colspan), not in Own attributes. */
+const span = (page: Page, name: 'colspan' | 'rowspan') =>
+  page.locator(`[data-control-id="page.table.td.${name}"]`);
+
+async function typeSpan(page: Page, name: 'colspan' | 'rowspan', value: string): Promise<void> {
+  const folded = page.getByRole('complementary').first().locator('button[aria-expanded="false"]');
+  while ((await folded.count()) > 0) await folded.first().click();
+  await span(page, name).fill(value);
+  await span(page, name).press('Enter');
+}
+
 async function type(page: Page, element: string, name: string, value: string): Promise<void> {
   const field = own(page, element, name);
   await field.fill(value);
@@ -87,7 +98,7 @@ test.describe('Specific to this element', () => {
     page,
   }) => {
     await cell(page);
-    await type(page, 'td', 'colspan', '2');
+    await typeSpan(page, 'colspan', '2');
     await own(page, 'td', 'headers').locator('input').first().click();
     let xml = await itemXml(page);
     expect(xml).toMatch(/<td[^>]*colspan="2"/);
@@ -102,13 +113,16 @@ test.describe('Specific to this element', () => {
     expect(xml).not.toContain('id="h1"');
   });
 
-  test('table cell: a span that is not a whole number is refused with the reason', async ({
+  test('table cell: a span that is not a whole number is not taken and the field shows 1 again', async ({
     page,
   }) => {
     await cell(page);
-    await type(page, 'td', 'colspan', '0');
-    await expect(own(page, 'td', 'colspan')).toHaveAttribute('aria-invalid', 'true');
+    await typeSpan(page, 'colspan', '0');
     expect(await itemXml(page)).not.toContain('colspan');
+    await expect(span(page, 'colspan')).toHaveValue('1');
+    await typeSpan(page, 'colspan', 'two');
+    expect(await itemXml(page)).not.toContain('colspan');
+    await expect(span(page, 'colspan')).toHaveValue('1');
   });
 
   test('video: poster and preload are written on the video; one undo step each', async ({
@@ -150,7 +164,9 @@ test.describe('Specific to this element', () => {
     test(`axe passes with the rows open (${mode.name})`, async ({ page }) => {
       await page.emulateMedia(mode.media);
       await cell(page);
-      await expect(own(page, 'td', 'colspan')).toBeVisible();
+      await expect(own(page, 'td', 'headers')).toBeVisible();
+      await typeSpan(page, 'colspan', '2');
+      await expect(span(page, 'colspan')).toBeVisible();
       await expectNoAxeViolations(page, `cell own attributes ${mode.name}`);
       await caretInQuotation(page);
       await expect(own(page, 'q', 'cite')).toBeVisible();

@@ -1,5 +1,6 @@
 import { WebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { getCurrentWindow } from '@tauri-apps/api/window';
+import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { invoke } from '@tauri-apps/api/core';
 import { join } from '@tauri-apps/api/path';
 import * as dialog from '@tauri-apps/plugin-dialog';
@@ -33,6 +34,7 @@ export function realDeps(): TauriDeps {
           ...(options.title === undefined ? {} : { title: options.title }),
           ...(options.directory === undefined ? {} : { directory: options.directory }),
           ...(options.recursive === undefined ? {} : { recursive: options.recursive }),
+          ...(options.defaultPath === undefined ? {} : { defaultPath: options.defaultPath }),
           ...(options.filters === undefined
             ? {}
             : {
@@ -72,6 +74,14 @@ export function realDeps(): TauriDeps {
       setTitle: (title) => getCurrentWindow().setTitle(title),
       onCloseRequested: (handler) => getCurrentWindow().onCloseRequested(handler),
       destroy: () => getCurrentWindow().destroy(),
+      onDropPaths: (handler) =>
+        getCurrentWebview().onDragDropEvent((event) => {
+          if (event.payload.type === 'drop') handler(event.payload.paths);
+        }),
+      onDragOver: (handler) =>
+        getCurrentWebview().onDragDropEvent((event) => {
+          handler(event.payload.type === 'enter' || event.payload.type === 'over');
+        }),
       openWindow: async (label, url) => {
         // Creation errors surface asynchronously through the window's `tauri://error` event.
         const created = new WebviewWindow(label, { url, title: document.title });
@@ -86,6 +96,8 @@ export function realDeps(): TauriDeps {
       },
     },
     releaseGrantedPath: (path) => invoke('release_granted_path', { path }),
+    allowWithExtension: (path, extension) =>
+      invoke<string>('allow_with_extension', { path, extension }),
     openExternal: (url) => invoke('open_external', { url }),
     join: (...parts) => join(...parts),
   };

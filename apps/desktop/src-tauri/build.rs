@@ -6,6 +6,7 @@ fn main() {
             "release_granted_path",
             "write_file_atomic",
             "open_external",
+            "allow_with_extension",
         ]),
     ))
     .expect("failed to run tauri-build");

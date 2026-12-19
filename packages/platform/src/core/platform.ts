@@ -40,6 +40,7 @@ export function assemblePlatform(parts: PartsWithId): Platform {
     kind: parts.kind,
     info: parts.info,
     storage,
+    files: { saveText: (request) => parts.backend.saveText(request) },
     recovery: parts.recoveryStore ?? parts.recovery.store,
     lifecycle: parts.lifecycle,
     dialogs: parts.dialogs,

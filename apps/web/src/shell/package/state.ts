@@ -25,6 +25,26 @@ export interface PackageStep {
   readonly origin: 'list' | 'sheet';
   /** For a change of the sheet: the cell the cursor was on. */
   readonly sheetAt?: SheetPosition;
+  /**
+   * ADR 0062 §2d: questions that were open in a tab. Their files are not in `before` and `after`:
+   * each got the change as a step of its own page, and the package step takes that step back.
+   */
+  readonly docs?: readonly OpenDocChange[];
+}
+
+/** One open question changed by a step of the package (ADR 0062 §2d). */
+export interface OpenDocChange {
+  readonly docId: string;
+  readonly path: string;
+  /** The file as the question had it before the step and after it. */
+  readonly before: Uint8Array;
+  readonly after: Uint8Array;
+  /**
+   * The page history just after the change was made (or undone, or redone): while it is still the
+   * same object, nothing happened on that page since and its last step is this one. Null when the
+   * change could not be a step of the page; it is then put back as a new change.
+   */
+  readonly mark: object | null;
 }
 
 /** The three lists of the arrival report that can be folded. */
@@ -116,8 +136,9 @@ export const usePackageStore = create<PackageStore>((set) => ({
   push: (step) => {
     set((s) => {
       const last = s.list.undo[s.list.undo.length - 1];
+      // A step that changed open questions is its own step: they each have one step for it.
       const merged: PackageStep | undefined =
-        last && last.key === step.key
+        last && last.key === step.key && !last.docs && !step.docs
           ? {
               ...last,
               before: new Map([...step.before, ...last.before]),

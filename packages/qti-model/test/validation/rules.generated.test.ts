@@ -426,9 +426,12 @@ describe('validation rules (catalog cases)', () => {
   it('[info§4.5.9#RootCharacteristic_OutcomeDeclaration.Attr_mastery-value | bind-3.0.1#SchematronRules | info§4.5.7#RootCharacteristic_OutcomeDeclaration.Attr_normal-maximum] OUTCOME-01 negative: mastery above the maximum', () => {
     runCase('OUTCOME-01 negative: mastery above the maximum');
   });
-  it('[info§4.5.9#RootCharacteristic_OutcomeDeclaration.Attr_mastery-value | bind-3.0.1#SchematronRules | info§4.5.7#RootCharacteristic_OutcomeDeclaration.Attr_normal-maximum] OUTCOME-01 deviation: normal-minimum defaults to 0: a negative mastery value is wrong without an explicit minimum', () => {
+  it('[info§4.5.9#RootCharacteristic_OutcomeDeclaration.Attr_mastery-value | bind-3.0.1#SchematronRules | info§4.5.7#RootCharacteristic_OutcomeDeclaration.Attr_normal-maximum] OUTCOME-01 negative: mastery below an explicit minimum', () => {
+    runCase('OUTCOME-01 negative: mastery below an explicit minimum');
+  });
+  it('[info§4.5.9#RootCharacteristic_OutcomeDeclaration.Attr_mastery-value | bind-3.0.1#SchematronRules | info§4.5.7#RootCharacteristic_OutcomeDeclaration.Attr_normal-maximum] OUTCOME-01 deviation: no normal-minimum means no minimum (info§4.5.8 gives no default; the 0.0 is only in the XSD): a negative mastery value is fine', () => {
     runCase(
-      'OUTCOME-01 deviation: normal-minimum defaults to 0: a negative mastery value is wrong without an explicit minimum',
+      'OUTCOME-01 deviation: no normal-minimum means no minimum (info§4.5.8 gives no default; the 0.0 is only in the XSD): a negative mastery value is fine',
     );
   });
   it('[info§2.2.2#Variables | info§4.1.8#RootCharacteristic_AssessmentItem.Attr_time-dependent] TIME-01 positive: duration in a time-dependent item', () => {

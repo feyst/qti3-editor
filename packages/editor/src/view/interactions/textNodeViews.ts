@@ -443,6 +443,8 @@ function hottextView(env: NodeViewEnv): NodeViewConstructor {
         el.querySelector('.qe-hottext-pic')?.remove();
         if (picture) {
           const img = h('img', 'qe-hottext-pic', { alt: '', src: resolveMediaSrc(picture.src) });
+          if (picture.width) img.setAttribute('width', picture.width);
+          if (picture.height) img.setAttribute('height', picture.height);
           visible.before(img);
         }
       });

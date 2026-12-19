@@ -259,6 +259,58 @@ header `base: appData` (het pad is dan relatief aan app-data, mag er niet uit, e
 aangemaakt); `meta.json` van een herstelkopie blijft als laatste, zodat een halve kopie niet wordt
 aangeboden. Alleen de hartslagbestanden van het venster (een tijdstempel) schrijven nog met `plugin-fs`.
 
+## Aanvulling 2026-12-19: slepen op het venster en een rapport opslaan
+
+Gevraagd voor de QTI 2.x-import (ADR 0063).
+
+**Slepen.**
+
+- In Tauri krijgt de webview bij een drop geen bestanden in de DOM (`dragDropEnabled` staat aan).
+  De paden komen via `getCurrentWebview().onDragDropEvent`.
+- plugin-fs zet een gesleept pad zelf in de fs-scope: `scope_dropped_paths` staat standaard aan,
+  en mappen gaan recursief mee. Die toevoeging geeft `Event::PathAllowed`, dus de grantlaag legt
+  het pad vast zoals bij de dialoog. Recent werkt daardoor ook na een herstart.
+- Het contract is `PlatformStorage.onDrop(listener, onError)` en `capabilities.nativeDrop`
+  (desktop true, web false). Op het web luistert de app zelf op de DOM-drop en gebruikt
+  `openFiles`.
+- Een `.zip` of `.xml` wordt als bestand geopend, al het andere als pakketmap. Bij meerdere paden
+  telt het eerste. Een bestand dat geen pakket is, gaat naar `onError`.
+- Risico: de volgorde tussen het Rust-event (scope) en het JS-event. Beide komen uit dezelfde
+  ronde van de event-loop, en de JS-kant leest het bestand pas daarna, dus asynchroon. Komt er
+  toch `permission-denied`, dan gaat dat naar `onError` en kan de gebruiker _Open…_ gebruiken.
+  Op Windows en macOS moet dit in de rooktest met de CI-artefacten bekeken worden.
+
+**Een rapport opslaan.**
+
+- `Platform.files.saveText({ suggestedName, filters, text: (extension) => string })`.
+- Desktop: de opslagdialoog met de filters. Laat de gebruiker de extensie weg, dan komt de eerste
+  van het eerste filter erbij.
+- Chromium: `showSaveFilePicker` met dezelfde types.
+- Firefox en Safari: een download met de extensie van `suggestedName`.
+- Het resultaat noemt de gekozen extensie, en de app levert de inhoud daarbij (`.txt` of `.json`).
+
+**Een naam zonder extensie (rooktest Linux, 2026-12-19).**
+
+- De dialoog zet alleen het pad in de scope zoals het getypt is. GTK voegt de extensie van het
+  gekozen filter niet toe, en wisselen van filter verandert de naam niet. Wie `rapport` typt,
+  krijgt dus het pad `rapport` terug.
+- De app schrijft dan `rapport.json`. Dat pad stond niet in de scope, dus het schrijven werd
+  geweigerd: "Could not write the file". Bij _Save package_ gebeurde hetzelfde met `.zip`
+  ("Could not write the package"). Die fout zat al op main.
+- Besluit: een Rust-command `allow_with_extension(path, extension)` zet precies dat ene buurpad in
+  de scope. Het pad krijgt één extensie uit een vaste lijst (`zip`, `xml`, `txt`, `json`), in
+  dezelfde map. Dat gebeurt alleen als het gekozen pad zelf in de scope staat, en als het nieuwe
+  pad niet verboden is. De scope wordt dus één bestand groter, met de naam die de gebruiker koos.
+  De toevoeging geeft `PathAllowed`, dus Recent werkt ook na een herstart. De getypte naam gaat
+  weer van de bewaarde lijst; die neemt anders een van de 20 plaatsen in.
+- Gebruikt door `pickSaveTarget` en `saveText`. Weigert het command, dan meldt de app "Could not
+  use that name", en wordt er niets geschreven.
+- Overwogen: het pad schrijven zoals de dialoog het teruggeeft, zonder extensie. Dat werkt wel,
+  maar het bestand heeft dan geen extensie. Openen en Recent herkennen het formaat aan de
+  extensie, dus dat valt af. De scope in de capability ruimer maken valt ook af.
+- Kies je het filter JSON en houd je de naam `rapport.txt`, dan wordt het tekst. De extensie in de
+  naam beslist, en de dialoog zegt niet welk filter gekozen is.
+
 ## Bronnen
 
 - Tauri 2-prerequisites (Linux, rustup):

@@ -22,6 +22,10 @@ test.describe('flags on objects', () => {
     await newItem(page);
     await insertChoice(page);
     // Until its first save a new item only has "To do" notes, which flag nothing (ADR 0013).
+    // Wait for the check first, so the assertion cannot pass before the notes are there.
+    await expect(
+      page.locator('.qe-statusbar').getByRole('button', { name: /to do/i }),
+    ).toBeVisible();
     await expect(frame(page)).not.toHaveClass(/qe-flagged/);
     await saveNewItem(page);
     // The first problem of the object: an empty choice, a warning. The missing correct response

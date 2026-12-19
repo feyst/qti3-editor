@@ -19,12 +19,6 @@ async function itemsOnDisk(page: Page): Promise<string[]> {
     .sort();
 }
 
-/** The first save of an item without a title asks for one (walkthrough H8), not where. */
-async function nameIt(page: Page, title: string): Promise<void> {
-  const naming = page.getByRole('dialog', { name: 'Name this item' });
-  await naming.getByRole('textbox', { name: 'Title' }).fill(title);
-  await naming.getByRole('button', { name: 'Save' }).click();
-}
 const saved = (page: Page) =>
   expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
 
@@ -49,13 +43,24 @@ test('three items one after the other: each Ctrl+S keeps the others, and the pac
     [2, 'Second'],
     [3, 'Third'],
   ] as const) {
+    // The same choice as Insert › Question; the question comes with its example content and a
+    // title from its kind, never its file name (toetsflow-walkthrough 13).
     await page.getByRole('button', { name: 'New in this package' }).click();
-    await expect.poll(async () => page.getByRole('tab').count()).toBeGreaterThan(n);
+    await page
+      .getByRole('menu', { name: 'New in this package' })
+      .getByRole('menuitem', { name: 'Short answer', exact: true })
+      .click();
+    await expect(
+      page.getByRole('tab', { name: new RegExp(`Short answer ${String(n - 1)}`) }),
+    ).toHaveAttribute('aria-selected', 'true');
+    await expect(
+      page.locator('#qe-doc-panel [data-qe-object="interaction"], #qe-doc-panel .qe-chip'),
+    ).not.toHaveCount(0);
     await page.getByRole('document', { name: 'Item text', exact: true }).focus();
     await page.keyboard.type(word);
     await press(page, 'Control+s');
-    await nameIt(page, word);
-    // Into the open package: no "Save package" dialog.
+    // It has a title from its kind, so the first save asks for no name (walkthrough H8), and it
+    // goes into the open package: no "Save package" dialog either.
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await saved(page);
     expect(await itemsOnDisk(page)).toHaveLength(n);
@@ -67,4 +72,6 @@ test('three items one after the other: each Ctrl+S keeps the others, and the pac
   }, PKG);
   await press(page, 'Control+o');
   await expect(page.getByRole('treeitem', { name: /^Items\s*3$/ })).toBeVisible();
+  await expect(page.getByRole('treeitem', { name: 'Short answer 1' })).toBeVisible();
+  await expect(page.getByRole('treeitem', { name: 'Short answer 2' })).toBeVisible();
 });

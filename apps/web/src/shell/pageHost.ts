@@ -1,5 +1,7 @@
 import {
   ItemPartsStep,
+  JournalMarkStep,
+  journalMarks,
   applyItemStep,
   isItemStep,
   partsPatch,
@@ -37,6 +39,7 @@ import { closeHistory, history, redo, redoDepth, undo, undoDepth } from '@tiptap
 import { EditorState, type Transaction } from '@tiptap/pm/state';
 import type { Node as PmNode } from '@tiptap/pm/model';
 import { applyAttrs, attrsFromItem, itemToXml } from './itemModel';
+import { followTransaction, type UndoJournal } from './undoJournal';
 import { editorT } from './editorTexts';
 import { computeProblems } from './problems';
 import { findImportMarkers, importProblems } from './import/markers';
@@ -68,6 +71,16 @@ export interface PageHostDeps {
   announce: (text: string) => void;
   /** Called when the page asks to leave with Tab (`1`) or Shift+Tab (`-1`). */
   leave: (direction: 1 | -1) => void;
+  /** Files tied to steps of the page (ADR 0062 §2c); the page says when a step goes or comes. */
+  journal?: UndoJournal;
+  /**
+   * What validation needs to know of the package a document is in. Only the rules that compare the
+   * document with its label (PKG-04) are checked with it on the page: a picture that is not in the
+   * package yet (kept in memory until Save) must not be reported as missing.
+   */
+  packageContext?: (
+    docId: string,
+  ) => { package: validation.PackageInfo; documentPath: string } | undefined;
 }
 
 /** The object menu that is open (it holds DOM, so it lives here and not in the zustand store). */
@@ -77,6 +90,9 @@ export interface OpenMenu {
   /** The control the menu was opened on, and where the focus goes back to. */
   anchor: HTMLElement | null;
 }
+
+/** The field of prosemirror-history in an `EditorState` (its plugin key); see `historyMark`. */
+const HISTORY_FIELD = 'history$';
 
 /** The ProseMirror side of the shell: sessions per document, the editor callbacks, the item. */
 export function createPageHost(deps: PageHostDeps) {
@@ -106,6 +122,8 @@ export function createPageHost(deps: PageHostDeps) {
     const unchanged = source === null ? null : writeItem(item, initialDoc(item));
     const written = unchanged && attrs ? applyAttrs(unchanged, attrs) : unchanged;
     const text = written === null ? null : itemToXml(written);
+    // A new session starts a new history: files tied to the steps of the old one stay as they are.
+    deps.journal?.forget(docId);
     sessions.set(docId, {
       // The item carries its attributes: `doc.attrs` follows it, it is not a second source.
       item: attrs ? applyAttrs(item, attrs) : item,
@@ -169,6 +187,12 @@ export function createPageHost(deps: PageHostDeps) {
         // One note per cause (ADR 0052, 4): what only the schema check finds comes after the
         // rule problems; what a rule already says in plain words is not said twice.
         const saved = currentItem(docId);
+        const context = deps.packageContext?.(docId);
+        if (saved && context) {
+          // The title and identifier of the document and of its label in the manifest (PKG-04).
+          for (const problem of validation.validate(saved, { ...context, only: ['PKG-04'] }))
+            problems.push({ problem, pos: null });
+        }
         if (saved) {
           const rules = problems.map((p) => p.problem);
           const merged = validation.mergeProblems(rules, validation.checkSerializable(saved));
@@ -200,7 +224,8 @@ export function createPageHost(deps: PageHostDeps) {
       editor?.setProblems(
         fresh
           ? computeProblems(fresh)
-              .filter((p) => p.pos !== null)
+              // A to-do note of a draft flags nothing (ADR 0013): the object is not wrong, just not done.
+              .filter((p) => p.pos !== null && p.todo !== true)
               .sort((a, b) => rank[a.severity] - rank[b.severity])
               .map((p) => ({ pos: p.pos as number, severity: p.severity, text: p.message }))
           : [],
@@ -319,7 +344,31 @@ export function createPageHost(deps: PageHostDeps) {
     if (!session.state) return;
     session.state = session.state.apply(tr);
     applyItemSteps(docId, tr);
+    // What `onChange` does for a shown page, for the same kind of transaction.
+    if (tr.docChanged || tr.steps.some(isItemStep) || journalMarks(tr).length > 0)
+      afterPageTr(docId, tr);
     refresh(docId);
+  }
+  /**
+   * After every change of the page, shown or not (ADR 0062 §2c): typing in a field of Properties no
+   * longer joins a step from before, and the files tied to a step follow its undo and redo. A change
+   * that is not an undo or a redo clears the redo of the page, and so of the journal.
+   */
+  function afterPageTr(docId: string, tr: Transaction): void {
+    if (tr.getMeta('attr') !== true) lastAttr.delete(docId);
+    if (deps.journal) followTransaction(deps.journal, docId, tr);
+  }
+  /**
+   * ADR 0062 §2c: one step of the page that changes nothing on it, for an action whose effect is
+   * only in other files. Returns the id of its mark, or null when the page has no history (never
+   * shown). Typing after it starts a step of its own.
+   */
+  function markStep(docId: string): string | null {
+    const base = pageTr(docId);
+    if (!base || !deps.journal) return null;
+    const id = deps.journal.newId();
+    dispatchPage(docId, closeHistory(base).step(new JournalMarkStep(id)));
+    return id;
   }
 
   function callbacksFor(docId: string): PageEditorCallbacks {
@@ -333,7 +382,7 @@ export function createPageHost(deps: PageHostDeps) {
       onChange: (pmDoc, tr) => {
         // ---- 6 template ---- a variable made or undone together with its field (ADR 0045)
         applyItemSteps(docId, tr);
-        if (tr.getMeta('attr') !== true) lastAttr.delete(docId);
+        afterPageTr(docId, tr);
         mirrorAdaptive(docId, pmDoc, tr.getMeta('history$') !== undefined);
         const session = sessions.get(docId);
         const depth: number = session?.editor
@@ -455,6 +504,8 @@ export function createPageHost(deps: PageHostDeps) {
     docId: string,
     id: PageCommandId,
     args?: Record<string, unknown>,
+    /** `markId`: the change carries this journal mark (ADR 0062 §2c). */
+    opts: { markId?: string } = {},
   ): CommandResult | null {
     const session = sessions.get(docId);
     if (!session) return null;
@@ -463,7 +514,7 @@ export function createPageHost(deps: PageHostDeps) {
       session.pending = args ? { id, args } : { id };
       return { ok: true };
     }
-    return session.editor.run(id, args);
+    return session.editor.run(id, args, opts);
   }
 
   function setSituation(docId: string, situation: Situation): void {
@@ -497,8 +548,11 @@ export function createPageHost(deps: PageHostDeps) {
     docId: string,
     edit: (item: ItemDocument) => ItemDocument | null,
     changeKey: string,
-    /** `join`: one step with the change just before it; `attr`: a change of the item attributes. */
-    options: { join?: boolean; attr?: boolean } = {},
+    /**
+     * `join`: one step with the change just before it; `attr`: a change of the item attributes;
+     * `markId`: the step carries this journal mark, for files the same action changed (§2c).
+     */
+    options: { join?: boolean; attr?: boolean; markId?: string } = {},
   ): boolean {
     const before = currentItem(docId);
     if (!before) return false;
@@ -510,8 +564,10 @@ export function createPageHost(deps: PageHostDeps) {
     const base = pageTr(docId);
     if (base) {
       const hunks = partsPatch(before, next);
-      if (hunks.length > 0) {
-        const tr = (options.join ? base : closeHistory(base)).step(new ItemPartsStep(hunks));
+      if (hunks.length > 0 || options.markId !== undefined) {
+        const tr = options.join ? base : closeHistory(base);
+        if (hunks.length > 0) tr.step(new ItemPartsStep(hunks));
+        if (options.markId !== undefined) tr.step(new JournalMarkStep(options.markId));
         if (options.attr) tr.setMeta('attr', true);
         dispatchPage(docId, tr);
       }
@@ -567,6 +623,27 @@ export function createPageHost(deps: PageHostDeps) {
     tr.replace(start, endNow, next.slice(start, endNext));
   }
 
+  // ---- ADR 0062 §2d ---- a step of the package that also changes an open question
+  /**
+   * The undo history of the page of `docId` as it is now. prosemirror-history replaces this object
+   * on every step, undo and redo of the page, and keeps it on a change of the selection only. So
+   * "the same object as just after my step" means: nothing happened on the page since, and its
+   * last step is mine. Unlike `undoDepth` it does not shift when the history drops its oldest
+   * steps. Null without a page state.
+   */
+  function historyMark(docId: string): object | null {
+    const session = sessions.get(docId);
+    const state = session?.editor?.view.state ?? session?.state;
+    if (!state) return null;
+    const field = (state as unknown as Record<string, unknown>)[HISTORY_FIELD];
+    return typeof field === 'object' ? field : null;
+  }
+  /**
+   * Whether `replaceItem` on `docId` lands as one step of its page history: the page keeps a state
+   * (shown or not). A page that was never shown has no history to put the step in.
+   */
+  const takesPackageChange = (docId: string): boolean => pageTr(docId) !== null;
+
   /**
    * Replaces the item with what `edit` makes of it (an XML Apply): the body and the parts around it,
    * with the attributes of the item (title, language, ...), as one step of the page (ADR 0062).
@@ -575,6 +652,8 @@ export function createPageHost(deps: PageHostDeps) {
     docId: string,
     edit: (item: ItemDocument) => ItemDocument | null,
     changeKey: string,
+    /** `markId`: the step carries this journal mark, for files the same action changed (§2c). */
+    options: { markId?: string } = {},
   ): boolean {
     const session = sessions.get(docId);
     const before = currentItem(docId);
@@ -593,7 +672,7 @@ export function createPageHost(deps: PageHostDeps) {
     const pmNext = initialDoc(next);
     const bodyChanged = itemToXml(writeItem(next, base.doc)) !== itemToXml(writeItem(next, pmNext));
     const hunks = partsPatch(before, next);
-    if (!bodyChanged && hunks.length === 0) return editItem(docId, () => next, changeKey);
+    if (!bodyChanged && hunks.length === 0) return editItem(docId, () => next, changeKey, options);
     // The base keeps the old parts and attributes: the step in the transaction brings the new ones,
     // and takes them away again on undo. It is one step, in the one history of the item, whether or
     // not the page is shown: Ctrl+Z takes back the fix, not what was typed before.
@@ -602,6 +681,7 @@ export function createPageHost(deps: PageHostDeps) {
     const tr = closeHistory(base);
     if (bodyChanged) replaceDiff(tr, pmNext);
     if (hunks.length > 0) tr.step(new ItemPartsStep(hunks));
+    if (options.markId !== undefined) tr.step(new JournalMarkStep(options.markId));
     dispatchPage(docId, tr);
     refresh(docId);
     store.getState().update(docId, () => undefined, changeKey);
@@ -750,10 +830,20 @@ export function createPageHost(deps: PageHostDeps) {
     return pmDoc ? findImportMarkers(pmDoc) : [];
   }
 
+  /** Takes a part of the page away (the marker of the QTI 2.x import): one step of the history. */
+  function removeNodeAt(docId: string, pos: number): boolean {
+    const tr = pageTr(docId);
+    const node = tr?.doc.nodeAt(pos);
+    if (!tr || !node) return false;
+    dispatchPage(docId, tr.delete(pos, pos + node.nodeSize).scrollIntoView());
+    return true;
+  }
+
   return {
     register,
     has,
     importMarkers,
+    removeNodeAt,
     currentItem,
     newInvalid,
     editItem,
@@ -762,6 +852,9 @@ export function createPageHost(deps: PageHostDeps) {
     editDeclarations, // ---- 4 scoring points per answer ----
     questionState, // ---- 4 scoring points ----
     replaceItem,
+    historyMark, // ---- ADR 0062 §2d ----
+    takesPackageChange,
+    markStep, // ---- ADR 0062 §2c ----
     xmlBaseline,
     xmlTarget,
     restoreStandardScoring,

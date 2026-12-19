@@ -4,7 +4,7 @@
 import { cp } from '@qti3-editor/qti-model';
 import { createPackageData, textFile, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { active, expectNoAxeViolations, openApp, press } from './helpers';
+import { active, expectNoAxeViolations, openApp, press, runCommand } from './helpers';
 
 const PKG = '/Documents/Exam package.zip';
 
@@ -80,6 +80,7 @@ async function openExam(page: Page, bytesOf?: () => number[]): Promise<void> {
   await page.getByRole('treeitem').filter({ hasText: /exam/i }).first().focus();
   await press(page, 'Enter');
   await expect(grid(page)).toBeVisible();
+  await runCommand(page, 'Show QTI names');
 }
 
 test.describe('Test outline: fragment (xi:include) in a section', () => {

@@ -178,7 +178,7 @@ test.describe('QTI 2.x import', () => {
     page,
   }) => {
     test.setTimeout(90_000);
-    await openApp(page);
+    await openApp(page, 'browser:firefox'); // the web: the page listens to the drop
     const xml = example('hottext.xml');
     await page.evaluate((text) => {
       const dt = new DataTransfer();
@@ -229,6 +229,10 @@ test.describe('QTI 2.x import', () => {
     await expect(pkgBar).toBeVisible();
     await expect(pkgBar).toContainText('Converted from QTI 2.2.');
     await expect(pkgBar).toContainText('1 needs your attention');
+    // The arrival report says what it was and what it is now, not that it "was made for" 3.0.1.
+    const arrival = page.locator('[data-arrival]');
+    await expect(arrival).toContainText('was converted from QTI 2.2 to QTI 3.0.1');
+    await expect(arrival).not.toContainText('was made for');
     // The marker is in "Not right yet" of the packing list, as an error.
     const attention = page.locator('[data-attn][data-rule="IMPORT-01"]');
     await expect(attention).toHaveCount(1);
@@ -308,29 +312,14 @@ for (const name of ['match.xml', 'hotspot.xml', 'likert.xml', 'extended_text_rub
 }
 
 test.describe('Save report', () => {
-  const stubPicker = async (page: Page, extension: 'txt' | 'json'): Promise<void> => {
-    await page.evaluate((ext) => {
-      const w = window as unknown as Record<string, unknown>;
-      w['__written'] = null;
-      w['__types'] = null;
-      w['showSaveFilePicker'] = (options: { types: { accept: Record<string, string[]> }[] }) => {
-        w['__types'] = options.types.flatMap((t) => Object.values(t.accept).flat());
-        return Promise.resolve({
-          name: `report.${ext}`,
-          createWritable: () =>
-            Promise.resolve({
-              write: (text: string) => {
-                w['__written'] = text;
-                return Promise.resolve();
-              },
-              close: () => Promise.resolve(),
-            }),
-        });
-      };
-    }, extension);
+  const save = async (page: Page, path: string): Promise<string> => {
+    await page.evaluate((where) => {
+      window.__qti3?.controller.nextPick(where);
+    }, path);
+    await bar(page).getByRole('button', { name: 'Save report…' }).click();
+    await expect.poll(() => diskBytes(page, path)).not.toBeNull();
+    return new TextDecoder().decode(new Uint8Array((await diskBytes(page, path)) ?? []));
   };
-  const written = (page: Page) =>
-    page.evaluate(() => (window as unknown as Record<string, string | null>)['__written'] ?? null);
 
   test('[ADR 0063 section 5] the dialog offers .txt and .json, and writes what is chosen', async ({
     page,
@@ -338,35 +327,86 @@ test.describe('Save report', () => {
     test.setTimeout(60_000);
     await openApp(page);
     await openThroughFileOpen(page, DOC, enc.encode(MARKED));
-    await stubPicker(page, 'json');
-    await bar(page).getByRole('button', { name: 'Save report…' }).click();
-    await expect.poll(() => written(page)).not.toBeNull();
-    const json = JSON.parse((await written(page)) ?? '{}') as {
+    const json = JSON.parse(await save(page, '/Documents/report.json')) as {
       version: string;
       documents: Record<string, { counts: { error: number }; draft: boolean }>;
     };
     expect(json.version).toBe('2.2');
     expect(json.documents['old.xml']?.counts.error).toBe(1);
     expect(json.documents['old.xml']?.draft).toBe(true);
-    expect(
-      await page.evaluate(() => (window as unknown as Record<string, string[]>)['__types']),
-    ).toEqual(['.txt', '.json']);
-    await stubPicker(page, 'txt');
-    await bar(page).getByRole('button', { name: 'Save report…' }).click();
-    await expect.poll(() => written(page)).toContain('1 needs your attention.');
+    expect(await save(page, '/Documents/report.txt')).toContain('1 needs your attention.');
   });
 
   test('[ADR 0063 section 5] a browser without a save dialog downloads the text file', async ({
     page,
   }) => {
     test.setTimeout(60_000);
-    await openApp(page);
+    await openApp(page, 'browser:firefox');
     await openThroughFileOpen(page, DOC, enc.encode(MARKED));
-    await page.evaluate(() => {
-      (window as unknown as Record<string, unknown>)['showSaveFilePicker'] = undefined;
-    });
-    const download = page.waitForEvent('download');
     await bar(page).getByRole('button', { name: 'Save report…' }).click();
-    expect((await download).suggestedFilename()).toBe('import-report.txt');
+    await expect
+      .poll(() => page.evaluate(() => window.__qti3?.controller.downloads.map((d) => d.fileName)))
+      .toEqual(['import-report.txt']);
   });
+});
+
+test('[ADR 0063] a file dropped on the desktop window (a path) opens the same way', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await openApp(page, 'runtime:tauri');
+  await putFile(page, DOC, enc.encode(example('choice.xml')));
+  await page.evaluate((where) => {
+    window.__qti3?.controller.drop(where);
+  }, DOC);
+  await expect(bar(page)).toContainText('Converted from QTI 2.2.');
+  await expect(page.locator('[data-drop-overlay]')).toHaveCount(0);
+});
+
+test('[ADR 0063] while a drag with files is over the desktop window the drop overlay shows', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await openApp(page, 'runtime:tauri');
+  const overlay = page.locator('[data-drop-overlay]');
+  await expect(overlay).toHaveCount(0);
+  await page.evaluate(() => {
+    window.__qti3?.controller.dragOver(true);
+    window.__qti3?.controller.dragOver(true); // `over` repeats while the pointer moves
+  });
+  await expect(overlay).toBeVisible();
+  await page.evaluate(() => {
+    window.__qti3?.controller.dragOver(false);
+  });
+  await expect(overlay).toHaveCount(0);
+});
+
+test('[ADR 0063] Save report and the first save of a converted file start next to the original', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  const where = '/Toetsen/Oud/old.xml';
+  await openApp(page, 'runtime:tauri');
+  await putFile(page, where, enc.encode(example('choice.xml')));
+  await page.evaluate((path) => {
+    window.__qti3?.controller.drop(path);
+  }, where);
+  await expect(bar(page)).toContainText('Converted from QTI 2.2.');
+  await page.evaluate(() => {
+    window.__qti3?.controller.nextPick('/Toetsen/Oud/report.txt');
+  });
+  await bar(page).getByRole('button', { name: 'Save report…' }).click();
+  await expect
+    .poll(() => page.evaluate(() => window.__qti3?.controller.saveNear.at(-1)))
+    .toBe(where);
+  await press(page, 'Control+s');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.evaluate(() => {
+    window.__qti3?.controller.nextPick('/Toetsen/Oud/old-qti3.zip');
+  });
+  await press(page, 'Enter');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect
+    .poll(() => page.evaluate(() => window.__qti3?.controller.saveNear))
+    .toEqual([where, where]);
 });

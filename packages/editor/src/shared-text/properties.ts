@@ -14,7 +14,7 @@ import {
   type XmlElement,
   type XmlNode,
 } from '@qti3-editor/qti-model';
-import { MANIFEST, type SheetEdit } from './sheet';
+import { MANIFEST, titleStem, type SheetEdit } from './sheet';
 
 /**
  * Properties of a shared text and of its link in a question (ADR 0057): the attributes of
@@ -152,6 +152,36 @@ export function setStimulusBodyAttributes(
 }
 
 /**
+ * `stem` as an identifier of a stimulus that no other stimulus of the package has (the one at
+ * `exceptPath` does not count): a letter or `_` first, else `S-` before it; `-2`, `-3` after it
+ * when it is taken.
+ */
+export function freeStimulusIdentifier(
+  pkg: cp.QtiPackage,
+  stem: string,
+  exceptPath?: string,
+): string {
+  const taken = new Set<string>();
+  for (const [p] of pkg.files) {
+    const root = p.endsWith('.xml') && p !== exceptPath ? stimulusDoc(pkg, p)?.root : undefined;
+    const id = root?.attributes['identifier'];
+    if (id) taken.add(id);
+  }
+  const base = /^[A-Za-z_]/.test(stem) ? stem : `S-${stem}`;
+  let identifier = base;
+  for (let i = 2; taken.has(identifier); i++) identifier = `${base}-${String(i)}`;
+  return identifier;
+}
+
+/**
+ * The identifier a shared text with this title gets (walkthrough H6): the title in lower case,
+ * with `-` between the words, as its file name has it; unique among the stimuli of the package.
+ */
+export function identifierForTitle(pkg: cp.QtiPackage, title: string, path: string): string {
+  return freeStimulusIdentifier(pkg, titleStem(title), path);
+}
+
+/**
  * A new shared text: `stimuli/<title>.xml` with an empty paragraph as its text, and a resource of
  * type `imsqti_stimulus_xmlv3p0` on the package list (`cp.addStimulus`). The identifier follows the
  * file name and is unique among the stimuli of the package.
@@ -161,15 +191,7 @@ export function newSharedText(
   init: { title: string; lang?: string; path: string },
 ): SheetEdit & { path: string } {
   const stem = (init.path.split('/').pop() ?? 'shared-text').replace(/\.xml$/, '');
-  const taken = new Set<string>();
-  for (const [p] of pkg.files) {
-    const root = p.endsWith('.xml') ? stimulusDoc(pkg, p)?.root : undefined;
-    const id = root?.attributes['identifier'];
-    if (id) taken.add(id);
-  }
-  const base = /^[A-Za-z_]/.test(stem) ? stem : `S-${stem}`;
-  let identifier = base;
-  for (let i = 2; taken.has(identifier); i++) identifier = `${base}-${String(i)}`;
+  const identifier = freeStimulusIdentifier(pkg, stem);
   const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   const lang = init.lang ? ` xml:lang="${esc(init.lang)}"` : '';
   const xml =

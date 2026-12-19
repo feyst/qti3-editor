@@ -1,4 +1,4 @@
-import { cp, parseXml, serializeXml, type XmlDocument } from '@qti3-editor/qti-model';
+import { cp, parseXml, serializeXml, validation, type XmlDocument } from '@qti3-editor/qti-model';
 import { baseName, type PackageIndex } from './lines';
 import type { Fix } from './attention';
 
@@ -159,6 +159,17 @@ export function applyFix(
         changed: gone.length > 0,
         say: { key: 'fix.foreign', params: { file: baseName(fix.file), element: fix.element } },
       };
+    }
+    case 'rule': {
+      if (fix.blocked !== undefined) return nothing;
+      const done = validation.applyFix(pkg.manifest, fix.problem, fix.fixId, undefined, {
+        package: index.info,
+      });
+      if (done.error) return nothing;
+      // The model works on a copy: what it made goes into the manifest of the package.
+      pkg.manifest.root.attributes = done.document.root.attributes;
+      pkg.manifest.root.children = done.document.root.children;
+      return { changed: true, say: { key: 'fix.rule', params: { label: fix.label } } };
     }
     case 'openDoc':
       return nothing;

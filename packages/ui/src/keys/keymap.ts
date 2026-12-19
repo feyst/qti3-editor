@@ -104,6 +104,7 @@ export const KEYMAP: readonly KeymapEntry[] = [
     '⇧⌘M',
     NONE,
   ),
+  e('insert.link', 'menu.insert.link', 'Ctrl+Shift+L', 'Ctrl+Shift+L', '⇧⌘L'),
   e('insert.equation', 'menu.insert.equation', 'Alt+=', 'Alt+=', '⌃='),
   // ---- 5 feedback ---- Add feedback (ADR 0042)
   e('insert.feedback.add', 'menu.insert.feedbackMenu.add', 'Ctrl+Shift+F', 'Ctrl+Shift+F', '⇧⌘F'),

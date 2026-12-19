@@ -100,3 +100,21 @@ model-dev. qti-model importeert nooit `@qti3-editor/conformance` (ADR 0017).
 - Aanvulling: een to-do-note zegt het in gewone woorden (`marginView.todo.<regel>.<variant>` in `shell/margin/texts.ts`, via `todoMessage` in `shell/problems.ts`): geen template/RESPONSE.
 - Sprongdialoog: "the score of <vraag>" per vraag tot en met de plek van de regel (`conditionSources(doc, {itemTitle, upTo})`, gelezen als `<item-ref-id>.SCORE`); SCORE/MAXSCORE alleen met Show QTI names (of als de bewerkte regel ze al gebruikt).
 - e2e: helper `saveNewItem` (helpers.ts); specs die rode fouten op een nog niet opgeslagen item verwachtten slaan eerst op (a11y, a11y-problems-counts, flags, interaction-choice, problem-margin).
+
+## Bewijs in de UI en OUTCOME-01 (derde patch)
+- OUTCOME-01: een afwezige `normal-minimum` geldt als "geen minimum" (info 4.5.8 geeft geen default, de 0.0 staat alleen in de XSD; de schematron-assert zwijgt zonder attribuut). Het deviation-geval is omgedraaid, nieuw negatief geval met expliciet minimum.
+- `apps/web/e2e/fix-buttons.spec.ts` (Chromium en WebKit): per groep een knop in de kantlijn (g1 MINMAX-01, g2 BIND-04 incl. uitgeschakelde knop met reden, g3 ADAPT-01), melding weg, een Ctrl+Z brengt alles terug, Ctrl+Y opnieuw.
+- Groep 4 en TEST-08 zitten nu in de UI:
+  - Item: de pagina valideert PKG-04 (titel/identifier van het item tegenover het label in het manifest) met de pakketcontext (`PageHostDeps.packageContext`, index per staat van het pakket gecachet in de controller). Alleen PKG-04: andere PKG-regels zouden een afbeelding die nog in het geheugen staat als ontbrekend melden. Let op: een titel die de auteur in de Item-tab wijzigt, geeft PKG-04 tot het label wordt bijgewerkt; de knop "Use the title from the metadata" zet de oude titel terug, de auteur kiest dat zelf.
+  - Test: `shell/test/TestNotes.tsx` (bron: `validateTest.ts`; `TestProblems` is van frontend-properties) toont de validatie van de test onder de outline met dezelfde kaarten en knoppen als de kantlijn (`Card`, `useFixes` uit ProblemMargin geexporteerd; `problemsOf` in problems.ts). Een fix is een stap in de testgeschiedenis. Geen pakketcontext: TEST-07/PKG-01 blijven in de Not right yet-lijst.
+  - PKG-04: het label volgt de titel zoals Save dat schrijft (`followTitle` in de controller): de pakketcontext van de pagina gebruikt het manifest met die titel, dus een titel die de auteur in de Item-tab wijzigt geeft geen PKG-04; alleen een echt verschil (extern bewerkt manifest) wel. De fix "Use the title from the metadata" zet het item terug op het label; undo van die fix (attribuut van het item zelf) heeft de root-zone van `ItemPartsStep` uit frontend-editor G1 nodig (`frontend-editor-undo-g1-g3.patch`; mijn eigen root-hunk is vervallen). Zonder G1 faalt in `fix-buttons.spec.ts` alleen de Ctrl+Z-stap van de PKG-04-test.
+- Not right yet-lijst: PKG-02 (type volgens de inhoud) en PKG-01 (href niet in de bestanden; organizations leeg, uitgeschakeld bij titels van de auteur) gebruiken de modelfixes via `Fix { id: 'rule' }` (`package/attention.ts` `ruleFixes`, `fixes.ts` case 'rule'); PKG-06, "file missing" en "stray file" houden hun bestaande knoppen. e2e: `package-fix-buttons.spec.ts`.
+- BIND-01 komt in de UI niet voor (de editor declareert de response zelf).
+
+## Batch 24 (basis 11c2263)
+- Klaar: draft-in-package (nieuw item in open pakket blijft To do tot eigen eerste opslag, `endDraft` in save-paden), fix-ui-outcome01, fix-ui-tests-pkg04-v2. Volgorde: draft-in-package-11c2263, fix-ui-outcome01-11c2263, fix-ui-tests-pkg04-v2-11c2263.
+- Volgende stap: flags.spec.ts:20 WebKit-race uitzoeken (vlag `qe-flag-note` kort op een draft direct na insertChoice).
+
+## Batch 25 (basis 1fe21f8)
+- Klaar: patches opnieuw op 1fe21f8 (draft-in-package, fix-ui-outcome01, fix-ui-tests-pkg04-v2) plus flags-todo: een to-do-notitie van een draft vlagt het object niet meer (`pageHost.refresh` filtert `todo`); dit was de oorzaak van de flags.spec:20 WebKit-race (de test passeerde alleen als hij vóór de eerste check controleerde).
+- Volgende stap: geen openstaand werk.

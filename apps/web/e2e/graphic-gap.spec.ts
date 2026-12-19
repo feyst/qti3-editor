@@ -169,6 +169,17 @@ test.describe('graphic gap match on the page', () => {
     await expectFocusNotBody(page, 'shape menu closed');
   });
 
+  test('Properties: the tables of numbers have column heads (walkthrough 8)', async ({ page }) => {
+    await openApp(page);
+    await newItem(page);
+    await insertGapMatch(page);
+    await press(page, 'Escape');
+    const heads = page.locator('.qe-props-items thead th[scope="col"]');
+    await expect(heads.first()).toBeVisible();
+    await expect(heads.filter({ hasText: 'Starts at top' }).first()).toBeVisible();
+    await expect(heads.filter({ hasText: 'At most' }).first()).toBeVisible();
+  });
+
   test('Properties: max-associations follows the areas until it is set, then follows again', async ({
     page,
   }) => {

@@ -13,6 +13,20 @@ const TILES = [
   'emptyPackage',
 ] as const;
 
+/** The longest place of a recent file shown in full, in characters; a longer one is cut in the middle. */
+export const PLACE_MAX = 48;
+
+/**
+ * A long place cut in the middle, so the start (the drive or folder) and the end (where the file
+ * is) stay readable: "C:\Users\…\Biology\Term 2" (Tauri smoke test). A short place stays as it is.
+ */
+export function middleEllipsis(text: string, max = PLACE_MAX): string {
+  if (text.length <= max) return text;
+  const keep = max - 1;
+  const head = Math.ceil(keep / 2);
+  return `${text.slice(0, head)}…${text.slice(text.length - (keep - head))}`;
+}
+
 /** Start tab: New tiles and Open on the left; recovery, kept work, recent on the right. */
 export function StartView() {
   const { t } = useTranslation();
@@ -147,7 +161,13 @@ export function StartView() {
                     >
                       {entry.name}
                     </button>
-                    <span className="qe-muted"> {entry.location}</span>
+                    {entry.location ? (
+                      <span className="qe-muted qe-start-place" title={entry.location}>
+                        {' '}
+                        <span aria-hidden="true">{middleEllipsis(entry.location)}</span>
+                        <span className="qe-sr">{entry.location}</span>
+                      </span>
+                    ) : null}
                   </li>
                 ))}
               </ul>

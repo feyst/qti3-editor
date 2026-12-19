@@ -52,8 +52,25 @@ export function computeProblems(doc: Doc, showQtiNames = false): Problem[] {
   return inMarginOrder(listProblems(doc, showQtiNames));
 }
 
+/** The problems of a document that has no page (a test), as the margin lists them. */
+export function problemsOf(problems: readonly validation.Problem[], qti = false): Problem[] {
+  return inMarginOrder(
+    toProblems(
+      problems.map((problem) => ({ problem, pos: null })),
+      qti,
+    ),
+  );
+}
+
 function listProblems(doc: Doc, qti: boolean): Problem[] {
-  return doc.page.problems.map(({ problem, pos }, n) => {
+  return toProblems(doc.page.problems, qti);
+}
+
+function toProblems(
+  list: ReadonlyArray<{ readonly problem: validation.Problem; readonly pos: number | null }>,
+  qti: boolean,
+): Problem[] {
+  return list.map(({ problem, pos }, n) => {
     const last = problem.location.steps.at(-1);
     return {
       id: `${problem.ruleId}-${problem.path}-${String(n)}`,

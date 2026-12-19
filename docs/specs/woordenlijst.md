@@ -62,6 +62,7 @@ De sleutels in de laatste kolom zijn de opvallendste. De volledige lijst per beg
 | W24 | Instellingen van de app | **Settings…** | — | Blijft. | `menu.edit.settings` |
 | W25 | Taal van een tekst | De volledige taalnaam ("English (UK)") | taalcode ("en") in de statusbalk | Consequent met Properties. | statusbalk-taal (`StatusBarView.tsx`) |
 | W26 | De secties van Properties | **General**, **How students answer**, **Correct answer and points**, **Look**, **More** | Look and classes, Advanced, Answer variable and more, More options, More at this level, Layout classes, Restrict the answer, Pairs students may make, How students click/order/connect, Correct areas, Correct pairs | Zie properties-opbouw.md. | `page.props.look`, `page.props.advanced`, `page.props.choice.answerVariable`, `page.props.pairs.variable`, `props.section.moreOptions`, `testView.props.testMore`, `editor.graphic.props.more`, `page.props.ixclass.title` |
+| W27 | Een QTI 2.x-bestand dat bij het openen naar QTI 3.0.1 is omgezet | **Converted from QTI 2.2** (balk), in het aankomstrapport **was converted from QTI 2.2 to QTI 3.0.1** | "was made for QTI 3.0.1" (dat klinkt alsof het bestand al 3.0 was) | Het omgezette pakket is QTI 3.0.1; het rapport zegt wat het was en wat het nu is. Het origineel blijft ongewijzigd. | `importReport.*`, `packageList.report.introConverted` |
 
 ## Werkwoorden
 

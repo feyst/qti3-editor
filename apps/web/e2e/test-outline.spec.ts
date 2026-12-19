@@ -10,9 +10,17 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cp } from '@qti3-editor/qti-model';
 import { createPackageData, textFile, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { active, expectFocusNotBody, expectNoAxeViolations, openApp, press } from './helpers';
+import {
+  active,
+  expectFocusNotBody,
+  expectNoAxeViolations,
+  openApp,
+  press,
+  runCommand,
+} from './helpers';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const PKG = '/Documents/Exam package.zip';
@@ -54,7 +62,7 @@ const EXTRA = `<?xml version="1.0" encoding="UTF-8"?>
 </qti-assessment-section>
 `;
 
-async function openPackage(page: Page): Promise<void> {
+async function openPackage(page: Page, qtiNames = true, bytesOf?: () => number[]): Promise<void> {
   const files = [
     textFile('imsmanifest.xml', '<manifest/>'),
     textFile('tests/exam.xml', EXAM),
@@ -62,7 +70,7 @@ async function openPackage(page: Page): Promise<void> {
   ];
   for (let n = 1; n <= 6; n += 1)
     files.push(textFile(`items/q${String(n)}.xml`, item(n, n % 2 ? 1 : 2)));
-  const bytes = zipPackage(createPackageData(files));
+  const bytes = bytesOf ? bytesOf() : zipPackage(createPackageData(files));
   await openApp(page);
   await page.evaluate(
     ([path, data]) => {
@@ -75,6 +83,7 @@ async function openPackage(page: Page): Promise<void> {
   );
   await page.getByRole('button', { name: /^Open/ }).click();
   await expect(page.getByRole('treeitem').filter({ hasText: /exam/i }).first()).toBeVisible();
+  if (qtiNames) await runCommand(page, 'Show QTI names');
 }
 
 const grid = (page: Page) => page.getByRole('treegrid', { name: 'Test outline' });
@@ -138,7 +147,7 @@ async function addTestFeedback(page: Page): Promise<void> {
   const dialog = page.getByRole('dialog', { name: 'Add feedback' });
   await dialog.getByRole('button', { name: 'Add feedback' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole('heading', { name: /^Text of Feedback / })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Text of feedback/ })).toBeVisible();
   await press(page, 'Escape');
   await press(page, 'Escape');
   await expect(page.locator('[data-test-sheet="score"]')).toBeVisible();
@@ -162,6 +171,61 @@ function expectXsdValid(xml: string, name: string, outDir: string): void {
 }
 
 test.describe('Test outline', () => {
+  test('[walkthrough 10] rows show titles and plain words; identifiers only with Show QTI names', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await openPackage(page, false);
+    await page.getByRole('treeitem').filter({ hasText: /exam/i }).first().focus();
+    await press(page, 'Enter');
+    await expect(grid(page)).toBeVisible();
+    await expect(grid(page).locator('.qe-to-id')).toHaveCount(0);
+    expect(await idsInOrder(page)).toEqual([
+      '1:Exam',
+      '2:Part 1',
+      '3:Section A',
+      '4:Question 1',
+      '4:Question 2',
+      '3:Section B',
+      '4:Question 3',
+      '4:Question 4',
+    ]);
+    await runCommand(page, 'Show QTI names');
+    await expect(grid(page).locator('.qe-to-id').first()).toBeVisible();
+    // An identifier never breaks at its hyphen ("item- / 1").
+    await expect(grid(page).locator('.qe-to-id').first()).toHaveCSS('white-space', 'nowrap');
+  });
+
+  test('[walkthrough H5, AUTH-22] a problem of the test is listed in Problems and goes to its row', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    // The score of Section A is at most 1 at the first question, so 5 is never reached.
+    const exam = `<?xml version="1.0" encoding="UTF-8"?><qti-assessment-test xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="exam" title="Exam"><qti-test-part identifier="p1" navigation-mode="linear" submission-mode="individual"><qti-assessment-section identifier="A" title="Section A" visible="true"><qti-assessment-item-ref identifier="q1" href="../items/q1.xml"><qti-branch-rule target="B"><qti-gte><qti-variable identifier="SCORE_A"/><qti-base-value base-type="float">5</qti-base-value></qti-gte></qti-branch-rule></qti-assessment-item-ref><qti-assessment-item-ref identifier="q2" href="../items/q2.xml"/></qti-assessment-section><qti-assessment-section identifier="B" title="Section B" visible="true"><qti-assessment-item-ref identifier="q3" href="../items/q3.xml"/></qti-assessment-section></qti-test-part></qti-assessment-test>`;
+    const made = cp.createPackage({ identifier: 'PKG-auth22' });
+    cp.addTest(made, exam, { path: 'tests/exam.xml' });
+    for (const n of [1, 2, 3])
+      cp.importFile(made, {
+        path: `items/q${String(n)}.xml`,
+        bytes: new TextEncoder().encode(item(n, n % 2 ? 1 : 2)),
+      });
+    await openPackage(page, true, () => [
+      ...zipPackage(createPackageData(cp.toPackageData(made).data.files)),
+    ]);
+    await page.getByRole('treeitem').filter({ hasText: /exam/i }).first().focus();
+    await press(page, 'Enter');
+    await expect(grid(page)).toBeVisible();
+    await press(page, 'F7');
+    const problem = page.locator('[data-test-problems] [data-problem-rule="AUTH-22"]');
+    await expect(problem).toBeVisible();
+    await expectNoAxeViolations(page, 'test problems with AUTH-22, light');
+    await problem.click();
+    const q1 = rowOf(page, 'itemRef', 'q1');
+    await expect(q1).toHaveAttribute('aria-selected', 'true');
+    await expect.poll(async () => (await active(page)).role).toBe('row');
+    await expect(q1).toBeFocused();
+  });
+
   test('[info§4.4 | asi-3.0.1] an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save', async ({
     page,
   }) => {
@@ -239,6 +303,12 @@ test.describe('Test outline', () => {
       props(page).getByText('There are no questions or shared texts here yet.'),
     ).toBeVisible();
     await expectNoAxeViolations(page, 'test accessibility overview, light');
+    // The Problems panel of a test lists the problems of the test file (H5), not the page of a question.
+    await press(page, 'F7');
+    const problemsPanel = page.locator('[data-region="problems"]');
+    await expect(problemsPanel).toBeVisible();
+    await expect(problemsPanel.locator('[data-test-problems], .qe-empty').first()).toBeVisible();
+    await expectNoAxeViolations(page, 'test problems panel, light');
     await props(page).getByRole('tab', { name: 'Selection', exact: true }).click();
 
     // Alt+Shift+1: parts and sections only; Alt+Shift+A: everything.
@@ -457,11 +527,15 @@ test.describe('Test outline', () => {
     await focusRowOf(page, 'section', 'Section A');
     await press(page, 'F5');
     const settings = page.locator('[data-test-preview-settings]');
+    // Walkthrough K: in the preview the panel holds Preview settings only, no Properties tabs.
+    const side = page.locator('[data-region="properties"]');
+    await expect(side.getByRole('heading', { name: 'Preview settings' })).toBeVisible();
+    await expect(side.getByRole('tab')).toHaveCount(0);
     await settings.getByLabel('Answers').selectOption('wrong');
     await settings.getByRole('button', { name: 'Run to the end' }).click();
     const route = page.locator('[data-try-route]');
     await expect(route).toContainText('If the score of Section A is less than 2');
-    await expect(route).toContainText('Score of Section A = 0');
+    await expect(route).toContainText(/(Score of Section A|SCORE_A) = 0/);
     await expect(route).toContainText('jumped');
     // Section B chooses one of two; whichever was chosen, the jump skipped it.
     await expect(page.locator('[data-try-items]')).toContainText(
@@ -537,7 +611,9 @@ test.describe('Test outline', () => {
     await add.getByRole('textbox', { name: 'Title (leave empty to show none)' }).fill('Well done');
     await expectNoAxeViolations(page, 'add test feedback, light');
     await add.getByRole('button', { name: 'Add feedback' }).click();
-    await expect(page.getByRole('heading', { name: /^Text of Feedback FB_1/ })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: /^Text of feedback “Well done”/ }),
+    ).toBeVisible();
     await page.keyboard.type('You passed.');
     await press(page, 'Escape');
     await press(page, 'Escape');
@@ -653,7 +729,7 @@ test.describe('Test outline', () => {
     await expect(addOwn.locator('[data-feedback-max]')).toHaveCount(0);
     await expectNoAxeViolations(page, 'add test feedback with own rules, light');
     await addOwn.getByRole('button', { name: 'Add feedback' }).click();
-    await expect(page.getByRole('heading', { name: /^Text of Feedback FB_1/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^Text of feedback/ })).toBeVisible();
     await page.keyboard.type('You are through.');
     await press(page, 'Escape');
     await press(page, 'Escape');
@@ -1003,7 +1079,7 @@ test.describe('Test outline', () => {
       .getByRole('button', { name: 'Add feedback' })
       .click();
     await expect(
-      plane.getByRole('heading', { name: /^Text of Feedback FB_1 — The test$/ }),
+      plane.getByRole('heading', { name: /^Text of feedback — The test$/ }),
     ).toBeVisible();
     await expect(text).toBeFocused();
     await page.keyboard.type('Your score: ');

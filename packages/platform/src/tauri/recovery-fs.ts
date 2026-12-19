@@ -233,12 +233,20 @@ export function createHeartbeatLiveness(
       const owners = new Set<string>();
       if (!(await fs.exists(LIVE, 'appData'))) return owners;
       for (const entry of await fs.readDir(LIVE, 'appData')) {
+        const path = `${LIVE}/${entry.name}`;
         try {
-          const at = decode(await fs.readFile(`${LIVE}/${entry.name}`, 'appData')) as number;
-          if (clock.now() - at < STALE_AFTER_MS) owners.add(entry.name);
+          const at = decode(await fs.readFile(path, 'appData')) as number;
+          if (clock.now() - at < STALE_AFTER_MS) {
+            owners.add(entry.name);
+            continue;
+          }
         } catch {
           // Unreadable heartbeat: treat as gone.
         }
+        // A crashed window's heartbeat. A missing file means "gone" just as a stale one does, so
+        // its copies and drafts are still offered; only the file stops piling up. A window that
+        // was only asleep writes it again at its next beat.
+        await fs.remove(path, 'appData').catch(() => undefined);
       }
       return owners;
     },

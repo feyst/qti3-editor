@@ -44,6 +44,64 @@ export const COMMAND_TEXTS = {
   'editor.page.cmd.rubricInserted': 'Instructions for a role inserted.',
   'editor.page.cmd.heading': 'Heading {{level}}, written as h{{tag}}.',
   'editor.page.cmd.paragraph': 'Paragraph.',
+  'editor.page.cmd.link.notHere': 'A link goes on words inside one paragraph.',
+  'editor.page.cmd.link.unsafe':
+    'That address runs a script or holds data. Give the address of a page or a file.',
+  'editor.page.cmd.link.needsText': 'Type the words the link shows.',
+  'editor.page.cmd.table.notHere':
+    'A table cannot go here. Put the cursor in the text of the page.',
+  'editor.page.cmd.table.inserted': 'Table inserted, {{rows}} rows and {{columns}} columns.',
+  'editor.page.cmd.table.notIn': 'The cursor is not in a table.',
+  'editor.page.cmd.table.notInCell': 'Put the cursor in a cell of the table first.',
+  'editor.page.cmd.table.notHeaderCell': 'Put the cursor in a header cell first.',
+  'editor.page.cmd.table.lastColumn':
+    'A table needs at least one column. Delete the table instead.',
+  'editor.page.cmd.table.lastRow': 'A table needs at least one row. Delete the table instead.',
+  'editor.page.cmd.table.lastBodyRow':
+    'The table needs at least one row below the header. Delete the table instead.',
+  'editor.page.cmd.table.rowAdded': 'Row added.',
+  'editor.page.cmd.table.columnAdded': 'Column added.',
+  'editor.page.cmd.table.rowDeleted': 'Row deleted.',
+  'editor.page.cmd.table.columnDeleted': 'Column deleted.',
+  'editor.page.cmd.table.deleted': 'Table deleted.',
+  'editor.page.cmd.table.headerOn': 'The first row is now the header row.',
+  'editor.page.cmd.table.headerOff': 'The table has no header row now.',
+  'editor.page.cmd.table.captionOn': 'Caption set.',
+  'editor.page.cmd.table.captionOff': 'Caption removed.',
+  'editor.page.cmd.table.mergedDone':
+    'Cells merged. The cell spans {{columns}} columns and {{rows}} rows.',
+  'editor.page.cmd.table.noCellSelection':
+    'Select two or more cells first: Shift and the arrow keys at the edge of a cell, or drag over the cells.',
+  'editor.page.cmd.table.oneCell': 'Select two or more cells to merge them.',
+  'editor.page.cmd.table.cellsCleared': 'Text of {{count}} cells deleted.',
+  'editor.page.cmd.table.cellsSelected':
+    '{{count}} cells selected: {{rows}} rows and {{columns}} columns.',
+  'editor.page.cmd.table.pasteTooBig':
+    'Nothing pasted: the copied block is {{rows}} rows by {{columns}} columns and the selection is {{selectedRows}} by {{selectedColumns}}. Select as many cells as you copied, or put the cursor in one cell.',
+  'editor.page.cmd.table.pasteSections':
+    'Nothing pasted: a copied cell spans rows of the header (or footer) and of the body. Paste the cells in the body only.',
+  'editor.page.cmd.table.cellsPasted': '{{count}} cells pasted.',
+  'editor.page.cmd.table.splitDone': 'Cell split.',
+  'editor.page.cmd.table.spanDone': 'The cell spans {{columns}} columns and {{rows}} rows.',
+  'editor.page.cmd.table.notMerged': 'This cell is not merged.',
+  'editor.page.cmd.table.noCellRight': 'There is no cell to the right to merge with.',
+  'editor.page.cmd.table.noCellBelow': 'There is no cell below to merge with.',
+  'editor.page.cmd.table.spanTooBig': 'A cell can span at most 12 columns or rows.',
+  'editor.page.cmd.table.spanOutsideRows':
+    'A cell cannot span past the last row of the header, the body or the footer.',
+  'editor.page.cmd.table.spanOutsideColumns': 'A cell cannot span past the last column.',
+  'editor.page.cmd.table.spanOverlap':
+    'Another merged cell is in the way. Split it first, or merge a different set of cells.',
+  'editor.page.cmd.table.spanEmptyRow':
+    'A row would be left without a cell. Merge fewer cells, or delete the row.',
+  'editor.page.cmd.table.noBodyRows': 'The table has no rows below the header.',
+  'editor.page.cmd.table.headerColumnOn':
+    'The first column of the rows below the header is now a header column.',
+  'editor.page.cmd.table.headerColumnOff': 'The table has no header column now.',
+  'editor.page.cmd.table.colgroupTooWide':
+    'The column groups cover more columns than the table has.',
+  'editor.page.cmd.table.colgroupsSet': 'Column groups: {{count}}.',
+  'editor.page.cmd.table.scopeSet': 'Scope of the header cell: {{scope}}.',
   'editor.page.cmd.list.bulleted': 'Bulleted list.',
   'editor.page.cmd.list.numbered': 'Numbered list.',
   'editor.page.cmd.list.off': 'No longer a list.',

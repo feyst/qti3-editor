@@ -19,6 +19,7 @@ import { FormulaForm, ImageForm, type DialogTarget } from '../PageDialogs';
 import type { Doc } from '../store';
 import { useHeadStore } from './headState';
 import { pendingWrites } from './pendingWrites';
+import { filesSince, snapshotFiles } from '../undoJournal';
 import { addStimulusMedia, withManifest } from './stimulusMedia';
 import { st } from './texts';
 import './shared.css';
@@ -112,6 +113,8 @@ function SharedHead({
   });
   const timer = useRef<number | undefined>(undefined);
   const dropPending = useRef<() => void>(() => undefined);
+  // The files of the package when the head was opened (ADR 0062 §2e).
+  const since = useRef<ReadonlyMap<string, Uint8Array> | null>(null);
   const ids = useId();
   const count = head.usedBy.length;
   const label = head.missing
@@ -200,9 +203,19 @@ function SharedHead({
     });
     controller.announce(st('head.opened', { title: head.title }));
     focusSoon(() => editor.view.dom);
+    // ADR 0062 §2e (G6): the text has its own undo while the head is open; closing it makes what
+    // it wrote into the package one step of the question, so Ctrl+Z there puts the files back.
+    since.current = snapshotFiles(controller.packageData()?.files);
     return () => {
       off();
       if (timer.current !== undefined) writeBack();
+      const then = since.current;
+      since.current = null;
+      if (then)
+        controller.recordFiles(
+          doc.id,
+          filesSince(then, snapshotFiles(controller.packageData()?.files)),
+        );
       // The editor may be gone already (a new text was read in the same render).
       if (editorRef.current === editor) editor.view.setProps({ editable: () => false });
     };
@@ -328,8 +341,21 @@ function SharedHead({
       .toPackageData(pkg, { finalize: false })
       .data.files.find((f) => f.path === sharedText.MANIFEST)?.bytes;
     if (manifest) files.set(sharedText.MANIFEST, manifest);
-    controller.page.editItem(doc.id, () => next, open.key);
+    // What the head wrote into the original so far is a step of its own; then the copy is one step
+    // of the question (G6): the item and the files of the copy go back together.
+    const then = snapshotFiles(controller.packageData()?.files);
+    if (since.current) controller.recordFiles(doc.id, filesSince(since.current, then));
+    const markId = controller.undoJournal.newId();
+    controller.page.editItem(doc.id, () => next, open.key, { markId });
     controller.setPackageFiles(files, doc.id, open.key);
+    controller.recordFiles(
+      doc.id,
+      filesSince(then, snapshotFiles(controller.packageData()?.files)),
+      markId,
+    );
+    // What was typed before the copy belongs to the original (written already); from here on the
+    // head writes into the copy.
+    since.current = snapshotFiles(controller.packageData()?.files);
     window.clearTimeout(timer.current);
     timer.current = undefined;
     useHeadStore.setState({ editing: { ...open, path: result.stimulusPath } });

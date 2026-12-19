@@ -77,6 +77,8 @@ export const PANEL_TEXTS = {
     'The accessibility of the parts. A part is set up on its own Accessibility tab; here you see which ones need a look.',
   'a11y.parts.question': 'Question',
   'a11y.parts.sharedText': 'Shared text',
+  'a11y.parts.test': 'Test',
+  'a11y.parts.section': 'Section file',
   'a11y.parts.none': 'No problems',
   'a11y.parts.count': 'Problems: {{count}}',
   'a11y.parts.open': 'Open {{name}} on its Accessibility tab',

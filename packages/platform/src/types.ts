@@ -134,6 +134,17 @@ export interface RecoverySnapshot {
   /** The last valid model, serialised: always XSD-valid (ADR 0013). */
   readonly data: PackageData;
   readonly intermediates?: readonly Intermediate[];
+  /** The tabs of the document that were open, so a recovery brings them back (schil.md §7). */
+  readonly tabs?: RecoveryTabs;
+}
+
+/**
+ * The open tabs of a document, in tab order, and the active one. The references belong to the
+ * app (a package path, or a name for a tab of the package itself); the platform only keeps them.
+ */
+export interface RecoveryTabs {
+  readonly open: readonly string[];
+  readonly active: string | null;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -220,6 +231,11 @@ export interface StorageDocument {
   setSnapshotSource(source: () => RecoverySnapshot): void;
   /** Writes the recovery copy now (blur, `visibilitychange`, before closing). */
   flushRecovery(): Promise<void>;
+  /**
+   * The open tabs or the active tab changed. Counts no change, but a document with unsaved work
+   * writes its recovery copy again within 5 s, so the copy knows the tabs (schil.md §7).
+   */
+  recordLayout(): void;
 
   /** "Save" / "Download package (.zip)". Never rejects because content is incomplete (ADR 0013). */
   save(data: PackageData, options?: SaveOptions): Promise<SaveOutcome>;
@@ -245,6 +261,8 @@ export interface OpenedPackage {
   readonly data: PackageData;
   /** Only from `restore`: intermediate states that were not valid QTI yet (ADR 0013). */
   readonly intermediates?: readonly Intermediate[];
+  /** Only from `restore`, when the copy knew them: the tabs that were open (schil.md §7). */
+  readonly tabs?: RecoveryTabs;
 }
 
 export interface RecentEntry {
@@ -268,6 +286,21 @@ export interface StorageCapabilities {
   readonly saveFormats: readonly PackageFormat[];
   /** The `recent()` list is meaningful. In download mode use `recovery.list()` instead. */
   readonly recent: boolean;
+  /**
+   * Files dropped on the window arrive through `onDrop` (desktop: the webview gets no DOM drop
+   * with files). False on the web: the app listens to the DOM drop and calls `openFiles`.
+   */
+  readonly nativeDrop: boolean;
+}
+
+/** Where a new document starts its first save dialog. */
+export interface CreateOptions {
+  /**
+   * A file or folder the new document comes from (its `StorageDocument.location`): the first
+   * "Save as" dialog starts in the folder it is in, not in the default one. Only where the
+   * platform has paths (desktop); elsewhere it is ignored.
+   */
+  readonly near?: string | null;
 }
 
 /** i18n keys the platform asks the app to translate for native pickers (see `PlatformOptions`). */
@@ -284,7 +317,7 @@ export interface PlatformStorage {
   readonly capabilities: StorageCapabilities;
 
   /** A new, unsaved package (status `never` / `kept-never`). */
-  create(name: string): StorageDocument;
+  create(name: string, options?: CreateOptions): StorageDocument;
 
   /** "Open…": file picker for `.zip` or `.xml`. `null` when cancelled. */
   openPackage(): Promise<OpenedPackage | null>;
@@ -298,6 +331,56 @@ export interface PlatformStorage {
   forgetRecent(id: string): Promise<void>;
   /** Re-attaches a recovery entry as a document (the data comes from the entry). */
   restore(id: string): Promise<OpenedPackage | null>;
+  /**
+   * A `.zip`, `.xml` or folder dropped on the window, opened like "Open…" (with access kept for
+   * Recent). Of several, the first. Only where `capabilities.nativeDrop`; elsewhere it never calls.
+   * Returns the function that stops listening.
+   */
+  onDrop(listener: (opened: OpenedPackage) => void, onError?: (error: unknown) => void): () => void;
+  /**
+   * Whether a drag with files is over the window: `true` on entering and moving, `false` on
+   * leaving or dropping. The desktop webview gets no DOM drag events with files, so the app shows
+   * its drop overlay from this. Only where `capabilities.nativeDrop`; elsewhere it never calls.
+   * Returns the function that stops listening.
+   */
+  onDragOver(listener: (over: boolean) => void): () => void;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Other files the author saves (a report)
+// ---------------------------------------------------------------------------------------------
+
+export interface FileFilter {
+  readonly name: string;
+  /** Without the dot, e.g. `txt`. */
+  readonly extensions: readonly string[];
+}
+
+export interface SaveTextRequest {
+  /** The name the dialog suggests, with an extension (e.g. `Import report.txt`). */
+  readonly suggestedName: string;
+  /** The choices of the dialog; the first extension of the first filter is the default. */
+  readonly filters: readonly FileFilter[];
+  /**
+   * A file or folder the report is about (a `StorageDocument.location`): the dialog starts in the
+   * folder it is in. Only where the platform has paths; elsewhere it is ignored.
+   */
+  readonly near?: string | null;
+  /** The content for the extension that was chosen (without the dot, lower case). */
+  readonly text: (extension: string) => string;
+}
+
+export type SaveTextOutcome =
+  | { readonly kind: 'saved'; readonly location: string; readonly extension: string }
+  | { readonly kind: 'downloaded'; readonly fileName: string; readonly extension: string }
+  | { readonly kind: 'cancelled' };
+
+export interface PlatformFiles {
+  /**
+   * "Save report…": a save dialog (desktop, Chromium) or a download (Firefox, Safari). The file
+   * is written as UTF-8. Not part of a package and not in Recent.
+   */
+  saveText(request: SaveTextRequest): Promise<SaveTextOutcome>;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -323,6 +406,8 @@ export interface RecoverySummary {
 export interface RecoveryEntry extends RecoverySummary {
   readonly data: PackageData;
   readonly intermediates: readonly Intermediate[];
+  /** `null` for a copy written before tabs were kept. */
+  readonly tabs: RecoveryTabs | null;
 }
 
 /**
@@ -442,6 +527,7 @@ export interface Platform {
   readonly kind: PlatformKind;
   readonly info: PlatformInfo;
   readonly storage: PlatformStorage;
+  readonly files: PlatformFiles;
   readonly recovery: RecoveryStore;
   readonly lifecycle: PlatformLifecycle;
   readonly dialogs: PlatformDialogs;

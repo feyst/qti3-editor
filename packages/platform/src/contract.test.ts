@@ -325,6 +325,49 @@ describe('download mode (Firefox/Safari)', () => {
   });
 });
 
+describe('drop on the window and Save report (memory platform)', () => {
+  it('controller.drop opens a package like Open, and only while someone listens', async () => {
+    const { platform, controller } = createMemoryPlatform();
+    controller.disk.set('/a/Exam.zip', zipPackage(pkg('<dropped/>')));
+    controller.drop('/a/Exam.zip'); // nobody listens yet: nothing happens
+    const opened: string[] = [];
+    const stop = platform.storage.onDrop((o) => opened.push(o.document.name));
+    controller.drop('/a/Exam.zip');
+    await settle();
+    expect(opened).toEqual(['Exam']);
+    stop();
+    controller.drop('/a/Exam.zip');
+    await settle();
+    expect(opened).toHaveLength(1);
+  });
+
+  it('saveText writes to the disk (native) or downloads (download mode)', async () => {
+    const request = {
+      suggestedName: 'Report.txt',
+      filters: [
+        { name: 'Text', extensions: ['txt'] },
+        { name: 'JSON', extensions: ['json'] },
+      ],
+      text: (extension: string) => extension,
+    };
+    const native = createMemoryPlatform();
+    native.controller.nextPick('/a/Report.json');
+    expect(await native.platform.files.saveText(request)).toEqual({
+      kind: 'saved',
+      location: '/a/Report.json',
+      extension: 'json',
+    });
+    expect(text(native.controller.disk.get('/a/Report.json'))).toBe('json');
+    const web = createMemoryPlatform({ mode: 'download' });
+    expect(await web.platform.files.saveText(request)).toEqual({
+      kind: 'downloaded',
+      fileName: 'Report.txt',
+      extension: 'txt',
+    });
+    expect(web.platform.storage.capabilities.nativeDrop).toBe(false);
+  });
+});
+
 describe('recovery (all modes)', () => {
   it.each<StorageMode>(['native', 'fs-access', 'download'])(
     'writes a copy 5 s after a change, not before (%s)',
@@ -396,6 +439,53 @@ describe('recovery (all modes)', () => {
     ).toBe('<unsaved/>');
     // Saved work needs no recovery copy any more.
     expect(await next.platform.recovery.list()).toHaveLength(0);
+  });
+
+  it('brings back the open tabs and the active one after a crash (schil.md §7)', async () => {
+    const { platform, controller } = createMemoryPlatform();
+    const doc = platform.storage.create('Exam');
+    const tabs = { open: ['#package', 'items/q2.xml', 'items/q1.xml'], active: 'items/q2.xml' };
+    doc.setSnapshotSource(() => ({ data: pkg('<unsaved/>'), tabs }));
+    doc.recordChange();
+    await doc.flushRecovery();
+
+    controller.crash();
+    const next = controller.restart();
+    const [entry] = await next.platform.recovery.list();
+    expect((await next.platform.storage.restore(entry!.id))?.tabs).toEqual(tabs);
+  });
+
+  it('writes the copy again after a tab change, but only with unsaved work (schil.md §7)', async () => {
+    const { platform, controller } = createMemoryPlatform();
+    const doc = platform.storage.create('Exam');
+    let tabs = { open: ['items/q1.xml'], active: 'items/q1.xml' };
+    doc.setSnapshotSource(() => ({ data: pkg(), tabs }));
+    doc.recordLayout(); // nothing to recover yet
+    controller.clock.advance(5000);
+    await settle();
+    expect(controller.world.recoveryRecords.size).toBe(0);
+
+    doc.recordChange();
+    await doc.flushRecovery();
+    tabs = { open: ['items/q1.xml', 'items/q2.xml'], active: 'items/q2.xml' };
+    doc.recordLayout();
+    controller.clock.advance(5000);
+    await settle();
+    expect(controller.world.recoveryRecords.get(doc.id)?.tabs).toEqual(tabs);
+    expect(doc.changesSinceSave).toBe(1); // a tab is not a change
+  });
+
+  it('restores a copy without tabs as before: the app decides what opens', async () => {
+    const { platform, controller } = createMemoryPlatform();
+    const doc = platform.storage.create('Exam');
+    doc.setSnapshotSource(() => ({ data: pkg('<unsaved/>') }));
+    doc.recordChange();
+    await doc.flushRecovery();
+
+    controller.crash();
+    const next = controller.restart();
+    const [entry] = await next.platform.recovery.list();
+    expect(await next.platform.storage.restore(entry!.id)).not.toHaveProperty('tabs');
   });
 
   it('keeps an XML draft apart from the package and offers it again after a crash', async () => {

@@ -52,6 +52,8 @@ export interface SessionInit {
   readonly name: string;
   readonly format?: PackageFormat | null;
   readonly target?: SaveTarget | null;
+  /** Where the first save dialog starts when there is no target yet (see `CreateOptions.near`). */
+  readonly nearLocation?: string | null;
   /** True for a package that came from a file (status `saved`, not `never`). */
   readonly opened?: boolean;
   readonly initialChanges?: number;
@@ -145,6 +147,11 @@ export class DocumentSession implements StorageDocument {
     this.snapshotSource = source;
   }
 
+  recordLayout(): void {
+    if (this.closed || !this.needsRecoveryCopy()) return;
+    this.scheduleRecovery();
+  }
+
   flushRecovery(): Promise<void> {
     this.cancelTimer();
     if (this.closed || !this.snapshotSource || !this.needsRecoveryCopy()) return Promise.resolve();
@@ -175,6 +182,8 @@ export class DocumentSession implements StorageDocument {
     const target = await this.deps.backend.pickSaveTarget({
       suggestedName: name,
       format: request.format,
+      near: this.target,
+      nearLocation: this.target ? null : (this.init.nearLocation ?? null),
     });
     if (!target) return { kind: 'cancelled' };
     const outcome = await this.writeBack(target, data, options);
@@ -200,7 +209,12 @@ export class DocumentSession implements StorageDocument {
       }
       return { kind: 'downloaded', fileName };
     }
-    const target = await this.deps.backend.pickSaveTarget({ suggestedName: name, format: 'zip' });
+    const target = await this.deps.backend.pickSaveTarget({
+      suggestedName: name,
+      format: 'zip',
+      near: this.target,
+      nearLocation: this.target ? null : (this.init.nearLocation ?? null),
+    });
     if (!target) return { kind: 'cancelled' };
     if (target.ref === this.target?.ref || this.deps.isOpenTarget?.(target.ref) === true)
       return { kind: 'in-use', fileName: target.fileName };
@@ -320,6 +334,7 @@ export class DocumentSession implements StorageDocument {
         changesSinceDownload: this.changes,
         data: snapshot.data,
         intermediates,
+        tabs: snapshot.tabs ?? null,
       });
     };
     // One write at a time per document, in order. A failed write must not block later ones.

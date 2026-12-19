@@ -50,6 +50,12 @@ export function putPictureInAnswer(
   const id = args['id'];
   const src = typeof args['src'] === 'string' ? args['src'].trim() : '';
   const decorative = args['decorative'] === true;
+  const size = (v: unknown): string | undefined => {
+    const text = typeof v === 'string' ? v.trim() : '';
+    return /^\d+$/.test(text) && Number(text) > 0 ? String(Number(text)) : undefined;
+  };
+  const width = size(args['width']);
+  const height = size(args['height']);
   const alt = typeof args['alt'] === 'string' ? args['alt'].trim() : '';
   const refuse = (reasonKey: string): CommandResult => {
     env.callbacks.status(env.t(reasonKey));
@@ -65,6 +71,8 @@ export function putPictureInAnswer(
     const op = setWordPicture(view.state, pos, id, {
       src,
       alt: decorative ? '' : alt,
+      ...(width ? { width } : {}),
+      ...(height ? { height } : {}),
     });
     return applyOp(view, env.t, announcer(env.callbacks), op);
   }
@@ -84,12 +92,6 @@ export function putPictureInAnswer(
   // A picture to drag is told apart by its description, so it cannot be decorative.
   if ((!decorative || piece) && alt === '')
     return refuse('editor.interaction.picture.needsDescription');
-  const size = (v: unknown): string | undefined => {
-    const text = typeof v === 'string' ? v.trim() : '';
-    return /^\d+$/.test(text) && Number(text) > 0 ? String(Number(text)) : undefined;
-  };
-  const width = size(args['width']);
-  const height = size(args['height']);
   const picture = {
     src,
     alt: decorative && !piece ? '' : alt,

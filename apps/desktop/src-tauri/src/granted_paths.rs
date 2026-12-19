@@ -74,7 +74,7 @@ impl Store {
         self.persist(&list);
     }
 
-    fn release(&self, path: &Path) {
+    pub(crate) fn release(&self, path: &Path) {
         let mut list = self.list.lock().unwrap();
         if list.release(path) {
             self.persist(&list);

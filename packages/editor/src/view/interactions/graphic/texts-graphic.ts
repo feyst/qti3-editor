@@ -101,6 +101,8 @@ export const GRAPHIC_TEXTS = {
   'editor.graphic.props.halfHeight': 'Half height',
   'editor.graphic.props.ellipseOutdated': 'Ovals are outdated. Choose another shape.',
   'editor.graphic.props.points': 'Points',
+  'editor.graphic.props.colX': 'X',
+  'editor.graphic.props.colY': 'Y',
   'editor.graphic.props.pointX': 'Point {{n}} x',
   'editor.graphic.props.pointY': 'Point {{n}} y',
   'editor.graphic.props.addPoint': 'Add a point after point {{n}}',

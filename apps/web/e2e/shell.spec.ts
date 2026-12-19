@@ -129,15 +129,18 @@ test.describe('shell, keyboard only', () => {
     expect((await active(page)).role).toBe('document');
   });
 
-  test('menu items that are not built are marked and skipped', async ({ page }) => {
+  test('Insert › Table… is built: it is enabled and opens its dialog', async ({ page }) => {
     await openApp(page);
     await newItem(page);
     await press(page, 'F10');
     await press(page, 'ArrowRight', 'ArrowRight', 'ArrowRight', 'Enter');
     const table = page.getByRole('menuitem', { name: /Table/ });
-    await expect(table).toHaveAttribute('aria-disabled', 'true');
-    await expect(table).toContainText('later');
-    await press(page, 'Escape', 'Escape');
+    await expect(table).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(table).not.toContainText('later');
+    await table.click();
+    await expect(page.getByRole('dialog', { name: 'Table' })).toBeVisible();
+    await press(page, 'Escape');
+    await expect(page.getByRole('dialog', { name: 'Table' })).toBeHidden();
   });
 
   test('Alt+Q search: QTI name hit focuses the field; structure hit goes to Structure', async ({

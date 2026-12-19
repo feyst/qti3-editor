@@ -19,6 +19,10 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.intro':
     'Everything that goes into the zip is on this page; the editor writes the list of the package from it.',
   'packageList.noPackage': 'Open a package first: the packing list shows what is in a package.',
+  'packageList.unsavedProperties':
+    'The package is not saved yet: once it is, its label and its files show here.',
+  'packageList.unsaved':
+    'This package is not saved yet. Save it, and this page shows every file that goes into it, its label and what is not right yet.',
   'packageList.noItemLine':
     'This item is not in the open package yet, so it has no label. Save it into a package first.',
   'packageList.draftMarked': 'The label status is now draft.',
@@ -68,6 +72,8 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.report.hide': 'Put the report away',
   'packageList.report.intro':
     '{{name}} was made for QTI {{version}}. It could be read; nothing was refused unless it says so below. This editor writes QTI 3.0.1.',
+  'packageList.report.introConverted':
+    '{{name}} was converted from QTI {{from}} to QTI 3.0.1 when it was opened. The original is not changed. This editor writes QTI 3.0.1.',
   'packageList.report.introNoVersion':
     '{{name}} does not say which version of QTI it follows. This editor writes QTI 3.0.1.',
   'packageList.report.adapted': 'Adapted',
@@ -176,6 +182,7 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.fix.added': '{{file}} added to the package.',
   'packageList.fix.pointed': '“{{title}}” now shows {{file}}.',
   'packageList.fix.takenOut': '{{file}} taken out of “{{title}}”.',
+  'packageList.fix.rule': 'Done: {{label}}.',
   'packageList.fix.unlisted': '{{file}} taken off the list of the package.',
   'packageList.fix.completed': 'The list of the package is complete.',
   'packageList.fix.languages': 'The label now names the languages: {{languages}}.',
@@ -294,7 +301,9 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.undo.changedSince':
     '{{file}} changed after this step. Undoing it would lose that change, so nothing was changed.',
   'packageList.openInTab':
-    '{{title}} is open in a tab. Close it first, or change it there: the packing list does not change an open item.',
+    '{{title}} is open in a tab that cannot take this change. Close the tab first, or change it there.',
+  'packageList.undo.docChangedSince':
+    '{{title}} changed in its tab after this step, so it was left as it is.',
 
   // ---- the menu of a file in the package tree (ux-jury P2-5) ----
   'packageList.tree.menu': 'Menu of {{name}}',

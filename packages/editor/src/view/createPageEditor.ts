@@ -1,5 +1,6 @@
 import { describeUndo } from './undoText';
 import { isItemStep } from '../template/itemStep';
+import { JournalMarkStep, journalMarks } from '../template/journalMarkStep';
 import { createTemplateShowPlugin } from '../template/showPlugin';
 import type { ItemDocument, XmlElement } from '@qti3-editor/qti-model';
 import { baseKeymap } from '@tiptap/pm/commands';
@@ -31,7 +32,13 @@ import { kindPlugins } from './interactions/registry';
 import { createNodeViews, nodeLabel } from './nodeViews';
 import { createPastePlugin } from './pastePlugin';
 import { selectionInfo } from './selectionInfo';
-import type { PageCommandId, PageEditor, PageEditorCallbacks, PageEditorOptions } from './types';
+import type {
+  CommandResult,
+  PageCommandId,
+  PageEditor,
+  PageEditorCallbacks,
+  PageEditorOptions,
+} from './types';
 
 /** Optional extra callback: the "Show everything" button line asks the app to switch to Author. */
 export interface PageEditorExtraCallbacks extends PageEditorCallbacks {
@@ -64,6 +71,8 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
   };
   const extra = callbacks;
   let editor: PageEditor | null = null;
+  /** The journal mark of the command being run: it goes into its first change (ADR 0062 §2c). */
+  let pendingMark: string | null = null;
 
   const paste = createPastePlugin({ t, callbacks, itemLanguage: options.itemLanguage, flow: use });
   const plugins: Plugin[] = [
@@ -146,10 +155,16 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
       spellcheck: 'true',
     },
     dispatchTransaction(tr) {
+      if (pendingMark !== null && tr.docChanged && tr.getMeta('history$') === undefined) {
+        tr.step(new JournalMarkStep(pendingMark));
+        pendingMark = null;
+      }
       const before = view.state;
       const next = before.apply(tr);
       view.updateState(next);
-      if (tr.docChanged || tr.steps.some(isItemStep)) callbacks.onChange(next.doc, tr);
+      // A journal mark changes nothing on the page but is a step of its history (ADR 0062 §2c).
+      if (tr.docChanged || tr.steps.some(isItemStep) || journalMarks(tr).length > 0)
+        callbacks.onChange(next.doc, tr);
       // Undo and redo say what they took back or brought back (WCAG 4.1.3).
       const history = tr.getMeta('history$') as { redo?: boolean } | undefined;
       if (history && tr.steps.length > 0)
@@ -197,8 +212,14 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
       use
         ? pageProblems(write(view.state.doc), view.state.doc)
         : pageProblemsFor(item, view.state.doc),
-    run(id: PageCommandId, args?: Record<string, unknown>) {
-      const result = runCommand(view, id, env, args);
+    run(id: PageCommandId, args?: Record<string, unknown>, opts?: { markId?: string }) {
+      pendingMark = opts?.markId ?? null;
+      let result: CommandResult;
+      try {
+        result = runCommand(view, id, env, args);
+      } finally {
+        pendingMark = null;
+      }
       if (id.startsWith('block.') && result.ok) focusSelection(view);
       return result;
     },

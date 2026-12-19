@@ -1,6 +1,17 @@
 /** English source texts of the object menu (i18n keys `editor.menu.*`). */
 export const MENU_TEXTS = {
   'editor.menu.label': 'Actions',
+  'editor.menu.table.rowAbove': 'Insert row above',
+  'editor.menu.table.rowBelow': 'Insert row below',
+  'editor.menu.table.columnLeft': 'Insert column left',
+  'editor.menu.table.columnRight': 'Insert column right',
+  'editor.menu.table.deleteRow': 'Delete row',
+  'editor.menu.table.deleteColumn': 'Delete column',
+  'editor.menu.table.merge': 'Merge cells',
+  'editor.menu.table.mergeRight': 'Merge cell with the cell to the right',
+  'editor.menu.table.mergeBelow': 'Merge cell with the cell below',
+  'editor.menu.table.split': 'Split cell',
+  'editor.menu.table.delete': 'Delete table',
   'editor.menu.moveUp': 'Move up',
   'editor.menu.moveDown': 'Move down',
   'editor.menu.editText': 'Edit text',

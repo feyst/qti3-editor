@@ -262,6 +262,28 @@ describe('a new shared text', () => {
     written['new'] = text(p, path);
   });
 
+  it('the identifier from a title (walkthrough H6): words joined by -, unique, a letter first', () => {
+    const p = pkg();
+    const path = S.sharedTextPath(p, 'New shared text');
+    S.newSharedText(p, { title: 'New shared text', path });
+    expect(S.stimulusElement(p, path)?.attributes['identifier']).toBe('new-shared-text');
+    // Its own identifier does not count; one of another stimulus does.
+    expect(S.identifierForTitle(p, 'New shared text', path)).toBe('new-shared-text');
+    expect(S.identifierForTitle(p, 'Whales and sharks', path)).toBe('whales-and-sharks');
+    expect(S.identifierForTitle(p, 'Bees', path)).toBe('bees-2');
+    expect(S.identifierForTitle(p, 'Éclair über café', path)).toBe('eclair-uber-cafe');
+    expect(S.identifierForTitle(p, '1914', path)).toBe('S-1914');
+    expect(S.identifierForTitle(p, '!!!', path)).toBe('shared-text');
+    // Written as the new identifier, the stimulus stays valid.
+    const attrs = { ...S.stimulusElement(p, path)?.attributes };
+    S.setStimulusAttributes(p, path, {
+      ...attrs,
+      title: 'Whales and sharks',
+      identifier: S.identifierForTitle(p, 'Whales and sharks', path),
+    });
+    written['titled'] = text(p, path);
+  });
+
   it('[asi-3.0.1] every document written above is valid against the XSD', async () => {
     const result = await validateXsd(written);
     const invalid = Object.entries(result).filter(([, v]) => !v.valid);

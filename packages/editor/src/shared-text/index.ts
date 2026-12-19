@@ -16,6 +16,7 @@ export {
   setMaterial,
   sharedTextPath,
   stimulusSuggestions,
+  titleStem,
   withMaterial,
 } from './sheet';
 export type {
@@ -30,6 +31,8 @@ export type {
 export { setSharedTextBody, sharedTextsIn } from './inItem';
 export type { SharedTextHead } from './inItem';
 export {
+  freeStimulusIdentifier,
+  identifierForTitle,
   newSharedText,
   placeAtBlock,
   placeInItem,

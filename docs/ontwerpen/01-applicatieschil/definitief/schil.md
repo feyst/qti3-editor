@@ -389,6 +389,39 @@ Algemeen:
 | Windows | Standaardknop eerst, rechts uitgelijnd: [Save] [Don't save] [Cancel] |
 | macOS en GNOME | Destructieve keuze links; Cancel en de standaardknop rechts, met de standaardknop als laatste |
 
+### 7.1 Aanvulling: herstel zoals Word, en waar de dialoog begint (2026-12-19)
+
+Gevonden in rooktest 2 op de desktop (844930b).
+
+**Het pakket komt terug zoals het was.**
+- *Open recovered version* opent het pakket met dezelfde tabs als bij de crash, in dezelfde
+  volgorde. De tab die vooraan stond, staat weer vooraan. Zo doet Word dat ook.
+- De herstelkopie bewaart daarvoor per pakket de lijst open tabs en de actieve tab. Een tab wordt
+  bewaard als het pad in het pakket. De paklijst en het pakketblad krijgen een vaste naam.
+- De andere weergaven van een vraag (structuur, XML, scoring, preview) horen bij de tab van die
+  vraag. Na herstel opent die tab op de pagina.
+- Een tab openen, sluiten of wisselen telt niet als wijziging. Heeft het pakket onveranderd werk,
+  dan schrijft het de kopie wel binnen 5 s opnieuw. Zonder onveranderd werk is er geen kopie, en
+  dus ook niets te herstellen.
+- Een tab waarvan het bestand niet meer in het pakket staat, blijft weg.
+- Een kopie van vóór deze aanvulling kent geen tabs. Die opent zoals een pakket altijd opent: de
+  paklijst als er iets te bekijken is, anders de enige vraag of de boom.
+- Een losse vraag of een losse toets had al maar één tab en opent zoals voorheen.
+
+**De dialogen beginnen in de map van het pakket.**
+- *Export for delivery…* en *Save as…* openen in de map waar het bestand van het pakket staat. Bij
+  een pakketmap is dat de map erboven. Een nieuw pakket heeft nog geen map en volgt het
+  besturingssysteem.
+- Op het web start de picker bij het bestand van het pakket (`startIn`). Bij een pakketmap gebeurt
+  dat niet: de picker zou dan ín het pakket beginnen, en daar hoort een nieuw bestand niet.
+
+**Wat een gecrasht venster achterlaat, wordt opgeruimd.**
+- Het hartslagbestand van een gecrasht venster wordt opgeruimd zodra een volgende start het herstel
+  aanbiedt.
+- Een ontbrekend hartslagbestand betekent net als een verlopen bestand: dat venster leeft niet
+  meer. Daardoor blijven zijn kopieën en XML-concepten aangeboden.
+- Een venster dat alleen sliep, schrijft het bestand bij zijn volgende hartslag opnieuw.
+
 ## 8. Eerste gebruik en lege staten
 
 - **Start** is een documenttab (geen modale wizard) met twee kolommen.

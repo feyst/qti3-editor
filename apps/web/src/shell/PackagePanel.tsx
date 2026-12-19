@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from './context';
 import { focusSoon } from './focus';
 import { PopupMenu, type PopupEntry } from './PopupMenu';
+import { QUESTION_KINDS, type QuestionKind } from './menus';
 import {
   AddToTestDialog,
   DeleteDialog,
@@ -19,7 +20,7 @@ import {
 } from './package/TreeActions';
 import { pk } from './package/texts';
 import { useMediaStore } from './media';
-import type { PackageItemSummary } from './store';
+import { isPackageView, type PackageItemSummary } from './store';
 
 function highlight(text: string, filter: string): ReactNode {
   const f = filter.trim();
@@ -67,19 +68,21 @@ export function PackagePanel() {
             }),
           }
         : null) ??
-      (docs.length > 0
+      (docs.some((d) => !isPackageView(d.view))
         ? {
             name: t('package.untitled'),
             where: '',
-            items: docs.map((d) => ({
-              id: d.id,
-              title:
-                (d.view === 'test' ? null : controller.itemNameOf(d.id)) ??
-                (d.attrs.title.trim() || t('doc.untitledItem')),
-              folder: '',
-              draft: false,
-              kind: d.view === 'test' ? ('test' as const) : ('item' as const),
-            })),
+            items: docs
+              .filter((d) => !isPackageView(d.view))
+              .map((d) => ({
+                id: d.id,
+                title:
+                  (d.view === 'test' ? null : controller.itemNameOf(d.id)) ??
+                  (d.attrs.title.trim() || t('doc.untitledItem')),
+                folder: '',
+                draft: false,
+                kind: d.view === 'test' ? ('test' as const) : ('item' as const),
+              })),
             unsaved: true,
           }
         : null),
@@ -105,6 +108,9 @@ export function PackagePanel() {
     anchor: HTMLElement;
     at: { x: number; y: number } | null;
   } | null>(null);
+  // New in this package: the kinds of question (toetsflow-walkthrough 13).
+  const [newMenu, setNewMenu] = useState<HTMLElement | null>(null);
+  const newRef = useRef<HTMLSpanElement>(null);
   const [dialog, setDialog] = useState<{
     kind: 'rename' | 'delete' | 'addToTest';
     id: string;
@@ -311,21 +317,24 @@ export function PackagePanel() {
       <PanelHeader
         title={pkg?.name ?? t('package.title')}
         actions={
-          <IconButton
-            label={t('package.newInPackage')}
-            onPress={() => {
-              controller.newItem();
-            }}
-          >
-            <IconPlus />
-          </IconButton>
+          <span ref={newRef} className="qe-pkg-new">
+            <IconButton
+              label={t('package.newInPackage')}
+              onPress={() => {
+                // The same choice as Insert › Question (toetsflow-walkthrough 13).
+                setNewMenu(newRef.current);
+              }}
+            >
+              <IconPlus />
+            </IconButton>
+          </span>
         }
       />
       {pkg ? (
         <>
           <p className="qe-pkg-where">
-            {'unsaved' in pkg
-              ? t('package.notSavedYet')
+            {'unsaved' in pkg || (env.canSaveInPlace && pkg.where === '')
+              ? t('package.notSavedYet') // a new package (File › New package) has no place yet
               : env.canSaveInPlace
                 ? pkg.where
                 : t('package.where.browser')}
@@ -391,6 +400,26 @@ export function PackagePanel() {
       ) : (
         <p className="qe-empty">{t('package.empty')}</p>
       )}
+      {newMenu ? (
+        <PopupMenu
+          label={t('package.newInPackage')}
+          entries={QUESTION_KINDS.map((kind) => ({
+            id: kind,
+            label: t(`menu.insert.question.${kind}`),
+            controlId: `package.new.${kind}`,
+          }))}
+          anchor={newMenu}
+          at={null}
+          onChoose={(kind) => {
+            setNewMenu(null);
+            controller.newQuestion(kind as QuestionKind);
+          }}
+          onClose={(restore) => {
+            setNewMenu(null);
+            if (restore) newMenu.querySelector<HTMLElement>('button')?.focus();
+          }}
+        />
+      ) : null}
       {menu && itemOf(menu.id) ? (
         <PopupMenu
           label={pk('tree.menu', { name: itemOf(menu.id)?.title || t('doc.untitledItem') })}

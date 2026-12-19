@@ -36,6 +36,8 @@ export interface ArrivalReport {
   readonly skipped: readonly ReportEntry[];
   /** CP 3.0.0 package: the title bar says so (compatibility mode). */
   readonly compatibility: boolean;
+  /** A QTI 2.x file converted when it was opened: the QTI version it came from (`2.2`). */
+  readonly convertedFrom?: string;
 }
 
 const nameOf = (path: string): string => baseName(path);

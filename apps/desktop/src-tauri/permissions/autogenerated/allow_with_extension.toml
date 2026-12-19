@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-allow-with-extension"
+description = "Enables the allow_with_extension command without any pre-configured scope."
+commands.allow = ["allow_with_extension"]
+
+[[permission]]
+identifier = "deny-allow-with-extension"
+description = "Denies the allow_with_extension command without any pre-configured scope."
+commands.deny = ["allow_with_extension"]

@@ -56,8 +56,8 @@ export function createStorage(deps: SessionDeps): PlatformStorage & {
     capabilities: backend.capabilities,
     openDocuments: () => [...open],
 
-    create(name) {
-      return track({ name });
+    create(name, options) {
+      return track({ name, nearLocation: options?.near ?? null });
     },
     async openPackage() {
       return await wrap(await backend.pickPackage());
@@ -70,6 +70,20 @@ export function createStorage(deps: SessionDeps): PlatformStorage & {
     },
     async openFiles(files) {
       return await wrap(await backend.openFiles(files));
+    },
+    onDrop(listener, onError) {
+      if (!backend.onDrop) return () => undefined;
+      return backend.onDrop((picked) => {
+        picked.then(wrap).then(
+          (opened) => {
+            if (opened) listener(opened);
+          },
+          (error: unknown) => onError?.(error),
+        );
+      });
+    },
+    onDragOver(listener) {
+      return backend.onDragOver?.(listener) ?? (() => undefined);
     },
     async recent() {
       return (await backend.listRecent()).map(recentEntry);
@@ -95,7 +109,12 @@ export function createStorage(deps: SessionDeps): PlatformStorage & {
         initialChanges: Math.max(1, entry.changesSinceDownload),
         lastDownloadAt: entry.lastDownloadAt === null ? null : new Date(entry.lastDownloadAt),
       });
-      return { document: session, data: entry.data, intermediates: entry.intermediates };
+      return {
+        document: session,
+        data: entry.data,
+        intermediates: entry.intermediates,
+        ...(entry.tabs ? { tabs: entry.tabs } : {}),
+      };
     },
   };
 }

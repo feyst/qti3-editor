@@ -12,7 +12,7 @@ import type { Line, PackageIndex } from '../package/lines';
 export interface PartRow {
   readonly path: string;
   readonly title: string;
-  readonly kind: 'item' | 'stimulus';
+  readonly kind: 'item' | 'stimulus' | 'test' | 'section';
   readonly folder: string;
   readonly draft: boolean;
   readonly problems: number;
@@ -31,6 +31,8 @@ export function accessibilityCounts(list: AttentionList): ReadonlyMap<string, nu
 
 const isPart = (line: Line | undefined): line is Line & { kind: 'item' | 'stimulus' } =>
   line?.kind === 'item' || line?.kind === 'stimulus';
+const isTestFile = (line: Line | undefined): line is Line & { kind: 'test' | 'section' } =>
+  line?.kind === 'test' || line?.kind === 'section';
 
 /**
  * The questions and shared texts a document reaches: a test through its sections and questions, a
@@ -41,8 +43,9 @@ export function partsOf(index: PackageIndex, list: AttentionList, scope: string 
   const counts = accessibilityCounts(list);
   const wanted = new Set<string>();
   if (scope === null) {
-    for (const line of index.lines) if (isPart(line)) wanted.add(line.path);
+    for (const line of index.lines) if (isPart(line) || isTestFile(line)) wanted.add(line.path);
   } else {
+    wanted.add(scope);
     const queue = [scope];
     const seen = new Set<string>(queue);
     for (let at = queue.shift(); at !== undefined; at = queue.shift()) {
@@ -50,12 +53,15 @@ export function partsOf(index: PackageIndex, list: AttentionList, scope: string 
         if (seen.has(use)) continue;
         seen.add(use);
         const line = index.byPath.get(use);
-        if (isPart(line)) wanted.add(use);
-        if (line && (isPart(line) || line.kind === 'test')) queue.push(use);
+        if (isPart(line) || isTestFile(line)) wanted.add(use);
+        if (line && (isPart(line) || isTestFile(line))) queue.push(use);
       }
     }
   }
-  return index.lines.filter(isPart).flatMap((line) =>
+  // A test or a section file is a row only when it has a problem of its own (its AUTH rules).
+  const rows = (line: Line): line is Line & { kind: 'item' | 'stimulus' | 'test' | 'section' } =>
+    isPart(line) || (isTestFile(line) && (counts.get(line.path) ?? 0) > 0);
+  return index.lines.filter(rows).flatMap((line) =>
     wanted.has(line.path)
       ? [
           {

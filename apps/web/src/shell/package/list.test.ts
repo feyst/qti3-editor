@@ -59,6 +59,26 @@ async function manifestValid(p: cp.QtiPackage): Promise<void> {
   expect(r['manifest']?.errors).toEqual([]);
 }
 
+describe('the name of a line', () => {
+  it('an item without a title is called by its first line of text, else "Untitled item", never its file name', () => {
+    const p = cp.createPackage({ identifier: 'PKG-names' });
+    const bare = (id: string, body: string) =>
+      parseItem(`<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="${NS}" identifier="${id}" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-item-body>${body}</qti-item-body>
+</qti-assessment-item>`);
+    cp.addItem(p, bare('a', '<p>Which bee makes honey?</p>'), { path: 'qe-item.xml' });
+    cp.addItem(p, bare('b', ''), { path: 'qe-item-2.xml' });
+    cp.addItem(p, item(3), { path: 'items/q3.xml' });
+    cp.addFile(p, 'notes.txt', new Uint8Array([104, 105]));
+    const titles = new Map(indexPackage(p).lines.map((l) => [l.path, l.title]));
+    expect(titles.get('qe-item.xml')).toBe('Which bee makes honey?');
+    expect(titles.get('qe-item-2.xml')).toBe('Untitled item');
+    expect(titles.get('items/q3.xml')).toBe('Question 3');
+    expect(titles.get('notes.txt')).toBe('notes.txt');
+  });
+});
+
 describe('the index of the packing list (impl§6)', () => {
   it('one line per file in five groups, with who uses it', () => {
     const p = fixture();

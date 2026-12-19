@@ -45,6 +45,8 @@ export interface FsPickers {
   }): Promise<FsFileHandle[]>;
   showSaveFilePicker(options?: {
     suggestedName?: string;
+    /** A file handle: the picker starts in the folder that file is in. */
+    startIn?: FsFileHandle;
     types?: PickerType[];
     excludeAcceptAllOption?: boolean;
   }): Promise<FsFileHandle>;

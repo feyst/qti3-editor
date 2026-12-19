@@ -10,7 +10,7 @@ run itself does that.
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
 Elements and attributes together, shared coverage included: **UI 100.0% (7349/7350)**, **tests 100.0% (7705/7705)**.
-Per row, own coverage only (no shared coverage): **UI 12.7% (934/7350)**, **tests 24.3% (1875/7705)**.
+Per row, own coverage only (no shared coverage): **UI 12.7% (934/7350)**, **tests 24.4% (1877/7705)**.
 The first figure counts an inherited attribute as covered when one generic control or test covers
 it on every element (ADR 0008); the second asks each row for its own. Read both.
 
@@ -21,7 +21,7 @@ it on every element (ADR 0008); the second asks each row for its own. Read both.
 | Item (declaraties, item body, stylesheets) | 100.0% (15/15) | 100.0% (17/17) | 100.0% (56/56) | 100.0% (59/59) | 100.0% (56/56) | 100.0% (59/59) |
 | Interacties en hun kind-elementen | 100.0% (41/41) | 100.0% (41/41) | 100.0% (2012/2012) | 100.0% (2050/2050) | 9.1% (183/2012) | 17.7% (363/2050) |
 | Response processing en expressietaal | 100.0% (73/73) | 100.0% (73/73) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (78/78) | 100.0% (80/80) | 100.0% (4169/4170) | 100.0% (4363/4363) | 2.3% (94/4170) | 15.0% (654/4363) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (78/78) | 100.0% (80/80) | 100.0% (4169/4170) | 100.0% (4363/4363) | 2.3% (94/4170) | 15.0% (656/4363) |
 | Feedback (modal, block, inline, test) | 100.0% (8/8) | 100.0% (8/8) | 100.0% (191/191) | 100.0% (194/194) | 10.5% (20/191) | 25.8% (50/194) |
 | Templates (declaraties, processing, template-content) | 100.0% (18/18) | 100.0% (18/18) | 100.0% (249/249) | 100.0% (253/253) | 8.4% (21/249) | 24.1% (61/253) |
 | Toets (test, test part, sections, outcome processing) | 100.0% (27/27) | 100.0% (27/27) | 100.0% (116/116) | 100.0% (119/119) | 50.9% (59/116) | 59.7% (71/119) |
@@ -46,10 +46,10 @@ it on every element (ADR 0008); the second asks each row for its own. Read both.
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2922; linked to at least one matrix row: 2404.
-- References to a section without a matrix row, in tests that link to no row at all: 153.
-- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 71.
-- References that match no matrix row (typo or stale anchor): 27.
+- Tests that name a spec reference: 2950; linked to at least one matrix row: 2424.
+- References to a section without a matrix row, in tests that link to no row at all: 155.
+- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 74.
+- References that match no matrix row (typo or stale anchor): 29.
   - `#11  (apps/web/e2e/walkthrough-regression.spec.ts#the package tree follows the title of an open test before it is saved)`
   - `#3  (apps/web/e2e/walkthrough-regression.spec.ts#a new package is called by the name it was saved under, at once)`
   - `#4  (apps/web/e2e/walkthrough-dots.spec.ts#adding a test does not mark the saved questions as changed; saving clears every dot)`
@@ -59,7 +59,9 @@ it on every element (ADR 0008); the second asks each row for its own. Read both.
   - `asi-3.0.1:${element}/@orientation  (apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx#one choice sets orientation and qti-orientation-*, and clears both)`
   - `asi-3.0.1:template, info§5.144  (packages/qti-model/test/validation/fixes.test.ts#a template before a div goes after it and the order is accepted)`
   - `import:at:choiceInteraction:@maxChoices  (packages/qti-import/test/convert.test.ts#writes max-choices="0" for a QTI 2.1 choice interaction without it, not for 2.2 (whose default is 1))`
+  - `import:at:mapEntry:@caseSensitive  (packages/qti-import/test/convert.test.ts#a QTI 2.1 mapEntry without caseSensitive gets a warning and no attribute (QTI 3.0 defaults it to false); one with it keeps it; 2.2 has no warning)`
   - `import:at:matchTableEntry:@targetType  (packages/qti-import/test/convert.test.ts#reads targetType of a 2.1 entry (a 2.1 schema error) as the target value)`
+  - `import:at:selectPointInteraction:@maxChoices  (packages/qti-import/test/convert.test.ts#a select-point interaction without maxChoices stays without: the 2.1 and 2.2 schemas and QTI 3.0 all default to 0, so nothing is written (the 2.1 information model says 1, the schema is followed))`
   - `import:at:sliderInteraction:@lowerBound  (packages/qti-import/test/convert.test.ts#replaces a slider with a negative bound (only 2.1 allows it) by a marker, keeps the old values in the report and makes the item a draft)`
   - `import:el:infoControl  (packages/qti-import/test/convert.test.ts#an information control becomes a details element with its title as the summary, reported as a warning)`
   - `import:el:matchTable  (packages/qti-import/test/convert-test.test.ts#a match table is written as an interpolation table and is XSD-valid)`

@@ -108,6 +108,14 @@ describe('Match Properties set the XML (info§5.89)', () => {
     expect(t.xml()).toContain('shuffle="true"');
   });
 
+  it('the table of the choices has a head for every column of numbers (walkthrough 8)', () => {
+    setup('match');
+    const heads = [...document.querySelectorAll('.qe-props-items thead th[scope="col"]')].map(
+      (th) => th.textContent,
+    );
+    expect(heads).toEqual(['At most', 'At least', 'Group', 'Fixed']);
+  });
+
   it('Attributes of the lists: id goes to the left or the right qti-simple-match-set', () => {
     const t = setup('match');
     const lists = '[data-attributes-of="qti-simple-match-set"]';

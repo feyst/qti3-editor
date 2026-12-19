@@ -113,9 +113,9 @@ een test bewezen; de eigenaar schrijft eerst een falende e2e (zoals `test.fail` 
 | G5 | Een include met een geïmporteerd fragment: na Ctrl+Z is de include weg, maar het fragment blijft in het pakket. `IncludeDialog` schrijft het bestand met `setPackageFiles`, zonder stap. In een toetssectie (ADR 0058) is dit het "sectiebestand dat blijft" van de lead. | nagelopen in code | §2c | model-pakket (include) |
 | G6 | Een gedeelde tekst bewerken in de kop van een vraag (`SharedHeads.writeBack`): de bytes gaan het pakket in zonder stap. Na het sluiten van de kop kan geen Ctrl+Z het terugnemen (ADR 0050: "nog niet"). *Copy for this question* zijn twee schrijvers: `editItem` en `setPackageFiles`. | nagelopen in code | §2c, §2e | frontend-editor (shared) |
 | G7 | Een gedeelde tekst als tab (`SharedTextView`): de tekst heeft alleen een history zolang de editor gemount is. Wie de tab verlaat en terugkomt, kan het typen niet meer ongedaan maken. (Edit › Undo als commando werkt wel; de eerdere aanname dat het niets doet, klopte niet.) | e2e `shared-text-undo.spec.ts` (op `test.fail`) | §2a voor een stimulus (één history per document, bewaard in een sessie) | frontend-editor (shared) |
-| G8 | *Make shared text*: de nieuwe stimulus blijft na Ctrl+Z in het pakket (bewust, ADR 0050). *New in this package* en een afbeelding voor een gedeelde tekst schrijven bestanden zonder stap. | ADR 0050; nagelopen in code | §2c; de keuze van ADR 0050 vervalt | frontend-editor (shared) en de eigenaar van `joinOpenPackage` (frontend-editor) |
+| G8 | *Make shared text*: de nieuwe stimulus blijft na Ctrl+Z in het pakket (bewust, ADR 0050). *New in this package* en een afbeelding voor een gedeelde tekst schrijven bestanden zonder stap. | ADR 0050; nagelopen in code | §2c; de keuze van ADR 0050 vervalt | ontwerper-b: gebouwd in `ontwerper-b-undo-g6-g8.patch` (journaal, *New in this package* als pakketstap, afbeelding als `FilesPatch`); reviewpunten verwerkt. De stap wordt herkend aan `JournalMarkStep(id)` (aanvulling 1), nagelopen door architect op 11c2263: unit 29 en e2e 56 groen. Gesloten |
 | G9 | Undo van een pakketstap schrijft bytes van een bestand dat inmiddels in een tab open is. Bij opslaan schrijft die tab zijn eigen kopie eroverheen, en de undo is weg zonder melding. | e2e `package-undo.spec.ts` faalt op 93909e9; opgelost (architect) | §2d (diepte-controle, melding) | frontend-pakket-lijst |
-| G10 | Replace All in het pakket als één stap (ADR 0061 §5) botst met de regel van `usePackageEdit` dat open documenten niet veranderen. | ADR 0061 | §2d; tot dan laat Replace All open documenten met rust en zegt dat | ontwerper-c (Find-UI), op het journaal van G5/G9 |
+| G10 | Replace All in het pakket als één stap (ADR 0061 §5) botst met de regel van `usePackageEdit` dat open documenten niet veranderen. | ADR 0061 | §2d, gebouwd (aanvulling 1): open vragen doen mee via `usePackageEdit` | ontwerper-c (Find-UI), op §2d |
 
 ## Bouwplan
 
@@ -139,3 +139,52 @@ een test bewezen; de eigenaar schrijft eerst een falende e2e (zoals `test.fail` 
 - Recovery (ADR 0017) bewaart geen geschiedenis. Na herstel is het journaal leeg, net als de
   history van ProseMirror. Dat is hetzelfde gedrag als nu.
 - Webviews: geen verschil, alles is TypeScript in de app. Tauri en web gedragen zich gelijk.
+
+## Aanvulling 1: een stap herkennen zonder diepte, en §2d gebouwd (2026-12-19)
+
+**De diepte klopt niet na 100 stappen.**
+- `history()` van ProseMirror bewaart 100 events, met een overloop van 20. Bij 120 events gooit hij
+  de oudste 20 weg.
+- `undoDepth` loopt daardoor niet gelijk op met de stappen. Gemeten met 160 losse stappen:
+  10, 20, …, 100, 110, 120, 109, 119, 108, 118.
+- Een regel `{ depth }` wijst daarna naar een andere stap. In een probe met het journaal van G6/G8
+  zette een gewone Ctrl+Z het bestand van een actie terug, 20 stappen te vroeg. Het nieuwe bestand
+  verdween terwijl de vraag er nog naar verwees.
+- De risicoregel hierboven ("een test bewaakt dat") dekte dit niet.
+
+**Besluit: een stap wordt herkend aan zichzelf, niet aan de diepte.**
+- §2c (het journaal): de stap van een actie draagt een no-op-step met een id (`JournalMarkStep`).
+  Undo en redo van de pagina vinden de regel van het journaal aan dat id. Het afkappen laat hooguit
+  een regel achter die nooit meer bereikt wordt; de lijst per tab is begrensd. Eigenaar: ontwerper-b
+  (journaal).
+- §2d (pakketstap op open vragen): de pakketstap bewaart per open vraag de history-state van de
+  pagina direct na de wijziging (`historyMark`). ProseMirror vervangt dat object bij elke stap, undo
+  en redo, en houdt het bij alleen een selectie. Zolang het hetzelfde object is, is er op die pagina
+  niets gebeurd en is de bovenste stap die van het pakket. Een unittest bewaakt dat, ook na 130
+  stappen en over verbergen en tonen van de pagina heen.
+
+**§2d zoals gebouwd.**
+- `packageEditOf` (paklijst) en `applySheetEdit` (pakketblad) werken op het pakket met de open
+  vragen zoals hun tab ze nu heeft, dus met wat daar getypt is.
+- Een open vraag die verandert, krijgt de wijziging als één stap van haar pagina (`replaceItem`). Haar
+  bestand komt niet in `before`/`after` van de pakketstap. In plaats daarvan krijgt de stap een regel
+  `OpenDocChange { docId, path, before, after, mark }`.
+- Undo van de pakketstap, per open vraag, alleen als haar bestand nog `after` is (§1.4):
+  - de bovenste stap van de pagina is nog die van het pakket (`mark`): één undo van die pagina;
+  - anders: het bestand wordt als nieuwe wijziging teruggezet;
+  - de tab is intussen gesloten: het bestand in het pakket wordt teruggezet, met dezelfde controle;
+  - de vraag veranderde sinds de stap: die vraag blijft zoals ze is, de rest van de stap gaat door,
+    en de melding noemt de vraag (`packageList.undo.docChangedSince`).
+- Redo gaat net zo, de andere kant op.
+- Een pakketstap met open vragen wordt nooit samengevoegd met de vorige stap.
+- Niet in §2d, en dus met de oude regel (niets veranderen en het zeggen): een toets of een gedeelde
+  tekst in een tab, en een vraag waarvan de pagina nooit getoond is (die heeft geen geschiedenis).
+  Een hernoemd of verplaatst bestand dat open is, valt hier ook onder: het pad van de tab zelf
+  verandert.
+- Op B2 (§2a, G1–G3 gebouwd): een vraag heeft één geschiedenis, ook als Scoring of XML vooraan
+  staat, en attributen zitten erin. Undo van de pagina gaat daarom via `stepItem`, en een vraag doet
+  mee zodra haar pagina een state heeft (`takesPackageChange`).
+- Het pakketblad (`applySheetEdit`) sluit aan zodra G6 het blad open vragen laat meenemen
+  (`ontwerper-b-undo-g6-g8.patch`); tot dan geldt §2d voor de paklijst en de pakketboom.
+- Replace All in het pakket (G10) kan nu via `usePackageEdit`; de regel "open documenten met rust
+  laten" vervalt daarvoor.

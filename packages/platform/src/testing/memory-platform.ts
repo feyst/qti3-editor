@@ -24,6 +24,7 @@ import {
 } from '../core/recovery';
 import type { Clock } from '../core/session';
 import { formatFromFileName, stripExtension } from '../core/package-data';
+import { withOfferedExtension } from '../core/save-text';
 import { readDroppedFiles } from '../web/dropped-files';
 import {
   PlatformError,
@@ -94,6 +95,18 @@ export interface MemoryController {
   readonly world: MemoryWorld;
   /** Shortcut for `world.disk`. */
   readonly disk: Map<string, Uint8Array>;
+  /**
+   * Drops `path` on the window, as the desktop does (`storage.onDrop`; native and fs-access modes
+   * act as the desktop here). A `.zip` or `.xml` is a file, anything else a package folder.
+   */
+  drop(path: string): void;
+  /** A drag with files enters (`true`) or leaves (`false`) the window (`storage.onDragOver`). */
+  dragOver(over: boolean): void;
+  /**
+   * The folder hint of every save dialog so far (`near` of Save as, an export or Save report):
+   * the location of the file the dialog should start next to, or `null`.
+   */
+  readonly saveNear: (string | null)[];
   readonly clock: ManualClock;
   /** Files handed to the browser in download mode. */
   readonly downloads: { readonly fileName: string; readonly bytes: Uint8Array }[];
@@ -149,6 +162,9 @@ export function createMemoryPlatform(options: MemoryPlatformOptions = {}): {
     opened: [] as string[],
   };
   const backgroundListeners = new Set<() => void>();
+  const dragListeners = new Set<(over: boolean) => void>();
+  const saveNear: (string | null)[] = [];
+  const dropListeners = new Set<(picked: Promise<PickedPackage>) => void>();
   let guard: CloseGuard | null = null;
 
   const fileIO = (path: string): FileIO => ({
@@ -214,6 +230,7 @@ export function createMemoryPlatform(options: MemoryPlatformOptions = {}): {
             saveAs: false,
             saveFormats: ['zip'],
             recent: false,
+            nativeDrop: false,
           }
         : {
             mode,
@@ -222,6 +239,7 @@ export function createMemoryPlatform(options: MemoryPlatformOptions = {}): {
             saveAs: true,
             saveFormats: ['zip', 'folder', 'xml'],
             recent: true,
+            nativeDrop: true,
           },
     async pickPackage() {
       const path = queue.shift();
@@ -239,7 +257,8 @@ export function createMemoryPlatform(options: MemoryPlatformOptions = {}): {
       return loadPath(path, true);
     },
     openFiles: (files) => readDroppedFiles(files),
-    pickSaveTarget({ format }) {
+    pickSaveTarget({ format, near, nearLocation }) {
+      saveNear.push(near?.location ?? nearLocation ?? null);
       const path = queue.shift();
       return Promise.resolve(path == null ? null : targetFor(path, format, new Set()));
     },
@@ -276,6 +295,27 @@ export function createMemoryPlatform(options: MemoryPlatformOptions = {}): {
     download(fileName, bytes) {
       downloads.push({ fileName, bytes });
       return Promise.resolve();
+    },
+    saveText({ suggestedName, filters, text, near }) {
+      saveNear.push(near ?? null);
+      if (mode === 'download') {
+        const { name, extension } = withOfferedExtension(suggestedName, filters);
+        downloads.push({ fileName: name, bytes: new TextEncoder().encode(text(extension)) });
+        return Promise.resolve({ kind: 'downloaded', fileName: name, extension });
+      }
+      const picked = queue.shift();
+      if (picked == null) return Promise.resolve({ kind: 'cancelled' });
+      const { name, extension } = withOfferedExtension(picked, filters);
+      world.disk.set(name, new TextEncoder().encode(text(extension)));
+      return Promise.resolve({ kind: 'saved', location: name, extension });
+    },
+    onDrop(listener) {
+      dropListeners.add(listener);
+      return () => dropListeners.delete(listener);
+    },
+    onDragOver(listener) {
+      dragListeners.add(listener);
+      return () => dragListeners.delete(listener);
     },
   };
 
@@ -370,6 +410,16 @@ export function createMemoryPlatform(options: MemoryPlatformOptions = {}): {
     messages,
     state,
     nextPick: (path) => void queue.push(path),
+    drop(path) {
+      if (mode === 'download' || dropListeners.size === 0) return;
+      const picked = loadPath(path, formatFromFileName(path) === null);
+      for (const listener of dropListeners) listener(picked);
+    },
+    saveNear,
+    dragOver(over) {
+      if (mode === 'download') return;
+      for (const listener of dragListeners) listener(over);
+    },
     nextConfirm: (answer) => void confirms.push(answer),
     crash() {
       world.liveOwners.delete(ownerId);

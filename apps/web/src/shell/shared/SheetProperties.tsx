@@ -17,6 +17,8 @@ export function SheetProperties() {
   const sheet = useMemo(() => (pkg ? sharedText.readSheet(pkg) : null), [pkg]);
   const row = sheet?.rows[active.row];
   const col = sheet?.columns[active.col];
+  // Before the package is saved there is no cell to describe (ux P1-2).
+  if (!pkg) return <p className="qe-to-note">{st('unsaved.properties')}</p>;
   if (!sheet || !row || !col) return <p className="qe-to-note">{st('noItems')}</p>;
   const value = row.cells[col.key] ?? '';
   const odd = sharedText.differs(sheet, row, col.key);

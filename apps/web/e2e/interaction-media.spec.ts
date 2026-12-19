@@ -2,6 +2,7 @@ import { expect, test, type Page } from './fixtures';
 import {
   active,
   expectFocusNotBody,
+  expectXsdValid,
   expectNoAxeViolations,
   newItem,
   openApp,
@@ -115,6 +116,36 @@ test.describe('Media', () => {
     await expect(props).toContainText('Not in the vocabulary');
     await expect(field('media.playerControls')).toHaveValue('fancy');
     await expectNoAxeViolations(page, 'media properties');
+  });
+
+  test('Properties: a text track takes own data-* attributes (info§10.1) and removes them again', async ({
+    page,
+  }) => {
+    await start(page);
+    await insertMedia(page);
+    await frame(page).getByRole('button', { name: 'Add a text track' }).click();
+    await page.keyboard.type('English');
+    await page.locator('#qe-doc-panel [data-qe-object="interaction"] .qe-ix-prompt').focus();
+    await page.keyboard.press('Escape');
+    const props = page.getByRole('complementary').first();
+    const folded = props.locator('button[aria-expanded="false"]');
+    while ((await folded.count()) > 0) await folded.first().click();
+    const track = props.locator('[data-attributes-of="track"]');
+    await track.getByLabel('Name (starts with data-)').fill('data-origin');
+    await track.getByLabel('Value', { exact: true }).last().fill('studio');
+    await track.getByRole('button', { name: /^Add/ }).click();
+    const withData = await xmlView(page);
+    expect(withData).toMatch(/<track [^>]*data-origin="studio"/);
+    expectXsdValid(withData);
+    await page.locator('#qe-doc-panel [data-qe-object="interaction"] .qe-ix-prompt').focus();
+    await page.keyboard.press('Escape');
+    while ((await folded.count()) > 0) await folded.first().click();
+    await props
+      .locator('[data-attributes-of="track"]')
+      .getByRole('button', { name: 'Delete data-origin' })
+      .click();
+    expect(await xmlView(page)).not.toContain('data-origin');
+    await expectNoAxeViolations(page, 'track attributes');
   });
 
   test('Properties: Loop the file itself with its note and fix, and the settings (param) of an object; axe is clean', async ({

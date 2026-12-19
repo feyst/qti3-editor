@@ -7,6 +7,13 @@ import { KindHeader } from '../panel/PanelSections';
 import './a11y.css';
 import { partsOf, type PartRow } from './partsOverview';
 
+const KIND_TEXT = {
+  item: 'a11y.parts.question',
+  stimulus: 'a11y.parts.sharedText',
+  test: 'a11y.parts.test',
+  section: 'a11y.parts.section',
+} as const;
+
 /**
  * The tab Accessibility of a test and of a package: one row per question and shared text with the
  * number of its accessibility problems and a button that opens it on its own Accessibility tab.
@@ -34,7 +41,7 @@ export function PartsOverview({
       title: row.title,
       folder: row.folder,
       draft: row.draft,
-      kind: row.kind,
+      kind: row.kind === 'section' ? 'test' : row.kind,
     });
     controller.openProperties('accessibility');
   };
@@ -49,9 +56,7 @@ export function PartsOverview({
           {rows.map((row) => (
             <li key={row.path} className="qe-parts-row" data-part={row.path}>
               <span className="qe-parts-name">{row.title}</span>
-              <span className="qe-parts-kind">
-                {editorT(row.kind === 'item' ? 'a11y.parts.question' : 'a11y.parts.sharedText')}
-              </span>
+              <span className="qe-parts-kind">{editorT(KIND_TEXT[row.kind])}</span>
               <span className="qe-parts-count" data-problems={row.problems}>
                 {row.problems === 0
                   ? editorT('a11y.parts.none')

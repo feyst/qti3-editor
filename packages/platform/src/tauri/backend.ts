@@ -8,6 +8,7 @@ import {
   type SaveTarget,
 } from '../core/file-io';
 import { formatFromFileName, stripExtension } from '../core/package-data';
+import { withOfferedExtension } from '../core/save-text';
 import { readDroppedFiles } from '../web/dropped-files';
 import type { TauriDeps, TauriDialogFilter } from './deps';
 import { tauriDirIO, tauriFileIO } from './fs-io';
@@ -30,6 +31,11 @@ interface RecentRow {
 
 const basename = (path: string) =>
   path.slice(Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1);
+/** The folder a file or folder is in, with the separator the path itself uses. */
+const parentOf = (path: string): string | null => {
+  const cut = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'));
+  return cut < 0 ? null : path.slice(0, cut + 1);
+};
 const refFor = (format: PackageFormat, path: string) => `${format}:${path}`;
 
 /**
@@ -113,6 +119,7 @@ export function createTauriBackend(options: TauriBackendOptions): StorageBackend
       saveAs: true,
       saveFormats: ['zip', 'folder', 'xml'],
       recent: true,
+      nativeDrop: true,
     },
 
     async pickPackage() {
@@ -134,18 +141,75 @@ export function createTauriBackend(options: TauriBackendOptions): StorageBackend
 
     openFiles: (files) => readDroppedFiles(files),
 
-    async pickSaveTarget({ suggestedName, format }) {
+    onDrop(listener) {
+      let stopped = false;
+      let unlisten: (() => void) | null = null;
+      void deps.window
+        .onDropPaths((paths) => {
+          const [first] = paths;
+          // A .zip or .xml is a file package; anything else is tried as a package folder.
+          if (first !== undefined) listener(load(first, formatFromFileName(first) === null));
+        })
+        .then((stop) => {
+          if (stopped) stop();
+          else unlisten = stop;
+        });
+      return () => {
+        stopped = true;
+        unlisten?.();
+      };
+    },
+
+    onDragOver(listener) {
+      let stopped = false;
+      let unlisten: (() => void) | null = null;
+      void deps.window.onDragOver(listener).then((stop) => {
+        if (stopped) stop();
+        else unlisten = stop;
+      });
+      return () => {
+        stopped = true;
+        unlisten?.();
+      };
+    },
+
+    async saveText({ suggestedName, filters, text, near }) {
+      const where = near ? parentOf(near) : null;
+      const picked = await deps.dialog.save({
+        defaultPath: where === null ? suggestedName : `${where}${suggestedName}`,
+        filters: filters.map((f) => ({ name: f.name, extensions: [...f.extensions] })),
+      });
+      if (picked === null) return { kind: 'cancelled' };
+      const offered = withOfferedExtension(picked, filters);
+      const { extension } = offered;
+      let path = picked;
+      try {
+        // The dialog allowed the name as typed; the one with the extension added needs allowing too.
+        if (offered.name !== picked) path = await deps.allowWithExtension(picked, extension);
+        await deps.fs.writeFile(path, new TextEncoder().encode(text(extension)));
+      } catch (cause) {
+        throw toPlatformError(cause, 'Could not write the file');
+      }
+      return { kind: 'saved', location: path, extension };
+    },
+
+    async pickSaveTarget({ suggestedName, format, near, nearLocation }) {
+      const fileName = suggestedFileName(suggestedName, format);
+      // Next to the package's own file (or folder), not in the working directory of the process.
+      const start = near?.location ?? nearLocation ?? null;
+      const folder = start ? parentOf(start) : null;
       if (format === 'folder') {
         const dir = await deps.dialog.open({
           title: translate('platform.dialog.saveFolder'),
           directory: true,
           recursive: true,
+          ...(folder === null ? {} : { defaultPath: folder }),
         });
         return dir === null ? null : targetFor(dir, 'folder');
       }
       const path = await deps.dialog.save({
         title: translate('platform.dialog.savePackage'),
-        defaultPath: suggestedFileName(suggestedName, format),
+        defaultPath: folder === null ? fileName : `${folder}${fileName}`,
         filters: [
           {
             name: translate(format === 'zip' ? 'platform.filter.zip' : 'platform.filter.xml'),
@@ -155,7 +219,13 @@ export function createTauriBackend(options: TauriBackendOptions): StorageBackend
       });
       if (path === null) return null;
       // Some platforms do not add the extension the user left out.
-      const withExtension = formatFromFileName(path) === format ? path : `${path}.${format}`;
+      // The dialog allowed the name as typed; the one with the extension added needs allowing too.
+      const withExtension =
+        formatFromFileName(path) === format
+          ? path
+          : await deps.allowWithExtension(path, format).catch((cause: unknown) => {
+              throw toPlatformError(cause, 'Could not use that name');
+            });
       return targetFor(withExtension, format);
     },
 

@@ -225,7 +225,22 @@
       "makeDropdown": "Make dropdown",
       "makeAnswerBox": "Make answer box",
       "makeSelectable": "Make selectable",
-      "itemStylesheets": "Item stylesheets…"
+      "itemStylesheets": "Item stylesheets…",
+      "tableMenu": {
+        "title": "Table",
+        "rowAbove": "Insert row above",
+        "rowBelow": "Insert row below",
+        "columnLeft": "Insert column left",
+        "columnRight": "Insert column right",
+        "deleteRow": "Delete row",
+        "deleteColumn": "Delete column",
+        "merge": "Merge cells",
+        "mergeRight": "Merge cell with the cell to the right",
+        "mergeBelow": "Merge cell with the cell below",
+        "split": "Split cell",
+        "headerColumn": "Header column on or off",
+        "delete": "Delete table"
+      }
     },
     "item": {
       "title": "Item",

@@ -24,6 +24,8 @@ import { ShowWhenDialog } from './template/ShowWhenDialog'; // ---- 6 template -
 import { ValueDialog } from './template/ValueDialog';
 import { FeedbackDialog } from './feedback/FeedbackDialog'; // ---- 5 feedback ----
 import { IncludeDialog } from './include/IncludeDialog'; // ---- 5 include ----
+import { LinkDialog } from './format/LinkDialog';
+import { TableDialog } from './format/TableDialog';
 import { MarkDetailDialog, RubyDialog } from './format/MoreFormatDialogs'; // ---- ADR 0055 ----
 import type { Doc } from './store';
 
@@ -48,6 +50,8 @@ export function PageDialogs({ doc }: { doc: Doc }) {
   if (request.kind === 'include') return <IncludeDialog doc={doc} />; // ---- 5 include ----
   if (request.kind === 'markDetail') return <MarkDetailDialog doc={doc} request={request} />;
   if (request.kind === 'ruby') return <RubyDialog doc={doc} request={request} />;
+  if (request.kind === 'table') return <TableDialog doc={doc} />;
+  if (request.kind === 'link') return <LinkDialog doc={doc} request={request} />;
   // A flow plane (text of a test) shows its own printed-variable dialog.
   if (request.kind === 'flowPrinted') return null;
   // ---- 3c pci ----
@@ -438,7 +442,7 @@ export function ImageForm({ target, request }: { target: DialogTarget; request: 
             type="text"
             inputMode="numeric"
             className="qe-input"
-            data-control-id="page.own.img.width"
+            data-control-id="page.image.width"
             aria-invalid={attempted && sizeBad ? true : undefined}
             value={width}
             onChange={(e) => {
@@ -452,7 +456,7 @@ export function ImageForm({ target, request }: { target: DialogTarget; request: 
             type="text"
             inputMode="numeric"
             className="qe-input"
-            data-control-id="page.own.img.height"
+            data-control-id="page.image.height"
             aria-invalid={attempted && sizeBad ? true : undefined}
             value={height}
             onChange={(e) => {

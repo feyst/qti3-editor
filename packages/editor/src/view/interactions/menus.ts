@@ -4,6 +4,8 @@ import type { Node as PMNode } from '@tiptap/pm/model';
 import { NodeSelection } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import { runCommand, type CommandEnv } from '../commands';
+import { tableHere, type TableEditId } from '../tableEdit';
+import { tableSpanOrEditCheck, type TableSpanId } from '../tableSpan';
 import type { MenuEntry, RenderContext, EditChange } from './kind';
 import { moveChoice, removeChoice, rowName } from './choice';
 import { moveItem, removeItem, quotedName } from './grid';
@@ -146,6 +148,42 @@ function objectEntries(view: EditorView, env: CommandEnv, pos: number): MenuEntr
   ];
 }
 
+/** The table items of the block menu: rows, columns and the table, when the cursor is in a table. */
+function tableEntries(view: EditorView, env: CommandEnv): MenuEntry[] {
+  if (!tableHere(view.state)) return [];
+  const item = (
+    id: string,
+    labelKey: string,
+    command: TableEditId | TableSpanId,
+    args: Record<string, unknown> = {},
+  ): MenuEntry => {
+    const check = tableSpanOrEditCheck(view.state, command);
+    return entry(
+      `table.${id}`,
+      labelKey,
+      () => {
+        runCommand(view, command, env, args);
+      },
+      check.ok ? {} : { disabled: true, reasonKey: check.reasonKey },
+    );
+  };
+  return [
+    item('rowAbove', 'editor.menu.table.rowAbove', 'table.insertRow', { where: 'above' }),
+    item('rowBelow', 'editor.menu.table.rowBelow', 'table.insertRow', { where: 'below' }),
+    item('columnLeft', 'editor.menu.table.columnLeft', 'table.insertColumn', { where: 'left' }),
+    item('columnRight', 'editor.menu.table.columnRight', 'table.insertColumn', {
+      where: 'right',
+    }),
+    item('deleteRow', 'editor.menu.table.deleteRow', 'table.deleteRow'),
+    item('deleteColumn', 'editor.menu.table.deleteColumn', 'table.deleteColumn'),
+    item('merge', 'editor.menu.table.merge', 'table.merge'),
+    item('mergeRight', 'editor.menu.table.mergeRight', 'table.mergeRight'),
+    item('mergeBelow', 'editor.menu.table.mergeBelow', 'table.mergeBelow'),
+    item('split', 'editor.menu.table.split', 'table.split'),
+    item('delete', 'editor.menu.table.delete', 'table.delete'),
+  ];
+}
+
 const reserved = (properties: string): MenuEntry[] => [
   entry('properties', properties, () => undefined),
   entry('accessibility', 'editor.menu.accessibility', () => undefined),
@@ -282,6 +320,7 @@ export function menuEntries(
   const onWords = !view.state.selection.empty && type !== 'interaction';
   return [
     ...(onWords ? a11y : []),
+    ...tableEntries(view, env),
     ...blockEntries(view, env, pos, node, firstControl),
     ...(isObject ? objectEntries(view, env, pos) : []),
     ...reserved('editor.menu.properties'),

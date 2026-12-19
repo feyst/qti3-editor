@@ -202,10 +202,17 @@ export const processingCases: RuleCase[] = [
   },
   {
     rule: 'OUTCOME-01',
-    polarity: 'deviation',
-    name: 'normal-minimum defaults to 0: a negative mastery value is wrong without an explicit minimum',
-    xml: item(outc('SCORE', 'float', 'single', '', 'mastery-value="-1"')),
+    polarity: 'negative',
+    name: 'mastery below an explicit minimum',
+    xml: item(outc('SCORE', 'float', 'single', '', 'normal-minimum="0" mastery-value="-1"')),
     expect: ['below-minimum'],
+  },
+  {
+    rule: 'OUTCOME-01',
+    polarity: 'deviation',
+    name: 'no normal-minimum means no minimum (info§4.5.8 gives no default; the 0.0 is only in the XSD): a negative mastery value is fine',
+    xml: item(outc('SCORE', 'float', 'single', '', 'mastery-value="-1"')),
+    expect: [],
   },
   {
     rule: 'TIME-01',

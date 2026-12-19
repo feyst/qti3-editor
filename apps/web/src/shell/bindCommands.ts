@@ -747,6 +747,52 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     onPageUnless('format.more.collapsible'),
   );
   bind('format.superscript', page('mark.sup'), onPage);
+  bind('insert.link', page('link.edit'), onPage);
+  bind('insert.table', page('insert.table'), onPage);
+  bind(
+    'format.table.rowAbove',
+    page('table.insertRow', { where: 'above' }),
+    onPageUnless('format.table.rowAbove'),
+  );
+  bind(
+    'format.table.rowBelow',
+    page('table.insertRow', { where: 'below' }),
+    onPageUnless('format.table.rowBelow'),
+  );
+  bind(
+    'format.table.columnLeft',
+    page('table.insertColumn', { where: 'left' }),
+    onPageUnless('format.table.columnLeft'),
+  );
+  bind(
+    'format.table.columnRight',
+    page('table.insertColumn', { where: 'right' }),
+    onPageUnless('format.table.columnRight'),
+  );
+  bind('format.table.deleteRow', page('table.deleteRow'), onPageUnless('format.table.deleteRow'));
+  bind(
+    'format.table.deleteColumn',
+    page('table.deleteColumn'),
+    onPageUnless('format.table.deleteColumn'),
+  );
+  bind('format.table.merge', page('table.merge'), onPageUnless('format.table.merge'));
+  bind(
+    'format.table.mergeRight',
+    page('table.mergeRight'),
+    onPageUnless('format.table.mergeRight'),
+  );
+  bind(
+    'format.table.mergeBelow',
+    page('table.mergeBelow'),
+    onPageUnless('format.table.mergeBelow'),
+  );
+  bind('format.table.split', page('table.split'), onPageUnless('format.table.split'));
+  bind(
+    'format.table.headerColumn',
+    page('table.setHeaderColumn'),
+    onPageUnless('format.table.headerColumn'),
+  );
+  bind('format.table.delete', page('table.delete'), onPageUnless('format.table.delete'));
   bind('format.style.normal', page('paragraph'), onPage);
   bind('format.style.heading', page('heading.1'), onPage);
   bind('format.style.bulleted', page('list.bulleted'), onPage);

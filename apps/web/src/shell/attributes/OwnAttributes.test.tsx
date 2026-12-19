@@ -146,20 +146,12 @@ describe('own attributes: Specific to this element (asi-3.0.1; ADR 0055)', () =>
     expect(t.out()).toMatch(/<td[^>]*axis="axis text"/);
   });
 
-  it('info§5.140.6 td/@colspan: a whole number of one or more; anything else is refused with the reason', () => {
+  it('info§5.140.6 td/@colspan and rowspan have no row here: the Table block merges and splits cells', () => {
     const t = setup();
     t.show(type('table_cell'));
-    const field = control('td', 'colspan') as HTMLInputElement;
-    fireEvent.change(field, { target: { value: '0' } });
-    fireEvent.blur(field);
-    expect(t.out()).not.toContain('colspan');
-    fireEvent.change(field, { target: { value: '2' } });
-    fireEvent.blur(field);
-    expect(t.out()).toMatch(/<td[^>]*colspan="2"/);
-    // The first row is now wider than the second: a note, not a block.
-    cleanup();
-    t.show(type('table_cell'));
-    expect(document.body.textContent).toContain('The table gets uneven rows');
+    expect(control('td', 'colspan')).toBeNull();
+    expect(control('td', 'rowspan')).toBeNull();
+    expect(control('td', 'axis')).not.toBeNull();
   });
 
   it('info§5.142.1, info§5.31.1 table/@summary and col/@span', () => {

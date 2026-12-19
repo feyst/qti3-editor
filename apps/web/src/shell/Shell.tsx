@@ -63,6 +63,7 @@ import { StatusBarView } from './StatusBarView';
 import { TextSelection } from '@tiptap/pm/state';
 import { editorT } from './editorTexts';
 import { computeProblems } from './problems';
+import { TestProblems } from './test/TestProblems';
 import { AccessibilityCheck } from './a11y/AccessibilityCheck';
 import { PackageProblemsNote } from './package/PackageProblemsNote';
 import { packagePageScope } from './package/problemCounts';
@@ -815,7 +816,9 @@ export function Shell() {
                   </button>
                 }
               />
-              {doc && packagePageScope(doc.view) ? (
+              {doc?.view === 'test' ? (
+                <TestProblems doc={doc} />
+              ) : doc && packagePageScope(doc.view) ? (
                 <PackageProblemsNote doc={doc} />
               ) : doc ? (
                 <AccessibilityCheck

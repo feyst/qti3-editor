@@ -41,6 +41,16 @@ export const IMPORT_TEXTS = {
   'importReport.package.manifest': 'The package list',
   'importReport.marker': 'Not converted from QTI 2.x: {{text}}',
   'importReport.problem': 'This part could not be converted from QTI 2.x: {{text}}',
+  'importReport.original.show': 'Show the original',
+  'importReport.original.title': 'What stood here in QTI 2.x',
+  'importReport.original.hint':
+    'This is the original, as it was in the QTI 2.x file. It is read only and was not converted. Copy it to set the part up again.',
+  'importReport.original.label': 'Original from the QTI 2.x file',
+  'importReport.original.copy': 'Copy',
+  'importReport.original.copied': 'The original is copied.',
+  'importReport.original.close': 'Close',
+  'importReport.marker.remove': 'Take away the marker',
+  'importReport.marker.removed': 'The marker is taken away.',
   'importReport.refused': '{{name}} cannot be opened: {{reason}}',
   'importReport.refused.unsupported':
     'only QTI 2.1 and 2.2 are converted, and this file is of another kind.',

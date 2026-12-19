@@ -9,7 +9,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createPackageData, textFile, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, openApp, press } from './helpers';
+import { expectNoAxeViolations, openApp, press, runCommand } from './helpers';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const PKG = '/Documents/Links package.zip';
@@ -72,6 +72,8 @@ async function openPackage(
   await press(page, 'Enter');
   if (open.test('exam'))
     await expect(page.getByRole('treegrid', { name: 'Test outline' })).toBeVisible();
+  // The rows are found by their identifiers: those show with Show QTI names.
+  await runCommand(page, 'Show QTI names');
 }
 
 async function savedTest(page: Page): Promise<string> {

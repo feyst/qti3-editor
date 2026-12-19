@@ -56,6 +56,10 @@ export type DialogRequest =
   | { kind: 'markDetail'; mark: 'q' | 'bdo' }
   /** ADR 0055: the ruby annotation; `pos` is the one to change, `null` a new one at the cursor. */
   | { kind: 'ruby'; pos: number | null; base: string }
+  /** Insert › Link… (Ctrl+K): the address of the range; an empty range is a new link with its words. */
+  /** Insert › Table…: rows, columns, a header row and a caption. */
+  | { kind: 'table' }
+  | { kind: 'link'; from: number; to: number; href: string; text: string; exists: boolean }
   /** ADR 0042: the *Where* / *When* dialog of Ctrl+Shift+F. */
   | { kind: 'feedback'; where?: 'popup' }
   | { kind: 'include' }
@@ -181,6 +185,24 @@ export type PageCommandId =
   | 'heading.2'
   | 'heading.3'
   | 'paragraph'
+  | 'link.edit'
+  | 'insert.table'
+  | 'table.insertRow'
+  | 'table.insertColumn'
+  | 'table.deleteRow'
+  | 'table.deleteColumn'
+  | 'table.delete'
+  | 'table.setHeader'
+  | 'table.setCaption'
+  | 'table.setScope'
+  | 'table.merge'
+  | 'table.clearCells'
+  | 'table.setSpan'
+  | 'table.mergeRight'
+  | 'table.mergeBelow'
+  | 'table.split'
+  | 'table.setHeaderColumn'
+  | 'table.setColgroups'
   | 'list.bulleted'
   | 'list.numbered'
   | 'list.indent'
@@ -227,8 +249,11 @@ export interface PageEditor {
   setBaseItem(item: ItemDocument): void;
   /** The same, with the problems of the validation layer mapped to places in the page. */
   problems(): PageProblem[];
-  /** Runs a command; `{ ok: false }` has the rule and reason. Never throws for a refusal. */
-  run(id: PageCommandId, args?: Record<string, unknown>): CommandResult;
+  /**
+   * Runs a command; `{ ok: false }` has the rule and reason. Never throws for a refusal. With
+   * `markId` its change carries a journal mark of that id (ADR 0062 §2c).
+   */
+  run(id: PageCommandId, args?: Record<string, unknown>, opts?: { markId?: string }): CommandResult;
   /** Whether the command would run here, without running it. */
   can(id: PageCommandId, args?: Record<string, unknown>): CommandResult;
   setSituation(situation: Situation): void;

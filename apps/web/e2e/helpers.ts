@@ -1,4 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { expect, type Page } from './fixtures';
 
 /** Focus must never be on `body` after an action (schil.md section 2). Polls briefly: the
@@ -220,4 +225,19 @@ export async function openMore(page: Page): Promise<void> {
     .locator('section[data-section-id="more"] > h3 > button');
   await expect(more).toBeVisible();
   if ((await more.getAttribute('aria-expanded')) !== 'true') await more.click();
+}
+
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+
+/** Both validators of spec/tools must accept the XML (the XSD is the source of truth). */
+export function expectXsdValid(xml: string): void {
+  const file = join(mkdtempSync(join(tmpdir(), 'qe-xsd-')), 'item.xml');
+  writeFileSync(file, xml);
+  for (const tool of ['validate.mjs', 'validate-xerces.mjs']) {
+    const out = execFileSync('node', [join(REPO_ROOT, 'spec/tools', tool), file], {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+    });
+    expect(out, tool).toMatch(/1 valid, 0 invalid/);
+  }
 }

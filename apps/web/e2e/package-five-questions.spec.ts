@@ -35,8 +35,13 @@ async function title(page: Page, text: string): Promise<void> {
   await page.getByRole('tab', { name: 'Selection', exact: true }).click();
 }
 
+/** A blank item: File › New › Item, by keyboard (New in this package offers the kinds of question). */
+async function newBlank(page: Page): Promise<void> {
+  await runCommand(page, 'Item', /File › New › Item/, true);
+}
+
 async function newInPackage(page: Page, intro: string): Promise<void> {
-  await page.getByRole('button', { name: 'New in this package' }).click();
+  await newBlank(page);
   await page.locator('[role="document"]').first().click();
   await page.keyboard.type(intro);
   await page.keyboard.press('Enter');
@@ -61,7 +66,7 @@ test('a new package with five questions: one Ctrl+S saves them all', async ({ pa
   await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog')).toBeHidden();
 
-  await page.getByRole('button', { name: 'New in this package' }).click();
+  await newBlank(page);
   await page.locator('[role="document"]').first().click();
   await page.keyboard.type('The capital of France is ');
   await insert(page, 'Short answer');
