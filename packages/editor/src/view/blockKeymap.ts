@@ -285,6 +285,8 @@ export function createBlockKeymap(env: CommandEnv): Plugin {
               pos: atom.from,
               src: (node.attrs['src'] as string | null) ?? '',
               alt: (node.attrs['alt'] as string | null) ?? '',
+              width: (node.attrs['width'] as string | null) ?? '',
+              height: (node.attrs['height'] as string | null) ?? '',
               decorative: node.attrs['alt'] === '' && node.attrs['needsDescription'] !== true,
             });
             return true;

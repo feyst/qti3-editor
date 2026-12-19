@@ -106,6 +106,20 @@ describe.each<StorageMode>(['native', 'fs-access'])('write-back mode (%s)', (mod
     expect(text(controller.disk.get('/x/item.xml'))).toBe('<qti-assessment-item/>');
   });
 
+  it('targetRef: none before the first save, the same one each time the file is opened (ADR 0059)', async () => {
+    const { platform, controller } = createMemoryPlatform({ mode });
+    const doc = platform.storage.create('Exam');
+    expect(doc.targetRef).toBeNull();
+    controller.nextPick('/home/me/Exam.zip');
+    await doc.saveAs({ name: 'Exam', format: 'zip' }, pkg());
+    const ref = doc.targetRef;
+    expect(ref).not.toBeNull();
+    controller.nextPick('/home/me/Exam.zip');
+    const again = await platform.storage.openPackage();
+    expect(again?.document.id).not.toBe(doc.id);
+    expect(again?.document.targetRef).toBe(ref);
+  });
+
   it('opens a zip, an xml and a folder, and lists them as recent', async () => {
     const { platform, controller } = createMemoryPlatform({ mode });
     controller.disk.set('/a/Exam.zip', zipPackage(pkg()));

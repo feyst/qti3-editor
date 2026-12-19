@@ -40,6 +40,8 @@ export function imageEntries(view: EditorView, env: CommandEnv, pos: number): Me
           pos: at,
           src: (node.attrs['src'] as string | null) ?? '',
           alt: (node.attrs['alt'] as string | null) ?? '',
+          width: (node.attrs['width'] as string | null) ?? '',
+          height: (node.attrs['height'] as string | null) ?? '',
           decorative: state === 'decorative',
         });
       },

@@ -321,6 +321,20 @@ h3.qe-to-h {
   display: block;
   margin: var(--qe-space-1) 0;
 }
+/* Feedback on Test score: every control shows its whole value. A select is as wide as its
+   longest option; when the sheet is too narrow the table scrolls sideways instead of cutting. */
+.qe-to-tablescroll {
+  overflow-x: auto;
+}
+.qe-to-feedback select.qe-input {
+  width: auto;
+}
+.qe-to-feedback input.qe-input:not(.qe-to-value) {
+  min-width: 10rem;
+}
+.qe-to-feedback .qe-to-actions {
+  white-space: nowrap;
+}
 .qe-to-table .qe-to-num {
   text-align: end;
 }
@@ -402,4 +416,11 @@ h3.qe-to-h {
 /* Instructions and "Feedback (n)" rows (ADR 0046 aanvulling 2026-12-05 §3, §4). */
 .qe-to-extra .qe-to-src {
   margin-inline-start: 0.75rem;
+}
+
+.qe-to-filebar {
+  margin: 0;
+  padding: var(--qe-space-2) var(--qe-space-3);
+  border-bottom: 1px solid var(--qe-rule);
+  background: var(--qe-surface-2, transparent);
 }

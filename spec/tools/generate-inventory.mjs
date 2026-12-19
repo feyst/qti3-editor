@@ -384,6 +384,12 @@ const VOCAB_CONTEXTS = [
     tokens: ['qti-labels-suffix-none', 'qti-labels-suffix-period', 'qti-labels-suffix-parenthesis'] },
   { section: '1.2.7.3 Vertical Text for Inline Choice', anchor: 'vertical-text-for-inline-choice', element: 'qti-inline-choice-interaction',
     tokens: ['qti-writing-orientation-vertical-rl'] },
+  { section: '1.2.6.1 Hot Text Choices with No Input Controls', anchor: 'hot-text-choices-with-no-input-controls', element: 'qti-hottext-interaction',
+    tokens: ['qti-input-control-hidden'] },
+  { section: '1.2.6.3 Hot text with no visual indication of the unselected choices', anchor: 'hot-text-with-no-visual-indication-of-the-unselected-choices', element: 'qti-hottext-interaction',
+    tokens: ['qti-unselected-hidden'] },
+  { section: '1.2.10.3 Graphic Gap Match Hotspot Selections Theming', anchor: 'graphic-gap-match-hotspot-selections-theming', element: 'qti-graphic-gap-match-interaction',
+    tokens: ['qti-selections-light', 'qti-selections-dark', 'qti-unselected-hidden'] },
 ];
 for (const c of VOCAB_CONTEXTS) {
   for (const token of c.tokens) {

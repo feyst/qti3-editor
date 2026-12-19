@@ -1,5 +1,6 @@
 import type { XmlElement } from '@qti3-editor/qti-model';
 import { type AnswerPicture, isRowEditable, rowPicture, setAnswerPicture } from './answerPicture';
+import { resolveMediaSrc } from '../mediaSrc';
 import { h, setAttr, setText } from './dom';
 import type { RenderContext } from './kind';
 import type { Translate } from '../types';
@@ -15,8 +16,10 @@ export function pictureControls(): HTMLElement[] {
   const status = h('span', 'qe-ix-pic', { 'data-ix': 'picture-status' });
   const pick = h('button', 'qe-ix-pic-pick', { type: 'button', 'data-ix': 'picture' });
   const del = h('button', 'qe-ix-pic-delete', { type: 'button', 'data-ix': 'picture-delete' });
+  // The picture itself, small: its description is the text beside it, so the image adds no name.
+  const thumb = h('img', 'qe-ix-thumb', { alt: '', 'data-ix': 'picture-thumb' });
   const box = h('span', 'qe-ix-pics');
-  box.append(status, pick, del);
+  box.append(thumb, status, pick, del);
   return [box];
 }
 
@@ -35,6 +38,16 @@ export function patchPictureControls(
   setAttr(pick, 'data-control-id', controlId);
   setAttr(del, 'data-control-id', `${controlId}.delete`);
   const picture = rowPicture(row);
+  const thumb = li.querySelector<HTMLImageElement>('img[data-ix="picture-thumb"]');
+  if (thumb) {
+    thumb.hidden = picture === null;
+    if (picture) {
+      const src = resolveMediaSrc(picture.src);
+      if (thumb.getAttribute('src') !== src) thumb.setAttribute('src', src);
+      setAttr(thumb, 'width', picture.width ?? null);
+      setAttr(thumb, 'height', picture.height ?? null);
+    }
+  }
   const editable = isRowEditable(row);
   setText(
     pick,

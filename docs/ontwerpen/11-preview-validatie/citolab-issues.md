@@ -1,6 +1,6 @@
 # Concept-issues voor Citolab `qti-components`
 
-Datum: 2026-12-04, aangevuld 2026-12-19 (issues 7–12, `qti-test`) · **Niet ingediend.** De opdrachtgever beslist of en hoe we dit melden.
+Datum: 2026-12-04, aangevuld 2026-12-19 (issues 7–12, `qti-test`; issues 13–18, response processing) · **Niet ingediend.** De opdrachtgever beslist of en hoe we dit melden.
 
 Gevonden tijdens de spike ([citolab-spike.md](citolab-spike.md)) met `@citolab/qti-components`
 **9.6.2** (`cdn/index.js` en `dist/item.css`), in Playwright 1.65.1 met Chromium 159 en WebKit 27.2.
@@ -30,6 +30,12 @@ De items hebben alle dezelfde kop; die staat één keer onderaan.
 | 10 | `qti-test`: `navigateTo` gaat vanuit een niet-lineair part terug een lineair part in | zeker, beide engines | **spec**: in een lineair part kan de kandidaat niet terug (`info§7.39`, navigation-mode) |
 | 11 | `qti-test`: aan het eind geen outcome processing en geen eindscherm | zeker, beide engines | **spec laat open** wanneer outcome processing draait; `info§2.2.3` noemt het einde van de toets |
 | 12 | `qti-test`: `qti-outcome-maximum` bestaat niet; outcome processing stopt met "e.calculate is not a function" | zeker, Chromium (e2e `test-default-score`) | **spec**: `qti-outcome-maximum` is een expressie van outcome processing (`info§5.149`, na te lopen door de spec-analist) |
+| 13 | Response processing: een template-URI uit de standaardset anders dan `match_correct`, `map_response` en `map_response_point` (zoals `CC2_match`) doet niets | zeker, beide engines (model-dev met de verschiltest; spec-analist minimaal, 2026-12-19) | **spec, maar geen MUST**: `info§2.5.1` noemt zes standaardtemplates, waaronder de drie CC2-templates; `info§4.6.1` zegt dat de template-URI "may be used" |
+| 14 | `qti-multiple` zet een NULL-waarde als `[object Object]` in de container | zeker, beide engines | **spec**: NULL-subexpressies worden genegeerd (`info§2.11.3.8`); een lege container is NULL (`info§2.2.2`) |
+| 15 | `qti-multiple` vlakt een container niet af | zeker, beide engines | **spec**: "containers cannot contain other containers" (`info§2.11.3.8`) |
+| 16 | `qti-response-if` met een booleaanse variabele `false` voert de regels uit | zeker, beide engines | **spec**: alleen bij `true` worden de regels uitgevoerd (`info§5.117`) |
+| 17 | `processResponse()` crasht bij `qti-string-match` met een NULL-operand | zeker, beide engines | **spec**: het resultaat is NULL (`info§2.11.3.45`) |
+| 18 | `processResponse()` crasht bij `qti-correct` zonder correct response | zeker, beide engines | **spec**: `qti-correct` geeft dan NULL (`info§2.11.1.4`) |
 
 Eerder stond in de spike-notitie dat `qti-custom-operator` de crash van punt 1 veroorzaakte. Dat was
 fout: een custom operator zonder geregistreerde implementatie geeft een lege waarde en een
@@ -598,6 +604,207 @@ its value; `MAXSCORE` keeps its default.
 
 ---
 
+## 13–18. Response processing compared with our engine
+
+Added by the spec analyst, 2026-12-19, from the engine comparison of model-dev
+(`packages/preview-citolab/src/engine-diff`: every scoring item of the official examples, answered
+right, wrong and not at all, scored by the player and by our engine). Every case below was then
+reproduced with a minimal item in a bare page, using only the player (`cdn/index.js`, imported as
+a module, and `dist/item.css`), in Chromium and WebKit (Playwright 1.65.1). Both give the same
+result. All items are valid against `imsqti_asiv3p0p1_v1p0.xsd` (Xerces). Each uses the head at
+the end of this document.
+
+**Steps** (the same for every case): render the item with
+`host.appendChild(qtiTransformItem().parse(xml).htmlDoc())`, set the response with
+`item.updateResponseVariable('RESPONSE', …)` (or leave it unset), call `item.processResponse()`,
+then read `item.variables`.
+
+The body of the choice items:
+
+```xml
+<qti-item-body>
+  <qti-choice-interaction response-identifier="RESPONSE" max-choices="0">
+    <qti-simple-choice identifier="A">A</qti-simple-choice>
+    <qti-simple-choice identifier="B">B</qti-simple-choice>
+    <qti-simple-choice identifier="C">C</qti-simple-choice>
+  </qti-choice-interaction>
+</qti-item-body>
+```
+
+### 13. A standard template other than the three core ones does nothing
+
+**Title:** `qti-response-processing template="…/CC2_match.xml"` is ignored: `SCORE` stays at its
+default
+
+**Item**
+
+```xml
+<qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier">
+  <qti-correct-response><qti-value>A</qti-value></qti-correct-response>
+</qti-response-declaration>
+<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float">
+  <qti-default-value><qti-value>0</qti-value></qti-default-value>
+</qti-outcome-declaration>
+<!-- the item body above -->
+<qti-response-processing
+  template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/CC2_match.xml"/>
+```
+
+**What happens:** with response `A`, `SCORE` is `0`. With `match_correct.xml` as the template, the
+same item gives `1`.
+
+**What we expected:** `1`. `CC2_match.xml` sets `SCORE` to 1 when `RESPONSE` matches its correct
+response. The Information Model lists it with `CC2_match_basic.xml` and `CC2_map_response.xml`
+among "six standard response processing templates" (§2.5.1). It also says that a delivery engine
+which supports generalized response processing needs no special mechanism, "as a template file can
+be parsed directly". Items from Common Cartridge use these templates.
+
+**Spec-toets** (niet indienen):
+- `info§2.5.1#RPTemplate`: "There are six standard response processing templates available",
+  waarna per template de URL volgt, met de CC2-varianten als "Full template URL (Common
+  Cartridge)".
+- `info§4.6.1#RootCharacteristic_ResponseProcessing.Attr_template`: "it may be used to locate an
+  externally defined responseProcessing template". Dat is **geen MUST**. Daarom staat er "we
+  expected" en niet "the spec requires".
+- De verwijzing van model-dev naar `info§5.115` klopt niet. Het `template`-attribuut staat in §4.6.1.
+- In de voorbeelden van 1EdTech gebruiken 10 items (`QUE_10*.xml`, Common Cartridge-pakket) een CC2-template.
+
+### 14. `qti-multiple` puts `[object Object]` where a NULL value was
+
+**Item**
+
+```xml
+<qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier">
+  <qti-correct-response><qti-value>A</qti-value></qti-correct-response>
+</qti-response-declaration>
+<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float">
+  <qti-default-value><qti-value>0</qti-value></qti-default-value>
+</qti-outcome-declaration>
+<qti-outcome-declaration identifier="FB" cardinality="multiple" base-type="identifier"/>
+<!-- the item body above -->
+<qti-response-processing>
+  <qti-set-outcome-value identifier="FB">
+    <qti-multiple>
+      <qti-variable identifier="FB"/>
+      <qti-base-value base-type="identifier">X</qti-base-value>
+    </qti-multiple>
+  </qti-set-outcome-value>
+</qti-response-processing>
+```
+
+**What happens:** after `processResponse()` with response `A`, `FB` holds two values: an object
+(shown as `[object Object]`) and `X`.
+
+**What we expected:** `FB` is `{X}`. `FB` has no default value, so it is NULL. The Information
+Model says of `qti-multiple`: "All sub-expressions with NULL values are ignored" (§2.11.3.8). A
+`qti-match-feedback` or `qti-member` on `FB` then gives a different result than intended.
+
+**Spec-toets** (niet indienen):
+- `info§2.11.3.8#OpMultiple`, letterlijk geciteerd.
+- Een lege container is ook NULL: "Empty containers and empty strings are always treated as NULL
+  values" (`info§2.2.2`, Item Variables).
+- Spec-afwijking.
+
+### 15. `qti-multiple` keeps a container as one value
+
+**Item:** as in issue 14, but `RESPONSE` has `cardinality="multiple"` and the expression is
+`<qti-multiple><qti-variable identifier="RESPONSE"/><qti-base-value base-type="identifier">X</qti-base-value></qti-multiple>`.
+
+**What happens:** with response `['A', 'B']`, `FB` holds two values: `A,B` (the container as one
+value) and `X`.
+
+**What we expected:** `{A, B, X}`. "Sub-expressions with multiple cardinality have their
+individual values added to the result: containers cannot contain other containers" (§2.11.3.8).
+
+**Spec-toets** (niet indienen): `info§2.11.3.8#OpMultiple`, letterlijk geciteerd. Spec-afwijking.
+In de voorbeelden geeft `multi-input.xml` daardoor andere feedback.
+
+### 16. `qti-response-if` runs its rules when the condition is the boolean `false`
+
+**Item**
+
+```xml
+<qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier">
+  <qti-correct-response><qti-value>A</qti-value></qti-correct-response>
+</qti-response-declaration>
+<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float">
+  <qti-default-value><qti-value>0</qti-value></qti-default-value>
+</qti-outcome-declaration>
+<qti-outcome-declaration identifier="SEEN" cardinality="single" base-type="boolean">
+  <qti-default-value><qti-value>false</qti-value></qti-default-value>
+</qti-outcome-declaration>
+<!-- the item body above -->
+<qti-response-processing>
+  <qti-response-condition>
+    <qti-response-if>
+      <qti-variable identifier="SEEN"/>
+      <qti-set-outcome-value identifier="SCORE">
+        <qti-base-value base-type="float">1</qti-base-value>
+      </qti-set-outcome-value>
+    </qti-response-if>
+  </qti-response-condition>
+</qti-response-processing>
+```
+
+**What happens:** `SCORE` is `1`.
+
+**What we expected:** `0`. The rules of a `qti-response-if` run only "if the expression is 'true'",
+"otherwise they are skipped" (§5.117). Perhaps the value is kept as the text `"false"`, which is
+truthy.
+
+**Spec-toets** (niet indienen):
+- `info§5.117#Data_ResponseIf` (Description): "If the expression is 'true' then the sub-rules are
+  processed, otherwise they are skipped (including if the expression is NULL)".
+- De verwijzing van model-dev naar `info§5.114.1` klopt niet; ResponseIf is §5.117.
+- Spec-afwijking.
+- In de voorbeelden geeft `Example03-feedbackBlock-solution.xml` (`seenSolution`) daardoor score 0
+  bij een goed antwoord.
+
+### 17. `processResponse()` throws on `qti-string-match` with a NULL operand
+
+**Item:** a text entry (`RESPONSE`, single string, correct response `Paris`). The response processing
+is `qti-response-if` on
+`<qti-string-match case-sensitive="false"><qti-variable identifier="RESPONSE"/><qti-base-value base-type="string">Paris</qti-base-value></qti-string-match>`,
+setting `SCORE` to 1, with a `qti-response-else` that sets `SCORE` to 2.
+
+**What happens:** with no response, `processResponse()` throws: "Cannot read properties of null
+(reading 'toLowerCase')" in Chromium, "null is not an object (evaluating 'e.value.toLowerCase')" in
+WebKit. `SCORE` stays `0`, and no later rule runs. With an empty string as the response, `SCORE` is
+`2`, as expected.
+
+**What we expected:** `SCORE` is `2`. "If either sub-expression is NULL then the operator results
+in NULL" (§2.11.3.45). A NULL condition skips the `qti-response-if` (§5.117), so the
+`qti-response-else` runs.
+
+**Spec-toets** (niet indienen):
+- `info§2.11.3.45#OpStringMatch` en `info§5.117#Data_ResponseIf`, letterlijk geciteerd.
+- Spec-afwijking.
+- `qti-match` met een NULL-operand gaat in een minimaal item wel goed: `SCORE` wordt 2. Het geval dat
+  model-dev bij `TextEntrysubset_806481421.xml` zag, zit dus niet in `qti-match` zelf. Dat staat
+  daarom niet in dit issue.
+
+### 18. `processResponse()` throws on `qti-correct` when no correct response is declared
+
+**Item:** as in issue 14, but the response declaration has no `qti-correct-response`, and there is no
+`FB`. The response processing is `qti-response-if` on
+`<qti-match><qti-variable identifier="RESPONSE"/><qti-correct identifier="RESPONSE"/></qti-match>`,
+setting `SCORE` to 1, with a `qti-response-else` that sets `SCORE` to 2.
+
+**What happens:** with response `A`, `processResponse()` throws: "Cannot read properties of
+undefined (reading 'toString')" in Chromium, "undefined is not an object (evaluating
+'e.value.toString')" in WebKit. `SCORE` stays `0`.
+
+**What we expected:** `SCORE` is `2`. `qti-correct` "returns the associated qti-correct-response or
+NULL if no correct value was declared" (§2.11.1.4). `qti-match` with a NULL operand is NULL
+(§2.11.3.28), so the `qti-response-else` runs.
+
+**Spec-toets** (niet indienen):
+- `info§2.11.1.4#ExpCorrect` en `info§2.11.3.28#OpMatch`, letterlijk geciteerd.
+- Spec-afwijking.
+- Het item is geldig: een `qti-correct-response` is optioneel.
+
+---
+
 ## De kop van elk item
 
 ```xml
@@ -616,6 +823,20 @@ Deze horen eerder in een vraag aan Citolab dan in een melding:
 - `processResponse()` geeft `true` terug bij een antwoord onder `min-choices` (en scoort de
   poging) en `false` bij een antwoord boven `max-choices`.
 - `shuffleInteractions()` zonder seed geeft telkens dezelfde volgorde.
+
+- **Een float in een integer-outcome** (verschiltest; `choice_ruby.xml`).
+  - Met `SCORE` als integer en `match_correct` geeft de player `1`. Hij zet de float stil om.
+  - De spec zegt bij `qti-set-outcome-value`: "floating point values can not be assigned to integer
+    variables and vice-versa. The truncate, round or integerToFloat operators must be used"
+    (`info§6.39.4`, ook `info§5.130`).
+  - Het item is dus ongeldig. Wat een engine dan moet doen, laat de spec open. Onze engine weigert
+    de toewijzing met een melding (ADR 0018). Geen issue.
+- **`map_response` zonder `qti-mapping`** (`slider-1.xml`).
+  - De player geeft `0`, onze engine NULL met een melding.
+  - De mapping "must have been declared" (`info§2.11.1.5`). Het item is ongeldig, en wat een engine
+    dan doet laat de spec open. Geen issue.
+- **Een single-waarde in een multiple-outcome** wordt bij ons een container van één waarde. Dat is
+  onze eigen keuze (ADR 0018, aanvulling 2026-12-19), geen fout van de player en geen issue.
 
 **Spec-toets bij de kleinere waarnemingen** (spec-analist):
 - **`qti-catalog-info` als gewone tekst.** Dit is eigenlijk een spec-punt. Catalogi bevatten inhoud

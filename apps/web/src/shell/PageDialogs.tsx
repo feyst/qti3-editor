@@ -300,6 +300,9 @@ export function ImageForm({ target, request }: { target: DialogTarget; request: 
   const [src, setSrc] = useState(request.src);
   const [alt, setAlt] = useState(request.alt);
   const [decorative, setDecorative] = useState(request.decorative);
+  const [width, setWidth] = useState(request.width ?? '');
+  const [height, setHeight] = useState(request.height ?? '');
+  const sizeBad = [width, height].some((v) => v.trim() !== '' && !/^\d+$/.test(v.trim()));
   const [attempted, setAttempted] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
   const invalid = attempted && !decorative && alt.trim() === '';
@@ -318,10 +321,16 @@ export function ImageForm({ target, request }: { target: DialogTarget; request: 
       setAttempted(true);
       return;
     }
+    if (sizeBad) {
+      setAttempted(true);
+      return;
+    }
     const args = {
       src,
       alt: decorative ? '' : alt,
       decorative,
+      width: width.trim(),
+      height: height.trim(),
       ...(request.mode === 'edit' && request.pos !== null ? { pos: request.pos } : {}),
     };
     // From the Picture button of an answer or option the picture goes into that row (ux-jury P1-1).
@@ -421,6 +430,43 @@ export function ImageForm({ target, request }: { target: DialogTarget; request: 
         />
         <span>{editorT('page.pictureDecorative')}</span>
       </label>
+      <fieldset className="qe-field-group">
+        <legend>{editorT('page.pictureSize')}</legend>
+        <label className="qe-field">
+          <span className="qe-field-label">{editorT('page.pictureWidth')}</span>
+          <input
+            type="text"
+            inputMode="numeric"
+            className="qe-input"
+            data-control-id="page.own.img.width"
+            aria-invalid={attempted && sizeBad ? true : undefined}
+            value={width}
+            onChange={(e) => {
+              setWidth(e.target.value);
+            }}
+          />
+        </label>
+        <label className="qe-field">
+          <span className="qe-field-label">{editorT('page.pictureHeight')}</span>
+          <input
+            type="text"
+            inputMode="numeric"
+            className="qe-input"
+            data-control-id="page.own.img.height"
+            aria-invalid={attempted && sizeBad ? true : undefined}
+            value={height}
+            onChange={(e) => {
+              setHeight(e.target.value);
+            }}
+          />
+        </label>
+        <p className="qe-hint">{editorT('page.pictureSizeHint')}</p>
+        {attempted && sizeBad ? (
+          <p role="alert" className="qe-error">
+            {editorT('page.pictureSizeInvalid')}
+          </p>
+        ) : null}
+      </fieldset>
       {invalid ? (
         <p id="qe-picture-needs" role="alert" className="qe-error">
           {editorT('page.pictureNeedsChoice')}

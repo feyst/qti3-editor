@@ -691,6 +691,8 @@ export function createNodeViews(env: NodeViewEnv): Record<string, NodeViewConstr
       img.src = resolveMediaSrc((node.attrs['src'] as string | null) ?? '');
       const width = node.attrs['width'] as string | null;
       if (width) img.setAttribute('width', width);
+      const height = node.attrs['height'] as string | null;
+      if (height) img.setAttribute('height', height);
       if (node.attrs['needsDescription'] === true) dom.dataset['needsDescription'] = 'true';
       dom.classList.toggle('qe-missing-data', node.attrs['missingData'] === true);
       dom.replaceChildren(img);

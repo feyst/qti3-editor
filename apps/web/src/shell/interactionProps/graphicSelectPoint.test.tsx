@@ -122,6 +122,12 @@ function setup() {
 }
 
 describe('Select point Properties set the XML', () => {
+  it('[vocab§1.2.5] [vocab§1.2.10] the selection classes are not offered: the specification describes them for hotspot and graphic gap match only', () => {
+    setup();
+    for (const id of ['selectionsDark', 'selectionsLight', 'unselectedHidden'])
+      expect(document.querySelector(`[data-control-id="graphic.look.${id}"]`)).toBeNull();
+  });
+
   it('How students click: one (default), up to n writes max-choices and the mapping', () => {
     const t = setup();
     expect(t.xml()).toContain('max-choices="1"');

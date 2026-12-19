@@ -672,8 +672,27 @@ input[data-invalid='true'] {
   outline: 2px dashed var(--qe-error);
 }
 
+/* A picture in the text sits in the middle of the line: no gap above the words (walkthrough H11). */
+.qe-image {
+  vertical-align: middle;
+}
+
 .qe-image img {
   max-width: 100%;
+  vertical-align: top;
+}
+
+/* The picture of an answer or an option, as a small one in its row (walkthrough H7). */
+.qe-ix-thumb {
+  max-width: 8em;
+  max-height: 3em;
+  object-fit: contain;
+  vertical-align: middle;
+  border: 1px solid var(--qe-page-rule);
+  background: var(--qe-page-bg);
+}
+.qe-ix-thumb[hidden] {
+  display: none;
 }
 
 .qe-cond-hidden {

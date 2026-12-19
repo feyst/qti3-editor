@@ -208,7 +208,7 @@ describe('Graphic hotspot: Properties write the XML (ASI 3.0.1)', () => {
     expect(ids).toEqual(['A1', 'A2']);
   });
 
-  it('vocab§1.2.5.1 qti-selections-dark, qti-selections-light, qti-unselected-hidden: Look', () => {
+  it('[vocab§1.2.5] vocab§1.2.5.1 qti-selections-dark, qti-selections-light, qti-unselected-hidden: Look', () => {
     const t = hotspot();
     t.click('graphic.look.selectionsDark');
     expect(t.xml()).toContain('class="qti-selections-dark"');

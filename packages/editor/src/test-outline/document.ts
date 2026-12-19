@@ -131,6 +131,75 @@ export function writeTestDocument(doc: TestDocument): string {
   return serializeXml(doc, { pretty: true });
 }
 
+// ---- a section file as a test of one section ----------------------------------------------------------------
+
+/**
+ * A section file (info§7.5, impl§6.2.8: a document whose root is `qti-assessment-section`) is edited in the
+ * outline as a test that holds that one section, in one part. The wrapper only exists in the editor: it
+ * is marked, never written (`sectionFileXml` writes the section back as the root of its file), and the outline
+ * hides its test and part rows.
+ */
+export const SECTION_FILE_MARK = 'data-qte-section-file';
+
+/** True when the XML is a section file (cheap check on the root element). */
+export function isSectionFileXml(xml: string): boolean {
+  try {
+    const { root } = parseDocument(xml);
+    return root.ns === QTI_ASI_NAMESPACE && root.name === 'qti-assessment-section';
+  } catch {
+    return false;
+  }
+}
+
+/** Whether a document is the wrapper of a section file. */
+export const isSectionFileDocument = (doc: TestDocument): boolean =>
+  doc.root.attributes[SECTION_FILE_MARK] === 'true';
+
+/**
+ * A section file as a document of the outline: the section is the only child of the only part. `title` is the
+ * title of the wrapper (the tab).
+ * @throws TestDocumentError when the root is not a `qti-assessment-section`.
+ */
+export function readSectionFileDocument(
+  xml: string,
+  tabTitle: (title: string) => string,
+): TestDocument {
+  const doc = parseDocument(xml);
+  if (doc.root.ns !== QTI_ASI_NAMESPACE || doc.root.name !== 'qti-assessment-section') {
+    throw new TestDocumentError('not-a-test', doc.root.name);
+  }
+  const section = doc.root;
+  const part = createElement('qti-test-part', {
+    identifier: 'part-1',
+    'navigation-mode': 'linear',
+    'submission-mode': 'individual',
+  });
+  part.children.push(section);
+  const root = createElement(
+    'qti-assessment-test',
+    {
+      identifier: 'section-file',
+      title: tabTitle(getAttribute(section, 'title') ?? getAttribute(section, 'identifier') ?? ''),
+      [SECTION_FILE_MARK]: 'true',
+    },
+    [part],
+  );
+  root.namespaces = { '': QTI_ASI_NAMESPACE };
+  return { declaration: doc.declaration, prologue: doc.prologue, root, epilogue: doc.epilogue };
+}
+
+/** The section of a section-file document as the XML of its file (what Save writes). */
+export function sectionFileXml(doc: TestDocument): string {
+  const part = doc.root.children.find(
+    (c): c is XmlElement => isElement(c) && c.name === 'qti-test-part',
+  );
+  const section = part?.children.find(
+    (c): c is XmlElement => isElement(c) && c.name === 'qti-assessment-section',
+  );
+  if (!section) return writeTestDocument(doc);
+  return serializeXml({ ...doc, root: section }, { pretty: true });
+}
+
 // ---- paths ------------------------------------------------------------------------------------
 
 export const pathKey = (path: NodePath): string => (path.length ? path.join('.') : 'root');

@@ -7,13 +7,7 @@ import { Row, TextRow } from '../propsParts';
 import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
-import {
-  LookSection,
-  MoreSection,
-  PictureSection,
-  useChosenName,
-  useGraphic,
-} from './graphicShared';
+import { MoreSection, PictureSection, useChosenName, useGraphic } from './graphicShared';
 
 const OBJECT = 'qti-position-object-interaction';
 
@@ -292,7 +286,6 @@ export function PositionProperties({ ctx }: { ctx: InteractionPropsContext }) {
         ) : null}
       </Slot>
       <PictureSection g={g} />
-      <LookSection g={g} />
       <MoreSection g={g} messages={false} />
     </>
   );

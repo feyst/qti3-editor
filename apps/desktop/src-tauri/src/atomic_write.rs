@@ -103,12 +103,16 @@ pub fn sweep_stale_temp(dir: &Path, own_pid: u32, max_age: Duration, now: System
     let mut removed = 0;
     for entry in entries.flatten() {
         let path = entry.path();
-        let Ok(kind) = entry.file_type() else { continue };
+        let Ok(kind) = entry.file_type() else {
+            continue;
+        };
         if kind.is_dir() {
             removed += sweep_stale_temp(&path, own_pid, max_age, now);
         } else if kind.is_file() {
             let name = entry.file_name().to_string_lossy().into_owned();
-            let Some(pid) = temp_owner(&name) else { continue };
+            let Some(pid) = temp_owner(&name) else {
+                continue;
+            };
             let old = entry
                 .metadata()
                 .and_then(|m| m.modified())
@@ -176,17 +180,17 @@ pub fn write_file_atomic<R: Runtime>(
         .and_then(|v| v.to_str().ok())
         .and_then(percent_decode)
         .ok_or("missing or unreadable path header")?;
-    let from_app_data = request
-        .headers()
-        .get("base")
-        .and_then(|v| v.to_str().ok())
-        == Some("appData");
+    let from_app_data =
+        request.headers().get("base").and_then(|v| v.to_str().ok()) == Some("appData");
     if from_app_data {
         let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
         let full = in_app_data(&dir, &path).ok_or("the path leaves the app-data folder")?;
         // Files the app keeps from the webview, like the granted-paths list, stay refused.
         if app.fs_scope().is_forbidden(&full) {
-            return Err(format!("forbidden on the configured scope: {}", full.display()));
+            return Err(format!(
+                "forbidden on the configured scope: {}",
+                full.display()
+            ));
         }
         if let Some(parent) = full.parent() {
             fs::create_dir_all(parent).map_err(|e| e.to_string())?;
@@ -383,7 +387,14 @@ mod tests {
             app_data_relative("recovery\\a\\data.zip"),
             Some(PathBuf::from("recovery\\a\\data.zip"))
         );
-        for bad in ["..\\x", "a\\..\\..\\x", "\\\\server\\share\\x", "C:x", "C:\\x", "\\x"] {
+        for bad in [
+            "..\\x",
+            "a\\..\\..\\x",
+            "\\\\server\\share\\x",
+            "C:x",
+            "C:\\x",
+            "\\x",
+        ] {
             assert_eq!(app_data_relative(bad), None, "{bad}");
         }
         assert_eq!(
@@ -440,7 +451,10 @@ mod tests {
         assert_eq!(removed, 2);
         assert!(!stale.exists() && !stale_top.exists());
         assert!(mine.exists() && fresh.exists() && user.exists() && unrelated_old.exists());
-        assert_eq!(sweep_stale_temp(&dir.join("missing"), me, Duration::ZERO, SystemTime::now()), 0);
+        assert_eq!(
+            sweep_stale_temp(&dir.join("missing"), me, Duration::ZERO, SystemTime::now()),
+            0
+        );
         fs::remove_dir_all(dir).unwrap();
     }
 
@@ -457,7 +471,12 @@ mod tests {
         write_atomic(&target, b"new").unwrap();
         assert_eq!(fs::read(&outside).unwrap(), b"keep");
         assert_eq!(fs::read(&target).unwrap(), b"new");
-        assert!(!fs::symlink_metadata(&target).unwrap().file_type().is_symlink());
+        assert!(
+            !fs::symlink_metadata(&target)
+                .unwrap()
+                .file_type()
+                .is_symlink()
+        );
         fs::remove_dir_all(dir).unwrap();
     }
 }

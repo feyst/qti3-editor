@@ -3,6 +3,7 @@ import { useViewHandler, type OutlineCommand } from '../viewHandlers';
 import { isElement, type XmlElement } from '@qti3-editor/qti-model';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { focusSoon } from '../focus';
+import { useShell, useShellState } from '../context';
 import type { Doc } from '../store';
 import { AddQuestionsDialog } from './AddQuestionsDialog';
 import {
@@ -91,22 +92,30 @@ export function TestView({ doc }: { doc: Doc }) {
   const { state, apply, select, patch, controller } = test;
   const [adding, setAdding] = useState(false);
   const [addingFile, setAddingFile] = useState(false);
+  /** The file of the last refused edit in a section file: the note offers to open it. */
+  const [refused, setRefused] = useState<string | null>(null);
   const gridRef = useRef<HTMLTableElement>(null);
 
   const collapsed = useMemo(() => new Set(state?.collapsed ?? []), [state?.collapsed]);
+  // A section file open as a tab: a test of one section, without its test and part rows (ontwerpvraag 12.2).
+  const asFile = state ? testOutline.isSectionFileDocument(state.doc) : false;
+  // A save of a section file changes what the section refs of this test show (the package summary changes).
+  const packageRev = useShellState((s) => s.pkg);
   const rows = useMemo(
     () =>
       state
-        ? testOutline.outlineRows(state.doc, {
-            show: state.show,
-            collapsed,
-            itemTitle: test.itemTitle,
-            itemPoints: test.itemPoints,
-            sectionFile: test.sectionFile,
-          })
+        ? testOutline
+            .outlineRows(state.doc, {
+              show: state.show,
+              collapsed,
+              itemTitle: test.itemTitle,
+              itemPoints: test.itemPoints,
+              sectionFile: test.sectionFile,
+            })
+            .filter((r) => !asFile || (r.kind !== 'test' && r.kind !== 'part'))
         : [],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state?.doc, state?.show, collapsed],
+    [state?.doc, state?.show, collapsed, packageRev, asFile],
   );
   const testDoc = state?.doc;
   // The items of section files count too (their rows are read-only, info§7.5).
@@ -147,6 +156,7 @@ export function TestView({ doc }: { doc: Doc }) {
   const refuseInFile = (): boolean => {
     if (inFile === null) return false;
     controller.announce(tt('edit.inSectionFile', { file: inFile }));
+    setRefused(testOutline.resolveHref(state.filePath, inFile));
     return true;
   };
 
@@ -415,8 +425,25 @@ export function TestView({ doc }: { doc: Doc }) {
   return (
     <div className="qe-to" data-test-view onKeyDown={viewKeys}>
       <MoveRowHandler move={moveBy} />
+      {asFile ? <SectionFileBar path={state.filePath} /> : null}
+      {refused !== null && !asFile ? (
+        <p className="qe-to-filebar" role="status" data-in-file-refusal>
+          {tt('edit.inSectionFile', { file: refused.slice(refused.lastIndexOf('/') + 1) })}{' '}
+          <button
+            type="button"
+            className="qe-btn"
+            data-control-id="test.openFile"
+            onClick={() => {
+              controller.openSectionFile(refused);
+              setRefused(null);
+            }}
+          >
+            {tt('props.openFile')}
+          </button>
+        </p>
+      ) : null}
       <div className="qe-to-bar" role="group" aria-label={tt('toolbar')}>
-        {toolButton(tt('addPart'), addPart)}
+        {asFile ? null : toolButton(tt('addPart'), addPart)}
         {toolButton(tt('addSection'), addSection)}
         {toolButton(tt('addQuestions'), () => {
           if (!refuseInFile()) setAdding(true);
@@ -509,7 +536,7 @@ export function TestView({ doc }: { doc: Doc }) {
         }}
       />
 
-      {state.sheet === 'outline' ? (
+      {state.sheet === 'outline' || asFile ? (
         <div className="qe-to-scroll" data-test-sheet="outline" tabIndex={-1}>
           <table
             ref={gridRef}
@@ -804,7 +831,13 @@ export function TestView({ doc }: { doc: Doc }) {
       ) : (
         <RulesSheet doc={doc} />
       )}
-      <div className="qe-to-sheets" role="tablist" aria-label={tt('sheets')} onKeyDown={sheetKeys}>
+      <div
+        className="qe-to-sheets"
+        role="tablist"
+        aria-label={tt('sheets')}
+        onKeyDown={sheetKeys}
+        hidden={asFile}
+      >
         {SHEETS.map((sheet) => (
           <button
             key={sheet}
@@ -891,4 +924,47 @@ function OutlineViewHandler({
 function MoveRowHandler({ move }: { move: (direction: 'up' | 'down') => void }) {
   useViewHandler('move', { can: () => true, run: move });
   return null;
+}
+
+/**
+ * The bar of a section file that is open as a tab: which file it is and who uses it (ontwerpvraag 12.2). A change
+ * here changes every test that uses the file.
+ */
+function SectionFileBar({ path }: { path: string }) {
+  const { controller } = useShell();
+  const pkg = useShellState((s) => s.pkg);
+  const users = useMemo(
+    () => controller.sectionFileUsers(path),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [controller, path, pkg],
+  );
+  const name = path.slice(path.lastIndexOf('/') + 1);
+  return (
+    <p className="qe-to-filebar" data-section-file-bar role="note">
+      <strong>{tt('sectionFile.bar', { file: name })}</strong>{' '}
+      {users.length === 0 ? (
+        tt('sectionFile.usedByNone')
+      ) : (
+        <>
+          {tt('sectionFile.usedBy', { count: users.length, tests: '' }).replace(/:\s*\.$/, ':')}{' '}
+          {users.map((u, i) => (
+            <span key={u.path}>
+              <button
+                type="button"
+                className="qe-linkbtn"
+                data-used-by={u.path}
+                onClick={() => {
+                  controller.openTestAtSectionFile(u.path, path);
+                }}
+              >
+                {u.title}
+              </button>
+              {i < users.length - 1 ? ', ' : '.'}
+            </span>
+          ))}
+        </>
+      )}{' '}
+      {tt('sectionFile.barWarning')}
+    </p>
+  );
 }

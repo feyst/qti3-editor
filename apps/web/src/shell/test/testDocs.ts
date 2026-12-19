@@ -39,6 +39,16 @@ export function registerTest(id: string, doc: testOutline.TestDocument, filePath
 
 /** Parses the XML when it is a test (`null` otherwise, or when it cannot be read). */
 export function tryReadTest(xml: string): testOutline.TestDocument | null {
+  // A section file opens like a test of one section (ontwerpvraag 12.2, "Open the file").
+  if (testOutline.isSectionFileXml(xml)) {
+    try {
+      return testOutline.readSectionFileDocument(xml, (title) =>
+        tt('sectionFile.tabTitle', { title }),
+      );
+    } catch {
+      return null;
+    }
+  }
   if (!testOutline.isTestXml(xml)) return null;
   try {
     return testOutline.readTestDocument(xml);
@@ -55,8 +65,26 @@ export function testFileOf(id: string, inPackage: boolean): { path: string; xml:
   if (!state) return null;
   return {
     path: inPackage ? state.filePath : TEST_FILE,
-    xml: testOutline.writeTestDocument(state.doc),
+    // A section file is written back as its section (the wrapper is only the editor's).
+    xml: testOutline.isSectionFileDocument(state.doc)
+      ? testOutline.sectionFileXml(state.doc)
+      : testOutline.writeTestDocument(state.doc),
   };
 }
 
 export { TEST_FILE };
+
+/** Selects the row of the section ref that points at `filePath` (a package path) in a test tab. */
+export function selectSectionRef(id: string, filePath: string): void {
+  const state = useTestStore.getState().docs[id];
+  if (!state) return;
+  const row = testOutline
+    .outlineRows(state.doc, { show: 'all', collapsed: new Set() })
+    .find(
+      (r) =>
+        r.kind === 'sectionRef' &&
+        r.href !== null &&
+        testOutline.resolveHref(state.filePath, r.href) === filePath,
+    );
+  if (row) useTestStore.getState().patch(id, { selected: row.key });
+}

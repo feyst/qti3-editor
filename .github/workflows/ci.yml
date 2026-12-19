@@ -184,12 +184,21 @@ jobs:
             || { echo "::error::THIRD-PARTY-NOTICES-RUST.txt is out of date: run pnpm notices:rust"; exit 1; }
 
   tauri-check:
-    name: Tauri check (${{ matrix.platform }})
+    # The desktop app on all three systems (ADR 0004): formatted, no clippy warnings, the Rust
+    # tests, the platform contract tests, and a debug build of the app itself. The debug binary is
+    # kept for a week, for a manual smoke test on a system the team does not have.
+    name: Tauri build and test (${{ matrix.platform }})
     strategy:
       fail-fast: false
       matrix:
         platform: [ubuntu-22.04, windows-latest, macos-latest]
     runs-on: ${{ matrix.platform }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      MANIFEST: apps/desktop/src-tauri/Cargo.toml
     steps:
       - uses: actions/checkout@v7
       - name: Install Linux system dependencies
@@ -203,11 +212,28 @@ jobs:
           node-version: 24
           cache: pnpm
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: apps/desktop/src-tauri -> target
       - run: pnpm install --frozen-lockfile
+      - run: cargo fmt --check --manifest-path "$MANIFEST"
       # generate_context! embeds the frontend, so it must exist before cargo runs.
       - run: pnpm --filter @qti3-editor/web build:tauri
-      - run: cargo check --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
-      - run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - run: cargo clippy --locked --all-targets --manifest-path "$MANIFEST" -- -D warnings
+      - run: cargo test --locked --manifest-path "$MANIFEST"
+      # Recovery, save and open behave the same in every storage mode (schil.md §6/§7, ADR 0013).
+      - run: pnpm --filter @qti3-editor/platform exec vitest run src/contract.test.ts
+      # The app as `pnpm tauri build` makes it, without installers; the frontend is built above.
+      - name: Build the app (debug, no bundle)
+        working-directory: apps/desktop
+        run: pnpm tauri build --debug --no-bundle --config '{"build":{"beforeBuildCommand":""}}'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: qti3-editor-debug-${{ matrix.platform }}
+          path: |
+            apps/desktop/src-tauri/target/debug/qti3-editor-desktop
+            apps/desktop/src-tauri/target/debug/qti3-editor-desktop.exe
+          if-no-files-found: error
+          retention-days: 7

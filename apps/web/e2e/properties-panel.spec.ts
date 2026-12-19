@@ -136,6 +136,12 @@ test.describe('Properties: accessibility', () => {
       .click();
     const group = page.locator('[data-sitting-supports-group]');
     await expect(group.getByText('Student needs', { exact: true })).toBeVisible();
+    // Each profile on its own line in the narrow panel (walkthrough 2026-12-19, point 15).
+    const tops = await group
+      .locator('[data-sitting-supports] [role="radiogroup"] label')
+      .evaluateAll((labels) => labels.map((l) => Math.round(l.getBoundingClientRect().top)));
+    expect(tops.length).toBeGreaterThan(2);
+    expect(new Set(tops).size).toBe(tops.length);
     await expect(page.locator('[data-simulate-open]')).toBeVisible();
     await expectNoAxeViolations(page, 'Preview settings');
   });

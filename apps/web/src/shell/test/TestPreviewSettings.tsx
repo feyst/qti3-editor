@@ -1,4 +1,7 @@
-import { useId } from 'react';
+import { parseItem, type ItemDocument } from '@qti3-editor/qti-model';
+import { useId, useMemo } from 'react';
+import { SittingSupports } from '../a11y/SittingSupports';
+import { testFiles } from '../preview/testFiles';
 import type { Doc } from '../store';
 import { pt } from '../preview/texts';
 import { patchTestPreview } from './previewState';
@@ -25,6 +28,20 @@ export function TestPreviewSettings({ doc }: { doc: Doc }) {
   const ids = useId();
   const state = test.state;
   const preview = state?.preview;
+  const packageText = test.controller.packageText;
+  // The questions of the test, for the needs they offer something for.
+  const testDoc = state?.doc;
+  const filePath = state?.filePath;
+  const items = useMemo((): ItemDocument[] => {
+    if (!testDoc || filePath === undefined) return [];
+    return Object.values(testFiles(testDoc, filePath, packageText).itemFiles).flatMap((f) => {
+      try {
+        return [parseItem(f.xml)];
+      } catch {
+        return [];
+      }
+    });
+  }, [testDoc, filePath, packageText]);
   if (!state || !preview) return null;
 
   /** A setting that changes what the student gets starts the preview again. */
@@ -142,6 +159,17 @@ export function TestPreviewSettings({ doc }: { doc: Doc }) {
           />{' '}
           {tt('preview.show.notDrawn')}
         </label>
+      </fieldset>
+      <fieldset className="qe-to-fieldset" data-sitting-supports-group>
+        <legend>{pt('props.supports')}</legend>
+        <p className="qe-prop-hint">{pt('props.supportsHint')}</p>
+        <SittingSupports
+          items={items}
+          value={preview.supports}
+          onChange={(next) => {
+            patchTestPreview(doc.id, { supports: next });
+          }}
+        />
       </fieldset>
     </div>
   );

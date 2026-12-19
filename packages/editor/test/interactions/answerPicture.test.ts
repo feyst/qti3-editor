@@ -63,4 +63,26 @@ describe('a picture in an answer (ux-jury P1-1; the XSD allows flow content in q
     ).toBe(true);
     expect(isPictureRow(q('qti-gap-text', { identifier: 'g', 'match-max': '1' }))).toBe(false);
   });
+
+  it('keeps the size the author chose in pixels, and none when empty (walkthrough H7)', () => {
+    const xml = interaction(choice('A', [text('A cat')]));
+    const sized = setAnswerPicture(xml, 'A', {
+      src: 'cat.png',
+      alt: 'A cat',
+      width: '96',
+      height: '64',
+    });
+    const img = (sized.children[0] as XmlElement).children.find(
+      (c) => c.kind === 'element' && c.name === 'img',
+    ) as XmlElement;
+    expect(img.attributes).toMatchObject({ width: '96', height: '64' });
+    expect(answerPictureOf(sized, 'A')).toEqual({
+      src: 'cat.png',
+      alt: 'A cat',
+      width: '96',
+      height: '64',
+    });
+    const plain = setAnswerPicture(sized, 'A', { src: 'cat.png', alt: 'A cat' });
+    expect(answerPictureOf(plain, 'A')).toEqual({ src: 'cat.png', alt: 'A cat' });
+  });
 });

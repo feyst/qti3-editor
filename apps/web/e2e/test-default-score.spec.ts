@@ -9,7 +9,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createPackageData, textFile, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { openApp, press } from './helpers';
+import { expectNoAxeViolations, openApp, press } from './helpers';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const PKG = '/Documents/Three questions.zip';
@@ -99,6 +99,17 @@ test('a new test sums the item scores: Try the test gives a total for three ques
   const where = page.locator('[data-test-where]');
   await expect(where).toContainText('Question 1 of 3');
   const player = page.locator('[data-test-player]');
+  // Student needs (ADR 0052 aanvulling, point 6): below the question what it offers for them and
+  // what the voice reads; the player goes on where it was.
+  const gets = page.getByRole('region', { name: 'What this student gets' });
+  await expect(gets).toHaveCount(0);
+  await page.locator('[data-test-preview-settings] [data-sitting-preset="screenReader"]').check();
+  await expect(gets.locator('[data-simulated-blocks] > li').first()).toContainText(
+    'Pick the right answer, number 1',
+  );
+  await expect(gets.locator('[data-voice-reads]')).toBeVisible();
+  await expect(where).toContainText('Question 1 of 3');
+  await expectNoAxeViolations(page, 'preview of a test with student needs');
   await player.locator('qti-simple-choice[identifier="A"]').first().click();
   await page.locator('[data-test-submit]').click();
   await expect(page.locator('[data-happened-item="q1"]')).toContainText('Question 1: 1 point');
@@ -108,8 +119,14 @@ test('a new test sums the item scores: Try the test gives a total for three ques
   await player.locator('qti-simple-choice[identifier="B"]').first().click();
   await page.locator('[data-test-submit]').click();
   await expect(page.locator('[data-happened-item="q2"]')).toContainText('Question 2: 0 points');
+  // Ending before the last question asks first, and says what is still open.
+  await expect(page.locator('[data-test-finish]')).toHaveText('End the test');
   await page.locator('[data-test-finish]').click();
+  const confirm = page.getByRole('dialog', { name: 'Finish the test?' });
+  await expect(confirm).toContainText('1 question has no answer yet.');
+  await confirm.getByRole('button', { name: 'Finish test' }).click();
   await expect(page.locator('[data-test-ended]')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'The test is over.' })).toBeFocused();
   // This editor and Citolab side by side: 1 point each. The maximum is where they differ:
   // Citolab 9.6.2 has no qti-outcome-maximum (citolab-issues.md, issue 12), so its outcome
   // processing stops there and the margin says so.
@@ -120,7 +137,9 @@ test('a new test sums the item scores: Try the test gives a total for three ques
   await expect(page.locator('[data-test-ended] [data-outcome="MAXSCORE"]')).toContainText(
     'Players can differ',
   );
-  await expect(page.locator('[data-what-happened]')).toContainText('Citolab stopped while working out the outcomes');
+  await expect(page.locator('[data-what-happened]')).toContainText(
+    'Citolab stopped while working out the outcomes',
+  );
 
   // Run to the end in Preview settings, all right: the total is 3 of 3; all wrong: 0.
   const settings = page.locator('[data-test-preview-settings]');

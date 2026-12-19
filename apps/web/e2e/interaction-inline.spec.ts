@@ -52,17 +52,14 @@ test.describe('Dropdown in text', () => {
     await expectFocusNotBody(page, 'after the XML view');
   });
 
-  test('the Picture button of an option says why it does nothing (words only, ASI 3.0.1 InlineChoiceDType)', async ({
+  test('an option has no Picture button; the hint says the answers are words only (ASI 3.0.1 InlineChoiceDType)', async ({
     page,
   }) => {
     await sentenceWithSelectedWord(page);
     await runCommand(page, 'Dropdown in text');
-    const pick = popover(page).getByRole('button', { name: 'Picture for Option 1' });
-    await expect(pick).toHaveAttribute('aria-disabled', 'true');
-    await expect(pick).toHaveAccessibleDescription(/hold words only/);
-    await pick.click({ force: true });
-    await expect(popover(page)).toBeVisible();
-    await expectNoAxeViolations(page, 'dropdown popover with the Picture buttons');
+    await expect(popover(page).getByRole('button', { name: /^Picture/ })).toHaveCount(0);
+    await expect(popover(page)).toContainText('hold words only');
+    await expectNoAxeViolations(page, 'dropdown popover without Picture buttons');
     expect(await xmlView(page)).not.toContain('<img');
   });
 

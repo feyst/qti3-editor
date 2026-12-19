@@ -285,171 +285,181 @@ export function FeedbackTable({
         {own ? tt('score.ownFeedbackHint') : tt('score.feedbackHint', { unit })}
       </p>
       {rows.length ? (
-        <table className="qe-to-table" aria-label={tt('score.feedback')} data-score-feedback>
-          <thead>
-            <tr>
-              <th scope="col">{tt('score.col.title')}</th>
-              {own ? (
-                <>
-                  <th scope="col">{tt('score.col.outcome')}</th>
-                  <th scope="col">{tt('score.col.value')}</th>
-                </>
-              ) : (
-                <th scope="col">{tt('score.col.from', { unit })}</th>
-              )}
-              <th scope="col">{tt('score.col.when')}</th>
-              <th scope="col">{tt('score.col.for')}</th>
-              <th scope="col">{tt('score.col.showHide')}</th>
-              <th scope="col">
-                <span className="qe-sr">{tt('score.col.actions')}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => {
-              const name = row.title || row.identifier;
-              const part = partOf(row.partId);
-              const duringOk = testOutline.duringAllowed(state.doc, row.partId);
-              const warn = !duringOk && row.access === 'during';
-              const noteId = `${ids}-${row.identifier}-when`;
-              const whenOptions = (['atEnd', 'during'] as const)
-                .filter((a) => a === 'atEnd' || duringOk || row.access === 'during')
-                .map((a) => ({ value: a, label: tt(`score.when.${a}`) }));
-              return (
-                <tr key={row.identifier} data-feedback={row.identifier}>
-                  <td>
-                    <input
-                      type="text"
-                      className="qe-input"
-                      aria-label={tt('score.titleOf', { identifier: row.identifier })}
-                      data-control-id="test.feedback.title"
-                      value={row.title}
-                      onChange={(e) => {
-                        change(row, { title: e.target.value });
-                      }}
-                    />
-                  </td>
-                  {own ? (
-                    <>
-                      <td>
-                        {select(
-                          tt('score.outcomeOf', { title: name }),
-                          row.outcome ?? '',
-                          [
-                            ...(outcomes.some((o) => o.identifier === row.outcome)
-                              ? []
-                              : [{ value: row.outcome ?? '', label: row.outcome ?? '' }]),
-                            ...outcomes.map((o) => ({ value: o.identifier, label: o.identifier })),
-                          ],
-                          (v) => {
-                            change(row, { outcome: v });
-                          },
-                          { data: 'outcome' },
-                        )}
-                      </td>
-                      <td>
-                        <ValueField
-                          label={tt('score.valueOf', { title: name })}
-                          value={row.identifier}
-                          onCommit={(to) => {
-                            test.apply(
-                              {
-                                ...testOutline.renameFeedback(state.doc, row.identifier, to),
-                                selected: at,
-                              },
-                              `fb-rename-${row.identifier}`,
-                            );
-                          }}
-                        />
-                      </td>
-                    </>
-                  ) : (
+        <div className="qe-to-tablescroll">
+          <table
+            className="qe-to-table qe-to-feedback"
+            aria-label={tt('score.feedback')}
+            data-score-feedback
+          >
+            <thead>
+              <tr>
+                <th scope="col">{tt('score.col.title')}</th>
+                {own ? (
+                  <>
+                    <th scope="col">{tt('score.col.outcome')}</th>
+                    <th scope="col">{tt('score.col.value')}</th>
+                  </>
+                ) : (
+                  <th scope="col">{tt('score.col.from', { unit })}</th>
+                )}
+                <th scope="col">{tt('score.col.when')}</th>
+                <th scope="col">{tt('score.col.for')}</th>
+                <th scope="col">{tt('score.col.showHide')}</th>
+                <th scope="col">
+                  <span className="qe-sr">{tt('score.col.actions')}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => {
+                const name = row.title || row.identifier;
+                const part = partOf(row.partId);
+                const duringOk = testOutline.duringAllowed(state.doc, row.partId);
+                const warn = !duringOk && row.access === 'during';
+                const noteId = `${ids}-${row.identifier}-when`;
+                const whenOptions = (['atEnd', 'during'] as const)
+                  .filter((a) => a === 'atEnd' || duringOk || row.access === 'during')
+                  .map((a) => ({ value: a, label: tt(`score.when.${a}`) }));
+                return (
+                  <tr key={row.identifier} data-feedback={row.identifier}>
                     <td>
-                      <NumberField
-                        id={`${ids}-fb-${row.identifier}`}
-                        controlId="test.feedback.from"
-                        label={tt('score.fromOf', { unit, title: name })}
-                        value={row.threshold ?? 0}
-                        allowEmpty={false}
-                        onCommit={(v) => {
-                          if (v !== null) change(row, { threshold: v });
+                      <input
+                        type="text"
+                        className="qe-input"
+                        aria-label={tt('score.titleOf', { identifier: row.identifier })}
+                        data-control-id="test.feedback.title"
+                        value={row.title}
+                        onChange={(e) => {
+                          change(row, { title: e.target.value });
                         }}
                       />
                     </td>
-                  )}
-                  <td>
-                    {select(
-                      tt('score.whenOf', { title: name }),
-                      row.access,
-                      whenOptions,
-                      (v) => {
-                        change(row, { access: v === 'during' ? 'during' : 'atEnd' });
-                      },
-                      { describedBy: !duringOk ? noteId : undefined, data: 'when' },
+                    {own ? (
+                      <>
+                        <td>
+                          {select(
+                            tt('score.outcomeOf', { title: name }),
+                            row.outcome ?? '',
+                            [
+                              ...(outcomes.some((o) => o.identifier === row.outcome)
+                                ? []
+                                : [{ value: row.outcome ?? '', label: row.outcome ?? '' }]),
+                              ...outcomes.map((o) => ({
+                                value: o.identifier,
+                                label: o.identifier,
+                              })),
+                            ],
+                            (v) => {
+                              change(row, { outcome: v });
+                            },
+                            { data: 'outcome' },
+                          )}
+                        </td>
+                        <td>
+                          <ValueField
+                            label={tt('score.valueOf', { title: name })}
+                            value={row.identifier}
+                            onCommit={(to) => {
+                              test.apply(
+                                {
+                                  ...testOutline.renameFeedback(state.doc, row.identifier, to),
+                                  selected: at,
+                                },
+                                `fb-rename-${row.identifier}`,
+                              );
+                            }}
+                          />
+                        </td>
+                      </>
+                    ) : (
+                      <td>
+                        <NumberField
+                          id={`${ids}-fb-${row.identifier}`}
+                          controlId="test.feedback.from"
+                          label={tt('score.fromOf', { unit, title: name })}
+                          value={row.threshold ?? 0}
+                          allowEmpty={false}
+                          onCommit={(v) => {
+                            if (v !== null) change(row, { threshold: v });
+                          }}
+                        />
+                      </td>
                     )}
-                    {!duringOk ? (
-                      <span id={noteId} className={warn ? 'qe-to-warn' : 'qe-sr'}>
-                        {tt(warn ? 'score.duringWarn' : 'score.duringNot', {
-                          part: part?.title ?? '',
-                        })}
-                      </span>
-                    ) : null}
-                  </td>
-                  <td>
-                    {select(
-                      tt('score.forOf', { title: name }),
-                      row.partId ?? '',
-                      [
-                        { value: '', label: tt('score.for.test') },
-                        ...parts.map((p) => ({ value: p.id, label: p.title })),
-                      ],
-                      (v) => {
-                        change(row, { partId: v === '' ? null : v });
-                      },
-                      { data: 'for' },
-                    )}
-                  </td>
-                  <td>
-                    {select(
-                      tt('score.showHideOf', { title: name }),
-                      row.showHide,
-                      [
-                        { value: 'show', label: tt('score.show') },
-                        { value: 'hide', label: tt('score.hide') },
-                      ],
-                      (v) => {
-                        change(row, { showHide: v === 'hide' ? 'hide' : 'show' });
-                      },
-                      { data: 'showHide' },
-                    )}
-                  </td>
-                  <td>
-                    <button
-                      type="button"
-                      className="qe-btn"
-                      data-feedback-text={row.identifier}
-                      aria-label={tt('score.textOf', { title: name })}
-                      onClick={() => {
-                        openTextPlane(doc.id, { kind: 'feedback', identifier: row.identifier });
-                      }}
-                    >
-                      {tt('score.text')}
-                    </button>{' '}
-                    <button
-                      type="button"
-                      className="qe-btn"
-                      onClick={() => {
-                        remove(row);
-                      }}
-                    >
-                      {tt('score.remove', { title: name })}
-                    </button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                    <td>
+                      {select(
+                        tt('score.whenOf', { title: name }),
+                        row.access,
+                        whenOptions,
+                        (v) => {
+                          change(row, { access: v === 'during' ? 'during' : 'atEnd' });
+                        },
+                        { describedBy: !duringOk ? noteId : undefined, data: 'when' },
+                      )}
+                      {!duringOk ? (
+                        <span id={noteId} className={warn ? 'qe-to-warn' : 'qe-sr'}>
+                          {tt(warn ? 'score.duringWarn' : 'score.duringNot', {
+                            part: part?.title ?? '',
+                          })}
+                        </span>
+                      ) : null}
+                    </td>
+                    <td>
+                      {select(
+                        tt('score.forOf', { title: name }),
+                        row.partId ?? '',
+                        [
+                          { value: '', label: tt('score.for.test') },
+                          ...parts.map((p) => ({ value: p.id, label: p.title })),
+                        ],
+                        (v) => {
+                          change(row, { partId: v === '' ? null : v });
+                        },
+                        { data: 'for' },
+                      )}
+                    </td>
+                    <td>
+                      {select(
+                        tt('score.showHideOf', { title: name }),
+                        row.showHide,
+                        [
+                          { value: 'show', label: tt('score.show') },
+                          { value: 'hide', label: tt('score.hide') },
+                        ],
+                        (v) => {
+                          change(row, { showHide: v === 'hide' ? 'hide' : 'show' });
+                        },
+                        { data: 'showHide' },
+                      )}
+                    </td>
+                    <td className="qe-to-actions">
+                      <button
+                        type="button"
+                        className="qe-btn"
+                        data-feedback-text={row.identifier}
+                        aria-label={tt('score.textOf', { title: name })}
+                        onClick={() => {
+                          openTextPlane(doc.id, { kind: 'feedback', identifier: row.identifier });
+                        }}
+                      >
+                        {tt('score.text')}
+                      </button>{' '}
+                      <button
+                        type="button"
+                        className="qe-btn"
+                        aria-label={tt('score.remove', { title: name })}
+                        onClick={() => {
+                          remove(row);
+                        }}
+                      >
+                        {tt('score.delete')}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       ) : (
         <p className="qe-to-note">{tt('score.noFeedback')}</p>
       )}

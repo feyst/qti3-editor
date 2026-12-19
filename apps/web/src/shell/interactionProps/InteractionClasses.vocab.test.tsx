@@ -61,11 +61,11 @@ interface Rig {
   readonly mount: HTMLElement;
 }
 
-function rig(element: string): Rig {
+function rig(element: string, body?: string): Rig {
   const mount = document.createElement('div');
   document.body.append(mount);
   const editor = createPageEditor(mount, {
-    item: parseItem(item(BODIES[element] ?? '')),
+    item: parseItem(item(body ?? BODIES[element] ?? '')),
     t: editorT,
     itemLanguage: 'en',
     callbacks,
@@ -610,14 +610,43 @@ describe('dropdown: vertical writing', () => {
     r.editor.destroy();
     r.mount.remove();
   });
-  for (const t of ['lr', 'rl']) {
-    it(`[vocab:qti-writing-orientation-vertical-${t}] [vocab§1.2.7.3] dropdown: ticks into the class of the interaction and takes it away again`, () => {
-      tick(
-        r,
-        'qti-inline-choice-interaction',
-        'ixclass.writing',
-        `qti-writing-orientation-vertical-${t}`,
-      );
-    });
-  }
+  it('[vocab:qti-writing-orientation-vertical-rl] [vocab§1.2.7.3] dropdown: ticks into the class of the interaction and takes it away again', () => {
+    tick(
+      r,
+      'qti-inline-choice-interaction',
+      'ixclass.writing',
+      'qti-writing-orientation-vertical-rl',
+    );
+  });
+  it('[vocab§1.2.7.3] dropdown: offers only vertical-rl, the one the specification describes', () => {
+    const el = document.querySelector('[data-control-id="ixclass.writing"]');
+    const values = [...(el?.querySelectorAll('option') ?? [])].map((o) => o.getAttribute('value'));
+    expect(values).not.toContain('qti-writing-orientation-vertical-lr');
+    expect(values).toContain('qti-writing-orientation-vertical-rl');
+  });
+});
+
+describe('dropdown: a vertical-lr class that was read stays', () => {
+  let r: Rig;
+  beforeAll(() => {
+    r = rig(
+      'qti-inline-choice-interaction',
+      '<p>Pick <qti-inline-choice-interaction class="qti-writing-orientation-vertical-lr" response-identifier="RESPONSE"><qti-inline-choice identifier="A">a</qti-inline-choice></qti-inline-choice-interaction></p>',
+    );
+  });
+  afterAll(() => {
+    cleanup();
+    r.editor.destroy();
+    r.mount.remove();
+  });
+  it('[vocab§1.2.7.3] dropdown: the class stays in @class, also when vertical-rl is chosen', () => {
+    expect(classOf(r, 'qti-inline-choice-interaction')).toBe('qti-writing-orientation-vertical-lr');
+    const el = document.querySelector('[data-control-id="ixclass.writing"]') as HTMLSelectElement;
+    fireEvent.change(el, { target: { value: 'qti-writing-orientation-vertical-rl' } });
+    r.view.rerender(r.ui());
+    expect(classOf(r, 'qti-inline-choice-interaction').split(' ').sort()).toEqual([
+      'qti-writing-orientation-vertical-lr',
+      'qti-writing-orientation-vertical-rl',
+    ]);
+  });
 });

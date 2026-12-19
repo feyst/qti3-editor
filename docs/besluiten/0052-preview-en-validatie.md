@@ -209,6 +209,10 @@ route van `createTestSession` in de kantlijn. Ze moeten dezelfde vragen in dezel
    - De student antwoordt in `qti-test` (`packages/preview-citolab`, `mountPreviewTest`).
    - De editor laat `rp.createTestSession` met hetzelfde trekkingsnummer stap voor stap meelopen:
      *Submit*, *Next question*, *Previous question* en *End the test*.
+   - Op de laatste vraag van het plan heet de knop *Finish test*; *Next question* valt dan weg.
+     *Finish test* en *End the test* vragen eerst om bevestiging, zoals een player dat doet. De
+     bevestiging noemt hoeveel vragen nog geen antwoord hebben. Na het einde staat de focus op
+     *The test is over.*
    - *What happened* toont per vraag de punten volgens de editor. Elke sprong of voorwaarde staat
      er met de gelezen waarden bij, net als in de regelzinnen van het overzicht.
    - Aan het eind staan de uitkomsten in twee kolommen, *This editor* en *Citolab*, met de test
@@ -237,6 +241,9 @@ route van `createTestSession` in de kantlijn. Ze moeten dezelfde vragen in dezel
    - *Run to the end* (`rp.runTest`), alleen met onze engine; het midden zegt dan "Answered by the
      preview, not by the player";
    - *Show*: punten per vraag en de vragen die niet getrokken zijn.
+   - *Student needs*, zoals bij een item (ADR 0043): de keuzes komen uit alle vragen van de toets.
+     Onder de vraag staat dan "What this student gets", blok voor blok, met wat de stem voorleest.
+     Een andere keuze start de preview niet opnieuw, want de score verandert er niet door.
 
    Een run vult `tryRun`, dus de kolom *Try* op het blad Rules en "Last try" in het overzicht
    blijven werken.

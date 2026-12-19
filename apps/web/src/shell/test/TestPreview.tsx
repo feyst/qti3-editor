@@ -7,7 +7,11 @@ import {
   type TestPlayerPosition,
 } from '@qti3-editor/preview-citolab';
 import { cp, parseItem, rp, type XmlElement } from '@qti3-editor/qti-model';
-import { useEffect, useRef, useState } from 'react';
+import { ShellDialog } from '@qti3-editor/ui';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { presetOf } from '../a11y/simulate';
+import { SimulatedBlocks } from '../a11y/SimulatedBlocks';
+import { VoiceReads } from '../a11y/VoiceReads';
 import { useTranslation } from 'react-i18next';
 import { withResolvedMedia, mimeOf } from '../media';
 import { lexical, responseValuesOf } from '../preview/sitting';
@@ -15,6 +19,7 @@ import { previewStimuli } from '../preview/stimuli';
 import { copyIndex, playerTestXml, type CopyIndex } from '../preview/testCopy';
 import { testFiles } from '../preview/testFiles';
 import { pt } from '../preview/texts';
+import { useShell } from '../context';
 import type { Doc } from '../store';
 import { closeTestPreview, showRuleFromPreview, startTestPreviewAgain } from './previewState';
 import { OutcomesTable, RunResult, useDecisionLine, useTitleOf, withOccurrence } from './RunResult';
@@ -463,9 +468,22 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
   });
   const [position, setPosition] = useState<TestPlayerPosition | null>(null);
   const [handedIn, setHandedIn] = useState(false);
+  /** Finish test asks first, as a player does: the answers cannot change after it. */
+  const [confirmFinish, setConfirmFinish] = useState(false);
+  const { env } = useShell();
   /** Test feedback `access="during"` after the last answer, by both engines (info§2.10). */
   const [during, setDuring] = useState<{ editor: string[]; player: string[] | null } | null>(null);
   const [ending, setEnding] = useState<Ending | null>(null);
+  /** At the end the focus goes to "The test is over.", not back to a button that is gone. */
+  const endHeading = useRef<HTMLHeadingElement>(null);
+  const ended = ending !== null;
+  useEffect(() => {
+    if (!ended) return;
+    const frame = window.requestAnimationFrame(() => endHeading.current?.focus());
+    return () => {
+      window.cancelAnimationFrame(frame);
+    };
+  }, [ended]);
   const [engine, setEngine] = useState<EngineView>(() => engineView(session));
 
   const add = (...more: Happened[]) => {
@@ -695,6 +713,12 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
     handle.goTo(id);
   };
   const inPart = prepared.partItems[engine.partIndex] ?? [];
+  /** The last question of the plan: Next would end the test, so the button says Finish test. */
+  const lastQuestion = position !== null && order[order.length - 1] === position.item;
+  // Questions the student has not handed in and no rule or time limit took away.
+  const unanswered = confirmFinish
+    ? (session?.items().filter((r) => !r.attempted && !r.skippedBy && !r.timedOutBy).length ?? 0)
+    : 0;
   const previous = () => {
     const pos = player.current?.position();
     const before = pos ? inPart[inPart.indexOf(pos.item) - 1] : undefined;
@@ -706,6 +730,20 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
   );
 
   const at = position ? order.indexOf(position.item) : -1;
+  // The question the student is at, for Student needs below it.
+  const currentHref = position ? index.planOf(position.item)?.href : undefined;
+  const currentXml =
+    currentHref === undefined ? undefined : prepared.files.itemFiles[currentHref]?.xml;
+  const currentItem = useMemo(() => {
+    if (currentXml === undefined) return null;
+    try {
+      return parseItem(currentXml);
+    } catch {
+      return null;
+    }
+  }, [currentXml]);
+  const supports = preview?.supports;
+  const asksSupports = supports !== undefined && presetOf(supports) !== 'nothing';
   const linear = engine.linear;
   const left = clock ? engine.left : null;
   const sectionTitle = engine.section === null ? '' : titleOf(engine.section).title;
@@ -800,18 +838,73 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
               >
                 {t('preview.submit')}
               </button>
-              <button type="button" className="qe-btn" data-test-next onClick={next}>
-                {tt('preview.next')}
-              </button>
-              <button type="button" className="qe-btn" data-test-finish onClick={finish}>
-                {tt('preview.finish')}
+              {lastQuestion ? null : (
+                <button type="button" className="qe-btn" data-test-next onClick={next}>
+                  {tt('preview.next')}
+                </button>
+              )}
+              <button
+                type="button"
+                className="qe-btn"
+                data-test-finish
+                data-last={lastQuestion ? '' : undefined}
+                onClick={() => {
+                  setConfirmFinish(true);
+                }}
+              >
+                {tt(lastQuestion ? 'preview.finishTest' : 'preview.finish')}
               </button>
             </p>
+            {confirmFinish ? (
+              <ShellDialog
+                isOpen
+                title={tt('preview.finishConfirm.title')}
+                os={env.os}
+                dialogId="test-preview-finish"
+                onClose={() => {
+                  setConfirmFinish(false);
+                }}
+                buttons={[
+                  {
+                    id: 'finish',
+                    label: tt('preview.finishTest'),
+                    role: 'default',
+                    onPress: () => {
+                      setConfirmFinish(false);
+                      finish();
+                    },
+                  },
+                  { id: 'cancel', label: tt('preview.finishConfirm.back'), role: 'cancel' },
+                ]}
+              >
+                <p data-finish-confirm>
+                  {unanswered > 0
+                    ? tt('preview.finishConfirm.unanswered', { count: unanswered })
+                    : tt('preview.finishConfirm.text')}
+                </p>
+              </ShellDialog>
+            ) : null}
           </>
+        ) : null}
+        {phase === 'ready' && position && asksSupports && currentItem ? (
+          <section
+            className="qe-sitting-supports"
+            aria-labelledby="qe-test-preview-supports"
+            data-test-supports
+          >
+            <h3 id="qe-test-preview-supports">{pt('supports.title')}</h3>
+            <p className="qe-muted">{pt('supports.hint')}</p>
+            <SimulatedBlocks item={currentItem} supports={supports.supports} profile={supports} />
+            {supports.reader !== '' ? (
+              <VoiceReads item={currentItem} reader={supports.reader} />
+            ) : null}
+          </section>
         ) : null}
         {ending ? (
           <section aria-labelledby="qe-test-preview-end" data-test-ended>
-            <h2 id="qe-test-preview-end">{tt('preview.ended')}</h2>
+            <h2 id="qe-test-preview-end" tabIndex={-1} ref={endHeading}>
+              {tt('preview.ended')}
+            </h2>
             <h3>{tt('try.outcomes')}</h3>
             <OutcomesTable editor={ending.editor} player={ending.player?.values} />
             <EndFeedback

@@ -93,6 +93,8 @@ describe('picture dialog', () => {
       src: 'a.png',
       alt: '',
       decorative: true,
+      width: '',
+      height: '',
     });
   });
 });
@@ -109,6 +111,8 @@ describe('picture dialog for an answer or option (ux-jury P1-1)', () => {
       src: 'cat.png',
       alt: 'A grey cat',
       decorative: false,
+      width: '',
+      height: '',
       pos: 4,
       id: 'ChoiceB',
     });

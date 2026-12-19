@@ -102,4 +102,89 @@ test.describe('shortcuts in the menus', () => {
     );
     await press(page, 'Escape');
   });
+
+  test('Redo says both of its keys, and the rules-table keys are Item menu commands with their keys', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    await openApp(page);
+    await newItem(page);
+    await insertChoice(page);
+    await openMenu(page, 'Alt+e');
+    // On Windows and Linux Redo has two keys; the menu says both.
+    await expect(menuItem(page, /^Redo/)).toHaveAttribute(
+      'aria-keyshortcuts',
+      /Control\+Y.*Control\+Shift\+Z|Control\+Shift\+Z.*Control\+Y/,
+    );
+    await press(page, 'Escape');
+
+    await press(page, 'Control+Shift+4');
+    await page.getByRole('tab', { name: /Rules/ }).click();
+    await page.locator('[data-scoring-edit-rules]').click();
+    await page
+      .getByRole('dialog', { name: 'Edit the rules yourself' })
+      .getByRole('button', { name: 'Edit rules myself' })
+      .click();
+    const rows = page.locator('[data-scoring-grid] tbody tr');
+    await rows.nth(2).click();
+    await openMenu(page, 'Alt+t');
+    // Ctrl+Shift+I and R are the browser's on the web: the item is there, the key is the desktop's.
+    await expect(menuItem(page, /^Put the rule in If/)).toBeEnabled();
+    await expect(menuItem(page, /^Insert function/)).toHaveAttribute(
+      'aria-keyshortcuts',
+      'Shift+F3',
+    );
+    const read = menuItem(page, /^Read this rule/);
+    await expect(read).toBeEnabled();
+    await read.click();
+    await expect(page.locator('[data-announcer]')).not.toHaveText('');
+  });
+
+  test('View › Test outline shows what the outline shows and does what Alt+Shift+1, A and S do', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    await openApp(page);
+    await page.locator('[data-start-tile="test"]').focus();
+    await press(page, 'Enter');
+    await expect(page.getByRole('treegrid', { name: 'Test outline' })).toBeVisible();
+    await openMenu(page, 'Alt+v');
+    await menuItem(page, /^Test outline/).click();
+    const all = page.getByRole('menuitemradio', { name: /^Show everything/ });
+    const headings = page.getByRole('menuitemradio', { name: /^Show parts and sections only/ });
+    const settings = page.getByRole('menuitemcheckbox', { name: /^Show settings/ });
+    await expect(all).toBeChecked();
+    await expect(all).toHaveAttribute('aria-keyshortcuts', 'Alt+Shift+A');
+    await expect(headings).toHaveAttribute('aria-keyshortcuts', 'Alt+Shift+1');
+    await expect(settings).toHaveAttribute('aria-keyshortcuts', 'Alt+Shift+S');
+    await headings.click();
+    await openMenu(page, 'Alt+v');
+    await menuItem(page, /^Test outline/).click();
+    await expect(headings).toBeChecked();
+    await press(page, 'Escape');
+    await press(page, 'Escape');
+
+    await page.getByRole('treegrid', { name: 'Test outline' }).locator('tr').nth(1).focus();
+    await press(page, 'Alt+Shift+s');
+    await openMenu(page, 'Alt+v');
+    await menuItem(page, /^Test outline/).click();
+    await expect(settings).toBeChecked();
+    await press(page, 'Escape');
+    await press(page, 'Escape');
+  });
+
+  test('every key has its menu item: Start again, Back to editing and Context menu are there', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await newItem(page);
+    await insertChoice(page);
+    await openMenu(page, 'Alt+v');
+    await expect(menuItem(page, /^Start again/)).toBeDisabled();
+    await expect(menuItem(page, /^Back to editing/)).toBeDisabled();
+    await press(page, 'Escape');
+    await openMenu(page, 'Alt+e');
+    await expect(menuItem(page, /^Context menu/)).toHaveAttribute('aria-keyshortcuts', 'Shift+F10');
+    await press(page, 'Escape');
+  });
 });

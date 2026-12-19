@@ -122,6 +122,12 @@ export const APP_TEXTS = {
   'page.pictureSource': 'Picture file or address',
   'page.pictureDescription': 'Description for people who cannot see the picture',
   'page.pictureDecorative': 'Decorative only (nothing to describe)',
+  'page.pictureSize': 'Size',
+  'page.pictureWidth': 'Width in pixels',
+  'page.pictureHeight': 'Height in pixels',
+  'page.pictureSizeHint':
+    'Leave both empty for the size of the file. With only one, the picture keeps its shape.',
+  'page.pictureSizeInvalid': 'Give the size as a whole number of pixels, or leave it empty.',
   'page.pictureNeedsChoice': 'Describe the picture, or mark it as decorative.',
   'page.sourceInvalid': 'This is not valid MathML.',
   'page.props.nothing': 'Nothing selected.',

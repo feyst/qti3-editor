@@ -46,7 +46,7 @@ Elements and attributes together: **UI 100.0% (7349/7350)**, **tests 100.0% (770
 | Category | Constraints UI | Constraints tests | Vocabulary UI | Vocabulary tests |
 |---|---:|---:|---:|---:|
 | Item (declaraties, item body, stylesheets) | 100.0% (2/2) | 100.0% (2/2) | - (0/0) | - (0/0) |
-| Interacties en hun kind-elementen | 100.0% (44/44) | 100.0% (44/44) | 100.0% (59/59) | 100.0% (59/59) |
+| Interacties en hun kind-elementen | 100.0% (44/44) | 100.0% (44/44) | 100.0% (64/64) | 100.0% (64/64) |
 | Response processing en expressietaal | 100.0% (1/1) | 100.0% (1/1) | - (0/0) | - (0/0) |
 | Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (4/4) | 100.0% (4/4) | 100.0% (351/351) | 100.0% (351/351) |
 | Feedback (modal, block, inline, test) | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
@@ -58,10 +58,10 @@ Elements and attributes together: **UI 100.0% (7349/7350)**, **tests 100.0% (770
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2769; linked to at least one matrix row: 2388.
-- References to a section without a matrix row, in tests that link to no row at all: 122.
+- Tests that name a spec reference: 2778; linked to at least one matrix row: 2388.
+- References to a section without a matrix row, in tests that link to no row at all: 125.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 64.
-- References that match no matrix row (typo or stale anchor): 14.
+- References that match no matrix row (typo or stale anchor): 13.
   - `asi-3.0.1:${element}/@data-choices-container-width  (apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx#whole pixels are written, anything else is not)`
   - `asi-3.0.1:${element}/@data-min-selections-message  (apps/web/src/shell/interactionProps/openRows.test.tsx#[asi-3.0.1:${element}/@data-max-selections-message] ${prefix}.messageFew and ${prefix}.messageMany write both attributes and empty removes them)`
   - `asi-3.0.1:${element}/@orientation  (apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx#one choice sets orientation and qti-orientation-*, and clears both)`
@@ -75,7 +75,6 @@ Elements and attributes together: **UI 100.0% (7349/7350)**, **tests 100.0% (770
   - `rptemplates:match_correct  (apps/web/src/shell/scoring/PointsTab.test.tsx#right or wrong, or points per answer; the 1EdTech name only with Show QTI names)`
   - `vocab:qti-labels-${t}  (apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx#[vocab§1.2.9.1] order: ticks into the class of the interaction and takes it away again)`
   - `vocab:qti-labels-suffix-${t}  (apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx#[vocab§1.2.9.2] order: ticks into the class of the interaction and takes it away again)`
-  - `vocab:qti-writing-orientation-vertical-${t}  (apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx#[vocab§1.2.7.3] dropdown: ticks into the class of the interaction and takes it away again)`
 - References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 14 test refs, 6 distinct anchors.
   - `impl§6.7#h.nc0z5afcuh5p` (4 tests)
   - `info§2.11.1.2#Derived_Variable` (1 tests)
@@ -99,4 +98,4 @@ exception covers, and listed here. Tests stay required unless the scope says oth
 
 ## Status (all rows)
 
-getest: 8173, ontwerp: 1
+getest: 8178, ontwerp: 1

@@ -7,7 +7,6 @@ import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 import {
   AreaSection,
-  LookSection,
   MoreSection,
   PictureSection,
   ReadingOrderSection,
@@ -224,7 +223,6 @@ export function GraphicAssociateProperties({ ctx }: { ctx: InteractionPropsConte
         )}
       </Slot>
       <PictureSection g={g} />
-      <LookSection g={g} />
       <MoreSection g={g} />
     </>
   );

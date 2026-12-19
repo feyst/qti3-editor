@@ -7,7 +7,6 @@ import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 import {
   AreaSection,
-  LookSection,
   MoreSection,
   PictureSection,
   useChosenName,
@@ -184,7 +183,6 @@ export function SelectPointProperties({ ctx }: { ctx: InteractionPropsContext })
       </Slot>
       <AreaSection g={g} />
       <PictureSection g={g} />
-      <LookSection g={g} />
       <MoreSection g={g} />
     </>
   );

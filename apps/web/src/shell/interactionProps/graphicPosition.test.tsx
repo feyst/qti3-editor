@@ -117,6 +117,12 @@ function setup() {
 }
 
 describe('Position object Properties set the XML', () => {
+  it('[vocab§1.2.5] [vocab§1.2.10] the selection classes are not offered: the specification describes them for hotspot and graphic gap match only', () => {
+    setup();
+    for (const id of ['selectionsDark', 'selectionsLight', 'unselectedHidden'])
+      expect(document.querySelector(`[data-control-id="graphic.look.${id}"]`)).toBeNull();
+  });
+
   it('Place: X and Y write the point and the circle', () => {
     const t = setup();
     expect(t.xml()).toContain('<qti-value>300 100</qti-value>');

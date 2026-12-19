@@ -187,6 +187,12 @@ export interface StorageDocument {
   readonly name: string;
   readonly format: PackageFormat | null;
   readonly location: string | null;
+  /**
+   * Where it is saved, as a reference that stays the same when the same file or folder is opened
+   * again (a path on the desktop, a handle id in the browser). `null` while it has never been saved
+   * to the user's files. `id` is new each time a package is opened; this is not.
+   */
+  readonly targetRef: string | null;
   /** Whether `save` writes back to the user's files (false in download mode). */
   readonly canWriteBack: boolean;
   readonly status: SaveStatus;

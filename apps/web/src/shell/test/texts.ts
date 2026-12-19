@@ -230,6 +230,14 @@ export const TEST_VIEW_TEXTS = {
   'testView.preview.previousLinear': 'This part goes forward only.',
   'testView.preview.next': 'Next question',
   'testView.preview.finish': 'End the test',
+  'testView.preview.finishTest': 'Finish test',
+  'testView.preview.finishConfirm.title': 'Finish the test?',
+  'testView.preview.finishConfirm.text': 'After this the answers cannot be changed.',
+  'testView.preview.finishConfirm.unanswered_one':
+    '1 question has no answer yet. After this the answers cannot be changed.',
+  'testView.preview.finishConfirm.unanswered':
+    '{{count}} questions have no answer yet. After this the answers cannot be changed.',
+  'testView.preview.finishConfirm.back': 'Back to the test',
   'testView.preview.ended': 'The test is over.',
   'testView.preview.byEngine': 'Answered by the preview, not by the player.',
   'testView.preview.runFirst':
@@ -343,6 +351,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.score.fromOf': 'From how many {{unit}}: {{title}}',
   'testView.score.titleOf': 'Title of feedback {{identifier}}',
   'testView.score.remove': 'Delete {{title}}',
+  'testView.score.delete': 'Delete',
   'testView.score.noFeedback': 'No feedback yet.',
   'testView.score.addFeedback': 'Add feedback…',
   // ---- Add feedback… of the test, in the steps of Add feedback of an item (ux-jury P1-4) ----
@@ -608,6 +617,13 @@ export const TEST_VIEW_TEXTS = {
   'testView.sectionFile.wrongRoot':
     'starts with {{root}}; in a section it must be an item, a section or a section reference',
   'testView.sectionFile.new': 'New section file…',
+  'testView.sectionFile.tabTitle': '{{title}} — section file',
+  'testView.sectionFile.bar': 'Section file {{file}}',
+  'testView.sectionFile.usedByNone': 'No test in this package uses it yet.',
+  'testView.sectionFile.usedBy': 'Used by {{count}} tests: {{tests}}.',
+  'testView.sectionFile.usedBy_one': 'Used by 1 test: {{tests}}.',
+  'testView.sectionFile.barWarning': 'A change here changes every test that uses it.',
+  'testView.props.openFile': 'Open the file',
   'testView.sectionFile.newTitle': 'New section',
   'testView.sectionFile.import': 'Import a file…',
   'testView.sectionFile.imported': 'Imported {{path}}.',

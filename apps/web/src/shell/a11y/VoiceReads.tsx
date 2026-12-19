@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
+import type { ItemDocument } from '@qti3-editor/qti-model';
+import { useId, useMemo } from 'react';
 import type { Doc } from '../store';
 import { blockText, PRESETS, simulate } from './simulate';
 
@@ -11,21 +12,25 @@ import { blockText, PRESETS, simulate } from './simulate';
  */
 export function VoiceReads({
   doc,
+  item: given,
   reader = 'computer-read-aloud',
 }: {
-  doc: Doc;
+  /** The item open in this tab; or give `item` (a question of a test in its preview). */
+  doc?: Doc;
+  item?: ItemDocument | null;
   reader?: 'computer-read-aloud' | 'screen-reader';
 }) {
   const { controller } = useShell();
-  const item = controller.page.currentItem(doc.id);
+  const uid = useId();
+  const item = given !== undefined ? given : doc ? controller.page.currentItem(doc.id) : null;
   const result = useMemo(
     () => (item ? simulate(item, { ...PRESETS.nothing, reader }) : null),
     [item, reader],
   );
   if (!result) return null;
   return (
-    <section aria-labelledby={`voice-${doc.id}`} data-voice-reads>
-      <h3 id={`voice-${doc.id}`}>{editorT('a11y.voice.title')}</h3>
+    <section aria-labelledby={`voice-${uid}`} data-voice-reads>
+      <h3 id={`voice-${uid}`}>{editorT('a11y.voice.title')}</h3>
       {result.blocks.length === 0 ? (
         <p>{editorT('a11y.voice.none')}</p>
       ) : (

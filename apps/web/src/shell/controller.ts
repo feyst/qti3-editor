@@ -11,7 +11,7 @@ import {
   type SaveOutcome,
   type StorageDocument,
 } from '@qti3-editor/platform';
-import { cp, getAttribute, parseItem } from '@qti3-editor/qti-model';
+import { cp, getAttribute, parseDocument, parseItem } from '@qti3-editor/qti-model';
 import { testOutline } from '@qti3-editor/editor';
 import type { CommandSearchHandle, MenuBarHandle, ShellServices } from '@qti3-editor/ui';
 import type { RefObject } from 'react';
@@ -34,6 +34,7 @@ import { useTestStore } from './test/state';
 import {
   createNewTest,
   isTestTab,
+  selectSectionRef,
   registerTest,
   testFileOf,
   tryReadTest,
@@ -752,15 +753,32 @@ export function createController(deps: ControllerDeps) {
     return inPackage && item ? followTitle(written, path, item.root.attributes.title) : written;
   };
 
+  /**
+   * The recovery copy of a package: the package with every open question of it written in, not
+   * only the one attached last (schil.md §7). Another tab's unsaved changes are part of the work.
+   */
+  function snapshotOf(docId: string, storage: StorageDocument): PackageData {
+    const files = new Map(dataOf(docId).files.map((f) => [f.path, f]));
+    for (const d of state().docs) {
+      if (d.id === docId || storages.get(d.id) !== storage) continue;
+      for (const f of dataOf(d.id).files)
+        if (pathOfDoc(d.id) === f.path || !files.has(f.path)) files.set(f.path, f);
+    }
+    return createPackageData([...files.values()]);
+  }
+  /** The key each document's XML draft is kept under now (ADR 0059, addendum 1). */
+  const keptDraftKeys = new Map<string, string>();
   function attach(docId: string, storage: StorageDocument): void {
     storages.set(docId, storage);
     seenEdits.set(docId, state().docs.find((d) => d.id === docId)?.edits ?? 0);
     const push = () => {
       state().setStatus(docId, storage.status, storage.changesSinceSave);
+      // A first save gives the package a target: its drafts move to the key that survives a crash.
+      rekeyDraft(docId);
     };
     unsubscribers.get(docId)?.();
     unsubscribers.set(docId, storage.subscribe(push));
-    storage.setSnapshotSource(() => ({ data: dataOf(docId) }));
+    storage.setSnapshotSource(() => ({ data: snapshotOf(docId, storage) }));
     push();
   }
 
@@ -925,6 +943,8 @@ export function createController(deps: ControllerDeps) {
     void refreshRecent();
     pkgStorage = opened.document;
     pkgData = opened.data;
+    // A window that crashed a moment ago only counts as gone after a while: look again now.
+    void loadRecoveredDrafts().catch(() => undefined);
     // ---- 10 package ---- what arrived is reported once, and stays on the packing list
     const arrival = buildArrivalReport(opened.data.files, opened.document.name);
     usePackageStore.getState().reset(arrival);
@@ -1069,6 +1089,43 @@ export function createController(deps: ControllerDeps) {
     focusView('shared', tabId);
   }
 
+  /** "Open the file": a section file of the package opens as a tab of its own (ontwerpvraag 12.2). */
+  function openSectionFile(path: string): void {
+    if (!pkgData?.files.some((f) => f.path === path)) return;
+    openItem({
+      id: path,
+      title: titleFromPath(path),
+      folder: treeFolder(path),
+      draft: false,
+      kind: 'test',
+    });
+  }
+
+  /** "Show where it is used": a test opens with the section ref of the file selected. */
+  function openTestAtSectionFile(testPath: string, filePath: string): void {
+    const summary = state().pkg?.items.find((i) => i.id === testPath);
+    if (!summary) return;
+    openItem(summary);
+    selectSectionRef(docIdForPath(testPath), filePath);
+  }
+
+  /** The tests of the open package that refer to a section file (package paths and titles). */
+  function sectionFileUsers(path: string): { path: string; title: string }[] {
+    const out: { path: string; title: string }[] = [];
+    for (const item of state().pkg?.items ?? []) {
+      if (item.kind !== 'test') continue;
+      const text = packageText(item.id);
+      if (text === null) continue;
+      try {
+        const refs = cp.documentReferences(parseDocument(text), item.id);
+        if (refs.documents.includes(path)) out.push({ path: item.id, title: item.title });
+      } catch {
+        // an unreadable test refers to nothing we can show
+      }
+    }
+    return out;
+  }
+
   function openItem(summary: PackageItemSummary): void {
     // The same path in another package is a tab of its own.
     const item = { ...summary, id: docIdForPath(summary.id) };
@@ -1134,7 +1191,11 @@ export function createController(deps: ControllerDeps) {
         focusView('test', id);
         return;
       }
-      const file = restored.data.files.find((f) => f.path === ITEM_FILE);
+      // A loose item opens as that item. A package opens with all its items, even when its first
+      // question happens to be called ITEM_FILE too.
+      const file = restored.data.files.some((f) => f.path === cp.MANIFEST_PATH)
+        ? undefined
+        : restored.data.files.find((f) => f.path === ITEM_FILE);
       if (!file) {
         showPackage(restored);
         return;
@@ -1161,6 +1222,7 @@ export function createController(deps: ControllerDeps) {
 
   async function discardRecovered(entry: RecoverySummary): Promise<void> {
     await platform.recovery.discard(entry.id);
+    dropDraftsOfCopy(entry.id);
     state().setRecovered(state().recovered.filter((e) => e.id !== entry.id));
     focusStartTile();
   }
@@ -1706,39 +1768,119 @@ export function createController(deps: ControllerDeps) {
   }
 
   // ---- ADR 0059: XML typed in the XML view and not applied is kept apart from the package ----
-  /** What a document is called in the draft channel of the recovery store: its storage and path. */
+  /**
+   * What a document is called in the draft channel of the recovery store (ADR 0059, addendum 1),
+   * so that the draft is found again after a crash:
+   * - `t:<targetRef>:<docId>` once the package is saved somewhere: the same file opened again has
+   *   the same target reference, while the storage id is new at every open;
+   * - `r:<storage id>:<docId>` before that: a recovery copy is restored under the same id;
+   * - `n:<docId>` without a storage: nothing can find it again.
+   */
   function draftKey(docId: string): string {
-    return `${storages.get(docId)?.id ?? 'new'}:${docId}`;
+    const storage = storages.get(docId);
+    if (!storage) return `n:${docId}`;
+    return storage.targetRef === null
+      ? `r:${storage.id}:${docId}`
+      : `t:${storage.targetRef}:${docId}`;
+  }
+  /** The keys a document's draft may have been kept under, the most likely first. */
+  function draftKeys(docId: string): string[] {
+    const storage = storages.get(docId);
+    if (!storage) return [draftKey(docId)];
+    const keys = [`r:${storage.id}:${docId}`, `${storage.id}:${docId}`]; // the second: before 1
+    return storage.targetRef === null ? keys : [`t:${storage.targetRef}:${docId}`, ...keys];
+  }
+  /** Moves the kept draft of `docId` to its key of now (after the first save it has a target). */
+  function rekeyDraft(docId: string): void {
+    const before = keptDraftKeys.get(docId);
+    const key = draftKey(docId);
+    const draft = useXmlDrafts.getState().drafts[docId];
+    if (before === undefined || before === key || !draft) return;
+    keptDraftKeys.set(docId, key);
+    const title = state().docs.find((d) => d.id === docId)?.attrs.title ?? '';
+    void platform.recovery
+      .saveDraft({ docKey: key, title, text: draft.text, base: draft.base })
+      .then(() => platform.recovery.clearDraft(before))
+      .catch(() => undefined);
   }
   /** Drafts a crash or a closed window left behind, until the author is asked about them. */
   const recoveredDrafts = new Map<string, XmlDraftEntry>();
-  void platform.recovery
-    .loadDrafts()
-    .then((drafts) => {
-      for (const draft of drafts) recoveredDrafts.set(draft.docKey, draft);
-    })
-    .catch(() => undefined);
+  /** Kept a month at most: the file it belongs to may never be opened again. */
+  const SAVED_DRAFT_DAYS = 30;
+  /**
+   * Reads the drafts nobody works on, and removes the ones nothing can find again: a draft without
+   * a storage, or of a package that was never saved and has no recovery copy any more.
+   */
+  async function loadRecoveredDrafts(): Promise<void> {
+    const [drafts, copies] = await Promise.all([
+      platform.recovery.loadDrafts(),
+      platform.recovery.list(),
+    ]);
+    const ids = new Set(copies.map((c) => c.id));
+    const oldest = Date.now() - SAVED_DRAFT_DAYS * 24 * 60 * 60 * 1000;
+    for (const draft of drafts) {
+      if (recoveredDrafts.has(draft.docKey)) continue;
+      const key = draft.docKey;
+      const id = /^(?:r:)?([^:]+):/.exec(key)?.[1];
+      const orphan = key.startsWith('t:')
+        ? draft.savedAt.getTime() < oldest
+        : key.startsWith('n:') || id === undefined || !ids.has(id);
+      // A draft of this window is never removed here: it is the one the author is typing.
+      if (orphan && !isOwnDraft(key)) {
+        void platform.recovery.clearDraft(key).catch(() => undefined);
+        continue;
+      }
+      recoveredDrafts.set(key, draft);
+    }
+  }
+  /** Whether a document of this window keeps its draft under `key` now. */
+  function isOwnDraft(key: string): boolean {
+    for (const own of keptDraftKeys.values()) if (own === key) return true;
+    return false;
+  }
+  void loadRecoveredDrafts().catch(() => undefined);
   useXmlDrafts.subscribe((now, before) => {
     for (const [docId, draft] of Object.entries(now.drafts)) {
       if (before.drafts[docId] === draft) continue;
+      const key = draftKey(docId);
+      const old = keptDraftKeys.get(docId);
+      keptDraftKeys.set(docId, key);
       const title = state().docs.find((d) => d.id === docId)?.attrs.title ?? '';
       void platform.recovery
-        .saveDraft({ docKey: draftKey(docId), title, text: draft.text, base: draft.base })
+        .saveDraft({ docKey: key, title, text: draft.text, base: draft.base })
         .catch(() => undefined);
+      if (old !== undefined && old !== key)
+        void platform.recovery.clearDraft(old).catch(() => undefined);
     }
     for (const docId of Object.keys(before.drafts))
-      if (!(docId in now.drafts))
-        void platform.recovery.clearDraft(draftKey(docId)).catch(() => undefined);
+      if (!(docId in now.drafts)) {
+        const key = keptDraftKeys.get(docId) ?? draftKey(docId);
+        keptDraftKeys.delete(docId);
+        void platform.recovery.clearDraft(key).catch(() => undefined);
+      }
   });
   /** The draft kept for this document from an earlier session, if there is one. */
   function recoveredDraft(docId: string): XmlDraftEntry | null {
-    return recoveredDrafts.get(draftKey(docId)) ?? null;
+    for (const key of draftKeys(docId)) {
+      const draft = recoveredDrafts.get(key);
+      if (draft) return draft;
+    }
+    return null;
   }
   /** Forgets it for good (the author restored it or threw it away). */
   function dropRecoveredDraft(docId: string): void {
-    const key = draftKey(docId);
-    recoveredDrafts.delete(key);
-    void platform.recovery.clearDraft(key).catch(() => undefined);
+    for (const key of draftKeys(docId)) {
+      if (!recoveredDrafts.delete(key)) continue;
+      void platform.recovery.clearDraft(key).catch(() => undefined);
+    }
+  }
+  /** The drafts of a recovery copy the author threw away go with it. */
+  function dropDraftsOfCopy(id: string): void {
+    for (const key of [...recoveredDrafts.keys()]) {
+      if (!key.startsWith(`r:${id}:`) && !key.startsWith(`${id}:`)) continue;
+      recoveredDrafts.delete(key);
+      void platform.recovery.clearDraft(key).catch(() => undefined);
+    }
   }
 
   function goToFirstOfRule(ruleId: string): void {
@@ -1793,6 +1935,9 @@ export function createController(deps: ControllerDeps) {
     activate,
     openPackage,
     openItem,
+    openSectionFile,
+    openTestAtSectionFile,
+    sectionFileUsers,
     openRecovered,
     openRecent,
     refreshRecent,

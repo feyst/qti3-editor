@@ -1,6 +1,7 @@
 import { useId, useMemo } from 'react';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
+import type { ItemDocument } from '@qti3-editor/qti-model';
 import type { Doc } from '../store';
 import {
   OTHER_NEEDS,
@@ -26,17 +27,24 @@ const toggle = (list: readonly string[], v: string): string[] =>
  */
 export function SittingSupports({
   doc,
+  items,
   value,
   onChange,
 }: {
-  doc: Doc;
+  /** The item open in this tab; or give `items` (the questions of a test in its preview). */
+  doc?: Doc;
+  items?: readonly ItemDocument[];
   value: SimProfile;
   onChange: (next: SimProfile) => void;
 }) {
   const { controller } = useShell();
   const uid = useId();
-  const item = controller.page.currentItem(doc.id);
-  const inItem = useMemo(() => (item ? supportsInItem(item) : []), [item]);
+  const item = doc ? controller.page.currentItem(doc.id) : null;
+  const inItem = useMemo(() => {
+    const all = items ?? (item ? [item] : []);
+    const found = all.flatMap(supportsInItem);
+    return found.filter((s, i) => found.findIndex((o) => o.support === s.support) === i);
+  }, [item, items]);
   const offered = [
     ...inItem.map((s) => s.support),
     ...value.supports.filter((s) => !inItem.some((i) => i.support === s)),

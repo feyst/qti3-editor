@@ -67,6 +67,9 @@ const WRITING = group('writing', 'one', [
   'qti-writing-orientation-vertical-rl',
 ]);
 
+/** Dropdown: only the right-to-left vertical class is described (vocab§1.2.7.3). */
+const WRITING_RL = group('writing', 'one', ['qti-writing-orientation-vertical-rl']);
+
 /** Interaction element → the groups the picker offers for it. */
 export const INTERACTION_CLASS_GROUPS: Readonly<Record<string, readonly InteractionClassGroup[]>> =
   {
@@ -85,7 +88,7 @@ export const INTERACTION_CLASS_GROUPS: Readonly<Record<string, readonly Interact
     'qti-text-entry-interaction': [WRITING],
     'qti-extended-text-interaction': [WRITING],
     'qti-order-interaction': [ORDER_LABELS, SUFFIX, ORIENTATION, PLACEMENT],
-    'qti-inline-choice-interaction': [WRITING],
+    'qti-inline-choice-interaction': [WRITING_RL],
     'qti-match-interaction': [PLACEMENT, group('headerHidden', 'flag', ['qti-header-hidden'])],
     'qti-gap-match-interaction': [
       group('gapPlacement', 'flag', ['qti-gap-placement']),

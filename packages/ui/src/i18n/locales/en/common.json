@@ -256,11 +256,11 @@
     },
     "help": {
       "title": "Help",
-      "help": "QTI Editor help",
+      "help": "$t(app.name) help",
       "search": "Search commands and settings…",
       "shortcuts": "Keyboard shortcuts",
       "spec": "QTI 3 specification (opens the 1EdTech site)",
-      "about": "About QTI Editor"
+      "about": "About $t(app.name)"
     },
     "contextMenu": "Context menu"
   },
@@ -526,7 +526,7 @@
       "none": "Menu only"
     },
     "about": {
-      "title": "About QTI Editor",
+      "title": "About $t(app.name)",
       "text": "A word-processor-like editor for QTI 3.0 assessment content."
     }
   },

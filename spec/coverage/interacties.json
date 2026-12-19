@@ -65439,10 +65439,11 @@
       "token": "qti-selections-dark",
       "section": "1.2.5.1 Hotspot Selections Theming",
       "specRef": "vocab§1.2.5.1#h.gemjjupalqe7",
-      "uiLocation": "Graphic question › Properties › Look",
+      "uiLocation": "Hotspot › Properties › Look (control ids graphic.look.*; only hotspot and graphic gap match, ADR 0064)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [
-        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic hotspot: Properties write the XML (ASI 3.0.1) > vocab§1.2.5.1 qti-selections-dark, qti-selections-light, qti-unselected-hidden: Look"
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic hotspot: Properties write the XML (ASI 3.0.1) > [vocab§1.2.5] vocab§1.2.5.1 qti-selections-dark, qti-selections-light, qti-unselected-hidden: Look",
+        "apps/web/src/shell/interactionProps/graphicHotspot.test.tsx::Hotspot Properties set the XML > [vocab§1.2.5] Look, author label and the messages"
       ],
       "status": "getest",
       "design": {
@@ -65462,10 +65463,11 @@
       "token": "qti-selections-light",
       "section": "1.2.5.1 Hotspot Selections Theming",
       "specRef": "vocab§1.2.5.1#h.gemjjupalqe7",
-      "uiLocation": "Graphic question › Properties › Look",
+      "uiLocation": "Hotspot › Properties › Look (control ids graphic.look.*; only hotspot and graphic gap match, ADR 0064)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [
-        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic hotspot: Properties write the XML (ASI 3.0.1) > vocab§1.2.5.1 qti-selections-dark, qti-selections-light, qti-unselected-hidden: Look"
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic hotspot: Properties write the XML (ASI 3.0.1) > [vocab§1.2.5] vocab§1.2.5.1 qti-selections-dark, qti-selections-light, qti-unselected-hidden: Look",
+        "apps/web/src/shell/interactionProps/graphicHotspot.test.tsx::Hotspot Properties set the XML > [vocab§1.2.5] Look, author label and the messages"
       ],
       "status": "getest",
       "design": {
@@ -65485,11 +65487,11 @@
       "token": "qti-unselected-hidden",
       "section": "1.2.5.1 Hotspot Selections Theming",
       "specRef": "vocab§1.2.5.1#h.gemjjupalqe7",
-      "uiLocation": "Hottext / graphic question › Properties › Look",
+      "uiLocation": "Hotspot › Properties › Look (control id graphic.look.unselectedHidden; ADR 0064)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [
-        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic hotspot: Properties write the XML (ASI 3.0.1) > vocab§1.2.5.1 qti-selections-dark, qti-selections-light, qti-unselected-hidden: Look",
-        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Text questions: Properties write the XML (ASI 3.0.1) > vocab§1.2.1.7 qti-input-control-hidden and vocab§1.2.5.1 qti-unselected-hidden: Hottext › Look"
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic hotspot: Properties write the XML (ASI 3.0.1) > [vocab§1.2.5] vocab§1.2.5.1 qti-selections-dark, qti-selections-light, qti-unselected-hidden: Look",
+        "apps/web/src/shell/interactionProps/graphicHotspot.test.tsx::Hotspot Properties set the XML > [vocab§1.2.5] Look, author label and the messages"
       ],
       "status": "getest",
       "design": {
@@ -65712,12 +65714,130 @@
       "uiLocation": "Dropdown in text › Properties › Layout classes › Vertical writing (control id ixclass.writing)",
       "modelPath": null,
       "tests": [
-        "apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx::dropdown: vertical writing > [vocab:qti-writing-orientation-vertical-${t}] [vocab§1.2.7.3] dropdown: ticks into the class of the interaction and takes it away again"
+        "apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx::dropdown: vertical writing > [vocab:qti-writing-orientation-vertical-rl] [vocab§1.2.7.3] dropdown: ticks into the class of the interaction and takes it away again",
+        "apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx::dropdown: vertical writing > [vocab§1.2.7.3] dropdown: offers only vertical-rl, the one the specification describes",
+        "apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx::dropdown: a vertical-lr class that was read stays > [vocab§1.2.7.3] dropdown: the class stays in @class, also when vertical-rl is chosen"
       ],
       "status": "getest",
       "design": {
         "adr": [
-          "0047"
+          "0047",
+          "0064"
+        ],
+        "stap": "3"
+      }
+    },
+    {
+      "id": "vocab:qti-input-control-hidden[qti-hottext-interaction]",
+      "kind": "vocabulary-class",
+      "category": "interacties",
+      "xsdPath": null,
+      "token": "qti-input-control-hidden",
+      "section": "1.2.6.1 Hot Text Choices with No Input Controls",
+      "context": "qti-hottext-interaction",
+      "specRef": "vocab§1.2.6.1#hot-text-choices-with-no-input-controls",
+      "uiLocation": "Hottext › Properties › Look",
+      "modelPath": null,
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Text questions: Properties write the XML (ASI 3.0.1) > vocab§1.2.1.7 qti-input-control-hidden and vocab§1.2.5.1 qti-unselected-hidden: Hottext › Look"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0047",
+          "0064"
+        ],
+        "stap": "3"
+      }
+    },
+    {
+      "id": "vocab:qti-unselected-hidden[qti-hottext-interaction]",
+      "kind": "vocabulary-class",
+      "category": "interacties",
+      "xsdPath": null,
+      "token": "qti-unselected-hidden",
+      "section": "1.2.6.3 Hot text with no visual indication of the unselected choices",
+      "context": "qti-hottext-interaction",
+      "specRef": "vocab§1.2.6.3#hot-text-with-no-visual-indication-of-the-unselected-choices",
+      "uiLocation": "Hottext › Properties › Look",
+      "modelPath": null,
+      "tests": [
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Text questions: Properties write the XML (ASI 3.0.1) > vocab§1.2.1.7 qti-input-control-hidden and vocab§1.2.5.1 qti-unselected-hidden: Hottext › Look"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0047",
+          "0064"
+        ],
+        "stap": "3"
+      }
+    },
+    {
+      "id": "vocab:qti-selections-light[qti-graphic-gap-match-interaction]",
+      "kind": "vocabulary-class",
+      "category": "interacties",
+      "xsdPath": null,
+      "token": "qti-selections-light",
+      "section": "1.2.10.3 Graphic Gap Match Hotspot Selections Theming",
+      "context": "qti-graphic-gap-match-interaction",
+      "specRef": "vocab§1.2.10.3#graphic-gap-match-hotspot-selections-theming",
+      "uiLocation": "Graphic gap match › Properties › Look (control ids graphic.look.*)",
+      "modelPath": null,
+      "tests": [
+        "apps/web/src/shell/interactionProps/graphicGapMatch.test.tsx::Graphic gap match Properties set the XML > [vocab§1.2.10] qti-selections-dark, qti-selections-light, qti-unselected-hidden: Look"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0047",
+          "0064"
+        ],
+        "stap": "3"
+      }
+    },
+    {
+      "id": "vocab:qti-selections-dark[qti-graphic-gap-match-interaction]",
+      "kind": "vocabulary-class",
+      "category": "interacties",
+      "xsdPath": null,
+      "token": "qti-selections-dark",
+      "section": "1.2.10.3 Graphic Gap Match Hotspot Selections Theming",
+      "context": "qti-graphic-gap-match-interaction",
+      "specRef": "vocab§1.2.10.3#graphic-gap-match-hotspot-selections-theming",
+      "uiLocation": "Graphic gap match › Properties › Look (control ids graphic.look.*)",
+      "modelPath": null,
+      "tests": [
+        "apps/web/src/shell/interactionProps/graphicGapMatch.test.tsx::Graphic gap match Properties set the XML > [vocab§1.2.10] qti-selections-dark, qti-selections-light, qti-unselected-hidden: Look"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0047",
+          "0064"
+        ],
+        "stap": "3"
+      }
+    },
+    {
+      "id": "vocab:qti-unselected-hidden[qti-graphic-gap-match-interaction]",
+      "kind": "vocabulary-class",
+      "category": "interacties",
+      "xsdPath": null,
+      "token": "qti-unselected-hidden",
+      "section": "1.2.10.3 Graphic Gap Match Hotspot Selections Theming",
+      "context": "qti-graphic-gap-match-interaction",
+      "specRef": "vocab§1.2.10.3#graphic-gap-match-hotspot-selections-theming",
+      "uiLocation": "Graphic gap match › Properties › Look (control id graphic.look.unselectedHidden)",
+      "modelPath": null,
+      "tests": [
+        "apps/web/src/shell/interactionProps/graphicGapMatch.test.tsx::Graphic gap match Properties set the XML > [vocab§1.2.10] qti-selections-dark, qti-selections-light, qti-unselected-hidden: Look"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0047",
+          "0064"
         ],
         "stap": "3"
       }

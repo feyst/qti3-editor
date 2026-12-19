@@ -674,9 +674,7 @@ test.describe('Test outline', () => {
     await inside.focus();
     await press(page, 'Delete');
     await expect(inside).toBeVisible();
-    await expect(
-      page.getByRole('status').filter({ hasText: 'cannot be changed here' }),
-    ).toBeAttached();
+    await expect(page.locator('[data-in-file-refusal]')).toContainText('cannot be changed here');
     await press(page, 'Alt+Shift+s');
     await expect(inside.locator('.qe-to-settings')).toContainText('Attempts: 2 (from part p1)');
     await expect(inside.locator('.qe-to-settings')).toContainText('Show feedback: yes');
@@ -803,6 +801,24 @@ test.describe('Test outline', () => {
     await forPart.selectOption('');
     await when.selectOption('during');
     await fb.locator('[data-feedback-field="showHide"]').selectOption('hide');
+    // Every select in the row shows its whole choice (walkthrough 2026-12-19, point 14).
+    const cut = await fb.locator('select').evaluateAll((selects) =>
+      selects
+        .map((el) => {
+          const select = el as HTMLSelectElement;
+          const probe = document.createElement('span');
+          probe.style.font = getComputedStyle(select).font;
+          probe.style.whiteSpace = 'pre';
+          probe.textContent = select.selectedOptions[0]?.text ?? '';
+          document.body.append(probe);
+          const fits = select.clientWidth >= probe.offsetWidth;
+          probe.remove();
+          return fits ? null : probe.textContent;
+        })
+        .filter((t) => t !== null),
+    );
+    expect(cut).toEqual([]);
+    await expect(fb.getByRole('button', { name: /^Delete ./ })).toHaveText('Delete');
     // A data attribute of the feedback; it stays when the feedback is changed afterwards.
     await sheet.getByRole('button', { name: /^Attributes/ }).click();
     await sheet.locator('[data-control-id="page.attr.data-name"]').fill('data-topic');

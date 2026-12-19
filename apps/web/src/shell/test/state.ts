@@ -1,6 +1,7 @@
 import { testOutline } from '@qti3-editor/editor';
 import type { rp } from '@qti3-editor/qti-model';
 import { create } from 'zustand';
+import { PRESETS, type SimProfile } from '../a11y/simulate';
 
 type TestDocument = testOutline.TestDocument;
 
@@ -83,6 +84,8 @@ export interface TestPreviewState {
   clock: 'runs' | 'still';
   showPoints: boolean;
   showNotDrawn: boolean;
+  /** Student needs (ADR 0043, ADR 0052): what the question offers for them shows below it. */
+  supports: SimProfile;
 }
 
 export const defaultTestPreview = (): TestPreviewState => ({
@@ -92,6 +95,7 @@ export const defaultTestPreview = (): TestPreviewState => ({
   clock: 'runs',
   showPoints: true,
   showNotDrawn: true,
+  supports: PRESETS.nothing,
 });
 export type TryAnswers = 'right' | 'wrong' | 'firstWrong' | 'blank';
 

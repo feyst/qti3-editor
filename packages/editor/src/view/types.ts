@@ -96,6 +96,9 @@ export type DialogRequest =
       src: string;
       alt: string;
       decorative: boolean;
+      /** The size in pixels the picture has now (`''`: its own size). */
+      width?: string;
+      height?: string;
       /** The picture goes into the answer or option `id` of the interaction at `pos` (ux-jury P1-1). */
       into?: { pos: number; id: string };
     };

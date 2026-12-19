@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
+import type { ItemDocument } from '@qti3-editor/qti-model';
 import type { Doc } from '../store';
 import { GlossaryText, glossaryOf } from './GlossaryText';
 import { supportLabel } from './simulateLabels';
@@ -14,16 +15,19 @@ import { blockText, PRESETS, simulate, type SimProfile } from './simulate';
  */
 export function SimulatedBlocks({
   doc,
+  item: given,
   supports,
   profile,
 }: {
-  doc: Doc;
+  /** The item open in this tab; or give `item` (a question of a test in its preview). */
+  doc?: Doc;
+  item?: ItemDocument | null;
   supports: readonly string[];
   /** The rest of the profile (reader, language, emphasis); the supports win over its own. */
   profile?: Partial<SimProfile>;
 }) {
   const { controller } = useShell();
-  const item = controller.page.currentItem(doc.id);
+  const item = given !== undefined ? given : doc ? controller.page.currentItem(doc.id) : null;
   const p = useMemo<SimProfile>(
     () => ({ ...PRESETS.nothing, ...profile, supports }),
     [profile, supports],

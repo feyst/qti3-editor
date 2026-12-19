@@ -119,6 +119,17 @@ test('a question drawn twice, a jump to its second time, the questions of a free
   await expect(player).toContainText('This is question F.');
   await page.locator('[data-test-submit]').click();
   await expect(questions.locator('[aria-current="step"]')).toHaveText('Question 7 · handed in');
+  // On the last question Next would end the test: the button says Finish test and asks first.
+  await expect(page.locator('[data-test-next]')).toHaveCount(0);
+  const finishTest = page.locator('[data-test-finish]');
+  await expect(finishTest).toHaveText('Finish test');
+  await finishTest.click();
+  const confirm = page.getByRole('dialog', { name: 'Finish the test?' });
+  await expect(confirm).toContainText('2 questions have no answer yet.');
+  await page.keyboard.press('Escape');
+  await expect(confirm).toHaveCount(0);
+  await expect(where).toContainText('Question 7 of 7');
+  await expect(finishTest).toBeFocused();
   await page.locator('[data-test-previous]').click();
   await expect(where).toContainText('Question 6 of 7');
   await expect(questions.getByRole('button', { name: /Question 7/ })).toHaveText(

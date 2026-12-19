@@ -8,7 +8,6 @@ import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 import {
   AreaSection,
-  LookSection,
   MoreSection,
   OwnOrderList,
   PictureSection,
@@ -112,7 +111,6 @@ export function GraphicOrderProperties({ ctx }: { ctx: InteractionPropsContext }
       </Slot>
       <AreaSection g={g} />
       <PictureSection g={g} />
-      <LookSection g={g} />
       <MoreSection g={g} messages={false} />
     </>
   );

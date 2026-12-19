@@ -350,6 +350,19 @@ function NodeProperties({ doc, selected }: { doc: Doc; selected?: string }) {
           >
             {tt('props.copyIntoTest')}
           </button>
+          <button
+            type="button"
+            className="qe-btn"
+            data-control-id="test.openFile"
+            disabled={!section}
+            onClick={() => {
+              controller.openSectionFile(
+                testOutline.resolveHref(state.filePath, getAttribute(el, 'href') ?? ''),
+              );
+            }}
+          >
+            {tt('props.openFile')}
+          </button>
         </div>
         <p className="qe-prop-hint qe-to-hint">{tt('props.copyIntoTestHint')}</p>
       </>,

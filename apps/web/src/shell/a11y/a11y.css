@@ -10,6 +10,14 @@
   font-size: var(--qe-fs-s);
 }
 
+/* A radio or checkbox with its label: one per line, so a narrow panel never runs them together. */
+.qe-a11y-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--qe-space-2);
+  min-height: var(--qe-h-ctrl);
+}
+
 .qe-a11y-check {
   display: flex;
   align-items: center;

@@ -52,6 +52,15 @@ const choiceSpec: TryItSpec = {
       const span = h('span', '');
       span.textContent = textOrName(t, c, i);
       label.append(input, span);
+      // The picture of the answer, small and with its description, as a student sees it.
+      const picture = elementsOf(c, 'img')[0];
+      if (picture)
+        label.append(
+          h('img', 'qe-try-word-pic', {
+            src: resolveMediaSrc(picture.attributes['src'] ?? ''),
+            alt: picture.attributes['alt'] ?? '',
+          }),
+        );
       fieldset.append(label);
     });
     host.append(fieldset);

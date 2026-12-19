@@ -251,3 +251,37 @@ en 2 nodig, stap 4 heeft 3 nodig, en 5 kan beginnen na 1 en 2.
 - **Risico: CSP en de worker in Tauri** (alleen boven 200 kB). Te controleren in stap 3.
 - **Bundel:** +±150 kB gz, lui geladen bij de eerste keer XML-weergave of de dialoog.
 - **Licentie:** CodeMirror 6 is MIT en past bij ADR 0003.
+
+## Aanvulling 1 (2026-12-19) — Onder welke sleutel een concept bewaard blijft
+
+**Aanleiding.** In de desktop-rooktest werd een concept in een opgeslagen pakket na een crash niet
+meer aangeboden. De sleutel was `<storage-id>:<docId>`, en de storage-id is bij elke keer openen
+nieuw. Het concept bleef dus op schijf staan zonder dat iets het nog vond. Dat geldt ook op het web.
+
+**Besluit.**
+- De sleutel is `t:<targetRef>:<docId>` zodra het pakket ergens is opgeslagen. `targetRef` staat nu
+  op `StorageDocument` en blijft gelijk als hetzelfde bestand opnieuw wordt geopend: op de desktop
+  het pad, in de browser de id van de handle.
+- Daarvóór is de sleutel `r:<storage-id>:<docId>`. Een herstelkopie wordt onder dezelfde id
+  hersteld, dus ook dan wordt het concept gevonden. Zonder storage is de sleutel `n:<docId>`.
+- Na de eerste opslag verhuist een concept naar de nieuwe sleutel.
+- Bij het zoeken geldt eerst `t:`, dan `r:`, dan de oude vorm zonder voorvoegsel.
+- **Opruimen.** Bij de start en bij het openen van een pakket verdwijnen de concepten die niemand
+  meer kan vinden:
+  - `n:`;
+  - `r:` en de oude vorm zonder herstelkopie;
+  - `t:` ouder dan 30 dagen.
+
+  Concepten van dit venster blijven altijd staan. Wie een herstelkopie weggooit, gooit ook de
+  concepten ervan weg.
+
+**Bewust niet.** Kan een herstelkopie haar doel na een herstart niet meer bereiken (geen rechten op
+het pad), dan zoekt de app het `t:`-concept niet via de `targetRef` uit de kopie. Dat komt zelden
+voor, en het concept blijft dan 30 dagen bewaard.
+
+**Tussenstanden in een herstelkopie.** `RecoverySnapshot.intermediates` (ADR 0013) levert de app
+niet aan. Het veld is altijd leeg en bij herstel gaat er langs die weg niets verloren. Concepten
+lopen via het eigen kanaal hierboven. Bij het nakijken bleek wel dat een herstelkopie alleen het
+document bevatte dat als laatste aan het pakket was gekoppeld. Niet-opgeslagen wijzigingen in een
+ander tabblad van hetzelfde pakket gingen bij een crash verloren. De kopie neemt nu elke open vraag
+van het pakket mee, zoals Export for delivery dat al deed.

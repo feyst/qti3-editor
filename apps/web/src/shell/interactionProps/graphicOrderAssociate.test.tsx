@@ -132,6 +132,12 @@ function setup(kind: 'graphic-order' | 'graphic-associate') {
 }
 
 describe('Graphic order Properties set the XML', () => {
+  it('[vocab§1.2.5] [vocab§1.2.10] the selection classes are not offered: the specification describes them for hotspot and graphic gap match only', () => {
+    setup('graphic-order');
+    for (const id of ['selectionsDark', 'selectionsLight', 'unselectedHidden'])
+      expect(document.querySelector(`[data-control-id="graphic.look.${id}"]`)).toBeNull();
+  });
+
   it('Students order: all areas, only some from-to, and the key follows', () => {
     const t = setup('graphic-order');
     expect(t.xml()).not.toContain('max-choices=');
@@ -215,6 +221,12 @@ describe('Graphic order Properties set the XML', () => {
 });
 
 describe('Graphic associate Properties set the XML', () => {
+  it('[vocab§1.2.5] [vocab§1.2.10] the selection classes are not offered: the specification describes them for hotspot and graphic gap match only', () => {
+    setup('graphic-associate');
+    for (const id of ['selectionsDark', 'selectionsLight', 'unselectedHidden'])
+      expect(document.querySelector(`[data-control-id="graphic.look.${id}"]`)).toBeNull();
+  });
+
   it('Pairs students may make: at most, at least, follow the areas again', () => {
     const t = setup('graphic-associate');
     // The areas were drawn through the model here, not by a gesture of the panel: nothing followed.

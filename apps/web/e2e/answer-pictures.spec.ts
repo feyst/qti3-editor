@@ -97,6 +97,69 @@ test.describe('Pictures in answers and options', () => {
     expect(await itemXml(page)).toContain('<img alt="A grey cat"');
   });
 
+  test('The picture of an answer shows small in its row, takes a width and a height, (walkthrough H7)', async ({
+    page,
+  }) => {
+    await start(page);
+    await insertChoice(page);
+    await row(page, 'ChoiceA').locator('input.qe-ix-text').fill('A cat');
+    await row(page, 'ChoiceA').locator('[data-control-id="answer.picture"]').click();
+    await page.locator('[data-control-id="page.own.img.width"]').fill('abc');
+    await page
+      .locator('[data-control-id="page.image.file"]')
+      .setInputFiles({ name: 'cat.png', mimeType: 'image/png', buffer: PNG });
+    await expect(page.locator('[data-control-id="page.image.src"]')).toHaveValue(/^images\//);
+    await page.locator('[data-control-id="page.image.alt"]').fill('A grey cat');
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /^(Insert|Apply)$/ })
+      .click();
+    // A size that is not a number is refused and the dialog stays.
+    await expect(page.getByRole('dialog').getByRole('alert')).toContainText('whole number');
+    await page.locator('[data-control-id="page.own.img.width"]').fill('96');
+    await page.locator('[data-control-id="page.own.img.height"]').fill('64');
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /^(Insert|Apply)$/ })
+      .click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+    const thumb = row(page, 'ChoiceA').locator('img[data-ix="picture-thumb"]');
+    await expect(thumb).toBeVisible();
+    await expect
+      .poll(() => thumb.evaluate((i: HTMLImageElement) => i.naturalWidth))
+      .toBeGreaterThan(0);
+    const box = await thumb.boundingBox();
+    expect(box?.height ?? 999).toBeLessThanOrEqual(64);
+    const xml = await itemXml(page);
+    expect(xml).toMatch(
+      /<img alt="A grey cat" height="64" src="images\/cat[^"]*\.png" width="96"\/>/,
+    );
+    expectXsdValid(xml, 'choice-size');
+    // The dialog opens again with the size it has.
+    await row(page, 'ChoiceA').locator('[data-control-id="answer.picture"]').click();
+    await expect(page.locator('[data-control-id="page.own.img.width"]')).toHaveValue('96');
+    await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+    await expectNoAxeViolations(page, 'a choice with a picture shown');
+  });
+
+  test('A picture in a paragraph sits in the middle of the line, with no gap above the words (walkthrough H11)', async ({
+    page,
+  }) => {
+    await start(page);
+    await page.keyboard.type('Look ');
+    await page.getByRole('menuitem', { name: 'Insert', exact: true }).click();
+    await page.getByRole('menuitem', { name: /^Picture/ }).click();
+    await page.locator('[data-control-id="page.image.src"]').fill('media/c.png');
+    await page.locator('[data-control-id="page.image.alt"]').fill('A map');
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /^(Insert|Apply)$/ })
+      .click();
+    const image = sheet(page).locator('.qe-image');
+    await expect(image).toHaveCount(1);
+    expect(await image.evaluate((el) => getComputedStyle(el).verticalAlign)).toBe('middle');
+  });
+
   test('The Picture button of the toolbar with the caret in an answer puts the picture in that answer, with the same dialog', async ({
     page,
   }) => {

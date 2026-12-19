@@ -133,6 +133,18 @@ function setup() {
 }
 
 describe('Graphic gap match Properties set the XML', () => {
+  it('[vocab§1.2.10] qti-selections-dark, qti-selections-light, qti-unselected-hidden: Look', () => {
+    const t = setup();
+    t.click('graphic.look.selectionsDark');
+    expect(t.xml()).toContain('qti-selections-dark');
+    t.click('graphic.look.selectionsLight');
+    t.click('graphic.look.unselectedHidden');
+    expect(t.xml()).toContain('qti-selections-light');
+    expect(t.xml()).toContain('qti-unselected-hidden');
+    t.click('graphic.look.selectionsDark');
+    expect(t.xml()).not.toContain('qti-selections-dark');
+  });
+
   it('Pairs students may make: follows the areas until set; follow again; at least', () => {
     const t = setup();
     expect(t.xml()).toContain('max-associations="2"');

@@ -84,7 +84,18 @@ export function putPictureInAnswer(
   // A picture to drag is told apart by its description, so it cannot be decorative.
   if ((!decorative || piece) && alt === '')
     return refuse('editor.interaction.picture.needsDescription');
-  const picture = { src, alt: decorative && !piece ? '' : alt };
+  const size = (v: unknown): string | undefined => {
+    const text = typeof v === 'string' ? v.trim() : '';
+    return /^\d+$/.test(text) && Number(text) > 0 ? String(Number(text)) : undefined;
+  };
+  const width = size(args['width']);
+  const height = size(args['height']);
+  const picture = {
+    src,
+    alt: decorative && !piece ? '' : alt,
+    ...(width ? { width } : {}),
+    ...(height ? { height } : {}),
+  };
   const next = toDrag
     ? addPiece(xml, { form: 'img', ...picture }).xml
     : piece

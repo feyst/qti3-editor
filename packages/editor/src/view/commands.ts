@@ -438,6 +438,10 @@ function insertCommand(
         src: str(args['src']),
         alt: described ? alt.trim() : '',
         needsDescription: !described && !decorative,
+        // A size in pixels the author chose; `null` is the picture's own size. Without the keys the
+        // size the picture has stays.
+        ...('width' in args ? { width: sizeValue(args['width']) } : {}),
+        ...('height' in args ? { height: sizeValue(args['height']) } : {}),
       };
       const pos = args['pos'];
       const existing = typeof pos === 'number' ? state.doc.nodeAt(pos) : null;
@@ -535,6 +539,12 @@ function headingCommand(view: EditorView, env: CommandEnv, ui: 1 | 2 | 3): void 
   }
   if (setTextblockType(view, nodeType('heading'), level))
     env.callbacks.announce(env.t('editor.page.cmd.heading', { level: ui, tag: level }));
+}
+
+/** A picture size in whole pixels as the XML holds it, or `null` for none. */
+function sizeValue(value: unknown): string | null {
+  const text = typeof value === 'string' ? value.trim() : '';
+  return /^\d+$/.test(text) && Number(text) > 0 ? String(Number(text)) : null;
 }
 
 function markCommand(
@@ -682,6 +692,8 @@ function blockCommand(view: EditorView, id: PageCommandId, env: CommandEnv): voi
             pos: sel.from,
             src: (node.attrs['src'] as string | null) ?? '',
             alt: (node.attrs['alt'] as string | null) ?? '',
+            width: (node.attrs['width'] as string | null) ?? '',
+            height: (node.attrs['height'] as string | null) ?? '',
             decorative: node.attrs['needsDescription'] !== true && !node.attrs['alt'],
           });
         return;

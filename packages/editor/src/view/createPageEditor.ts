@@ -115,7 +115,8 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
         }
         const xml = view.state.doc.nodeAt(pos)?.attrs['xml'] as XmlElement | undefined;
         const row = xml ? findRow(xml, id) : undefined;
-        const picture = row ? rowPicture(row) : xml ? piecePictureOf(xml, id) : null;
+        const rowPic = row ? rowPicture(row) : null;
+        const picture = rowPic ?? (xml && !row ? piecePictureOf(xml, id) : null);
         callbacks.requestDialog({
           kind: 'image',
           mode: picture ? 'edit' : 'insert',
@@ -123,6 +124,8 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
           src: picture?.src ?? '',
           alt: picture?.alt ?? '',
           decorative: picture !== null && picture.alt === '',
+          width: rowPic?.width ?? '',
+          height: rowPic?.height ?? '',
           into: { pos, id },
         });
       },
@@ -260,6 +263,8 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
         pos,
         src: (node.attrs['src'] as string | null) ?? '',
         alt: (node.attrs['alt'] as string | null) ?? '',
+        width: (node.attrs['width'] as string | null) ?? '',
+        height: (node.attrs['height'] as string | null) ?? '',
         decorative: false,
       });
     },

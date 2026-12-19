@@ -221,7 +221,7 @@ describe('Hotspot Properties set the XML', () => {
     expect(t.xml()).toContain('src="images/other.png"');
   });
 
-  it('Look, author label and the messages', () => {
+  it('[vocab§1.2.5] Look, author label and the messages', () => {
     const t = setup();
     t.click('graphic.look.selectionsDark');
     expect(t.xml()).toContain('class="qti-selections-dark"');

@@ -270,8 +270,8 @@ function render(host: HTMLElement, ctx: RenderContext): void {
   const fill = root.querySelector<HTMLElement>('.qe-ix-try-fill');
   if (!title || !list || !add || !done || !trying || !select || !check || !fill) return;
   setText(title, t('editor.interaction.inline-choice.popoverLabel'));
-  // A choice of a drop-down list is a run of text (ASI 3.0.1 InlineChoiceDType): no picture. The
-  // button says so instead of being missing (ux-jury P1-1); it stays focusable so the reason is read.
+  // A choice of a drop-down list is a run of text (ASI 3.0.1 InlineChoiceDType): no picture. No
+  // button for it (walkthrough K4); the hint under the list says why.
   const noPicture = root.querySelector<HTMLElement>('.qe-ix-hint[data-ix="no-picture"]');
   if (noPicture) {
     setAttr(noPicture, 'id', `${ctx.uid}-no-picture`);
@@ -286,11 +286,6 @@ function render(host: HTMLElement, ctx: RenderContext): void {
       li.append(
         h('input', 'qe-ix-radio', { type: 'radio' }),
         h('input', 'qe-ix-text', { type: 'text' }),
-        h('button', 'qe-ix-pic-pick', {
-          type: 'button',
-          'data-ix': 'picture-off',
-          'aria-disabled': 'true',
-        }),
       );
       return li;
     },
@@ -309,18 +304,6 @@ function render(host: HTMLElement, ctx: RenderContext): void {
       input.readOnly = !isPlainText(c);
       setAttr(input, 'aria-label', t('editor.interaction.inline-choice.optionName', { n: i + 1 }));
       setAttr(input, 'placeholder', t('editor.interaction.inline-choice.optionPlaceholder'));
-      const off = li.querySelector<HTMLElement>('button[data-ix="picture-off"]');
-      if (off) {
-        setText(off, t('editor.interaction.picture.add'));
-        setAttr(
-          off,
-          'aria-label',
-          t('editor.interaction.picture.addFor', {
-            name: t('editor.interaction.inline-choice.optionName', { n: i + 1 }),
-          }),
-        );
-        setAttr(off, 'aria-describedby', `${ctx.uid}-no-picture`);
-      }
     },
   );
   setText(add, t('editor.interaction.inline-choice.add'));

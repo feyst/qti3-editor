@@ -13,6 +13,9 @@ export interface AnswerPicture {
   src: string;
   /** `''` for a decorative picture. */
   alt: string;
+  /** The size in pixels the author chose (`img/@width`, `img/@height`); absent: the picture's own size. */
+  width?: string;
+  height?: string;
 }
 
 const ROWS = new Set(['qti-simple-choice', 'qti-simple-associable-choice']);
@@ -28,7 +31,14 @@ const isFeedbackNode = (n: XmlNode): boolean =>
 /** The picture standing directly in the answer, or `null`. */
 export function rowPicture(row: XmlElement): AnswerPicture | null {
   const img = row.children.find(isImg);
-  return img ? { src: img.attributes['src'] ?? '', alt: img.attributes['alt'] ?? '' } : null;
+  if (!img) return null;
+  const { width, height } = img.attributes;
+  return {
+    src: img.attributes['src'] ?? '',
+    alt: img.attributes['alt'] ?? '',
+    ...(width ? { width } : {}),
+    ...(height ? { height } : {}),
+  };
 }
 
 /**
@@ -62,7 +72,16 @@ export function withRowText(row: XmlElement, value: string): XmlElement {
 export function withRowPicture(row: XmlElement, picture: AnswerPicture | null): XmlElement {
   const rest = row.children.filter((n) => !isImg(n));
   if (picture === null) return withChildren(row, rest);
-  const img = createElement('img', { src: picture.src, alt: picture.alt }, []);
+  const img = createElement(
+    'img',
+    {
+      src: picture.src,
+      alt: picture.alt,
+      ...(picture.width ? { width: picture.width } : {}),
+      ...(picture.height ? { height: picture.height } : {}),
+    },
+    [],
+  );
   const at = rest.findIndex(isFeedbackNode);
   const before = at < 0 ? rest : rest.slice(0, at);
   const after = at < 0 ? [] : rest.slice(at);

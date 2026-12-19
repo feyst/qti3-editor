@@ -108,6 +108,9 @@ export class DocumentSession implements StorageDocument {
   get location(): string | null {
     return this.target?.location ?? null;
   }
+  get targetRef(): string | null {
+    return this.target?.ref ?? null;
+  }
   get canWriteBack(): boolean {
     return this.deps.mode !== 'download';
   }
