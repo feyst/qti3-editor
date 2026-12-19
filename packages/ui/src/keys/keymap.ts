@@ -24,6 +24,9 @@ export interface KeymapEntry {
   readonly webMac?: string;
   /** Extra binding on macOS besides `mac` (F-key commands also get a key without `fn`). */
   readonly alsoMac?: string;
+  /** Second binding of the same command on Windows and on Linux (desktop and web alike). */
+  readonly alsoWin?: string;
+  readonly alsoLinux?: string;
 }
 
 const e = (
@@ -32,7 +35,13 @@ const e = (
   win: string,
   linux: string,
   mac: string,
-  web?: { webWin?: string; webMac?: string; alsoMac?: string },
+  web?: {
+    webWin?: string;
+    webMac?: string;
+    alsoMac?: string;
+    alsoWin?: string;
+    alsoLinux?: string;
+  },
 ): KeymapEntry => ({ id, i18n, win, linux, mac, ...web });
 
 const NONE = { webWin: '', webMac: '' } as const;
@@ -46,7 +55,12 @@ export const KEYMAP: readonly KeymapEntry[] = [
   e('file.close', 'menu.file.close', 'Ctrl+W', 'Ctrl+W', '⌘W', NONE),
   e('file.exit', 'menu.file.exit', 'Alt+F4', 'Ctrl+Q', '⌘Q', NONE),
   e('edit.undo', 'menu.edit.undo', 'Ctrl+Z', 'Ctrl+Z', '⌘Z'),
-  e('edit.redo', 'menu.edit.redo', 'Ctrl+Y', 'Ctrl+Shift+Z', '⇧⌘Z'),
+  // The page editor takes the second key itself (createPageEditor); here it is said in the menu.
+  e('edit.redo', 'menu.edit.redo', 'Ctrl+Y', 'Ctrl+Shift+Z', '⇧⌘Z', {
+    alsoWin: 'Ctrl+Shift+Z',
+    alsoLinux: 'Ctrl+Y',
+    alsoMac: '⌘Y',
+  }),
   e('edit.settings', 'menu.edit.settings', 'Ctrl+,', 'Ctrl+,', '⌘,'),
   e('view.page', 'menu.view.page', 'Ctrl+Shift+1', 'Ctrl+Shift+1', '⌥⌘1'),
   e('view.structure', 'menu.view.structure', 'Ctrl+Shift+2', 'Ctrl+Shift+2', '⌥⌘2'),
@@ -58,8 +72,9 @@ export const KEYMAP: readonly KeymapEntry[] = [
     webWin: 'Ctrl+F2',
     webMac: '⌥⌘5',
     alsoMac: '⌥⌘5',
+    alsoWin: 'Ctrl+F2',
+    alsoLinux: 'Ctrl+F2',
   }),
-  e('view.previewSecond', 'menu.view.preview', 'Ctrl+F2', 'Ctrl+F2', '', NONE),
   e('view.startAgain', 'preview.startAgain', 'Shift+F5', 'Shift+F5', '⇧F5', NONE),
   e('view.backToEditing', 'preview.backToEditing', 'Esc', 'Esc', 'Esc'),
   // ---- 9 shared ---- the package sheet (ADR 0050)
@@ -103,6 +118,16 @@ export const KEYMAP: readonly KeymapEntry[] = [
   e('template.show', 'menu.item.showDraw', 'Alt+F9', 'Alt+F9', '⌥F9'),
   // Try scoring (W8): F9 is "Calculate score" and nothing else; Draw again is Shift+F9.
   e('scoring.calculate', 'menu.item.calculateScore', 'F9', 'F9', 'F9'),
+  // Local keys of the rules table (Ctrl+Shift+I, Ctrl+Shift+R, Shift+F3) and of the test outline
+  // (Alt+Shift+1, A, S): the view runs them, the menu says so. Not on macOS: Option+character types a
+  // character there (the forbidden list); the outline's own keys still work with Alt+Shift. In the
+  // browser Ctrl+Shift+I and R are the browser's (no key in the web menu; the table still has them).
+  e('scoring.wrapRule', 'menu.item.wrapRule', 'Ctrl+Shift+I', 'Ctrl+Shift+I', '⇧⌘I', NONE),
+  e('scoring.readRule', 'menu.item.readRule', 'Ctrl+Shift+R', 'Ctrl+Shift+R', '⇧⌘R', NONE),
+  e('scoring.insertFunction', 'menu.item.insertFunction', 'Shift+F3', 'Shift+F3', '⇧F3'),
+  e('outline.showHeadings', 'menu.view.outlineMenu.showHeadings', 'Alt+Shift+1', 'Alt+Shift+1', ''),
+  e('outline.showAll', 'menu.view.outlineMenu.showAll', 'Alt+Shift+A', 'Alt+Shift+A', ''),
+  e('outline.showSettings', 'menu.view.outlineMenu.showSettings', 'Alt+Shift+S', 'Alt+Shift+S', ''),
   e('interaction.tryIt', 'menu.item.tryIt', 'Ctrl+Shift+F2', 'Ctrl+Shift+F2', '⇧⌘F2'),
   e('item.check', 'menu.item.check', 'F7', 'F7', 'F7', { alsoMac: '⌥⌘7' }),
   e('item.nextProblem', 'menu.item.nextProblem', 'F8', 'F8', 'F8'),
@@ -140,7 +165,10 @@ export function bindingFor(entry: KeymapEntry, env: Environment): string {
 export function allBindingsFor(entry: KeymapEntry, env: Environment): string[] {
   const list = [bindingFor(entry, env)];
   if (env.os === 'mac' && entry.alsoMac) list.push(entry.alsoMac);
-  return list.filter((b) => b !== '');
+  if (env.os === 'win' && entry.alsoWin) list.push(entry.alsoWin);
+  if (env.os === 'linux' && entry.alsoLinux) list.push(entry.alsoLinux);
+  // Once each: on the web Ctrl+F2 is the first binding of Preview already.
+  return [...new Set(list)].filter((b) => b !== '');
 }
 
 export function resolveBinding(entry: KeymapEntry, env: Environment): ResolvedBinding {
@@ -152,7 +180,7 @@ export function resolveBinding(entry: KeymapEntry, env: Environment): ResolvedBi
       .slice(1)
       .flatMap((b) => parseBinding(b) ?? []),
     label: formatBinding(binding, env.os),
-    ariaKeyShortcuts: ariaKeyShortcut(binding),
+    ariaKeyShortcuts: allBindingsFor(entry, env).map(ariaKeyShortcut).join(' '),
   };
 }
 

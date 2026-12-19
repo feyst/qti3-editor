@@ -5,6 +5,7 @@ import type {
   RecoveryEntry,
   RecoveryStore,
   RecoverySummary,
+  XmlDraftEntry,
 } from '../types';
 
 /** What is persisted per document. Dates are epoch milliseconds. */
@@ -40,6 +41,40 @@ export interface RecoveryPersistence {
    * IndexedDB replaces a copy in one transaction and leaves nothing behind.
    */
   sweep?(liveOwners: ReadonlySet<string>): Promise<void>;
+}
+
+/** A draft as it is persisted. */
+export interface DraftRow {
+  readonly docKey: string;
+  readonly ownerId: string;
+  readonly title: string;
+  readonly text: string;
+  readonly base: string;
+  /** Epoch milliseconds. */
+  readonly savedAt: number;
+}
+
+/** Low-level persistence of drafts: IndexedDB (web), app-data folder (Tauri), memory (tests). */
+export interface DraftPersistence {
+  put(row: DraftRow): Promise<void>;
+  list(): Promise<readonly DraftRow[]>;
+  delete(docKey: string): Promise<void>;
+}
+
+/** Drafts kept in memory only: used when a platform has no persistence of its own for them. */
+export function createMemoryDraftPersistence(): DraftPersistence {
+  const rows = new Map<string, DraftRow>();
+  return {
+    put: (row) => {
+      rows.set(row.docKey, row);
+      return Promise.resolve();
+    },
+    list: () => Promise.resolve([...rows.values()]),
+    delete: (docKey) => {
+      rows.delete(docKey);
+      return Promise.resolve();
+    },
+  };
 }
 
 /**
@@ -120,6 +155,7 @@ export function createRecoveryService(
   persistence: RecoveryPersistence,
   liveness: Liveness,
   ownerId: string,
+  drafts: DraftPersistence = createMemoryDraftPersistence(),
 ): RecoveryService {
   const active = new Set<string>();
   // The first list of a session (the Start tab) also sweeps what a crash left behind.
@@ -128,6 +164,21 @@ export function createRecoveryService(
   let claims = 0;
   let releaseClaim: (() => void) | null = null;
   const store: RecoveryStore = {
+    saveDraft: (draft) => drafts.put({ ...draft, ownerId, savedAt: Date.now() }),
+    async loadDrafts() {
+      const live = await liveness.liveOwners();
+      return (await drafts.list())
+        .filter((row) => row.ownerId === ownerId || !live.has(row.ownerId))
+        .toSorted((a, b) => b.savedAt - a.savedAt)
+        .map((row): XmlDraftEntry => ({
+          docKey: row.docKey,
+          title: row.title,
+          text: row.text,
+          base: row.base,
+          savedAt: new Date(row.savedAt),
+        }));
+    },
+    clearDraft: (docKey) => drafts.delete(docKey),
     async list() {
       const live = await liveness.liveOwners();
       if (!swept) {

@@ -24,7 +24,7 @@ test.describe('XML view', () => {
       await newItem(page);
       await insertChoice(page);
       await press(page, 'Control+Shift+3');
-      const view = page.locator('[data-xml-view]');
+      const view = page.locator('[data-xml-editor]');
       await expect(view).toBeVisible();
       const box = await view.boundingBox();
       const panel = await page.locator('#qe-doc-panel').boundingBox();
@@ -33,9 +33,11 @@ test.describe('XML view', () => {
       // Full width (less the margins) and a usable height, not a 194 px strip.
       expect(box?.width ?? 0).toBeGreaterThan((panel?.width ?? 0) * 0.85);
       expect(box?.height ?? 0).toBeGreaterThan(400);
-      const font = await view.evaluate((el) => getComputedStyle(el).fontFamily);
+      const font = await page
+        .locator('[data-xml-editor] .cm-scroller')
+        .evaluate((el) => getComputedStyle(el).fontFamily);
       expect(font.toLowerCase()).toMatch(/mono|courier|consolas/);
-      const text = await view.inputValue();
+      const text = await page.locator('[data-xml-view]').inputValue();
       // Indented for reading; one tag per line for elements that hold elements.
       expect(text).toMatch(/\n {2}<qti-item-body>\n {4}<qti-choice-interaction/);
       await page.screenshot({

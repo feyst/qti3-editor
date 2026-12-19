@@ -299,7 +299,30 @@ export interface RecoveryEntry extends RecoverySummary {
   readonly intermediates: readonly Intermediate[];
 }
 
+/**
+ * XML that the author typed in the XML view and has not applied (ADR 0059). It is not part of the
+ * package: it has its own channel next to the recovery copies, so it never ends up in a file.
+ */
+export interface XmlDraftEntry {
+  /** The app's key for the document it belongs to; unique per document. */
+  readonly docKey: string;
+  /** For the question "Restore the XML of <title>?". */
+  readonly title: string;
+  readonly text: string;
+  /** The XML of the question this draft was started from. */
+  readonly base: string;
+  readonly savedAt: Date;
+}
+
 export interface RecoveryStore {
+  /** Keeps a draft (replaces the one with the same `docKey`). */
+  saveDraft(draft: Omit<XmlDraftEntry, 'savedAt'>): Promise<void>;
+  /**
+   * Drafts nobody is working on: after a crash or a closed window. Drafts of other live windows
+   * are not listed; the ones of this window are. Newest first.
+   */
+  loadDrafts(): Promise<readonly XmlDraftEntry[]>;
+  clearDraft(docKey: string): Promise<void>;
   /**
    * Entries nobody is working on: after a crash, a closed tab, or "Close, keep in browser".
    * Entries of other live windows are not listed. Newest first.

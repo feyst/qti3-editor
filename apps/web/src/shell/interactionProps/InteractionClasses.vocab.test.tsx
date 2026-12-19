@@ -496,3 +496,128 @@ describe('dropdown: Box width writes the width classes', () => {
     tick(r, 'qti-inline-choice-interaction', 'inlineChoice.width', 'qti-input-width-72');
   });
 });
+
+/** The opening tag of the interaction as written. */
+const tagOf = (r: Rig, element: string): string => {
+  const out = serializeItem(r.editor.currentItem());
+  return new RegExp(`<${element}(?:[^>"]|"[^"]*")*>`).exec(out)?.[0] ?? '';
+};
+
+// info§5.30.4 (choice) and info§5.97.4 (order): `orientation`; ADR 0011: the class and the
+// attribute say the same; info§5.57.6 and §5.97.7: `data-choices-container-width`.
+describe.each(['qti-choice-interaction', 'qti-order-interaction'])(
+  '%s: Answers go writes the attribute and the class together',
+  (element) => {
+    let r: Rig;
+    beforeAll(() => {
+      r = rig(element);
+    });
+    afterAll(() => {
+      cleanup();
+      r.editor.destroy();
+      r.mount.remove();
+    });
+    const select = (): HTMLSelectElement =>
+      document.querySelector<HTMLSelectElement>(
+        '[data-control-id="ixclass.orientation"]',
+      ) as HTMLSelectElement;
+    it(`[asi-3.0.1:${element}/@orientation] one choice sets orientation and qti-orientation-*, and clears both`, () => {
+      fireEvent.change(select(), { target: { value: 'qti-orientation-horizontal' } });
+      r.view.rerender(r.ui());
+      expect(tagOf(r, element)).toContain('orientation="horizontal"');
+      expect(classOf(r, element).split(' ')).toContain('qti-orientation-horizontal');
+      fireEvent.change(select(), { target: { value: 'qti-orientation-vertical' } });
+      r.view.rerender(r.ui());
+      expect(tagOf(r, element)).toContain('orientation="vertical"');
+      expect(classOf(r, element)).toBe('qti-orientation-vertical');
+      fireEvent.change(select(), { target: { value: '' } });
+      r.view.rerender(r.ui());
+      expect(tagOf(r, element)).not.toContain('orientation=');
+      expect(classOf(r, element)).toBe('');
+    });
+  },
+);
+
+describe.each(['qti-gap-match-interaction', 'qti-order-interaction'])(
+  '%s: the width of the answer box',
+  (element) => {
+    let r: Rig;
+    beforeAll(() => {
+      r = rig(element);
+    });
+    afterAll(() => {
+      cleanup();
+      r.editor.destroy();
+      r.mount.remove();
+    });
+    it(`[asi-3.0.1:${element}/@data-choices-container-width] whole pixels are written, anything else is not`, () => {
+      const field = (): HTMLInputElement =>
+        document.querySelector<HTMLInputElement>(
+          '[data-control-id="ix.choicesWidth"]',
+        ) as HTMLInputElement;
+      fireEvent.change(field(), { target: { value: '120' } });
+      fireEvent.blur(field());
+      r.view.rerender(r.ui());
+      expect(tagOf(r, element)).toContain('data-choices-container-width="120"');
+      fireEvent.change(field(), { target: { value: 'wide' } });
+      fireEvent.blur(field());
+      r.view.rerender(r.ui());
+      expect(tagOf(r, element)).toContain('data-choices-container-width="120"');
+      fireEvent.change(field(), { target: { value: '' } });
+      fireEvent.blur(field());
+      r.view.rerender(r.ui());
+      expect(tagOf(r, element)).not.toContain('data-choices-container-width');
+    });
+  },
+);
+
+describe('order: labels and suffixes', () => {
+  let r: Rig;
+  beforeAll(() => {
+    r = rig('qti-order-interaction');
+  });
+  afterAll(() => {
+    cleanup();
+    r.editor.destroy();
+    r.mount.remove();
+  });
+  for (const t of ['none', 'decimal', 'lower-alpha', 'upper-alpha']) {
+    it(`[vocab:qti-labels-${t}] [vocab§1.2.9.1] order: ticks into the class of the interaction and takes it away again`, () => {
+      tick(r, 'qti-order-interaction', 'ixclass.labels', `qti-labels-${t}`);
+    });
+  }
+  for (const t of ['none', 'period', 'parenthesis']) {
+    it(`[vocab:qti-labels-suffix-${t}] [vocab§1.2.9.2] order: ticks into the class of the interaction and takes it away again`, () => {
+      tick(r, 'qti-order-interaction', 'ixclass.suffix', `qti-labels-suffix-${t}`);
+    });
+  }
+  it('[vocab§1.2.9.1] order: offers no CJK label', () => {
+    expect(
+      document.querySelector(
+        '[data-control-id="ixclass.labels"] [value="qti-labels-cjk-ideographic"]',
+      ),
+    ).toBeNull();
+  });
+});
+
+describe('dropdown: vertical writing', () => {
+  let r: Rig;
+  beforeAll(() => {
+    r = rig('qti-inline-choice-interaction');
+  });
+  afterAll(() => {
+    cleanup();
+    r.editor.destroy();
+    r.mount.remove();
+  });
+  for (const t of ['lr', 'rl']) {
+    it(`[vocab:qti-writing-orientation-vertical-${t}] [vocab§1.2.7.3] dropdown: ticks into the class of the interaction and takes it away again`, () => {
+      tick(
+        r,
+        'qti-inline-choice-interaction',
+        'ixclass.writing',
+        `qti-writing-orientation-vertical-${t}`,
+      );
+    });
+  }
+});

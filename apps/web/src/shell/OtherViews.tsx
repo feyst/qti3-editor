@@ -1,32 +1,11 @@
 import type { XmlElement } from '@qti3-editor/qti-model';
 import { TreeView, type TreeRow } from '@qti3-editor/ui';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { itemToXml } from './itemModel';
-import { prettyXml } from './prettyXml';
 import { useShell, useShellState } from './context';
 import { kindName } from './plainNames';
 import { STRUCTURE_NODES } from './structure';
 import type { Doc } from './store';
-
-export function XmlView({ doc }: { doc: Doc }) {
-  const { t } = useTranslation();
-  const { controller } = useShell();
-  const xml = useMemo(() => {
-    const item = controller.page.currentItem(doc.id);
-    return item ? prettyXml(itemToXml(item)) : '';
-  }, [controller, doc.id]);
-  return (
-    <textarea
-      className="qe-xml"
-      data-xml-view
-      readOnly
-      aria-readonly="true"
-      aria-label={t('doc.xmlTitle')}
-      value={xml}
-    />
-  );
-}
+import { XmlView } from './xml/XmlView';
 
 /** What the item holds: every element name, and the questions and feedback in its text in order. */
 function contentsOf(root: XmlElement | undefined): {

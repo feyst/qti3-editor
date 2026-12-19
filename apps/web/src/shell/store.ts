@@ -128,6 +128,7 @@ export type DialogState =
   | { kind: 'pciSave'; docId: string }
   | { kind: 'itemStylesheets'; docId: string }
   | { kind: 'closeConfirm'; docId: string }
+  | { kind: 'xmlClose'; docId: string }
   | { kind: 'shortcuts' }
   | { kind: 'settings' }
   | { kind: 'about' };

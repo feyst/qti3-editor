@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find and Replace</title>
+<link rel="stylesheet" href="../00b-visuele-herziening/definitief/bron/src/tokens/tokens.css">
+<style>
+/* Find and Replace: the bar above the sheet. Shell = ADR 0012, style = ADR 0031 (tokens of 00b/definitief). */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--qe-panel); color: var(--qe-text); font: var(--qe-fs-ui)/1.45 var(--qe-font-ui); }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--qe-focus); outline-offset: 1px; }
+button, input, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.muted { color: var(--qe-text-muted); }
+kbd { font: var(--qe-fs-s) var(--qe-font-mono); border: 1px solid var(--qe-rule-strong); border-bottom-width: 2px; border-radius: 2px; padding: 0 3px; background: var(--qe-surface); }
+
+.demo { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 16px; background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule-strong); }
+.demo h1 { margin: 0; font-size: var(--qe-fs-l); }
+.demo p { margin: 0; font-size: var(--qe-fs-m); color: var(--qe-text-muted); }
+.stage { padding: 12px 16px 28px; overflow-x: auto; }
+
+.window { min-width: 1180px; height: 760px; display: flex; flex-direction: column; background: var(--qe-chrome); border: 1px solid var(--qe-rule-strong); }
+.titlebar { height: 32px; display: flex; align-items: center; padding-left: 10px; border-bottom: 1px solid var(--qe-rule); font-size: var(--qe-fs-m); flex: none; }
+.menubar { height: 26px; display: flex; margin: 0; padding: 0 4px; list-style: none; position: relative; flex: none; border-bottom: 1px solid var(--qe-rule-strong); }
+.menubar .top { border: 0; background: transparent; padding: 0 9px; border-radius: var(--qe-radius); height: 26px; }
+.menubar .top:hover, .menubar .top[aria-expanded="true"] { background: var(--qe-hover); }
+.menu { position: absolute; top: 26px; left: 40px; z-index: 5; min-width: 260px; margin: 0; padding: 4px 0; list-style: none; background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); box-shadow: var(--qe-menu-shadow); }
+.menu button { display: flex; width: 100%; gap: 24px; justify-content: space-between; border: 0; background: transparent; padding: 4px 12px; text-align: left; }
+.menu button:hover, .menu button:focus-visible { background: var(--qe-accent-weak); outline: none; }
+.menu .sep { border-top: 1px solid var(--qe-rule); margin: 4px 0; }
+.menu .key { color: var(--qe-text-muted); }
+
+.work { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr) 280px; }
+nav.pkg, aside.props { background: var(--qe-panel); display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+nav.pkg { border-right: 1px solid var(--qe-rule-strong); }
+aside.props { border-left: 1px solid var(--qe-rule-strong); }
+.work h2 { margin: 0; padding: 7px 10px 4px; font-size: var(--qe-fs-m); font-weight: var(--qe-weight-semibold); border-bottom: 1px solid var(--qe-rule); }
+.pbody { flex: 1; overflow: auto; padding: 8px 10px 14px; font-size: var(--qe-fs-m); }
+.tree { list-style: none; margin: 0; padding: 4px 0; }
+.tree button { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 3px 10px; font-size: var(--qe-fs-m); border-left: 3px solid transparent; }
+.tree button:hover { background: var(--qe-hover); }
+.tree button[aria-current="true"] { background: var(--qe-accent-weak); border-left-color: var(--qe-accent); font-weight: var(--qe-weight-semibold); }
+
+/* Results of a search in the whole package: a list under the tree, one group per document. */
+.found { flex: 1; min-height: 0; overflow: auto; border-top: 1px solid var(--qe-rule-strong); }
+.found h3 { margin: 0; padding: 6px 10px 2px; font-size: var(--qe-fs-m); font-weight: var(--qe-weight-semibold); }
+.found h4 { margin: 6px 0 0; padding: 2px 10px; font-size: var(--qe-fs-s); font-weight: var(--qe-weight-semibold); color: var(--qe-text-muted); }
+.found ul { list-style: none; margin: 0; padding: 0; }
+.found li button { display: block; width: 100%; text-align: left; border: 0; border-left: 3px solid transparent; background: transparent; padding: 3px 10px; font-size: var(--qe-fs-m); }
+.found li button:hover { background: var(--qe-hover); }
+.found li button[aria-current="true"] { background: var(--qe-accent-weak); border-left-color: var(--qe-accent); }
+.found .where { display: block; font-size: var(--qe-fs-xs); color: var(--qe-text-muted); }
+.found b { font-weight: var(--qe-weight-semibold); text-decoration: underline; }
+
+main.doc { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.doctabs { height: 28px; display: flex; align-items: flex-end; padding: 0 4px; border-bottom: 1px solid var(--qe-rule-strong); flex: none; }
+.doctab { padding: 3px 10px; border: 1px solid var(--qe-rule-strong); border-bottom: 0; border-radius: var(--qe-radius) var(--qe-radius) 0 0; background: var(--qe-surface); font-size: var(--qe-fs-m); font-weight: var(--qe-weight-semibold); }
+
+/* The bar: a non-modal dialog in the document column, so it never covers a result. */
+.findbar { flex: none; background: var(--qe-surface); border-bottom: 1px solid var(--qe-rule-strong); padding: 6px 8px; display: grid; grid-template-columns: auto minmax(120px, 260px) auto 1fr auto; gap: 6px 8px; align-items: center; font-size: var(--qe-fs-m); }
+.findbar label { white-space: nowrap; }
+.inp { height: var(--qe-h-ctrl, 26px); border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); background: var(--qe-surface); padding: 0 6px; min-width: 0; width: 100%; }
+.btn { height: var(--qe-h-ctrl, 26px); min-width: 26px; border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); background: var(--qe-surface); padding: 0 9px; white-space: nowrap; }
+.btn:hover { background: var(--qe-hover); }
+.btn[disabled] { color: var(--qe-text-muted); background: transparent; }
+.btn.icon { padding: 0; width: 26px; }
+.btn.plain { border-color: transparent; background: transparent; }
+.row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.count { min-width: 11ch; font-variant-numeric: tabular-nums; }
+.count.none { color: var(--qe-error); font-weight: var(--qe-weight-semibold); }
+.opts { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+.opts label { display: inline-flex; gap: 5px; align-items: center; }
+.opts select { height: 24px; border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); background: var(--qe-surface); }
+.said { grid-column: 1 / -1; margin: 0; color: var(--qe-text-muted); min-height: 1.45em; }
+
+.desk { flex: 1; min-height: 0; overflow: auto; background: var(--qe-canvas); padding: 20px 16px 60px; }
+.sheet { max-width: 720px; margin: 0 auto; background: var(--qe-page-bg); color: var(--qe-page-text); border: 1px solid var(--qe-page-rule); padding: 32px 44px; font: var(--qe-fs-page)/var(--qe-lh-page) var(--qe-font-page); min-height: 420px; }
+.sheet h3 { margin: 0 0 10px; font-size: 1.15em; }
+.sheet p { margin: 0 0 10px; }
+.sheet .q { border: 1px solid var(--qe-page-object-rule); padding: 10px 12px; margin: 0 0 12px; }
+.sheet .q ol { margin: 6px 0 0; padding-left: 26px; list-style: upper-alpha; }
+.sheet .fb { border-left: 3px solid var(--qe-page-control); padding: 4px 10px; margin: 0 0 12px; }
+.sheet .fb .tag, .sheet .q .tag { display: block; font: var(--qe-fs-s) var(--qe-font-ui); color: var(--qe-page-muted); }
+.sheet .pic { display: flex; gap: 10px; align-items: center; margin: 0 0 12px; border: 1px solid transparent; padding: 4px; }
+.sheet .pic .img { width: 120px; height: 74px; border: 1px solid var(--qe-page-object-rule); background: repeating-linear-gradient(45deg, var(--qe-page-bg), var(--qe-page-bg) 6px, var(--qe-page-ok-weak) 6px, var(--qe-page-ok-weak) 12px); flex: none; }
+.sheet .pic.sel, .sheet .q.sel { outline: 2px solid var(--qe-page-accent); outline-offset: 1px; }
+.sheet .ans { font: var(--qe-fs-m) var(--qe-font-ui); color: var(--qe-page-muted); }
+/* Every result is marked; the current one also has a solid line, so it does not lean on colour. */
+mark { background: var(--qe-page-warn-weak); color: inherit; border-bottom: 2px dotted var(--qe-page-warn); padding: 0 1px; }
+mark.cur { outline: 2px solid var(--qe-page-text); outline-offset: 1px; border-bottom-style: solid; }
+.pbody mark { background: var(--qe-warn-weak); border-bottom-color: var(--qe-warn); }
+.pbody mark.cur { outline-color: var(--qe-text); }
+.prop { margin: 0 0 10px; }
+.prop .lab { display: block; font-weight: var(--qe-weight-semibold); margin-bottom: 2px; }
+.prop .val { display: block; border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); background: var(--qe-surface); padding: 3px 6px; min-height: 26px; }
+.prop.ro .val { background: transparent; border-style: dashed; }
+.statusbar { height: 24px; flex: none; display: flex; gap: 16px; align-items: center; padding: 0 10px; border-top: 1px solid var(--qe-rule-strong); font-size: var(--qe-fs-s); color: var(--qe-text-muted); }
+
+.scrim { position: fixed; inset: 0; background: var(--qe-scrim); display: grid; place-items: center; z-index: 20; }
+.dlg { width: 480px; max-width: calc(100vw - 32px); background: var(--qe-surface); border: 1px solid var(--qe-rule-strong); box-shadow: var(--qe-dialog-shadow); padding: 14px 16px; }
+.dlg h2 { margin: 0 0 8px; font-size: var(--qe-fs-l); }
+.dlg ul { list-style: none; margin: 8px 0; padding: 0; }
+.dlg li { display: flex; gap: 8px; padding: 2px 0; }
+.dlg .n { margin-left: auto; font-variant-numeric: tabular-nums; }
+.dlg .acts { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+.btn.primary { background: var(--qe-accent); border-color: var(--qe-accent); color: var(--qe-on-accent); }
+</style>
+</head>
+<body>
+<div class="demo">
+  <h1>Find and Replace</h1>
+  <p>Click in the window, then <kbd>Ctrl+F</kbd> find, <kbd>Ctrl+H</kbd> replace, <kbd>F3</kbd> / <kbd>Shift+F3</kbd> next and previous, <kbd>Esc</kbd> close, <kbd>Ctrl+Z</kbd> undo. Try “leaf”, “green”, “light”.</p>
+</div>
+<div class="stage">
+<div class="window" id="win">
+  <div class="titlebar">Biology 2 · QTI 3 Editor</div>
+  <ul class="menubar" role="menubar" aria-label="Menu">
+    <li role="none"><button class="top" role="menuitem">File</button></li>
+    <li role="none"><button class="top" role="menuitem" id="m-edit" aria-haspopup="menu" aria-expanded="false">Edit</button>
+      <ul class="menu" role="menu" id="menu-edit" aria-labelledby="m-edit" hidden>
+        <li role="none"><button role="menuitem" data-cmd="undo"><span>Undo</span><span class="key">Ctrl+Z</span></button></li>
+        <li class="sep" role="separator"></li>
+        <li role="none"><button role="menuitem" data-cmd="find"><span>Find…</span><span class="key">Ctrl+F</span></button></li>
+        <li role="none"><button role="menuitem" data-cmd="next"><span>Find next</span><span class="key">F3</span></button></li>
+        <li role="none"><button role="menuitem" data-cmd="prev"><span>Find previous</span><span class="key">Shift+F3</span></button></li>
+        <li role="none"><button role="menuitem" data-cmd="replace"><span>Replace…</span><span class="key">Ctrl+H</span></button></li>
+        <li role="none"><button role="menuitem" data-cmd="package"><span>Find in the whole package…</span><span class="key">Ctrl+Shift+H</span></button></li>
+      </ul>
+    </li>
+    <li role="none"><button class="top" role="menuitem">View</button></li>
+    <li role="none"><button class="top" role="menuitem">Insert</button></li>
+    <li role="none"><button class="top" role="menuitem">Format</button></li>
+  </ul>
+  <div class="work">
+    <nav class="pkg" aria-label="Package">
+      <h2>Package</h2>
+      <ul class="tree" id="tree"></ul>
+      <section class="found" id="found" aria-labelledby="found-h" hidden>
+        <h3 id="found-h">Found in the package</h3>
+        <div id="found-list"></div>
+      </section>
+    </nav>
+    <main class="doc">
+      <div class="doctabs"><span class="doctab" id="tab"></span></div>
+      <div class="findbar" id="bar" role="dialog" aria-modal="false" aria-labelledby="bar-h" hidden>
+        <label for="f-what" id="bar-h">Find</label>
+        <input class="inp" id="f-what" type="text" autocomplete="off" spellcheck="false" aria-describedby="f-count">
+        <span class="row">
+          <button class="btn icon" id="f-prev" aria-label="Previous result" aria-keyshortcuts="Shift+F3" title="Previous result (Shift+F3)">↑</button>
+          <button class="btn icon" id="f-next" aria-label="Next result" aria-keyshortcuts="F3" title="Next result (F3)">↓</button>
+          <span class="count" id="f-count"></span>
+        </span>
+        <span></span>
+        <span class="row">
+          <button class="btn plain" id="f-toggle" aria-expanded="false" aria-controls="f-reprow">Replace</button>
+          <button class="btn plain" id="f-close" aria-label="Close Find" title="Close (Esc)">✕</button>
+        </span>
+        <label for="f-with" class="rep" hidden>Replace with</label>
+        <input class="inp rep" id="f-with" type="text" autocomplete="off" spellcheck="false" hidden>
+        <span class="row rep" id="f-reprow" hidden>
+          <button class="btn" id="f-rep">Replace</button>
+          <button class="btn" id="f-all">Replace all</button>
+        </span>
+        <span class="rep" hidden></span><span class="rep" hidden></span>
+        <div class="opts">
+          <label><input type="checkbox" id="f-case"> Match case</label>
+          <label><input type="checkbox" id="f-word"> Whole words only</label>
+          <label>Look in <select id="f-scope"><option value="doc">This question</option><option value="pkg">The whole package</option></select></label>
+        </div>
+        <p class="said" id="f-said"></p>
+      </div>
+      <div class="desk" id="desk"><div class="sheet" id="sheet" tabindex="0" aria-label="Page"></div></div>
+      <div class="statusbar"><span id="st-doc"></span><span>Page</span><span>English</span></div>
+    </main>
+    <aside class="props" aria-label="Properties">
+      <h2>Properties</h2>
+      <div class="pbody" id="props"></div>
+    </aside>
+  </div>
+</div>
+</div>
+<!-- One live region for everything Find says; the bar shows the same words. -->
+<div class="sr" id="live" role="status" aria-live="polite"></div>
+<div class="scrim" id="scrim" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-h" aria-describedby="dlg-p">
+    <h2 id="dlg-h">Replace in the whole package</h2>
+    <p id="dlg-p" style="margin:0"></p>
+    <ul id="dlg-list"></ul>
+    <p class="muted" id="dlg-skip" style="margin:0"></p>
+    <div class="acts"><button class="btn" id="dlg-cancel">Cancel</button><button class="btn primary" id="dlg-ok"></button></div>
+  </div>
+</div>
+<script>
+// A static prototype: the package is a few documents, each a list of parts with text.
+// kind: where the text lives. 'attr' is text in Properties; 'ro' is shown as a result but not replaced.
+const pkg = [
+  { id: 'q1', title: 'Why leaves are green', type: 'Question', parts: [
+    { k: 'h', where: 'Title', text: 'Why leaves are green' },
+    { k: 'p', where: 'Text', text: 'A leaf looks green because it sends green light back. The other colours of light stay in the leaf.' },
+    { k: 'pic', where: 'Description of the picture', text: 'A green leaf in sunlight, seen from above' },
+    { k: 'prompt', where: 'Question', text: 'Which pigment makes a leaf green?' },
+    { k: 'choice', where: 'Answer A', text: 'Xanthophyll' },
+    { k: 'choice', where: 'Answer B', text: 'Chlorophyll' },
+    { k: 'choice', where: 'Answer C', text: 'Carotene, as in an autumn leaf' },
+    { k: 'fb', where: 'Feedback, wrong answer', text: 'Look at the colour of the leaf again: green light is sent back.' },
+  ]},
+  { id: 'q2', title: 'Light and growth', type: 'Question', parts: [
+    { k: 'h', where: 'Title', text: 'Light and growth' },
+    { k: 'p', where: 'Text', text: 'A plant on the window sill grows towards the light. Each leaf turns to it.' },
+    { k: 'prompt', where: 'Question', text: 'What does a leaf need to make sugar? Type one word.' },
+    { k: 'ro', where: 'Accepted answer', text: 'light' },
+    { k: 'ro', where: 'Accepted answer', text: 'sunlight' },
+  ]},
+  { id: 's1', title: 'The leaf (shared text)', type: 'Shared text', parts: [
+    { k: 'h', where: 'Title', text: 'The leaf' },
+    { k: 'p', where: 'Text', text: 'A leaf is the kitchen of the plant. In the leaf, light, water and air become sugar.' },
+    { k: 'p', where: 'Text', text: 'In autumn the green pigment goes first; the yellow and red stay a little longer.' },
+  ]},
+  { id: 't1', title: 'Chapter test', type: 'Test', parts: [
+    { k: 'h', where: 'Title of the test', text: 'Chapter test: plants and light' },
+    { k: 'p', where: 'Instructions', text: 'Read the text about the leaf first. You have 30 minutes.' },
+  ]},
+];
+const $ = (id) => document.getElementById(id);
+let cur = 'q1';        // the open document
+let hits = [];         // { doc, part, start, end }
+let at = -1;           // index of the current result
+let undo = null;       // one step back, as the document does with Ctrl+Z
+let opener = null;
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const doc = (id) => pkg.find((d) => d.id === id);
+
+function say(text) { $('f-said').textContent = text; $('live').textContent = ''; setTimeout(() => { $('live').textContent = text; }, 30); }
+
+function search() {
+  const what = $('f-what').value; hits = [];
+  if (what === '') return;
+  const cs = $('f-case').checked, ww = $('f-word').checked;
+  const needle = cs ? what : what.toLowerCase();
+  const docs = $('f-scope').value === 'pkg' ? pkg : [doc(cur)];
+  for (const d of docs) d.parts.forEach((p, pi) => {
+    const hay = cs ? p.text : p.text.toLowerCase();
+    for (let i = hay.indexOf(needle); i >= 0; i = hay.indexOf(needle, i + needle.length)) {
+      const before = p.text[i - 1] ?? ' ', after = p.text[i + needle.length] ?? ' ';
+      if (ww && (/\w/.test(before) || /\w/.test(after))) continue;
+      hits.push({ doc: d.id, part: pi, start: i, end: i + needle.length });
+    }
+  });
+}
+// The text of a part with its results marked; n counts results over the document.
+function marked(d, pi) {
+  const p = d.parts[pi]; let out = '', pos = 0;
+  hits.forEach((h, n) => {
+    if (h.doc !== d.id || h.part !== pi) return;
+    out += esc(p.text.slice(pos, h.start)) + `<mark${n === at ? ' class="cur" id="curhit"' : ''}>${esc(p.text.slice(h.start, h.end))}</mark>`;
+    pos = h.end;
+  });
+  return out + esc(p.text.slice(pos));
+}
+function render() {
+  const d = doc(cur);
+  $('tab').textContent = d.title; $('st-doc').textContent = d.type;
+  $('tree').innerHTML = pkg.map((x) => `<li><button data-open="${x.id}" ${x.id === cur ? 'aria-current="true"' : ''}>${esc(x.title)}</button></li>`).join('');
+  const here = hits[at]?.doc === cur ? hits[at] : null;
+  let html = '', props = '', inQ = false;
+  d.parts.forEach((p, pi) => {
+    const t = marked(d, pi), sel = here?.part === pi;
+    if (p.k !== 'choice' && p.k !== 'prompt' && inQ) { html += '</ol></div>'; inQ = false; }
+    if (p.k === 'h') html += `<h3>${t}</h3>`;
+    if (p.k === 'p') html += `<p>${t}</p>`;
+    if (p.k === 'fb') html += `<div class="fb"><span class="tag">Feedback · shows after a wrong answer</span>${t}</div>`;
+    if (p.k === 'prompt') { html += `<div class="q"><span class="tag">Multiple choice</span><strong>${t}</strong><ol>`; inQ = true; }
+    if (p.k === 'choice') html += `<li>${t}</li>`;
+    if (p.k === 'pic') {
+      html += `<div class="pic${sel ? ' sel' : ''}"><span class="img" role="img" aria-label="${esc(p.text)}"></span><span class="ans">Picture</span></div>`;
+      if (sel) props = `<p class="muted">Picture</p><div class="prop"><span class="lab">Description (alt text)</span><span class="val">${t}</span></div><div class="prop"><span class="lab">Width</span><span class="val">320</span></div>`;
+    }
+    if (p.k === 'ro') {
+      html += `<p class="ans">Accepted answer: ${esc(p.text)}</p>`;
+      if (sel) props = `<p class="muted">Short answer</p><div class="prop ro"><span class="lab">Accepted answer</span><span class="val">${t}</span></div><p class="muted">Find shows an accepted answer but does not replace it: that would change the scoring. Change it here.</p>`;
+    }
+  });
+  if (inQ) html += '</ol></div>';
+  $('sheet').innerHTML = html;
+  $('props').innerHTML = props || '<p class="muted">Select something on the page to see its properties.</p>';
+  $('curhit')?.scrollIntoView({ block: 'nearest' });
+  renderFound(); renderCount();
+}
+function context(h) {
+  const t = doc(h.doc).parts[h.part].text, a = Math.max(0, h.start - 22), b = Math.min(t.length, h.end + 26);
+  return (a > 0 ? '…' : '') + esc(t.slice(a, h.start)) + '<b>' + esc(t.slice(h.start, h.end)) + '</b>' + esc(t.slice(h.end, b)) + (b < t.length ? '…' : '');
+}
+function renderFound() {
+  const on = !$('bar').hidden && $('f-scope').value === 'pkg' && hits.length > 0;
+  $('found').hidden = !on; if (!on) return;
+  let html = '';
+  for (const d of pkg) {
+    const mine = hits.map((h, n) => [h, n]).filter(([h]) => h.doc === d.id);
+    if (mine.length === 0) continue;
+    html += `<h4>${esc(d.title)} · ${mine.length}</h4><ul>` + mine.map(([h, n]) =>
+      `<li><button data-hit="${n}" ${n === at ? 'aria-current="true"' : ''}><span class="where">${esc(d.parts[h.part].where)}</span>${context(h)}</button></li>`).join('') + '</ul>';
+  }
+  $('found-list').innerHTML = html;
+}
+function renderCount() {
+  const c = $('f-count'), what = $('f-what').value;
+  c.classList.toggle('none', what !== '' && hits.length === 0);
+  c.textContent = what === '' ? '' : hits.length === 0 ? 'No results' : `${at + 1} of ${hits.length}`;
+  const none = hits.length === 0;
+  for (const id of ['f-prev', 'f-next', 'f-rep', 'f-all']) $(id).disabled = none;
+  if (!none && doc(hits[at].doc).parts[hits[at].part].k === 'ro') $('f-rep').disabled = true;
+}
+function whereText(h) {
+  const d = doc(h.doc), p = d.parts[h.part];
+  const inProps = p.k === 'pic' || p.k === 'ro' ? ', in Properties' : '';
+  return `${p.where}${inProps}${$('f-scope').value === 'pkg' ? `, in ${d.title}` : ''}`;
+}
+function announce(extra = '') {
+  const what = $('f-what').value;
+  if (what === '') { say(''); return; }
+  if (hits.length === 0) { say(`No results for “${what}” in ${$('f-scope').value === 'pkg' ? 'the package' : 'this question'}.`); return; }
+  say(`${extra}${at + 1} of ${hits.length}. ${whereText(hits[at])}.`);
+}
+// Typing searches at once; the words are said when the typing stops, not per letter.
+let timer = 0;
+function refind(keep) {
+  search();
+  const first = hits.findIndex((h) => h.doc === cur);
+  at = hits.length === 0 ? -1 : keep !== undefined ? Math.min(keep, hits.length - 1) : Math.max(first, 0);
+  if (at >= 0) cur = $('f-scope').value === 'pkg' ? hits[at].doc : cur;
+  render();
+}
+function typed() { refind(); clearTimeout(timer); timer = setTimeout(() => announce(), 500); }
+function step(by) {
+  if ($('bar').hidden) { openBar(false); if ($('f-what').value === '') return; }
+  if (hits.length === 0) { announce(); return; }
+  const next = at + by, wrapped = next < 0 || next >= hits.length;
+  at = (next + hits.length) % hits.length; cur = hits[at].doc; render();
+  announce(wrapped ? (by > 0 ? 'Back at the first result. ' : 'On to the last result. ') : '');
+}
+function snapshot() { undo = { pkg: JSON.stringify(pkg.map((d) => d.parts.map((p) => p.text))), cur }; }
+function replaceHit(h) {
+  const p = doc(h.doc).parts[h.part];
+  if (p.k === 'ro') return false;
+  p.text = p.text.slice(0, h.start) + $('f-with').value + p.text.slice(h.end);
+  return true;
+}
+function replaceOne() {
+  if (at < 0) return;
+  snapshot(); replaceHit(hits[at]); const keep = at; refind(keep);
+  announce(hits.length === 0 ? '' : 'Replaced. ');
+  if (hits.length === 0) say('Replaced. No more results.');
+}
+function replaceAll(list) {
+  snapshot(); let done = 0, skipped = 0;
+  // From the end of each part, so the places of earlier results stay right.
+  for (const h of [...list].reverse()) { if (replaceHit(h)) done += 1; else skipped += 1; }
+  refind(0);
+  const docs = new Set(list.map((h) => h.doc)).size;
+  say(`${done} replaced${docs > 1 ? ` in ${docs} documents` : ''}. Ctrl+Z restores them.` + (skipped ? ` ${skipped} not replaced: accepted answers stay as they are.` : ''));
+}
+function askAll() {
+  if (hits.length === 0) return;
+  if ($('f-scope').value !== 'pkg') { replaceAll(hits); return; }
+  const can = hits.filter((h) => doc(h.doc).parts[h.part].k !== 'ro'), skip = hits.length - can.length;
+  $('dlg-p').textContent = `“${$('f-what').value}” becomes “${$('f-with').value}” in:`;
+  $('dlg-list').innerHTML = pkg.map((d) => [d, can.filter((h) => h.doc === d.id).length]).filter(([, n]) => n > 0)
+    .map(([d, n]) => `<li><label><input type="checkbox" checked data-doc="${d.id}"> ${esc(d.title)}</label><span class="n">${n}</span></li>`).join('');
+  $('dlg-skip').textContent = skip ? `${skip} accepted answer(s) are not replaced: that would change the scoring.` : '';
+  const count = () => { const ids = [...$('dlg-list').querySelectorAll('input:checked')].map((i) => i.dataset.doc); const n = can.filter((h) => ids.includes(h.doc)).length; $('dlg-ok').textContent = `Replace ${n} in ${ids.length} document${ids.length === 1 ? '' : 's'}`; $('dlg-ok').disabled = n === 0; return ids; };
+  $('dlg-list').onchange = count; count();
+  $('scrim').hidden = false; $('dlg-cancel').focus();   // the safe choice has the focus
+  $('dlg-ok').onclick = () => { const ids = count(); closeDlg(); replaceAll(hits.filter((h) => ids.includes(h.doc))); };
+}
+function closeDlg() { $('scrim').hidden = true; $('f-all').focus(); }
+function showReplace(on) {
+  document.querySelectorAll('.rep').forEach((el) => { el.hidden = !on; });
+  $('f-toggle').setAttribute('aria-expanded', String(on));
+  $('bar-h').textContent = 'Find';
+}
+function openBar(withReplace, scope) {
+  if ($('bar').hidden) opener = document.activeElement;
+  $('bar').hidden = false;
+  if (withReplace !== null) showReplace(withReplace || !$('f-with').hidden && withReplace !== false);
+  if (scope) $('f-scope').value = scope;
+  const picked = String(window.getSelection() ?? '').trim();
+  if (picked && !picked.includes('\n') && $('sheet').contains(window.getSelection().anchorNode)) $('f-what').value = picked;
+  $('f-what').focus(); $('f-what').select(); refind(); announce();
+}
+function closeBar() {
+  $('bar').hidden = true; hits = []; at = -1; render(); say('');
+  // Back to where the author was: the page, with the last result as the place of the caret.
+  (opener && document.contains(opener) && opener !== document.body ? opener : $('sheet')).focus();
+}
+function doUndo() {
+  if (!undo) return;
+  const texts = JSON.parse(undo.pkg); pkg.forEach((d, i) => d.parts.forEach((p, j) => { p.text = texts[i][j]; }));
+  cur = undo.cur; undo = null; refind(Math.max(at, 0)); say('Undone: Replace.');
+}
+const cmds = { find: () => openBar(false, 'doc'), replace: () => openBar(true, 'doc'), package: () => openBar(null, 'pkg'), next: () => step(1), prev: () => step(-1), undo: doUndo };
+
+$('f-what').addEventListener('input', typed);
+for (const id of ['f-case', 'f-word', 'f-scope']) $(id).addEventListener('change', () => { refind(); announce(); });
+$('f-next').onclick = () => step(1); $('f-prev').onclick = () => step(-1);
+$('f-rep').onclick = replaceOne; $('f-all').onclick = askAll; $('f-close').onclick = closeBar;
+$('f-toggle').onclick = () => { showReplace($('f-with').hidden); if (!$('f-with').hidden) $('f-with').focus(); };
+$('dlg-cancel').onclick = closeDlg;
+$('f-what').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); step(e.shiftKey ? -1 : 1); } });
+$('f-with').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); replaceOne(); } });
+$('tree').addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) { cur = b.dataset.open; refind(); } });
+$('found-list').addEventListener('click', (e) => { const b = e.target.closest('[data-hit]'); if (b) { at = Number(b.dataset.hit); cur = hits[at].doc; render(); announce(); $('found-list').querySelector('[aria-current]')?.focus(); } });
+$('m-edit').onclick = () => { const m = $('menu-edit'); m.hidden = !m.hidden; $('m-edit').setAttribute('aria-expanded', String(!m.hidden)); if (!m.hidden) m.querySelector('button').focus(); };
+$('menu-edit').addEventListener('click', (e) => { const b = e.target.closest('[data-cmd]'); if (!b) return; $('menu-edit').hidden = true; $('m-edit').setAttribute('aria-expanded', 'false'); cmds[b.dataset.cmd](); });
+document.addEventListener('keydown', (e) => {
+  const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (!$('scrim').hidden) { if (e.key === 'Escape') closeDlg(); return; }
+  // Ctrl+F in the Find field itself is left to the browser: its own find stays one key away.
+  if (mod && !e.shiftKey && k === 'f') { if (document.activeElement === $('f-what')) return; e.preventDefault(); cmds.find(); }
+  else if (mod && e.shiftKey && k === 'h') { e.preventDefault(); cmds.package(); }
+  else if (mod && k === 'h') { e.preventDefault(); cmds.replace(); }
+  else if (e.key === 'F3') { e.preventDefault(); step(e.shiftKey ? -1 : 1); }
+  else if (mod && k === 'z' && !['f-what', 'f-with'].includes(document.activeElement.id)) { e.preventDefault(); doUndo(); }
+  else if (e.key === 'Escape') { if (!$('menu-edit').hidden) { $('menu-edit').hidden = true; $('m-edit').focus(); } else if (!$('bar').hidden) closeBar(); }
+});
+render();
+</script>
+</body>
+</html>

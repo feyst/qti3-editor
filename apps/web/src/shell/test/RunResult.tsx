@@ -1,0 +1,228 @@
+import { testOutline } from '@qti3-editor/editor';
+import { rp } from '@qti3-editor/qti-model';
+import type { ReactNode } from 'react';
+import { useShellState } from '../context';
+import type { Doc } from '../store';
+import { testFiles } from '../preview/testFiles';
+import { decisionText, kindText, ruleSentence, valueOf } from './format';
+import type { TestDocState, TryAnswers, TryRunState } from './state';
+import { tt, type TestTextKey } from './texts';
+import { useTest } from './useTest';
+
+/** Built-in outcomes of a test in teacher words (woordenlijst rule 3, W17 follow-up). */
+const OUTCOME_NAMES: Readonly<Record<string, TestTextKey>> = {
+  SCORE: 'try.name.score',
+  MAXSCORE: 'try.name.maximum',
+  completionStatus: 'try.name.completion',
+};
+
+/**
+ * The name of an outcome: SCORE, MAXSCORE and completionStatus in teacher words, their QTI names
+ * only with Show QTI names. Other variables are the author's own names.
+ */
+export function outcomeName(id: string, showQtiNames: boolean): ReactNode {
+  const key = OUTCOME_NAMES[id];
+  return key && !showQtiNames ? tt(key) : <code>{id}</code>;
+}
+
+/** The items of the first section the candidate meets (for "First section wrong"). */
+function firstSectionItems(plan: rp.TestPlan): Set<string> {
+  const out = new Set<string>();
+  const section = plan.parts[0]?.children.find((c) => c.kind === 'section');
+  const visit = (n: rp.PlanNode) => {
+    if (n.kind === 'item') out.add(n.identifier);
+    n.children.forEach(visit);
+  };
+  if (section) visit(section);
+  return out;
+}
+
+/**
+ * *Run to the end* (ADR 0046 kaart §9, now in Preview settings): one candidate through the test
+ * with a draw number, on the model's own test session (`rp.runTest`, beslispunt 1). The player
+ * does not take part: it cannot fill in answers (ADR 0052 aanvulling 2026-12-19).
+ */
+export function runToTheEnd(
+  state: TestDocState,
+  packageText: (path: string) => string | null,
+  answers: TryAnswers,
+): TryRunState {
+  const { items, sections, missing } = testFiles(state.doc, state.filePath, packageText);
+  const seed = state.trySeed;
+  // The first section is known only after selection: a first pass draws the plan.
+  const first =
+    answers === 'firstWrong'
+      ? firstSectionItems(
+          rp.runTest(state.doc.root, { items, sections, seed, answer: () => 'skip' }).plan,
+        )
+      : new Set<string>();
+  const run = rp.runTest(state.doc.root, {
+    items,
+    sections,
+    seed,
+    answer: (id) => (answers === 'firstWrong' ? (first.has(id) ? 'wrong' : 'right') : answers),
+  });
+  return { doc: state.doc, seed, answers, run, missing };
+}
+
+/** The title of a part, section or question; one in a section file is found in its rows. */
+export function useTitleOf(doc: Doc): (id: string) => { kind: string; title: string } {
+  const test = useTest(doc);
+  const state = test.state;
+  return (id: string) => {
+    if (!state) return { kind: 'item', title: id };
+    const named = testOutline.namedNode(state.doc, id, test.itemTitle);
+    if (named.title !== id || id.startsWith('EXIT_')) return named;
+    const row = testOutline
+      .outlineRows(state.doc, {
+        show: 'all',
+        collapsed: new Set(),
+        itemTitle: test.itemTitle,
+        sectionFile: test.sectionFile,
+      })
+      .find((r) => r.inFile !== null && r.identifier === id);
+    return row ? { ...named, title: row.title } : named;
+  };
+}
+
+/** One jump or condition in teacher words: the rule, the values it read and what it did. */
+export function useDecisionLine(doc: Doc): (d: rp.Decision) => string {
+  const test = useTest(doc);
+  const titleOf = useTitleOf(doc);
+  return (d) => {
+    const state = test.state;
+    if (!state) return d.kind;
+    const path = testOutline.pathOfIdentifier(state.doc, d.owner);
+    const rule = path ? testOutline.rulesOf(state.doc, path)[d.index] : undefined;
+    const owner = titleOf(d.owner);
+    const line = tt('try.decision', {
+      owner: `${kindText((owner.kind === 'exit' ? 'section' : owner.kind) as testOutline.OutlineRowKind)} ${owner.title}`,
+      sentence: rule ? ruleSentence(state.doc, rule, test.itemTitle) : d.kind,
+      values:
+        Object.entries(d.values)
+          .map(([k, v]) => `${k} = ${valueOf(v)}`)
+          .join(', ') || tt('try.empty'),
+      result: decisionText(d.kind, d),
+    });
+    const skipped = d.skipped.map((s) => titleOf(s.identifier).title);
+    return skipped.length ? tt('try.decisionSkips', { line, items: skipped.join(', ') }) : line;
+  };
+}
+
+/** The outcomes of a run: one column, or *This editor* and *Citolab* side by side. */
+export function OutcomesTable({
+  editor,
+  player,
+}: {
+  editor: Readonly<Record<string, rp.Value>>;
+  player?: Readonly<Record<string, string | string[] | null>> | undefined;
+}) {
+  const showQtiNames = useShellState((st) => st.showQtiNames);
+  const lexical = (v: string | string[] | null | undefined) =>
+    v === null || v === undefined ? '' : Array.isArray(v) ? v.join(', ') : v;
+  return (
+    <table className="qe-to-table" data-try-outcomes>
+      <thead>
+        <tr>
+          <th scope="col">{tt('try.outcome')}</th>
+          <th scope="col">{player ? tt('preview.col.editor') : tt('try.value')}</th>
+          {player ? <th scope="col">{tt('preview.col.player')}</th> : null}
+        </tr>
+      </thead>
+      <tbody>
+        {Object.entries(editor).map(([id, v]) => {
+          const mine = valueOf(v);
+          // A value the player does not keep at all (no such test variable there) is not compared.
+          const kept = player ? id in player : false;
+          const theirs = player && kept ? lexical(player[id]) : '';
+          // Numbers are compared as numbers: the player writes 3 where the engine writes 3.0.
+          const same =
+            !player ||
+            !kept ||
+            mine === theirs ||
+            (mine !== '' && theirs !== '' && Number(mine) === Number(theirs));
+          return (
+            <tr key={id} data-outcome={id} data-differs={same ? undefined : ''}>
+              <th scope="row">{outcomeName(id, showQtiNames)}</th>
+              <td>{mine}</td>
+              {player ? (
+                <td>
+                  {kept ? theirs : '—'}
+                  {same ? null : <span className="qe-to-src"> · {tt('preview.differ')}</span>}
+                </td>
+              ) : null}
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+/** What *Run to the end* found: notes, outcomes, the questions and the route. */
+export function RunResult({ doc, tried }: { doc: Doc; tried: TryRunState }) {
+  const titleOf = useTitleOf(doc);
+  const line = useDecisionLine(doc);
+  return (
+    <>
+      {tried.missing.length || tried.run.plan.messages.length ? (
+        <section className="qe-to-run-part">
+          <h3>{tt('try.messages')}</h3>
+          <ul className="qe-to-list" data-try-messages>
+            {tried.missing.length ? (
+              <li>{tt('try.noItems', { names: tried.missing.join(', ') })}</li>
+            ) : null}
+            {tried.run.plan.messages.map((m, i) => (
+              <li key={i}>
+                {m.code === 'rp.adaptive-selection-unsupported' ? (
+                  <strong>{tt('try.notSimulated')}: </strong>
+                ) : null}
+                {rp.formatModelMessage(m, rp.testSessionMessagesEn)}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      <section className="qe-to-run-part">
+        <h3>{tt('try.selection', { seed: tried.seed })}</h3>
+        <ol className="qe-to-list" data-try-items>
+          {tried.run.items.map((item) => {
+            const by = item.skippedBy ? titleOf(item.skippedBy.owner).title : '';
+            return (
+              <li
+                key={`${item.identifier}-${String(item.occurrence)}`}
+                data-try-item={item.identifier}
+              >
+                {titleOf(item.identifier).title}{' '}
+                <span className="qe-to-src">
+                  ·{' '}
+                  {tt(
+                    // "Nothing answered": the question was shown, not answered (doorloop 4.6).
+                    item.status === 'presented' && tried.answers === 'blank'
+                      ? 'try.status.blank'
+                      : `try.status.${item.status}`,
+                  )}
+                  {by ? ` (${tt('try.skippedBy', { title: by })})` : ''}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+      <section className="qe-to-run-part">
+        <h3>{tt('try.route')}</h3>
+        {tried.run.decisions.length === 0 ? (
+          <p className="qe-to-note">{tt('try.routeNone')}</p>
+        ) : (
+          <ol className="qe-to-list" data-try-route>
+            {tried.run.decisions.map((d, i) => (
+              <li key={i} data-try-decision={d.owner}>
+                {line(d)}
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+    </>
+  );
+}

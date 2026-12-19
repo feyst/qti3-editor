@@ -11,4 +11,10 @@ export {
   type FindResult,
   type TextPoint,
 } from './find';
-export { replaceMatches, type ReplaceResult, type SkipReason } from './replace';
+export {
+  replaceInDocuments,
+  replaceMatches,
+  type ReplaceInDocumentsResult,
+  type ReplaceResult,
+  type SkipReason,
+} from './replace';

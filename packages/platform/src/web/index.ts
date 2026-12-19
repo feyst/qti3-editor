@@ -59,11 +59,8 @@ export function createWebPlatform(options: WebPlatformOptions = {}): Platform {
       ? options.env.locks
       : (win.navigator as unknown as { locks?: Parameters<typeof createWebLocksLiveness>[0] })
           .locks;
-  const recovery = createRecoveryService(
-    createIdbRecoveryPersistence(factory),
-    createWebLocksLiveness(locks),
-    newId(),
-  );
+  const idb = createIdbRecoveryPersistence(factory);
+  const recovery = createRecoveryService(idb, createWebLocksLiveness(locks), newId(), idb.drafts);
 
   // Ask the browser not to evict the recovery copies under storage pressure (best effort).
   const storage = (win.navigator as { storage?: { persist?: () => Promise<boolean> } }).storage;

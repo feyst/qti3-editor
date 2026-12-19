@@ -31,6 +31,7 @@ import { TRY_ENGINE_TEXTS, TRY_VIEW_TEXTS } from './preview/texts';
 import { SCORING_VIEW_TEXTS } from './scoring/texts';
 import { TEST_VIEW_TEXTS } from './test/texts'; // ---- 8 test ----
 import { SHARED_SHEET_TEXTS } from './shared/texts'; // ---- 9 shared ----
+import { XML_EDIT_TEXTS } from './xml/texts'; // ---- ADR 0059 ----
 import { PACKAGE_LIST_TEXTS } from './package/texts'; // ---- 10 package ----
 import { LABEL_TEXTS } from './package/label/texts'; // ---- 10 label ----
 import { CATALOG_VIEW_TEXTS } from './a11y/catalogTexts';
@@ -188,6 +189,17 @@ export const APP_TEXTS = {
   'page.props.choice.atMost': 'At most',
   'page.props.choice.atLeast': 'At least',
   'page.props.choice.keepInPlace': 'Keep in place when shuffling',
+  'page.props.gap.wordMin': 'Must be used … times',
+  'page.props.gap.gapWords': 'Only these words fit gap {{n}}',
+  'page.props.gap.words': 'The words',
+  'page.props.choice.messageFew': 'Message: too few chosen',
+  'page.props.choice.messageMany': 'Message: too many chosen',
+  'page.props.pairs.messageFew': 'Message: too few pairs',
+  'page.props.pairs.messageMany': 'Message: too many pairs',
+  'page.props.pairs.itemFixed': 'Keep in place when shuffling',
+  'page.props.inline.keepInPlace': 'Keep in place when shuffling',
+  'page.props.inline.shuffle': 'Shuffle options for each student',
+  'page.props.inline.minSeparate': 'At least … separate answers',
   'page.props.choice.shuffle': 'Shuffle answers for each student',
   'page.props.choice.correct': 'Correct answer',
   'page.props.choice.correctHelp': 'Same as Mark correct on the page',
@@ -285,6 +297,9 @@ export const APP_TEXTS = {
   'page.props.ixclass.labels': 'Answer labels',
   'page.props.ixclass.suffix': 'After the label',
   'page.props.ixclass.orientation': 'Answers go',
+  'page.props.ixclass.choicesWidth': 'Width of the answer box (pixels)',
+  'page.props.ixclass.choicesWidthHint':
+    'Whole pixels, for example 100. Empty: the player decides.',
   'page.props.ixclass.inputControl': 'Hide the buttons or checkboxes',
   'page.props.ixclass.stacking': 'Answers in columns',
   'page.props.ixclass.writing': 'Vertical writing',
@@ -550,6 +565,7 @@ export const EDITOR_RESOURCES: Record<string, string> = {
   ...COMMAND_TEXTS,
   ...APP_TEXTS,
   ...validation,
+  ...XML_EDIT_TEXTS, // ---- ADR 0059 ----
 };
 
 i18n.addResourceBundle('en', 'editor', EDITOR_RESOURCES, true, true);

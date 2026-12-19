@@ -1,0 +1,807 @@
+import {
+  mountPreviewTest,
+  type PreviewTest,
+  type PreviewTestItem,
+  type TestPlayerOutcomes,
+  type TestPlayerPosition,
+} from '@qti3-editor/preview-citolab';
+import { cp, parseItem, rp, type XmlElement } from '@qti3-editor/qti-model';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { withResolvedMedia, mimeOf } from '../media';
+import { lexical, responseValuesOf } from '../preview/sitting';
+import { previewStimuli } from '../preview/stimuli';
+import { copyIndex, playerTestXml, type CopyIndex } from '../preview/testCopy';
+import { testFiles } from '../preview/testFiles';
+import { pt } from '../preview/texts';
+import type { Doc } from '../store';
+import { closeTestPreview, startTestPreviewAgain } from './previewState';
+import { OutcomesTable, RunResult, useDecisionLine, useTitleOf } from './RunResult';
+import { useTestStore, type TestDocState } from './state';
+import { TestView } from './TestView';
+import { tt } from './texts';
+import { useTest } from './useTest';
+
+/** A line in *What happened* of the test preview. */
+type Happened =
+  | {
+      kind: 'question';
+      item: string;
+      /** The editor's score, `null` when it has none (yet: a simultaneous part scores at the end). */
+      engine: number | null;
+      max: number | null;
+      player: number | null;
+      simultaneous: boolean;
+      differs: boolean;
+      /** Test feedback `access="during"` shown after this answer, by either engine. */
+      feedback: string[];
+    }
+  | { kind: 'decision'; decision: rp.Decision }
+  | { kind: 'timedOut'; items: string[] }
+  | { kind: 'route'; player: string | null; engine: string | null }
+  | { kind: 'stopped'; error: string };
+
+/** The end of the test: the outcomes and test feedback of both engines. */
+interface Ending {
+  editor: Readonly<Record<string, rp.Value>>;
+  player: TestPlayerOutcomes | null;
+  feedbackEditor: string[];
+  feedbackPlayer: string[] | null;
+}
+
+const asNumber = (v: string | string[] | null | undefined): number | null => {
+  const s = v === null || v === undefined ? '' : Array.isArray(v) ? v.join(' ') : v;
+  return s.trim() === '' || Number.isNaN(Number(s)) ? null : Number(s);
+};
+const scoreOf = (outcomes: Readonly<Record<string, rp.Value>> | undefined): number | null =>
+  asNumber(lexical(outcomes?.['SCORE']));
+
+const elements = (el: XmlElement, name: string): XmlElement[] => {
+  const out: XmlElement[] = [];
+  const walk = (e: XmlElement) => {
+    for (const c of e.children) {
+      if (c.kind !== 'element') continue;
+      if (c.name === name) out.push(c);
+      walk(c);
+    }
+  };
+  walk(el);
+  return out;
+};
+/** `el` and every element below it. */
+const allElements = (el: XmlElement): XmlElement[] => [
+  el,
+  ...el.children.flatMap((c) => (c.kind === 'element' ? allElements(c) : [])),
+];
+const textOf = (el: XmlElement): string =>
+  el.children
+    .map((c) => (c.kind === 'text' ? c.value : c.kind === 'element' ? ` ${textOf(c)} ` : ''))
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** How the margin names a test feedback: its title, or its identifier. */
+function feedbackTitleIn(test: XmlElement, id: string): string {
+  const fb = elements(test, 'qti-test-feedback').find((f) => f.attributes['identifier'] === id);
+  return fb?.attributes['title'] || id;
+}
+
+/**
+ * The test feedback that applies for these outcomes (info§5.157: show-hide on the outcome's value).
+ * With `part`: only the feedback of the test and of that part, as *during* is shown in the part the
+ * candidate is in (info§2.10).
+ */
+function feedbackShown(
+  test: XmlElement,
+  outcomes: Readonly<Record<string, rp.Value>>,
+  access: 'atEnd' | 'during',
+  part?: string,
+): string[] {
+  const all =
+    part === undefined
+      ? elements(test, 'qti-test-feedback')
+      : [
+          test,
+          ...elements(test, 'qti-test-part').filter((p) => p.attributes['identifier'] === part),
+        ]
+          .flatMap((el) => el.children)
+          .filter((c): c is XmlElement => c.kind === 'element' && c.name === 'qti-test-feedback');
+  return all
+    .filter((fb) => (fb.attributes['access'] ?? 'during') === access)
+    .filter((fb) => {
+      const value = outcomes[fb.attributes['outcome-identifier'] ?? ''];
+      const values =
+        value === null || value === undefined || value.cardinality === 'record'
+          ? []
+          : rp.scalars(value).map((s) => rp.formatScalar(value.baseType, s));
+      const has = values.includes(fb.attributes['identifier'] ?? '');
+      return fb.attributes['show-hide'] === 'hide' ? !has : has;
+    })
+    .map((fb) => fb.attributes['identifier'] ?? '');
+}
+
+const clockText = (seconds: number): string => {
+  const s = Math.max(0, Math.ceil(seconds));
+  return `${String(Math.floor(s / 60))}:${String(s % 60).padStart(2, '0')}`;
+};
+
+/** The test tab: the outline, or the preview of the test while it is on (Ctrl+F2). */
+export function TestTab({ doc }: { doc: Doc }) {
+  const previewing = useTestStore((s) => (s.docs[doc.id]?.preview ?? null) !== null);
+  return previewing ? <TestPreview doc={doc} /> : <TestView doc={doc} />;
+}
+
+/**
+ * Preview of a whole test (ADR 0052 aanvulling 2026-12-19, design 12-ontwerpvragen/toets-preview
+ * variant A): the test as the student gets it in the Citolab player in the middle, *What
+ * happened* in the margin. The editor's own test session (`rp.createTestSession`) follows the
+ * player step by step with the same draw number, so the margin can say why the route is what it
+ * is and where the two players differ.
+ */
+export function TestPreview({ doc }: { doc: Doc }) {
+  const { t } = useTranslation();
+  const test = useTest(doc);
+  const state = test.state;
+  const preview = state?.preview;
+  const self = preview?.answers === 'self';
+  if (!state || !preview) return null;
+  return (
+    <div className="qe-preview" data-citolab-preview data-test-preview>
+      <div className="qe-previewbar" role="group" aria-label={t('preview.bar')}>
+        <button
+          type="button"
+          className="qe-btn"
+          data-start-again
+          onClick={() => {
+            startTestPreviewAgain(doc.id);
+          }}
+        >
+          {t('preview.startAgain')}
+        </button>
+        <button
+          type="button"
+          className="qe-btn"
+          data-back-to-editing
+          onClick={() => {
+            closeTestPreview(doc.id);
+          }}
+        >
+          {t('preview.backToEditing')}
+        </button>
+      </div>
+      {self ? (
+        <PlayerRun key={preview.run} doc={doc} state={state} />
+      ) : (
+        <EngineRun doc={doc} state={state} />
+      )}
+    </div>
+  );
+}
+
+/** *Run to the end*: the model's session answered every question; the player does not take part. */
+function EngineRun({ doc, state }: { doc: Doc; state: TestDocState }) {
+  const preview = state.preview;
+  const tried = preview && preview.ran > 0 ? state.tryRun : null;
+  const titleOf = useTitleOf(doc);
+  return (
+    <div className="qe-try">
+      <article className="qe-page qe-page-preview" data-test-player>
+        {tried ? (
+          <>
+            <h2>{tt('preview.ended')}</h2>
+            <p role="note" data-by-engine>
+              {tt('preview.byEngine')}
+            </p>
+            <h3>{tt('try.outcomes')}</h3>
+            <OutcomesTable editor={tried.run.outcomes} />
+            <EndFeedback
+              test={state.doc.root}
+              shown={feedbackShown(state.doc.root, tried.run.outcomes, 'atEnd')}
+            />
+          </>
+        ) : (
+          <p className="qe-muted" data-run-first>
+            {tt('preview.runFirst')}
+          </p>
+        )}
+      </article>
+      <aside className="qe-margin" aria-label={pt('happened.title')} data-what-happened>
+        <h2>{pt('happened.title')}</h2>
+        {tried ? <RunResult doc={doc} tried={tried} /> : null}
+        {tried && preview?.showNotDrawn ? (
+          <NotDrawn titles={tried.run.plan.notSelected.map((n) => titleOf(n.identifier).title)} />
+        ) : null}
+      </aside>
+    </div>
+  );
+}
+
+function NotDrawn({ titles }: { titles: readonly string[] }) {
+  if (titles.length === 0) return null;
+  return (
+    <p className="qe-margin-sub" data-not-drawn>
+      {tt('preview.notDrawn', { items: titles.join(', ') })}
+    </p>
+  );
+}
+
+/** The test feedback of the end, with its text from the test (`access="atEnd"`). */
+function EndFeedback({
+  test,
+  shown,
+  player,
+  during = false,
+}: {
+  test: XmlElement;
+  shown: readonly string[];
+  player?: readonly string[] | null;
+  /** Feedback after an answer (`access="during"`) instead of at the end. */
+  during?: boolean;
+}) {
+  const all = elements(test, 'qti-test-feedback');
+  const ids = [...new Set([...shown, ...(player ?? [])])];
+  const headingId = during ? 'qe-test-preview-feedback-now' : 'qe-test-preview-feedback';
+  if (during && ids.length === 0) return null;
+  return (
+    <section
+      aria-labelledby={headingId}
+      {...(during ? { 'data-test-feedback-during': '' } : { 'data-test-feedback-end': '' })}
+    >
+      <h3 id={headingId}>{tt(during ? 'preview.feedbackNow' : 'preview.feedback')}</h3>
+      {ids.length === 0 ? <p className="qe-muted">{tt('preview.noFeedback')}</p> : null}
+      {ids.map((id) => {
+        const fb = all.find((f) => f.attributes['identifier'] === id);
+        const inEditor = shown.includes(id);
+        const inPlayer = player ? player.includes(id) : inEditor;
+        return (
+          <div
+            key={id}
+            className="qe-margin-note"
+            {...(during ? { 'data-during-feedback': id } : { 'data-end-feedback': id })}
+          >
+            {fb?.attributes['title'] ? <h4>{fb.attributes['title']}</h4> : null}
+            <p>{(fb ? textOf(fb) : '') || id}</p>
+            {inEditor === inPlayer ? null : (
+              <p className="qe-to-src">
+                {inPlayer ? pt('happened.playerShows') : pt('happened.playerHides')}
+              </p>
+            )}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+/** What a run of the preview starts from: the editor's session and the player copy's order. */
+interface Prepared {
+  session: rp.TestSession | null;
+  error: string | null;
+  files: ReturnType<typeof testFiles>;
+  /** The copy of the test for the player, from this session (`rp.resolvedTestForPlayer`). */
+  copy: rp.PlayerTest | null;
+  index: CopyIndex;
+  /** Identifiers of the copy, in its order. */
+  order: readonly string[];
+  notes: readonly string[];
+  /** Where the player cannot follow the plan or the editor: the *Players can differ* cards. */
+  differ: readonly string[];
+  notDrawn: readonly string[];
+}
+
+/** The fixed *Players can differ* rules that apply to this test (ADR 0052 aanvulling, point 3). */
+function fixedDiffers(test: XmlElement, files: ReturnType<typeof testFiles>): string[] {
+  const out: string[] = [];
+  const drawsOwn = Object.values(files.items).some(
+    (item) =>
+      elements(item, 'qti-template-declaration').length > 0 ||
+      allElements(item).some((el) => el.attributes['shuffle'] === 'true'),
+  );
+  if (drawsOwn) out.push(tt('preview.differTemplates'));
+  const timed = [test, ...Object.values(files.sections)].some(
+    (el) => elements(el, 'qti-time-limits').length > 0,
+  );
+  if (timed) out.push(tt('preview.differTimeLimits'));
+  return out;
+}
+
+function prepare(
+  state: TestDocState,
+  packageText: (path: string) => string | null,
+  clock: boolean,
+): Prepared {
+  const files = testFiles(state.doc, state.filePath, packageText);
+  let session: rp.TestSession;
+  try {
+    session = rp.createTestSession(state.doc.root, {
+      items: files.items,
+      sections: files.sections,
+      seed: state.trySeed,
+      ...(clock ? { now: () => performance.now() / 1000 } : {}),
+    });
+  } catch (e) {
+    return {
+      session: null,
+      error: e instanceof Error ? e.message : String(e),
+      files,
+      copy: null,
+      index: copyIndex([]),
+      order: [],
+      notes: [],
+      differ: [],
+      notDrawn: [],
+    };
+  }
+  // The copy comes from this session before it moves, so player and margin follow one plan.
+  const copy = rp.resolvedTestForPlayer(session);
+  return {
+    session,
+    error: null,
+    files,
+    copy,
+    index: copyIndex(copy.items),
+    order: copy.items.map((i) => i.identifier),
+    differ: [
+      ...copy.messages.map((m) => rp.formatModelMessage(m, rp.testSessionMessagesEn)),
+      ...fixedDiffers(state.doc.root, files),
+    ],
+    notDrawn: session.plan.notSelected.map((n) => n.identifier),
+    notes: [
+      ...(files.missing.length ? [tt('try.noItems', { names: files.missing.join(', ') })] : []),
+      ...session.plan.messages.map((m) => rp.formatModelMessage(m, rp.testSessionMessagesEn)),
+    ],
+  };
+}
+
+/** Where the editor's session is: what the line above the question says. */
+interface EngineView {
+  partIndex: number;
+  section: string | null;
+  linear: boolean;
+  /** Seconds left of the tightest time limit; `null`: none, or the clock stands still. */
+  left: number | null;
+}
+
+function engineView(session: rp.TestSession | null): EngineView {
+  const pos = session?.position ?? null;
+  const remaining = session
+    ? session
+        .time()
+        .levels.map((l) => l.remaining)
+        .filter((r): r is number => r !== undefined)
+    : [];
+  return {
+    partIndex: pos && session ? session.plan.parts.findIndex((p) => p.identifier === pos.part) : -1,
+    section: pos?.sections[pos.sections.length - 1] ?? null,
+    linear: pos ? pos.navigationMode === 'linear' : true,
+    left: remaining.length ? Math.min(...remaining) : null,
+  };
+}
+
+/** The author answers in the player; the editor's session follows step by step. */
+function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
+  const { t } = useTranslation();
+  const test = useTest(doc);
+  const { controller } = test;
+  const titleOf = useTitleOf(doc);
+  const line = useDecisionLine(doc);
+  const preview = state.preview;
+  const clock = preview?.clock === 'runs';
+  const [prepared] = useState(() => prepare(state, controller.packageText, clock));
+  const session = prepared.session;
+  const order = prepared.order;
+  const { index } = prepared;
+  /** The identifier in the copy of where the editor's session is. */
+  const idOf = (pos: rp.TestPosition | null | undefined): string | null =>
+    pos ? index.copyIdOf(pos.item, pos.occurrence) : null;
+  /** The title of a question of the copy (`a-2` is the question `a`). */
+  const feedbackTitle = (id: string) => feedbackTitleIn(state.doc.root, id);
+  const titleOfCopy = (id: string) => titleOf(index.planOf(id)?.planIdentifier ?? id).title;
+  const host = useRef<HTMLDivElement>(null);
+  const player = useRef<PreviewTest | null>(null);
+  /** Where the editor's session went with the last step; `undefined` before the first. */
+  const expected = useRef<string | null | undefined>(idOf(session?.position));
+  const seen = useRef(0);
+  const [phase, setPhase] = useState<'loading' | 'ready' | 'ended' | 'failed'>(
+    prepared.error === null ? 'loading' : 'failed',
+  );
+  const [failure, setFailure] = useState<string | null>(prepared.error);
+  const [entries, setEntries] = useState<Happened[]>(() => {
+    const first = session?.decisions ?? [];
+    return first.map((decision) => ({ kind: 'decision', decision }));
+  });
+  const [position, setPosition] = useState<TestPlayerPosition | null>(null);
+  const [handedIn, setHandedIn] = useState(false);
+  /** Test feedback `access="during"` after the last answer, by both engines (info§2.10). */
+  const [during, setDuring] = useState<{ editor: string[]; player: string[] | null } | null>(null);
+  const [ending, setEnding] = useState<Ending | null>(null);
+  const [engine, setEngine] = useState<EngineView>(() => engineView(session));
+
+  const add = (...more: Happened[]) => {
+    if (more.length) setEntries((list) => [...list, ...more]);
+  };
+  /** The rules the editor's session evaluated since the last look. */
+  const newDecisions = (): Happened[] => {
+    if (!session) return [];
+    const list = session.decisions.slice(seen.current);
+    seen.current = session.decisions.length;
+    return list.map((decision) => ({ kind: 'decision', decision }));
+  };
+  const finish = () => {
+    if (!session) return;
+    if (session.state !== 'closed') {
+      session.finish();
+      add(...newDecisions());
+    }
+    const handle = player.current;
+    const playerOutcomes = handle ? handle.outcomes() : null;
+    setEnding({
+      editor: session.outcomes,
+      player: playerOutcomes,
+      feedbackEditor: feedbackShown(state.doc.root, session.outcomes, 'atEnd'),
+      feedbackPlayer: handle ? handle.feedback('atEnd') : null,
+    });
+    if (playerOutcomes && !playerOutcomes.ok)
+      add({ kind: 'stopped', error: playerOutcomes.error ?? '' });
+    setPosition(null);
+    setPhase('ended');
+  };
+  const finishRef = useRef(finish);
+  useEffect(() => {
+    finishRef.current = finish;
+  });
+
+  useEffect(() => {
+    const el = host.current;
+    if (!el || !session) return;
+    seen.current = session.decisions.length;
+    let gone = false;
+    const urls: string[] = [];
+    const blob = (bytes: BlobPart, type: string): string => {
+      const url = URL.createObjectURL(new Blob([bytes], { type }));
+      urls.push(url);
+      return url;
+    };
+    const data = controller.packageData();
+    const fileUrls = new Map<string, string>();
+    /** A package file as a `blob:` URL, for an address in a file at `fromPath`. */
+    const resolverFor =
+      (fromPath: string) =>
+      (src: string): string => {
+        const path = cp.resolvePackagePath(fromPath, src);
+        const bytes =
+          path === undefined ? undefined : data?.files.find((f) => f.path === path)?.bytes;
+        if (path === undefined || !bytes) return src;
+        const known = fileUrls.get(path);
+        if (known) return known;
+        const url = blob(bytes as BlobPart, mimeOf(path));
+        fileUrls.set(path, url);
+        return url;
+      };
+    const { files } = prepared;
+    const itemUrls: Record<string, string> = {};
+    for (const [href, file] of Object.entries(files.itemFiles))
+      itemUrls[href] = blob(withResolvedMedia(file.xml, resolverFor(file.path)), 'application/xml');
+    const xml = prepared.copy ? playerTestXml(prepared.copy, (href) => itemUrls[href]) : '';
+    const pkg = data ? (cp.openPackageData(data).opened?.package ?? null) : null;
+    const playerItems: Record<string, PreviewTestItem> = {};
+    for (const { identifier: id, href } of prepared.copy?.items ?? []) {
+      const file = files.itemFiles[href];
+      if (!file) continue;
+      try {
+        const stimuli = previewStimuli(pkg, file.path, parseItem(file.xml), resolverFor(file.path));
+        playerItems[id] = { stimuli: stimuli.shown };
+      } catch {
+        playerItems[id] = {};
+      }
+    }
+
+    mountPreviewTest(el, xml, {
+      seed: String(state.trySeed),
+      testIdentifier: state.doc.root.attributes['identifier'] ?? '',
+      items: playerItems,
+      inputNames: {
+        textEntry: pt('input.textEntry'),
+        extendedText: pt('input.extendedText'),
+        slider: pt('input.slider'),
+        upload: pt('input.upload'),
+        noValue: pt('input.noValue'),
+      },
+      onPosition: (pos) => {
+        if (gone) return;
+        setPosition(pos);
+        setHandedIn(false);
+        setDuring(null);
+        setEngine(engineView(session));
+        const went = expected.current;
+        if (went !== undefined && went !== pos.item)
+          setEntries((list) => [...list, { kind: 'route', player: pos.item, engine: went }]);
+      },
+      onEnd: () => {
+        if (gone) return;
+        setPosition(null);
+        const went = expected.current;
+        if (went) setEntries((list) => [...list, { kind: 'route', player: null, engine: went }]);
+        finishRef.current();
+      },
+      onError: (message) => {
+        if (!gone) setEntries((list) => [...list, { kind: 'stopped', error: message }]);
+      },
+    }).then(
+      (handle) => {
+        if (gone) {
+          handle.dispose();
+          return;
+        }
+        player.current = handle;
+        setPhase((p) => (p === 'ended' ? p : 'ready'));
+        // Ctrl+F2 lands on Back to editing while the player loads; go on to the question.
+        if (document.activeElement?.hasAttribute('data-back-to-editing'))
+          el.querySelector('test-container')
+            ?.shadowRoot?.querySelector<HTMLElement>('[tabindex="0"]')
+            ?.focus();
+      },
+      (e: unknown) => {
+        if (gone) return;
+        setFailure(e instanceof Error ? e.message : String(e));
+        setPhase('failed');
+      },
+    );
+    return () => {
+      gone = true;
+      player.current?.dispose();
+      player.current = null;
+      for (const url of urls) URL.revokeObjectURL(url);
+    };
+    // The preview starts again with a new run (the key of this component); nothing else restarts it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // The clock of the time limits, once a second (only when it runs and the test has limits).
+  const timed = clock && engine.left !== null;
+  useEffect(() => {
+    if (!timed || phase !== 'ready') return;
+    const timer = setInterval(() => {
+      setEngine(engineView(session));
+    }, 1000);
+    return () => {
+      clearInterval(timer);
+    };
+  }, [timed, phase, session]);
+
+  const submit = () => {
+    const handle = player.current;
+    const pos = handle?.position();
+    if (!handle || !pos) return;
+    const given = handle.responses();
+    const result = handle.endAttempt();
+    let score: number | null = null;
+    let max: number | null = null;
+    let simultaneous = false;
+    let shownNow: { editor: string[]; player: string[] | null } | null = null;
+    const current = session?.position;
+    if (session && current && idOf(current) === pos.item) {
+      const root = prepared.files.items[current.href];
+      const answered = Object.fromEntries(Object.entries(given).filter(([, v]) => v.length > 0));
+      const res = session.submit(root ? responseValuesOf(root, answered) : {});
+      simultaneous = res.attempt === null;
+      score = scoreOf(res.attempt?.outcomes);
+      max = asNumber(lexical(res.attempt?.outcomes['MAXSCORE']));
+      // Outcome processing ran after this answer: feedback "during" shows now (info§2.10). In a
+      // part submitted all at once there is none during the test (info§5.159.5).
+      if (!simultaneous) {
+        handle.outcomes();
+        shownNow = {
+          editor: feedbackShown(state.doc.root, session.outcomes, 'during', current.part),
+          player: handle.feedback('during'),
+        };
+      }
+    }
+    const playerScore = result.ok ? asNumber(result.outcomes['SCORE'] ?? null) : null;
+    add({
+      kind: 'question',
+      item: index.planOf(pos.item)?.planIdentifier ?? pos.item,
+      engine: score,
+      max,
+      player: playerScore,
+      simultaneous,
+      differs: !simultaneous && (!result.ok || playerScore !== score),
+      feedback: shownNow ? [...new Set([...shownNow.editor, ...(shownNow.player ?? [])])] : [],
+    });
+    setDuring(shownNow);
+    if (!result.ok) add({ kind: 'stopped', error: result.error ?? '' });
+    setHandedIn(true);
+  };
+  const next = () => {
+    const handle = player.current;
+    if (!handle || !session) return;
+    const nav = session.state === 'closed' ? null : session.next();
+    const timedOut = nav?.timedOut?.map((x) => x.identifier) ?? [];
+    add(
+      ...newDecisions(),
+      ...(timedOut.length ? [{ kind: 'timedOut' as const, items: timedOut }] : []),
+    );
+    expected.current = idOf(nav?.position);
+    handle.next();
+  };
+  const previous = () => {
+    const handle = player.current;
+    const pos = handle?.position();
+    if (!handle || !session || !pos) return;
+    const before = order[order.indexOf(pos.item) - 1];
+    const planned = before === undefined ? undefined : index.planOf(before);
+    if (!before || !planned) return;
+    session.goto(planned.planIdentifier, planned.occurrence);
+    expected.current = idOf(session.position);
+    handle.goTo(before);
+  };
+
+  const at = position ? order.indexOf(position.item) : -1;
+  const linear = engine.linear;
+  const left = clock ? engine.left : null;
+  const sectionTitle = engine.section === null ? '' : titleOf(engine.section).title;
+  const partIndex = engine.partIndex;
+  const notes = prepared.notes;
+  const notDrawn = prepared.notDrawn;
+
+  return (
+    <div className="qe-try">
+      <article className="qe-page qe-page-preview" data-test-player>
+        <p className="qe-muted">{pt('onePlayer')}</p>
+        {position && at >= 0 ? (
+          <p className="qe-sitting-sentence" data-test-where>
+            {tt('preview.where', {
+              part: partIndex + 1,
+              section: sectionTitle,
+              n: at + 1,
+              count: order.length,
+            })}
+            {left !== null ? ` · ${tt('preview.timeLeft', { time: clockText(left) })}` : ''}
+          </p>
+        ) : null}
+        {phase === 'failed' ? (
+          <p role="alert" data-test-player-failed>
+            {tt('preview.notRendered', { error: failure ?? '' })}
+          </p>
+        ) : null}
+        <div
+          ref={host}
+          className="qe-player-host"
+          data-player-state={phase}
+          inert={phase !== 'ready' || handedIn}
+          hidden={phase === 'ended'}
+        />
+        {phase === 'ready' && position ? (
+          <>
+            {during ? (
+              <EndFeedback
+                test={state.doc.root}
+                shown={during.editor}
+                player={during.player}
+                during
+              />
+            ) : null}
+            <p className="qe-note-actions" data-test-nav>
+              <button
+                type="button"
+                className="qe-btn"
+                data-test-previous
+                disabled={linear || at <= 0}
+                title={linear ? tt('preview.previousLinear') : undefined}
+                onClick={previous}
+              >
+                {tt('preview.previous')}
+              </button>
+              <button
+                type="button"
+                className="qe-btn qe-submit"
+                data-test-submit
+                disabled={handedIn}
+                onClick={submit}
+              >
+                {t('preview.submit')}
+              </button>
+              <button type="button" className="qe-btn" data-test-next onClick={next}>
+                {tt('preview.next')}
+              </button>
+              <button type="button" className="qe-btn" data-test-finish onClick={finish}>
+                {tt('preview.finish')}
+              </button>
+            </p>
+          </>
+        ) : null}
+        {ending ? (
+          <section aria-labelledby="qe-test-preview-end" data-test-ended>
+            <h2 id="qe-test-preview-end">{tt('preview.ended')}</h2>
+            <h3>{tt('try.outcomes')}</h3>
+            <OutcomesTable editor={ending.editor} player={ending.player?.values} />
+            <EndFeedback
+              test={state.doc.root}
+              shown={ending.feedbackEditor}
+              player={ending.feedbackPlayer}
+            />
+          </section>
+        ) : null}
+      </article>
+      <aside className="qe-margin" aria-label={pt('happened.title')} data-what-happened>
+        <h2>{pt('happened.title')}</h2>
+        <ol className="qe-margin-list" aria-live="polite" data-test-happened>
+          <li className="qe-margin-note">
+            <p>{pt('happened.started')}</p>
+            {notes.map((n) => (
+              <p key={n} className="qe-margin-sub">
+                {n}
+              </p>
+            ))}
+            {preview?.showNotDrawn ? (
+              <NotDrawn titles={notDrawn.map((id) => titleOf(id).title)} />
+            ) : null}
+            {entries.every((e) => e.kind !== 'question') ? (
+              <p className="qe-muted">{pt('happened.nothingYet')}</p>
+            ) : null}
+          </li>
+          {prepared.differ.map((d) => (
+            <li key={d} className="qe-margin-note" data-players-differ>
+              <p>
+                <strong>{tt('preview.differ')}</strong>
+              </p>
+              <p className="qe-margin-sub">{d}</p>
+            </li>
+          ))}
+          {entries.map((e, i) => (
+            <li key={i} className="qe-margin-note" data-happened={e.kind}>
+              {e.kind === 'question' ? (
+                <>
+                  <p data-happened-item={e.item}>
+                    {titleOf(e.item).title}:{' '}
+                    {e.simultaneous
+                      ? tt('preview.handedInLater')
+                      : preview?.showPoints
+                        ? e.engine === null
+                          ? tt('preview.noScore')
+                          : e.max === null
+                            ? tt('preview.points', { count: e.engine })
+                            : tt('preview.pointsOf', { score: e.engine, max: e.max })
+                        : tt('preview.handedIn')}
+                    {e.differs ? (
+                      <span className="qe-to-src">
+                        {' '}
+                        ·{' '}
+                        {pt('happened.differ', {
+                          player: e.player === null ? '—' : String(e.player),
+                          engine: e.engine === null ? '—' : String(e.engine),
+                        })}
+                      </span>
+                    ) : null}
+                  </p>
+                  {e.feedback.length ? (
+                    <p className="qe-margin-sub" data-happened-feedback>
+                      {tt('preview.feedbackNow')}: {e.feedback.map(feedbackTitle).join(', ')}
+                    </p>
+                  ) : null}
+                </>
+              ) : e.kind === 'decision' ? (
+                <p data-try-decision={e.decision.owner}>{line(e.decision)}</p>
+              ) : e.kind === 'timedOut' ? (
+                <p>
+                  {tt('preview.timedOut', {
+                    items: e.items.map((id) => titleOf(id).title).join(', '),
+                  })}
+                </p>
+              ) : e.kind === 'route' ? (
+                <p data-happened-route>
+                  {tt('preview.differRoute', {
+                    player: e.player === null ? tt('preview.theEnd') : titleOfCopy(e.player),
+                    engine: e.engine === null ? tt('preview.theEnd') : titleOfCopy(e.engine),
+                  })}
+                </p>
+              ) : (
+                <p role="alert">{tt('preview.stopped', { error: e.error })}</p>
+              )}
+            </li>
+          ))}
+        </ol>
+      </aside>
+    </div>
+  );
+}

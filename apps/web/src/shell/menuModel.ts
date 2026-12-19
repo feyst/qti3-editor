@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import type { MenuDef, MenuNode, ShellServices } from '@qti3-editor/ui';
 import type { Spec, MenuSpec } from './menus';
 import { activeDoc, type ShellState } from './store';
+import { viewHandler, type OutlineCommand } from './viewHandlers';
 
 /** Checked state of checkbox and radio menu items. */
 export function isChecked(id: string, state: ShellState): boolean {
@@ -24,6 +25,12 @@ export function isChecked(id: string, state: ShellState): boolean {
       return state.theme === 'light';
     case 'view.theme.dark':
       return state.theme === 'dark';
+    case 'outline.showAll':
+    case 'outline.showHeadings':
+    case 'outline.showSettings':
+      return (
+        viewHandler('outline')?.checked(id.slice('outline.'.length) as OutlineCommand) ?? false
+      );
     default:
       // ---- ADR 0055 ---- the marks of More formatting show a checkmark where they are on
       if (id.startsWith('format.more.'))

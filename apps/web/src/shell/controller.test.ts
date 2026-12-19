@@ -209,7 +209,7 @@ describe('helpers', () => {
       { id: 'tests/exam.xml', title: 'Exam', folder: '', draft: false, kind: 'test' },
     ]);
   });
-  it('sorts the documents of a package by what they are, not by folder, each with its title (ux P1-2)', () => {
+  it('sorts the documents of a package by what they are, not by folder, each with its name (ux P1-2)', () => {
     const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
     const p = cp.createPackage({ identifier: 'PKG' });
     cp.addStimulus(
@@ -226,17 +226,40 @@ describe('helpers', () => {
       ),
       { path: 'items/q1.xml' },
     );
+    cp.addItem(
+      p,
+      parseItem(
+        `<qti-assessment-item xmlns="${NS}" identifier="q2" adaptive="false" time-dependent="false"><qti-item-body><p>Which planet is the largest?</p><p>Pick one.</p></qti-item-body></qti-assessment-item>`,
+      ),
+      { path: 'items/q2.xml' },
+    );
+    cp.addItem(
+      p,
+      parseItem(
+        `<qti-assessment-item xmlns="${NS}" identifier="q3" adaptive="false" time-dependent="false"><qti-item-body/></qti-assessment-item>`,
+      ),
+      { path: 'items/q3.xml' },
+    );
     cp.addTest(
       p,
       `<qti-assessment-test xmlns="${NS}" identifier="t" title="T"><qti-test-part identifier="P" navigation-mode="linear" submission-mode="individual"><qti-assessment-section identifier="S" title="S" visible="true"/></qti-test-part></qti-assessment-test>`,
       { path: 'tests/exam.xml' },
     );
     const items = summarisePackage({ data: cp.toPackageData(p).data });
-    // Each by its title (woordenlijst, rule 4), not its file name.
-    expect(items.map((i) => i.title)).toEqual(['Tide table', 'Q 1', 'T']);
+    // Each by its title (woordenlijst, rule 4), not its file name; an item without one by its
+    // first line of text, else "Untitled item" (documentTitle.ts, as in the test outline).
+    expect(items.map((i) => i.title)).toEqual([
+      'Tide table',
+      'Q 1',
+      'Which planet is the largest?',
+      'Untitled item',
+      'T',
+    ]);
     expect(items.map((i) => [i.id, i.kind, i.folder])).toEqual([
       ['stimuli/tide-table.xml', 'stimulus', ''],
       ['items/q1.xml', 'item', ''],
+      ['items/q2.xml', 'item', ''],
+      ['items/q3.xml', 'item', ''],
       ['tests/exam.xml', 'test', ''],
     ]);
   });

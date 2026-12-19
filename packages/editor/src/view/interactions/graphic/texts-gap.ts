@@ -65,6 +65,7 @@ export const GRAPHIC_GAP_TEXTS = {
   'editor.graphic.gap.props.correctHelp': 'Same as the grid on the page',
   'editor.graphic.gap.props.pieces': 'Pictures and labels',
   'editor.graphic.gap.props.pieceMax': 'Can be used (0 = any number)',
+  'editor.graphic.gap.props.pieceMin': 'Must be used … times',
   'editor.graphic.gap.props.spoken': 'Spoken label',
   'editor.graphic.gap.props.top': 'Starts at top',
   'editor.graphic.gap.props.left': 'Starts at left',

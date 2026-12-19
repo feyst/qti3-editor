@@ -5,6 +5,7 @@ import { useShell, useShellState } from './context';
 import type { PackageFormat } from '@qti3-editor/platform';
 import { downloadName, FLAG_SKIP_DOWNLOAD_EXPLAIN } from './controller';
 import { editorT } from './editorTexts';
+import { applyXmlDraft, discardXmlDraft } from './xml/draftApply';
 import { flags } from './flags';
 import { PciSaveDialog } from './PciSaveDialog';
 import { ItemStylesheetsDialog } from './stylesheets/ItemStylesheetsDialog';
@@ -31,6 +32,8 @@ export function Dialogs() {
       return <ItemStylesheetsDialog docId={dialog.docId} />;
     case 'closeConfirm':
       return <CloseDialog docId={dialog.docId} />;
+    case 'xmlClose':
+      return <XmlCloseDialog docId={dialog.docId} />;
     case 'shortcuts':
       return <ShortcutsDialog />;
     case 'about':
@@ -310,6 +313,57 @@ function CloseDialog({ docId }: { docId: string }) {
         {inPlace
           ? t('dialog.closeConfirm.text', { title })
           : t('dialog.closeBrowser.text', { count: doc.changes })}
+      </p>
+    </ShellDialog>
+  );
+}
+
+function XmlCloseDialog({ docId }: { docId: string }) {
+  const { env, controller } = useShell();
+  const close = useClose();
+  const doc = useShellState((s) => s.docs.find((d) => d.id === docId));
+  if (!doc) return null;
+  const buttons: DialogButton[] = [
+    {
+      id: 'apply',
+      label: editorT('xmlEdit.apply'),
+      role: 'default',
+      onPress: () => {
+        const outcome = applyXmlDraft(controller.page, docId);
+        if (outcome === 'blocked') {
+          // The draft has errors: back to the XML view to fix them, nothing is closed.
+          controller.announce(editorT('xmlEdit.closeBlocked'));
+          controller.setView('xml');
+          return;
+        }
+        controller.requestClose(docId);
+      },
+    },
+    {
+      id: 'discard',
+      label: editorT('xmlEdit.discard'),
+      role: 'destructive',
+      onPress: () => {
+        discardXmlDraft(docId);
+        controller.requestClose(docId);
+      },
+    },
+    { id: 'cancel', label: editorT('xmlEdit.cancel'), role: 'cancel' },
+  ];
+  return (
+    <ShellDialog
+      isOpen
+      title={editorT('xmlEdit.closeTitle')}
+      os={env.os}
+      buttons={buttons}
+      onClose={() => {
+        close();
+        controller.focusDocument();
+      }}
+      dialogId="xml-close"
+    >
+      <p>
+        {editorT('xmlEdit.closeText', { title: doc.attrs.title || editorT('doc.untitledItem') })}
       </p>
     </ShellDialog>
   );

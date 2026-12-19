@@ -20,7 +20,7 @@ import {
 } from './format';
 import { FeedbackRowProperties, InstructionsProperties } from './InstructionsProperties';
 import { useFragmentFiles, useSectionFiles } from './SectionFileDialog';
-import { TryPanel } from './TryPanel';
+import { TestPreviewSettings } from './TestPreviewSettings';
 import { tt, type TestTextKey } from './texts';
 import { useTest } from './useTest';
 import { XmlAttributes } from '../attributes/SharedAttributes';
@@ -42,49 +42,18 @@ export function TestProperties({ doc }: { doc: Doc }) {
   const test = useTest(doc);
   const state = test.state;
   if (!state) return null;
-  const tabs = (
-    <div className="qe-to-side-tabs" role="tablist" aria-label={tt('side')}>
-      {(['properties', 'try'] as const).map((side) => (
-        <button
-          key={side}
-          type="button"
-          role="tab"
-          className="qe-to-sheet"
-          aria-selected={state.side === side}
-          tabIndex={state.side === side ? 0 : -1}
-          data-side-tab={side}
-          {...(side === 'try' ? { 'aria-keyshortcuts': 'F5' } : {})}
-          onClick={() => {
-            test.patch({ side });
-          }}
-          onKeyDown={(e) => {
-            if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-            e.preventDefault();
-            const next = side === 'properties' ? 'try' : 'properties';
-            test.patch({ side: next });
-            requestAnimationFrame(() => {
-              document.querySelector<HTMLElement>(`[data-side-tab="${next}"]`)?.focus();
-            });
-          }}
-        >
-          {tt(`side.${side}`)}
-        </button>
-      ))}
-    </div>
-  );
+  // In the preview, the panel holds Preview settings (woordenlijst W4).
+  if (state.preview) return <TestPreviewSettings doc={doc} />;
   return (
-    <>
-      {tabs}
-      {state.side === 'try' ? (
-        <TryPanel doc={doc} />
-      ) : state.selected.endsWith('#feedback') ? (
+    <div data-test-props>
+      {state.selected.endsWith('#feedback') ? (
         <FeedbackRowProperties doc={doc} rowKey={state.selected} />
       ) : state.selected.includes(':') ? (
         <InFileProperties doc={doc} rowKey={state.selected} />
       ) : (
         <NodeProperties doc={doc} />
       )}
-    </>
+    </div>
   );
 }
 

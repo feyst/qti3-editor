@@ -15,9 +15,10 @@ test('a key right after a toolbar menu action is not overridden by the action', 
   await page.getByRole('menuitem', { name: 'File upload' }).click();
   await page.keyboard.press('Escape');
   await page.keyboard.press('Control+Shift+3');
-  await expect(page.locator('[data-xml-view]')).toBeVisible();
+  const xml = page.getByRole('textbox', { name: /^XML of / });
+  await expect(xml).toBeVisible();
   // It stays: nothing comes back later and puts the page over it.
   await page.waitForTimeout(1000);
-  await expect(page.locator('[data-xml-view]')).toBeVisible();
-  await expect(page.locator('[data-xml-view]')).toBeFocused();
+  await expect(xml).toBeVisible();
+  await expect(xml).toBeFocused();
 });

@@ -1,6 +1,6 @@
 # Concept-issues voor Citolab `qti-components`
 
-Datum: 2026-12-04 · **Niet ingediend.** De opdrachtgever beslist of en hoe we dit melden.
+Datum: 2026-12-04, aangevuld 2026-12-19 (issues 7–12, `qti-test`) · **Niet ingediend.** De opdrachtgever beslist of en hoe we dit melden.
 
 Gevonden tijdens de spike ([citolab-spike.md](citolab-spike.md)) met `@citolab/qti-components`
 **9.6.2** (`cdn/index.js` en `dist/item.css`), in Playwright 1.65.1 met Chromium 159 en WebKit 27.2.
@@ -24,6 +24,12 @@ De items hebben alle dezelfde kop; die staat één keer onderaan.
 | 4 | Pijltjestoetsen doen niets in een radiogroep | zeker, beide engines | **geen spec-eis** en geen WCAG-fout; alleen WAI-ARIA APG (niet-normatief) |
 | 5 | `qti-catalog-info` verschijnt als gewone tekst onder de vraag | zeker, beide engines (ontwerper B, 2026-12-04) | **spec** (Implementation Guide, beschrijvend): catalog-inhoud is "dormant" en wordt alleen getoond op grond van de PNP (`impl§3.7.10`, `§3.1.1.9`) |
 | 6 | `completionStatus` wordt na `processResponse()` door de player gezet: `completed`, of `incomplete` bij een ongeldig antwoord | zeker, beide engines (spec-analist, 2026-12-04) | **spec**: de waarde blijft `unknown`, tenzij de response processing hem zet (`info§2.2.2.3`) |
+| 7 | `qti-test`: `qti-selection` wordt genegeerd | zeker, beide engines (ontwerper-a, 2026-12-19) | **spec**: `select` kiest het aantal kinderen dat de kandidaat krijgt (`info§7.37`) |
+| 8 | `qti-test`: `qti-time-limits` wordt genegeerd | zeker, beide engines | **spec**: `max-time` wordt afgedwongen door de delivery engine (`info§7.40`); de spec laat open hoe dat getoond wordt |
+| 9 | `qti-test`: `test-next` staat uit op het laatste item van een test part | zeker, beide engines | **geen spec-eis**; de spec kent de knop niet, wel dat een toets meer parts heeft (`info§7.39`) |
+| 10 | `qti-test`: `navigateTo` gaat vanuit een niet-lineair part terug een lineair part in | zeker, beide engines | **spec**: in een lineair part kan de kandidaat niet terug (`info§7.39`, navigation-mode) |
+| 11 | `qti-test`: aan het eind geen outcome processing en geen eindscherm | zeker, beide engines | **spec laat open** wanneer outcome processing draait; `info§2.2.3` noemt het einde van de toets |
+| 12 | `qti-test`: `qti-outcome-maximum` bestaat niet; outcome processing stopt met "e.calculate is not a function" | zeker, Chromium (e2e `test-default-score`) | **spec**: `qti-outcome-maximum` is een expressie van outcome processing (`info§5.149`, na te lopen door de spec-analist) |
 
 Eerder stond in de spike-notitie dat `qti-custom-operator` de crash van punt 1 veroorzaakte. Dat was
 fout: een custom operator zonder geregistreerde implementatie geeft een lege waarde en een
@@ -483,6 +489,112 @@ that could be documented. It is still not the value of the item variable.
   - Daarom staat `unknown` vóór het antwoorden niet in het issue.
 - Gereproduceerd door de spec-analist met een kaal script (Playwright 1.65.1). De standaardtemplates
   in `spec/rptemplates/` zetten `completionStatus` nergens.
+
+---
+
+## 7–12. `qti-test`: a whole test in the player
+
+Added by ontwerper-a, 2026-12-19, from the spike for the preview of a test (ADR 0052, aanvulling
+2026-12-19). Reproduced with one test in a bare page (`cdn/index.global.js`), in Chromium and
+WebKit (Playwright 1.65.1); both give the same result. The test is loaded with
+`test-container.testXML`; every item `href` is a `blob:` URL.
+
+**The test** (two parts, six items; items are single choice with `A` right, scored 1 or 0)
+
+```xml
+<qti-test-part identifier="P1" navigation-mode="linear" submission-mode="individual">
+  <qti-assessment-section identifier="S1" title="Section one" visible="true">
+    <qti-assessment-item-ref identifier="I1" href="…">
+      <qti-branch-rule target="I3">
+        <qti-match><qti-variable identifier="I1.SCORE"/><qti-base-value base-type="float">0</qti-base-value></qti-match>
+      </qti-branch-rule>
+    </qti-assessment-item-ref>
+    <qti-assessment-item-ref identifier="I2" href="…"/>
+    <qti-assessment-item-ref identifier="I3" href="…">
+      <qti-pre-condition>
+        <qti-match><qti-variable identifier="I1.SCORE"/><qti-base-value base-type="float">0</qti-base-value></qti-match>
+      </qti-pre-condition>
+    </qti-assessment-item-ref>
+  </qti-assessment-section>
+  <qti-time-limits max-time="5"/>
+</qti-test-part>
+<qti-test-part identifier="P2" navigation-mode="nonlinear" submission-mode="individual">
+  <qti-assessment-section identifier="S2" title="Section two" visible="true">
+    <qti-selection select="1"/>
+    <qti-ordering shuffle="true"/>
+    <qti-assessment-item-ref identifier="I4" href="…"/>
+    <qti-assessment-item-ref identifier="I5" href="…"/>
+    <qti-assessment-item-ref identifier="I6" href="…"/>
+  </qti-assessment-section>
+</qti-test-part>
+<!-- outcome processing: SCORE = sum of the item scores; PASS = yes when SCORE >= 2;
+     qti-test-feedback access="atEnd" on PASS = yes -->
+```
+
+**What works well** (not an issue, for the record): branch rules and pre-conditions in the linear
+part (I1 wrong goes to I3; I1 right goes to I2 and skips I3, with `cito-test-items-skipped`);
+`qti-ordering` shuffles with `QTI_CONTEXT.seed`, the same seed gives the same order; response
+processing per item, `qti-test-variables` and outcome processing when the host calls
+`outcomeProcessing()`; `getTestFeedback('atEnd')`; `state` restores a session with its answers.
+
+### 7. `qti-selection` is ignored
+
+**Steps:** load the test, read the item refs of `S2` from the test element.
+**What happens:** all three item refs of `S2` stay, in every seed.
+**What we expected:** one of them. `select="1"` selects one child of the section for the candidate
+(info§7.37, Selection).
+
+### 8. `qti-time-limits` is ignored
+
+**Steps:** load the test, wait longer than 5 seconds in `P1`.
+**What happens:** nothing: no time is kept and the part does not end. The element is left in the
+test document untouched.
+**What we expected:** the part ends after `max-time` (info§7.40: "the delivery engine … must
+enforce"). How the remaining time is shown is up to the delivery system.
+
+### 9. `test-next` is disabled on the last item of a test part
+
+**Steps:** answer I1 wrong, so the test goes to I3, the last item of `P1`. Use `test-end-attempt`.
+**What happens:** `test-next` stays disabled on I3: `sectionItems` is built from the active part
+only. Calling `navigateTo('item', 'I6')` on the test does go to `P2`.
+**What we expected:** Next goes on to the first item of the next part. When I1 is answered right,
+it does: from I2 the request for I3 passes the pre-condition and lands in `P2`.
+
+### 10. `navigateTo` goes back into a linear part
+
+**Steps:** go from `P1` (linear) to I6 in `P2` (nonlinear). Call `navigateTo('item', 'I1')`.
+**What happens:** I1 is shown again. `_isLinearNavigationRestricted` looks only at the mode of the
+part the candidate is in now.
+**What we expected:** a request into a linear part that the candidate has left is refused, as one
+within it is (info§7.39, `navigation-mode="linear"`: the candidate cannot go back).
+
+### 11. No outcome processing and no end at the end of the test
+
+**Steps:** answer the last item and press Next.
+**What happens:** `cito-test-end-reached` comes only when a branch rule goes to `EXIT_TEST` or
+when no item is left after a "next" step; `test-next` is disabled on the last item, so a host that
+uses it never gets the event. Outcome processing does not run and no test feedback is shown.
+**What we expected:** an end the host can react to, and outcome processing at that end (info§2.2.3,
+outcome processing "at the end of the test"). Whether the player shows test feedback itself is up
+to the delivery system; `getTestFeedback` gives the host what it needs.
+
+### 12. `qti-outcome-maximum` is not implemented
+
+**Steps:** a test whose outcome processing sets `MAXSCORE` with
+`<qti-sum><qti-outcome-maximum outcome-identifier="SCORE"/></qti-sum>` (what the editor writes for
+a new test); answer the items and call `outcomeProcessing()`.
+**What happens:** it throws `e.calculate is not a function`. `SCORE`, set by an earlier rule, has
+its value; `MAXSCORE` keeps its default.
+**What we expected:** the sum of the maxima of the items (info, `qti-outcome-maximum`).
+
+**Spec-toets** (niet indienen, ontwerper-a; nog door de spec-analist na te lopen):
+- 7 en 8 zijn spec-afwijkingen. 9 en 11 gaan over het gedrag van de host-componenten; 11 is
+  deels documentatie.
+- 10 is een afwijking: `navigation-mode` geldt voor het hele part.
+- Ook gezien, geen issue: `qti-assessment-section-ref` wordt niet geladen (geen code in 9.6.2),
+  en de shuffle van `qti-ordering` gebruikt een ander algoritme dan onze engine. De preview van een
+  toets geeft de player daarom een **spelerskopie** met selectie, volgorde en sectiebestanden al
+  opgelost (ADR 0052, aanvulling 2026-12-19).
 
 ---
 

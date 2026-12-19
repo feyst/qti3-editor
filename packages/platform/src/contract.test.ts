@@ -340,6 +340,36 @@ describe('recovery (all modes)', () => {
     expect(await next.platform.recovery.list()).toHaveLength(0);
   });
 
+  it('keeps an XML draft apart from the package and offers it again after a crash', async () => {
+    const first = createMemoryPlatform();
+    first.platform.storage.create('Exam'); // an open document: this window is alive
+    await first.platform.recovery.saveDraft({
+      docKey: 'q1',
+      title: 'Capital',
+      text: '<half',
+      base: '<qti-assessment-item/>',
+    });
+    // A draft is not a recovery copy: nothing in the list, nothing in a package.
+    expect(first.controller.world.recoveryRecords.size).toBe(0);
+    expect(await first.platform.recovery.list()).toHaveLength(0);
+    // The window that wrote it is still alive: another window does not see it.
+    const next = first.controller.restart();
+    expect(await next.platform.recovery.loadDrafts()).toHaveLength(0);
+
+    first.controller.crash();
+    const [draft] = await next.platform.recovery.loadDrafts();
+    expect(draft).toMatchObject({ docKey: 'q1', title: 'Capital', text: '<half' });
+    await next.platform.recovery.saveDraft({
+      docKey: 'q1',
+      title: 'Capital',
+      text: '<more',
+      base: 'b',
+    });
+    expect(await next.platform.recovery.loadDrafts()).toHaveLength(1);
+    await next.platform.recovery.clearDraft('q1');
+    expect(await next.platform.recovery.loadDrafts()).toHaveLength(0);
+  });
+
   it('does not offer the entries of another window that is still open', async () => {
     const first = createMemoryPlatform();
     const doc = first.platform.storage.create('Exam');

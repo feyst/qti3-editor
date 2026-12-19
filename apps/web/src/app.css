@@ -874,6 +874,11 @@ input[data-invalid='true'] {
   min-width: 3rem;
 }
 
+/* A check box in the table keeps 24 px of free space around it (WCAG 2.5.8). */
+.qe-props-items .qe-checkbox {
+  margin: 0.5rem;
+}
+
 /* inline interactions: chip, popover, long answer box */
 
 .qe-chip {

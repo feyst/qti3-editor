@@ -8,6 +8,7 @@ import { formatTime } from './controller';
 import { computeProblems, countBySeverity } from './problems';
 import { activeDoc, type View } from './store';
 import { useLayout } from './useNarrow';
+import { useXmlDrafts } from './xml/draft';
 
 const VIEWS = ['page', 'structure', 'xml', 'scoring', 'preview'] as const satisfies readonly View[];
 const LANG_KEY = {
@@ -32,6 +33,7 @@ export function StatusBarView() {
   const moreId = useId();
   const folded = compact && !open;
 
+  const xmlPending = useXmlDrafts((s) => (doc ? doc.id in s.drafts : false));
   const problems = doc ? computeProblems(doc) : [];
   const { errors, warnings, todo } = countBySeverity(problems);
 
@@ -164,6 +166,7 @@ export function StatusBarView() {
         <span role="status" aria-live="polite" data-save-status>
           {saveText}
         </span>
+        {xmlPending ? <span data-xml-pending>{editorT('xmlEdit.pending')}</span> : null}
         {downloadButton ? (
           <button type="button" className="qe-linkbtn" onClick={() => void controller.save()}>
             {t('status.download')}

@@ -132,7 +132,7 @@ test.describe('user test fixes', () => {
     await newItem(page);
     await page.keyboard.insertText('word '.repeat(80));
     await press(page, 'Control+Shift+3');
-    const view = page.locator('[data-xml-view]');
+    const view = page.locator('[data-xml-editor] .cm-scroller');
     await expect(view).toBeVisible();
     const fits = await view.evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
     expect(fits).toBe(true);

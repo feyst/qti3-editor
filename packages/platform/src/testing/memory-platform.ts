@@ -15,6 +15,7 @@ import { createPlatformInfo } from '../core/info';
 import { assemblePlatform } from '../core/platform';
 import {
   createRecoveryService,
+  type DraftRow,
   toMeta,
   type Liveness,
   type RecoveryMeta,
@@ -83,6 +84,8 @@ export class MemoryWorld {
   /** Virtual disk: absolute path to bytes. Folder packages are all paths below the folder. */
   readonly disk = new Map<string, Uint8Array>();
   readonly recoveryRecords = new Map<string, RecoveryRecord>();
+  /** XML drafts (ADR 0059): they survive a restart like the recovery copies. */
+  readonly xmlDrafts = new Map<string, DraftRow>();
   readonly recent = new Map<string, RecentRecord & { path: string }>();
   readonly liveOwners = new Set<string>();
 }
@@ -303,7 +306,17 @@ export function createMemoryPlatform(options: MemoryPlatformOptions = {}): {
     kind: 'web',
     info: createPlatformInfo(os, mode, null),
     backend,
-    recovery: createRecoveryService(persistence, liveness, ownerId),
+    recovery: createRecoveryService(persistence, liveness, ownerId, {
+      put: (row) => {
+        world.xmlDrafts.set(row.docKey, row);
+        return Promise.resolve();
+      },
+      list: () => Promise.resolve([...world.xmlDrafts.values()]),
+      delete: (docKey) => {
+        world.xmlDrafts.delete(docKey);
+        return Promise.resolve();
+      },
+    }),
     clock,
     newId,
     lifecycle: {

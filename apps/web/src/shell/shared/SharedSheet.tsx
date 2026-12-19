@@ -10,6 +10,7 @@ import { MissingDialog } from './MissingDialog';
 import { UseInDialog } from './UseInDialog';
 import { SheetGrid, type SheetKey, type SheetPosition } from './SheetGrid';
 import { sheetChangeKey, useSheetStore } from './state';
+import { usePackageStore } from '../package/state';
 import { st, type SharedTextKey } from './texts';
 import './shared.css';
 
@@ -104,8 +105,15 @@ export function applySheetEdit(
     );
   }
   controller.setPackageFiles(after, controller.sharedTabId(), key);
-  const store = useSheetStore.getState();
-  store.push({ before, after, at: store.sheet.active });
+  const list = usePackageStore.getState();
+  list.push({
+    before,
+    after,
+    at: list.list.row,
+    key,
+    origin: 'sheet',
+    sheetAt: useSheetStore.getState().sheet.active,
+  });
   return changed;
 }
 

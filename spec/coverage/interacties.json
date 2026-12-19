@@ -5658,10 +5658,12 @@
       "default": null,
       "declaredIn": "ChoiceInteractionDType",
       "specRef": "info§5.30.5#DataCharacteristic_ChoiceInteraction.Attr_data-min-selections-message",
-      "uiLocation": null,
+      "uiLocation": "Properties › More › Message: too few (choice.messageFew)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/choice.ts#choiceKind",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/openRows.test.tsx::[asi-3.0.1:qti-choice-interaction/@data-min-selections-message] [asi-3.0.1:qti-choice-interaction/@data-max-selections-message] choice.messageFew and choice.messageMany write both attributes and empty removes them"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -5684,10 +5686,12 @@
       "default": null,
       "declaredIn": "ChoiceInteractionDType",
       "specRef": "info§5.30.6#DataCharacteristic_ChoiceInteraction.Attr_data-max-selections-message",
-      "uiLocation": null,
+      "uiLocation": "Properties › More › Message: too many (choice.messageMany)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/choice.ts#choiceKind",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/openRows.test.tsx::[asi-3.0.1:qti-choice-interaction/@data-min-selections-message] [asi-3.0.1:qti-choice-interaction/@data-max-selections-message] choice.messageFew and choice.messageMany write both attributes and empty removes them"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -12940,10 +12944,12 @@
       "default": "10",
       "declaredIn": "ExtendedTextInteractionDType",
       "specRef": "info§5.48.1#DataCharacteristic_ExtendedTextInteraction.Attr_base",
-      "uiLocation": null,
+      "uiLocation": "Properties › Long answer › Number base, for a number answer (extendedText.base)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/extendedText.ts#extendedTextKind",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/openRows.test.tsx::[asi-3.0.1:qti-extended-text-interaction/@base] [asi-3.0.1:qti-extended-text-interaction/@string-identifier] number base and raw text, only for a number answer"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -12967,10 +12973,12 @@
       "default": null,
       "declaredIn": "ExtendedTextInteractionDType",
       "specRef": "info§5.48.2#DataCharacteristic_ExtendedTextInteraction.Attr_string-identifier",
-      "uiLocation": null,
+      "uiLocation": "Properties › Long answer › More › Also keep raw text in, for a number answer (extendedText.stringIdentifier)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/extendedText.ts#extendedTextKind",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/openRows.test.tsx::[asi-3.0.1:qti-extended-text-interaction/@base] [asi-3.0.1:qti-extended-text-interaction/@string-identifier] number base and raw text, only for a number answer"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -13105,10 +13113,12 @@
       "default": "0",
       "declaredIn": "ExtendedTextInteractionDType",
       "specRef": "info§5.48.7#DataCharacteristic_ExtendedTextInteraction.Attr_min-strings",
-      "uiLocation": null,
+      "uiLocation": "Properties › Long answer › At least … separate answers (extendedText.minStrings)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/extendedText.ts#extendedTextKind",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/openRows.test.tsx::[asi-3.0.1:qti-extended-text-interaction/@min-strings] at least … separate answers shows from two answers on"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -13192,10 +13202,12 @@
       "default": null,
       "declaredIn": "ExtendedTextInteractionDType",
       "specRef": "info§5.48.10#DataCharacteristic_ExtendedTextInteraction.Attr_data-patternmask-message",
-      "uiLocation": null,
+      "uiLocation": "Properties › Long answer › Message: wrong input (extendedText.patternMessage)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/extendedText.ts#extendedTextKind",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/openRows.test.tsx::[asi-3.0.1:qti-extended-text-interaction/@data-patternmask-message] the message for a wrong input"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -15044,10 +15056,12 @@
       "default": null,
       "declaredIn": "GapDType",
       "specRef": "info§5.55.4#DataCharacteristic_Gap.Attr_match-group",
-      "uiLocation": null,
+      "uiLocation": "Properties › Drag words into gaps › More › Only these words fit gap n (gapMatch.gapWords)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/openRows.test.tsx::[asi-3.0.1:qti-gap/@match-group] a gap takes only the words that are ticked for it"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -16937,10 +16951,12 @@
       "default": "0",
       "declaredIn": "GapImgDType",
       "specRef": "info§5.56.6#DataCharacteristic_GapImg.Attr_match-min",
-      "uiLocation": null,
+      "uiLocation": "Properties › Drag pictures onto a picture › Pictures and labels table › Must be used … times (graphic.gap.pieceMin)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/graphicGapMatch.ts#setPieceSrc",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/graphicGapMatch.test.tsx::[asi-3.0.1:qti-gap-img/@match-min] a picture must be used at least … times, and 0 removes the attribute"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0027"
@@ -18913,10 +18929,12 @@
       "default": null,
       "declaredIn": "GapMatchInteractionDType",
       "specRef": "info§5.57.4#DataCharacteristic_GapMatchInteraction.Attr_data-min-selections-message",
-      "uiLocation": null,
+      "uiLocation": "Properties › More › Message: too few (gapMatch.messageFew)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/gapMatch.ts#gapMatchKind",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/openRows.test.tsx::[asi-3.0.1:qti-gap-match-interaction/@data-min-selections-message] [asi-3.0.1:qti-gap-match-interaction/@data-max-selections-message] gapMatch.messageFew and gapMatch.messageMany write both attributes and empty removes them"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -18939,10 +18957,12 @@
       "default": null,
       "declaredIn": "GapMatchInteractionDType",
       "specRef": "info§5.57.5#DataCharacteristic_GapMatchInteraction.Attr_data-max-selections-message",
-      "uiLocation": null,
+      "uiLocation": "Properties › More › Message: too many (gapMatch.messageMany)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/gapMatch.ts#gapMatchKind",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/openRows.test.tsx::[asi-3.0.1:qti-gap-match-interaction/@data-min-selections-message] [asi-3.0.1:qti-gap-match-interaction/@data-max-selections-message] gapMatch.messageFew and gapMatch.messageMany write both attributes and empty removes them"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -20864,10 +20884,12 @@
       "default": "0",
       "declaredIn": "GapTextDType",
       "specRef": "info§5.58.6#DataCharacteristic_GapText.Attr_match-min",
-      "uiLocation": null,
+      "uiLocation": "Properties › Drag words into gaps › How students answer › Must be used … times, per word (gapMatch.wordMin)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/page/schema.ts#nodeSpecs",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/openRows.test.tsx::[asi-3.0.1:qti-gap-text/@match-min] a word of Drag words into gaps must be used at least … times"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -33906,10 +33928,12 @@
       "default": null,
       "declaredIn": "HotTextInteractionDType",
       "specRef": "info§5.66.3#DataCharacteristic_HotTextInteraction.Attr_data-min-selections-message",
-      "uiLocation": null,
+      "uiLocation": "Properties › More › Message: too few (hottext.messageFew)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/hottext.ts#hottextKind",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/openRows.test.tsx::[asi-3.0.1:qti-hottext-interaction/@data-min-selections-message] [asi-3.0.1:qti-hottext-interaction/@data-max-selections-message] hottext.messageFew and hottext.messageMany write both attributes and empty removes them"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -33932,10 +33956,12 @@
       "default": null,
       "declaredIn": "HotTextInteractionDType",
       "specRef": "info§5.66.4#DataCharacteristic_HotTextInteraction.Attr_data-max-selections-message",
-      "uiLocation": null,
+      "uiLocation": "Properties › More › Message: too many (hottext.messageMany)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/hottext.ts#hottextKind",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/openRows.test.tsx::[asi-3.0.1:qti-hottext-interaction/@data-min-selections-message] [asi-3.0.1:qti-hottext-interaction/@data-max-selections-message] hottext.messageFew and hottext.messageMany write both attributes and empty removes them"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -35711,10 +35737,12 @@
       "default": "false",
       "declaredIn": "InlineChoiceDType",
       "specRef": "info§5.73.2#DataCharacteristic_InlineChoice.Attr_fixed",
-      "uiLocation": null,
+      "uiLocation": "Properties › Dropdown › Keep in place when shuffling, one box per option (inlineChoice.keepInPlace)",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#CHOICE_ELEMENTS; packages/editor/src/view/interactions/inlineChoice.ts#optionsOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/openRows.test.tsx::[asi-3.0.1:qti-inline-choice-interaction/@shuffle] [asi-3.0.1:qti-inline-choice/@fixed] a dropdown shuffles its options and keeps chosen ones in place"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -37576,10 +37604,12 @@
       "default": "false",
       "declaredIn": "InlineChoiceInteractionDType",
       "specRef": "info§5.74.1#DataCharacteristic_InlineChoiceInteraction.Attr_shuffle",
-      "uiLocation": null,
+      "uiLocation": "Properties › Dropdown › Shuffle options for each student (inlineChoice.shuffle)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/inlineChoice.ts#inlineChoiceKind",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/openRows.test.tsx::[asi-3.0.1:qti-inline-choice-interaction/@shuffle] [asi-3.0.1:qti-inline-choice/@fixed] a dropdown shuffles its options and keeps chosen ones in place"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -41635,10 +41665,12 @@
       "default": null,
       "declaredIn": "MatchInteractionDType",
       "specRef": "info§5.89.4#DataCharacteristic_MatchInteraction.Attr_data-min-selections-message",
-      "uiLocation": null,
+      "uiLocation": "Properties › More › Message: too few (match.messageFew)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/match.ts#matchKind",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/openRows.test.tsx::[asi-3.0.1:qti-match-interaction/@data-min-selections-message] [asi-3.0.1:qti-match-interaction/@data-max-selections-message] match.messageFew and match.messageMany write both attributes and empty removes them"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -41661,10 +41693,12 @@
       "default": null,
       "declaredIn": "MatchInteractionDType",
       "specRef": "info§5.89.5#DataCharacteristic_MatchInteraction.Attr_data-max-selections-message",
-      "uiLocation": null,
+      "uiLocation": "Properties › More › Message: too many (match.messageMany)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/match.ts#matchKind",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/openRows.test.tsx::[asi-3.0.1:qti-match-interaction/@data-min-selections-message] [asi-3.0.1:qti-match-interaction/@data-max-selections-message] match.messageFew and match.messageMany write both attributes and empty removes them"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -45473,10 +45507,12 @@
       "default": null,
       "declaredIn": "OrderInteractionDType",
       "specRef": "info§5.97.5#DataCharacteristic_OrderInteraction.Attr_data-min-selections-message",
-      "uiLocation": null,
+      "uiLocation": "Properties › More › Message: too few (order.messageFew)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/choice.ts#orderKind",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/openRows.test.tsx::[asi-3.0.1:qti-order-interaction/@data-min-selections-message] [asi-3.0.1:qti-order-interaction/@data-max-selections-message] order.messageFew and order.messageMany write both attributes and empty removes them"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -45499,10 +45535,12 @@
       "default": null,
       "declaredIn": "OrderInteractionDType",
       "specRef": "info§5.97.6#DataCharacteristic_OrderInteraction.Attr_data-max-selections-message",
-      "uiLocation": null,
+      "uiLocation": "Properties › More › Message: too many (order.messageMany)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/choice.ts#orderKind",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/openRows.test.tsx::[asi-3.0.1:qti-order-interaction/@data-min-selections-message] [asi-3.0.1:qti-order-interaction/@data-max-selections-message] order.messageFew and order.messageMany write both attributes and empty removes them"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -54626,10 +54664,12 @@
       "default": null,
       "declaredIn": "SimpleAssociableChoiceDType",
       "specRef": "info§5.131.2#DataCharacteristic_SimpleAssociableChoice.Attr_fixed",
-      "uiLocation": null,
+      "uiLocation": "Properties › Match and Associate › item table › Keep in place when shuffling (match.itemFixed, associate.itemFixed)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/qti-model/src/validation/rules/interactions.ts#CHOICE_ELEMENTS",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/openRows.test.tsx::[asi-3.0.1:qti-simple-associable-choice/@fixed] an item of Match is kept in place"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"

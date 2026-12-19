@@ -167,6 +167,14 @@ describe('Graphic gap match Properties set the XML', () => {
     expect(t.xml()).not.toContain('qti-correct-response');
   });
 
+  it('[asi-3.0.1:qti-gap-img/@match-min] a picture must be used at least … times, and 0 removes the attribute', () => {
+    const t = setup();
+    t.change('graphic.gap.pieceMin', '1');
+    expect(t.xml()).toMatch(/<qti-gap-img[^>]*match-min="1"/);
+    t.change('graphic.gap.pieceMin', '0');
+    expect(t.xml()).not.toContain('match-min');
+  });
+
   it('Pictures and labels: can be used, spoken label, start place, only pairs with, show only when', () => {
     const t = setup();
     t.change('graphic.gap.pieceMax', '2');

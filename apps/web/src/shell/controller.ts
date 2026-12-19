@@ -7,6 +7,7 @@ import {
   type PackageFormat,
   type Platform,
   type RecoverySummary,
+  type XmlDraftEntry,
   type SaveOutcome,
   type StorageDocument,
 } from '@qti3-editor/platform';
@@ -40,7 +41,7 @@ import {
 } from './test/testDocs';
 // ---- 10 package ----
 import { packageNeedsLook } from './package/autoOpen';
-import { resetPackageList, stepPackage } from './package/history';
+import { resetPackageList, stepPackage, type PackageHistoryHost } from './package/history';
 import { PACKAGE_TAB_ID, usePackageStore } from './package/state';
 import { deliveryBlockers } from './package/exportDelivery';
 import { buildArrivalReport } from './package/report';
@@ -48,16 +49,19 @@ import { stepPackageProblem } from './package/stepProblem';
 import { pk as packageT } from './package/texts';
 import { packageEditOf } from './package/applyEdit';
 // ---- 9 shared ----
-import { SHARED_SHEET_ID, resetSheet, stepSheet } from './shared/sheetDocs';
+import { SHARED_SHEET_ID, resetSheet } from './shared/sheetDocs';
 import { useSheetStore } from './shared/state';
 import { st as sharedT } from './shared/texts';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import { GALLERY } from './gallery';
 import { createMediaResolver, createMediaShelf, isMediaPath, packageDataWithMedia } from './media';
 import { ITEM_FILE, attrsFromItem, itemToXml, newItemDocument, tryParseItem } from './itemModel';
+import { itemName } from './documentTitle';
 import { createPageHost } from './pageHost';
 import { i18n } from '../i18n';
 import { editorT } from './editorTexts';
+import { useXmlDrafts } from './xml/draft';
+import { hasXmlDraft } from './xml/draftApply';
 import { flags } from './flags';
 import { computeProblems, countBySeverity, severityKey, type Problem } from './problems';
 import { indexPackage, type LineKind } from './package/lines';
@@ -154,14 +158,23 @@ export function summarisePackage(
     items.push({
       id: file.path,
       // A document is called by its title everywhere (woordenlijst, rule 4); a shared text or a
-      // test without one by its file name, an item without one is "Untitled item" in the tree.
-      title: titles.get(file.path) ?? (kind === 'item' ? '' : titleFromPath(file.path)),
+      // test without one by its file name, an item without one by its first line of text, else
+      // "Untitled item" (documentTitle.ts, the same name as in the test outline).
+      title:
+        titles.get(file.path) ??
+        (kind === 'item' ? untitledItemName(file.bytes) : titleFromPath(file.path)),
       folder: treeFolder(file.path),
       draft: false,
       kind,
     });
   }
   return items;
+}
+
+/** The name of an item file without a title: its first line of text, else "Untitled item". */
+function untitledItemName(bytes: Uint8Array): string {
+  const item = tryParseItem(cp.bytesToText(bytes));
+  return item ? itemName(item) : '';
 }
 
 export const FLAG_SKIP_DOWNLOAD_EXPLAIN = 'skipDownloadExplain';
@@ -284,7 +297,10 @@ export function createController(deps: ControllerDeps) {
         fallback,
       );
     } else if (view === 'xml') {
-      focusSoon(() => docPanel()?.querySelector<HTMLElement>('[data-xml-view]') ?? null, fallback);
+      focusSoon(
+        () => docPanel()?.querySelector<HTMLElement>('[data-xml-editor] .cm-content') ?? null,
+        fallback,
+      );
     } else if (view === 'sharedText') {
       // ---- 9 shared ---- the page of the shared text
       focusSoon(
@@ -422,6 +438,15 @@ export function createController(deps: ControllerDeps) {
     return id;
   }
 
+  /**
+   * The name of an open question for the teacher (documentTitle.ts): its title, else its first
+   * line of text, else "Untitled item"; `null` when the document has no page (a test, a shared text).
+   */
+  const itemNameOf = (docId: string): string | null => {
+    const item = page.currentItem(docId);
+    return item ? itemName(item) : null;
+  };
+
   /** The text of a file of the open package (`null` when there is no such file). */
   const packageText = (path: string): string | null => {
     const file = pkgData?.files.find((f) => f.path === path);
@@ -468,6 +493,19 @@ export function createController(deps: ControllerDeps) {
     runPage('insert.choice');
   }
 
+  /** What the history of the package needs (ADR 0062 §2b, G9). */
+  const packageHistoryHost: PackageHistoryHost = {
+    fileNow: (path) => pkgData?.files.find((f) => f.path === path)?.bytes ?? null,
+    openTabOf: (path) => {
+      const open = state().docs.find(
+        (d) => storages.get(d.id) === pkgStorage && pathOfDoc(d.id) === path,
+      );
+      return open ? open.attrs.title || open.id : null;
+    },
+    write: setPackageFiles,
+    announce,
+  };
+
   function undoRedo(direction: 'undo' | 'redo'): void {
     // An open flow plane (text of instructions or test feedback) has its own undo.
     const plane = flowPlane.current();
@@ -478,16 +516,12 @@ export function createController(deps: ControllerDeps) {
       return;
     }
     const current = doc();
-    // ---- 9 shared ---- the package sheet has its own history
-    if (current?.view === 'shared') {
-      if (stepSheet(direction, current.id, setPackageFiles, announce))
-        focusView('shared', current.id);
-      return;
-    }
-    // ---- 10 package ---- the packing list has its own history
-    if (current?.view === 'package') {
-      if (stepPackage(direction, current.id, setPackageFiles, announce))
-        focusView('package', current.id);
+    // ---- 9 shared, 10 package ---- the package sheet and the packing list share the history
+    // of the package (ADR 0062 §2b)
+    if (current?.view === 'shared' || current?.view === 'package') {
+      const from = current.view === 'shared' ? 'sheet' : 'list';
+      if (stepPackage(direction, from, current.id, packageHistoryHost))
+        focusView(current.view, current.id);
       return;
     }
     // ---- 8 test ---- the outline has its own history
@@ -1422,7 +1456,11 @@ export function createController(deps: ControllerDeps) {
   function requestClose(docId: string): void {
     const target = state().docs.find((d) => d.id === docId);
     if (!target) return;
-    if (target.changes > 0) {
+    if (hasXmlDraft(docId)) {
+      // XML typed in the XML view and not applied: Apply / Discard / Cancel (ADR 0059).
+      state().activate(docId);
+      state().setDialog({ kind: 'xmlClose', docId });
+    } else if (target.changes > 0) {
       state().activate(docId);
       state().setDialog({ kind: 'closeConfirm', docId });
     } else void closeNow(docId);
@@ -1629,6 +1667,42 @@ export function createController(deps: ControllerDeps) {
     });
   }
 
+  // ---- ADR 0059: XML typed in the XML view and not applied is kept apart from the package ----
+  /** What a document is called in the draft channel of the recovery store: its storage and path. */
+  function draftKey(docId: string): string {
+    return `${storages.get(docId)?.id ?? 'new'}:${docId}`;
+  }
+  /** Drafts a crash or a closed window left behind, until the author is asked about them. */
+  const recoveredDrafts = new Map<string, XmlDraftEntry>();
+  void platform.recovery
+    .loadDrafts()
+    .then((drafts) => {
+      for (const draft of drafts) recoveredDrafts.set(draft.docKey, draft);
+    })
+    .catch(() => undefined);
+  useXmlDrafts.subscribe((now, before) => {
+    for (const [docId, draft] of Object.entries(now.drafts)) {
+      if (before.drafts[docId] === draft) continue;
+      const title = state().docs.find((d) => d.id === docId)?.attrs.title ?? '';
+      void platform.recovery
+        .saveDraft({ docKey: draftKey(docId), title, text: draft.text, base: draft.base })
+        .catch(() => undefined);
+    }
+    for (const docId of Object.keys(before.drafts))
+      if (!(docId in now.drafts))
+        void platform.recovery.clearDraft(draftKey(docId)).catch(() => undefined);
+  });
+  /** The draft kept for this document from an earlier session, if there is one. */
+  function recoveredDraft(docId: string): XmlDraftEntry | null {
+    return recoveredDrafts.get(draftKey(docId)) ?? null;
+  }
+  /** Forgets it for good (the author restored it or threw it away). */
+  function dropRecoveredDraft(docId: string): void {
+    const key = draftKey(docId);
+    recoveredDrafts.delete(key);
+    void platform.recovery.clearDraft(key).catch(() => undefined);
+  }
+
   function goToFirstOfRule(ruleId: string): void {
     const first = problemsOf(doc()).find((p) => p.ruleId === ruleId);
     if (first) goToProblem(first);
@@ -1646,12 +1720,15 @@ export function createController(deps: ControllerDeps) {
   }
 
   return {
+    recoveredDraft,
+    dropRecoveredDraft,
     focusDocument,
     focusStartTile,
     focusView,
     newItem,
     newTest, // ---- 8 test ----
     packageText, // ---- 8 test ----
+    itemNameOf, // ---- 10 package ----
     isTestTab, // ---- 8 test ----
     packageData, // ---- 9 shared ----
     pathOfDoc,

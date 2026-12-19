@@ -13,7 +13,11 @@ import {
 } from '../types';
 import { createTauriBackend } from './backend';
 import type { TauriDeps } from './deps';
-import { createFsRecoveryPersistence, createHeartbeatLiveness } from './recovery-fs';
+import {
+  createFsDraftPersistence,
+  createFsRecoveryPersistence,
+  createHeartbeatLiveness,
+} from './recovery-fs';
 
 export interface TauriPlatformOptions extends PlatformOptions {
   readonly navigator?: Parameters<typeof detectOperatingSystem>[0];
@@ -42,6 +46,7 @@ export function createTauriPlatformWith(
       },
     }),
     newId(),
+    createFsDraftPersistence(deps),
   );
 
   let guard: CloseGuard | null = null;
@@ -92,6 +97,9 @@ export function createTauriPlatformWith(
   const recoveryStore: RecoveryStore = {
     list: () => recovery.store.list(),
     load: (id) => recovery.store.load(id),
+    saveDraft: (draft) => recovery.store.saveDraft(draft),
+    loadDrafts: () => recovery.store.loadDrafts(),
+    clearDraft: (docKey) => recovery.store.clearDraft(docKey),
     async discard(id) {
       const summary = (await recovery.store.list()).find((s) => s.id === id);
       await recovery.store.discard(id);

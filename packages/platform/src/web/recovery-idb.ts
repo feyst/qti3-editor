@@ -1,5 +1,7 @@
 import type { Intermediate, PackageFile } from '../types';
 import {
+  type DraftPersistence,
+  type DraftRow,
   fromMeta,
   toMeta,
   type Liveness,
@@ -12,6 +14,7 @@ import { openDatabase, requestResult, transaction } from './idb';
 const DB_NAME = 'qti3-recovery';
 const META = 'meta';
 const DATA = 'data';
+const DRAFTS = 'xml-drafts';
 
 interface DataRow {
   id: string;
@@ -24,12 +27,40 @@ interface DataRow {
  * list on the Start tab does not read every package. Bytes live in IndexedDB rather than
  * OPFS: a single transaction keeps meta and data consistent.
  */
-export function createIdbRecoveryPersistence(factory: IDBFactory): RecoveryPersistence {
-  const db = openDatabase(factory, DB_NAME, 1, (database) => {
-    database.createObjectStore(META, { keyPath: 'id' });
-    database.createObjectStore(DATA, { keyPath: 'id' });
+export function createIdbRecoveryPersistence(
+  factory: IDBFactory,
+): RecoveryPersistence & { readonly drafts: DraftPersistence } {
+  const db = openDatabase(factory, DB_NAME, 2, (database) => {
+    // Version 1 had the copies; version 2 adds the XML drafts. An upgrade keeps what is there.
+    if (!database.objectStoreNames.contains(META))
+      database.createObjectStore(META, { keyPath: 'id' });
+    if (!database.objectStoreNames.contains(DATA))
+      database.createObjectStore(DATA, { keyPath: 'id' });
+    if (!database.objectStoreNames.contains(DRAFTS))
+      database.createObjectStore(DRAFTS, { keyPath: 'docKey' });
   });
+  const drafts: DraftPersistence = {
+    async put(row: DraftRow) {
+      await transaction(await db, DRAFTS, 'readwrite', (tx) => {
+        tx.objectStore(DRAFTS).put(row);
+      });
+    },
+    async list() {
+      return transaction(
+        await db,
+        DRAFTS,
+        'readonly',
+        (tx) => requestResult(tx.objectStore(DRAFTS).getAll()) as Promise<DraftRow[]>,
+      );
+    },
+    async delete(docKey) {
+      await transaction(await db, DRAFTS, 'readwrite', (tx) => {
+        tx.objectStore(DRAFTS).delete(docKey);
+      });
+    },
+  };
   return {
+    drafts,
     async put(record: RecoveryRecord) {
       const meta = toMeta(record);
       const data: DataRow = {

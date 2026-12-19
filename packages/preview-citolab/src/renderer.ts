@@ -1,0 +1,26 @@
+/**
+ * Loading the Citolab player once: its custom elements and its stylesheet. Shared by the item
+ * preview (`index.ts`) and the test preview (`test.ts`).
+ */
+
+const STYLE_MARK = 'data-qti-preview-style';
+
+let loading: Promise<void> | undefined;
+
+/** Registers the Citolab custom elements once; later calls reuse the same promise. */
+export function loadPreviewRenderer(): Promise<void> {
+  loading ??= import('@citolab/qti-components').then(() => undefined);
+  return loading;
+}
+
+/** The player's stylesheet, once per document. It is written in CSS layers, so the unlayered
+ * styles of the app win over it. */
+export async function ensureStyles(doc: Document): Promise<void> {
+  if (doc.head.querySelector(`style[${STYLE_MARK}]`)) return;
+  const { default: css } = await import('@citolab/qti-components/item.css?inline');
+  if (doc.head.querySelector(`style[${STYLE_MARK}]`)) return;
+  const style = doc.createElement('style');
+  style.setAttribute(STYLE_MARK, '');
+  style.textContent = css;
+  doc.head.appendChild(style);
+}

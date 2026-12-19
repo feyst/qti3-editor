@@ -1,5 +1,5 @@
 import { testOutline } from '@qti3-editor/editor';
-import { useViewHandler } from '../viewHandlers';
+import { useViewHandler, type OutlineCommand } from '../viewHandlers';
 import { isElement, type XmlElement } from '@qti3-editor/qti-model';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { focusSoon } from '../focus';
@@ -28,6 +28,7 @@ import { StylesheetsDialog } from './StylesheetsDialog';
 import { TextPlane } from './TextPlane';
 import { openTextPlane, type TestSheet } from './state';
 import { useTestStore } from './state';
+import { openTestPreview } from './previewState';
 import { tt, type TestTextKey } from './texts';
 import { useTest } from './useTest';
 import './test.css';
@@ -226,16 +227,18 @@ export function TestView({ doc }: { doc: Doc }) {
     focusSoon(() => {
       const active = document.activeElement;
       if (active instanceof HTMLElement && !gridRef.current?.contains(active)) return active;
-      return document.querySelector<HTMLElement>('[data-side-tab][aria-selected="true"]');
+      return document.querySelector<HTMLElement>(
+        '[data-test-props] :is(input, select, textarea, button):not([disabled])',
+      );
     });
   };
   const setSheet = (sheet: TestSheet) => {
     patch({ sheet });
     focusSoon(() => document.querySelector<HTMLElement>(`[data-test-sheet="${sheet}"]`));
   };
+  // F5: the preview of the test, as Try it for an item (ADR 0052 aanvulling 2026-12-19).
   const openTry = () => {
-    patch({ side: 'try' });
-    controller.openProperties('properties');
+    openTestPreview(doc.id);
   };
   const setShow = (show: 'all' | 'headings') => {
     patch({ show });
@@ -496,6 +499,15 @@ export function TestView({ doc }: { doc: Doc }) {
           {tt('showSettings')}
         </button>
       </div>
+      <OutlineViewHandler
+        show={state.show}
+        showSettings={state.showSettings}
+        run={(command) => {
+          if (command === 'showAll') setShow('all');
+          else if (command === 'showHeadings') setShow('headings');
+          else toggleSettings();
+        }}
+      />
 
       {state.sheet === 'outline' ? (
         <div className="qe-to-scroll" data-test-sheet="outline" tabIndex={-1}>
@@ -851,6 +863,28 @@ export function TestView({ doc }: { doc: Doc }) {
       ) : null}
     </div>
   );
+}
+
+/** View › Test outline (Alt+Shift+A, 1, S): what the outline shows, in the menu as well as on the keys. */
+function OutlineViewHandler({
+  show,
+  showSettings,
+  run,
+}: {
+  show: 'all' | 'headings';
+  showSettings: boolean;
+  run: (command: OutlineCommand) => void;
+}) {
+  useViewHandler('outline', {
+    run,
+    checked: (command) =>
+      command === 'showAll'
+        ? show === 'all'
+        : command === 'showHeadings'
+          ? show === 'headings'
+          : showSettings,
+  });
+  return null;
 }
 
 /** Edit › Move up / Move down (Alt+Shift+arrows) move the selected row of the outline. */

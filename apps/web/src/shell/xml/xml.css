@@ -1,0 +1,82 @@
+.qe-xmledit {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: var(--qe-space-2, 0.5rem);
+}
+
+.qe-xml-host {
+  flex: 1 1 auto;
+  min-height: 12rem;
+  overflow: hidden;
+  border: 1px solid var(--qe-border, currentColor);
+  border-radius: var(--qe-radius, 4px);
+  background: var(--qe-surface, Canvas);
+  color: var(--qe-text, CanvasText);
+  --qe-xml-punct: var(--qe-text-muted, currentColor);
+  --qe-xml-tag: var(--qe-accent-strong, currentColor);
+  --qe-xml-attr: var(--qe-text, currentColor);
+  --qe-xml-value: var(--qe-text, currentColor);
+  --qe-xml-comment: var(--qe-text-muted, currentColor);
+}
+
+.qe-xml-host .cm-editor {
+  height: 100%;
+}
+
+.qe-xml-host .cm-scroller {
+  overflow: auto;
+}
+
+.qe-xml-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qe-space-3, 0.75rem);
+}
+
+.qe-xml-conflict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--qe-space-2, 0.5rem);
+  padding: var(--qe-space-2, 0.5rem);
+  border: 1px solid var(--qe-border, currentColor);
+}
+
+.qe-xml-problems {
+  max-height: 10rem;
+  overflow: auto;
+}
+
+.qe-xml-problems ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qe-xml-problems li[data-severity='error'] .qe-xml-sev {
+  color: var(--qe-error, inherit);
+}
+
+.qe-xml-help,
+.qe-xml-cursor {
+  color: var(--qe-text-muted, inherit);
+}
+
+@media (forced-colors: active) {
+  .qe-xml-host {
+    border: 1px solid CanvasText;
+  }
+}
+
+.qe-xml-problems .qe-linkbtn {
+  min-block-size: 1.5rem;
+  padding-block: 0.25rem;
+  text-align: start;
+}
+
+.qe-xml-problems li + li {
+  margin-block-start: 0.25rem;
+}

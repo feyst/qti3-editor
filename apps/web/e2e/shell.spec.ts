@@ -168,7 +168,7 @@ test.describe('shell, keyboard only', () => {
     await newItem(page);
     await page.keyboard.type('abc');
     await press(page, 'Control+Shift+3');
-    await expect(page.locator('[data-xml-view]')).toBeFocused();
+    await expect(page.locator('[data-xml-editor] .cm-content')).toBeFocused();
     await press(page, 'Control+Shift+2');
     await expect.poll(async () => (await active(page)).role).toBe('treeitem');
     await press(page, 'Control+Shift+1');

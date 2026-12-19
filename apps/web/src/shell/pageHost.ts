@@ -28,8 +28,9 @@ import {
 } from '@qti3-editor/editor';
 import { validation, type ItemDocument, type XmlElement } from '@qti3-editor/qti-model';
 import { closeHistory, undoDepth } from '@tiptap/pm/history';
-import type { EditorState } from '@tiptap/pm/state';
-import { applyAttrs, itemToXml } from './itemModel';
+import type { EditorState, Transaction } from '@tiptap/pm/state';
+import type { Node as PmNode } from '@tiptap/pm/model';
+import { applyAttrs, attrsFromItem, itemToXml } from './itemModel';
 import { editorT } from './editorTexts';
 import { computeProblems } from './problems';
 import { questionStateOf, questionStateTr, type QuestionState } from './scoring/questionState';
@@ -346,6 +347,14 @@ export function createPageHost(deps: PageHostDeps) {
     return validation.newInvalidQti(session.inherited, now);
   }
 
+  /** What was wrong when the item arrived: the baseline the XML view checks a draft against (ADR 0059). */
+  function xmlBaseline(docId: string): validation.InvalidQtiBaseline | undefined {
+    const session = sessions.get(docId);
+    if (!session) return undefined;
+    session.inherited ??= validation.invalidQtiBaseline(session.opened);
+    return session.inherited;
+  }
+
   function forget(docId: string): void {
     unmount(docId);
     window.clearTimeout(timers.get(docId));
@@ -445,7 +454,54 @@ export function createPageHost(deps: PageHostDeps) {
    * what changed (`ItemPartsStep`). Without the page, a change in the body is one step of the page
    * state and a change outside it goes the way of `editItem`. Returns false when `edit` declined.
    */
+  /**
+   * Replaces only what differs between the page and `next` (common start and end kept), so the
+   * selection, the marks around it and the undo step stay as small as the change (ADR 0059).
+   */
+  function replaceDiff(tr: Transaction, next: PmNode): void {
+    const now = tr.doc;
+    const start = now.content.findDiffStart(next.content);
+    if (start === null) return;
+    const end = now.content.findDiffEnd(next.content);
+    if (!end) return;
+    let { a: endNow, b: endNext } = end;
+    const overlap = start - Math.min(endNow, endNext);
+    if (overlap > 0) {
+      endNow += overlap;
+      endNext += overlap;
+    }
+    tr.replace(start, endNow, next.slice(start, endNext));
+  }
+
+  /**
+   * Replaces the item with what `edit` makes of it. The attributes of the item that Properties
+   * shows (title, language, ...) follow the new root: `currentItem` writes them over the item, so
+   * without this a title typed in the XML would be put back.
+   */
   function replaceItem(
+    docId: string,
+    edit: (item: ItemDocument) => ItemDocument | null,
+    changeKey: string,
+  ): boolean {
+    const made: { item: ItemDocument | null } = { item: null };
+    const done = replaceItemBody(
+      docId,
+      (item) => {
+        made.item = edit(item);
+        return made.item;
+      },
+      changeKey,
+    );
+    if (done && made.item) {
+      const fresh = attrsFromItem(made.item);
+      store.getState().update(docId, (d) => {
+        Object.assign(d.attrs, fresh);
+      });
+    }
+    return done;
+  }
+
+  function replaceItemBody(
     docId: string,
     edit: (item: ItemDocument) => ItemDocument | null,
     changeKey: string,
@@ -468,7 +524,7 @@ export function createPageHost(deps: PageHostDeps) {
       session.item = { ...before, root: { ...next.root, children: before.root.children } };
       session.editor.setBaseItem(session.item);
       const tr = closeHistory(view.state.tr);
-      if (bodyChanged) tr.replaceWith(0, view.state.doc.content.size, pmNext.content);
+      if (bodyChanged) replaceDiff(tr, pmNext);
       if (hunks.length > 0) tr.step(new ItemPartsStep(hunks));
       view.dispatch(tr);
       refresh(docId);
@@ -479,9 +535,9 @@ export function createPageHost(deps: PageHostDeps) {
     session.item = next;
     if (session.state) {
       const { state } = session;
-      session.state = state.apply(
-        closeHistory(state.tr).replaceWith(0, state.doc.content.size, pmNext.content),
-      );
+      const tr = closeHistory(state.tr);
+      replaceDiff(tr, pmNext);
+      session.state = state.apply(tr);
     }
     refresh(docId);
     store.getState().update(docId, () => undefined, changeKey);
@@ -625,6 +681,7 @@ export function createPageHost(deps: PageHostDeps) {
     editDeclarations, // ---- 4 scoring points per answer ----
     questionState, // ---- 4 scoring points ----
     replaceItem,
+    xmlBaseline,
     restoreStandardScoring,
     standardScoring,
     stepItem,

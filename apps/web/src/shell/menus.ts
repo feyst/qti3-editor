@@ -72,6 +72,7 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     item('edit.paste', 'menu.edit.paste'),
     item('edit.pastePlain', 'menu.edit.pastePlain'),
     sep(),
+    item('context.menu', 'menu.contextMenu'),
     ...(mac ? [] : [sep(), item('edit.settings', 'menu.edit.settings')]),
   ];
 
@@ -81,6 +82,8 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     item('view.xml', 'menu.view.xml'),
     item('view.scoring', 'menu.view.scoring'),
     item('view.preview', 'menu.view.preview'),
+    item('view.startAgain', 'preview.startAgain'),
+    item('view.backToEditing', 'preview.backToEditing'),
     item('view.sharedSheet', 'menu.view.sharedSheet'), // ---- 9 shared ----
     item('view.packageList', 'menu.view.packageList'), // ---- 10 package ----
     item('view.readAloud', 'menu.view.readAloud'), // ---- a11y speech ----
@@ -89,6 +92,11 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
       item('view.panels.package', 'menu.view.panelsMenu.package', 'checkbox'),
       item('view.panels.properties', 'menu.view.panelsMenu.properties', 'checkbox'),
       item('view.panels.problems', 'menu.view.panelsMenu.problems', 'checkbox'),
+    ]),
+    sub('view.outlineMenu', 'menu.view.outlineMenu.title', [
+      item('outline.showAll', 'menu.view.outlineMenu.showAll', 'radio'),
+      item('outline.showHeadings', 'menu.view.outlineMenu.showHeadings', 'radio'),
+      item('outline.showSettings', 'menu.view.outlineMenu.showSettings', 'checkbox'),
     ]),
     item('view.nextRegion', 'menu.view.nextRegion'),
     item('view.previousRegion', 'menu.view.previousRegion'),
@@ -240,6 +248,9 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     item('template.drawAgain', 'menu.item.drawAgain'),
     item('template.show', 'menu.item.showDraw'),
     item('scoring.calculate', 'menu.item.calculateScore'),
+    item('scoring.wrapRule', 'menu.item.wrapRule'),
+    item('scoring.readRule', 'menu.item.readRule'),
+    item('scoring.insertFunction', 'menu.item.insertFunction'),
     item('interaction.tryIt', 'menu.item.tryIt'),
     item('item.feedback', 'menu.item.feedback'),
     item('item.accessibility', 'menu.item.accessibility'),

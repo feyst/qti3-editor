@@ -325,7 +325,7 @@ test.describe('from the UI to XML', () => {
 
     await press(page, 'Control+Shift+3');
     const xml = page.locator('[data-xml-view]');
-    await expect(xml).toBeFocused();
+    await expect(page.locator('[data-xml-editor] .cm-content')).toBeFocused();
     const text = await xml.inputValue();
     expect(text).toContain('<h2>Plants</h2>');
     expect(text).toContain('msup');
@@ -354,11 +354,8 @@ test.describe('from the UI to XML', () => {
     });
     await page.getByRole('button', { name: 'Open a file or package…' }).click();
     await expect(page.getByRole('tree', { name: 'Package' })).toBeVisible();
-    await page
-      .getByRole('treeitem')
-      .filter({ hasText: /Untitled item/ })
-      .first()
-      .click();
+    // Without a title the tree names the item by its first line of text (documentTitle.ts).
+    await page.getByRole('treeitem', { name: 'Plants', exact: true }).click();
     await expect(sheet(page).locator('h2')).toHaveText('Plants');
     await expect(sheet(page).locator('[data-qe-object="feedback_block"]')).toHaveCount(1);
     await expect(sheet(page).locator('[aria-label="Equation: x squared"]')).toHaveCount(1);

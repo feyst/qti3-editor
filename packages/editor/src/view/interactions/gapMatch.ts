@@ -340,6 +340,22 @@ export function setGapRequired(state: EditorState, gapPos: number, required: boo
   return { tr: state.tr.setNodeMarkup(gapPos, undefined, { ...gap.attrs, xmlAttrs: attrs }) };
 }
 
+/** Properties: sets or clears (null) one attribute of a gap (`match-group`) or of a word (`match-min`). */
+export function setPartAttr(
+  state: EditorState,
+  pos: number,
+  type: 'gap' | 'gap_text',
+  name: string,
+  value: string | null,
+): Op {
+  const part = state.doc.nodeAt(pos);
+  if (part?.type.name !== type) return refuse('editor.interaction.insert.notHere');
+  const attrs = { ...xmlAttrsOf(part) };
+  if (value === null) Reflect.deleteProperty(attrs, name);
+  else attrs[name] = value;
+  return { tr: state.tr.setNodeMarkup(pos, undefined, { ...part.attrs, xmlAttrs: attrs }) };
+}
+
 /** Properties: one attribute of the interaction; `max-associations` set by hand stops following the gaps. */
 export function setIxAttr(
   state: EditorState,

@@ -125,7 +125,8 @@ describe('Dropdown Properties set the XML', () => {
   });
 
   it('renders every registered dropdown control', () => {
-    setup('dropdown');
+    const t = setup('dropdown');
+    t.click('inlineChoice.shuffle'); // Keep in place shows once the options shuffle
     for (const id of ids('inlineChoice'))
       expect(document.querySelector(`[data-control-id="${id}"]`), id).not.toBeNull();
   });
@@ -205,8 +206,11 @@ describe('Long answer Properties set the XML', () => {
   });
 
   it('renders every registered long answer control', () => {
-    setup('longAnswer');
-    for (const id of ids('extendedText'))
+    const t = setup('longAnswer');
+    t.change('extendedText.separate', '3'); // At least … separate answers shows from two
+    // Number base and raw text are only for an answer that is a number (see openRows.test.tsx).
+    const numeric = new Set(['extendedText.base', 'extendedText.stringIdentifier']);
+    for (const id of ids('extendedText').filter((i) => !numeric.has(i)))
       expect(document.querySelector(`[data-control-id="${id}"]`), id).not.toBeNull();
   });
 });

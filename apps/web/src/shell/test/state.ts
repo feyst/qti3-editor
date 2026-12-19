@@ -23,14 +23,14 @@ export interface TestDocState {
   collapsed: string[];
   /** The sheet below the outline (kaart.md: Outline · Test score · Rules). */
   sheet: TestSheet;
-  /** The tab of the side panel: Properties or Try the test. */
-  side: 'properties' | 'try';
+  /** Preview of the test (Ctrl+F2, ADR 0052 aanvulling 2026-12-19); `null` while editing. */
+  preview: TestPreviewState | null;
   /** The jump or condition dialog, when open. */
   ruleDialog: RuleDialogState | null;
-  /** The last run of Try the test. */
+  /** The last *Run to the end* of the preview: the Rules and Test score sheets show its values. */
   tryRun: TryRunState | null;
+  /** Draw number of the preview (W27). */
   trySeed: number;
-  tryAnswers: TryAnswers;
   /** *Edit rules myself…* was chosen: the Rules sheet decides, Test score sets only weights. */
   ownRules: boolean;
   /** The selected rule on the Rules sheet (`RulePos` joined with dots), or ''. */
@@ -70,6 +70,29 @@ export interface OwnRuleDialogState {
 }
 
 export type TestSheet = 'outline' | 'score' | 'rules';
+
+/** Preview settings of a test (woordenlijst W4): who answers, the clock and what the margin shows. */
+export interface TestPreviewState {
+  /** Starts the preview again (Start again, a changed setting). */
+  run: number;
+  /** `self`: the author answers in the player; otherwise *Run to the end* answers every question. */
+  answers: 'self' | TryAnswers;
+  /** The run of *Run to the end* that the preview shows now; 0: none yet. */
+  ran: number;
+  /** The clock of the time limits runs, or stands still. */
+  clock: 'runs' | 'still';
+  showPoints: boolean;
+  showNotDrawn: boolean;
+}
+
+export const defaultTestPreview = (): TestPreviewState => ({
+  run: 0,
+  answers: 'self',
+  ran: 0,
+  clock: 'runs',
+  showPoints: true,
+  showNotDrawn: true,
+});
 export type TryAnswers = 'right' | 'wrong' | 'firstWrong' | 'blank';
 
 export interface RuleDialogState {
@@ -117,11 +140,10 @@ export const useTestStore = create<Store>((set, get) => ({
           showSettings: false,
           collapsed: [],
           sheet: 'outline',
-          side: 'properties',
+          preview: null,
           ruleDialog: null,
           tryRun: null,
           trySeed: 1,
-          tryAnswers: 'right',
           ownRules: false,
           ruleSelected: '',
           ownRuleDialog: null,

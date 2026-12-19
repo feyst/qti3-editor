@@ -1,8 +1,8 @@
 # 0061 — Zoeken en vervangen: het modeldeel
 
-Datum: 2026-12-19 · Status: voorstel (architect, op vraag van de lead). Volgt de voorlopige richting
-van ontwerper-c (bericht 2026-12-19); het ontwerp in `docs/ontwerpen/find-replace/` komt later en
-kan dit besluit nog bijstellen.
+Datum: 2026-12-19 · Status: voorstel (architect, op vraag van de lead). Past bij het ontwerp van
+ontwerper-c in `docs/ontwerpen/find-replace/` (`rationale.md`, `index.html`), dat zij nagelopen
+heeft tegen dit besluit.
 
 ## Context
 
@@ -168,14 +168,24 @@ interface FindMatch {
   - De treffers gaan van achter naar voor, zodat de bereiken kloppen.
 - **Replace All in het pakket** vraagt in de UI eerst een bevestiging met aantallen per document.
   Die aantallen komen uit `findInPackage`, gegroepeerd op `href`.
-- **Eén undo-stap per document.**
-  - _Open document_: `pageHost.replaceItem(docId, () => next, 'replace')`. Dat is één paginastap
+- **Undo.**
+  - _Replace en Replace All in één document_: één stap. Is het document open, dan gaat dat via
+    `pageHost.replaceItem(docId, () => next, 'replace')`. Dat is één paginastap
     (`ItemPartsStep`), de body en de delen daarbuiten samen, zoals een Apply in ADR 0059. Voor een
     open gedeelde tekst of toets geldt hetzelfde via hun eigen `replace…`.
-  - _Document dat niet open is_ (zoeken in het pakket): de nieuwe versie gaat als één bewerking per
-    document naar het pakket (`package-edit.ts`), met één stap in de undo van het pakket.
-  - _Replace All in het pakket_ is dus één stap per gewijzigd document, niet één grote stap. Zo kan
-    de docent één vraag terugdraaien.
+  - _Replace All in het pakket_: één stap voor de hele actie (besluit van de lead, naar het ontwerp
+    van ontwerper-c). Ctrl+Z zet alle gewijzigde documenten terug, ook die niet open zijn.
+    - `replaceInDocuments(documents, matches, replacement, query, options)` doet `replaceMatches`
+      per `href`. Het geeft alleen de gewijzigde documenten terug, met `replaced` en `skipped` over
+      alles.
+    - De app maakt daarvan één stap in de geschiedenis van het pakket, met de bytes van alle
+      gewijzigde bestanden ervoor en erna (`package/history.ts`, zoals bij andere bewerkingen op
+      veel rijen).
+    - Open documenten volgen ADR 0062 §2d. Elk krijgt de wijziging als stap in zijn eigen sessie,
+      en de pakketstap onthoudt die. Undo van de pakketstap neemt ze mee, tenzij er in die tab
+      intussen iets veranderd is; dan zegt de editor dat.
+    - Tot §2d er is, laat Replace All open documenten met rust en zegt dat (de regel van
+      `usePackageEdit`).
 - **Geldigheid.** Vervangen raakt alleen tekst en tekstattributen van het type `xs:string`. Het
   document blijft dus XSD-geldig (ADR 0013).
   - Uitzondering: tekst in een element met een getypte inhoud. Die zitten niet in de doorzochte
@@ -203,6 +213,10 @@ export function* findInPackage(
 export function replaceMatches<D extends XmlDocument>(
   doc: D, matches: readonly FindMatch[], replacement: string, query: string, options?: FindOptions,
 ): { doc: D; replaced: number; skipped: Array<{ match: FindMatch; reason: SkipReason }> };
+export function replaceInDocuments(
+  documents: ReadonlyMap<string, XmlDocument>, matches: readonly FindMatch[], replacement: string,
+  query: string, options?: FindOptions,
+): { documents: ReadonlyMap<string, XmlDocument>; replaced: number; skipped: /* as above */ };
 export const TRANSPARENT_INLINE: ReadonlySet<string>;
 export const TEXT_ATTRIBUTES: ReadonlySet<string>;
 export const findMessagesEn: Readonly<Record<string, string>>;
@@ -211,11 +225,11 @@ export const findMessagesEn: Readonly<Record<string, string>>;
 
 ## Bouwplan
 
-| Stap | Eigenaar           | Wat                                                                                                                                                                  | Klaar als                                                                                                                                                                                                |
-| ---- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1    | architect          | `src/find/` met `findInDocument`, `findInPackage`, `replaceMatches`, `TRANSPARENT_INLINE` en `TEXT_ATTRIBUTES`, met tests                                            | tests per regel van dit besluit (opmaak, objecten, witruimte, attributen, niet vervangbaar, opties, regex), en op het corpus: vervangen en terug geeft hetzelfde document; XSD-geldig na vervangen |
-| 2    | frontend-editor    | de UI volgens het ontwerp van ontwerper-c: treffers in de pagina markeren, de lijst bij zoeken in het pakket, Replace en Replace All via `replaceItem` of het pakket | e2e in Chromium en WebKit; Ctrl+Z draait één document terug                                                                                                                                              |
-| 3    | conformance-tester | corpustest: vervangen in alle officiële voorbeelden blijft XSD-geldig (xmllint)                                                                                      | groen                                                                                                                                                                                                    |
+| Stap | Eigenaar           | Wat                                                                                                                                                                  | Klaar als                                                                                                                                                                                          |
+| ---- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | architect          | `src/find/` met `findInDocument`, `findInPackage`, `replaceMatches`, `replaceInDocuments`, `TRANSPARENT_INLINE` en `TEXT_ATTRIBUTES`, met tests                      | tests per regel van dit besluit (opmaak, objecten, witruimte, attributen, niet vervangbaar, opties, regex), en op het corpus: vervangen en terug geeft hetzelfde document; XSD-geldig na vervangen |
+| 2    | ontwerper-c        | de UI volgens het ontwerp van ontwerper-c: treffers in de pagina markeren, de lijst bij zoeken in het pakket, Replace en Replace All via `replaceItem` of het pakket | e2e in Chromium en WebKit; Ctrl+Z draait een Replace All in het pakket in één keer terug                                                                                                           |
+| 3    | conformance-tester | corpustest: vervangen in alle officiële voorbeelden blijft XSD-geldig (xmllint)                                                                                      | groen                                                                                                                                                                                              |
 
 ## Gevolgen en risico's
 

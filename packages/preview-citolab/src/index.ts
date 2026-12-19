@@ -14,6 +14,7 @@ import { adaptForPlayer, type ContextValues, type PreviewAdjustment } from './ad
 import { DEFAULT_INPUT_NAMES, nameInputs, syncSliders, type InputNames } from './names';
 import { applySolution, restoreAnswers } from './solution';
 import { placeStimuli, type PlacedStimulus, type StimulusContent } from './stimulus';
+import { ensureStyles, loadPreviewRenderer } from './renderer';
 
 export {
   expandTemplateValues,
@@ -23,17 +24,18 @@ export {
 export { adaptForPlayer, type ContextValues, type PreviewAdjustment } from './adapt';
 export { DEFAULT_INPUT_NAMES, type InputNames } from './names';
 export { type PlacedStimulus } from './stimulus';
+export { loadPreviewRenderer } from './renderer';
+export {
+  mountPreviewTest,
+  type PreviewTest,
+  type PreviewTestItem,
+  type PreviewTestOptions,
+  type TestPlayerOutcomes,
+  type TestPlayerPosition,
+} from './test';
 
 /** Custom element that renders a single QTI assessment item. */
 export const PREVIEW_ITEM_ELEMENT = 'qti-assessment-item';
-
-let loading: Promise<void> | undefined;
-
-/** Registers the Citolab custom elements once; later calls reuse the same promise. */
-export function loadPreviewRenderer(): Promise<void> {
-  loading ??= import('@citolab/qti-components').then(() => undefined);
-  return loading;
-}
 
 /** A feedback element of the item as the player has it after an attempt. */
 export interface PlayerFeedback {
@@ -127,7 +129,6 @@ interface PlayerFeedbackElement extends HTMLElement {
   showStatus?: string;
 }
 
-const STYLE_MARK = 'data-qti-preview-style';
 const BUILT_IN_RESPONSES = new Set(['numAttempts', 'duration']);
 const FEEDBACK_KINDS = {
   'qti-modal-feedback': 'modal',
@@ -174,18 +175,6 @@ function listenForTemplateProcessing(host: HTMLElement): { done(): Promise<void>
       host.removeEventListener(TEMPLATE_EVENT, on);
     },
   };
-}
-
-/** The player's stylesheet, once per document. It is written in CSS layers, so the unlayered
- * styles of the app win over it. */
-async function ensureStyles(doc: Document): Promise<void> {
-  if (doc.head.querySelector(`style[${STYLE_MARK}]`)) return;
-  const { default: css } = await import('@citolab/qti-components/item.css?inline');
-  if (doc.head.querySelector(`style[${STYLE_MARK}]`)) return;
-  const style = doc.createElement('style');
-  style.setAttribute(STYLE_MARK, '');
-  style.textContent = css;
-  doc.head.appendChild(style);
 }
 
 /**

@@ -213,6 +213,7 @@ export function GraphicGapMatchProperties({ ctx }: { ctx: InteractionPropsContex
                 n: string,
                 control:
                   | 'pieceMax'
+                  | 'pieceMin'
                   | 'pieceSpoken'
                   | 'pieceTop'
                   | 'pieceLeft'
@@ -232,7 +233,8 @@ export function GraphicGapMatchProperties({ ctx }: { ctx: InteractionPropsContex
                     value={piece.el.attributes[n] ?? fallback}
                     onChange={(e) => {
                       const v = e.target.value;
-                      const empty = v === '' && n !== 'match-max';
+                      const empty =
+                        (v === '' && n !== 'match-max') || (n === 'match-min' && v === '0');
                       const next = G.setPieceAttr(xml, piece.id, n, empty ? null : v);
                       apply({
                         xml: n === 'match-max' ? G.finishXml(next, xml, state) : next,
@@ -251,6 +253,13 @@ export function GraphicGapMatchProperties({ ctx }: { ctx: InteractionPropsContex
                     editorT('editor.graphic.gap.props.pieceMax'),
                     'number',
                     '1',
+                  )}
+                  {attr(
+                    'match-min',
+                    'pieceMin',
+                    editorT('editor.graphic.gap.props.pieceMin'),
+                    'number',
+                    '0',
                   )}
                   {piece.form === 'img'
                     ? attr(

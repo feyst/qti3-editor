@@ -3,6 +3,7 @@ import { GALLERY, galleryCheck } from './gallery';
 import { flowPlane } from './flowPlane';
 import { controlEl, focusSoon } from './focus';
 import { editorT } from './editorTexts';
+import { activeXmlEditor } from './xml/active';
 import { pasteFromClipboard } from './clipboard';
 import { useScoringStore } from './scoring/state';
 import { PAGE_ENTRIES, pageEntryFor } from './menuOpens';
@@ -14,6 +15,12 @@ import { toggleReadAloud } from './a11y/readAloudStore'; // ---- a11y speech ---
 import { newSharedText } from './shared/newSharedText';
 import { openInsertSharedText, openMakeSharedText } from './shared/ItemSharedDialogs';
 import { onViewHandlersChange, viewHandler } from './viewHandlers';
+import {
+  closeTestPreview,
+  isTestPreview,
+  openTestPreview,
+  startTestPreviewAgain,
+} from './test/previewState'; // ---- 8 test ----
 
 /** Help > QTI 3 specification: the information model on the 1EdTech site (the desktop app allows only this site). */
 const SPEC_URL = 'https://www.imsglobal.org/spec/qti/v3p0/info';
@@ -107,22 +114,35 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   bind('view.packageList', () => {
     c.openPackageList();
   }); // ---- 10 package ----
-  // Try it: the same key goes there and back (ADR 0052).
-  for (const id of ['view.preview', 'view.previewSecond'])
+  // ---- 8 test ---- Preview of a test: a state of the test tab (ADR 0052 aanvulling 2026-12-19).
+  const isTest = () => doc()?.view === 'test';
+  const testPreviewing = () => {
+    const id = doc()?.id;
+    return isTest() && id !== undefined && isTestPreview(id);
+  };
+  const previewing = () => doc()?.view === 'preview' || testPreviewing();
+  // Preview: the same key goes there and back (ADR 0052).
+  for (const id of ['view.preview'])
     bind(
       id,
       () => {
-        if (doc()?.view === 'preview') c.backToEditing();
+        const current = doc();
+        if (current?.view === 'test') {
+          if (isTestPreview(current.id)) closeTestPreview(current.id);
+          else openTestPreview(current.id);
+        } else if (current?.view === 'preview') c.backToEditing();
         else c.setView('preview');
       },
-      hasItem,
+      () => hasItem() || isTest(),
     );
   bind(
     'view.startAgain',
     () => {
-      c.startAgain();
+      const current = doc();
+      if (current && testPreviewing()) startTestPreviewAgain(current.id);
+      else c.startAgain();
     },
-    () => doc()?.view === 'preview',
+    previewing,
   );
   for (const view of ['page', 'structure', 'xml', 'scoring'] as const) {
     bind(
@@ -136,9 +156,11 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   bind(
     'view.backToEditing',
     () => {
-      c.backToEditing();
+      const current = doc();
+      if (current && testPreviewing()) closeTestPreview(current.id);
+      else c.backToEditing();
     },
-    () => doc()?.view === 'preview',
+    previewing,
   );
   bind('view.nextRegion', () => regions.focusNext());
   bind('view.previousRegion', () => regions.focusPrevious());
@@ -502,15 +524,19 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     const current = doc();
     return current && current.view === 'page' ? (c.page.editor(current.id)?.view ?? null) : null;
   };
+  /** The XML view is shown with its editor: Cut, Copy and Paste then work on its text. */
+  const xmlView = () => doc()?.view === 'xml' && activeXmlEditor() !== null;
   for (const verb of ['cut', 'copy'] as const)
     bind(
       `edit.${verb}`,
       () => {
-        c.page.editor(doc()?.id ?? '')?.focus();
+        const xml = xmlView() ? activeXmlEditor() : null;
+        if (xml) xml.focus();
+        else c.page.editor(doc()?.id ?? '')?.focus();
         // eslint-disable-next-line @typescript-eslint/no-deprecated -- the only way to cut and copy from a menu item
         document.execCommand(verb);
       },
-      () => pageView() !== null,
+      () => pageView() !== null || xmlView(),
     );
   for (const [id, plain] of [
     ['edit.paste', false],
@@ -519,6 +545,19 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     bind(
       id,
       () => {
+        const xml = xmlView() ? activeXmlEditor() : null;
+        if (xml) {
+          xml.focus();
+          void navigator.clipboard
+            .readText()
+            .then((text) => {
+              xml.insertText(text);
+            })
+            .catch(() => {
+              c.announce(editorT('menu.paste.blocked'));
+            });
+          return;
+        }
         const view = pageView();
         if (!view) return;
         view.focus();
@@ -526,7 +565,7 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
           c.announce(editorT('menu.paste.blocked'));
         });
       },
-      () => pageView() !== null,
+      () => pageView() !== null || xmlView(),
     );
   for (const [id, command] of [
     ['answer.moveUp', 'block.moveUp'],
@@ -549,12 +588,62 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
         return viewHandler('move')?.can() ?? false;
       },
     );
+  for (const [id, command] of [
+    ['scoring.wrapRule', 'wrap'],
+    ['scoring.readRule', 'read'],
+    ['scoring.insertFunction', 'insertFunction'],
+  ] as const)
+    bind(
+      id,
+      () => {
+        viewHandler('rules')?.run(command);
+      },
+      () => viewHandler('rules')?.can(command) ?? false,
+    );
+  for (const [id, command] of [
+    ['outline.showAll', 'showAll'],
+    ['outline.showHeadings', 'showHeadings'],
+    ['outline.showSettings', 'showSettings'],
+  ] as const)
+    bind(
+      id,
+      () => {
+        viewHandler('outline')?.run(command);
+      },
+      () => viewHandler('outline') !== undefined,
+    );
   bind(
     'scoring.calculate',
     () => {
       viewHandler('calculate')?.run();
     },
     () => doc()?.view === 'scoring' && (viewHandler('calculate')?.can() ?? false),
+  );
+  // Edit › Object menu (Shift+F10): the object under the focus opens its own menu. The objects
+  // listen for the key, so the command presses it on the focused element; `pressing` stops a key
+  // nobody handled from coming back here.
+  let pressing = false;
+  bind(
+    'context.menu',
+    () => {
+      const target = document.activeElement;
+      if (pressing || !(target instanceof HTMLElement)) return;
+      pressing = true;
+      try {
+        target.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'F10',
+            code: 'F10',
+            shiftKey: true,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      } finally {
+        pressing = false;
+      }
+    },
+    hasDoc,
   );
   bind('help.help', () => {
     state().setDialog({ kind: 'shortcuts' });

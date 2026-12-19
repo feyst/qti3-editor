@@ -1,9 +1,11 @@
 import {
   COUNTER_CLASSES,
+  freeStringIdentifier,
   HEIGHT_CLASSES,
   maxStrings,
   setAttribute,
   setClassOf,
+  withAttr,
 } from '@qti3-editor/editor';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
@@ -18,7 +20,9 @@ const digits = (v: string) => v.replaceAll(/\D/g, '');
 /** Properties of the long answer (interacties.md 2.9). */
 export function ExtendedTextProperties({ ctx }: { ctx: InteractionPropsContext }) {
   useTranslation();
-  const { xml, apply } = ctx;
+  const { xml, state, apply } = ctx;
+  const baseType = typeof state['baseType'] === 'string' ? state['baseType'] : 'string';
+  const numeric = baseType === 'integer' || baseType === 'float';
   const attr = (name: string) => xml.attributes[name] ?? '';
   const set = (name: string, v: string) => {
     apply({ xml: setAttribute(xml, name, v) });
@@ -100,6 +104,16 @@ export function ExtendedTextProperties({ ctx }: { ctx: InteractionPropsContext }
             />
           )}
         </Row>
+        {separate > 1 ? (
+          <TextRow
+            id="extendedText.minStrings"
+            label={editorT('page.props.inline.minSeparate')}
+            value={attr('min-strings')}
+            onChange={(v) => {
+              set('min-strings', digits(v));
+            }}
+          />
+        ) : null}
       </Slot>
       <Slot id="correct">
         <ScoringChoice ctx={ctx} />
@@ -154,8 +168,60 @@ export function ExtendedTextProperties({ ctx }: { ctx: InteractionPropsContext }
             set('pattern-mask', v);
           }}
         />
+        <TextRow
+          id="extendedText.patternMessage"
+          label={editorT('page.props.inline.messageWrong')}
+          value={attr('data-patternmask-message')}
+          onChange={(v) => {
+            set('data-patternmask-message', v);
+          }}
+        />
+        {numeric ? (
+          <TextRow
+            id="extendedText.base"
+            label={editorT('page.props.inline.numberBase')}
+            value={attr('base')}
+            onChange={(v) => {
+              set('base', digits(v));
+            }}
+          />
+        ) : null}
       </Slot>
       <Slot id="more">
+        {numeric ? (
+          <Row
+            id="extendedText.stringIdentifier"
+            label={editorT('page.props.inline.stringId')}
+            extra={
+              xml.attributes['string-identifier']
+                ? {
+                    hint: `${editorT('page.props.choice.answerName')}: ${xml.attributes['string-identifier']}`,
+                  }
+                : {}
+            }
+          >
+            {(f) => (
+              <input
+                {...f}
+                type="checkbox"
+                className="qe-checkbox"
+                checked={Boolean(xml.attributes['string-identifier'])}
+                onChange={(e) => {
+                  apply({
+                    xml: e.target.checked
+                      ? withAttr(
+                          xml,
+                          'string-identifier',
+                          freeStringIdentifier(ctx.sel.editor.currentItem().root, xml),
+                        )
+                      : withAttr(xml, 'string-identifier', null),
+                    step: true,
+                  });
+                }}
+              />
+            )}
+          </Row>
+        ) : null}
         <p className="qe-hint">
           {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}
         </p>

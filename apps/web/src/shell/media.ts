@@ -144,7 +144,7 @@ const MIME: Readonly<Record<string, string>> = {
 /** Whether a package path is a media file (picture, sound, film, subtitles): what Media counts. */
 export const isMediaPath = (path: string): boolean =>
   path.slice(path.lastIndexOf('.') + 1).toLowerCase() in MIME;
-const mimeOf = (path: string): string =>
+export const mimeOf = (path: string): string =>
   MIME[path.slice(path.lastIndexOf('.') + 1).toLowerCase()] ?? 'application/octet-stream';
 
 /**

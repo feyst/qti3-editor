@@ -70,7 +70,7 @@ export function packageEditOf(
       key.startsWith('package-') ? key : `${key}#${packageChangeKey('c')}`,
     );
     const store = usePackageStore.getState();
-    store.push({ before, after, at: store.list.row, key });
+    store.push({ before, after, at: store.list.row, key, origin: 'list' });
     return true;
   };
 }

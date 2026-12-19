@@ -46,7 +46,8 @@ import { buildMenus } from './menuModel';
 import { menuSpecs } from './menus';
 import { OtherViews } from './OtherViews';
 import { ScoringView } from './scoring/ScoringView';
-import { TestView } from './test/TestView'; // ---- 8 test ----
+import { TestTab } from './test/TestPreview'; // ---- 8 test ----
+import { useTestStore } from './test/state';
 import { SharedSheet } from './shared/SharedSheet'; // ---- 9 shared ----
 import { SharedTextView } from './shared/SharedTextView'; // ---- 9 shared (ux P1-2) ----
 import { PackageList } from './package/PackageList'; // ---- 10 package ----
@@ -80,7 +81,11 @@ export function Shell() {
 
   const state = useShellState((s) => s);
   const doc = activeDoc(state);
-  const preview = doc?.view === 'preview';
+  // ---- 8 test ---- the preview of a test is a state of the test tab (ADR 0052 aanvulling)
+  const testPreviewing = useTestStore((s) =>
+    doc ? (s.docs[doc.id]?.preview ?? null) !== null : false,
+  );
+  const preview = doc?.view === 'preview' || (doc?.view === 'test' && testPreviewing);
 
   const packageRef = useRef<HTMLElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -694,8 +699,7 @@ export function Shell() {
               text: t('toolbar.preview'),
               pressed: preview,
               onPress: () => {
-                if (preview) controller.backToEditing();
-                else commands.execute('view.preview');
+                commands.execute(preview ? 'view.backToEditing' : 'view.preview');
               },
             })}
           />
@@ -871,7 +875,7 @@ function DocumentBody({ doc }: { doc: Doc }) {
     case 'scoring':
       return <ScoringView doc={doc} />;
     case 'test': // ---- 8 test ----
-      return <TestView doc={doc} />;
+      return <TestTab doc={doc} />;
     case 'shared': // ---- 9 shared ----
       return <SharedSheet />;
     case 'sharedText': // ---- 9 shared (ux P1-2) ----

@@ -1,4 +1,6 @@
 import {
+  type DraftPersistence,
+  type DraftRow,
   fromMeta,
   toMeta,
   type Liveness,
@@ -138,6 +140,44 @@ export function createFsRecoveryPersistence(deps: TauriDeps): RecoveryPersistenc
         if (!hasMeta && (await fs.readDir(folder, 'appData')).length === 0)
           await fs.remove(folder, 'appData');
       }
+    },
+  };
+}
+
+const DRAFTS_DIR = 'recovery-drafts';
+/** A file name for a key that may hold any character: its code units in hex. */
+const draftFile = (docKey: string) =>
+  `${Array.from(docKey, (ch) => ch.codePointAt(0)?.toString(16) ?? '').join('-')}.json`;
+
+/**
+ * XML drafts in the app-data folder: `recovery-drafts/<key>.json`, one atomic write each. They are
+ * separate from the recovery copies and never part of a package.
+ */
+export function createFsDraftPersistence(deps: TauriDeps): DraftPersistence {
+  const { fs } = deps;
+  return {
+    async put(row) {
+      await fs.mkdir(DRAFTS_DIR, 'appData');
+      await fs.writeFileAtomic(`${DRAFTS_DIR}/${draftFile(row.docKey)}`, encode(row), 'appData');
+    },
+    async list() {
+      if (!(await fs.exists(DRAFTS_DIR, 'appData'))) return [];
+      const rows: DraftRow[] = [];
+      for (const entry of await fs.readDir(DRAFTS_DIR, 'appData')) {
+        if (!entry.isFile || !entry.name.endsWith('.json')) continue;
+        try {
+          rows.push(
+            decode(await fs.readFile(`${DRAFTS_DIR}/${entry.name}`, 'appData')) as DraftRow,
+          );
+        } catch {
+          // An unreadable draft is skipped, not deleted.
+        }
+      }
+      return rows;
+    },
+    async delete(docKey) {
+      const path = `${DRAFTS_DIR}/${draftFile(docKey)}`;
+      if (await fs.exists(path, 'appData')) await fs.remove(path, 'appData');
     },
   };
 }

@@ -99,6 +99,12 @@
         "dark": "Dark"
       },
       "readAloud": "Read aloud",
+      "outlineMenu": {
+        "title": "Test outline",
+        "showAll": "Show everything",
+        "showHeadings": "Show parts and sections only",
+        "showSettings": "Show settings"
+      },
       "interfaceLarger": "Interface size: larger",
       "interfaceSmaller": "Interface size: smaller",
       "interfaceReset": "Interface size: reset"
@@ -230,6 +236,9 @@
       "drawAgain": "Draw again",
       "showDraw": "Show the values of a draw",
       "calculateScore": "Calculate score",
+      "wrapRule": "Put the rule in If … otherwise",
+      "readRule": "Read this rule",
+      "insertFunction": "Insert function…",
       "changeType": "Change question type…",
       "feedback": "Feedback…",
       "accessibility": "Accessibility…",

@@ -470,6 +470,28 @@ describe('Tauri recovery in the app-data folder', () => {
     expect(disk.files.has(`/appdata/recovery/${doc.id}/meta.json`)).toBe(false);
   });
 
+  it('keeps an XML draft in its own file through the atomic command, never in the recovery copy', async () => {
+    const disk = new Disk();
+    const first = launch(disk);
+    first.storage.create('Exam'); // an open document: this window is alive
+    await first.recovery.saveDraft({
+      docKey: 'items/q1.xml',
+      title: 'Capital',
+      text: '<half',
+      base: '<b/>',
+    });
+    expect(disk.atomicWrites.some((p) => p.startsWith('/appdata/recovery-drafts/'))).toBe(true);
+    expect(await first.recovery.list()).toHaveLength(0);
+
+    const second = launch(disk);
+    expect(await second.recovery.loadDrafts()).toHaveLength(0); // first window still beating
+    vi.setSystemTime(Date.now() + STALE_AFTER_MS + 1);
+    const [draft] = await second.recovery.loadDrafts();
+    expect(draft).toMatchObject({ docKey: 'items/q1.xml', title: 'Capital', text: '<half' });
+    await second.recovery.clearDraft('items/q1.xml');
+    expect(await second.recovery.loadDrafts()).toHaveLength(0);
+  });
+
   it('does not list an entry whose meta.json was not written (crash mid-write)', async () => {
     const disk = new Disk();
     const first = launch(disk);

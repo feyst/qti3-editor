@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { XmlAttributes } from '../attributes/SharedAttributes';
 import { editorT } from '../editorTexts';
 import type { ControlId } from '../controls';
-import { Row, TextRow } from '../propsParts';
+import { MessageRows, Row, TextRow } from '../propsParts';
 import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
@@ -267,6 +267,26 @@ export function PairsProperties({
                   {field('match-max', 'itemMax', editorT('page.props.pairs.itemMax'), '1')}
                   {field('match-min', 'itemMin', editorT('page.props.pairs.itemMin'), '0')}
                   {field('match-group', 'itemGroup', editorT('page.props.pairs.itemGroup'), '')}
+                  <td>
+                    <input
+                      type="checkbox"
+                      className="qe-checkbox"
+                      data-control-id={id('itemFixed')}
+                      aria-label={`${editorT('page.props.pairs.itemFixed')}, ${name}`}
+                      checked={c.attributes['fixed'] === 'true'}
+                      onChange={(e) => {
+                        apply({
+                          xml: pairs.setItemAttr(
+                            xml,
+                            itemId,
+                            'fixed',
+                            e.target.checked ? 'true' : null,
+                          ),
+                          step: true,
+                        });
+                      }}
+                    />
+                  </td>
                 </tr>
               );
             })}
@@ -278,6 +298,23 @@ export function PairsProperties({
         <p className="qe-hint">
           {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}
         </p>
+        {match ? (
+          <MessageRows
+            few="match.messageFew"
+            many="match.messageMany"
+            values={{
+              few: xml.attributes['data-min-selections-message'] ?? '',
+              many: xml.attributes['data-max-selections-message'] ?? '',
+            }}
+            labels={{
+              few: editorT('page.props.pairs.messageFew'),
+              many: editorT('page.props.pairs.messageMany'),
+            }}
+            onChange={(name, v) => {
+              apply({ xml: withAttr(xml, name, v === '' ? null : v) });
+            }}
+          />
+        ) : null}
       </Slot>
     </>
   );

@@ -30,14 +30,22 @@ test.describe('a new item becomes a package when it is saved', () => {
     await openApp(page);
     await newItem(page);
     await page.keyboard.type('Bees live in a hive.');
+    // Before it is saved the tree names it as the test outline does: by its first line of text
+    // (documentTitle.ts), and it follows the typing.
+    await expect(page.getByRole('treeitem', { name: 'Bees live in a hive.' })).toBeVisible();
     const files = await saveAs(page, '/Documents/bees.zip');
     expect(files.sort()).toEqual(['imsmanifest.xml', 'qe-item.xml']);
 
     // The panel shows where the package is kept, not "Not saved yet".
     await expect(page.locator('.qe-pkg-where')).toHaveText('/Documents/bees.zip');
     await expect(page.getByRole('treeitem', { name: /^Items\s*1$/ })).toBeVisible();
-    // By its title; without one, "Untitled item" (woordenlijst, rule 4).
-    await expect(page.getByRole('treeitem', { name: 'Untitled item' })).toBeVisible();
+    // By its title; without one, by its first line of text (woordenlijst, rule 4).
+    await expect(page.getByRole('treeitem', { name: 'Bees live in a hive.' })).toBeVisible();
+    // A title wins, at once in the tree.
+    await page.getByRole('tab', { name: 'Item', exact: true }).click();
+    await page.locator('[data-control-id="item.title"]').fill('Bees');
+    await expect(page.getByRole('treeitem', { name: 'Bees', exact: true })).toBeVisible();
+    await expect(page.getByRole('treeitem', { name: 'Bees live in a hive.' })).toHaveCount(0);
 
     await press(page, 'Control+Shift+K');
     await expect(page.locator('[data-sheet-grid]')).toBeVisible();

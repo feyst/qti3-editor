@@ -49,7 +49,8 @@ export function PackagePanel() {
       (opened
         ? {
             ...opened,
-            // A question open in a tab shows the title it has there, saved or not.
+            // A question open in a tab shows the name it has there, saved or not: its title, else
+            // its first line of text (documentTitle.ts).
             items: opened.items.map((i) => {
               const open = docs.find(
                 (d) =>
@@ -58,7 +59,7 @@ export function PackagePanel() {
                   d.view !== 'test',
               );
               return open && (i.kind ?? 'item') === 'item'
-                ? { ...i, title: open.attrs.title.trim() }
+                ? { ...i, title: controller.itemNameOf(open.id) ?? open.attrs.title.trim() }
                 : i;
             }),
           }
@@ -69,7 +70,9 @@ export function PackagePanel() {
             where: '',
             items: docs.map((d) => ({
               id: d.id,
-              title: d.attrs.title.trim() || t('doc.untitledItem'),
+              title:
+                (d.view === 'test' ? null : controller.itemNameOf(d.id)) ??
+                (d.attrs.title.trim() || t('doc.untitledItem')),
               folder: '',
               draft: false,
               kind: d.view === 'test' ? ('test' as const) : ('item' as const),

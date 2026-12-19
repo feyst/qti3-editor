@@ -2,7 +2,7 @@
 // treegrid with inherited values and their source, Properties with "Same as above", add, move and
 // remove with the keyboard, Alt+Shift+1, Alt+Shift+S, and saving as XSD-valid XML (info §4.2,
 // §5.157, §5.6, §5.4, §7.19, §7.40; both validators of spec/tools). Slice 2: jumps and conditions
-// (info§7.4, §7.31, ADR 0037 §2), Try the test on rp.runTest and the Rules sheet. Slice 3: Edit
+// (info§7.4, §7.31, ADR 0037 §2), Run to the end of the test preview on rp.runTest and the Rules sheet. Slice 3: Edit
 // rules myself (info§5.152, outcome processing), Rules › Variables (info§5.34) and the style sheets
 // of the test (info§7.36).
 import { execFileSync } from 'node:child_process';
@@ -326,23 +326,25 @@ test.describe('Test outline', () => {
     await expect(only).toBeFocused();
     await expect(only).toContainText('Only if');
 
-    // Try the test (F5): all wrong, so Section A scores 0 and the jump skips Section B.
+    // The preview of the test (F5, ADR 0052 aanvulling 2026-12-19), Run to the end with all
+    // wrong: Section A scores 0 and the jump skips Section B.
     await focusRowOf(page, 'section', 'Section A');
     await press(page, 'F5');
-    const tryTab = props(page).getByRole('tab', { name: 'Try the test' });
-    await expect(tryTab).toHaveAttribute('aria-selected', 'true');
-    await props(page).getByLabel('Answers').selectOption('wrong');
-    await props(page).getByRole('button', { name: 'Run' }).click();
-    const route = props(page).locator('[data-try-route]');
+    const settings = page.locator('[data-test-preview-settings]');
+    await settings.getByLabel('Answers').selectOption('wrong');
+    await settings.getByRole('button', { name: 'Run to the end' }).click();
+    const route = page.locator('[data-try-route]');
     await expect(route).toContainText('If the score of Section A is less than 2');
     await expect(route).toContainText('SCORE_A = 0');
     await expect(route).toContainText('jumped');
     // Section B chooses one of two; whichever was chosen, the jump skipped it.
-    await expect(props(page).locator('[data-try-items]')).toContainText(
+    await expect(page.locator('[data-try-items]')).toContainText(
       'skipped (skipped by the rule of Section A)',
     );
-    await expect(jump).toContainText('Last try: jumped');
+    await expect(page.locator('[data-by-engine]')).toContainText('not by the player');
     await expectNoAxeViolations(page, 'try the test, light');
+    await page.locator('[data-back-to-editing]').click();
+    await expect(jump).toContainText('Last try: jumped');
 
     // The Rules sheet: the section score written by the editor, with the value of the run.
     await focusRowOf(page, 'section', 'Section A');
@@ -531,9 +533,13 @@ test.describe('Test outline', () => {
     const ownRow = page.locator('[data-feedback="FB_1"]');
     await expect(ownRow.locator('[data-feedback-field="outcome"]')).toHaveValue('RESULT');
 
-    // Try the test fills the Try column: every answer right gives 6 points, so PASSED is true.
-    await props(page).getByRole('tab', { name: 'Try the test' }).click();
-    await props(page).getByRole('button', { name: 'Run' }).click();
+    // Run to the end fills the Try column: every answer right gives 6 points, so PASSED is true.
+    await press(page, 'Control+F2');
+    const settings = page.locator('[data-test-preview-settings]');
+    await settings.getByLabel('Answers').selectOption('right');
+    await settings.getByRole('button', { name: 'Run to the end' }).click();
+    await expect(page.locator('[data-try-outcomes]')).toBeVisible();
+    await page.locator('[data-back-to-editing]').click();
     await page.getByRole('tab', { name: 'Rules' }).click();
     await expect(rules.locator('[data-own-row="2.0.0"]')).toContainText('true');
 
@@ -556,7 +562,6 @@ test.describe('Test outline', () => {
     await expect(css).toBeHidden();
     await page.getByRole('tab', { name: 'Outline' }).click();
     await focusRowOf(page, 'test', 'Exam');
-    await props(page).getByRole('tab', { name: 'Properties' }).click();
     await expect(props(page).locator('[data-props-stylesheets]')).toContainText('Style sheets: 1');
     await expect(props(page).locator('[data-props-variables]')).toContainText('Variables: 4');
 
@@ -634,11 +639,14 @@ test.describe('Test outline', () => {
     await expect(rowOf(page, 'section', 'Section B')).toContainText('chosen during the test');
     await expectNoAxeViolations(page, 'adaptive selection, light');
 
-    // Try the test: the questions of the file are asked, the adaptive section is not simulated.
-    await props(page).getByRole('tab', { name: 'Try the test' }).click();
-    await props(page).getByRole('button', { name: 'Run' }).click();
-    await expect(props(page).locator('[data-try-item="q6"]')).toContainText('Question 6');
-    await expect(props(page)).toContainText('Not simulated');
+    // Run to the end: the questions of the file are asked, the adaptive section is not simulated.
+    await press(page, 'Control+F2');
+    const settings = page.locator('[data-test-preview-settings]');
+    await settings.getByLabel('Answers').selectOption('right');
+    await settings.getByRole('button', { name: 'Run to the end' }).click();
+    await expect(page.locator('[data-try-item="q6"]')).toContainText('Question 6');
+    await expect(page.locator('[data-what-happened]')).toContainText('Not simulated');
+    await page.locator('[data-back-to-editing]').click();
 
     await press(page, 'Control+s');
     await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
@@ -653,7 +661,6 @@ test.describe('Test outline', () => {
     expectXsdValid(xml, 'section-ref-exam.xml', xsdDir());
 
     // Copy into this test: an ordinary section, q1 renamed because the test has a q1.
-    await props(page).getByRole('tab', { name: 'Properties' }).click();
     await focusRowOf(page, 'sectionRef', 'Extra questions');
     await props(page).getByRole('button', { name: 'Copy into this test' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'q1 → q1_2' })).toBeAttached();
@@ -778,6 +785,23 @@ test.describe('Test outline', () => {
     ])
       expect(feedback).toContain(attr);
     expectXsdValid(xml, 'rubric-exam.xml', xsdDir());
+
+    // In the preview the feedback after each answer shows right after the answer, in the middle
+    // and in What happened, and goes with the next question (info§2.10, ADR 0052 aanvulling).
+    await press(page, 'Control+F2');
+    const during = page.locator('[data-test-feedback-during]');
+    await expect(page.locator('[data-test-where]')).toContainText('Question 1 of');
+    await expect(during).toHaveCount(0);
+    await page.locator('[data-test-submit]').click();
+    await expect(during.locator('[data-during-feedback="FB_1"]')).toBeVisible();
+    await expect(page.locator('[data-happened-feedback]')).toContainText(
+      'Feedback after this answer',
+    );
+    await expectNoAxeViolations(page, 'feedback during the test, light');
+    await page.locator('[data-test-next]').click();
+    await expect(page.locator('[data-test-where]')).toContainText('Question 2 of');
+    await expect(during).toHaveCount(0);
+    await page.locator('[data-back-to-editing]').click();
   });
 
   test('the text of instructions and test feedback, edited in the test tab (slice 3c-2)', async ({
@@ -967,9 +991,12 @@ test.describe('Test outline', () => {
       await press(page, 'Enter');
       await expect(grid(page).locator('tr[data-rule-kind="branch-rule"]')).toBeFocused();
       await press(page, 'F5');
-      await props(page).getByRole('button', { name: 'Run' }).click();
-      await expect(props(page).locator('[data-try-route]')).toBeVisible();
+      const settings = page.locator('[data-test-preview-settings]');
+      await settings.getByLabel('Answers').selectOption('right');
+      await settings.getByRole('button', { name: 'Run to the end' }).click();
+      await expect(page.locator('[data-try-route]')).toBeVisible();
       await expectNoAxeViolations(page, `try the test ${scheme}`);
+      await page.locator('[data-back-to-editing]').click();
       await page.getByRole('tab', { name: 'Rules' }).click();
       await expect(page.locator('[data-test-sheet="rules"]')).toContainText('Set SCORE_A');
       await expectNoAxeViolations(page, `rules sheet ${scheme}`);
@@ -1016,8 +1043,6 @@ test.describe('Test outline', () => {
       await press(page, 'Escape');
       await press(page, 'Escape');
       await expect(grid(page).locator('tr[data-kind="instructions"]')).toBeFocused();
-      // Try the test was the last side tab: back to Properties.
-      await page.locator('[data-side-tab="properties"]').click();
       await expect(page.locator('[data-instructions-props]')).toBeVisible();
       await expectNoAxeViolations(page, `instructions properties ${scheme}`);
     });

@@ -1,7 +1,7 @@
 import { gapMatch } from '@qti3-editor/editor';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
-import { Row } from '../propsParts';
+import { MessageRows, Row } from '../propsParts';
 import { runOp } from './textKinds';
 import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
@@ -170,11 +170,116 @@ export function GapMatchProperties({ ctx }: { ctx: InteractionPropsContext }) {
             </ul>
           )}
         </Row>
+        <Row id="gapMatch.wordMin" label={editorT('page.props.gap.wordMin')}>
+          {() => (
+            <ul className="qe-checklist">
+              {data.words.map((w, wi) => (
+                <li key={w.id}>
+                  <label className="qe-check">
+                    <span>
+                      {w.node.textContent ||
+                        editorT('editor.interaction.gap.emptyWord', { n: wi + 1 })}
+                    </span>
+                    <input
+                      type="number"
+                      min={0}
+                      className="qe-input"
+                      data-control-id="gapMatch.wordMin"
+                      value={
+                        (w.node.attrs['xmlAttrs'] as Record<string, string>)['match-min'] ?? '0'
+                      }
+                      onChange={(e) => {
+                        const n = Math.max(0, Number.parseInt(e.target.value || '0', 10));
+                        runOp(
+                          editor,
+                          gapMatch.setPartAttr(
+                            editor.view.state,
+                            w.pos,
+                            'gap_text',
+                            'match-min',
+                            n > 0 ? String(n) : null,
+                          ),
+                        );
+                      }}
+                    />
+                  </label>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Row>
       </Slot>
       <Slot id="more">
+        {data.gaps.map((gap, gi) => {
+          const group = (
+            (gap.node.attrs['xmlAttrs'] as Record<string, string>)['match-group'] ?? ''
+          )
+            .split(/\s+/)
+            .filter(Boolean);
+          return (
+            <Row
+              key={gap.id}
+              id="gapMatch.gapWords"
+              label={editorT('page.props.gap.gapWords', { n: gi + 1 })}
+            >
+              {() => (
+                <ul className="qe-checklist">
+                  {data.words.map((w, wi) => (
+                    <li key={w.id}>
+                      <label className="qe-check">
+                        <input
+                          type="checkbox"
+                          className="qe-checkbox"
+                          data-control-id="gapMatch.gapWords"
+                          data-gap-id={gap.id}
+                          checked={group.includes(w.id)}
+                          onChange={(e) => {
+                            // In the order of the words, whatever the order of the clicks
+                            const next = data.words
+                              .map((x) => x.id)
+                              .filter((x) => (x === w.id ? e.target.checked : group.includes(x)));
+                            runOp(
+                              editor,
+                              gapMatch.setPartAttr(
+                                editor.view.state,
+                                gap.pos,
+                                'gap',
+                                'match-group',
+                                next.length > 0 ? next.join(' ') : null,
+                              ),
+                            );
+                          }}
+                        />
+                        <span>
+                          {w.node.textContent ||
+                            editorT('editor.interaction.gap.emptyWord', { n: wi + 1 })}
+                        </span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Row>
+          );
+        })}
         <p className="qe-hint">
           {editorT('page.props.choice.answerName')}: {attrs['response-identifier'] ?? ''}
         </p>
+        <MessageRows
+          few="gapMatch.messageFew"
+          many="gapMatch.messageMany"
+          values={{
+            few: attrs['data-min-selections-message'] ?? '',
+            many: attrs['data-max-selections-message'] ?? '',
+          }}
+          labels={{
+            few: editorT('page.props.pairs.messageFew'),
+            many: editorT('page.props.pairs.messageMany'),
+          }}
+          onChange={(name, v) => {
+            set(name, v === '' ? null : v);
+          }}
+        />
       </Slot>
     </>
   );

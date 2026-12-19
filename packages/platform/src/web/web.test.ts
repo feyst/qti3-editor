@@ -393,6 +393,25 @@ describe('recovery in IndexedDB', () => {
     expect(await second.platform.recovery.list()).toHaveLength(0);
   });
 
+  it('keeps an XML draft in IndexedDB, not in the recovery list, and finds it in the next tab', async () => {
+    const first = setup({ withFsAccess: false });
+    first.platform.storage.create('Exam'); // an open document: this tab is alive
+    await first.platform.recovery.saveDraft({
+      docKey: 'q1',
+      title: 'Capital',
+      text: '<half',
+      base: '<b/>',
+    });
+    expect(await first.platform.recovery.list()).toHaveLength(0);
+    const second = setup({ withFsAccess: false, shared: first.shared });
+    expect(await second.platform.recovery.loadDrafts()).toHaveLength(0); // tab 1 is alive
+    first.shared.locks.held.clear();
+    const [draft] = await second.platform.recovery.loadDrafts();
+    expect(draft).toMatchObject({ docKey: 'q1', title: 'Capital', text: '<half', base: '<b/>' });
+    await second.platform.recovery.clearDraft('q1');
+    expect(await second.platform.recovery.loadDrafts()).toHaveLength(0);
+  });
+
   it('a second copy that cannot be stored leaves the first copy whole (one transaction for meta and data)', async () => {
     const first = setup({ withFsAccess: false });
     const doc = first.platform.storage.create('Exam');

@@ -1,6 +1,6 @@
 import { choicesOf, orderKeyFor, setPick, setShuffle, textOf, withAttr } from '@qti3-editor/editor';
 import { editorT } from '../editorTexts';
-import { Row } from '../propsParts';
+import { MessageRows, Row } from '../propsParts';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 
@@ -165,9 +165,26 @@ export function choiceSections(ctx: InteractionPropsContext): PanelSections {
       answer,
       correct,
       more: (
-        <p className="qe-hint">
-          {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}
-        </p>
+        <>
+          <p className="qe-hint">
+            {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}
+          </p>
+          <MessageRows
+            few={order ? 'order.messageFew' : 'choice.messageFew'}
+            many={order ? 'order.messageMany' : 'choice.messageMany'}
+            values={{
+              few: xml.attributes['data-min-selections-message'] ?? '',
+              many: xml.attributes['data-max-selections-message'] ?? '',
+            }}
+            labels={{
+              few: editorT('page.props.choice.messageFew'),
+              many: editorT('page.props.choice.messageMany'),
+            }}
+            onChange={(name, v) => {
+              apply({ xml: withAttr(xml, name, v === '' ? null : v) });
+            }}
+          />
+        </>
       ),
     },
   };

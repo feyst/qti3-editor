@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { GroupId } from './lines';
 import type { ArrivalReport } from './report';
+import type { SheetPosition } from '../shared/SheetGrid';
 
 /** The id of the packing list tab (one per window, ADR 0051). */
 export const PACKAGE_TAB_ID = 'qe-package-list';
@@ -8,14 +9,22 @@ export const PACKAGE_TAB_ID = 'qe-package-list';
 /** What *Show…* narrows the list to. */
 export type ShowFilter = 'all' | 'attention' | 'unused' | 'shared' | 'nogoal' | 'draft';
 
-/** One undo step: the bytes of the files before (`null`: the file was not there) and after. */
+/**
+ * One undo step of the package: the bytes of the files before (`null`: the file was not there) and
+ * after. The packing list and the package sheet share one history (ADR 0062 §2b): both write the
+ * same files, and two histories could write over each other's later change.
+ */
 export interface PackageStep {
   readonly before: ReadonlyMap<string, Uint8Array | null>;
   readonly after: ReadonlyMap<string, Uint8Array | null>;
-  /** The line the focus was on, to go back there. */
+  /** The line of the packing list the focus was on, to go back there. */
   readonly at: string | null;
   /** Names the change: the same key twice in a row is one step (typing in a field). */
   readonly key: string;
+  /** The tab the change was made in. */
+  readonly origin: 'list' | 'sheet';
+  /** For a change of the sheet: the cell the cursor was on. */
+  readonly sheetAt?: SheetPosition;
 }
 
 /** The three lists of the arrival report that can be folded. */
@@ -110,10 +119,9 @@ export const usePackageStore = create<PackageStore>((set) => ({
       const merged: PackageStep | undefined =
         last && last.key === step.key
           ? {
+              ...last,
               before: new Map([...step.before, ...last.before]),
               after: new Map([...last.after, ...step.after]),
-              at: last.at,
-              key: step.key,
             }
           : undefined;
       return {

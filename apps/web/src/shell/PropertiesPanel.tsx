@@ -8,6 +8,7 @@ import { PageAccessibility, PageProperties } from './PageProperties';
 import { KindHeader, SectionSet } from './panel/PanelSections';
 import { ToolsSection } from './a11y/ToolsSection';
 import { SittingProperties } from './preview/SittingProperties';
+import { useTestStore } from './test/state';
 import { pt } from './preview/texts';
 import { STRUCTURE_NODES } from './structure';
 import { activeDoc, type Doc, type ItemAttributes, type PropsTab } from './store';
@@ -37,7 +38,14 @@ export function PropertiesPanel() {
   const tab = useShellState((s) => s.propsTab);
   const { store } = useShell();
   const preview = doc?.view === 'preview';
-  const title = preview ? pt('props.title') : t('props.tabs.properties');
+  // ---- 8 test ---- in the preview of a test the panel holds its Preview settings too
+  const testPreview = useTestStore((s) =>
+    doc ? (s.docs[doc.id]?.preview ?? null) !== null : false,
+  );
+  const title =
+    preview || (doc?.view === 'test' && testPreview)
+      ? pt('props.title')
+      : t('props.tabs.properties');
 
   return (
     <>

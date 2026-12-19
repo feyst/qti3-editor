@@ -151,22 +151,22 @@ function textInteractions(el: XmlElement): XmlElement[] {
  * the lexical form.
  */
 function enteredText(
-  item: ItemDocument,
+  root: XmlElement,
   given: Readonly<Record<string, readonly string[]>>,
 ): rp.EnteredText {
   const responses: Record<string, rp.Value> = {};
   const messages: ModelMessage[] = [];
   const cardinality = new Map(
-    elementsOf(item.root, 'qti-response-declaration').map((d) => [
+    elementsOf(root, 'qti-response-declaration').map((d) => [
       d.attributes['identifier'],
       d.attributes['cardinality'] ?? 'single',
     ]),
   );
-  for (const interaction of textInteractions(item.root)) {
+  for (const interaction of textInteractions(root)) {
     const id = interaction.attributes['response-identifier'];
     const answer = id === undefined ? undefined : given[id];
     if (id === undefined || answer === undefined || cardinality.get(id) !== 'single') continue;
-    const read = rp.enteredTextResponses(item.root, interaction, answer[0] ?? '');
+    const read = rp.enteredTextResponses(root, interaction, answer[0] ?? '');
     Object.assign(responses, read.responses);
     messages.push(...read.messages);
   }
@@ -177,16 +177,24 @@ function enteredText(
 export const enteredTextMessages = (
   item: ItemDocument,
   given: Readonly<Record<string, readonly string[]>>,
-): string[] => enteredText(item, given).messages.map((m) => m.code);
+): string[] => enteredText(item.root, given).messages.map((m) => m.code);
 
 /** The answers of the candidate as values of the response declarations. */
 export function responseValues(
   item: ItemDocument,
   given: Readonly<Record<string, readonly string[]>>,
 ): Record<string, rp.Value> {
+  return responseValuesOf(item.root, given);
+}
+
+/** {@link responseValues} for the root element of an item (an item of a test). */
+export function responseValuesOf(
+  root: XmlElement,
+  given: Readonly<Record<string, readonly string[]>>,
+): Record<string, rp.Value> {
   const out: Record<string, rp.Value> = {};
-  const typed = enteredText(item, given).responses;
-  for (const decl of elementsOf(item.root, 'qti-response-declaration')) {
+  const typed = enteredText(root, given).responses;
+  for (const decl of elementsOf(root, 'qti-response-declaration')) {
     const id = decl.attributes['identifier'];
     const answer = id === undefined ? undefined : given[id];
     // Not handed in: left out, so the engine keeps the default of the declaration (info§2.2.2.2).

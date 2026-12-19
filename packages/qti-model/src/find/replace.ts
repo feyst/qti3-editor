@@ -185,3 +185,47 @@ export function replaceMatches<D extends XmlDocument>(
   skipped.sort((a, b) => a.match.index - b.match.index);
   return { doc: replaced === 0 ? doc : { ...doc, root }, replaced, skipped };
 }
+
+export interface ReplaceInDocumentsResult {
+  /** The documents that changed, by href; the others are not in the map. */
+  readonly documents: ReadonlyMap<string, XmlDocument>;
+  readonly replaced: number;
+  readonly skipped: ReadonlyArray<{ readonly match: FindMatch; readonly reason: SkipReason }>;
+}
+
+/**
+ * Replace All over a package (ADR 0061 §5): `replaceMatches` per document, for the matches of
+ * `findInPackage`. The caller makes one undo step of the whole result. A match without `href`, or
+ * whose document is not in `documents`, is skipped as `stale`.
+ */
+export function replaceInDocuments(
+  documents: ReadonlyMap<string, XmlDocument>,
+  matches: readonly FindMatch[],
+  replacement: string,
+  query: string,
+  options: FindOptions = {},
+): ReplaceInDocumentsResult {
+  const byHref = new Map<string, FindMatch[]>();
+  const skipped: Array<{ match: FindMatch; reason: SkipReason }> = [];
+  for (const m of matches) {
+    if (m.href === undefined || !documents.has(m.href)) {
+      skipped.push({ match: m, reason: 'stale' });
+      continue;
+    }
+    const list = byHref.get(m.href) ?? [];
+    list.push(m);
+    byHref.set(m.href, list);
+  }
+  const changed = new Map<string, XmlDocument>();
+  let replaced = 0;
+  for (const [href, list] of byHref) {
+    const doc = documents.get(href);
+    if (!doc) continue;
+    const r = replaceMatches(doc, list, replacement, query, options);
+    replaced += r.replaced;
+    skipped.push(...r.skipped);
+    if (r.replaced > 0) changed.set(href, r.doc);
+  }
+  skipped.sort((a, b) => a.match.index - b.match.index);
+  return { documents: changed, replaced, skipped };
+}

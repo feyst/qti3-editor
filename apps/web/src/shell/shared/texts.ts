@@ -57,9 +57,6 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.same_one': '{{column}} made the same for 1 item.',
   'sharedSheet.nothing': 'Nothing changed.',
   'sharedSheet.noneAbove': 'There is no item above to copy from.',
-  'sharedSheet.undone': 'Undone.',
-  'sharedSheet.redone': 'Redone.',
-  'sharedSheet.nothingToUndo': 'Nothing to undo.',
 
   'sharedSheet.dialog.title': '{{column}} for {{count}} items',
   'sharedSheet.dialog.title_one': '{{column}} for {{title}}',

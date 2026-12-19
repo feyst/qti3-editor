@@ -274,6 +274,14 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.undone': 'Undone.',
   'packageList.redone': 'Redone.',
   'packageList.nothingToUndo': 'Nothing to undo.',
+  'packageList.undone.sheet': 'Undone: a change made in Shared texts and tools.',
+  'packageList.redone.sheet': 'Redone: a change made in Shared texts and tools.',
+  'packageList.undone.list': 'Undone: a change made in the packing list.',
+  'packageList.redone.list': 'Redone: a change made in the packing list.',
+  'packageList.undo.openInTab':
+    '{{title}} is open in a tab, and this step would change it. Close the tab first, then try again.',
+  'packageList.undo.changedSince':
+    '{{file}} changed after this step. Undoing it would lose that change, so nothing was changed.',
   'packageList.openInTab':
     '{{title}} is open in a tab. Close it first, or change it there: the packing list does not change an open item.',
 

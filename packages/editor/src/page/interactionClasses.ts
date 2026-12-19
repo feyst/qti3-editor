@@ -40,6 +40,12 @@ const LABELS = group('labels', 'one', [
   'qti-labels-upper-alpha',
   'qti-labels-cjk-ideographic',
 ]);
+/** Order: the same classes as a choice, without the CJK one (vocab§1.2.9.1). */
+const ORDER_LABELS = group(
+  'labels',
+  'one',
+  LABELS.tokens.filter((t) => t !== 'qti-labels-cjk-ideographic'),
+);
 const SUFFIX = group('suffix', 'one', [
   'qti-labels-suffix-none',
   'qti-labels-suffix-period',
@@ -78,7 +84,8 @@ export const INTERACTION_CLASS_GROUPS: Readonly<Record<string, readonly Interact
     ],
     'qti-text-entry-interaction': [WRITING],
     'qti-extended-text-interaction': [WRITING],
-    'qti-order-interaction': [ORIENTATION, PLACEMENT],
+    'qti-order-interaction': [ORDER_LABELS, SUFFIX, ORIENTATION, PLACEMENT],
+    'qti-inline-choice-interaction': [WRITING],
     'qti-match-interaction': [PLACEMENT, group('headerHidden', 'flag', ['qti-header-hidden'])],
     'qti-gap-match-interaction': [
       group('gapPlacement', 'flag', ['qti-gap-placement']),
@@ -107,3 +114,56 @@ export const groupClassOf = (
   current: string | null | undefined,
   g: InteractionClassGroup,
 ): string => (current ?? '').split(/\s+/).find((c) => g.tokens.includes(c)) ?? '';
+
+// ---- orientation: the attribute and the class say the same (ADR 0011) -------------------------------
+
+/** The interactions that have the attribute `orientation` next to the classes `qti-orientation-*`. */
+export const ORIENTATION_ELEMENTS: ReadonlySet<string> = new Set([
+  'qti-choice-interaction',
+  'qti-order-interaction',
+]);
+
+export type Orientation = 'horizontal' | 'vertical';
+const ORIENTATION_CLASS: Readonly<Record<Orientation, string>> = {
+  horizontal: 'qti-orientation-horizontal',
+  vertical: 'qti-orientation-vertical',
+};
+
+/**
+ * The reading of an interaction (ADR 0011: at reading the attribute wins). `value` is `''` when
+ * neither says anything; `conflict` when a class says the other direction (the validation reports it).
+ */
+export function orientationOf(attrs: {
+  readonly class?: string | null | undefined;
+  readonly orientation?: string | null | undefined;
+}): { value: Orientation | ''; conflict: boolean } {
+  const attr =
+    attrs.orientation === 'horizontal' || attrs.orientation === 'vertical' ? attrs.orientation : '';
+  const token = groupClassOf(attrs.class, ORIENTATION);
+  const fromClass =
+    token === ORIENTATION_CLASS.horizontal
+      ? 'horizontal'
+      : token === ORIENTATION_CLASS.vertical
+        ? 'vertical'
+        : '';
+  if (attr !== '') return { value: attr, conflict: fromClass !== '' && fromClass !== attr };
+  return { value: fromClass, conflict: false };
+}
+
+/**
+ * The `class` and `orientation` after choosing a direction (`null`: none): the attribute and the
+ * class are written together, so they never differ (ADR 0011: at writing both are kept equal).
+ */
+export function withOrientation(
+  attrs: { readonly class?: string | null | undefined },
+  value: Orientation | null,
+): { class: string | null; orientation: Orientation | null } {
+  return {
+    class: withGroupClass(
+      attrs.class,
+      ORIENTATION,
+      value === null ? null : ORIENTATION_CLASS[value],
+    ),
+    orientation: value,
+  };
+}

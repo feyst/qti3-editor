@@ -1,7 +1,7 @@
 import { hottext, atomsOfType } from '@qti3-editor/editor';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
-import { Row } from '../propsParts';
+import { MessageRows, Row } from '../propsParts';
 import { runOp, toggleToken } from './textKinds';
 import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
@@ -148,6 +148,21 @@ export function HottextProperties({ ctx }: { ctx: InteractionPropsContext }) {
         <p className="qe-hint">
           {editorT('page.props.choice.answerName')}: {attrs['response-identifier'] ?? ''}
         </p>
+        <MessageRows
+          few="hottext.messageFew"
+          many="hottext.messageMany"
+          values={{
+            few: attrs['data-min-selections-message'] ?? '',
+            many: attrs['data-max-selections-message'] ?? '',
+          }}
+          labels={{
+            few: editorT('page.props.choice.messageFew'),
+            many: editorT('page.props.choice.messageMany'),
+          }}
+          onChange={(name, v) => {
+            set(name, v === '' ? null : v);
+          }}
+        />
       </Slot>
     </>
   );

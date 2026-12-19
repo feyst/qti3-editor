@@ -3,6 +3,7 @@ import {
   findInDocument,
   findInPackage,
   parseXml,
+  replaceInDocuments,
   replaceMatches,
   serializeXml,
   validate,
@@ -279,5 +280,25 @@ describe('find in a package (ADR 0061 §4)', () => {
     expect(m.map((h) => h.href)).toEqual(['items/a.xml', 'items/c.xml', 'items/c.xml']);
     const all = [...findInPackage(docs, 'leerling')];
     expect(all.map((h) => h.index)).toEqual(all.map((_, i) => i));
+  });
+
+  it('[info§4.1] Replace All over the package: only changed documents come back, the rest is shared', () => {
+    const a = doc(item('<p>leerling</p>'));
+    const b = doc(item('<p>geen</p>'));
+    const c = doc(item('<p>leerling leerling</p>'));
+    const docs = new Map([
+      ['items/a.xml', a],
+      ['items/b.xml', b],
+      ['items/c.xml', c],
+    ]);
+    const matches = [...findInPackage(docs, 'leerling')];
+    const stray = { ...matches[0], href: 'items/gone.xml' } as (typeof matches)[number];
+    const r = replaceInDocuments(docs, [...matches, stray], 'student', 'leerling');
+    expect([...r.documents.keys()]).toEqual(['items/a.xml', 'items/c.xml']);
+    expect(r.replaced).toBe(3);
+    expect(serializeXml(r.documents.get('items/c.xml') ?? c)).toContain('<p>student student</p>');
+    expect(r.skipped.filter((s) => s.reason === 'not-replaceable')).toHaveLength(6);
+    expect(r.skipped.filter((s) => s.reason === 'stale')).toHaveLength(1);
+    expect(docs.get('items/a.xml')).toBe(a);
   });
 });

@@ -1,5 +1,5 @@
 // A new test counts from the start (ADR 0046, addendum 2026-12-12; doorloop punten geven): its
-// test score is the sum of the item scores, so Try the test gives a total for three questions
+// test score is the sum of the item scores, so the preview of the test gives a total for three questions
 // without a visit to the Test score sheet. The saved test is valid in both validators of
 // spec/tools (info§5.152 outcome processing, info§5.157 qti-sum, qti-test-variables).
 import { execFileSync } from 'node:child_process';
@@ -53,7 +53,7 @@ async function openPackage(page: Page): Promise<void> {
   await expect(page.getByRole('treeitem', { name: 'Items 3' })).toBeVisible();
 }
 
-/** A row of the Outcomes table of Try the test, by its name in teacher words (woordenlijst rule 3). */
+/** A row of the Outcomes table of the preview, by its name in teacher words (woordenlijst rule 3). */
 const outcome = (page: Page, name: string) =>
   page
     .locator('[data-try-outcomes]')
@@ -93,22 +93,55 @@ test('a new test sums the item scores: Try the test gives a total for three ques
     'Pick the right answer, number 3',
   );
 
-  // Try the test, all right: the total is 3 of 3; all wrong: 0.
-  await page.getByRole('tab', { name: 'Try the test' }).click();
-  await page.getByRole('button', { name: /^Run/ }).click();
+  // Preview (Ctrl+F2, ADR 0052 aanvulling 2026-12-19): the test in the player, question by
+  // question; the editor's own session follows and both give the same score.
+  await press(page, 'Control+F2');
+  const where = page.locator('[data-test-where]');
+  await expect(where).toContainText('Question 1 of 3');
+  const player = page.locator('[data-test-player]');
+  await player.locator('qti-simple-choice[identifier="A"]').first().click();
+  await page.locator('[data-test-submit]').click();
+  await expect(page.locator('[data-happened-item="q1"]')).toContainText('Question 1: 1 point');
+  await expect(page.locator('[data-happened-item="q1"]')).not.toContainText('Players can differ');
+  await page.locator('[data-test-next]').click();
+  await expect(where).toContainText('Question 2 of 3');
+  await player.locator('qti-simple-choice[identifier="B"]').first().click();
+  await page.locator('[data-test-submit]').click();
+  await expect(page.locator('[data-happened-item="q2"]')).toContainText('Question 2: 0 points');
+  await page.locator('[data-test-finish]').click();
+  await expect(page.locator('[data-test-ended]')).toBeVisible();
+  // This editor and Citolab side by side: 1 point each. The maximum is where they differ:
+  // Citolab 9.6.2 has no qti-outcome-maximum (citolab-issues.md, issue 12), so its outcome
+  // processing stops there and the margin says so.
+  await expect(outcome(page, 'Score')).toHaveText([/^1(\.0)?$/, /^1(\.0)?$/]);
+  await expect(page.locator('[data-test-ended] [data-outcome="SCORE"]')).not.toHaveAttribute(
+    'data-differs',
+  );
+  await expect(page.locator('[data-test-ended] [data-outcome="MAXSCORE"]')).toContainText(
+    'Players can differ',
+  );
+  await expect(page.locator('[data-what-happened]')).toContainText('The player stopped');
+
+  // Run to the end in Preview settings, all right: the total is 3 of 3; all wrong: 0.
+  const settings = page.locator('[data-test-preview-settings]');
+  await settings.getByRole('combobox', { name: 'Answers' }).selectOption({ label: 'All right' });
+  await settings.getByRole('button', { name: 'Run to the end' }).click();
   await expect(outcome(page, 'Score')).toHaveText('3');
   await expect(outcome(page, 'Maximum points')).toHaveText('3');
-  await page.getByRole('combobox', { name: 'Answers' }).selectOption({ label: 'All wrong' });
-  await page.getByRole('button', { name: /^Run/ }).click();
+  await settings.getByRole('combobox', { name: 'Answers' }).selectOption({ label: 'All wrong' });
+  await settings.getByRole('button', { name: 'Run to the end' }).click();
   await expect(outcome(page, 'Score')).toHaveText('0');
   // Nothing answered: each question was shown, not answered (doorloop punten geven 4.6).
-  await page.getByRole('combobox', { name: 'Answers' }).selectOption({ label: 'Nothing answered' });
-  await page.getByRole('button', { name: /^Run/ }).click();
+  await settings
+    .getByRole('combobox', { name: 'Answers' })
+    .selectOption({ label: 'Nothing answered' });
+  await settings.getByRole('button', { name: 'Run to the end' }).click();
   await expect(page.locator('[data-try-items] li')).toHaveText([
     /· shown, not answered$/,
     /· shown, not answered$/,
     /· shown, not answered$/,
   ]);
+  await page.locator('[data-back-to-editing]').click();
 
   // Saved: the rules of the sum are in the test, valid in both validators.
   await press(page, 'Control+s');

@@ -169,6 +169,26 @@ export function RulesTab({
     const res = wrapInIf(rules, selected.length ? selected : current ? [current.u] : []);
     if (sc.apply(res, 'scoring-wrap')) wantFormula.current = true;
   };
+  const readRule = () => {
+    if (current) sc.announce(ruleSentence(current.rule, say, tr));
+  };
+  const formulaHere =
+    editable &&
+    !!current &&
+    (current.rule.t === 'frag' ||
+      current.rule.t === 'set' ||
+      current.rule.t === 'lookup' ||
+      (current.branch !== undefined && current.branch.t !== 'else'));
+  // Item › Put the rule in If…, Read this rule, Insert function… (Ctrl+Shift+I, Ctrl+Shift+R, Shift+F3).
+  useViewHandler('rules', {
+    can: (command) =>
+      command === 'wrap' ? editable && !!current : command === 'read' ? !!current : formulaHere,
+    run: (command) => {
+      if (command === 'wrap') wrap();
+      else if (command === 'read') readRule();
+      else setPicker(true);
+    },
+  });
   const evaluate = () => {
     const holder = current?.branch ?? current?.rule;
     const x = holder && 'x' in holder ? holder.x : null;
@@ -218,7 +238,7 @@ export function RulesTab({
     }
     if (e.ctrlKey && e.shiftKey && (key === 'R' || key === 'r')) {
       e.preventDefault();
-      sc.announce(ruleSentence(current.rule, say, tr));
+      readRule();
       return;
     }
     if (e.shiftKey && (key === 'ArrowUp' || key === 'ArrowDown')) {

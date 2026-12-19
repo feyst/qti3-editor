@@ -133,3 +133,45 @@ export function TextRow({
     </Row>
   );
 }
+
+/**
+ * The two messages a player shows when the student chooses too few or too many
+ * (`data-min-selections-message`, `data-max-selections-message`, info§5.30.5 and following).
+ */
+export function MessageRows({
+  few,
+  many,
+  values,
+  onChange,
+  labels,
+}: {
+  few: ControlId;
+  many: ControlId;
+  values: { readonly few: string; readonly many: string };
+  onChange: (
+    name: 'data-min-selections-message' | 'data-max-selections-message',
+    v: string,
+  ) => void;
+  labels: { readonly few: string; readonly many: string };
+}) {
+  return (
+    <>
+      <TextRow
+        id={few}
+        label={labels.few}
+        value={values.few}
+        onChange={(v) => {
+          onChange('data-min-selections-message', v);
+        }}
+      />
+      <TextRow
+        id={many}
+        label={labels.many}
+        value={values.many}
+        onChange={(v) => {
+          onChange('data-max-selections-message', v);
+        }}
+      />
+    </>
+  );
+}

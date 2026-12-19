@@ -197,6 +197,46 @@ route van `createTestSession` in de kantlijn. Ze moeten dezelfde vragen in dezel
 4. **Paden.** De `href` van een vraag in de kopie is relatief aan het toetsbestand. De preview lost
    die op tegen het pad van de toets in het pakket.
 
+**De preview zelf** (ontwerpvraag 12.1, goedgekeurd door de lead op 2026-12-19 na de spike naar
+`qti-test` 9.6.2; de gaten van Citolab staan als issues 7–12 in
+`docs/ontwerpen/11-preview-validatie/citolab-issues.md`).
+
+5. **Eén gebaar.** Preview (Ctrl+F2, en F5 in het overzicht) werkt in een toetstab zoals in een
+   itemtab (woordenlijst W4). Dezelfde toets of *Back to editing* brengt je terug en Shift+F5 is
+   *Start again*. De preview is een toestand van de toetstab (`TestDocState.preview`), geen eigen
+   weergave. Zo blijven het overzicht, de selectie en de geschiedenis zoals ze waren.
+6. **Midden: de Citolab-player, kantlijn: onze engine.**
+   - De student antwoordt in `qti-test` (`packages/preview-citolab`, `mountPreviewTest`).
+   - De editor laat `rp.createTestSession` met hetzelfde trekkingsnummer stap voor stap meelopen:
+     *Submit*, *Next question*, *Previous question* en *End the test*.
+   - *What happened* toont per vraag de punten volgens de editor. Elke sprong of voorwaarde staat
+     er met de gelezen waarden bij, net als in de regelzinnen van het overzicht.
+   - Aan het eind staan de uitkomsten in twee kolommen, *This editor* en *Citolab*, met de test
+     feedback van `access="atEnd"`.
+   - *Players can differ* staat bij elk verschil in score, route of uitkomst.
+   - Na elk antwoord staat de test feedback met `access="during"` onder de vraag en in *What
+     happened*: die van de toets en die van het part waarin de student zit (info§2.10,
+     info§5.157.1), volgens beide engines. Bij de volgende vraag verdwijnt ze. In een part dat in
+     één keer wordt ingeleverd is er geen (info§5.159.5).
+7. **Wat de host doet.** De editor stuurt de player met eigen knoppen, met i18n-teksten. Zo vangt
+   hij issue 9 op: *Next* gaat ook naar het volgende part. Bij issue 11 roept de editor aan het eind
+   `outcomeProcessing()` aan. Tijdslimieten (issue 8) houdt alleen onze engine bij: met *The clock ›
+   Runs* staat de resterende tijd boven de vraag, en bij *Stands still* draait er geen klok.
+8. **Try the test verdwijnt als tab.** Wat het deed, zit nu in *Preview settings*:
+   - het trekkingsnummer;
+   - *Answers*, met *I answer myself* als standaard;
+   - *Run to the end* (`rp.runTest`), alleen met onze engine; het midden zegt dan "Answered by the
+     preview, not by the player";
+   - *Show*: punten per vraag en de vragen die niet getrokken zijn.
+
+   Een run vult `tryRun`, dus de kolom *Try* op het blad Rules en "Last try" in het overzicht
+   blijven werken.
+9. **Bewust niet (nu).**
+   - *Student needs* in de toets-preview.
+   - *Show the rule* vanuit de kantlijn.
+   - Een vragenlijst om in een niet-lineair part te springen; *Previous question* volstaat.
+   - Antwoorden van *Run to the end* in de player zetten (dat kan Citolab niet).
+
 **Gevolgen.**
 - model (architect, patch `architect-player-test-copy.patch`): `resolvedTestForPlayer` in
   `packages/qti-model/src/rp/player-test.ts`, getest op volgorde, route met sprongregels,
