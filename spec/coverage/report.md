@@ -58,9 +58,9 @@ Elements and attributes together: **UI 100.0% (7349/7350)**, **tests 100.0% (770
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2749; linked to at least one matrix row: 2379.
-- References to a section without a matrix row, in tests that link to no row at all: 120.
-- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 62.
+- Tests that name a spec reference: 2769; linked to at least one matrix row: 2388.
+- References to a section without a matrix row, in tests that link to no row at all: 122.
+- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 64.
 - References that match no matrix row (typo or stale anchor): 14.
   - `asi-3.0.1:${element}/@data-choices-container-width  (apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx#whole pixels are written, anything else is not)`
   - `asi-3.0.1:${element}/@data-min-selections-message  (apps/web/src/shell/interactionProps/openRows.test.tsx#[asi-3.0.1:${element}/@data-max-selections-message] ${prefix}.messageFew and ${prefix}.messageMany write both attributes and empty removes them)`

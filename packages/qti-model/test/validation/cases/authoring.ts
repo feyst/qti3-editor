@@ -11,6 +11,10 @@ import {
   stimulus,
   tmpl,
   bv,
+  itemRef,
+  part,
+  section,
+  test,
   type RuleCase,
 } from '../builders';
 
@@ -48,6 +52,10 @@ const graphicOrder = (n: number): string =>
   );
 const gapMatch =
   '<qti-gap-match-interaction response-identifier="G"><qti-gap-text identifier="W1" match-max="1">a</qti-gap-text><qti-gap-text identifier="W2" match-max="1">b</qti-gap-text><blockquote><p>x <qti-gap identifier="G1"/> y <qti-gap identifier="G2"/></p></blockquote></qti-gap-match-interaction>';
+const scored = (max: number): string =>
+  item(outc('SCORE', 'float', 'single', '', `normal-maximum="${String(max)}"`));
+const jump = (outcome: string, op: string, value: number, target: string): string =>
+  `<qti-branch-rule target="${target}"><qti-${op}><qti-variable identifier="${outcome}"/><qti-base-value base-type="float">${String(value)}</qti-base-value></qti-${op}></qti-branch-rule>`;
 const printed = (id: string): string => `<p>Score: <qti-printed-variable identifier="${id}"/></p>`;
 
 export const authoringCases: RuleCase[] = [
@@ -964,6 +972,138 @@ export const authoringCases: RuleCase[] = [
     xml: stimulus('<div data-stimulus-idref="r1"/>'),
     expect: ['not-in-item'],
     severities: ['warning'],
+  },
+  // AUTH-21
+  {
+    rule: 'AUTH-21',
+    polarity: 'positive',
+    name: 'attribute and class agree, only one of them, or a class that is no orientation',
+    xml: item(
+      resp('R', 'single', 'identifier', correct('A')) +
+        body(
+          '<qti-choice-interaction response-identifier="R" orientation="horizontal" class="qti-orientation-horizontal">' +
+            ch3 +
+            '</qti-choice-interaction>' +
+            '<qti-choice-interaction response-identifier="R" class="qti-orientation-vertical">' +
+            ch3 +
+            '</qti-choice-interaction>' +
+            '<qti-choice-interaction response-identifier="R" orientation="vertical" class="other">' +
+            ch3 +
+            '</qti-choice-interaction>',
+        ),
+    ),
+  },
+  {
+    rule: 'AUTH-21',
+    polarity: 'negative',
+    name: 'the class names the other direction than the attribute, on a choice and an order interaction',
+    xml: item(
+      resp('R', 'single', 'identifier', correct('A')) +
+        body(
+          '<qti-choice-interaction response-identifier="R" orientation="horizontal" class="x qti-orientation-vertical">' +
+            ch3 +
+            '</qti-choice-interaction>' +
+            '<qti-order-interaction response-identifier="R" orientation="vertical" class="qti-orientation-horizontal">' +
+            ch3 +
+            '</qti-order-interaction>',
+        ),
+    ),
+    expect: ['conflict', 'conflict'],
+    severities: ['warning', 'warning'],
+  },
+  // AUTH-22
+  {
+    rule: 'AUTH-22',
+    polarity: 'positive',
+    name: 'the score can be reached: all items counted, the best two of three, a condition in a later section',
+    pkg: {
+      files: {
+        'imsmanifest.xml':
+          '<manifest xmlns="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1"/>',
+        'a.xml': scored(1),
+        'b.xml': scored(2),
+        'c.xml': scored(1),
+        't.xml': test(
+          part(
+            section(
+              itemRef('a', 'a.xml') +
+                itemRef('b', 'b.xml', jump('SCORE_s1', 'gte', 3, 's2')) +
+                itemRef('c', 'c.xml'),
+              's1',
+            ) +
+              section(
+                itemRef('c2', 'c.xml', jump('SCORE_s1', 'gt', 3, 'EXIT_TEST')) +
+                  itemRef('d', 'a.xml'),
+                's2',
+              ),
+          ),
+        ),
+      },
+    },
+    target: 't.xml',
+  },
+  {
+    rule: 'AUTH-22',
+    polarity: 'negative',
+    name: 'the score cannot be reached at that point (first item only, a choice of one, a condition on the second item)',
+    pkg: {
+      files: {
+        'imsmanifest.xml':
+          '<manifest xmlns="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1"/>',
+        'a.xml': scored(1),
+        'b.xml': scored(2),
+        't.xml': test(
+          part(
+            section(
+              itemRef('a', 'a.xml', jump('SCORE_s1', 'gte', 2, 's2')) + itemRef('b', 'b.xml'),
+              's1',
+            ) +
+              section(
+                '<qti-selection select="1"/>' +
+                  itemRef('c', 'a.xml', jump('SCORE_s2', 'equal', 2, 'EXIT_TEST')) +
+                  itemRef('d', 'b.xml'),
+                's2',
+              ) +
+              section(
+                itemRef('e', 'a.xml') +
+                  itemRef(
+                    'f',
+                    'b.xml',
+                    '<qti-pre-condition><qti-gt><qti-variable identifier="SCORE_s3"/><qti-base-value base-type="float">1</qti-base-value></qti-gt></qti-pre-condition>',
+                  ),
+                's3',
+              ),
+          ),
+        ),
+      },
+    },
+    target: 't.xml',
+    expect: ['never-true', 'never-true', 'never-true'],
+    severities: ['warning', 'warning', 'warning'],
+  },
+  {
+    rule: 'AUTH-22',
+    polarity: 'deviation',
+    name: 'an item without a known maximum, or a weight, says nothing',
+    pkg: {
+      files: {
+        'imsmanifest.xml':
+          '<manifest xmlns="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1"/>',
+        'a.xml': item(outc('SCORE')),
+        'w.xml': scored(1),
+        't.xml': test(
+          part(
+            section(itemRef('a', 'a.xml', jump('SCORE_s1', 'gte', 5, 's2')), 's1') +
+              section(
+                '<qti-assessment-item-ref identifier="w" href="w.xml"><qti-weight identifier="W" value="2"/></qti-assessment-item-ref>' +
+                  itemRef('x', 'w.xml', jump('SCORE_s2', 'gte', 5, 'EXIT_TEST')),
+                's2',
+              ),
+          ),
+        ),
+      },
+    },
+    target: 't.xml',
   },
   // AUTH-20
   {

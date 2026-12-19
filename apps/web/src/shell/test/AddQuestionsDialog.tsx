@@ -121,10 +121,11 @@ export function AddQuestionsDialog({
                         );
                       }}
                     />{' '}
-                    <span>{c.title}</span> <code className="qe-to-id">{c.path}</code>
+                    <span>{c.title}</span>
                     {inTest.has(c.path) ? (
                       <span className="qe-to-intest"> · {tt('add.inTest')}</span>
                     ) : null}
+                    <code className="qe-to-id qe-to-path">{c.path}</code>
                   </label>
                 </li>
               ))}

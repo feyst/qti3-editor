@@ -2037,17 +2037,17 @@
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0043",
+        "scope": "ui",
+        "reason": "Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12)."
+      },
       "design": {
         "adr": [
           "0043"
         ],
         "stap": "7",
         "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
-      },
-      "exception": {
-        "adr": "0043",
-        "scope": "ui",
-        "reason": "Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12)."
       }
     },
     {
@@ -2238,17 +2238,17 @@
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0043",
+        "scope": "ui",
+        "reason": "Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12)."
+      },
       "design": {
         "adr": [
           "0043"
         ],
         "stap": "7",
         "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
-      },
-      "exception": {
-        "adr": "0043",
-        "scope": "ui",
-        "reason": "Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12)."
       }
     },
     {
@@ -2341,17 +2341,17 @@
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0043",
+        "scope": "ui",
+        "reason": "Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12)."
+      },
       "design": {
         "adr": [
           "0043"
         ],
         "stap": "7",
         "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
-      },
-      "exception": {
-        "adr": "0043",
-        "scope": "ui",
-        "reason": "Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12)."
       }
     },
     {
@@ -2444,17 +2444,17 @@
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0043",
+        "scope": "ui",
+        "reason": "Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12)."
+      },
       "design": {
         "adr": [
           "0043"
         ],
         "stap": "7",
         "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
-      },
-      "exception": {
-        "adr": "0043",
-        "scope": "ui",
-        "reason": "Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12)."
       }
     },
     {
@@ -2743,17 +2743,17 @@
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0043",
+        "scope": "ui",
+        "reason": "Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12)."
+      },
       "design": {
         "adr": [
           "0043"
         ],
         "stap": "7",
         "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
-      },
-      "exception": {
-        "adr": "0043",
-        "scope": "ui",
-        "reason": "Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12)."
       }
     },
     {
@@ -2944,17 +2944,17 @@
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0043",
+        "scope": "ui",
+        "reason": "Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12)."
+      },
       "design": {
         "adr": [
           "0043"
         ],
         "stap": "7",
         "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
-      },
-      "exception": {
-        "adr": "0043",
-        "scope": "ui",
-        "reason": "Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12)."
       }
     },
     {
@@ -3147,17 +3147,17 @@
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0043",
+        "scope": "ui",
+        "reason": "Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12)."
+      },
       "design": {
         "adr": [
           "0043"
         ],
         "stap": "7",
         "note": "SSML-elementen lezen en bewaren; bewerken via More options (spec-brief 7 open punt 1)"
-      },
-      "exception": {
-        "adr": "0043",
-        "scope": "ui",
-        "reason": "Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12)."
       }
     },
     {

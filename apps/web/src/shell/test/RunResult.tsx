@@ -140,10 +140,12 @@ export function OutcomesTable({
           const kept = player ? id in player : false;
           const theirs = player && kept ? lexical(player[id]) : '';
           // Numbers are compared as numbers: the player writes 3 where the engine writes 3.0.
+          // No value in the editor and none in the player is the same, however each writes it.
           const same =
             !player ||
             !kept ||
             mine === theirs ||
+            (v === null && theirs === '') ||
             (mine !== '' && theirs !== '' && Number(mine) === Number(theirs));
           return (
             <tr key={id} data-outcome={id} data-differs={same ? undefined : ''}>

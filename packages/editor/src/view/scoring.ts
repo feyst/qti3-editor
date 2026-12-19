@@ -1429,6 +1429,18 @@ export function feedbackNeedsRules(children: readonly XmlNode[], ids: readonly s
   );
 }
 
+/** The question of the item body that is bound to the response `id`. */
+function interactionOf(children: readonly XmlNode[], id: string): XmlElement | null {
+  let found: XmlElement | null = null;
+  const walk = (el: XmlElement) => {
+    if (found) return;
+    if (el.name.endsWith('-interaction') && el.attributes['response-identifier'] === id) found = el;
+    for (const c of el.children) if (isEl(c)) walk(c);
+  };
+  for (const c of children) if (isEl(c, 'qti-item-body')) walk(c);
+  return found;
+}
+
 /**
  * The test that makes `R` right: the test of its scoring rule (ADR 0029 section 2b). With own
  * rules the scoring is the author's, so the answer is right when it matches its key, as in
@@ -1442,7 +1454,15 @@ function rightTest(children: readonly XmlNode[], id: string, known: Recognised):
   }
   const found = known.rules.find((r) => r.id === id);
   if (!found) return null;
-  if (found.kind === 'mapping' || found.kind === 'area') return null;
+  if (found.kind === 'mapping' || found.kind === 'area') {
+    // A mapping has no "match": the answer is right when it earns the highest score (walkthrough
+    // 2026-12-19, B3). Without an upper limit there is no highest score, so no rule.
+    const interaction = interactionOf(children, id);
+    const max = interaction ? maxOf(found.kind, responseDecl(children, id), interaction) : null;
+    if (max === null) return null;
+    const map = found.kind === 'area' ? 'qti-map-response-point' : 'qti-map-response';
+    return q('qti-gte', {}, [q(map, { identifier: id }), float(fmt(max))]);
+  }
   const branch = meaningful(found.element)[0];
   const test = branch && isEl(branch) ? meaningful(branch)[0] : undefined;
   return test && isEl(test) ? test : null;

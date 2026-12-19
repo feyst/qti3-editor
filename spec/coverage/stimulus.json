@@ -2068,6 +2068,11 @@
         "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > asi-3.0.1:qti-stimulus-body/@xml:lang: kept and changeable when it was read (ADR 0016 §1)"
       ],
       "status": "getest",
+      "exception": {
+        "adr": "0016",
+        "scope": "ui",
+        "reason": "xml:lang op een element dat ook lang heeft. De editor schrijft alleen lang (info§5.20.3: lang is 'the preferred approach'; xml:lang is 'deprecated', info§5.20.4). Een gelezen xml:lang wordt verliesvrij bewaard en in Properties › Attributes alleen-lezen getoond; verschilt het van lang, dan waarschuwt LANG-01. Wijzigt de auteur de taal, dan vervalt xml:lang (ADR 0016 §1)."
+      },
       "design": {
         "adr": [
           "0050",
@@ -2075,11 +2080,6 @@
           "0038"
         ],
         "stap": "9"
-      },
-      "exception": {
-        "adr": "0016",
-        "scope": "ui",
-        "reason": "xml:lang op een element dat ook lang heeft. De editor schrijft alleen lang (info§5.20.3: lang is 'the preferred approach'; xml:lang is 'deprecated', info§5.20.4). Een gelezen xml:lang wordt verliesvrij bewaard en in Properties › Attributes alleen-lezen getoond; verschilt het van lang, dan waarschuwt LANG-01. Wijzigt de auteur de taal, dan vervalt xml:lang (ADR 0016 §1)."
       }
     },
     {

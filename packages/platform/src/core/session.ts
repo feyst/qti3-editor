@@ -6,6 +6,7 @@ import {
   type RecoverySnapshot,
   type SaveAsRequest,
   type SaveOptions,
+  type ExportOutcome,
   type SaveOutcome,
   type SaveStatus,
   type StorageDocument,
@@ -179,6 +180,27 @@ export class DocumentSession implements StorageDocument {
       this.refresh();
     }
     return outcome;
+  }
+
+  async exportCopy(request: { readonly name: string }, data: PackageData): Promise<ExportOutcome> {
+    const name = request.name.trim() === '' ? this.nameValue : request.name.trim();
+    if (this.deps.mode === 'download') {
+      const fileName = downloadFileName(name, this.deps.clock.now());
+      try {
+        await this.deps.backend.download(fileName, zipPackage(data));
+      } catch (cause) {
+        throw toPlatformError(cause, 'Could not download the package');
+      }
+      return { kind: 'downloaded', fileName };
+    }
+    const target = await this.deps.backend.pickSaveTarget({ suggestedName: name, format: 'zip' });
+    if (!target) return { kind: 'cancelled' };
+    try {
+      await writeToTarget(target, data);
+    } catch (cause) {
+      throw toPlatformError(cause, 'Could not write the package');
+    }
+    return { kind: 'exported', fileName: target.fileName, location: target.location };
   }
 
   async close(options?: { readonly keepRecovery?: boolean }): Promise<void> {

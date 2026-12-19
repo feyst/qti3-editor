@@ -96,6 +96,12 @@ test.describe('Test outline: the manifest follows the test', () => {
     await rowOf(page, 'section', 'Section A').click();
     await page.getByRole('button', { name: 'Add items…' }).click();
     const dialog = page.getByRole('dialog', { name: 'Add items' });
+    // The title of the question comes first; the path is a second line under it (walkthrough 12).
+    const row3 = dialog.locator('li').filter({ hasText: 'items/q3.xml' });
+    const titleBox = await row3.locator('span').first().boundingBox();
+    const pathBox = await row3.locator('code').boundingBox();
+    expect(titleBox && pathBox && pathBox.y > titleBox.y + titleBox.height - 2).toBe(true);
+    await expect(row3.locator('span').first()).toHaveText('Question 3');
     await dialog.getByRole('checkbox', { name: /Question 3/ }).check();
     await dialog.getByRole('button', { name: 'Add' }).click();
     await expect(dialog).toBeHidden();

@@ -1,6 +1,8 @@
 import {
   QTI_ASI_NAMESPACE,
   createElement,
+  createSectionDocument,
+  serializeSection,
   createInclude,
   getAttribute,
   isElement,
@@ -14,6 +16,7 @@ import {
   kindOf,
   relativeHref,
   resolveHref,
+  toIdentifier,
   uniqueIdentifier,
   type NodePath,
   type TestDocument,
@@ -204,4 +207,185 @@ export function adaptiveRefIdentifier(href: string, key: AdaptiveRefKey): string
   const name = (href.split('/').pop() ?? '').replace(/\.[^.]*$/, '');
   const clean = name.replaceAll(/[^A-Za-z0-9_-]+/g, '-').replaceAll(/^-+|-+$/g, '');
   return clean && /^[A-Za-z_]/.test(clean) ? clean : key;
+}
+
+// ---- a section of its own file (ontwerpvraag 12.2) ---------------------------------------------
+
+/** What moving a section to its own file changes that the author does not see (ADR 0046 §2). */
+export interface SectionFileImpact {
+  /** Jumps elsewhere in the test to something inside the section: they go to the start of the ref. */
+  readonly inward: readonly { owner: string; target: string }[];
+  /** Jumps in the section to something outside it: they stay, and work only in a test that has it. */
+  readonly outward: readonly { owner: string; target: string }[];
+}
+
+const idOf = (e: XmlElement): string => getAttribute(e, 'identifier') ?? '';
+
+/** The identifiers of the section parts below `section` (not the section itself). */
+function innerIds(section: XmlElement): Set<string> {
+  const ids = new Set<string>();
+  const visit = (e: XmlElement) => {
+    for (const c of e.children) {
+      if (!isElement(c)) continue;
+      const k = kindOf(c);
+      if (k === 'section' || k === 'itemRef' || k === 'sectionRef') ids.add(idOf(c));
+      if (k === 'section') visit(c);
+    }
+  };
+  visit(section);
+  return ids;
+}
+
+/** The branch rules below `root` with the identifier of the part they sit in. */
+function branchRules(root: XmlElement, skip?: XmlElement): { owner: string; rule: XmlElement }[] {
+  const out: { owner: string; rule: XmlElement }[] = [];
+  const visit = (e: XmlElement, owner: string) => {
+    for (const c of e.children) {
+      if (!isElement(c) || c === skip) continue;
+      if (c.ns === QTI_ASI_NAMESPACE && c.name === 'qti-branch-rule') out.push({ owner, rule: c });
+      else visit(c, kindOf(c) !== null && idOf(c) !== '' ? idOf(c) : owner);
+    }
+  };
+  visit(root, idOf(root));
+  return out;
+}
+
+/** The jumps that change when the section at `at` moves to a file of its own. */
+export function sectionFileImpact(doc: TestDocument, at: NodePath): SectionFileImpact {
+  const section = elementAt(doc, at);
+  if (!section || kindOf(section) !== 'section') return { inward: [], outward: [] };
+  const inner = innerIds(section);
+  const own = idOf(section);
+  const inward = branchRules(doc.root, section)
+    .filter(({ rule }) => inner.has(getAttribute(rule, 'target') ?? ''))
+    .map(({ owner, rule }) => ({ owner, target: getAttribute(rule, 'target') ?? '' }));
+  const outward = branchRules(section)
+    .filter(({ rule }) => {
+      const target = getAttribute(rule, 'target') ?? '';
+      return target !== 'EXIT_SECTION' && target !== own && !inner.has(target);
+    })
+    .map(({ owner, rule }) => ({ owner, target: getAttribute(rule, 'target') ?? '' }));
+  return { inward, outward };
+}
+
+export interface SectionFileOptions {
+  /** Path of the test in the package, and of the new file. */
+  readonly testPath: string;
+  readonly filePath: string;
+}
+
+export interface MovedToFile {
+  readonly edit: EditResult;
+  /** The section file to write into the package (empty `xml` when nothing changed). */
+  readonly file: { readonly path: string; readonly xml: string };
+  readonly impact: SectionFileImpact;
+}
+
+/** The text of a section file: `section` as the root of a document with the 3.0.1 schema location. */
+function sectionFileXml(section: XmlElement): string {
+  const file = createSectionDocument({ identifier: idOf(section) || 'section', title: 'x' });
+  file.root.attributes = { ...file.root.attributes, ...section.attributes };
+  file.root.children = section.children;
+  return serializeSection(file, { pretty: true });
+}
+
+/** The hrefs below `section` are for the test; make them for the file. */
+function rebaseForFile(section: XmlElement, testPath: string, filePath: string): XmlElement {
+  const copy = structuredClone(section);
+  const visit = (el: XmlElement) => {
+    const href = getAttribute(el, 'href');
+    if (isRefLike(kindOf(el)) && href !== undefined)
+      el.attributes['href'] = relativeHref(filePath, resolveHref(testPath, href));
+    for (const c of el.children) if (isElement(c)) visit(c);
+  };
+  visit(copy);
+  return copy;
+}
+
+const none = (doc: TestDocument, at: NodePath, message: EditResult['message']): MovedToFile => ({
+  edit: { doc, selected: at, changed: false, message },
+  file: { path: '', xml: '' },
+  impact: { inward: [], outward: [] },
+});
+
+/**
+ * *Move to its own file…* (Word's *Create subdocument*): the section becomes a
+ * `qti-assessment-section-ref` with the same identifier, so section scores and `section-identifier`
+ * keep working; the section, with its item hrefs rewritten, goes into a file of its own
+ * (info§7.5, impl§6.2.8). A jump into the section goes to its start: a section ref is a leaf
+ * (ADR 0046 §2). The ref keeps `required` and `fixed`.
+ */
+export function moveSectionToFile(
+  doc: TestDocument,
+  at: NodePath,
+  options: SectionFileOptions,
+): MovedToFile {
+  const section = elementAt(doc, at);
+  if (!section || kindOf(section) !== 'section' || idOf(section) === '' || at.length === 0)
+    return none(doc, at, 'cannotMoveToFile');
+  const impact = sectionFileImpact(doc, at);
+  const next = structuredClone(doc);
+  const moving = elementAt(next, at);
+  const parent = elementAt(next, at.slice(0, -1));
+  if (!moving || !parent) return none(doc, at, 'cannotMoveToFile');
+  const inner = innerIds(moving);
+  for (const { rule } of branchRules(next.root, moving))
+    if (inner.has(getAttribute(rule, 'target') ?? '')) rule.attributes['target'] = idOf(moving);
+  const file = rebaseForFile(moving, options.testPath, options.filePath);
+  const ref = createElement('qti-assessment-section-ref', {
+    identifier: idOf(moving),
+    href: relativeHref(options.testPath, options.filePath),
+    ...(moving.attributes['required'] ? { required: moving.attributes['required'] } : {}),
+    ...(moving.attributes['fixed'] ? { fixed: moving.attributes['fixed'] } : {}),
+  });
+  parent.children[at[at.length - 1] ?? 0] = ref;
+  return {
+    edit: {
+      doc: next,
+      selected: at,
+      changed: true,
+      message: 'movedToFile',
+      params: {
+        title: getAttribute(moving, 'title') ?? idOf(moving),
+        file: options.filePath.split('/').pop() ?? options.filePath,
+      },
+    },
+    file: { path: options.filePath, xml: sectionFileXml(file) },
+    impact,
+  };
+}
+
+/**
+ * *New section file…*: a file with one empty section, and a ref to it where *Insert from file…*
+ * would put one. The ref and the section have the same identifier (unique in the test).
+ */
+export function newSectionFile(
+  doc: TestDocument,
+  at: NodePath,
+  options: SectionFileOptions & { readonly title: string },
+): MovedToFile {
+  const next = structuredClone(doc);
+  const identifier = uniqueIdentifier(doc, toIdentifier(options.title) || 'section');
+  const ref = createElement('qti-assessment-section-ref', {
+    identifier,
+    href: relativeHref(options.testPath, options.filePath),
+  });
+  const path = placeSection(next, at, ref);
+  if (!path) return none(doc, at, 'noSection');
+  const section = createElement('qti-assessment-section', {
+    identifier,
+    title: options.title,
+    visible: 'true',
+  });
+  return {
+    edit: {
+      doc: next,
+      selected: path,
+      changed: true,
+      message: 'sectionFileCreated',
+      params: { title: options.title },
+    },
+    file: { path: options.filePath, xml: sectionFileXml(section) },
+    impact: { inward: [], outward: [] },
+  };
 }

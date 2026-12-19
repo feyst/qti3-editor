@@ -855,6 +855,11 @@
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
       ],
       "status": "getest",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "CP 3.0.1 verbiedt cpext:variant in imscp:resource (maxOccurs=\"0\" in imsqtiv3p0p1_imscpv1p2_v1p0.xsd; in 3.0.0 unbounded). De variant-relatie wordt uit 3.0.0 gelezen, bij openen gemeld en op de paklijst-kaart getoond, maar niet geschreven in 3.0.1; het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Niet instelbaar in de UI."
+      },
       "design": {
         "adr": [
           "0051",
@@ -862,11 +867,6 @@
           "0025"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0015",
-        "scope": "ui",
-        "reason": "CP 3.0.1 verbiedt cpext:variant in imscp:resource (maxOccurs=\"0\" in imsqtiv3p0p1_imscpv1p2_v1p0.xsd; in 3.0.0 unbounded). De variant-relatie wordt uit 3.0.0 gelezen, bij openen gemeld en op de paklijst-kaart getoond, maar niet geschreven in 3.0.1; het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Niet instelbaar in de UI."
       }
     },
     {
@@ -893,6 +893,11 @@
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
       ],
       "status": "getest",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "CP 3.0.1 verbiedt cpext:variant in imscp:resource (maxOccurs=\"0\" in imsqtiv3p0p1_imscpv1p2_v1p0.xsd; in 3.0.0 unbounded). De variant-relatie wordt uit 3.0.0 gelezen, bij openen gemeld en op de paklijst-kaart getoond, maar niet geschreven in 3.0.1; het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Niet instelbaar in de UI."
+      },
       "design": {
         "adr": [
           "0051",
@@ -900,11 +905,6 @@
           "0025"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0015",
-        "scope": "ui",
-        "reason": "CP 3.0.1 verbiedt cpext:variant in imscp:resource (maxOccurs=\"0\" in imsqtiv3p0p1_imscpv1p2_v1p0.xsd; in 3.0.0 unbounded). De variant-relatie wordt uit 3.0.0 gelezen, bij openen gemeld en op de paklijst-kaart getoond, maar niet geschreven in 3.0.1; het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Niet instelbaar in de UI."
       }
     },
     {
@@ -931,6 +931,11 @@
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
       ],
       "status": "getest",
+      "exception": {
+        "adr": "0015",
+        "scope": "ui",
+        "reason": "CP 3.0.1 verbiedt cpext:variant in imscp:resource (maxOccurs=\"0\" in imsqtiv3p0p1_imscpv1p2_v1p0.xsd; in 3.0.0 unbounded). De variant-relatie wordt uit 3.0.0 gelezen, bij openen gemeld en op de paklijst-kaart getoond, maar niet geschreven in 3.0.1; het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Niet instelbaar in de UI."
+      },
       "design": {
         "adr": [
           "0051",
@@ -938,11 +943,6 @@
           "0025"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0015",
-        "scope": "ui",
-        "reason": "CP 3.0.1 verbiedt cpext:variant in imscp:resource (maxOccurs=\"0\" in imsqtiv3p0p1_imscpv1p2_v1p0.xsd; in 3.0.0 unbounded). De variant-relatie wordt uit 3.0.0 gelezen, bij openen gemeld en op de paklijst-kaart getoond, maar niet geschreven in 3.0.1; het verlies staat in het opslagverslag (ADR 0015, aanvulling 2026-12-04). Niet instelbaar in de UI."
       }
     },
     {
@@ -1552,6 +1552,11 @@
       "modelPath": "packages/qti-model/src/cp/package.ts#baseOf; packages/qti-model/src/cp/package.ts#resourceFilePaths",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Gelezen en verliesvrij bewaard, en gebruikt voor het oplossen van bestandspaden. Er is geen bedienelement en de editor schrijft het zelf niet (CP 3.0.1-XSD; ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
@@ -1559,11 +1564,6 @@
           "0025"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Gelezen en verliesvrij bewaard, en gebruikt voor het oplossen van bestandspaden. Er is geen bedienelement en de editor schrijft het zelf niet (CP 3.0.1-XSD; ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -1849,6 +1849,11 @@
       "modelPath": "packages/qti-model/src/cp/package.ts#baseOf; packages/qti-model/src/cp/package.ts#resourceFilePaths",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Gelezen en verliesvrij bewaard, en gebruikt voor het oplossen van bestandspaden. Er is geen bedienelement en de editor schrijft het zelf niet (CP 3.0.1-XSD; ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
@@ -1856,11 +1861,6 @@
           "0025"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Gelezen en verliesvrij bewaard, en gebruikt voor het oplossen van bestandspaden. Er is geen bedienelement en de editor schrijft het zelf niet (CP 3.0.1-XSD; ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -1946,6 +1946,11 @@
       "modelPath": "packages/qti-model/src/cp/package.ts#baseOf; packages/qti-model/src/cp/package.ts#resourceFilePaths",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Gelezen en verliesvrij bewaard, en gebruikt voor het oplossen van bestandspaden. Er is geen bedienelement en de editor schrijft het zelf niet (CP 3.0.1-XSD; ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
@@ -1953,11 +1958,6 @@
           "0025"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Gelezen en verliesvrij bewaard, en gebruikt voor het oplossen van bestandspaden. Er is geen bedienelement en de editor schrijft het zelf niet (CP 3.0.1-XSD; ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2133,17 +2133,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2202,17 +2202,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2273,17 +2273,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2343,17 +2343,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2418,17 +2418,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2489,17 +2489,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2557,17 +2557,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2627,17 +2627,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2695,17 +2695,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2767,17 +2767,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2837,17 +2837,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2913,17 +2913,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -2983,17 +2983,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3054,17 +3054,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3124,17 +3124,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3202,17 +3202,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3274,17 +3274,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3343,17 +3343,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3411,17 +3411,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3478,17 +3478,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3554,17 +3554,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3622,17 +3622,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3693,17 +3693,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3761,17 +3761,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3831,17 +3831,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3901,17 +3901,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -3971,17 +3971,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4040,17 +4040,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4108,17 +4108,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4180,17 +4180,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4248,17 +4248,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4319,17 +4319,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4388,17 +4388,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4465,17 +4465,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4532,17 +4532,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4602,17 +4602,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4673,17 +4673,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4741,17 +4741,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4809,17 +4809,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4881,17 +4881,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -4949,17 +4949,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5017,17 +5017,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5086,17 +5086,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5155,17 +5155,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5223,17 +5223,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5293,17 +5293,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5362,17 +5362,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5430,17 +5430,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5500,17 +5500,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5569,17 +5569,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5655,17 +5655,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5723,17 +5723,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5791,17 +5791,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5899,17 +5899,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -5969,17 +5969,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -6038,17 +6038,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -6107,17 +6107,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -6180,17 +6180,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -6249,17 +6249,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -6317,17 +6317,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -6385,17 +6385,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -6454,17 +6454,17 @@
       "modelPath": "packages/qti-model/src/cp/lom-extra.ts#readExtra; packages/qti-model/src/cp/lom-extra.ts#applyExtra",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -6540,17 +6540,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {
@@ -6606,17 +6606,17 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0051",
+        "scope": "ui",
+        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
+      },
       "design": {
         "adr": [
           "0051",
           "0041"
         ],
         "stap": "10"
-      },
-      "exception": {
-        "adr": "0051",
-        "scope": "ui",
-        "reason": "Attributen uit een andere namespace op een LOM-element (xs:anyAttribute ##other in de LOM-XSD): gelezen en verliesvrij bewaard, niet aangeboden (ADR 0051 aanvulling 2026-12-11)."
       }
     },
     {

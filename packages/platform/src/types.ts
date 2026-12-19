@@ -160,6 +160,14 @@ export interface SaveAsRequest {
   readonly format: PackageFormat;
 }
 
+/** What `exportCopy` did. The session itself is not changed by it. */
+export type ExportOutcome =
+  /** Written to a file the author chose. `location` is for display (a path on the desktop, the file name on the web). */
+  | { readonly kind: 'exported'; readonly fileName: string; readonly location: string }
+  /** Download mode: handed to the browser, which decides where it goes. */
+  | { readonly kind: 'downloaded'; readonly fileName: string }
+  | { readonly kind: 'cancelled' };
+
 export interface SaveOptions {
   /** Set when intermediate states exist that `data` does not contain (ADR 0013). */
   readonly incomplete?: IncompleteWork;
@@ -206,6 +214,13 @@ export interface StorageDocument {
   save(data: PackageData, options?: SaveOptions): Promise<SaveOutcome>;
   /** "Save as…" and the first save. In download mode only `format: 'zip'` is accepted. */
   saveAs(request: SaveAsRequest, data: PackageData, options?: SaveOptions): Promise<SaveOutcome>;
+
+  /**
+   * "Export for delivery": a zip of `data` in a new file the author chooses (save-as picker; in download mode a
+   * download). The open package, its target, its name and its save status stay as they are: nothing of the working
+   * package is overwritten or rebound.
+   */
+  exportCopy(request: { readonly name: string }, data: PackageData): Promise<ExportOutcome>;
 
   /**
    * Ends the session. By default the recovery copy is deleted (the work is saved or discarded

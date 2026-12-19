@@ -310,6 +310,26 @@ test.describe('Test outline', () => {
     expectXsdValid(xml, 'opened-exam.xml', xsdDir());
   });
 
+  // Walkthrough docent 2026-12-19, H9: the dialog says so while the rule is made.
+  test('a jump on a score that the section cannot have earned says so in the dialog', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await openPackage(page);
+    await page.getByRole('treeitem').filter({ hasText: /exam/i }).first().focus();
+    await press(page, 'Enter');
+    await expect(grid(page)).toBeVisible();
+    await focusRowOf(page, 'section', 'Section A');
+    await toolbar(page).getByRole('button', { name: 'Jump after this…' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Jump after Section A' });
+    await dialog.getByLabel('Comparison').selectOption({ label: 'is at least' });
+    await dialog.getByLabel('Value').fill('1');
+    await expect(dialog.locator('[data-rule-never]')).toHaveCount(0);
+    await dialog.getByLabel('Value').fill('99');
+    await expect(dialog.locator('[data-rule-never]')).toContainText('never happens');
+    await expect(dialog.locator('[data-rule-never]')).toContainText('at most');
+  });
+
   test('jumps and conditions, Try the test and the Rules sheet (slice 2)', async ({ page }) => {
     test.setTimeout(150_000);
     await openPackage(page);

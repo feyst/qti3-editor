@@ -918,6 +918,20 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     category: 'authoring',
     specRef: ['info§5.137#Data_StimulusBody', 'info§4.3#Root_AssessmentStimulus'],
   },
+  'AUTH-21': {
+    severity: 'warning',
+    category: 'authoring',
+    specRef: [
+      'info§5.30.4#DataCharacteristic_ChoiceInteraction.Attr_orientation',
+      'info§5.97.4#DataCharacteristic_OrderInteraction.Attr_orientation',
+      'vocab§1.2.1.4#h.wwbbogz9iw9r',
+    ],
+  },
+  'AUTH-22': {
+    severity: 'warning',
+    category: 'authoring',
+    specRef: ['info§5.23#Data_BranchRule'],
+  },
   'VOCAB-01': {
     severity: 'warning',
     category: 'spec',

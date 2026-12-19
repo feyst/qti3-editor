@@ -78,7 +78,7 @@ test('a question drawn twice, a jump to its second time, the questions of a free
   await expect(player).toContainText('This is question B.');
   // The player knows b's second time by another name; the margin says so.
   await expect(margin.locator('[data-players-differ]')).toContainText(
-    '"b" is drawn more than once; in the player its occurrence 2 is called "b-2".',
+    '“Question B” is asked more than once. The player keeps time 2 as a question of its own.',
   );
 
   await page.locator('[data-test-submit]').click();

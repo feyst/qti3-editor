@@ -35,6 +35,8 @@ type Happened =
       max: number | null;
       player: number | null;
       simultaneous: boolean;
+      /** The score is given later by a person (or another machine): `external-scored`. */
+      byPerson: boolean;
       differs: boolean;
       /** Test feedback `access="during"` shown after this answer, by either engine. */
       feedback: string[];
@@ -42,7 +44,11 @@ type Happened =
   | { kind: 'decision'; decision: rp.Decision }
   | { kind: 'timedOut'; items: Array<{ identifier: string; occurrence: number }> }
   | { kind: 'route'; player: string | null; engine: string | null }
-  | { kind: 'stopped'; error: string };
+  | {
+      kind: 'stopped';
+      error: string;
+      /** While working out the outcomes at the end. */ outcomes?: boolean;
+    };
 
 /** The end of the test: the outcomes and test feedback of both engines. */
 interface Ending {
@@ -294,6 +300,22 @@ interface Prepared {
   notDrawn: readonly string[];
 }
 
+/** Where the copy cannot carry the plan exactly, in teacher words: titles, not identifiers. */
+function copyMessage(
+  m: rp.PlayerTest['messages'][number],
+  titleOf: (id: string) => string,
+): string {
+  const p = m.params ?? {};
+  if (m.code === 'rp.player-occurrence-renamed')
+    return tt('preview.differRenamed', {
+      title: titleOf(String(p['identifier'] ?? '')),
+      n: Number(p['occurrence'] ?? 2),
+    });
+  if (m.code === 'rp.player-section-dissolved')
+    return tt('preview.differDissolved', { title: titleOf(String(p['section'] ?? '')) });
+  return rp.formatModelMessage(m, rp.testSessionMessagesEn);
+}
+
 /** The fixed *Players can differ* rules that apply to this test (ADR 0052 aanvulling, point 3). */
 function fixedDiffers(test: XmlElement, files: ReturnType<typeof testFiles>): string[] {
   const out: string[] = [];
@@ -314,6 +336,7 @@ function prepare(
   state: TestDocState,
   packageText: (path: string) => string | null,
   clock: boolean,
+  titleOf: (id: string) => string,
 ): Prepared {
   const files = testFiles(state.doc, state.filePath, packageText);
   let session: rp.TestSession;
@@ -357,7 +380,7 @@ function prepare(
       return ids;
     }),
     differ: [
-      ...copy.messages.map((m) => rp.formatModelMessage(m, rp.testSessionMessagesEn)),
+      ...copy.messages.map((m) => copyMessage(m, titleOf)),
       ...fixedDiffers(state.doc.root, files),
     ],
     notDrawn: session.plan.notSelected.map((n) => n.identifier),
@@ -402,7 +425,9 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
   const line = useDecisionLine(doc);
   const preview = state.preview;
   const clock = preview?.clock === 'runs';
-  const [prepared] = useState(() => prepare(state, controller.packageText, clock));
+  const [prepared] = useState(() =>
+    prepare(state, controller.packageText, clock, (id) => titleOf(id).title),
+  );
   const session = prepared.session;
   const order = prepared.order;
   const { index } = prepared;
@@ -468,7 +493,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
       feedbackPlayer: handle ? handle.feedback('atEnd') : null,
     });
     if (playerOutcomes && !playerOutcomes.ok)
-      add({ kind: 'stopped', error: playerOutcomes.error ?? '' });
+      add({ kind: 'stopped', error: playerOutcomes.error ?? '', outcomes: true });
     setPosition(null);
     setPhase('ended');
   };
@@ -604,6 +629,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
     let score: number | null = null;
     let max: number | null = null;
     let simultaneous = false;
+    let byPerson = false;
     let shownNow: { editor: string[]; player: string[] | null } | null = null;
     const current = session?.position;
     if (session && current && idOf(current) === pos.item) {
@@ -611,6 +637,12 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
       const answered = Object.fromEntries(Object.entries(given).filter(([, v]) => v.length > 0));
       const res = session.submit(root ? responseValuesOf(root, answered) : {});
       simultaneous = res.attempt === null;
+      byPerson =
+        root !== undefined &&
+        elements(root, 'qti-outcome-declaration').some(
+          (d) =>
+            d.attributes['identifier'] === 'SCORE' && d.attributes['external-scored'] !== undefined,
+        );
       score = scoreOf(res.attempt?.outcomes);
       max = asNumber(lexical(res.attempt?.outcomes['MAXSCORE']));
       // Outcome processing ran after this answer: feedback "during" shows now (info§2.10). In a
@@ -632,7 +664,8 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
       max,
       player: playerScore,
       simultaneous,
-      differs: !simultaneous && (!result.ok || playerScore !== score),
+      byPerson,
+      differs: !simultaneous && !byPerson && (!result.ok || playerScore !== score),
       feedback: shownNow ? [...new Set([...shownNow.editor, ...(shownNow.player ?? [])])] : [],
     });
     setDuring(shownNow);
@@ -820,15 +853,17 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
                 <>
                   <p data-happened-item={e.item} data-happened-occurrence={e.occurrence}>
                     {withOccurrence(titleOf(e.item).title, e.occurrence)}:{' '}
-                    {e.simultaneous
-                      ? tt('preview.handedInLater')
-                      : preview?.showPoints
-                        ? e.engine === null
-                          ? tt('preview.noScore')
-                          : e.max === null
-                            ? tt('preview.points', { count: e.engine })
-                            : tt('preview.pointsOf', { score: e.engine, max: e.max })
-                        : tt('preview.handedIn')}
+                    {e.byPerson
+                      ? tt('preview.byPerson')
+                      : e.simultaneous
+                        ? tt('preview.handedInLater')
+                        : preview?.showPoints
+                          ? e.engine === null
+                            ? tt('preview.noScore')
+                            : e.max === null
+                              ? tt('preview.points', { count: e.engine })
+                              : tt('preview.pointsOf', { score: e.engine, max: e.max })
+                          : tt('preview.handedIn')}
                     {e.differs ? (
                       <span className="qe-to-src">
                         {' '}
@@ -879,7 +914,11 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
                   })}
                 </p>
               ) : (
-                <p role="alert">{tt('preview.stopped', { error: e.error })}</p>
+                <p role="alert">
+                  {tt(e.outcomes ? 'preview.outcomesStopped' : 'preview.stopped', {
+                    error: e.error,
+                  })}
+                </p>
               )}
             </li>
           ))}

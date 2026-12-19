@@ -22,6 +22,7 @@ import {
   valueText,
 } from './format';
 import { FeedbackRowProperties, InstructionsProperties } from './InstructionsProperties';
+import { MoveToFileDialog } from './MoveToFileDialog';
 import { useFragmentFiles, useSectionFiles } from './SectionFileDialog';
 import { TestPreviewSettings } from './TestPreviewSettings';
 import { tt, type TestTextKey } from './texts';
@@ -85,6 +86,7 @@ function NodeProperties({ doc, selected }: { doc: Doc; selected?: string }) {
   const pkgItems = useShellState((s) => s.pkg?.items);
   const sectionFiles = useSectionFiles(doc);
   const fragmentFiles = useFragmentFiles();
+  const [moving, setMoving] = useState(false);
   const { controller } = test;
   const state = test.state;
   if (!state) return null;
@@ -351,6 +353,27 @@ function NodeProperties({ doc, selected }: { doc: Doc; selected?: string }) {
         </div>
         <p className="qe-prop-hint qe-to-hint">{tt('props.copyIntoTestHint')}</p>
       </>,
+    );
+  }
+  if (kind === 'section' && pkgItems) {
+    // Word's *Create subdocument* (ontwerpvraag 12.2): a section of this test goes to a file of its own.
+    put(
+      'more',
+      <div key="moveToFile" data-props-move-to-file>
+        <p className="qe-prop-hint qe-to-hint">{tt('props.moveToFileHint')}</p>
+        <div className="qe-to-btnrow">
+          <button
+            type="button"
+            className="qe-btn"
+            data-control-id="test.moveToFile.open"
+            onClick={() => {
+              setMoving(true);
+            }}
+          >
+            {tt('moveToFile.open')}
+          </button>
+        </div>
+      </div>,
     );
   }
   if (kind === 'section') {
@@ -812,6 +835,15 @@ function NodeProperties({ doc, selected }: { doc: Doc; selected?: string }) {
     <div className="qe-to-props" data-test-properties>
       <KindHeader name={kindText(kind)} path={crumbs === '' ? [] : [{ label: crumbs }]} />
       <TestSectionSet slots={slots} />
+      {moving ? (
+        <MoveToFileDialog
+          doc={doc}
+          at={at}
+          onClose={() => {
+            setMoving(false);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

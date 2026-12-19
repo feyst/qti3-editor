@@ -153,6 +153,32 @@ describe('response processing (info§2.5)', () => {
     expect(r.exited).toBe(true);
   });
 
+  it('[info§6.39.4] a single value assigned to a multiple or ordered outcome becomes a container of one (feedback_adaptive.xml of the official examples)', () => {
+    const xml = item(`
+      <qti-outcome-declaration identifier="M" cardinality="multiple" base-type="identifier"/>
+      <qti-outcome-declaration identifier="O" cardinality="ordered" base-type="identifier"/>
+      <qti-outcome-declaration identifier="S" cardinality="single" base-type="identifier"/>
+      <qti-response-processing>
+        <qti-set-outcome-value identifier="M"><qti-base-value base-type="identifier">A</qti-base-value></qti-set-outcome-value>
+        <qti-set-outcome-value identifier="O"><qti-base-value base-type="identifier">A</qti-base-value></qti-set-outcome-value>
+        <qti-set-outcome-value identifier="S"><qti-multiple><qti-base-value base-type="identifier">A</qti-base-value><qti-base-value base-type="identifier">B</qti-base-value></qti-multiple></qti-set-outcome-value>
+      </qti-response-processing>`);
+    const r = runResponseProcessing(parseItem(xml).root);
+    expect(r.outcomes['M']).toEqual({
+      cardinality: 'multiple',
+      baseType: 'identifier',
+      value: ['A'],
+    });
+    expect(r.outcomes['O']).toEqual({
+      cardinality: 'ordered',
+      baseType: 'identifier',
+      value: ['A'],
+    });
+    // The other way round stays refused: a container does not fit a single variable.
+    expect(r.messages.map((m) => m.code)).toEqual(['rp.assignment-type-mismatch']);
+    expect(r.outcomes['S']).toBeNull();
+  });
+
   it('reports author errors as messages instead of throwing', () => {
     const xml = item(`
       <qti-outcome-declaration identifier="A" cardinality="single" base-type="integer"/>

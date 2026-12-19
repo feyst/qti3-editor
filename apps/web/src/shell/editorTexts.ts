@@ -450,7 +450,10 @@ export const APP_TEXTS = {
   'page.props.scoring.margin.lower': 'Lowest value counts',
   'page.props.scoring.margin.upper': 'Highest value counts',
   'page.export.itemDone': 'Exported {{name}}.',
-  'page.export.deliveryDone': 'Wrote {{name}} for delivery.',
+  'page.export.deliveryDone':
+    'Wrote {{name}} for delivery to {{place}}. Your working package was not changed.',
+  'page.export.deliveryDownloaded':
+    'Downloaded {{name}} for delivery. Your browser decides where it goes. Your working package was not changed.',
   'page.export.title.dialog': 'Name this item',
   'page.export.title.field': 'Title',
   'page.export.title.help':

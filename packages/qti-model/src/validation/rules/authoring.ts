@@ -9,6 +9,8 @@ import type { RuleContext } from '../types';
 import { parseCoords } from '../../rp/declarations';
 import { insideShape, resolveCoords } from '../../rp/geometry';
 import { readImageSizes } from '../../rp/image-size';
+import { readPathRule, unreachableScore } from '../../rp/section-score';
+import { resolveDocument } from '../refs';
 import { defineRule } from './define';
 import { CHOICE_ELEMENTS, interactionsOf, responseOf } from './interactions';
 
@@ -709,6 +711,50 @@ export const AUTH_19 = defineRule({
   },
 });
 
+/** The highest SCORE of the item file a reference points at, or undefined when it is not known. */
+function itemMaximum(ctx: RuleContext, href: string): number | undefined {
+  const doc = resolveDocument(ctx, href);
+  if (!doc || doc.root.name !== 'qti-assessment-item') return undefined;
+  const score = kids(doc.root, 'qti-outcome-declaration').find(
+    (d) => attr(d, 'identifier') === 'SCORE',
+  );
+  return score === undefined ? undefined : numAttr(score, 'normal-maximum');
+}
+
+/**
+ * AUTH-22 (ADR 0013, 0037; info§5.23): a branch rule or pre-condition that compares the score of a
+ * section with a number that the section cannot have earned yet at that point. Silent when any
+ * maximum, weight or reference is unknown (`rp.unreachableScore`).
+ */
+export const AUTH_22 = defineRule({
+  id: 'AUTH-22',
+  scopes: ['test'],
+  messages: ['never-true'],
+  check(ctx, report) {
+    for (const rule of ctx.elements) {
+      if (!isQ(rule, 'qti-branch-rule', 'qti-pre-condition')) continue;
+      const read = readPathRule(rule);
+      const owner = ctx.parent(rule);
+      if (!read || !owner) continue;
+      const never = unreachableScore(ctx.root, owner, read.kind, read, (href) =>
+        itemMaximum(ctx, href),
+      );
+      if (never)
+        report(
+          rule,
+          'never-true',
+          {
+            rule: read.kind,
+            section: never.title,
+            value: read.value,
+            max: never.max,
+          },
+          { severity: 'warning' },
+        );
+    }
+  },
+});
+
 const STIMULUS_QUESTION_ELEMENTS = new Set([
   'qti-feedback-block',
   'qti-feedback-inline',
@@ -742,5 +788,40 @@ export const AUTH_20 = defineRule({
       }
     };
     for (const body of kids(ctx.root, 'qti-stimulus-body')) walk(body, 0);
+  },
+});
+
+/** The direction a `qti-orientation-*` class names; the last one counts when there are several. */
+export function orientationClassOf(el: XmlElement): 'horizontal' | 'vertical' | undefined {
+  let found: 'horizontal' | 'vertical' | undefined;
+  for (const token of (attr(el, 'class') ?? '').split(/\s+/)) {
+    if (token === 'qti-orientation-horizontal') found = 'horizontal';
+    else if (token === 'qti-orientation-vertical') found = 'vertical';
+  }
+  return found;
+}
+
+/**
+ * AUTH-21 (ADR 0011; info§5.30.4, §5.97.4, vocab§1.2.1.4): the orientation attribute and a
+ * qti-orientation-* class of a choice or order interaction name different directions. The
+ * attribute wins when reading; the class is reported.
+ */
+export const AUTH_21 = defineRule({
+  id: 'AUTH-21',
+  scopes: ITEM,
+  messages: ['conflict'],
+  check(ctx, report) {
+    for (const el of interactionsOf(ctx, 'qti-choice-interaction', 'qti-order-interaction')) {
+      const orientation = attr(el, 'orientation')?.trim();
+      if (orientation !== 'horizontal' && orientation !== 'vertical') continue;
+      const fromClass = orientationClassOf(el);
+      if (fromClass !== undefined && fromClass !== orientation)
+        report(
+          el,
+          'conflict',
+          { attribute: orientation, class: fromClass },
+          { attribute: 'class' },
+        );
+    }
   },
 });

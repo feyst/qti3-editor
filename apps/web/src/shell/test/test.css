@@ -107,6 +107,10 @@
   font-size: var(--qe-fs-s);
   color: var(--qe-text-muted);
 }
+.qe-to-path {
+  display: block;
+  margin-inline-start: var(--qe-space-6, 1.5rem);
+}
 .qe-to-num {
   text-align: end;
 }
@@ -290,6 +294,10 @@ h3.qe-to-h {
 }
 .qe-to-preview p {
   margin: var(--qe-space-1) 0 0;
+}
+/* Preview settings of a test fill the Properties panel: the same inset as its sections. */
+.qe-to-try[data-test-preview-settings] {
+  padding: var(--qe-space-2) var(--qe-space-3);
 }
 .qe-to-try-form {
   display: flex;

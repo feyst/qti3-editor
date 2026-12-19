@@ -1160,6 +1160,29 @@ describe('validation rules (catalog cases)', () => {
   it('[impl§3.7.7#shared-stimulus | info§7.6#Derived_AssessmentStimulusRef] STIM-02 negative: a placement in a stimulus has no stimulus reference to point at', () => {
     runCase('STIM-02 negative: a placement in a stimulus has no stimulus reference to point at');
   });
+  it('[info§5.30.4#DataCharacteristic_ChoiceInteraction.Attr_orientation | info§5.97.4#DataCharacteristic_OrderInteraction.Attr_orientation | vocab§1.2.1.4#h.wwbbogz9iw9r] AUTH-21 positive: attribute and class agree, only one of them, or a class that is no orientation', () => {
+    runCase(
+      'AUTH-21 positive: attribute and class agree, only one of them, or a class that is no orientation',
+    );
+  });
+  it('[info§5.30.4#DataCharacteristic_ChoiceInteraction.Attr_orientation | info§5.97.4#DataCharacteristic_OrderInteraction.Attr_orientation | vocab§1.2.1.4#h.wwbbogz9iw9r] AUTH-21 negative: the class names the other direction than the attribute, on a choice and an order interaction', () => {
+    runCase(
+      'AUTH-21 negative: the class names the other direction than the attribute, on a choice and an order interaction',
+    );
+  });
+  it('[info§5.23#Data_BranchRule] AUTH-22 positive: the score can be reached: all items counted, the best two of three, a condition in a later section', () => {
+    runCase(
+      'AUTH-22 positive: the score can be reached: all items counted, the best two of three, a condition in a later section',
+    );
+  });
+  it('[info§5.23#Data_BranchRule] AUTH-22 negative: the score cannot be reached at that point (first item only, a choice of one, a condition on the second item)', () => {
+    runCase(
+      'AUTH-22 negative: the score cannot be reached at that point (first item only, a choice of one, a condition on the second item)',
+    );
+  });
+  it('[info§5.23#Data_BranchRule] AUTH-22 deviation: an item without a known maximum, or a weight, says nothing', () => {
+    runCase('AUTH-22 deviation: an item without a known maximum, or a weight, says nothing');
+  });
   it('[info§5.137#Data_StimulusBody | info§4.3#Root_AssessmentStimulus] AUTH-20 positive: plain content in a shared text', () => {
     runCase('AUTH-20 positive: plain content in a shared text');
   });
@@ -1980,6 +2003,12 @@ describe('rule catalog (ADR 0007): cases per rule', () => {
   });
   it('[info§5.137#Data_StimulusBody | info§4.3#Root_AssessmentStimulus] AUTH-20 has a positive and a negative test', () => {
     checkRuleCoverage('AUTH-20', false);
+  });
+  it('[info§5.30.4#DataCharacteristic_ChoiceInteraction.Attr_orientation | info§5.97.4#DataCharacteristic_OrderInteraction.Attr_orientation | vocab§1.2.1.4#h.wwbbogz9iw9r] AUTH-21 has a positive and a negative test', () => {
+    checkRuleCoverage('AUTH-21', false);
+  });
+  it('[info§5.23#Data_BranchRule] AUTH-22 has a positive and a negative test', () => {
+    checkRuleCoverage('AUTH-22', false);
   });
   it('[vocab§1.2.11.1#data-attribute-data-qti-media-player-controls | vocab§1.2.11.2#data-attribute-qti-media-player-pause-delay | vocab§1.2.11.3#data-attribute-qti-media-player-pause-duration | vocab§1.2.11.4#data-attribute-qti-media-player-pause-count] VOCAB-01 has a positive and a negative test', () => {
     checkRuleCoverage('VOCAB-01', false);

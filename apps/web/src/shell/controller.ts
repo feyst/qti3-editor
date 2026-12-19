@@ -11,7 +11,7 @@ import {
   type SaveOutcome,
   type StorageDocument,
 } from '@qti3-editor/platform';
-import { cp, getAttribute } from '@qti3-editor/qti-model';
+import { cp, getAttribute, parseItem } from '@qti3-editor/qti-model';
 import { testOutline } from '@qti3-editor/editor';
 import type { CommandSearchHandle, MenuBarHandle, ShellServices } from '@qti3-editor/ui';
 import type { RefObject } from 'react';
@@ -700,6 +700,23 @@ export function createController(deps: ControllerDeps) {
     return packageDataWithMedia(itemDataOf(docId), itemPathOf(docId), media.files(docId)).data;
   };
 
+  /** The manifest of `data` with the LOM title of the item at `path` renamed when the item's title changed. */
+  const followTitle = (data: PackageData, path: string, title: string | undefined): PackageData => {
+    const before = pkgData?.files.find((f) => f.path === path);
+    if (!before || title === undefined) return data;
+    let old: string | undefined;
+    try {
+      old = parseItem(cp.bytesToText(before.bytes)).root.attributes.title;
+    } catch {
+      return data;
+    }
+    if (old === undefined || old === title) return data;
+    const opened = cp.openPackageData(data).opened?.package;
+    if (!opened) return data;
+    cp.followItemTitle(opened, path, old, title);
+    return createPackageData(cp.toPackageData(opened, { finalize: false }).data.files);
+  };
+
   /** The files to save for a document: the package's files with this item written into them. */
   const itemDataOf = (docId: string): PackageData => {
     pendingWrites.flush(); // ---- 9 shared ---- text typed into a shared text a moment ago
@@ -730,7 +747,9 @@ export function createController(deps: ControllerDeps) {
         ? docId
         : ITEM_FILE;
     const others = (pkgData?.files ?? []).filter((f) => f.path !== path);
-    return createPackageData(item ? [...others, textFile(path, itemToXml(item))] : others);
+    const written = createPackageData(item ? [...others, textFile(path, itemToXml(item))] : others);
+    // A renamed item: its LOM title in the manifest follows when it was the old title (ADR 0013).
+    return inPackage && item ? followTitle(written, path, item.root.attributes.title) : written;
   };
 
   function attach(docId: string, storage: StorageDocument): void {
@@ -1414,8 +1433,8 @@ export function createController(deps: ControllerDeps) {
    * "Export for delivery…" and the button "Check and save as zip…" of the packing list (ADR 0013,
    * ADR 0030, ADR 0051): one function. The package goes through the gate of the validation layer
    * (every error of it, ALT-01 among them, stops it and the dialog lists them); then it is written
-   * as a zip with its manifest, the way Save writes it. A package that lives in a folder is
-   * written through Save as, where the author chooses the zip. Save itself has no gate.
+   * as a new zip with its manifest at a place the author chooses (`exportCopy`); the working
+   * package is never touched. Save itself has no gate.
    */
   async function exportDelivery(): Promise<void> {
     // A package without an open tab: the packing list is its tab.
@@ -1429,13 +1448,28 @@ export function createController(deps: ControllerDeps) {
       state().setDialog({ kind: 'exportBlocked', entries: blockers });
       return;
     }
+    // An export is always a new file (ADR 0013): the author chooses where it goes, and the working package is
+    // not written, not rebound and not marked saved.
     const storage = pkgStorage ?? storages.get(current.id);
-    if (storage?.format && storage.format !== 'zip') {
-      state().setDialog({ kind: 'save' });
-      return;
+    if (!storage) return;
+    try {
+      const outcome = await storage.exportCopy({ name: `${storage.name}-delivery` }, data);
+      if (outcome.kind === 'exported')
+        announce(
+          editorT('page.export.deliveryDone', {
+            name: outcome.fileName,
+            place: outcome.location,
+          }),
+        );
+      else if (outcome.kind === 'downloaded')
+        announce(editorT('page.export.deliveryDownloaded', { name: outcome.fileName }));
+    } catch (error) {
+      void platform.dialogs.message({
+        title: 'QTI 3 Editor',
+        message: platformErrorMessage(error),
+        kind: 'error',
+      });
     }
-    await save();
-    announce(editorT('page.export.deliveryDone', { name: suggestedNameFor(current.id) }));
   }
 
   /** The "Name this item" dialog: the title goes into the item, then the export goes on. */

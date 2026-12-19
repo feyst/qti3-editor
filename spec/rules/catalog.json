@@ -2467,6 +2467,42 @@
       "category": "authoring"
     },
     {
+      "id": "AUTH-21",
+      "title": "Richting van de keuzes: attribuut en klasse zeggen iets anders",
+      "requirement": "qti-choice-interaction/@orientation en qti-order-interaction/@orientation zijn \"a hint to rendering systems that the choices have an inherent vertical or horizontal interpretation\" (info §5.30.4, §5.97.4). De klassen qti-orientation-horizontal en qti-orientation-vertical zeggen hetzelfde via de vocabulary (vocab §1.2.1). De spec zegt niet welke van de twee wint als ze elkaar tegenspreken; de ene speler volgt het attribuut, de andere de klasse. Editorbesluit (ADR 0011): de editor houdt ze bij schrijven gelijk, bij lezen wint het attribuut, en een afwijkende klasse wordt gemeld. Warning: blokkeert niets.",
+      "context": "qti-choice-interaction en qti-order-interaction met een orientation-attribuut en een qti-orientation-*-klasse",
+      "check": "attribuut orientation = horizontal of vertical (andere waarden: XSD) én class bevat precies één van qti-orientation-horizontal / qti-orientation-vertical die een andere richting zegt dan het attribuut ⇒ warning \"conflict\" op de interactie, attribuut class (parameters: attribute = de waarde van orientation, class = de richting van de klasse). Een klasse zonder attribuut, een attribuut zonder klasse en beide gelijk: geen melding. Bevat class beide richtingen, dan telt de laatste in het class-attribuut (de editor schrijft er één). Snelle oplossing: de klasse aan het attribuut aanpassen (\"Use the orientation attribute\").",
+      "severity": "warning",
+      "specRef": [
+        "info§5.30.4#DataCharacteristic_ChoiceInteraction.Attr_orientation",
+        "info§5.97.4#DataCharacteristic_OrderInteraction.Attr_orientation",
+        "vocab§1.2.1.4#h.wwbbogz9iw9r"
+      ],
+      "source": [
+        "editor (ADR 0011)",
+        "dekkingsaudit"
+      ],
+      "correction": null,
+      "category": "authoring"
+    },
+    {
+      "id": "AUTH-22",
+      "title": "Een sprongregel of voorwaarde op een sectiescore die op dat punt niet gehaald kan worden",
+      "requirement": "Een branch rule (info§5.23) of pre-condition (qti-pre-condition, alleen in de XSD) die de score van een sectie vergelijkt met een getal, kan nooit waar worden als de sectie op dat punt minder punten kan hebben opgebracht dan het getal vraagt: de regel doet dan nooit iets en de auteur merkt dat pas in de toets. De spec zegt niets over zulke regels; dit is editorbeleid (ADR 0013, 0037). Warning: blokkeert niets.",
+      "context": "qti-branch-rule en qti-pre-condition met een van de vormen lt|lte|gt|gte|equal(qti-variable, qti-base-value) op de sectiescore-uitkomst SCORE_<sectie> (ADR 0037 §2)",
+      "check": "S = sectie waarvan de variabele de score is (rp/section-score: sectionOfScoreOutcome). Bereikbaar maximum M = som van de normal-maximum van SCORE van de items van S die op het regelpunt al beantwoord kunnen zijn: bij een branch rule de items tot en met de eigenaar, bij een pre-condition de items vóór de eigenaar; met qti-selection select=n tellen alleen de n hoogste. Een item zonder bekende normal-maximum, een gewicht (qti-weight, weight-identifier), een sectie-ref of een ontbrekend itembestand maakt M onbekend: dan geen melding. gt waar M <= waarde, gte waar M < waarde, equal waar M < waarde (en waarde >= 0) ⇒ warning \"never-true\" op de regel (parameters: rule = branch-rule|pre-condition, section = titel of identifier, value, max = M). lt en lte worden niet beoordeeld.",
+      "severity": "warning",
+      "specRef": [
+        "info§5.23#Data_BranchRule"
+      ],
+      "source": [
+        "editor (ADR 0013, ADR 0037)",
+        "walkthrough 2026-12-19 (H9)"
+      ],
+      "correction": null,
+      "category": "authoring"
+    },
+    {
       "id": "VOCAB-01",
       "title": "Waarden van de mediaspeler-attributen",
       "requirement": "De vier attributen uit de shared vocabulary voor qti-media-interaction hebben een vast waardebereik (vocab §1.2.11): data-qti-media-player-controls is een of meer van none, default, play, rewind, captions, audioDescription (hoofdlettergevoelig), gescheiden door witruimte; none en default staan alleen. data-qti-media-player-pause-delay is een aantal seconden ≥ 0; data-qti-media-player-pause-duration een aantal seconden > 0; data-qti-media-player-pause-count een geheel getal > 0 ('an integer > 0', §1.2.11.4). De spec laat open of controls één waarde of een lijst is (\"which specific controls you wish to display\") en of seconden decimalen mogen hebben; wij accepteren een lijst en decimalen, de editor schrijft hele seconden. Warning en geen error: de XSD kent de attributen niet (alleen als data-*, EXT-01) en een player negeert een waarde die hij niet kent. Een onbekende waarde uit een geopend bestand blijft staan. De vormen zonder data- uit de koppen van §1.2.11.2–4 zijn geen attributen (EXT-01).",

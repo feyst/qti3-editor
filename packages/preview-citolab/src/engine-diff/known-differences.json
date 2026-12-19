@@ -1,0 +1,53 @@
+[
+  {
+    "id": "unknown-cc2-template",
+    "item": "(QUE_10[0-9]{4})\\.xml$",
+    "verdict": "player-differs",
+    "specRef": "info\u00a75.115 (qti-response-processing, template attribute); the CC2_* templates are in the 1EdTech rptemplates set",
+    "note": "The player only knows match_correct, map_response and map_response_point; with another template URI it runs no response processing, so SCORE and FEEDBACK stay at their defaults. Our engine resolves the six templates of the set (rptemplates/CC2_match, CC2_match_basic, CC2_map_response among them). Ours is right."
+  },
+  {
+    "id": "float-into-integer-outcome",
+    "item": "choice_ruby\\.xml$",
+    "verdict": "ours-right",
+    "specRef": "info\u00a76.39.4 (qti-set-outcome-value: floating point values can not be assigned to integer variables and vice-versa), ADR 0018 principle 1",
+    "note": "The item declares SCORE as integer and the template match_correct sets a float. The base-type of the value must be that of the variable, so the assignment is refused (rp.assignment-type-mismatch, shown to the author as a problem) and SCORE stays 0. The player converts quietly and gives 1. The example is an invalid item in this respect."
+  },
+  {
+    "id": "null-inside-multiple",
+    "theirs": "\\[object Object\\]",
+    "verdict": "player-differs",
+    "specRef": "info\u00a72.11.3.8 (qti-multiple)",
+    "note": "All sub-expressions with NULL values are ignored. The player puts an object where a NULL variable (a multiple-cardinality outcome that is still empty) was, so the container gets an extra element shown as [object Object]. Ours is right; feedback shown on such an outcome can differ."
+  },
+  {
+    "id": "container-in-container",
+    "item": "multi-input\\.xml$",
+    "outcome": "FEEDBACK",
+    "verdict": "player-differs",
+    "specRef": "info\u00a72.11.3.8 (qti-multiple)",
+    "note": "Sub-expressions with multiple cardinality have their individual values added to the result: containers cannot contain other containers. The player keeps a container as one element. Ours is right."
+  },
+  {
+    "id": "boolean-false-counts-as-true",
+    "item": "Example03-feedbackBlock-solution\\.xml$",
+    "verdict": "player-differs",
+    "specRef": "info\u00a75.114.1 (qti-response-if: an expression of base-type boolean and single cardinality)",
+    "note": "A qti-response-if whose expression is the boolean variable seenSolution (false) is taken as true by the player, probably because its value is the non-empty text 'false'. Ours is right. The same item then sets SCORE to 0 (the condition on seenSolution runs for every answer), so SCORE and FEEDBACK differ for a right answer."
+  },
+  {
+    "id": "player-throws-on-null-operand",
+    "outcome": "\\*",
+    "theirs": "^player threw: Cannot read properties of (null|undefined)",
+    "verdict": "player-differs",
+    "specRef": "info\u00a72.11.3.28 (qti-match), info\u00a72.11.3.45 (qti-string-match), info\u00a72.11.1.4 (qti-correct)",
+    "note": "A NULL operand gives NULL (qti-match, qti-string-match), and qti-correct without a declared correct response is NULL. The player throws and leaves all outcomes empty for these answers (no answer given; a qti-correct without correct response). Ours is right."
+  },
+  {
+    "id": "map-response-without-mapping",
+    "item": "slider-1\\.xml$",
+    "verdict": "invalid-item",
+    "specRef": "info\u00a72.11.1.5 (qti-map-response: the mapping must have been declared)",
+    "note": "The item uses map_response but declares no qti-mapping. The spec says the mapping must exist; we give NULL with a message (rp.missing-mapping), the player gives 0. Neither is specified; the item is invalid."
+  }
+]

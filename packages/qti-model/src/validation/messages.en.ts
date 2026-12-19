@@ -416,6 +416,10 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'Another answer in a different question has the same identifier "{identifier}" and drawn variable "{template-identifier}", so they are always shown or hidden together.',
   'validation.AUTH-19.media-loops':
     'The {element} file repeats by itself, but the question does not count that as repeating: set "loop" on the question instead of the file.',
+  'validation.AUTH-21.conflict':
+    'The direction of the answers is set to {attribute} here, but a style says {class}. The setting is used.',
+  'validation.AUTH-22.never-true':
+    'At this point "{section}" can have earned at most {max} points, so a score of {value} is never reached and this rule never applies.',
   'validation.AUTH-10.document-order-is-answer':
     'The correct order is the same as the order of the answers in the document, so a screen reader reads out the answer.',
 

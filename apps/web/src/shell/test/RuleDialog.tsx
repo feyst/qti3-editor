@@ -113,6 +113,12 @@ export function RuleDialog({ doc, onClose }: { doc: Doc; onClose: (focusKey?: st
       ? skipsText(testOutline.ruleSkips(state.doc, owner, target, test.itemTitle))
       : '';
 
+  // A simple rule on a section score that cannot be reached at this place (AUTH-22).
+  const never =
+    condition && 'outcome' in condition && 'op' in condition
+      ? testOutline.ruleNeverTrue(state.doc, owner, dialog.kind, condition, test.itemPoints)
+      : null;
+
   const save = () => {
     if (!spec) return;
     const result = testOutline.setRule(state.doc, owner, dialog.index, spec);
@@ -247,6 +253,11 @@ export function RuleDialog({ doc, onClose }: { doc: Doc; onClose: (focusKey?: st
           <span className="qe-field-label">{tt('dlg.preview')}</span>
           <p data-rule-preview>{preview}</p>
           {skips ? <p data-rule-skips>{skips}</p> : null}
+          {never ? (
+            <p className="qe-to-warn" data-rule-never>
+              {tt('rule.neverTrue', { title: never.title, max: String(never.max) })}
+            </p>
+          ) : null}
           {testOutline.inNonlinearPart(state.doc, owner) ? (
             <p className="qe-to-warn">{tt('rule.nonlinear')}</p>
           ) : null}

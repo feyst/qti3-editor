@@ -2227,17 +2227,17 @@
         "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > [asi-3.0.1:qti-template-block/@xml:lang] keeps xml:lang=\"de\" under qti-content-body, as often as it was read, and no lang next to it"
       ],
       "status": "getest",
+      "exception": {
+        "adr": "0016",
+        "scope": "ui",
+        "reason": "xml:lang op een element dat ook lang heeft. De editor schrijft alleen lang (info§5.20.3: lang is 'the preferred approach'; xml:lang is 'deprecated', info§5.20.4). Een gelezen xml:lang wordt verliesvrij bewaard en in Properties › Attributes alleen-lezen getoond; verschilt het van lang, dan waarschuwt LANG-01. Wijzigt de auteur de taal, dan vervalt xml:lang (ADR 0016 §1)."
+      },
       "design": {
         "adr": [
           "0045",
           "0044"
         ],
         "stap": "6"
-      },
-      "exception": {
-        "adr": "0016",
-        "scope": "ui",
-        "reason": "xml:lang op een element dat ook lang heeft. De editor schrijft alleen lang (info§5.20.3: lang is 'the preferred approach'; xml:lang is 'deprecated', info§5.20.4). Een gelezen xml:lang wordt verliesvrij bewaard en in Properties › Attributes alleen-lezen getoond; verschilt het van lang, dan waarschuwt LANG-01. Wijzigt de auteur de taal, dan vervalt xml:lang (ADR 0016 §1)."
       }
     },
     {
@@ -4129,17 +4129,17 @@
         "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > [asi-3.0.1:qti-template-block/@xml:lang] keeps xml:lang=\"de\" under qti-item-body, as often as it was read, and no lang next to it"
       ],
       "status": "getest",
+      "exception": {
+        "adr": "0016",
+        "scope": "ui",
+        "reason": "xml:lang op een element dat ook lang heeft. De editor schrijft alleen lang (info§5.20.3: lang is 'the preferred approach'; xml:lang is 'deprecated', info§5.20.4). Een gelezen xml:lang wordt verliesvrij bewaard en in Properties › Attributes alleen-lezen getoond; verschilt het van lang, dan waarschuwt LANG-01. Wijzigt de auteur de taal, dan vervalt xml:lang (ADR 0016 §1)."
+      },
       "design": {
         "adr": [
           "0045",
           "0044"
         ],
         "stap": "6"
-      },
-      "exception": {
-        "adr": "0016",
-        "scope": "ui",
-        "reason": "xml:lang op een element dat ook lang heeft. De editor schrijft alleen lang (info§5.20.3: lang is 'the preferred approach'; xml:lang is 'deprecated', info§5.20.4). Een gelezen xml:lang wordt verliesvrij bewaard en in Properties › Attributes alleen-lezen getoond; verschilt het van lang, dan waarschuwt LANG-01. Wijzigt de auteur de taal, dan vervalt xml:lang (ADR 0016 §1)."
       }
     },
     {
@@ -6797,17 +6797,17 @@
         "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > [asi-3.0.1:qti-template-inline/@xml:lang] keeps xml:lang=\"de\" under p, as often as it was read, and no lang next to it"
       ],
       "status": "getest",
+      "exception": {
+        "adr": "0016",
+        "scope": "ui",
+        "reason": "xml:lang op een element dat ook lang heeft. De editor schrijft alleen lang (info§5.20.3: lang is 'the preferred approach'; xml:lang is 'deprecated', info§5.20.4). Een gelezen xml:lang wordt verliesvrij bewaard en in Properties › Attributes alleen-lezen getoond; verschilt het van lang, dan waarschuwt LANG-01. Wijzigt de auteur de taal, dan vervalt xml:lang (ADR 0016 §1)."
+      },
       "design": {
         "adr": [
           "0045",
           "0044"
         ],
         "stap": "6"
-      },
-      "exception": {
-        "adr": "0016",
-        "scope": "ui",
-        "reason": "xml:lang op een element dat ook lang heeft. De editor schrijft alleen lang (info§5.20.3: lang is 'the preferred approach'; xml:lang is 'deprecated', info§5.20.4). Een gelezen xml:lang wordt verliesvrij bewaard en in Properties › Attributes alleen-lezen getoond; verschilt het van lang, dan waarschuwt LANG-01. Wijzigt de auteur de taal, dan vervalt xml:lang (ADR 0016 §1)."
       }
     },
     {
@@ -8776,17 +8776,17 @@
         "packages/editor/test/xmlLangKept.test.ts::xml:lang is read and kept on content and interaction elements (ADR 0016, info§5.20.4, ASI 3.0.1) > [asi-3.0.1:qti-template-inline/@xml:lang] keeps xml:lang=\"de\" under p, as often as it was read, and no lang next to it"
       ],
       "status": "getest",
+      "exception": {
+        "adr": "0016",
+        "scope": "ui",
+        "reason": "xml:lang op een element dat ook lang heeft. De editor schrijft alleen lang (info§5.20.3: lang is 'the preferred approach'; xml:lang is 'deprecated', info§5.20.4). Een gelezen xml:lang wordt verliesvrij bewaard en in Properties › Attributes alleen-lezen getoond; verschilt het van lang, dan waarschuwt LANG-01. Wijzigt de auteur de taal, dan vervalt xml:lang (ADR 0016 §1)."
+      },
       "design": {
         "adr": [
           "0045",
           "0044"
         ],
         "stap": "6"
-      },
-      "exception": {
-        "adr": "0016",
-        "scope": "ui",
-        "reason": "xml:lang op een element dat ook lang heeft. De editor schrijft alleen lang (info§5.20.3: lang is 'the preferred approach'; xml:lang is 'deprecated', info§5.20.4). Een gelezen xml:lang wordt verliesvrij bewaard en in Properties › Attributes alleen-lezen getoond; verschilt het van lang, dan waarschuwt LANG-01. Wijzigt de auteur de taal, dan vervalt xml:lang (ADR 0016 §1)."
       }
     },
     {

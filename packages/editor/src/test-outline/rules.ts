@@ -305,6 +305,23 @@ export function ruleSkips(
   };
 }
 
+/**
+ * A simple rule on a section score that can never be true at its place (walkthrough 2026-12-19,
+ * H9); `null` when it can, or when that is not known (see `rp.unreachableScore`).
+ */
+export function ruleNeverTrue(
+  doc: TestDocument,
+  owner: NodePath,
+  kind: RuleKind,
+  condition: { readonly outcome: string; readonly op: RuleOp; readonly value: number },
+  itemPoints: (href: string) => number | undefined,
+): { title: string; max: number } | null {
+  const el = elementAt(doc, owner);
+  if (!el) return null;
+  const never = rp.unreachableScore(doc.root, el, kind, condition, itemPoints);
+  return never ? { title: never.title, max: never.max } : null;
+}
+
 /** The part a node is in is nonlinear: players ignore jumps and conditions there (TEST-01). */
 export function inNonlinearPart(doc: TestDocument, path: NodePath): boolean {
   const partIndex = path[0];

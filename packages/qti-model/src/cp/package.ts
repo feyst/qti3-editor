@@ -852,7 +852,13 @@ export function finalizePackage(
 const MEDIA_EXTENSION =
   /\.(png|jpe?g|gif|svg|webp|avif|bmp|ico|mp3|ogg|oga|wav|m4a|mp4|webm|ogv|mov|css|vtt)$/i;
 
-function fillEmptyLomTitle(resource: XmlElement, title: string, lang: string | undefined): void {
+function fillEmptyLomTitle(
+  resource: XmlElement,
+  title: string,
+  lang: string | undefined,
+  /** The title the item had before: a LOM title equal to it follows the item (it was ours or the same). */
+  oldTitle?: string,
+): void {
   const elements = (el: XmlElement, name: string): XmlElement[] =>
     el.children.filter((c): c is XmlElement => c.kind === 'element' && c.name === name);
   for (const md of elements(resource, 'metadata'))
@@ -862,7 +868,13 @@ function fillEmptyLomTitle(resource: XmlElement, title: string, lang: string | u
           const strings = elements(t, 'string');
           const text = (s: XmlElement): string =>
             s.children.map((c) => (c.kind === 'text' ? c.value : '')).join('');
-          if (strings.some((s) => text(s).trim() !== '')) continue;
+          const filled = strings.filter((s) => text(s).trim() !== '');
+          if (filled.length > 0) {
+            // Every filled string equals the old title: it is renamed with the item; any other text stays.
+            if (oldTitle !== undefined && filled.every((s) => text(s).trim() === oldTitle.trim()))
+              for (const s of filled) s.children = [{ kind: 'text', value: title }];
+            continue;
+          }
           const first = strings[0];
           if (first) first.children = [{ kind: 'text', value: title }];
           else
@@ -876,6 +888,24 @@ function fillEmptyLomTitle(resource: XmlElement, title: string, lang: string | u
               children: [{ kind: 'text', value: title }],
             });
         }
+}
+
+/**
+ * The item at `itemPath` was renamed from `oldTitle` to `newTitle`: the LOM title of its resource follows when it
+ * was equal to the old title (so another system does not show the old name); a different title stays (ADR 0013).
+ */
+export function followItemTitle(
+  pkg: QtiPackage,
+  itemPath: string,
+  oldTitle: string,
+  newTitle: string,
+): void {
+  const root = pkg.manifest.root;
+  for (const r of getResources(root)) {
+    if (canonicalResourceType(r.type) !== 'imsqti_item_xmlv3p0' || r.href === undefined) continue;
+    if (resolvePackagePath(`${baseOf(root, r.element)}x`, r.href) !== itemPath) continue;
+    fillEmptyLomTitle(r.element, newTitle, undefined, oldTitle);
+  }
 }
 
 function pruneResources(

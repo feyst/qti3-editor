@@ -53,6 +53,7 @@ export {
   createPackage,
   documentReferences,
   finalizePackage,
+  followItemTitle,
   normalisePackagePath,
   readPackage,
   wrapperFolder,

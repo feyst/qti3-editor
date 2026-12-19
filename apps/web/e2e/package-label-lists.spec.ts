@@ -50,11 +50,16 @@ async function openPackage(page: Page): Promise<void> {
 }
 
 async function saved(page: Page): Promise<Map<string, string>> {
+  // The export is a new file at a place the author picks; the working package stays as it was.
+  const out = PKG.replace(/\.zip$/, '-delivery.zip');
+  await page.evaluate((path) => {
+    window.__qti3?.controller.nextPick(path);
+  }, out);
   await page.getByRole('button', { name: 'Check and save as zip…' }).click();
   await expect
-    .poll(() => page.evaluate((p) => window.__qti3?.controller.disk.get(p)?.length ?? 0, PKG))
+    .poll(() => page.evaluate((p) => window.__qti3?.controller.disk.get(p)?.length ?? 0, out))
     .toBeGreaterThan(0);
-  const bytes = await page.evaluate((p) => [...(window.__qti3?.controller.disk.get(p) ?? [])], PKG);
+  const bytes = await page.evaluate((p) => [...(window.__qti3?.controller.disk.get(p) ?? [])], out);
   const files = new Map(
     unzipPackage(new Uint8Array(bytes)).files.map((f) => [
       f.path,

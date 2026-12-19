@@ -426,6 +426,20 @@ const MAKERS: Readonly<Record<string, Maker>> = {
       return undefined;
     }),
   ],
+  'AUTH-21': (el) => {
+    // ADR 0011: the attribute wins; the class follows it.
+    const direction = attr(el, 'orientation');
+    if (direction !== 'horizontal' && direction !== 'vertical') return [];
+    return [
+      def('use-orientation-attribute', 'AUTH-21', (e) => {
+        const tokens = (attr(e, 'class') ?? '')
+          .split(/\s+/)
+          .filter((t) => t !== '' && !t.startsWith('qti-orientation-'));
+        e.attributes['class'] = [...tokens, `qti-orientation-${direction}`].join(' ');
+        return undefined;
+      }),
+    ];
+  },
   'INC-01': (_el, _doc, problem) => {
     const name = problem.messageKey === 'validation.INC-01.parse-text' ? 'parse' : 'xpointer';
     return [
@@ -663,6 +677,7 @@ export const fixMessagesEn: Readonly<Record<string, string>> = {
   'fix.PKG-07.remove': 'Delete the element from the file metadata',
   'fix.EXT-01.lang-to-xml-lang': 'Make "{value}" the language of the question',
   'fix.EXT-01.remove-attribute': 'Take it off',
+  'fix.AUTH-21.use-orientation-attribute': 'Use the orientation attribute',
   'fix.INC-01.remove-attribute': 'Take the {attribute} attribute off the include',
   'fix.AUTH-16.set-language': 'Set the language',
   'fix.AUTH-16.language-label': 'Language of the question',

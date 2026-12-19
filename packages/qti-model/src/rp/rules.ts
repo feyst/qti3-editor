@@ -167,11 +167,20 @@ function executeCondition(cond: XmlElement, ctx: RpContext): Signal {
 }
 
 /**
- * Brings `value` into the declared type of `decl`. Integers widen to float; a float for an
+ * Brings `value` into the declared type of `decl`. A single value fits a container of one; integers widen to float; a float for an
  * integer variable follows `policy.floatToInteger`. `undefined` when it does not fit.
  */
 function coerce(value: Value, decl: Declaration, ctx: RpContext): Value | undefined {
   if (value === null) return null;
+  // A single value for a multiple or ordered variable is a container of one value. The text of
+  // info§6.39.4 does not say so, but the official example feedback_adaptive.xml sets a multiple
+  // outcome from a single response and the players of the examples (and of QTI 2) accept it.
+  if (
+    value.cardinality === 'single' &&
+    (decl.cardinality === 'multiple' || decl.cardinality === 'ordered') &&
+    value.baseType === decl.baseType
+  )
+    return container(decl.cardinality, value.baseType, [value.value]);
   if (value.cardinality !== decl.cardinality) return undefined;
   if (value.cardinality === 'record') return value;
   if (value.baseType === decl.baseType) return value;

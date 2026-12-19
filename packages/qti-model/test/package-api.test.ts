@@ -1091,3 +1091,30 @@ describe('finalizePackage fills an empty LOM title from the item (H8, impl§6 PK
     expect(titleAfter('Own title')).toBe('Own title');
   });
 });
+
+describe('followItemTitle: the LOM title follows a rename when it was the old title (ADR 0013)', () => {
+  const build1 = (lomTitle: string): cp.QtiPackage => {
+    const manifest = `<?xml version="1.0"?><manifest xmlns="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1" xmlns:lom="http://ltsc.ieee.org/xsd/LOM" identifier="M"><organizations/><resources><resource identifier="I1" type="imsqti_item_xmlv3p0" href="items/q1.xml"><metadata><lom:lom><lom:general><lom:title><lom:string language="en-GB">${lomTitle}</lom:string></lom:title></lom:general></lom:lom></metadata><file href="items/q1.xml"/></resource></resources></manifest>`;
+    const r = cp.openPackageData({
+      files: [
+        { path: 'imsmanifest.xml', bytes: cp.textToBytes(manifest) },
+        { path: 'items/q1.xml', bytes: cp.textToBytes('<x/>') },
+      ],
+    });
+    return r.opened?.package as cp.QtiPackage;
+  };
+  const titleOf = (pkg: cp.QtiPackage): string =>
+    cp.readLomRecords(pkg, { resource: 'I1' })[0]?.fields.title['en-GB'] ?? '';
+
+  it('renames a LOM title that equals the old item title', () => {
+    const pkg = build1('Tides');
+    cp.followItemTitle(pkg, 'items/q1.xml', 'Tides', 'Waves');
+    expect(titleOf(pkg)).toBe('Waves');
+  });
+
+  it('keeps a LOM title that differs from the old item title', () => {
+    const pkg = build1('Own title');
+    cp.followItemTitle(pkg, 'items/q1.xml', 'Tides', 'Waves');
+    expect(titleOf(pkg)).toBe('Own title');
+  });
+});

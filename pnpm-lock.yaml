@@ -412,6 +412,12 @@ importers:
         specifier: 9.6.2
         version: 9.6.2
     devDependencies:
+      '@qti3-editor/qti-model':
+        specifier: workspace:*
+        version: link:../qti-model
+      '@types/node':
+        specifier: 24.19.2
+        version: 24.19.2
       jsdom:
         specifier: 31.0.1
         version: 31.0.1

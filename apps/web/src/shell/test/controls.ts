@@ -178,6 +178,8 @@ export const TEST_CONTROLS = {
   'test.add.item': c('qti-assessment-item-ref/@href', 'testView.add.list'),
   'test.sectionFile.pick': c('qti-assessment-section-ref/@href', 'testView.sectionFile.list'),
   'test.sectionFile.as': c('qti-assessment-section-ref', 'testView.sectionFile.as'),
+  'test.moveToFile.name': c('qti-assessment-section-ref/@href', 'testView.moveToFile.name'),
+  'test.moveToFile.open': c('qti-assessment-section-ref', 'testView.moveToFile.open'),
   'test.sectionFile.import': c('xi:include/@href', 'testView.sectionFile.import'),
   'test.sectionFile.identifier': c(
     'qti-assessment-section-ref/@identifier',

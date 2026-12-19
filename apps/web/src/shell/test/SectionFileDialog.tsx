@@ -4,6 +4,7 @@ import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useId, useMemo, useRef, useState } from 'react';
 import { useShell, useShellState } from '../context';
 import { fragmentFiles, importFragment } from '../include/ops';
+import { freeSectionPath, writeSectionFile } from './sectionFiles';
 import type { Doc } from '../store';
 import { tt } from './texts';
 import { useTest } from './useTest';
@@ -174,6 +175,25 @@ export function SectionFileDialog({
     setChosen(done.path);
     controller.announce(tt('sectionFile.imported', { path: done.path }));
   };
+  const newFile = () => {
+    const data = controller.packageData();
+    if (!data) return;
+    const taken = new Set(data.files.map((f) => f.path));
+    const title = tt('sectionFile.newTitle');
+    const created = testOutline.newSectionFile(state.doc, at, {
+      testPath: state.filePath,
+      filePath: freeSectionPath(state.filePath, 'new-section.xml', taken),
+      title,
+    });
+    if (!created.edit.changed) {
+      test.apply(created.edit);
+      return;
+    }
+    const written = writeSectionFile(data, state.filePath, created.file);
+    if (!written.ok) return;
+    controller.setPackageFiles(written.files, doc.id, `section-file:${created.file.path}`);
+    test.apply(created.edit);
+  };
   const buttons: DialogButton[] = [
     {
       id: 'add',
@@ -181,6 +201,12 @@ export function SectionFileDialog({
       role: 'default',
       disabled: !file || problem !== null,
       onPress: add,
+    },
+    {
+      id: 'new',
+      label: tt('sectionFile.new'),
+      role: 'normal',
+      onPress: newFile,
     },
     { id: 'cancel', label: tt('add.cancel'), role: 'cancel' },
   ];

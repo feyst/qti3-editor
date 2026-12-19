@@ -26,7 +26,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.col.time': 'Time',
   'testView.col.points': 'Points',
   'testView.keys':
-    'Arrow keys move through the outline; Right and Left open and close. Alt+Shift+Up and Down move, Alt+Shift+Right puts it in the section above, Alt+Shift+Left takes it out. Insert adds a section, Delete removes, Enter goes to Properties; on instructions Enter opens their text. Alt+Shift+1 shows parts and sections only, Alt+Shift+A everything; Alt+Shift+S shows the settings on every row. Ctrl+PageDown and Ctrl+PageUp switch sheets; F5 tries the test.',
+    'Arrow keys move through the outline; Right and Left open and close. Alt+Shift+Up and Down move, Alt+Shift+Right puts it in the section above, Alt+Shift+Left takes it out. Insert adds a section, Delete removes, Enter goes to Properties; on instructions Enter opens their text. Alt+Shift+1 shows parts and sections only, Alt+Shift+A everything; Alt+Shift+S shows the settings on every row. Ctrl+PageDown and Ctrl+PageUp switch sheets; F5 previews the test.',
 
   'testView.kind.test': 'Test',
   'testView.kind.part': 'Part',
@@ -167,6 +167,8 @@ export const TEST_VIEW_TEXTS = {
   'testView.rule.target.node': '{{kind}} {{title}}',
   'testView.rule.skips': 'Skips: {{what}}',
   'testView.rule.skipsNothing': 'Skips nothing',
+  'testView.rule.neverTrue':
+    'This never happens: at this point {{title}} can have earned at most {{max}} points.',
   'testView.rule.skipsItems': '{{count}} items',
   'testView.rule.skipsItems_one': '{{count}} item',
   'testView.rule.skipsList': '{{names}} ({{items}})',
@@ -183,7 +185,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.rule.simultaneous':
     'This part is submitted all at the end: scores are not known yet when this rule runs (TEST-09).',
   'testView.rule.adaptive':
-    'An adaptive engine chooses the items of this section during the test; Try the test does not simulate it.',
+    'An adaptive engine chooses the items of this section during the test; the preview does not simulate it.',
 
   'testView.addJump': 'Jump after this…',
   'testView.addCondition': 'Only show this if…',
@@ -243,6 +245,13 @@ export const TEST_VIEW_TEXTS = {
   'testView.preview.showRule': 'Show the rule',
   'testView.preview.questions': 'Questions in this part',
   'testView.preview.questionN': 'Question {{n}}',
+  'testView.preview.differRenamed':
+    '“{{title}}” is asked more than once. The player keeps time {{n}} as a question of its own.',
+  'testView.preview.differDissolved':
+    'Section “{{title}}” is hidden and mixed into the shuffle, so the player does not know it: a rule that names this section can work differently there.',
+  'testView.preview.outcomesStopped':
+    'Citolab stopped while working out the outcomes ({{error}}). Its column shows what it had by then.',
+  'testView.preview.byPerson': 'handed in; a person gives the points later',
   'testView.preview.occurrence': '{{title}} (time {{n}})',
   'testView.preview.feedbackNow': 'Feedback after this answer',
   'testView.preview.points_one': '{{count}} point',
@@ -318,7 +327,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.score.numberBad': 'A number from 0, or empty.',
   'testView.score.maximum': 'Maximum',
   'testView.score.maxHint':
-    'With every item. When a section chooses some of its items, Try the test shows the maximum of that draw.',
+    'With every item. When a section chooses some of its items, the preview shows the maximum of that draw.',
   'testView.score.maxRun': 'In the last try (draw number {{seed}}) the maximum was {{max}}.',
   'testView.score.categories': 'Score per category',
   'testView.score.noCategories':
@@ -551,6 +560,9 @@ export const TEST_VIEW_TEXTS = {
   'testView.props.stylesheets': 'Style sheets: {{count}}',
   'testView.props.variables': 'Variables: {{count}} — Edit on Rules',
   'testView.props.toRules': 'Go to Rules',
+  'testView.edit.movedToFile': '{{title}} is now in its own file, {{file}}. Ctrl+Z puts it back.',
+  'testView.edit.cannotMoveToFile': 'Only a section of this test can move to a file of its own.',
+  'testView.edit.sectionFileCreated': 'New section file {{title}} added. It is empty.',
   'testView.edit.includeAdded': 'Fragment {{title}} added. It stays in its file.',
   'testView.edit.sectionRefAdded': 'Section file {{title}} added. Its items stay in the file.',
   'testView.edit.sectionCopied':
@@ -573,6 +585,20 @@ export const TEST_VIEW_TEXTS = {
   'testView.sectionFile.count_one': '1 section or item',
   'testView.sectionFile.inTest': 'already in the test',
   'testView.sectionFile.ok': 'Insert',
+  'testView.moveToFile.open': 'Move to its own file…',
+  'testView.moveToFile.title': 'Move to its own file',
+  'testView.moveToFile.intro':
+    '“{{section}}” moves to a file of its own. The test keeps a reference to it, with the same identifier. Other tests can use the file too.',
+  'testView.moveToFile.name': 'File name',
+  'testView.moveToFile.where': 'Saved in the package as {{path}}.',
+  'testView.moveToFile.ok': 'Move',
+  'testView.moveToFile.inward':
+    'The jump after “{{owner}}” goes to a section inside “{{section}}” (“{{target}}”). After the move it goes to the start of “{{section}}”.',
+  'testView.moveToFile.outward':
+    'A jump in “{{section}}” (after “{{owner}}”) goes to “{{target}}”. It only works in tests that have “{{target}}”.',
+  'testView.props.sectionFileGroup': 'Section file',
+  'testView.props.moveToFileHint':
+    'Keeps this section in a file of its own, so more tests can use it. The test keeps a reference.',
   'testView.sectionFile.as': 'Insert as',
   'testView.sectionFile.as.ref': 'Section (reference)',
   'testView.sectionFile.as.include': 'Fragment (include)',
@@ -581,6 +607,8 @@ export const TEST_VIEW_TEXTS = {
   'testView.sectionFile.fragment': 'fragment',
   'testView.sectionFile.wrongRoot':
     'starts with {{root}}; in a section it must be an item, a section or a section reference',
+  'testView.sectionFile.new': 'New section file…',
+  'testView.sectionFile.newTitle': 'New section',
   'testView.sectionFile.import': 'Import a file…',
   'testView.sectionFile.imported': 'Imported {{path}}.',
   'testView.sectionFile.importFailed': '{{name}} could not be imported as a fragment.',

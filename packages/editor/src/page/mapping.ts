@@ -671,10 +671,31 @@ const hasPrinted = (node: PMNode): boolean => {
   return found;
 };
 
+/**
+ * The empty paragraph that the page keeps behind a last question or feedback block, to type in, is
+ * not part of the item (walkthrough 2026-12-19, K7): it is not written.
+ */
+function withoutTypingParagraph(children: XmlNode[]): XmlNode[] {
+  const last = children[children.length - 1];
+  const before = children[children.length - 2];
+  if (
+    last === undefined ||
+    before === undefined ||
+    last.kind !== 'element' ||
+    last.name !== 'p' ||
+    last.children.length > 0 ||
+    Object.keys(last.attributes).length > 0 ||
+    before.kind !== 'element' ||
+    !(before.name === 'qti-feedback-block' || before.name.endsWith('-interaction'))
+  )
+    return children;
+  return children.slice(0, -1);
+}
+
 /** The `qti-item-body` element for a document. */
 export function docToItemBody(doc: PMNode, options: WriteOptions = {}): XmlElement {
   const body = element('qti-item-body', writeAttributes(pickCommon(doc.attrs)), []);
-  body.children = blocksToXml(doc, 0, options);
+  body.children = withoutTypingParagraph(blocksToXml(doc, 0, options));
   options.onElement?.(body, 0, doc);
   return body;
 }

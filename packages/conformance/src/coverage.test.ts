@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -16,6 +17,7 @@ import {
   type MatrixRow,
   type SpecTestRef,
 } from './index';
+import { REPO_ROOT } from './paths';
 
 // The coverage test itself (bottom) reads the real matrix. The unit tests above it use a small
 // synthetic matrix so the counting rules are pinned down independently of the matrix content.
@@ -355,5 +357,23 @@ describe('coverage of the QTI 3.0 matrix', () => {
     }
     // Reporting only until QTI_COVERAGE_ENFORCE=1 or QTI_COVERAGE_MIN_UI / _MIN_TESTS is set.
     expect(thresholdViolations(report, thresholdsFromEnv())).toEqual([]);
+  });
+});
+
+describe('the matrix and its generator', () => {
+  // The matrix files are generated (spec/tools/generate-inventory.mjs) and then filled by hand;
+  // the generator keeps the hand fields by id, in a fixed key order. A hand edit that writes them
+  // in another order, or a row the generator does not know, makes the two drift apart.
+  it('spec/coverage is what generate-inventory.mjs writes (run it after a hand edit)', () => {
+    const run = spawnSync(
+      'node',
+      [join(REPO_ROOT, 'spec/tools/generate-inventory.mjs'), '--check'],
+      {
+        encoding: 'utf8',
+        maxBuffer: 64 * 1024 * 1024,
+      },
+    );
+    expect(run.stderr.trim()).toBe('');
+    expect(run.status).toBe(0);
   });
 });

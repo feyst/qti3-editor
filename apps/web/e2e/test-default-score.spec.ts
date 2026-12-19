@@ -120,7 +120,7 @@ test('a new test sums the item scores: Try the test gives a total for three ques
   await expect(page.locator('[data-test-ended] [data-outcome="MAXSCORE"]')).toContainText(
     'Players can differ',
   );
-  await expect(page.locator('[data-what-happened]')).toContainText('The player stopped');
+  await expect(page.locator('[data-what-happened]')).toContainText('Citolab stopped while working out the outcomes');
 
   // Run to the end in Preview settings, all right: the total is 3 of 3; all wrong: 0.
   const settings = page.locator('[data-test-preview-settings]');

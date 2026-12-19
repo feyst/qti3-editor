@@ -561,3 +561,64 @@ export function jumpSkips(
   });
   return out;
 }
+
+// ---- a score that cannot be reached ----------------------------------------------------------
+
+export interface UnreachableScore {
+  readonly section: string;
+  readonly title: string;
+  /** The most points the section can have earned at the rule. */
+  readonly max: number;
+}
+
+/**
+ * Whether a rule on a section score can never be true (walkthrough 2026-12-19, H9). `owner` is the
+ * element the rule sits on: a branch rule is read after the owner is finished, a pre-condition
+ * before it starts. `maxOf(href)` is the highest score of an item file. Silent (`null`) when the
+ * outcome is not a section score, an item has no known maximum, or a weight or a section file is
+ * involved. `lt` and `lte` are not judged.
+ */
+export function unreachableScore(
+  test: XmlElement,
+  owner: XmlElement,
+  kind: PathKind,
+  rule: { readonly outcome: string; readonly op: PathOp; readonly value: number },
+  maxOf: (href: string) => number | undefined,
+): UnreachableScore | null {
+  if (rule.op === 'lt' || rule.op === 'lte') return null;
+  const sectionId = sectionOfScoreOutcome(test, rule.outcome);
+  if (sectionId === null) return null;
+  const flat = [test, ...allElements(test)];
+  const section = flat.find(
+    (e) => isQ(e, 'assessment-section') && e.attributes['identifier'] === sectionId,
+  );
+  if (!section) return null;
+  const within = (root: XmlElement): XmlElement[] => [root, ...allElements(root)];
+  const inside = within(section);
+  if (inside.some((e) => isQ(e, 'weight') || isQ(e, 'assessment-section-ref'))) return null;
+  const ownerAt = flat.indexOf(owner);
+  if (ownerAt < 0) return null;
+  const ownerEnd = ownerAt + within(owner).length - 1;
+  const reached = inside.filter((e) => {
+    if (!isQ(e, 'assessment-item-ref')) return false;
+    const at = flat.indexOf(e);
+    return kind === 'branch-rule' ? at <= ownerEnd : at < ownerAt;
+  });
+  const maxima: number[] = [];
+  for (const ref of reached) {
+    const m = maxOf(ref.attributes['href'] ?? '');
+    if (m === undefined) return null;
+    maxima.push(m);
+  }
+  const selectEl = kids(section, 'qti-selection')[0];
+  const select = Number(selectEl?.attributes['select']);
+  const count = Number.isFinite(select) && select >= 0 ? select : Infinity;
+  const max = maxima
+    .sort((a, b) => b - a)
+    .slice(0, count)
+    .reduce((a, b) => a + b, 0);
+  const never = rule.op === 'gt' ? max <= rule.value : rule.value >= 0 && max < rule.value;
+  return never
+    ? { section: sectionId, title: section.attributes['title'] ?? sectionId, max }
+    : null;
+}

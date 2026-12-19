@@ -136,3 +136,14 @@ van de twee fout?
    - De oplossing is dezelfde als bij PREV-02: de vorm van het template (`qti-is-null` → 0). Daarna
      zijn beide players het eens.
 3. Dit verschil hoort niet in de Citolab-issues: het is geen fout van `qti-components`.
+
+## Aanvulling 2026-12-19: een single-waarde in een multiple of ordered outcome
+
+**Afwijking van de strikte lezing, met opzet.** `qti-set-outcome-value` (`info§6.39.4`) eist een
+passend base-type, maar zegt niets over de cardinaliteit. Onze engine weigerde een single-waarde
+voor een multiple- of ordered-variabele (`rp.assignment-type-mismatch`). Het officiële voorbeeld
+`feedback_adaptive.xml` zet `FEEDBACK` (multiple) rechtstreeks uit `RESPONSE` (single) en werkt in
+de Citolab-player. Wij maken er nu een container van één waarde van, mits het base-type gelijk is
+(`rules.ts`, `coerce`; test in `rp.test.ts`). Andersom (een container in een single-variabele) blijft
+geweigerd, en een float in een integer-variabele ook (`info§6.39.4`, eerste beginsel hierboven).
+Gevonden door de verschiltest met de Citolab-player (`packages/preview-citolab/src/engine-diff`).

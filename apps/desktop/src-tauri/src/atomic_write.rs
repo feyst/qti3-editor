@@ -3,10 +3,14 @@
 //! and the path in the `path` header (percent-encoded).
 //!
 //! - With the header `base: appData` the path is relative to the app-data folder (recent list,
-//!   recovery copies): it may not leave that folder, and the folders on the way are created.
-//! - The command writes only paths that are inside the fs scope: the file the user chose in the
-//!   save dialog, or a file in a folder the user picked. It does not widen the scope; a path that is
-//!   not allowed (or is forbidden, like the granted-paths list) is refused.
+//!   recovery copies, XML drafts): it may not leave that folder, and the folders on the way are
+//!   created. The command builds that path itself, so it is not checked against the allowed part
+//!   of the fs scope: `fs_scope()` holds only what was granted at run time (dialog picks, granted
+//!   paths), never the capability's `fs:scope-appdata-recursive`, and would refuse every app-data
+//!   file. A forbidden file in it (the granted-paths list) is still refused.
+//! - Any other path must be absolute and inside the fs scope: the file the user chose in the save
+//!   dialog, or a file in a folder the user picked. It does not widen the scope; a path that is not
+//!   allowed (or is forbidden, like the granted-paths list) is refused.
 //! - The bytes go to a temporary file in the same folder (so the rename stays on one volume), are
 //!   flushed to disk, and then replace the target by a rename. The temporary file is removed when
 //!   anything fails. A target that is a folder, or a path that is not absolute, is refused.
@@ -153,6 +157,11 @@ fn app_data_relative(text: &str) -> Option<PathBuf> {
     Some(path.to_path_buf())
 }
 
+/// The file `relative` names inside the app-data folder `dir`, or `None` if it would leave it.
+fn in_app_data(dir: &Path, relative: &str) -> Option<PathBuf> {
+    app_data_relative(relative).map(|r| dir.join(r))
+}
+
 #[tauri::command]
 pub fn write_file_atomic<R: Runtime>(
     app: AppHandle<R>,
@@ -172,17 +181,19 @@ pub fn write_file_atomic<R: Runtime>(
         .get("base")
         .and_then(|v| v.to_str().ok())
         == Some("appData");
-    let path = if from_app_data {
-        let relative = app_data_relative(&path).ok_or("the path leaves the app-data folder")?;
+    if from_app_data {
         let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
-        let full = dir.join(relative);
+        let full = in_app_data(&dir, &path).ok_or("the path leaves the app-data folder")?;
+        // Files the app keeps from the webview, like the granted-paths list, stay refused.
+        if app.fs_scope().is_forbidden(&full) {
+            return Err(format!("forbidden on the configured scope: {}", full.display()));
+        }
         if let Some(parent) = full.parent() {
             fs::create_dir_all(parent).map_err(|e| e.to_string())?;
         }
-        full
-    } else {
-        PathBuf::from(path)
-    };
+        return write_atomic(&full, bytes).map_err(|e| e.to_string());
+    }
+    let path = PathBuf::from(path);
     if !app.fs_scope().is_allowed(&path) {
         return Err(format!(
             "not allowed on the configured scope: {}",
@@ -271,6 +282,19 @@ mod tests {
         }
         #[cfg(windows)]
         assert_eq!(app_data_relative("C:\\x"), None);
+    }
+
+    #[test]
+    fn an_app_data_file_is_written_inside_the_folder_and_nowhere_else() {
+        let dir = scratch("app-data");
+        let full = in_app_data(&dir, "recovery-drafts/6e-65-77.json").unwrap();
+        assert!(full.starts_with(&dir));
+        fs::create_dir_all(full.parent().unwrap()).unwrap();
+        write_atomic(&full, b"{}").unwrap();
+        assert_eq!(fs::read(&full).unwrap(), b"{}");
+        for bad in ["../outside.json", "/etc/passwd", ""] {
+            assert_eq!(in_app_data(&dir, bad), None, "{bad}");
+        }
     }
 
     #[test]

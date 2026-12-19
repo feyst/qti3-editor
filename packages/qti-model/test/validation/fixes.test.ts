@@ -234,6 +234,21 @@ describe('INC-01 fix: take xpointer or parse off an include', () => {
   });
 });
 
+describe('AUTH-21 fix: use the orientation attribute (ADR 0011)', () => {
+  const xml = withLang(
+    '<qti-response-declaration identifier="R" cardinality="single" base-type="identifier"/><qti-item-body><qti-choice-interaction response-identifier="R" orientation="horizontal" class="x qti-orientation-vertical"><qti-simple-choice identifier="A">a</qti-simple-choice></qti-choice-interaction></qti-item-body>',
+  );
+
+  it('[info§5.30.4#DataCharacteristic_ChoiceInteraction.Attr_orientation] makes the class follow the attribute and keeps other classes', () => {
+    const first = fixes(xml, 'AUTH-21', 'use-orientation-attribute');
+    expect(first.offered).toEqual(['use-orientation-attribute']);
+    expect(first.after).toContain('orientation="horizontal"');
+    expect(first.after).toContain('class="x qti-orientation-horizontal"');
+    expect(first.after).not.toContain('qti-orientation-vertical');
+    expect(problemsOf(first.after, 'AUTH-21')).toEqual([]);
+  });
+});
+
 describe('DETAILS-01 (info§5.42, ADR 0055): put a details that the parent does not take in a div', () => {
   const DETAILS = '<details><summary>s</summary><p>t</p></details>';
 

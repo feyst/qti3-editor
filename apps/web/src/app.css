@@ -342,6 +342,10 @@
 .qe-submit {
   margin-top: var(--qe-space-3);
 }
+/* In a row of buttons (the test preview), Submit stands in line with the others. */
+.qe-note-actions .qe-submit {
+  margin-top: 0;
+}
 
 .qe-result {
   padding: var(--qe-space-3);

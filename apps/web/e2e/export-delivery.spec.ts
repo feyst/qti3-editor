@@ -14,6 +14,7 @@ import { expectNoAxeViolations, openApp, runCommand } from './helpers';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const PKG = '/Documents/Delivery.zip';
+const OUT = '/Documents/Delivery-delivery.zip';
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
 const PNG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 
@@ -66,12 +67,12 @@ async function openPackage(page: Page, bytes: number[]): Promise<void> {
   await expect(page.getByRole('treeitem').first()).toBeVisible();
 }
 
-/** What the e2e disk holds at the package path, as files. */
-async function diskFiles(page: Page): Promise<Map<string, Uint8Array>> {
+/** What the e2e disk holds at a path (the working package by default), as files. */
+async function diskFiles(page: Page, path = PKG): Promise<Map<string, Uint8Array>> {
   const bytes = await page.evaluate((p) => {
     const data = window.__qti3?.controller.disk.get(p);
     return data ? [...data] : null;
-  }, PKG);
+  }, path);
   return new Map(unzipPackage(new Uint8Array(bytes ?? [])).files.map((f) => [f.path, f.bytes]));
 }
 
@@ -116,10 +117,21 @@ for (const via of ['menu', 'button'] as const) {
   }) => {
     await openPackage(page, packageBytes(false));
     await putSentinel(page);
+    // The export asks where the file goes (the save picker) and suggests no more than a new name.
+    await page.evaluate((path) => {
+      window.__qti3?.controller.nextPick(path);
+    }, OUT);
     await start(page);
     await expect(page.getByRole('dialog')).toBeHidden();
-    await expect.poll(async () => (await diskFiles(page)).has('imsmanifest.xml')).toBe(true);
-    const files = await diskFiles(page);
+    await expect.poll(async () => (await diskFiles(page, OUT)).has('imsmanifest.xml')).toBe(true);
+    // The working package is never written; the message names the place.
+    expect([...(await diskFiles(page)).keys()]).toEqual(['sentinel.txt']);
+    await expect(
+      page.locator('[aria-live]').filter({
+        hasText: /Wrote Delivery-delivery\.zip for delivery to .*Delivery-delivery\.zip/,
+      }),
+    ).not.toHaveCount(0);
+    const files = await diskFiles(page, OUT);
     const manifest = new TextDecoder().decode(files.get('imsmanifest.xml'));
     expectXsdValid(manifest, 'imsmanifest.xml');
     expect(manifest).toContain('items/q1.xml');
@@ -149,3 +161,15 @@ for (const via of ['menu', 'button'] as const) {
     expect([...(await diskFiles(page)).keys()]).toEqual(['sentinel.txt']);
   });
 }
+
+test('[ADR 0013] cancelling the save picker of the export writes nothing at all', async ({
+  page,
+}) => {
+  await openPackage(page, packageBytes(false));
+  await putSentinel(page);
+  await page.getByRole('menuitem', { name: 'File', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Export for delivery…' }).click();
+  await expect(page.getByRole('dialog')).toBeHidden();
+  expect([...(await diskFiles(page)).keys()]).toEqual(['sentinel.txt']);
+  expect(await page.evaluate((p) => window.__qti3?.controller.disk.has(p), OUT)).toBe(false);
+});

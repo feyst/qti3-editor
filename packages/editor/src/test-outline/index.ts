@@ -64,6 +64,7 @@ export {
   pathOfIdentifier,
   ruleAt,
   ruleSkips,
+  ruleNeverTrue,
   ruleTargets,
   rulesOf,
   setRule,
@@ -126,6 +127,9 @@ export {
   adaptiveRefIdentifier,
   addInclude,
   addSectionRef,
+  moveSectionToFile,
+  newSectionFile,
+  sectionFileImpact,
   copySectionIntoTest,
   readSectionFile,
   rebaseSection,
@@ -133,7 +137,13 @@ export {
   selectionMode,
   setAdaptiveRef,
 } from './sections';
-export type { AdaptiveRefKey, SelectionMode } from './sections';
+export type {
+  AdaptiveRefKey,
+  MovedToFile,
+  SectionFileImpact,
+  SectionFileOptions,
+  SelectionMode,
+} from './sections';
 export {
   RUBRIC_USES,
   RUBRIC_VIEWS,
