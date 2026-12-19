@@ -58,6 +58,8 @@ export interface Mounted {
   destroy: () => void;
   /** What the app announced (live region messages), in order. */
   announced: string[];
+  /** The controller calls the panel made (openProperties, setView), in order. */
+  calls: string[];
 }
 
 /** A page editor with an item, a selection, and a runtime whose store follows that selection. */
@@ -89,15 +91,23 @@ export function mount(source: string | null, select: Select): Mounted {
     );
   }
   const announced: string[] = [];
+  const calls: string[] = [];
   const { runtime, wrapper } = createTestRuntime();
   const id = runtime.store.getState().newItem();
   const context = {
     ...runtime.context,
-    controller: { page: { editor: () => editor }, announce: (t: string) => announced.push(t) },
+    controller: {
+      page: { editor: () => editor },
+      announce: (t: string) => announced.push(t),
+      packageData: () => null,
+      openProperties: (tab: string) => calls.push(`openProperties:${tab}`),
+      setView: (view: string) => calls.push(`setView:${view}`),
+    },
   } as unknown as typeof runtime.context;
   return {
     editor,
     announced,
+    calls,
     destroy: () => {
       editor.destroy();
       host.remove();

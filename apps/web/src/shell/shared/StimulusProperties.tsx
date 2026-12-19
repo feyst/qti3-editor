@@ -11,6 +11,21 @@ import { LANGUAGE_KEY, LANGUAGES } from '../PropertiesPanel';
 import { usePackage, useSheetEdit } from './SharedSheet';
 import { sheetChangeKey } from './state';
 import { st } from './texts';
+import { KindHeader } from '../panel/PanelSections';
+import { createSlots, NamedSectionSet, type NamedSections } from '../panel/NamedSections';
+
+type SharedSectionId = 'general' | 'look' | 'more';
+const SECTIONS: NamedSections<SharedSectionId> = {
+  prefix: 'shared',
+  order: ['general', 'look', 'more'],
+  title: (id) =>
+    id === 'general'
+      ? st('props.general')
+      : id === 'look'
+        ? editorT('props.sec.look')
+        : st('props.more'),
+  closed: ['more'],
+};
 
 const IDENTIFIER = /^[\p{L}_][\p{L}\p{N}_.-]*$/u;
 
@@ -139,86 +154,103 @@ export function StimulusProperties({ path }: { path: string }) {
     />
   );
   const lang = attrs['xml:lang'] ?? '';
-  return (
-    <>
-      <PropertySection title={st('props.text')}>
-        {text('shared.title', 'title', st('props.title'), { hint: st('props.titleHint') })}
-        {text('shared.identifier', 'identifier', st('props.identifier'), {
-          hint: st('props.identifierHint'),
-          validate: (v) => (IDENTIFIER.test(v) ? null : st('props.identifierBad')),
-        })}
-        {text('shared.label', 'label', st('props.label'))}
-        <PropertyRow
-          controlId="shared.language"
-          label={st('props.language')}
-          qtiName="xml:lang"
-          showQtiName={showQti}
+  const { put, slots } = createSlots<SharedSectionId>();
+  put('general', text('shared.title', 'title', st('props.title'), { hint: st('props.titleHint') }));
+  put(
+    'general',
+    <PropertyRow
+      key={`lang-${path}`}
+      controlId="shared.language"
+      label={st('props.language')}
+      qtiName="xml:lang"
+      showQtiName={showQti}
+    >
+      {(f) => (
+        <select
+          {...f}
+          className="qe-input"
+          value={lang}
+          onChange={(e) => {
+            set('xml:lang', e.target.value, st('props.language'));
+          }}
         >
-          {(f) => (
-            <select
-              {...f}
-              className="qe-input"
-              value={lang}
-              onChange={(e) => {
-                set('xml:lang', e.target.value, st('props.language'));
-              }}
-            >
-              <option value="">{st('props.languageNone')}</option>
-              {lang !== '' && !(LANGUAGES as readonly string[]).includes(lang) ? (
-                <option value={lang}>{lang}</option>
-              ) : null}
-              {LANGUAGES.map((l) => (
-                <option key={l} value={l}>
-                  {t(LANGUAGE_KEY[l])}
-                </option>
-              ))}
-            </select>
-          )}
-        </PropertyRow>
-        {text('shared.toolName', 'tool-name', st('props.toolName'))}
-        {text('shared.toolVersion', 'tool-version', st('props.toolVersion'))}
-      </PropertySection>
-      <StylesheetsSection
-        key={`css-${path}`}
-        owner="stimulus"
-        sheets={sharedText.stimulusStylesheets(pkg, path)}
-        onSave={(rows) => {
-          const done = edit(
-            [],
-            (p) => sharedText.setStimulusStylesheets(p, path, rows),
-            sheetChangeKey('stylesheets'),
-          );
-          if (done?.length)
-            controller.announce(st('props.changed', { what: editorT('props.styles.title') }));
-        }}
-      />
+          <option value="">{st('props.languageNone')}</option>
+          {lang !== '' && !(LANGUAGES as readonly string[]).includes(lang) ? (
+            <option value={lang}>{lang}</option>
+          ) : null}
+          {LANGUAGES.map((l) => (
+            <option key={l} value={l}>
+              {t(LANGUAGE_KEY[l])}
+            </option>
+          ))}
+        </select>
+      )}
+    </PropertyRow>,
+  );
+  // Names for the XML, the tool and the other attributes: More, Attributes last.
+  put(
+    'more',
+    text('shared.identifier', 'identifier', st('props.identifier'), {
+      hint: st('props.identifierHint'),
+      validate: (v) => (IDENTIFIER.test(v) ? null : st('props.identifierBad')),
+    }),
+  );
+  put(
+    'look',
+    <StylesheetsSection
+      key={`css-${path}`}
+      owner="stimulus"
+      sheets={sharedText.stimulusStylesheets(pkg, path)}
+      onSave={(rows) => {
+        const done = edit(
+          [],
+          (p) => sharedText.setStimulusStylesheets(p, path, rows),
+          sheetChangeKey('stylesheets'),
+        );
+        if (done?.length)
+          controller.announce(st('props.changed', { what: editorT('props.styles.title') }));
+      }}
+    />,
+  );
+  put('more', text('shared.label', 'label', st('props.label')));
+  put('more', text('shared.toolName', 'tool-name', st('props.toolName')));
+  put('more', text('shared.toolVersion', 'tool-version', st('props.toolVersion')));
+  put(
+    'more',
+    <XmlAttributes
+      key={`stimulus-${path}`}
+      element={root}
+      title={st('props.attributes')}
+      covered={(name) => GENERAL.has(name)}
+      apply={(next: XmlElement) => {
+        edit(
+          [],
+          (p) => sharedText.setStimulusAttributes(p, path, next.attributes),
+          sheetChangeKey('stimulus-attributes'),
+        );
+      }}
+    />,
+  );
+  if (body)
+    put(
+      'more',
       <XmlAttributes
-        key={`stimulus-${path}`}
-        element={root}
-        title={st('props.attributes')}
-        covered={(name) => GENERAL.has(name)}
+        key={`body-${path}`}
+        element={body}
+        title={st('props.bodyAttributes')}
         apply={(next: XmlElement) => {
           edit(
             [],
-            (p) => sharedText.setStimulusAttributes(p, path, next.attributes),
-            sheetChangeKey('stimulus-attributes'),
+            (p) => sharedText.setStimulusBodyAttributes(p, path, next.attributes),
+            sheetChangeKey('body-attributes'),
           );
         }}
-      />
-      {body ? (
-        <XmlAttributes
-          key={`body-${path}`}
-          element={body}
-          title={st('props.bodyAttributes')}
-          apply={(next: XmlElement) => {
-            edit(
-              [],
-              (p) => sharedText.setStimulusBodyAttributes(p, path, next.attributes),
-              sheetChangeKey('body-attributes'),
-            );
-          }}
-        />
-      ) : null}
+      />,
+    );
+  return (
+    <>
+      <KindHeader name={st('props.kind')} path={[]} />
+      <NamedSectionSet spec={SECTIONS} slots={slots} />
     </>
   );
 }

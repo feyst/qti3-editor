@@ -12,12 +12,13 @@ import { useTestStore } from './test/state';
 import { pt } from './preview/texts';
 import { STRUCTURE_NODES } from './structure';
 import { activeDoc, type Doc, type ItemAttributes, type PropsTab } from './store';
-import { TestProperties } from './test/TestProperties'; // ---- 8 test ----
+import { TestProperties, TestWhole } from './test/TestProperties'; // ---- 8 test ----
 import { SheetProperties } from './shared/SheetProperties'; // ---- 9 shared ----
 import { StimulusProperties } from './shared/StimulusProperties'; // ---- 9 shared (ux P1-2) ----
-import { PackageProperties } from './package/PackageProperties'; // ---- 10 package ----
+import { PackageProperties, PackageWhole } from './package/PackageProperties'; // ---- 10 package ----
 import { readStylesheets } from '@qti3-editor/qti-model';
 import { StylesheetsSection } from './stylesheets/StylesheetsSection';
+import { PartsOverview } from './a11y/PartsOverview';
 import { ItemAttributeSections } from './attributes/ItemAttributes';
 import { HeadProperties } from './shared/HeadProperties'; // ---- 9 shared ----
 import { useHeadStore } from './shared/headState';
@@ -53,21 +54,30 @@ export function PropertiesPanel() {
       {doc === null ? (
         <p className="qe-empty">{t('package.empty')}</p>
       ) : doc.view === 'package' ? ( // ---- 10 package ----
-        <div className="qe-side-body">
-          <PackageProperties />
-        </div>
+        <WholeTabs
+          label={t('props.tabs.package')}
+          selection={<PackageProperties />}
+          whole={<PackageWhole />}
+          accessibility={<PartsOverview scope={null} kindName={t('props.tabs.package')} />}
+        />
       ) : doc.view === 'shared' ? ( // ---- 9 shared ----
         <div className="qe-side-body">
           <SheetProperties />
         </div>
       ) : doc.view === 'sharedText' ? ( // ---- 9 shared (ux P1-2) ----
-        <div className="qe-side-body">
-          <StimulusProperties path={doc.id} />
-        </div>
+        <WholeTabs
+          label={t('props.tabs.sharedText')}
+          selection={<SelectionProperties doc={doc} />}
+          whole={<StimulusProperties path={doc.id} />}
+          accessibility={<PageAccessibility doc={doc} />}
+        />
       ) : doc.view === 'test' ? ( // ---- 8 test ----
-        <div className="qe-side-body">
-          <TestProperties doc={doc} />
-        </div>
+        <WholeTabs
+          label={t('props.tabs.test')}
+          selection={<TestProperties doc={doc} />}
+          whole={<TestWhole doc={doc} />}
+          accessibility={<PartsOverview scope={doc.id} kindName={t('props.tabs.test')} />}
+        />
       ) : preview ? (
         <div className="qe-side-body">
           <SittingProperties doc={doc} />
@@ -95,6 +105,41 @@ export function PropertiesPanel() {
         />
       )}
     </>
+  );
+}
+
+/**
+ * The three tabs of a test, a shared text and a package (properties-opbouw section 4): Selection is
+ * what is chosen in the outline, the text or the list, the second tab is the whole, and
+ * Accessibility is that of the chosen part (shared text) or an overview of the parts (test, package).
+ */
+function WholeTabs({
+  label,
+  selection,
+  whole,
+  accessibility,
+}: {
+  label: string;
+  selection: React.ReactNode;
+  whole: React.ReactNode;
+  accessibility: React.ReactNode;
+}) {
+  const { t } = useTranslation();
+  const tab = useShellState((s) => s.propsTab);
+  const { store } = useShell();
+  return (
+    <PanelTabs
+      label={t('regions.properties')}
+      selectedId={tab}
+      onSelect={(id) => {
+        store.getState().set({ propsTab: id as PropsTab });
+      }}
+      tabs={[
+        { id: 'properties', label: t('props.tabs.properties'), content: selection },
+        { id: 'item', label, content: whole },
+        { id: 'accessibility', label: t('props.tabs.accessibility'), content: accessibility },
+      ]}
+    />
   );
 }
 

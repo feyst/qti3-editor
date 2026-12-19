@@ -144,7 +144,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.props.minTimeHint': 'Only in linear parts (TEST-06).',
   'testView.props.timeBad': 'A number of minutes, or empty.',
   'testView.props.late': 'Accept answers after the time',
-  'testView.props.session': 'Per item',
+  'testView.props.session': 'Attempts and review',
   'testView.props.sessionHint':
     '“Same as above” is what this level gets from above, and from where.',
   'testView.props.sameAsAbove': 'Same as above: {{value}} ({{source}})',
@@ -187,7 +187,7 @@ export const TEST_VIEW_TEXTS = {
 
   'testView.addJump': 'Jump after this…',
   'testView.addCondition': 'Only show this if…',
-  'testView.props.rules': 'Jumps and conditions',
+  'testView.props.rules': 'Conditions and jumps',
   'testView.props.rulesNone': 'No jumps or conditions here.',
   'testView.props.ruleEdit': 'Edit…',
   'testView.props.ruleRemove': 'Delete',
@@ -240,6 +240,10 @@ export const TEST_VIEW_TEXTS = {
   'testView.preview.theEnd': 'the end of the test',
   'testView.preview.feedback': 'Test feedback',
   'testView.preview.noFeedback': 'No test feedback shows.',
+  'testView.preview.showRule': 'Show the rule',
+  'testView.preview.questions': 'Questions in this part',
+  'testView.preview.questionN': 'Question {{n}}',
+  'testView.preview.occurrence': '{{title}} (time {{n}})',
   'testView.preview.feedbackNow': 'Feedback after this answer',
   'testView.preview.points_one': '{{count}} point',
   'testView.preview.points': '{{count}} points',
@@ -543,7 +547,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.css.ok': 'OK',
   'testView.css.cancel': 'Cancel',
 
-  'testView.props.testMore': 'More at this level',
+  'testView.props.testMore': 'More',
   'testView.props.stylesheets': 'Style sheets: {{count}}',
   'testView.props.variables': 'Variables: {{count}} — Edit on Rules',
   'testView.props.toRules': 'Go to Rules',

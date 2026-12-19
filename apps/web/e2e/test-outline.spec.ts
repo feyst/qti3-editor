@@ -181,11 +181,49 @@ test.describe('Test outline', () => {
     await press(page, 'Enter');
     // Properties renders after the Enter; under heavy load that can take longer than 5 s.
     await expect.poll(async () => (await active(page)).role, { timeout: 15_000 }).not.toBe('row');
+    // properties-opbouw.md section 4: the kind in the head and the fixed sections of a section.
+    await expect(props(page).locator('[data-kind-title]')).toHaveText('Section');
+    await expect(props(page).locator('section[data-section-id] > h3 .qe-section-title')).toHaveText(
+      [
+        'General',
+        'Selection and order',
+        'Time',
+        'Attempts and review',
+        'Conditions and jumps',
+        'More',
+      ],
+    );
     const attempts = props(page).getByLabel('Attempts', { exact: true });
     await expect(attempts.locator('option').first()).toHaveText('Same as above: 2 (from part p1)');
     await attempts.selectOption('3');
     await expect(q1.locator('td').nth(2)).toHaveText('3from section Section A');
     await expect(rowOf(page, 'section', 'Section A').locator('td').nth(2)).toHaveText('3');
+
+    // properties-opbouw.md section 4: the tabs Selection, Test, Accessibility. The second tab is the
+    // test as a whole, whatever the outline has selected; Accessibility is an overview of the parts.
+    await expect(props(page).getByRole('tablist').first().getByRole('tab')).toHaveText([
+      'Selection',
+      'Test',
+      'Accessibility',
+    ]);
+    await props(page).getByRole('tab', { name: 'Test', exact: true }).click();
+    await expect(props(page).locator('[data-kind-title]')).toHaveText('Test');
+    // An edit on this tab does not move the selection in the outline.
+    const wholeTitle = props(page).getByRole('textbox', { name: 'Title', exact: true });
+    const wholeTitleBefore = await wholeTitle.inputValue();
+    await wholeTitle.fill('Exam, second round');
+    await wholeTitle.press('Enter');
+    await expect(rowOf(page, 'section', 'Section A')).toHaveAttribute('aria-selected', 'true');
+    await wholeTitle.fill(wholeTitleBefore);
+    await wholeTitle.press('Enter');
+    await props(page).getByRole('tab', { name: 'Accessibility', exact: true }).click();
+    // This package has no list of resources, so there are no parts to show; the rows are in package-label.spec.ts.
+    await expect(props(page).locator('[data-parts-overview]')).toBeVisible();
+    await expect(
+      props(page).getByText('There are no questions or shared texts here yet.'),
+    ).toBeVisible();
+    await expectNoAxeViolations(page, 'test accessibility overview, light');
+    await props(page).getByRole('tab', { name: 'Selection', exact: true }).click();
 
     // Alt+Shift+1: parts and sections only; Alt+Shift+A: everything.
     await focusRowOf(page, 'section', 'Section A');

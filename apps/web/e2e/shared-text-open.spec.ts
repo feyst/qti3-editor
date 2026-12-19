@@ -110,9 +110,20 @@ test.describe('A shared text of its own', () => {
     await expect(page.getByText('There is nothing to show yet')).toHaveCount(0);
     await expect(page.getByText('With this question the student may use')).toHaveCount(0);
     await expect(page.getByText('Shared text 1 of 1')).toBeVisible();
+    await expect(props(page).getByRole('tab')).toHaveText([
+      'Selection',
+      'Shared text',
+      'Accessibility',
+    ]);
+    await props(page).getByRole('tab', { name: 'Shared text', exact: true }).click();
     await expect(props(page).getByRole('textbox', { name: 'Title' })).toHaveValue(
       'The life of a bee',
     );
+    // The tab Accessibility has the five sections of the chosen part of the text.
+    await props(page).getByRole('tab', { name: 'Accessibility', exact: true }).click();
+    await expect(props(page).locator('section[data-section-id^="a11y-"]')).toHaveCount(5);
+    await props(page).getByRole('tab', { name: 'Shared text', exact: true }).click();
+    await view.locator('.ProseMirror').click();
     await expectNoAxeViolations(page, 'shared text page, light');
 
     const text = view.locator('.ProseMirror');

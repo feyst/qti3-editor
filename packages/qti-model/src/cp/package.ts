@@ -568,8 +568,11 @@ export function addTest(
 
 const MEDIA_ATTRIBUTES: ReadonlyArray<readonly [string, string]> = [
   ['img', 'src'],
+  // `srcset` is a list of candidates ("a.png 1x, b.png 2x"): see `srcsetPaths`
+  ['img', 'srcset'],
   ['object', 'data'],
   ['source', 'src'],
+  ['source', 'srcset'],
   ['track', 'src'],
   ['audio', 'src'],
   ['video', 'src'],
@@ -587,11 +590,26 @@ const MEDIA_ATTRIBUTES: ReadonlyArray<readonly [string, string]> = [
   ['qti-interaction-modules', 'secondary-configuration'],
 ];
 
+/** The URLs of an HTML `srcset` value: candidates are separated by commas, each is a URL and an optional descriptor. */
+function srcsetUrls(value: string | undefined): string[] {
+  if (value === undefined) return [];
+  return value
+    .split(/,\s+|\s+,|,$/)
+    .flatMap((c) => c.trim().split(/\s+/).slice(0, 1))
+    .map((u) => u.replace(/,$/, ''))
+    .filter((u) => u !== '');
+}
+
+/** What a QTI document points at, and the `title` and `xml:lang` of its root (for the LOM title of its resource). */
+export interface DocumentRefs {
+  documents: string[];
+  media: string[];
+  title?: string;
+  lang?: string;
+}
+
 /** What a QTI document points at: other QTI documents (stimulus, item refs) and media, as package paths. */
-export function documentReferences(
-  doc: XmlDocument,
-  from: string,
-): { documents: string[]; media: string[] } {
+export function documentReferences(doc: XmlDocument, from: string): DocumentRefs {
   const documents: string[] = [];
   const media: string[] = [];
   const add = (list: string[], href: string | undefined): void => {
@@ -625,13 +643,14 @@ export function documentReferences(
             .join('')
             .trim(),
         );
+      else if (attr === 'srcset') for (const u of srcsetUrls(el.attributes[attr])) add(media, u);
       else add(media, el.attributes[attr]);
     }
   }
   return { documents, media };
 }
 
-type References = { documents: string[]; media: string[] } | null;
+type References = DocumentRefs | null;
 
 /**
  * What a document points at, by the bytes it was read from: a save does not parse a document that
@@ -649,10 +668,7 @@ function fnv1a(bytes: Uint8Array): number {
   return h;
 }
 
-function referencesOf(
-  bytes: Uint8Array,
-  path: string,
-): { documents: string[]; media: string[] } | undefined {
+function referencesOf(bytes: Uint8Array, path: string): DocumentRefs | undefined {
   const hash = fnv1a(bytes);
   let entry = REFERENCES.get(bytes);
   if (entry?.hash !== hash) {
@@ -663,7 +679,14 @@ function referencesOf(
   if (known !== undefined) return known ?? undefined;
   let found: References;
   try {
-    found = documentReferences(parseXml(bytesToText(bytes)), path);
+    const doc = parseXml(bytesToText(bytes));
+    const title = doc.root.attributes['title'];
+    const lang = doc.root.attributes['xml:lang'];
+    found = {
+      ...documentReferences(doc, path),
+      ...(title === undefined ? {} : { title }),
+      ...(lang === undefined ? {} : { lang }),
+    };
   } catch {
     found = null;
   }
@@ -714,7 +737,7 @@ export function finalizePackage(
     // an included fragment may itself include another and show media (info§2.12)
     'imsqti_fragment_xmlv3p0',
   ]);
-  const refs = new Map<ResourceInfo, { documents: string[]; media: string[] }>();
+  const refs = new Map<ResourceInfo, DocumentRefs>();
   for (const r of resources) {
     if (!qtiTypes.has(canonicalResourceType(r.type))) continue;
     const path =
@@ -724,6 +747,12 @@ export function finalizePackage(
     const found = referencesOf(bytes, path);
     if (found === undefined) messages.push(warn('cp.unreadable-document', { path }));
     else refs.set(r, found);
+  }
+  // The LOM title of an item that has none yet (it was empty when the item was added, before the author named it):
+  // filled from the item's title, never replaced (the author may have given the LOM another title).
+  for (const [r, found] of refs) {
+    if (canonicalResourceType(r.type) !== 'imsqti_item_xmlv3p0' || !found.title) continue;
+    fillEmptyLomTitle(r.element, found.title, found.lang);
   }
   const addDependency = (from: ResourceInfo, to: ResourceInfo): void => {
     if (from.dependencies.includes(to.identifier) || from === to) return;
@@ -820,9 +849,38 @@ export function finalizePackage(
   return messages;
 }
 
+const MEDIA_EXTENSION =
+  /\.(png|jpe?g|gif|svg|webp|avif|bmp|ico|mp3|ogg|oga|wav|m4a|mp4|webm|ogv|mov|css|vtt)$/i;
+
+function fillEmptyLomTitle(resource: XmlElement, title: string, lang: string | undefined): void {
+  const elements = (el: XmlElement, name: string): XmlElement[] =>
+    el.children.filter((c): c is XmlElement => c.kind === 'element' && c.name === name);
+  for (const md of elements(resource, 'metadata'))
+    for (const lom of elements(md, 'lom'))
+      for (const general of elements(lom, 'general'))
+        for (const t of elements(general, 'title')) {
+          const strings = elements(t, 'string');
+          const text = (s: XmlElement): string =>
+            s.children.map((c) => (c.kind === 'text' ? c.value : '')).join('');
+          if (strings.some((s) => text(s).trim() !== '')) continue;
+          const first = strings[0];
+          if (first) first.children = [{ kind: 'text', value: title }];
+          else
+            t.children.push({
+              kind: 'element',
+              name: 'string',
+              prefix: t.prefix,
+              ns: t.ns,
+              namespaces: {},
+              attributes: lang === undefined ? {} : { language: lang },
+              children: [{ kind: 'text', value: title }],
+            });
+        }
+}
+
 function pruneResources(
   pkg: QtiPackage,
-  refs: ReadonlyMap<ResourceInfo, { documents: string[]; media: string[] }>,
+  refs: ReadonlyMap<ResourceInfo, DocumentRefs>,
   messages: PackageMessage[],
   keep: readonly { from: string; on: string }[],
 ): void {
@@ -846,9 +904,22 @@ function pruneResources(
   for (const r of current)
     for (const d of new Set(r.dependencies)) usersBefore.set(d, (usersBefore.get(d) ?? 0) + 1);
 
-  const readable = new Map<string, { documents: Set<string>; media: Set<string> }>();
+  const readable = new Map<
+    string,
+    { documents: Set<string>; media: Set<string>; unresolved: boolean }
+  >();
+  const known = new Set(
+    current.flatMap((r) => {
+      const h = hrefPath(r);
+      return h === undefined ? [] : [h];
+    }),
+  );
   for (const [r, v] of refs)
-    readable.set(r.identifier, { documents: new Set(v.documents), media: new Set(v.media) });
+    readable.set(r.identifier, {
+      documents: new Set(v.documents),
+      media: new Set(v.media),
+      unresolved: v.documents.some((d) => !known.has(d)),
+    });
 
   for (const r of current) {
     const used = readable.get(r.identifier);
@@ -863,11 +934,9 @@ function pruneResources(
     for (const f of fileEls) {
       const p = resolvePackagePath(`${base}x`, f.attributes['href'] ?? '');
       if (p === undefined || p === primary || left <= 1) continue;
-      const reason = !pkg.files.has(p)
-        ? 'missing'
-        : used.media.has(p) || used.documents.has(p)
-          ? undefined
-          : 'unreferenced';
+      // Only a file that is gone from the package leaves the resource (ADR 0013: nothing the author listed is lost
+      // because a document does not name it; the author may list files that the save cannot see a reference to).
+      const reason = pkg.files.has(p) ? undefined : 'missing';
       if (reason === undefined) continue;
       r.element.children.splice(r.element.children.indexOf(f), 1);
       left--;
@@ -885,11 +954,19 @@ function pruneResources(
         const type = canonicalResourceType(target.type);
         if (documentTypes.has(type)) {
           const tp = hrefPath(target);
-          if (tp === undefined || !used.documents.has(tp)) reason = 'unreferenced';
+          // A document with a reference that points nowhere (a path that no resource has) may mean this very
+          // dependency: it stays then (the reference is a message, not a reason to drop the dependency).
+          if ((tp === undefined || !used.documents.has(tp)) && !used.unresolved)
+            reason = 'unreferenced';
           if (keep.some((k) => k.from === r.identifier && k.on === id)) reason = undefined;
         } else if (type === 'webcontent') {
           const files = resourceFilePaths(root, target);
-          if (!files.some((f) => used.media.has(f) || used.documents.has(f)))
+          // Only media that this save reads references for can be called unreferenced: a module of a portable
+          // interaction, a script or a data file is needed in a way the save does not see.
+          if (
+            files.every((f) => MEDIA_EXTENSION.test(f)) &&
+            !files.some((f) => used.media.has(f) || used.documents.has(f))
+          )
             reason = 'unreferenced';
         }
       }

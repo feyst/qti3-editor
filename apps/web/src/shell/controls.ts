@@ -241,6 +241,36 @@ const BASE_CONTROLS = {
   'page.id': { xsdPath: 'p/@id', labelKey: 'page.props.id', where: 'properties' },
   'page.label': { xsdPath: 'p/@label', labelKey: 'page.props.label', where: 'properties' },
   'page.dir': { xsdPath: 'p/@dir', labelKey: 'page.props.dir', where: 'properties' },
+  'page.picture.file': {
+    xsdPath: 'img/@src',
+    labelKey: 'page.props.picture.file',
+    where: 'properties',
+  },
+  'page.picture.change': {
+    xsdPath: 'img/@src',
+    labelKey: 'page.props.picture.change',
+    where: 'properties',
+  },
+  'page.picture.width': {
+    xsdPath: 'img/@width',
+    labelKey: 'page.props.picture.width',
+    where: 'properties',
+  },
+  'page.picture.height': {
+    xsdPath: 'img/@height',
+    labelKey: 'page.props.picture.height',
+    where: 'properties',
+  },
+  'page.picture.proportions': {
+    xsdPath: 'img/@height',
+    labelKey: 'page.props.picture.proportions',
+    where: 'properties',
+  },
+  'page.equation.edit': {
+    xsdPath: 'math',
+    labelKey: 'page.props.equation.edit',
+    where: 'properties',
+  },
   'page.feedback.showHide': {
     xsdPath: 'qti-feedback-block/@show-hide',
     labelKey: 'page.props.showHide',

@@ -134,7 +134,7 @@ export const TEMPLATE_VIEW_TEXTS = {
   'template.field.format': 'Format',
   'template.field.formatHint': 'A printf pattern, for example %.2f or %5d.',
   'template.field.example': 'In draw 1 this shows: {{value}}',
-  'template.field.more': 'More',
+  'template.field.more': 'Number and text options',
   'template.field.powerForm': 'Show powers as 10 to the power',
   'template.field.base': 'Number base',
   'template.field.index': 'Item number in a list',

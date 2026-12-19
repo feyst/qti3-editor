@@ -121,11 +121,13 @@ test.describe('Properties of a shared text', () => {
     await openPackage(page);
     await press(page, 'Control+Shift+K');
     await cell(page, 'items/q3.xml', BEES).click();
-    await expect(
-      props(page).getByRole('button', { name: 'Shared text', exact: true }),
-    ).toBeVisible();
+    await expect(props(page).locator('[data-kind-title]')).toHaveText('Shared text');
+    await expect(props(page).locator('section[data-section-id] > h3 .qe-section-title')).toHaveText(
+      ['General', 'Look', 'More'],
+    );
     await commit(page, 'Title', 'Bees and honey');
     await expect(grid(page).locator('th', { hasText: 'Bees and honey' })).toBeVisible();
+    await openSection(page, 'More');
     await commit(page, 'Label', 'Reading 1');
     await props(page).getByRole('combobox', { name: 'Language' }).selectOption('nl');
     await commit(page, 'Made with (tool)', 'Word');

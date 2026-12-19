@@ -189,82 +189,13 @@ function save(dir: string, document?: string): Saved {
 }
 
 /**
- * What the save of a package loses today (`finalizePackage` in `toPackageData`), pinned as it is, so that a fix shows
- * up as a stale entry. The same finalisation runs when a test, an item (with a picture added) or a shared text is
- * saved into a package, so the losses are those of every save; writing one item or stimulus again adds none of its own
- * (checked for every item and shared text of every official package). Each cause is a finding for model-pakket, not an
- * accepted behaviour; the entries per package are what the save drops:
- * - `srcset`: `source/@srcset` (the HTML picture element in an item) is not read as a media reference, so the file that
- *   only a `srcset` names loses its dependency and, with no `src` that names it, its resource; the file stays in the
- *   package, listed nowhere.
- * - `module`: a portable custom interaction names its module (`module="tap"`); the module files are reached through
- *   the module resolution (`qti-interaction-modules`), which is not followed, so the dependencies on the module
- *   resources and the resources themselves go.
- * - `unused`: files that a resource lists and that no `src` of its document names (the author listed them) are taken
- *   off the resource and listed nowhere.
- * - `href`: a dependency whose `identifierref` names a resource that the test reaches by another `href` (the official
- *   example is inconsistent) is dropped, with a warning.
+ * Nothing is lost by a save (ADR 0013): `finalizePackage` only adds. Causes that were found and fixed, and that this test
+ * keeps out: `source/@srcset` and `img/@srcset` are media references; a file a resource lists but no document names stays
+ * listed; a dependency on a module of a portable custom interaction (`module="tap"`, `qti-interaction-modules`) or on
+ * any resource whose files are not media stays; a dependency stays while the document has a reference that points to
+ * no resource (an unresolved reference is a message only).
  */
-type Cause = 'srcset' | 'module' | 'unused' | 'unused+srcset' | 'href';
-const KNOWN: Readonly<
-  Record<string, { readonly cause: Cause; readonly problems: readonly string[] }>
-> = {
-  'qti-examples/QTI3_BPIG_Examples': {
-    cause: 'srcset',
-    problems: [
-      'resource example-graphic-assoc-1alt: file items/images/ukair.svg is no longer reachable',
-      'resource drawing-interaction-1: file items/images/anglePQR.svg is no longer reachable',
-      'resource anglePQR is gone and file items/images/anglePQR.svg is listed nowhere',
-    ],
-  },
-  'qti-examples/qtiv3-examples/packaging/feedbackTest': {
-    cause: 'href',
-    problems: [
-      'resource SPECTATUS-GENERATED-TEST: file id-5e216df10030/Example03-feedbackBlock-solution.xml is no longer reachable',
-    ],
-  },
-  'qti-examples/qtiv3-examples/packaging/items': {
-    cause: 'unused+srcset',
-    problems: [
-      'resource data-attributes: file images/redCircle.png is no longer reachable',
-      'resource data-attributes: file images/greenTriangle.png is no longer reachable',
-      'resource data-attributes: file images/blueStar.png is no longer reachable',
-      'resource nestedObject: file images/postcard.svg is no longer reachable',
-      'resource nestedObject: file images/postcard.webp is no longer reachable',
-    ],
-  },
-  'qti-examples/qtiv3-examples/packaging/pci-simple/src': {
-    cause: 'module',
-    problems: [
-      'resource measuringPh: file modules/tap.js is no longer reachable',
-      'resource measuringPh: file modules/module_resolution.js is no longer reachable',
-      'resource pci_module_tap is gone and file modules/tap.js is listed nowhere',
-      'resource pci_module_resolution is gone and file modules/module_resolution.js is listed nowhere',
-    ],
-  },
-  'qti-examples/qtiv3-examples/packaging/pci/src': {
-    cause: 'module',
-    problems: [
-      'resource measuringPh: file modules/tap.js is no longer reachable',
-      'resource measuringPh: file modules/module_resolution.js is no longer reachable',
-      'resource pci_module_resolution is gone and file modules/module_resolution.js is listed nowhere',
-      'resource pci_module_tap is gone and file modules/tap.js is listed nowhere',
-    ],
-  },
-  'qti-examples/qtiv3-examples/packaging/sharedStimulus': {
-    cause: 'unused',
-    problems: [
-      'resource Stimulus1: file passages/images/exemplarSection01_croc.png is no longer reachable',
-      'resource Stimulus1: file passages/images/exemplarSection01_flamingos.png is no longer reachable',
-      'resource Item1: file passages/images/exemplarSection01_croc.png is no longer reachable',
-      'resource Item1: file passages/images/exemplarSection01_flamingos.png is no longer reachable',
-      'resource Item2: file passages/images/exemplarSection01_croc.png is no longer reachable',
-      'resource Item2: file passages/images/exemplarSection01_flamingos.png is no longer reachable',
-      'resource Item3: file passages/images/exemplarSection01_croc.png is no longer reachable',
-      'resource Item3: file passages/images/exemplarSection01_flamingos.png is no longer reachable',
-    ],
-  },
-};
+const KNOWN: Readonly<Record<string, { readonly problems: readonly string[] }>> = {};
 
 describe.skipIf(skipWithoutSpec('xsd') || skipWithoutSpec('examples'))(
   'the save of a test in an official package',
@@ -494,23 +425,8 @@ function exportOf(dir: string): Exported {
   return { name, manifest, problems };
 }
 
-/**
- * The gate of Export for delivery blocks these official packages on PKG-01 (a file that no resource lists) after the
- * manifest was completed, although the package as it came had no such error: the losses of `KNOWN` above (the file a
- * dropped resource listed, or a file taken off a resource) leave a file in the package that the manifest no longer
- * names. So an author could not export these packages for delivery. Same causes, same fix.
- */
-const EXPORT_KNOWN: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
-  [
-    'qti-examples/QTI3_BPIG_Examples', // srcset
-    'qti-examples/qtiv3-examples/packaging/items', // srcset, unused
-    'qti-examples/qtiv3-examples/packaging/pci-simple/src', // module
-    'qti-examples/qtiv3-examples/packaging/sharedStimulus', // unused
-  ].map((k) => [
-    k,
-    ['the gate would block on imsmanifest.xml|PKG-01, which the package did not have'],
-  ]),
-);
+/** Export for delivery adds no gate error to an official package (same causes as above, now fixed). */
+const EXPORT_KNOWN: Readonly<Record<string, readonly string[]>> = {};
 
 describe.skipIf(skipWithoutSpec('xsd') || skipWithoutSpec('examples'))(
   'Export for delivery of an official package',

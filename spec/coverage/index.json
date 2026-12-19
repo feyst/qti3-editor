@@ -72,7 +72,7 @@
     "elements": 426,
     "attributes": 7279,
     "constraints": 52,
-    "vocabulary": 409,
+    "vocabulary": 417,
     "withoutSpecRef": 0,
     "byCategory": {
       "item": {
@@ -87,7 +87,7 @@
         "elements": 41,
         "attributes": 2050,
         "constraints": 44,
-        "vocabulary": 51
+        "vocabulary": 59
       },
       "rp-expressies": {
         "label": "Response processing en expressietaal",
@@ -156,7 +156,7 @@
     {
       "category": "interacties",
       "file": "interacties.json",
-      "rows": 2186
+      "rows": 2194
     },
     {
       "category": "rp-expressies",

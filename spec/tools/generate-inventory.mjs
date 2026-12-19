@@ -373,6 +373,38 @@ const vocabulary = extractVocabulary(join(SPEC, 'docs', 'vocab.html'), {
   };
 });
 
+// ---- vocabulary in a second context ------------------------------------------------------
+// A token gets one row, under the first section that names it (vocab.mjs). Some sections define
+// the same classes again for another interaction, with their own meaning there; those get a row
+// per context: `vocab:<token>[<element>]` (spec-analist 2026-12-19, on a request of model-dev).
+const VOCAB_CONTEXTS = [
+  { section: '1.2.9.1 Order Target Labels', anchor: 'order-target-labels', element: 'qti-order-interaction',
+    tokens: ['qti-labels-none', 'qti-labels-decimal', 'qti-labels-lower-alpha', 'qti-labels-upper-alpha'] },
+  { section: '1.2.9.2 Order Target Label Suffixes', anchor: 'h.mp0ujsdjkemk', element: 'qti-order-interaction',
+    tokens: ['qti-labels-suffix-none', 'qti-labels-suffix-period', 'qti-labels-suffix-parenthesis'] },
+  { section: '1.2.7.3 Vertical Text for Inline Choice', anchor: 'vertical-text-for-inline-choice', element: 'qti-inline-choice-interaction',
+    tokens: ['qti-writing-orientation-vertical-rl'] },
+];
+for (const c of VOCAB_CONTEXTS) {
+  for (const token of c.tokens) {
+    const base = vocabulary.find((v) => v.token === token);
+    if (!base) throw new Error(`VOCAB_CONTEXTS: ${token} is not in the vocabulary`);
+    const id = `vocab:${token}[${c.element}]`;
+    vocabulary.push({
+      id,
+      kind: base.kind,
+      category: base.category,
+      xsdPath: null,
+      token,
+      section: c.section,
+      context: c.element,
+      ...(base.doubt ? { doubt: base.doubt } : {}),
+      specRef: `vocab§${c.section.split(' ')[0]}#${c.anchor}`,
+      ...keep(id),
+    });
+  }
+}
+
 // ---- vocabulary that only the Implementation Guide names --------------------------------
 // Data attributes and classes with a defined meaning in impl but not in vocab or the XSD (valid as
 // free data-* attributes and classes). Kept by hand: impl has no machine-readable list.

@@ -37,7 +37,7 @@ const names = (paths: readonly string[]): string =>
  * the shared text (ADR 0057).
  */
 export function SharedTextView({ doc }: { doc: Doc }) {
-  const { controller } = useShell();
+  const { controller, store } = useShell();
   const hostRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<PageEditor | null>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -97,7 +97,12 @@ export function SharedTextView({ doc }: { doc: Doc }) {
           dropPending();
           dropPending = pendingWrites.add(writeBack);
         },
-        onSelection: () => undefined,
+        // Properties and its Accessibility tab follow the selection in the text.
+        onSelection: (info) => {
+          store.getState().update(doc.id, (d) => {
+            d.page.selection = info;
+          });
+        },
         onPasteReport: () => undefined,
         requestDialog: (request) => {
           setDialog(request);

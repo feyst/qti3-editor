@@ -605,6 +605,24 @@ export function ScreenReaderAttributes({ sel }: { sel: Selected }) {
 }
 
 /**
+ * The row "Style names" (`class`) of an object that keeps its attributes in its XML or is a
+ * picture: the content of the section Look. Same row as in Attributes, no other.
+ */
+export function ClassAttribute({ sel }: { sel: Selected }) {
+  if (!attributeSection(sel.node)) return null;
+  return (
+    <AttributeRows
+      key={`${String(sel.pos)}-${sel.node.type.name}`}
+      object={sel.node}
+      write={(patch) => {
+        setAttrs(sel.editor, sel.pos, patch);
+      }}
+      only={(name) => name === 'class'}
+    />
+  );
+}
+
+/**
  * Properties › Attributes for the selected object. A list item, table cell or other container can
  * not be selected on its own with the caret, so when the caret is inside one the section offers
  * "Set attributes of" with the object and its containers. `holder` is an object other than a node

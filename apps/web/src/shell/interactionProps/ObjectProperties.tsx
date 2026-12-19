@@ -7,7 +7,6 @@ import {
   type PageEditor,
 } from '@qti3-editor/editor';
 import type { XmlElement } from '@qti3-editor/qti-model';
-import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row, TextRow, setAttrs, type Selected } from '../propsParts';
@@ -42,84 +41,88 @@ export function ObjectProperties({ sel, xml }: { sel: Selected; xml: XmlElement 
   const fallback = fallbackOf(xml);
   return (
     <>
-      <PropertySection title={editorT('page.props.object.title')} count={5}>
-        <p className="qe-hint">{editorT('page.props.object.hint')}</p>
-        <TextRow
-          id="object.file"
-          label={editorT('page.props.object.file')}
-          value={xml.attributes['data'] ?? ''}
-          onChange={(v) => {
-            set(setObjectAttr(xml, 'data', v));
-          }}
-        />
-        <CheckedRow
-          id="object.type"
-          label={editorT('page.props.object.type')}
-          value={xml.attributes['type'] ?? ''}
-          valid={isMimeType}
-          optional={false}
-          error={editorT('page.props.object.typeNeeded')}
-          hint={editorT('page.props.object.typeHint')}
-          onCommit={(v) => {
-            set(setObjectAttr(xml, 'type', v));
-          }}
-        />
-        <CheckedRow
-          id="object.width"
-          label={editorT('page.props.object.width')}
-          value={xml.attributes['width'] ?? ''}
-          valid={isLength}
-          error={editorT('page.props.object.lengthBad')}
-          onCommit={(v) => {
-            set(setObjectAttr(xml, 'width', v));
-          }}
-        />
-        <CheckedRow
-          id="object.height"
-          label={editorT('page.props.object.height')}
-          value={xml.attributes['height'] ?? ''}
-          valid={isLength}
-          error={editorT('page.props.object.lengthBad')}
-          onCommit={(v) => {
-            set(setObjectAttr(xml, 'height', v));
-          }}
-        />
-        {fallback.simple ? (
-          <TextRow
-            id="object.fallback"
-            label={editorT('page.props.object.fallback')}
-            value={fallback.text}
-            onChange={(v) => {
-              set(setFallback(xml, v));
-            }}
-          />
-        ) : (
-          <Row id="object.fallback" label={editorT('page.props.object.fallback')}>
-            {(f) => (
-              <>
-                <input {...f} type="text" className="qe-input" value="" readOnly />
-                <p className="qe-hint">{editorT('page.props.object.fallbackKept')}</p>
-              </>
-            )}
-          </Row>
-        )}
-        <button
-          type="button"
-          className="qe-btn"
-          data-control-id="object.remove"
-          onClick={() => {
-            removeObject(editor, pos);
-          }}
-        >
-          {editorT('page.props.object.remove')}
-        </button>
-      </PropertySection>
-      <ObjectParams
-        object={xml}
-        onChange={(next) => {
-          set(next);
+      <p className="qe-hint">{editorT('page.props.object.hint')}</p>
+      <TextRow
+        id="object.file"
+        label={editorT('page.props.object.file')}
+        value={xml.attributes['data'] ?? ''}
+        onChange={(v) => {
+          set(setObjectAttr(xml, 'data', v));
         }}
       />
+      <CheckedRow
+        id="object.type"
+        label={editorT('page.props.object.type')}
+        value={xml.attributes['type'] ?? ''}
+        valid={isMimeType}
+        optional={false}
+        error={editorT('page.props.object.typeNeeded')}
+        hint={editorT('page.props.object.typeHint')}
+        onCommit={(v) => {
+          set(setObjectAttr(xml, 'type', v));
+        }}
+      />
+      <CheckedRow
+        id="object.width"
+        label={editorT('page.props.object.width')}
+        value={xml.attributes['width'] ?? ''}
+        valid={isLength}
+        error={editorT('page.props.object.lengthBad')}
+        onCommit={(v) => {
+          set(setObjectAttr(xml, 'width', v));
+        }}
+      />
+      <CheckedRow
+        id="object.height"
+        label={editorT('page.props.object.height')}
+        value={xml.attributes['height'] ?? ''}
+        valid={isLength}
+        error={editorT('page.props.object.lengthBad')}
+        onCommit={(v) => {
+          set(setObjectAttr(xml, 'height', v));
+        }}
+      />
+      {fallback.simple ? (
+        <TextRow
+          id="object.fallback"
+          label={editorT('page.props.object.fallback')}
+          value={fallback.text}
+          onChange={(v) => {
+            set(setFallback(xml, v));
+          }}
+        />
+      ) : (
+        <Row id="object.fallback" label={editorT('page.props.object.fallback')}>
+          {(f) => (
+            <>
+              <input {...f} type="text" className="qe-input" value="" readOnly />
+              <p className="qe-hint">{editorT('page.props.object.fallbackKept')}</p>
+            </>
+          )}
+        </Row>
+      )}
+      <button
+        type="button"
+        className="qe-btn"
+        data-control-id="object.remove"
+        onClick={() => {
+          removeObject(editor, pos);
+        }}
+      >
+        {editorT('page.props.object.remove')}
+      </button>
     </>
+  );
+}
+
+/** The settings (`param`) of the embedded object: a block of the section More (above Attributes). */
+export function ObjectMore({ sel, xml }: { sel: Selected; xml: XmlElement }) {
+  return (
+    <ObjectParams
+      object={xml}
+      onChange={(next) => {
+        setAttrs(sel.editor, sel.pos, { xml: next });
+      }}
+    />
   );
 }

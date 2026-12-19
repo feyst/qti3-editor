@@ -218,6 +218,15 @@ route van `createTestSession` in de kantlijn. Ze moeten dezelfde vragen in dezel
      happened*: die van de toets en die van het part waarin de student zit (info§2.10,
      info§5.157.1), volgens beide engines. Bij de volgende vraag verdwijnt ze. In een part dat in
      één keer wordt ingeleverd is er geen (info§5.159.5).
+   - Een vraag die vaker getrokken is (info§5.129.2), staat in de kantlijn met het hoeveelste keer
+     erbij: "Question B (time 2)", ook in de regelzinnen en bij wat een sprong oversloeg.
+   - Onder elke sprong of voorwaarde staat *Show the rule*. Dat gaat terug naar bewerken, op de
+     rij van die regel in het overzicht (de ouders klappen open), zoals Afdrukvoorbeeld terug naar
+     de pagina gaat. Een regel in een sectiebestand heeft de knop niet.
+   - In een niet-lineair part (info§5.159.2) staan de vragen van het part als rij knoppen
+     (*Questions in this part*), zoals een leerling ze in een player ziet. De huidige vraag is
+     gemarkeerd en een ingeleverde vraag zegt "handed in". *Previous question* blijft binnen het
+     part.
 7. **Wat de host doet.** De editor stuurt de player met eigen knoppen, met i18n-teksten. Zo vangt
    hij issue 9 op: *Next* gaat ook naar het volgende part. Bij issue 11 roept de editor aan het eind
    `outcomeProcessing()` aan. Tijdslimieten (issue 8) houdt alleen onze engine bij: met *The clock ›
@@ -231,11 +240,7 @@ route van `createTestSession` in de kantlijn. Ze moeten dezelfde vragen in dezel
 
    Een run vult `tryRun`, dus de kolom *Try* op het blad Rules en "Last try" in het overzicht
    blijven werken.
-9. **Bewust niet (nu).**
-   - *Student needs* in de toets-preview.
-   - *Show the rule* vanuit de kantlijn.
-   - Een vragenlijst om in een niet-lineair part te springen; *Previous question* volstaat.
-   - Antwoorden van *Run to the end* in de player zetten (dat kan Citolab niet).
+9. **Bewust niet.** De antwoorden van *Run to the end* in de player zetten: dat kan Citolab niet.
 
 **Gevolgen.**
 - model (architect, patch `architect-player-test-copy.patch`): `resolvedTestForPlayer` in

@@ -85,6 +85,10 @@ export function useTitleOf(doc: Doc): (id: string) => { kind: string; title: str
   };
 }
 
+/** A question by its title; a further occurrence (`with-replacement`, info§5.129.2) says which. */
+export const withOccurrence = (title: string, occurrence: number): string =>
+  occurrence > 1 ? tt('preview.occurrence', { title, n: occurrence }) : title;
+
 /** One jump or condition in teacher words: the rule, the values it read and what it did. */
 export function useDecisionLine(doc: Doc): (d: rp.Decision) => string {
   const test = useTest(doc);
@@ -96,7 +100,7 @@ export function useDecisionLine(doc: Doc): (d: rp.Decision) => string {
     const rule = path ? testOutline.rulesOf(state.doc, path)[d.index] : undefined;
     const owner = titleOf(d.owner);
     const line = tt('try.decision', {
-      owner: `${kindText((owner.kind === 'exit' ? 'section' : owner.kind) as testOutline.OutlineRowKind)} ${owner.title}`,
+      owner: `${kindText((owner.kind === 'exit' ? 'section' : owner.kind) as testOutline.OutlineRowKind)} ${withOccurrence(owner.title, d.occurrence)}`,
       sentence: rule ? ruleSentence(state.doc, rule, test.itemTitle) : d.kind,
       values:
         Object.entries(d.values)
@@ -104,7 +108,7 @@ export function useDecisionLine(doc: Doc): (d: rp.Decision) => string {
           .join(', ') || tt('try.empty'),
       result: decisionText(d.kind, d),
     });
-    const skipped = d.skipped.map((s) => titleOf(s.identifier).title);
+    const skipped = d.skipped.map((s) => withOccurrence(titleOf(s.identifier).title, s.occurrence));
     return skipped.length ? tt('try.decisionSkips', { line, items: skipped.join(', ') }) : line;
   };
 }

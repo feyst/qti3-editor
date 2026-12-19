@@ -82,6 +82,12 @@ const props = (page: Page) => page.getByRole('complementary', { name: 'Propertie
 async function openSection(page: Page, title: string) {
   if ((await props(page).locator('section[data-section-id="more"]').count()) > 0)
     await openMore(page);
+  else {
+    // The test outline has its own More (General · Time · More); Attributes sits inside it.
+    const more = props(page).getByRole('button', { name: 'More', exact: true });
+    if ((await more.count()) > 0 && (await more.getAttribute('aria-expanded')) === 'false')
+      await more.click();
+  }
   const button = props(page).getByRole('button', { name: title, exact: true });
   if ((await button.getAttribute('aria-expanded')) === 'false') await button.click();
   return button;

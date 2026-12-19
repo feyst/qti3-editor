@@ -19,9 +19,9 @@ describe('coveredByHost: what other rows of Properties already set', () => {
     expect(c('xml:base')).toBe(false);
   });
 
-  it('a picture: class is not covered (no style picker); lang is not covered (no Language row)', () => {
+  it('a picture: class is covered by the section Look; lang is not covered (no Language row)', () => {
     const c = coveredByHost(host({ type: 'image', hasLanguage: false }));
-    expect(c('class')).toBe(false);
+    expect(c('class')).toBe(true);
     expect(c('lang')).toBe(false);
     expect(c('id')).toBe(true);
   });
@@ -33,6 +33,14 @@ describe('coveredByHost: what other rows of Properties already set', () => {
         expect(c(n), `${type} ${n}`).toBe(false);
       // role and ARIA are rows of the section Screen reader of the tab Accessibility
       for (const n of ['role', 'aria-label']) expect(c(n), `${type} ${n}`).toBe(true);
+    }
+  });
+
+  it('equation, drawn value, object and included file keep their XML but draw class in Look', () => {
+    for (const type of ['math', 'printed_variable', 'opaque_inline', 'xinclude_block']) {
+      const c = coveredByHost(host({ type, hasLanguage: false, keepsXml: true }));
+      expect(c('class'), type).toBe(true);
+      expect(c('id'), type).toBe(false);
     }
   });
 

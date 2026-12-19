@@ -45,3 +45,19 @@ export function patchTestPreview(id: string, change: Partial<TestPreviewState>):
 }
 
 const lastSettings = new Map<string, TestPreviewState>();
+
+/**
+ * *Show the rule* in the margin of the preview: back to editing, on the row of the rule in the
+ * outline (its parents opened), as Print Preview goes back to the page.
+ */
+export function showRuleFromPreview(id: string, rowKey: string): void {
+  const current = useTestStore.getState().docs[id];
+  if (!current) return;
+  useTestStore.getState().patch(id, {
+    selected: rowKey,
+    sheet: 'outline',
+    show: 'all',
+    collapsed: current.collapsed.filter((k) => !(rowKey === k || rowKey.startsWith(`${k}.`))),
+  });
+  closeTestPreview(id);
+}

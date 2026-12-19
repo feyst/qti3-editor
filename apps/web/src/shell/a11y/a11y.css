@@ -125,3 +125,31 @@
   padding-block: var(--qe-space-1);
   cursor: pointer;
 }
+
+/* The accessibility overview of a test or package (tab Accessibility). */
+.qe-parts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.qe-parts-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 8px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--qe-border, #d0d0d0);
+}
+.qe-parts-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.qe-parts-kind,
+.qe-parts-count {
+  grid-column: 1;
+  color: var(--qe-text-muted);
+}
+.qe-parts-row .qe-btn {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+}

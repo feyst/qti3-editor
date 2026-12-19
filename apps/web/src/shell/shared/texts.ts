@@ -221,6 +221,9 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.head.copyFailed': 'The copy could not be made: {{reason}}',
   // ---- properties of a shared text and of its link (ADR 0057) ----
   'sharedSheet.props.text': 'Shared text',
+  'sharedSheet.props.kind': 'Shared text',
+  'sharedSheet.props.general': 'General',
+  'sharedSheet.props.more': 'More',
   'sharedSheet.props.title': 'Title',
   'sharedSheet.props.titleHint': 'What authors see in the sheet and above the item.',
   'sharedSheet.props.identifier': 'Identifier',

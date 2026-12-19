@@ -25,6 +25,16 @@ export interface HostRows {
 export const keepsXml = (node: { readonly attrs: Readonly<Record<string, unknown>> }): boolean =>
   node.attrs['xml'] !== undefined || node.attrs['xmlAttrs'] !== undefined;
 
+/** Kinds that draw the row `class` in the section Look (properties-opbouw.md section 4). */
+export const LOOK_CLASS_TYPES: ReadonlySet<string> = new Set([
+  'image',
+  'math',
+  'printed_variable',
+  'opaque_inline',
+  'xinclude_block',
+  'xinclude_inline',
+]);
+
 export function coveredByHost(host: HostRows): (name: string) => boolean {
   const isInteraction = host.type === 'interaction' || host.type === 'interaction_inline';
   const common = !isInteraction && !host.textKind && !host.keepsXml;
@@ -38,7 +48,7 @@ export function coveredByHost(host: HostRows): (name: string) => boolean {
       case 'lang':
         return host.hasLanguage;
       case 'class':
-        return common && host.type !== 'image';
+        return (common && host.type !== 'image') || LOOK_CLASS_TYPES.has(host.type);
       case 'data-qti-suppress-tts':
       case 'data-catalog-idref':
         return accessibility;

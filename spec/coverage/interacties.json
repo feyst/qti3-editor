@@ -5632,10 +5632,15 @@
       "default": "vertical",
       "declaredIn": "ChoiceInteractionDType",
       "specRef": "info§5.30.4#DataCharacteristic_ChoiceInteraction.Attr_orientation",
-      "uiLocation": null,
+      "uiLocation": "Multiple choice › Properties › Layout classes › Answers go (control id ixclass.orientation; writes the attribute and qti-orientation-* together, ADR 0011)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/choice.ts#choiceKind",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx::%s: Answers go writes the attribute and the class together > [asi-3.0.1:${element}/@orientation] one choice sets orientation and qti-orientation-*, and clears both",
+        "packages/editor/test/interactionOrientation.test.ts::orientation: attribute and class > [asi-3.0.1:qti-choice-interaction/@orientation] knows choice and order",
+        "packages/editor/test/interactionOrientation.test.ts::orientation: attribute and class > [asi-3.0.1:qti-choice-interaction/@orientation] writes the attribute and the class together and keeps other classes",
+        "packages/editor/test/interactionOrientation.test.ts::orientation: attribute and class > [asi-3.0.1:qti-choice-interaction/@orientation] reads the attribute first, then the class; a different class is a conflict"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -18985,10 +18990,12 @@
       "default": null,
       "declaredIn": "GapMatchInteractionDType",
       "specRef": "info§5.57.6#DataCharacteristic_GapMatchInteraction.Attr_data-choices-container-width",
-      "uiLocation": null,
+      "uiLocation": "Gap match › Properties › Layout classes › Width of the answer box (pixels) (control id ix.choicesWidth)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/gapMatch.ts#gapMatchKind",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx::%s: the width of the answer box > [asi-3.0.1:${element}/@data-choices-container-width] whole pixels are written, anything else is not"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -45481,10 +45488,15 @@
       "default": null,
       "declaredIn": "OrderInteractionDType",
       "specRef": "info§5.97.4#DataCharacteristic_OrderInteraction.Attr_orientation",
-      "uiLocation": null,
+      "uiLocation": "Put in order › Properties › Layout classes › Answers go (control id ixclass.orientation; writes the attribute and qti-orientation-* together, ADR 0011)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/choice.ts#orderKind",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx::%s: Answers go writes the attribute and the class together > [asi-3.0.1:${element}/@orientation] one choice sets orientation and qti-orientation-*, and clears both",
+        "packages/editor/test/interactionOrientation.test.ts::orientation: attribute and class > [asi-3.0.1:qti-choice-interaction/@orientation] knows choice and order",
+        "packages/editor/test/interactionOrientation.test.ts::orientation: attribute and class > [asi-3.0.1:qti-choice-interaction/@orientation] writes the attribute and the class together and keeps other classes",
+        "packages/editor/test/interactionOrientation.test.ts::orientation: attribute and class > [asi-3.0.1:qti-choice-interaction/@orientation] reads the attribute first, then the class; a different class is a conflict"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -45563,10 +45575,12 @@
       "default": null,
       "declaredIn": "OrderInteractionDType",
       "specRef": "info§5.97.7#DataCharacteristic_OrderInteraction.Attr_data-choices-container-width",
-      "uiLocation": null,
+      "uiLocation": "Put in order › Properties › Layout classes › Width of the answer box (pixels) (control id ix.choicesWidth)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/choice.ts#orderKind",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx::%s: the width of the answer box > [asi-3.0.1:${element}/@data-choices-container-width] whole pixels are written, anything else is not"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0023"
@@ -65526,6 +65540,183 @@
         "adr": [
           "0023",
           "0032",
+          "0047"
+        ],
+        "stap": "3"
+      }
+    },
+    {
+      "id": "vocab:qti-labels-none[qti-order-interaction]",
+      "kind": "vocabulary-class",
+      "category": "interacties",
+      "xsdPath": null,
+      "token": "qti-labels-none",
+      "section": "1.2.9.1 Order Target Labels",
+      "context": "qti-order-interaction",
+      "specRef": "vocab§1.2.9.1#order-target-labels",
+      "uiLocation": "Put in order › Properties › Layout classes › Answer labels (control id ixclass.labels)",
+      "modelPath": null,
+      "tests": [
+        "apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx::order: labels and suffixes > [vocab:qti-labels-${t}] [vocab§1.2.9.1] order: ticks into the class of the interaction and takes it away again"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0047"
+        ],
+        "stap": "3"
+      }
+    },
+    {
+      "id": "vocab:qti-labels-decimal[qti-order-interaction]",
+      "kind": "vocabulary-class",
+      "category": "interacties",
+      "xsdPath": null,
+      "token": "qti-labels-decimal",
+      "section": "1.2.9.1 Order Target Labels",
+      "context": "qti-order-interaction",
+      "specRef": "vocab§1.2.9.1#order-target-labels",
+      "uiLocation": "Put in order › Properties › Layout classes › Answer labels (control id ixclass.labels)",
+      "modelPath": null,
+      "tests": [
+        "apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx::order: labels and suffixes > [vocab:qti-labels-${t}] [vocab§1.2.9.1] order: ticks into the class of the interaction and takes it away again"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0047"
+        ],
+        "stap": "3"
+      }
+    },
+    {
+      "id": "vocab:qti-labels-lower-alpha[qti-order-interaction]",
+      "kind": "vocabulary-class",
+      "category": "interacties",
+      "xsdPath": null,
+      "token": "qti-labels-lower-alpha",
+      "section": "1.2.9.1 Order Target Labels",
+      "context": "qti-order-interaction",
+      "specRef": "vocab§1.2.9.1#order-target-labels",
+      "uiLocation": "Put in order › Properties › Layout classes › Answer labels (control id ixclass.labels)",
+      "modelPath": null,
+      "tests": [
+        "apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx::order: labels and suffixes > [vocab:qti-labels-${t}] [vocab§1.2.9.1] order: ticks into the class of the interaction and takes it away again"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0047"
+        ],
+        "stap": "3"
+      }
+    },
+    {
+      "id": "vocab:qti-labels-upper-alpha[qti-order-interaction]",
+      "kind": "vocabulary-class",
+      "category": "interacties",
+      "xsdPath": null,
+      "token": "qti-labels-upper-alpha",
+      "section": "1.2.9.1 Order Target Labels",
+      "context": "qti-order-interaction",
+      "specRef": "vocab§1.2.9.1#order-target-labels",
+      "uiLocation": "Put in order › Properties › Layout classes › Answer labels (control id ixclass.labels)",
+      "modelPath": null,
+      "tests": [
+        "apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx::order: labels and suffixes > [vocab:qti-labels-${t}] [vocab§1.2.9.1] order: ticks into the class of the interaction and takes it away again"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0047"
+        ],
+        "stap": "3"
+      }
+    },
+    {
+      "id": "vocab:qti-labels-suffix-none[qti-order-interaction]",
+      "kind": "vocabulary-class",
+      "category": "interacties",
+      "xsdPath": null,
+      "token": "qti-labels-suffix-none",
+      "section": "1.2.9.2 Order Target Label Suffixes",
+      "context": "qti-order-interaction",
+      "specRef": "vocab§1.2.9.2#h.mp0ujsdjkemk",
+      "uiLocation": "Put in order › Properties › Layout classes › After the label (control id ixclass.suffix)",
+      "modelPath": null,
+      "tests": [
+        "apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx::order: labels and suffixes > [vocab:qti-labels-suffix-${t}] [vocab§1.2.9.2] order: ticks into the class of the interaction and takes it away again"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0047"
+        ],
+        "stap": "3"
+      }
+    },
+    {
+      "id": "vocab:qti-labels-suffix-period[qti-order-interaction]",
+      "kind": "vocabulary-class",
+      "category": "interacties",
+      "xsdPath": null,
+      "token": "qti-labels-suffix-period",
+      "section": "1.2.9.2 Order Target Label Suffixes",
+      "context": "qti-order-interaction",
+      "specRef": "vocab§1.2.9.2#h.mp0ujsdjkemk",
+      "uiLocation": "Put in order › Properties › Layout classes › After the label (control id ixclass.suffix)",
+      "modelPath": null,
+      "tests": [
+        "apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx::order: labels and suffixes > [vocab:qti-labels-suffix-${t}] [vocab§1.2.9.2] order: ticks into the class of the interaction and takes it away again"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0047"
+        ],
+        "stap": "3"
+      }
+    },
+    {
+      "id": "vocab:qti-labels-suffix-parenthesis[qti-order-interaction]",
+      "kind": "vocabulary-class",
+      "category": "interacties",
+      "xsdPath": null,
+      "token": "qti-labels-suffix-parenthesis",
+      "section": "1.2.9.2 Order Target Label Suffixes",
+      "context": "qti-order-interaction",
+      "specRef": "vocab§1.2.9.2#h.mp0ujsdjkemk",
+      "uiLocation": "Put in order › Properties › Layout classes › After the label (control id ixclass.suffix)",
+      "modelPath": null,
+      "tests": [
+        "apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx::order: labels and suffixes > [vocab:qti-labels-suffix-${t}] [vocab§1.2.9.2] order: ticks into the class of the interaction and takes it away again"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
+          "0047"
+        ],
+        "stap": "3"
+      }
+    },
+    {
+      "id": "vocab:qti-writing-orientation-vertical-rl[qti-inline-choice-interaction]",
+      "kind": "vocabulary-class",
+      "category": "interacties",
+      "xsdPath": null,
+      "token": "qti-writing-orientation-vertical-rl",
+      "section": "1.2.7.3 Vertical Text for Inline Choice",
+      "context": "qti-inline-choice-interaction",
+      "doubt": "Alleen in voorbeelden van §1.2 (choice, text entry, extended text, inline choice); niet in de CSS-lijst van §2.",
+      "specRef": "vocab§1.2.7.3#vertical-text-for-inline-choice",
+      "uiLocation": "Dropdown in text › Properties › Layout classes › Vertical writing (control id ixclass.writing)",
+      "modelPath": null,
+      "tests": [
+        "apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx::dropdown: vertical writing > [vocab:qti-writing-orientation-vertical-${t}] [vocab§1.2.7.3] dropdown: ticks into the class of the interaction and takes it away again"
+      ],
+      "status": "getest",
+      "design": {
+        "adr": [
           "0047"
         ],
         "stap": "3"

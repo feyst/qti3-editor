@@ -138133,7 +138133,7 @@
       ],
       "attributeCount": 0,
       "specRef": "info§6.4.23#AbstractAttribute_BlockGroup_include",
-      "uiLocation": "Insert › Include from file… (Choose a file of the package, or import one; Where: As a block / In the text); Properties › Included file › Included file, Fallback text (control ids include.*); Test › outline › row Fragment (include) in a section (Move up/down, Delete); Properties › General › File, read-only (control id test.include.href)",
+      "uiLocation": "Insert › Include from file… (Choose a file of the package, or import one; Where: As a block / In the text); Properties › Included file › Included file, Fallback text (control ids include.*); Test › Insert from file… › Insert as: Fragment (include) (control ids test.sectionFile.as, test.sectionFile.import); Test › outline › row Fragment (include) in a section (Move up/down, Delete); Properties › General › File, read-only (control id test.include.href)",
       "modelPath": "packages/qti-model/src/xinclude.ts#resolveIncludes; packages/qti-model/src/xinclude.ts#findIncludes",
       "tests": [
         "packages/qti-model/test/xinclude.test.ts::the official example: an item body that includes an interaction (rtest01) > replaces the include by the root of the fragment and leaves the input alone",
@@ -138156,7 +138156,11 @@
         "packages/editor/test/test-outline/includeRow.test.ts::xi:include row (info§2.12) > [info§2.12] is a row of kind include with its href as the title, without rules or points",
         "packages/editor/test/test-outline/includeRow.test.ts::xi:include row (info§2.12) > [info§2.12] headings view hides it like an item ref",
         "packages/editor/test/test-outline/includeRow.test.ts::xi:include row (info§2.12) > [info§2.12] moves up and down, and is removed; the XML stays XSD-valid",
-        "apps/web/e2e/test-outline-include.spec.ts::Test outline: fragment (xi:include) in a section > [info§2.12] shows the row with its file, offers no jumps, and Delete removes it"
+        "apps/web/e2e/test-outline-include.spec.ts::Test outline: fragment (xi:include) in a section > [info§2.12] shows the row with its file, offers no jumps, and Delete removes it",
+        "apps/web/e2e/test-outline-include.spec.ts::Test outline: fragment (xi:include) in a section > [info§2.12] Insert from file: a fragment is included, not referenced; a wrong root is refused; undo takes it out",
+        "packages/editor/test/test-outline/includeAdd.test.ts::addInclude (info§2.12) > [info§2.12] goes after the selected item, selected afterwards, one undo step",
+        "packages/editor/test/test-outline/includeAdd.test.ts::addInclude (info§2.12) > [info§2.12] at the end of a selected section; in the last section of a part or the test",
+        "packages/editor/test/test-outline/includeAdd.test.ts::addInclude (info§2.12) > [info§2.12] there is no place without a section: nothing changes"
       ],
       "status": "getest",
       "design": {

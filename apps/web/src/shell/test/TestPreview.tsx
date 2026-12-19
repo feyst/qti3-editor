@@ -1,3 +1,4 @@
+import { testOutline } from '@qti3-editor/editor';
 import {
   mountPreviewTest,
   type PreviewTest,
@@ -15,8 +16,8 @@ import { copyIndex, playerTestXml, type CopyIndex } from '../preview/testCopy';
 import { testFiles } from '../preview/testFiles';
 import { pt } from '../preview/texts';
 import type { Doc } from '../store';
-import { closeTestPreview, startTestPreviewAgain } from './previewState';
-import { OutcomesTable, RunResult, useDecisionLine, useTitleOf } from './RunResult';
+import { closeTestPreview, showRuleFromPreview, startTestPreviewAgain } from './previewState';
+import { OutcomesTable, RunResult, useDecisionLine, useTitleOf, withOccurrence } from './RunResult';
 import { useTestStore, type TestDocState } from './state';
 import { TestView } from './TestView';
 import { tt } from './texts';
@@ -27,6 +28,8 @@ type Happened =
   | {
       kind: 'question';
       item: string;
+      /** Which time the plan asks this question (`with-replacement`). */
+      occurrence: number;
       /** The editor's score, `null` when it has none (yet: a simultaneous part scores at the end). */
       engine: number | null;
       max: number | null;
@@ -37,7 +40,7 @@ type Happened =
       feedback: string[];
     }
   | { kind: 'decision'; decision: rp.Decision }
-  | { kind: 'timedOut'; items: string[] }
+  | { kind: 'timedOut'; items: Array<{ identifier: string; occurrence: number }> }
   | { kind: 'route'; player: string | null; engine: string | null }
   | { kind: 'stopped'; error: string };
 
@@ -283,6 +286,8 @@ interface Prepared {
   index: CopyIndex;
   /** Identifiers of the copy, in its order. */
   order: readonly string[];
+  /** Per part of the plan: the identifiers in the copy of its questions. */
+  partItems: ReadonlyArray<readonly string[]>;
   notes: readonly string[];
   /** Where the player cannot follow the plan or the editor: the *Players can differ* cards. */
   differ: readonly string[];
@@ -327,6 +332,7 @@ function prepare(
       copy: null,
       index: copyIndex([]),
       order: [],
+      partItems: [],
       notes: [],
       differ: [],
       notDrawn: [],
@@ -341,6 +347,15 @@ function prepare(
     copy,
     index: copyIndex(copy.items),
     order: copy.items.map((i) => i.identifier),
+    partItems: session.plan.parts.map((part) => {
+      const ids: string[] = [];
+      const walk = (n: rp.PlanNode) => {
+        if (n.kind === 'item') ids.push(copyIndex(copy.items).copyIdOf(n.identifier, n.occurrence));
+        n.children.forEach(walk);
+      };
+      walk(part);
+      return ids;
+    }),
     differ: [
       ...copy.messages.map((m) => rp.formatModelMessage(m, rp.testSessionMessagesEn)),
       ...fixedDiffers(state.doc.root, files),
@@ -396,7 +411,18 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
     pos ? index.copyIdOf(pos.item, pos.occurrence) : null;
   /** The title of a question of the copy (`a-2` is the question `a`). */
   const feedbackTitle = (id: string) => feedbackTitleIn(state.doc.root, id);
-  const titleOfCopy = (id: string) => titleOf(index.planOf(id)?.planIdentifier ?? id).title;
+  /** The outline row of the rule behind a decision; `null` for a rule in a section file. */
+  const ruleRowOf = (d: rp.Decision): string | null => {
+    const path = testOutline.pathOfIdentifier(state.doc, d.owner);
+    const rule = path ? testOutline.rulesOf(state.doc, path)[d.index] : undefined;
+    return rule ? testOutline.pathKey(rule.path) : null;
+  };
+  const titleOfCopy = (id: string) => {
+    const planned = index.planOf(id);
+    return planned
+      ? withOccurrence(titleOf(planned.planIdentifier).title, planned.occurrence)
+      : titleOf(id).title;
+  };
   const host = useRef<HTMLDivElement>(null);
   const player = useRef<PreviewTest | null>(null);
   /** Where the editor's session went with the last step; `undefined` before the first. */
@@ -601,6 +627,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
     add({
       kind: 'question',
       item: index.planOf(pos.item)?.planIdentifier ?? pos.item,
+      occurrence: index.planOf(pos.item)?.occurrence ?? 1,
       engine: score,
       max,
       player: playerScore,
@@ -616,7 +643,8 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
     const handle = player.current;
     if (!handle || !session) return;
     const nav = session.state === 'closed' ? null : session.next();
-    const timedOut = nav?.timedOut?.map((x) => x.identifier) ?? [];
+    const timedOut =
+      nav?.timedOut?.map(({ identifier, occurrence }) => ({ identifier, occurrence })) ?? [];
     add(
       ...newDecisions(),
       ...(timedOut.length ? [{ kind: 'timedOut' as const, items: timedOut }] : []),
@@ -624,17 +652,25 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
     expected.current = idOf(nav?.position);
     handle.next();
   };
-  const previous = () => {
+  /** To a question of this part, as a student does in a nonlinear part (info§5.159.2). */
+  const goToQuestion = (id: string) => {
     const handle = player.current;
-    const pos = handle?.position();
-    if (!handle || !session || !pos) return;
-    const before = order[order.indexOf(pos.item) - 1];
-    const planned = before === undefined ? undefined : index.planOf(before);
-    if (!before || !planned) return;
+    const planned = index.planOf(id);
+    if (!handle || !session || !planned) return;
     session.goto(planned.planIdentifier, planned.occurrence);
     expected.current = idOf(session.position);
-    handle.goTo(before);
+    handle.goTo(id);
   };
+  const inPart = prepared.partItems[engine.partIndex] ?? [];
+  const previous = () => {
+    const pos = player.current?.position();
+    const before = pos ? inPart[inPart.indexOf(pos.item) - 1] : undefined;
+    if (before !== undefined) goToQuestion(before);
+  };
+  /** Questions handed in, as `identifier occurrence`. */
+  const handedInSet = new Set(
+    entries.flatMap((e) => (e.kind === 'question' ? [`${e.item} ${String(e.occurrence)}`] : [])),
+  );
 
   const at = position ? order.indexOf(position.item) : -1;
   const linear = engine.linear;
@@ -681,12 +717,42 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
                 during
               />
             ) : null}
+            {!linear && inPart.length > 1 ? (
+              <nav aria-label={tt('preview.questions')} data-test-questions>
+                <ol className="qe-question-list">
+                  {inPart.map((id) => {
+                    const planned = index.planOf(id);
+                    const done = planned
+                      ? handedInSet.has(`${planned.planIdentifier} ${String(planned.occurrence)}`)
+                      : false;
+                    const current = id === position.item;
+                    return (
+                      <li key={id}>
+                        <button
+                          type="button"
+                          className="qe-btn"
+                          data-test-question={id}
+                          aria-current={current ? 'step' : undefined}
+                          title={titleOfCopy(id)}
+                          onClick={() => {
+                            if (!current) goToQuestion(id);
+                          }}
+                        >
+                          {tt('preview.questionN', { n: order.indexOf(id) + 1 })}
+                          {done ? ` · ${tt('preview.handedIn')}` : ''}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </nav>
+            ) : null}
             <p className="qe-note-actions" data-test-nav>
               <button
                 type="button"
                 className="qe-btn"
                 data-test-previous
-                disabled={linear || at <= 0}
+                disabled={linear || !position || inPart.indexOf(position.item) <= 0}
                 title={linear ? tt('preview.previousLinear') : undefined}
                 onClick={previous}
               >
@@ -752,8 +818,8 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
             <li key={i} className="qe-margin-note" data-happened={e.kind}>
               {e.kind === 'question' ? (
                 <>
-                  <p data-happened-item={e.item}>
-                    {titleOf(e.item).title}:{' '}
+                  <p data-happened-item={e.item} data-happened-occurrence={e.occurrence}>
+                    {withOccurrence(titleOf(e.item).title, e.occurrence)}:{' '}
                     {e.simultaneous
                       ? tt('preview.handedInLater')
                       : preview?.showPoints
@@ -781,11 +847,28 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
                   ) : null}
                 </>
               ) : e.kind === 'decision' ? (
-                <p data-try-decision={e.decision.owner}>{line(e.decision)}</p>
+                <>
+                  <p data-try-decision={e.decision.owner}>{line(e.decision)}</p>
+                  {ruleRowOf(e.decision) ? (
+                    <button
+                      type="button"
+                      className="qe-btn"
+                      data-show-rule
+                      onClick={() => {
+                        const key = ruleRowOf(e.decision);
+                        if (key) showRuleFromPreview(doc.id, key);
+                      }}
+                    >
+                      {tt('preview.showRule')}
+                    </button>
+                  ) : null}
+                </>
               ) : e.kind === 'timedOut' ? (
                 <p>
                   {tt('preview.timedOut', {
-                    items: e.items.map((id) => titleOf(id).title).join(', '),
+                    items: e.items
+                      .map((x) => withOccurrence(titleOf(x.identifier).title, x.occurrence))
+                      .join(', '),
                   })}
                 </p>
               ) : e.kind === 'route' ? (

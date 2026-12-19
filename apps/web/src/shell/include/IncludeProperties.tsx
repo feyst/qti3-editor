@@ -6,7 +6,6 @@ import {
   type XmlElement,
   type XmlNode,
 } from '@qti3-editor/qti-model';
-import { PropertySection } from '@qti3-editor/ui';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { useMemo, useState } from 'react';
 import { useShell } from '../context';
@@ -103,7 +102,7 @@ export function IncludeProperties({
   }, [pkg, include, href, docId, fragments]);
 
   return (
-    <PropertySection title={editorT('include.props.title')}>
+    <>
       <Row id="include.href" label={editorT('include.props.file')}>
         {(f) => (
           <select
@@ -179,6 +178,6 @@ export function IncludeProperties({
           )}
         </div>
       ) : null}
-    </PropertySection>
+    </>
   );
 }

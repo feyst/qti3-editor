@@ -2,6 +2,9 @@ import { testOutline } from '@qti3-editor/editor';
 import { getAttribute } from '@qti3-editor/qti-model';
 import { DeleteButton } from '../panel/lists';
 import { PropertyRow, PropertySection, type FieldA11y } from '@qti3-editor/ui';
+import { KindHeader } from '../panel/PanelSections';
+import { createSlots } from '../panel/NamedSections';
+import { TestSectionSet, type TestSectionId } from './TestSections';
 import { useState, type ReactNode } from 'react';
 import { useShellState } from '../context';
 import { focusSoon } from '../focus';
@@ -57,8 +60,27 @@ export function TestProperties({ doc }: { doc: Doc }) {
   );
 }
 
-function NodeProperties({ doc }: { doc: Doc }) {
-  const test = useTest(doc);
+/** The tab Test: the test as a whole, whatever the outline has selected. */
+export function TestWhole({ doc }: { doc: Doc }) {
+  return <NodeProperties doc={doc} selected="root" />;
+}
+
+function NodeProperties({ doc, selected }: { doc: Doc; selected?: string }) {
+  const own = useTest(doc);
+  // On the tab Test an edit does not move the selection in the outline, unless the selected part is gone.
+  const test: typeof own =
+    selected === undefined
+      ? own
+      : {
+          ...own,
+          apply: (result, key) => {
+            const keep = testOutline.pathFromKey(own.state?.selected ?? 'root');
+            return own.apply(
+              testOutline.elementAt(result.doc, keep) ? { ...result, selected: keep } : result,
+              key,
+            );
+          },
+        };
   const showQti = useShellState((s) => s.showQtiNames);
   const pkgItems = useShellState((s) => s.pkg?.items);
   const sectionFiles = useSectionFiles(doc);
@@ -66,7 +88,8 @@ function NodeProperties({ doc }: { doc: Doc }) {
   const { controller } = test;
   const state = test.state;
   if (!state) return null;
-  const at = testOutline.pathFromKey(state.selected);
+  const pathKey = selected ?? state.selected;
+  const at = testOutline.pathFromKey(pathKey);
   const el = testOutline.elementAt(state.doc, at);
   const rule = testOutline.ruleAt(state.doc, at);
   if (rule) return <RuleProperties doc={doc} rule={rule} />;
@@ -74,7 +97,6 @@ function NodeProperties({ doc }: { doc: Doc }) {
   if (instructions) return <InstructionsProperties doc={doc} info={instructions} />;
   const kind = el ? testOutline.kindOf(el) : null;
   if (!el || !kind) return null;
-  const pathKey = state.selected;
 
   const row = (
     controlId: string,
@@ -124,7 +146,7 @@ function NodeProperties({ doc }: { doc: Doc }) {
   const crumbs = chain.map((e) => testOutline.titleOf(e, test.itemTitle)).join(' › ');
   const here = getAttribute(el, 'href') ?? '';
   const href = kind === 'itemRef' ? (getAttribute(el, 'href') ?? '') : '';
-  const sections: ReactNode[] = [];
+  const { put, slots } = createSlots<TestSectionId>();
 
   // ---- general ----
   const general: ReactNode[] = [];
@@ -235,7 +257,8 @@ function NodeProperties({ doc }: { doc: Doc }) {
       />,
     );
   }
-  general.push(
+  put(
+    'more',
     <TextField
       key={`identifier-${pathKey}`}
       controlId="test.identifier"
@@ -296,17 +319,14 @@ function NodeProperties({ doc }: { doc: Doc }) {
       ),
     );
   }
-  sections.push(
-    <PropertySection key="general" title={tt('props.general')}>
-      {general}
-    </PropertySection>,
-  );
+  put('general', <>{general}</>);
 
   // ---- selection and order ----
   if (kind === 'sectionRef') {
     const section = test.sectionFile(getAttribute(el, 'href') ?? '');
-    sections.push(
-      <PropertySection key="sectionFile" title={tt('props.sectionFile')}>
+    put(
+      'general',
+      <>
         <p className="qe-to-note" data-section-file-note>
           {section
             ? tt('props.sectionFileNote', {
@@ -330,7 +350,7 @@ function NodeProperties({ doc }: { doc: Doc }) {
           </button>
         </div>
         <p className="qe-prop-hint qe-to-hint">{tt('props.copyIntoTestHint')}</p>
-      </PropertySection>,
+      </>,
     );
   }
   if (kind === 'section') {
@@ -361,8 +381,9 @@ function NodeProperties({ doc }: { doc: Doc }) {
     };
     const adaptive = testOutline.adaptiveOf(state.doc, at);
     const packageFiles = (pkgItems ?? []).map((i) => i.id);
-    sections.push(
-      <PropertySection key="selection" title={tt('props.selection')}>
+    put(
+      'selection',
+      <>
         {row(
           'test.selectionMode',
           tt('props.selectionMode'),
@@ -507,14 +528,15 @@ function NodeProperties({ doc }: { doc: Doc }) {
               getAttribute(el, 'keep-together') !== 'false',
               (v) => setAttr('keep-together', v ? 'true' : 'false'),
             )}
-      </PropertySection>,
+      </>,
     );
   }
 
   // ---- in the section above ----
   if (kind === 'section' || kind === 'itemRef') {
-    sections.push(
-      <PropertySection key="above" title={tt('props.inSectionAbove')}>
+    put(
+      'selection',
+      <>
         {check(
           'test.required',
           tt('props.required'),
@@ -529,7 +551,7 @@ function NodeProperties({ doc }: { doc: Doc }) {
           getAttribute(el, 'fixed') === 'true',
           (v) => setAttr('fixed', v ? 'true' : undefined),
         )}
-      </PropertySection>,
+      </>,
     );
   }
 
@@ -562,8 +584,9 @@ function NodeProperties({ doc }: { doc: Doc }) {
     />
   );
   if (kind !== 'sectionRef' && kind !== 'include')
-    sections.push(
-      <PropertySection key="time" title={tt('props.time')}>
+    put(
+      'time',
+      <>
         {timeField('max-time', tt('props.maxTime'))}
         {timeField(
           'min-time',
@@ -585,14 +608,15 @@ function NodeProperties({ doc }: { doc: Doc }) {
               ),
             ),
         )}
-      </PropertySection>,
+      </>,
     );
 
   // ---- per item (session control) ----
   if (kind !== 'test' && kind !== 'sectionRef' && kind !== 'include') {
     const parentAt = at.slice(0, -1);
-    sections.push(
-      <PropertySection key="session" title={tt('props.session')}>
+    put(
+      'session',
+      <>
         <p className="qe-prop-hint qe-to-hint">{tt('props.sessionHint')}</p>
         {testOutline.SESSION_SETTINGS.map(({ attr }) => {
           const own = testOutline.qtiChild(el, 'qti-item-session-control');
@@ -629,15 +653,16 @@ function NodeProperties({ doc }: { doc: Doc }) {
             </select>
           ));
         })}
-      </PropertySection>,
+      </>,
     );
   }
 
   // ---- links to the test: Variable names… and Template values… (ADR 0054 section 2) ----
   if (kind === 'itemRef') {
     const { names, values } = linksSummary(state.doc, at);
-    sections.push(
-      <PropertySection key="links" title={tt('props.links')}>
+    put(
+      'conditions',
+      <>
         <p className="qe-to-line" data-props-links="names">
           <span>
             {tt('props.linksNames')}: {names || tt('props.linksNone')}
@@ -668,7 +693,7 @@ function NodeProperties({ doc }: { doc: Doc }) {
             {tt('links.values.open')}
           </button>
         </p>
-      </PropertySection>,
+      </>,
     );
   }
 
@@ -678,8 +703,9 @@ function NodeProperties({ doc }: { doc: Doc }) {
     const openRule = (k: testOutline.RuleKind, index = rules.length) => {
       test.patch({ ruleDialog: { owner: pathKey, index, kind: k } });
     };
-    sections.push(
-      <PropertySection key="rules" title={tt('props.rules')}>
+    put(
+      'conditions',
+      <>
         <RuleWarnings doc={state.doc} at={at} />
         {rules.length === 0 ? <p className="qe-to-note">{tt('props.rulesNone')}</p> : null}
         <ul className="qe-to-list" data-list>
@@ -727,7 +753,7 @@ function NodeProperties({ doc }: { doc: Doc }) {
             {tt('addCondition')}
           </button>
         </div>
-      </PropertySection>,
+      </>,
     );
   }
 
@@ -735,8 +761,9 @@ function NodeProperties({ doc }: { doc: Doc }) {
   if (kind === 'test') {
     const sheets = testOutline.testStylesheets(state.doc).length;
     const variables = testOutline.testVariables(state.doc).length;
-    sections.push(
-      <PropertySection key="more" title={tt('props.testMore')}>
+    put(
+      'more',
+      <>
         <p className="qe-to-line" data-props-stylesheets>
           <span>{tt('props.stylesheets', { count: sheets })}</span>{' '}
           <button
@@ -762,12 +789,13 @@ function NodeProperties({ doc }: { doc: Doc }) {
             {tt('props.toRules')}
           </button>
         </p>
-      </PropertySection>,
+      </>,
     );
   }
 
   // ---- attributes: class and data-* (ADR 0056) ----
-  sections.push(
+  put(
+    'more',
     <XmlAttributes
       key={`attributes-${pathKey}`}
       element={el}
@@ -782,11 +810,8 @@ function NodeProperties({ doc }: { doc: Doc }) {
 
   return (
     <div className="qe-to-props" data-test-properties>
-      <p className="qe-breadcrumb">
-        <span className="qe-sr">{tt('props.crumbs')}: </span>
-        {kindText(kind)} · {crumbs}
-      </p>
-      {sections}
+      <KindHeader name={kindText(kind)} path={crumbs === '' ? [] : [{ label: crumbs }]} />
+      <TestSectionSet slots={slots} />
     </div>
   );
 }

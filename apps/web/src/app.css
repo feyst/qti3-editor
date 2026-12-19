@@ -2122,6 +2122,19 @@ span.qe-flagged.qe-flag-error {
   gap: var(--qe-space-2);
   margin: var(--qe-space-1) 0;
 }
+/* Questions of a nonlinear part in the test preview: one row of buttons, the current one marked. */
+.qe-question-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qe-space-1);
+  margin: var(--qe-space-2) 0;
+  padding: 0;
+  list-style: none;
+}
+.qe-question-list [aria-current='step'] {
+  font-weight: var(--qe-weight-semibold);
+  border-color: currentColor;
+}
 .qe-note-input {
   display: flex;
   flex-wrap: wrap;

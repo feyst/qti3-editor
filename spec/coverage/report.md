@@ -9,14 +9,14 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together: **UI 99.9% (7345/7350)**, **tests 100.0% (7705/7705)**.
+Elements and attributes together: **UI 100.0% (7349/7350)**, **tests 100.0% (7705/7705)**.
 
 ## Elements and attributes
 
 | Category | Elements UI | Elements tests | Attributes UI | Attributes tests |
 |---|---:|---:|---:|---:|
 | Item (declaraties, item body, stylesheets) | 100.0% (15/15) | 100.0% (17/17) | 100.0% (56/56) | 100.0% (59/59) |
-| Interacties en hun kind-elementen | 100.0% (41/41) | 100.0% (41/41) | 99.8% (2008/2012) | 100.0% (2050/2050) |
+| Interacties en hun kind-elementen | 100.0% (41/41) | 100.0% (41/41) | 100.0% (2012/2012) | 100.0% (2050/2050) |
 | Response processing en expressietaal | 100.0% (73/73) | 100.0% (73/73) | 100.0% (72/72) | 100.0% (72/72) |
 | Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (78/78) | 100.0% (80/80) | 100.0% (4169/4170) | 100.0% (4363/4363) |
 | Feedback (modal, block, inline, test) | 100.0% (8/8) | 100.0% (8/8) | 100.0% (191/191) | 100.0% (194/194) |
@@ -31,7 +31,7 @@ Elements and attributes together: **UI 99.9% (7345/7350)**, **tests 100.0% (7705
 | Category | UI | Tests |
 |---|---:|---:|
 | Item (declaraties, item body, stylesheets) | 100.0% (56/56) | 100.0% (59/59) |
-| Interacties en hun kind-elementen | 8.9% (179/2012) | 17.7% (363/2050) |
+| Interacties en hun kind-elementen | 9.1% (183/2012) | 17.7% (363/2050) |
 | Response processing en expressietaal | 100.0% (72/72) | 100.0% (72/72) |
 | Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 2.3% (94/4170) | 15.0% (654/4363) |
 | Feedback (modal, block, inline, test) | 10.5% (20/191) | 25.8% (50/194) |
@@ -46,7 +46,7 @@ Elements and attributes together: **UI 99.9% (7345/7350)**, **tests 100.0% (7705
 | Category | Constraints UI | Constraints tests | Vocabulary UI | Vocabulary tests |
 |---|---:|---:|---:|---:|
 | Item (declaraties, item body, stylesheets) | 100.0% (2/2) | 100.0% (2/2) | - (0/0) | - (0/0) |
-| Interacties en hun kind-elementen | 100.0% (44/44) | 100.0% (44/44) | 100.0% (51/51) | 100.0% (51/51) |
+| Interacties en hun kind-elementen | 100.0% (44/44) | 100.0% (44/44) | 100.0% (59/59) | 100.0% (59/59) |
 | Response processing en expressietaal | 100.0% (1/1) | 100.0% (1/1) | - (0/0) | - (0/0) |
 | Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (4/4) | 100.0% (4/4) | 100.0% (351/351) | 100.0% (351/351) |
 | Feedback (modal, block, inline, test) | - (0/0) | - (0/0) | - (0/0) | - (0/0) |
@@ -58,7 +58,7 @@ Elements and attributes together: **UI 99.9% (7345/7350)**, **tests 100.0% (7705
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2748; linked to at least one matrix row: 2379.
+- Tests that name a spec reference: 2749; linked to at least one matrix row: 2379.
 - References to a section without a matrix row, in tests that link to no row at all: 120.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 62.
 - References that match no matrix row (typo or stale anchor): 14.
@@ -99,4 +99,4 @@ exception covers, and listed here. Tests stay required unless the scope says oth
 
 ## Status (all rows)
 
-getest: 8161, ontwerp: 5
+getest: 8173, ontwerp: 1

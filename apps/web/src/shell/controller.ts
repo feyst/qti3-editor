@@ -713,7 +713,11 @@ export function createController(deps: ControllerDeps) {
     );
     if (testFile) {
       const rest = (pkgData?.files ?? []).filter((f) => f.path !== testFile.path);
-      return createPackageData([...rest, textFile(testFile.path, testFile.xml)]);
+      const written = createPackageData([...rest, textFile(testFile.path, testFile.xml)]);
+      // The manifest follows the test (ADR 0015): a fragment it includes is a dependency of its
+      // resource, one it no longer includes is not. Only a package with a manifest of its own.
+      const opened = inPackage ? cp.openPackageData(written).opened?.package : undefined;
+      return opened ? createPackageData(cp.toPackageData(opened).data.files) : written;
     }
     const item = page.currentItem(docId);
     // ---- 9 shared ---- a document without a page (a shared text): the package as it is

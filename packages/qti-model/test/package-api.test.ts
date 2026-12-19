@@ -191,7 +191,7 @@ describe('removeFile (impl§6: a resource has at least one file)', () => {
 });
 
 describe('finalizePackage prunes what no longer holds (impl§6)', () => {
-  it('drops a file the item no longer uses, and a dependency on a stimulus it no longer refers to', () => {
+  it('keeps a file the item no longer names (ADR 0013: a save only adds files), and drops a dependency on a stimulus it no longer refers to', () => {
     const pkg = build();
     const q1 = resource(pkg, 'items/q1.xml');
     expect(q1?.files).toContain('media/own.png');
@@ -207,13 +207,8 @@ describe('finalizePackage prunes what no longer holds (impl§6)', () => {
       ),
     );
     const messages = cp.finalizePackage(pkg);
-    expect(messages).toContainEqual(
-      expect.objectContaining({
-        code: 'cp.file-removed',
-        params: { resource: q1?.identifier, path: 'media/own.png', reason: 'unreferenced' },
-      }),
-    );
-    expect(resource(pkg, 'items/q1.xml')?.files).toEqual(['items/q1.xml']);
+    expect(messages.map((m) => m.code)).not.toContain('cp.file-removed');
+    expect(resource(pkg, 'items/q1.xml')?.files).toEqual(['items/q1.xml', 'media/own.png']);
     expect(pkg.files.has('media/own.png')).toBe(true);
   });
 
@@ -804,10 +799,13 @@ describe('repointReferences (impl§6, like Edit Links)', () => {
     expect(dec(pkg.files.get('items/q1.xml'))).toContain('src="../media/new.png"');
     expect(pkg.files.has('media/own.png')).toBe(true);
     const messages = cp.finalizePackage(pkg).map((m) => `${m.code}:${String(m.params?.['path'])}`);
-    expect(messages).toEqual(
-      expect.arrayContaining(['cp.file-added:media/new.png', 'cp.file-removed:media/own.png']),
-    );
-    expect(resource(pkg, 'items/q1.xml')?.files).toEqual(['items/q1.xml', 'media/new.png']);
+    expect(messages).toEqual(expect.arrayContaining(['cp.file-added:media/new.png']));
+    expect(messages).not.toContain('cp.file-removed:media/own.png');
+    expect(resource(pkg, 'items/q1.xml')?.files).toEqual([
+      'items/q1.xml',
+      'media/own.png',
+      'media/new.png',
+    ]);
     expect(() => {
       cp.repointReferences(pkg, 'media/new.png', 'media/none.png');
     }).toThrow(/file-missing/);
@@ -1030,5 +1028,66 @@ describe('languages of a package (ADR 0051 §3, ADR 0038; md§2.7.1.3)', () => {
         cp.packageLanguagesUsed(pkg),
       ),
     ).toEqual([]);
+  });
+});
+
+describe('finalizePackage never loses what the author had (ADR 0013, impl§6)', () => {
+  const MANIFEST = `<?xml version="1.0"?><manifest xmlns="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1" identifier="M"><organizations/><resources>
+<resource identifier="I1" type="imsqti_item_xmlv3p0" href="items/q1.xml"><file href="items/q1.xml"/><dependency identifierref="W1"/><dependency identifierref="MOD"/></resource>
+<resource identifier="W1" type="webcontent" href="media/b.png"><file href="media/a.png"/><file href="media/b.png"/></resource>
+<resource identifier="MOD" type="webcontent" href="modules/tap.js"><file href="modules/tap.js"/></resource>
+</resources></manifest>`;
+  const ITEM = `<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="q1" title="q" adaptive="false" time-dependent="false"><qti-item-body><picture><source srcset="../media/a.png 1x, ../media/b.png 2x"/><img alt="" src="../media/a.png"/></picture><qti-portable-custom-interaction module="tap" response-identifier="R"/></qti-item-body></qti-assessment-item>`;
+  const open = (): cp.QtiPackage => {
+    const r = cp.openPackageData({
+      files: [
+        { path: 'imsmanifest.xml', bytes: cp.textToBytes(MANIFEST) },
+        { path: 'items/q1.xml', bytes: cp.textToBytes(ITEM) },
+        { path: 'media/a.png', bytes: new Uint8Array([1]) },
+        { path: 'media/b.png', bytes: new Uint8Array([2]) },
+        { path: 'modules/tap.js', bytes: new Uint8Array([3]) },
+      ],
+    });
+    return r.opened?.package as cp.QtiPackage;
+  };
+
+  it('reads every candidate of a srcset as a media reference', () => {
+    const { media } = cp.documentReferences(parseDocument(ITEM), 'items/q1.xml');
+    expect(media).toEqual(expect.arrayContaining(['media/a.png', 'media/b.png']));
+  });
+
+  it('keeps a module of a portable interaction and a listed file that no document names', () => {
+    const pkg = open();
+    cp.finalizePackage(pkg);
+    const i1 = cp.getResources(pkg.manifest.root).find((r) => r.identifier === 'I1');
+    expect(i1?.dependencies).toEqual(expect.arrayContaining(['W1', 'MOD']));
+    const w1 = cp.getResources(pkg.manifest.root).find((r) => r.identifier === 'W1');
+    expect(w1?.files).toEqual(['media/a.png', 'media/b.png']);
+    expect(cp.getResources(pkg.manifest.root).map((r) => r.identifier)).toContain('MOD');
+  });
+});
+
+describe('finalizePackage fills an empty LOM title from the item (H8, impl§6 PKG-04)', () => {
+  const manifest = (title: string): string =>
+    `<?xml version="1.0"?><manifest xmlns="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1" xmlns:lom="http://ltsc.ieee.org/xsd/LOM" identifier="M"><organizations/><resources><resource identifier="I1" type="imsqti_item_xmlv3p0" href="items/q1.xml"><metadata><lom:lom><lom:general><lom:title><lom:string language="en-GB">${title}</lom:string></lom:title></lom:general></lom:lom></metadata><file href="items/q1.xml"/></resource></resources></manifest>`;
+  const item = `<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="q1" title="Tides" adaptive="false" time-dependent="false"><qti-item-body><p>x</p></qti-item-body></qti-assessment-item>`;
+  const titleAfter = (title: string): string => {
+    const r = cp.openPackageData({
+      files: [
+        { path: 'imsmanifest.xml', bytes: cp.textToBytes(manifest(title)) },
+        { path: 'items/q1.xml', bytes: cp.textToBytes(item) },
+      ],
+    });
+    const pkg = r.opened?.package as cp.QtiPackage;
+    cp.finalizePackage(pkg);
+    return cp.readLomRecords(pkg, { resource: 'I1' })[0]?.fields.title['en-GB'] ?? '';
+  };
+
+  it('puts the title of the item in an empty LOM title', () => {
+    expect(titleAfter('')).toBe('Tides');
+  });
+
+  it('never replaces a LOM title that has text', () => {
+    expect(titleAfter('Own title')).toBe('Own title');
   });
 });

@@ -141,6 +141,31 @@ test.describe('Label', () => {
     expect(manifest).toMatch(/<lom:language>en<\/lom:language>/);
   });
 
+  test('the tab Package: Metadata is the label of the manifest, in the panel', async ({ page }) => {
+    test.setTimeout(120_000);
+    await openPackage(page);
+    const panel = page.getByRole('complementary', { name: 'Properties' });
+    await expect(panel.getByRole('tab')).toHaveText(['Selection', 'Package', 'Accessibility']);
+    await panel.getByRole('tab', { name: 'Package', exact: true }).click();
+    await expect(panel.locator('[data-kind-title]')).toHaveText('Package');
+    await expect(panel.locator('section[data-section-id] > h3 .qe-section-title')).toHaveText([
+      'General',
+      'Metadata',
+    ]);
+    const label = panel.locator('[data-package-whole] .qe-label');
+    await label.getByLabel('Title').first().fill('Tides in the panel');
+    await expectNoAxeViolations(page, 'package metadata, light');
+    const manifest = (await saved(page)).get('imsmanifest.xml') ?? '';
+    expect(manifest).toContain('<lom:string>Tides in the panel</lom:string>');
+    // Accessibility is an overview of the parts, not an empty list of things to add.
+    await panel.getByRole('tab', { name: 'Accessibility', exact: true }).click();
+    const part = panel.locator('[data-parts-overview] [data-part]').first();
+    await expect(part).toBeVisible();
+    await expect(part.locator('[data-part-open]')).toHaveAccessibleName(
+      /^Open .+ on its Accessibility tab$/,
+    );
+  });
+
   test('Label for these n…: a status for two questions, nothing is overwritten', async ({
     page,
   }) => {

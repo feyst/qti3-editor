@@ -228,6 +228,74 @@ const MORE_QUESTIONS: Case[] = [
   },
 ];
 
+const MATHML = 'xmlns="http://www.w3.org/1998/Math/MathML"';
+const withTemplate = (body: string) =>
+  sampleItem(body).replace(
+    '<qti-item-body>',
+    '<qti-template-declaration identifier="N" cardinality="single" base-type="float"/><qti-item-body>',
+  );
+
+/** The kinds that are not questions (properties-opbouw.md section 4), moved in step 4 (frontend-properties). */
+const NOT_QUESTIONS: Case[] = [
+  {
+    name: 'picture',
+    source: sampleItem(`<p>${IMG}</p>`),
+    select: { node: 'image' },
+    kind: 'Picture',
+    sections: ['General', 'Look', 'More'],
+  },
+  {
+    name: 'equation',
+    source: sampleItem(`<p>Sum <math ${MATHML}><mi>A</mi><mo>+</mo><mi>B</mi></math></p>`),
+    select: { node: 'math' },
+    kind: 'Equation',
+    sections: ['General', 'Look', 'More'],
+  },
+  {
+    name: 'drawn value',
+    source: withTemplate('<p>Value <qti-printed-variable identifier="N"/> here.</p>'),
+    select: { node: 'printed_variable' },
+    kind: 'Drawn value',
+    sections: ['General', 'Look', 'More'],
+  },
+  {
+    name: 'feedback',
+    source: sampleItem(
+      '<qti-feedback-block outcome-identifier="FEEDBACK" identifier="x" show-hide="show"><qti-content-body><p>Hi</p></qti-content-body></qti-feedback-block>',
+    ),
+    select: { node: 'feedback_block' },
+    kind: 'Feedback',
+    sections: ['General', 'Look', 'More'],
+  },
+  {
+    name: 'instructions',
+    source: sampleItem(
+      '<qti-rubric-block view="scorer" use="x"><qti-content-body><p>Rule</p></qti-content-body></qti-rubric-block>',
+    ),
+    select: { node: 'rubric_block' },
+    kind: 'Instructions',
+    sections: ['General', 'Look', 'More'],
+  },
+  {
+    name: 'embedded object',
+    source: sampleItem(
+      '<p>See <object data="media/a.png" type="image/png" width="10" height="10"/></p>',
+    ),
+    select: { node: 'opaque_inline' },
+    kind: 'Embedded object',
+    sections: ['General', 'Look', 'More'],
+  },
+  {
+    name: 'included file',
+    source: sampleItem(
+      '<xi:include xmlns:xi="http://www.w3.org/2001/XInclude" href="fragments/note.xml"/>',
+    ),
+    select: { node: 'xinclude_block' },
+    kind: 'Included file',
+    sections: ['General', 'Look', 'More'],
+  },
+];
+
 const MOVED: Case[] = [
   {
     name: 'paragraph',
@@ -259,17 +327,7 @@ const MOVED: Case[] = [
   },
   ...QUESTIONS,
   ...MORE_QUESTIONS,
-];
-
-/** Kinds of properties-opbouw.md section 4 that still draw their own sections (step 4). */
-const NOT_MOVED = [
-  'picture',
-  'equation',
-  'drawn value',
-  'feedback',
-  'instructions',
-  'embedded object',
-  'included file',
+  ...NOT_QUESTIONS,
 ];
 
 beforeAll(stubLayout);
@@ -304,8 +362,6 @@ describe('Properties: the sections of every kind', () => {
       expect(r.container.querySelector('.qe-section-count')).toBeNull();
     });
   }
-
-  for (const name of NOT_MOVED) it.todo(`${name}: moved to the fixed sections (step 4)`);
 
   it('Attributes is the last block of More', () => {
     current = mount(sampleItem(BODY), { caretIn: 'paragraph' });

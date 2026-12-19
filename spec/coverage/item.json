@@ -2331,13 +2331,23 @@
       ],
       "attributeCount": 4,
       "specRef": "info§7.36#Derived_StyleSheet",
-      "uiLocation": "Test › toolbar › Style sheets… › Add a style sheet (test level only)",
+      "uiLocation": "Item: Format › Item stylesheets…, or Properties › Stylesheets › Edit stylesheets… (dialog; control ids item.css.*); shared text: Properties › Stylesheets › Edit stylesheets… (control ids stimulus.css.*); test: Test › toolbar › Style sheets… (control ids test.css.*)",
       "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
         "packages/editor/test/test-outline/ownRules.test.ts::writes them after the declarations and before the parts, in order",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "apps/web/e2e/stylesheets.spec.ts::Stylesheets of an item > [asi-3.0.1:qti-stylesheet] Format › Item stylesheets… opens the dialog; a sheet is written before the item body and undone in one step",
+        "apps/web/e2e/shared-text-properties.spec.ts::Properties of a shared text > [asi-3.0.1:qti-stylesheet] Stylesheets of a shared text: set before the text, XSD-valid, one undo step",
+        "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] reads href, type, media and title in order",
+        "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] an item gets its sheets before the body, after the declarations, XSD-valid",
+        "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] a stimulus gets its sheet before the stimulus body, XSD-valid",
+        "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] a test gets its sheets after the declarations, before the parts, XSD-valid",
+        "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] nothing changed: the same tree comes back; a changed list keeps the elements of unchanged rows",
+        "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] an item with no sheets: none are written, and all can be removed",
+        "packages/qti-model/test/stylesheets.test.ts::stylesheets elsewhere are kept > [asi-3.0.1:qti-stylesheet] in ${parent}: parsed and written back unchanged, still XSD-valid",
+        "packages/editor/test/shared-text/properties.test.ts::style sheets of a shared text > asi-3.0.1:qti-stylesheet: sets them before the text, reads them back, removes them again"
       ],
       "status": "getest",
       "design": {
@@ -2345,7 +2355,8 @@
           "0019"
         ],
         "stap": "2"
-      }
+      },
+      "note": "Not in the UI yet (kept as read, round-trip tested): style sheets in feedback blocks, rubric blocks, template blocks, test feedback and PCI (model-dev, 2026-12-19)."
     },
     {
       "id": "asi-3.0.1:qti-stylesheet/@href",
@@ -2362,11 +2373,17 @@
       "default": null,
       "declaredIn": "StyleSheetDType",
       "specRef": "info§7.36.1#DerivedCharacteristic_StyleSheet.Attr_href",
-      "uiLocation": "Test › Style sheets… › File",
+      "uiLocation": "Stylesheets dialog of an item (Format › Item stylesheets…), a shared text (Properties › Stylesheets) or a test (Test › Style sheets…) › File of style sheet n (control ids item.css.href, stimulus.css.href, test.css.href)",
       "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
-        "packages/editor/test/test-outline/ownRules.test.ts::writes them after the declarations and before the parts, in order"
+        "packages/editor/test/test-outline/ownRules.test.ts::writes them after the declarations and before the parts, in order",
+        "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] reads href, type, media and title in order",
+        "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] an item gets its sheets before the body, after the declarations, XSD-valid",
+        "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] a stimulus gets its sheet before the stimulus body, XSD-valid",
+        "apps/web/e2e/stylesheets.spec.ts::Stylesheets of an item > [asi-3.0.1:qti-stylesheet] Format › Item stylesheets… opens the dialog; a sheet is written before the item body and undone in one step",
+        "apps/web/e2e/shared-text-properties.spec.ts::Properties of a shared text > [asi-3.0.1:qti-stylesheet] Stylesheets of a shared text: set before the text, XSD-valid, one undo step",
+        "packages/editor/test/shared-text/properties.test.ts::style sheets of a shared text > asi-3.0.1:qti-stylesheet: sets them before the text, reads them back, removes them again"
       ],
       "status": "getest",
       "design": {
@@ -2395,11 +2412,17 @@
       "default": null,
       "declaredIn": "StyleSheetDType",
       "specRef": "info§7.36.2#DerivedCharacteristic_StyleSheet.Attr_type",
-      "uiLocation": "Test › Style sheets… › Type (automatic text/css)",
+      "uiLocation": "Stylesheets dialog of an item (Format › Item stylesheets…), a shared text (Properties › Stylesheets) or a test (Test › Style sheets…) › Type of style sheet n (automatic text/css) (control ids item.css.type, stimulus.css.type, test.css.type)",
       "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
-        "packages/editor/test/test-outline/ownRules.test.ts::writes them after the declarations and before the parts, in order"
+        "packages/editor/test/test-outline/ownRules.test.ts::writes them after the declarations and before the parts, in order",
+        "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] reads href, type, media and title in order",
+        "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] an item gets its sheets before the body, after the declarations, XSD-valid",
+        "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] a stimulus gets its sheet before the stimulus body, XSD-valid",
+        "apps/web/e2e/stylesheets.spec.ts::Stylesheets of an item > [asi-3.0.1:qti-stylesheet] Format › Item stylesheets… opens the dialog; a sheet is written before the item body and undone in one step",
+        "apps/web/e2e/shared-text-properties.spec.ts::Properties of a shared text > [asi-3.0.1:qti-stylesheet] Stylesheets of a shared text: set before the text, XSD-valid, one undo step",
+        "packages/editor/test/shared-text/properties.test.ts::style sheets of a shared text > asi-3.0.1:qti-stylesheet: sets them before the text, reads them back, removes them again"
       ],
       "status": "getest",
       "design": {
@@ -2424,11 +2447,16 @@
       "default": null,
       "declaredIn": "StyleSheetDType",
       "specRef": "info§7.36.3#DerivedCharacteristic_StyleSheet.Attr_media",
-      "uiLocation": "Test › Style sheets… › Media",
+      "uiLocation": "Stylesheets dialog of an item (Format › Item stylesheets…), a shared text (Properties › Stylesheets) or a test (Test › Style sheets…) › Media of style sheet n (control ids item.css.media, stimulus.css.media, test.css.media)",
       "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
-        "packages/editor/test/test-outline/ownRules.test.ts::writes them after the declarations and before the parts, in order"
+        "packages/editor/test/test-outline/ownRules.test.ts::writes them after the declarations and before the parts, in order",
+        "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] reads href, type, media and title in order",
+        "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] an item gets its sheets before the body, after the declarations, XSD-valid",
+        "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] a stimulus gets its sheet before the stimulus body, XSD-valid",
+        "apps/web/e2e/shared-text-properties.spec.ts::Properties of a shared text > [asi-3.0.1:qti-stylesheet] Stylesheets of a shared text: set before the text, XSD-valid, one undo step",
+        "packages/editor/test/shared-text/properties.test.ts::style sheets of a shared text > asi-3.0.1:qti-stylesheet: sets them before the text, reads them back, removes them again"
       ],
       "status": "getest",
       "design": {
@@ -2453,10 +2481,15 @@
       "default": null,
       "declaredIn": "StyleSheetDType",
       "specRef": "info§7.36.4#DerivedCharacteristic_StyleSheet.Attr_title",
-      "uiLocation": "Test › Style sheets… › Title",
+      "uiLocation": "Stylesheets dialog of an item (Format › Item stylesheets…), a shared text (Properties › Stylesheets) or a test (Test › Style sheets…) › Title of style sheet n (control ids item.css.title, stimulus.css.title, test.css.title)",
       "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [
-        "packages/editor/test/test-outline/ownRules.test.ts::writes them after the declarations and before the parts, in order"
+        "packages/editor/test/test-outline/ownRules.test.ts::writes them after the declarations and before the parts, in order",
+        "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] reads href, type, media and title in order",
+        "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] an item gets its sheets before the body, after the declarations, XSD-valid",
+        "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] a stimulus gets its sheet before the stimulus body, XSD-valid",
+        "apps/web/e2e/stylesheets.spec.ts::Stylesheets of an item > [asi-3.0.1:qti-stylesheet] Format › Item stylesheets… opens the dialog; a sheet is written before the item body and undone in one step",
+        "packages/editor/test/shared-text/properties.test.ts::style sheets of a shared text > asi-3.0.1:qti-stylesheet: sets them before the text, reads them back, removes them again"
       ],
       "status": "getest",
       "design": {

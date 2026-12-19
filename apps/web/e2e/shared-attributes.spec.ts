@@ -109,6 +109,11 @@ test.describe('shared attributes in Properties', () => {
     await page.locator('[data-qe-object="image"]').click();
     await openSection(page);
     await type(page, 'lang', 'fr');
+    // The class of a picture is in Look (properties-opbouw.md section 4), not in Attributes.
+    const look = page
+      .getByRole('complementary', { name: 'Properties' })
+      .locator('section[data-section-id="look"] > h3 > button');
+    if ((await look.getAttribute('aria-expanded')) !== 'true') await look.click();
     await type(page, 'class', 'qti-border');
     // the dedicated rows set these on a picture: no second row here
     await expect(control(page, 'id')).toHaveCount(0);

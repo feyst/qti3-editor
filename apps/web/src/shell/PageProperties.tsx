@@ -1,4 +1,5 @@
-import { FieldProperties } from './template/FieldProperties';
+import { FieldGeneral, FieldMore } from './template/FieldProperties';
+import { EquationFields, PictureFields } from './PictureFields';
 import { TemplateTextProperties } from './template/TemplateTextProperties';
 import {
   allowedRoles,
@@ -21,6 +22,7 @@ import type { Node as PMNode } from '@tiptap/pm/model';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from './context';
+import { flowPlane } from './flowPlane';
 import { editorT, type AppTextKey } from './editorTexts';
 import { Row, setAttrs, TextRow, type Selected } from './propsParts';
 import { AltTextPanel } from './a11y/AltTextPanel';
@@ -36,9 +38,9 @@ import {
   InteractionAccessibility,
   interactionPanel,
 } from './interactionProps';
-import { coveredByHost, keepsXml } from './attributes/covered';
-import { MarkAttributes, SharedAttributes } from './attributes/SharedAttributes';
-import { ObjectProperties } from './interactionProps/ObjectProperties';
+import { coveredByHost, keepsXml, LOOK_CLASS_TYPES } from './attributes/covered';
+import { ClassAttribute, MarkAttributes, SharedAttributes } from './attributes/SharedAttributes';
+import { ObjectMore, ObjectProperties } from './interactionProps/ObjectProperties';
 import { IncludeProperties } from './include/IncludeProperties'; // ---- 5 include (ADR 0019) ----
 import type { Doc } from './store';
 
@@ -204,7 +206,11 @@ function useSelected(doc: Doc): Selected | null {
   const { controller } = useShell();
   // Every change of the page goes through the store, so reading here stays current.
   useShellState((s) => s.docs);
-  return selectedNode(doc, controller.page.editor(doc.id));
+  // A shared text is a page of its own, the open flow plane, not a page of the controller.
+  const editor =
+    controller.page.editor(doc.id) ??
+    (doc.view === 'sharedText' ? (flowPlane.current()?.editor ?? null) : null);
+  return selectedNode(doc, editor);
 }
 
 /** Node types that have a language, direction and class of their own. */
@@ -507,7 +513,11 @@ function OwnFields({ sel }: { sel: Selected }) {
     }
     // ---- 6 template (ADR 0045) ----
     case 'printed_variable':
-      return <FieldProperties sel={sel} />;
+      return <FieldGeneral sel={sel} />;
+    case 'image':
+      return <PictureFields sel={sel} />;
+    case 'math':
+      return <EquationFields sel={sel} />;
     case 'template_block':
     case 'template_inline':
       return <TemplateTextProperties sel={sel} />;
@@ -637,7 +647,21 @@ export function PageProperties({ doc }: { doc: Doc }) {
           sections: { look: <ClassPicker key={`${String(pos)}-${type}`} sel={sel} /> },
           changed: { look: classes.length > 0 },
         }
-      : { sections: {} };
+      : LOOK_CLASS_TYPES.has(type)
+        ? { sections: { look: <ClassAttribute sel={sel} /> } }
+        : { sections: {} };
+  // The extra attributes of a field and of an embedded object: blocks of More, above Attributes.
+  const objectXml = node.attrs['xml'] as XmlElement | undefined;
+  const ownMore: PanelSections = {
+    sections: {
+      more:
+        type === 'printed_variable' ? (
+          <FieldMore sel={sel} />
+        ) : type === 'opaque_inline' && isObjectElement(objectXml) ? (
+          <ObjectMore sel={sel} xml={objectXml} />
+        ) : null,
+    },
+  };
   const advanced: PanelSections = shared
     ? {
         sections: {
@@ -712,6 +736,7 @@ export function PageProperties({ doc }: { doc: Doc }) {
     interaction ? interactionPanel(sel) : general,
     look,
     advanced,
+    ownMore,
     attributes,
   );
   return (
