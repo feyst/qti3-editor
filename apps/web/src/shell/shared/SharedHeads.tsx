@@ -7,7 +7,8 @@ import {
 } from '@qti3-editor/editor';
 import { cp, type ItemDocument } from '@qti3-editor/qti-model';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
-import { NodeSelection } from '@tiptap/pm/state';
+import { NodeSelection, TextSelection } from '@tiptap/pm/state';
+import type { EditorView } from '@tiptap/pm/view';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
@@ -36,6 +37,25 @@ function packageNow(controller: ReturnType<typeof useShell>['controller'], docId
   const data = controller.packageData();
   if (!data?.files.some((f) => f.path === controller.pathOfDoc(docId))) return null;
   return cp.openPackageData(data).opened?.package ?? null;
+}
+
+/**
+ * ProseMirror learns of a caret that was moved with the keyboard on the next selectionchange. A
+ * key that is held back for a question (the warning of a text used by more questions) can come
+ * before that, and the focus then comes back to the old place. This takes the caret from the page
+ * first, so the dialog gives it back where the author had put it.
+ */
+function syncSelection(view: EditorView): void {
+  const sel = (view.root as Document).getSelection();
+  if (!sel?.anchorNode || !sel.focusNode || !view.dom.contains(sel.anchorNode)) return;
+  try {
+    const anchor = view.state.doc.resolve(view.posAtDOM(sel.anchorNode, sel.anchorOffset));
+    const head = view.state.doc.resolve(view.posAtDOM(sel.focusNode, sel.focusOffset));
+    const next = TextSelection.between(anchor, head);
+    if (!next.eq(view.state.selection)) view.dispatch(view.state.tr.setSelection(next));
+  } catch {
+    // A position that is not in the text: the selection stays as the page has it.
+  }
 }
 
 /**
@@ -260,6 +280,7 @@ function SharedHead({
     if (needsWarning() && isEdit(e)) {
       e.preventDefault();
       e.stopPropagation();
+      syncSelection(view);
       setWarn(true);
       return;
     }
@@ -289,6 +310,7 @@ function SharedHead({
   const guardInput = (e: { preventDefault: () => void }) => {
     if (needsWarning()) {
       e.preventDefault();
+      if (editorRef.current) syncSelection(editorRef.current.view);
       setWarn(true);
     }
   };

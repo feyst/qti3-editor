@@ -134,11 +134,7 @@ test.describe('The history of the package (ADR 0062)', () => {
       .locator('.qe-doctab-wrap', { has: page.getByRole('tab', { name: /Question 3/ }) })
       .locator('.qe-doctab-close')
       .click();
-    // The package has unsaved changes, so the tab asks; q3 itself was not changed in it.
-    await page
-      .getByRole('dialog', { name: 'Save changes?' })
-      .getByRole('button', { name: "Don't save" })
-      .click();
+    // The tab has no work of its own (the package change was made in the sheet): it closes without asking.
     await expect(page.getByRole('tab', { name: /Question 3/ })).toHaveCount(0);
     await sheetTab(page).click();
     await cell(page, 'items/q3.xml', CALC).click();

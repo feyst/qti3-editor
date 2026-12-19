@@ -38,7 +38,7 @@ function highlight(text: string, filter: string): ReactNode {
 /** Left panel: package name, where it is kept, filter, and the tree (schil.md section 9). */
 export function PackagePanel() {
   const { t } = useTranslation();
-  const { controller, env, store } = useShell();
+  const { controller, env } = useShell();
   const actions = usePackageTreeActions();
   const opened = useShellState((s) => s.pkg);
   const docs = useShellState((s) => s.docs);
@@ -53,12 +53,15 @@ export function PackagePanel() {
             // its first line of text (documentTitle.ts).
             items: opened.items.map((i) => {
               const open = docs.find(
-                (d) =>
-                  controller.pathOfDoc(d.id) === i.id &&
-                  controller.inOpenPackage(d.id) &&
-                  d.view !== 'test',
+                (d) => controller.pathOfDoc(d.id) === i.id && controller.inOpenPackage(d.id),
               );
-              return open && (i.kind ?? 'item') === 'item'
+              if (!open) return i;
+              // A test in a tab shows the title it has there, saved or not (walkthrough 11).
+              if (open.view === 'test')
+                return (i.kind ?? 'item') === 'test' && open.attrs.title.trim() !== ''
+                  ? { ...i, title: open.attrs.title.trim() }
+                  : i;
+              return (i.kind ?? 'item') === 'item'
                 ? { ...i, title: controller.itemNameOf(open.id) ?? open.attrs.title.trim() }
                 : i;
             }),
@@ -414,18 +417,15 @@ export function PackagePanel() {
               name,
               open || !saved
                 ? (title) => {
-                    store
-                      .getState()
-                      .update(
-                        docs.find(
-                          (x) =>
-                            controller.pathOfDoc(x.id) === dialogItem.id &&
-                            controller.inOpenPackage(x.id),
-                        )?.id ?? dialogItem.id,
-                        (d) => {
-                          d.attrs.title = title;
-                        },
-                      );
+                    controller.setAttrs(
+                      docs.find(
+                        (x) =>
+                          controller.pathOfDoc(x.id) === dialogItem.id &&
+                          controller.inOpenPackage(x.id),
+                      )?.id ?? dialogItem.id,
+                      { title },
+                      'attr-title',
+                    );
                   }
                 : undefined,
             );
@@ -460,7 +460,8 @@ export function PackagePanel() {
             if (saved) {
               if (actions.remove(dialogItem.id, named.title)) focusRowSoon(next);
             } else {
-              controller.requestClose(dialogItem.id);
+              // The author just confirmed the delete: no second "Save changes?" for what goes.
+              void controller.closeNow(dialogItem.id);
               focusRowSoon(next);
             }
           }}

@@ -181,7 +181,9 @@ export class DocumentSession implements StorageDocument {
     if (outcome.kind === 'saved') {
       this.target = target;
       this.formatValue = target.format;
-      this.nameValue = name;
+      // The package is called what its file is called: the name that was suggested may not be the
+      // one the author picked (walkthrough 3: the panel kept saying "Untitled item").
+      this.nameValue = target.fileName.replace(/\.[^./\\]+$/, '') || name;
       this.refresh();
     }
     return outcome;

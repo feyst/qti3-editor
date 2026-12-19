@@ -39,8 +39,8 @@ export function questionStateOf(doc: PMNode, rid: string): QuestionState | null 
 
 /**
  * The transaction that gives question `rid` this editor state, the same attribute the rows and
- * Properties of the page set (`setNodeAttrs`). It stays out of the history of the page: the
- * scoring view keeps its own (Ctrl+Z there takes it back). `null` when the question is not there.
+ * Properties of the page set (`setNodeAttrs`). It is a step of the one history of the item
+ * (ADR 0062): Ctrl+Z takes it back in the scoring view and on the page. `null` when the question is not there.
  */
 export function questionStateTr(
   state: EditorState,
@@ -49,7 +49,5 @@ export function questionStateTr(
 ): Transaction | null {
   const found = findQuestion(state.doc, rid);
   if (!found) return null;
-  return state.tr
-    .setNodeMarkup(found.pos, undefined, { ...found.node.attrs, editor: { ...next } })
-    .setMeta('addToHistory', false);
+  return state.tr.setNodeMarkup(found.pos, undefined, { ...found.node.attrs, editor: { ...next } });
 }

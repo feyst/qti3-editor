@@ -27,14 +27,14 @@ import {
   type Situation,
 } from '@qti3-editor/editor';
 import { validation, type ItemDocument, type XmlElement } from '@qti3-editor/qti-model';
-import { closeHistory, undoDepth } from '@tiptap/pm/history';
+import { closeHistory, redo, redoDepth, undo, undoDepth } from '@tiptap/pm/history';
 import type { EditorState, Transaction } from '@tiptap/pm/state';
 import type { Node as PmNode } from '@tiptap/pm/model';
 import { applyAttrs, attrsFromItem, itemToXml } from './itemModel';
 import { editorT } from './editorTexts';
 import { computeProblems } from './problems';
 import { questionStateOf, questionStateTr, type QuestionState } from './scoring/questionState';
-import type { ShellStore } from './store';
+import type { ItemAttributes, ShellStore } from './store';
 
 /** What the shell keeps of one document's page outside the store: the item and the editor. */
 interface PageSession {
@@ -100,7 +100,8 @@ export function createPageHost(deps: PageHostDeps) {
     const written = unchanged && attrs ? applyAttrs(unchanged, attrs) : unchanged;
     const text = written === null ? null : itemToXml(written);
     sessions.set(docId, {
-      item,
+      // The item carries its attributes: `doc.attrs` follows it, it is not a second source.
+      item: attrs ? applyAttrs(item, attrs) : item,
       editor: null,
       state: null,
       opened: item,
@@ -125,8 +126,7 @@ export function createPageHost(deps: PageHostDeps) {
     let item = session.item;
     if (session.editor) item = session.editor.currentItem();
     else if (session.state) item = writeItem(session.item, session.state.doc);
-    const attrs = attrsOf(docId);
-    return attrs ? applyAttrs(item, attrs) : item;
+    return item;
   }
 
   /** Makes the written item the new base (after Save, or when the page is closed). */
@@ -223,6 +223,18 @@ export function createPageHost(deps: PageHostDeps) {
   // `flipped` remembers what it was before a hint button changed it, so undoing the insertion
   // (the button is gone again) puts it back; deleting the last button leaves it as it is.
   const flipped = new Map<string, boolean>();
+  /** Sets attributes on the item itself, outside the history (derived from the body, not typed). */
+  function setItemAttrs(docId: string, patch: Partial<ItemAttributes>): void {
+    const session = sessions.get(docId);
+    const attrs = attrsOf(docId);
+    if (!session || !attrs) return;
+    // On the base the body is written into, not on a written copy: what the body makes of the
+    // rules (hint buttons) is decided when it is written, after this.
+    const next = applyAttrs(session.item, { ...attrs, ...patch });
+    session.item = next;
+    session.editor?.setBaseItem(next);
+    syncAttrs(docId, next);
+  }
   function mirrorAdaptive(
     docId: string,
     pmDoc: Parameters<typeof hintAdaptive>[0],
@@ -234,25 +246,60 @@ export function createPageHost(deps: PageHostDeps) {
     if (want !== null) {
       if (attrs.adaptive === want) return;
       if (!flipped.has(docId)) flipped.set(docId, attrs.adaptive);
-      store.getState().update(
-        docId,
-        (d) => {
-          d.attrs.adaptive = want;
-        },
-        'attr-adaptive',
-      );
+      setItemAttrs(docId, { adaptive: want });
     } else if (flipped.has(docId)) {
       const before = flipped.get(docId) as boolean;
       flipped.delete(docId);
-      if (undone && attrs.adaptive !== before)
-        store.getState().update(
-          docId,
-          (d) => {
-            d.attrs.adaptive = before;
-          },
-          'attr-adaptive',
-        );
+      if (undone && attrs.adaptive !== before) setItemAttrs(docId, { adaptive: before });
     }
+  }
+
+  /**
+   * Puts the attributes of the item as the history has them (undo, redo, an XML Apply) into the Item
+   * tab: `doc.attrs` follows the item, it is not a second source (ADR 0062, G1).
+   */
+  function syncAttrs(docId: string, item: ItemDocument): void {
+    const fresh = attrsFromItem(item);
+    const attrs = attrsOf(docId);
+    if (!attrs) return;
+    const same = Object.entries(fresh).every(
+      ([key, value]) => attrs[key as keyof typeof attrs] === value,
+    );
+    if (same) return;
+    store.getState().update(docId, (d) => {
+      Object.assign(d.attrs, fresh);
+    });
+  }
+
+  /** The steps of a page transaction that change the item outside its body, applied to the item. */
+  function applyItemSteps(docId: string, tr: Transaction): void {
+    for (const step of tr.steps) {
+      if (!isItemStep(step)) continue;
+      const base = currentItem(docId);
+      const next = base ? applyItemStep(base, step) : null;
+      if (!next) continue;
+      setBase(docId, next);
+      syncAttrs(docId, next);
+    }
+  }
+
+  /** A new transaction on the page: of the editor when it is shown, else of the state it keeps. */
+  function pageTr(docId: string): Transaction | null {
+    const session = sessions.get(docId);
+    return session?.editor?.view.state.tr ?? session?.state?.tr ?? null;
+  }
+  /** Dispatches it the same way: one history for the item, whether or not the page is shown. */
+  function dispatchPage(docId: string, tr: Transaction): void {
+    const session = sessions.get(docId);
+    if (!session) return;
+    if (session.editor) {
+      session.editor.view.dispatch(tr);
+      return;
+    }
+    if (!session.state) return;
+    session.state = session.state.apply(tr);
+    applyItemSteps(docId, tr);
+    refresh(docId);
   }
 
   function callbacksFor(docId: string): PageEditorCallbacks {
@@ -265,12 +312,8 @@ export function createPageHost(deps: PageHostDeps) {
       },
       onChange: (pmDoc, tr) => {
         // ---- 6 template ---- a variable made or undone together with its field (ADR 0045)
-        for (const step of tr.steps) {
-          if (!isItemStep(step)) continue;
-          const base = currentItem(docId);
-          const next = base ? applyItemStep(base, step) : null;
-          if (next) setBase(docId, next);
-        }
+        applyItemSteps(docId, tr);
+        if (tr.getMeta('attr') !== true) lastAttr.delete(docId);
         mirrorAdaptive(docId, pmDoc, tr.getMeta('history$') !== undefined);
         const session = sessions.get(docId);
         const depth: number = session?.editor
@@ -434,33 +477,61 @@ export function createPageHost(deps: PageHostDeps) {
     docId: string,
     edit: (item: ItemDocument) => ItemDocument | null,
     changeKey: string,
-    /** `join`: one step with the change of the text just before it (a dialog that does both). */
-    options: { join?: boolean } = {},
+    /** `join`: one step with the change just before it; `attr`: a change of the item attributes. */
+    options: { join?: boolean; attr?: boolean } = {},
   ): boolean {
-    const session = sessions.get(docId);
     const before = currentItem(docId);
     if (!before) return false;
     const next = edit(before);
     if (!next) return false;
-    // With the page shown, a change outside the body is a step of the page: Ctrl+Z on the page
-    // takes it back, also when a dialog made it (catalog, alternatives, template rules).
-    const hunks = session?.editor ? partsPatch(before, next) : [];
-    if (session?.editor && hunks.length > 0) {
-      const { view } = session.editor;
-      const tr = options.join ? view.state.tr : closeHistory(view.state.tr);
-      view.dispatch(tr.step(new ItemPartsStep(hunks)));
-      // What the step could not carry (an attribute of the item itself) is set as the new base.
+    // A change outside the body is a step of the page, whether the page is shown or not: the item
+    // has one history (ADR 0062). Ctrl+Z on the page takes it back, also when a dialog or the
+    // scoring view made it.
+    const base = pageTr(docId);
+    if (base) {
+      const hunks = partsPatch(before, next);
+      if (hunks.length > 0) {
+        const tr = (options.join ? base : closeHistory(base)).step(new ItemPartsStep(hunks));
+        if (options.attr) tr.setMeta('attr', true);
+        dispatchPage(docId, tr);
+      }
+      // What the step could not carry is set as the new base.
       const now = currentItem(docId);
       if (!now || itemToXml(now) !== itemToXml(next)) setBase(docId, next);
       store.getState().update(docId, () => undefined, changeKey);
       return true;
     }
+    // A page that was never shown has no state to keep a history in: the item keeps its own.
     const h = historyOf(docId);
     h.undo.push(before);
     h.redo.length = 0;
     setBase(docId, next);
     store.getState().update(docId, () => undefined, changeKey);
     return true;
+  }
+  /** The key of the last change of an attribute of the item: the same key joins one step. */
+  const lastAttr = new Map<string, string>();
+  /**
+   * Changes attributes of the item (title, language, ...) as a step of the page: Ctrl+Z takes them
+   * back like any other change (ADR 0062, G1). Typing in one field is one step. Returns false when
+   * the page has no state to hold the step (never shown): the caller then sets `doc.attrs`.
+   */
+  function setAttrs(docId: string, patch: Partial<ItemAttributes>, changeKey: string): boolean {
+    const attrs = attrsOf(docId);
+    if (!attrs || !sessions.has(docId)) return false;
+    // A page that was never shown has no history: the item takes the attributes without a step.
+    if (pageTr(docId) === null) {
+      setItemAttrs(docId, patch);
+      store.getState().update(docId, () => undefined, changeKey);
+      return true;
+    }
+    const join = lastAttr.get(docId) === changeKey;
+    const done = editItem(docId, (item) => applyAttrs(item, { ...attrs, ...patch }), changeKey, {
+      join,
+      attr: true,
+    });
+    if (done) lastAttr.set(docId, changeKey);
+    return done;
   }
   /**
    * Replaces the whole item by what `edit` makes of it, the body included (a solution from a note
@@ -489,34 +560,10 @@ export function createPageHost(deps: PageHostDeps) {
   }
 
   /**
-   * Replaces the item with what `edit` makes of it. The attributes of the item that Properties
-   * shows (title, language, ...) follow the new root: `currentItem` writes them over the item, so
-   * without this a title typed in the XML would be put back.
+   * Replaces the item with what `edit` makes of it (an XML Apply): the body and the parts around it,
+   * with the attributes of the item (title, language, ...), as one step of the page (ADR 0062).
    */
   function replaceItem(
-    docId: string,
-    edit: (item: ItemDocument) => ItemDocument | null,
-    changeKey: string,
-  ): boolean {
-    const made: { item: ItemDocument | null } = { item: null };
-    const done = replaceItemBody(
-      docId,
-      (item) => {
-        made.item = edit(item);
-        return made.item;
-      },
-      changeKey,
-    );
-    if (done && made.item) {
-      const fresh = attrsFromItem(made.item);
-      store.getState().update(docId, (d) => {
-        Object.assign(d.attrs, fresh);
-      });
-    }
-    return done;
-  }
-
-  function replaceItemBody(
     docId: string,
     edit: (item: ItemDocument) => ItemDocument | null,
     changeKey: string,
@@ -526,34 +573,28 @@ export function createPageHost(deps: PageHostDeps) {
     if (!session || !before) return false;
     const next = edit(before);
     if (!next) return false;
-    const pmNow = session.editor?.view.state.doc ?? session.state?.doc ?? null;
-    const pmNext = initialDoc(next);
-    const bodyChanged =
-      pmNow !== null && itemToXml(writeItem(next, pmNow)) !== itemToXml(writeItem(next, pmNext));
-    if (session.editor) {
-      const { view } = session.editor;
-      const hunks = partsPatch(before, next);
-      if (!bodyChanged && hunks.length === 0) return editItem(docId, () => next, changeKey);
-      // The base keeps the old parts: the step in the transaction brings the new ones, and takes
-      // them away again on undo. Its own step: Ctrl+Z takes back the fix, not what was typed before.
-      session.item = { ...before, root: { ...next.root, children: before.root.children } };
-      session.editor.setBaseItem(session.item);
-      const tr = closeHistory(view.state.tr);
-      if (bodyChanged) replaceDiff(tr, pmNext);
-      if (hunks.length > 0) tr.step(new ItemPartsStep(hunks));
-      view.dispatch(tr);
+    const base = pageTr(docId);
+    if (!base) {
+      // A page that was never shown has no history to put a step in.
+      session.item = next;
+      syncAttrs(docId, next);
       refresh(docId);
       store.getState().update(docId, () => undefined, changeKey);
       return true;
     }
-    if (!bodyChanged) return editItem(docId, () => next, changeKey);
-    session.item = next;
-    if (session.state) {
-      const { state } = session;
-      const tr = closeHistory(state.tr);
-      replaceDiff(tr, pmNext);
-      session.state = state.apply(tr);
-    }
+    const pmNext = initialDoc(next);
+    const bodyChanged = itemToXml(writeItem(next, base.doc)) !== itemToXml(writeItem(next, pmNext));
+    const hunks = partsPatch(before, next);
+    if (!bodyChanged && hunks.length === 0) return editItem(docId, () => next, changeKey);
+    // The base keeps the old parts and attributes: the step in the transaction brings the new ones,
+    // and takes them away again on undo. It is one step, in the one history of the item, whether or
+    // not the page is shown: Ctrl+Z takes back the fix, not what was typed before.
+    session.item = before;
+    session.editor?.setBaseItem(before);
+    const tr = closeHistory(base);
+    if (bodyChanged) replaceDiff(tr, pmNext);
+    if (hunks.length > 0) tr.step(new ItemPartsStep(hunks));
+    dispatchPage(docId, tr);
     refresh(docId);
     store.getState().update(docId, () => undefined, changeKey);
     return true;
@@ -567,8 +608,9 @@ export function createPageHost(deps: PageHostDeps) {
     const pm = session?.editor?.view.state ?? session?.state;
     if (!session || !pm) return null;
     const before = questionStateOf(pm.doc, rid);
-    const tr = questionStateTr(pm, rid, next);
-    if (!tr || before === null) return null;
+    const made = questionStateTr(pm, rid, next);
+    if (!made || before === null) return null;
+    const tr = closeHistory(made);
     if (session.editor) session.editor.view.dispatch(tr);
     else session.state = pm.apply(tr);
     return before;
@@ -593,10 +635,7 @@ export function createPageHost(deps: PageHostDeps) {
     const old = questionState(docId, rid);
     if (!before || old === null) return false;
     if (setQuestionState(docId, rid, { ...old, ...change }) === null) return false;
-    const h = historyOf(docId);
-    h.undo.push(before);
-    questionSteps.set(before, { rid, state: old });
-    h.redo.length = 0;
+    // The change of state is a step of the page, in the one history of the item.
     refresh(docId);
     store.getState().update(docId, () => undefined, changeKey);
     return true;
@@ -638,6 +677,23 @@ export function createPageHost(deps: PageHostDeps) {
     return editItem(docId, (item) => standardScoringOf(item, pm), changeKey);
   }
   function stepItem(docId: string, direction: 'undo' | 'redo'): boolean {
+    const session = sessions.get(docId);
+    // The page keeps its state, and its history, while the scoring view is shown: the one history
+    // of the item.
+    const pmState = session?.editor?.view.state ?? session?.state;
+    if (session && pmState) {
+      const run = direction === 'undo' ? undo : redo;
+      const made: Transaction[] = [];
+      run(pmState, (tr) => {
+        made.push(tr);
+      });
+      for (const tr of made) dispatchPage(docId, tr);
+      if (made.length > 0)
+        store
+          .getState()
+          .update(docId, () => undefined, `scoring-${direction}-${String(Date.now())}`);
+      return made.length > 0;
+    }
     const h = historyOf(docId);
     const from = direction === 'undo' ? h.undo : h.redo;
     const to = direction === 'undo' ? h.redo : h.undo;
@@ -655,8 +711,12 @@ export function createPageHost(deps: PageHostDeps) {
     store.getState().update(docId, () => undefined, `scoring-${direction}-${String(Date.now())}`);
     return true;
   }
-  const canStepItem = (docId: string, direction: 'undo' | 'redo'): boolean =>
-    (direction === 'undo' ? historyOf(docId).undo : historyOf(docId).redo).length > 0;
+  const canStepItem = (docId: string, direction: 'undo' | 'redo'): boolean => {
+    const session = sessions.get(docId);
+    const state = session?.editor?.view.state ?? session?.state;
+    if (state) return (direction === 'undo' ? undoDepth(state) : redoDepth(state)) > 0;
+    return (direction === 'undo' ? historyOf(docId).undo : historyOf(docId).redo).length > 0;
+  };
 
   // ---- 3c pci ----
   /**
@@ -678,6 +738,10 @@ export function createPageHost(deps: PageHostDeps) {
     const item = currentItem(docId);
     if (session && item && session.baseline)
       session.baseline = { text: itemToXml(item), item, layoutDiffers: false };
+    // What is typed after a save is a new step: otherwise it joins the step that was saved, and the
+    // tab and the status bar stay "saved" while the text has changed.
+    if (session?.editor) session.editor.view.dispatch(closeHistory(session.editor.view.state.tr));
+    else if (session?.state) session.state = session.state.apply(closeHistory(session.state.tr));
   }
 
   function closeDialog(docId: string): void {
@@ -692,6 +756,7 @@ export function createPageHost(deps: PageHostDeps) {
     currentItem,
     newInvalid,
     editItem,
+    setAttrs,
     editQuestion, // ---- 4 scoring points ----
     editDeclarations, // ---- 4 scoring points per answer ----
     questionState, // ---- 4 scoring points ----

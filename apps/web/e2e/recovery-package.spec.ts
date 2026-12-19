@@ -30,9 +30,16 @@ async function savedPackage(page: Page, text: string): Promise<void> {
   await newItem(page);
   await page.keyboard.type(text);
   await press(page, 'Control+s');
+  await nameIt(page, text);
   await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
 }
 
+/** The first save of an item without a title asks for one (walkthrough H8), not where. */
+async function nameIt(page: Page, title: string): Promise<void> {
+  const naming = page.getByRole('dialog', { name: 'Name this item' });
+  await naming.getByRole('textbox', { name: 'Title' }).fill(title);
+  await naming.getByRole('button', { name: 'Save' }).click();
+}
 async function crash(page: Page): Promise<void> {
   await page.evaluate(() => {
     window.__qti3?.controller.goToBackground();
@@ -72,6 +79,7 @@ test('a package with a saved and an unsaved question comes back whole after a cr
   // Saving writes both into the same file, without asking where.
   await items(page).filter({ hasText: 'Unsaved question' }).dblclick();
   await press(page, 'Control+s');
+  await nameIt(page, 'Unsaved question');
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect
     .poll(async () => (await diskTexts(page)).some((x) => x.includes('Unsaved question')))

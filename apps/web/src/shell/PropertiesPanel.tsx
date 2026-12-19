@@ -154,13 +154,7 @@ export function ItemProperties({ doc }: { doc: Doc }) {
   const show = useQtiNames();
   const item = controller.page.currentItem(doc.id);
   const set = <K extends keyof ItemAttributes>(key: K, value: ItemAttributes[K]) => {
-    store.getState().update(
-      doc.id,
-      (d) => {
-        d.attrs[key] = value;
-      },
-      `attr-${key}`,
-    );
+    controller.setAttrs(doc.id, { [key]: value }, `attr-${key}`);
   };
   const row = (
     id: ControlId,

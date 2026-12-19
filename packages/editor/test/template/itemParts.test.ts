@@ -47,4 +47,26 @@ describe('ItemPartsStep patches only what changed outside the body', () => {
     const step = new ItemPartsStep(partsPatch(a, b));
     expect(applyItemStep(item(decl('A')), step)).toBeNull();
   });
+
+  it('carries a change of the attributes of the item and takes it back (ADR 0062, G1)', () => {
+    const a = item(decl('A'));
+    const b = item(decl('A'));
+    b.root.attributes.title = 'Birds';
+    delete b.root.attributes['xml:lang'];
+    const hunks = partsPatch(a, b);
+    expect(hunks).toEqual([
+      {
+        zone: 'root',
+        removed: { title: 'q', 'xml:lang': 'en' },
+        added: { title: 'Birds', 'xml:lang': null },
+      },
+    ]);
+    const step = new ItemPartsStep(hunks);
+    const forward = applyItemStep(a, step) as ItemDocument;
+    expect(forward.root.attributes.title).toBe('Birds');
+    expect(forward.root.attributes['xml:lang']).toBeUndefined();
+    const back = applyItemStep(forward, step.invert()) as ItemDocument;
+    expect(back.root.attributes.title).toBe('q');
+    expect(back.root.attributes['xml:lang']).toBe('en');
+  });
 });

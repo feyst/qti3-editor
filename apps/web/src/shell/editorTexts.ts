@@ -468,6 +468,7 @@ export const APP_TEXTS = {
   'page.export.title.help':
     'The title names the file and is written into the item. Students and other tools see it.',
   'page.export.title.export': 'Export',
+  'page.save.title.save': 'Save',
   'page.export.fresh': 'Made by your changes',
   'page.export.inherited': 'Already wrong when the item arrived',
   'page.props.scoring.storedIn': 'Stored in',

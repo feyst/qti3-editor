@@ -58,10 +58,12 @@ Elements and attributes together: **UI 100.0% (7349/7350)**, **tests 100.0% (770
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2831; linked to at least one matrix row: 2397.
-- References to a section without a matrix row, in tests that link to no row at all: 143.
-- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 70.
-- References that match no matrix row (typo or stale anchor): 18.
+- Tests that name a spec reference: 2839; linked to at least one matrix row: 2398.
+- References to a section without a matrix row, in tests that link to no row at all: 142.
+- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 71.
+- References that match no matrix row (typo or stale anchor): 24.
+  - `#4  (apps/web/e2e/walkthrough-dots.spec.ts#adding a test does not mark the saved questions as changed; saving clears every dot)`
+  - `#4  (apps/web/e2e/walkthrough-dots.spec.ts#opening a saved package and its parts marks no tab)`
   - `asi-3.0.1:${element}/@data-choices-container-width  (apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx#whole pixels are written, anything else is not)`
   - `asi-3.0.1:${element}/@data-min-selections-message  (apps/web/src/shell/interactionProps/openRows.test.tsx#[asi-3.0.1:${element}/@data-max-selections-message] ${prefix}.messageFew and ${prefix}.messageMany write both attributes and empty removes them)`
   - `asi-3.0.1:${element}/@orientation  (apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx#one choice sets orientation and qti-orientation-*, and clears both)`
@@ -70,6 +72,10 @@ Elements and attributes together: **UI 100.0% (7349/7350)**, **tests 100.0% (770
   - `import:at:matchTableEntry:@targetType  (packages/qti-import/test/convert.test.ts#reads targetType of a 2.1 entry (a 2.1 schema error) as the target value)`
   - `import:at:sliderInteraction:@lowerBound  (packages/qti-import/test/convert.test.ts#replaces a slider with a negative bound (only 2.1 allows it) by a marker, keeps the old values in the report and makes the item a draft)`
   - `import:el:infoControl  (packages/qti-import/test/convert.test.ts#an information control becomes a details element with its title as the summary, reported as a warning)`
+  - `import:el:matchTable  (packages/qti-import/test/convert-test.test.ts#a match table is written as an interpolation table and is XSD-valid)`
+  - `import:el:matchTable  (packages/qti-import/test/convert-test.test.ts#a match table without a default value cannot be expressed: error, the table is left out, the test is a draft)`
+  - `import:el:matchTable  (packages/qti-import/test/convert-test.test.ts#the interpolation table gives the same answer as the match table for every whole number)`
+  - `import:el:matchTable  (packages/qti-import/test/convert-test.test.ts#the rp engine gives the same outcome for the match table and the converted interpolation table)`
   - `import:el:matchTable  (packages/qti-import/test/convert.test.ts#writes a table with a defaultValue as an interpolation table with the same result)`
   - `import:el:matchTableEntry  (packages/qti-import/test/convert.test.ts#does not convert a table without defaultValue (NULL cannot be a target): error, no table, draft)`
   - `import:rp-template-score-type  (packages/qti-import/test/convert.test.ts#declares an integer SCORE as a float when a standard template sets it)`

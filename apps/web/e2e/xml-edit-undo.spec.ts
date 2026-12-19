@@ -1,8 +1,6 @@
-// Ctrl+Z after Apply in View › XML when the change is outside the item body (ADR 0062, gap G3).
-// With the page not shown, `replaceItem` makes the body a step of the page but takes the parts
-// outside the body (declarations, rules) as the new base without a step, or puts them in a second
-// history that the page does not see. Marked `test.fail` until frontend-editor fixes it; remove
-// `test.fail` with the fix.
+// Ctrl+Z after Apply in View › XML when the change is outside the item body (ADR 0062, gap G3):
+// the parts outside the body (declarations, rules) are one step of the page with the body.
+
 import { expect, test, type Page } from './fixtures';
 import { newItem, openApp, press } from './helpers';
 
@@ -40,7 +38,6 @@ async function undoOnPage(page: Page): Promise<string> {
 
 test.describe('Ctrl+Z after an XML change outside the body (ADR 0062 G3)', () => {
   test('a new declaration goes back with one Ctrl+Z', async ({ page }) => {
-    test.fail(true, 'G3: the parts outside the body get no step of the page');
     const before = await start(page);
     await applyXml(page, before.replace('<qti-item-body', `${EXTRA}\n  <qti-item-body`));
     await expect.poll(() => model(page)).toContain('identifier="EXTRA"');
@@ -50,7 +47,6 @@ test.describe('Ctrl+Z after an XML change outside the body (ADR 0062 G3)', () =>
   test('a change of the body and a new declaration go back together with one Ctrl+Z', async ({
     page,
   }) => {
-    test.fail(true, 'G3: only the body goes back');
     const before = await start(page);
     await applyXml(
       page,

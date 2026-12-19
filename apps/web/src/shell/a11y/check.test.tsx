@@ -105,6 +105,15 @@ function setup(body: string, lang?: string) {
     focusDocument: () => undefined,
     goToProblem: (p: unknown) => goneTo.push(p),
     problemsOf: (d: Parameters<typeof computeProblems>[0]) => computeProblems(d),
+    setAttrs: (docId: string, patch: object, key: string) => {
+      runtime.store.getState().update(
+        docId,
+        (d) => {
+          Object.assign(d.attrs, patch);
+        },
+        key,
+      );
+    },
     page: {
       editor: () => editor,
       currentItem: () => editor.currentItem(),

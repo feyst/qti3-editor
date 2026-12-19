@@ -72,6 +72,7 @@ import {
   emptyAttrs,
   START_ID,
   type Doc,
+  type ItemAttributes,
   type PackageItemSummary,
   type PackageSummary,
   type ShellStore,
@@ -717,6 +718,52 @@ export function createController(deps: ControllerDeps) {
     cp.followItemTitle(opened, path, old, title);
     return createPackageData(cp.toPackageData(opened, { finalize: false }).data.files);
   };
+  /**
+   * What Save writes: in a package the package is the file, so every open tab of that package is
+   * written into it, not only the active one (walkthrough B2). A document that is not in a package
+   * is saved alone.
+   */
+  function packageDataOf(docId: string): PackageData {
+    const storage = storages.get(docId);
+    const files = new Map(dataOf(docId).files.map((f) => [f.path, f]));
+    for (const d of state().docs) {
+      if (d.id === docId || !storage || storages.get(d.id) !== storage) continue;
+      for (const f of dataOf(d.id).files) {
+        if (pathOfDoc(d.id) === f.path || !files.has(f.path)) files.set(f.path, f);
+      }
+    }
+    return createPackageData([...files.values()]);
+  }
+  /** The tabs that share one storage document: the open tabs of one package. */
+  const tabsOf = (storage: StorageDocument): string[] =>
+    state()
+      .docs.map((d) => d.id)
+      .filter((id) => storages.get(id) === storage);
+  /** The number of steps a tab has made since its package was last saved (`Doc.edits` at that time). */
+  const savedEdits = new Map<string, number>();
+  /**
+   * What the dot of a tab and the close question count. A tab of a package counts its own steps
+   * since the last save: the save of another tab writes the whole package, but until then a tab
+   * with its own work is not clean just because the storage is (walkthrough B2).
+   */
+  function changesOf(docId: string, storage: StorageDocument): number {
+    const total = storage.changesSinceSave;
+    if (total === 0) return 0;
+    if (tabsOf(storage).length < 2 && storage !== pkgStorage) return total;
+    const edits = state().docs.find((d) => d.id === docId)?.edits ?? 0;
+    return Math.max(0, edits - (savedEdits.get(docId) ?? 0));
+  }
+  /** After a save of the package: every tab of it is saved. */
+  /** The items that were saved, or asked for a title: the question is for the first save only. */
+  const titleAsked = new Set<string>();
+  function markPackageSaved(storage: StorageDocument): void {
+    for (const id of tabsOf(storage)) {
+      titleAsked.add(id);
+      savedEdits.set(id, state().docs.find((d) => d.id === id)?.edits ?? 0);
+      page.markSaved(id);
+      state().setStatus(id, storage.status, 0);
+    }
+  }
 
   /** The files to save for a document: the package's files with this item written into them. */
   const itemDataOf = (docId: string): PackageData => {
@@ -757,28 +804,23 @@ export function createController(deps: ControllerDeps) {
    * The recovery copy of a package: the package with every open question of it written in, not
    * only the one attached last (schil.md §7). Another tab's unsaved changes are part of the work.
    */
-  function snapshotOf(docId: string, storage: StorageDocument): PackageData {
-    const files = new Map(dataOf(docId).files.map((f) => [f.path, f]));
-    for (const d of state().docs) {
-      if (d.id === docId || storages.get(d.id) !== storage) continue;
-      for (const f of dataOf(d.id).files)
-        if (pathOfDoc(d.id) === f.path || !files.has(f.path)) files.set(f.path, f);
-    }
-    return createPackageData([...files.values()]);
+  function snapshotOf(docId: string): PackageData {
+    return packageDataOf(docId);
   }
   /** The key each document's XML draft is kept under now (ADR 0059, addendum 1). */
   const keptDraftKeys = new Map<string, string>();
   function attach(docId: string, storage: StorageDocument): void {
     storages.set(docId, storage);
     seenEdits.set(docId, state().docs.find((d) => d.id === docId)?.edits ?? 0);
+    savedEdits.set(docId, state().docs.find((d) => d.id === docId)?.edits ?? 0);
     const push = () => {
-      state().setStatus(docId, storage.status, storage.changesSinceSave);
+      state().setStatus(docId, storage.status, changesOf(docId, storage));
       // A first save gives the package a target: its drafts move to the key that survives a crash.
       rekeyDraft(docId);
     };
     unsubscribers.get(docId)?.();
     unsubscribers.set(docId, storage.subscribe(push));
-    storage.setSnapshotSource(() => ({ data: snapshotOf(docId, storage) }));
+    storage.setSnapshotSource(() => ({ data: snapshotOf(docId) }));
     push();
   }
 
@@ -1338,10 +1380,11 @@ export function createController(deps: ControllerDeps) {
     try {
       const fresh = storage.status.kind === 'never' || storage.status.kind === 'kept-never';
       const group = fresh ? newPackageOf(docId, null) : null;
-      const data = group ? newPackageData(group) : dataOf(docId);
+      const data = group ? newPackageData(group) : packageDataOf(docId);
       const ok = afterSave(await storage.save(data));
       if (ok && group) adoptPackage(group, storage, data);
       else if (ok) savedInPackage(storage, data);
+      if (ok) markPackageSaved(storage);
       return ok;
     } catch (error) {
       void platform.dialogs.message({
@@ -1362,11 +1405,12 @@ export function createController(deps: ControllerDeps) {
     if (!storage) return false;
     try {
       const group = newPackageOf(docId, format);
-      const data = group ? newPackageData(group) : dataOf(docId);
+      const data = group ? newPackageData(group) : packageDataOf(docId);
       const outcome = await storage.saveAs({ name, format }, data);
       const ok = outcome.kind === 'saved' || outcome.kind === 'downloaded';
       if (ok && group) adoptPackage(group, storage, data);
       else if (ok) savedInPackage(storage, data);
+      if (ok) markPackageSaved(storage);
       return ok;
     } catch (error) {
       void platform.dialogs.message({
@@ -1378,9 +1422,48 @@ export function createController(deps: ControllerDeps) {
     }
   }
 
+  /** The Save button of "Name this item": the title is the item's, then the save goes on. */
+  function saveItemTitled(title: string): void {
+    const current = doc();
+    const clean = title.trim();
+    if (!current || clean === '') return;
+    setAttrs(current.id, { title: clean }, 'attr-title');
+    void save();
+  }
+
+  /**
+   * Sets attributes of the item (title, language, ...). For an item with a page that is a step of
+   * its history (ADR 0062); for the rest (a test, a shared text) the document is changed as it was.
+   */
+  function setAttrs(docId: string, patch: Partial<ItemAttributes>, changeKey: string): void {
+    if (page.setAttrs(docId, patch, changeKey)) return;
+    state().update(
+      docId,
+      (d) => {
+        Object.assign(d.attrs, patch);
+      },
+      changeKey,
+    );
+  }
+
   async function save(): Promise<void> {
     const current = doc();
     if (!current) return;
+    // The first save of an item that has no title and belongs to an open package asks for one, as the
+    // export does (walkthrough H8):
+    // otherwise the package lists "Untitled item" until the author finds the field in Properties.
+    if (
+      current.view === 'page' &&
+      current.attrs.title.trim() === '' &&
+      page.currentItem(current.id) !== null &&
+      pkgData !== null &&
+      storages.get(current.id) === pkgStorage &&
+      !titleAsked.has(current.id)
+    ) {
+      titleAsked.add(current.id); // once: an author who leaves it empty is not asked at every save
+      state().setDialog({ kind: 'saveTitle' });
+      return;
+    }
     const status = storages.get(current.id)?.status;
     if (
       !env.canSaveInPlace &&
@@ -1557,13 +1640,7 @@ export function createController(deps: ControllerDeps) {
     const current = doc();
     const clean = title.trim();
     if (!current || clean === '') return;
-    state().update(
-      current.id,
-      (d) => {
-        d.attrs.title = clean;
-      },
-      'attr-title',
-    );
+    setAttrs(current.id, { title: clean }, 'attr-title');
     exportItem();
   }
 
@@ -1591,6 +1668,7 @@ export function createController(deps: ControllerDeps) {
     unsubscribers.get(docId)?.();
     unsubscribers.delete(docId);
     seenEdits.delete(docId);
+    savedEdits.delete(docId);
     services.cursor.forget(docId);
     page.forget(docId);
     media.forget(docId); // ---- media ----
@@ -1979,6 +2057,8 @@ export function createController(deps: ControllerDeps) {
     exportItem,
     exportDelivery,
     exportItemTitled,
+    setAttrs,
+    saveItemTitled,
     requestClose,
     closeNow,
     suggestedName,

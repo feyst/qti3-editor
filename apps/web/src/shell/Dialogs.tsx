@@ -26,6 +26,8 @@ export function Dialogs() {
     // ---- 3c pci ----
     case 'exportTitle':
       return <ExportTitleDialog />;
+    case 'saveTitle':
+      return <ExportTitleDialog save />;
     case 'pciSave':
       return <PciSaveDialog docId={dialog.docId} />;
     case 'itemStylesheets':
@@ -52,19 +54,20 @@ function useClose() {
   };
 }
 
-function ExportTitleDialog() {
+function ExportTitleDialog({ save = false }: { save?: boolean }) {
   const { t } = useTranslation();
   const { env, controller } = useShell();
   const close = useClose();
   const [title, setTitle] = useState('');
   const buttons: DialogButton[] = [
     {
-      id: 'export',
-      label: editorT('page.export.title.export'),
+      id: save ? 'save' : 'export',
+      label: editorT(save ? 'page.save.title.save' : 'page.export.title.export'),
       role: 'default',
       disabled: title.trim() === '',
       onPress: () => {
-        controller.exportItemTitled(title);
+        if (save) controller.saveItemTitled(title);
+        else controller.exportItemTitled(title);
       },
     },
     { id: 'cancel', label: t('common.cancel'), role: 'cancel' },
@@ -76,7 +79,7 @@ function ExportTitleDialog() {
       os={env.os}
       buttons={buttons}
       onClose={close}
-      dialogId="export-title"
+      dialogId={save ? 'save-title' : 'export-title'}
     >
       <label className="qe-field">
         <span className="qe-field-label">{editorT('page.export.title.field')}</span>

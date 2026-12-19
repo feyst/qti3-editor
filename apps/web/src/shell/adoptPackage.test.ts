@@ -1,7 +1,7 @@
 import { cp } from '@qti3-editor/qti-model';
 import { unzipPackage } from '@qti3-editor/platform';
 import { undo } from '@tiptap/pm/history';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { activeDoc } from './store';
 import { createTestRuntime } from './testing';
 
@@ -164,8 +164,15 @@ describe('the first save of a new item opens the saved package (ADR 0057)', () =
     expect(runtime.store.getState().pkg?.items.map((i) => i.id)).toEqual([first, second]);
     type(mountPage(runtime, second), 'Two');
     runtime.store.getState().activate(second);
+    // The first save of an item without a title asks for one (walkthrough H8).
     await runtime.controller.save();
-    expect(runtime.store.getState().dialog).toBeNull();
+    expect(runtime.store.getState().dialog).toEqual({ kind: 'saveTitle' });
+    runtime.store.getState().set({ dialog: null }); // the dialog closes itself
+    runtime.controller.saveItemTitled('Second item');
+    await vi.waitFor(() => {
+      expect(runtime.store.getState().dialog).toBeNull();
+      expect(filesOn(controller, '/Documents/pkg.zip').get(second)).toContain('Two');
+    });
     const saved = filesOn(controller, '/Documents/pkg.zip');
     expect(saved.get(first)).toContain('One');
     expect(saved.get(second)).toContain('Two');

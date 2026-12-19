@@ -626,6 +626,7 @@ footer:focus-visible {
 .qe-doctab-close {
   padding: 0 0.3077rem;
   color: var(--qe-text-muted);
+  cursor: pointer;
   border-radius: var(--qe-radius);
 }
 

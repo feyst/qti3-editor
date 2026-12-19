@@ -65,6 +65,10 @@ test.describe('File > New > Empty package', () => {
     await page.keyboard.type('Bees live in a hive.');
     // The question belongs to the open package: Save writes into it without asking where.
     await press(page, 'Control+s');
+    // The first save of an item without a title asks for one (walkthrough H8), not where.
+    const naming = page.getByRole('dialog', { name: 'Name this item' });
+    await naming.getByRole('textbox', { name: 'Title' }).fill('Bees');
+    await naming.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
     const after = await diskFiles(page, '/Documents/empty.zip');
     expect([...after.keys()].sort()).toContain('imsmanifest.xml');

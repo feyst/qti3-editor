@@ -19,6 +19,12 @@ async function itemsOnDisk(page: Page): Promise<string[]> {
     .sort();
 }
 
+/** The first save of an item without a title asks for one (walkthrough H8), not where. */
+async function nameIt(page: Page, title: string): Promise<void> {
+  const naming = page.getByRole('dialog', { name: 'Name this item' });
+  await naming.getByRole('textbox', { name: 'Title' }).fill(title);
+  await naming.getByRole('button', { name: 'Save' }).click();
+}
 const saved = (page: Page) =>
   expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
 
@@ -48,6 +54,7 @@ test('three items one after the other: each Ctrl+S keeps the others, and the pac
     await page.getByRole('document', { name: 'Item text', exact: true }).focus();
     await page.keyboard.type(word);
     await press(page, 'Control+s');
+    await nameIt(page, word);
     // Into the open package: no "Save package" dialog.
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await saved(page);

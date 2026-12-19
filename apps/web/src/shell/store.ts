@@ -129,6 +129,7 @@ export type DialogState =
   /** With `entries`: the errors of a whole package (Export for delivery); without: those of the open item. */
   | { kind: 'exportBlocked'; entries?: readonly { text: string; place: string }[] }
   | { kind: 'exportTitle' }
+  | { kind: 'saveTitle' }
   // ---- 3c pci ----
   | { kind: 'pciSave'; docId: string }
   | { kind: 'itemStylesheets'; docId: string }

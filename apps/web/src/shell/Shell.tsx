@@ -719,6 +719,7 @@ export function Shell() {
             controller.requestClose(id);
           }}
           unsavedLabel={t('common.unsavedChanges')}
+          closeLabel={(title) => t('common.closeTab', { title })}
         />
       </div>
       {showInfobar ? (

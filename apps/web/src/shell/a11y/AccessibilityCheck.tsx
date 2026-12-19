@@ -192,13 +192,7 @@ export function AccessibilityCheck({
         return;
       case 'setLanguage': {
         if (language === '') return;
-        store.getState().update(
-          doc.id,
-          (d) => {
-            d.attrs['xml:lang'] = language;
-          },
-          'attr-xml:lang',
-        );
+        controller.setAttrs(doc.id, { 'xml:lang': language }, 'attr-xml:lang');
         const known = LANGUAGES.find(([v]) => v === language);
         afterFix(
           index,

@@ -14,6 +14,8 @@ export interface DocumentTabsProps {
   onActivate: (id: string) => void;
   onClose: (id: string) => void;
   unsavedLabel: string;
+  /** The name of the close button of a tab, "Close <title>". */
+  closeLabel: (title: string) => string;
 }
 
 /** Tab strip: roving tabindex, `←/→` move, `Enter` opens, `Delete` closes (schil.md section 1). */
@@ -24,6 +26,7 @@ export function DocumentTabs({
   onActivate,
   onClose,
   unsavedLabel,
+  closeLabel,
 }: DocumentTabsProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -87,6 +90,7 @@ export function DocumentTabs({
               id={`qe-doctab-${tab.id}`}
               aria-label={tab.dirty ? `${tab.title}, ${unsavedLabel}` : tab.title}
               aria-selected={selected}
+              aria-keyshortcuts={tab.closable ? 'Delete' : undefined}
               aria-controls="qe-doc-panel"
               tabIndex={rovingId === tab.id ? 0 : -1}
               className="qe-doctab"
@@ -112,9 +116,14 @@ export function DocumentTabs({
               ) : null}
             </div>
             {tab.closable ? (
+              // The cross is for the mouse. The keyboard closes the tab with Delete on the tab itself
+              // (`aria-keyshortcuts` says so): a button here would be a child of the tab list that is not
+              // a tab, which a tab list does not allow (ARIA 1.2).
               <span
                 aria-hidden="true"
                 className="qe-doctab-close"
+                data-close-tab={tab.id}
+                title={closeLabel(tab.title)}
                 onClick={() => {
                   onClose(tab.id);
                 }}

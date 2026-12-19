@@ -7,12 +7,24 @@ import { Step, StepResult } from '@tiptap/pm/transform';
  * replaced by the nodes `added`. `head` is what stands before the body (declarations, template
  * processing), `tail` what stands after it (response processing, modal feedback).
  */
-export interface PartsHunk {
+export interface ListHunk {
   readonly zone: 'head' | 'tail';
   readonly at: number;
   readonly removed: readonly XmlNode[];
   readonly added: readonly XmlNode[];
 }
+
+/**
+ * A change of the attributes of the item itself (title, label, language, ...): the attributes that
+ * differ, as they were (`removed`) and as they are (`added`); `null` is "not there" (ADR 0062, G1).
+ */
+export interface RootHunk {
+  readonly zone: 'root';
+  readonly removed: Readonly<Record<string, string | null>>;
+  readonly added: Readonly<Record<string, string | null>>;
+}
+
+export type PartsHunk = ListHunk | RootHunk;
 
 const isBody = (n: XmlNode): boolean => n.kind === 'element' && n.name === 'qti-item-body';
 /** The node as text with the keys in order, so a node that was written and read again is the same. */
@@ -37,7 +49,7 @@ function hunkOf(
   zone: 'head' | 'tail',
   before: readonly XmlNode[],
   after: readonly XmlNode[],
-): PartsHunk | null {
+): ListHunk | null {
   let start = 0;
   const eq = (x: XmlNode | undefined, y: XmlNode | undefined): boolean =>
     x !== undefined && y !== undefined && same(x, y);
@@ -59,9 +71,27 @@ function hunkOf(
 export function partsPatch(before: ItemDocument, after: ItemDocument): PartsHunk[] {
   const a = zonesOf(before);
   const b = zonesOf(after);
-  return [hunkOf('head', a.head, b.head), hunkOf('tail', a.tail, b.tail)].filter(
-    (h): h is PartsHunk => h !== null,
-  );
+  return [
+    hunkOf('head', a.head, b.head),
+    hunkOf('tail', a.tail, b.tail),
+    rootHunk(before, after),
+  ].filter((h): h is PartsHunk => h !== null);
+}
+
+/** The attributes of the item root that differ between two versions; `null` when none do. */
+function rootHunk(before: ItemDocument, after: ItemDocument): RootHunk | null {
+  const x = before.root.attributes;
+  const y = after.root.attributes;
+  const removed: Record<string, string | null> = {};
+  const added: Record<string, string | null> = {};
+  for (const key of new Set([...Object.keys(x), ...Object.keys(y)])) {
+    const was = x[key] ?? null;
+    const now = y[key] ?? null;
+    if (was === now) continue;
+    removed[key] = was;
+    added[key] = now;
+  }
+  return Object.keys(added).length === 0 ? null : { zone: 'root', removed, added };
 }
 
 /** Where `run` stands in `list`, the place nearest to `near` first; -1 when it does not. */
@@ -77,7 +107,7 @@ function find(list: readonly XmlNode[], run: readonly XmlNode[], near: number): 
 }
 
 /** The list with the hunk applied, or `null` when it does not apply (or is already applied). */
-function applyHunk(list: readonly XmlNode[], hunk: PartsHunk): XmlNode[] | null {
+function applyHunk(list: readonly XmlNode[], hunk: ListHunk): XmlNode[] | null {
   let at: number;
   if (hunk.removed.length > 0) {
     at = find(list, hunk.removed, hunk.at);
@@ -94,7 +124,16 @@ export function applyParts(item: ItemDocument, hunks: readonly PartsHunk[]): Ite
   const kids = item.root.children;
   const bodyAt = kids.findIndex(isBody);
   let { head, tail } = zonesOf(item);
+  let attributes = item.root.attributes;
   for (const h of hunks) {
+    if (h.zone === 'root') {
+      const next: Record<string, string | undefined> = {};
+      for (const [key, value] of Object.entries(attributes))
+        if (!(key in h.added)) next[key] = value;
+      for (const [key, value] of Object.entries(h.added)) if (value !== null) next[key] = value;
+      attributes = next;
+      continue;
+    }
     const next = applyHunk(h.zone === 'head' ? head : tail, h);
     if (!next) return null;
     if (h.zone === 'head') head = next;
@@ -102,7 +141,7 @@ export function applyParts(item: ItemDocument, hunks: readonly PartsHunk[]): Ite
   }
   const bodyNode = kids[bodyAt];
   const body = bodyNode ? [bodyNode] : [];
-  return { ...item, root: { ...item.root, children: [...head, ...body, ...tail] } };
+  return { ...item, root: { ...item.root, attributes, children: [...head, ...body, ...tail] } };
 }
 
 /**
@@ -123,7 +162,13 @@ export class ItemPartsStep extends Step {
   }
 
   invert(): Step {
-    return new ItemPartsStep(this.hunks.map((h) => ({ ...h, removed: h.added, added: h.removed })));
+    return new ItemPartsStep(
+      this.hunks.map((h): PartsHunk =>
+        h.zone === 'root'
+          ? { zone: 'root', removed: h.added, added: h.removed }
+          : { ...h, removed: h.added, added: h.removed },
+      ),
+    );
   }
 
   map(): Step {

@@ -24,6 +24,7 @@
     "ok": "OK",
     "none": "— none",
     "unsavedChanges": "Unsaved changes",
+    "closeTab": "Close {{title}}",
     "closeDocument": "Close {{title}}",
     "gotIt": "Got it"
   },
