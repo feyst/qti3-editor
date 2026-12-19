@@ -34,7 +34,7 @@ function placeIn(item: ItemDocument | null, refIdentifier: string): sharedText.S
 /** The open package with the question as the page has it now, or null. */
 function packageNow(controller: ReturnType<typeof useShell>['controller'], docId: string) {
   const data = controller.packageData();
-  if (!data?.files.some((f) => f.path === docId)) return null;
+  if (!data?.files.some((f) => f.path === controller.pathOfDoc(docId))) return null;
   return cp.openPackageData(data).opened?.package ?? null;
 }
 
@@ -51,7 +51,7 @@ export function SharedHeads({ doc }: { doc: Doc }) {
   const heads = useMemo(() => {
     const pkg = packageNow(controller, doc.id);
     const item = controller.page.currentItem(doc.id);
-    return pkg && item ? sharedText.sharedTextsIn(pkg, doc.id, item) : [];
+    return pkg && item ? sharedText.sharedTextsIn(pkg, controller.pathOfDoc(doc.id), item) : [];
     // `doc` changes with every edit of the question and every write into the package.
   }, [controller, doc]);
   // The focus back in the question (or anywhere else in the document): Properties follows the page.
@@ -298,10 +298,12 @@ function SharedHead({
     const pkg = packageNow(controller, doc.id);
     const item = controller.page.currentItem(doc.id);
     if (!open || !pkg || !item) return;
-    pkg.files.set(doc.id, cp.textToBytes(itemToXml(item)));
+    pkg.files.set(controller.pathOfDoc(doc.id), cp.textToBytes(itemToXml(item)));
     const before = new Map(pkg.files);
-    const result = cp.copyStimulusForItem(pkg, doc.id, head.refIdentifier);
-    const next = tryParseItem(cp.bytesToText(pkg.files.get(doc.id) ?? new Uint8Array()));
+    const result = cp.copyStimulusForItem(pkg, controller.pathOfDoc(doc.id), head.refIdentifier);
+    const next = tryParseItem(
+      cp.bytesToText(pkg.files.get(controller.pathOfDoc(doc.id)) ?? new Uint8Array()),
+    );
     if (!result.ok || !result.stimulusPath || !next) {
       const m = result.messages.find((x) => x.severity === 'error');
       const reason = m
@@ -317,7 +319,8 @@ function SharedHead({
     if (editor) sharedText.setSharedTextBody(pkg, result.stimulusPath, editor.currentFlow());
     const files = new Map<string, Uint8Array | null>();
     for (const [path, bytes] of pkg.files)
-      if (path !== doc.id && before.get(path) !== bytes) files.set(path, bytes);
+      if (path !== controller.pathOfDoc(doc.id) && before.get(path) !== bytes)
+        files.set(path, bytes);
     const manifest = cp
       .toPackageData(pkg, { finalize: false })
       .data.files.find((f) => f.path === sharedText.MANIFEST)?.bytes;

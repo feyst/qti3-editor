@@ -8,6 +8,13 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.intro':
     'Everything that goes into the zip is on this page; the editor writes the list of the package from it.',
   'packageList.noPackage': 'Open a package first: the packing list shows what is in a package.',
+  'packageList.noItemLine':
+    'This item is not in the open package yet, so it has no label. Save it into a package first.',
+  'packageList.draftMarked': 'The label status is now draft.',
+  'packageList.draftAlready': 'The label status was already draft.',
+  'packageList.newPackageName': 'Package',
+  'packageList.contents.empty':
+    'This package has no items yet. Add files here, or make an item and save it into this package.',
   'packageList.unreadable': 'The package cannot be read, so the packing list cannot show it.',
   'packageList.keys':
     'Up and Down move between lines, Enter or Right opens a line, Left closes it or goes to its tick box. Shift+Up and Down choose a range of items, Ctrl+A all of them. F2 renames, Delete removes, Ctrl+Enter opens the item. F8 goes to the next report in Not right yet. Ctrl+Z undoes.',

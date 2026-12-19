@@ -32,6 +32,7 @@ import { headingShift } from '../page/schema';
 import { markType, nodeType } from '../page/schemaAccess';
 import { freeResponseIdentifier } from './choice';
 import { createObject } from './interactions/embeddedObject';
+import { listCheck } from './lists';
 import { answerTarget, putPictureInAnswer } from './interactions/answerPictureCommand';
 import { commandOf, kindById } from './interactions/registry';
 import { selectedWord, takenIdentifiers } from './interactions/textShared';
@@ -115,6 +116,7 @@ export function canRunCommand(
     if (FROM_TEXT_KINDS.has(which)) return textKindCheck(state);
     return OK;
   }
+  if (id.startsWith('list.')) return listCheck(state, id as Parameters<typeof listCheck>[1]);
   if (id === 'insert.collapsible') return collapsibleCheck(state);
   if (id === 'insert.ruby') return rubyCheck(state);
   if (id.startsWith('mark.') && isMoreMark(id.slice('mark.'.length)))

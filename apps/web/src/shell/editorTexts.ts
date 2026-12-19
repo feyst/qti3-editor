@@ -417,6 +417,14 @@ export const APP_TEXTS = {
   'page.props.scoring.perAnswer': 'Points per answer…',
   'page.props.scoring.perAnswerSet': 'Each answer has its own points.',
   'page.props.scoring.perAnswerHint': 'Give each answer its own points in the Scoring view.',
+  'page.props.scoring.allOrNothing.gaps_one':
+    'All gaps right: {{count}} point. One gap wrong: 0 points. For points per gap, choose Points per answer…',
+  'page.props.scoring.allOrNothing.gaps_other':
+    'All gaps right: {{count}} points. One gap wrong: 0 points. For points per gap, choose Points per answer…',
+  'page.props.scoring.allOrNothing.pairs_one':
+    'All pairs right: {{count}} point. One pair wrong: 0 points. For points per pair, choose Points per answer…',
+  'page.props.scoring.allOrNothing.pairs_other':
+    'All pairs right: {{count}} points. One pair wrong: 0 points. For points per pair, choose Points per answer…',
   'page.props.scoring.margin': 'Margin',
   'page.props.scoring.margin.none': 'Exact',
   'page.props.scoring.margin.absolute': 'Plus or minus a number',

@@ -5,6 +5,8 @@ import type { XmlElement } from '@qti3-editor/qti-model';
 import type { CommandEnv } from '../commands';
 import type { CommandResult } from '../types';
 import { isRowEditable, findRow, setAnswerPicture } from './answerPicture';
+import { HOTTEXT, setWordPicture } from './hottext';
+import { applyOp, announcer } from './textShared';
 import { addPiece, piecePictureOf, setPiecePicture } from './graphic/graphicGapMatch';
 import { registerCommand, registerPlugin } from './registry';
 
@@ -56,6 +58,16 @@ export function putPictureInAnswer(
   if (typeof pos !== 'number' || typeof id !== 'string')
     return refuse('editor.interaction.picture.gone');
   const node = view.state.doc.nodeAt(pos);
+  // A selectable word of a hottext question: an img in the qti-hottext (HotTextDType).
+  if (node?.type.name === HOTTEXT) {
+    if (src === '') return refuse('editor.interaction.picture.needsFile');
+    if (!decorative && alt === '') return refuse('editor.interaction.picture.needsDescription');
+    const op = setWordPicture(view.state, pos, id, {
+      src,
+      alt: decorative ? '' : alt,
+    });
+    return applyOp(view, env.t, announcer(env.callbacks), op);
+  }
   const xml = node?.attrs['xml'] as XmlElement | undefined;
   if (!node || !xml) return refuse('editor.interaction.picture.gone');
   // `id` '' on a picture gap question: a new picture to drag (a qti-gap-img, which holds one img).

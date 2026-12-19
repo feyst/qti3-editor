@@ -5,13 +5,14 @@ import {
   withForeignAttributes,
   type ExtraSetting,
 } from '@qti3-editor/editor';
-import { PropertySection } from '@qti3-editor/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { ForeignAttributesTable } from '../ForeignAttributesTable';
 import { foreignRowRepeated, foreignRowValid } from '../foreignAttributes';
 import { Row } from '../propsParts';
+import { Slot, slotted } from '../panel/slots';
+import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 
 /**
@@ -39,7 +40,7 @@ export function CustomProperties({ ctx }: { ctx: InteractionPropsContext }) {
     : null;
   return (
     <>
-      <PropertySection title={editorT('page.props.custom.title')} count={1}>
+      <Slot id="general">
         <p className="qe-hint">{editorT('page.props.custom.readOnly')}</p>
         <Row
           id="custom.source"
@@ -66,7 +67,7 @@ export function CustomProperties({ ctx }: { ctx: InteractionPropsContext }) {
             />
           )}
         </Row>
-      </PropertySection>
+      </Slot>
       <OtherAttributes ctx={ctx} />
     </>
   );
@@ -90,11 +91,7 @@ function OtherAttributes({ ctx }: { ctx: InteractionPropsContext }) {
   const valid = rows.every(foreignRowValid) && foreignRowRepeated(rows) < 0;
   const started = rows.some((r) => r.ns !== '' || r.name !== '' || r.value !== '');
   return (
-    <PropertySection
-      title={editorT('page.props.custom.other.title')}
-      count={fromXml.length}
-      defaultOpen={fromXml.length > 0}
-    >
+    <Slot id="more">
       <p className="qe-hint">{editorT('page.props.custom.other.hint')}</p>
       <ForeignAttributesTable
         rows={rows}
@@ -132,6 +129,10 @@ function OtherAttributes({ ctx }: { ctx: InteractionPropsContext }) {
           removeOf: (n) => editorT('page.props.custom.other.removeOf', { n }),
         }}
       />
-    </PropertySection>
+    </Slot>
   );
 }
+
+/** Custom question (old style) in the fixed sections: its source is General, attributes from other tools More. */
+export const customSections = (ctx: InteractionPropsContext): PanelSections =>
+  slotted(CustomProperties, { ctx }, ['general', 'more']);

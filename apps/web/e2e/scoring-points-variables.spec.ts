@@ -78,9 +78,10 @@ test.describe('Points sheet of the scoring view (ADR 0034, scoring.md section 3)
     await page
       .getByRole('combobox', { name: 'How points are given for Question 1' })
       .selectOption({ label: 'Scored by a person' });
-    await expect(page.locator('[data-scoring-how] .qe-sc-how-words')).toHaveText(
+    await expect(page.locator('[data-scoring-how] select option:checked')).toHaveText(
       'Scored by a person',
     );
+    await expect(page.locator('[data-scoring-how] .qe-sc-how-words')).toHaveCount(0);
     const written = await xml(page);
     // info§4.5.10 external-scored; one question: on SCORE itself, no response processing.
     expect(written).toMatch(/<qti-outcome-declaration[^>]*external-scored="human"/);

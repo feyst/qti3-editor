@@ -1,10 +1,11 @@
 import { freeStringIdentifier, setAttribute, withAttr } from '@qti3-editor/editor';
-import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row, TextRow } from '../propsParts';
 import { WidthRow } from './inlineChoice';
 import { CorrectFormula } from '../template/CorrectFormula'; // ---- 6 template ----
+import { Slot, slotted } from '../panel/slots';
+import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 
 const TYPES = ['string', 'integer', 'float'] as const;
@@ -20,7 +21,7 @@ export function TextEntryProperties({ ctx }: { ctx: InteractionPropsContext }) {
   };
   return (
     <>
-      <PropertySection title={editorT('page.props.choice.howAnswer')} count={3}>
+      <Slot id="answer">
         {state['custom'] === true ? (
           <p className="qe-hint" role="note">
             {editorT('editor.interaction.text-entry.customScores')}
@@ -80,9 +81,11 @@ export function TextEntryProperties({ ctx }: { ctx: InteractionPropsContext }) {
             set('placeholder-text', v);
           }}
         />
-      </PropertySection>
-      <CorrectFormula ctx={ctx} />
-      <PropertySection title={editorT('page.props.inline.restrict')} count={3} defaultOpen={false}>
+      </Slot>
+      <Slot id="correct">
+        <CorrectFormula ctx={ctx} />
+      </Slot>
+      <Slot id="answer">
         <TextRow
           id="textEntry.pattern"
           label={editorT('page.props.inline.onlyAllow')}
@@ -118,15 +121,11 @@ export function TextEntryProperties({ ctx }: { ctx: InteractionPropsContext }) {
             }}
           />
         ) : null}
-      </PropertySection>
-      <PropertySection title={editorT('page.props.inline.look')} count={1} defaultOpen={false}>
+      </Slot>
+      <Slot id="look">
         <WidthRow ctx={ctx} id="textEntry.width" />
-      </PropertySection>
-      <PropertySection
-        title={editorT('page.props.choice.answerVariable')}
-        count={2}
-        defaultOpen={false}
-      >
+      </Slot>
+      <Slot id="more">
         <Row
           id="textEntry.stringIdentifier"
           label={editorT('page.props.inline.stringId')}
@@ -162,7 +161,11 @@ export function TextEntryProperties({ ctx }: { ctx: InteractionPropsContext }) {
         <p className="qe-hint">
           {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}
         </p>
-      </PropertySection>
+      </Slot>
     </>
   );
 }
+
+/** The answer box in the fixed sections; Only allow is part of How students answer. */
+export const textEntrySections = (ctx: InteractionPropsContext): PanelSections =>
+  slotted(TextEntryProperties, { ctx }, ['answer', 'correct', 'look', 'more']);

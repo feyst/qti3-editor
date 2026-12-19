@@ -56,6 +56,11 @@ export function createWebLifecycle(win: Window): PlatformLifecycle {
       win.open(win.location.href, '_blank', 'noopener');
       return Promise.resolve();
     },
+    openExternal(url) {
+      if (!url.startsWith('https://')) return Promise.reject(new Error('Only https addresses'));
+      win.open(url, '_blank', 'noopener,noreferrer');
+      return Promise.resolve();
+    },
     onBackground: (listener) => watchBackground(win, listener),
   };
 }

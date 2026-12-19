@@ -38,9 +38,9 @@ export function StatusBarView() {
   let position = t('status.noDocument');
   if (doc) {
     // Counted among the documents of the same kind: "Shared text 1 of 2" (ux P1-2).
-    const kind = pkg?.items.find((i) => i.id === doc.id)?.kind ?? 'item';
+    const kind = pkg?.items.find((i) => i.id === controller.pathOfDoc(doc.id))?.kind ?? 'item';
     const same = pkg?.items.filter((i) => (i.kind ?? 'item') === kind) ?? [];
-    const inPackage = same.findIndex((i) => i.id === doc.id);
+    const inPackage = same.findIndex((i) => i.id === controller.pathOfDoc(doc.id));
     position =
       inPackage >= 0
         ? t(

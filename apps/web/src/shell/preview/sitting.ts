@@ -1,4 +1,10 @@
-import { rp, validation, type ItemDocument, type XmlElement } from '@qti3-editor/qti-model';
+import {
+  rp,
+  validation,
+  type ItemDocument,
+  type ModelMessage,
+  type XmlElement,
+} from '@qti3-editor/qti-model';
 import { PRESETS, type SimProfile } from '../a11y/simulate';
 
 /**
@@ -126,23 +132,78 @@ function engineContext(item: ItemDocument, scenario: Scenario): Record<string, r
   return out;
 }
 
+/** Every text entry and extended text interaction of the item, in document order. */
+function textInteractions(el: XmlElement): XmlElement[] {
+  const out: XmlElement[] = [];
+  for (const c of el.children) {
+    if (c.kind !== 'element') continue;
+    if (c.name === 'qti-text-entry-interaction' || c.name === 'qti-extended-text-interaction')
+      out.push(c);
+    else out.push(...textInteractions(c));
+  }
+  return out;
+}
+
+/**
+ * What the candidate typed, read by the model (info§5.48.1 `base`, info§5.48.2
+ * `string-identifier`): an integer is read in the base of the interaction, and the second variable
+ * gets the text as typed. Only for a single value handed in; a box per value of a container keeps
+ * the lexical form.
+ */
+function enteredText(
+  item: ItemDocument,
+  given: Readonly<Record<string, readonly string[]>>,
+): rp.EnteredText {
+  const responses: Record<string, rp.Value> = {};
+  const messages: ModelMessage[] = [];
+  const cardinality = new Map(
+    elementsOf(item.root, 'qti-response-declaration').map((d) => [
+      d.attributes['identifier'],
+      d.attributes['cardinality'] ?? 'single',
+    ]),
+  );
+  for (const interaction of textInteractions(item.root)) {
+    const id = interaction.attributes['response-identifier'];
+    const answer = id === undefined ? undefined : given[id];
+    if (id === undefined || answer === undefined || cardinality.get(id) !== 'single') continue;
+    const read = rp.enteredTextResponses(item.root, interaction, answer[0] ?? '');
+    Object.assign(responses, read.responses);
+    messages.push(...read.messages);
+  }
+  return { responses, messages };
+}
+
+/** What the model said about the typed answers (`rp.entered-text-*`), as codes. */
+export const enteredTextMessages = (
+  item: ItemDocument,
+  given: Readonly<Record<string, readonly string[]>>,
+): string[] => enteredText(item, given).messages.map((m) => m.code);
+
 /** The answers of the candidate as values of the response declarations. */
 export function responseValues(
   item: ItemDocument,
   given: Readonly<Record<string, readonly string[]>>,
 ): Record<string, rp.Value> {
   const out: Record<string, rp.Value> = {};
+  const typed = enteredText(item, given).responses;
   for (const decl of elementsOf(item.root, 'qti-response-declaration')) {
     const id = decl.attributes['identifier'];
     const answer = id === undefined ? undefined : given[id];
     // Not handed in: left out, so the engine keeps the default of the declaration (info§2.2.2.2).
     if (id === undefined || answer === undefined) continue;
+    const read = typed[id];
+    if (read !== undefined) {
+      out[id] = read;
+      continue;
+    }
     out[id] = valueOf(
       decl.attributes['base-type'] ?? '',
       decl.attributes['cardinality'] ?? 'single',
       answer,
     );
   }
+  // The second variable of `string-identifier` is not handed in by the player: the model fills it.
+  for (const [id, value] of Object.entries(typed)) if (!(id in out)) out[id] = value;
   return out;
 }
 
@@ -443,7 +504,7 @@ export function startSitting(item: ItemDocument, scenario: Scenario): Sitting {
         given: Object.fromEntries(Object.entries(given).map(([id, v]) => [id, [...v]])),
         score: scoreOf(result.outcomes['SCORE']),
         outcomes,
-        messages: result.messages.map((m) => m.code),
+        messages: [...enteredTextMessages(item, given), ...result.messages.map((m) => m.code)],
         trace: traceLines(events),
         feedback: feedbackLines(result.closed),
         closed: result.closed,

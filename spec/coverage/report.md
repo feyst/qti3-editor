@@ -58,11 +58,14 @@ Elements and attributes together: **UI 99.7% (7325/7350)**, **tests 100.0% (7705
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2655; linked to at least one matrix row: 2352.
-- References to a section without a matrix row, in tests that link to no row at all: 101.
+- Tests that name a spec reference: 2663; linked to at least one matrix row: 2356.
+- References to a section without a matrix row, in tests that link to no row at all: 102.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 58.
-- References that match no matrix row (typo or stale anchor): 5.
+- References that match no matrix row (typo or stale anchor): 8.
   - `asi-3.0.1:template, info§5.150  (packages/qti-model/test/validation/fixes.test.ts#a template before a div goes after it and the order is accepted)`
+  - `cp-1.2:resources  (apps/web/src/shell/itemLabelMenu.test.ts#opens a package without questions in the packing list; a question saved into it joins it)`
+  - `cp-1.2:resources  (packages/qti-model/test/package-empty.test.ts#has a manifest with an empty resources element that is valid against the CP XSD)`
+  - `cp-1.2:resources  (packages/qti-model/test/package-empty.test.ts#is read again as a package without resources and has no validation errors)`
   - `info:qti-assessment-stimulus  (apps/web/e2e/shared-text-in-question.spec.ts#Make shared text… moves the selected blocks into a stimulus of their own)`
   - `info§5.79#Data_ItemBody, ADR 0013  (packages/qti-model/test/validation/draft.test.ts#${rule}: the same problem as a note with draft, unchanged without)`
   - `rptemplates:map_response  (apps/web/src/shell/scoring/PointsTab.test.tsx#right or wrong, or points per answer; the 1EdTech name only with Show QTI names)`

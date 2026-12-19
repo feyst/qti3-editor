@@ -208,6 +208,28 @@ describe('Speech section for selected words', () => {
   });
 });
 
+describe('Pronunciations: a list with Add pronunciation… and Delete (properties-opbouw T1)', () => {
+  it('lists what the words have, deletes one with its message and writes no attribute when none is left', () => {
+    const s = setup('<p>Mind the km/h sign</p>', 10, 14);
+    render(<SpeechDialog doc={s.doc()} request={request(10, 14, 'km/h')} />, {
+      wrapper: s.Wrapper,
+    });
+    change('speech.say', 'sub');
+    change('speech.sub.alias', 'kilometres per hour');
+    press('Apply');
+    cleanup();
+    const sel = { editor: s.editor, node: s.editor.view.state.doc.child(0), pos: 0 };
+    const r = render(<SpeechSection sel={sel} />, { wrapper: s.Wrapper });
+    const list = screen.getByRole('group', { name: 'Pronunciations' });
+    expect(list.textContent).toContain('Said as other words');
+    expect(screen.getByRole('button', { name: 'Add pronunciation…' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete said as other words' }));
+    r.rerender(<SpeechSection sel={sel} />);
+    expect(s.xml()).not.toContain('data-ssml');
+    expect(screen.queryByRole('button', { name: /^Delete said as/ })).toBeNull();
+  });
+});
+
 describe('How … sounds dialog: UI to XML (data-ssml 1.0 §2; info§5.20.10)', () => {
   it('as these words: writes data-ssml form 2 and says "Will say"', () => {
     const s = setup('<p>Mind the km/h sign</p>', 10, 14);

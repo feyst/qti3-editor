@@ -212,6 +212,13 @@ test.describe('Test outline', () => {
     await expect(rowOf(page, 'itemRef', 'q2')).toBeFocused();
     await press(page, 'Alt+Shift+ArrowDown');
     expect((await idsInOrder(page)).slice(3, 5)).toEqual(['4:q1', '4:q2']);
+    // Edit › Move up does what the key does (a menu item and its key say the same thing).
+    await press(page, 'Alt+e');
+    await page.getByRole('menuitem', { name: /^Move up/ }).click();
+    expect((await idsInOrder(page)).slice(3, 5)).toEqual(['4:q2', '4:q1']);
+    await focusRowOf(page, 'itemRef', 'q2');
+    await press(page, 'Alt+Shift+ArrowDown');
+    expect((await idsInOrder(page)).slice(3, 5)).toEqual(['4:q1', '4:q2']);
 
     // An item stays in its section; a section moves into the one above and Ctrl+Z undoes it.
     await focusRowOf(page, 'itemRef', 'q4');

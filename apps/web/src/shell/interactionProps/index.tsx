@@ -1,42 +1,41 @@
-import { kindOf, type EditChange } from '@qti3-editor/editor';
+import { conditionalChoices, kindOf, type EditChange } from '@qti3-editor/editor';
 import type { XmlElement } from '@qti3-editor/qti-model';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import type { ReactNode } from 'react';
-import { PropertySection } from '@qti3-editor/ui';
 import { editorT } from '../editorTexts';
 import type { Selected } from '../propsParts';
 import { AnswerVisibility, hasTextAtoms } from '../template/AnswerVisibility';
 import { choiceSections } from './choice';
 import { mergeSections, type PanelSections } from '../panel/sections';
 import { ScoringChoice } from './ScoringChoice';
-import { ExtendedTextProperties } from './extendedText';
-import { InlineChoiceProperties } from './inlineChoice';
-import { TextEntryProperties } from './textEntry';
-import { AssociateProperties } from './associate';
-import { MatchProperties } from './match';
-import { GapMatchProperties } from './gapMatch';
-import { HottextProperties } from './hottext';
+import { extendedTextSections } from './extendedText';
+import { inlineChoiceSections } from './inlineChoice';
+import { textEntrySections } from './textEntry';
+import { associateSections } from './associate';
+import { matchSections } from './match';
+import { gapMatchSections } from './gapMatch';
+import { hottextSections } from './hottext';
 // ---- 3c pci ----
-import { PciProperties } from './pci';
-import { SliderProperties } from './slider'; // ---- 3c slider ----
+import { pciSections } from './pci';
+import { sliderSections } from './slider'; // ---- 3c slider ----
 // ---- 3c media ----
-import { DrawingProperties } from './drawing';
-import { MediaProperties } from './media';
-import { UploadProperties } from './upload';
+import { drawingSections } from './drawing';
+import { mediaSections } from './media';
+import { uploadSections } from './upload';
 // ---- 3b graphic ----
-import { HotspotAccessibility, HotspotProperties } from './graphicHotspot';
+import { HotspotAccessibility, hotspotSections } from './graphicHotspot';
 // ---- 3b point ----
-import { PositionProperties } from './graphicPosition';
-import { SelectPointProperties } from './graphicSelectPoint';
+import { positionSections } from './graphicPosition';
+import { selectPointSections } from './graphicSelectPoint';
 // ---- 3b order ----
-import { GraphicAssociateAccessibility, GraphicAssociateProperties } from './graphicAssociate';
-import { GraphicOrderAccessibility, GraphicOrderProperties } from './graphicOrder';
+import { GraphicAssociateAccessibility, graphicAssociateSections } from './graphicAssociate';
+import { GraphicOrderAccessibility, graphicOrderSections } from './graphicOrder';
 import { PointAccessibility } from './graphicPointA11y';
-import { GraphicGapMatchAccessibility, GraphicGapMatchProperties } from './graphicGapMatch'; // ---- 3b graphic-gap ----
+import { GraphicGapMatchAccessibility, graphicGapMatchSections } from './graphicGapMatch'; // ---- 3b graphic-gap ----
 // ---- 3c endattempt ----
-import { CustomProperties } from './custom';
+import { customSections } from './custom';
 import { InteractionClasses } from './InteractionClasses';
-import { EndAttemptProperties } from './endAttempt';
+import { endAttemptSections } from './endAttempt';
 
 /** What a kind's Properties get: the object and one way to change it. */
 export interface InteractionPropsContext {
@@ -51,47 +50,34 @@ export interface InteractionPropsContext {
 type PropsComponent = (props: { ctx: InteractionPropsContext }) => ReactNode;
 
 /**
- * Properties per interaction element (interacties.md: How students answer · Correct answer ·
- * Look · This answer · Answer variable and more). A kind adds its panel here.
- */
-const PANELS: Record<string, PropsComponent> = {
-  'qti-inline-choice-interaction': InlineChoiceProperties,
-  'qti-text-entry-interaction': TextEntryProperties,
-  'qti-extended-text-interaction': ExtendedTextProperties,
-  'qti-match-interaction': MatchProperties,
-  'qti-associate-interaction': AssociateProperties,
-  'qti-gap-match-interaction': GapMatchProperties,
-  'qti-hottext-interaction': HottextProperties,
-  // ---- 3c pci ----
-  'qti-portable-custom-interaction': PciProperties,
-  'qti-slider-interaction': SliderProperties, // ---- 3c slider ----
-  // ---- 3c media ----
-  'qti-media-interaction': MediaProperties,
-  'qti-drawing-interaction': DrawingProperties,
-  'qti-upload-interaction': UploadProperties,
-  // ---- 3b graphic ----
-  'qti-hotspot-interaction': HotspotProperties,
-  // ---- 3b point ----
-  'qti-select-point-interaction': SelectPointProperties,
-  'qti-position-object-stage': PositionProperties,
-  // ---- 3b order ----
-  'qti-graphic-order-interaction': GraphicOrderProperties,
-  'qti-graphic-associate-interaction': GraphicAssociateProperties,
-  'qti-graphic-gap-match-interaction': GraphicGapMatchProperties, // ---- 3b graphic-gap ----
-  // ---- 3c endattempt ----
-  'qti-end-attempt-interaction': EndAttemptProperties,
-  'qti-custom-interaction': CustomProperties,
-};
-
-/**
  * Kinds that are moved to the fixed sections (properties-opbouw.md section 2): the kind says what
  * goes in How students answer, Correct answer and points, Selected part and More; the shared
  * rows (layout classes, scoring, answers shown on a condition) are added below. Moving a kind is
- * taking it from `PANELS` to here.
+ * adding it here; a kind not listed says it cannot be edited yet.
  */
 const SECTION_PANELS: Record<string, (ctx: InteractionPropsContext) => PanelSections> = {
   'qti-choice-interaction': choiceSections,
   'qti-order-interaction': choiceSections,
+  'qti-inline-choice-interaction': inlineChoiceSections,
+  'qti-text-entry-interaction': textEntrySections,
+  'qti-match-interaction': matchSections,
+  'qti-associate-interaction': associateSections,
+  'qti-gap-match-interaction': gapMatchSections,
+  'qti-hottext-interaction': hottextSections,
+  'qti-hotspot-interaction': hotspotSections,
+  'qti-select-point-interaction': selectPointSections,
+  'qti-position-object-stage': positionSections,
+  'qti-graphic-order-interaction': graphicOrderSections,
+  'qti-graphic-associate-interaction': graphicAssociateSections,
+  'qti-graphic-gap-match-interaction': graphicGapMatchSections,
+  'qti-extended-text-interaction': extendedTextSections,
+  'qti-portable-custom-interaction': pciSections,
+  'qti-slider-interaction': sliderSections,
+  'qti-media-interaction': mediaSections,
+  'qti-drawing-interaction': drawingSections,
+  'qti-upload-interaction': uploadSections,
+  'qti-end-attempt-interaction': endAttemptSections,
+  'qti-custom-interaction': customSections,
 };
 
 /** Kinds whose own panel already holds the scoring choice (3c and extended text). */
@@ -163,36 +149,21 @@ export function interactionPanel(sel: Selected): PanelSections | null {
         look: <InteractionClasses sel={sel} name={xml.name} bare />,
         correct: OWN_SCORING.has(xml.name) ? null : <ScoringChoice ctx={ctx} />,
         // ---- 6 template ---- answers shown only when a condition holds (ADR 0045)
+        // Only for a question with answers that can be shown on a condition: else How students
+        // answer would be an empty section (Place an object has nothing else there).
         answer:
-          node.attrs['xml'] || hasTextAtoms(node.type.name) ? <AnswerVisibility ctx={ctx} /> : null,
+          hasTextAtoms(node.type.name) ||
+          (node.attrs['xml'] && conditionalChoices(xml).length > 0) ? (
+            <AnswerVisibility ctx={ctx} />
+          ) : null,
       },
     });
   }
-  return { sections: {}, legacy: <InteractionProperties sel={sel} /> };
-}
-
-export function InteractionProperties({ sel }: { sel: Selected }) {
-  const { node } = sel;
-  const xml = xmlOf(node);
-  if (!xml) return null;
-  const Panel = PANELS[xml.name];
-  if (!Panel || !kindOf(xml.name)) {
-    return <p className="qe-empty">{editorT('page.props.interactionLater')}</p>;
-  }
-  const ctx = contextOf(sel, xml);
-  return (
-    <>
-      <Panel ctx={ctx} />
-      <InteractionClasses sel={sel} name={xml.name} />
-      {/* ---- 6 template ---- answers shown only when a condition holds (ADR 0045) */}
-      {node.attrs['xml'] || hasTextAtoms(node.type.name) ? <AnswerVisibility ctx={ctx} /> : null}
-      {OWN_SCORING.has(xml.name) ? null : (
-        <PropertySection title={editorT('page.props.scoring.mode')} defaultOpen={false}>
-          <ScoringChoice ctx={ctx} />
-        </PropertySection>
-      )}
-    </>
-  );
+  // A kind the editor cannot edit yet.
+  return {
+    sections: {},
+    legacy: <p className="qe-empty">{editorT('page.props.interactionLater')}</p>,
+  };
 }
 
 /** The Accessibility tab of an interaction that has its own (Reading order of the graphic kinds), or `null`. */

@@ -8,6 +8,7 @@ import {
   contradicts,
   applySuppress,
   applyKeywordEmphasis,
+  applySsml,
   type PageEditor,
   type SuppressChoice,
 } from '@qti3-editor/editor';
@@ -16,8 +17,15 @@ import type { Node as PMNode } from '@tiptap/pm/model';
 import { editorT } from '../editorTexts';
 import { Row, setAttrs, type Selected } from '../propsParts';
 import type { ControlId } from '../controls';
+import { DeleteButton, List, ListRow } from '../panel/lists';
 
 const T = (key: string, params?: Record<string, string | number>) => editorT(key, params);
+
+/** The name of one pronunciation (a key of `data-ssml`); a key this editor does not know is shown as it is. */
+const pronunciationName = (key: string): string => {
+  const known = ['break', 'phoneme', 'prosody', 'say-as', 'sub'].includes(key);
+  return known ? T(`a11y.speech.pronunciation.${key}`) : key;
+};
 
 const choiceKey = (c: SuppressChoice) => (c === '' ? 'none' : c);
 
@@ -148,25 +156,40 @@ export function SpeechBody({ sel }: { sel: Selected }) {
       </>
     );
   }
-  const summary = Object.keys(state.ssml).join(', ');
+  const functions = Object.keys(state.ssml);
   return (
     <>
       <p className="qe-hint">{T('a11y.speech.words', { text: range.text })}</p>
       {reading}
-      <Row id="speech.words.sounds" label={T('a11y.speech.sounds')}>
-        {(f) => (
-          <button
-            {...f}
-            type="button"
-            className="qe-btn"
-            onClick={() => {
-              openSounds(editor, range, 'sounds');
-            }}
-          >
-            {summary !== '' ? T('a11y.speech.soundsSet', { summary }) : T('a11y.speech.sounds')}
-          </button>
-        )}
-      </Row>
+      <List label={T('a11y.speech.pronunciations')} className="qe-speech-list">
+        {functions.map((key) => (
+          <ListRow key={key} className="qe-speech-row">
+            <span>{pronunciationName(key)}</span>
+            <DeleteButton
+              name={pronunciationName(key).toLowerCase()}
+              thing={pronunciationName(key)}
+              controlId="speech.words.pronunciationDelete"
+              onDelete={() => {
+                const next = Object.fromEntries(
+                  Object.entries(state.ssml).filter(([k]) => k !== key),
+                );
+                fire(editor, applySsml(editor.view.state, own, next));
+              }}
+            />
+          </ListRow>
+        ))}
+        <button
+          type="button"
+          className="qe-btn"
+          data-control-id="speech.words.sounds"
+          data-list-add
+          onClick={() => {
+            openSounds(editor, range, 'sounds');
+          }}
+        >
+          {T('a11y.speech.pronunciationAdd')}
+        </button>
+      </List>
       <Row id="speech.words.language" label={T('a11y.speech.language')}>
         {(f) => (
           <button

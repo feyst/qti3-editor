@@ -38,11 +38,18 @@ export const TEXT_TEXTS = {
   'editor.interaction.hottext.summary':
     'Select words in a text, {{words}} selectable words · {{correct}} correct · students pick {{pick}}',
   'editor.interaction.hottext.name': 'Mark correct, selectable word “{{w}}”',
+  'editor.interaction.hottext.namePicture':
+    'Mark correct, selectable word “{{w}}”, with a picture: {{alt}}',
+  'editor.interaction.hottext.namePictureOnly': 'Mark correct, selectable picture: {{alt}}',
+  'editor.interaction.hottext.pictureFirst':
+    'This word has a picture. Delete the picture first, then make it plain text again.',
   'editor.interaction.hot.made':
     '“{{w}}” is selectable. {{n}} selectable words. Enter marks it correct.',
   'editor.interaction.hot.plain': '“{{w}}” is plain text again. {{n}} selectable words left.',
   'editor.interaction.hot.lastPlain':
     '“{{w}}” is plain text again. Select words in a text is plain text again. Ctrl+Z brings it back.',
+  'editor.interaction.hot.pictureSet': 'Picture added to “{{w}}”.',
+  'editor.interaction.hot.pictureDeleted': 'Picture deleted from “{{w}}”. Ctrl+Z restores it.',
   'editor.interaction.hot.correctOn': '“{{w}}” is correct. {{count}} correct.',
   'editor.interaction.hot.correctOff': '“{{w}}” is no longer correct. {{count}} correct.',
 } as const;

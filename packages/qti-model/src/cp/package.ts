@@ -377,6 +377,15 @@ export function createPackage(init: NewManifest): QtiPackage {
   return { manifest: createManifest(init), files: new Map() };
 }
 
+/**
+ * A package without items (File > New > Empty package): a CP 3.0.1 manifest with an empty
+ * `resources` element, which the CP XSD allows (`resource` has `minOccurs="0"`). The editor fills it
+ * later by adding items; nothing is written for a resource that is not there.
+ */
+export function createEmptyPackage(identifier = 'qti-package'): QtiPackage {
+  return createPackage({ identifier: ncName(identifier), schema: 'QTI Package' });
+}
+
 /** Puts a file into the package (media, catalog files, PCI modules, ...). */
 export function addFile(pkg: QtiPackage, path: string, bytes: Uint8Array): void {
   const p = normalisePackagePath(path);

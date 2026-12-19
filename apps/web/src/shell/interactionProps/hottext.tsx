@@ -1,9 +1,10 @@
 import { hottext, atomsOfType } from '@qti3-editor/editor';
-import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row } from '../propsParts';
 import { runOp, toggleToken } from './textKinds';
+import { Slot, slotted } from '../panel/slots';
+import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 
 /** Properties of Select words in a text (interacties.md 2.7). */
@@ -23,7 +24,7 @@ export function HottextProperties({ ctx }: { ctx: InteractionPropsContext }) {
   const hasToken = (t: string) => (classes ?? '').split(/\s+/).includes(t);
   return (
     <>
-      <PropertySection title={editorT('page.props.choice.howAnswer')} count={4}>
+      <Slot id="answer">
         <Row id="hottext.pick" label={editorT('page.props.choice.pick')}>
           {(f) => (
             <select
@@ -106,8 +107,8 @@ export function HottextProperties({ ctx }: { ctx: InteractionPropsContext }) {
             />
           )}
         </Row>
-      </PropertySection>
-      <PropertySection title={editorT('page.props.choice.correct')} count={words.length}>
+      </Slot>
+      <Slot id="correct">
         <Row id="hottext.correct" label={editorT('page.props.choice.correctHelp')}>
           {() => (
             <ul className="qe-checklist">
@@ -142,16 +143,16 @@ export function HottextProperties({ ctx }: { ctx: InteractionPropsContext }) {
             </ul>
           )}
         </Row>
-      </PropertySection>
-      <PropertySection
-        title={editorT('page.props.choice.answerVariable')}
-        count={1}
-        defaultOpen={false}
-      >
+      </Slot>
+      <Slot id="more">
         <p className="qe-hint">
           {editorT('page.props.choice.answerName')}: {attrs['response-identifier'] ?? ''}
         </p>
-      </PropertySection>
+      </Slot>
     </>
   );
 }
+
+/** Select words in the fixed sections. */
+export const hottextSections = (ctx: InteractionPropsContext): PanelSections =>
+  slotted(HottextProperties, { ctx }, ['answer', 'correct', 'more']);

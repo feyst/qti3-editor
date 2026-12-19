@@ -8,6 +8,7 @@ import { st } from './texts';
  */
 export function stepSheet(
   direction: 'undo' | 'redo',
+  docId: string,
   write: (files: ReadonlyMap<string, Uint8Array | null>, docId: string, key: string) => void,
   announce: (text: string) => void,
 ): boolean {
@@ -19,11 +20,7 @@ export function stepSheet(
     announce(st('nothingToUndo'));
     return false;
   }
-  write(
-    direction === 'undo' ? step.before : step.after,
-    SHARED_SHEET_ID,
-    sheetChangeKey(direction),
-  );
+  write(direction === 'undo' ? step.before : step.after, docId, sheetChangeKey(direction));
   store.patch(
     direction === 'undo'
       ? { undo: undo.slice(0, -1), redo: [...redo, step], active: step.at, anchor: null }

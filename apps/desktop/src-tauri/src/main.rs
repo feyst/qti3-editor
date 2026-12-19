@@ -3,6 +3,7 @@
 
 mod atomic_write;
 mod granted_paths;
+mod open_external;
 
 fn main() {
     tauri::Builder::default()
@@ -17,7 +18,8 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             granted_paths::release_granted_path,
-            atomic_write::write_file_atomic
+            atomic_write::write_file_atomic,
+            open_external::open_external
         ])
         .run(tauri::generate_context!())
         .expect("error while running QTI 3 Editor");

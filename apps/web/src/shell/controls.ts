@@ -102,6 +102,16 @@ const BASE_CONTROLS = {
     labelKey: 'editor.graphic.gap.changePicture',
     where: 'page',
   },
+  'hottext.picture': {
+    xsdPath: 'qti-hottext/img',
+    labelKey: 'editor.menu.wordPicture.add',
+    where: 'page',
+  },
+  'hottext.picture.delete': {
+    xsdPath: 'qti-hottext/img',
+    labelKey: 'editor.menu.wordPicture.delete',
+    where: 'page',
+  },
   'option.picture': {
     xsdPath: 'qti-simple-associable-choice/img',
     labelKey: 'editor.interaction.picture.add',
@@ -141,7 +151,12 @@ const BASE_CONTROLS = {
   },
   'speech.words.sounds': {
     xsdPath: 'span/@data-ssml',
-    labelKey: 'a11y.speech.sounds',
+    labelKey: 'a11y.speech.pronunciationAdd',
+    where: 'accessibility',
+  },
+  'speech.words.pronunciationDelete': {
+    xsdPath: 'span/@data-ssml',
+    labelKey: 'props.list.delete',
     where: 'accessibility',
   },
   'speech.words.language': {
@@ -250,6 +265,11 @@ const BASE_CONTROLS = {
   'feedback.modal.when': {
     xsdPath: 'qti-modal-feedback/@identifier',
     labelKey: 'feedback.add.when',
+    where: 'page',
+  },
+  'feedback.modal.remove': {
+    xsdPath: 'qti-modal-feedback',
+    labelKey: 'props.list.delete',
     where: 'page',
   },
   'feedback.modal.outcome': {

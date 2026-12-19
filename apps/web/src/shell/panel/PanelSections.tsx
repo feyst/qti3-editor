@@ -7,6 +7,7 @@ import {
   SECTION_IDS,
   SECTION_TITLE_KEY,
   type PanelSections,
+  type SectionId,
 } from './sections';
 
 /**
@@ -20,24 +21,67 @@ export function SectionSet({ panel }: { panel: PanelSections }) {
       {SECTION_IDS.map((id) => {
         const content = panel.sections[id];
         if (content === undefined || isEmptyContent(content)) return null;
+        if (id === 'part' && panel.usePartTitle) {
+          return (
+            <ChosenPart key={id} usePartTitle={panel.usePartTitle} panel={panel}>
+              {content}
+            </ChosenPart>
+          );
+        }
         const title =
           id === 'part' && panel.partTitle ? panel.partTitle : editorT(SECTION_TITLE_KEY[id]);
         return (
-          <PropertySection
-            key={id}
-            sectionId={id}
-            title={title}
-            defaultOpen={SECTION_DEFAULT_OPEN[id]}
-            changed={panel.changed?.[id] === true}
-            changedLabel={editorT('props.sec.changed')}
-          >
-            {Children.toArray(content).map((child, i) => (
-              <Fragment key={i}>{child}</Fragment>
-            ))}
-          </PropertySection>
+          <Section key={id} id={id} title={title} panel={panel}>
+            {content}
+          </Section>
         );
       })}
     </>
+  );
+}
+
+function Section({
+  id,
+  title,
+  panel,
+  children,
+}: {
+  id: SectionId;
+  title: string;
+  panel: PanelSections;
+  children: ReactNode;
+}) {
+  return (
+    <PropertySection
+      sectionId={id}
+      title={title}
+      defaultOpen={SECTION_DEFAULT_OPEN[id]}
+      changed={panel.changed?.[id] === true}
+      changedLabel={editorT('props.sec.changed')}
+    >
+      {Children.toArray(children).map((child, i) => (
+        <Fragment key={i}>{child}</Fragment>
+      ))}
+    </PropertySection>
+  );
+}
+
+/** Selected part for a part chosen on the picture: named after it, and gone when none is chosen. */
+function ChosenPart({
+  usePartTitle,
+  panel,
+  children,
+}: {
+  usePartTitle: () => string | null;
+  panel: PanelSections;
+  children: ReactNode;
+}) {
+  const title = usePartTitle();
+  if (title === null) return null;
+  return (
+    <Section id="part" title={title} panel={panel}>
+      {children}
+    </Section>
   );
 }
 

@@ -12,7 +12,8 @@ import {
   setCorrectWord,
   setGapRequired,
 } from './gapMatch';
-import { HOTTEXT, answerOffer, makeHottext, makePlain, markCorrect } from './hottext';
+import { HOTTEXT, answerOffer, makeHottext, makePlain, markCorrect, wordPicture } from './hottext';
+import { resolveMediaSrc } from '../mediaSrc';
 import { h, setAttr, setText, syncList } from './dom';
 import { registerCommand, registerNodeView, registerPlugin } from './registry';
 import {
@@ -425,13 +426,25 @@ function hottextView(env: NodeViewEnv): NodeViewConstructor {
         if (!el) return;
         const text = textOfNodes(word.node.attrs['content'] as never[]);
         const on = key.includes(word.id);
-        setAttr(el, 'aria-label', t('editor.interaction.hottext.name', { w: text }));
+        const picture = wordPicture(word.node);
+        const name = !picture
+          ? t('editor.interaction.hottext.name', { w: text })
+          : text === ''
+            ? t('editor.interaction.hottext.namePictureOnly', { alt: picture.alt })
+            : t('editor.interaction.hottext.namePicture', { w: text, alt: picture.alt });
+        setAttr(el, 'aria-label', name);
         setAttr(el, 'aria-pressed', on ? 'true' : 'false');
         setAttr(el, 'data-word-id', word.id);
         const visible =
           el.querySelector('.qe-hottext-visible') ??
           el.appendChild(h('span', 'qe-hottext-visible'));
         setText(visible, on ? `${text} ✓` : text);
+        // The picture of the word (HotTextDType allows img); its description is in the name above.
+        el.querySelector('.qe-hottext-pic')?.remove();
+        if (picture) {
+          const img = h('img', 'qe-hottext-pic', { alt: '', src: resolveMediaSrc(picture.src) });
+          visible.before(img);
+        }
       });
     };
 
@@ -553,6 +566,8 @@ function hottextView(env: NodeViewEnv): NodeViewConstructor {
         if (node.type !== shown.type) return false;
         shown = node;
         render();
+        // The words are drawn after this returns (a word that changes is made anew): label them then.
+        queueMicrotask(refresh);
         return true;
       },
       stopEvent: (e) =>

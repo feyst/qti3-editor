@@ -77,6 +77,8 @@ export interface TauriDeps {
    * removes, and takes effect from the next start: Tauri cannot shrink the scope in a session.
    */
   releaseGrantedPath(path: string): Promise<void>;
+  /** Opens an `https:` address in the system browser (Rust command `open_external`, which checks the address itself). */
+  openExternal(url: string): Promise<void>;
   /** Joins path parts with the native separator (so fs scope matching works on Windows). */
   join(...parts: string[]): Promise<string>;
 }

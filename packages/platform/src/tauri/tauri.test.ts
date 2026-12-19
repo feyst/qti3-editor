@@ -30,6 +30,7 @@ class Disk {
   titles: string[] = [];
   asks: boolean[] = [];
   released: string[] = [];
+  opened: string[] = [];
   /** Paths the dialog plugin has not put in the fs scope yet (after a restart). */
   outOfScope = new Set<string>();
 
@@ -148,6 +149,10 @@ class Disk {
           return Promise.resolve();
         },
         openWindow: () => Promise.resolve(),
+      },
+      openExternal: (url) => {
+        this.opened.push(url);
+        return Promise.resolve();
       },
       releaseGrantedPath: (path) => {
         this.released.push(path);
@@ -717,6 +722,12 @@ describe('Tauri lifecycle', () => {
     const disk = new Disk();
     await launch(disk).lifecycle.setTitle('Exam', { modified: true });
     expect(disk.titles).toEqual(['• Exam']);
+  });
+
+  it('opens an address through the system opener', async () => {
+    const disk = new Disk();
+    await launch(disk).lifecycle.openExternal('https://www.imsglobal.org/spec/qti/v3p0/info');
+    expect(disk.opened).toEqual(['https://www.imsglobal.org/spec/qti/v3p0/info']);
   });
 
   it('macOS: native menu hook is flagged and install is honestly not built yet', async () => {

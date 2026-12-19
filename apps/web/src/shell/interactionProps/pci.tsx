@@ -18,7 +18,7 @@ import {
   type FileStatus,
 } from '@qti3-editor/editor';
 import type { XmlElement } from '@qti3-editor/qti-model';
-import { PropertySection, ShellDialog, type DialogButton } from '@qti3-editor/ui';
+import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShell } from '../context';
@@ -26,6 +26,8 @@ import { editorT } from '../editorTexts';
 import { AddButton, DeleteButton, List, ListRow } from '../panel/lists';
 import { Row, TextRow } from '../propsParts';
 import { ScoringChoice } from './ScoringChoice';
+import { Slot, slotted } from '../panel/slots';
+import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
@@ -106,7 +108,7 @@ export function PciProperties({ ctx }: { ctx: InteractionPropsContext }) {
 
   return (
     <>
-      <PropertySection title={editorT('page.props.choice.howAnswer')} count={2 + settings.length}>
+      <Slot id="answer">
         <TextRow
           id="pci.type"
           label={editorT('page.props.pci.type')}
@@ -156,8 +158,8 @@ export function PciProperties({ ctx }: { ctx: InteractionPropsContext }) {
             </Row>
           ))
         )}
-      </PropertySection>
-      <PropertySection title={editorT('page.props.choice.correct')} count={key.length}>
+      </Slot>
+      <Slot id="correct">
         <p className="qe-hint">
           {key.length > 0
             ? editorT('page.props.pci.correctKept', { values: key.join(', ') })
@@ -165,8 +167,8 @@ export function PciProperties({ ctx }: { ctx: InteractionPropsContext }) {
         </p>
         <ScoringChoice ctx={ctx} />
         <p className="qe-hint">{editorT('page.props.pci.scoringLater')}</p>
-      </PropertySection>
-      <PropertySection title={editorT('page.props.inline.look')} count={2} defaultOpen={false}>
+      </Slot>
+      <Slot id="look">
         <TextRow
           id="pci.classes"
           label={editorT('page.props.pci.classes')}
@@ -177,12 +179,8 @@ export function PciProperties({ ctx }: { ctx: InteractionPropsContext }) {
           }}
         />
         <p className="qe-hint">{editorT('page.props.pci.sheets', { count: info.sheets })}</p>
-      </PropertySection>
-      <PropertySection
-        title={editorT('page.props.pci.modules')}
-        count={info.modules.length}
-        defaultOpen={info.fallbackConfiguration !== ''}
-      >
+      </Slot>
+      <Slot id="more">
         {info.fallbackConfiguration !== '' ? (
           <div role="note" className="qe-hint qe-pci-warn">
             <p>
@@ -347,12 +345,8 @@ export function PciProperties({ ctx }: { ctx: InteractionPropsContext }) {
           />
         </List>
         <p className="qe-hint">{editorT('page.props.pci.moduleHelp')}</p>
-      </PropertySection>
-      <PropertySection
-        title={editorT('page.props.choice.answerVariable')}
-        count={4}
-        defaultOpen={false}
-      >
+      </Slot>
+      <Slot id="more">
         <Row
           id="pci.markup"
           label={editorT('page.props.pci.markup')}
@@ -499,7 +493,11 @@ export function PciProperties({ ctx }: { ctx: InteractionPropsContext }) {
         <p className="qe-hint">
           {editorT('page.props.choice.answerName')}: {attrOf('response-identifier')}
         </p>
-      </PropertySection>
+      </Slot>
     </>
   );
 }
+
+/** Custom question (PCI) in the fixed sections; its modules are More. */
+export const pciSections = (ctx: InteractionPropsContext): PanelSections =>
+  slotted(PciProperties, { ctx }, ['answer', 'correct', 'look', 'more']);

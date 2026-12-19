@@ -8,6 +8,8 @@ export const PANEL_TEXTS = {
   'props.sec.look': 'Look',
   'props.sec.more': 'More',
   'props.sec.changed': 'changed',
+  'props.part.area': 'Area {{n}}',
+  'props.part.object': 'Object {{n}}',
   'props.pathLabel': 'Where this is',
   'props.kind.paragraph': 'Paragraph',
   'props.kind.heading': 'Heading',

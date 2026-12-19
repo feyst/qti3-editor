@@ -1,10 +1,11 @@
 import { applyIntent, fmt, modelOf, withAttr, type SliderIntent } from '@qti3-editor/editor';
-import { PropertySection } from '@qti3-editor/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row } from '../propsParts';
 import { ScoringChoice } from './ScoringChoice';
+import { Slot, slotted } from '../panel/slots';
+import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 
 /**
@@ -71,7 +72,7 @@ export function SliderProperties({ ctx }: { ctx: InteractionPropsContext }) {
   const decimals = [m.lo, m.hi, m.step].some((x) => !Number.isInteger(x));
   return (
     <>
-      <PropertySection title={editorT('page.props.choice.howAnswer')} count={5}>
+      <Slot id="answer">
         <NumberRow
           id="slider.lower"
           label={editorT('page.props.slider.lower')}
@@ -128,8 +129,8 @@ export function SliderProperties({ ctx }: { ctx: InteractionPropsContext }) {
             intent({ start: v });
           }}
         />
-      </PropertySection>
-      <PropertySection title={editorT('page.props.choice.correct')} count={m.range ? 4 : 2}>
+      </Slot>
+      <Slot id="correct">
         <NumberRow
           id="slider.correct"
           label={editorT('page.props.slider.correct')}
@@ -175,8 +176,8 @@ export function SliderProperties({ ctx }: { ctx: InteractionPropsContext }) {
           </>
         ) : null}
         <ScoringChoice ctx={ctx} />
-      </PropertySection>
-      <PropertySection title={editorT('page.props.inline.look')} count={3} defaultOpen={false}>
+      </Slot>
+      <Slot id="look">
         <Row id="slider.direction" label={editorT('page.props.slider.direction')}>
           {(f) => (
             <select
@@ -228,16 +229,16 @@ export function SliderProperties({ ctx }: { ctx: InteractionPropsContext }) {
             />
           )}
         </Row>
-      </PropertySection>
-      <PropertySection
-        title={editorT('page.props.choice.answerVariable')}
-        count={1}
-        defaultOpen={false}
-      >
+      </Slot>
+      <Slot id="more">
         <p className="qe-hint">
           {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}
         </p>
-      </PropertySection>
+      </Slot>
     </>
   );
 }
+
+/** Slider in the fixed sections. */
+export const sliderSections = (ctx: InteractionPropsContext): PanelSections =>
+  slotted(SliderProperties, { ctx }, ['answer', 'correct', 'look', 'more']);

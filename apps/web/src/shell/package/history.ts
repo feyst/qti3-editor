@@ -8,6 +8,7 @@ import { pk } from './texts';
  */
 export function stepPackage(
   direction: 'undo' | 'redo',
+  docId: string,
   write: (files: ReadonlyMap<string, Uint8Array | null>, docId: string, key: string) => void,
   announce: (text: string) => void,
 ): boolean {
@@ -19,11 +20,7 @@ export function stepPackage(
     announce(pk('nothingToUndo'));
     return false;
   }
-  write(
-    direction === 'undo' ? step.before : step.after,
-    PACKAGE_TAB_ID,
-    packageChangeKey(direction),
-  );
+  write(direction === 'undo' ? step.before : step.after, docId, packageChangeKey(direction));
   store.patch(
     direction === 'undo'
       ? {

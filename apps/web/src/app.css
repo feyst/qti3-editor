@@ -1095,6 +1095,14 @@ input[data-invalid='true'] {
   border-style: solid;
 }
 
+.qe-hottext-pic,
+.qe-try-word-pic {
+  max-height: 3em;
+  max-width: 8em;
+  vertical-align: middle;
+  margin-inline-end: var(--qe-space-1);
+}
+
 .qe-hottext-word[aria-pressed='true'] {
   border-style: solid;
   border-color: var(--qe-page-ok);

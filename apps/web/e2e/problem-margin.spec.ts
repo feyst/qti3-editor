@@ -81,11 +81,14 @@ test.describe('the margin of the page', () => {
     await expect(notes(page)).toHaveCount(4);
   });
 
-  test('Show where goes to the place in the page; Why names the rule', async ({ page }) => {
+  test('Show where goes to the place in the page; Why names the spec, the rule id only with QTI names', async ({
+    page,
+  }) => {
     await choiceItem(page);
     const first = notes(page).first();
     await first.locator('summary', { hasText: 'Why' }).click();
-    await expect(first).toContainText('Rule RPT-01.');
+    await expect(first).toContainText('The specification asks for this:');
+    await expect(first).not.toContainText('Rule RPT-01.');
     // A note about the item as a whole has no place to show.
     await expect(first.locator('[data-note-show]')).toHaveCount(0);
     await notes(page).nth(1).locator('[data-note-show]').click();

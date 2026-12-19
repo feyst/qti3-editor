@@ -194,7 +194,9 @@ function Menu({ open }: { open: Open }) {
                 tabIndex={-1}
                 className="qe-menuitem"
                 data-item-id={entry.id}
-                data-control-id={entry.id === 'keepInPlace' ? 'choice.keepInPlace' : undefined}
+                data-control-id={
+                  entry.controlId ?? (entry.id === 'keepInPlace' ? 'choice.keepInPlace' : undefined)
+                }
                 data-label={label}
                 aria-disabled={entry.disabled ? 'true' : undefined}
                 aria-describedby={entry.disabled && reason ? `qe-om-reason-${entry.id}` : undefined}

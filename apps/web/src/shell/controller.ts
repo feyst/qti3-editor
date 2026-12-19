@@ -46,8 +46,10 @@ import { deliveryBlockers } from './package/exportDelivery';
 import { buildArrivalReport } from './package/report';
 import { stepPackageProblem } from './package/stepProblem';
 import { pk as packageT } from './package/texts';
+import { packageEditOf } from './package/applyEdit';
 // ---- 9 shared ----
 import { SHARED_SHEET_ID, resetSheet, stepSheet } from './shared/sheetDocs';
+import { useSheetStore } from './shared/state';
 import { st as sharedT } from './shared/texts';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import { GALLERY } from './gallery';
@@ -478,12 +480,14 @@ export function createController(deps: ControllerDeps) {
     const current = doc();
     // ---- 9 shared ---- the package sheet has its own history
     if (current?.view === 'shared') {
-      if (stepSheet(direction, setPackageFiles, announce)) focusView('shared', current.id);
+      if (stepSheet(direction, current.id, setPackageFiles, announce))
+        focusView('shared', current.id);
       return;
     }
     // ---- 10 package ---- the packing list has its own history
     if (current?.view === 'package') {
-      if (stepPackage(direction, setPackageFiles, announce)) focusView('package', current.id);
+      if (stepPackage(direction, current.id, setPackageFiles, announce))
+        focusView('package', current.id);
       return;
     }
     // ---- 8 test ---- the outline has its own history
@@ -605,9 +609,40 @@ export function createController(deps: ControllerDeps) {
 
   // ---- media ---- pictures chosen as files (user test #6): kept per document until it is closed.
   const media = createMediaShelf();
+  // ---- tabs per package ---- every package has a key; a file with the same path in two packages is
+  // two tabs: the second gets the id `<path>@<key>`, and `pathOfDoc` gives the path again.
+  const pkgKeys = new WeakMap<StorageDocument, number>();
+  let pkgKeyCounter = 0;
+  const pkgKeyOf = (storage: StorageDocument | null): number => {
+    if (!storage) return 0;
+    let key = pkgKeys.get(storage);
+    if (key === undefined) {
+      pkgKeyCounter += 1;
+      key = pkgKeyCounter;
+      pkgKeys.set(storage, key);
+    }
+    return key;
+  };
+  const docPaths = new Map<string, string>();
+  /** The path in the package of a document (its id, unless the id was made unique). */
+  const pathOfDoc = (docId: string): string => docPaths.get(docId) ?? docId;
+  /** The tab id of a file of the open package: the path, or `<path>@<key>` when another package has it. */
+  function docIdForPath(path: string): string {
+    const taken = (id: string): boolean => {
+      const other = state().docs.some((d) => d.id === id);
+      return other && storages.get(id) !== pkgStorage;
+    };
+    if (!taken(path)) return path;
+    const own = `${path}@${String(pkgKeyOf(pkgStorage))}`;
+    docPaths.set(own, path);
+    return own;
+  }
+  /** The tab of the packing list or the package sheet of the open package. */
+  const packageTabId = (): string => `${PACKAGE_TAB_ID}:${String(pkgKeyOf(pkgStorage))}`;
+  const sharedTabId = (): string => `${SHARED_SHEET_ID}:${String(pkgKeyOf(pkgStorage))}`;
   /** The package path of the item of a document: its path in the package, or the loose item file. */
   const itemPathOf = (docId: string): string =>
-    pkgData?.files.some((f) => f.path === docId) ? docId : ITEM_FILE;
+    pkgData?.files.some((f) => f.path === pathOfDoc(docId)) ? pathOfDoc(docId) : ITEM_FILE;
   /** "Choose file…": the picture becomes `images/<name>` next to the item; returns the `src`. */
   async function addMedia(docId: string, file: File): Promise<string> {
     const bytes = new Uint8Array(await file.arrayBuffer());
@@ -634,7 +669,8 @@ export function createController(deps: ControllerDeps) {
   /** The files to save for a document: the package's files with this item written into them. */
   const itemDataOf = (docId: string): PackageData => {
     pendingWrites.flush(); // ---- 9 shared ---- text typed into a shared text a moment ago
-    const inPackage = pkgData?.files.some((f) => f.path === docId) ?? false;
+    const docPath = pathOfDoc(docId);
+    const inPackage = pkgData?.files.some((f) => f.path === docPath) ?? false;
     // ---- 8 test ----
     // A loose test never takes the place of the test file of the open package either.
     const testFile = testFileOf(
@@ -651,7 +687,7 @@ export function createController(deps: ControllerDeps) {
     // A loose item never takes the place of a file of the open package (ADR 0057): its own id is
     // a free path there.
     const path = inPackage
-      ? docId
+      ? docPath
       : pkgData?.files.some((f) => f.path === ITEM_FILE)
         ? docId
         : ITEM_FILE;
@@ -716,6 +752,16 @@ export function createController(deps: ControllerDeps) {
     }
   }
 
+  /**
+   * File > New > Empty package: a package without questions, never saved, shown in the packing
+   * list. New questions saved into it join it (like into any open package).
+   */
+  function newPackage(): void {
+    const data = createPackageData(cp.toPackageData(cp.createEmptyPackage()).data.files);
+    showPackage({ document: platform.storage.create(packageT('newPackageName')), data });
+    openPackageList();
+  }
+
   // ---- 3c pci ----
   /** Modules and question types the items of the open package use (for the insert dialog). */
   let knownModules: KnownModule[] = [];
@@ -757,6 +803,7 @@ export function createController(deps: ControllerDeps) {
     readonly modules: KnownModule[];
     readonly summary: PackageSummary | null;
     readonly sheets: ReturnType<typeof usePackageStore.getState>;
+    readonly sharedSheet: ReturnType<typeof useSheetStore.getState>;
   }
   const stashed = new Map<StorageDocument, StashedPackage>();
   function stashCurrentPackage(except?: StorageDocument): void {
@@ -766,6 +813,7 @@ export function createController(deps: ControllerDeps) {
       modules: knownModules,
       summary: state().pkg,
       sheets: usePackageStore.getState(),
+      sharedSheet: useSheetStore.getState(),
     });
   }
   /** Makes the package of `storage` the one the panel and the saves work on. */
@@ -779,6 +827,7 @@ export function createController(deps: ControllerDeps) {
     pkgData = other.data;
     knownModules = other.modules;
     usePackageStore.setState(other.sheets, true);
+    useSheetStore.setState(other.sharedSheet, true);
     state().setPackage(other.summary);
     refreshPackageContext();
   }
@@ -877,20 +926,73 @@ export function createController(deps: ControllerDeps) {
       state().setPackage({ ...summary, items: summarisePackage({ data: pkgData }) });
   }
   /** ---- 10 package ---- View › Packing list (Ctrl+Shift+P): one tab for the open package. */
+  /** The open item as a line of the packing list: its path (the id of its tab) and its resource. */
+  function itemLine(): { path: string; resource: string } | null {
+    const id = doc()?.id;
+    const pkg = pkgData ? cp.openPackageData(pkgData).opened?.package : undefined;
+    const resource = id && pkg ? indexPackage(pkg).byPath.get(id)?.resource : undefined;
+    return id && resource ? { path: id, resource } : null;
+  }
+  /** Opens the packing list at the label of the open item (Item > Metadata, Mark as draft). */
+  function showItemLabel(
+    then?: (path: string, resource: string) => void,
+    target = '[data-label-owner]',
+  ): void {
+    const line = itemLine();
+    if (!line) {
+      announce(packageT(pkgData ? 'noItemLine' : 'noPackage'));
+      return;
+    }
+    openPackageList();
+    const list = usePackageStore.getState();
+    list.patch({ open: { ...list.list.open, [line.path]: true }, row: line.path });
+    then?.(line.path, line.resource);
+    focusSoon(
+      () =>
+        document.querySelector<HTMLElement>(
+          `[data-line-card="${CSS.escape(line.path)}"] ${target}`,
+        ),
+      undefined,
+    );
+  }
+  /** Item > Metadata: the label of the open item, in the packing list. */
+  function openItemMetadata(): void {
+    showItemLabel();
+  }
+  /** Item > Set label status to draft: `lifeCycle/status` of the open item (not the editor's to-do notes). */
+  function markItemLabelDraft(): void {
+    showItemLabel((path, resource) => {
+      const changed = packageEditOf(
+        {
+          packageData,
+          announce,
+          setPackageFiles,
+          inOpenPackage: (docId) => storages.get(docId) === pkgStorage,
+          pathOfDoc,
+          packageTabId,
+        },
+        state().docs,
+      )((pkg) => {
+        cp.markAsDraft(pkg, [{ resource }]);
+      }, `label.status:${resource}`);
+      announce(packageT(changed ? 'draftMarked' : 'draftAlready', { path }));
+    }, '[data-control-id="label.status"]');
+  }
   function openPackageList(): void {
     if (!pkgData) {
       announce(packageT('noPackage'));
       return;
     }
-    if (state().docs.some((d) => d.id === PACKAGE_TAB_ID)) state().activate(PACKAGE_TAB_ID);
+    const tabId = packageTabId();
+    if (state().docs.some((d) => d.id === tabId)) state().activate(tabId);
     else {
-      state().newItem({ id: PACKAGE_TAB_ID, title: packageT('tabTitle') });
-      state().update(PACKAGE_TAB_ID, (d) => {
+      state().newItem({ id: tabId, title: packageT('tabTitle') });
+      state().update(tabId, (d) => {
         d.view = 'package';
       });
-      if (pkgStorage) attach(PACKAGE_TAB_ID, pkgStorage);
+      if (pkgStorage) attach(tabId, pkgStorage);
     }
-    focusView('package', PACKAGE_TAB_ID);
+    focusView('package', tabId);
   }
   /** View › *Package sheet* (Ctrl+Shift+K): one tab for the open package. */
   function openSharedSheet(): void {
@@ -898,26 +1000,29 @@ export function createController(deps: ControllerDeps) {
       announce(sharedT('noPackage'));
       return;
     }
-    if (state().docs.some((d) => d.id === SHARED_SHEET_ID)) state().activate(SHARED_SHEET_ID);
+    const tabId = sharedTabId();
+    if (state().docs.some((d) => d.id === tabId)) state().activate(tabId);
     else {
-      state().newItem({ id: SHARED_SHEET_ID, title: sharedT('title') });
-      state().update(SHARED_SHEET_ID, (d) => {
+      state().newItem({ id: tabId, title: sharedT('title') });
+      state().update(tabId, (d) => {
         d.view = 'shared';
       });
-      if (pkgStorage) attach(SHARED_SHEET_ID, pkgStorage);
+      if (pkgStorage) attach(tabId, pkgStorage);
     }
-    focusView('shared', SHARED_SHEET_ID);
+    focusView('shared', tabId);
   }
 
-  function openItem(item: PackageItemSummary): void {
+  function openItem(summary: PackageItemSummary): void {
+    // The same path in another package is a tab of its own.
+    const item = { ...summary, id: docIdForPath(summary.id) };
     const existed = state().docs.some((d) => d.id === item.id);
     if (!existed) {
-      const file = pkgData?.files.find((f) => f.path === item.id);
+      const file = pkgData?.files.find((f) => f.path === summary.id);
       const source = file ? cp.bytesToText(file.bytes) : null;
       // ---- 8 test ---- a test opens in the outline
       const test = source ? tryReadTest(source) : null;
       if (test) {
-        state().openSummary(item, { title: registerTest(item.id, test, item.id) });
+        state().openSummary(item, { title: registerTest(item.id, test, summary.id) });
         state().update(item.id, (d) => {
           d.view = 'test';
         });
@@ -1261,7 +1366,7 @@ export function createController(deps: ControllerDeps) {
     for (const d of state().docs) {
       if (d.id === current.id) continue;
       for (const f of dataOf(d.id).files) {
-        if (d.id === f.path || !files.has(f.path)) files.set(f.path, f);
+        if (pathOfDoc(d.id) === f.path || !files.has(f.path)) files.set(f.path, f);
       }
     }
     return createPackageData([...files.values()]);
@@ -1324,6 +1429,7 @@ export function createController(deps: ControllerDeps) {
   }
 
   async function closeNow(docId: string, opts: { keepRecovery?: boolean } = {}): Promise<void> {
+    ensurePackageOf(docId); // the sheet and list of its package are reset, not those of another
     const storage = storages.get(docId);
     storages.delete(docId);
     unsubscribers.get(docId)?.();
@@ -1334,8 +1440,9 @@ export function createController(deps: ControllerDeps) {
     media.forget(docId); // ---- media ----
     useScoringStore.getState().forget(docId); // ---- 4 scoring ----
     useTestStore.getState().forget(docId); // ---- 8 test ----
-    if (docId === SHARED_SHEET_ID) resetSheet(); // ---- 9 shared ----
-    if (docId === PACKAGE_TAB_ID) resetPackageList(); // ---- 10 package ----
+    docPaths.delete(docId);
+    if (docId.startsWith(SHARED_SHEET_ID)) resetSheet(); // ---- 9 shared ----
+    if (docId.startsWith(PACKAGE_TAB_ID)) resetPackageList(); // ---- 10 package ----
     state().closeDoc(docId);
     // Items of a package share its storage document, which stays open with the package.
     if (storage && storage !== pkgStorage)
@@ -1547,9 +1654,16 @@ export function createController(deps: ControllerDeps) {
     packageText, // ---- 8 test ----
     isTestTab, // ---- 8 test ----
     packageData, // ---- 9 shared ----
+    pathOfDoc,
+    inOpenPackage: (docId: string): boolean => storages.get(docId) === pkgStorage,
+    packageTabId,
+    sharedTabId,
     setPackageFiles, // ---- 9 shared ----
     openSharedSheet, // ---- 9 shared ----
     openPackageList, // ---- 10 package ----
+    openItemMetadata,
+    newPackage,
+    markItemLabelDraft,
     insertChoice,
     page,
     runPage,

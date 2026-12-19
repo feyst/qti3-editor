@@ -6,8 +6,23 @@ import {
   type XmlDocument,
   type XmlDoctype,
   type XmlElement,
+  type XmlNode,
   type XmlProcessingInstruction,
 } from './nodes';
+import type { SourcePositions } from './positions';
+
+export interface ParseXmlOptions {
+  /** Filled with where each node and attribute stands in the source (ADR 0059). */
+  positions?: SourcePositions;
+}
+
+export interface ParseXmlFragmentOptions extends ParseXmlOptions {
+  /**
+   * The namespace declarations in scope where the fragment goes, by prefix (`''` is the default
+   * namespace); see `inScopeNamespaces`. The `xml` prefix is always bound.
+   */
+  scope?: ReadonlyMap<string, string>;
+}
 
 /**
  * A small, namespace-aware, non-validating XML 1.0 parser. It has no DOM dependency so it runs
@@ -16,8 +31,18 @@ import {
  * a (skipped, preserved) doctype. Entities other than the five predefined ones and character
  * references are rejected, as QTI documents may not rely on a DTD.
  */
-export function parseXml(source: string): XmlDocument {
-  return new Parser(source).parseDocument();
+export function parseXml(source: string, options: ParseXmlOptions = {}): XmlDocument {
+  return new Parser(source, options.positions).parseDocument();
+}
+
+/**
+ * Parses XML content: what may stand between a start and an end tag (elements, text, CDATA,
+ * comments and processing instructions), with the namespaces of `options.scope` in scope. For
+ * editing the XML of one element of a document (ADR 0059).
+ * @throws QtiParseError for ill-formed content, also for an end tag without its start tag.
+ */
+export function parseXmlFragment(source: string, options: ParseXmlFragmentOptions = {}): XmlNode[] {
+  return new Parser(source, options.positions).parseFragment(options.scope ?? new Map());
 }
 
 /** The characters XML 1.0 allows (production Char): what is not in it can only be refused. */
@@ -45,14 +70,20 @@ interface OpenElement {
   scope: ReadonlyMap<string, string>;
 }
 
+const XML_SCOPE: ReadonlyMap<string, string> = new Map([['xml', XML_NAMESPACE]]);
+
 class Parser {
   private readonly src: string;
   private pos = 0;
 
-  constructor(source: string) {
+  constructor(
+    source: string,
+    private readonly positions?: SourcePositions,
+  ) {
     // Byte order mark and line-end normalisation (XML 1.0, 2.11).
     const s = source.charCodeAt(0) === 0xfeff ? source.slice(1) : source;
     this.src = s.includes('\r') ? s.replace(/\r\n?/g, '\n') : s;
+    positions?.setSource(this.src);
   }
 
   private fail(code: string, params: Record<string, string | number> = {}, at = this.pos): never {
@@ -92,7 +123,7 @@ class Parser {
     return value;
   }
 
-  parseDocument(): XmlDocument {
+  private checkCharacters(): void {
     const bad = INVALID_CHAR.exec(this.src);
     if (bad) {
       this.fail(
@@ -101,6 +132,26 @@ class Parser {
         bad.index,
       );
     }
+  }
+
+  parseFragment(scope: ReadonlyMap<string, string>): XmlNode[] {
+    this.checkCharacters();
+    const container: XmlElement = {
+      kind: 'element',
+      name: '',
+      prefix: null,
+      ns: null,
+      namespaces: {},
+      attributes: {},
+      children: [],
+    };
+    // An empty qname: no end tag in the text can close it.
+    const inScope = new Map([...XML_SCOPE, ...scope]);
+    return this.parseContent([{ el: container, qname: '', scope: inScope }]).children;
+  }
+
+  parseDocument(): XmlDocument {
+    this.checkCharacters();
     let declaration: XmlDeclaration | null = null;
     if (this.startsWith('<?xml') && /[ \t\n]/.test(this.src.charAt(5))) {
       declaration = this.parseDeclaration();
@@ -123,7 +174,7 @@ class Parser {
         prologue.push(this.parseDoctype());
       } else if (this.startsWith('<')) {
         if (root) this.fail('xml.multiple-roots');
-        root = this.parseElementTree();
+        root = this.parseContent([]);
       } else this.fail('xml.text-outside-root');
     }
     if (!root) this.fail('xml.no-root');
@@ -157,18 +208,28 @@ class Parser {
   }
 
   private parseComment(): XmlComment {
+    const start = this.pos;
     this.pos += 4;
     const value = this.readUntil('-->', 'comment');
     if (value.includes('--')) this.fail('xml.bad-comment');
-    return { kind: 'comment', value };
+    const c: XmlComment = { kind: 'comment', value };
+    this.positions?.setNode(c, start, this.pos);
+    return c;
   }
 
   private parseProcessingInstruction(): XmlProcessingInstruction {
+    const start = this.pos;
     this.pos += 2;
     const target = this.readName('pi-target');
     if (target.toLowerCase() === 'xml') this.fail('xml.misplaced-declaration');
     const body = this.readUntil('?>', 'processing-instruction');
-    return { kind: 'pi', target, data: body.replace(/^[ \t\n]+/, '') };
+    const pi: XmlProcessingInstruction = {
+      kind: 'pi',
+      target,
+      data: body.replace(/^[ \t\n]+/, ''),
+    };
+    this.positions?.setNode(pi, start, this.pos);
+    return pi;
   }
 
   private parseDoctype(): XmlDoctype {
@@ -233,14 +294,18 @@ class Parser {
     return this.decode(raw.replace(/[\t\n]/g, ' '), start);
   }
 
-  /** Parses the element at the cursor with all its content. Iterative: no recursion limit. */
-  private parseElementTree(): XmlElement {
-    const stack: OpenElement[] = [];
-    const emptyScope = new Map<string, string>([['xml', XML_NAMESPACE]]);
+  /**
+   * With an empty stack: parses the element at the cursor with all its content. With a stack of
+   * one open container (a fragment): parses content up to the end of the text and returns the
+   * container. Iterative: no recursion limit.
+   */
+  private parseContent(stack: OpenElement[]): XmlElement {
+    const fragment = stack.length > 0;
 
     for (;;) {
       const parent = stack[stack.length - 1];
       if (parent && this.pos >= this.src.length) {
+        if (fragment && stack.length === 1) return parent.el;
         this.fail('xml.unterminated', { what: 'element', name: parent.qname });
       }
       if (this.startsWith('</')) {
@@ -258,6 +323,7 @@ class Parser {
           );
         }
         stack.pop();
+        this.positions?.setEnd(parent.el, this.pos);
         if (stack.length === 0) return parent.el;
         continue;
       }
@@ -268,10 +334,13 @@ class Parser {
         continue;
       }
       if (this.startsWith('<![CDATA[')) {
+        const start = this.pos;
         this.pos += 9;
         const value = this.readUntil(']]>', 'cdata');
         if (!parent) this.fail('xml.internal');
-        parent.el.children.push({ kind: 'text', value, cdata: true });
+        const t: XmlNode = { kind: 'text', value, cdata: true };
+        this.positions?.setNode(t, start, this.pos);
+        parent.el.children.push(t);
         continue;
       }
       if (this.startsWith('<?')) {
@@ -282,7 +351,7 @@ class Parser {
       }
       if (this.startsWith('<!')) this.fail('xml.unexpected-markup');
       if (this.startsWith('<')) {
-        const open = this.parseStartTag(parent?.scope ?? emptyScope);
+        const open = this.parseStartTag(parent?.scope ?? XML_SCOPE);
         if (parent) parent.el.children.push(open.el);
         if (!open.selfClosing) {
           if (stack.length >= MAX_DEPTH) this.fail('xml.too-deep', { limit: MAX_DEPTH });
@@ -299,7 +368,9 @@ class Parser {
       const cdataEnd = raw.indexOf(']]>');
       if (cdataEnd !== -1) this.fail('xml.cdata-end-in-text', {}, start + cdataEnd);
       this.pos = end;
-      parent.el.children.push({ kind: 'text', value: this.decode(raw, start) });
+      const t: XmlNode = { kind: 'text', value: this.decode(raw, start) };
+      this.positions?.setNode(t, start, end);
+      parent.el.children.push(t);
     }
   }
 
@@ -311,7 +382,7 @@ class Parser {
     const tagStart = this.pos;
     this.pos++;
     const qname = this.readName('element');
-    const rawAttrs: Array<[string, string]> = [];
+    const rawAttrs: Array<[string, string, number, number]> = [];
     let selfClosing = false;
     for (;;) {
       const before = this.pos;
@@ -329,6 +400,7 @@ class Parser {
       if (this.pos === before) this.fail('xml.expected-whitespace');
       if (this.pos >= this.src.length)
         this.fail('xml.unterminated', { what: 'start-tag', name: qname }, tagStart);
+      const nameAt = this.pos;
       const name = this.readName('attribute');
       this.skipWs();
       if (this.src.charAt(this.pos) !== '=') this.fail('xml.expected-equals', { attribute: name });
@@ -336,7 +408,7 @@ class Parser {
       this.skipWs();
       if (rawAttrs.some(([n]) => n === name))
         this.fail('xml.duplicate-attribute', { attribute: name });
-      rawAttrs.push([name, this.parseAttributeValue()]);
+      rawAttrs.push([name, this.parseAttributeValue(), nameAt, this.pos]);
     }
 
     const namespaces: Record<string, string> = {};
@@ -375,6 +447,11 @@ class Parser {
       attributes,
       children: [],
     };
+    if (this.positions) {
+      this.positions.setNode(el, tagStart, this.pos);
+      for (const [name, , start, end] of rawAttrs)
+        this.positions.setAttribute(el, name, start, end);
+    }
     return { el, open: { el, qname, scope: inScope }, selfClosing };
   }
 }

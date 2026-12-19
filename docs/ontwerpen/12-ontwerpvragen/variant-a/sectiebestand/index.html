@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Make a section file — prototype (ontwerpvraag 12, variant A)</title>
+<link rel="stylesheet" href="../../../00-visuele-richtlijn/definitief/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: var(--qe-fs-ui)/1.4 var(--qe-font-ui); color: var(--qe-text); background: var(--qe-canvas); display: flex; flex-direction: column; }
+  :focus-visible { outline: var(--qe-focus-width) solid var(--qe-focus); outline-offset: var(--qe-focus-offset); }
+  .proto { background: var(--qe-note); color: var(--qe-on-accent); padding: 4px 12px; font-size: var(--qe-fs-s); }
+  .proto button { font: inherit; margin-left: 6px; }
+  .titlebar, .tabs, .status { background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule-strong); padding: 0 12px; display: flex; align-items: center; }
+  .titlebar { height: var(--qe-h-titlebar); font-weight: 600; }
+  .tabs { height: 32px; padding: 0; }
+  .tab { padding: 6px 14px; border-right: 1px solid var(--qe-rule); }
+  .tab[aria-selected="true"] { background: var(--qe-surface); box-shadow: inset 0 -2px 0 var(--qe-accent); }
+  button, select, input { font: inherit; color: var(--qe-text); background: var(--qe-surface); border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); min-height: 24px; padding: 2px 8px; }
+  button.default { background: var(--qe-accent); color: var(--qe-on-accent); border-color: var(--qe-accent); }
+  kbd { font: var(--qe-fs-xs) var(--qe-font-mono); color: var(--qe-text-muted); }
+  main { flex: 1; display: grid; grid-template-columns: 1fr 300px; min-height: 0; }
+  .outline { overflow: auto; padding: 16px 24px; }
+  .banner { background: var(--qe-panel); border: 1px solid var(--qe-rule-strong); border-radius: var(--qe-radius); padding: 8px 12px; margin-bottom: 12px; }
+  table { border-collapse: collapse; width: 100%; background: var(--qe-surface); }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--qe-rule); }
+  thead th { background: var(--qe-panel); font-weight: 600; }
+  tr.sel { background: var(--qe-accent-weak); color: var(--qe-sel-text); box-shadow: inset 3px 0 0 var(--qe-accent); }
+  tr.ro td { color: var(--qe-text-muted); }
+  .kind { color: var(--qe-text-muted); font-size: var(--qe-fs-s); }
+  .ind1 { padding-left: 24px; } .ind2 { padding-left: 44px; }
+  aside { border-left: 1px solid var(--qe-rule-strong); background: var(--qe-panel); padding: 12px; overflow: auto; }
+  aside h2 { font-size: var(--qe-fs-m); margin: 0 0 8px; }
+  aside h3 { font-size: var(--qe-fs-ui); margin: 12px 0 6px; }
+  .hint { font-size: var(--qe-fs-s); color: var(--qe-text-muted); margin: 2px 0 8px; }
+  .menu { position: absolute; background: var(--qe-surface); border: 1px solid var(--qe-ctrl-border); box-shadow: var(--qe-menu-shadow); padding: 4px 0; min-width: 260px; }
+  .menu [role="menuitem"] { display: flex; justify-content: space-between; padding: 4px 12px; }
+  .menu [role="menuitem"]:focus, .menu [role="menuitem"].hl { background: var(--qe-accent-weak); color: var(--qe-sel-text); outline: none; }
+  .menu hr { border: 0; border-top: 1px solid var(--qe-rule); margin: 4px 0; }
+  dialog { border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); padding: 16px 20px; width: 520px; background: var(--qe-surface); color: var(--qe-text); }
+  dialog h2 { font-size: var(--qe-fs-m); margin: 0 0 12px; }
+  .field { display: grid; grid-template-columns: 110px 1fr; gap: 8px; align-items: center; margin: 8px 0; }
+  .note { border-left: 4px solid var(--qe-warn); padding: 6px 10px; background: var(--qe-panel); margin: 10px 0; }
+  .buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .status { height: var(--qe-h-status); border-top: 1px solid var(--qe-rule-strong); border-bottom: 0; font-size: var(--qe-fs-s); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="proto" role="note">Prototype, not the app. Show:
+  <button type="button" data-go="menu">1 · Row menu</button>
+  <button type="button" data-go="dialog">2 · Move to its own file…</button>
+  <button type="button" data-go="after">3 · After moving</button>
+  <button type="button" data-go="file">4 · The section file in its own tab</button>
+</div>
+<div class="titlebar">QTI 3 Editor — Year test fractions</div>
+<div class="tabs" role="tablist" aria-label="Documents">
+  <span class="tab" role="tab" id="tab-test" aria-selected="true">Year test fractions</span>
+  <span class="tab" role="tab" id="tab-file" aria-selected="false" hidden>Practice — section file</span>
+</div>
+
+<main>
+  <section class="outline" aria-label="Outline">
+    <div class="banner" id="banner" hidden>
+      <strong>Section file</strong> practice.xml · used by 1 test: Year test fractions.
+      A change here changes every test that uses it. <button type="button">Show where it is used</button>
+    </div>
+    <table role="treegrid" aria-label="Test outline">
+      <thead><tr><th scope="col">Title</th><th scope="col">Kind</th><th scope="col">Points</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+  <aside aria-labelledby="pp">
+    <h2 id="pp">Selection</h2>
+    <div id="props"></div>
+  </aside>
+</main>
+
+<div class="menu" role="menu" id="menu" aria-label="Section Practice" hidden style="left:160px;top:230px">
+  <div role="menuitem" tabindex="-1">Open <kbd>Enter</kbd></div>
+  <div role="menuitem" tabindex="-1" class="hl" id="mi-move">Move to its own file… </div>
+  <hr>
+  <div role="menuitem" tabindex="-1">Move up <kbd>Alt+Shift+↑</kbd></div>
+  <div role="menuitem" tabindex="-1">Move down <kbd>Alt+Shift+↓</kbd></div>
+  <div role="menuitem" tabindex="-1">Delete <kbd>Del</kbd></div>
+  <hr>
+  <div role="menuitem" tabindex="-1">Properties</div>
+  <div role="menuitem" tabindex="-1">Accessibility</div>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-h">
+  <h2 id="dlg-h">Move “Practice” to its own file</h2>
+  <p>The section and its 3 questions go into a file of their own. This test keeps a link to it, at the same place. Other tests in the package can use the file too.</p>
+  <div class="field"><label for="fname">File name</label><input id="fname" value="practice.xml"></div>
+  <p class="hint">In the folder of this test. The file is written when you save.</p>
+  <div class="note" role="note">
+    <strong>▲ Warning</strong> 1 jump goes to a section inside “Practice” (“Halves”). After the move it goes to the start of “Practice”: a test can only jump to the file as a whole.
+  </div>
+  <div class="buttons">
+    <button type="button" class="default" id="do-move">Move</button>
+    <button type="button" id="cancel">Cancel</button>
+  </div>
+</dialog>
+
+<div class="status" role="status" id="status">Test · 8 questions · No problems</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const ROWS = {
+    test: [
+      ['Part 1', 'Part', '', ''],
+      ['Warming up', 'Section', '3', 'ind1'],
+      ['Practice', 'Section', '3', 'ind1 sel'],
+      ['Halves', 'Section', '1', 'ind2'],
+      ['Practice: quarters', 'Question', '1', 'ind2'],
+      ['Practice: thirds', 'Question', '1', 'ind2'],
+      ['Challenge', 'Section', '2', 'ind1'],
+    ],
+    after: [
+      ['Part 1', 'Part', '', ''],
+      ['Warming up', 'Section', '3', 'ind1'],
+      ['Practice', 'Section file · practice.xml', '3', 'ind1 sel'],
+      ['Halves', 'Section, in the file', '1', 'ind2 ro'],
+      ['Practice: quarters', 'Question, in the file', '1', 'ind2 ro'],
+      ['Practice: thirds', 'Question, in the file', '1', 'ind2 ro'],
+      ['Challenge', 'Section', '2', 'ind1'],
+    ],
+    file: [
+      ['Practice', 'Section', '3', 'sel'],
+      ['Halves', 'Section', '1', 'ind1'],
+      ['Practice: quarters', 'Question', '1', 'ind1'],
+      ['Practice: thirds', 'Question', '1', 'ind1'],
+    ],
+  };
+  const PROPS = {
+    test: '<h3>General</h3><p>Title: Practice</p><h3>Selection and order</h3><p class="hint">All 3 questions, in this order.</p>',
+    after: '<h3>General</h3><p>Title: Practice <span class="hint">(from the section file)</span></p><p>File: practice.xml <button type="button">Change…</button></p><p><button type="button">Open the file</button></p><p><button type="button">Copy into this test</button></p><p class="hint">Copy into this test puts the section back as a normal section. The file stays.</p><h3>More</h3><p>Identifier: practice</p>',
+    file: '<h3>General</h3><p>Title: Practice</p><h3>Selection and order</h3><p class="hint">All 3 questions, in this order.</p><h3>More</h3><p>Identifier: practice</p>',
+  };
+  const draw = (kind) => {
+    $('rows').innerHTML = ROWS[kind].map(([t, k, p, c]) =>
+      `<tr class="${c.includes('sel') ? 'sel' : ''} ${c.includes('ro') ? 'ro' : ''}"><td class="${c.split(' ').filter((x) => x.startsWith('ind')).join(' ')}">${t}</td><td class="kind">${k}</td><td>${p}</td></tr>`).join('');
+    $('props').innerHTML = PROPS[kind];
+  };
+  const show = (state) => {
+    $('menu').hidden = state !== 'menu';
+    if (state === 'dialog') { if (!$('dlg').open) $('dlg').showModal(); } else if ($('dlg').open) $('dlg').close();
+    const file = state === 'file';
+    $('tab-file').hidden = state !== 'file' && state !== 'after';
+    $('tab-test').setAttribute('aria-selected', String(!file));
+    $('tab-file').setAttribute('aria-selected', String(file));
+    $('banner').hidden = !file;
+    draw(file ? 'file' : state === 'after' ? 'after' : 'test');
+    $('status').textContent = state === 'after'
+      ? 'Practice is now in its own file, practice.xml. Ctrl+Z puts it back.'
+      : file ? 'Section file · 3 questions · No problems' : 'Test · 8 questions · No problems';
+    if (state === 'menu') $('mi-move').focus();
+  };
+  document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => show(b.dataset.go)));
+  $('mi-move').addEventListener('click', () => show('dialog'));
+  $('do-move').addEventListener('click', () => show('after'));
+  $('cancel').addEventListener('click', () => show('menu'));
+  show('menu');
+</script>
+</body>
+</html>

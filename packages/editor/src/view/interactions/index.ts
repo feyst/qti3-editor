@@ -25,6 +25,7 @@ import { customKind } from './custom';
 import { endAttemptKind } from './endAttempt';
 import './textNodeViews';
 import './answerPictureCommand';
+import '../lists';
 import { textEntryKind } from './textEntry';
 import './tryIt';
 import { pciKind } from './pci';

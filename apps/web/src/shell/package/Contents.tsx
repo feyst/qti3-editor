@@ -680,6 +680,11 @@ export function Contents({
             </div>
           );
         })}
+        {index.lines.length === 0 && !filtering ? (
+          <p className="qe-to-note" data-empty>
+            {pk('contents.empty')}
+          </p>
+        ) : null}
         {filtering && shownTotal === 0 ? (
           <p className="qe-to-note" data-none>
             {pk('contents.none')}{' '}

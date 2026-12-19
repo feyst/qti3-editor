@@ -135,7 +135,12 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
   const stimuli = useMemo(
     () =>
       item
-        ? previewStimuli(packageNow(controller, doc.id), doc.id, item, controller.resolveMedia)
+        ? previewStimuli(
+            packageNow(controller, doc.id),
+            controller.pathOfDoc(doc.id),
+            item,
+            controller.resolveMedia,
+          )
         : { shown: [], missing: [] },
     // Read again at every start: the shared text can have changed while the question did not.
     // eslint-disable-next-line react-hooks/exhaustive-deps

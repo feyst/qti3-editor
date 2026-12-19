@@ -118,11 +118,7 @@ function writeElement(
     return;
   }
   out.push('>');
-  const reindent =
-    pretty &&
-    indent !== null &&
-    (hasElementOnlyContent(el) || extra?.(el) === true) &&
-    el.children.every((c) => c.kind !== 'text' || c.value.trim() === '');
+  const reindent = pretty && indent !== null && reindentable(el, extra);
   if (reindent) {
     for (const c of el.children) {
       if (c.kind === 'text') continue;
@@ -134,6 +130,64 @@ function writeElement(
     for (const c of el.children) writeChild(c, scope, out, indent, depth + 1, false, extra);
   }
   out.push(`</${qname}>`);
+}
+
+/**
+ * Whether `pretty` re-indents the children of `el`: its content is element-only (so whitespace
+ * there carries no meaning), it holds no text, and it does not ask for its whitespace to be kept
+ * with `xml:space="preserve"` (XML 1.0, 2.10). `unprettyXml` undoes exactly this.
+ */
+export function reindentable(el: XmlElement, extra?: (el: XmlElement) => boolean): boolean {
+  return (
+    (hasElementOnlyContent(el) || extra?.(el) === true) &&
+    el.attributes['xml:space'] !== 'preserve' &&
+    el.children.every((c) => c.kind !== 'text' || c.value.trim() === '')
+  );
+}
+
+export interface SerializeNodesOptions extends Pick<SerializeOptions, 'pretty' | 'elementOnly'> {
+  /** The namespace declarations in scope where the nodes stand; they are not declared again. */
+  scope?: ReadonlyMap<string, string>;
+  /** The element the nodes stand in; with `pretty`, its kind of content decides the layout. */
+  parent?: XmlElement;
+}
+
+/**
+ * Writes nodes as they stand inside a document, for showing and editing the XML of one element
+ * (ADR 0059). Namespaces already declared in `scope` are not declared again, so the text parses
+ * back with `parseXmlFragment` and the same scope.
+ */
+export function serializeXmlNodes(
+  nodes: readonly XmlNode[],
+  options: SerializeNodesOptions = {},
+): string {
+  const indent =
+    options.pretty === true ? '  ' : options.pretty === false ? null : (options.pretty ?? null);
+  const scope = new Map<string, string>([['xml', XML_NAMESPACE], ...(options.scope ?? [])]);
+  const out: string[] = [];
+  const parent = options.parent;
+  const lines = indent !== null && fragmentLines(nodes, parent, options.elementOnly);
+  let first = true;
+  for (const c of nodes) {
+    if (lines && c.kind === 'text') continue;
+    if (lines && !first) out.push('\n');
+    first = false;
+    writeChild(c, scope, out, indent, 0, indent !== null, options.elementOnly);
+  }
+  return out.join('');
+}
+
+/**
+ * Whether the nodes of a fragment go one per line: they hold no text but whitespace, and the
+ * element they stand in (if known) would be re-indented by `pretty`.
+ */
+export function fragmentLines(
+  nodes: readonly XmlNode[],
+  parent: XmlElement | undefined,
+  extra?: (el: XmlElement) => boolean,
+): boolean {
+  if (parent) return reindentable({ ...parent, children: [...nodes] }, extra);
+  return nodes.every((c) => c.kind !== 'text' || c.value.trim() === '');
 }
 
 function writeChild(

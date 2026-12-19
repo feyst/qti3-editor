@@ -22,6 +22,7 @@ import { canRunCommand, runCommand, type CommandEnv } from './commands';
 import { initialDoc, pageProblemsFor, writeItem } from './itemBridge';
 import { findRow, rowPicture } from './interactions/answerPicture';
 import { answerTarget } from './interactions/answerPictureCommand';
+import { requestWordPicture } from './interactions/hottext';
 import { piecePictureOf } from './interactions/graphic/graphicGapMatch';
 import { menuEntries } from './interactions/menus';
 import { mathVariableNames } from '../scoring/templateUse';
@@ -106,6 +107,12 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
         callbacks.announce(text);
       },
       pickPicture: (pos, id) => {
+        if (view.state.doc.nodeAt(pos)?.type.name === 'hottext_interaction') {
+          requestWordPicture(view.state, pos, id, (r) => {
+            callbacks.requestDialog(r);
+          });
+          return;
+        }
         const xml = view.state.doc.nodeAt(pos)?.attrs['xml'] as XmlElement | undefined;
         const row = xml ? findRow(xml, id) : undefined;
         const picture = row ? rowPicture(row) : xml ? piecePictureOf(xml, id) : null;

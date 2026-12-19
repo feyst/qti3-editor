@@ -1,10 +1,11 @@
 import { pictureOf, setPicture, setStoredAs, storedAs, type StoredAs } from '@qti3-editor/editor';
-import { PropertySection } from '@qti3-editor/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row, TextRow } from '../propsParts';
 import { ScoringChoice } from './ScoringChoice';
+import { Slot, slotted } from '../panel/slots';
+import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 
 const digits = (v: string) => v.replaceAll(/\D/g, '');
@@ -23,14 +24,14 @@ export function DrawingProperties({ ctx }: { ctx: InteractionPropsContext }) {
   };
   return (
     <>
-      <PropertySection title={editorT('page.props.choice.howAnswer')} count={1}>
+      <Slot id="answer">
         <p className="qe-hint">{editorT('page.props.drawing.tools')}</p>
-      </PropertySection>
-      <PropertySection title={editorT('page.props.choice.correct')} count={1} defaultOpen={false}>
+      </Slot>
+      <Slot id="correct">
         <p className="qe-hint">{editorT('page.props.drawing.gives')}</p>
         <ScoringChoice ctx={ctx} />
-      </PropertySection>
-      <PropertySection title={editorT('page.props.pairs.look')} count={4} defaultOpen={false}>
+      </Slot>
+      <Slot id="look">
         <TextRow
           id="drawing.picture"
           label={editorT('page.props.drawing.picture')}
@@ -88,17 +89,17 @@ export function DrawingProperties({ ctx }: { ctx: InteractionPropsContext }) {
             change({ height: digits(v) });
           }}
         />
-      </PropertySection>
-      <PropertySection
-        title={editorT('page.props.choice.answerVariable')}
-        count={1}
-        defaultOpen={false}
-      >
+      </Slot>
+      <Slot id="more">
         <p className="qe-hint">
           {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}
         </p>
         <p className="qe-hint">{editorT('page.props.drawing.storage')}</p>
-      </PropertySection>
+      </Slot>
     </>
   );
 }
+
+/** Drawing in the fixed sections. */
+export const drawingSections = (ctx: InteractionPropsContext): PanelSections =>
+  slotted(DrawingProperties, { ctx }, ['answer', 'correct', 'look', 'more']);

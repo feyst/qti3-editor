@@ -1,8 +1,9 @@
 import { COMMON_TYPES, typesOf } from '@qti3-editor/editor';
-import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { ScoringChoice } from './ScoringChoice';
+import { Slot, slotted } from '../panel/slots';
+import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 
 /** Properties of the file upload question (overige.md 2.4). The list is a mirror of the rows. */
@@ -12,7 +13,7 @@ export function UploadProperties({ ctx }: { ctx: InteractionPropsContext }) {
   const types = typesOf(xml);
   return (
     <>
-      <PropertySection title={editorT('page.props.choice.howAnswer')} count={types.length}>
+      <Slot id="answer">
         <p className="qe-hint">{editorT('editor.ix.upload.typesTitle')}</p>
         {types.length === 0 ? (
           <p className="qe-empty">{editorT('editor.ix.upload.anyHint')}</p>
@@ -28,21 +29,21 @@ export function UploadProperties({ ctx }: { ctx: InteractionPropsContext }) {
           </ul>
         )}
         <p className="qe-hint">{editorT('page.props.upload.rowsHint')}</p>
-      </PropertySection>
-      <PropertySection title={editorT('page.props.choice.correct')} count={1} defaultOpen={false}>
+      </Slot>
+      <Slot id="correct">
         <p className="qe-hint">{editorT('page.props.upload.gives')}</p>
         <ScoringChoice ctx={ctx} />
-      </PropertySection>
-      <PropertySection
-        title={editorT('page.props.choice.answerVariable')}
-        count={1}
-        defaultOpen={false}
-      >
+      </Slot>
+      <Slot id="more">
         <p className="qe-hint">
           {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}
         </p>
         <p className="qe-hint">{editorT('page.props.upload.storage')}</p>
-      </PropertySection>
+      </Slot>
     </>
   );
 }
+
+/** Upload in the fixed sections. */
+export const uploadSections = (ctx: InteractionPropsContext): PanelSections =>
+  slotted(UploadProperties, { ctx }, ['answer', 'correct', 'more']);

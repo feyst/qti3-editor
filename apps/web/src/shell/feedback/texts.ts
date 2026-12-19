@@ -41,9 +41,7 @@ export const FEEDBACK_VIEW_TEXTS = {
     'This pop-up holds more than paragraphs of text. It is kept as it is; its text cannot be changed here.',
   'feedback.modal.showHide': 'When it applies',
   'feedback.modal.outcome': 'Feedback variable',
-  'feedback.modal.remove': 'Delete this pop-up',
-  'feedback.modal.removeName': 'Delete this pop-up, number {{n}}',
-  'feedback.modal.removed': 'Pop-up deleted.',
+  'feedback.modal.name': 'Pop-up {{n}}',
   // Who sees what (the table under the page).
   'whosees.title': 'Who sees what',
   'whosees.intro':

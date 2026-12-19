@@ -28,9 +28,30 @@ export type {
   XmlProcessingInstruction,
   XmlText,
 } from './xml/nodes';
-export { parseXml } from './xml/parse';
-export { serializeXml, type SerializeOptions } from './xml/serialize';
+export {
+  parseXml,
+  parseXmlFragment,
+  type ParseXmlOptions,
+  type ParseXmlFragmentOptions,
+} from './xml/parse';
+export {
+  reindentable,
+  serializeXml,
+  serializeXmlNodes,
+  type SerializeNodesOptions,
+  type SerializeOptions,
+} from './xml/serialize';
 export { canonicalForm, type CanonicalOptions } from './xml/canonical';
+export { SourcePositions, type LineColumn, type SourceRange } from './xml/positions';
+export {
+  inScopeNamespaces,
+  prettyXml,
+  prettyXmlNodes,
+  unprettyXml,
+  unprettyXmlNodes,
+  type PrettyOptions,
+} from './xml/pretty';
+export { reconcile, reconcileNodes, type ReconcileOptions } from './xml/reconcile';
 
 // Typed model
 export type {

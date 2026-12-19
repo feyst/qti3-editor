@@ -231,3 +231,60 @@ Besluit van de lead, op voorstel van ontwerper-a (doorloop "punten geven",
   Zonder die regels gaf Try the test geen score en wist de docent niet waarom.
 - Gevolg: heeft een item geen maximum, dan is MAXSCORE NULL (info§2.11.2.7). Het blad toont dat
   als "unknown".
+
+## Aanvulling 2026-12-19: de werkbalk van de outline (properties-opbouw.md §4, rij Toetsoutline)
+
+Besluit lead (opdracht 2026-12-19), ontwerp model-pakket. De 13 omkaderde knoppen in vier rijen
+(`apps/web/src/shell/test/TestView.tsx`, `qe-to-bar`) worden één werkbalk zoals die van het vel
+(`packages/ui/src/components/Toolbar.tsx`: `ToolBar`, `ToolButton`, `ToolSeparator`), met een
+overloopmenu. Wat de knoppen doen, de sneltoetsen en de commando-id's veranderen niet; alleen vorm,
+volgorde en gedrag bij gebrek aan ruimte. Het volgt `docs/specs/properties-opbouw.md` §3 en
+woordenlijst V2 tot en met V7.
+
+**Groepen** (met een `ToolSeparator` ertussen, altijd in deze volgorde; naam van de werkbalk blijft
+`testView.toolbar`, "Outline"):
+1. **Add:** Add test part · Add section · Add items… · Insert from file… (de naam die woordenlijst d
+   vastlegt; V2 omdat de plek de geselecteerde rij is).
+2. **Move:** Move up · Move down · Into section above · Out of section · Delete. Het tooltip noemt
+   de sneltoets (Alt+Shift+pijlen, Delete).
+3. **Rules:** Jump after this… · Only show this if… · Add instructions · Style sheets…
+4. **View:** *Show* (nu een select; wordt een menuknop "Show" met twee keuzerondjes *Everything* en
+   *Parts and sections only*, Alt+Shift+A en Alt+Shift+1) · *Show settings* (schakelknop,
+   `aria-pressed`, Alt+Shift+S).
+Elke knop heeft tekst (richtlijn §12: een knop met een tekstlabel krijgt een rand) en houdt zijn
+`data-test-action` en een control-id; icoon mag, nooit in plaats van het woord (V3).
+
+**Toetsenbord:** één tabstop voor de werkbalk, pijltjes Links/Rechts lopen erlangs (zoals de
+vel-werkbalk), Home/End naar de eerste en laatste knop. Een uitgeschakelde knop blijft bereikbaar met
+de pijltjes en noemt waarom in zijn tooltip/beschrijving (bestaande reden bij de insertregels).
+
+**Overloop:** past de werkbalk niet, dan gaan hele knoppen, van rechts naar links, naar een knop *More
+actions* (⋯, `hasMenu`) aan het eind; zij staan er in dezelfde volgorde, met dezelfde uitgeschakelde
+staat en sneltoets. Volgorde van wijken: View, dan Rules, dan Into/Out of section. **Add en Delete
+wijken nooit.** *More actions* is een laatste stop van de werkbalk; Esc sluit hem en geeft de focus
+terug. Alles wat in de overloop staat is ook te bereiken met het rijmenu en de sneltoetsen, de overloop
+is nergens de enige weg.
+
+**§3 toegepast op de outline:**
+- *Add…* met beletselteken opent een dialoog (Add items…, Insert from file…); Add test part en Add
+  section voegen direct toe. Na het toevoegen staat de focus op de nieuwe rij en een melding zegt
+  "<Ding> added." (nu: de bestaande melding per bewerking).
+- *Delete* zonder bevestiging; melding "<Ding> deleted. Ctrl+Z restores it."; de focus gaat naar de
+  volgende rij, anders de vorige, anders naar Add test part. Raakt het verwijderen andere documenten,
+  dan staat er een dialoog; een outline-rij raakt alleen dit document (een section ref of include laat
+  het bestand staan), dus daar volgt er geen dialoog. De bestaande weigeringen blijven (laatste part,
+  laatste sectie).
+- **Rijmenu** (rechtsklik, Shift+F10, ook op het "⋯" van een rij): Edit/Open · soortspecifiek (Jump
+  after this…, Only show this if…, Add instructions) · Move up · Move down · Delete · Properties ·
+  Accessibility. Soortspecifiek staat tussen Edit en Move (§3.6).
+- Verplaatsen blijft Alt+Shift+↑/↓ (ook in het Edit-menu, §3.7); Alt+Shift+←/→ voor Out of / Into section.
+
+**Niet veranderd:** de bladen Outline · Test score · Rules en hun sneltoetsen (Ctrl+PageDown/Up), de
+rijen en kolommen, Try the test (gaat naar Preview, woordenlijst W4).
+
+**Tests** (eerst rood): unit op de volgorde en groepen van de werkbalk (naam, volgorde, welke knoppen
+nooit wijken); e2e in een eigen bestand `test-outline-toolbar.spec.ts`: één tabstop en pijltjes, een
+smal paneel zet View en Rules in *More actions* met dezelfde werking, Delete meldt en zet de focus
+volgens §3, het rijmenu heeft de vaste volgorde; axe schoon in Chromium en WebKit. `test-outline.spec.ts`
+selecteert knoppen via hun naam (`data-test-action`) en blijft werken zolang die namen blijven; wijzigt
+een naam door woordenlijst d, dan past de eigenaar van die wijziging die test aan.

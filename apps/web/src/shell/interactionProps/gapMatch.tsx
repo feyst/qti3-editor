@@ -1,9 +1,10 @@
 import { gapMatch } from '@qti3-editor/editor';
-import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row } from '../propsParts';
 import { runOp } from './textKinds';
+import { Slot, slotted } from '../panel/slots';
+import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 
 /** Properties of Drag words into gaps (interacties.md 2.5): the answer, the gaps, the words. */
@@ -22,7 +23,7 @@ export function GapMatchProperties({ ctx }: { ctx: InteractionPropsContext }) {
   };
   return (
     <>
-      <PropertySection title={editorT('page.props.choice.howAnswer')} count={4}>
+      <Slot id="answer">
         <Row
           id="gapMatch.maxAssociations"
           label={editorT('page.props.gap.maxAssociations')}
@@ -100,8 +101,8 @@ export function GapMatchProperties({ ctx }: { ctx: InteractionPropsContext }) {
             />
           )}
         </Row>
-      </PropertySection>
-      <PropertySection title={editorT('page.props.choice.correct')} count={data.gaps.length}>
+      </Slot>
+      <Slot id="correct">
         <Row id="gapMatch.correct" label={editorT('page.props.gap.correctHelp')}>
           {() => (
             <ul className="qe-checklist">
@@ -139,12 +140,8 @@ export function GapMatchProperties({ ctx }: { ctx: InteractionPropsContext }) {
             </ul>
           )}
         </Row>
-      </PropertySection>
-      <PropertySection
-        title={editorT('page.props.gap.thisGap')}
-        count={data.gaps.length}
-        defaultOpen={false}
-      >
+      </Slot>
+      <Slot id="answer">
         <Row id="gapMatch.required" label={editorT('page.props.gap.requiredGaps')}>
           {() => (
             <ul className="qe-checklist">
@@ -173,16 +170,16 @@ export function GapMatchProperties({ ctx }: { ctx: InteractionPropsContext }) {
             </ul>
           )}
         </Row>
-      </PropertySection>
-      <PropertySection
-        title={editorT('page.props.choice.answerVariable')}
-        count={1}
-        defaultOpen={false}
-      >
+      </Slot>
+      <Slot id="more">
         <p className="qe-hint">
           {editorT('page.props.choice.answerName')}: {attrs['response-identifier'] ?? ''}
         </p>
-      </PropertySection>
+      </Slot>
     </>
   );
 }
+
+/** Drag words into gaps in the fixed sections; which gaps must be filled is How students answer. */
+export const gapMatchSections = (ctx: InteractionPropsContext): PanelSections =>
+  slotted(GapMatchProperties, { ctx }, ['answer', 'correct', 'more']);

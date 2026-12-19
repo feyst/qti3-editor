@@ -1,5 +1,6 @@
 import type { ControlId } from '../controls';
 import { editorT } from '../editorTexts';
+import { AddButton, DeleteButton, List, ListRow } from '../panel/lists';
 
 /** One `data-*` attribute as the person edits it. */
 export interface DataPair {
@@ -52,54 +53,50 @@ export function DataList({
   return (
     <fieldset className="qe-a11y-dgroup">
       <legend>{editorT(`a11y.catalog.data.${key}.legend`, { n })}</legend>
-      {pairs.map((p, i) => (
-        <div className="qe-a11y-drow" key={i}>
-          <input
-            type="text"
-            className="qe-input"
-            data-control-id={id('Name')}
-            aria-label={editorT('a11y.catalog.data.name', { n: i + 1 })}
-            value={p.name}
-            placeholder="data-"
-            onChange={(e) => {
-              onChange(pairs.map((x, k) => (k === i ? { ...x, name: e.target.value } : x)));
-            }}
-          />
-          <input
-            type="text"
-            className="qe-input"
-            data-control-id={id('Value')}
-            aria-label={editorT('a11y.catalog.data.value', { n: i + 1 })}
-            value={p.value}
-            onChange={(e) => {
-              onChange(pairs.map((x, k) => (k === i ? { ...x, value: e.target.value } : x)));
-            }}
-          />
-          <button
-            type="button"
-            className="qe-btn qe-a11y-btn"
-            data-control-id={id('Remove')}
-            aria-label={editorT('a11y.catalog.data.remove', { n: i + 1 })}
-            onClick={() => {
-              onChange(pairs.filter((_, k) => k !== i));
-            }}
-          >
-            ×
-          </button>
-        </div>
-      ))}
-      <div>
-        <button
-          type="button"
-          className="qe-btn"
-          data-control-id={id('Add')}
-          onClick={() => {
+      <List label={editorT(`a11y.catalog.data.${key}.legend`, { n })}>
+        {pairs.map((p, i) => (
+          <ListRow className="qe-a11y-drow" key={i}>
+            <input
+              type="text"
+              className="qe-input"
+              data-control-id={id('Name')}
+              aria-label={editorT('a11y.catalog.data.name', { n: i + 1 })}
+              value={p.name}
+              placeholder="data-"
+              onChange={(e) => {
+                onChange(pairs.map((x, k) => (k === i ? { ...x, name: e.target.value } : x)));
+              }}
+            />
+            <input
+              type="text"
+              className="qe-input"
+              data-control-id={id('Value')}
+              aria-label={editorT('a11y.catalog.data.value', { n: i + 1 })}
+              value={p.value}
+              onChange={(e) => {
+                onChange(pairs.map((x, k) => (k === i ? { ...x, value: e.target.value } : x)));
+              }}
+            />
+            <DeleteButton
+              name={editorT('a11y.catalog.data.settingN', { n: i + 1 }).toLowerCase()}
+              thing={editorT('a11y.catalog.data.settingN', { n: i + 1 })}
+              controlId={id('Remove')}
+              className="qe-btn qe-a11y-btn"
+              onDelete={() => {
+                onChange(pairs.filter((_, k) => k !== i));
+              }}
+            />
+          </ListRow>
+        ))}
+        <AddButton
+          thing={editorT('a11y.catalog.data.setting')}
+          controlId={id('Add')}
+          onAdd={() => {
             onChange([...pairs, { name: 'data-', value: '' }]);
+            return true;
           }}
-        >
-          {editorT('a11y.catalog.data.add')}
-        </button>
-      </div>
+        />
+      </List>
     </fieldset>
   );
 }

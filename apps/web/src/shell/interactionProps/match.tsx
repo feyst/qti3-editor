@@ -1,5 +1,4 @@
 import { pairs, withAttr } from '@qti3-editor/editor';
-import { PropertySection } from '@qti3-editor/ui';
 import type { XmlElement } from '@qti3-editor/qti-model';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +6,8 @@ import { XmlAttributes } from '../attributes/SharedAttributes';
 import { editorT } from '../editorTexts';
 import type { ControlId } from '../controls';
 import { Row, TextRow } from '../propsParts';
+import { Slot, slotted } from '../panel/slots';
+import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 
 const num = (v: string | undefined, fallback: number) => {
@@ -84,7 +85,7 @@ export function PairsProperties({
     pairs.itemsOf(xml, set).every((c) => (c.attributes['match-max'] ?? '1') === value);
   return (
     <>
-      <PropertySection title={editorT('page.props.pairs.howMany')} count={2}>
+      <Slot id="answer">
         <Row id={id('maxAssociations')} label={editorT('page.props.pairs.atMost')}>
           {(f) => (
             <input
@@ -203,9 +204,9 @@ export function PairsProperties({
             />
           )}
         </Row>
-      </PropertySection>
+      </Slot>
       {match ? (
-        <PropertySection title={editorT('page.props.pairs.look')} count={2} defaultOpen={false}>
+        <Slot id="look">
           <Row id="match.tabular" label={editorT('page.props.pairs.tabular')}>
             {(f) => (
               <input
@@ -227,13 +228,9 @@ export function PairsProperties({
               apply({ xml: withAttr(xml, 'data-first-column-header', v === '' ? null : v) });
             }}
           />
-        </PropertySection>
+        </Slot>
       ) : null}
-      <PropertySection
-        title={editorT('page.props.pairs.items')}
-        count={left.length + right.length}
-        defaultOpen={false}
-      >
+      <Slot id="answer">
         <table className="qe-props-items">
           <tbody>
             {[...left, ...right].map((c) => {
@@ -275,13 +272,13 @@ export function PairsProperties({
             })}
           </tbody>
         </table>
-      </PropertySection>
-      {match ? <ListAttributes ctx={ctx} /> : null}
-      <PropertySection title={editorT('page.props.pairs.variable')} count={1} defaultOpen={false}>
+      </Slot>
+      <Slot id="more">{match ? <ListAttributes ctx={ctx} /> : null}</Slot>
+      <Slot id="more">
         <p className="qe-hint">
           {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}
         </p>
-      </PropertySection>
+      </Slot>
     </>
   );
 }
@@ -289,3 +286,7 @@ export function PairsProperties({
 export const MatchProperties = ({ ctx }: { ctx: InteractionPropsContext }) => (
   <PairsProperties ctx={ctx} kind="match" />
 );
+
+/** Match and associate in the fixed sections; the items and their limits are How students answer. */
+export const matchSections = (ctx: InteractionPropsContext): PanelSections =>
+  slotted(MatchProperties, { ctx }, ['answer', 'look', 'more']);

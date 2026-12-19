@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { XmlAttributes } from '../attributes/SharedAttributes';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
+import { DeleteButton, List } from '../panel/lists';
 import type { Doc } from '../store';
 import './modal.css';
 
@@ -56,24 +57,29 @@ export function ModalFeedbackPanel({ doc }: { doc: Doc }) {
         {editorT('feedback.modal.title')}
       </h2>
       <p className="qe-hint">{editorT('feedback.modal.help')}</p>
-      {modals.map((m, i) => (
-        <ModalRow
-          key={`${String(i)}-${m.attributes['identifier'] ?? ''}`}
-          modal={m}
-          index={i}
-          options={whenOptions}
-          onChange={(field, change) => {
-            commit(`modal-${String(i)}-${field}`, (it) => modalFeedback.changeModal(it, i, change));
-          }}
-          onRemove={() => {
-            commit(`modal-remove-${String(i)}`, (it) => modalFeedback.removeModal(it, i));
-            controller.announce(editorT('feedback.modal.removed'));
-            window.requestAnimationFrame(() => {
-              controller.focusDocument();
-            });
-          }}
-        />
-      ))}
+      <List label={editorT('feedback.modal.title')}>
+        {modals.map((m, i) => (
+          <ModalRow
+            key={`${String(i)}-${m.attributes['identifier'] ?? ''}`}
+            modal={m}
+            index={i}
+            options={whenOptions}
+            onChange={(field, change) => {
+              commit(`modal-${String(i)}-${field}`, (it) =>
+                modalFeedback.changeModal(it, i, change),
+              );
+            }}
+            onRemove={() => {
+              commit(`modal-remove-${String(i)}`, (it) => modalFeedback.removeModal(it, i));
+              // The last pop-up takes the whole panel with it: the focus goes back to the page.
+              if (modals.length === 1)
+                window.requestAnimationFrame(() => {
+                  controller.focusDocument();
+                });
+            }}
+          />
+        ))}
+      </List>
     </section>
   );
 }
@@ -99,7 +105,7 @@ function ModalRow({
   const [outcome, setOutcome] = useState<string | null>(null);
   const n = String(index + 1);
   return (
-    <fieldset className="qe-modal" data-modal={n}>
+    <fieldset className="qe-modal" data-modal={n} data-list-row>
       <legend className="qe-modal-legend">{editorT('feedback.modal.legend', { n })}</legend>
       <label className="qe-field">
         <span className="qe-field-label">{editorT('feedback.add.when')}</span>
@@ -204,15 +210,12 @@ function ModalRow({
           onChange('data', () => next);
         }}
       />
-      <button
-        type="button"
-        className="qe-btn"
-        data-modal-remove
-        onClick={onRemove}
-        aria-label={editorT('feedback.modal.removeName', { n })}
-      >
-        {editorT('feedback.modal.remove')}
-      </button>
+      <DeleteButton
+        name={editorT('feedback.modal.name', { n }).toLowerCase()}
+        thing={editorT('feedback.modal.name', { n })}
+        controlId="feedback.modal.remove"
+        onDelete={onRemove}
+      />
     </fieldset>
   );
 }

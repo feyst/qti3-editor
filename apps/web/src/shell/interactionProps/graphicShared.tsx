@@ -6,6 +6,7 @@ import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
 import { CommitTextRow, Row, TextRow } from '../propsParts';
 import { AddButton, DeleteButton, List, ListRow } from '../panel/lists';
+import { Slot } from '../panel/slots';
 import type { InteractionPropsContext } from '.';
 
 type Area = graphic.Area;
@@ -87,6 +88,25 @@ export function useGraphic(
   };
 }
 
+/**
+ * The name of the area (or object) chosen on the picture, for the head of Selected part: its
+ * label, else "Area 2"; `null` when none is chosen. A hook: it follows the choice on the page.
+ */
+export function useChosenName(
+  ctx: InteractionPropsContext,
+  choice: graphic.ChoiceName,
+  defaultOrder: graphic.OrderMode = 'listed',
+  options: Parameters<typeof useGraphic>[3] = {},
+  unit: 'area' | 'object' = 'area',
+): string | null {
+  const { row, model } = useGraphic(ctx, choice, defaultOrder, options);
+  if (!row) return null;
+  const n = model.rows.indexOf(row) + 1;
+  return (
+    row.name.trim() || editorT(unit === 'object' ? 'props.part.object' : 'props.part.area', { n })
+  );
+}
+
 const int = (value: string): number => {
   const n = Number.parseInt(value, 10);
   return Number.isFinite(n) ? Math.max(0, n) : 0;
@@ -135,13 +155,8 @@ function NumberRow({
 export function AreaSection({ g }: { g: GraphicProps }) {
   const { row, model, order, commit } = g;
   const { editor: pageEditor } = g.ctx.sel;
-  if (!row) {
-    return (
-      <PropertySection title={editorT('editor.graphic.props.thisArea')} count={0}>
-        <p className="qe-empty">{editorT('editor.graphic.props.noArea')}</p>
-      </PropertySection>
-    );
-  }
+  // Selected part is left out without a chosen area (properties-opbouw.md section 2).
+  if (!row) return null;
   const { area } = row;
   const set = (next: Area, announce?: string) => {
     commit(graphic.setArea(model, row.id, next, order), announce ? { announce } : {});
@@ -151,7 +166,7 @@ export function AreaSection({ g }: { g: GraphicProps }) {
   const when =
     hide === undefined ? 'always' : row.el.attributes['show-hide'] === 'hide' ? 'hide' : 'show';
   return (
-    <PropertySection title={editorT('editor.graphic.props.thisArea')} count={4}>
+    <Slot id="part">
       {g.nameless ? null : (
         <TextRow
           id="graphic.area.name"
@@ -356,7 +371,7 @@ export function AreaSection({ g }: { g: GraphicProps }) {
           )}
         </>
       )}
-    </PropertySection>
+    </Slot>
   );
 }
 
@@ -479,7 +494,7 @@ export function PictureSection({ g }: { g: GraphicProps }) {
     });
   };
   return (
-    <PropertySection title={editorT('editor.graphic.props.thisPicture')} count={4}>
+    <Slot id="general">
       <TextRow
         id="graphic.picture.alt"
         label={editorT('editor.graphic.props.description')}
@@ -575,7 +590,7 @@ export function PictureSection({ g }: { g: GraphicProps }) {
       >
         {editorT('editor.graphic.props.changePicture')}
       </button>
-    </PropertySection>
+    </Slot>
   );
 }
 
@@ -598,11 +613,7 @@ export function LookSection({ g }: { g: GraphicProps }) {
   const { xml, apply } = ctx;
   const tokens = classesOf(xml);
   return (
-    <PropertySection
-      title={editorT('editor.graphic.props.look')}
-      count={LOOK.length}
-      defaultOpen={false}
-    >
+    <Slot id="look">
       {LOOK.map(([id, token, label]) => (
         <Row key={id} id={id} label={editorT(label)}>
           {(f) => (
@@ -624,7 +635,7 @@ export function LookSection({ g }: { g: GraphicProps }) {
           )}
         </Row>
       ))}
-    </PropertySection>
+    </Slot>
   );
 }
 
@@ -632,11 +643,7 @@ export function LookSection({ g }: { g: GraphicProps }) {
 export function MoreSection({ g, messages = true }: { g: GraphicProps; messages?: boolean }) {
   const { xml, apply } = g.ctx;
   return (
-    <PropertySection
-      title={editorT('editor.graphic.props.more')}
-      count={messages ? 4 : 2}
-      defaultOpen={false}
-    >
+    <Slot id="more">
       <p className="qe-hint">
         {editorT('editor.graphic.props.answerName')}: {xml.attributes['response-identifier'] ?? ''}
       </p>
@@ -668,7 +675,7 @@ export function MoreSection({ g, messages = true }: { g: GraphicProps; messages?
           />
         </>
       ) : null}
-    </PropertySection>
+    </Slot>
   );
 }
 

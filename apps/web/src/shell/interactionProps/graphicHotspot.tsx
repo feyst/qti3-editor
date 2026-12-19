@@ -1,8 +1,9 @@
 import { maxChoices, setPick, withAttr } from '@qti3-editor/editor';
-import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row } from '../propsParts';
+import { Slot, slotted } from '../panel/slots';
+import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 import {
   AreaSection,
@@ -10,6 +11,7 @@ import {
   MoreSection,
   PictureSection,
   ReadingOrderSection,
+  useChosenName,
   useGraphic,
 } from './graphicShared';
 
@@ -26,7 +28,7 @@ export function HotspotProperties({ ctx }: { ctx: InteractionPropsContext }) {
   };
   return (
     <>
-      <PropertySection title={editorT('editor.graphic.props.howClick')} count={3}>
+      <Slot id="answer">
         <Row id="graphic.hotspot.pick" label={editorT('editor.graphic.props.click')}>
           {(f) => (
             <select
@@ -103,8 +105,8 @@ export function HotspotProperties({ ctx }: { ctx: InteractionPropsContext }) {
             )}
           </Row>
         )}
-      </PropertySection>
-      <PropertySection title={editorT('editor.graphic.props.correct')} count={g.model.rows.length}>
+      </Slot>
+      <Slot id="correct">
         <Row id="graphic.hotspot.correct" label={editorT('editor.graphic.props.correctHelp')}>
           {() => (
             <ul className="qe-checklist">
@@ -135,7 +137,7 @@ export function HotspotProperties({ ctx }: { ctx: InteractionPropsContext }) {
             </ul>
           )}
         </Row>
-      </PropertySection>
+      </Slot>
       <AreaSection g={g} />
       <PictureSection g={g} />
       <LookSection g={g} />
@@ -149,3 +151,9 @@ export function HotspotAccessibility({ ctx }: { ctx: InteractionPropsContext }) 
   const g = useGraphic(ctx, 'qti-hotspot-choice');
   return <ReadingOrderSection g={g} />;
 }
+
+/** Hotspot in the fixed sections; the picture is General, the chosen area Selected part. */
+export const hotspotSections = (ctx: InteractionPropsContext): PanelSections =>
+  slotted(HotspotProperties, { ctx }, ['general', 'answer', 'correct', 'part', 'look', 'more'], {
+    usePartTitle: () => useChosenName(ctx, 'qti-hotspot-choice'),
+  });

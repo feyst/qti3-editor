@@ -21,7 +21,6 @@ import {
   type ShownAs,
 } from '@qti3-editor/editor';
 import type { XmlElement } from '@qti3-editor/qti-model';
-import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import type { ControlId } from '../controls';
 import { editorT } from '../editorTexts';
@@ -29,6 +28,8 @@ import { Row, TextRow } from '../propsParts';
 import { OwnAttributesOf, XmlAttributes } from '../attributes/SharedAttributes';
 import { ObjectParams } from './ObjectParams';
 import { ScoringChoice } from './ScoringChoice';
+import { Slot, slotted } from '../panel/slots';
+import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 
 const PLAYER_CONTROL: Record<PlayerAttr, ControlId> = {
@@ -80,7 +81,7 @@ export function MediaProperties({ ctx }: { ctx: InteractionPropsContext }) {
   };
   return (
     <>
-      <PropertySection title={editorT('page.props.choice.howAnswer')} count={4}>
+      <Slot id="answer">
         <Row id="media.minPlays" label={editorT('page.props.media.atLeast')}>
           {(f) => (
             <input
@@ -143,12 +144,12 @@ export function MediaProperties({ ctx }: { ctx: InteractionPropsContext }) {
             />
           )}
         </Row>
-      </PropertySection>
-      <PropertySection title={editorT('page.props.choice.correct')} count={1} defaultOpen={false}>
+      </Slot>
+      <Slot id="correct">
         <p className="qe-hint">{editorT('page.props.media.gives')}</p>
         <ScoringChoice ctx={ctx} />
-      </PropertySection>
-      <PropertySection title={editorT('page.props.pairs.look')} count={7} defaultOpen={false}>
+      </Slot>
+      <Slot id="look">
         <Row id="media.shownAs" label={editorT('page.props.media.shownAs')}>
           {(f) => (
             <select
@@ -254,10 +255,10 @@ export function MediaProperties({ ctx }: { ctx: InteractionPropsContext }) {
             }}
           />
         )}
-      </PropertySection>
+      </Slot>
       {/* ---- ADR 0055 ---- the file element itself: preload, autoplay, loop, muted, poster, ... */}
       {as === 'object' || !media ? null : (
-        <PropertySection title={editorT('page.own.mediaFile')} defaultOpen={false}>
+        <Slot id="general">
           <OwnAttributesOf
             element={media}
             write={(next) => {
@@ -286,22 +287,20 @@ export function MediaProperties({ ctx }: { ctx: InteractionPropsContext }) {
               </button>
             </p>
           ) : null}
-        </PropertySection>
+        </Slot>
       )}
-      {as === 'object' && object ? (
-        <ObjectParams
-          object={object}
-          onChange={(next, step) => {
-            apply({ xml: setMediaObject(xml, next), ...(step ? { step: true } : {}) });
-          }}
-        />
-      ) : null}
+      <Slot id="general">
+        {as === 'object' && object ? (
+          <ObjectParams
+            object={object}
+            onChange={(next, step) => {
+              apply({ xml: setMediaObject(xml, next), ...(step ? { step: true } : {}) });
+            }}
+          />
+        ) : null}
+      </Slot>
       {as === 'object' ? null : (
-        <PropertySection
-          title={editorT('editor.ix.media.filesTitle')}
-          count={files.length}
-          defaultOpen={false}
-        >
+        <Slot id="general">
           {files.map((file, index) => (
             <fieldset className="qe-group" key={index}>
               <legend>{editorT('page.props.media.file', { n: index + 1 })}</legend>
@@ -330,14 +329,10 @@ export function MediaProperties({ ctx }: { ctx: InteractionPropsContext }) {
               />
             </fieldset>
           ))}
-        </PropertySection>
+        </Slot>
       )}
       {as === 'object' ? null : (
-        <PropertySection
-          title={editorT('editor.ix.media.tracksTitle')}
-          count={tracks.length}
-          defaultOpen={false}
-        >
+        <Slot id="general">
           {tracks.length === 0 ? (
             <p className="qe-empty">{editorT('page.props.media.noTracks')}</p>
           ) : null}
@@ -410,18 +405,27 @@ export function MediaProperties({ ctx }: { ctx: InteractionPropsContext }) {
               />
             </fieldset>
           ))}
-        </PropertySection>
+        </Slot>
       )}
-      <PropertySection
-        title={editorT('page.props.choice.answerVariable')}
-        count={1}
-        defaultOpen={false}
-      >
+      <Slot id="more">
         <p className="qe-hint">
           {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}
         </p>
         <p className="qe-hint">{editorT('page.props.media.storage')}</p>
-      </PropertySection>
+      </Slot>
     </>
   );
 }
+
+/** Media in the fixed sections: the file, its sources and tracks are General. */
+export const mediaSections = (ctx: InteractionPropsContext): PanelSections => {
+  const as = shownAs(ctx.xml);
+  const general = as !== 'object' || mediaOf(ctx.xml)?.name === 'object';
+  return slotted(MediaProperties, { ctx }, [
+    general && 'general',
+    'answer',
+    'correct',
+    'look',
+    'more',
+  ]);
+};

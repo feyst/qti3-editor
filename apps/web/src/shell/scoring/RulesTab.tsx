@@ -20,6 +20,7 @@ import {
   type ScoringRun,
   type SummaryNode,
 } from '@qti3-editor/editor';
+import { useViewHandler } from '../viewHandlers';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { CustomOperatorDialog } from './CustomOperatorDialog';
 import { InsertFunctionDialog } from './InsertFunctionDialog';
@@ -157,6 +158,13 @@ export function RulesTab({
   const move = (dir: 'up' | 'down' | 'in' | 'out') => {
     if (current) sc.apply(moveRule(rules, current.u, dir), 'scoring-move');
   };
+  // Edit › Move up / Move down (Alt+Shift+arrows) move the selected rule here too.
+  useViewHandler('move', {
+    can: () => editable && rows.length > 0,
+    run: (dir) => {
+      move(dir);
+    },
+  });
   const wrap = () => {
     const res = wrapInIf(rules, selected.length ? selected : current ? [current.u] : []);
     if (sc.apply(res, 'scoring-wrap')) wantFormula.current = true;

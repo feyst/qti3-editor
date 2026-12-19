@@ -4,6 +4,7 @@ import { h } from './dom';
 import { allItems, isMatch, itemsOf, plainName } from './grid';
 import type { TryCtx, TryHandle, TryItSpec } from './kind';
 import { elementsOf, letter, textOf } from './model';
+import { resolveMediaSrc } from '../mediaSrc';
 
 /**
  * The student views of Try it, one per kind (interacties.md 1.5): native controls with the names
@@ -327,8 +328,17 @@ const hottextSpec: TryItSpec = {
         'data-word': idOf(el),
         'aria-pressed': 'false',
       });
+      const picture = elementsOf(el, 'img')[0];
       b.textContent =
-        textOf(el).trim() || t('editor.interaction.choice.answerName', { letter: '' });
+        textOf(el).trim() ||
+        (picture ? '' : t('editor.interaction.choice.answerName', { letter: '' }));
+      if (picture)
+        b.append(
+          h('img', 'qe-try-word-pic', {
+            src: resolveMediaSrc(picture.attributes['src'] ?? ''),
+            alt: picture.attributes['alt'] ?? '',
+          }),
+        );
       b.addEventListener('click', () => {
         b.setAttribute(
           'aria-pressed',

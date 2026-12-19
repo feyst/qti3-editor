@@ -9,25 +9,10 @@ import { createTestRuntime } from './testing';
 /**
  * Menus say "later" only for what is not built (toegankelijkheid P2-4, 3.2.4 Consistent
  * Identification). The list below is the set of menu items that have no handler yet: a menu item
- * without a handler that is not in it fails. An item that gets a handler can leave the list.
+ * without a handler that is not in it fails. Items that are not built are not in the menus at all
+ * (visie: no "later" in menus); only the ones listed here, which ontwerper-d is building, stay. An item that gets a handler can leave the list.
  */
-const NOT_BUILT = [
-  'edit.editXml',
-  'edit.find',
-  'file.import.items',
-  'file.new.package',
-  'file.packageProperties',
-  'format.style.bulleted',
-  'format.style.numbered',
-  'help.spec',
-  'insert.allQuestions',
-  'insert.link',
-  'insert.table',
-  'item.advanced.stylesheets',
-  'item.markDraft',
-  'item.metadata',
-  'view.panels.outline',
-] as const;
+const NOT_BUILT = ['insert.link', 'insert.table'] as const;
 
 function itemIds(specs: readonly Spec[]): string[] {
   return specs.flatMap((s) => (s.t === 'item' ? [s.id] : s.t === 'sub' ? itemIds(s.items) : []));

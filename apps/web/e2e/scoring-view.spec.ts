@@ -44,9 +44,11 @@ test.describe('scoring view (ADR 0034)', () => {
       'Standard scoring: right or wrong.',
     );
     await expect(page.locator('[data-scoring-layerbar]')).not.toContainText('match_correct');
-    await expect(page.locator('[data-scoring-how] .qe-sc-how-words').first()).toHaveText(
-      'Right or wrong',
-    );
+    // The choice says it; no second line repeats it (doorloop punten 1.3).
+    await expect(
+      page.locator('[data-scoring-how] select').first().locator('option:checked'),
+    ).toHaveText('Right or wrong');
+    await expect(page.locator('[data-scoring-how] .qe-sc-how-words')).toHaveCount(0);
     await expectFocusNotBody(page, 'scoring view');
     await press(page, 'Control+Shift+1');
     await expect(page.locator('[data-scoring-view]')).toHaveCount(0);

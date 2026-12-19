@@ -128,3 +128,57 @@ describe('a hottext that is read', () => {
     expect(xml).toContain('<qti-hottext identifier="A">very <em>good</em> word</qti-hottext>');
   });
 });
+
+describe('a picture in a selectable word (HotTextDType allows img, info§7.19)', () => {
+  it('goes in as an img after the words, XSD-valid, one undo step; plain text again is refused while it is there', async () => {
+    const { page } = editor();
+    selectWord(page, 'leaves');
+    page.run('make.hottext');
+    const ixPos = 0;
+    const set = (picture: { src: string; alt: string } | null) => {
+      const op = hottext.setWordPicture(page.view.state, ixPos, 'H1', picture);
+      apply(page, op as never);
+    };
+    set({ src: 'images/leaf.png', alt: 'A green leaf' });
+    let xml = await xsd(page);
+    expect(xml).toMatch(/<qti-hottext identifier="H1">leaves<img [^>]*\/><\/qti-hottext>/);
+    expect(xml).toContain('src="images/leaf.png"');
+    expect(xml).toContain('alt="A green leaf"');
+    const [word] = nodesOf(page, 'hottext');
+    if (!word) throw new Error('no word');
+    expect(hottext.wordPicture(page.view.state.doc.nodeAt(word.pos) as never)).toEqual({
+      src: 'images/leaf.png',
+      alt: 'A green leaf',
+    });
+    expect('refused' in hottext.makePlain(page.view.state, word.pos)).toBe(true);
+
+    set({ src: 'images/leaf.png', alt: '' });
+    xml = await xsd(page);
+    expect(xml).toContain('alt=""');
+    set(null);
+    xml = await xsd(page);
+    expect(xml).toContain('<qti-hottext identifier="H1">leaves</qti-hottext>');
+    set({ src: 'images/leaf.png', alt: 'A leaf' });
+    undo(page.view.state, page.view.dispatch);
+    expect(serializeItem(page.currentItem())).not.toContain('<img');
+  });
+
+  it('answer.setPicture puts it in the word and asks for a description', () => {
+    const { page } = editor();
+    selectWord(page, 'leaves');
+    page.run('make.hottext');
+    expect(
+      page.run('answer.setPicture', { pos: 0, id: 'H1', src: 'images/leaf.png', alt: '' }),
+    ).toMatchObject({ ok: false, reasonKey: 'editor.interaction.picture.needsDescription' });
+    expect(
+      page.run('answer.setPicture', {
+        pos: 0,
+        id: 'H1',
+        src: 'images/leaf.png',
+        alt: '',
+        decorative: true,
+      }),
+    ).toEqual({ ok: true });
+    expect(serializeItem(page.currentItem())).toContain('<img');
+  });
+});

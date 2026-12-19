@@ -5,11 +5,12 @@ import {
   setAttribute,
   setClassOf,
 } from '@qti3-editor/editor';
-import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row, TextRow } from '../propsParts';
 import { ScoringChoice } from './ScoringChoice';
+import { Slot, slotted } from '../panel/slots';
+import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 
 const digits = (v: string) => v.replaceAll(/\D/g, '');
@@ -27,7 +28,7 @@ export function ExtendedTextProperties({ ctx }: { ctx: InteractionPropsContext }
   const separate = Math.max(1, maxStrings(xml));
   return (
     <>
-      <PropertySection title={editorT('page.props.choice.howAnswer')} count={5}>
+      <Slot id="answer">
         <TextRow
           id="extendedText.lines"
           label={editorT('page.props.inline.expectedLines')}
@@ -99,11 +100,11 @@ export function ExtendedTextProperties({ ctx }: { ctx: InteractionPropsContext }
             />
           )}
         </Row>
-      </PropertySection>
-      <PropertySection title={editorT('page.props.choice.correct')} count={1} defaultOpen={false}>
+      </Slot>
+      <Slot id="correct">
         <ScoringChoice ctx={ctx} />
-      </PropertySection>
-      <PropertySection title={editorT('page.props.inline.look')} count={2} defaultOpen={false}>
+      </Slot>
+      <Slot id="look">
         <Row id="extendedText.counter" label={editorT('page.props.inline.counter')}>
           {(f) => (
             <select
@@ -142,8 +143,8 @@ export function ExtendedTextProperties({ ctx }: { ctx: InteractionPropsContext }
             </select>
           )}
         </Row>
-      </PropertySection>
-      <PropertySection title={editorT('page.props.inline.restrict')} count={1} defaultOpen={false}>
+      </Slot>
+      <Slot id="answer">
         <TextRow
           id="extendedText.pattern"
           label={editorT('page.props.inline.onlyAllow')}
@@ -153,16 +154,16 @@ export function ExtendedTextProperties({ ctx }: { ctx: InteractionPropsContext }
             set('pattern-mask', v);
           }}
         />
-      </PropertySection>
-      <PropertySection
-        title={editorT('page.props.choice.answerVariable')}
-        count={1}
-        defaultOpen={false}
-      >
+      </Slot>
+      <Slot id="more">
         <p className="qe-hint">
           {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}
         </p>
-      </PropertySection>
+      </Slot>
     </>
   );
 }
+
+/** Long answer in the fixed sections; Only allow is part of How students answer. */
+export const extendedTextSections = (ctx: InteractionPropsContext): PanelSections =>
+  slotted(ExtendedTextProperties, { ctx }, ['answer', 'correct', 'look', 'more']);

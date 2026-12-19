@@ -86,6 +86,7 @@ export function realDeps(): TauriDeps {
       },
     },
     releaseGrantedPath: (path) => invoke('release_granted_path', { path }),
+    openExternal: (url) => invoke('open_external', { url }),
     join: (...parts) => join(...parts),
   };
 }

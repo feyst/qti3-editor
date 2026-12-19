@@ -34,10 +34,11 @@ export const useItemSharedStore = create<ItemSharedStore>((set) => ({
 /** The open package with the question as the page has it now, or null. */
 export function packageNow(controller: ShellController, docId: string): cp.QtiPackage | null {
   const data = controller.packageData();
-  if (!data?.files.some((f) => f.path === docId)) return null;
+  const path = controller.pathOfDoc(docId);
+  if (!data?.files.some((f) => f.path === path)) return null;
   const pkg = cp.openPackageData(data).opened?.package ?? null;
   const item = controller.page.currentItem(docId);
-  if (pkg && item) pkg.files.set(docId, cp.textToBytes(itemToXml(item)));
+  if (pkg && item) pkg.files.set(path, cp.textToBytes(itemToXml(item)));
   return pkg;
 }
 
@@ -48,7 +49,7 @@ export function refusalOf(
 ): 'noPackage' | 'notInPackage' | null {
   const data = controller.packageData();
   if (!data) return 'noPackage';
-  if (!data.files.some((f) => f.path === docId)) return 'notInPackage';
+  if (!data.files.some((f) => f.path === controller.pathOfDoc(docId))) return 'notInPackage';
   return packageNow(controller, docId) ? null : 'noPackage';
 }
 
@@ -67,12 +68,13 @@ export function applyToOpenItem(
   if (!pkg) return false;
   const before = new Map(pkg.files);
   if (!edit(pkg)) return false;
-  const next = tryParseItem(cp.bytesToText(pkg.files.get(docId) ?? new Uint8Array()));
+  const own = controller.pathOfDoc(docId);
+  const next = tryParseItem(cp.bytesToText(pkg.files.get(own) ?? new Uint8Array()));
   if (!next) return false;
   if (!controller.page.replaceItem(docId, () => next, changeKey)) return false;
   const files = new Map<string, Uint8Array | null>();
   for (const [path, bytes] of pkg.files)
-    if (path !== docId && before.get(path) !== bytes) files.set(path, bytes);
+    if (path !== own && before.get(path) !== bytes) files.set(path, bytes);
   for (const path of before.keys()) if (!pkg.files.has(path)) files.set(path, null);
   const manifest = cp
     .toPackageData(pkg, { finalize: false })

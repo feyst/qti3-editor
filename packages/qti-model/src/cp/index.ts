@@ -49,6 +49,7 @@ export {
   addTest,
   bytesToText,
   checkPackage,
+  createEmptyPackage,
   createPackage,
   documentReferences,
   finalizePackage,

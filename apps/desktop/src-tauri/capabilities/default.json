@@ -10,6 +10,7 @@
     "core:webview:allow-create-webview-window",
     "allow-release-granted-path",
     "allow-write-file-atomic",
+    "allow-open-external",
     "dialog:allow-open",
     "dialog:allow-save",
     "dialog:allow-message",

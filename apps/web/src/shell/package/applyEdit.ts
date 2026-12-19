@@ -1,0 +1,76 @@
+import { cp } from '@qti3-editor/qti-model';
+import type { PackageData } from '@qti3-editor/platform';
+import type { PackageEdit } from './editApi';
+import { packageChangeKey, usePackageStore } from './state';
+import { pk } from './texts';
+
+const MANIFEST = cp.MANIFEST_PATH;
+
+/** What an edit of the open package needs from the controller. */
+export interface PackageEditHost {
+  packageData(): PackageData | null;
+  announce(text: string): void;
+  setPackageFiles(
+    files: ReadonlyMap<string, Uint8Array | null>,
+    docId: string,
+    changeKey: string,
+  ): void;
+  inOpenPackage(docId: string): boolean;
+  pathOfDoc(docId: string): string;
+  packageTabId(): string;
+}
+
+const same = (a: Uint8Array | undefined, b: Uint8Array | undefined): boolean => a === b;
+
+/**
+ * Applies an edit of the packing list to a fresh copy of the open package and writes the files that
+ * changed back as one undo step of the packing list tab (`PackageEdit`, the contract with the label).
+ * Questions open in a tab are not changed (their tab would write its own copy over it): the page says so.
+ */
+export function packageEditOf(
+  controller: PackageEditHost,
+  docs: readonly { id: string; attrs: { title: string } }[],
+): PackageEdit {
+  return (run, key) => {
+    const data = controller.packageData();
+    const pkg = data ? cp.openPackageData(data).opened?.package : undefined;
+    if (!data || !pkg) return false;
+    const prior = new Map(pkg.files);
+    const manifestOf = (p: cp.QtiPackage): Uint8Array | undefined =>
+      cp.toPackageData(p, { finalize: false }).data.files.find((f) => f.path === MANIFEST)?.bytes;
+    const manifestBefore = manifestOf(pkg);
+    run(pkg);
+    const manifestAfter = manifestOf(pkg);
+    const changed: string[] = [];
+    for (const path of new Set([...prior.keys(), ...pkg.files.keys()]))
+      if (!same(prior.get(path), pkg.files.get(path))) changed.push(path);
+    const text = (b: Uint8Array | undefined): string => (b ? cp.bytesToText(b) : '');
+    const manifestChanged = text(manifestBefore) !== text(manifestAfter);
+    if (changed.length === 0 && !manifestChanged) return false;
+    const open = docs.find(
+      (d) => controller.inOpenPackage(d.id) && changed.includes(controller.pathOfDoc(d.id)),
+    );
+    if (open) {
+      controller.announce(pk('openInTab', { title: open.attrs.title || open.id }));
+      return false;
+    }
+    const before = new Map<string, Uint8Array | null>();
+    const after = new Map<string, Uint8Array | null>();
+    for (const path of changed) {
+      before.set(path, data.files.find((f) => f.path === path)?.bytes ?? null);
+      after.set(path, pkg.files.get(path) ?? null);
+    }
+    if (manifestChanged) {
+      before.set(MANIFEST, data.files.find((f) => f.path === MANIFEST)?.bytes ?? null);
+      after.set(MANIFEST, manifestAfter ?? null);
+    }
+    controller.setPackageFiles(
+      after,
+      controller.packageTabId(),
+      key.startsWith('package-') ? key : `${key}#${packageChangeKey('c')}`,
+    );
+    const store = usePackageStore.getState();
+    store.push({ before, after, at: store.list.row, key });
+    return true;
+  };
+}

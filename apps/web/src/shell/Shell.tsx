@@ -76,7 +76,7 @@ export function Shell() {
   const { store, controller, env, platform, menubarRef, searchRef } = useShell();
   const services = useShellServices();
   const { commands, bindings } = services;
-  useCommandVersion();
+  const commandVersion = useCommandVersion();
 
   const state = useShellState((s) => s);
   const doc = activeDoc(state);
@@ -363,8 +363,10 @@ export function Shell() {
           void controller.openRecent(id);
         },
       ),
-    // `state` and the command version change what the menus show.
-    [env, t, services, state, controller, doc],
+    // `state` and the command version change what the menus show: a view with state of its own
+    // (the selected rule, the selected row of the test) tells the menus through `invalidate`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- commandVersion only triggers
+    [env, t, services, state, controller, doc, commandVersion],
   );
 
   // ---- toolbar ----
@@ -485,7 +487,6 @@ export function Shell() {
     galleryItem('insert.upload', t('menu.insert.question.upload')),
     galleryItem('insert.slider', t('menu.insert.question.slider')), // ---- 3c slider ----
     galleryItem('insert.hintButton', t('menu.insert.question.hintButton')), // ---- 3c endattempt ----
-    planned('insert.allQuestions', t('menu.insert.question.all')),
   ];
   const drawerOpen = state.drawer;
   const widthPackage = state.widths.package;

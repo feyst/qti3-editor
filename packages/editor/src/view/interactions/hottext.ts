@@ -3,6 +3,7 @@ import {
   text as xmlText,
   type QtiChild,
   type XmlElement,
+  type XmlNode,
 } from '@qti3-editor/qti-model';
 import { Fragment, type Node as PMNode } from '@tiptap/pm/model';
 import { TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
@@ -10,6 +11,7 @@ import { schema } from '../../page/schema';
 import { nodeType } from '../../page/schemaAccess';
 import { freeResponseIdentifier } from '../choice';
 import type { Translate } from '../types';
+import { type AnswerPicture, rowPicture, withRowPicture } from './answerPicture';
 import { maxChoices, toggleCorrect, type MarkResult } from './choice';
 import type { Binding, InteractionKind, RenderContext } from './kind';
 import { elementsOf, textOf } from './model';
@@ -43,6 +45,71 @@ export const HOTTEXT = 'hottext_interaction';
 
 const wordText = (n: PMNode): string =>
   textOfNodes((n.attrs['content'] as never[] | undefined) ?? []);
+
+const wordElement = (content: readonly XmlNode[]): XmlElement =>
+  createElement('qti-hottext', { identifier: '' }, [...content] as QtiChild<'qti-hottext'>[]);
+
+/**
+ * The picture of a selectable word: an `img` in the `qti-hottext` (HotTextDType holds inline content
+ * with `img`, info§7.19). It stands after the words, like the picture of an answer.
+ */
+export const wordPicture = (word: PMNode): AnswerPicture | null =>
+  rowPicture(wordElement((word.attrs['content'] as XmlNode[] | undefined) ?? []));
+
+/** Puts a picture in the selectable word `id` of the question at `ixPos`, or takes it away (`null`). */
+export function setWordPicture(
+  state: EditorState,
+  ixPos: number,
+  id: string,
+  picture: AnswerPicture | null,
+): Op {
+  const node = state.doc.nodeAt(ixPos);
+  if (node?.type.name !== HOTTEXT) return refuse('editor.interaction.picture.gone');
+  const word = atomsOfType({ pos: ixPos, node }, 'hottext').find((w) => w.id === id);
+  if (!word) return refuse('editor.interaction.picture.gone');
+  const content = withRowPicture(
+    wordElement((word.node.attrs['content'] as XmlNode[] | undefined) ?? []),
+    picture,
+  ).children;
+  return {
+    tr: state.tr.setNodeMarkup(word.pos, undefined, { ...word.node.attrs, content }),
+    announce:
+      picture === null
+        ? `hot.pictureDeleted|${JSON.stringify({ w: wordText(word.node) })}`
+        : `hot.pictureSet|${JSON.stringify({ w: wordText(word.node), alt: picture.alt })}`,
+  };
+}
+
+/** Opens the Picture dialog for the selectable word `id` of the question at `ixPos`. */
+export function requestWordPicture(
+  state: EditorState,
+  ixPos: number,
+  id: string,
+  request: (r: {
+    kind: 'image';
+    mode: 'insert' | 'edit';
+    pos: null;
+    src: string;
+    alt: string;
+    decorative: boolean;
+    into: { pos: number; id: string };
+  }) => void,
+): void {
+  const node = state.doc.nodeAt(ixPos);
+  const word = node
+    ? atomsOfType({ pos: ixPos, node }, 'hottext').find((w) => w.id === id)
+    : undefined;
+  const picture = word ? wordPicture(word.node) : null;
+  request({
+    kind: 'image',
+    mode: picture ? 'edit' : 'insert',
+    pos: null,
+    src: picture?.src ?? '',
+    alt: picture?.alt ?? '',
+    decorative: picture !== null && picture.alt === '',
+    into: { pos: ixPos, id },
+  });
+}
 
 const hottextNode = (id: string, value: string): PMNode =>
   nodeType('hottext').create({
@@ -130,6 +197,7 @@ export function makePlain(state: EditorState, wordPos: number): Op {
   const ix = ancestor(state.doc, wordPos, HOTTEXT);
   const node = state.doc.nodeAt(wordPos);
   if (!ix || node?.type.name !== 'hottext') return refuse('editor.interaction.insert.notHere');
+  if (wordPicture(node)) return refuse('editor.interaction.hottext.pictureFirst');
   const words = atomsOfType(ix, 'hottext');
   const id = xmlAttrsOf(node)['identifier'] ?? '';
   const value = wordText(node);

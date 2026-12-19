@@ -67,8 +67,8 @@ export const CATALOG_VIEW_TEXTS = {
   'a11y.catalog.data.text.legend': 'Other settings of the text of language {{n}} (data-…)',
   'a11y.catalog.data.name': 'Name {{n}}',
   'a11y.catalog.data.value': 'Value {{n}}',
-  'a11y.catalog.data.add': 'Add a setting',
-  'a11y.catalog.data.remove': 'Delete setting {{n}}',
+  'a11y.catalog.data.setting': 'setting',
+  'a11y.catalog.data.settingN': 'Setting {{n}}',
   'a11y.catalog.data.problem.name':
     'A name must start with data- and use only letters, digits, dot, dash and underscore.',
   'a11y.catalog.data.problem.twice': 'The same name is used twice.',

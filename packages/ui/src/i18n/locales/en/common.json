@@ -54,10 +54,6 @@
         "title": "Export",
         "item": "This item as .xml…"
       },
-      "importMenu": {
-        "title": "Import into package",
-        "items": "Items, shared texts or media…"
-      },
       "packageProperties": "Package properties…",
       "checkPackage": "Check package",
       "close": "Close document",
@@ -72,8 +68,6 @@
       "copy": "Copy",
       "paste": "Paste",
       "pastePlain": "Paste as plain text",
-      "find": "Find and replace…",
-      "editXml": "Edit XML of selection…",
       "settings": "Settings…",
       "moveUp": "Move up",
       "moveDown": "Move down"
@@ -91,8 +85,7 @@
         "title": "Panels",
         "package": "Package",
         "properties": "Properties",
-        "problems": "Problems",
-        "outline": "Outline"
+        "problems": "Problems"
       },
       "nextRegion": "Next region",
       "previousRegion": "Previous region",
@@ -140,8 +133,7 @@
         "drawing": "Drawing on a picture",
         "upload": "File upload",
         "slider": "Slider",
-        "hintButton": "Hint button",
-        "all": "All question types…"
+        "hintButton": "Hint button"
       },
       "feedbackMenu": {
         "title": "Feedback",
@@ -184,7 +176,9 @@
         "normal": "Normal text",
         "heading": "Heading",
         "bulleted": "Bulleted list",
-        "numbered": "Numbered list"
+        "numbered": "Numbered list",
+        "indent": "Move item in a level",
+        "outdent": "Move item out a level"
       },
       "language": "Language of selection…",
       "classes": "Style classes…",
@@ -234,18 +228,18 @@
       "draws": "Draws",
       "drawAgain": "Draw again",
       "showDraw": "Show the values of a draw",
+      "calculateScore": "Calculate score",
       "changeType": "Change question type…",
       "feedback": "Feedback…",
       "accessibility": "Accessibility…",
       "settings": "Item properties…",
       "metadata": "Metadata…",
-      "markDraft": "Mark as not finished (draft)",
+      "markDraft": "Set label status to draft",
       "advancedMenu": {
         "title": "Advanced",
         "variables": "Variables",
         "responseProcessing": "Response processing",
         "templateProcessing": "Rules before the question",
-        "stylesheets": "Stylesheets",
         "catalog": "Catalog",
         "companion": "Tools for students"
       }
@@ -255,7 +249,7 @@
       "help": "QTI Editor help",
       "search": "Search commands and settings…",
       "shortcuts": "Keyboard shortcuts",
-      "spec": "QTI 3 specification",
+      "spec": "QTI 3 specification (opens the 1EdTech site)",
       "about": "About QTI Editor"
     },
     "contextMenu": "Context menu"

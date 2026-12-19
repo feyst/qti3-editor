@@ -25,7 +25,7 @@ export function openInsertSharedText(controller: ShellController, docId: string 
     controller.announce(st(`item.${refused ?? 'noPackage'}`));
     return;
   }
-  if (insertableTexts(pkg, docId).length === 0) {
+  if (insertableTexts(pkg, controller.pathOfDoc(docId)).length === 0) {
     const any = cp
       .getResources(pkg.manifest.root)
       .some((r) => cp.canonicalResourceType(r.type) === 'imsqti_stimulus_xmlv3p0');
@@ -52,7 +52,7 @@ function InsertDialog({ docId }: { docId: string }) {
   const title = useShellState((s) => s.docs.find((d) => d.id === docId)?.attrs.title ?? docId);
   const texts = useMemo(() => {
     const pkg = packageNow(controller, docId);
-    return pkg ? insertableTexts(pkg, docId) : [];
+    return pkg ? insertableTexts(pkg, controller.pathOfDoc(docId)) : [];
   }, [controller, docId]);
   const already = useMemo(
     () =>
@@ -71,7 +71,7 @@ function InsertDialog({ docId }: { docId: string }) {
     const done = applyToOpenItem(
       controller,
       docId,
-      (pkg) => cp.linkSharedText(pkg, docId, chosen.path).ok,
+      (pkg) => cp.linkSharedText(pkg, controller.pathOfDoc(docId), chosen.path).ok,
       sheetChangeKey('insert'),
     );
     controller.announce(
@@ -155,7 +155,7 @@ export function openMakeSharedText(controller: ShellController, docId: string | 
   const heading = blocks.map((i) => doc.child(i)).find((n) => n.type.name === 'heading');
   const title = heading?.textContent.trim() || st('item.defaultTitle');
   // A dry run on a copy: the refusal of the model is said before the dialog opens.
-  const dry = cp.makeSharedText(pkg, docId, {
+  const dry = cp.makeSharedText(pkg, controller.pathOfDoc(docId), {
     blocks,
     title,
     path: sharedText.sharedTextPath(pkg, title),
@@ -198,7 +198,11 @@ function MakeDialog({
       controller,
       docId,
       (pkg) => {
-        const result = cp.makeSharedText(pkg, docId, { blocks, title: name, path });
+        const result = cp.makeSharedText(pkg, controller.pathOfDoc(docId), {
+          blocks,
+          title: name,
+          path,
+        });
         messages = result.messages;
         return result.ok;
       },

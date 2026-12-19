@@ -101,6 +101,8 @@ export const KEYMAP: readonly KeymapEntry[] = [
   e('insert.template.printed', 'menu.insert.templateMenu.printed', 'Ctrl+F9', 'Ctrl+F9', '⌘F9'),
   e('template.drawAgain', 'menu.item.drawAgain', 'Shift+F9', 'Shift+F9', '⇧F9'),
   e('template.show', 'menu.item.showDraw', 'Alt+F9', 'Alt+F9', '⌥F9'),
+  // Try scoring (W8): F9 is "Calculate score" and nothing else; Draw again is Shift+F9.
+  e('scoring.calculate', 'menu.item.calculateScore', 'F9', 'F9', 'F9'),
   e('interaction.tryIt', 'menu.item.tryIt', 'Ctrl+Shift+F2', 'Ctrl+Shift+F2', '⇧⌘F2'),
   e('item.check', 'menu.item.check', 'F7', 'F7', 'F7', { alsoMac: '⌥⌘7' }),
   e('item.nextProblem', 'menu.item.nextProblem', 'F8', 'F8', 'F8'),

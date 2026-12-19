@@ -50,7 +50,12 @@ export function PackagePanel() {
             ...opened,
             // A question open in a tab shows the title it has there, saved or not.
             items: opened.items.map((i) => {
-              const open = docs.find((d) => d.id === i.id && d.view !== 'test');
+              const open = docs.find(
+                (d) =>
+                  controller.pathOfDoc(d.id) === i.id &&
+                  controller.inOpenPackage(d.id) &&
+                  d.view !== 'test',
+              );
               return open && (i.kind ?? 'item') === 'item'
                 ? { ...i, title: open.attrs.title.trim() }
                 : i;
@@ -71,7 +76,7 @@ export function PackagePanel() {
             unsaved: true,
           }
         : null),
-    [opened, docs, t],
+    [opened, docs, t, controller],
   );
   // Media counts the files of the package and the pictures chosen since (user test #6, step 3).
   const chosen = useMediaStore((s) => s.chosen);
@@ -390,15 +395,29 @@ export function PackagePanel() {
           item={named}
           initial={dialogItem.title}
           onRename={(name) => {
-            const open = docs.some((d) => d.id === dialogItem.id && d.view !== 'test');
+            const open = docs.some(
+              (d) =>
+                controller.pathOfDoc(d.id) === dialogItem.id &&
+                controller.inOpenPackage(d.id) &&
+                d.view !== 'test',
+            );
             const refusal = actions.rename(
               dialogItem.id,
               name,
               open || !saved
                 ? (title) => {
-                    store.getState().update(dialogItem.id, (d) => {
-                      d.attrs.title = title;
-                    });
+                    store
+                      .getState()
+                      .update(
+                        docs.find(
+                          (x) =>
+                            controller.pathOfDoc(x.id) === dialogItem.id &&
+                            controller.inOpenPackage(x.id),
+                        )?.id ?? dialogItem.id,
+                        (d) => {
+                          d.attrs.title = title;
+                        },
+                      );
                   }
                 : undefined,
             );

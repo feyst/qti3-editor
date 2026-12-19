@@ -46,7 +46,10 @@ export function posOf(editor: PageEditor, type: string): number {
 }
 
 export type Select =
-  { caretIn: string } | { node: string } | { interaction: string } | { nothing: true };
+  | { caretIn: string }
+  | { node: string }
+  | { interaction: string; args?: Record<string, string | number> }
+  | { nothing: true };
 
 export interface Mounted {
   editor: PageEditor;
@@ -72,7 +75,8 @@ export function mount(source: string | null, select: Select): Mounted {
     label: 'Item text',
     describedBy: 'help',
   });
-  if ('interaction' in select) editor.run('insert.interaction', { kind: select.interaction });
+  if ('interaction' in select)
+    editor.run('insert.interaction', { kind: select.interaction, ...select.args });
   else if ('caretIn' in select) {
     const pos = posOf(editor, select.caretIn);
     editor.view.dispatch(

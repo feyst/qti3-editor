@@ -1,8 +1,9 @@
 import { graphic, withAttr } from '@qti3-editor/editor';
-import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row, TextRow } from '../propsParts';
+import { Slot, slotted } from '../panel/slots';
+import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 import {
   AreaSection,
@@ -10,6 +11,7 @@ import {
   MoreSection,
   PictureSection,
   ReadingOrderSection,
+  useChosenName,
   useGraphic,
 } from './graphicShared';
 
@@ -60,7 +62,7 @@ export function GraphicGapMatchProperties({ ctx }: { ctx: InteractionPropsContex
   };
   return (
     <>
-      <PropertySection title={editorT('editor.graphic.gap.props.howAnswer')} count={4}>
+      <Slot id="answer">
         <Row
           id="graphic.gap.maxAssociations"
           label={editorT('editor.graphic.gap.props.maxAssociations')}
@@ -163,11 +165,8 @@ export function GraphicGapMatchProperties({ ctx }: { ctx: InteractionPropsContex
             </select>
           )}
         </Row>
-      </PropertySection>
-      <PropertySection
-        title={editorT('editor.graphic.gap.props.correct')}
-        count={pieces.length * areas.length}
-      >
+      </Slot>
+      <Slot id="correct">
         <Row id="graphic.gap.correct" label={editorT('editor.graphic.gap.props.correctHelp')}>
           {() => (
             <ul className="qe-checklist">
@@ -199,12 +198,8 @@ export function GraphicGapMatchProperties({ ctx }: { ctx: InteractionPropsContex
             </ul>
           )}
         </Row>
-      </PropertySection>
-      <PropertySection
-        title={editorT('editor.graphic.gap.props.pieces')}
-        count={pieces.length}
-        defaultOpen={false}
-      >
+      </Slot>
+      <Slot id="answer">
         {undescribed > 0 ? (
           <p className="qe-hint" role="note">
             {editorT('editor.graphic.gap.props.undescribed', { count: undescribed })}
@@ -323,12 +318,8 @@ export function GraphicGapMatchProperties({ ctx }: { ctx: InteractionPropsContex
             })}
           </tbody>
         </table>
-      </PropertySection>
-      <PropertySection
-        title={editorT('editor.graphic.gap.props.areas')}
-        count={areas.length}
-        defaultOpen={false}
-      >
+      </Slot>
+      <Slot id="answer">
         <table className="qe-props-items">
           <tbody>
             {areas.map((area, i) => {
@@ -380,11 +371,11 @@ export function GraphicGapMatchProperties({ ctx }: { ctx: InteractionPropsContex
             })}
           </tbody>
         </table>
-      </PropertySection>
+      </Slot>
       <AreaSection g={g} />
       <ThisDropArea g={g} xml={xml} state={state} apply={apply} />
       <PictureSection g={g} />
-      <PropertySection title={editorT('editor.graphic.props.look')} count={2} defaultOpen={false}>
+      <Slot id="look">
         <Row id="graphic.gap.position" label={editorT('editor.graphic.gap.props.position')}>
           {(f) => (
             <select
@@ -419,7 +410,7 @@ export function GraphicGapMatchProperties({ ctx }: { ctx: InteractionPropsContex
             apply({ xml: withAttr(xml, 'data-choices-container-width', v === '' ? null : v) });
           }}
         />
-      </PropertySection>
+      </Slot>
       <LookSection g={g} />
       <MoreSection g={g} />
     </>
@@ -442,7 +433,7 @@ function ThisDropArea({
   if (!row) return null;
   const name = G.areaName(editorT, g.model, row.id);
   return (
-    <PropertySection title={editorT('editor.graphic.gap.props.thisArea')} count={2}>
+    <Slot id="part">
       <Row id="graphic.gap.thisAreaMax" label={editorT('editor.graphic.gap.props.areaMax')}>
         {(f) => (
           <input
@@ -470,7 +461,7 @@ function ThisDropArea({
           });
         }}
       />
-    </PropertySection>
+    </Slot>
   );
 }
 
@@ -479,3 +470,14 @@ export function GraphicGapMatchAccessibility({ ctx }: { ctx: InteractionPropsCon
   const g = useGraphic(ctx, 'qti-associable-hotspot', 'listed', { noWhole: true });
   return <ReadingOrderSection g={g} />;
 }
+
+/** Graphic gap match in the fixed sections; pieces and drop areas are How students answer. */
+export const graphicGapMatchSections = (ctx: InteractionPropsContext): PanelSections =>
+  slotted(
+    GraphicGapMatchProperties,
+    { ctx },
+    ['general', 'answer', 'correct', 'part', 'look', 'more'],
+    {
+      usePartTitle: () => useChosenName(ctx, 'qti-associable-hotspot', 'listed', { noWhole: true }),
+    },
+  );

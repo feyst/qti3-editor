@@ -1,7 +1,7 @@
 import { cp, validation, type ItemDocument } from '@qti3-editor/qti-model';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useShell } from '../context';
+import { useShell, useShellState } from '../context';
 import { indexPackage } from '../package/lines';
 import { computeProblems, severityKey, type Problem } from '../problems';
 import type { Doc } from '../store';
@@ -88,6 +88,7 @@ function Card({
 }) {
   const { t } = useTranslation();
   const { controller } = useShell();
+  const showQtiNames = useShellState((s) => s.showQtiNames);
   const [values, setValues] = useState<Record<string, string>>({});
   const [first, ...others] = fixes ?? [];
   const severity = t(severityKey(problem));
@@ -186,7 +187,7 @@ function Card({
           {problem.category === 'spec' && problem.source && problem.source.specRef.length > 0
             ? mt('whySpec', { refs: problem.source.specRef.join(', ') })
             : mt('whyAuthoring')}{' '}
-          {mt('whyRule', { rule: problem.ruleId })}
+          {showQtiNames ? mt('whyRule', { rule: problem.ruleId }) : null}
         </p>
       </details>
     </li>

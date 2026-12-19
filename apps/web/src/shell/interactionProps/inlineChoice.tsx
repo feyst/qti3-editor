@@ -9,10 +9,11 @@ import {
   setRequired,
   textOf,
 } from '@qti3-editor/editor';
-import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row, TextRow } from '../propsParts';
+import { Slot, slotted } from '../panel/slots';
+import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 
 /** `qti-input-width-*` classes (interacties.md: Box width). */
@@ -62,7 +63,7 @@ export function InlineChoiceProperties({ ctx }: { ctx: InteractionPropsContext }
   const label = labelOf(xml);
   return (
     <>
-      <PropertySection title={editorT('page.props.choice.howAnswer')} count={4}>
+      <Slot id="answer">
         {label.simple ? (
           <TextRow
             id="inlineChoice.label"
@@ -113,8 +114,8 @@ export function InlineChoiceProperties({ ctx }: { ctx: InteractionPropsContext }
             apply({ xml: setAttribute(xml, 'data-min-selections-message', v) });
           }}
         />
-      </PropertySection>
-      <PropertySection title={editorT('page.props.choice.correct')} count={1}>
+      </Slot>
+      <Slot id="correct">
         <Row id="inlineChoice.correct" label={editorT('page.props.choice.correct')}>
           {(f) => (
             <select
@@ -135,19 +136,19 @@ export function InlineChoiceProperties({ ctx }: { ctx: InteractionPropsContext }
             </select>
           )}
         </Row>
-      </PropertySection>
-      <PropertySection title={editorT('page.props.inline.look')} count={1} defaultOpen={false}>
+      </Slot>
+      <Slot id="look">
         <WidthRow ctx={ctx} id="inlineChoice.width" />
-      </PropertySection>
-      <PropertySection
-        title={editorT('page.props.choice.answerVariable')}
-        count={1}
-        defaultOpen={false}
-      >
+      </Slot>
+      <Slot id="more">
         <p className="qe-hint">
           {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}
         </p>
-      </PropertySection>
+      </Slot>
     </>
   );
 }
+
+/** The dropdown in the fixed sections (properties-opbouw.md section 4). */
+export const inlineChoiceSections = (ctx: InteractionPropsContext): PanelSections =>
+  slotted(InlineChoiceProperties, { ctx }, ['answer', 'correct', 'look', 'more']);

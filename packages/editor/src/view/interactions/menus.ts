@@ -12,8 +12,8 @@ import { choicesOf } from './choice';
 import { withAttr } from './model';
 import { attachMenu, commandOf, kindOf } from './registry';
 import { removeGap } from './gapMatch';
-import { makePlain } from './hottext';
-import { applyOp } from './textShared';
+import { HOTTEXT, makePlain, requestWordPicture, setWordPicture, wordPicture } from './hottext';
+import { ancestor, applyOp } from './textShared';
 import { a11yMenuEntries } from '../../a11y';
 import { catalogRowEntries } from '../../a11y/catalogMenu'; // ---- a11y catalog ----
 
@@ -187,6 +187,43 @@ export function menuEntries(
     ];
   }
   if (node && type === 'hottext') {
+    const word = wordPicture(node);
+    const ix = ancestor(view.state.doc, pos, HOTTEXT);
+    const id = (node.attrs['xmlAttrs'] as Record<string, string> | undefined)?.['identifier'] ?? '';
+    // ux-jury P1-1: a selectable word can hold a picture (HotTextDType allows img, info§7.19).
+    const pictureEntries = ix
+      ? [
+          entry(
+            'wordPicture',
+            word ? 'editor.menu.wordPicture.change' : 'editor.menu.wordPicture.add',
+            () => {
+              requestWordPicture(view.state, ix.pos, id, (r) => {
+                env.callbacks.requestDialog(r);
+              });
+            },
+            { controlId: 'hottext.picture' },
+          ),
+          ...(word
+            ? [
+                entry(
+                  'wordPictureDelete',
+                  'editor.menu.wordPicture.delete',
+                  () => {
+                    applyOp(
+                      view,
+                      env.t,
+                      (x) => {
+                        env.callbacks.announce(x);
+                      },
+                      setWordPicture(view.state, ix.pos, id, null),
+                    );
+                  },
+                  { controlId: 'hottext.picture.delete' },
+                ),
+              ]
+            : []),
+        ]
+      : [];
     return [
       entry('markCorrect', 'editor.menu.markCorrect', () => {
         // The word handles the question and the refusal the same way as Enter on it.
@@ -202,6 +239,7 @@ export function menuEntries(
           makePlain(view.state, pos),
         );
       }),
+      ...pictureEntries,
       ...reserved('editor.menu.wordProperties'),
     ];
   }

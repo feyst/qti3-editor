@@ -9,7 +9,7 @@ import { MaterialsDialog } from './MaterialsDialog';
 import { MissingDialog } from './MissingDialog';
 import { UseInDialog } from './UseInDialog';
 import { SheetGrid, type SheetKey, type SheetPosition } from './SheetGrid';
-import { SHARED_SHEET_ID, sheetChangeKey, useSheetStore } from './state';
+import { sheetChangeKey, useSheetStore } from './state';
 import { st, type SharedTextKey } from './texts';
 import './shared.css';
 
@@ -36,7 +36,9 @@ export function valueName(column: sharedText.MaterialColumn, value: string): str
 /** The open package as the model has it (null without one, or when it cannot be read). */
 export function usePackage(): cp.QtiPackage | null {
   const { controller } = useShell();
-  const edits = useShellState((s) => s.docs.find((d) => d.id === SHARED_SHEET_ID)?.edits ?? 0);
+  const edits = useShellState(
+    (s) => s.docs.find((d) => d.id === controller.sharedTabId())?.edits ?? 0,
+  );
   const pkg = useShellState((s) => s.pkg);
   return useMemo(() => {
     const data = controller.packageData();
@@ -58,7 +60,9 @@ export function useSheetEdit() {
     run: (pkg: cp.QtiPackage) => sharedText.SheetEdit,
     key: string,
   ): readonly string[] | null => {
-    const open = docs.find((d: Doc) => items.includes(d.id));
+    const open = docs.find(
+      (d: Doc) => controller.inOpenPackage(d.id) && items.includes(controller.pathOfDoc(d.id)),
+    );
     if (open) {
       controller.announce(st('openInTab', { title: open.attrs.title || open.id }));
       return null;
@@ -99,7 +103,7 @@ export function applySheetEdit(
       path === sharedText.MANIFEST ? (manifest ?? null) : (pkg.files.get(path) ?? null),
     );
   }
-  controller.setPackageFiles(after, SHARED_SHEET_ID, key);
+  controller.setPackageFiles(after, controller.sharedTabId(), key);
   const store = useSheetStore.getState();
   store.push({ before, after, at: store.sheet.active });
   return changed;

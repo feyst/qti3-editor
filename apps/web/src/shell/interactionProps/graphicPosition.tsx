@@ -1,12 +1,19 @@
 import { graphic, maxChoices, withAttr } from '@qti3-editor/editor';
 import type { XmlElement } from '@qti3-editor/qti-model';
-import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { XmlAttributes } from '../attributes/SharedAttributes';
 import { Row, TextRow } from '../propsParts';
+import { Slot, slotted } from '../panel/slots';
+import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
-import { LookSection, MoreSection, PictureSection, useGraphic } from './graphicShared';
+import {
+  LookSection,
+  MoreSection,
+  PictureSection,
+  useChosenName,
+  useGraphic,
+} from './graphicShared';
 
 const OBJECT = 'qti-position-object-interaction';
 
@@ -91,7 +98,7 @@ export function PositionProperties({ ctx }: { ctx: InteractionPropsContext }) {
   };
   return (
     <>
-      <PropertySection title={editorT('editor.graphic.pprops.thisObject')} count={6}>
+      <Slot id="part">
         {row && object ? (
           <>
             <Row id="graphic.position.pick" label={editorT('editor.graphic.pprops.place')}>
@@ -272,19 +279,27 @@ export function PositionProperties({ ctx }: { ctx: InteractionPropsContext }) {
         ) : (
           <p className="qe-empty">{editorT('editor.graphic.pprops.noObject')}</p>
         )}
-      </PropertySection>
-      {row && object ? (
-        <XmlAttributes
-          key={row.id}
-          element={object}
-          apply={(next) => {
-            apply(withObject(xml, row.id, () => next));
-          }}
-        />
-      ) : null}
+      </Slot>
+      <Slot id="part">
+        {row && object ? (
+          <XmlAttributes
+            key={row.id}
+            element={object}
+            apply={(next) => {
+              apply(withObject(xml, row.id, () => next));
+            }}
+          />
+        ) : null}
+      </Slot>
       <PictureSection g={g} />
       <LookSection g={g} />
       <MoreSection g={g} messages={false} />
     </>
   );
 }
+
+/** Position object in the fixed sections: the chosen object, with its place, is Selected part. */
+export const positionSections = (ctx: InteractionPropsContext): PanelSections =>
+  slotted(PositionProperties, { ctx }, ['general', 'part', 'look', 'more'], {
+    usePartTitle: () => useChosenName(ctx, 'qti-hotspot-choice', 'listed', { store }, 'object'),
+  });

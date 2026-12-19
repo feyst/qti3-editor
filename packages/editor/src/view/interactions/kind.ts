@@ -80,6 +80,8 @@ export interface MenuEntry {
   id: string;
   labelKey: string;
   params?: Record<string, string | number>;
+  /** Stable id of the control when the item sets a QTI element or attribute. */
+  controlId?: string;
   /** A menu item with a state (Keep in place when shuffling). */
   checked?: boolean;
   disabled?: boolean;

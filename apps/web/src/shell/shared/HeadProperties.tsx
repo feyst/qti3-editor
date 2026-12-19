@@ -48,11 +48,13 @@ export function HeadProperties({ doc, refIdentifier }: { doc: Doc; refIdentifier
   const pkg = packageNow(controller, doc.id);
   const head =
     pkg && item
-      ? sharedText.sharedTextsIn(pkg, doc.id, item).find((h) => h.refIdentifier === refIdentifier)
+      ? sharedText
+          .sharedTextsIn(pkg, controller.pathOfDoc(doc.id), item)
+          .find((h) => h.refIdentifier === refIdentifier)
       : undefined;
   if (!item || !head) return null;
   const place = sharedText.placeOf(item, refIdentifier);
-  const others = head.usedBy.filter((p) => p !== doc.id);
+  const others = head.usedBy.filter((p) => p !== controller.pathOfDoc(doc.id));
 
   const focusHead = () => {
     focusSoon(() =>
@@ -98,9 +100,9 @@ export function HeadProperties({ doc, refIdentifier }: { doc: Doc; refIdentifier
   const remove = () => {
     const p = packageNow(controller, doc.id);
     if (!p) return;
-    const r = cp.unlinkSharedText(p, doc.id, refIdentifier);
+    const r = cp.unlinkSharedText(p, controller.pathOfDoc(doc.id), refIdentifier);
     const next = r.ok
-      ? tryParseItem(cp.bytesToText(p.files.get(doc.id) ?? new Uint8Array()))
+      ? tryParseItem(cp.bytesToText(p.files.get(controller.pathOfDoc(doc.id)) ?? new Uint8Array()))
       : null;
     if (!next) return;
     if (

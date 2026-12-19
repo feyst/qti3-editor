@@ -1,4 +1,5 @@
 import { testOutline } from '@qti3-editor/editor';
+import { useViewHandler } from '../viewHandlers';
 import { isElement, type XmlElement } from '@qti3-editor/qti-model';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { focusSoon } from '../focus';
@@ -410,6 +411,7 @@ export function TestView({ doc }: { doc: Doc }) {
 
   return (
     <div className="qe-to" data-test-view onKeyDown={viewKeys}>
+      <MoveRowHandler move={moveBy} />
       <div className="qe-to-bar" role="group" aria-label={tt('toolbar')}>
         {toolButton(tt('addPart'), addPart)}
         {toolButton(tt('addSection'), addSection)}
@@ -849,4 +851,10 @@ export function TestView({ doc }: { doc: Doc }) {
       ) : null}
     </div>
   );
+}
+
+/** Edit › Move up / Move down (Alt+Shift+arrows) move the selected row of the outline. */
+function MoveRowHandler({ move }: { move: (direction: 'up' | 'down') => void }) {
+  useViewHandler('move', { can: () => true, run: move });
+  return null;
 }

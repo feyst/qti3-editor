@@ -4,6 +4,7 @@ import {
   contextVariables,
   defaultScenario,
   emptyScoreFix,
+  enteredTextMessages,
   feedbackOff,
   playerContext,
   responseValues,
@@ -253,5 +254,54 @@ describe('a sitting of Try it runs on the item session of the model', () => {
     // With two attempts the first one still shows its feedback.
     const first = startSitting(fb, scenario({ showFeedback: false, maxAttempts: 2 }));
     expect(feedbackOff(first.submit({ RESPONSE: ['A'] }))).toBe(false);
+  });
+});
+
+const HEX = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="hex1" title="Hex" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="integer">
+    <qti-correct-response><qti-value>255</qti-value></qti-correct-response>
+  </qti-response-declaration>
+  <qti-response-declaration identifier="TYPED" cardinality="single" base-type="string"/>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+  <qti-item-body>
+    <p>255 in hexadecimal is <qti-text-entry-interaction response-identifier="RESPONSE" base="16" string-identifier="TYPED"/>.</p>
+  </qti-item-body>
+  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+</qti-assessment-item>`;
+
+describe('typed answers are read by the model (info§5.48.1 base, info§5.48.2 string-identifier)', () => {
+  const hex = parseItem(HEX);
+
+  it('info§5.48.1: an integer is read in the base of the interaction, so "ff" in base 16 is 255', () => {
+    expect(responseValues(hex, { RESPONSE: ['ff'] })['RESPONSE']).toEqual({
+      cardinality: 'single',
+      baseType: 'integer',
+      value: 255,
+    });
+    expect(startSitting(hex, scenario()).submit({ RESPONSE: ['ff'] }).score).toBe(1);
+    // Read in base 10 the same digits would be another number.
+    expect(startSitting(hex, scenario()).submit({ RESPONSE: ['255'] }).score).toBe(0);
+  });
+
+  it('info§5.48.2: the variable of string-identifier gets the text as typed', () => {
+    const entry = startSitting(hex, scenario()).submit({ RESPONSE: ['FF'] });
+    expect(responseValues(hex, { RESPONSE: ['FF'] })['TYPED']).toEqual({
+      cardinality: 'single',
+      baseType: 'string',
+      value: 'FF',
+    });
+    expect(entry.score).toBe(1);
+  });
+
+  it('text that is not a number in that base is no value, and the attempt says so', () => {
+    expect(responseValues(hex, { RESPONSE: ['xyz'] })['RESPONSE']).toBeNull();
+    expect(enteredTextMessages(hex, { RESPONSE: ['xyz'] })).toEqual([
+      'rp.entered-text-not-a-number',
+    ]);
+    expect(startSitting(hex, scenario()).submit({ RESPONSE: ['xyz'] }).messages).toContain(
+      'rp.entered-text-not-a-number',
+    );
+    expect(responseValues(hex, {})).toEqual({});
   });
 });

@@ -185,6 +185,16 @@ export function PointsTab({ sc }: { sc: Scoring }) {
             const options = scoringOptions(row.xml.name);
             const offersPerAnswer = answers !== null && answers.length > 0 && !custom;
             const how = perAnswer ? 'perAnswer' : mode;
+            // The words under the choice only when they say more than the choice itself
+            // (doorloop punten 1.3): "Points per area", "Number with a margin".
+            const chosen =
+              how === 'perAnswer'
+                ? s('points.perAnswer')
+                : how === 'auto' && offersPerAnswer
+                  ? s('points.rightOrWrong')
+                  : editorT(`editor.ix.scoring.p.${how}`);
+            const said = howWords(row);
+            const words = said === chosen ? null : said;
             const byKey = mode === 'auto' && !q.decl.hasMapping && !q.decl.hasAreaMapping;
             return (
               <tbody key={q.id} data-scoring-question={q.id}>
@@ -220,7 +230,7 @@ export function PointsTab({ sc }: { sc: Scoring }) {
                       className="qe-input"
                       data-control-id="scoringview.points.how"
                       aria-label={s('points.howOf', { q: question(row) })}
-                      aria-describedby={`${ids}-${q.id}-words`}
+                      aria-describedby={words ? `${ids}-${q.id}-words` : undefined}
                       value={how}
                       onChange={(e) => {
                         if (e.target.value === 'perAnswer') {
@@ -279,10 +289,12 @@ export function PointsTab({ sc }: { sc: Scoring }) {
                               </option>,
                             ],
                       )}
-                    </select>{' '}
-                    <span className="qe-sc-how-words" id={`${ids}-${q.id}-words`}>
-                      {howWords(row)}
-                    </span>
+                    </select>
+                    {words ? (
+                      <span className="qe-sc-how-words" id={`${ids}-${q.id}-words`}>
+                        {words}
+                      </span>
+                    ) : null}
                   </td>
                   <td data-scoring-points-of={q.id}>
                     {external || (byKey && !custom) ? (

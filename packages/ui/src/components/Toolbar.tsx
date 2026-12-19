@@ -13,6 +13,31 @@ import {
   TooltipTrigger,
 } from 'react-aria-components';
 
+/**
+ * Runs a menu action once the menu has closed and given the focus back (two frames). A key or a
+ * click that comes before that (a slow frame, or a fast typist) first runs the action that waits, so
+ * the action never lands after the key that followed it: it would then override what that key did.
+ */
+let flushWaiting: (() => void) | null = null;
+function runAfterMenuClosed(action: () => void): void {
+  flushWaiting?.();
+  let done = false;
+  const run = () => {
+    if (done) return;
+    done = true;
+    document.removeEventListener('keydown', run, true);
+    document.removeEventListener('pointerdown', run, true);
+    if (flushWaiting === run) flushWaiting = null;
+    action();
+  };
+  flushWaiting = run;
+  document.addEventListener('keydown', run, true);
+  document.addEventListener('pointerdown', run, true);
+  requestAnimationFrame(() => {
+    requestAnimationFrame(run);
+  });
+}
+
 export function ToolBar({ label, children }: { label: string; children: ReactNode }) {
   return (
     <Toolbar aria-label={label} className="qe-toolbar">
@@ -172,10 +197,8 @@ export function ToolMenuButton({
             // The menu gives the focus back to its button when it has closed, a frame later. An action
             // that moves the focus itself (it puts it on what it made) must come after that, or the
             // button takes the focus back.
-            requestAnimationFrame(() => {
-              requestAnimationFrame(() => {
-                item.onAction();
-              });
+            runAfterMenuClosed(() => {
+              item.onAction();
             });
           }}
         >

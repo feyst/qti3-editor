@@ -14,7 +14,7 @@ Variant B is de basis.
 2. **Documenttabs, één pakket per venster.** Een tweede pakket opent in een nieuw venster of
    browsertabblad. Pakketpaneel krijgt een filter.
 3. **Eén UI met progressieve onthulling**, geen Simple/Expert-schakelaar. Weergaven
-   Page / Structure / XML (alleen-lezen) / Preview. Scoring, feedback en toegankelijkheid van
+   Page / Structure / XML (bewerkbaar sinds ADR 0059; was alleen-lezen) / Preview. Scoring, feedback en toegankelijkheid van
    een object staan bij dat object in het eigenschappenpaneel ("More options · n", Show QTI
    names); regel-editors openen als eigen tab.
 4. **Preview op dezelfde plek** (Ctrl+F2 / Esc) met Result-paneel rechts; naast elkaar en

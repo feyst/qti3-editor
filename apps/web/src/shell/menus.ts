@@ -51,9 +51,6 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     sub('file.exportMenu', 'menu.file.exportMenu.title', [
       item('file.export.item', 'menu.file.exportMenu.item'),
     ]),
-    sub('file.importMenu', 'menu.file.importMenu.title', [
-      item('file.import.items', 'menu.file.importMenu.items'),
-    ]),
     sep(),
     item('file.packageProperties', 'menu.file.packageProperties'),
     item('file.checkPackage', 'menu.file.checkPackage'),
@@ -75,8 +72,6 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     item('edit.paste', 'menu.edit.paste'),
     item('edit.pastePlain', 'menu.edit.pastePlain'),
     sep(),
-    item('edit.find', 'menu.edit.find'),
-    item('edit.editXml', 'menu.edit.editXml'),
     ...(mac ? [] : [sep(), item('edit.settings', 'menu.edit.settings')]),
   ];
 
@@ -94,9 +89,9 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
       item('view.panels.package', 'menu.view.panelsMenu.package', 'checkbox'),
       item('view.panels.properties', 'menu.view.panelsMenu.properties', 'checkbox'),
       item('view.panels.problems', 'menu.view.panelsMenu.problems', 'checkbox'),
-      item('view.panels.outline', 'menu.view.panelsMenu.outline', 'checkbox'),
     ]),
     item('view.nextRegion', 'menu.view.nextRegion'),
+    item('view.previousRegion', 'menu.view.previousRegion'),
     ...(desktop
       ? [
           item('view.interfaceLarger', 'menu.view.interfaceLarger'),
@@ -150,7 +145,6 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
       item('insert.slider', 'menu.insert.question.slider'), // ---- 3c slider ----
       item('insert.hintButton', 'menu.insert.question.hintButton'), // ---- 3c endattempt ----
       sep(),
-      item('insert.allQuestions', 'menu.insert.question.all'),
     ]),
     sub('insert.feedbackMenu', 'menu.insert.feedbackMenu.title', [
       item('insert.feedback.add', 'menu.insert.feedbackMenu.add'),
@@ -191,6 +185,8 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
       item('format.style.heading', 'menu.format.styleMenu.heading'),
       item('format.style.bulleted', 'menu.format.styleMenu.bulleted'),
       item('format.style.numbered', 'menu.format.styleMenu.numbered'),
+      item('format.style.indent', 'menu.format.styleMenu.indent'),
+      item('format.style.outdent', 'menu.format.styleMenu.outdent'),
     ]),
     item('format.language', 'menu.format.language'),
     sep(),
@@ -241,6 +237,8 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     item('template.draws', 'menu.item.draws'), // ---- 6 template ----
     item('template.drawAgain', 'menu.item.drawAgain'),
     item('template.show', 'menu.item.showDraw'),
+    item('scoring.calculate', 'menu.item.calculateScore'),
+    item('interaction.tryIt', 'menu.item.tryIt'),
     item('item.feedback', 'menu.item.feedback'),
     item('item.accessibility', 'menu.item.accessibility'),
     sep(),
@@ -252,7 +250,6 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
       item('item.advanced.variables', 'menu.item.advancedMenu.variables'),
       item('item.advanced.responseProcessing', 'menu.item.advancedMenu.responseProcessing'),
       item('item.advanced.templateProcessing', 'menu.item.advancedMenu.templateProcessing'),
-      item('item.advanced.stylesheets', 'menu.item.advancedMenu.stylesheets'),
       item('item.advanced.catalog', 'menu.item.advancedMenu.catalog'),
       item('item.advanced.companion', 'menu.item.advancedMenu.companion'),
     ]),

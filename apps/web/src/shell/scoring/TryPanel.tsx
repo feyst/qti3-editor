@@ -1,4 +1,5 @@
 import { engineMessageText, setMaxScore, type Answer, type ScoringRun } from '@qti3-editor/editor';
+import { useViewHandler } from '../viewHandlers';
 import type { XmlElement } from '@qti3-editor/qti-model';
 import { useId } from 'react';
 import { useShellState } from '../context';
@@ -200,17 +201,11 @@ export function TryPanel({ sc, now }: { sc: Scoring; now: ScoringRun }) {
     sc.announce(s('try.checked', { outcomes: parts.join(', ') }));
   };
 
+  // Item › Calculate score (F9) works from anywhere in Scoring, not only from this panel.
+  useViewHandler('calculate', { can: () => true, run: check });
+
   return (
-    <section
-      className="qe-sc-try"
-      aria-label={s('try.title')}
-      onKeyDown={(e) => {
-        if (e.key === 'F9') {
-          e.preventDefault();
-          check();
-        }
-      }}
-    >
+    <section className="qe-sc-try" aria-label={s('try.title')}>
       <h3 className="qe-sc-h">{s('try.title')}</h3>
       {model.questions.length === 0 ? <p>{s('try.noQuestions')}</p> : null}
       {model.questions.map((q) => (

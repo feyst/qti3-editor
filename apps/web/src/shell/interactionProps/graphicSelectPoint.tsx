@@ -1,10 +1,18 @@
 import { graphic, maxChoices, setPick, withAttr } from '@qti3-editor/editor';
-import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row } from '../propsParts';
+import { Slot, slotted } from '../panel/slots';
+import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
-import { LookSection, MoreSection, PictureSection, AreaSection, useGraphic } from './graphicShared';
+import {
+  AreaSection,
+  LookSection,
+  MoreSection,
+  PictureSection,
+  useChosenName,
+  useGraphic,
+} from './graphicShared';
 
 const POINT = 'data-qte-point';
 
@@ -51,7 +59,7 @@ export function SelectPointProperties({ ctx }: { ctx: InteractionPropsContext })
   };
   return (
     <>
-      <PropertySection title={editorT('editor.graphic.pprops.howClick')} count={3}>
+      <Slot id="answer">
         <Row id="graphic.selectPoint.pick" label={editorT('editor.graphic.pprops.click')}>
           {(f) => (
             <select
@@ -118,8 +126,8 @@ export function SelectPointProperties({ ctx }: { ctx: InteractionPropsContext })
             )}
           </Row>
         )}
-      </PropertySection>
-      <PropertySection title={editorT('editor.graphic.pprops.correctPoint')} count={3}>
+      </Slot>
+      <Slot id="correct">
         {row ? (
           <>
             {point ? null : <p className="qe-hint">{editorT('editor.graphic.pprops.noPoint')}</p>}
@@ -173,7 +181,7 @@ export function SelectPointProperties({ ctx }: { ctx: InteractionPropsContext })
         ) : (
           <p className="qe-empty">{editorT('editor.graphic.pprops.noRow')}</p>
         )}
-      </PropertySection>
+      </Slot>
       <AreaSection g={g} />
       <PictureSection g={g} />
       <LookSection g={g} />
@@ -181,3 +189,12 @@ export function SelectPointProperties({ ctx }: { ctx: InteractionPropsContext })
     </>
   );
 }
+
+/** Select point in the fixed sections. */
+export const selectPointSections = (ctx: InteractionPropsContext): PanelSections =>
+  slotted(
+    SelectPointProperties,
+    { ctx },
+    ['general', 'answer', 'correct', 'part', 'look', 'more'],
+    { usePartTitle: () => useChosenName(ctx, 'qti-hotspot-choice', 'listed', { store }) },
+  );

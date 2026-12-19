@@ -3,6 +3,8 @@ import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row } from '../propsParts';
+import { Slot, slotted } from '../panel/slots';
+import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 import {
   AreaSection,
@@ -10,6 +12,7 @@ import {
   MoreSection,
   OwnOrderList,
   PictureSection,
+  useChosenName,
   useGraphic,
 } from './graphicShared';
 
@@ -38,7 +41,7 @@ export function GraphicOrderProperties({ ctx }: { ctx: InteractionPropsContext }
   };
   return (
     <>
-      <PropertySection title={editorT('editor.graphic.order.props.howOrder')} count={3}>
+      <Slot id="answer">
         <Row
           id="graphic.order.which"
           label={editorT('editor.graphic.order.props.students')}
@@ -106,7 +109,7 @@ export function GraphicOrderProperties({ ctx }: { ctx: InteractionPropsContext }
             </Row>
           </>
         ) : null}
-      </PropertySection>
+      </Slot>
       <AreaSection g={g} />
       <PictureSection g={g} />
       <LookSection g={g} />
@@ -224,3 +227,9 @@ export function GraphicOrderAccessibility({ ctx }: { ctx: InteractionPropsContex
     </PropertySection>
   );
 }
+
+/** Graphic order in the fixed sections; reading order stays on the tab Accessibility. */
+export const graphicOrderSections = (ctx: InteractionPropsContext): PanelSections =>
+  slotted(GraphicOrderProperties, { ctx }, ['general', 'answer', 'part', 'look', 'more'], {
+    usePartTitle: () => useChosenName(ctx, CHOICE, 'position', { keyOrder: true }),
+  });

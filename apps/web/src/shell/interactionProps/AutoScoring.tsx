@@ -4,6 +4,7 @@ import {
   validTolerance,
   type MarginChoice,
 } from '@qti3-editor/editor';
+import { isElement, type XmlElement } from '@qti3-editor/qti-model';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from '../context';
@@ -22,6 +23,33 @@ const asMargin = (v: unknown): MarginChoice | null => {
 };
 
 /**
+ * The question with response `rid` as the item holds it. Gap match and select words live on the
+ * page as text: what Properties gets for them has no children (no words, no gaps), so the answers
+ * are read from the item (doorloop punten 3.2).
+ */
+export function questionIn(root: XmlElement, rid: string): XmlElement | null {
+  for (const c of root.children) {
+    if (!isElement(c)) continue;
+    if (c.attributes['response-identifier'] === rid && c.name.endsWith('-interaction')) return c;
+    const found = questionIn(c, rid);
+    if (found) return found;
+  }
+  return null;
+}
+
+/** The number of values in the correct response of `rid` (0 without one). */
+function correctCount(root: XmlElement, rid: string): number {
+  const decl = root.children.find(
+    (c): c is XmlElement =>
+      isElement(c) && c.name === 'qti-response-declaration' && c.attributes['identifier'] === rid,
+  );
+  const correct = decl?.children.find(
+    (c): c is XmlElement => isElement(c) && c.name === 'qti-correct-response',
+  );
+  return correct?.children.filter((c) => isElement(c) && c.name === 'qti-value').length ?? 0;
+}
+
+/**
  * Points and margin of an automatically scored question (ADR 0029 section 2). The XML (`n` of the
  * rule, `qti-equal` with `tolerance-mode` and `tolerance`) is written by `scoring.ts` on save.
  * The margin only exists for a number (integer or float); it is `null` for "none".
@@ -35,8 +63,18 @@ export function AutoScoring({ ctx, numeric }: { ctx: InteractionPropsContext; nu
   // Points per answer (scoring.md section 3) for a question with answers to pick: set in the
   // Scoring view, where the button opens the question; its points then replace this field.
   const rid = xml.attributes['response-identifier'] ?? '';
-  const offersPerAnswer = (answerOptionsOf(xml)?.length ?? 0) > 0;
-  const perAnswer = offersPerAnswer && answerPoints(sel.editor.currentItem().root, rid) !== null;
+  const root = sel.editor.currentItem().root;
+  const options = answerOptionsOf(questionIn(root, rid) ?? xml) ?? [];
+  const offersPerAnswer = options.length > 0;
+  const perAnswer = offersPerAnswer && answerPoints(root, rid) !== null;
+  // All or nothing with more gaps or pairs: say so, and how to give points per gap or pair
+  // (doorloop punten 3.3).
+  const parts = options.some((o) => o.gap !== undefined)
+    ? 'gaps'
+    : options.some((o) => o.to !== undefined)
+      ? 'pairs'
+      : null;
+  const allOrNothing = parts !== null && !perAnswer && correctCount(root, rid) > 1;
   const openPerAnswer = () => {
     useScoringStore.getState().patch(docId, { tab: 'points', question: rid });
     controller.setView('scoring');
@@ -98,6 +136,11 @@ export function AutoScoring({ ctx, numeric }: { ctx: InteractionPropsContext; nu
           )}
         </Row>
       )}
+      {allOrNothing ? (
+        <p className="qe-hint" data-hint="scoring.allOrNothing">
+          {editorT(`page.props.scoring.allOrNothing.${parts}`, { count: stored })}
+        </p>
+      ) : null}
       {numeric ? (
         <>
           <Row id="scoring.margin.mode" label={editorT('page.props.scoring.margin')}>

@@ -335,6 +335,8 @@ export interface PlatformLifecycle {
   requestClose(): Promise<void>;
   /** "New window" (desktop) or a new browser tab (web). */
   openNewWindow(): Promise<void>;
+  /** Opens a web address in the system browser (desktop) or a new tab (web). Only `https:` addresses. */
+  openExternal(url: string): Promise<void>;
   /** Window blur / tab hidden / page about to unload: flush recovery copies. */
   onBackground(listener: () => void): Unsubscribe;
 }

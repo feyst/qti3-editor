@@ -96,7 +96,13 @@ export interface MemoryController {
   readonly downloads: { readonly fileName: string; readonly bytes: Uint8Array }[];
   /** Native messages shown through `platform.dialogs`. */
   readonly messages: { readonly title: string; readonly message: string }[];
-  readonly state: { title: string; modified: boolean; newWindows: number; closed: boolean };
+  readonly state: {
+    title: string;
+    modified: boolean;
+    newWindows: number;
+    closed: boolean;
+    opened: string[];
+  };
   /**
    * Answers the next picker (open file, open folder or save target) with a path on the virtual
    * disk. `null` cancels. Without a queued answer a picker is cancelled.
@@ -132,7 +138,13 @@ export function createMemoryPlatform(options: MemoryPlatformOptions = {}): {
   const confirms: boolean[] = [];
   const downloads: MemoryController['downloads'] = [];
   const messages: MemoryController['messages'] = [];
-  const state = { title: '', modified: false, newWindows: 0, closed: false };
+  const state = {
+    title: '',
+    modified: false,
+    newWindows: 0,
+    closed: false,
+    opened: [] as string[],
+  };
   const backgroundListeners = new Set<() => void>();
   let guard: CloseGuard | null = null;
 
@@ -312,6 +324,10 @@ export function createMemoryPlatform(options: MemoryPlatformOptions = {}): {
       },
       openNewWindow() {
         state.newWindows += 1;
+        return Promise.resolve();
+      },
+      openExternal(url) {
+        state.opened.push(url);
         return Promise.resolve();
       },
       onBackground(listener) {

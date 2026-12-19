@@ -13,13 +13,17 @@ import { drawAgainCommand, focusDraws, hasDraws, toggleShownCommand } from './te
 import { toggleReadAloud } from './a11y/readAloudStore'; // ---- a11y speech ----
 import { newSharedText } from './shared/newSharedText';
 import { openInsertSharedText, openMakeSharedText } from './shared/ItemSharedDialogs';
+import { onViewHandlersChange, viewHandler } from './viewHandlers';
+
+/** Help > QTI 3 specification: the information model on the 1EdTech site (the desktop app allows only this site). */
+const SPEC_URL = 'https://www.imsglobal.org/spec/qti/v3p0/info';
 
 /**
  * Connects command ids to the controller. A command that is not bound here is "planned":
  * it stays in the menus, disabled and marked, until its feature is built.
  */
 export function bindShellCommands(deps: ControllerDeps, c: ShellController): () => void {
-  const { store, services, menubar, searchBox, env } = deps;
+  const { store, platform, services, menubar, searchBox, env } = deps;
   const { commands, regions } = services;
   const state = () => store.getState();
   const doc = () => activeDoc(state());
@@ -42,6 +46,9 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     newSharedText(c);
   }); // ---- 9 shared (ADR 0057) ----
   bind('file.new.multipleChoice', () => c.newItem({ withChoice: true }));
+  bind('file.new.package', () => {
+    c.newPackage();
+  });
   bind('file.open', () => void c.openPackage('file'));
   if (env.canSaveInPlace) bind('file.openFolder', () => void c.openPackage('folder'));
   bind('file.save', () => void c.save(), hasDoc);
@@ -140,6 +147,28 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
       c.setPanel(panel, !state().panels[panel]);
     });
   }
+  bind(
+    'item.metadata',
+    () => {
+      c.openItemMetadata();
+    },
+    hasItem,
+  );
+  bind(
+    'item.markDraft',
+    () => {
+      c.markItemLabelDraft();
+    },
+    hasItem,
+  );
+  bind(
+    'file.packageProperties',
+    () => {
+      c.openPackageList();
+      state().setPanel('properties', true);
+    },
+    () => state().pkg !== null,
+  );
   bind('view.whoSees', () => {
     state().set({ whoSees: !state().whoSees });
   });
@@ -494,14 +523,30 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     ['answer.moveUp', 'block.moveUp'],
     ['answer.moveDown', 'block.moveDown'],
   ] as const)
-    bind(id, page(command), () => {
-      const current = doc();
-      return (
-        current !== null &&
-        current.view === 'page' &&
-        (c.page.editor(current.id)?.can(command).ok ?? false)
-      );
-    });
+    bind(
+      id,
+      () => {
+        const current = doc();
+        if (current?.view === 'page') {
+          page(command)();
+          return;
+        }
+        viewHandler('move')?.run(id === 'answer.moveUp' ? 'up' : 'down');
+      },
+      () => {
+        const current = doc();
+        if (current === null) return false;
+        if (current.view === 'page') return c.page.editor(current.id)?.can(command).ok ?? false;
+        return viewHandler('move')?.can() ?? false;
+      },
+    );
+  bind(
+    'scoring.calculate',
+    () => {
+      viewHandler('calculate')?.run();
+    },
+    () => doc()?.view === 'scoring' && (viewHandler('calculate')?.can() ?? false),
+  );
   bind('help.help', () => {
     state().setDialog({ kind: 'shortcuts' });
   });
@@ -600,6 +645,10 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   bind('format.superscript', page('mark.sup'), onPage);
   bind('format.style.normal', page('paragraph'), onPage);
   bind('format.style.heading', page('heading.1'), onPage);
+  bind('format.style.bulleted', page('list.bulleted'), onPage);
+  bind('format.style.numbered', page('list.numbered'), onPage);
+  bind('format.style.indent', page('list.indent'), onPage);
+  bind('format.style.outdent', page('list.outdent'), onPage);
   bind(
     'edit.undo',
     () => {
@@ -633,6 +682,9 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   bind('help.shortcuts', () => {
     state().setDialog({ kind: 'shortcuts' });
   });
+  bind('help.spec', () => {
+    void platform.lifecycle.openExternal(SPEC_URL);
+  });
   bind('help.about', () => {
     state().setDialog({ kind: 'about' });
   });
@@ -644,6 +696,11 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     }
   }
 
+  unbinds.push(
+    onViewHandlersChange(() => {
+      commands.invalidate();
+    }),
+  );
   return () => {
     for (const unbind of unbinds) unbind();
   };

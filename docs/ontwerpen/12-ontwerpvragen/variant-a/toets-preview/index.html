@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Preview of a test — prototype (ontwerpvraag 12, variant A)</title>
+<link rel="stylesheet" href="../../../00-visuele-richtlijn/definitief/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: var(--qe-fs-ui)/1.4 var(--qe-font-ui); color: var(--qe-text); background: var(--qe-canvas); display: flex; flex-direction: column; }
+  :focus-visible { outline: var(--qe-focus-width) solid var(--qe-focus); outline-offset: var(--qe-focus-offset); }
+  .proto { background: var(--qe-note); color: var(--qe-on-accent); padding: 4px 12px; font-size: var(--qe-fs-s); }
+  .proto button { font: inherit; margin-left: 6px; }
+  .titlebar, .tabs, .toolbar, .status { background: var(--qe-chrome); border-bottom: 1px solid var(--qe-rule-strong); padding: 0 12px; display: flex; align-items: center; gap: 12px; }
+  .titlebar { height: var(--qe-h-titlebar); font-weight: 600; }
+  .tabs { height: 32px; gap: 0; padding: 0; }
+  .tab { padding: 6px 14px; border-right: 1px solid var(--qe-rule); }
+  .tab[aria-selected="true"] { background: var(--qe-surface); box-shadow: inset 0 -2px 0 var(--qe-accent); }
+  .toolbar { height: var(--qe-h-toolbar); }
+  .sentence { flex: 1; }
+  .sentence select, .sentence input { font: inherit; }
+  button, select, input { font: inherit; color: var(--qe-text); background: var(--qe-surface); border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); min-height: 24px; padding: 2px 8px; }
+  button.default { background: var(--qe-accent); color: var(--qe-on-accent); border-color: var(--qe-accent); }
+  kbd { font: var(--qe-fs-xs) var(--qe-font-mono); color: var(--qe-text-muted); }
+  main { flex: 1; display: grid; grid-template-columns: 1fr 300px 280px; min-height: 0; }
+  .stage { overflow: auto; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .where { width: 640px; display: flex; justify-content: space-between; color: var(--qe-text-muted); font-size: var(--qe-fs-s); }
+  .sheet { width: 640px; background: var(--qe-page-bg); color: var(--qe-page-text); box-shadow: var(--qe-page-shadow); padding: 32px 40px; font: var(--qe-fs-page)/var(--qe-lh-page) var(--qe-font-page); }
+  .sheet h2 { font-size: 1.2em; margin: 0 0 12px; }
+  .choice { display: block; border: 1px solid var(--qe-page-rule); border-radius: var(--qe-radius); padding: 8px 12px; margin: 6px 0; }
+  .player-nav { width: 640px; display: flex; justify-content: space-between; align-items: center; }
+  .player-label { font-size: var(--qe-fs-xs); color: var(--qe-text-muted); }
+  aside { overflow: auto; border-left: 1px solid var(--qe-rule-strong); background: var(--qe-panel); padding: 12px; }
+  aside h2 { font-size: var(--qe-fs-m); margin: 0 0 8px; }
+  aside h3 { font-size: var(--qe-fs-ui); margin: 14px 0 6px; }
+  ol.route { list-style: none; padding: 0; margin: 0; }
+  ol.route li { padding: 6px 0 6px 10px; border-left: 2px solid var(--qe-rule-strong); margin-left: 4px; }
+  ol.route li.now { border-left-color: var(--qe-accent); background: var(--qe-accent-weak); color: var(--qe-sel-text); }
+  ol.route li.skip { color: var(--qe-text-muted); }
+  ol.route .rule { display: block; font-size: var(--qe-fs-s); color: var(--qe-text-muted); }
+  .card { background: var(--qe-surface); border: 1px solid var(--qe-ctrl-border); border-radius: var(--qe-radius); padding: 8px; margin: 8px 0; }
+  .card.warn { border-left: 4px solid var(--qe-warn); }
+  .card .lvl { font-weight: 600; }
+  .row { display: grid; grid-template-columns: auto 1fr; gap: 6px; align-items: center; margin: 6px 0; }
+  .row select { min-width: 0; width: 100%; }
+  button:disabled { color: var(--qe-text-muted); border-style: dashed; }
+  .hint { font-size: var(--qe-fs-s); color: var(--qe-text-muted); margin: 2px 0 8px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--qe-rule); }
+  .status { height: var(--qe-h-status); border-top: 1px solid var(--qe-rule-strong); border-bottom: 0; font-size: var(--qe-fs-s); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="proto" role="note">Prototype, not the app. Show:
+  <button type="button" data-go="q3">Question 3</button>
+  <button type="button" data-go="jump">After a jump</button>
+  <button type="button" data-go="end">End of the test</button>
+</div>
+<div class="titlebar">QTI 3 Editor — Year test fractions</div>
+<div class="tabs" role="tablist" aria-label="Documents">
+  <span class="tab" role="tab" aria-selected="false">Fractions 1</span>
+  <span class="tab" role="tab" aria-selected="true">Year test fractions</span>
+</div>
+
+<div class="toolbar" role="toolbar" aria-label="Preview">
+  <p class="sentence" id="sentence">You take this test as
+    <select aria-label="Student needs"><option>a student</option><option>a student with extra time</option><option>a student who listens</option></select>
+    with draw number <input aria-label="Draw number" size="3" value="17">.
+  </p>
+  <button type="button" id="again">Start again <kbd>Shift+F5</kbd></button>
+  <button type="button">Back to editing <kbd>Ctrl+F2</kbd></button>
+</div>
+
+<main>
+  <section class="stage" aria-label="The test as the student sees it">
+    <div class="where"><span id="where">Part 1 · Section “Warming up” · Question 3 of 8</span><span id="clock">Time left: 41:20</span></div>
+
+    <div class="sheet" id="sheet-q">
+      <h2>Which fraction is the largest?</h2>
+      <label class="choice"><input type="radio" name="q3"> 2/3</label>
+      <label class="choice"><input type="radio" name="q3"> 3/5</label>
+      <label class="choice"><input type="radio" name="q3"> 5/8</label>
+    </div>
+
+    <div class="sheet" id="sheet-end" hidden>
+      <h2>End of the test</h2>
+      <p>You answered 5 of 8 questions.</p>
+      <p><em>Test feedback (shown at the end):</em> Well done. Practise “Adding fractions” once more.</p>
+    </div>
+
+    <nav class="player-nav" aria-label="Test navigation" id="nav">
+      <button type="button" id="prev" disabled title="This part is linear: students cannot go back">Previous</button>
+      <span class="player-label">The Citolab player (qti-components 9.6.2)</span>
+      <button type="button" id="next">Next</button>
+    </nav>
+  </section>
+
+  <aside aria-labelledby="wh">
+    <h2 id="wh">What happened</h2>
+    <ol class="route" id="route" aria-label="Route through the test">
+      <li>Question 1 · Fractions on a line <span class="rule">right · 1 of 1 point</span></li>
+      <li>Question 2 · Halves and quarters <span class="rule">wrong · 0 of 1 point</span></li>
+      <li class="now" aria-current="step">Question 3 · Which is largest <span class="rule">now</span></li>
+    </ol>
+    <div id="jump-cards" hidden>
+      <div class="card">
+        <span class="lvl">Jump</span> after Question 4:
+        <span class="hint">When the score of “Warming up” is less than 2, go to “Practice”. It was 1.</span>
+        <button type="button">Show the rule</button>
+      </div>
+      <div class="card">
+        <span class="lvl">Skipped</span> section “Challenge” (2 questions)
+        <span class="hint">Its condition “Score is 3 or more” was not met.</span>
+      </div>
+    </div>
+    <div id="end-cards" hidden>
+      <h3>Outcomes</h3>
+      <table>
+        <thead><tr><th scope="col"></th><th scope="col">This editor</th><th scope="col">Citolab</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Score</th><td>4</td><td>4</td></tr>
+          <tr><th scope="row">Maximum points</th><td>8</td><td>8</td></tr>
+          <tr><th scope="row">Completion</th><td>completed</td><td>(none)</td></tr>
+        </tbody>
+      </table>
+      <div class="card warn" role="note">
+        <span class="lvl">▲ Warning</span> Players can differ: Citolab gives no completion for this test.
+        <span class="hint">The test does not set it in its rules. Other players may not either.</span>
+        <button type="button">Set completion in the rules…</button>
+      </div>
+    </div>
+  </aside>
+
+  <aside aria-labelledby="ps">
+    <h2 id="ps">Preview settings</h2>
+    <div class="row"><label for="ans">Answers</label>
+      <select id="ans">
+        <option>I answer myself</option>
+        <option>All right</option>
+        <option>All wrong</option>
+        <option>First section wrong, the rest right</option>
+        <option>Nothing answered</option>
+      </select></div>
+    <p class="hint">With answers chosen here, the test runs to the end at once.</p>
+    <button type="button" id="run" disabled>Run to the end</button>
+    <h3>Time</h3>
+    <div class="row"><label for="clockmode">The clock</label>
+      <select id="clockmode"><option>Runs</option><option>Stands still</option></select></div>
+    <h3>Show</h3>
+    <label><input type="checkbox" checked> Points after each question</label><br>
+    <label><input type="checkbox"> Questions that were not drawn</label>
+    <h3>Student needs</h3>
+    <p class="hint">Same choice as at the top: extra time, read aloud, larger text.</p>
+  </aside>
+</main>
+
+<div class="status" role="status" id="status">Preview · Part 1 is linear, answers are sent per question · No problems</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const show = (state) => {
+    const end = state === 'end';
+    $('sheet-q').hidden = end;
+    $('sheet-end').hidden = !end;
+    $('nav').hidden = end;
+    $('jump-cards').hidden = state !== 'jump';
+    $('end-cards').hidden = !end;
+    $('where').textContent = state === 'jump'
+      ? 'Part 1 · Section “Practice” · Question 5 of 8'
+      : end ? 'Part 1 · finished' : 'Part 1 · Section “Warming up” · Question 3 of 8';
+    const route = $('route');
+    route.innerHTML = '';
+    const add = (text, sub, cls) => {
+      const li = document.createElement('li');
+      if (cls) li.className = cls;
+      if (cls === 'now') li.setAttribute('aria-current', 'step');
+      li.append(text);
+      const span = document.createElement('span');
+      span.className = 'rule';
+      span.textContent = sub;
+      li.append(span);
+      route.append(li);
+    };
+    add('Question 1 · Fractions on a line', 'right · 1 of 1 point');
+    add('Question 2 · Halves and quarters', 'wrong · 0 of 1 point');
+    if (state === 'q3') { add('Question 3 · Which is largest', 'now', 'now'); }
+    else {
+      add('Question 3 · Which is largest', 'right · 1 of 1 point');
+      add('Question 4 · Order three fractions', 'wrong · 0 of 2 points');
+      add('Section “Challenge”', 'skipped by a condition', 'skip');
+      add('Question 5 · Practice: halves', end ? 'right · 1 of 1 point' : 'now', end ? '' : 'now');
+      if (end) add('Questions 6 to 8', 'answered · 1 of 3 points');
+    }
+    $('status').textContent = end
+      ? 'Preview · The test ended · 1 warning (F8)'
+      : 'Preview · Part 1 is linear, answers are sent per question · No problems';
+  };
+  document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => show(b.dataset.go)));
+  $('next').addEventListener('click', () => show('jump'));
+  $('again').addEventListener('click', () => show('q3'));
+  $('ans').addEventListener('change', (e) => { $('run').disabled = e.target.selectedIndex === 0; });
+  $('run').addEventListener('click', () => show('end'));
+  show('q3');
+</script>
+</body>
+</html>

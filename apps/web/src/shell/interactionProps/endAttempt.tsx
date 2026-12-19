@@ -4,11 +4,12 @@ import {
   setHintPurpose,
   setAttribute,
 } from '@qti3-editor/editor';
-import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row, TextRow } from '../propsParts';
 import { ScoringChoice } from './ScoringChoice';
+import { Slot, slotted } from '../panel/slots';
+import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 
 /** Properties of the hint button (overige.md 2.5): the button, what it gives, what follows. */
@@ -22,7 +23,7 @@ export function EndAttemptProperties({ ctx }: { ctx: InteractionPropsContext }) 
   const adaptive = state['adaptive'] === true;
   return (
     <>
-      <PropertySection title={editorT('page.props.choice.howAnswer')} count={4}>
+      <Slot id="answer">
         <TextRow
           id="endAttempt.title"
           label={editorT('page.props.endAttempt.title')}
@@ -75,8 +76,8 @@ export function EndAttemptProperties({ ctx }: { ctx: InteractionPropsContext }) 
             />
           )}
         </Row>
-      </PropertySection>
-      <PropertySection title={editorT('page.props.choice.correct')} count={2} defaultOpen={false}>
+      </Slot>
+      <Slot id="correct">
         <ScoringChoice ctx={ctx} />
         <p className="qe-hint">
           {editorT('page.props.endAttempt.whatItGives')}:{' '}
@@ -92,16 +93,16 @@ export function EndAttemptProperties({ ctx }: { ctx: InteractionPropsContext }) 
                 : 'page.props.endAttempt.afterFinish',
           )}
         </p>
-      </PropertySection>
-      <PropertySection
-        title={editorT('page.props.choice.answerVariable')}
-        count={1}
-        defaultOpen={false}
-      >
+      </Slot>
+      <Slot id="more">
         <p className="qe-hint">
           {editorT('page.props.choice.answerName')}: {id}
         </p>
-      </PropertySection>
+      </Slot>
     </>
   );
 }
+
+/** Hint button in the fixed sections. */
+export const endAttemptSections = (ctx: InteractionPropsContext): PanelSections =>
+  slotted(EndAttemptProperties, { ctx }, ['answer', 'correct', 'more']);

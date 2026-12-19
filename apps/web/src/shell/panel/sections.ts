@@ -44,6 +44,12 @@ export interface PanelSections {
   changed?: Partial<Record<SectionId, boolean>>;
   /** The name of the selected part ("Area 2"): the title of the section Selected part. */
   partTitle?: string;
+  /**
+   * For a part chosen outside the editor selection (an area on a picture): a hook that gives its
+   * name, or `null` when no part is chosen; Selected part is then left out. It follows the choice
+   * without a new selection.
+   */
+  usePartTitle?: () => string | null;
   /** Output of a kind that is not moved to the sections yet; drawn first, as it was. */
   legacy?: ReactNode;
 }
@@ -70,6 +76,7 @@ export function mergeSections(...parts: (PanelSections | null | undefined)[]): P
     }
     if (part.changed) out.changed = { ...out.changed, ...part.changed };
     if (part.partTitle !== undefined) out.partTitle = part.partTitle;
+    if (part.usePartTitle !== undefined) out.usePartTitle = part.usePartTitle;
     if (part.legacy !== undefined) {
       out.legacy = out.legacy === undefined ? part.legacy : [out.legacy, part.legacy];
     }

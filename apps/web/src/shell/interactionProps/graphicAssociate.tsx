@@ -1,8 +1,9 @@
 import { graphic } from '@qti3-editor/editor';
-import { PropertySection } from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row } from '../propsParts';
+import { Slot, slotted } from '../panel/slots';
+import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 import {
   AreaSection,
@@ -10,6 +11,7 @@ import {
   MoreSection,
   PictureSection,
   ReadingOrderSection,
+  useChosenName,
   useGraphic,
 } from './graphicShared';
 
@@ -50,7 +52,7 @@ export function GraphicAssociateProperties({ ctx }: { ctx: InteractionPropsConte
     (r?.el.attributes['match-group'] ?? '').split(/\s+/).filter(Boolean);
   return (
     <>
-      <PropertySection title={editorT('editor.graphic.associate.props.howPair')} count={3}>
+      <Slot id="answer">
         <Row
           id="graphic.associate.maxAssociations"
           label={editorT('editor.graphic.associate.props.atMost')}
@@ -102,8 +104,8 @@ export function GraphicAssociateProperties({ ctx }: { ctx: InteractionPropsConte
             />
           )}
         </Row>
-      </PropertySection>
-      <PropertySection title={editorT('editor.graphic.associate.props.correct')} count={key.length}>
+      </Slot>
+      <Slot id="correct">
         <Row
           id="graphic.associate.correct"
           label={editorT('editor.graphic.associate.props.correctHelp')}
@@ -144,12 +146,9 @@ export function GraphicAssociateProperties({ ctx }: { ctx: InteractionPropsConte
             )
           }
         </Row>
-      </PropertySection>
+      </Slot>
       <AreaSection g={g} />
-      <PropertySection
-        title={editorT('editor.graphic.associate.props.thisArea')}
-        count={row ? 3 : 0}
-      >
+      <Slot id="part">
         {row ? (
           <>
             <Row
@@ -223,7 +222,7 @@ export function GraphicAssociateProperties({ ctx }: { ctx: InteractionPropsConte
         ) : (
           <p className="qe-empty">{editorT('editor.graphic.associate.props.chooseArea')}</p>
         )}
-      </PropertySection>
+      </Slot>
       <PictureSection g={g} />
       <LookSection g={g} />
       <MoreSection g={g} />
@@ -236,3 +235,12 @@ export function GraphicAssociateAccessibility({ ctx }: { ctx: InteractionPropsCo
   const g = useGraphic(ctx, CHOICE, 'listed');
   return <ReadingOrderSection g={g} />;
 }
+
+/** Graphic associate in the fixed sections. */
+export const graphicAssociateSections = (ctx: InteractionPropsContext): PanelSections =>
+  slotted(
+    GraphicAssociateProperties,
+    { ctx },
+    ['general', 'answer', 'correct', 'part', 'look', 'more'],
+    { usePartTitle: () => useChosenName(ctx, CHOICE, 'listed') },
+  );
