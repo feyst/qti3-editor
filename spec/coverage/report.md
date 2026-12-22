@@ -9,8 +9,8 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together, shared coverage included: **UI 100.0% (7349/7350)**, **tests 100.0% (7705/7705)**.
-Per row, own coverage only (no shared coverage): **UI 12.7% (934/7350)**, **tests 24.4% (1877/7705)**.
+Elements and attributes together, shared coverage included: **UI 100.0% (7355/7356)**, **tests 100.0% (7705/7705)**.
+Per row, own coverage only (no shared coverage): **UI 12.8% (940/7356)**, **tests 24.4% (1877/7705)**.
 The first figure counts an inherited attribute as covered when one generic control or test covers
 it on every element (ADR 0008); the second asks each row for its own. Read both.
 
@@ -21,7 +21,7 @@ it on every element (ADR 0008); the second asks each row for its own. Read both.
 | Item (declaraties, item body, stylesheets) | 100.0% (15/15) | 100.0% (17/17) | 100.0% (56/56) | 100.0% (59/59) | 100.0% (56/56) | 100.0% (59/59) |
 | Interacties en hun kind-elementen | 100.0% (41/41) | 100.0% (41/41) | 100.0% (2012/2012) | 100.0% (2050/2050) | 9.1% (183/2012) | 17.7% (363/2050) |
 | Response processing en expressietaal | 100.0% (73/73) | 100.0% (73/73) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (78/78) | 100.0% (80/80) | 100.0% (4169/4170) | 100.0% (4363/4363) | 2.3% (94/4170) | 15.0% (656/4363) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (80/80) | 100.0% (80/80) | 100.0% (4173/4174) | 100.0% (4363/4363) | 2.3% (98/4174) | 15.0% (656/4363) |
 | Feedback (modal, block, inline, test) | 100.0% (8/8) | 100.0% (8/8) | 100.0% (191/191) | 100.0% (194/194) | 10.5% (20/191) | 25.8% (50/194) |
 | Templates (declaraties, processing, template-content) | 100.0% (18/18) | 100.0% (18/18) | 100.0% (249/249) | 100.0% (253/253) | 8.4% (21/249) | 24.1% (61/253) |
 | Toets (test, test part, sections, outcome processing) | 100.0% (27/27) | 100.0% (27/27) | 100.0% (116/116) | 100.0% (119/119) | 50.9% (59/116) | 59.7% (71/119) |
@@ -46,9 +46,9 @@ it on every element (ADR 0008); the second asks each row for its own. Read both.
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2950; linked to at least one matrix row: 2424.
+- Tests that name a spec reference: 2975; linked to at least one matrix row: 2433.
 - References to a section without a matrix row, in tests that link to no row at all: 155.
-- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 74.
+- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 79.
 - References that match no matrix row (typo or stale anchor): 29.
   - `#11  (apps/web/e2e/walkthrough-regression.spec.ts#the package tree follows the title of an open test before it is saved)`
   - `#3  (apps/web/e2e/walkthrough-regression.spec.ts#a new package is called by the name it was saved under, at once)`
@@ -96,7 +96,7 @@ exception covers, and listed here. Tests stay required unless the scope says oth
 - ADR 0016, scope ui: 117 row(s). xml:lang op een element dat ook lang heeft. De editor schrijft alleen lang (info§5.20.3: lang is 'the preferred approach'; xml:lang is 'deprecated', info§5.20.4). Een gelezen xml:lang wordt verliesvrij bewaard en in Properties › Attributes alleen-lezen getoond; verschilt het van lang, dan waarschuwt LANG-01. Wijzigt de auteur de taal, dan vervalt xml:lang (ADR 0016 §1).
 - ADR 0043, scope ui: 7 row(s). Gelezen, verliesvrij bewaard en op de pagina getoond (gestippeld woord, Spoken as marked); Shift+F10 › Remove the SSML markup, keep the words haalt de opmaak weg en laat de woorden staan. Geen bewerkformulier: data-ssml kent voor dit element geen functie, en data-ssml als aangeboden vorm is een keuze van de editor, geen spec-eis (info§2.13.2; ADR 0014 nr. 7; ADR 0043, aanvulling 2026-12-12).
 - ADR 0051, scope ui: 77 row(s). Gelezen en verliesvrij bewaard, en gebruikt voor het oplossen van bestandspaden. Er is geen bedienelement en de editor schrijft het zelf niet (CP 3.0.1-XSD; ADR 0051 aanvulling 2026-12-11).
-- ADR 0055, scope ui: 114 row(s). col en colgroup hebben geen UI: geen commando maakt ze en de caret staat er nooit in, dus Properties kan ze niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen col/colgroup en hun span blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. De uitzondering vervalt zodra een commando ze maakt (ADR 0055, aanvulling col/colgroup). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12). Dit geldt ook voor alle gedeelde attributen van col en colgroup (ADR 0055, besluit lead 2026-12-12).
+- ADR 0055, scope ui: 108 row(s). Properties › Table › Columns (table.setColgroups) maakt col en colgroup met hun span en een breedteklasse (qti-width-*), maar de caret staat er nooit in, dus Properties › Attributes kan hun overige attributen niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen waarden blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. Dit geldt voor alle gedeelde attributen van col en colgroup (ADR 0055, aanvulling 2026-12-12 en 2026-12-22).
 
 ## Status (all rows)
 

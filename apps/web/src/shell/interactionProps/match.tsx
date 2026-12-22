@@ -10,6 +10,7 @@ import { MessageRows, Row, TextRow } from '../propsParts';
 import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
+import { AnswerName } from './AnswerName';
 
 const num = (v: string | undefined, fallback: number) => {
   const n = Number.parseInt(v ?? '', 10);
@@ -304,9 +305,7 @@ export function PairsProperties({
       </Slot>
       <Slot id="more">{match ? <ListAttributes ctx={ctx} /> : null}</Slot>
       <Slot id="more">
-        <p className="qe-hint">
-          {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}
-        </p>
+        <AnswerName value={xml.attributes['response-identifier'] ?? ''} />
         {match ? (
           <MessageRows
             few="match.messageFew"

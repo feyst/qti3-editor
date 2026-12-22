@@ -130,6 +130,62 @@ test.describe('Test outline: a section in a file of its own', () => {
     await expect.poll(async () => (await active(page)).role).toBe('row');
   });
 
+  test('[ADR 0062 G5 | impl§6.2.8] Ctrl+Z also takes the section file out of the package, Ctrl+Y brings it and the dependency back', async ({
+    page,
+  }) => {
+    test.setTimeout(150_000);
+    await openExam(page);
+    const inPackage = async () => {
+      await press(page, 'Control+s');
+      const manifest = await saved(page, 'imsmanifest.xml');
+      return {
+        file: (await saved(page, 'tests/practice-fractions.xml')) !== '',
+        manifest: manifest.includes('practice-fractions.xml'),
+      };
+    };
+    expect(await inPackage()).toEqual({ file: false, manifest: false });
+    await selectSection(page, 'Practice: fractions');
+    await openMoreOfTest(page);
+    await props(page).getByRole('button', { name: 'Move to its own file…' }).click();
+    await page
+      .getByRole('dialog', { name: 'Move to its own file' })
+      .getByRole('button', { name: 'Move' })
+      .click();
+    await expect(rowOf(page, 'sectionRef', 'Practice: fractions')).toBeVisible();
+    expect(await inPackage()).toEqual({ file: true, manifest: true });
+    await rowOf(page, 'sectionRef', 'Practice: fractions').focus();
+    await press(page, 'Control+z');
+    await expect(rowOf(page, 'section', 'Practice: fractions')).toBeVisible();
+    await expect.poll(inPackage).toEqual({ file: false, manifest: false });
+    await press(page, 'Control+y');
+    await expect(rowOf(page, 'sectionRef', 'Practice: fractions')).toBeVisible();
+    await expect.poll(inPackage).toEqual({ file: true, manifest: true });
+  });
+
+  test('[ADR 0062 G5] Ctrl+Z after New section file… leaves no file behind', async ({ page }) => {
+    test.setTimeout(150_000);
+    await openExam(page);
+    await selectSection(page, 'Extra');
+    await page
+      .getByRole('toolbar', { name: 'Outline' })
+      .getByRole('button', { name: 'Insert from file…' })
+      .click();
+    await page
+      .getByRole('dialog', { name: 'Insert from file' })
+      .getByRole('button', { name: 'New section file…' })
+      .click();
+    await expect(rowOf(page, 'sectionRef', 'New section')).toBeVisible();
+    const has = async () => {
+      await press(page, 'Control+s');
+      return (await saved(page, 'tests/new-section.xml')) !== '';
+    };
+    expect(await has()).toBe(true);
+    await rowOf(page, 'sectionRef', 'New section').focus();
+    await press(page, 'Control+z');
+    await expect(rowOf(page, 'sectionRef', 'New section')).toHaveCount(0);
+    await expect.poll(has).toBe(false);
+  });
+
   test('[ADR 0046 §2] the dialog names a jump that leaves the section before it moves', async ({
     page,
   }) => {

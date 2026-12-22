@@ -15,7 +15,7 @@ import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useId, useRef, useState } from 'react';
 import { useShell, useShellState } from '../context';
 import type { Doc } from '../store';
-import { outcomeLabel, ruleSentence, skipsText, targetText } from './format';
+import { outcomeLabel, plainTitle, ruleSentence, skipsText, targetText } from './format';
 import { tt, type TestTextKey } from './texts';
 import { useTest } from './useTest';
 
@@ -84,7 +84,7 @@ export function RuleDialog({ doc, onClose }: { doc: Doc; onClose: (focusKey?: st
 
   if (!state || !dialog) return null;
   const ownerEl = testOutline.elementAt(state.doc, owner);
-  const ownerTitle = ownerEl ? testOutline.titleOf(ownerEl, test.itemTitle) : '';
+  const ownerTitle = ownerEl ? plainTitle(state.doc, ownerEl, test.itemTitle) : '';
   const isJump = dialog.kind === 'branch-rule';
 
   // ---- the condition as it stands ----

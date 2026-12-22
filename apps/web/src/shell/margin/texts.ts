@@ -15,6 +15,7 @@ export const MARGIN_VIEW_TEXTS = {
   'marginView.todo.AUTH-01.no-correct-response': 'Mark the correct answer.',
   'marginView.todo.AUTH-03.too-few-choices': 'Add at least two answers.',
   'marginView.todo.AUTH-08.empty-feedback': 'Write the feedback.',
+  'marginView.todo.TEST-08.empty-section': 'Add a question to this section.',
   'marginView.todo.AUTH-15.gap-without-word': 'Give each gap its correct word.',
   'marginView.count_one': '{{count}} problem',
   'marginView.count_other': '{{count}} problems',

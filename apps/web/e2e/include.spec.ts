@@ -49,6 +49,15 @@ async function openQuestion(page: Page): Promise<void> {
   await expect(page.locator('[data-qe-object], .qe-page p').first()).toBeVisible();
 }
 
+/** The paths in the saved package. */
+async function savedPaths(page: Page): Promise<string[]> {
+  const bytes = await page.evaluate((p) => {
+    const data = window.__qti3?.controller.disk.get(p);
+    return data ? [...data] : null;
+  }, PKG);
+  return unzipPackage(new Uint8Array(bytes ?? [])).files.map((f) => f.path);
+}
+
 async function xml(page: Page): Promise<string> {
   await press(page, 'Control+Shift+3');
   const text = await page.locator('[data-xml-view]').inputValue();
@@ -136,6 +145,69 @@ test.describe('Insert from file (ADR 0019)', () => {
       files.find((f) => f.path === 'imsmanifest.xml')?.bytes,
     );
     expect(manifest).toContain('fragments/extra.xml');
+  });
+
+  test('[ADR 0062 G5] Ctrl+Z takes the include and the imported file away together, Ctrl+Y brings both', async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    await openQuestion(page);
+    // What the package holds now: saved to the (in-memory) disk, then read from there.
+    const paths = async () => {
+      await press(page, 'Control+s');
+      return savedPaths(page);
+    };
+    await runCommand(page, 'Insert from file');
+    const dialog = page.getByRole('dialog', { name: 'Insert from file' });
+    await dialog.getByTestId('include-file-input').setInputFiles({
+      name: 'extra.xml',
+      mimeType: 'text/xml',
+      buffer: Buffer.from(FRAGMENT('Extra text.')),
+    });
+    await dialog.getByRole('button', { name: 'Import into the package' }).click();
+    await expect(dialog.getByRole('status')).toContainText('Imported fragments/extra.xml.');
+    await dialog.getByRole('button', { name: 'Include' }).click();
+    const frame = page.locator('[data-qe-object="xinclude_block"]');
+    await expect(frame).toHaveCount(1);
+    expect(await paths()).toContain('fragments/extra.xml');
+    // One action, one step: the include goes, and so does the file it brought.
+    await press(page, 'Control+z');
+    await expect(frame).toHaveCount(0);
+    await expect.poll(paths).not.toContain('fragments/extra.xml');
+    expect(await paths()).toContain('fragments/note.xml');
+    await press(page, 'Control+y');
+    await expect(frame).toHaveCount(1);
+    await expect.poll(paths).toContain('fragments/extra.xml');
+  });
+
+  test('[ADR 0062 G5] Cancel after an import leaves no unused file in the package', async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    await openQuestion(page);
+    await runCommand(page, 'Insert from file');
+    const dialog = page.getByRole('dialog', { name: 'Insert from file' });
+    await dialog.getByTestId('include-file-input').setInputFiles({
+      name: 'extra.xml',
+      mimeType: 'text/xml',
+      buffer: Buffer.from(FRAGMENT('Extra text.')),
+    });
+    await dialog.getByRole('button', { name: 'Import into the package' }).click();
+    await expect(dialog.getByRole('status')).toContainText('Imported fragments/extra.xml.');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toBeHidden();
+    await press(page, 'Control+s');
+    const bytes = await page.evaluate((p) => {
+      const data = window.__qti3?.controller.disk.get(p);
+      return data ? [...data] : null;
+    }, PKG);
+    const files = unzipPackage(new Uint8Array(bytes ?? [])).files;
+    expect(files.map((f) => f.path)).not.toContain('fragments/extra.xml');
+    expect(files.map((f) => f.path)).toContain('fragments/note.xml');
+    const manifest = new TextDecoder().decode(
+      files.find((f) => f.path === 'imsmanifest.xml')?.bytes,
+    );
+    expect(manifest).not.toContain('extra.xml');
   });
 
   test('refuses a file that is not a fragment', async ({ page }) => {

@@ -123,7 +123,7 @@ test.describe('Properties: accessibility', () => {
     await expect(toggle).toBeFocused();
   });
 
-  test('Preview settings have a Student needs group; the status bar has no Simulate PNP', async ({
+  test('Preview settings start with one Student needs list; the status bar has no Simulate PNP', async ({
     page,
   }) => {
     await openApp(page);
@@ -134,14 +134,24 @@ test.describe('Properties: accessibility', () => {
       .getByRole('group', { name: 'View' })
       .getByRole('button', { name: 'Preview' })
       .click();
+    // properties-opbouw.md T3: one list, the first control of the panel.
+    const needs = page.getByRole('combobox', { name: 'Student needs' });
+    await expect(needs).toHaveValue('nothing');
+    expect(
+      await page.evaluate(
+        () =>
+          document
+            .querySelector('[data-sitting-props]')
+            ?.querySelector('input, select, button, summary')
+            ?.hasAttribute('data-sitting-needs') ?? false,
+      ),
+    ).toBe(true);
+    // Need by need stays closed until the author asks for it.
     const group = page.locator('[data-sitting-supports-group]');
-    await expect(group.getByText('Student needs', { exact: true })).toBeVisible();
-    // Each profile on its own line in the narrow panel (walkthrough 2026-12-19, point 15).
-    const tops = await group
-      .locator('[data-sitting-supports] [role="radiogroup"] label')
-      .evaluateAll((labels) => labels.map((l) => Math.round(l.getBoundingClientRect().top)));
-    expect(tops.length).toBeGreaterThan(2);
-    expect(new Set(tops).size).toBe(tops.length);
+    // The profiles are one list here (properties-opbouw §T3), so none can share a line (point 15).
+    await expect(group.locator('[data-sitting-reader]')).toBeHidden();
+    await group.getByText('Choose need by need').click();
+    await expect(group.locator('[data-sitting-reader]')).toBeVisible();
     await expect(page.locator('[data-simulate-open]')).toBeVisible();
     await expectNoAxeViolations(page, 'Preview settings');
   });

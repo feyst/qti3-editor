@@ -70,6 +70,11 @@
       "paste": "Paste",
       "editXml": "Edit XML of selection…",
       "pastePlain": "Paste as plain text",
+      "find": "Find…",
+      "findNext": "Find next",
+      "findPrevious": "Find previous",
+      "replace": "Replace…",
+      "findInPackage": "Find in the whole package…",
       "settings": "Settings…",
       "moveUp": "Move up",
       "moveDown": "Move down"
@@ -325,6 +330,7 @@
     "openButton": "Open a file or package…",
     "recent": "Recent",
     "noRecent": "No recent items.",
+    "recentEntry": "{{name}}, {{location}}",
     "kept": "Kept in this browser",
     "keptHelp": "These copies are kept by this browser, not in your Downloads folder.",
     "keptLastChange": "Last change {{time}} · newer than your last download",
@@ -475,6 +481,7 @@
       "never": "Not saved yet",
       "saved": "Saved {{time}}",
       "dirty": "Unsaved changes · kept for recovery",
+      "otherTabs": "Saved · other tabs have changes",
       "partial": "Saved {{time}} · {{count}} change not saved: {{reason}}",
       "savedNoTime": "Saved"
     },

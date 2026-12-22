@@ -31,13 +31,17 @@ export function DropOverlay() {
     const leave = (event: DragEvent) => {
       if (!hasFiles(event)) return;
       depth = Math.max(0, depth - 1);
-      if (depth === 0) setOver(false);
+      if (depth === 0) {
+        setOver(false);
+        controller.announce(''); // the drop prompt must not stay in the live region
+      }
     };
     const drop = (event: DragEvent) => {
       if (!hasFiles(event)) return;
       event.preventDefault();
       depth = 0;
       setOver(false);
+      controller.announce('');
       const files = Array.from(event.dataTransfer?.files ?? []);
       if (files.length > 0) void controller.openDropped(files);
     };
@@ -54,8 +58,8 @@ export function DropOverlay() {
       (opened) => {
         controller.takeIn(opened);
       },
-      () => {
-        controller.announce(ir('drop.refused'));
+      (error) => {
+        controller.refuseFile(error);
       },
     );
     // The desktop shows the overlay from the window's own drag events.
@@ -64,7 +68,7 @@ export function DropOverlay() {
       if (active === nativeOver) return; // `over` repeats while the pointer moves
       nativeOver = active;
       setOver(active);
-      if (active) controller.announce(ir('drop.announce'));
+      controller.announce(active ? ir('drop.announce') : '');
     });
     return () => {
       stopNative();

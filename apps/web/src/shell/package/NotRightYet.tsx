@@ -152,7 +152,9 @@ function Entry({
         <SeverityIcon severity={entry.severity} />
       </span>
       <span className="qe-pkg-attn-text">
-        <span className="qe-sr">{pk(SEVERITY_KEY[entry.severity])}: </span>
+        <span className="qe-sr">
+          {pk(entry.todo ? 'attention.todo' : SEVERITY_KEY[entry.severity])}:{' '}
+        </span>
         {entry.text}
         {entry.place ? <span className="qe-pkg-place"> ({entry.place})</span> : null}
         {qn ? <span className="qe-pkg-qn"> {entry.qn}</span> : null}

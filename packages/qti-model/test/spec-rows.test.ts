@@ -94,9 +94,26 @@ describe('qti-custom-operator (info§5.37)', () => {
     expect(r.messages).toEqual([
       expect.objectContaining({
         code: 'rp.custom-operator-unsupported',
-        params: { class: 'marker', definition: 'urn:example:marker' },
+        params: { class: 'marker', definition: 'urn:example:marker', name: 'urn:example:marker' },
       }),
     ]);
+  });
+
+  it('[info§5.37.1#DataCharacteristic_CustomOperator.Attr_class | info§5.37.2#DataCharacteristic_CustomOperator.Attr_definition] the message names the operator by its definition, else by its class, else it has no name', () => {
+    const byClass = run('class="marker"');
+    expect(byClass.messages).toEqual([
+      expect.objectContaining({
+        code: 'rp.custom-operator-unsupported',
+        params: { class: 'marker', definition: '', name: 'marker' },
+      }),
+    ]);
+    const bare = run('');
+    expect(bare.outcomes['SCORE']).toBeNull();
+    expect(bare.messages).toEqual([
+      expect.objectContaining({ code: 'rp.custom-operator-unnamed' }),
+    ]);
+    expect(rp.processingMessagesEn['rp.custom-operator-unnamed']).not.toContain('{');
+    expect(rp.processingMessagesEn['rp.custom-operator-unsupported']).toContain('{name}');
   });
 
   it('[info§10.1#Extensions] attributes of another namespace on the operator are carried along and do not change the outcome', () => {

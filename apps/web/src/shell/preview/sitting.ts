@@ -153,9 +153,10 @@ function textInteractions(el: XmlElement): XmlElement[] {
 function enteredText(
   root: XmlElement,
   given: Readonly<Record<string, readonly string[]>>,
-): rp.EnteredText {
+): rp.EnteredText & { notes: TypedNote[] } {
   const responses: Record<string, rp.Value> = {};
   const messages: ModelMessage[] = [];
+  const notes: TypedNote[] = [];
   const cardinality = new Map(
     elementsOf(root, 'qti-response-declaration').map((d) => [
       d.attributes['identifier'],
@@ -169,9 +170,33 @@ function enteredText(
     const read = rp.enteredTextResponses(root, interaction, answer[0] ?? '');
     Object.assign(responses, read.responses);
     messages.push(...read.messages);
+    for (const m of read.messages) {
+      const base = m.params?.['base'];
+      notes.push({
+        code: m.code,
+        text: (answer[0] ?? '').trim(),
+        base: base === undefined ? '10' : String(base),
+      });
+    }
   }
-  return { responses, messages };
+  return { responses, messages, notes };
 }
+
+/**
+ * What the model said about a typed answer, for the account of the attempt: the code, the text
+ * as typed and the number base. The view says it in words, without the names of variables.
+ */
+export interface TypedNote {
+  code: string;
+  text: string;
+  base: string;
+}
+
+/** The notes about the typed answers of one attempt. */
+export const typedNotes = (
+  item: ItemDocument,
+  given: Readonly<Record<string, readonly string[]>>,
+): TypedNote[] => enteredText(item.root, given).notes;
 
 /** What the model said about the typed answers (`rp.entered-text-*`), as codes. */
 export const enteredTextMessages = (
@@ -308,6 +333,8 @@ export interface AttemptEntry {
   outcomes: Record<string, string>;
   /** Codes of what the engine reported about this attempt. */
   messages: string[];
+  /** What the model said about typed answers (a text that is no number, a wrong number base). */
+  typed: TypedNote[];
   trace: TraceLine[];
   /** Every feedback of the item, in document order, as the model says the student sees it. */
   feedback: FeedbackLine[];
@@ -513,6 +540,7 @@ export function startSitting(item: ItemDocument, scenario: Scenario): Sitting {
         score: scoreOf(result.outcomes['SCORE']),
         outcomes,
         messages: [...enteredTextMessages(item, given), ...result.messages.map((m) => m.code)],
+        typed: typedNotes(item, given),
         trace: traceLines(events),
         feedback: feedbackLines(result.closed),
         closed: result.closed,

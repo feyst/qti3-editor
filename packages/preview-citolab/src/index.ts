@@ -16,6 +16,7 @@ import { DEFAULT_INPUT_NAMES, nameInputs, syncSliders, type InputNames } from '.
 import { applySolution, restoreAnswers } from './solution';
 import { placeStimuli, type PlacedStimulus, type StimulusContent } from './stimulus';
 import { ensureStyles, loadPreviewRenderer } from './renderer';
+import { applyView, type NotShownForView } from './view';
 
 export {
   expandTemplateValues,
@@ -26,6 +27,7 @@ export { adaptForPlayer, type ContextValues, type PreviewAdjustment } from './ad
 export { DEFAULT_INPUT_NAMES, type InputNames } from './names';
 export { type PlacedStimulus } from './stimulus';
 export { loadPreviewRenderer } from './renderer';
+export { applyView, CANDIDATE_VIEW, type NotShownForView } from './view';
 export {
   mountPreviewTest,
   type PreviewTest,
@@ -73,6 +75,11 @@ export interface PreviewOptions {
    * without a prompt (see `names.ts`). Without them the English defaults are used.
    */
   inputNames?: InputNames;
+  /**
+   * The audience the item is shown to (info§5.120.2); elements with a `view` that does not name
+   * it stay hidden. Default: `candidate`, a student.
+   */
+  view?: string;
 }
 
 /** One item rendered by the player. */
@@ -83,6 +90,8 @@ export interface PreviewItem {
   readonly templateExpansions: readonly TemplateExpansion[];
   /** Where each shared text that was handed over shows (see `stimulus.ts`). */
   readonly stimuli: readonly PlacedStimulus[];
+  /** What the preview does not show, because it is for another audience (see `view.ts`). */
+  readonly notShown: readonly NotShownForView[];
   /** The candidate's answers now, per response identifier; an empty list is "no answer". */
   responses(): Record<string, string[]>;
   /** Response identifiers of the interactions the player calls not valid (min-choices, …). */
@@ -270,6 +279,7 @@ export async function mountPreviewItem(
   host.addEventListener(RESPONSE_EVENT, onResponse);
   syncSliders(host, inputNames);
   const placedStimuli = placeStimuli(item, stimuli);
+  const notShown = applyView(item, options.view);
 
   // The variables the copy got in place of context variables are not outcomes of the item.
   const added = new Set(adjustments.map((a) => a.playerIdentifier));
@@ -295,6 +305,7 @@ export async function mountPreviewItem(
     adjustments,
     templateExpansions,
     stimuli: placedStimuli,
+    notShown,
     showSolution(correct) {
       restoreAnswers(own);
       own = new Map();

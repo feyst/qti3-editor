@@ -1,10 +1,10 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseXml, type XmlElement } from '@qti3-editor/qti-model';
 import { convertManifest, convertPackage, convertResourceType, convertUsageData } from '../src';
 import { runXmllint } from '@qti3-editor/xmllint-runner';
-import { examples2Dir, repoRoot, validateXsd } from './helpers';
+import { examples2Dir, repoRoot, requireCorpus, validateXsd } from './helpers';
 
 const CP2 = 'http://www.imsglobal.org/xsd/imscp_v1p1';
 const manifest = (
@@ -295,13 +295,16 @@ describe('the official 2.2 example packages', () => {
     'CAT/CAT_Test01_Adaptive_EchoAdapt/CAT_Test01_Adaptive_EchoAdapt',
   ];
   for (const d of dirs)
-    it(`[cp-3.0.1] the manifest of ${d} converts to an XSD-valid one`, async () => {
-      const text = readFileSync(join(examples2Dir, d, 'imsmanifest.xml'), 'utf8');
-      const r = convertManifest(text);
-      expect(r.output).not.toBeNull();
-      expect(r.report.counts.error).toBe(0);
-      expect(await valid(r.output)).toEqual([]);
-    });
+    it.runIf(requireCorpus(join(examples2Dir, d, 'imsmanifest.xml')))(
+      `[cp-3.0.1] the manifest of ${d} converts to an XSD-valid one`,
+      async () => {
+        const text = readFileSync(join(examples2Dir, d, 'imsmanifest.xml'), 'utf8');
+        const r = convertManifest(text);
+        expect(r.output).not.toBeNull();
+        expect(r.report.counts.error).toBe(0);
+        expect(await valid(r.output)).toEqual([]);
+      },
+    );
 });
 
 // ---- usage data and the CAT files -----------------------------------------------------------
@@ -429,7 +432,7 @@ describe('the CAT files of a test (IMS CAT)', () => {
 
 describe('the official CitoCat package', () => {
   const dir = join(examples2Dir, 'CAT/CAT_Test01_Adaptive_CitoCat/CAT_Test01_Adaptive_CitoCat');
-  const have = existsSync(join(dir, 'imsmanifest.xml'));
+  const have = requireCorpus(join(dir, 'imsmanifest.xml'));
   const read = (d: string, base = ''): Map<string, Uint8Array> => {
     const out = new Map<string, Uint8Array>();
     for (const f of readdirSync(d)) {

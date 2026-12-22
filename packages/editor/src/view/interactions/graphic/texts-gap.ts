@@ -26,7 +26,7 @@ export const GRAPHIC_GAP_TEXTS = {
   'editor.graphic.gap.changePictureOf': 'Change picture of {{name}}',
   'editor.graphic.gap.pieceAddedLabel': 'New label {{n}}. Type its text.',
   'editor.graphic.gap.pieceAddedPicture': 'New picture {{n}}. Describe it.',
-  'editor.graphic.gap.pieceRemoved': '{{name}} deleted. {{count}} left.',
+  'editor.graphic.gap.pieceRemoved': '{{name}} deleted. Ctrl+Z restores it. {{count}} left.',
   'editor.graphic.gap.pieceMoved': '{{name}} moved to position {{i}} of {{n}}.',
   'editor.graphic.gap.lastPiece':
     'A question needs at least one picture or label, so the last one stays.',

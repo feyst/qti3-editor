@@ -116,7 +116,7 @@ test.describe('Try it on a dropdown', () => {
     await runCommand(page, 'Dropdown');
     // The popover opens on the first empty option; mark option 1 correct and name the options.
     await page.getByRole('radio', { name: 'Option 1 is correct' }).check();
-    await page.getByRole('button', { name: 'Done' }).click();
+    await page.getByRole('button', { name: 'Close' }).click();
     await expectFocusNotBody(page, 'popover closed');
     await press(page, 'Control+Shift+F2');
     const select = page.locator('.qe-ix-try-select');

@@ -4,8 +4,10 @@ import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useId, useState } from 'react';
 import { useShell } from '../context';
 import type { Doc } from '../store';
+import { snapshotFiles } from '../undoJournal';
 import { fileNameFor, freeSectionPath, writeSectionFile } from './sectionFiles';
 import { tt } from './texts';
+import { tieFilesToTestStep } from './testFiles';
 import { useTest } from './useTest';
 
 /**
@@ -50,8 +52,11 @@ export function MoveToFileDialog({
     }
     const written = writeSectionFile(data, state.filePath, moved.file);
     if (!written.ok) return;
+    // ADR 0062 §2c (G5): the file and the section ref are one step; Ctrl+Z takes both back.
+    const then = snapshotFiles(data.files);
     controller.setPackageFiles(written.files, doc.id, `section-file:${path}`);
-    test.apply(moved.edit);
+    if (test.apply(moved.edit))
+      tieFilesToTestStep(doc.id, then, snapshotFiles(controller.packageData()?.files));
   };
   const buttons: DialogButton[] = [
     {

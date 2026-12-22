@@ -810,6 +810,9 @@ footer:focus-visible {
   color: inherit;
   text-decoration: underline;
   font: inherit;
+  /* A long path (a table in a table) wraps; every step stays a 24px target (WCAG 2.5.8). */
+  min-height: 24px;
+  min-width: 24px;
 }
 
 .qe-kind-path button:focus-visible {

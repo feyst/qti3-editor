@@ -12,7 +12,7 @@ import { UnsavedPackage } from './UnsavedPackage';
 import { UseInDialog } from './UseInDialog';
 import { SheetGrid, type SheetKey, type SheetPosition } from './SheetGrid';
 import { sheetChangeKey, useSheetStore } from './state';
-import { usePackageStore } from '../package/state';
+import { usePackageStore, type OpenDocChange } from '../package/state';
 import { st, type SharedTextKey } from './texts';
 import './shared.css';
 
@@ -105,15 +105,25 @@ export function applySheetEdit(
     controller.announce(st('nothing'));
     return [];
   }
+  // ADR 0062 §2d: the change of an open question is a step of its page, and the step of the sheet
+  // knows it, so Ctrl+Z in the sheet takes it back there too.
+  const docs: OpenDocChange[] = [];
   for (const path of changed) {
     const docId = open.get(path);
-    const next = docId
-      ? tryParseItem(cp.bytesToText(pkg.files.get(path) ?? new Uint8Array()))
-      : null;
-    if (docId && next) controller.page.replaceItem(docId, () => next, key);
+    const bytes = pkg.files.get(path);
+    if (!docId || !bytes) continue;
+    const make = controller.prepareOpenChange(docId, bytes, key);
+    if (make) {
+      docs.push(make());
+      continue;
+    }
+    // A question whose page has no state yet (never shown) takes it as before (walkthrough B1),
+    // outside the package step.
+    const next = tryParseItem(cp.bytesToText(bytes));
+    if (next) controller.page.replaceItem(docId, () => next, key);
   }
   const rest = changed.filter((path) => !open.has(path));
-  if (!rest.length) return changed;
+  if (!rest.length && !docs.length) return changed;
   const before = new Map<string, Uint8Array | null>();
   const after = new Map<string, Uint8Array | null>();
   // The manifest is not among the package's files: written as the model writes it.
@@ -129,7 +139,7 @@ export function applySheetEdit(
       path === sharedText.MANIFEST ? (manifest ?? null) : (pkg.files.get(path) ?? null),
     );
   }
-  controller.setPackageFiles(after, controller.sharedTabId(), key);
+  if (after.size > 0) controller.setPackageFiles(after, controller.sharedTabId(), key);
   const list = usePackageStore.getState();
   list.push({
     before,
@@ -138,6 +148,7 @@ export function applySheetEdit(
     key,
     origin: 'sheet',
     sheetAt: useSheetStore.getState().sheet.active,
+    ...(docs.length > 0 ? { docs } : {}),
   });
   return changed;
 }

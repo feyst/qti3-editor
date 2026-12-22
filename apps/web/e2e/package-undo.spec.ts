@@ -151,6 +151,49 @@ test.describe('The history of the package (ADR 0062)', () => {
     await expect(cell(page, 'items/q3.xml', CALC)).toHaveText(/Basic/);
   });
 
+  test('[ADR 0062 §2d] a change of the sheet to a question open in a tab is a step there, Ctrl+Z in the sheet takes it back, and a later change in the tab is left alone', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await openPackage(page);
+    // q3 is open in a tab, with something typed that is not saved.
+    await page.getByRole('treeitem', { name: 'Question 3' }).focus();
+    await press(page, 'Enter');
+    const body = page.getByRole('document', { name: 'Item text', exact: true });
+    await expect(body).toBeVisible();
+    await body.getByText('Question 3').click();
+    await press(page, 'End');
+    await page.keyboard.type(' typed');
+    await expect(body).toContainText('Question 3 typed');
+
+    // The sheet changes q3 in its tab; Ctrl+Z and Ctrl+Y in the sheet take it back and redo it.
+    await clearCalculatorInSheet(page);
+    await press(page, 'Control+z');
+    await expect(said(page)).toHaveText('Undone.');
+    await expect(cell(page, 'items/q3.xml', CALC)).toHaveText(/Basic/);
+    await press(page, 'Control+y');
+    await expect(said(page)).toHaveText('Redone.');
+    await expect(cell(page, 'items/q3.xml', CALC)).toHaveText(/^—None/);
+
+    // What was typed in the tab stayed through both.
+    const tab = page.getByRole('tab', { name: /Question 3/ });
+    await tab.click();
+    await expect(body).toContainText('Question 3 typed');
+    // Once q3 changed in its tab, the step leaves it alone and says so.
+    await body.getByText('Question 3 typed').click();
+    await press(page, 'End');
+    await page.keyboard.type(' more');
+    await sheetTab(page).click();
+    await cell(page, 'items/q3.xml', CALC).click();
+    await press(page, 'Control+z');
+    await expect(said(page)).toHaveText(
+      'Undone. Question 3 changed in its tab after this step, so it was left as it is.',
+    );
+    await expect(cell(page, 'items/q3.xml', CALC)).toHaveText(/^—None/);
+    await tab.click();
+    await expect(body).toContainText('Question 3 typed more');
+  });
+
   test('[ADR 0062 §2d] a delete in the package tree changes a question open in a tab there, and Ctrl+Z takes both back', async ({
     page,
   }) => {

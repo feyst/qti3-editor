@@ -2,7 +2,7 @@
 // converted keeps what stood there, read only, with a way to take the marker away; a reader hears
 // the first sentence of the import bar; F6 reaches the bar.
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, openApp, openItemXml, press } from './helpers';
+import { expectNoAxeViolations, openApp, openItemXml, press, runCommand } from './helpers';
 
 const NS2 = 'http://www.imsglobal.org/xsd/imsqti_v2p2';
 const MARKED_2X = `<?xml version="1.0" encoding="UTF-8"?>
@@ -99,5 +99,70 @@ test.describe('A part that could not be converted keeps its original', () => {
     await press(page, 'Control+z');
     await expect(page.locator('.qe-sheet .import-marker')).toHaveCount(1);
     await expect(note(page)).toHaveCount(1);
+  });
+
+  test('a real 2.x conversion keeps the original, and Show on the page puts the focus and the selection on the marker (K14)', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await openOld(page);
+    await expect(page.locator('.qe-sheet .import-marker')).toHaveCount(1);
+    await expect(note(page)).toHaveCount(1);
+
+    await page.locator('[data-import-bar] [data-import-details]').first().click();
+    await page
+      .locator('[data-import-message][data-level="error"] [data-import-show]')
+      .first()
+      .click();
+    await expect(page.locator('#qe-doc-panel .ProseMirror')).toBeFocused();
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const node = window.getSelection()?.anchorNode ?? null;
+          const el = node instanceof Element ? node : (node?.parentElement ?? null);
+          return el?.closest('.import-marker') != null;
+        }),
+      )
+      .toBe(true);
+    await expect(page.locator('.qe-sheet .import-marker')).toBeInViewport();
+
+    await note(page).locator('[data-import-original]').click();
+    const dialog = page.getByRole('dialog', { name: 'What stood here in QTI 2.x' });
+    const text = dialog.locator('[data-import-original-text]');
+    await expect(text).toContainText('<choiceInteraction');
+    await expect(text).toContainText('<simpleChoice identifier="A">Yes</simpleChoice>');
+    await press(page, 'Escape');
+    await expect(dialog).toBeHidden();
+    await expect(note(page).locator('[data-import-original]')).toBeFocused();
+  });
+
+  test('a real conversion says it in words of a teacher; the QTI names show only with Show QTI names (woordenlijst rule 3)', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await openOld(page);
+    const technical = /choiceInteraction|simpleChoice|blockquote|qti-|<\w+/;
+    await page.locator('[data-import-bar] [data-import-details]').first().click();
+    const bar = page.locator('[data-import-bar]').first();
+    const message = bar.locator('[data-import-message][data-level="error"]').first();
+    await expect(message).toBeVisible();
+    await expect(message).not.toContainText(technical);
+    await expect(message.locator('[data-import-technical]')).toHaveCount(0);
+    // The label of the marker; the original in its pre block is the 2.x text on purpose.
+    const label = await page.locator('.qe-sheet .import-marker').evaluate((el) => {
+      const copy = el.cloneNode(true) as HTMLElement;
+      copy.querySelectorAll('pre').forEach((p) => {
+        p.remove();
+      });
+      return copy.textContent;
+    });
+    expect(label).toContain('multiple choice question');
+    expect(label).not.toMatch(technical);
+    await expect(note(page)).not.toContainText(technical);
+
+    await runCommand(page, 'Show QTI names');
+    await expect(message.locator('[data-import-technical]')).toContainText(/choiceInteraction/);
+    await runCommand(page, 'Show QTI names');
+    await expect(message.locator('[data-import-technical]')).toHaveCount(0);
   });
 });

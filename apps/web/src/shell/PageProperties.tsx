@@ -26,13 +26,14 @@ import { useShell, useShellState } from './context';
 import { flowPlane } from './flowPlane';
 import { editorT, type AppTextKey } from './editorTexts';
 import { Row, setAttrs, TextRow, type Selected } from './propsParts';
+import { RubricRows } from './RubricProperties';
 import { AltTextPanel } from './a11y/AltTextPanel';
 import { AllAriaAttributes, AriaStateRows } from './a11y/AriaRows';
 import { AlternativesBody, GlossaryBody } from './a11y/CatalogSection';
 import { BlockSuppressRow, SpeechBody, suppressCount } from './a11y/SpeechSection';
 import { ScreenReaderAttributes } from './attributes/SharedAttributes';
 import { A11ySectionSet, KindHeader, SectionSet, type PathStep } from './panel/PanelSections';
-import { kindName } from './panel/kind';
+import { kindName, pathName } from './panel/kind';
 import { mergeSections, type PanelSections } from './panel/sections';
 import {
   hasOwnAccessibility,
@@ -227,7 +228,10 @@ function pathOf(sel: Selected): PathStep[] {
     const ancestor = $pos.node(d);
     const at = $pos.before(d);
     steps.push({
-      label: kindName(ancestor),
+      label: pathName(
+        Array.from({ length: d }, (_, i) => $pos.node(i + 1)),
+        $pos.index(d - 1),
+      ),
       onSelect: () => {
         const { view } = editor;
         const doc = view.state.doc;
@@ -539,24 +543,16 @@ function OwnFields({ sel }: { sel: Selected }) {
       );
     case 'rubric_block':
       return (
-        <>
-          <TextRow
-            id="page.rubric.view"
-            label={editorT('page.props.view')}
-            value={attrString(node, 'view')}
-            onChange={(v) => {
-              set({ view: v });
-            }}
-          />
-          <TextRow
-            id="page.rubric.use"
-            label={editorT('page.props.use')}
-            value={attrString(node, 'use')}
-            onChange={(v) => {
-              set({ use: v === '' ? null : v });
-            }}
-          />
-        </>
+        <RubricRows
+          view={attrString(node, 'view')}
+          use={attrString(node, 'use')}
+          onView={(v) => {
+            set({ view: v });
+          }}
+          onUse={(v) => {
+            set({ use: v });
+          }}
+        />
       );
     default:
       return null;

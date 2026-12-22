@@ -11,7 +11,7 @@ export const GRAPHIC_TEXTS = {
   'editor.graphic.pick.upTo': 'up to {{count}} areas',
   'editor.graphic.add': 'Add area',
   'editor.graphic.tryIt': 'Try it',
-  'editor.graphic.done': 'Done',
+  'editor.graphic.done': 'Close',
   'editor.graphic.drawn': '{{shape}} added as area {{n}}. Type its name.',
   'editor.graphic.flag.unnamed': '{{count}} without a name',
   'editor.graphic.flag.notDrawn': '{{count}} not drawn yet',
@@ -32,7 +32,7 @@ export const GRAPHIC_TEXTS = {
   'editor.graphic.row.markLabel': 'Mark correct, {{name}}',
   'editor.graphic.row.notDrawn': 'not drawn yet',
   'editor.graphic.row.added': 'New area {{n}}. Name it, then draw it on the picture.',
-  'editor.graphic.row.removed': 'Area deleted.',
+  'editor.graphic.row.removed': 'Area deleted. Ctrl+Z restores it.',
   'editor.graphic.row.lastArea': 'A question needs at least one area, so the last one stays.',
   'editor.graphic.row.moved': '{{name}} moved to position {{i}} of {{n}}.',
   'editor.graphic.row.movedListed':

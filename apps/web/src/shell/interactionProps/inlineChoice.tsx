@@ -17,6 +17,7 @@ import { Row, TextRow } from '../propsParts';
 import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
+import { AnswerName } from './AnswerName';
 
 /** `qti-input-width-*` classes (interacties.md: Box width). */
 export const WIDTH_SIZES = INPUT_WIDTH_SIZES;
@@ -199,9 +200,7 @@ export function InlineChoiceProperties({ ctx }: { ctx: InteractionPropsContext }
         <WidthRow ctx={ctx} id="inlineChoice.width" />
       </Slot>
       <Slot id="more">
-        <p className="qe-hint">
-          {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}
-        </p>
+        <AnswerName value={xml.attributes['response-identifier'] ?? ''} />
       </Slot>
     </>
   );

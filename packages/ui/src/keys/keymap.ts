@@ -62,6 +62,15 @@ export const KEYMAP: readonly KeymapEntry[] = [
     alsoMac: '⌘Y',
   }),
   e('edit.settings', 'menu.edit.settings', 'Ctrl+,', 'Ctrl+,', '⌘,'),
+  // Find and Replace as in Word. On the Mac Find next is F3 too: ⌘G is Make gap (ADR 0023).
+  e('edit.find', 'menu.edit.find', 'Ctrl+F', 'Ctrl+F', '⌘F'),
+  e('edit.findNext', 'menu.edit.findNext', 'F3', 'F3', 'F3'),
+  // Find previous is Ctrl+Shift+G, as in browsers and on the Mac: Shift+F3 is Insert function in
+  // the rules table.
+  e('edit.findPrevious', 'menu.edit.findPrevious', 'Ctrl+Shift+G', 'Ctrl+Shift+G', '⇧⌘G'),
+  // A browser keeps Ctrl+H for its history, so the web has Ctrl+Shift+H.
+  e('edit.replace', 'menu.edit.replace', 'Ctrl+H', 'Ctrl+H', '⌃H', { webWin: 'Ctrl+Shift+H' }),
+  e('edit.findInPackage', 'menu.edit.findInPackage', 'Alt+Shift+F', 'Alt+Shift+F', '⇧⌃F'),
   e('view.page', 'menu.view.page', 'Ctrl+Shift+1', 'Ctrl+Shift+1', '⌥⌘1'),
   e('view.structure', 'menu.view.structure', 'Ctrl+Shift+2', 'Ctrl+Shift+2', '⌥⌘2'),
   e('view.xml', 'menu.view.xml', 'Ctrl+Shift+3', 'Ctrl+Shift+3', '⌥⌘3'),

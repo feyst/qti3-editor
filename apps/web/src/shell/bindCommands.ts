@@ -196,6 +196,46 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   bind('view.whoSees', () => {
     state().set({ whoSees: !state().whoSees });
   });
+  // ---- Find and Replace (docs/ontwerpen/find-replace §3, §6) ----
+  // Structure has no page, but the rows that hold results are marked there (rationale §4).
+  const findOnPage = () => doc()?.view === 'page' || doc()?.view === 'structure';
+  // With Look in on The whole package, Find goes on in every view: it opens the document itself.
+  const findOn = () => findOnPage() || (state().find.open && state().find.scope === 'package');
+  bind(
+    'edit.find',
+    () => {
+      c.find.open(false);
+    },
+    findOn,
+  );
+  bind(
+    'edit.replace',
+    () => {
+      c.find.open(true);
+    },
+    findOn,
+  );
+  bind(
+    'edit.findNext',
+    () => {
+      c.find.step(1);
+    },
+    findOn,
+  );
+  bind(
+    'edit.findPrevious',
+    () => {
+      c.find.step(-1);
+    },
+    findOn,
+  );
+  bind(
+    'edit.findInPackage',
+    () => {
+      c.find.open(false, 'package');
+    },
+    () => state().pkg !== null,
+  );
   bind(
     'view.showHidden',
     () => {

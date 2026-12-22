@@ -11,6 +11,7 @@ import { usePackageActions } from './actions';
 import { setWalkList } from './stepProblem';
 import { usePackageStore } from './state';
 import { pk } from './texts';
+import { useDraftPaths } from './problemCounts';
 import { usePackage, usePackageEdit } from './usePackageEdit';
 import { UnsavedPackage } from '../shared/UnsavedPackage';
 import './package.css';
@@ -35,9 +36,10 @@ export function PackageList() {
   const actions = usePackageActions(loaded?.index ?? null, loaded?.pkg ?? null);
 
   const showQtiNames = useShellState((s) => s.showQtiNames);
+  const drafts = useDraftPaths();
   const attention = useMemo(
-    () => (loaded ? attentionOf(loaded.pkg, loaded.index, showQtiNames) : null),
-    [loaded, showQtiNames],
+    () => (loaded ? attentionOf(loaded.pkg, loaded.index, showQtiNames, drafts) : null),
+    [loaded, showQtiNames, drafts],
   );
   useEffect(() => {
     setWalkList(attention?.flat ?? []);

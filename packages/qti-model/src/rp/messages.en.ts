@@ -52,7 +52,8 @@ export const processingMessagesEn: Readonly<Record<string, string>> = {
     'The value does not fit the type of "{identifier}"; it was not set.',
   'rp.coords-percent-no-size':
     'The coordinates of {element} are in percent, but the size of the picture is unknown ({response}).',
-  'rp.custom-operator-unsupported': 'The custom operator "{definition}" is not supported here.',
+  'rp.custom-operator-unnamed': 'A custom operator is not supported here.',
+  'rp.custom-operator-unsupported': 'The custom operator "{name}" is not supported here.',
   'rp.declaration-incomplete':
     'A {element} is missing its name, its number of values or its kind of value.',
   'rp.declaration-invalid-value':

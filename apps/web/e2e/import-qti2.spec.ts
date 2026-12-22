@@ -1,7 +1,7 @@
 // QTI 2.x import (ADR 0063): File > Open and a dropped file recognise a QTI 2.1 or 2.2 item or package,
 // convert it and open it as a new, unsaved document with a bar that says what was changed; what could
 // not be converted is a marker on the page, a problem for Check and a stop for Export. Save writes QTI
-// 3.0 and never to the 2.x original. The items come from the official 2.2 examples (`spec/fetch-qti2.sh`).
+// 3.0 and never to the 2.x original. The items come from the official 2.2 examples (`node spec/tools/fetch-qti2.mjs`).
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -16,7 +16,13 @@ const EXAMPLES = join(REPO, 'spec/examples-qti2/qtiv2p2-examples/items');
 const example = (name: string): string => readFileSync(join(EXAMPLES, name), 'utf8');
 const enc = new TextEncoder();
 
-test.skip(!existsSync(EXAMPLES), 'run spec/fetch-qti2.sh first');
+// CI must never skip these tests: a missing corpus there is an error. Locally they skip, with a message.
+const FETCH = 'node spec/tools/fetch-qti2.mjs';
+if (!existsSync(EXAMPLES) && process.env['CI'])
+  throw new Error(
+    `${EXAMPLES} is missing: run \`${FETCH}\` before the e2e tests (CI never skips them)`,
+  );
+test.skip(!existsSync(EXAMPLES), `SKIPPED: QTI 2.x corpus missing, run \`${FETCH}\``);
 
 const NS2 = 'http://www.imsglobal.org/xsd/imsqti_v2p2';
 /** A choice question in a block quote: QTI 3.0 does not allow that, so it becomes a marker. */
@@ -106,6 +112,7 @@ test.describe('QTI 2.x import', () => {
     await page.evaluate(() => {
       window.__qti3?.controller.nextPick('/Documents/choice-qti3.zip');
     });
+    await page.getByRole('radio', { name: /Package \(\.zip\)/ }).check(); // an item offers a single file first
     await press(page, 'Enter');
     await expect(page.getByRole('dialog')).toBeHidden();
     await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
@@ -196,6 +203,10 @@ test.describe('QTI 2.x import', () => {
       (window as unknown as { __dropFire: (t: string) => void }).__dropFire('drop');
     });
     await expect(page.locator('[data-drop-overlay]')).toHaveCount(0);
+    // The prompt of the overlay does not stay behind in the live region.
+    await expect(
+      page.locator('[aria-live]').filter({ hasText: 'Drop the file to open it' }),
+    ).toHaveCount(0);
     await expect(bar(page)).toContainText('Converted from QTI 2.2.');
     await expect(page.locator('.qe-sheet')).toBeVisible();
   });
@@ -229,19 +240,24 @@ test.describe('QTI 2.x import', () => {
     await expect(pkgBar).toBeVisible();
     await expect(pkgBar).toContainText('Converted from QTI 2.2.');
     await expect(pkgBar).toContainText('1 needs your attention');
-    // The arrival report says what it was and what it is now, not that it "was made for" 3.0.1.
-    const arrival = page.locator('[data-arrival]');
-    await expect(arrival).toContainText('was converted from QTI 2.2 to QTI 3.0.1');
-    await expect(arrival).not.toContainText('was made for');
+    // The bar is the one report: no arrival report that says "made for QTI 3.0.1" next to it.
+    await expect(page.locator('[data-arrival]')).toHaveCount(0);
     // The marker is in "Not right yet" of the packing list, as an error.
     const attention = page.locator('[data-attn][data-rule="IMPORT-01"]');
     await expect(attention).toHaveCount(1);
     await expect(attention).toContainText('could not be converted from QTI 2.x');
     await pkgBar.getByRole('button', { name: 'Show details' }).click();
     await expect(pkgBar.locator('[data-import-item="text_entry.xml"]')).toBeVisible();
-    await expect(pkgBar.locator('[data-import-item="marked.xml"]')).toContainText(
-      '1 need attention',
+    // Items are called by their title, not by their file; one thing needs attention, not "need".
+    await expect(pkgBar.locator('[data-import-item="text_entry.xml"]')).toContainText(
+      'Richard III (Take 3)',
     );
+    await expect(pkgBar.locator('[data-import-item="marked.xml"]')).toContainText(
+      'Marked item: 1 needs attention',
+    );
+    // The same button on every line, whatever is in the item.
+    await expect(pkgBar.getByRole('button', { name: 'Open item' })).toHaveCount(2);
+    await expect(pkgBar.getByRole('button', { name: 'Show on the page' })).toHaveCount(0);
     await pkgBar.locator('[data-import-open="marked.xml"]').click();
     await expect(page.locator('.qe-sheet .import-marker')).toHaveCount(1);
     await expect(page.locator('[data-import-bar="item"]')).toContainText('1 needs your attention');
@@ -297,6 +313,7 @@ for (const name of ['match.xml', 'hotspot.xml', 'likert.xml', 'extended_text_rub
     await page.evaluate(() => {
       window.__qti3?.controller.nextPick('/Documents/official-qti3.zip');
     });
+    await page.getByRole('radio', { name: /Package \(\.zip\)/ }).check(); // an item offers a single file first
     await press(page, 'Enter');
     await expect(page.getByRole('dialog')).toBeHidden();
     await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
@@ -409,4 +426,34 @@ test('[ADR 0063] Save report and the first save of a converted file start next t
   await expect
     .poll(() => page.evaluate(() => window.__qti3?.controller.saveNear))
     .toEqual([where, where]);
+});
+
+test("[ADR 0063] a file that is no package says so on the screen, in the app's own words", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await openApp(page, 'browser:firefox'); // the web: the page listens to the drop
+  await page.evaluate(() => {
+    const dt = new DataTransfer();
+    dt.items.add(new File(['not a package'], 'notes.docx'));
+    for (const type of ['dragenter', 'drop'])
+      window.dispatchEvent(
+        new DragEvent(type, { dataTransfer: dt, bubbles: true, cancelable: true }),
+      );
+  });
+  await expect
+    .poll(() => page.evaluate(() => window.__qti3?.controller.messages.map((m) => m.message)))
+    .toEqual(['That file is not a QTI item or package. Open or drop a .xml or .zip file.']);
+});
+
+test('[ADR 0063] a converted item is unsaved on its tab and offers a single file to save as', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await openApp(page);
+  await openThroughFileOpen(page, DOC, enc.encode(MARKED));
+  await expect(page.getByRole('tab', { name: /Marked item.*Unsaved changes/ })).toBeVisible();
+  await press(page, 'Control+s');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('radio', { name: /Single item/ })).toBeChecked();
 });

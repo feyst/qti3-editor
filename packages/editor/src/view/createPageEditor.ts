@@ -15,6 +15,7 @@ import { schema } from '../page/schema';
 import { AUTHOR, hiddenBlocks, situationLabelKey, type Situation } from '../page/show';
 import { createBlockKeymap } from './blockKeymap';
 import { createPageViewPlugin, pageViewKey } from './decorations';
+import { pageFind } from './find';
 import { createFlowPlugin } from './flowPlugin';
 import { flowDoc } from './flowDoc';
 import { flowNodes } from './flowItem';
@@ -247,6 +248,17 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
     },
     setShowHidden(on) {
       dispatchMeta({ showHidden: on });
+    },
+    find: (query, options) =>
+      pageFind(use ? write(view.state.doc) : item, view.state.doc, query, options),
+    setFindMarks(marks) {
+      dispatchMeta({ find: marks });
+    },
+    reveal(pos) {
+      const at = Math.min(Math.max(pos, 0), view.state.doc.content.size);
+      const dom = view.domAtPos(at).node;
+      const el = dom instanceof Element ? dom : dom.parentElement;
+      (el?.querySelector('[data-find-current]') ?? el)?.scrollIntoView({ block: 'nearest' });
     },
     setProblems(list) {
       dispatchMeta({ flags: [...list] });

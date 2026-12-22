@@ -352,6 +352,7 @@ Opslagstatus:
 | Desktop, Chromium | Nieuw pakket | Not saved yet | `status.save.never` |
 | | Opgeslagen | Saved 14:02 | `status.save.saved` |
 | | Wijzigingen | Unsaved changes · kept for recovery | `status.save.dirty` |
+| | Wijzigingen alleen in een andere tab van het pakket (de eigen tab heeft geen stip) | Saved · other tabs have changes | `status.save.otherTabs` |
 | | Opgeslagen, maar een tussentoestand is nog niet geldig (ADR 0013) | Saved 14:02 · 1 change not saved: scoring rule is incomplete | `status.save.partial` |
 | Firefox/Safari | Nooit gedownload | Kept in this browser · not downloaded yet · *Download .zip* | `status.kept.never` |
 | | Net gedownload | Kept in this browser · downloaded 14:03, no changes since | `status.kept.clean` |

@@ -13,7 +13,7 @@ export const TEXT_TEXTS = {
   'editor.interaction.gap.emptyWord': 'word {{n}} (empty)',
   'editor.interaction.gap.required': 'Students must fill this gap',
   'editor.interaction.gap.removeGap': 'Delete gap',
-  'editor.interaction.gap.done': 'Done',
+  'editor.interaction.gap.done': 'Close',
   'editor.interaction.gap.name':
     'Gap {{n}} · {{word}}, the correct word. Enter to choose, Delete removes the gap.',
   'editor.interaction.gap.nameEmpty':
@@ -28,11 +28,11 @@ export const TEXT_TEXTS = {
   'editor.interaction.gap.made':
     'Gap {{k}} made. “{{w}}” is in the word bank and is the correct word for this gap. {{n}} gaps; students fill up to {{max}}.',
   'editor.interaction.gap.removed':
-    'Gap deleted; “{{w}}” is back in the sentence. {{n}} gap(s) left.',
+    'Gap deleted; “{{w}}” is back in the sentence. {{n}} gap(s) left. Ctrl+Z restores it.',
   'editor.interaction.gap.lastRemoved':
     'Last gap deleted; “{{w}}” is back in the sentence. Drag words into gaps is plain text again. Ctrl+Z brings it back.',
   'editor.interaction.gap.wordRemoved':
-    'Word “{{w}}” deleted. {{count}} gap(s) need a new correct word.',
+    'Word “{{w}}” deleted. Ctrl+Z restores it. {{count}} gap(s) need a new correct word.',
   'editor.interaction.gap.newWord': 'New word in the word bank. Type it.',
   'editor.interaction.gap.correctWord': 'Correct word for gap {{k}}: “{{w}}”.',
   'editor.interaction.hottext.summary':

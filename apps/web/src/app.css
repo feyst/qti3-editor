@@ -2245,3 +2245,11 @@ span.qe-flagged.qe-flag-error {
   outline: 2px solid Highlight;
   outline-offset: -2px;
 }
+/* Preview settings: need by need, under the one list Student needs. */
+.qe-sitting-needs {
+  margin: 0 0 var(--qe-space-4);
+}
+.qe-sitting-needs > summary {
+  cursor: pointer;
+  padding: 4px 0;
+}

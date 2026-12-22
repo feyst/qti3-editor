@@ -60,6 +60,23 @@ export const markupCases: RuleCase[] = [
     name: 'a colgroup with a span and no col elements is allowed (info§5.32)',
     xml: inBody(table('<colgroup span="3"/>')),
   },
+  {
+    rule: 'TABLE-01',
+    polarity: 'negative',
+    name: 'a cell with a colspan or rowspan below 1 is a warning (info§5.140.5, info§5.140.6, ADR 0066)',
+    xml: inBody(
+      '<table><tbody><tr><td colspan="0">a</td><th rowspan="-1">b</th></tr></tbody></table>',
+    ),
+    expect: ['cell-span-not-positive', 'cell-span-not-positive'],
+  },
+  {
+    rule: 'TABLE-01',
+    polarity: 'positive',
+    name: 'a cell span of 1, or one above 12, is not reported (ADR 0066)',
+    xml: inBody(
+      '<table><tbody><tr><td colspan="1" rowspan="1">a</td><td colspan="13">b</td></tr></tbody></table>',
+    ),
+  },
   // TABLE-02
   {
     rule: 'TABLE-02',

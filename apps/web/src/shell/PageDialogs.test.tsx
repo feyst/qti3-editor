@@ -58,10 +58,15 @@ describe('formula dialog', () => {
     if (!input) return;
     fireEvent.change(input, { target: { value: 'x^2' } });
     fireEvent.click(screen.getByRole('button', { name: 'Insert' }));
-    expect(run).toHaveBeenCalledWith(id, 'insert.formula', {
-      mathml: linearToMathML('x^2'),
-      spoken: '',
-    });
+    expect(run).toHaveBeenCalledWith(
+      id,
+      'insert.formula',
+      {
+        mathml: linearToMathML('x^2'),
+        spoken: '',
+      },
+      {},
+    );
     expect(activeDoc(runtime.store.getState())?.page.dialog).toBeNull();
   });
 
@@ -89,13 +94,18 @@ describe('picture dialog', () => {
     expect(activeDoc(runtime.store.getState())?.page.dialog).not.toBeNull();
     fireEvent.click(document.querySelector('[data-control-id="page.image.decorative"]') as Element);
     fireEvent.click(screen.getByRole('button', { name: 'Insert' }));
-    expect(run).toHaveBeenCalledWith(expect.anything(), 'insert.image', {
-      src: 'a.png',
-      alt: '',
-      decorative: true,
-      width: '',
-      height: '',
-    });
+    expect(run).toHaveBeenCalledWith(
+      expect.anything(),
+      'insert.image',
+      {
+        src: 'a.png',
+        alt: '',
+        decorative: true,
+        width: '',
+        height: '',
+      },
+      {},
+    );
   });
 });
 
@@ -107,15 +117,20 @@ describe('picture dialog for an answer or option (ux-jury P1-1)', () => {
     const alt = document.querySelector('[data-control-id="page.image.alt"]') as HTMLInputElement;
     fireEvent.change(alt, { target: { value: 'A grey cat' } });
     fireEvent.click(screen.getByRole('button', { name: 'Insert' }));
-    expect(run).toHaveBeenCalledWith(expect.anything(), 'answer.setPicture', {
-      src: 'cat.png',
-      alt: 'A grey cat',
-      decorative: false,
-      width: '',
-      height: '',
-      pos: 4,
-      id: 'ChoiceB',
-    });
+    expect(run).toHaveBeenCalledWith(
+      expect.anything(),
+      'answer.setPicture',
+      {
+        src: 'cat.png',
+        alt: 'A grey cat',
+        decorative: false,
+        width: '',
+        height: '',
+        pos: 4,
+        id: 'ChoiceB',
+      },
+      {},
+    );
   });
 
   it('shows the reason when the editor refuses, and stays open', () => {

@@ -186,6 +186,13 @@ const ROWS: readonly Row[] = [
   },
   {
     rule: 'TABLE-01',
+    variant: 'cell-span-not-positive',
+    fix: 'span-one',
+    label: /^Make the span 1$/,
+    after: /(colspan|rowspan)="1"/,
+  },
+  {
+    rule: 'TABLE-01',
     variant: 'span-with-cols',
     fix: 'remove-span',
     label: /^Take the span off the colgroup$/,

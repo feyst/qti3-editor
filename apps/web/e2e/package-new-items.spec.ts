@@ -66,6 +66,25 @@ test('three items one after the other: each Ctrl+S keeps the others, and the pac
     expect(await itemsOnDisk(page)).toHaveLength(n);
   }
 
+  // The new questions are named after their title, not qe-item-N (walkthrough 12); the package
+  // is not called PKG-qe-item.
+  expect(await itemsOnDisk(page)).toEqual([
+    'qe-item.xml',
+    'short-answer-1.xml',
+    'short-answer-2.xml',
+  ]);
+  const manifest = await page.evaluate((p) => {
+    const data = window.__qti3?.controller.disk.get(p);
+    return data ? [...data] : [];
+  }, PKG);
+  const manifestText = new TextDecoder().decode(
+    unzipPackage(new Uint8Array(manifest)).files.find((f) => f.path === 'imsmanifest.xml')?.bytes,
+  );
+  expect(manifestText).not.toContain('PKG-qe-item');
+  expect(manifestText).toContain('href="short-answer-1.xml"');
+  expect(manifestText).toContain('identifier="RES-short-answer-1"');
+  expect(manifestText).toContain('identifier="PKG-first"');
+
   // File › Open the same package: three items.
   await page.evaluate((p) => {
     window.__qti3?.controller.nextPick(p);

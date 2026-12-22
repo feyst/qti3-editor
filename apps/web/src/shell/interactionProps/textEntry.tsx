@@ -7,6 +7,7 @@ import { CorrectFormula } from '../template/CorrectFormula'; // ---- 6 template 
 import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
+import { AnswerName } from './AnswerName';
 
 const TYPES = ['string', 'integer', 'float'] as const;
 
@@ -158,9 +159,7 @@ export function TextEntryProperties({ ctx }: { ctx: InteractionPropsContext }) {
             />
           )}
         </Row>
-        <p className="qe-hint">
-          {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}
-        </p>
+        <AnswerName value={xml.attributes['response-identifier'] ?? ''} />
       </Slot>
     </>
   );

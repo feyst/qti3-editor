@@ -3,6 +3,7 @@ import { previewItem } from './template/drawsStore';
 import {
   mountPreviewItem,
   type PlayerResult,
+  type NotShownForView,
   type PreviewAdjustment,
   type PreviewItem,
 } from '@qti3-editor/preview-citolab';
@@ -114,6 +115,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
   const [ended, setEnded] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
   const [adjustments, setAdjustments] = useState<readonly PreviewAdjustment[]>([]);
+  const [notShown, setNotShown] = useState<readonly NotShownForView[]>([]);
   const [logged, setLogged] = useState(playerDifferences().length);
 
   // The run of the sitting at which an empty score was solved from the margin; null: none.
@@ -166,6 +168,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
     setEntries([]);
     setInvalid([]);
     setAdjustments([]);
+    setNotShown([]);
     setClosed(started.closed);
     setLeft(started.attemptsLeft);
     setNoFeedback(false);
@@ -194,6 +197,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
           if (document.activeElement?.hasAttribute('data-back-to-editing'))
             el.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
           setAdjustments(handle.adjustments);
+          setNotShown(handle.notShown);
           // The first attempt begins when the student can see the question.
           attemptStart.current = performance.now();
           setState('ready');
@@ -552,6 +556,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
         <WhatHappened
           entries={entries}
           outside={outside}
+          notShown={notShown}
           nullScore={engineText('preview.null-score')}
           onFix={solveEmptyScore}
         />

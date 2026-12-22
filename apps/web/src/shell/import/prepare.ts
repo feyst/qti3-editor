@@ -9,6 +9,12 @@ import {
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { createPackageData, type PackageData } from '@qti3-editor/platform';
 import { indexPackage } from '../package/lines';
+import { plainOf } from './report';
+
+const firstPlain = (messages: readonly ImportMessage[]): string => {
+  const first = messages[0];
+  return first ? plainOf(first) : '';
+};
 
 /** What the import made of a file: a new package in memory, with what the converter reported. */
 export type Prepared =
@@ -60,7 +66,7 @@ function prepareItem(data: PackageData, markerText: (message: ImportMessage) => 
   if (!file) return { kind: 'refused', reason: '' };
   const result = convertQti2(decoder.decode(file.bytes), { markerText });
   if (result.output === null)
-    return { kind: 'refused', reason: result.report.messages[0]?.text ?? '' };
+    return { kind: 'refused', reason: firstPlain(result.report.messages) };
   const path = cp.normalisePackagePath(baseName(file.path)) ?? 'item.xml';
   const pkg = cp.createEmptyPackage();
   cp.addItem(pkg, parseItem(result.output), { path });
@@ -85,7 +91,7 @@ function preparePackage(
     markerText,
   });
   if (!result.files)
-    return { kind: 'refused', reason: result.report.manifest.messages[0]?.text ?? '' };
+    return { kind: 'refused', reason: firstPlain(result.report.manifest.messages) };
   let files = createPackageData([...result.files].map(([path, bytes]) => ({ path, bytes })));
   const report: PackageReport = result.report;
   if (report.drafts.length > 0) {

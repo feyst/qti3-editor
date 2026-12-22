@@ -8,10 +8,17 @@ import { convertQti2 } from '@qti3-editor/qti-import';
 import { EditorState } from '@tiptap/pm/state';
 import { describe, expect, it } from 'vitest';
 import { initialDoc, writeItem } from '../src/view/itemBridge';
-import { loadItems2, loadItems21 } from '../../qti-import/test/helpers';
+import {
+  examples2Dir,
+  loadItems2,
+  loadItems21,
+  requireCorpus,
+} from '../../qti-import/test/helpers';
 import { validateXsd } from './helpers';
 import { canonicalXml } from '../../conformance/src/canonical';
 
+const haveCorpus = requireCorpus(examples2Dir);
+const suite = describe.skipIf(!haveCorpus);
 const MARK = '\u00a7';
 const sources = [
   ...loadItems2().map((i) => ({ ...i, name: `2.2/${i.name}` })),
@@ -147,7 +154,7 @@ function declarationChanges(before: string, after: string): Set<string> {
   return out;
 }
 
-describe('converted QTI 2.x corpus through the editor model', () => {
+suite('converted QTI 2.x corpus through the editor model', () => {
   it('has the corpus', () => {
     expect(converted.length).toBeGreaterThanOrEqual(110);
   });

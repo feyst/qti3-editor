@@ -1,3 +1,4 @@
+import { plainText } from '@qti3-editor/qti-import';
 import type { ImportLevel, ImportMessage, ImportReport } from '@qti3-editor/qti-import';
 import type { ImportedPackage } from './state';
 import { ir } from './texts';
@@ -30,11 +31,18 @@ export function summaryOf(counts: Counts): string {
 
 export const levelLabel = (level: ImportLevel): string => ir(`level.${level}`);
 
-const line = (m: ImportMessage): string =>
-  `- ${levelLabel(m.level)}: ${m.text}${m.line === undefined ? '' : ` (${ir('line', { line: m.line })})`}`;
+/** The sentence of a teacher, without QTI names (woordenlijst rule 3). */
+export const plainOf = (m: ImportMessage): string => m.plain ?? plainText(m);
+
+/** The sentence, with the precise one after it when View > Show QTI names is on. */
+export const sentenceOf = (m: ImportMessage, names: boolean): string =>
+  names && m.text !== plainOf(m) ? `${plainOf(m)} (${m.text})` : plainOf(m);
+
+const line = (m: ImportMessage, names: boolean): string =>
+  `- ${levelLabel(m.level)}: ${sentenceOf(m, names)}${m.line === undefined ? '' : ` (${ir('line', { line: m.line })})`}`;
 
 /** The report as text for a person: Copy report and Save report. */
-export function reportAsText(entry: ImportedPackage, only?: string): string {
+export function reportAsText(entry: ImportedPackage, only?: string, names = false): string {
   const paths = only === undefined ? Object.keys(entry.reports) : [only];
   const out: string[] = [
     `${entry.source}: ${entry.version === null ? ir('bar.titleAny') : ir('bar.title', { version: entry.version })}`,
@@ -46,12 +54,12 @@ export function reportAsText(entry: ImportedPackage, only?: string): string {
   if (only === undefined && entry.manifest) all.push(countsOf(entry.manifest));
   out.push(summaryOf(sumCounts(all)), '');
   if (only === undefined && entry.manifest && entry.manifest.messages.length > 0) {
-    out.push(ir('package.manifest'), ...entry.manifest.messages.map(line), '');
+    out.push(ir('package.manifest'), ...entry.manifest.messages.map((m) => line(m, names)), '');
   }
   for (const path of paths) {
     const report = entry.reports[path];
     if (!report || report.messages.length === 0) continue;
-    out.push(path, ...report.messages.map(line), '');
+    out.push(path, ...report.messages.map((m) => line(m, names)), '');
   }
   if (only === undefined && entry.omitted.length > 0)
     out.push(ir('package.left'), ...entry.omitted.map((id) => `- ${id}`), '');

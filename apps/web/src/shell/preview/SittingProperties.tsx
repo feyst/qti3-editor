@@ -1,8 +1,11 @@
 import { PropertyRow } from '@qti3-editor/ui';
 import { useMemo } from 'react';
+import { PRESETS, PRESET_IDS, presetOf } from '../a11y/simulate';
+import { PRESET_KEY } from '../a11y/simulateLabels';
 import { SimulateButton } from '../a11y/SimulateButton';
 import { SittingSupports } from '../a11y/SittingSupports';
 import { useShell, useShellState } from '../context';
+import { editorT } from '../editorTexts';
 import type { Doc } from '../store';
 import {
   CONTEXT_FIELDS,
@@ -26,6 +29,7 @@ export function SittingProperties({ doc }: { doc: Doc }) {
   const item = useMemo(() => controller.page.currentItem(doc.id), [controller, doc.id]);
   const adaptive = item?.root.attributes['adaptive'] === 'true';
   const outside = item ? contextVariables(item) : [];
+  const preset = presetOf(scenario.supports);
 
   const change = (fn: (s: Scenario) => void) => {
     store.getState().update(doc.id, (d) => {
@@ -87,6 +91,51 @@ export function SittingProperties({ doc }: { doc: Doc }) {
   return (
     <div className="qe-sitting-props" data-sitting-props>
       <p className="qe-muted">{pt('props.hint')}</p>
+      {/* One list for Student needs, first in the panel (properties-opbouw.md §T3, W18). */}
+      <PropertyRow
+        controlId="sitting.studentNeeds"
+        label={pt('props.supports')}
+        hint={pt('props.supportsHint')}
+      >
+        {(f) => (
+          <select
+            {...f}
+            className="qe-input"
+            data-sitting-needs
+            value={preset ?? 'custom'}
+            onChange={(e) => {
+              const id = PRESET_IDS.find((p) => p === e.target.value);
+              if (id)
+                change((s) => {
+                  s.supports = PRESETS[id];
+                });
+            }}
+          >
+            {PRESET_IDS.map((id) => (
+              <option key={id} value={id}>
+                {editorT(PRESET_KEY[id])}
+              </option>
+            ))}
+            {preset === null ? (
+              <option value="custom">{editorT('a11y.simulate.preset.custom')}</option>
+            ) : null}
+          </select>
+        )}
+      </PropertyRow>
+      <details className="qe-sitting-needs" data-sitting-supports-group open={preset === null}>
+        <summary>{pt('props.supportsMore')}</summary>
+        <SittingSupports
+          doc={doc}
+          presets={false}
+          value={scenario.supports}
+          onChange={(next) => {
+            change((s) => {
+              s.supports = next;
+            });
+          }}
+        />
+      </details>
+      <SimulateButton doc={doc} />
       <PropertyRow
         controlId="sitting.maxAttempts"
         label={pt('props.attempts')}
@@ -142,20 +191,6 @@ export function SittingProperties({ doc }: { doc: Doc }) {
             scenario.context[`QTI_CONTEXT.${field}`] ?? '',
           ),
         )}
-      </fieldset>
-      <fieldset className="qe-fieldset" data-sitting-supports-group>
-        <legend>{pt('props.supports')}</legend>
-        <p className="qe-muted">{pt('props.supportsHint')}</p>
-        <SittingSupports
-          doc={doc}
-          value={scenario.supports}
-          onChange={(next) => {
-            change((s) => {
-              s.supports = next;
-            });
-          }}
-        />
-        <SimulateButton doc={doc} />
       </fieldset>
       <button
         type="button"

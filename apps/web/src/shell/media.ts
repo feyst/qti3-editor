@@ -73,23 +73,40 @@ export interface MediaShelf {
   ): string;
   /** The chosen files of a document: package path to bytes. */
   files(docId: string): ReadonlyMap<string, Uint8Array>;
+  /** Whether `path` was put on the shelf of the document (it stays known after it is taken off). */
+  owns(docId: string, path: string): boolean;
+  /** Puts a shelf file back (`bytes`) or takes it off (`null`): undo and redo of a picture. */
+  set(docId: string, path: string, bytes: Uint8Array | null): void;
   forget(docId: string): void;
 }
 
 export function createMediaShelf(): MediaShelf {
   const shelves = new Map<string, Map<string, Uint8Array>>();
+  const known = new Map<string, Set<string>>();
   return {
     add(docId, itemPath, fileName, bytes, taken) {
       const shelf = shelves.get(docId) ?? new Map<string, Uint8Array>();
       shelves.set(docId, shelf);
       const { path, href } = mediaPathFor([...taken, ...shelf.keys()], itemPath, fileName);
       shelf.set(path, bytes);
+      const own = known.get(docId) ?? new Set<string>();
+      own.add(path);
+      known.set(docId, own);
       useMediaStore.getState().publish(docId, [...shelf.keys()]);
       return href;
     },
     files: (docId) => shelves.get(docId) ?? new Map(),
+    owns: (docId, path) => known.get(docId)?.has(path) ?? false,
+    set(docId, path, bytes) {
+      const shelf = shelves.get(docId) ?? new Map<string, Uint8Array>();
+      shelves.set(docId, shelf);
+      if (bytes) shelf.set(path, bytes);
+      else shelf.delete(path);
+      useMediaStore.getState().publish(docId, [...shelf.keys()]);
+    },
     forget(docId) {
       shelves.delete(docId);
+      known.delete(docId);
       useMediaStore.getState().publish(docId, []);
     },
   };

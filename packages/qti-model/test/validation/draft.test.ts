@@ -17,6 +17,7 @@ const UNFINISHED = [
   'AUTH-08',
   'AUTH-15',
   'RPT-01',
+  'TEST-08',
 ];
 
 /**

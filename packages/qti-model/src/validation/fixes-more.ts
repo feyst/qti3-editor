@@ -186,6 +186,10 @@ export const MORE_MAKERS: Readonly<Record<string, Maker>> = {
   'TABLE-01': (_el, _doc, problem) => {
     const variant = variantOf(problem.messageKey);
     if (variant === 'span-not-positive') return [setTo('span-one', 'TABLE-01', 'span', '1')];
+    if (variant === 'cell-span-not-positive') {
+      const attribute = problem.location.attribute ?? '';
+      return attribute === '' ? [] : [setTo('span-one', 'TABLE-01', attribute, '1')];
+    }
     if (variant === 'span-with-cols') return [takeOff('remove-span', 'TABLE-01', 'span', true)];
     return [];
   },

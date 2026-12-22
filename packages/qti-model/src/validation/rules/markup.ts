@@ -12,11 +12,26 @@ import { ALL_QTI_DOCS, CONTENT_DOCS, defineRule } from './define';
 export const TABLE_01 = defineRule({
   id: 'TABLE-01',
   scopes: CONTENT_DOCS,
-  messages: ['col-and-colgroup', 'span-not-positive', 'span-with-cols'],
+  messages: ['cell-span-not-positive', 'col-and-colgroup', 'span-not-positive', 'span-with-cols'],
   check(ctx, report) {
     for (const el of ctx.elements) {
       if (!isQ(el)) continue;
-      if (el.name === 'table') {
+      if (el.name === 'td' || el.name === 'th') {
+        // info§5.140.5, §5.140.6 (ADR 0066): XSD-valid but without a defined meaning, so a warning.
+        for (const [attribute, unit, one] of [
+          ['colspan', 'columns', 'column'],
+          ['rowspan', 'rows', 'row'],
+        ] as const) {
+          const value = num(attr(el, attribute));
+          if (value !== undefined && value < 1)
+            report(
+              el,
+              'cell-span-not-positive',
+              { value, unit, one },
+              { attribute, severity: 'warning' },
+            );
+        }
+      } else if (el.name === 'table') {
         if (kids(el, 'col').length > 0 && kids(el, 'colgroup').length > 0)
           report(el, 'col-and-colgroup');
       } else if (el.name === 'col' || el.name === 'colgroup') {

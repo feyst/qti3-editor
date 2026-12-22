@@ -1,3 +1,4 @@
+import { PackageFind } from './find/PackageFind';
 import {
   IconButton,
   IconPlus,
@@ -400,6 +401,7 @@ export function PackagePanel() {
       ) : (
         <p className="qe-empty">{t('package.empty')}</p>
       )}
+      <PackageFind />
       {newMenu ? (
         <PopupMenu
           label={t('package.newInPackage')}

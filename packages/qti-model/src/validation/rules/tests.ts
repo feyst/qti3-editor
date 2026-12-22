@@ -374,6 +374,8 @@ export const TEST_08 = defineRule({
   id: 'TEST-08',
   scopes: TEST_DOCS,
   messages: ['empty-section'],
+  // A new test starts with one empty section: that is work to do, not a mistake (walkthrough 19).
+  unfinished: ['empty-section'],
   check(ctx, report) {
     for (const el of ctx.elements) {
       if (!isQ(el, 'qti-assessment-section')) continue;

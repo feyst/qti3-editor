@@ -1,7 +1,8 @@
+import type { FindMarks } from './find';
 import { NodeSelection, Plugin, PluginKey, Selection } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { AUTHOR, hiddenBlocks, type Situation } from '../page/show';
-import { nodeLabel } from './nodeViews';
+import { nodeLabel, roleNames } from './nodeViews';
 import type { Translate } from './types';
 
 /**
@@ -27,6 +28,8 @@ export interface PageViewState {
   showHidden?: boolean;
   /** Flags of the objects; positions are mapped through every change of the document. */
   flags?: readonly PageFlag[];
+  /** What Find marks (ADR 0061); positions are mapped through every change of the document. */
+  find?: FindMarks | null;
 }
 
 /** Node types that carry a flag. */
@@ -84,6 +87,21 @@ export function createPageViewPlugin(
             if (was && now && was.type === now.type) kept.push({ ...f, pos: moved.pos });
           }
           next = { ...next, flags: kept };
+        }
+        // The marks of Find follow the text until the shell has found again in the new document.
+        if (tr.docChanged && meta?.find === undefined && next.find) {
+          const at = (pos: number, side: 1 | -1): number => tr.mapping.map(pos, side);
+          next = {
+            ...next,
+            find: {
+              ranges: next.find.ranges
+                .map((r) => ({ ...r, from: at(r.from, 1), to: at(r.to, -1) }))
+                .filter((r) => r.from < r.to),
+              nodes: next.find.nodes
+                .filter((n) => !tr.mapping.mapResult(n.pos, 1).deleted)
+                .map((n) => ({ ...n, pos: at(n.pos, 1) })),
+            },
+          };
         }
         return next;
       },
@@ -183,7 +201,12 @@ export function createPageViewPlugin(
                   : { class: 'qe-cond-hidden', style: 'display:none' },
               ),
             );
-            const text = t(hidden.reasonKey, hidden.params);
+            const text = t(
+              hidden.reasonKey,
+              hidden.reasonKey === 'editor.page.show.notShown.rubric' && hidden.params['views']
+                ? { ...hidden.params, views: roleNames(t, hidden.params['views']) }
+                : hidden.params,
+            );
             decorations.push(
               Decoration.widget(
                 hidden.pos,
@@ -209,6 +232,28 @@ export function createPageViewPlugin(
               ),
             );
           }
+        }
+        // Find: every result is marked, the current one apart; a result that is not text of the
+        // page itself (an answer of a question, a description) marks its object.
+        const size = state.doc.content.size;
+        for (const r of v.find?.ranges ?? []) {
+          if (r.from >= r.to || r.to > size) continue;
+          decorations.push(
+            Decoration.inline(r.from, r.to, {
+              class: r.current ? 'qe-find qe-find-cur' : 'qe-find',
+              ...(r.current ? { 'data-find-current': 'true' } : {}),
+            }),
+          );
+        }
+        for (const n of v.find?.nodes ?? []) {
+          const node = n.pos < size ? state.doc.nodeAt(n.pos) : null;
+          if (!node) continue;
+          decorations.push(
+            Decoration.node(n.pos, n.pos + node.nodeSize, {
+              class: n.current ? 'qe-find-in qe-find-in-cur' : 'qe-find-in',
+              ...(n.current ? { 'data-find-current': 'true' } : {}),
+            }),
+          );
         }
         return decorations.length ? DecorationSet.create(state.doc, decorations) : null;
       },

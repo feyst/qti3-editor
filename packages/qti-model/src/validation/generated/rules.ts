@@ -676,6 +676,8 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§5.142.4#DataAttribute_Table_colgroup',
       'info§5.31#Data_Col',
       'info§5.32#Data_ColGroup',
+      'info§5.140.5#DataCharacteristic_TDH.Attr_rowspan',
+      'info§5.140.6#DataCharacteristic_TDH.Attr_colspan',
     ],
     correction: 'opmerking',
   },

@@ -219,6 +219,23 @@ const choice = (page: Page, text: string) =>
 const chosen = (page: Page, text: string) =>
   choice(page, text).evaluate((el) => el.matches(':state(checked)'));
 
+// A number field read in base 16, with the typed text kept in a second variable (info§5.48.1/2).
+const HEX = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="hex1" title="Outside" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="integer">
+    <qti-correct-response><qti-value>255</qti-value></qti-correct-response>
+  </qti-response-declaration>
+  <qti-response-declaration identifier="TYPED" cardinality="single" base-type="string"/>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+  <qti-item-body>
+    <qti-extended-text-interaction response-identifier="RESPONSE" base="16" string-identifier="TYPED">
+      <qti-prompt>Write 255 in hexadecimal.</qti-prompt>
+    </qti-extended-text-interaction>
+  </qti-item-body>
+  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+</qti-assessment-item>
+`;
+
 test.describe('Try it with the Citolab player (ADR 0052)', () => {
   test('values from outside: the default first, then the value the author gives in Preview settings', async ({
     page,
@@ -410,9 +427,9 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await expect(page.locator('[data-sitting-left]')).toContainText('The preview is over');
     await expect(check(page)).toBeDisabled();
 
-    // The sentence takes the author to the settings.
+    // The sentence takes the author to the settings: the first one, Student needs.
     await page.getByRole('button', { name: 'Change…' }).click();
-    await expect(sitting(page).getByLabel('Attempts')).toBeFocused();
+    await expect(sitting(page).getByLabel('Student needs')).toBeFocused();
     await expectNoAxeViolations(page, 'Try it after two attempts');
   });
 
@@ -569,7 +586,7 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await questionInPlayer(page);
     const gets = page.getByRole('region', { name: 'What this student gets' });
     await expect(gets).toHaveCount(0);
-    await sitting(page).locator('[data-sitting-preset="screenReader"]').check();
+    await sitting(page).locator('[data-sitting-needs]').selectOption('screenReader');
     await expect(page.getByRole('status').filter({ hasText: 'started again' })).toContainText(
       'with the new settings',
     );
@@ -592,11 +609,14 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await expect(attempt(page, 1)).toContainText('Score: 1.');
 
     // Another voice alone is a profile of its own; the sentence names the voice.
-    await sitting(page).locator('[data-sitting-preset="nothing"]').check();
+    await sitting(page).locator('[data-sitting-needs]').selectOption('nothing');
     await expect(gets).toHaveCount(0);
+    await sitting(page).getByText('Choose need by need').click();
     await sitting(page).locator('[data-sitting-reader]').selectOption('computer-read-aloud');
     await expect(page.locator('[data-sitting-sentence]')).toContainText('The student asks for: ');
     await expect(gets.locator('[data-voice-reads]')).toBeVisible();
+    // A choice that is no profile shows in the list as the author's own.
+    await expect(sitting(page).locator('[data-sitting-needs]')).toHaveValue('custom');
   });
 
   test('after the last attempt: the solution on request, and no question without looking back', async ({
@@ -719,5 +739,33 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await press(page, 'F5');
     await expect(page.locator('[data-citolab-preview]')).toHaveCount(0);
     await expectFocusNotBody(page, 'back from Try it with F5');
+  });
+
+  test('info§5.48.1: a typed number is read in the base of the field, and text that is no number is said in words', async ({
+    page,
+  }) => {
+    await fileInPlayer(page, HEX);
+    await press(page, 'Control+F2');
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    await sitting(page).getByLabel('Attempts').selectOption('2');
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    const field = page.locator('.qe-player-host qti-extended-text-interaction textarea');
+    await field.fill('xyz');
+    await check(page).click();
+    const typed = attempt(page, 1).locator('[data-attempt-typed="not-a-number"]');
+    await expect(typed).toHaveText(
+      '“xyz” is not a number in base 16, so this answer counts as empty.',
+    );
+    // No name of a variable and no code of the engine in the sentence.
+    await expect(typed).not.toContainText(/RESPONSE|rp\./);
+    await expectNoAxeViolations(page, 'Try it with a note on a typed answer');
+
+    await field.fill('ff');
+    await check(page).click();
+    await expect(attempt(page, 2).locator('[data-attempt-typed]')).toHaveCount(0);
+    await expect(attempt(page, 2).locator('[data-attempt-score]')).toHaveAttribute(
+      'data-attempt-score',
+      '1',
+    );
   });
 });

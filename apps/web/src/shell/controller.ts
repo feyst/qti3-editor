@@ -1,3 +1,4 @@
+import { createFindActions } from './find/actions';
 import {
   createPackageData,
   PlatformError,
@@ -32,6 +33,7 @@ import {
   firstTemplateUse,
   setMediaResolver,
   setPackageContext,
+  type CommandResult,
   type KnownModule,
   type PageCommandId,
 } from '@qti3-editor/editor';
@@ -41,6 +43,7 @@ import { useScoringStore } from './scoring/state';
 import { useRevision } from './scoring/useScoring';
 // ---- 8 test ----
 import { useTestStore } from './test/state';
+import { stepTest } from './test/testFiles';
 import {
   createNewTest,
   isTestTab,
@@ -63,7 +66,7 @@ import { deliveryBlockers } from './package/exportDelivery';
 import { buildArrivalReport } from './package/report';
 import { stepPackageProblem } from './package/stepProblem';
 import { pk as packageT } from './package/texts';
-import { packageEditOf } from './package/applyEdit';
+import { packageEditOf, type PackageEditHost } from './package/applyEdit';
 // ---- 9 shared ----
 import { SHARED_SHEET_ID, resetSheet } from './shared/sheetDocs';
 import { useSheetStore } from './shared/state';
@@ -73,6 +76,7 @@ import { GALLERY } from './gallery';
 import { createMediaResolver, createMediaShelf, isMediaPath, packageDataWithMedia } from './media';
 import { ITEM_FILE, attrsFromItem, itemToXml, newItemDocument, tryParseItem } from './itemModel';
 import { itemName } from './documentTitle';
+import { identifierOf, slugOf } from './documentNames';
 import { createPageHost } from './pageHost';
 import { i18n } from '../i18n';
 import { editorT } from './editorTexts';
@@ -84,6 +88,7 @@ import { indexPackage, type LineKind } from './package/lines';
 import { prepareImport } from './import/prepare';
 import { useImports } from './import/state';
 import { ir } from './import/texts';
+import { plainOf } from './import/report';
 import { pendingWrites } from './shared/pendingWrites';
 import type { QuestionKind } from './menus';
 import { createUndoJournal, type FilesPatch } from './undoJournal';
@@ -436,8 +441,14 @@ export function createController(deps: ControllerDeps) {
 
   /** Puts a new, empty item in a new tab; it can start with a question. */
   function newItem(opts: { withChoice?: boolean; insert?: string; title?: string } = {}): string {
-    const id = state().newItem({ id: freeItemId() }); // ADR 0057: the id is its path in a package
     const { title } = opts;
+    // ADR 0057: the id is its path in a package. In an open package it follows from the title
+    // ("put-in-order-1.xml"); a loose item keeps qe-item.xml until its first save.
+    const inPackage = pkgStorage !== null && pkgData !== null;
+    const stem = inPackage ? slugOf(title ?? '') : '';
+    const id = state().newItem({
+      id: inPackage ? freeDocPath(`${stem}.xml`) : freeItemId(),
+    });
     if (title)
       state().update(id, (d) => {
         d.attrs.title = title;
@@ -448,7 +459,10 @@ export function createController(deps: ControllerDeps) {
     const gallery = opts.insert === undefined ? undefined : GALLERY[opts.insert];
     page.register(
       id,
-      newItemDocument(`item-${String(itemCounter)}`, attrs),
+      newItemDocument(
+        inPackage ? identifierOf(id.replace(/\.xml$/, '')) : `item-${String(itemCounter)}`,
+        attrs,
+      ),
       opts.withChoice
         ? { id: 'insert.choice' }
         : gallery
@@ -719,7 +733,7 @@ export function createController(deps: ControllerDeps) {
     }
     // ---- 8 test ---- the outline has its own history
     if (current?.view === 'test') {
-      const done = useTestStore.getState().step(current.id, direction);
+      const done = stepTest(journal, current.id, direction); // ---- ADR 0062 §2c ----
       announce(
         editorT(
           done
@@ -792,6 +806,50 @@ export function createController(deps: ControllerDeps) {
       d.preview.run += 1;
       d.preview.changed = false;
     });
+  }
+
+  // ---- Find and Replace (docs/ontwerpen/find-replace, ADR 0061) ----
+  const find = createFindActions({
+    store,
+    doc,
+    editor: (id) => page.editor(id),
+    item: (id) => page.currentItem(id),
+    replaceItem: (id, edit, key) => page.replaceItem(id, edit, key),
+    announce: (text) => {
+      announce(text);
+    },
+    focusDocument: () => {
+      focusDocument();
+    },
+    packageHost: () => (pkgData ? findHost() : null),
+    packageEdit: (run, key) => packageEditOf(findHost(), state().docs)(run, key),
+    openPath: (path) => {
+      const summary = state().pkg?.items.find((i) => i.id === path);
+      if (summary) openItem(summary);
+    },
+    showPackagePanel: () => {
+      state().setPanel('package', true);
+    },
+    pageMark: (id) => page.historyMark(id),
+    undoPage: (id) => {
+      const view = page.editor(id)?.view;
+      return view ? undo(view.state, view.dispatch) : false;
+    },
+    packageTop: () => usePackageStore.getState().list.undo.at(-1) ?? null,
+    undoPackage: () => stepPackage('undo', 'list', packageTabId(), packageHistoryHost),
+  });
+  /** The open package as Find in the whole package edits it (ADR 0062 §2d, G10). */
+  function findHost(): PackageEditHost {
+    return {
+      packageData,
+      announce,
+      setPackageFiles,
+      inOpenPackage: (docId) => storages.get(docId) === pkgStorage,
+      pathOfDoc,
+      packageTabId,
+      openFile,
+      prepareOpenChange,
+    };
   }
 
   /** View › Show hidden (Ctrl+Shift+8, ADR 0052): the page keeps what the situation hides, marked. */
@@ -945,6 +1003,8 @@ export function createController(deps: ControllerDeps) {
       .filter((id) => storages.get(id) === storage);
   /** The number of steps a tab has made since its package was last saved (`Doc.edits` at that time). */
   const savedEdits = new Map<string, number>();
+  /** The packages made from a QTI 2.x file that have not been saved yet: every tab of one is unsaved. */
+  const convertedStorages = new WeakSet<StorageDocument>();
   /**
    * What the dot of a tab and the close question count. A tab of a package counts its own steps
    * since the last save: the save of another tab writes the whole package, but until then a tab
@@ -954,6 +1014,8 @@ export function createController(deps: ControllerDeps) {
     const total = storage.changesSinceSave;
     if (total === 0) return 0;
     if (tabsOf(storage).length < 2 && storage !== pkgStorage) return total;
+    // A converted file has never been saved: every tab of it says so until the first save.
+    if (convertedStorages.has(storage)) return total;
     const edits = state().docs.find((d) => d.id === docId)?.edits ?? 0;
     return Math.max(0, edits - (savedEdits.get(docId) ?? 0));
   }
@@ -961,6 +1023,7 @@ export function createController(deps: ControllerDeps) {
   /** The items that were saved, or asked for a title: the question is for the first save only. */
   const titleAsked = new Set<string>();
   function markPackageSaved(storage: StorageDocument): void {
+    convertedStorages.delete(storage);
     for (const id of tabsOf(storage)) {
       titleAsked.add(id);
       savedEdits.set(id, state().docs.find((d) => d.id === id)?.edits ?? 0);
@@ -1103,8 +1166,23 @@ export function createController(deps: ControllerDeps) {
     }
   });
 
+  /** A file that is not a package says so in the app's own words (the platform's text is English only). */
   const platformErrorMessage = (error: unknown) =>
-    error instanceof PlatformError ? error.message : String(error);
+    error instanceof PlatformError && error.code === 'invalid-package'
+      ? ir('notAPackage')
+      : error instanceof PlatformError
+        ? error.message
+        : String(error);
+  /** Something that cannot be opened is said on the screen and to a screen reader. */
+  function refuseFile(error: unknown): void {
+    void platform.dialogs.message({
+      title: 'QTI 3 Editor',
+      message: platformErrorMessage(error),
+      kind: 'error',
+    });
+    announce(platformErrorMessage(error));
+    focusDocument();
+  }
 
   async function openPackage(mode: 'file' | 'folder'): Promise<void> {
     try {
@@ -1117,12 +1195,7 @@ export function createController(deps: ControllerDeps) {
       }
       takeIn(opened);
     } catch (error) {
-      void platform.dialogs.message({
-        title: 'QTI 3 Editor',
-        message: platformErrorMessage(error),
-        kind: 'error',
-      });
-      focusDocument();
+      refuseFile(error);
     }
   }
 
@@ -1132,7 +1205,7 @@ export function createController(deps: ControllerDeps) {
    * written to (ADR 0063). Everything else opens as it did.
    */
   function takeIn(opened: OpenedPackage): void {
-    const prepared = prepareImport(opened.data, (m) => ir('marker', { text: m.text }));
+    const prepared = prepareImport(opened.data, (m) => ir('marker', { text: plainOf(m) }));
     if (!prepared) {
       showPackage(opened);
       return;
@@ -1155,6 +1228,8 @@ export function createController(deps: ControllerDeps) {
     const document = platform.storage.create(ir('suffix', { name: source }), {
       near: sourceLocation,
     });
+    document.recordChange();
+    convertedStorages.add(document);
     useImports.getState().set(pkgKeyOf(document), {
       source,
       sourceLocation,
@@ -1181,12 +1256,7 @@ export function createController(deps: ControllerDeps) {
       if (opened) takeIn(opened);
       else focusDocument();
     } catch (error) {
-      void platform.dialogs.message({
-        title: 'QTI 3 Editor',
-        message: platformErrorMessage(error),
-        kind: 'error',
-      });
-      focusDocument();
+      refuseFile(error);
     }
   }
 
@@ -1212,6 +1282,12 @@ export function createController(deps: ControllerDeps) {
     if (!storage) return null;
     const key = pkgKeyOf(storage);
     return useImports.getState().byKey[key] ? { key, path: pathOfDoc(docId) } : null;
+  }
+
+  /** The file kind a first Save as offers: a converted item stays a single file, as Word keeps .doc a document. */
+  function suggestedFormat(docId: string): 'zip' | 'xml' {
+    const context = importContextOf(docId);
+    return context && useImports.getState().byKey[context.key]?.kind === 'item' ? 'xml' : 'zip';
   }
 
   /** "Show on the page" of an import report: the item opens on its page and the marker is selected. */
@@ -1488,17 +1564,43 @@ export function createController(deps: ControllerDeps) {
   // ---- ADR 0062 §2c ---- the journal reads and writes the files of the open package
   let journalWrites = 0;
   journal.connect({
-    read: (path) => pkgData?.files.find((f) => f.path === path)?.bytes ?? null,
+    read: (path, docId) =>
+      media.files(docId).get(path) ?? pkgData?.files.find((f) => f.path === path)?.bytes ?? null,
     write: (files, docId) => {
+      // A picture chosen for this question lives on the media shelf until Save, not in the package.
+      const own = new Map<string, Uint8Array | null>();
+      const rest = new Map<string, Uint8Array | null>();
+      for (const [path, bytes] of files) (media.owns(docId, path) ? own : rest).set(path, bytes);
+      for (const [path, bytes] of own) media.set(docId, path, bytes);
+      if (rest.size === 0) return;
       // Every restore is a change of its own: a counter, not the time (two in one millisecond).
       journalWrites += 1;
-      setPackageFiles(files, docId, `journal-${String(journalWrites)}`);
+      setPackageFiles(rest, docId, `journal-${String(journalWrites)}`);
     },
     // After the page has said "Undone.": what stayed as it was is what the author must hear.
     skipped: (paths) => {
       window.setTimeout(() => {
         announce(sharedT('undo.skipped', { files: paths.join(', ') }));
       }, 0);
+    },
+    // The manifest as Save leaves it (finalised) is still the manifest the action wrote.
+    equivalent: (path, a, b) => {
+      if (path !== cp.MANIFEST_PATH || !pkgData) return false;
+      const finalised = (manifest: Uint8Array): string | null => {
+        const files = pkgData?.files.filter((f) => f.path !== path) ?? [];
+        const opened = cp.openPackageData(createPackageData([...files, { path, bytes: manifest }]))
+          .opened?.package;
+        const out = opened
+          ? cp.toPackageData(opened).data.files.find((f) => f.path === path)
+          : undefined;
+        return out ? cp.bytesToText(out.bytes) : null;
+      };
+      try {
+        const left = finalised(a);
+        return left !== null && left === finalised(b);
+      } catch {
+        return false;
+      }
     },
     openTabOf: (path, docId) => {
       const open = state().docs.find(
@@ -1524,6 +1626,28 @@ export function createController(deps: ControllerDeps) {
     const id = markId ?? page.markStep(docId);
     return id !== null && journal.record(docId, id, patch);
   }
+  /**
+   * Runs a change of a page whose picture was put on the media shelf by the same dialog (`files`:
+   * the shelf before and after): one step of that page, with the file tied to it (ADR 0062 §2c,
+   * G8). `change` gets the journal mark to put in its step; without files it gets none.
+   */
+  function runWithFiles(
+    docId: string,
+    files: FilesPatch | null,
+    change: (opts: { markId?: string }) => CommandResult | null,
+  ): CommandResult | null {
+    if (!files || (files.before.size === 0 && files.after.size === 0)) return change({});
+    const markId = journal.newId();
+    const result = change({ markId });
+    if (result?.ok) recordFiles(docId, files, markId);
+    return result;
+  }
+  const runPageWithFiles = (
+    docId: string,
+    id: PageCommandId,
+    args: Record<string, unknown>,
+    files: FilesPatch | null,
+  ): CommandResult | null => runWithFiles(docId, files, (opts) => page.run(docId, id, args, opts));
   /** ---- 10 package ---- The tree of the package panel follows a rename, a move or a new file. */
   function refreshPackageSummary(): void {
     const summary = state().pkg;
@@ -1812,7 +1936,7 @@ export function createController(deps: ControllerDeps) {
       .filter(isLooseItem);
   }
   /** The files of the new package: the items with their chosen media, and a manifest. */
-  function newPackageData(ids: readonly string[]): PackageData {
+  function newPackageData(ids: readonly string[], name?: string): PackageData {
     let data = createPackageData(
       ids.flatMap((id) => {
         const item = page.currentItem(id);
@@ -1821,7 +1945,21 @@ export function createController(deps: ControllerDeps) {
     );
     for (const id of ids) data = packageDataWithMedia(data, id, media.files(id)).data;
     const opened = cp.openPackageData(data).opened?.package;
-    return opened ? createPackageData(cp.toPackageData(opened).data.files) : data;
+    if (!opened) return data;
+    // The package is named after what the teacher called it (or the first question), not "PKG-qe-item".
+    const first = ids[0];
+    const firstItem = first === undefined ? null : page.currentItem(first);
+    const named =
+      (first === undefined
+        ? ''
+        : state()
+            .docs.find((d) => d.id === first)
+            ?.attrs.title.trim()) ||
+      (firstItem ? itemName(firstItem) : '') ||
+      name ||
+      '';
+    cp.setPackageProperties(opened, { identifier: `PKG-${slugOf(named, 'package')}` });
+    return createPackageData(cp.toPackageData(opened).data.files);
   }
   /** What a package is called: the file or folder it was saved as, else the name it was made with. */
   const packageNameOf = (storage: StorageDocument): string => {
@@ -1913,7 +2051,7 @@ export function createController(deps: ControllerDeps) {
     if (!storage) return false;
     try {
       const group = newPackageOf(docId, format);
-      const data = group ? newPackageData(group) : packageDataOf(docId);
+      const data = group ? newPackageData(group, name) : packageDataOf(docId);
       const outcome = await storage.saveAs({ name, format }, data);
       const ok = outcome.kind === 'saved' || outcome.kind === 'downloaded';
       if (ok && group) adoptPackage(group, storage, data);
@@ -2085,14 +2223,8 @@ export function createController(deps: ControllerDeps) {
     if (!current) return null;
     const loose = newPackageOf(current.id, null);
     if (loose) return newPackageData(loose);
-    const files = new Map(dataOf(current.id).files.map((f) => [f.path, f]));
-    for (const d of state().docs) {
-      if (d.id === current.id) continue;
-      for (const f of dataOf(d.id).files) {
-        if (pathOfDoc(d.id) === f.path || !files.has(f.path)) files.set(f.path, f);
-      }
-    }
-    return createPackageData([...files.values()]);
+    // Only the tabs of this package: another open package is not part of it.
+    return packageDataOf(current.id);
   }
 
   /**
@@ -2116,7 +2248,7 @@ export function createController(deps: ControllerDeps) {
     }
     // An export is always a new file (ADR 0013): the author chooses where it goes, and the working package is
     // not written, not rebound and not marked saved.
-    const storage = pkgStorage ?? storages.get(current.id);
+    const storage = storages.get(current.id) ?? pkgStorage;
     if (!storage) return;
     try {
       const outcome = await storage.exportCopy({ name: `${storage.name}-delivery` }, data);
@@ -2535,6 +2667,8 @@ export function createController(deps: ControllerDeps) {
     prepareOpenChange,
     openItemTabs, // ---- 9 shared ----
     recordFiles, // ---- ADR 0062 §2c ----
+    runPageWithFiles,
+    runWithFiles,
     undoJournal: journal, // ---- ADR 0062 §2c ---- for a page outside the page host
     isSavedFile, // ---- 9 shared ----
     packageTabId,
@@ -2557,12 +2691,15 @@ export function createController(deps: ControllerDeps) {
     backToEditing,
     startAgain,
     toggleShowHidden,
+    find,
     activate,
     openPackage,
     openDropped,
     saveReport,
     takeIn,
     importContextOf,
+    suggestedFormat,
+    refuseFile,
     showImportMarker,
     showImportOriginal,
     removeImportMarker,

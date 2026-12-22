@@ -11,8 +11,8 @@
   "cases": [
     {
       "id": "value-is-null",
-      "title": "a custom operator gives NULL, so an outcome with a default goes back to NULL",
-      "note": "info§5.37 (qti-custom-operator): the custom operator is an extension mechanism for operations the specification does not define; what it does is left to the implementation (info§5.37.2 `definition` names it, §5.37.1 `class` classifies it). This engine does not run custom operators: the value is NULL and the item says so in a message (rp.custom-operator-unsupported).",
+      "title": "a custom operator gives NULL, so the outcome is set to NULL (not to its default)",
+      "note": "info§5.37 (qti-custom-operator): the custom operator is an extension mechanism for operations the specification does not define; what it does is left to the implementation. The specification says only that `class` (info§5.37.1) \"allows simple sub-classes to be named. The definition of a sub-class is tool specific\" and that `definition` (info§5.37.2) is a URI that identifies the definition of the operator. This engine does not run custom operators: the value is NULL and the item says so in a message (rp.custom-operator-unsupported, or rp.custom-operator-unnamed without class and definition).",
       "ambiguity": {
         "question": "The specification gives no result for a custom operator the processor does not know.",
         "decision": "The engine returns NULL (like any expression it cannot evaluate), reports it, and goes on with the next rule.",
@@ -29,7 +29,7 @@
     {
       "id": "operands-do-not-matter",
       "title": "operands do not change that: the operator is not run",
-      "note": "info§5.37 (qti-custom-operator): the custom operator is an extension mechanism for operations the specification does not define; what it does is left to the implementation (info§5.37.2 `definition` names it, §5.37.1 `class` classifies it). This engine does not run custom operators: the value is NULL and the item says so in a message (rp.custom-operator-unsupported).",
+      "note": "info§5.37 (qti-custom-operator): the custom operator is an extension mechanism for operations the specification does not define; what it does is left to the implementation. The specification says only that `class` (info§5.37.1) \"allows simple sub-classes to be named. The definition of a sub-class is tool specific\" and that `definition` (info§5.37.2) is a URI that identifies the definition of the operator. This engine does not run custom operators: the value is NULL and the item says so in a message (rp.custom-operator-unsupported, or rp.custom-operator-unnamed without class and definition).",
       "ambiguity": {
         "question": "The specification gives no result for a custom operator the processor does not know.",
         "decision": "The engine returns NULL (like any expression it cannot evaluate), reports it, and goes on with the next rule.",
@@ -46,7 +46,7 @@
     {
       "id": "is-null",
       "title": "qti-is-null of a custom operator is true",
-      "note": "info§5.37 (qti-custom-operator): the custom operator is an extension mechanism for operations the specification does not define; what it does is left to the implementation (info§5.37.2 `definition` names it, §5.37.1 `class` classifies it). This engine does not run custom operators: the value is NULL and the item says so in a message (rp.custom-operator-unsupported).",
+      "note": "info§5.37 (qti-custom-operator): the custom operator is an extension mechanism for operations the specification does not define; what it does is left to the implementation. The specification says only that `class` (info§5.37.1) \"allows simple sub-classes to be named. The definition of a sub-class is tool specific\" and that `definition` (info§5.37.2) is a URI that identifies the definition of the operator. This engine does not run custom operators: the value is NULL and the item says so in a message (rp.custom-operator-unsupported, or rp.custom-operator-unnamed without class and definition).",
       "ambiguity": {
         "question": "The specification gives no result for a custom operator the processor does not know.",
         "decision": "The engine returns NULL (like any expression it cannot evaluate), reports it, and goes on with the next rule.",
@@ -67,7 +67,7 @@
     {
       "id": "rules-go-on",
       "title": "the next rule still runs after a rule with a custom operator",
-      "note": "info§5.37 (qti-custom-operator): the custom operator is an extension mechanism for operations the specification does not define; what it does is left to the implementation (info§5.37.2 `definition` names it, §5.37.1 `class` classifies it). This engine does not run custom operators: the value is NULL and the item says so in a message (rp.custom-operator-unsupported).",
+      "note": "info§5.37 (qti-custom-operator): the custom operator is an extension mechanism for operations the specification does not define; what it does is left to the implementation. The specification says only that `class` (info§5.37.1) \"allows simple sub-classes to be named. The definition of a sub-class is tool specific\" and that `definition` (info§5.37.2) is a URI that identifies the definition of the operator. This engine does not run custom operators: the value is NULL and the item says so in a message (rp.custom-operator-unsupported, or rp.custom-operator-unnamed without class and definition).",
       "ambiguity": {
         "question": "The specification gives no result for a custom operator the processor does not know.",
         "decision": "The engine returns NULL (like any expression it cannot evaluate), reports it, and goes on with the next rule.",
@@ -90,7 +90,7 @@
     {
       "id": "condition-is-not-true",
       "title": "a custom operator as the condition of qti-response-if is not true: the else branch runs",
-      "note": "info§5.37 (qti-custom-operator): the custom operator is an extension mechanism for operations the specification does not define; what it does is left to the implementation (info§5.37.2 `definition` names it, §5.37.1 `class` classifies it). This engine does not run custom operators: the value is NULL and the item says so in a message (rp.custom-operator-unsupported).",
+      "note": "info§5.37 (qti-custom-operator): the custom operator is an extension mechanism for operations the specification does not define; what it does is left to the implementation. The specification says only that `class` (info§5.37.1) \"allows simple sub-classes to be named. The definition of a sub-class is tool specific\" and that `definition` (info§5.37.2) is a URI that identifies the definition of the operator. This engine does not run custom operators: the value is NULL and the item says so in a message (rp.custom-operator-unsupported, or rp.custom-operator-unnamed without class and definition). As the condition of qti-response-if (info§5.114.1) NULL is not true, so the else branch runs.",
       "ambiguity": {
         "question": "The specification gives no result for a custom operator the processor does not know.",
         "decision": "The engine returns NULL (like any expression it cannot evaluate), reports it, and goes on with the next rule.",

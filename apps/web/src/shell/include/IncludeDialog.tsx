@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import type { Doc } from '../store';
+import { filesSince, snapshotFiles } from '../undoJournal';
 import { fragmentFiles, importFragment, relativeHref } from './ops';
 
 /**
@@ -35,8 +36,21 @@ export function IncludeDialog({ doc }: { doc: Doc }) {
   const picker = useRef<HTMLInputElement>(null);
   const [path, setPath] = useState('');
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
+  /** The files of the package before this dialog imported a fragment (ADR 0062 §2c, G5). */
+  const since = useRef<ReadonlyMap<string, Uint8Array> | null>(null);
 
+  /** What the dialog imported, as a patch (null when it imported nothing). */
+  const imported = () => {
+    const then = since.current;
+    since.current = null;
+    return then ? filesSince(then, snapshotFiles(controller.packageData()?.files)) : null;
+  };
   const close = (inserted: boolean) => {
+    // Closed without an include: what was imported for it goes again, so no file stays unused.
+    if (!inserted) {
+      const patch = imported();
+      if (patch) controller.setPackageFiles(patch.before, doc.id, 'include-import-cancelled');
+    }
     controller.page.closeDialog(doc.id);
     window.requestAnimationFrame(() => {
       if (inserted || document.activeElement === document.body) controller.focusDocument();
@@ -45,9 +59,21 @@ export function IncludeDialog({ doc }: { doc: Doc }) {
 
   const insert = (target: string) => {
     close(true);
+    const patch = imported();
     window.requestAnimationFrame(() => {
       controller.focusDocument();
-      controller.page.run(doc.id, 'insert.include', { href: relativeHref(doc.id, target), mode });
+      // ADR 0062 §2c (G5): the include and the fragment imported here are one step of the page.
+      const markId = controller.undoJournal.newId();
+      const result = controller.page.run(
+        doc.id,
+        'insert.include',
+        { href: relativeHref(doc.id, target), mode },
+        { markId },
+      );
+      if (!patch) return;
+      // Refused (a block include inside a quote): the imported file goes again, as on Cancel.
+      if (result?.ok) controller.recordFiles(doc.id, patch, markId);
+      else controller.setPackageFiles(patch.before, doc.id, 'include-import-cancelled');
     });
   };
 
@@ -71,6 +97,7 @@ export function IncludeDialog({ doc }: { doc: Doc }) {
       );
       return;
     }
+    since.current ??= snapshotFiles(data?.files);
     controller.setPackageFiles(done.files, doc.id, `include-import:${done.path}`);
     setImportedNote(editorT('include.dialog.imported', { path: done.path }));
     setBytes(null);

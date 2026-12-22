@@ -29,6 +29,7 @@ import { ScoringChoice } from './ScoringChoice';
 import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
+import { AnswerName } from './AnswerName';
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 const el = (n: XmlElement['children'][number]): n is XmlElement => n.kind === 'element';
@@ -490,9 +491,7 @@ export function PciProperties({ ctx }: { ctx: InteractionPropsContext }) {
         ) : (
           <p className="qe-hint">{editorT('page.props.pci.answerFixed')}</p>
         )}
-        <p className="qe-hint">
-          {editorT('page.props.choice.answerName')}: {attrOf('response-identifier')}
-        </p>
+        <AnswerName value={attrOf('response-identifier')} />
       </Slot>
     </>
   );

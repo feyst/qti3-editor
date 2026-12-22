@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseXml, type XmlElement } from '@qti3-editor/qti-model';
-import { convertQti2, IMPORT_MARKER_CLASS, type ImportReport } from '../src';
+import { convertQti2, IMPORT_MARKER_CLASS, IMPORT_ORIGINAL_CLASS, type ImportReport } from '../src';
 import { validateXsd } from './helpers';
 
 const NS22 = 'http://www.imsglobal.org/xsd/imsqti_v2p2';
@@ -288,6 +288,25 @@ describe('class C: not converted, reported', () => {
         (c) => c.kind === 'element' && c.attributes['class'] === IMPORT_MARKER_CLASS,
       ),
     ).toBe(true);
+  });
+
+  it('the marker keeps the 2.x element as escaped text in a pre block, and the message carries it', async () => {
+    const r = convertQti2(item(`<blockquote>${choice()}</blockquote>`, choiceDecl));
+    const m = r.report.messages.find((x) => x.code === 'import.child-not-allowed');
+    expect(m?.source).toContain('<choiceInteraction');
+    expect(m?.source).toContain('responseIdentifier="RESPONSE"');
+    const quote = find(root(r.output), 'blockquote');
+    const mk = quote?.children.find(
+      (c): c is XmlElement => c.kind === 'element' && c.attributes['class'] === IMPORT_MARKER_CLASS,
+    );
+    const pre = mk?.children.find((c): c is XmlElement => c.kind === 'element' && c.name === 'pre');
+    expect(pre?.attributes['class']).toBe(IMPORT_ORIGINAL_CLASS);
+    // The text node is the source itself; the serializer escapes it, so the output holds no element.
+    expect(pre?.children).toEqual([{ kind: 'text', value: m?.source }]);
+    expect(r.output).toContain('&lt;choiceInteraction');
+    expect(find(root(r.output), 'qti-choice-interaction')).toBeUndefined();
+    const results = await validateXsd({ marked: r.output ?? '' }, 'asi-3.0.1');
+    expect({ errors: results['marked']?.errors }).toEqual({ errors: [] });
   });
 
   it('uses the marker text of the app when one is given', () => {

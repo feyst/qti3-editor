@@ -3,6 +3,7 @@ import { editorT } from '../editorTexts';
 import { MessageRows, Row } from '../propsParts';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
+import { AnswerName } from './AnswerName';
 
 const identifier = (el: { attributes: Record<string, string | undefined> }) =>
   el.attributes['identifier'] ?? '';
@@ -166,9 +167,7 @@ export function choiceSections(ctx: InteractionPropsContext): PanelSections {
       correct,
       more: (
         <>
-          <p className="qe-hint">
-            {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}
-          </p>
+          <AnswerName value={xml.attributes['response-identifier'] ?? ''} />
           <MessageRows
             few={order ? 'order.messageFew' : 'choice.messageFew'}
             many={order ? 'order.messageMany' : 'choice.messageMany'}

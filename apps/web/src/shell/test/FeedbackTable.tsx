@@ -6,6 +6,7 @@ import type { Doc } from '../store';
 import type { ControlId } from '../controls';
 import { editorT } from '../editorTexts';
 import { Row } from '../propsParts';
+import { plainTitle } from './format';
 import { tt } from './texts';
 import { useTest } from './useTest';
 import { openTextPlane } from './state';
@@ -128,7 +129,7 @@ function partsOf(
     .filter((c) => testOutline.kindOf(c.el) === 'part')
     .map((c) => ({
       id: getAttribute(c.el, 'identifier') ?? '',
-      title: testOutline.titleOf(c.el),
+      title: plainTitle(doc, c.el),
       simultaneous: getAttribute(c.el, 'submission-mode') === 'simultaneous',
     }));
 }

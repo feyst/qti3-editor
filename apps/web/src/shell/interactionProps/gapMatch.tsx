@@ -6,6 +6,7 @@ import { runOp } from './textKinds';
 import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
+import { AnswerName } from './AnswerName';
 
 /** Properties of Drag words into gaps (interacties.md 2.5): the answer, the gaps, the words. */
 export function GapMatchProperties({ ctx }: { ctx: InteractionPropsContext }) {
@@ -262,9 +263,7 @@ export function GapMatchProperties({ ctx }: { ctx: InteractionPropsContext }) {
             </Row>
           );
         })}
-        <p className="qe-hint">
-          {editorT('page.props.choice.answerName')}: {attrs['response-identifier'] ?? ''}
-        </p>
+        <AnswerName value={attrs['response-identifier'] ?? ''} />
         <MessageRows
           few="gapMatch.messageFew"
           many="gapMatch.messageMany"

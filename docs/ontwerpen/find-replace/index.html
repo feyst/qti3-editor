@@ -113,7 +113,7 @@ mark.cur { outline: 2px solid var(--qe-page-text); outline-offset: 1px; border-b
 <body>
 <div class="demo">
   <h1>Find and Replace</h1>
-  <p>Click in the window, then <kbd>Ctrl+F</kbd> find, <kbd>Ctrl+H</kbd> replace, <kbd>F3</kbd> / <kbd>Shift+F3</kbd> next and previous, <kbd>Esc</kbd> close, <kbd>Ctrl+Z</kbd> undo. Try “leaf”, “green”, “light”.</p>
+  <p>Click in the window, then <kbd>Ctrl+F</kbd> find, <kbd>Ctrl+H</kbd> replace, <kbd>F3</kbd> / <kbd>Ctrl+Shift+G</kbd> next and previous, <kbd>Esc</kbd> close, <kbd>Ctrl+Z</kbd> undo. Try “leaf”, “green”, “light”.</p>
 </div>
 <div class="stage">
 <div class="window" id="win">
@@ -126,9 +126,9 @@ mark.cur { outline: 2px solid var(--qe-page-text); outline-offset: 1px; border-b
         <li class="sep" role="separator"></li>
         <li role="none"><button role="menuitem" data-cmd="find"><span>Find…</span><span class="key">Ctrl+F</span></button></li>
         <li role="none"><button role="menuitem" data-cmd="next"><span>Find next</span><span class="key">F3</span></button></li>
-        <li role="none"><button role="menuitem" data-cmd="prev"><span>Find previous</span><span class="key">Shift+F3</span></button></li>
+        <li role="none"><button role="menuitem" data-cmd="prev"><span>Find previous</span><span class="key">Ctrl+Shift+G</span></button></li>
         <li role="none"><button role="menuitem" data-cmd="replace"><span>Replace…</span><span class="key">Ctrl+H</span></button></li>
-        <li role="none"><button role="menuitem" data-cmd="package"><span>Find in the whole package…</span><span class="key">Ctrl+Shift+H</span></button></li>
+        <li role="none"><button role="menuitem" data-cmd="package"><span>Find in the whole package…</span><span class="key">Alt+Shift+F</span></button></li>
       </ul>
     </li>
     <li role="none"><button class="top" role="menuitem">View</button></li>
@@ -150,7 +150,7 @@ mark.cur { outline: 2px solid var(--qe-page-text); outline-offset: 1px; border-b
         <label for="f-what" id="bar-h">Find</label>
         <input class="inp" id="f-what" type="text" autocomplete="off" spellcheck="false" aria-describedby="f-count">
         <span class="row">
-          <button class="btn icon" id="f-prev" aria-label="Previous result" aria-keyshortcuts="Shift+F3" title="Previous result (Shift+F3)">↑</button>
+          <button class="btn icon" id="f-prev" aria-label="Previous result" aria-keyshortcuts="Control+Shift+G" title="Previous result (Ctrl+Shift+G)">↑</button>
           <button class="btn icon" id="f-next" aria-label="Next result" aria-keyshortcuts="F3" title="Next result (F3)">↓</button>
           <span class="count" id="f-count"></span>
         </span>
@@ -420,9 +420,10 @@ document.addEventListener('keydown', (e) => {
   if (!$('scrim').hidden) { if (e.key === 'Escape') closeDlg(); return; }
   // Ctrl+F in the Find field itself is left to the browser: its own find stays one key away.
   if (mod && !e.shiftKey && k === 'f') { if (document.activeElement === $('f-what')) return; e.preventDefault(); cmds.find(); }
-  else if (mod && e.shiftKey && k === 'h') { e.preventDefault(); cmds.package(); }
+  else if (e.altKey && e.shiftKey && k === 'f') { e.preventDefault(); cmds.package(); }
   else if (mod && k === 'h') { e.preventDefault(); cmds.replace(); }
-  else if (e.key === 'F3') { e.preventDefault(); step(e.shiftKey ? -1 : 1); }
+  else if (e.key === 'F3' && !e.shiftKey) { e.preventDefault(); step(1); }
+  else if (mod && e.shiftKey && k === 'g') { e.preventDefault(); step(-1); }
   else if (mod && k === 'z' && !['f-what', 'f-with'].includes(document.activeElement.id)) { e.preventDefault(); doUndo(); }
   else if (e.key === 'Escape') { if (!$('menu-edit').hidden) { $('menu-edit').hidden = true; $('m-edit').focus(); } else if (!$('bar').hidden) closeBar(); }
 });

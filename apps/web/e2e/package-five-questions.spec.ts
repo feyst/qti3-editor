@@ -71,7 +71,7 @@ test('a new package with five questions: one Ctrl+S saves them all', async ({ pa
   await page.keyboard.type('The capital of France is ');
   await insert(page, 'Short answer');
   await page.keyboard.type('Paris');
-  await page.getByRole('button', { name: 'Done' }).click();
+  await page.getByRole('button', { name: 'Close' }).click();
   await title(page, 'Capital of France');
 
   await newInPackage(page, 'Explain why Mars looks red.');

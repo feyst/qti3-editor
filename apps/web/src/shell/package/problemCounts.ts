@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useShell, useShellState } from '../context';
 import { attentionOf } from './attention';
 import { usePackage } from './usePackageEdit';
 import type { Doc } from '../store';
@@ -8,6 +9,8 @@ export interface PackageProblemCounts {
   readonly errors: number;
   readonly warnings: number;
   readonly notes: number;
+  /** Of the notes, the work not done yet in a new test (shown as "To do"). */
+  readonly todo: number;
   /** What the counts are about: the whole package, or the test on the page. */
   readonly scope: 'package' | 'test';
 }
@@ -28,8 +31,23 @@ export function packagePageScope(
       : null;
 }
 
+/**
+ * The package paths of the open documents that are drafts (a new test, until its first save): what
+ * they lack is a to-do note, not an error.
+ */
+export function useDraftPaths(): ReadonlySet<string> {
+  const { controller } = useShell();
+  const docs = useShellState((s) => s.docs);
+  const key = docs
+    .filter((d) => d.draft)
+    .map((d) => controller.pathOfDoc(d.id))
+    .join('\n');
+  return useMemo(() => new Set(key === '' ? [] : key.split('\n')), [key]);
+}
+
 export function usePackageProblemCounts(doc: Doc | null): PackageProblemCounts | null {
   const loaded = usePackage();
+  const drafts = useDraftPaths();
   const scope = packagePageScope(doc?.view);
   const [counts, setCounts] = useState<PackageProblemCounts | null>(null);
   // The check of a whole package is not small: it runs when the page is quiet, not in the key
@@ -37,7 +55,7 @@ export function usePackageProblemCounts(doc: Doc | null): PackageProblemCounts |
   useEffect(() => {
     if (!scope || !loaded) return undefined;
     const timer = window.setTimeout(() => {
-      const list = attentionOf(loaded.pkg, loaded.index);
+      const list = attentionOf(loaded.pkg, loaded.index, false, drafts);
       const groups = scope === 'test' ? list.groups.filter((g) => g.scope === 'test') : list.groups;
       const entries = groups.flatMap((g) => g.entries);
       const count = (severity: string) => entries.filter((e) => e.severity === severity).length;
@@ -45,14 +63,15 @@ export function usePackageProblemCounts(doc: Doc | null): PackageProblemCounts |
         errors: count('error'),
         warnings: count('warning'),
         notes: count('note'),
+        todo: entries.filter((e) => e.todo === true).length,
         scope,
       });
     }, 300);
     return () => {
       window.clearTimeout(timer);
     };
-  }, [loaded, scope]);
+  }, [loaded, scope, drafts]);
   if (!scope) return null;
   // Until the first count is in, the packing list says nothing about problems rather than "none".
-  return counts?.scope === scope ? counts : { errors: 0, warnings: 0, notes: 0, scope };
+  return counts?.scope === scope ? counts : { errors: 0, warnings: 0, notes: 0, todo: 0, scope };
 }

@@ -72,8 +72,6 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.report.hide': 'Put the report away',
   'packageList.report.intro':
     '{{name}} was made for QTI {{version}}. It could be read; nothing was refused unless it says so below. This editor writes QTI 3.0.1.',
-  'packageList.report.introConverted':
-    '{{name}} was converted from QTI {{from}} to QTI 3.0.1 when it was opened. The original is not changed. This editor writes QTI 3.0.1.',
   'packageList.report.introNoVersion':
     '{{name}} does not say which version of QTI it follows. This editor writes QTI 3.0.1.',
   'packageList.report.adapted': 'Adapted',
@@ -149,6 +147,7 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.attention.error': 'Error',
   'packageList.attention.warning': 'Warning',
   'packageList.attention.note': 'Note',
+  'packageList.attention.todo': 'To do',
   'packageList.attention.step': '{{severity}} {{n}} of {{total}}: {{message}}',
   'packageList.attention.kind.package': 'The package',
   'packageList.attention.kind.question': 'Item',

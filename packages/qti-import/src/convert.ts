@@ -24,6 +24,7 @@ import {
   QTI_ASI_NAMESPACE,
   rp,
   serializeXml,
+  serializeXmlNodes,
   SourcePositions,
   XSI_NAMESPACE,
   type XmlDocument,
@@ -43,6 +44,7 @@ import {
   WRAP_IN_CONTENT_BODY,
   WRITE_DEFAULTS,
 } from './generated/mapping';
+import { plainText } from './plain';
 import {
   makeReport,
   type ConvertResult,
@@ -69,6 +71,8 @@ const kebab = (n: string): string => n.replace(/[A-Z]/g, (m) => `-${m.toLowerCas
 
 /** The marker class on the sheet for a part that could not be converted. */
 export const IMPORT_MARKER_CLASS = 'import-marker';
+/** The class of the block in a marker that holds the 2.x element as text, so it can be shown. */
+export const IMPORT_ORIGINAL_CLASS = 'import-original';
 
 export interface ConvertOptions {
   /**
@@ -78,7 +82,8 @@ export interface ConvertOptions {
   markerText?: (message: ImportMessage) => string;
 }
 
-const defaultMarkerText = (m: ImportMessage): string => `Not converted from QTI 2.x: ${m.text}`;
+const defaultMarkerText = (m: ImportMessage): string =>
+  `Not converted from QTI 2.x: ${m.plain ?? plainText(m)}`;
 
 interface Ctx {
   readonly messages: ImportMessage[];
@@ -236,6 +241,15 @@ function say(
   return m;
 }
 
+/** The 2.x element as text (what the marker keeps of it), and the message that carries it. */
+function withSource(ctx: Ctx, m: ImportMessage, el: XmlElement): ImportMessage {
+  const source = serializeXmlNodes([el], { pretty: true }).trim();
+  const next: ImportMessage = { ...m, source };
+  const i = ctx.messages.indexOf(m);
+  if (i >= 0) ctx.messages[i] = next;
+  return next;
+}
+
 /** The index among the siblings with the same name, for the path. */
 function pathOf(parentPath: string, el: XmlElement, index: number): string {
   return `${parentPath}/${el.name}${index > 1 ? `[${String(index)}]` : ''}`;
@@ -269,8 +283,15 @@ function marker(
   keep: XmlNode[] = [],
 ): XmlElement | null {
   const label = (ctx.options.markerText ?? defaultMarkerText)(message);
-  if (allowsChild(trail, 'div'))
-    return newElement('div', { class: IMPORT_MARKER_CLASS }, [text(label), ...keep]);
+  if (allowsChild(trail, 'div')) {
+    // The 2.x element as escaped text in a pre block; a span marker has no room for a block, so
+    // it keeps no original.
+    const original =
+      message.source !== undefined && allowsChild([...trail, 'div'], 'pre')
+        ? [newElement('pre', { class: IMPORT_ORIGINAL_CLASS }, [text(message.source)])]
+        : [];
+    return newElement('div', { class: IMPORT_MARKER_CLASS }, [text(label), ...keep, ...original]);
+  }
   if (allowsChild(trail, 'span') && keep.length === 0)
     return newElement('span', { class: IMPORT_MARKER_CLASS }, [text(label)]);
   return null;
@@ -487,12 +508,14 @@ function convertInfoControl(
   const outer = wrapInDiv ? [...trail, 'div'] : trail;
   if (!allowsChild(outer, 'details')) {
     const text2 = `<infoControl> is not converted: QTI 3.0 does not allow details inside ${trail[trail.length - 1] ?? 'here'}.`;
-    ctx.messages.push({ ...m, level: 'error', code: 'import.element-not-converted', text: text2 });
-    const mk = marker(
-      trail,
-      { ...m, level: 'error', code: 'import.element-not-converted', text: text2 },
-      ctx,
-    );
+    const failed: ImportMessage = {
+      ...m,
+      level: 'error',
+      code: 'import.element-not-converted',
+      text: text2,
+    };
+    ctx.messages.push(failed);
+    const mk = marker(trail, withSource(ctx, failed, el), ctx);
     return mk ? [mk] : [];
   }
   const here = [...outer, 'details'];
@@ -538,7 +561,7 @@ function replacement(
     }
     if (!allowsChild(trail, 'div')) keep = [];
   }
-  const mk = marker(trail, m, ctx, keep);
+  const mk = marker(trail, withSource(ctx, m, el), ctx, keep);
   return mk ? [mk] : [];
 }
 

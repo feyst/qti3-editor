@@ -163,7 +163,7 @@ test.describe('hotspot on the page', () => {
     await expect(frame(page)).toBeFocused();
     await expect(frame(page)).toHaveClass(/qe-selected/);
     await rows(page).first().locator('[data-gx="name"]').focus();
-    await frame(page).getByRole('button', { name: 'Done' }).click();
+    await frame(page).getByRole('button', { name: 'Close' }).click();
     await expect(frame(page)).toBeFocused();
     // Delete on the selected block removes the object, Ctrl+Z puts it back.
     await press(page, 'Delete');

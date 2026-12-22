@@ -7,6 +7,7 @@ import { ScoringChoice } from './ScoringChoice';
 import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
+import { AnswerName } from './AnswerName';
 
 /**
  * A number that is applied when the author leaves the field or presses Enter (typing "100" must
@@ -231,9 +232,7 @@ export function SliderProperties({ ctx }: { ctx: InteractionPropsContext }) {
         </Row>
       </Slot>
       <Slot id="more">
-        <p className="qe-hint">
-          {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}
-        </p>
+        <AnswerName value={xml.attributes['response-identifier'] ?? ''} />
       </Slot>
     </>
   );

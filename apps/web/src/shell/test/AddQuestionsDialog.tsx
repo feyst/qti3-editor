@@ -3,6 +3,7 @@ import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useMemo, useState } from 'react';
 import { useShell, useShellState } from '../context';
 import type { Doc } from '../store';
+import { plainTitle } from './format';
 import { tt } from './texts';
 import { useTest } from './useTest';
 
@@ -28,7 +29,7 @@ export function AddQuestionsDialog({
 
   const target = state ? testOutline.targetSection(state.doc, at) : null;
   const targetEl = state && target ? testOutline.elementAt(state.doc, target.section) : undefined;
-  const targetTitle = targetEl ? testOutline.titleOf(targetEl) : '';
+  const targetTitle = state && targetEl ? plainTitle(state.doc, targetEl) : '';
 
   const inTest = useMemo(() => {
     const hrefs = new Set<string>();

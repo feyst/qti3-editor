@@ -234,3 +234,40 @@ describe('undoJournal on a real history (ADR 0062 §2c)', () => {
     expect(text(files.get('stimuli/copy.xml'))).toBe('copy');
   });
 });
+
+describe('undoJournal.restore (a history without marks, ADR 0062 §2c)', () => {
+  it('puts the files back on undo, brings them on redo, and checks they are as expected', () => {
+    const { files, journal, skipped, act } = setup();
+    const patch = act();
+    journal.restore('t', patch, 'undo');
+    expect(files.has('stimuli/copy.xml')).toBe(false);
+    expect(text(files.get('imsmanifest.xml'))).toBe('m1');
+    journal.restore('t', patch, 'redo');
+    expect(text(files.get('stimuli/copy.xml'))).toBe('copy');
+    files.set('stimuli/copy.xml', b('changed'));
+    journal.restore('t', patch, 'undo');
+    expect(text(files.get('stimuli/copy.xml'))).toBe('changed');
+    expect(skipped).toEqual([['stimuli/copy.xml']]);
+  });
+
+  it('a file that differs only in a way `equivalent` accepts still goes back (the saved manifest)', () => {
+    const { files, journal, skipped, act } = setup();
+    const patch = act();
+    files.set('imsmanifest.xml', b('m2 saved'));
+    journal.connect({
+      read: (path) => files.get(path) ?? null,
+      write: (changes) => {
+        for (const [path, bytes] of changes) {
+          if (bytes) files.set(path, bytes);
+          else files.delete(path);
+        }
+      },
+      skipped: (paths) => skipped.push([...paths]),
+      equivalent: (path, x, y) =>
+        path === 'imsmanifest.xml' && text(x)?.startsWith(text(y) ?? '?') === true,
+    });
+    journal.restore('t', patch, 'undo');
+    expect(text(files.get('imsmanifest.xml'))).toBe('m1');
+    expect(skipped).toEqual([]);
+  });
+});

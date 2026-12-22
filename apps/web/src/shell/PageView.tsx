@@ -7,6 +7,7 @@ import { ObjectMenu } from './ObjectMenu';
 import { ReadAloudBar } from './a11y/ReadAloud'; // ---- a11y speech ----
 import { PageDialogs } from './PageDialogs';
 import { PasteBar } from './PasteBar';
+import { FindBar } from './find/FindBar';
 import { ShowBar } from './ShowBar';
 import { activeDoc, type Doc } from './store';
 import { WhoSeesPanel } from './feedback/WhoSeesPanel'; // ---- 5 feedback ----
@@ -46,6 +47,7 @@ export function PageView({ doc }: { doc: Doc }) {
   return (
     <div className="qe-pageview">
       <div className="qe-pagebars">
+        <FindBar doc={doc} />
         <ShowBar doc={doc} />
         <PasteBar doc={doc} />
         <ReadAloudBar doc={doc} />

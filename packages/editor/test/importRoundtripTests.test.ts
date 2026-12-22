@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { convertTest2 } from '@qti3-editor/qti-import';
-import { examples2Dir, examples21Dir } from '../../qti-import/test/helpers';
+import { examples2Dir, examples21Dir, requireCorpus } from '../../qti-import/test/helpers';
 import { canonicalXml } from '../../conformance/src/canonical';
 import {
   elementAt,
@@ -64,7 +64,10 @@ function firstSection(doc: TestDocument): NodePath | null {
 
 const MARK = 'Edited section title §';
 
-describe('converted QTI 2.x tests through the save path of the test outline', () => {
+const haveCorpus = requireCorpus(examples2Dir);
+const suite = describe.skipIf(!haveCorpus);
+
+suite('converted QTI 2.x tests through the save path of the test outline', () => {
   it('has the corpus, with the CAT tests', () => {
     expect(converted.length).toBeGreaterThanOrEqual(5);
     expect(converted.some((c) => /CAT/.test(c.name))).toBe(true);

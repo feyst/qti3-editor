@@ -302,6 +302,11 @@ describe('typed answers are read by the model (info§5.48.1 base, info§5.48.2 s
     expect(startSitting(hex, scenario()).submit({ RESPONSE: ['xyz'] }).messages).toContain(
       'rp.entered-text-not-a-number',
     );
+    // The view gets the text as typed and the base, to say it in words.
+    expect(startSitting(hex, scenario()).submit({ RESPONSE: [' xyz '] }).typed).toEqual([
+      { code: 'rp.entered-text-not-a-number', text: 'xyz', base: '16' },
+    ]);
+    expect(startSitting(hex, scenario()).submit({ RESPONSE: ['ff'] }).typed).toEqual([]);
     expect(responseValues(hex, {})).toEqual({});
   });
 });

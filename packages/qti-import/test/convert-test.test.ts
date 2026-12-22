@@ -1,10 +1,10 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { allowedChildren, parseItem, parseXml, rp, type XmlElement } from '@qti3-editor/qti-model';
 import { convertSection2, convertStimulus2, convertTest2, convertTestDocument } from '../src';
 import { ELEMENT_MAP } from '../src/generated/mapping';
-import { examples2Dir, repoRoot, validateXsd } from './helpers';
+import { examples2Dir, repoRoot, requireCorpus, validateXsd } from './helpers';
 
 const data = (f: string): string => readFileSync(join(import.meta.dirname, 'data', f), 'utf8');
 const FULL = data('test22-full.xml');
@@ -341,7 +341,7 @@ describe('adaptive selection (IMS CAT)', () => {
     examples2Dir,
     'CAT/CAT_Test01_Adaptive_CitoCat/CAT_Test01_Adaptive_CitoCat/tests/i15211325298566765/test.xml',
   );
-  const have = existsSync(CAT);
+  const have = requireCorpus(CAT);
 
   it.runIf(have)(
     '[info§4.4] the official CitoCat test: selection becomes qti-adaptive-selection, XSD-valid',
@@ -458,7 +458,7 @@ describe('the official 2.2 tests', () => {
     'CAT/CAT_Test01_Adaptive_CitoCat/CAT_Test01_Adaptive_CitoCat/tests/i15211325298566765/test.xml',
   ];
   for (const f of files)
-    it.runIf(existsSync(join(examples2Dir, f)))(
+    it.runIf(requireCorpus(join(examples2Dir, f)))(
       `[info§4.4] ${f} converts without errors and is XSD-valid`,
       async () => {
         const r = convertTest2(readFileSync(join(examples2Dir, f), 'utf8'));

@@ -1,31 +1,12 @@
-import type { XmlElement } from '@qti3-editor/qti-model';
 import { TreeView, type TreeRow } from '@qti3-editor/ui';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from './context';
+import { editorT } from './editorTexts';
 import { kindName } from './plainNames';
-import { STRUCTURE_NODES } from './structure';
+import { itemContents, STRUCTURE_NODES } from './structure';
 import type { Doc } from './store';
 import { XmlView } from './xml/XmlView';
-
-/** What the item holds: every element name, and the questions and feedback in its text in order. */
-function contentsOf(root: XmlElement | undefined): {
-  names: Set<string>;
-  inText: { id: string; kind: 'question' | 'feedback'; name: string }[];
-} {
-  const names = new Set<string>();
-  const inText: { id: string; kind: 'question' | 'feedback'; name: string }[] = [];
-  const walk = (el: XmlElement, inBody: boolean) => {
-    names.add(el.name);
-    const body = inBody || el.name === 'qti-item-body';
-    if (body && el.name.endsWith('-interaction'))
-      inText.push({ id: `q${String(inText.length)}`, kind: 'question', name: el.name });
-    if (body && (el.name === 'qti-feedback-block' || el.name === 'qti-feedback-inline'))
-      inText.push({ id: `f${String(inText.length)}`, kind: 'feedback', name: el.name });
-    for (const c of el.children) if (c.kind === 'element') walk(c, body);
-  };
-  if (root) walk(root, false);
-  return { names, inText };
-}
 
 export function StructureView({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
@@ -34,7 +15,21 @@ export function StructureView({ doc }: { doc: Doc }) {
   const selected = doc.selection.kind === 'structure' ? doc.selection.node : 'item';
   // The rows follow the item as it is (user test #18): "none" only when the part is not there,
   // and the questions and feedback of the item text under it.
-  const { names, inText } = contentsOf(controller.page.currentItem(doc.id)?.root);
+  const { names, inText } = itemContents(controller.page.currentItem(doc.id)?.root);
+  // Find marks the rows that hold results as the page marks its text (no counts per row).
+  useShellState((s) => s.find);
+  const hits = controller.find.structure();
+  const mark = (id: string, label: ReactNode): ReactNode =>
+    hits?.rows.has(id) ? (
+      <span className={hits.current === id ? 'qe-find-row qe-find-row-cur' : 'qe-find-row'}>
+        {label}
+        <span className="qe-treeitem-tag">
+          {editorT(hits.current === id ? 'find.row.current' : 'find.row.hit')}
+        </span>
+      </span>
+    ) : (
+      label
+    );
   const rows: TreeRow[] = [];
   STRUCTURE_NODES.forEach((node, i) => {
     const filled = node.id === 'item' || node.qtiNames.some((n) => names.has(n));
@@ -47,7 +42,7 @@ export function StructureView({ doc }: { doc: Doc }) {
       ...(node.id === 'itemText' && inText.length > 0 ? { expandable: true, expanded: true } : {}),
       content: (
         <>
-          <span>{t(node.labelKey)}</span>
+          {mark(node.id, <span>{t(node.labelKey)}</span>)}
           {filled ? null : <span className="qe-treeitem-tag">{t('common.none')}</span>}
         </>
       ),
@@ -66,7 +61,7 @@ export function StructureView({ doc }: { doc: Doc }) {
         selected: false,
         setSize: inText.length,
         posInSet: j + 1,
-        content: <span>{label}</span>,
+        content: mark(`itemText/${part.id}`, <span>{label}</span>),
       });
     });
   });

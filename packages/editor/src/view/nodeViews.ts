@@ -119,10 +119,26 @@ export function feedbackLabel(t: Translate, node: PMNode): string {
   return t(`editor.page.object.feedback${hide ? 'Hidden' : 'Shown'}.${condition}`);
 }
 
+/** A role of a rubric block in teacher's words ("candidate" is "students"); unknown tokens stay as written. */
+function roleName(t: Translate, view: string): string {
+  const key = `editor.page.object.view.${view}`;
+  const text = t(key);
+  return text === key ? view : text;
+}
+
+/** The roles of a `view` value (space or comma separated tokens), in teacher's words, joined by ", ". */
+export function roleNames(t: Translate, views: string): string {
+  return views
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .map((v) => roleName(t, v))
+    .join(', ');
+}
+
 export function rubricLabel(t: Translate, node: PMNode): string {
   const views = ((node.attrs['view'] as string | null) ?? '').split(/\s+/).filter(Boolean);
   return views.length > 0
-    ? t('editor.page.object.rubric', { views: views.join(', ') })
+    ? t('editor.page.object.rubric', { views: roleNames(t, views.join(' ')) })
     : t('editor.page.object.rubricAny');
 }
 

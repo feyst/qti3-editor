@@ -67,6 +67,7 @@ export const TRY_VIEW_TEXTS = {
   'tryView.props.validate': 'Refuse an answer that is not valid',
   'tryView.props.outside': 'Values from outside',
   'tryView.props.supports': 'Student needs',
+  'tryView.props.supportsMore': 'Choose need by need',
   'tryView.props.supportsHint':
     'What the question offers for these supports stands below the question. The score does not change.',
   'tryView.sentence.supports': 'The student asks for: {{list}}.',
@@ -75,14 +76,26 @@ export const TRY_VIEW_TEXTS = {
     'This player does not switch supports on by itself. This is what the question offers for them, block by block.',
   'tryView.props.outsideHint': 'A test or a delivery system gives these. Empty means no value.',
   'tryView.props.outsideNone': 'This question reads no values from outside.',
-  'tryView.props.context.candidateIdentifier': 'Student (QTI_CONTEXT)',
-  'tryView.props.context.testIdentifier': 'Test (QTI_CONTEXT)',
-  'tryView.props.context.environmentIdentifier': 'Environment (QTI_CONTEXT)',
+  'tryView.props.context.candidateIdentifier': 'Student',
+  'tryView.props.context.testIdentifier': 'Test',
+  'tryView.props.context.environmentIdentifier': 'Environment',
   'tryView.props.defaults': 'Back to the usual settings',
 
   'tryView.happened.title': 'What happened',
   'tryView.happened.started': 'The preview started.',
   'tryView.happened.nothingYet': 'Answer the question and choose Submit.',
+  // A block with Show as that does not name students (info§5.120.2).
+  'tryView.happened.notShown':
+    'Not shown, because it is for {{views}} and this preview is a student: {{what}}',
+  'tryView.happened.notShownNobody':
+    'Not shown, because its Show as names no one, so no player shows it: {{what}}',
+  'tryView.happened.blockNoText': 'a block without text',
+  'tryView.happened.view.author': 'authors',
+  'tryView.happened.view.candidate': 'students',
+  'tryView.happened.view.proctor': 'proctors',
+  'tryView.happened.view.scorer': 'scorers',
+  'tryView.happened.view.testConstructor': 'test constructors',
+  'tryView.happened.view.tutor': 'tutors',
   'tryView.happened.attempt': 'Attempt {{n}}',
   'tryView.happened.notCounted': 'This did not count as an attempt.',
   'tryView.happened.time_one':
@@ -94,6 +107,21 @@ export const TRY_VIEW_TEXTS = {
   'tryView.happened.answered': 'Answered: {{list}}.',
   'tryView.happened.answeredNothing': 'Nothing was answered.',
   'tryView.happened.score': 'Score: {{score}}.',
+  // What the editor could not read in a typed answer (info§5.48.1, info§5.48.2).
+  'tryView.happened.typed.notANumber':
+    '“{{text}}” is not a number, so this answer counts as empty.',
+  'tryView.happened.typed.notANumberInBase':
+    '“{{text}}” is not a number in base {{base}}, so this answer counts as empty.',
+  'tryView.happened.typed.badBase':
+    'This field asks for number base {{base}}, and a base is 2 to 36. The answer was read as a decimal number.',
+  'tryView.happened.typed.baseIgnored':
+    'This field sets a number base, but a number with decimals is always read in base 10.',
+  'tryView.happened.typed.unreadable':
+    'This field cannot turn typed text into its kind of answer, so this answer counts as empty.',
+  'tryView.happened.typed.notKept':
+    'The typed text was not kept as text: this field has no place for it that takes one text.',
+  'tryView.happened.typed.undeclared':
+    'This field has nowhere to keep its answer, so what was typed is lost.',
   'tryView.happened.fb.shown': '“{{name}}” shows.',
   'tryView.happened.fb.shownByHide':
     '“{{name}}” shows: it hides only when it is chosen, and it was not.',

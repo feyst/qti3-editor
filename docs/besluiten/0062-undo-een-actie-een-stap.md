@@ -184,7 +184,10 @@ een test bewezen; de eigenaar schrijft eerst een falende e2e (zoals `test.fail` 
 - Op B2 (§2a, G1–G3 gebouwd): een vraag heeft één geschiedenis, ook als Scoring of XML vooraan
   staat, en attributen zitten erin. Undo van de pagina gaat daarom via `stepItem`, en een vraag doet
   mee zodra haar pagina een state heeft (`takesPackageChange`).
-- Het pakketblad (`applySheetEdit`) sluit aan zodra G6 het blad open vragen laat meenemen
-  (`ontwerper-b-undo-g6-g8.patch`); tot dan geldt §2d voor de paklijst en de pakketboom.
+- Het pakketblad (`applySheetEdit`) is aangesloten: een open vraag gaat via `prepareOpenChange`
+  en de bladstap krijgt haar `OpenDocChange`. Een vraag waarvan de pagina nog geen state heeft,
+  krijgt de wijziging van het blad zoals voorheen (walkthrough B1), buiten de pakketstap: die
+  wijziging gaat niet terug met Ctrl+Z in het blad. e2e: `package-undo.spec.ts`, de test
+  `[ADR 0062 §2d] a change of the sheet …`.
 - Replace All in het pakket (G10) kan nu via `usePackageEdit`; de regel "open documenten met rust
   laten" vervalt daarvoor.

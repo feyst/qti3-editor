@@ -14,6 +14,7 @@ import { ScoringChoice } from './ScoringChoice';
 import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
+import { AnswerName } from './AnswerName';
 
 const digits = (v: string) => v.replaceAll(/\D/g, '');
 
@@ -222,9 +223,7 @@ export function ExtendedTextProperties({ ctx }: { ctx: InteractionPropsContext }
             )}
           </Row>
         ) : null}
-        <p className="qe-hint">
-          {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}
-        </p>
+        <AnswerName value={xml.attributes['response-identifier'] ?? ''} />
       </Slot>
     </>
   );

@@ -1913,15 +1913,17 @@
     {
       "id": "TABLE-01",
       "title": "Kolommen in een tabel",
-      "requirement": "'If a table directly contains a col then it must not contain any colgroup elements' en omgekeerd (info §5.142.3, §5.142.4). col: 'The tag may have a span content attribute specified, whose value must be a valid non-negative integer greater than zero' (info §5.31). colgroup: 'If the colgroup element contains no col elements, then the element may have a span content attribute specified, whose value must be a valid non-negative integer greater than zero' (info §5.32), dus geen span naast col-kinderen. De XSD staat col* gevolgd door colgroup* toe en span is xs:int. Nagerekend met libxml2 (2026-12-11): XSD-geldig, dus de XSD-validatie meldt het niet.",
+      "requirement": "'If a table directly contains a col then it must not contain any colgroup elements' en omgekeerd (info §5.142.3, §5.142.4). col: 'The tag may have a span content attribute specified, whose value must be a valid non-negative integer greater than zero' (info §5.31). colgroup: 'If the colgroup element contains no col elements, then the element may have a span content attribute specified, whose value must be a valid non-negative integer greater than zero' (info §5.32), dus geen span naast col-kinderen. td/th: rowspan en colspan zijn Int zonder beschreven betekenis voor < 1 (info §5.140.5, §5.140.6); XSD xs:int, dus een warning (ADR 0066). De XSD staat col* gevolgd door colgroup* toe en span is xs:int. Nagerekend met libxml2 (2026-12-11): XSD-geldig, dus de XSD-validatie meldt het niet.",
       "context": "table, col, colgroup",
-      "check": "table met een kind col én een kind colgroup ⇒ error 'col-and-colgroup'; col/@span of colgroup/@span ≤ 0 ⇒ error 'span-not-positive' (parameter: span); colgroup met @span én een col-kind ⇒ error 'span-with-cols'.",
+      "check": "table met een kind col én een kind colgroup ⇒ error 'col-and-colgroup'; col/@span of colgroup/@span ≤ 0 ⇒ error 'span-not-positive' (parameter: span); colgroup met @span én een col-kind ⇒ error 'span-with-cols'; td/th met @colspan < 1 of @rowspan < 1 ⇒ warning 'cell-span-not-positive' (parameters: value, unit = columns | rows, one = column | row; XSD-geldig, de spec laat de betekenis open; ADR 0066).",
       "severity": "error",
       "specRef": [
         "info§5.142.3#DataAttribute_Table_col",
         "info§5.142.4#DataAttribute_Table_colgroup",
         "info§5.31#Data_Col",
-        "info§5.32#Data_ColGroup"
+        "info§5.32#Data_ColGroup",
+        "info§5.140.5#DataCharacteristic_TDH.Attr_rowspan",
+        "info§5.140.6#DataCharacteristic_TDH.Attr_colspan"
       ],
       "source": [
         "info-model"

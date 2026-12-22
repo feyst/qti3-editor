@@ -2,6 +2,7 @@ import type { DialogRequest } from '@qti3-editor/editor';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useEffect, useRef, useState } from 'react';
 import { useShell } from './context';
+import { useMediaStep } from './useMediaStep';
 import { editorT } from './editorTexts';
 import type { Doc } from './store';
 
@@ -20,6 +21,7 @@ const positive = (value: string): number => {
  */
 export function GraphicImageDialog({ doc, request }: { doc: Doc; request: Request }) {
   const { env, controller } = useShell();
+  const media = useMediaStep(doc);
   const change = request.mode === 'change';
   const [src, setSrc] = useState(request.src);
   // The address the size is read from: set when the field is left or Enter is pressed, never on
@@ -37,7 +39,7 @@ export function GraphicImageDialog({ doc, request }: { doc: Doc; request: Reques
   const [chosen, setChosen] = useState<{ name: string; path: string } | null>(null);
   const choose = async (file: File | undefined) => {
     if (!file) return;
-    const href = await controller.addMedia(doc.id, file);
+    const href = await media.addMedia(file);
     setSrc(href);
     setSized(false);
     setProbe(URL.createObjectURL(file));
@@ -85,9 +87,9 @@ export function GraphicImageDialog({ doc, request }: { doc: Doc; request: Reques
     // After the dialog is gone, so the focus lands on the new object (not on the opener).
     window.requestAnimationFrame(() => {
       if (change && request.pos !== null)
-        controller.page.run(doc.id, 'graphic.setPicture', { pos: request.pos, scale, ...picture });
+        media.run('graphic.setPicture', { pos: request.pos, scale, ...picture });
       else
-        controller.page.run(doc.id, 'insert.interaction', {
+        media.run('insert.interaction', {
           kind: request.interaction,
           ...picture,
           ...(request.interaction === 'graphic-gap-match'

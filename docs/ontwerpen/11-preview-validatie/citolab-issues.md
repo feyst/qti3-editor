@@ -51,6 +51,26 @@ waarschuwing in de console, en dat is goed gedrag. Daar is geen issue voor.
 getest. 12, 13, 17, 18 en 19 zijn open. De andere punten zijn in next.97 niet nagegaan.
 Indienen hoeft alleen nog voor de open issues.
 
+**Stand in 10.0.0-next.99** (2026-12-22, `next`-tag; `latest` is nog 9.6.2). De spec-analist heeft
+`scripts/citolab-watch.mjs --try next --e2e` op b469f4d gedraaid. Resultaat van de verschiltest:
+236 items, 22 verschillen (9.6.2: 102), geen verschil zonder verdict. De e2e voor de player
+slaagde: 54 tests, Chromium en WebKit. Daarnaast is `repro.test.ts` met next.99 gedraaid.
+
+- 13: **open**, 13 items, zelfde aantal als in 9.6.2.
+- 17: **open**. `qti-string-match` met een NULL-operand crasht nog ("reading 'toLowerCase'"), in
+  beide volgordes.
+- 18: **open**. `qti-match` tegen `qti-correct` zonder correct response crasht nog ("reading
+  'toString'" van `undefined`). Samen met 17 zijn het nog 3 items in de verschiltest.
+- 19: **open**, 1 item.
+- 20: **open**. `qti-match(base, var)` zonder antwoord crasht nog; `qti-match(var, base)` geeft nog
+  `false`.
+- 21: **open**. `qti-not` van de boolean `false` geeft nog `false`; repro-gevallen 3, 11 en 13
+  zijn ongewijzigd.
+
+Het enige verschil met 9.6.2 in `repro.test.ts` is geval 10 (`if(variable A)` met `A = false`):
+de regels worden niet meer uitgevoerd. Dat komt doordat issue 16 is opgelost. De test faalt daar
+met opzet; bij een overstap naar next.99 moet `observed` van dat geval worden bijgewerkt.
+
 **Spec-verwijzingen nagelopen** door de spec-analist op 2026-12-04, tegen de ASI 3.0.1-XSD, het
 Information Model (`info`) en de Implementation Guide (`impl`). Onder elk issue staat een blok
 **Spec-toets** in het Nederlands. Dat blok is voor ons en hoort niet in de tekst die we indienen. Waar
@@ -1020,3 +1040,34 @@ WebKit 27.2.
    `window.addEventListener('keydown', …, true)`. It also leaves plain typing keys alone while the
    focus is in a player input. Whether this should be documented is a question for Citolab, not an
    issue.
+5. **A block with `view` stays hidden until someone marks it.** The stylesheet of 9.6.2 hides
+   every `[view]:not(qti-item)` and shows it only with the class `show`. Only `qti-item` (its
+   `ItemViewMixin`, from its own `view` property) and `qti-test` (`sessionContext.view`, default
+   `candidate`) set that class. The item preview places the transformed item without `qti-item`,
+   so a `qti-rubric-block view="candidate"` stayed hidden as well (walkthrough Instructions
+   2026-12-22, B1). That was the adapter's part: it gave no audience. `applyView()` in
+   `packages/preview-citolab/src/view.ts` now marks the blocks for `candidate` and reports the rest
+   for What happened; e2e `preview-rubric-view.spec.ts` fails on b469f4d and passes with it.
+
+   Not reported, a candidate issue (repro below): `view` is a list (info§5.120.2, §5.160.1), but
+   both mixins compare the whole attribute with one value
+   (`element.getAttribute("view") === this.view`). So `view="candidate tutor"` is hidden for a
+   candidate, in `qti-item` and in the test preview. Read from the code of 9.6.2
+   (`chunk-I7ACMH74.js`, `chunk-RGBQ65Y2.js`); the repro below has not been run in a page yet:
+
+   ```html
+   <qti-item view="candidate">
+     <item-container>
+       <template>
+         <qti-assessment-item identifier="r" title="R" adaptive="false" time-dependent="false">
+           <qti-item-body>
+             <qti-rubric-block use="instructions" view="candidate">Shown.</qti-rubric-block>
+             <qti-rubric-block use="instructions" view="candidate tutor">Hidden, expected shown.</qti-rubric-block>
+           </qti-item-body>
+         </qti-assessment-item>
+       </template>
+     </item-container>
+   </qti-item>
+   ```
+
+   The item preview no longer depends on this; the test preview still does.

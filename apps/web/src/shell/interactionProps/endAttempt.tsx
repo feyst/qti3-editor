@@ -11,6 +11,7 @@ import { ScoringChoice } from './ScoringChoice';
 import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
+import { AnswerName } from './AnswerName';
 
 /** Properties of the hint button (overige.md 2.5): the button, what it gives, what follows. */
 export function EndAttemptProperties({ ctx }: { ctx: InteractionPropsContext }) {
@@ -95,9 +96,7 @@ export function EndAttemptProperties({ ctx }: { ctx: InteractionPropsContext }) 
         </p>
       </Slot>
       <Slot id="more">
-        <p className="qe-hint">
-          {editorT('page.props.choice.answerName')}: {id}
-        </p>
+        <AnswerName value={id} />
       </Slot>
     </>
   );

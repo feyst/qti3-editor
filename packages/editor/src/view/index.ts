@@ -5,6 +5,7 @@ export * from './commandTexts';
 export * from './commands';
 export * from './createPageEditor';
 export * from './decorations';
+export * from './find';
 export * from './focusGuard';
 export * from './itemBridge';
 export * from './nodeViews';

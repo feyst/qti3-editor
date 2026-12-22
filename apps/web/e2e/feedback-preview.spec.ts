@@ -27,7 +27,7 @@ test('feedback on a short answer shows in the Preview: right, wrong, not answere
   await page.keyboard.type('shark');
   await page.getByRole('button', { name: 'Another accepted answer' }).click();
   await page.keyboard.type('great white');
-  await page.getByRole('button', { name: 'Done' }).click();
+  await page.getByRole('button', { name: 'Close' }).click();
 
   await addFeedback(page, /Under the question/, 'Question 1 is answered right');
   await expect(page.getByRole('group', { name: /^Feedback/ })).toHaveCount(1);

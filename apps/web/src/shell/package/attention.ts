@@ -12,7 +12,7 @@ import { editorT } from '../editorTexts';
 import { plainParams, withRuleCode } from '../plainParams';
 import { importMarkerReasons } from '../import/scan';
 import { ir } from '../import/texts';
-import { fixText } from '../margin/texts';
+import { fixText, MARGIN_VIEW_TEXTS } from '../margin/texts';
 import { baseName, type LineKind, type PackageIndex } from './lines';
 
 /**
@@ -62,6 +62,8 @@ export type Fix =
       readonly element: string;
     };
 
+const NO_DRAFTS: ReadonlySet<string> = new Set();
+
 export type AttentionSeverity = 'error' | 'warning' | 'note';
 
 export interface Attention {
@@ -81,6 +83,8 @@ export interface Attention {
   readonly path: string | null;
   /** In a test file: the place of the outline it is about (kind and identifier), to go to it. */
   readonly at?: { readonly kind: string; readonly identifier: string };
+  /** Work not done yet in a draft (a new test): shown as "To do", severity `note`. */
+  readonly todo?: true;
 }
 
 export type AttentionScope = 'package' | 'test' | 'question' | 'file';
@@ -224,7 +228,13 @@ export const lastRecheck = (): { rules: readonly string[]; xsd: readonly string[
  * validation layer finds the problems; nothing here decides what is a problem, except the one
  * thing the layer cannot see: a foreign element in `file/metadata` that stays but cannot be checked.
  */
-export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex, qti = false): AttentionList {
+export function attentionOf(
+  pkg: cp.QtiPackage,
+  index: PackageIndex,
+  qti = false,
+  /** Package paths of the documents that are drafts (a new test): their unfinished work is a to-do note. */
+  drafts: ReadonlySet<string> = NO_DRAFTS,
+): AttentionList {
   const checkup = checkupValidator.update(index.info);
   const counts = new Map<string, number>();
   const made = new Map<CheckupProblem, Attention>();
@@ -237,15 +247,21 @@ export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex, qti = false
     const base = problemKey(e);
     const n = counts.get(base) ?? 0;
     counts.set(base, n + 1);
+    const todoKey = `marginView.todo.${e.problem.ruleId}.${e.problem.messageKey.split('.').pop() ?? ''}`;
+    const todo =
+      drafts.has(e.documentPath) && e.problem.ruleId === 'TEST-08' && todoKey in MARGIN_VIEW_TEXTS;
     const a: Attention = {
       key: `${base}\u0001${String(n)}`,
-      severity: e.problem.severity,
+      severity: todo ? 'note' : e.problem.severity,
       rule: e.problem.ruleId,
-      text: withRuleCode(
-        editorT(e.problem.messageKey, plainParams(e.problem.params, qti)),
-        e.problem.ruleId,
-        qti,
-      ),
+      ...(todo ? { todo: true as const } : {}),
+      text: todo
+        ? editorT(todoKey)
+        : withRuleCode(
+            editorT(e.problem.messageKey, plainParams(e.problem.params, qti)),
+            e.problem.ruleId,
+            qti,
+          ),
       place,
       qn: qnOf(e),
       fixes: fixesOf(pkg, index, e, kind),

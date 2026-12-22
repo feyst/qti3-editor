@@ -8,6 +8,8 @@
  * Codes are `import.*`; the texts are English and meant for an author, the UI translates them
  * through its own i18n keys by code.
  */
+import { plainText } from './plain';
+
 export type ImportLevel = 'info' | 'warning' | 'error';
 
 export type ImportCode =
@@ -54,8 +56,13 @@ export type ImportCode =
 export interface ImportMessage {
   readonly level: ImportLevel;
   readonly code: ImportCode;
-  /** What happened, in plain English. */
+  /** What happened, in English with the QTI names (shown with Show QTI names). */
   readonly text: string;
+  /**
+   * The same in the words of a teacher, without QTI names (woordenlijst rule 3): see `plainText`.
+   * Set on every message of a report; a message that is still being built has none.
+   */
+  readonly plain?: string;
   /** Where, as a path of 2.x element names with a position among equal siblings. */
   readonly path: string;
   /** Line in the 2.x source, when known. */
@@ -65,6 +72,11 @@ export interface ImportMessage {
   readonly attribute?: string;
   /** What stood there, when it is a value. */
   readonly was?: string;
+  /**
+   * The 2.x element that was not converted, as pretty-printed XML text. Set where a marker stands
+   * in its place; the marker keeps the same text in a `pre` block of the class `import-original`.
+   */
+  readonly source?: string;
 }
 
 export interface ImportReport {
@@ -88,5 +100,8 @@ export function makeReport(
 ): ImportReport {
   const counts = { info: 0, warning: 0, error: 0 };
   for (const m of messages) counts[m.level]++;
-  return { version, messages, counts, draft: counts.error > 0 };
+  const withPlain = messages.map((m) =>
+    m.plain === undefined ? { ...m, plain: plainText(m) } : m,
+  );
+  return { version, messages: withPlain, counts, draft: counts.error > 0 };
 }

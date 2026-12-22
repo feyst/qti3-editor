@@ -71,7 +71,9 @@ describe('menu items without "later"', () => {
     const bindings = runtime.services.bindings;
     expect(bindings.get('answer.moveUp')?.label).toBe('Alt+Shift+↑');
     expect(bindings.get('template.drawAgain')?.label).toBe('Shift+F9');
-    expect(bindings.get('edit.find')).toBeUndefined();
+    // Find has its keys since docs/ontwerpen/find-replace: Ctrl+F, F3, Ctrl+Shift+G and Ctrl+H.
+    expect(bindings.get('edit.find')?.label).toBe('Ctrl+F');
+    expect(bindings.get('edit.findNext')?.label).toBe('F3');
     const labels = KEYMAP.map((k) => runtime.services.bindings.get(k.id)?.label).filter(Boolean);
     expect(new Set(labels).size).toBe(labels.length);
   });

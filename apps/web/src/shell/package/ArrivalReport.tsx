@@ -28,7 +28,8 @@ export function ArrivalReport({
   const parts = usePackageStore((s) => s.list.reportParts);
   const patch = usePackageStore((s) => s.patch);
   const qn = useShellState((s) => s.showQtiNames);
-  if (!arrival) return null;
+  // A converted file has its own report, the bar above the page: two reports would contradict.
+  if (!arrival || arrival.convertedFrom !== undefined) return null;
   if (!open)
     return (
       <section className="qe-pkg-slip" data-arrival aria-label={pk('report.title')}>
@@ -56,11 +57,9 @@ export function ArrivalReport({
     <section className="qe-pkg-slip" data-arrival aria-labelledby="qe-arrival-h">
       <p>
         <strong id="qe-arrival-h">{pk('report.title')}</strong> ·{' '}
-        {arrival.convertedFrom
-          ? pk('report.introConverted', { name: arrival.name, from: arrival.convertedFrom })
-          : arrival.version
-            ? pk('report.intro', { name: arrival.name, version: arrival.version })
-            : pk('report.introNoVersion', { name: arrival.name })}
+        {arrival.version
+          ? pk('report.intro', { name: arrival.name, version: arrival.version })
+          : pk('report.introNoVersion', { name: arrival.name })}
       </p>
       {PARTS.filter((p) => p.part !== 'skipped' || arrival.skipped.length > 0).map(
         ({ part, title, none }) => {

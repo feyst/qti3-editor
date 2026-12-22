@@ -1,3 +1,4 @@
+import { FindBar } from './find/FindBar';
 import {
   CommandSearch,
   DocumentTabs,
@@ -782,6 +783,11 @@ export function Shell() {
               className="qe-doc-panel"
             >
               {doc === null ? null : <ImportBar doc={doc} />}
+              {state.find.open &&
+              doc?.view !== 'page' &&
+              (state.find.scope === 'package' || doc?.view === 'structure') ? (
+                <FindBar doc={doc} />
+              ) : null}
               {doc === null ? <StartView /> : <DocumentBody doc={doc} />}
             </div>
           </main>

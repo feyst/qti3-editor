@@ -20,8 +20,8 @@ export interface FilesPatch {
 
 /** What the journal reads and writes: the files of the open package. */
 export interface JournalFiles {
-  /** The bytes of a file now; `null` when it is not there. */
-  read(path: string): Uint8Array | null;
+  /** The bytes of a file now (for the document `docId`); `null` when it is not there. */
+  read(path: string, docId: string): Uint8Array | null;
   write(files: ReadonlyMap<string, Uint8Array | null>, docId: string): void;
   /** Some files were changed elsewhere since and stay as they are. */
   skipped(paths: readonly string[]): void;
@@ -32,6 +32,12 @@ export interface JournalFiles {
   openTabOf?(path: string, docId: string): string | null;
   /** A file stays as it is because the tab `title` has it open. */
   openInTab?(title: string): void;
+  /**
+   * Whether two versions of `path` mean the same although their bytes differ. The manifest is
+   * rewritten on Save (finalising prunes what no longer holds), so a saved manifest is not the bytes
+   * the action left, and must still count as untouched.
+   */
+  equivalent?(path: string, a: Uint8Array, b: Uint8Array): boolean;
 }
 
 const same = (a: Uint8Array | null, b: Uint8Array | null): boolean =>
@@ -57,7 +63,13 @@ export function restoreFiles(
       open ??= tab;
       continue;
     }
-    if (same(files.read(path), from.get(path) ?? null)) write.set(path, bytes);
+    const now = files.read(path, docId);
+    const expected = from.get(path) ?? null;
+    if (
+      same(now, expected) ||
+      (now !== null && expected !== null && files.equivalent?.(path, now, expected) === true)
+    )
+      write.set(path, bytes);
     else left.push(path);
   }
   if (write.size > 0) files.write(write, docId);
@@ -133,6 +145,15 @@ export function createUndoJournal() {
         if (direction === 'undo') restoreFiles(files, docId, before, after);
         else restoreFiles(files, docId, after, before);
       }
+    },
+    /**
+     * A step of `docId` that carries `patch` was taken back (`undo`) or brought back (`redo`), by
+     * a history that has no journal marks (the test outline, ADR 0062 §2c): the files follow it.
+     */
+    restore(docId: string, patch: FilesPatch, direction: 'undo' | 'redo'): void {
+      if (!files) return;
+      if (direction === 'undo') restoreFiles(files, docId, patch.before, patch.after);
+      else restoreFiles(files, docId, patch.after, patch.before);
     },
     /** A new change in `docId`: what was taken back cannot be brought back any more. */
     edited(docId: string): void {

@@ -27,6 +27,7 @@ import {
 import { validationMessagesEn } from '@qti3-editor/qti-model';
 import { i18n } from '../i18n';
 import { MARGIN_FIX_TEXTS, MARGIN_VIEW_TEXTS } from './margin/texts';
+import { FIND_TEXTS } from './find/texts';
 import { TRY_ENGINE_TEXTS, TRY_VIEW_TEXTS } from './preview/texts';
 import { SCORING_VIEW_TEXTS } from './scoring/texts';
 import { TEST_VIEW_TEXTS } from './test/texts'; // ---- 8 test ----
@@ -58,6 +59,7 @@ import { PANEL_TEXTS } from './panel/texts';
  */
 export const APP_TEXTS = {
   ...PANEL_TEXTS,
+  ...FIND_TEXTS,
   ...SHARED_ATTRIBUTE_TEXTS,
   ...OWN_ATTRIBUTE_TEXTS,
   ...MORE_FORMAT_TEXTS,
@@ -532,7 +534,19 @@ export const APP_TEXTS = {
   'page.props.outcome': 'Outcome',
   'page.props.condition': 'Condition',
   'page.props.view': 'Shown to',
+  'page.props.viewHint': 'Choose at least one.',
+  'page.props.view.candidate': 'Students',
+  'page.props.view.author': 'Authors',
+  'page.props.view.proctor': 'Proctors',
+  'page.props.view.scorer': 'Scorers',
+  'page.props.view.testConstructor': 'Test constructors',
+  'page.props.view.tutor': 'Tutors',
   'page.props.use': 'Kind of instructions',
+  'page.props.use.none': 'Not said',
+  'page.props.use.instructions': 'Instructions',
+  'page.props.use.scoring': 'Scoring',
+  'page.props.use.navigation': 'Navigation',
+  'page.props.use.other': 'Other: {{value}}',
   'page.props.label': 'Authoring label',
   'page.props.dir': 'Text direction',
   'page.props.dirNone': 'Not set',

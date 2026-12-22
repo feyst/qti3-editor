@@ -1,8 +1,8 @@
-import type { PlayerResult } from '@qti3-editor/preview-citolab';
+import type { NotShownForView, PlayerResult } from '@qti3-editor/preview-citolab';
 import { useShellState } from '../context';
 import { fixText } from '../margin/texts';
 import { plainParams } from '../plainParams';
-import type { AttemptEntry, EmptyScoreFix, FeedbackLine, TraceLine } from './sitting';
+import type { AttemptEntry, EmptyScoreFix, FeedbackLine, TraceLine, TypedNote } from './sitting';
 import { pt, type TryTextKey } from './texts';
 
 /** One attempt in the margin: what the engine has, and what the player reported beside it. */
@@ -37,6 +37,25 @@ function ruleLine(line: TraceLine): string {
     });
   const taken = line.taken ?? 'none';
   return pt(`happened.branch.${taken}`);
+}
+
+const TYPED_TEXT = {
+  'rp.entered-text-not-a-number': 'notANumber',
+  'rp.entered-text-bad-base': 'badBase',
+  'rp.entered-text-base-ignored': 'baseIgnored',
+  'rp.entered-text-base-type': 'unreadable',
+  'rp.entered-text-string-identifier': 'notKept',
+  'rp.entered-text-undeclared': 'undeclared',
+} as const;
+
+/** What the model said about a typed answer, in a sentence; empty for a code without words. */
+function typedLine(note: TypedNote): string {
+  const key = TYPED_TEXT[note.code as keyof typeof TYPED_TEXT] as
+    (typeof TYPED_TEXT)[keyof typeof TYPED_TEXT] | undefined;
+  if (key === undefined) return '';
+  if (key === 'notANumber' && note.base !== '10')
+    return pt('happened.typed.notANumberInBase', { text: note.text, base: note.base });
+  return pt(`happened.typed.${key}`, { text: note.text, base: note.base });
 }
 
 /** Why the student sees this feedback, or not: the reason of the model in a sentence. */
@@ -103,6 +122,17 @@ function Attempt({
               list: answers.map(([id, v]) => `${id} = ${v.join(' ')}`).join(', '),
             })}
       </p>
+      {entry.typed.map((note, i) => {
+        const line = typedLine(note);
+        return line === '' ? null : (
+          <p
+            key={`${note.code}-${String(i)}`}
+            data-attempt-typed={note.code.replace('rp.entered-text-', '')}
+          >
+            {line}
+          </p>
+        );
+      })}
       <p
         data-attempt-score={entry.score === null ? 'null' : String(entry.score)}
         {...(emptyDiffers ? { 'data-players-differ': 'empty-score' } : {})}
@@ -212,14 +242,36 @@ function Attempt({
   );
 }
 
+const VIEW_NAMES = new Set([
+  'author',
+  'candidate',
+  'proctor',
+  'scorer',
+  'testConstructor',
+  'tutor',
+]);
+
+/** Why the student does not see this block, in a sentence. */
+function notShownLine(block: NotShownForView): string {
+  const what = block.text === '' ? pt('happened.blockNoText') : `“${block.text}”`;
+  if (block.views.length === 0) return pt('happened.notShownNobody', { what });
+  const views = block.views
+    .map((v) => (VIEW_NAMES.has(v) ? pt(`happened.view.${v}` as TryTextKey) : v))
+    .join(', ');
+  return pt('happened.notShown', { what, views });
+}
+
 /** The margin of Try it: per attempt the answer, the score, the feedback and the details. */
 export function WhatHappened({
   entries,
   outside,
+  notShown = [],
   nullScore,
   onFix,
 }: {
   entries: readonly HappenedEntry[];
+  /** What the player keeps hidden because it is for another audience than students. */
+  notShown?: readonly NotShownForView[];
   /** The values from outside this sitting runs with, as a sentence part; empty: none. */
   outside: string;
   /** The engine's sentence for a score without a value (PREV-02). */
@@ -234,6 +286,11 @@ export function WhatHappened({
         <li className="qe-margin-note">
           <p>{pt('happened.started')}</p>
           {outside === '' ? null : <p>{pt('sentence.outside', { list: outside })}</p>}
+          {notShown.map((block, i) => (
+            <p key={`${block.element}-${String(i)}`} data-not-shown={block.views.join(' ')}>
+              {notShownLine(block)}
+            </p>
+          ))}
           {entries.length === 0 ? <p className="qe-muted">{pt('happened.nothingYet')}</p> : null}
         </li>
         {entries.map((item) => (

@@ -1238,10 +1238,13 @@ const entries: Array<[string, Operator]> = [
     {
       specRef: 'info§2.11.3.2',
       run({ el, ctx }) {
-        report(ctx, 'rp.custom-operator-unsupported', {
-          class: el.attributes['class'] ?? '',
-          definition: el.attributes['definition'] ?? '',
-        });
+        // The message names the operator by `definition` (info§5.37.2), else by `class`
+        // (info§5.37.1); an operator with neither gets a text without a name.
+        const cls = el.attributes['class'] ?? '';
+        const definition = el.attributes['definition'] ?? '';
+        const name = definition || cls;
+        if (name === '') report(ctx, 'rp.custom-operator-unnamed');
+        else report(ctx, 'rp.custom-operator-unsupported', { class: cls, definition, name });
         return null;
       },
     },

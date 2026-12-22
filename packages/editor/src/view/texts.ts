@@ -94,6 +94,12 @@ export const VIEW_TEXTS = {
   'editor.page.object.feedbackCustom': 'Feedback with its own condition',
   'editor.page.object.rubric': 'Instructions for {{views}}',
   'editor.page.object.rubricAny': 'Instructions for a role',
+  'editor.page.object.view.candidate': 'students',
+  'editor.page.object.view.author': 'authors',
+  'editor.page.object.view.proctor': 'proctors',
+  'editor.page.object.view.scorer': 'scorers',
+  'editor.page.object.view.testConstructor': 'test constructors',
+  'editor.page.object.view.tutor': 'tutors',
   'editor.page.object.template': 'Varies per student',
   'editor.page.object.feedbackInline': 'Feedback',
 } as const;

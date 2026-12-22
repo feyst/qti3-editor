@@ -33,14 +33,19 @@ vinden en vervangen, zoals in Word.
 |---|---|---|---|
 | Find… | Ctrl+F | ⌘F | Edit › Find… |
 | Find next | F3, of Enter in het zoekveld | F3 | Edit › Find next |
-| Find previous | Shift+F3, of Shift+Enter in het zoekveld | ⇧F3 | Edit › Find previous |
-| Replace… | Ctrl+H | ⌃H | Edit › Replace… |
-| Find in the whole package… | Ctrl+Shift+H | ⇧⌃H | Edit › Find in the whole package… |
+| Find previous | Ctrl+Shift+G, of Shift+Enter in het zoekveld | ⇧⌘G | Edit › Find previous |
+| Replace… | Ctrl+H; in de browser Ctrl+Shift+H | ⌃H | Edit › Replace… |
+| Find in the whole package… | Alt+Shift+F | ⇧⌃F | Edit › Find in the whole package… |
 | Sluiten | Esc | Esc | knop ✕ ("Close Find") |
 | Vervangen en door | Enter in *Replace with* | idem | knop *Replace* |
 
 - Alle vijf komen in de sneltoetstabel (`packages/ui/src/keys/keymap.ts`); Ctrl+F, Ctrl+H, F3,
-  Shift+F3 en Ctrl+Shift+H zijn daar nu vrij. ⌘G (Word voor Mac: Find next) is al *Make gap*,
+  Ctrl+Shift+G en Alt+Shift+F zijn daar vrij. Shift+F3 is in de regeltabel al *Insert function*
+  (zoals Excel) en de sneltoetstabel staat één betekenis per toets toe; Find previous is daarom
+  Ctrl+Shift+G, zoals in browsers en macOS (besluit lead). Shift+F4 viel af: in Word is dat
+  *Repeat Find* vooruit. Een browser houdt Ctrl+H voor zijn geschiedenis (de
+  keymap-controle keurt hem daar af); op het web is Replace daarom Ctrl+Shift+H en kreeg zoeken
+  in het pakket een eigen toets. ⌘G (Word voor Mac: Find next) is al *Make gap*,
   daarom ook op de Mac F3.
 - **Web:** Ctrl+F opent onze balk. Staat de focus al in het zoekveld, dan laat een tweede Ctrl+F
   de browser zijn eigen zoekfunctie openen. Zo blijft die bereikbaar en zit niemand vast.
@@ -76,7 +81,7 @@ vinden en vervangen, zoals in Word.
 | Weergave | Find | Replace | Hoe een treffer eruitziet |
 |---|---|---|---|
 | Page (item, gedeelde tekst) | ja | ja | gemarkeerd op het vel; de huidige met een dichte lijn eromheen |
-| Structure | ja | ja | rijen met een treffer hebben dezelfde markering als op het vel; de huidige treffer selecteert zijn rij; geen tellers per rij (besluit lead, 2026-12-19) |
+| Structure | ja | ja | rijen met een treffer hebben dezelfde markering als op het vel; de huidige treffer selecteert zijn rij; geen tellers per rij (besluit lead, 2026-12-19). Gebouwd: de rij krijgt de markering van het vel (achtergrond, stippellijn; de huidige een doorlopende lijn) én het woord *Found* (*Found: this result*), zodat het niet op kleur leunt; een treffer in een vraag of feedbackblok markeert die rij en *Item text* erboven; Replace werkt via het model |
 | Test | ja | ja | de rij in de outline; tekst in Properties gemarkeerd |
 | XML | ja, in de brontekst zelf | ja | selectie in de bron; *Look in* is uit, de balk heet "Find in XML" |
 | Scoring | ja | nee | de rij; goede antwoorden zijn alleen-vinden |
@@ -106,6 +111,9 @@ Vierde regel: wat Find het laatst zei, in woorden.
 - Zoeken gaat over opmaak heen: "foto**synthese**" is één treffer. Vervangen houdt de opmaak van
   het eerste teken van de treffer, zoals Word. Een treffer loopt niet over een alineagrens of over
   een object in de tekst (invulveld, formule, plaatje).
+- **Volgorde: de leesvolgorde van het vel** (besluit lead), zoals een Word-gebruiker verwacht, en
+  niet de volgorde van het XML. Wat niet op het vel staat (een correct antwoord, pop-up feedback)
+  komt achteraan. De engine levert de treffers al zo (`pageFind`).
 - Alle treffers zijn gemarkeerd (achtergrond en stippellijn); de huidige heeft daarbij een dichte
   lijn eromheen. Het verschil hangt dus niet alleen aan kleur (SC 1.4.1), en de markering haalt
   3:1 tegen het vel (SC 1.4.11).
@@ -124,7 +132,15 @@ Vierde regel: wat Find het laatst zei, in woorden.
 - **Replace all** in het pakket vraagt eerst: een dialoog met per document een vinkje en het
   aantal, en de knop "Replace 14 in 3 documents". De focus staat op *Cancel* (de veilige keuze,
   `properties-opbouw.md` §3.2). Wat niet vervangen wordt, staat erbij.
-- Na afloop: "14 replaced in 3 documents. Ctrl+Z restores them."
+- Na afloop: "14 replaced in 3 documents. Ctrl+Z restores them." Ctrl+Z direct daarna, met de
+  focus nog in de balk of in de lijst, neemt de stap terug (besluit lead: dat verwacht een
+  Word-gebruiker). Dat geldt zolang er sindsdien niets anders is gebeurd; typt de auteur eerst in
+  een veld van de balk, dan is Ctrl+Z daar weer van dat veld. Later kan de stap terug via de
+  paklijst (de geschiedenis van het pakket, ADR 0062). Hetzelfde geldt voor Replace in één vraag.
+- In het pakket telt ook de titel van een document mee (de naam in de boom). In één vraag niet:
+  de titel staat daar in Properties en niet op het vel.
+- Staat er geen vel vooraan (een toets, de paklijst), dan staat de balk boven die weergave, zodat
+  zoeken in het pakket overal werkt.
 - **Eén undo-stap voor de hele actie** (besluit lead, 2026-12-19), zoals in Word: Ctrl+Z zet alle
   geraakte documenten terug, ook die niet open zijn. Het is één bewerking in het pakket, via
   `replaceMatches` (ADR 0061). Er opent geen tab voor een document dat dicht was; de paklijst toont

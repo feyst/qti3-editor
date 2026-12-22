@@ -1,4 +1,5 @@
-import type { ItemDocument, XmlNode } from '@qti3-editor/qti-model';
+import type { FindOptions, ItemDocument, XmlNode } from '@qti3-editor/qti-model';
+import type { FindMarks, PageFindResult } from './find';
 import type { FlowUse } from '../page/flowUse';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import type { EditorState, Transaction } from '@tiptap/pm/state';
@@ -260,6 +261,15 @@ export interface PageEditor {
   setMargin(on: boolean): void;
   /** Show hidden: blocks the situation hides stay on the page, marked as hidden (ADR 0052). */
   setShowHidden(on: boolean): void;
+  /**
+   * Find (ADR 0061): the matches of the model in the page as it is now, each with its place, in
+   * the reading order of the page. No change of the document or the selection.
+   */
+  find(query: string, options?: FindOptions): PageFindResult;
+  /** Marks the results of Find, or none (`null`). The marks follow the text through a change. */
+  setFindMarks(marks: FindMarks | null): void;
+  /** Brings a place of the page into view without moving the selection or the focus. */
+  reveal(pos: number): void;
   /**
    * The problems of the objects on the page. Each object shows a flag for its first problem
    * (interacties.md 1.1). No document change; positions follow the document.

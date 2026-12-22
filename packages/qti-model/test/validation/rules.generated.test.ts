@@ -1383,22 +1383,30 @@ describe('validation rules (catalog cases)', () => {
       'AUTH-20 positive: near miss of "an interaction, a printed variable and a feedback block nested in a shared text": the defect repaired',
     );
   });
-  it('[info§5.142.3#DataAttribute_Table_col | info§5.142.4#DataAttribute_Table_colgroup | info§5.31#Data_Col | info§5.32#Data_ColGroup] TABLE-01 negative: col and colgroup directly in one table', () => {
+  it('[info§5.142.3#DataAttribute_Table_col | info§5.142.4#DataAttribute_Table_colgroup | info§5.31#Data_Col | info§5.32#Data_ColGroup | info§5.140.5#DataCharacteristic_TDH.Attr_rowspan | info§5.140.6#DataCharacteristic_TDH.Attr_colspan] TABLE-01 negative: col and colgroup directly in one table', () => {
     runCase('TABLE-01 negative: col and colgroup directly in one table');
   });
-  it('[info§5.142.3#DataAttribute_Table_col | info§5.142.4#DataAttribute_Table_colgroup | info§5.31#Data_Col | info§5.32#Data_ColGroup] TABLE-01 positive: only colgroup elements, or only col elements', () => {
+  it('[info§5.142.3#DataAttribute_Table_col | info§5.142.4#DataAttribute_Table_colgroup | info§5.31#Data_Col | info§5.32#Data_ColGroup | info§5.140.5#DataCharacteristic_TDH.Attr_rowspan | info§5.140.6#DataCharacteristic_TDH.Attr_colspan] TABLE-01 positive: only colgroup elements, or only col elements', () => {
     runCase('TABLE-01 positive: only colgroup elements, or only col elements');
   });
-  it('[info§5.142.3#DataAttribute_Table_col | info§5.142.4#DataAttribute_Table_colgroup | info§5.31#Data_Col | info§5.32#Data_ColGroup] TABLE-01 negative: a span of zero or less on col and colgroup', () => {
+  it('[info§5.142.3#DataAttribute_Table_col | info§5.142.4#DataAttribute_Table_colgroup | info§5.31#Data_Col | info§5.32#Data_ColGroup | info§5.140.5#DataCharacteristic_TDH.Attr_rowspan | info§5.140.6#DataCharacteristic_TDH.Attr_colspan] TABLE-01 negative: a span of zero or less on col and colgroup', () => {
     runCase('TABLE-01 negative: a span of zero or less on col and colgroup');
   });
-  it('[info§5.142.3#DataAttribute_Table_col | info§5.142.4#DataAttribute_Table_colgroup | info§5.31#Data_Col | info§5.32#Data_ColGroup] TABLE-01 negative: a colgroup with a span and col elements', () => {
+  it('[info§5.142.3#DataAttribute_Table_col | info§5.142.4#DataAttribute_Table_colgroup | info§5.31#Data_Col | info§5.32#Data_ColGroup | info§5.140.5#DataCharacteristic_TDH.Attr_rowspan | info§5.140.6#DataCharacteristic_TDH.Attr_colspan] TABLE-01 negative: a colgroup with a span and col elements', () => {
     runCase('TABLE-01 negative: a colgroup with a span and col elements');
   });
-  it('[info§5.142.3#DataAttribute_Table_col | info§5.142.4#DataAttribute_Table_colgroup | info§5.31#Data_Col | info§5.32#Data_ColGroup] TABLE-01 deviation: a colgroup with a span and no col elements is allowed (info§5.32)', () => {
+  it('[info§5.142.3#DataAttribute_Table_col | info§5.142.4#DataAttribute_Table_colgroup | info§5.31#Data_Col | info§5.32#Data_ColGroup | info§5.140.5#DataCharacteristic_TDH.Attr_rowspan | info§5.140.6#DataCharacteristic_TDH.Attr_colspan] TABLE-01 deviation: a colgroup with a span and no col elements is allowed (info§5.32)', () => {
     runCase(
       'TABLE-01 deviation: a colgroup with a span and no col elements is allowed (info§5.32)',
     );
+  });
+  it('[info§5.142.3#DataAttribute_Table_col | info§5.142.4#DataAttribute_Table_colgroup | info§5.31#Data_Col | info§5.32#Data_ColGroup | info§5.140.5#DataCharacteristic_TDH.Attr_rowspan | info§5.140.6#DataCharacteristic_TDH.Attr_colspan] TABLE-01 negative: a cell with a colspan or rowspan below 1 is a warning (info§5.140.5, info§5.140.6, ADR 0066)', () => {
+    runCase(
+      'TABLE-01 negative: a cell with a colspan or rowspan below 1 is a warning (info§5.140.5, info§5.140.6, ADR 0066)',
+    );
+  });
+  it('[info§5.142.3#DataAttribute_Table_col | info§5.142.4#DataAttribute_Table_colgroup | info§5.31#Data_Col | info§5.32#Data_ColGroup | info§5.140.5#DataCharacteristic_TDH.Attr_rowspan | info§5.140.6#DataCharacteristic_TDH.Attr_colspan] TABLE-01 positive: a cell span of 1, or one above 12, is not reported (ADR 0066)', () => {
+    runCase('TABLE-01 positive: a cell span of 1, or one above 12, is not reported (ADR 0066)');
   });
   it('[info§5.140.1#DataCharacteristic_TDH.Attr_headers] TABLE-02 positive: headers that are th ids of the same table', () => {
     runCase('TABLE-02 positive: headers that are th ids of the same table');
@@ -1929,7 +1937,7 @@ describe('rule catalog (ADR 0007): cases per rule', () => {
   it('[info§5.15.3#DataCharacteristic_BasePromptInteraction.Attr_lang | info§5.20.3#DataCharacteristic_BaseSequenceXBase.Attr_lang | info§5.163.3#DataCharacteristic_Track.Attr_srclang] LANG-02 has a positive and a negative test', () => {
     checkRuleCoverage('LANG-02', false);
   });
-  it('[info§5.142.3#DataAttribute_Table_col | info§5.142.4#DataAttribute_Table_colgroup | info§5.31#Data_Col | info§5.32#Data_ColGroup] TABLE-01 has a positive and a negative test and a deviation test', () => {
+  it('[info§5.142.3#DataAttribute_Table_col | info§5.142.4#DataAttribute_Table_colgroup | info§5.31#Data_Col | info§5.32#Data_ColGroup | info§5.140.5#DataCharacteristic_TDH.Attr_rowspan | info§5.140.6#DataCharacteristic_TDH.Attr_colspan] TABLE-01 has a positive and a negative test and a deviation test', () => {
     checkRuleCoverage('TABLE-01', true);
   });
   it('[info§5.140.1#DataCharacteristic_TDH.Attr_headers] TABLE-02 has a positive and a negative test', () => {

@@ -157,12 +157,24 @@ export function StartView() {
                       type="button"
                       className="qe-linkbtn"
                       data-open-recent={entry.id}
+                      {...(entry.location
+                        ? {
+                            'aria-label': t('start.recentEntry', {
+                              name: entry.name,
+                              location: entry.location,
+                            }),
+                          }
+                        : {})}
                       onClick={() => void controller.openRecent(entry.id)}
                     >
                       {entry.name}
                     </button>
                     {entry.location ? (
-                      <span className="qe-muted qe-start-place" title={entry.location}>
+                      <span
+                        className="qe-muted qe-start-place"
+                        title={entry.location}
+                        aria-hidden="true"
+                      >
                         {' '}
                         <span aria-hidden="true">{middleEllipsis(entry.location)}</span>
                         <span className="qe-sr">{entry.location}</span>

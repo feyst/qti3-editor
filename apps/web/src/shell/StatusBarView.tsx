@@ -42,7 +42,7 @@ export function StatusBarView() {
   const own = countBySeverity(problems);
   const errors = pc ? pc.errors : own.errors;
   const warnings = pc ? pc.warnings : own.warnings;
-  const todo = pc ? 0 : own.todo;
+  const todo = pc ? pc.todo : own.todo;
   const showProblems = (severity: 'error' | 'warning') => {
     if (pc) controller.setPanel('problems', true);
     else controller.goToFirstOfSeverity(severity);
@@ -89,7 +89,11 @@ export function StatusBarView() {
           : t('status.save.savedNoTime');
         break;
       case 'dirty':
-        saveText = t('status.save.dirty');
+        // A tab without work of its own is not unsaved, as in Word; the package says so.
+        saveText =
+          doc.changes === 0 && docs.some((d) => d.id !== doc.id && d.changes > 0)
+            ? t('status.save.otherTabs')
+            : t('status.save.dirty');
         break;
       case 'partial':
         saveText = t('status.save.partial', {

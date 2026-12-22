@@ -12,6 +12,34 @@ const GAP_MATCH = 'gap_match_interaction';
 const HOTTEXT = 'hottext_interaction';
 
 /**
+ * A step of the path above the selection ("Table › Row 2 › Cell 3 › Paragraph"): the kind, and for a
+ * row, a cell or a list item its number, counted as the teacher counts (from 1, in reading order).
+ * `ancestors` are the nodes from the document down to this one; `index` its place in its parent.
+ */
+export function pathName(ancestors: readonly PMNode[], index: number): string {
+  const node = ancestors[ancestors.length - 1];
+  if (!node) return '';
+  const type = node.type.name;
+  if (type === 'table_cell') return editorT('props.kind.cell', { n: index + 1 });
+  if (type === 'table_header') return editorT('props.kind.headerCell', { n: index + 1 });
+  if (type === 'list_item') return editorT('props.kind.listItem', { n: index + 1 });
+  if (type === 'table_row') {
+    const table = [...ancestors].reverse().find((a) => a.type.name === 'table');
+    let n = 0;
+    let found = 0;
+    table?.descendants((d) => {
+      if (d.type.name === 'table_row') {
+        n += 1;
+        if (d === node) found = n;
+      }
+      return d.type.name !== 'table_row';
+    });
+    return editorT('props.kind.row', { n: found || index + 1 });
+  }
+  return kindName(node);
+}
+
+/**
  * The name of the kind of what is selected: the name the frame on the sheet and the Insert menu
  * give it (woordenlijst W2), never "Block" or "Question" for everything.
  */
@@ -31,6 +59,16 @@ export function kindName(node: PMNode): string {
     return isObjectElement(el) ? editorT('props.kind.object') : editorT('props.kind.other');
   }
   const map: Record<string, string> = {
+    table_head: 'tableHead',
+    table_body: 'tableBody',
+    table_foot: 'tableFoot',
+    table_caption: 'caption',
+    figure: 'figure',
+    figcaption: 'caption',
+    section_block: 'section',
+    details: 'details',
+    summary: 'summary',
+    qti_prompt: 'prompt',
     paragraph: 'paragraph',
     heading: 'heading',
     bullet_list: 'bulletList',

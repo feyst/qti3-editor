@@ -5,7 +5,7 @@ import { useId } from 'react';
 import { useShellState } from '../context';
 import { focusSoon } from '../focus';
 import type { Doc } from '../store';
-import { kindText } from './format';
+import { kindText, plainTitle } from './format';
 import { openTextPlane } from './state';
 import { tt, type TestTextKey } from './texts';
 import { useTest } from './useTest';
@@ -30,7 +30,7 @@ export function InstructionsProperties({
   const state = test.state;
   if (!state) return null;
   const ownerEl = testOutline.elementAt(state.doc, info.owner) ?? state.doc.root;
-  const ownerTitle = testOutline.titleOf(ownerEl);
+  const ownerTitle = plainTitle(state.doc, ownerEl);
   const key = testOutline.pathKey(info.path);
   const set = (change: Parameters<typeof testOutline.setInstructions>[2], field: string): void => {
     test.apply(testOutline.setInstructions(state.doc, info.path, change), `rubric-${field}-${key}`);
@@ -196,7 +196,7 @@ export function FeedbackRowProperties({ doc, rowKey }: { doc: Doc; rowKey: strin
   const state = test.state;
   if (!state) return null;
   const owner = testOutline.pathFromKey(rowKey);
-  const title = testOutline.titleOf(testOutline.elementAt(state.doc, owner) ?? state.doc.root);
+  const title = plainTitle(state.doc, testOutline.elementAt(state.doc, owner) ?? state.doc.root);
   const count = testOutline.feedbackOf(state.doc, owner).length;
   return (
     <div className="qe-to-props" data-test-properties data-feedback-props>

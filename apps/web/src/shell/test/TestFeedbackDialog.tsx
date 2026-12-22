@@ -6,6 +6,7 @@ import { useShell } from '../context';
 import type { Doc } from '../store';
 import { NumberField } from './FeedbackTable';
 import { openTextPlane } from './state';
+import { plainTitle } from './format';
 import { tt } from './texts';
 import { useTest } from './useTest';
 
@@ -49,7 +50,7 @@ export function TestFeedbackDialog({
         .filter((c) => testOutline.kindOf(c.el) === 'part')
         .map((c) => ({
           id: getAttribute(c.el, 'identifier') ?? '',
-          title: testOutline.titleOf(c.el),
+          title: plainTitle(state.doc, c.el),
         }))
     : [];
   const outcomes = state

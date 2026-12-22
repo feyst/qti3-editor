@@ -1109,6 +1109,55 @@ test.describe('Test outline', () => {
     expectXsdValid(xml, 'text-exam.xml', xsdDir());
   });
 
+  test('a picture chosen as a file in the text of instructions goes with its step (ADR 0062 G8)', async ({
+    page,
+  }) => {
+    test.setTimeout(150_000);
+    await openPackage(page);
+    const media = page
+      .getByRole('treeitem')
+      .filter({ hasText: /^Media/ })
+      .locator('.qe-treeitem-count');
+    const start = Number(await media.textContent());
+    await page.getByRole('treeitem').filter({ hasText: /exam/i }).first().focus();
+    await press(page, 'Enter');
+    await expect(grid(page)).toBeVisible();
+    await focusRowOf(page, 'section', 'Section A');
+    await pressTool(page, 'Add instructions');
+    await expect(grid(page).locator('tr[data-kind="instructions"]')).toBeFocused();
+    await press(page, 'Enter');
+    const plane = page.locator('[data-test-text]');
+    const text = plane.locator('[contenteditable="true"]').first();
+    await expect(text).toBeFocused();
+    await page.keyboard.type('Look at the plant.');
+
+    await page.getByRole('menuitem', { name: 'Insert' }).click();
+    await page.getByRole('menuitem', { name: /^Picture/ }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await page.locator('[data-control-id="page.image.file"]').setInputFiles({
+      name: 'plant.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+        'base64',
+      ),
+    });
+    await expect(page.locator('[data-control-id="page.image.src"]')).toHaveValue(/^images\//);
+    await page.locator('[data-control-id="page.image.alt"]').fill('A plant');
+    await dialog.getByRole('button', { name: /^(Insert|Apply)$/ }).click();
+    await expect(dialog).toBeHidden();
+    await expect(plane.locator('[data-qe-object="image"] img')).toHaveCount(1);
+    await expect(media).toHaveText(String(start + 1));
+
+    await press(page, 'Control+z');
+    await expect(plane.locator('[data-qe-object="image"] img')).toHaveCount(0);
+    await expect(media).toHaveText(String(start));
+    await press(page, 'Control+y');
+    await expect(plane.locator('[data-qe-object="image"] img')).toHaveCount(1);
+    await expect(media).toHaveText(String(start + 1));
+  });
+
   test('a new test from Start: one part and a section, questions added, saved valid', async ({
     page,
   }) => {

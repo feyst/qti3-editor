@@ -1,6 +1,6 @@
 /** English source texts of dropdown, answer box and long answer (i18n keys `editor.interaction.*`). */
 export const INLINE_TEXTS = {
-  'editor.interaction.done': 'Done',
+  'editor.interaction.done': 'Close',
   'editor.interaction.try.title': 'Try it',
   'editor.interaction.try.choose': 'Choose an answer',
   'editor.interaction.try.typeAnswer': 'Type an answer',

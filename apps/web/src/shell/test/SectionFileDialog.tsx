@@ -6,6 +6,8 @@ import { useShell, useShellState } from '../context';
 import { fragmentFiles, importFragment } from '../include/ops';
 import { freeSectionPath, writeSectionFile } from './sectionFiles';
 import type { Doc } from '../store';
+import { snapshotFiles } from '../undoJournal';
+import { tieFilesToTestStep } from './testFiles';
 import { tt } from './texts';
 import { useTest } from './useTest';
 
@@ -120,6 +122,8 @@ export function SectionFileDialog({
   const [identifier, setIdentifier] = useState('');
   const [error, setError] = useState('');
   const picker = useRef<HTMLInputElement>(null);
+  /** The files of the package before this dialog imported a fragment (ADR 0062 §2c, G5). */
+  const since = useRef<ReadonlyMap<string, Uint8Array> | null>(null);
   const state = test.state;
   if (!state) return null;
   const inTest = new Set(
@@ -141,21 +145,35 @@ export function SectionFileDialog({
           ? tt('sectionFile.identifierTaken')
           : null;
 
+  /** A file imported here belongs to the step that adds it: Ctrl+Z takes both away. */
+  const tie = (changed: boolean) => {
+    const then = since.current;
+    if (changed && then)
+      tieFilesToTestStep(doc.id, then, snapshotFiles(controller.packageData()?.files));
+  };
   const add = () => {
     if (!file) return;
     if (mode === 'include') {
-      test.apply(
-        testOutline.addInclude(state.doc, at, testOutline.relativeHref(state.filePath, file.path)),
+      tie(
+        test.apply(
+          testOutline.addInclude(
+            state.doc,
+            at,
+            testOutline.relativeHref(state.filePath, file.path),
+          ),
+        ),
       );
       return;
     }
-    test.apply(
-      testOutline.addSectionRef(
-        state.doc,
-        at,
-        testOutline.relativeHref(state.filePath, file.path),
-        file.title,
-        typed,
+    tie(
+      test.apply(
+        testOutline.addSectionRef(
+          state.doc,
+          at,
+          testOutline.relativeHref(state.filePath, file.path),
+          file.title,
+          typed,
+        ),
       ),
     );
   };
@@ -171,6 +189,7 @@ export function SectionFileDialog({
       return;
     }
     setError('');
+    since.current ??= snapshotFiles(data?.files);
     controller.setPackageFiles(done.files, doc.id, `include-import:${done.path}`);
     setChosen(done.path);
     controller.announce(tt('sectionFile.imported', { path: done.path }));
@@ -191,8 +210,10 @@ export function SectionFileDialog({
     }
     const written = writeSectionFile(data, state.filePath, created.file);
     if (!written.ok) return;
+    const then = snapshotFiles(data.files);
     controller.setPackageFiles(written.files, doc.id, `section-file:${created.file.path}`);
-    test.apply(created.edit);
+    if (test.apply(created.edit))
+      tieFilesToTestStep(doc.id, then, snapshotFiles(controller.packageData()?.files));
   };
   const buttons: DialogButton[] = [
     {

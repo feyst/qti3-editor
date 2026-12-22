@@ -6,7 +6,7 @@ import { convertQti2 } from '../src';
 import { loadItems2, loadItems21, repoRoot, validateXsd } from './helpers';
 
 /**
- * The official QTI 2.2 examples of 1EdTech (spec/examples-qti2, fetched by spec/fetch-qti2.sh) as
+ * The official QTI 2.2 examples of 1EdTech (spec/examples-qti2, fetched by node spec/tools/fetch-qti2.mjs) as
  * input, and the official QTI 3.0 versions of the same items (spec/examples) as golden output
  * (ADR 0063 section 6, layer 1).
  */

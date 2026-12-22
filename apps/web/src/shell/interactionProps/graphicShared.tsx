@@ -9,6 +9,7 @@ import { CommitTextRow, Row, TextRow } from '../propsParts';
 import { AddButton, DeleteButton, List, ListRow } from '../panel/lists';
 import { Slot } from '../panel/slots';
 import type { InteractionPropsContext } from '.';
+import { AnswerName } from './AnswerName';
 
 type Area = graphic.Area;
 type Shape = graphic.Shape;
@@ -650,9 +651,7 @@ export function MoreSection({ g, messages = true }: { g: GraphicProps; messages?
   const { xml, apply } = g.ctx;
   return (
     <Slot id="more">
-      <p className="qe-hint">
-        {editorT('editor.graphic.props.answerName')}: {xml.attributes['response-identifier'] ?? ''}
-      </p>
+      <AnswerName value={xml.attributes['response-identifier'] ?? ''} />
       <TextRow
         id="graphic.authorLabel"
         label={editorT('editor.graphic.props.authorLabel')}

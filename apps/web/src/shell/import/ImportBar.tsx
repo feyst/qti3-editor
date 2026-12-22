@@ -3,7 +3,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ImportMessage } from '@qti3-editor/qti-import';
 import { useShell, useShellState } from '../context';
 import type { Doc } from '../store';
-import { countsOf, levelLabel, reportAsJson, reportAsText, sumCounts, summaryOf } from './report';
+import {
+  countsOf,
+  levelLabel,
+  plainOf,
+  reportAsJson,
+  reportAsText,
+  sumCounts,
+  summaryOf,
+} from './report';
 import { barKey, useImports, type ImportedPackage } from './state';
 import { ir } from './texts';
 import './import.css';
@@ -141,8 +149,10 @@ function MessageList({
   messages,
   onShow,
   label,
+  names,
 }: {
   messages: readonly ImportMessage[];
+  names: boolean;
   onShow?: (m: ImportMessage) => void;
   label: string;
 }) {
@@ -154,7 +164,13 @@ function MessageList({
           <span className="qe-import-level" data-level={m.level}>
             {levelLabel(m.level)}:
           </span>{' '}
-          {m.text}
+          {plainOf(m)}
+          {names && m.text !== plainOf(m) ? (
+            <span className="qe-import-technical" data-import-technical>
+              {' '}
+              ({m.text})
+            </span>
+          ) : null}
           {m.line === undefined ? null : (
             <span className="qe-import-where"> ({ir('line', { line: m.line })})</span>
           )}
@@ -192,6 +208,7 @@ function ItemBar({
 }) {
   const { controller } = useShell();
   const [open, setOpen] = useState(false);
+  const names = useShellState((s) => s.showQtiNames);
   const report = entry.reports[path];
   const counts = report ? countsOf(report) : { changed: 0, attention: 0 };
   const draft = entry.drafts.includes(path);
@@ -219,7 +236,7 @@ function ItemBar({
         onToggle={() => {
           setOpen(!open);
         }}
-        text={() => reportAsText(entry, path)}
+        text={() => reportAsText(entry, path, names)}
         json={() => reportAsJson(entry, path)}
         onDismiss={() => {
           useImports.getState().dismiss(keyOf, path);
@@ -230,10 +247,11 @@ function ItemBar({
       {open ? (
         <div id={`qe-import-details-${docId}`} className="qe-import-details">
           <MessageList
+            names={names}
             label={ir('messages')}
             messages={messages}
             onShow={(m) => {
-              controller.showImportMarker(path, ir('marker', { text: m.text }));
+              controller.showImportMarker(path, ir('marker', { text: plainOf(m) }));
             }}
           />
         </div>
@@ -245,6 +263,7 @@ function ItemBar({
 function PackageBar({ entry, keyOf }: { entry: ImportedPackage; keyOf: number }) {
   const { controller } = useShell();
   const pkg = useShellState((s) => s.pkg);
+  const names = useShellState((s) => s.showQtiNames);
   const [open, setOpen] = useState(false);
   const paths = Object.keys(entry.reports);
   const none = { changed: 0, attention: 0 };
@@ -260,6 +279,7 @@ function PackageBar({ entry, keyOf }: { entry: ImportedPackage; keyOf: number })
   const known = new Set(pkg?.items.map((i) => i.id));
   const ref = useRef<HTMLElement>(null);
   useBar(ref, `${String(keyOf)}:`, `${barTitle(entry)} ${summaryOf(total)}`);
+  const titles = new Map(pkg?.items.map((i) => [i.id, i.title]));
   return (
     <section
       ref={ref}
@@ -280,7 +300,7 @@ function PackageBar({ entry, keyOf }: { entry: ImportedPackage; keyOf: number })
         onToggle={() => {
           setOpen(!open);
         }}
-        text={() => reportAsText(entry)}
+        text={() => reportAsText(entry, undefined, names)}
         json={() => reportAsJson(entry)}
         onDismiss={() => {
           useImports.getState().dismiss(keyOf, '');
@@ -294,15 +314,19 @@ function PackageBar({ entry, keyOf }: { entry: ImportedPackage; keyOf: number })
           <ul className="qe-import-list" aria-label={ir('package.items')}>
             {paths.map((path) => {
               const c = countsAt(path);
+              // A document is called by its title, not by the file it is in (woordenlijst, regel 4).
+              const name = titles.get(path) ?? path;
+              const counts = [
+                c.changed > 0 ? ir('package.itemChanged', { count: c.changed }) : '',
+                c.attention > 0 ? ir('package.itemAttention', { count: c.attention }) : '',
+              ]
+                .filter((part) => part !== '')
+                .join(', ');
               return (
                 <li key={path} data-import-item={path}>
-                  {c.changed === 0 && c.attention === 0
-                    ? ir('package.itemNone', { path })
-                    : ir('package.item', {
-                        path,
-                        changed: c.changed,
-                        attention: c.attention,
-                      })}
+                  {counts === ''
+                    ? ir('package.itemNone', { name })
+                    : ir('package.item', { name, counts })}
                   {known.has(path) ? (
                     <>
                       {' '}
@@ -314,7 +338,7 @@ function PackageBar({ entry, keyOf }: { entry: ImportedPackage; keyOf: number })
                           controller.showImportMarker(path, null);
                         }}
                       >
-                        {c.attention > 0 ? ir('showOnPage') : ir('openItem')}
+                        {ir('openItem')}
                       </button>
                     </>
                   ) : null}
@@ -325,7 +349,11 @@ function PackageBar({ entry, keyOf }: { entry: ImportedPackage; keyOf: number })
           {entry.manifest && entry.manifest.messages.length > 0 ? (
             <>
               <h3>{ir('package.manifest')}</h3>
-              <MessageList label={ir('package.manifest')} messages={entry.manifest.messages} />
+              <MessageList
+                names={names}
+                label={ir('package.manifest')}
+                messages={entry.manifest.messages}
+              />
             </>
           ) : null}
           {entry.omitted.length > 0 ? (

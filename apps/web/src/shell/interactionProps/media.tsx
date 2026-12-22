@@ -31,6 +31,7 @@ import { ScoringChoice } from './ScoringChoice';
 import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
+import { AnswerName } from './AnswerName';
 
 const PLAYER_CONTROL: Record<PlayerAttr, ControlId> = {
   'data-qti-media-player-controls': 'media.playerControls',
@@ -408,9 +409,7 @@ export function MediaProperties({ ctx }: { ctx: InteractionPropsContext }) {
         </Slot>
       )}
       <Slot id="more">
-        <p className="qe-hint">
-          {editorT('page.props.choice.answerName')}: {xml.attributes['response-identifier'] ?? ''}
-        </p>
+        <AnswerName value={xml.attributes['response-identifier'] ?? ''} />
         <p className="qe-hint">{editorT('page.props.media.storage')}</p>
       </Slot>
     </>

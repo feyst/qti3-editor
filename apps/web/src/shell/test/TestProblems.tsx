@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import { attentionOf } from '../package/attention';
+import { useDraftPaths } from '../package/problemCounts';
 import { usePackage } from '../package/usePackageEdit';
 import type { Doc } from '../store';
 import { problemsOfTest, rowKeyOfPlace } from './testProblems';
@@ -21,9 +22,11 @@ export function TestProblems({ doc }: { doc: Doc }) {
   const test = useTest(doc);
   const loaded = usePackage();
   const path = controller.pathOfDoc(doc.id);
+  const drafts = useDraftPaths();
   const entries = useMemo(
-    () => (loaded ? problemsOfTest(attentionOf(loaded.pkg, loaded.index), path) : []),
-    [loaded, path],
+    () =>
+      loaded ? problemsOfTest(attentionOf(loaded.pkg, loaded.index, false, drafts), path) : [],
+    [loaded, path, drafts],
   );
   if (entries.length === 0) return <p className="qe-empty">{t('problems.none')}</p>;
   const go = (at: (typeof entries)[number]['at']): void => {
@@ -60,7 +63,7 @@ export function TestProblems({ doc }: { doc: Doc }) {
               ) : (
                 <IconNote />
               )}
-              <span>{t(`problems.severity.${e.severity}`)}</span>
+              <span>{t(e.todo ? 'problems.todo' : `problems.severity.${e.severity}`)}</span>
             </span>
             <span className="qe-problem-msg">{e.text}</span>
             <span className="qe-problem-place">{e.place || editorT('page.problem.nowhere')}</span>

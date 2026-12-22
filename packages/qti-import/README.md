@@ -26,5 +26,5 @@ schemas by `spec/tools/mapping.mjs`; `src/generated/mapping.ts` is generated fro
 `@qti3-editor/qti-model` (`allowsChild`, `attributesOf`), so the output is valid by construction. The
 model never reads 2.x.
 
-Tests need `spec/fetch.sh` and `spec/fetch-qti2.sh` (the 2.2 examples and the XSDs are not committed).
+Tests need `spec/fetch.sh` and `node spec/tools/fetch-qti2.mjs` (the 2.2 examples and the XSDs are not committed).
 Only items are converted so far; tests, sections, stimuli and packages are step 3 of ADR 0063.

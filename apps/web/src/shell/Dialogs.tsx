@@ -113,7 +113,9 @@ function SaveDialog() {
   const pkg = useShellState((s) => s.pkg);
   const close = useClose();
   const [name, setName] = useState(doc ? controller.suggestedName(doc) : '');
-  const [format, setFormat] = useState<PackageFormat>('zip');
+  const [format, setFormat] = useState<PackageFormat>(
+    doc ? controller.suggestedFormat(doc.id) : 'zip',
+  );
   const singleOk = !pkg || pkg.items.length <= 1;
   const choices: { id: PackageFormat; label: string; help: string; disabled?: boolean }[] = [
     { id: 'zip', label: t('dialog.save.package'), help: t('dialog.save.packageHelp') },

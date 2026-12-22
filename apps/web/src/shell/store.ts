@@ -1,3 +1,4 @@
+import { NO_FIND, type FindState } from './find/model';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import type {
   DialogRequest,
@@ -151,6 +152,8 @@ export interface ShellState {
   recent: RecentEntry[];
   panels: { package: boolean; properties: boolean; problems: boolean };
   showQtiNames: boolean;
+  /** Edit › Find and Replace: the bar above the page (docs/ontwerpen/find-replace). */
+  find: FindState;
   /** View › Who sees what (ADR 0042): the table under the page. */
   whoSees: boolean;
   theme: 'system' | 'light' | 'dark';
@@ -228,6 +231,7 @@ export function createShellStore(): ShellStore {
     recent: [],
     panels: { package: true, properties: true, problems: false },
     showQtiNames: false,
+    find: NO_FIND,
     whoSees: false,
     theme: 'system',
     infobarDismissed: false,

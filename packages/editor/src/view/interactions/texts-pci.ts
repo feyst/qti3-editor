@@ -49,7 +49,7 @@ export const PCI_TEXTS: Record<string, string> = {
     'A setting name starts with a small letter and has only small letters, digits, _ . and -. It is stored as data-name.',
   'editor.ix.pci.nameTaken': 'There is already a setting with this name.',
   'editor.ix.pci.added': 'Setting added. Type its name, then its value.',
-  'editor.ix.pci.removed': 'Setting {{name}} deleted. {{count}} left.',
+  'editor.ix.pci.removed': 'Setting {{name}} deleted. Ctrl+Z restores it. {{count}} left.',
   'editor.ix.pci.renamed': 'Setting renamed to {{name}}.',
   'editor.ix.pci.valueSet': 'Setting {{name}} is now “{{value}}”.',
   'editor.ix.pci.shape.single': 'one {{type}}',

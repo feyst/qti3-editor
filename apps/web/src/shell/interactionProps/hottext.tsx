@@ -6,6 +6,7 @@ import { runOp, toggleToken } from './textKinds';
 import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
+import { AnswerName } from './AnswerName';
 
 /** Properties of Select words in a text (interacties.md 2.7). */
 export function HottextProperties({ ctx }: { ctx: InteractionPropsContext }) {
@@ -145,9 +146,7 @@ export function HottextProperties({ ctx }: { ctx: InteractionPropsContext }) {
         </Row>
       </Slot>
       <Slot id="more">
-        <p className="qe-hint">
-          {editorT('page.props.choice.answerName')}: {attrs['response-identifier'] ?? ''}
-        </p>
+        <AnswerName value={attrs['response-identifier'] ?? ''} />
         <MessageRows
           few="hottext.messageFew"
           many="hottext.messageMany"

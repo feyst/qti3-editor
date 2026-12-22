@@ -1,5 +1,6 @@
 import {
   createPageEditor,
+  journalMarks,
   flowItem,
   syncSelection,
   testOutline,
@@ -20,6 +21,7 @@ import type { Doc } from '../store';
 import { useTestStore, type TestDocState, type TextPlaneState } from './state';
 import { tt } from './texts';
 import { focusRow } from './TestView';
+import { useMediaStep } from '../useMediaStep';
 import { useTest } from './useTest';
 
 const { pathFromKey } = testOutline;
@@ -67,6 +69,11 @@ export function TextPlane({ doc }: { doc: Doc }) {
   const helpId = useId();
   const id = doc.id;
   const planeKey = plane?.key ?? '';
+  const step = useMediaStep(
+    doc,
+    (cmd, args, markId) =>
+      editorRef.current?.run(cmd, args, markId === undefined ? {} : { markId }) ?? null,
+  );
 
   useEffect(() => {
     const mount = hostRef.current;
@@ -85,7 +92,12 @@ export function TextPlane({ doc }: { doc: Doc }) {
         status: (text) => {
           controller.announce(text);
         },
-        onChange: () => {
+        onChange: (_doc, tr) => {
+          // ---- ADR 0062 §2c ---- a picture file follows the undo and redo of its step in the plane
+          const history = tr.getMeta('history$') as { redo?: boolean } | undefined;
+          const marks = journalMarks(tr);
+          if (history) controller.undoJournal.stepped(id, history.redo ? 'redo' : 'undo', marks);
+          else controller.undoJournal.placed(marks);
           const now = useTestStore.getState().docs[id];
           const at = now?.textPlane;
           const current = editorRef.current;
@@ -182,13 +194,13 @@ export function TextPlane({ doc }: { doc: Doc }) {
   };
 
   const target: DialogTarget = {
-    run: (cmd, args) => editorRef.current?.run(cmd, args) ?? null,
+    run: step.run,
     close: () => {
       setDialog(null);
       editorRef.current?.focus();
     },
     // A picture in the text of a test goes into the package next to the test.
-    addMedia: (file) => controller.addMedia(id, file),
+    addMedia: step.addMedia,
   };
 
   return (

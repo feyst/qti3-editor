@@ -340,6 +340,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.LANG-01.conflict':
     'The language "{lang}" differs from the second language setting of the same element ("{xmlLang}"); the first one is used.',
 
+  'validation.TABLE-01.cell-span-not-positive':
+    'This cell spans {value} {unit}. It is shown as a cell of one {one}, and a player may show it differently.',
   'validation.TABLE-01.col-and-colgroup':
     'A table has either col elements or colgroup elements, not both.',
   'validation.TABLE-01.span-not-positive': 'The span ({span}) must be greater than zero.',

@@ -15,9 +15,25 @@ export interface Example2 {
   xml: string;
 }
 
+/**
+ * Is a path of the fetched QTI 2.x corpus there? In CI (CI set) a missing path is an error: a corpus test that
+ * skips itself there would pass without testing anything. Locally it warns, once per path, and the caller
+ * skips. Fetch with `node spec/tools/fetch-qti2.mjs`.
+ */
+const warned = new Set<string>();
+export function requireCorpus(path: string): boolean {
+  if (existsSync(path)) return true;
+  const msg = `${relative(repoRoot, path)} is missing: run \`node spec/tools/fetch-qti2.mjs\` to fetch the QTI 2.x corpus`;
+  if (process.env['CI']) throw new Error(`${msg} (CI must never skip the corpus tests)`);
+  if (!warned.has(path)) {
+    warned.add(path);
+    console.warn(`SKIPPED, ${msg}`);
+  }
+  return false;
+}
+
 function loadFrom(dir: string): Example2[] {
-  if (!existsSync(dir))
-    throw new Error(`${relative(repoRoot, dir)} is missing: run spec/fetch-qti2.sh first`);
+  if (!requireCorpus(dir)) return [];
   const out: Example2[] = [];
   const walk = (d: string): void => {
     for (const f of readdirSync(d).sort()) {
@@ -34,7 +50,7 @@ function loadFrom(dir: string): Example2[] {
   return out;
 }
 
-/** The official QTI 2.2 items that `spec/fetch-qti2.sh` put in spec/examples-qti2. */
+/** The official QTI 2.2 items that `node spec/tools/fetch-qti2.mjs` put in spec/examples-qti2. */
 export const loadItems2 = (): Example2[] => loadFrom(examples2Dir);
 
 /** The QTI 2.1 sample items (QTIWorks copy of the IMS samples) in spec/examples-qti21. */

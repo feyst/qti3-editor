@@ -10,6 +10,7 @@ import {
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useRef, useState } from 'react';
 import { useShell } from './context';
+import { useMediaStep } from './useMediaStep';
 import { editorT } from './editorTexts';
 import { ChangeTypeDialog } from './ChangeTypeDialog';
 import { GraphicImageDialog } from './GraphicImageDialog';
@@ -81,13 +82,9 @@ export interface DialogTarget {
 
 /** The page of `doc` as a dialog target. */
 function usePageTarget(doc: Doc): DialogTarget {
-  const { controller } = useShell();
   const close = useDialogClose(doc);
-  return {
-    run: (id, args) => controller.page.run(doc.id, id, args),
-    close,
-    addMedia: (file) => controller.addMedia(doc.id, file),
-  };
+  const step = useMediaStep(doc);
+  return { run: step.run, close, addMedia: step.addMedia };
 }
 
 function FormulaDialog({ doc, request }: { doc: Doc; request: FormulaRequest }) {

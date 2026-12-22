@@ -38,6 +38,16 @@ jobs:
             spec/tools/node_modules
           key: spec-${{ hashFiles('spec/sources.json', 'spec/sources.lock.json', 'spec/tools/package-lock.json') }}
       - run: spec/fetch.sh
+      # The QTI 2.x XSDs and example corpus of the import tests and e2e (ADR 0063). With CI set those tests fail
+      # instead of skipping when it is missing.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            spec/xsd-qti2
+            spec/examples-qti2
+            spec/examples-qti21
+          key: spec-qti2-${{ hashFiles('spec/sources-qti2.json', 'spec/sources-qti2.lock.json', 'spec/tools/fetch-qti2.mjs') }}
+      - run: node spec/tools/fetch-qti2.mjs
       - name: Check generated spec inventory and validation rules
         run: |
           node spec/tools/generate-inventory.mjs --check

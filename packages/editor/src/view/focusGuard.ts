@@ -27,9 +27,9 @@ export function focusSheet(view: EditorView): void {
   view.dom.focus({ preventScroll: true });
 }
 
-const onBody = (): boolean => {
-  const el = document.activeElement;
-  return !el || el === document.body || el === document.documentElement;
+const onBody = (doc: Document): boolean => {
+  const el = doc.activeElement;
+  return !el || el === doc.body || el === doc.documentElement;
 };
 
 export function createFocusGuard(): Plugin {
@@ -38,7 +38,7 @@ export function createFocusGuard(): Plugin {
       let hadFocus = false;
       let pointerInside: boolean | null = null;
       const ensure = () => {
-        if (!hadFocus || !view.dom.isConnected || !onBody()) return;
+        if (!hadFocus || !view.dom.isConnected || !onBody(view.dom.ownerDocument)) return;
         if (pointerInside === false) return;
         view.dom.focus({ preventScroll: true });
       };

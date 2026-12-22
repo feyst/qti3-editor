@@ -102,6 +102,12 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     sep(),
     item('edit.xml', 'menu.edit.editXml'),
     sep(),
+    item('edit.find', 'menu.edit.find'),
+    item('edit.findNext', 'menu.edit.findNext'),
+    item('edit.findPrevious', 'menu.edit.findPrevious'),
+    item('edit.replace', 'menu.edit.replace'),
+    item('edit.findInPackage', 'menu.edit.findInPackage'),
+    sep(),
     item('context.menu', 'menu.contextMenu'),
     ...(mac ? [] : [sep(), item('edit.settings', 'menu.edit.settings')]),
   ];

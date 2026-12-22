@@ -213,3 +213,19 @@ daarom beschikbaar op de plek waar auteurs het het eerst zoeken.
   bewaard. Rijen die al een UI-uitzondering hebben (`xml:lang` volgens ADR 0016, `aria-keyshorts` volgens ADR
   0011) houden die (besluit lead, 2026-12-12).
 - Met een tweede rij (`rtc`) schrijft *Ruby* de basis als `<rb>`, zoals het XSD voor die vorm vereist.
+
+## Aanvulling: col en colgroup krijgen een plek (2026-12-22)
+- **De uitzondering voor `col` en `colgroup` geldt nu maar half** (lead, 2026-12-22, op advies van de
+  spec-analist). Properties › Table › Columns (`table.setColgroups`, `TableProperties.tsx`) maakt en
+  verwijdert `colgroup` en `col`, zet hun `span` en een breedteklasse `qti-width-*` (vocab§2.8). Daarmee
+  hebben deze zes rijen een UI-route: `col`, `colgroup`, `col/@span`, `colgroup/@span`, `col/@class` en
+  `colgroup/@class` (control-ids `page.table.colgroup.*` en `page.table.col.*`). Ze houden geen
+  uitzondering meer.
+- **De overige attributen van `col` en `colgroup`** (`id`, `lang`, `dir`, `aria-*`, `data-*` enzovoort)
+  houden de uitzondering: de caret staat nooit in een `col` of `colgroup`, dus Properties › Attributes
+  kan ze niet tonen (`NOT_SELECTABLE` in `attributes/own.ts` blijft). Gelezen waarden blijven verliesvrij
+  bewaard.
+- `class` krijgt via Columns alleen de breedteklasse. Andere klassen op `col` of `colgroup` blijven staan
+  (`withColumnWidth` vervangt alleen een `qti-width-*`-token; test tableSpan.test.ts "sets a width class on a
+  column group and a column, and keeps other attributes").
+- Spans van tabelcellen: zie ADR 0066.

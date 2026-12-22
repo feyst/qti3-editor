@@ -1,0 +1,162 @@
+/* Find and Replace: the bar above the page (docs/ontwerpen/find-replace). */
+.qe-findbar {
+  display: grid;
+  grid-template-columns: auto minmax(8rem, 18rem) auto 1fr;
+  gap: var(--qe-space-2) var(--qe-space-3);
+  align-items: center;
+  padding: var(--qe-space-2) var(--qe-space-4);
+  background: var(--qe-surface);
+  border-bottom: 1px solid var(--qe-rule-strong);
+}
+
+.qe-find-label {
+  white-space: nowrap;
+}
+
+.qe-find-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qe-space-2);
+  align-items: center;
+}
+
+.qe-find-end {
+  justify-content: flex-end;
+}
+
+.qe-find-wide {
+  grid-column: 3 / -1;
+}
+
+.qe-find-step {
+  min-width: 26px;
+  padding-inline: 0;
+}
+
+.qe-find-count {
+  min-width: 9ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.qe-find-none {
+  color: var(--qe-error);
+  font-weight: var(--qe-weight-semibold);
+}
+
+.qe-find-options {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--qe-space-1) var(--qe-space-6);
+}
+
+.qe-find-said {
+  grid-column: 1 / -1;
+  margin: 0;
+  min-height: 1.45em;
+  color: var(--qe-text-muted);
+}
+
+/* Every result is marked; the current one also has a solid line, so it does not lean on colour. */
+.qe-sheet .qe-find {
+  background: var(--qe-page-warn-weak);
+  border-bottom: 2px dotted var(--qe-page-warn);
+}
+
+.qe-sheet .qe-find-cur {
+  border-bottom-style: solid;
+  outline: 2px solid var(--qe-page-text);
+  outline-offset: 1px;
+}
+
+.qe-sheet .qe-find-in {
+  box-shadow: inset 0 -3px 0 var(--qe-page-warn);
+}
+
+.qe-sheet .qe-find-in-cur {
+  outline: 2px solid var(--qe-page-text);
+  outline-offset: 2px;
+}
+
+.qe-find-x::before {
+  content: '\2715';
+}
+
+.qe-find-look {
+  white-space: nowrap;
+}
+
+/* Found in the package: the results under the tree. */
+.qe-found {
+  border-top: 1px solid var(--qe-rule-strong);
+  padding: var(--qe-space-2) var(--qe-space-3);
+  max-height: 45%;
+  overflow: auto;
+}
+
+.qe-found-title,
+.qe-found-doc-title {
+  margin: 0 0 var(--qe-space-1);
+  font-size: inherit;
+  font-weight: var(--qe-weight-semibold);
+}
+
+.qe-found-doc-title {
+  margin-top: var(--qe-space-2);
+  font-weight: inherit;
+  color: var(--qe-text-muted);
+}
+
+.qe-found-list,
+.qe-found-confirm {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.qe-found-hit {
+  display: block;
+  width: 100%;
+  min-height: 24px;
+  padding: var(--qe-space-1) var(--qe-space-2);
+  border: 0;
+  border-left: 3px solid transparent;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.qe-found-hit:hover {
+  background: var(--qe-hover);
+}
+
+.qe-found-hit[aria-current='true'] {
+  border-left-color: var(--qe-accent);
+  background: var(--qe-accent-weak);
+  color: var(--qe-sel-text);
+}
+
+.qe-found-place {
+  display: block;
+  font-size: var(--qe-font-small, inherit);
+}
+
+.qe-found-text mark {
+  background: none;
+  color: inherit;
+  font-weight: var(--qe-weight-semibold);
+  text-decoration: underline;
+}
+
+/* Structure: a row that holds results is marked as the page marks its text; the current one has a line. */
+.qe-find-row {
+  background: var(--qe-warn-weak);
+  border-bottom: 2px dotted var(--qe-warn);
+}
+.qe-find-row-cur {
+  border-bottom-style: solid;
+  outline: 2px solid var(--qe-text);
+  outline-offset: 1px;
+}

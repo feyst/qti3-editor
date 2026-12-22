@@ -8,8 +8,10 @@ export {
   convertMatchTable,
   ASI_SCHEMA_LOCATION,
   IMPORT_MARKER_CLASS,
+  IMPORT_ORIGINAL_CLASS,
   type ConvertOptions,
 } from './convert';
+export { plainText } from './plain';
 export {
   makeReport,
   type ConvertResult,

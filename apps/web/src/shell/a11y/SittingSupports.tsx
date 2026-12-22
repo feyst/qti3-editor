@@ -24,18 +24,22 @@ const toggle = (list: readonly string[], v: string): string[] =>
  * this sitting, ADR 0052): the presets and the loose supports that do something in this item.
  * The value is a plain {@link SimProfile} (stores with `JSON.stringify`); the caller keeps it.
  * No state, no heading: the group name comes from the fieldset around it.
+ * `presets={false}` leaves the profiles out, for a caller that offers them itself (the one list
+ * Student needs at the top of Preview settings, properties-opbouw.md §T3).
  */
 export function SittingSupports({
   doc,
   items,
   value,
   onChange,
+  presets = true,
 }: {
   /** The item open in this tab; or give `items` (the questions of a test in its preview). */
   doc?: Doc;
   items?: readonly ItemDocument[];
   value: SimProfile;
   onChange: (next: SimProfile) => void;
+  presets?: boolean;
 }) {
   const { controller } = useShell();
   const uid = useId();
@@ -52,7 +56,7 @@ export function SittingSupports({
   const preset = presetOf(value);
   return (
     <div className="qe-a11y-stack" data-sitting-supports>
-      <div role="radiogroup" aria-labelledby={`${uid}-presets`}>
+      <div role="radiogroup" aria-labelledby={`${uid}-presets`} hidden={!presets}>
         <p id={`${uid}-presets`} className="qe-field-label">
           {editorT('a11y.simulate.presets')}
         </p>

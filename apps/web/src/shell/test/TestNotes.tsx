@@ -20,7 +20,10 @@ export function TestNotes({ doc }: { doc: Doc }) {
   const { controller } = useShell();
   const { state, apply } = useTest(doc);
   const testDoc = state?.doc;
-  const problems = useMemo(() => (testDoc ? validateTest(testDoc) : []), [testDoc]);
+  const problems = useMemo(
+    () => (testDoc ? validateTest(testDoc, doc.draft) : []),
+    [testDoc, doc.draft],
+  );
   const fixes = useFixes(testDoc ?? null, problems, NO_CONTEXT);
   const [failed, setFailed] = useState<{ id: string; text: string } | null>(null);
   if (!state || problems.length === 0) return null;

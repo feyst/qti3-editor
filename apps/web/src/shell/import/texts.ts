@@ -2,8 +2,9 @@ import { editorT } from '../editorTexts';
 
 /**
  * UI texts of the QTI 2.x import (`importReport.*`, ADR 0063). English is the source language. The
- * converter's own sentences (`ImportMessage.text`) are plain English for an author and are shown as
- * they come; the labels around them are here.
+ * converter's sentences for a teacher (`ImportMessage.plain`, no QTI names) are shown as they come; the
+ * precise one with QTI names (`ImportMessage.text`) only with View > Show QTI names. The labels
+ * around them are here.
  */
 export const IMPORT_TEXTS = {
   'importReport.bar.label': 'Import report',
@@ -35,8 +36,11 @@ export const IMPORT_TEXTS = {
   'importReport.messages': 'What was changed',
   'importReport.noMessages': 'Nothing to report.',
   'importReport.package.items': 'Items',
-  'importReport.package.item': '{{path}}: {{changed}} changed, {{attention}} need attention',
-  'importReport.package.itemNone': '{{path}}: converted, nothing had to be changed',
+  'importReport.package.item': '{{name}}: {{counts}}',
+  'importReport.package.itemNone': '{{name}}: converted, nothing had to be changed',
+  'importReport.package.itemChanged': '{{count}} changed',
+  'importReport.package.itemAttention': '{{count}} need attention',
+  'importReport.package.itemAttention_one': '1 needs attention',
   'importReport.package.left': 'Left out of the package',
   'importReport.package.manifest': 'The package list',
   'importReport.marker': 'Not converted from QTI 2.x: {{text}}',
@@ -58,7 +62,8 @@ export const IMPORT_TEXTS = {
   'importReport.drop.title': 'Drop the file to open it',
   'importReport.drop.hint': 'A QTI item or package, also from QTI 2.1 or 2.2.',
   'importReport.drop.announce': 'Drop the file to open it.',
-  'importReport.drop.refused': 'Drop one .xml or .zip file.',
+  'importReport.notAPackage':
+    'That file is not a QTI item or package. Open or drop a .xml or .zip file.',
   'importReport.file.name': 'import-report',
   'importReport.file.txt': 'Text file',
   'importReport.file.json': 'JSON file',

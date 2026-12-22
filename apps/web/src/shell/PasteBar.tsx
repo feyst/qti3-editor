@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRegion } from '@qti3-editor/ui';
+import { useRef, useState } from 'react';
 import type { PasteSummary } from '@qti3-editor/editor';
 import { useShell } from './context';
 import { editorT } from './editorTexts';
@@ -34,6 +35,9 @@ export function PasteBar({ doc }: { doc: Doc }) {
   const { controller } = useShell();
   const report = doc.page.pasteReport;
   const [dismissed, setDismissed] = useState<unknown>(null);
+  const ref = useRef<HTMLElement>(null);
+  // The announcement says "Report above the page (F6)": F6 has to stop here, after the import bar.
+  useRegion({ id: 'paste-bar', order: 3.7 }, ref);
   if (!report || dismissed === report) return null;
   const editor = () => controller.page.editor(doc.id);
   const close = () => {
@@ -43,6 +47,7 @@ export function PasteBar({ doc }: { doc: Doc }) {
   };
   return (
     <section
+      ref={ref}
       className="qe-pastebar"
       role="region"
       aria-label={editorT('page.pasteReport')}
