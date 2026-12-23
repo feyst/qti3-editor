@@ -329,9 +329,9 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.PKG-06.lom-language-incomplete':
     'The metadata does not list these languages that the content uses: {languages}.',
   'validation.PKG-04.identifier-mismatch':
-    'The metadata identifier "{metadata}" differs from the identifier of the item ("{document}").',
+    'The metadata identifier "{metadata}" differs from the identifier of the file ("{document}").',
   'validation.PKG-04.title-mismatch':
-    'The name in the package list ("{metadata}") differs from the question\'s title ("{document}").',
+    'The name in the packing list ("{metadata}") differs from the title of the file ("{document}").',
   'validation.PKG-05.doctype': 'The document has a DOCTYPE, which is not processed.',
   'validation.PKG-05.unsafe-path':
     'The path "{path}" in the zip file points outside the extraction folder.',

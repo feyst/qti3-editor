@@ -9,8 +9,8 @@ run itself does that.
 
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
-Elements and attributes together, shared coverage included: **UI 100.0% (7355/7356)**, **tests 100.0% (7705/7705)**.
-Per row, own coverage only (no shared coverage): **UI 12.8% (943/7356)**, **tests 100.0% (7705/7705)**.
+Elements and attributes together, shared coverage included: **UI 100.0% (7356/7356)**, **tests 100.0% (7705/7705)**.
+Per row, own coverage only (no shared coverage): **UI 12.8% (944/7356)**, **tests 100.0% (7705/7705)**.
 The first figure counts an inherited attribute as covered when one generic control or test covers
 it on every element (ADR 0008); the second asks each row for its own. Read both.
 
@@ -18,10 +18,10 @@ it on every element (ADR 0008); the second asks each row for its own. Read both.
 
 | Category | Elements UI | Elements tests | Attributes UI (shared incl.) | Attributes tests (shared incl.) | Attributes UI per row | Attributes tests per row | of which round trip only | Round trip: model | Round trip: via the editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Item (declaraties, item body, stylesheets) | 100.0% (15/15) | 100.0% (17/17) | 100.0% (56/56) | 100.0% (59/59) | 100.0% (56/56) | 100.0% (59/59) | 0 | 100.0% (59/59) | 83.1% (49/59) |
+| Item (declaraties, item body, stylesheets) | 100.0% (15/15) | 100.0% (17/17) | 100.0% (56/56) | 100.0% (59/59) | 100.0% (56/56) | 100.0% (59/59) | 0 | 100.0% (59/59) | 100.0% (59/59) |
 | Interacties en hun kind-elementen | 100.0% (41/41) | 100.0% (41/41) | 100.0% (2012/2012) | 100.0% (2050/2050) | 9.1% (183/2012) | 100.0% (2050/2050) | 1687 | 100.0% (2050/2050) | 100.0% (2050/2050) |
-| Response processing en expressietaal | 100.0% (73/73) | 100.0% (73/73) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) | 0 | 100.0% (72/72) | 94.4% (68/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (80/80) | 100.0% (80/80) | 100.0% (4173/4174) | 100.0% (4363/4363) | 2.4% (101/4174) | 100.0% (4363/4363) | 3601 | 100.0% (4363/4363) | 100.0% (4363/4363) |
+| Response processing en expressietaal | 100.0% (73/73) | 100.0% (73/73) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) | 0 | 100.0% (72/72) | 100.0% (72/72) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (80/80) | 100.0% (80/80) | 100.0% (4174/4174) | 100.0% (4363/4363) | 2.4% (102/4174) | 100.0% (4363/4363) | 3601 | 100.0% (4363/4363) | 100.0% (4363/4363) |
 | Feedback (modal, block, inline, test) | 100.0% (8/8) | 100.0% (8/8) | 100.0% (191/191) | 100.0% (194/194) | 10.5% (20/191) | 100.0% (194/194) | 144 | 100.0% (194/194) | 100.0% (194/194) |
 | Templates (declaraties, processing, template-content) | 100.0% (18/18) | 100.0% (18/18) | 100.0% (249/249) | 100.0% (253/253) | 8.4% (21/249) | 100.0% (253/253) | 192 | 100.0% (253/253) | 100.0% (253/253) |
 | Toets (test, test part, sections, outcome processing) | 100.0% (27/27) | 100.0% (27/27) | 100.0% (116/116) | 100.0% (119/119) | 50.9% (59/116) | 100.0% (119/119) | 48 | 100.0% (119/119) | 100.0% (119/119) |
@@ -54,44 +54,17 @@ Both leave out rows exempt from tests, as the other test columns.
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 17788; linked to at least one matrix row: 17230.
-- References to a section without a matrix row, in tests that link to no row at all: 160.
-- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 79.
-- References that match no matrix row (typo or stale anchor): 29.
-  - `#11  (apps/web/e2e/walkthrough-regression.spec.ts#the package tree follows the title of an open test before it is saved)`
-  - `#3  (apps/web/e2e/walkthrough-regression.spec.ts#a new package is called by the name it was saved under, at once)`
-  - `#4  (apps/web/e2e/walkthrough-dots.spec.ts#adding a test does not mark the saved questions as changed; saving clears every dot)`
-  - `#4  (apps/web/e2e/walkthrough-dots.spec.ts#opening a saved package and its parts marks no tab)`
-  - `asi-3.0.1:${element}/@data-choices-container-width  (apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx#whole pixels are written, anything else is not)`
-  - `asi-3.0.1:${element}/@data-min-selections-message  (apps/web/src/shell/interactionProps/openRows.test.tsx#[asi-3.0.1:${element}/@data-max-selections-message] ${prefix}.messageFew and ${prefix}.messageMany write both attributes and empty removes them)`
-  - `asi-3.0.1:${element}/@orientation  (apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx#one choice sets orientation and qti-orientation-*, and clears both)`
-  - `asi-3.0.1:template, info§5.144  (packages/qti-model/test/validation/fixes.test.ts#a template before a div goes after it and the order is accepted)`
-  - `import:at:choiceInteraction:@maxChoices  (packages/qti-import/test/convert.test.ts#writes max-choices="0" for a QTI 2.1 choice interaction without it, not for 2.2 (whose default is 1))`
-  - `import:at:mapEntry:@caseSensitive  (packages/qti-import/test/convert.test.ts#a QTI 2.1 mapEntry without caseSensitive gets a warning and no attribute (QTI 3.0 defaults it to false); one with it keeps it; 2.2 has no warning)`
-  - `import:at:matchTableEntry:@targetType  (packages/qti-import/test/convert.test.ts#reads targetType of a 2.1 entry (a 2.1 schema error) as the target value)`
-  - `import:at:selectPointInteraction:@maxChoices  (packages/qti-import/test/convert.test.ts#a select-point interaction without maxChoices stays without: the 2.1 and 2.2 schemas and QTI 3.0 all default to 0, so nothing is written (the 2.1 information model says 1, the schema is followed))`
-  - `import:at:sliderInteraction:@lowerBound  (packages/qti-import/test/convert.test.ts#replaces a slider with a negative bound (only 2.1 allows it) by a marker, keeps the old values in the report and makes the item a draft)`
-  - `import:el:infoControl  (packages/qti-import/test/convert.test.ts#an information control becomes a details element with its title as the summary, reported as a warning)`
-  - `import:el:matchTable  (packages/qti-import/test/convert-test.test.ts#a match table is written as an interpolation table and is XSD-valid)`
-  - `import:el:matchTable  (packages/qti-import/test/convert-test.test.ts#a match table without a default value cannot be expressed: error, the table is left out, the test is a draft)`
-  - `import:el:matchTable  (packages/qti-import/test/convert-test.test.ts#the interpolation table gives the same answer as the match table for every whole number)`
-  - `import:el:matchTable  (packages/qti-import/test/convert-test.test.ts#the rp engine gives the same outcome for the match table and the converted interpolation table)`
-  - `import:el:matchTable  (packages/qti-import/test/convert.test.ts#writes a table with a defaultValue as an interpolation table with the same result)`
-  - `import:el:matchTableEntry  (packages/qti-import/test/convert.test.ts#does not convert a table without defaultValue (NULL cannot be a target): error, no table, draft)`
-  - `import:rp-template-score-type  (packages/qti-import/test/convert.test.ts#declares an integer SCORE as a float when a standard template sets it)`
-  - `import:rq:rubricBlock:@use  (packages/qti-import/test/convert.test.ts#gives a rubric block without use the use QTI 3.0 requires, and says so)`
-  - `info:qti-assessment-stimulus  (apps/web/e2e/shared-text-in-question.spec.ts#Make shared text… moves the selected blocks into a stimulus of their own)`
-  - `info§5.79#Data_ItemBody, ADR 0013  (packages/qti-model/test/validation/draft.test.ts#${rule}: the same problem as a note with draft, unchanged without)`
-  - `rptemplates:map_response  (apps/web/src/shell/scoring/PointsTab.test.tsx#right or wrong, or points per answer; the 1EdTech name only with Show QTI names)`
-  - `rptemplates:match_correct  (apps/web/src/shell/scoring/PointsTab.test.tsx#right or wrong, or points per answer; the 1EdTech name only with Show QTI names)`
-  - `rptemplates:match_correct  (packages/editor/test/view-commands/commands.test.ts#writes the declaration, SCORE and the match-correct template, XSD-valid)`
-  - `vocab:qti-labels-${t}  (apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx#[vocab§1.2.9.1] order: ticks into the class of the interaction and takes it away again)`
-  - `vocab:qti-labels-suffix-${t}  (apps/web/src/shell/interactionProps/InteractionClasses.vocab.test.tsx#[vocab§1.2.9.2] order: ticks into the class of the interaction and takes it away again)`
-- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 12 test refs, 4 distinct anchors.
-  - `impl§6.7#h.nc0z5afcuh5p` (4 tests)
-  - `info§2.12#Main2p12` (4 tests)
-  - `info§4.2.15#RootAttribute_AssessmentSection_sectionPart` (3 tests)
-  - `info§6.50.5#AbstractAttribute_TemplateRuleGroup_qti-set-correct-response` (1 tests)
+- Tests that name a spec reference: 17826; linked to at least one matrix row: 17264.
+- References to a section without a matrix row, in tests that link to no row at all: 162.
+- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 83.
+- References to the QTI 2.x import matrix or a standard template (checked against spec/mapping and spec/rptemplates, no row here): 12.
+- References with a placeholder the scan cannot expand (write the values in the loop as a literal list): 1.
+  - `${specRef(name)}  (packages/qti-import/test/convert-test.test.ts#<${name}> is <${ELEMENT_MAP[name] ?? '?'}>)`
+- References that match no matrix row (typo or stale anchor): 3.
+  - `imscp:resource  (apps/web/src/shell/package/paste.test.ts#a name or identifier that is taken by something else gets a new one; the question follows)`
+  - `imscp:resource  (apps/web/src/shell/package/paste.test.ts#a shared text comes along and keeps pointing at its own files)`
+  - `imscp:resource  (apps/web/src/shell/package/paste.test.ts#in another package: the question comes with its picture, unchanged, as a resource of its own)`
+- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 0 test refs, 0 distinct anchors.
 
 ## Exceptions
 
@@ -106,9 +79,17 @@ exception covers, and listed here. Tests stay required unless the scope says oth
 - ADR 0051, scope ui: 77 row(s). Gelezen en verliesvrij bewaard, en gebruikt voor het oplossen van bestandspaden. Er is geen bedienelement en de editor schrijft het zelf niet (CP 3.0.1-XSD; ADR 0051 aanvulling 2026-12-11).
 - ADR 0055, scope ui: 108 row(s). Properties › Table › Columns (table.setColgroups) maakt col en colgroup met hun span en een breedteklasse (qti-width-*), maar de caret staat er nooit in, dus Properties › Attributes kan hun overige attributen niet tonen (NOT_SELECTABLE in attributes/own.ts). Gelezen waarden blijven verliesvrij bewaard; TABLE-01 controleert de combinatie. Dit geldt voor alle gedeelde attributen van col en colgroup (ADR 0055, aanvulling 2026-12-12 en 2026-12-22).
 
+Spec anchors that tests cite and that deliberately have no row (`anchorsWithoutRow` in
+`index.json`): no element or attribute, so nothing to count. Tests that cite only such an
+anchor are not listed above as an open anchor.
+
+- `impl§6.7#h.nc0z5afcuh5p` (4 tests without another row): Implementation Guide §6.7 Security Considerations: guidance for systems that import QTI XML and packages (XXE, SSRF, path traversal), with "should", no element or attribute. Tested as the rule PKG-05 (no DOCTYPE, no paths that climb out of the package).
+- `info§2.12#Main2p12` (4 tests without another row): Information Model §2.12 Items and Test Fragments: the section on including fragments. Its rules (no xpointer, parsed XML, MUST NOT) belong to xi:include, which has the row external:xi:include; the section itself is no element or attribute. Tested as the rules INC-01 to INC-03.
+- `info§4.2.15#RootAttribute_AssessmentSection_sectionPart` (3 tests without another row): Information Model Table 4.2.15: sectionPart is an abstract attribute of AssessmentSection ("Abstract Container"), the choice of qti-assessment-item-ref, qti-assessment-section, qti-assessment-section-ref and xi:include, which each have their own row. Tested as the rule INC-03 (an include in a section must give a sectionPart).
+
 ## Status (all rows)
 
-getest: 8178, ontwerp: 1
+getest: 8179
 
 ## Import QTI 2.x (ADR 0063)
 

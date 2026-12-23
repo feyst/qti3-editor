@@ -22,9 +22,9 @@ export const PROBLEM_TEXTS = {
   'editor.scoring.notice.standardToTemplate':
     'There is one question left: the score is calculated by the standard template again.',
   'editor.scoring.notice.externalMoved':
-    'A question is now scored automatically: the points scored by a person are kept in an outcome of their own.',
+    'A question is now scored automatically: the points scored by a person are kept in a result of their own.',
   'editor.scoring.notice.externalMerged':
-    'No question is scored automatically any more: the points scored by a person are one outcome again.',
+    'No question is scored automatically any more: the points scored by a person are one result again.',
   'editor.interaction.flag.error': 'Error',
   'editor.interaction.flag.warning': 'Warning',
 } as const;

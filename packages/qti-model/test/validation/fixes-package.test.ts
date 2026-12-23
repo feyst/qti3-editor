@@ -135,7 +135,7 @@ describe('PKG-04 title-mismatch: the title of the question is leading (punt 18)'
     expect(fixes.map((f) => f.id)).toEqual(['use-document-title', 'use-metadata-title']);
     const [first] = fixes;
     expect(formatFix(first ?? { labelKey: '', params: {} })).toMatch(
-      /^Use the title of the question: "/,
+      /^Use the title of the file: "/,
     );
     expect(first?.onLabel).toEqual({
       from: String(problem.params['metadata']),
@@ -152,7 +152,7 @@ describe('PKG-04 title-mismatch: the title of the question is leading (punt 18)'
         messageKey: 'validation.PKG-04.title-mismatch',
         params: { metadata: 'A', document: 'B' },
       }),
-    ).toBe('The name in the package list ("A") differs from the question\'s title ("B").');
+    ).toBe('The name in the packing list ("A") differs from the title of the file ("B").');
   });
 });
 

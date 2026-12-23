@@ -309,6 +309,9 @@ importers:
 
   packages/conformance:
     dependencies:
+      '@qti3-editor/qti-import':
+        specifier: workspace:*
+        version: link:../qti-import
       '@qti3-editor/qti-model':
         specifier: workspace:*
         version: link:../qti-model

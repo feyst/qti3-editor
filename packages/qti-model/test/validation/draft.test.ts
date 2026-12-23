@@ -39,7 +39,7 @@ const negativeOf = (rule: string) =>
 describe('ValidateOptions.draft (work not done yet is a note, not an error)', () => {
   for (const rule of UNFINISHED) {
     const negative = negativeOf(rule);
-    it(`[info§5.79#Data_ItemBody, ADR 0013] ${rule}: the same problem as a note with draft, unchanged without`, () => {
+    it(`[info§5.79#Data_ItemBody | ADR 0013] ${rule}: the same problem as a note with draft, unchanged without`, () => {
       expect(negative, `a negative case for ${rule}`).toBeDefined();
       const doc = parseDocument(negative?.xml ?? '');
       const plain = validate(doc, { only: [rule] });

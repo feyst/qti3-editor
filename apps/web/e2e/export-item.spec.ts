@@ -86,3 +86,18 @@ test('File > Export > This item as .xml and File > Check package are in the menu
   // The gate of ADR 0013 stands behind the menu item: no correct answer yet, so it asks for a fix.
   await expect(page.getByRole('dialog', { name: 'Fix these before exporting' })).toBeVisible();
 });
+
+test('a check that was still waiting does not empty the list of an export that is blocked', async ({
+  page,
+}) => {
+  await openApp(page);
+  await newItem(page);
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now() + 60_000)); // the check of a change waits ...
+  await insertChoice(page); // a change: its check is scheduled (250 ms)
+  await runCommand(page, 'Export item');
+  const dialog = page.getByRole('dialog', { name: 'Fix these before exporting' });
+  await expect(dialog).toBeVisible();
+  await page.clock.runFor(2000); // now the scheduled check runs
+  await expect(dialog.locator('[data-export-errors] li').first()).toContainText(/correct answer/);
+});

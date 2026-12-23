@@ -9,6 +9,7 @@ import {
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { createPackageData, type PackageData } from '@qti3-editor/platform';
 import { indexPackage } from '../package/lines';
+import { appTool } from './appTool';
 import { plainOf } from './report';
 
 const firstPlain = (messages: readonly ImportMessage[]): string => {
@@ -48,6 +49,11 @@ export function isQti2(data: PackageData): boolean {
 
 const baseName = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 
+const toolOption = (): { tool?: { name: string; version: string } } => {
+  const tool = appTool();
+  return tool ? { tool: { name: tool.name, version: tool.version } } : {};
+};
+
 /**
  * Converts a QTI 2.1/2.2 file or package (ADR 0063). `null` when the file is not QTI 2.x at all: the
  * caller opens it as it always did. The result is a package in memory that has never been saved.
@@ -64,7 +70,7 @@ export function prepareImport(
 function prepareItem(data: PackageData, markerText: (message: ImportMessage) => string): Prepared {
   const file = data.files[0];
   if (!file) return { kind: 'refused', reason: '' };
-  const result = convertQti2(decoder.decode(file.bytes), { markerText });
+  const result = convertQti2(decoder.decode(file.bytes), { markerText, ...toolOption() });
   if (result.output === null)
     return { kind: 'refused', reason: firstPlain(result.report.messages) };
   const path = cp.normalisePackagePath(baseName(file.path)) ?? 'item.xml';
@@ -89,6 +95,7 @@ function preparePackage(
 ): Prepared {
   const result = convertPackage(new Map(data.files.map((f) => [f.path, f.bytes])), {
     markerText,
+    ...toolOption(),
   });
   if (!result.files)
     return { kind: 'refused', reason: firstPlain(result.report.manifest.messages) };

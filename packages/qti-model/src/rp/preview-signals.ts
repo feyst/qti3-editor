@@ -158,11 +158,11 @@ function signal(
 /** English texts of the `preview.*` codes; use with `formatModelMessage(message, previewMessagesEn)`. */
 export const previewMessagesEn: Readonly<Record<string, string>> = {
   'preview.feedback-not-shown.outcome-null':
-    'The feedback "{identifier}" was not shown: nothing set the outcome "{outcome}" in this run.',
+    'The feedback "{identifier}" was not shown: nothing set the result "{outcome}" in this run.',
   'preview.feedback-not-shown.identifier-not-in-value':
-    'The feedback "{identifier}" was not shown: the outcome "{outcome}" got another value in this run.',
+    'The feedback "{identifier}" was not shown: the result "{outcome}" got another value in this run.',
   'preview.feedback-not-shown.hidden-by-hide':
-    'The feedback "{identifier}" was hidden: the outcome "{outcome}" contains it and the feedback is set to hide.',
+    'The feedback "{identifier}" was hidden: the result "{outcome}" contains it and the feedback is set to hide.',
   'preview.template-constraint-unsatisfiable':
     'No template values met the template constraint in {attempts} attempts; the default values are used.',
   'preview.null-score':

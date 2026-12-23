@@ -419,7 +419,7 @@ describe('CHILD-01 Move templates to the end', () => {
       ),
     );
 
-  it('[asi-3.0.1:template, info§5.144] a template before a div goes after it and the order is accepted', () => {
+  it('[asi-3.0.1:template | info§5.144] a template before a div goes after it and the order is accepted', () => {
     const xml = pci('<template><b>x</b></template><div>a</div><p>b</p>');
     expect(problemsOf(xml, 'CHILD-01')).toHaveLength(1);
     const after = fixes(xml, 'CHILD-01', 'move-templates-to-end');

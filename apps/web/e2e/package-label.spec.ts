@@ -102,6 +102,7 @@ test.describe('Label', () => {
     await label.getByLabel('Status').selectOption('final');
     await label.getByLabel('Author').fill('A. Teacher');
     await label.getByLabel('Rights and licence').fill('CC BY 4.0');
+    await label.getByLabel('How the student answers').fill('drawing on a map');
     // keyboard only: Add a line… › Version
     await label.getByRole('button', { name: 'Add a line…' }).focus();
     await press(page, 'Enter');
@@ -126,6 +127,7 @@ test.describe('Label', () => {
     expect(manifest).toContain('<lom:value>final</lom:value>');
     expect(manifest).toContain('A. Teacher');
     expect(manifest).toContain('CC BY 4.0');
+    expect(manifest).toContain('<qtim:interactionKind>drawing on a map</qtim:interactionKind>');
     expect(manifest).toContain('<lom:string language="nl">Over springtij</lom:string>');
     expect(manifest).toContain('<csm:GUID>77</csm:GUID>');
     expect(manifest).toContain('2.1');

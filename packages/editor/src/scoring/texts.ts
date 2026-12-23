@@ -76,7 +76,7 @@ const en: Record<string, string> = {
 
   // --- parser messages (FormulaError.message is the translated text) ---
   'scoring.parse.noClosingQuote': 'This text has no closing quote',
-  'scoring.parse.hashName': '# must be followed by an option name, e.g. #ChoiceA',
+  'scoring.parse.hashName': '# must be followed by an answer code, e.g. #ChoiceA',
   'scoring.parse.notEqualSign': 'There is no "not equal" sign: use NOT(a = b)',
   'scoring.parse.semicolon': 'Separate arguments with a comma',
   'scoring.parse.badChar': '"{c}" cannot be used here',
@@ -129,7 +129,7 @@ const en: Record<string, string> = {
   'scoring.check.needsRecord': 'needs a record, this is {t}',
   'scoring.check.needsNumList': 'needs a list of numbers, this is {t}',
   'scoring.check.unknownExpr': 'Unknown expression {q}',
-  'scoring.check.testOnly': '{f} only works in test scoring (outcome processing), not in an item',
+  'scoring.check.testOnly': '{f} only works in test scoring, not in an item',
   'scoring.check.needsSetting': '{f} needs the setting {name}:',
   'scoring.check.enumOneOf': '{name} must be one of: {values}',
   'scoring.check.mustBool': '{name} must be true or false',

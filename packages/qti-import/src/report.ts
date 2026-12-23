@@ -77,7 +77,19 @@ export interface ImportMessage {
    * in its place; the marker keeps the same text in a `pre` block of the class `import-original`.
    */
   readonly source?: string;
+  /**
+   * Which situation of a code this is, where the sentence of a teacher differs per situation:
+   * `not-xml` of the packing list (`manifest`) or of the usage data (`usage-data`);
+   * `usagedata` that was converted, empty or in a format that is not known; `unsupported-root`
+   * where the item itself could not be converted (`failed`).
+   */
+  readonly variant?: ImportVariant;
+  /** For `import.wrong-root`: what the packing list said the file is; for `import.unsupported-root`: what it is. */
+  readonly kind?: 'test' | 'section' | 'shared text';
 }
+
+export type ImportVariant =
+  'manifest' | 'usage-data' | 'converted' | 'empty' | 'unknown' | 'failed';
 
 export interface ImportReport {
   /** The QTI version of the input; `null` when it is not a QTI 2.1 or 2.2 document. */

@@ -34,7 +34,7 @@ test.describe('Dropdown in text', () => {
     await runCommand(page, 'Dropdown in text');
     await expect(popover(page)).toBeVisible();
     await expect(popover(page)).toHaveAttribute('role', 'dialog');
-    await expect.poll(async () => (await active(page)).label).toBe('Option 2');
+    await expect.poll(async () => (await active(page)).label).toBe('Answer 2');
     await page.keyboard.type('water');
     await press(page, 'Enter');
     await page.keyboard.type('soil');
@@ -42,7 +42,7 @@ test.describe('Dropdown in text', () => {
     await press(page, 'Escape');
     await expect(popover(page)).toHaveCount(0);
     await expect(chip(page)).toBeFocused();
-    await expect(chip(page)).toHaveAccessibleName(/^Dropdown, 3 options, correct: sunlight/);
+    await expect(chip(page)).toHaveAccessibleName(/^Dropdown, 3 answers, correct: sunlight/);
     await expect(chip(page)).toHaveText('sunlight ✓');
     const xml = await xmlView(page);
     expect(xml).toMatch(/<qti-inline-choice identifier="ChoiceA">sunlight<\/qti-inline-choice>/);
@@ -68,8 +68,8 @@ test.describe('Dropdown in text', () => {
   }) => {
     await sentenceWithSelectedWord(page);
     await runCommand(page, 'Dropdown in text');
-    await page.getByRole('radio', { name: 'Option 2 is correct' }).check();
-    await expect(page.getByRole('radio', { name: 'Option 2 is correct' })).toBeChecked();
+    await page.getByRole('radio', { name: 'Answer 2 is correct' }).check();
+    await expect(page.getByRole('radio', { name: 'Answer 2 is correct' })).toBeChecked();
     await press(page, 'Escape');
     await expectNoAxeViolations(page, 'dropdown chip');
     expect(await xmlView(page)).toMatch(/<qti-value>ChoiceB<\/qti-value>/);
@@ -113,7 +113,7 @@ test.describe('Dropdown in text', () => {
     // Role and name come from the accessibility tree (Playwright's role queries use it).
     await expect(
       sheet(page).getByRole('button', {
-        name: 'Dropdown, 3 options, correct: sunlight. Enter to edit.',
+        name: 'Dropdown, 3 answers, correct: sunlight. Enter to edit.',
         exact: true,
       }),
     ).toBeVisible();

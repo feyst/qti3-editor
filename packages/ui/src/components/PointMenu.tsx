@@ -6,6 +6,8 @@ export interface PointMenuItem {
   readonly label: string;
   readonly shortcut?: string;
   readonly disabled?: boolean;
+  /** The stable id of the control (`data-control-id`), for the coverage matrix and the tests. */
+  readonly controlId?: string;
   /** Why the item is off now; shown under the label. */
   readonly reason?: string;
   /** A separator goes above this item. */
@@ -66,7 +68,12 @@ export function PointMenu({
           {items.map((item) => (
             <Fragment key={item.id}>
               {item.separatorBefore ? <Separator className="qe-menu-sep" /> : null}
-              <MenuItem id={item.id} textValue={item.label} className="qe-menuitem">
+              <MenuItem
+                id={item.id}
+                textValue={item.label}
+                className="qe-menuitem"
+                data-control-id={item.controlId}
+              >
                 <span className="qe-menuitem-check" aria-hidden="true" />
                 <span className="qe-menuitem-label">
                   {item.label}

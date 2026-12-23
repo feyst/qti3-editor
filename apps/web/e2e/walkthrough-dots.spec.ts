@@ -40,10 +40,10 @@ test.describe('walkthrough regression 844930b, unsaved-changes dots', () => {
     // The new test is not in the package yet; the question is as it was saved.
     await expect.poll(() => dotted(page)).toEqual(['New test']);
     // Typing in the question marks that tab.
-    await page.getByRole('tab', { name: /^Untitled item/ }).click();
+    await page.getByRole('tab', { name: /^Closest planet/ }).click();
     await expect(page.getByRole('document', { name: 'Item text' })).toBeFocused();
     await page.keyboard.type(' now');
-    await expect.poll(() => dotted(page)).toEqual(['Untitled item', 'New test']);
+    await expect.poll(() => dotted(page)).toEqual(['Closest planet now', 'New test']);
     await press(page, 'Control+s');
     await expect.poll(() => dotted(page)).toEqual([]);
   });

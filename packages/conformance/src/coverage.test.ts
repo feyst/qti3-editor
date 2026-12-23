@@ -47,6 +47,7 @@ const synthetic: Matrix = {
   categories: [{ id: 'c', label: 'Cat' }],
   files: ['x.json'],
   expectedRows: null,
+  anchorsWithoutRow: [],
   shared: [{ declaredIn: 'ARIA', attribute: 'role', uiLocation: 'panel.aria', tests: ['t-aria'] }],
   rows: [
     row({ id: 'e1', kind: 'element', uiLocation: 'ui.e1' }),
@@ -150,6 +151,38 @@ describe('coverage counting', () => {
     expect(r.dangling).toEqual(['spec§1#typo  (f#bad)']);
   });
 
+  it('lists an anchor the matrix keeps without a row apart from the open anchors', () => {
+    const real = 'info§2.11#Main2p11'; // a section heading of the Information Model
+    const matrix: Matrix = {
+      ...synthetic,
+      anchorsWithoutRow: [{ ref: real, reason: 'a section of explanation' }],
+    };
+    const r = computeCoverage(matrix, refs([real, 'f#real'], [real, 'f#again']));
+    expect(r.unmatchedAnchors).toEqual([]);
+    expect(r.anchorsWithoutRow).toEqual([
+      { ref: real, reason: 'a section of explanation', tests: 2 },
+    ]);
+    expect(renderReport(r)).toContain(
+      `- \`${real}\` (2 tests without another row): a section of explanation`,
+    );
+  });
+
+  it('keeps import rows, standard templates, finding numbers and placeholders out of dangling', () => {
+    const r = computeCoverage(
+      synthetic,
+      refs(
+        ['import:el:matchTable', 'f#import'],
+        ['rptemplates:match_correct', 'f#template'],
+        ['#11', 'f#finding'],
+        ['asi-3.0.1:${element}/@x', 'f#loop'],
+      ),
+    );
+    expect(r.dangling).toEqual([]);
+    expect(r.otherMatrixRefs).toEqual(['import:el:matchTable', 'rptemplates:match_correct']);
+    expect(r.notSpecRefs).toContain('#11');
+    expect(r.computedRefs).toEqual(['asi-3.0.1:${element}/@x  (f#loop)']);
+  });
+
   it('tells an anchor that exists in the spec but has no row from a typo', () => {
     const real = 'info§2.11#Main2p11'; // a section heading of the Information Model
     const r = computeCoverage(
@@ -235,6 +268,45 @@ describe('spec test discovery', () => {
   });
   afterAll(() => {
     rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('expands a title in a loop to the titles the run gives', () => {
+    const loopDir = mkdtempSync(join(tmpdir(), 'qti3-conformance-loop-'));
+    try {
+      mkdirSync(join(loopDir, 'pkg'));
+      const tick = '\x60';
+      writeFileSync(
+        join(loopDir, 'pkg', 'loop.test.ts'),
+        [
+          "const LIST: readonly [string, string][] = [['qti-a', 'a'], ['qti-b', 'b']];",
+          "for (const t of ['none', 'decimal']) {",
+          `  it(${tick}[vocab:qti-labels-\${t}] ticks\${t}${tick}, () => {});`,
+          '}',
+          'for (const [element, prefix] of LIST) {',
+          `  it(${tick}[asi-3.0.1:\${element}/@x | asi-3.0.1:\${element}/@y] \${prefix}.z${tick}, () => {});`,
+          '}',
+          "describe.each(['qti-c'])('%s', (element) => {",
+          `  it(${tick}[asi-3.0.1:\${element}/@w] width${tick}, () => {});`,
+          '});',
+          'for (const u of make()) {',
+          `  it(${tick}[vocab:\${u}] computed${tick}, () => {});`,
+          '}',
+        ].join('\n'),
+      );
+      const found = discoverSpecTests([join(loopDir, 'pkg')], []);
+      expect(found.map((f) => `${f.ref} <- ${f.testId.replace(/^.*#/, '')}`)).toEqual([
+        'vocab:qti-labels-none <- ticksnone',
+        'vocab:qti-labels-decimal <- ticksdecimal',
+        'asi-3.0.1:qti-a/@x <- a.z',
+        'asi-3.0.1:qti-a/@y <- a.z',
+        'asi-3.0.1:qti-b/@x <- b.z',
+        'asi-3.0.1:qti-b/@y <- b.z',
+        'asi-3.0.1:qti-c/@w <- width',
+        'vocab:${u} <- computed',
+      ]);
+    } finally {
+      rmSync(loopDir, { recursive: true, force: true });
+    }
   });
 
   it('finds literal refs, skips skipped/todo tests and node_modules', () => {

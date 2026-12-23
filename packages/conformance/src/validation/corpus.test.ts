@@ -9,6 +9,7 @@ import {
 } from '@qti3-editor/qti-model';
 import type { XmlDocument } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
+import { convertedFindings, qti2CorpusAvailable } from './qti2-corpus';
 import {
   EXAMPLES_DIR,
   REPO_ROOT,
@@ -49,7 +50,17 @@ interface BaselineRule {
     | 'warning-confirmed';
   readonly note?: string;
   readonly documents: readonly string[];
+  /**
+   * Why a finding on a converted QTI 2.x example is right (or what is wrong with the example), by
+   * document id; `qti2:*`, `qti21:*` and `qti2-package:*` stand for every document of that kind.
+   * Every `qti2*` document needs one.
+   */
+  readonly reasons?: Readonly<Record<string, string>>;
 }
+
+const isConverted = (id: string): boolean => id.startsWith('qti2');
+const reasonFor = (entry: BaselineRule, id: string): string | undefined =>
+  entry.reasons?.[id] ?? entry.reasons?.[`${id.split(':')[0] ?? ''}:*`];
 type Baseline = Readonly<Record<string, BaselineRule>>;
 
 /** Nearest directory (below the examples root) with an `imsmanifest.xml`: a content package. */
@@ -133,6 +144,10 @@ function findings(): Map<string, Set<string>> {
       for (const p of problems) add(p.ruleId, idOf(path), p.severity);
     }
   }
+  // What a teacher gets after opening an official QTI 2.x example (docs/team/qti2-importtest.md).
+  if (qti2CorpusAvailable())
+    for (const d of convertedFindings())
+      for (const p of d.problems) add(p.ruleId, d.id, p.severity);
   return found;
 }
 
@@ -147,6 +162,7 @@ describe.skipIf(skipWithoutSpec('examples'))('validation layer over the official
         next[rule] = {
           status: prev?.status ?? 'unreviewed',
           ...(prev?.note ? { note: prev.note } : {}),
+          ...(prev?.reasons ? { reasons: prev.reasons } : {}),
           documents: [...(found.get(rule) ?? [])].sort(),
         };
       }
@@ -155,12 +171,19 @@ describe.skipIf(skipWithoutSpec('examples'))('validation layer over the official
     }
     const added: string[] = [];
     const stale: string[] = [];
+    const unreasoned: string[] = [];
     for (const [rule, ids] of found) {
       for (const id of ids) if (!old[rule]?.documents.includes(id)) added.push(`${rule} ${id}`);
     }
     for (const [rule, entry] of Object.entries(old)) {
-      for (const id of entry.documents) if (!found.get(rule)?.has(id)) stale.push(`${rule} ${id}`);
+      for (const id of entry.documents) {
+        // Without the fetched 2.x corpus (local checkout) its documents are not looked at.
+        if (isConverted(id) && !qti2CorpusAvailable()) continue;
+        if (!found.get(rule)?.has(id)) stale.push(`${rule} ${id}`);
+        else if (isConverted(id) && reasonFor(entry, id) === undefined)
+          unreasoned.push(`${rule} ${id}`);
+      }
     }
-    expect({ added, stale }).toEqual({ added: [], stale: [] });
+    expect({ added, stale, unreasoned }).toEqual({ added: [], stale: [], unreasoned: [] });
   });
 });

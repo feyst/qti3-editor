@@ -75,14 +75,15 @@ describe('manifest structure (impl§6, CP 3.0.1 XSD)', () => {
 
   it('[cp-3.0.1:imscp:manifest/@xml:base | cp-3.0.1:imscp:resources/@xml:base | cp-3.0.1:imscp:resource/@xml:base] impl§6: xml:base on manifest, resources and resource add up to the directory of a file, and survive a round trip', async () => {
     const pkg = make();
-    pkg.manifest.root.attributes['xml:base'] = 'm/';
     cp.addFile(pkg, 'm/r/x/f.png', new Uint8Array([1]));
+    // the resource is added before the bases are set: `addResource` takes package paths, relative to the base there is
     const resource = cp.addResource(pkg.manifest.root, {
       identifier: 'R',
       type: 'webcontent',
       href: 'f.png',
       files: ['f.png'],
     });
+    pkg.manifest.root.attributes['xml:base'] = 'm/';
     resource.attributes['xml:base'] = 'x/';
     const resources = pkg.manifest.root.children.find(
       (c): c is XmlElement => c.kind === 'element' && c.name === 'resources',

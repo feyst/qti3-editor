@@ -318,7 +318,7 @@ const idsOf = (root: XmlElement, ...names: string[]): Set<string> =>
   new Set(qDescendants(root, ...names).flatMap((c) => attr(c, 'identifier') ?? []));
 
 /** The identifiers allowed at each position of a correct-response value (ADR 0020, ADR 0026). */
-function positions(el: XmlElement): Set<string>[] | undefined {
+export function positions(el: XmlElement): Set<string>[] | undefined {
   switch (el.name) {
     case 'qti-choice-interaction':
     case 'qti-order-interaction':

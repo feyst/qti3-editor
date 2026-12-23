@@ -3,7 +3,7 @@ import { Fragment, type Node as PMNode } from '@tiptap/pm/model';
 import { Selection, type EditorState } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import type { CommandEnv } from './commands';
-import { clearCells, isCellSelection } from './cellSelection';
+import { clearSelectedCells, isCellSelection } from './cellSelection';
 import { commit, coverAt, cursorEntry, dropEmptyRows, modelOf, type Entry } from './tableModel';
 import { gridOf, spanNumber, type Grid, type GridCell } from './tableGrid';
 import { nodeType } from '../page/schemaAccess';
@@ -803,17 +803,5 @@ registerCommand('table.merge', (view, env) => {
 registerCommand('table.clearCells', (view, env) => {
   const check = cellSelectionCheck(view.state, 'table.clearCells');
   if (!check.ok) return fail(env, check);
-  const sel = view.state.selection;
-  if (!isCellSelection(sel)) return refused('editor.page.cmd.table.noCellSelection');
-  const first = sel.cells[0];
-  const tr = view.state.tr;
-  clearCells(tr, sel);
-  if (first) tr.setSelection(Selection.near(tr.doc.resolve(tr.mapping.map(first.pos + 1)), 1));
-  view.dispatch(closeHistory(tr).scrollIntoView());
-  env.callbacks.announce(
-    env.t('editor.page.cmd.table.cellsCleared', {
-      cells: counted(env, 'cells', sel.cells.length),
-    }),
-  );
-  return OK;
+  return clearSelectedCells(view, env) ? OK : refused('editor.page.cmd.table.noCellSelection');
 });

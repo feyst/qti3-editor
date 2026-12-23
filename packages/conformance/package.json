@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@qti3-editor/qti-import": "workspace:*",
     "@qti3-editor/qti-model": "workspace:*",
     "@qti3-editor/xmllint-runner": "workspace:*"
   },

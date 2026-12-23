@@ -27,6 +27,9 @@ export const PACKAGE_CONTROLS = {
   'package.tree.addToTest.test': c('qti-assessment-test', 'control.addToTestTest'),
   'package.tree.addToTest.section': c('qti-assessment-section', 'control.addToTestSection'),
   'package.tree.delete': c('imscp:file', 'control.delete'),
+  // Copy and Paste of questions (the context menu of the list, Edit, Ctrl+C, Ctrl+V): a new resource with its files
+  'package.list.copy': c('imscp:resource', 'control.copy'),
+  'package.list.paste': c('imscp:resource', 'control.paste'),
   // Add files…: a file and a resource of its own (`webcontent`)
   'package.file.add': c('imscp:file', 'control.add'),
   // Remove…: the file, its entries on the list and the references in the documents

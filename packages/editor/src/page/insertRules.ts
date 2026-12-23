@@ -51,8 +51,8 @@ export const INSERT_REASONS = {
   'editor.page.insert.reason.flowStimulus':
     'A shared text holds only text, pictures, equations, audio and video, not questions, feedback or instructions.',
   'editor.page.insert.reason.printedNotHere':
-    'A printed variable shows an outcome of the test, so it goes in the text of instructions or test feedback, inside a paragraph.',
-  'editor.page.insert.reason.printedNoOutcome': 'This test has no outcome of that name.',
+    'A printed variable shows a result of the test, so it goes in the text of instructions or test feedback, inside a paragraph.',
+  'editor.page.insert.reason.printedNoOutcome': 'This test has no result of that name.',
   'editor.page.insert.alternative.afterQuote': 'Insert after the quote',
   'editor.page.insert.alternative.afterFigure': 'Insert after the figure',
   'editor.page.insert.alternative.afterDetails': 'Insert after the details block',

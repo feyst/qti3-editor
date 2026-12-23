@@ -1,14 +1,13 @@
-import { closeHistory } from '@tiptap/pm/history';
 import {
   DOMParser as PMDOMParser,
   DOMSerializer,
   Fragment,
   type Node as PMNode,
 } from '@tiptap/pm/model';
-import { Plugin, Selection } from '@tiptap/pm/state';
+import { Plugin } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import { nodeType } from '../page/schemaAccess';
-import { CellSelection, clearCells, isCellSelection } from './cellSelection';
+import { CellSelection, clearSelectedCells, isCellSelection } from './cellSelection';
 import type { CommandEnv } from './commands';
 import { counted } from './countText';
 import { registerPlugin } from './interactions/registry';
@@ -367,18 +366,7 @@ registerPlugin((env: CommandEnv) => {
     data.setData('text/html', html);
     data.setData('text/plain', text);
     stop(event);
-    if (cut) {
-      const tr = view.state.tr;
-      clearCells(tr, sel);
-      const first = sel.cells[0];
-      if (first) tr.setSelection(Selection.near(tr.doc.resolve(tr.mapping.map(first.pos + 1)), 1));
-      view.dispatch(closeHistory(tr).scrollIntoView());
-      env.callbacks.announce(
-        env.t('editor.page.cmd.table.cellsCleared', {
-          cells: counted(env, 'cells', sel.cells.length),
-        }),
-      );
-    }
+    if (cut) clearSelectedCells(view, env);
     return true;
   };
   return new Plugin({
@@ -394,9 +382,11 @@ registerPlugin((env: CommandEnv) => {
           const selected = isCellSelection(view.state.selection);
           let block = html ? blockFromHtml(html, view) : null;
           // Text with tabs (a spreadsheet export) fills cells from the cursor; text without tabs goes into the
-          // cells only over a selection of cells.
-          if (!block && text !== '' && (selected || text.includes('\t')))
-            block = blockFromText(text);
+          // cells only over a selection of cells. One line with a tab that came with HTML is a piece of
+          // text (a sentence from a web page or Word), pasted as text in the cell.
+          const lines = text.replace(/\r?\n$/, '').split(/\r?\n/).length;
+          const sheet = text.includes('\t') && (!html || lines > 1);
+          if (!block && text !== '' && (selected || sheet)) block = blockFromText(text);
           if (!block) return false;
           // One cell of text pasted in a cell is ordinary text.
           if (!selected && block.cells.length === 1 && block.rows * block.columns === 1)

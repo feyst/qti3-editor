@@ -4,6 +4,7 @@ import {
   insertChoice,
   newItem,
   openApp,
+  openMore,
   press,
   runCommand,
 } from './helpers';
@@ -40,6 +41,32 @@ test.describe('Properties panel', () => {
     await look.click();
     await expect(look).toHaveAttribute('aria-expanded', 'true');
     await expectNoAxeViolations(page, 'panel, Look open');
+  });
+
+  test('H6: the Item tab starts with title and language; the rest is in More, which says "changed" only after a change', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await newItem(page);
+    const panel = page.getByRole('complementary', { name: 'Properties' });
+    await panel.getByRole('tab', { name: 'Item', exact: true }).click();
+    const general = panel.locator('section[data-section-id="general"]');
+    await expect(general.locator('[data-control-id="item.title"]')).toBeVisible();
+    await expect(general.locator('[data-control-id="item.language"]')).toBeVisible();
+    for (const id of ['item.label', 'item.topHeading', 'item.adaptive']) {
+      await expect(general.locator(`[data-control-id="${id}"]`)).toHaveCount(0);
+    }
+    // No stylesheets box of its own at the bottom; it sits in More.
+    await expect(
+      panel.locator('section[data-section-id="more"] [data-control-id="item.css.edit"]'),
+    ).toHaveCount(1);
+    // A new item has nothing changed: the tool name and version the editor fills in do not count.
+    await expect(panel.locator('section[data-section-id="more"] > h3')).not.toContainText(
+      'changed',
+    );
+    await openMore(page);
+    await panel.locator('[data-control-id="item.label"]').fill('Quiz 1');
+    await expect(panel.locator('section[data-section-id="more"] > h3')).toContainText('changed');
   });
 
   test('the Item tab has General, Accessibility and tools and More; the tab Accessibility is free of violations', async ({

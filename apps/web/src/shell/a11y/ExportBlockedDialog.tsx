@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
@@ -14,6 +15,16 @@ export function ExportBlockedDialog() {
   const dialog = useShellState((s) => s.dialog);
   // The errors of a whole package (Export for delivery), as the gate found them.
   const packageEntries = dialog?.kind === 'exportBlocked' ? dialog.entries : undefined;
+  const docId = doc?.id;
+  // The check of the gate holds while the dialog is open; when it goes the page is checked as usual.
+  useEffect(
+    () => () => {
+      if (docId === undefined) return;
+      controller.page.holdExportGate(docId, false);
+      controller.page.refresh(docId);
+    },
+    [controller, docId],
+  );
   const errors = doc ? controller.problemsOf(doc).filter((p) => p.severity === 'error') : [];
   // What the author's changes made, apart from what was wrong when the item arrived (ADR 0013).
   const { fresh, inherited } = doc ? controller.exportErrors() : { fresh: [], inherited: [] };

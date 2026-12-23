@@ -432,6 +432,45 @@ export function encodeHref(path: string): string {
   );
 }
 
+/** Directory prefix from `xml:base` on the manifest and (optionally) the resource element. */
+export function baseOf(manifest: XmlElement, resource?: XmlElement): string {
+  const join = (a: string, b: string | undefined): string =>
+    b === undefined ? a : `${a}${b.endsWith('/') || b === '' ? b : `${b}/`}`;
+  const resources = manifest.children.find(
+    (c): c is XmlElement => c.kind === 'element' && c.name === 'resources',
+  );
+  let base = join('', manifest.attributes['xml:base']);
+  base = join(base, resources?.attributes['xml:base']);
+  if (resource) base = join(base, resource.attributes['xml:base']);
+  return base;
+}
+
+const dirOfPath = (p: string): string =>
+  p.includes('/') ? p.slice(0, p.lastIndexOf('/') + 1) : '';
+
+/** The relative reference from the document at `from` to the file at `target` (both package paths). */
+export function relativeReference(from: string, target: string): string {
+  // `from` may hold `..` and `.` (an `xml:base` such as `../items/`): the directory it names, normalised
+  const a: string[] = [];
+  for (const seg of dirOfPath(from).split('/')) {
+    if (seg === '' || seg === '.') continue;
+    if (seg === '..') a.pop();
+    else a.push(seg);
+  }
+  const b = target.split('/');
+  let i = 0;
+  while (i < a.length && i < b.length - 1 && a[i] === b[i]) i++;
+  return [...a.slice(i).map(() => '..'), ...b.slice(i)].map(encodeURIComponent).join('/');
+}
+
+/**
+ * The `href` that names the package path `path` for an element under `base` (the `xml:base` of the manifest,
+ * of `resources` and of the resource): relative to it, so that reading it against the base gives `path` again.
+ * Without a base it is the path itself, as a URI reference.
+ */
+export const hrefIn = (base: string, path: string): string =>
+  base === '' ? encodeHref(path) : relativeReference(`${base}x`, path);
+
 export interface NewResource {
   identifier: string;
   type: string;
@@ -446,12 +485,15 @@ export interface NewResource {
 
 /** Appends a resource to the manifest and declares the namespaces its metadata needs on the root. */
 export function addResource(manifest: ManifestElement, init: NewResource): CpElement<'resource'> {
+  // `href` and `files` are package paths; the new resource has no `xml:base` of its own, so they are written
+  // relative to the base of the manifest and of `resources` (impl§6.2)
+  const at = baseOf(manifest);
   const attrs: Record<string, string> = { identifier: init.identifier, type: init.type };
-  if (init.href !== undefined) attrs['href'] = encodeHref(init.href);
+  if (init.href !== undefined) attrs['href'] = hrefIn(at, init.href);
   const children: XmlNode[] = [];
   if (init.metadata && init.metadata.length > 0)
     children.push(cp('metadata', {}, [...init.metadata]));
-  for (const f of init.files) children.push(cp('file', { href: encodeHref(f) }));
+  for (const f of init.files) children.push(cp('file', { href: hrefIn(at, f) }));
   for (const d of init.dependencies ?? []) children.push(cp('dependency', { identifierref: d }));
   const resource = cp('resource', attrs, children);
   let resources = cpChildren(manifest, 'resources')[0];

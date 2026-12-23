@@ -7,6 +7,10 @@ import {
   type Transaction,
 } from '@tiptap/pm/state';
 import type { Mappable } from '@tiptap/pm/transform';
+import type { EditorView } from '@tiptap/pm/view';
+import { closeHistory } from '@tiptap/pm/history';
+import type { CommandEnv } from './commands';
+import { counted } from './countText';
 import { nodeType } from '../page/schemaAccess';
 import { gridOf, type Grid, type GridCell } from './tableGrid';
 
@@ -206,4 +210,24 @@ export function cellAround(state: EditorState): number | null {
     if (name === 'table_cell' || name === 'table_header') return $from.before(d);
   }
   return null;
+}
+
+/**
+ * Delete, Backspace, Cut and Clear cells: the text of the selected cells goes, the cells stay, and the
+ * caret goes to the first of them. One undo step.
+ */
+export function clearSelectedCells(view: EditorView, env: CommandEnv): boolean {
+  const sel = view.state.selection;
+  if (!isCellSelection(sel)) return false;
+  const tr = view.state.tr;
+  clearCells(tr, sel);
+  const first = sel.cells[0];
+  if (first) tr.setSelection(Selection.near(tr.doc.resolve(tr.mapping.map(first.pos + 1)), 1));
+  view.dispatch(closeHistory(tr).scrollIntoView());
+  env.callbacks.announce(
+    env.t('editor.page.cmd.table.cellsCleared', {
+      cells: counted(env, 'cells', sel.cells.length),
+    }),
+  );
+  return true;
 }

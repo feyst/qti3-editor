@@ -207,7 +207,13 @@ export function convertManifest(input: string, options: ManifestOptions = {}): M
   const positions = new SourcePositions();
   const empty = { version: null as ManifestRead['version'], resources: [] as ManifestResource[] };
   const fail = (code: ImportCode, text: string, version = empty.version): ManifestResult => {
-    messages.push({ level: 'error', code, text, path: '/' });
+    messages.push({
+      level: 'error',
+      code,
+      text,
+      path: '/',
+      ...(code === 'import.not-xml' ? { variant: 'manifest' as const } : {}),
+    });
     return { output: null, report: makeReport(version, messages), resources: [] };
   };
   let doc: XmlDocument;

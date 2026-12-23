@@ -7,7 +7,15 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, newItem, openApp, press, runCommand, sheet } from './helpers';
+import {
+  expectNoAxeViolations,
+  newItem,
+  openApp,
+  openMore,
+  press,
+  runCommand,
+  sheet,
+} from './helpers';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 test.describe.configure({ timeout: 120_000 });
@@ -35,6 +43,7 @@ const topLevel = (page: Page) => page.locator('[data-control-id="item.topHeading
 
 async function chooseTop(page: Page, value: 'h1' | 'h2'): Promise<void> {
   await page.getByRole('tab', { name: 'Item', exact: true }).click();
+  await openMore(page);
   await topLevel(page).selectOption(value === 'h1' ? '1' : '2');
   await page
     .getByRole('tab', { name: /^(Properties|Object|Selection)/ })
@@ -53,6 +62,7 @@ test.describe('Top heading level', () => {
     expect(await xml(page)).toContain('<h2>Plants</h2>');
 
     await page.getByRole('tab', { name: 'Item', exact: true }).click();
+    await openMore(page);
     await expect(topLevel(page)).toHaveValue('2');
     await expectNoAxeViolations(page, 'item settings, top heading level');
     await topLevel(page).selectOption('1');

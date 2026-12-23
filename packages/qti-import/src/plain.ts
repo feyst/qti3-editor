@@ -102,8 +102,6 @@ const SIMPLE: Partial<Record<ImportCode, string>> = {
   'import.already-qti3': 'This file is already QTI 3.0. There is nothing to convert.',
   'import.unsupported-version':
     'Only QTI 2.1 and 2.2 can be converted, and this file is of another version.',
-  'import.unsupported-root': 'This kind of file cannot be converted.',
-  'import.wrong-root': 'This is not the kind of file that was expected here.',
   'import.base-type-changed':
     'The score is now kept as a number that may have decimals, as the standard scoring of QTI 3.0 does. The points stay the same.',
   'import.template-uri':
@@ -120,15 +118,46 @@ const SIMPLE: Partial<Record<ImportCode, string>> = {
     'A file for the adaptive selection of items has no QTI format and is kept as it is.',
   'import.legacy-metadata':
     'The label of this file (for example keywords, author or rights) is in an old format that QTI 3.0 does not use, so it is left out. Fill in the label again if you need it.',
-  'import.usagedata': 'A file with usage statistics is kept; only its form is updated.',
   'import.dependency-dropped':
     'A link from one file to another is left out, because that other file is not in the package.',
   'import.manifest-schema': 'The kind of package is now written the way QTI 3.0 writes it.',
   'import.foreign-kept': 'Content from another system is kept as it was.',
 };
 
+/** Sentences that differ per situation of a code (`variant`, `kind`); `undefined` when there is none. */
+function situationText(m: ImportMessage): string | undefined {
+  switch (m.code) {
+    case 'import.not-xml':
+      if (m.variant === 'manifest')
+        return 'The packing list of this package is damaged, so the package could not be read. Export the package again from the program it came from.';
+      if (m.variant === 'usage-data')
+        return 'The item statistics in this package are damaged and are left out. The items and tests are not affected. Export the statistics again if you need them.';
+      return undefined;
+    case 'import.unsupported-root':
+      if (m.variant === 'failed')
+        return 'The item could not be converted. The file itself is not changed.';
+      return m.kind === undefined
+        ? 'Only an item can be opened on its own, and this file is not an item. Open the zip file of the whole package instead.'
+        : `Only an item can be opened on its own. This file is a ${m.kind}. Open the zip file of the whole package instead.`;
+    case 'import.wrong-root':
+      return `The packing list says this file is ${m.kind === undefined ? 'another kind of file' : `a ${m.kind}`}, but it holds something else, so it is left out. Check the file in the program it came from and export the package again.`;
+    case 'import.usagedata':
+      if (m.variant === 'empty')
+        return 'The item statistics file is empty and is kept as it is. Nothing to do.';
+      if (m.variant === 'unknown')
+        return 'The item statistics are not in a format the editor knows. They are kept as they are. Nothing to do, unless another program has to read them.';
+      if (m.variant === 'converted')
+        return 'The item statistics were converted to QTI 3.0. Nothing to do.';
+      return 'A file with item statistics is kept as it is. Nothing to do.';
+    default:
+      return undefined;
+  }
+}
+
 /** The teacher's sentence for one message. Never contains a QTI element, attribute or identifier. */
 export function plainText(m: ImportMessage): string {
+  const situation = situationText(m);
+  if (situation !== undefined) return situation;
   const fixed = SIMPLE[m.code];
   if (fixed !== undefined) return fixed;
   const what = noun(m.element, m.path);

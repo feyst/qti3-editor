@@ -24,6 +24,7 @@ import { pt } from '../preview/texts';
 import { notShownLine } from '../preview/notShown';
 import { useShell, useShellState } from '../context';
 import type { Doc } from '../store';
+import { valueOf } from './format';
 import { closeTestPreview, showRuleFromPreview, startTestPreviewAgain } from './previewState';
 import {
   OutcomesTable,
@@ -496,6 +497,15 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
   /** At the end the focus goes to "The test is over.", not back to a button that is gone. */
   const endHeading = useRef<HTMLHeadingElement>(null);
   const ended = ending !== null;
+  /** After Start again the focus goes to the first question, not to the button that was pressed. */
+  const whereLine = useRef<HTMLParagraphElement>(null);
+  const focusedWhere = useRef(false);
+  const askedAgain = state.preview?.run !== undefined && state.preview.run > 0;
+  useEffect(() => {
+    if (!askedAgain || focusedWhere.current || !position || phase !== 'ready') return;
+    focusedWhere.current = true;
+    whereLine.current?.focus();
+  }, [askedAgain, position, phase]);
   useEffect(() => {
     if (!ended) return;
     const frame = window.requestAnimationFrame(() => endHeading.current?.focus());
@@ -750,6 +760,30 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
     entries.flatMap((e) => (e.kind === 'question' ? [`${e.item} ${String(e.occurrence)}`] : [])),
   );
 
+  /** What a handed-in question says about itself: its points, or only that it was handed in. */
+  const questionResult = (e: Extract<Happened, { kind: 'question' }>): string =>
+    e.byPerson
+      ? tt('preview.byPerson')
+      : e.simultaneous
+        ? tt('preview.handedInLater')
+        : preview?.showPoints
+          ? e.engine === null
+            ? tt('preview.noScore')
+            : e.max === null
+              ? tt('preview.points', { count: e.engine })
+              : tt('preview.pointsOf', { score: e.engine, count: e.max })
+          : tt('preview.handedIn');
+
+  const handedInList = entries.filter(
+    (e): e is Extract<Happened, { kind: 'question' }> => e.kind === 'question',
+  );
+  /** The total of the run in one sentence, when the editor has both the score and the maximum. */
+  const total = (() => {
+    const score = ending?.editor['SCORE'];
+    const max = ending?.editor['MAXSCORE'];
+    if (score === undefined || score === null || max === undefined || max === null) return null;
+    return { score: valueOf(score), max: Number(valueOf(max)) };
+  })();
   const at = position ? order.indexOf(position.item) : -1;
   // The question the student is at, for Student needs below it.
   const currentHref = position ? index.planOf(position.item)?.href : undefined;
@@ -780,7 +814,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
       <article className="qe-page qe-page-preview" data-test-player>
         <p className="qe-muted">{pt('onePlayer')}</p>
         {position && at >= 0 ? (
-          <p className="qe-sitting-sentence" data-test-where>
+          <p className="qe-sitting-sentence" data-test-where tabIndex={-1} ref={whereLine}>
             {tt('preview.where', {
               part: partIndex + 1,
               section: sectionTitle,
@@ -929,6 +963,20 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
             <h2 id="qe-test-preview-end" tabIndex={-1} ref={endHeading}>
               {tt('preview.ended')}
             </h2>
+            {preview?.showPoints && total !== null ? (
+              <p className="qe-total" data-test-total>
+                {tt('preview.total', { score: total.score, count: total.max })}
+              </p>
+            ) : null}
+            {preview?.showPoints && handedInList.length ? (
+              <ul className="qe-total-items" data-test-end-questions>
+                {handedInList.map((e) => (
+                  <li key={`${e.item}-${String(e.occurrence)}`}>
+                    {withOccurrence(titleOf(e.item).title, e.occurrence)}: {questionResult(e)}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             <h3>{tt('try.outcomes')}</h3>
             <OutcomesTable editor={ending.editor} player={ending.player?.values} names={names} />
             <EndFeedback
@@ -980,18 +1028,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
               {e.kind === 'question' ? (
                 <>
                   <p data-happened-item={e.item} data-happened-occurrence={e.occurrence}>
-                    {withOccurrence(titleOf(e.item).title, e.occurrence)}:{' '}
-                    {e.byPerson
-                      ? tt('preview.byPerson')
-                      : e.simultaneous
-                        ? tt('preview.handedInLater')
-                        : preview?.showPoints
-                          ? e.engine === null
-                            ? tt('preview.noScore')
-                            : e.max === null
-                              ? tt('preview.points', { count: e.engine })
-                              : tt('preview.pointsOf', { score: e.engine, count: e.max })
-                          : tt('preview.handedIn')}
+                    {withOccurrence(titleOf(e.item).title, e.occurrence)}: {questionResult(e)}
                     {e.differs ? (
                       <span className="qe-to-src">
                         {' '}

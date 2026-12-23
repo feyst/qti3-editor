@@ -303,9 +303,13 @@ export function Shell() {
 
   // ---- window title and close guard (the platform writes the recovery copy itself) ----
   // ---- 10 package ---- a CP 3.0.0 package says so in the title bar
+  // A tab, the window and the close question name an item as the package tree does (documentTitle.ts):
+  // its title, else the first line of its text, else "Untitled item".
+  const nameOf = (d: (typeof state.docs)[number]): string =>
+    controller.itemNameOf(d.id) ?? (d.attrs.title || t('doc.untitledItem'));
   const compatibility = usePackageStore((s) => s.list.arrival?.compatibility === true);
   const activeTitle =
-    (doc ? doc.attrs.title || t('doc.untitledItem') : t('app.name')) +
+    (doc ? nameOf(doc) : t('app.name')) +
     (compatibility && state.pkg !== null ? ` ${pk('compat')}` : '');
   const anyUnsaved = state.docs.some((d) => d.changes > 0);
   useEffect(() => {
@@ -407,7 +411,7 @@ export function Shell() {
 
   const problems = doc ? computeProblems(doc, state.showQtiNames) : [];
   // The window title says which document and view this is (2.4.2), so windows can be told apart.
-  const titleName = doc ? doc.attrs.title || t('doc.untitledItem') : null;
+  const titleName = doc ? nameOf(doc) : null;
   const titleView = doc && isPageView(doc.view) ? t(`status.view.${doc.view}`) : null;
   useEffect(() => {
     document.title = [titleName, titleView, t('app.name')].filter(Boolean).join(' - ');
@@ -416,7 +420,7 @@ export function Shell() {
     { id: START_ID, title: t('start.title'), closable: false as const },
     ...state.docs.map((d) => ({
       id: d.id,
-      title: d.attrs.title || t('doc.untitledItem'),
+      title: nameOf(d),
       dirty: d.changes > 0,
       closable: true as const,
     })),

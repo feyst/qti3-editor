@@ -193,6 +193,7 @@ export function convertTestDocument(
             level: 'error',
             code: 'import.wrong-root',
             path: '/',
+            kind: kind === 'stimulus' ? 'shared text' : kind,
             text: `A <${given}> was given where a ${kind} (<${root}>) was expected.`,
           },
         ]),

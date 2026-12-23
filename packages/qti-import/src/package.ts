@@ -64,6 +64,7 @@ export function convertUsageData(xml: string): ConvertResult {
           code: 'import.usagedata',
           text: 'The usage-data file is empty; it is kept as it is.',
           path: '/',
+          variant: 'empty',
         },
       ]),
     };
@@ -76,6 +77,7 @@ export function convertUsageData(xml: string): ConvertResult {
       code: 'import.not-xml',
       text: `The usage data is not well-formed XML: ${(e as Error).message}`,
       path: '/',
+      variant: 'usage-data',
     });
     return { output: null, report: makeReport(null, messages) };
   }
@@ -86,6 +88,7 @@ export function convertUsageData(xml: string): ConvertResult {
       code: 'import.usagedata',
       text: 'This usage-data file is not in the QTI 2.x usage-data format; it is kept as it is.',
       path: '/',
+      variant: 'unknown',
     });
     return { output: xml, report: makeReport(null, messages) };
   }
@@ -106,6 +109,7 @@ export function convertUsageData(xml: string): ConvertResult {
     code: 'import.usagedata',
     text: `The usage data is written in the QTI 3.0 namespace (from QTI 2.${old[1] ?? ''}).`,
     path: '/usageData',
+    variant: 'converted',
   });
   return {
     output: serializeXml({ ...doc, root: move(doc.root) }),
@@ -151,8 +155,14 @@ export function convertPackage(
   input: ReadonlyMap<string, Uint8Array>,
   options: PackageOptions = {},
 ): PackageResult {
-  const noPackage = (text: string, code: ImportMessage['code']): PackageResult => {
-    const manifest = makeReport(null, [{ level: 'error', code, text, path: '/' }]);
+  const noPackage = (
+    text: string,
+    code: ImportMessage['code'],
+    variant?: ImportMessage['variant'],
+  ): PackageResult => {
+    const manifest = makeReport(null, [
+      { level: 'error', code, text, path: '/', ...(variant ? { variant } : {}) },
+    ]);
     return {
       files: null,
       report: {
@@ -174,6 +184,7 @@ export function convertPackage(
     return noPackage(
       probe.report.messages[0]?.text ?? 'The manifest cannot be read.',
       probe.report.messages[0]?.code ?? 'import.not-qti2',
+      probe.report.messages[0]?.variant,
     );
   }
 
@@ -241,7 +252,11 @@ export function convertPackage(
 
   const manifest = convertManifest(manifestText, { omit });
   if (manifest.output === null)
-    return noPackage(manifest.report.messages[0]?.text ?? '', 'import.not-qti2');
+    return noPackage(
+      manifest.report.messages[0]?.text ?? '',
+      'import.not-qti2',
+      manifest.report.messages[0]?.variant,
+    );
   files.set(cp.MANIFEST_PATH, encoder.encode(manifest.output));
   const manifestReport = makeReport(read.version, [...manifest.report.messages, ...extra]);
   const all = [manifestReport, ...Object.values(documents)];

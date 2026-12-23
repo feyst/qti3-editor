@@ -130459,10 +130459,12 @@
       "default": null,
       "declaredIn": "BaseSequenceEmptyDType",
       "specRef": "info§10.1#Extensions",
-      "uiLocation": null,
+      "uiLocation": "Media question › Properties › Attributes of the track › data-… name and value (control ids page.attr.data-name, page.attr.data-value)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
-      "status": "ontwerp",
+      "tests": [
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > [asi-3.0.1:track/@data-*] a free data attribute is written on that element; XSD-valid"
+      ],
+      "status": "getest",
       "design": {
         "adr": [
           "0019"

@@ -24,6 +24,7 @@ test.describe('Lines around table cells', () => {
     const dialog = page.getByRole('dialog', { name: 'Table' });
     await page.locator('[data-control-id="format.table.rows"]').fill('3');
     await page.locator('[data-control-id="format.table.columns"]').fill('2');
+    await page.locator('[data-control-id="format.table.header"]').check();
     await dialog.getByRole('button', { name: 'OK' }).click();
     await expect(dialog).toBeHidden();
 

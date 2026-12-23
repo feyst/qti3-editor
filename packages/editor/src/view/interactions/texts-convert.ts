@@ -171,7 +171,7 @@ export const CONVERT_TEXTS: Record<string, string> = {
   'editor.convert.no.choice-inline-choice':
     'A dropdown has one correct answer, and this question has {{count}}. Unmark the others first.',
   'editor.convert.no.blocks':
-    'A dropdown option can only hold text and equations, and an answer holds more.',
+    'An answer in a dropdown can only hold text and equations, and an answer here holds more.',
   'editor.convert.no.generic':
     'This change is not possible: the two kinds keep their answers in a different shape.',
   'editor.convert.no.same': 'This question already is of this type.',

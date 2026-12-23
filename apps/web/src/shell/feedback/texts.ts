@@ -4,6 +4,7 @@
  */
 export const FEEDBACK_VIEW_TEXTS = {
   'feedback.props.shownWhen': 'Shown when',
+  'feedback.props.hiddenWhen': 'Hidden when',
   'feedback.props.when.right': 'The answer is right',
   'feedback.props.when.wrong': 'The answer is wrong or empty',
   'feedback.props.when.empty': 'The question is not answered',

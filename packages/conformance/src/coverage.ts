@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { ROUND_TRIP_VIAS, attributeRoundTripCases, type RoundTripVia } from './attribute-roundtrip';
 import { COVERAGE_DIR, REPO_ROOT, SPEC_DIR } from './paths';
+import { expandTemplateTitles } from './template-titles';
 import { loadRpCaseFiles, refsOf } from './rp/load';
 import { loadOutcomeCaseFiles, loadTemplateCaseFiles } from './rp/extra-load';
 import { loadSessionCaseFiles, sessionRefsOf } from './rp/session-load';
@@ -56,12 +57,25 @@ export interface Matrix {
   readonly files: readonly string[];
   /** Row count the index announces, `null` without an index. */
   readonly expectedRows: number | null;
+  /** Spec anchors that tests cite and that deliberately have no row (`anchorsWithoutRow`). */
+  readonly anchorsWithoutRow: readonly AnchorWithoutRow[];
+}
+
+/**
+ * A spec anchor that tests may cite but that is no element or attribute and has no row: a section
+ * of explanation or guidance, or an abstract group of the information model. Hand-maintained in
+ * index.json and kept by generate-inventory.mjs, like `shared`.
+ */
+export interface AnchorWithoutRow {
+  readonly ref: string;
+  readonly reason: string;
 }
 
 interface IndexFile {
   readonly categories?: MatrixCategory[];
   readonly files?: { readonly file: string; readonly rows?: number }[];
   readonly shared?: SharedCoverage[];
+  readonly anchorsWithoutRow?: AnchorWithoutRow[];
 }
 
 /**
@@ -101,6 +115,7 @@ export function loadMatrix(dir: string = COVERAGE_DIR): Matrix {
     shared: index?.shared ?? [],
     files: used,
     expectedRows,
+    anchorsWithoutRow: index?.anchorsWithoutRow ?? [],
   };
 }
 
@@ -140,6 +155,9 @@ const SPEC_TEST_CALL = new RegExp(
  */
 const TITLE_CALL =
   /\b(?:it|test)(?:\.concurrent)?\(\s*(['"`])\[(.+?)\](?=\s)(?!\s*\|)\s*((?:\\.|(?!\1)[^\\])*)\1/g;
+
+/** The refs and the name of one expanded title: `[ref1 | ref2] name`, split as TITLE_CALL does. */
+const TITLE_PARTS = /^\[(.+?)\](?=\s)(?!\s*\|)\s*([\s\S]*)$/;
 
 const unquote = (s: string): string => s.slice(1, -1);
 
@@ -225,10 +243,20 @@ export function discoverSpecTests(
         const name = unquote(m[2] ?? "''");
         for (const ref of refs) found.push({ ref, testId: `${rel}#${name}` });
       }
+      // A title in a loop (`[vocab:qti-labels-${t}] …`) is expanded to the titles the run gives.
+      const expanded = /\x60\[[^\x60\]]*\$\{/.test(text)
+        ? expandTemplateTitles(text, rel)
+        : new Map<number, string[]>();
       for (const m of text.matchAll(TITLE_CALL)) {
-        const name = (m[3] ?? '').trim();
-        for (const ref of (m[2] ?? '').split(' | '))
-          found.push({ ref: ref.trim(), testId: `${rel}#${name}` });
+        const titles = m[1] === '`' ? expanded.get(m.index) : undefined;
+        const parts = titles
+          ? titles.map((t) => TITLE_PARTS.exec(t)).filter((p) => p !== null)
+          : [[m[0], m[2], m[3]] as const];
+        for (const [, refs = '', title = ''] of parts) {
+          const name = title.trim();
+          for (const ref of refs.split(' | '))
+            found.push({ ref: ref.trim(), testId: `${rel}#${name}` });
+        }
       }
     }
   }
@@ -370,8 +398,14 @@ export interface CoverageReport {
    * more precise row exists, or the matrix lacks one (the spec-analist decides).
    */
   readonly unmatchedAnchors: readonly string[];
+  /** Cited anchors that deliberately have no row (`anchorsWithoutRow`), with the number of tests. */
+  readonly anchorsWithoutRow: readonly (AnchorWithoutRow & { readonly tests: number })[];
   /** Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids): ignored. */
   readonly notSpecRefs: readonly string[];
+  /** Refs to the QTI 2.x import matrix or a standard template: checked by spec-refs.ts, no matrix row. */
+  readonly otherMatrixRefs: readonly string[];
+  /** Refs with a placeholder (`${x}`) the scan could not expand: `ref  (test id)`. */
+  readonly computedRefs: readonly string[];
   /** Refs without anchor (section references): recorded, link to no row. */
   readonly sectionRefs: readonly string[];
   readonly statusCounts: Readonly<Record<string, number>>;
@@ -380,6 +414,14 @@ export interface CoverageReport {
 }
 
 const isRef = (s: string): boolean => s.includes('#') || /^[\w.-]+:/.test(s);
+/**
+ * Refs that are no matrix row but are checked elsewhere (spec-refs.ts): a row of the QTI 2.x import
+ * matrix (`import:…`, spec/mapping; its own coverage in import-coverage.test.ts) and a standard
+ * response processing template (`rptemplates:…`, spec/rptemplates).
+ */
+const isOtherMatrixRef = (s: string): boolean => /^(?:import|rptemplates):/.test(s);
+/** A finding number of a walkthrough (`[#11] …`): no spec reference. */
+const isFindingNumber = (s: string): boolean => /^#\d+$/.test(s);
 
 const docAnchorCache = new Map<string, ReadonlySet<string> | undefined>();
 /** Ref prefixes whose document has another file name: `md` is the Metadata binding. */
@@ -493,6 +535,8 @@ function linkTests(
   unmatchedAnchors: string[];
   sectionRefs: string[];
   notSpecRefs: string[];
+  otherMatrixRefs: string[];
+  computedRefs: string[];
 } {
   const byRef = new Map<string, MatrixRow[]>();
   const byPrefix: { prefix: string; rows: MatrixRow[] }[] = [];
@@ -513,6 +557,8 @@ function linkTests(
   const unmatched: { ref: string; testId: string; kind: 'anchor' | 'section' }[] = [];
   const sectionRefs = new Set<string>();
   const notSpecRefs = new Set<string>();
+  const otherMatrixRefs = new Set<string>();
+  const computedRefs = new Set<string>();
   const add = (row: MatrixRow, testId: string): void => {
     let set = byRow.get(row.id);
     if (!set) byRow.set(row.id, (set = new Set()));
@@ -535,6 +581,12 @@ function linkTests(
     if (hits.length > 0) {
       linked.add(testId);
       for (const row of hits) add(row, testId);
+    } else if (/\$\{|%[sdi]/.test(ref)) {
+      computedRefs.add(`${ref}  (${testId})`);
+    } else if (isOtherMatrixRef(ref)) {
+      otherMatrixRefs.add(ref);
+    } else if (isFindingNumber(ref)) {
+      notSpecRefs.add(ref);
     } else if (isRef(ref)) {
       if (specAnchorExists(ref)) unmatched.push({ ref, testId, kind: 'anchor' });
       else dangling.add(`${ref}  (${testId})`);
@@ -558,6 +610,8 @@ function linkTests(
     unmatchedAnchors: [...unmatchedAnchors].sort(),
     sectionRefs: [...sectionRefs].sort(),
     notSpecRefs: [...notSpecRefs].sort(),
+    otherMatrixRefs: [...otherMatrixRefs].sort(),
+    computedRefs: [...computedRefs].sort(),
   };
 }
 
@@ -594,10 +648,24 @@ export function computeCoverage(
   specTests: readonly SpecTestRef[],
   grouping: Grouping = 'declaredIn',
 ): CoverageReport {
-  const { byRow, linked, dangling, unmatchedAnchors, sectionRefs, notSpecRefs } = linkTests(
-    matrix.rows,
-    specTests,
-  );
+  const {
+    byRow,
+    linked,
+    dangling,
+    unmatchedAnchors: anchorRefs,
+    sectionRefs,
+    notSpecRefs,
+    otherMatrixRefs,
+    computedRefs,
+  } = linkTests(matrix.rows, specTests);
+  // Anchors the matrix lists as deliberately without a row leave the list of open anchors.
+  const refOf = (entry: string): string => entry.split('  (')[0] ?? entry;
+  const accepted = new Set(matrix.anchorsWithoutRow.map((a) => a.ref));
+  const unmatchedAnchors = anchorRefs.filter((e) => !accepted.has(refOf(e)));
+  const anchorsWithoutRow = matrix.anchorsWithoutRow.map((a) => ({
+    ...a,
+    tests: anchorRefs.filter((e) => refOf(e) === a.ref).length,
+  }));
   const shared = new Map<string, SharedCoverage>();
   if (grouping === 'declaredIn') {
     for (const sc of matrix.shared) shared.set(`${sc.declaredIn}|${sc.attribute}`, sc);
@@ -684,7 +752,10 @@ export function computeCoverage(
     specTestsLinked: linked.size,
     dangling,
     unmatchedAnchors,
+    anchorsWithoutRow,
     notSpecRefs,
+    otherMatrixRefs,
+    computedRefs,
     sectionRefs,
     statusCounts,
     exceptions: summariseExceptions(matrix.rows),
@@ -760,6 +831,9 @@ export function renderReport(r: CoverageReport): string {
     `- Tests that name a spec reference: ${String(r.specTestCount)}; linked to at least one matrix row: ${String(r.specTestsLinked)}.`,
     `- References to a section without a matrix row, in tests that link to no row at all: ${String(r.sectionRefs.length)}.`,
     `- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): ${String(r.notSpecRefs.length)}.`,
+    `- References to the QTI 2.x import matrix or a standard template (checked against spec/mapping and spec/rptemplates, no row here): ${String(r.otherMatrixRefs.length)}.`,
+    `- References with a placeholder the scan cannot expand (write the values in the loop as a literal list): ${String(r.computedRefs.length)}.`,
+    ...r.computedRefs.slice(0, 50).map((d) => `  - \`${d}\``),
     `- References that match no matrix row (typo or stale anchor): ${String(r.dangling.length)}.`,
     ...r.dangling.slice(0, 50).map((d) => `  - \`${d}\``),
     `- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: ${String(r.unmatchedAnchors.length)} test refs, ${String(distinctRefs(r.unmatchedAnchors).length)} distinct anchors.`,
@@ -774,6 +848,16 @@ export function renderReport(r: CoverageReport): string {
       ? ['None.']
       : r.exceptions.map(
           (e) => `- ADR ${e.adr}, scope ${e.scope}: ${String(e.rows)} row(s). ${e.reason}`,
+        )),
+    '',
+    'Spec anchors that tests cite and that deliberately have no row (`anchorsWithoutRow` in',
+    '`index.json`): no element or attribute, so nothing to count. Tests that cite only such an',
+    'anchor are not listed above as an open anchor.',
+    '',
+    ...(r.anchorsWithoutRow.length === 0
+      ? ['None.']
+      : r.anchorsWithoutRow.map(
+          (a) => `- \`${a.ref}\` (${String(a.tests)} tests without another row): ${a.reason}`,
         )),
     '',
     '## Status (all rows)',

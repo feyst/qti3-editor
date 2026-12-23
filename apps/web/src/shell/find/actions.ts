@@ -1,7 +1,9 @@
 import { findMarks, type PageEditor, type PageFindMatch } from '@qti3-editor/editor';
 import { findInDocument, replaceMatches, type cp, type ItemDocument } from '@qti3-editor/qti-model';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
+import { CONTROLS } from '../controls';
 import { editorT } from '../editorTexts';
+import { focusSoon } from '../focus';
 import type { PackageEditHost } from '../package/applyEdit';
 import type { PackageEdit } from '../package/editApi';
 import type { Doc, ShellStore } from '../store';
@@ -326,11 +328,20 @@ export function createFindActions(deps: FindDeps) {
     set({ open: false, said: '', confirm: false });
     if (found?.editor && m && m.from !== null && m.to !== null) {
       const { view } = found.editor;
-      const size = view.state.doc.content.size;
-      if (m.to <= size)
-        view.dispatch(
-          view.state.tr.setSelection(TextSelection.create(view.state.doc, m.from, m.to)),
-        );
+      const { from, to } = m;
+      const select = (): void => {
+        if (to <= view.state.doc.content.size)
+          view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, from, to)));
+      };
+      select();
+      // WebKit puts a caret in the page a moment after the focus came back, and the editor takes
+      // that caret over the selection. While nothing has changed, the result is selected again.
+      const doc = view.state.doc;
+      for (const wait of [0, 100, 300]) {
+        window.setTimeout(() => {
+          if (view.state.doc === doc && view.state.selection.empty && view.hasFocus()) select();
+        }, wait);
+      }
     }
     deps.focusDocument();
   }
@@ -387,6 +398,56 @@ export function createFindActions(deps: FindDeps) {
     set({ at });
     sync(true);
     say(describe(found, at, wrapText(raw >= count ? 1 : raw < 0 ? -1 : 0)));
+    showInProperties(found.matches[at]);
+  }
+
+  /**
+   * A result that lives in a field of Properties (the title, a picture's description, a tooltip):
+   * on a step the field opens there, gets the focus and shows the result selected (K9). Typing in
+   * the bar does not come here, so the focus stays in the bar while you type.
+   */
+  function showInProperties(m: PageFindMatch | undefined): void {
+    if (!m || m.match.kind === 'readonly') return;
+    // In the package the title is a line of the list of results, not a field (see placeText).
+    if (inPackage() && m.match.part === 'title') return;
+    const attribute = m.match.attribute;
+    const ids =
+      m.match.part === 'title'
+        ? ['item.title']
+        : attribute === undefined
+          ? []
+          : Object.entries(CONTROLS)
+              .filter(([, info]) => info.xsdPath.endsWith(`/@${attribute}`))
+              .map(([id]) => id);
+    if (ids.length === 0) return;
+    const { start, end } = m.match;
+    // The description of a picture and the name for screen readers are on the Accessibility tab,
+    // the title of the question on the Item tab, the rest where the selected object shows it.
+    const tab =
+      m.match.part === 'title'
+        ? 'item'
+        : attribute === 'alt' || attribute === 'aria-label'
+          ? 'accessibility'
+          : null;
+    if (tab) store.getState().set({ propsTab: tab });
+    store.getState().setPanel('properties', true);
+    focusSoon(
+      () => {
+        for (const id of ids) {
+          const el = document.querySelector<HTMLElement>(`[data-control-id="${CSS.escape(id)}"]`);
+          if (
+            (el instanceof HTMLInputElement && el.type === 'text') ||
+            el instanceof HTMLTextAreaElement
+          ) {
+            // The result stays selected in the field: the author sees which words were found.
+            if (end.offset <= el.value.length) el.setSelectionRange(start.offset, end.offset);
+            return el;
+          }
+        }
+        return null;
+      },
+      () => false,
+    );
   }
 
   const wrapText = (wrapped: 1 | 0 | -1): string =>
@@ -399,6 +460,7 @@ export function createFindActions(deps: FindDeps) {
     set({ pkgAt: n });
     goTo(hit);
     say(describe(null, 0, lead + wrapText(wrapped)));
+    showInProperties(results()?.matches.find((m) => m.match.index === hit.ordinal));
   }
 
   /** Replace the current result, or all of them: one step, one Ctrl+Z. */

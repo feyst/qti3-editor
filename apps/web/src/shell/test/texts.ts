@@ -270,10 +270,12 @@ export const TEST_VIEW_TEXTS = {
   'testView.preview.differDissolved':
     'Section “{{title}}” is hidden and mixed into the shuffle, so the player does not know it: a rule that names this section can work differently there.',
   'testView.preview.outcomesStopped':
-    'Citolab stopped while working out the outcomes ({{error}}). Its column shows what it had by then.',
+    'Citolab stopped while working out the results ({{error}}). Its column shows what it had by then.',
   'testView.preview.byPerson': 'handed in; a person gives the points later',
   'testView.preview.occurrence': '{{title}} (time {{n}})',
   'testView.preview.feedbackNow': 'Feedback after this answer',
+  'testView.preview.total_one': 'Score: {{score}} of {{count}} point.',
+  'testView.preview.total': 'Score: {{score}} of {{count}} points.',
   'testView.preview.points_one': '{{count}} point',
   'testView.preview.points': '{{count}} points',
   'testView.preview.pointsOf_one': '{{score}} of {{count}} point',
@@ -307,8 +309,8 @@ export const TEST_VIEW_TEXTS = {
   'testView.try.answers.wrong': 'All wrong',
   'testView.try.answers.firstWrong': 'First section wrong, the rest right',
   'testView.try.answers.blank': 'Nothing answered',
-  'testView.try.outcomes': 'Outcomes',
-  'testView.try.outcome': 'Outcome',
+  'testView.try.outcomes': 'Results',
+  'testView.try.outcome': 'Result',
   'testView.try.value': 'Value',
   'testView.try.name.score': 'Score',
   'testView.try.name.maximum': 'Maximum points',
@@ -325,8 +327,8 @@ export const TEST_VIEW_TEXTS = {
   'testView.try.decision': '{{owner}}: {{sentence}} — {{values}} → {{result}}',
   'testView.try.decisionSkips': '{{line}}; skipped {{items}}',
   'testView.try.messages': 'Notes',
-  'testView.try.ran_one': 'Test run: {{count}} question answered. {{route}}',
-  'testView.try.ran': 'Test run: {{count}} questions answered. {{route}}',
+  'testView.try.ran_one': 'Test run: {{count}} item answered. {{route}}',
+  'testView.try.ran': 'Test run: {{count}} items answered. {{route}}',
   'testView.try.noItems': 'Some items could not be read from the package: {{names}}.',
   'testView.try.notSimulated': 'Not simulated',
   'testView.try.empty': '(empty)',
@@ -515,8 +517,8 @@ export const TEST_VIEW_TEXTS = {
   'testView.vars.toolbar': 'Variables',
   'testView.vars.newName': 'New variable',
   'testView.vars.kind': 'Kind',
-  'testView.vars.kind.outcome': 'Outcome',
-  'testView.vars.kind.context': 'Context',
+  'testView.vars.kind.outcome': 'Result',
+  'testView.vars.kind.context': 'Value from outside',
   'testView.vars.type': 'Type',
   'testView.vars.cardinality': 'Values',
   'testView.vars.add': 'Add variable',
@@ -529,7 +531,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.vars.byEditorNote':
     'The editor writes this variable for the test score or a jump. You can describe it; its name and type stay.',
   'testView.vars.contextNote':
-    'A context variable is filled in by the delivery system (for example the language or the school).',
+    'A value from outside is filled in by the delivery system (for example the language or the school).',
   'testView.vars.start': 'Starts at',
   'testView.vars.startHint': 'Separate more values with commas. Empty: no start value.',
   'testView.vars.interpretation': 'Meaning',
@@ -772,9 +774,9 @@ export const TEST_VIEW_TEXTS = {
     'This feedback is set to show after each answer, but {{part}} is submitted all at once: it shows at the end.',
   'testView.score.ownFeedback': 'Feedback',
   'testView.score.ownFeedbackHint':
-    'With your own rules you choose the variable and the value that shows each text. The variable needs the base type identifier.',
+    'With your own rules you choose the variable and the value that shows each text. The variable has to hold answer codes.',
   'testView.score.noOutcome':
-    'There is no variable with the base type identifier yet. Add one under Rules › Variables.',
+    'There is no variable that holds answer codes yet. Add one under Rules › Variables.',
   'testView.score.feedbackAddedOwn':
     'Feedback added. It shows when {{name}} has its value; set that in your rules.',
 

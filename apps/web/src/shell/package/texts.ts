@@ -113,15 +113,15 @@ export const PACKAGE_LIST_TEXTS = {
     '“{{title}}”: its files are listed from a folder of their own. Kept as it is.',
   'packageList.report.kept.baseResources':
     'The files of the package are listed from a folder of their own. Kept as it is.',
-  'packageList.report.kept.baseManifest': 'The package list names a base folder. Kept as it is.',
+  'packageList.report.kept.baseManifest': 'The packing list names a base folder. Kept as it is.',
   'packageList.report.skipped.unsafe':
     'A file with an unsafe place in the zip was skipped: {{path}}',
   'packageList.report.skipped.case':
     '“{{path}}” and “{{other}}” differ only in capitals. On Windows and macOS they are one file.',
   'packageList.report.skipped.nested':
-    'There is a second package list inside the package ({{path}}). It is kept as a file and not read.',
+    'There is a second packing list inside the package ({{path}}). It is kept as a file and not read.',
   'packageList.report.skipped.doctype':
-    'The package list had a DOCTYPE declaration. It is not used and will be left out.',
+    'The packing list had a DOCTYPE declaration. It is not used and will be left out.',
 
   // ---- label of the package ----
   'packageList.label.title': 'Label of the package',
@@ -335,6 +335,22 @@ export const PACKAGE_LIST_TEXTS = {
     '{{name}} is taken out of the package and out of 1 document that uses it.',
   'packageList.tree.deleteOk': 'Delete',
   'packageList.tree.deleted': '{{name}} deleted.',
+  'packageList.copied': '{{count}} items copied. Press Ctrl+V to paste them.',
+  'packageList.copied_one': '1 item copied. Press Ctrl+V to paste it.',
+  'packageList.copyNothing': 'Nothing to copy: choose an item first.',
+  'packageList.pasted': 'Pasted {{count}} items as copies.',
+  'packageList.pasted_one': 'Pasted 1 item as a copy.',
+  'packageList.pasteNothing': 'Nothing to paste: copy an item first with Ctrl+C.',
+  'packageList.pastedRenamed': '{{count}} files got a new name because the name was taken.',
+  'packageList.pastedRenamed_one': '1 file got a new name because the name was taken.',
+  'packageList.pasteGone': 'The copied items could not be pasted.',
+  'packageList.menu.copy': 'Copy',
+  'packageList.menu.paste': 'Paste',
+  'packageList.menu.label': 'File actions',
+  'packageList.menu.onlyQuestions': 'Only an item can be copied.',
+  'packageList.menu.nothingCopied': 'Copy an item first.',
+  'packageList.control.copy': 'Copy the item',
+  'packageList.control.paste': 'Paste the item',
   'packageList.tree.duplicated': '{{name}} duplicated as {{copy}}.',
   'packageList.tree.cannotDuplicate': '{{name}} could not be duplicated: it cannot be read.',
   'packageList.tree.renamed': 'Renamed to {{to}}.',

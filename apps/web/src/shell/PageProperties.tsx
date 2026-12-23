@@ -499,6 +499,7 @@ function OwnFields({ sel }: { sel: Selected }) {
             editor={editor}
             outcome={attrString(node, 'outcome-identifier')}
             identifier={attrString(node, 'identifier')}
+            showHide={attrString(node, 'show-hide') || 'show'}
             onChange={(next) => {
               set({ 'outcome-identifier': next.outcome, identifier: next.identifier });
             }}

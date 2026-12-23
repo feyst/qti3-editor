@@ -50,13 +50,23 @@ function selectObject(view: EditorView, pos: number): void {
   focusSelection(view);
 }
 
+/** Blocks of text around text: the page ends in the text inside them, Ctrl+End goes there. */
+const TEXT_CONTAINERS: ReadonlySet<string> = new Set([
+  'bullet_list',
+  'ordered_list',
+  'definition_list',
+  'blockquote',
+  'section_block',
+]);
+
 /**
  * A gap cursor after the last block when that block is not text (a picture, a question, a table):
  * typing there makes a paragraph, so the page never ends where nothing can be typed (WCAG 2.1.1).
+ * After a list or a quotation the end of the page is the end of its text, as in Word.
  */
 function gapAtEnd(state: EditorState): Selection | null {
   const last = state.doc.lastChild;
-  if (!last || last.isTextblock) return null;
+  if (!last || last.isTextblock || TEXT_CONTAINERS.has(last.type.name)) return null;
   // Not `GapCursor.valid`: a question or a table has text inside its end, but the author who asks
   // for the end of the page wants the place after it.
   return new GapCursor(state.doc.resolve(state.doc.content.size));

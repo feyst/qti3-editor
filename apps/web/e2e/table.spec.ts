@@ -45,6 +45,7 @@ test.describe('Table', () => {
     await expectNoAxeViolations(page, 'the table dialog');
     await page.locator('[data-control-id="format.table.rows"]').fill('3');
     await page.locator('[data-control-id="format.table.columns"]').fill('2');
+    await page.locator('[data-control-id="format.table.header"]').check();
     await page.locator('[data-control-id="format.table.caption"]').fill('Islands');
     await dialog.getByRole('button', { name: 'OK' }).click();
     await expect(dialog).toBeHidden();

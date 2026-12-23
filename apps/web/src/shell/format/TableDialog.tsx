@@ -15,7 +15,7 @@ export function TableDialog({ doc }: { doc: Doc }) {
   const { env, controller } = useShell();
   const [rows, setRows] = useState('3');
   const [columns, setColumns] = useState('3');
-  const [header, setHeader] = useState(true);
+  const [header, setHeader] = useState(false);
   const [bordered, setBordered] = useState(true);
   const [caption, setCaption] = useState('');
   const [error, setError] = useState<string | null>(null);

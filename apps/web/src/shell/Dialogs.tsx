@@ -263,7 +263,7 @@ function CloseDialog({ docId }: { docId: string }) {
   const doc = useShellState((s) => s.docs.find((d) => d.id === docId));
   const close = useClose();
   if (!doc) return null;
-  const title = doc.attrs.title || t('doc.untitledItem');
+  const title = controller.itemNameOf(doc.id) ?? (doc.attrs.title || t('doc.untitledItem'));
   const inPlace = env.canSaveInPlace;
   const buttons: DialogButton[] = inPlace
     ? [

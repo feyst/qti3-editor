@@ -1,5 +1,23 @@
 # Overdracht conformance-tester
 
+## Stand 23 dec (avond, basis 7a33916)
+- Round trip via de editor: Item 59/59 en Response processing 72/72. De ontbrekende rijen hadden als documentwortel
+  `qti-outcome-declaration`, `qti-response-processing` of `qti-outcome-processing`, die geen editor als document opent.
+  Twee nieuwe vias (`editor-save-processing`, `editor-outline-processing`) verpakken ze in een item of toets, slaan op
+  als de editor en pakken uit. Niets ging verloren, dus geen test.fails. Patch `conformance-tester-roundtrip-item-rp-on-7a33916.patch`.
+- Laatste rijen (patch `conformance-tester-last-rows-on-7a33916.patch`, ligt op de round-trip-patch): `track/@data-*` had de UI al
+  (test `[asi-3.0.1:%s/@data-*]` in mediaProps.test.tsx); alleen de matrixrij stond nog op `ontwerp`, nu `getest` met uiLocation: UI 7356/7356.
+  Rood-check gedaan: een weggelaten `template`, `interpretation` of `include-boundary` laat precies die rij falen.
+  `cpext:variant` (2 rijen, 4 overgeslagen tests): kan niet, CP 3.0.1 staat het element niet toe; reden als `note` in de matrix.
+  De vijfde overgeslagen test (klembord-corpus) draait nu in `packages/editor/test/view-commands/clipboardCorpus.test.ts`;
+  `meta.json` vroeg om een element `qti-underline` dat QTI 3.0 niet kent, nu `span.qti-underline`.
+- Eigenschapstest bewerken (patch `conformance-tester-edit-properties-on-7a33916.patch`, los van de rest te leggen): `packages/editor/test/editProperties.test.ts`,
+  eigen seeded generator (geen fast-check in de repo), 24 vaste seeds in CI (~8 s), `QTI_PROP_RUNS=<n> QTI_PROP_SEED=<eerste>` voor lange runs.
+  Vier eisen per reeks: Save XSD-geldig, alles undo = begindocument, redo = einde, save-open-save zelfde bytes. 600 + 1500 seeds gedraaid.
+  Twee fouten, elk met `it.fails`: (a) aria-*-waarden die geen id zijn worden niet geweigerd door `checkAttributeValue` (model-dev) en geven XSD-ongeldige Save;
+  (b) een tabel invoegen terwijl de cursor in een gap-match-vraag staat splitst de vraag (dubbele response-identifier, gap-text zonder identifier): frontend-editor.
+  De reeksen sluiten (a) uit (aria-* alleen met id-waarden) zodat ze andere fouten kunnen vinden. Undo/redo/bytes: geen enkele fout gevonden.
+
 ## Opdracht
 `packages/conformance`: XSD-validators (libxml2 via xmllint-wasm, Xerces in CI), corpus-runner,
 dekkingstest, RP-/template-/outcome-/validatiegevallen, ADR 0013-test en de validatiebaseline. Hangt af

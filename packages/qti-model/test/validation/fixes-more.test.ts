@@ -178,6 +178,20 @@ const ROWS: readonly Row[] = [
     label: /^Take the minimum time off$/,
   },
   {
+    rule: 'AUTH-11',
+    variant: 'unknown-or-reversed',
+    fix: 'swap-pair',
+    label: /^Swap the two parts: "W1 G1"$/,
+    after: /<qti-value>W1 G1<\/qti-value>/,
+  },
+  {
+    rule: 'MAP-01',
+    variant: 'duplicate-map-key',
+    fix: 'tell-capitals-apart',
+    label: /^Tell capital letters apart$/,
+    after: /case-sensitive="true"/,
+  },
+  {
     rule: 'TABLE-01',
     variant: 'span-not-positive',
     fix: 'span-one',

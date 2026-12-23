@@ -6,7 +6,7 @@
   "description": "docs-internal-guid wrapper, spans with inline styles for bold, italic, strike, highlight, colour, underline, superscript; spaces inside spans must survive.",
   "expect": {
     "text": ["Vet", " cursief ", "doorgehaald gemarkeerd", " onderstreept ", "2"],
-    "elements": ["p", "strong", "em", "qti-underline", "sup"],
+    "elements": ["p", "strong", "em", "span.qti-underline", "sup"],
     "dropped": ["strike-through", "highlight", "colour", "font family and size"]
   }
 }

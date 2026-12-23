@@ -93,11 +93,22 @@ function thirdPartyNotices(): PluginOption[] {
   ];
 }
 
+const tauriConf = JSON.parse(
+  readFileSync(repoFile('apps/desktop/src-tauri/tauri.conf.json'), 'utf8'),
+) as { productName: string; version: string };
+
 export default defineConfig(({ mode }) => {
   const isTauri = mode === 'tauri';
   const isE2e = mode === 'e2e';
   const platformDir = isTauri ? 'tauri' : isE2e ? 'e2e' : 'web';
   return {
+    // Name and version of the app as the QTI 2.x import writes them as tool-name and tool-version (ADR 0067).
+    define: {
+      __APP_TOOL__: JSON.stringify({
+        name: tauriConf.productName,
+        version: tauriConf.version,
+      }),
+    },
     plugins: [react(), licenseFiles(), ...thirdPartyNotices()],
     resolve: {
       alias: {

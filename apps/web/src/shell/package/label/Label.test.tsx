@@ -259,6 +259,18 @@ describe('QTI metadata: the two values a person gives (md§2.3 scoringMode, tool
     expect(manifestXml(h.pkg())).not.toContain('xxxxxxxx');
   });
 
+  it('How the student answers is a free line, at most 256 characters, written as interactionKind', async () => {
+    const start = buildPackage();
+    const h = mount(start, labelOf(RES(start)));
+    type('label.interactionKind', 'drawing on a map');
+    const xml = await expectManifestValid(h.pkg());
+    expect(xml).toContain('<qtim:interactionKind>drawing on a map</qtim:interactionKind>');
+    type('label.interactionKind', 'x'.repeat(257));
+    expect(manifestXml(h.pkg())).not.toContain('xxxxxxxx');
+    type('label.interactionKind', '');
+    expect(await expectManifestValid(h.pkg())).not.toContain('interactionKind');
+  });
+
   it('the automatic part is text with no fields', () => {
     const start = buildPackage();
     const h = mount(start, labelOf(RES(start)));

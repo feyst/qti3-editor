@@ -362,6 +362,8 @@ export function identifierProblem(pkg: QtiPackage, value: string): 'bad' | 'take
 
 export interface Manual {
   vendor: string;
+  /** `portableCustomInteractionContext/interactionKind` (md§2.4.1.2), free text. */
+  interactionKind: string;
   human: boolean;
   machine: boolean;
 }
@@ -378,6 +380,7 @@ export function manualOf(subject: Subject): Manual {
   const md = el ? cp.readQtiMetadata(el) : undefined;
   return {
     vendor: md?.toolVendor ?? '',
+    interactionKind: md?.portableCustomInteractionContext?.interactionKind ?? '',
     human: md?.scoringMode.includes('human') ?? false,
     machine: md?.scoringMode.includes('externalmachine') ?? false,
   };
@@ -396,17 +399,18 @@ export function derivedOf(pkg: QtiPackage, subject: Subject): cp.QtiMetadata | u
         ...(manual.machine ? (['externalmachine'] as const) : []),
       ],
       ...(manual.vendor === '' ? {} : { toolVendor: manual.vendor }),
+      ...(manual.interactionKind === '' ? {} : { interactionKind: manual.interactionKind }),
     });
   } catch {
     return undefined;
   }
 }
 
-/** Sets what a person gives about an item: `toolVendor` and the scoring modes `human`, `externalmachine` (md§2.3). */
+/** Sets what a person gives about an item: `toolVendor`, `interactionKind` and the scoring modes `human`, `externalmachine` (md§2.3). */
 export function setManual(
   pkg: QtiPackage,
   resource: string,
-  change: { vendor?: string; human?: boolean; machine?: boolean },
+  change: { vendor?: string; interactionKind?: string; human?: boolean; machine?: boolean },
 ): boolean {
   const subject = subjectOf(pkg, { resource });
   if (subject?.kind !== 'item' || !subject.doc) return false;
@@ -425,6 +429,7 @@ export function setManual(
   ];
   cp.refreshItemMetadata(pkg, resource, item.root, {
     ...(change.vendor === undefined ? {} : { toolVendor: change.vendor }),
+    ...(change.interactionKind === undefined ? {} : { interactionKind: change.interactionKind }),
     ...(change.human === undefined && change.machine === undefined ? {} : { scoringMode: modes }),
   });
   return true;

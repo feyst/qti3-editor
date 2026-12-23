@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { useShellState } from '../context';
 import { editorT, type AppTextKey } from '../editorTexts';
 import { Row } from '../propsParts';
+import { hasRightAnswer } from './keyed';
 
 type Kind = 'right' | 'wrong' | 'empty' | 'chosen' | 'own';
 
@@ -53,6 +54,7 @@ export function ShownWhen({
   editor,
   outcome,
   identifier,
+  showHide = 'show',
   onChange,
   children,
 }: {
@@ -60,6 +62,8 @@ export function ShownWhen({
   editor: PageEditor;
   outcome: string;
   identifier: string;
+  /** `show-hide` of the block: with `hide` the block is hidden, not shown, when the condition holds. */
+  showHide?: string;
   onChange: (next: FeedbackAttrs) => void;
 }) {
   const showQti = useShellState((s) => s.showQtiNames);
@@ -88,7 +92,19 @@ export function ShownWhen({
     if (kind === 'own') return;
     onChange(writeShownWhen(kind, q, answer));
   };
-  if (questions.length === 0 && now.kind !== 'own') return <>{showQti ? children : null}</>;
+  // No question to be about: nothing to choose, so no mark is written; the free fields stay.
+  if (questions.length === 0) return <>{children}</>;
+  const item = editor.currentItem();
+  const keyed = (id: string | undefined): boolean => hasRightAnswer(item, id ?? '');
+  /** Right and wrong mean something only for a question with a right answer (as in the dialog). */
+  const offFor = (k: Kind, id: string | undefined): boolean =>
+    (k === 'right' || k === 'wrong') && !keyed(id);
+  /** The mark kept when the question changes: what still fits the new question. */
+  const fit = (kind: Kind, q: (typeof questions)[number] | undefined): Exclude<Kind, 'own'> => {
+    const want = kind === 'own' ? 'right' : kind;
+    if (want === 'chosen') return q && q.answers[0] ? 'chosen' : 'empty';
+    return offFor(want, q?.id) ? 'empty' : want;
+  };
   const kinds: Kind[] = ['right', 'wrong', 'empty'];
   if (question && question.choices.length > 0) kinds.push('chosen');
   if (now.kind === 'own') kinds.push('own');
@@ -104,11 +120,7 @@ export function ShownWhen({
               value={now.question}
               onChange={(e) => {
                 const q = questions.find((x) => x.id === e.target.value);
-                choose(
-                  now.kind === 'own' ? 'right' : now.kind,
-                  e.target.value,
-                  q?.answers[0] ?? '',
-                );
+                choose(fit(now.kind, q), e.target.value, q?.answers[0] ?? '');
               }}
             >
               {questions.map((q) => (
@@ -120,7 +132,12 @@ export function ShownWhen({
           )}
         </Row>
       ) : null}
-      <Row id="page.feedback.shownWhen" label={editorT('feedback.props.shownWhen')}>
+      <Row
+        id="page.feedback.shownWhen"
+        label={editorT(
+          showHide === 'hide' ? 'feedback.props.hiddenWhen' : 'feedback.props.shownWhen',
+        )}
+      >
         {(f) => (
           <select
             {...f}
@@ -131,7 +148,7 @@ export function ShownWhen({
             }}
           >
             {kinds.map((k) => (
-              <option key={k} value={k}>
+              <option key={k} value={k} disabled={offFor(k, question?.id) && now.kind !== k}>
                 {editorT(`feedback.props.when.${k}` as AppTextKey)}
               </option>
             ))}

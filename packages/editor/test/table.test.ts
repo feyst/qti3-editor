@@ -82,6 +82,16 @@ describe('table', () => {
     expect(text.match(/<td>/g)).toHaveLength(4);
   });
 
+  it('[asi-3.0.1:thead] a new table starts without a header row; header: true adds one', async () => {
+    const { page } = editor();
+    select(page, 3);
+    page.run('insert.table', { rows: 2, columns: 2, caption: '', bordered: false });
+    const text = (await xml(page)).replace(/>\s+</g, '><');
+    expect(text).not.toContain('<thead>');
+    expect(text).not.toContain('<th');
+    expect(text.match(/<td>/g)).toHaveLength(4);
+  });
+
   it('without header row has body rows only, and the size is kept in range', async () => {
     const { page } = editor();
     select(page, 3);

@@ -31,7 +31,7 @@ test('a tab without changes of its own does not say "Unsaved changes"', async ({
   await expect(page.getByRole('tab', { name: /Unsaved changes/ })).toHaveCount(1);
 
   // Back in the first tab, which has no dot: its own text says it is saved.
-  const first = page.getByRole('tab', { name: 'Untitled item', exact: true });
+  const first = page.getByRole('tab', { name: 'First', exact: true });
   await first.click();
   await expect(first).toHaveAttribute('aria-selected', 'true');
   await expect(status(page)).toContainText('Saved · other tabs have changes');

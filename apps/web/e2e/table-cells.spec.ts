@@ -27,6 +27,7 @@ async function newTable(page: Page, rows: number, columns: number): Promise<void
   const dialog = page.getByRole('dialog', { name: 'Table' });
   await page.locator('[data-control-id="format.table.rows"]').fill(String(rows));
   await page.locator('[data-control-id="format.table.columns"]').fill(String(columns));
+  await page.locator('[data-control-id="format.table.header"]').check();
   await page.locator('[data-control-id="format.table.bordered"]').uncheck();
   await dialog.getByRole('button', { name: 'OK' }).click();
   await expect(dialog).toBeHidden();

@@ -20,10 +20,10 @@ vi.setConfig({ testTimeout: 120_000 });
 
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
 const CHOICE = `<qti-choice-interaction response-identifier="RESPONSE" max-choices="1"><qti-simple-choice identifier="A">Red</qti-simple-choice><qti-simple-choice identifier="B">Blue</qti-simple-choice></qti-choice-interaction>`;
-const item = (body: string) => `<?xml version="1.0" encoding="UTF-8"?>
+const item = (body: string, extra = '') => `<?xml version="1.0" encoding="UTF-8"?>
 <qti-assessment-item xmlns="${NS}" identifier="i1" title="T" adaptive="false" time-dependent="false" xml:lang="en">
 <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier"><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>
-<qti-outcome-declaration identifier="FEEDBACK" cardinality="single" base-type="identifier"/>
+${extra}<qti-outcome-declaration identifier="FEEDBACK" cardinality="single" base-type="identifier"/>
 <qti-item-body>${body}</qti-item-body></qti-assessment-item>`;
 
 beforeAll(() => {
@@ -50,11 +50,15 @@ const callbacks: PageEditorCallbacks = {
   requestLeave: () => undefined,
 };
 
-function mount(feedback: string, showQtiNames = false) {
+function mount(
+  feedback: string,
+  showQtiNames = false,
+  shape: { body?: string; extra?: string } = {},
+) {
   const host = document.createElement('div');
   document.body.append(host);
   const editor: PageEditor = createPageEditor(host, {
-    item: parseItem(item(`${CHOICE}${feedback}`)),
+    item: parseItem(item(shape.body ?? `${CHOICE}${feedback}`, shape.extra)),
     t: editorT,
     itemLanguage: 'en',
     callbacks,
@@ -172,5 +176,46 @@ describe('Feedback: "Shown when" in teacher words (info§5.52, ADR 0029 section 
     mount(BLOCK('FEEDBACK', 'RESPONSE_WRONG'), true);
     expect((control('page.feedback.identifier') as HTMLInputElement).value).toBe('RESPONSE_WRONG');
     expect((control('page.feedback.outcome') as HTMLInputElement).value).toBe('FEEDBACK');
+  });
+
+  it('with show-hide="hide" the panel says when the block is hidden, not shown', () => {
+    mount(BLOCK('FEEDBACK', 'RESPONSE_RIGHT', 'hide'));
+    const text = document.body.textContent;
+    expect(text).toContain('Hidden when');
+    expect(text).not.toContain('Shown when');
+  });
+
+  it('on a page without questions no mark is written: only the free fields show', () => {
+    mount(BLOCK('FEEDBACK', 'HINT_3'), false, { body: BLOCK('FEEDBACK', 'HINT_3') });
+    expect(control('page.feedback.shownWhen')).toBeNull();
+    expect((control('page.feedback.identifier') as HTMLInputElement).value).toBe('HINT_3');
+  });
+
+  it('switching to a question without answers while "A chosen answer" is on never writes an empty identifier', async () => {
+    const TEXT = `<qti-text-entry-interaction response-identifier="WORD"/>`;
+    const extra = `<qti-response-declaration identifier="WORD" cardinality="single" base-type="string"><qti-correct-response><qti-value>x</qti-value></qti-correct-response></qti-response-declaration>`;
+    const { editor, rerender } = mount(BLOCK('FEEDBACK_RESPONSE', 'A'), false, {
+      body: `${CHOICE}<p>${TEXT}</p>${BLOCK('FEEDBACK_RESPONSE', 'A')}`,
+      extra,
+    });
+    fireEvent.change(control('page.feedback.about') as HTMLSelectElement, {
+      target: { value: 'WORD' },
+    });
+    rerender();
+    const xml = serializeItem(editor.currentItem());
+    expect(xml).not.toMatch(/<qti-feedback-block[^>]*identifier=""/);
+    expect(await xsdErrors(xml)).toEqual([]);
+  });
+
+  it('offers right and wrong only for a question with a right answer, as the Add feedback dialog does', () => {
+    const OPEN = `<qti-text-entry-interaction response-identifier="FREE"/>`;
+    const extra = `<qti-response-declaration identifier="FREE" cardinality="single" base-type="string"/>`;
+    mount(BLOCK('FEEDBACK', 'FREE_EMPTY'), false, {
+      body: `<p>${OPEN}</p>${BLOCK('FEEDBACK', 'FREE_EMPTY')}`,
+      extra,
+    });
+    const select = control('page.feedback.shownWhen') as HTMLSelectElement;
+    const off = [...select.options].filter((o) => o.disabled).map((o) => o.value);
+    expect(off).toEqual(['right', 'wrong']);
   });
 });

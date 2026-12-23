@@ -33,6 +33,10 @@ export const LABEL_CONTROLS = {
   'label.identifier': c('imscp:manifest/@identifier', 'identifier'),
   // you fill in: QTI metadata
   'label.vendor': c('qtim:qtiMetadata/qtim:toolVendor', 'vendor'),
+  'label.interactionKind': c(
+    'qtim:qtiMetadata/qtim:portableCustomInteractionContext/qtim:interactionKind',
+    'interactionKind',
+  ),
   'label.scoredByPerson': c('qtim:qtiMetadata/qtim:scoringMode', 'scoredBy.person'),
   'label.scoredByMachine': c('qtim:qtiMetadata/qtim:scoringMode', 'scoredBy.machine'),
   // more lines

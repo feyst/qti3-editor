@@ -17,7 +17,6 @@ import {
   addResource,
   canonicalResourceType,
   createManifest,
-  encodeHref,
   getResources,
   parseManifest,
   writeManifest,
@@ -27,6 +26,9 @@ import {
   type PackageMessage,
   type ResourceInfo,
 } from './manifest';
+import { baseOf, hrefIn, relativeReference } from './manifest';
+
+export { baseOf, relativeReference };
 import {
   LOM_NAMESPACE,
   MANIFEST_PATH,
@@ -155,19 +157,6 @@ export function resolvePackagePath(from: string, href: string): string | undefin
     } else out.push(seg);
   }
   return out.join('/');
-}
-
-/** Directory prefix from `xml:base` on the manifest and (optionally) the resource element. */
-export function baseOf(manifest: XmlElement, resource?: XmlElement): string {
-  const join = (a: string, b: string | undefined): string =>
-    b === undefined ? a : `${a}${b.endsWith('/') || b === '' ? b : `${b}/`}`;
-  const resources = manifest.children.find(
-    (c): c is XmlElement => c.kind === 'element' && c.name === 'resources',
-  );
-  let base = join('', manifest.attributes['xml:base']);
-  base = join(base, resources?.attributes['xml:base']);
-  if (resource) base = join(base, resource.attributes['xml:base']);
-  return base;
 }
 
 /** Package paths of the files a resource lists (with `xml:base` applied). */
@@ -808,10 +797,10 @@ export function finalizePackage(
           prefix: only.element.prefix,
           ns: only.element.ns,
           namespaces: {},
-          attributes: { href: encodeHref(path) },
+          attributes: { href: hrefIn(baseOf(root, only.element), path) },
           children: [],
         });
-        only.files.push(encodeHref(path));
+        only.files.push(hrefIn(baseOf(root, only.element), path));
         messages.push({
           code: 'cp.file-added',
           params: { resource: only.identifier, path },
@@ -1060,17 +1049,6 @@ const TEXT_REFERENCES: ReadonlySet<string> = new Set(['qti-file-href', 'qti-reso
 
 const isXmlPath = (p: string): boolean => /\.xml$/i.test(p);
 const dirOf = (p: string): string => (p.includes('/') ? p.slice(0, p.lastIndexOf('/') + 1) : '');
-
-/** The relative reference from the document at `from` to the file at `target` (both package paths). */
-export function relativeReference(from: string, target: string): string {
-  const a = dirOf(from)
-    .split('/')
-    .filter((x) => x !== '');
-  const b = target.split('/');
-  let i = 0;
-  while (i < a.length && i < b.length - 1 && a[i] === b[i]) i++;
-  return [...a.slice(i).map(() => '..'), ...b.slice(i)].map(encodeURIComponent).join('/');
-}
 
 /** `?query` or `#fragment` at the end of a reference: kept as it was. */
 const suffixOf = (href: string): string => /[?#].*$/.exec(href)?.[0] ?? '';

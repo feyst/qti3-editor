@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cp } from '../src';
+import { cp, serializeXml, type XmlElement } from '../src';
 
 /**
  * `cp.ensureResource` (impl§6.2: the `href` of a resource names a QTI document): a document that
@@ -33,5 +33,33 @@ describe('cp.ensureResource', () => {
     cp.addFile(pkg, 'images/a.png', new Uint8Array([1]));
     expect(cp.ensureResource(pkg, 'images/a.png')).toBeUndefined();
     expect(cp.ensureResource(pkg, 'nothing.xml')).toBeUndefined();
+  });
+
+  it('[impl§6.2] with xml:base on the manifest or the resources, two saves in a row give the same manifest', () => {
+    for (const where of ['manifest', 'resources'] as const) {
+      const pkg = cp.createPackage({ identifier: 'P' });
+      const holder =
+        where === 'manifest'
+          ? pkg.manifest.root
+          : (pkg.manifest.root.children.find(
+              (c): c is XmlElement => c.kind === 'element' && c.name === 'resources',
+            ) as XmlElement);
+      holder.attributes['xml:base'] = 'pack/';
+      cp.addFile(pkg, 'pack/tests/exam.xml', cp.textToBytes(TEST));
+      cp.addFile(pkg, 'pack/images/a.png', new Uint8Array([1]));
+      const first = cp.ensureResource(pkg, 'pack/tests/exam.xml');
+      cp.finalizePackage(pkg);
+      const once = serializeXml(pkg.manifest);
+      const second = cp.ensureResource(pkg, 'pack/tests/exam.xml');
+      cp.finalizePackage(pkg);
+      expect(second, where).toBe(first);
+      expect(cp.getResources(pkg.manifest.root), where).toHaveLength(1);
+      expect(serializeXml(pkg.manifest), where).toBe(once);
+      const resource = cp.getResources(pkg.manifest.root)[0];
+      expect(resource?.href, where).toBe('tests/exam.xml');
+      expect(cp.resourceFilePaths(pkg.manifest.root, resource as cp.ResourceInfo)).toContain(
+        'pack/images/a.png',
+      );
+    }
   });
 });

@@ -159,8 +159,8 @@ export const SCORING_VIEW_TEXTS = {
   'scoringView.vars.colStart': 'Starts at',
   'scoringView.vars.kind.response': 'answer',
   'scoringView.vars.kind.outcome': 'result',
-  'scoringView.vars.kind.template': 'template',
-  'scoringView.vars.kind.context': 'context',
+  'scoringView.vars.kind.template': 'drawn value',
+  'scoringView.vars.kind.context': 'value from outside',
   'scoringView.vars.detail': 'Details of {{name}}',
   'scoringView.vars.responseNote':
     'An answer. Its correct answer belongs to the question; change it on the page.',

@@ -11,7 +11,7 @@ import { SittingProperties } from './preview/SittingProperties';
 import { useTestStore } from './test/state';
 import { pt } from './preview/texts';
 import { STRUCTURE_NODES } from './structure';
-import { activeDoc, type Doc, type ItemAttributes, type PropsTab } from './store';
+import { activeDoc, emptyAttrs, type Doc, type ItemAttributes, type PropsTab } from './store';
 import { TestProperties, TestWhole } from './test/TestProperties'; // ---- 8 test ----
 import { SheetProperties } from './shared/SheetProperties'; // ---- 9 shared ----
 import { StimulusProperties } from './shared/StimulusProperties'; // ---- 9 shared (ux P1-2) ----
@@ -195,17 +195,6 @@ export function ItemProperties({ doc }: { doc: Doc }) {
         ),
         { hint: t('props.item.titleHint') },
       )}
-      {row('item.label', t('props.item.label'), (f) => (
-        <input
-          {...f}
-          type="text"
-          className="qe-input"
-          value={doc.attrs.label}
-          onChange={(e) => {
-            set('label', e.target.value);
-          }}
-        />
-      ))}
       {row('item.language', t('props.item.language'), (f) => (
         <select
           {...f}
@@ -224,6 +213,32 @@ export function ItemProperties({ doc }: { doc: Doc }) {
             </option>
           ))}
         </select>
+      ))}
+    </>
+  );
+  const sheets = item ? readStylesheets(item.root) : [];
+  const stylesheets = (
+    <StylesheetsSection
+      owner="item"
+      sheets={sheets}
+      onSave={() => undefined}
+      onEdit={() => {
+        store.getState().setDialog({ kind: 'itemStylesheets', docId: doc.id });
+      }}
+    />
+  );
+  const more = (
+    <>
+      {row('item.label', t('props.item.label'), (f) => (
+        <input
+          {...f}
+          type="text"
+          className="qe-input"
+          value={doc.attrs.label}
+          onChange={(e) => {
+            set('label', e.target.value);
+          }}
+        />
       ))}
       {row(
         'item.topHeading',
@@ -265,10 +280,6 @@ export function ItemProperties({ doc }: { doc: Doc }) {
           }}
         />
       ))}
-    </>
-  );
-  const more = (
-    <>
       {row('item.timeDependent', t('props.item.timeDependent'), (f) => (
         <input
           {...f}
@@ -303,6 +314,7 @@ export function ItemProperties({ doc }: { doc: Doc }) {
         />
       ))}
       <ItemAttributeSections doc={doc} />
+      {sheets.length === 0 ? stylesheets : null}
     </>
   );
   return (
@@ -312,21 +324,19 @@ export function ItemProperties({ doc }: { doc: Doc }) {
         panel={{
           sections: { general, tools: <ToolsSection doc={doc} />, more },
           changed: {
+            // Only what the author changed: the tool name and version the editor fills in itself
+            // are the starting values, not a change.
             more:
+              doc.attrs.label !== '' ||
+              doc.topHeading !== 2 ||
+              doc.attrs.adaptive ||
               doc.attrs['time-dependent'] ||
-              doc.attrs['tool-name'] !== '' ||
-              doc.attrs['tool-version'] !== '',
+              doc.attrs['tool-name'] !== emptyAttrs()['tool-name'] ||
+              doc.attrs['tool-version'] !== emptyAttrs()['tool-version'],
           },
         }}
       />
-      <StylesheetsSection
-        owner="item"
-        sheets={item ? readStylesheets(item.root) : []}
-        onSave={() => undefined}
-        onEdit={() => {
-          store.getState().setDialog({ kind: 'itemStylesheets', docId: doc.id });
-        }}
-      />
+      {sheets.length > 0 ? stylesheets : null}
     </>
   );
 }

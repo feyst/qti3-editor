@@ -91,7 +91,7 @@ registerCommand('insert.table', (view, env, args) => {
     env.callbacks.requestDialog({ kind: 'table' });
     return OK;
   }
-  const header = args['header'] !== false;
+  const header = args['header'] === true;
   const rows = clamp(args['rows'], TABLE_MAX_ROWS, 3);
   const columns = clamp(args['columns'], TABLE_MAX_COLUMNS, 3);
   const caption = typeof args['caption'] === 'string' ? args['caption'] : '';

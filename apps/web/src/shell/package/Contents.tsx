@@ -1,11 +1,19 @@
-import { IconChevronRight, IconError, IconPlus, IconWarning } from '@qti3-editor/ui';
+import {
+  IconChevronRight,
+  IconError,
+  IconPlus,
+  IconWarning,
+  PointMenu,
+  type PointMenuItem,
+} from '@qti3-editor/ui';
 import type { cp } from '@qti3-editor/qti-model';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { focusSoon } from '../focus';
-import { useShell } from '../context';
+import { useShell, useShellState } from '../context';
 import type { AttentionList } from './attention';
 import type { PackageEdit } from './editApi';
 import { LineCard } from './LineCard';
+import { canPasteIntoList, copyFromList, pasteIntoList } from './listClipboard';
 import { baseName, extOf, GROUPS, type GroupId, type Line, type PackageIndex } from './lines';
 import { modelMessage, type usePackageActions } from './actions';
 import { usePackageStore, type ShowFilter } from './state';
@@ -418,6 +426,44 @@ export function Contents({
     if (row !== active && active !== null) patch({ row: active });
   }, [row, active, patch]);
 
+  const docs = useShellState((st) => st.docs);
+  const [menu, setMenu] = useState<{ path: string; x: number; y: number } | null>(null);
+  const openMenuAt = (path: string, anchor: HTMLElement | null, at?: { x: number; y: number }) => {
+    const box = anchor?.getBoundingClientRect();
+    patch({ row: path });
+    setMenu({ path, x: at?.x ?? (box?.left ?? 0) + 24, y: at?.y ?? (box?.top ?? 0) + 16 });
+  };
+  const menuItems = (path: string): PointMenuItem[] => {
+    const isItem = index.byPath.get(path)?.kind === 'item';
+    const picked = ticks[path] === true ? Object.keys(ticks) : [path];
+    return [
+      {
+        id: 'copy',
+        label: pk('menu.copy'),
+        shortcut: 'Ctrl+C',
+        controlId: 'package.list.copy',
+        ...(isItem ? {} : { disabled: true, reason: pk('menu.onlyQuestions') }),
+        onAction: () => {
+          copyFromList(controller, picked);
+          // the line is looked up when the item is chosen, not while rendering
+          // eslint-disable-next-line react-hooks/refs
+          focusLine(path);
+        },
+      },
+      {
+        id: 'paste',
+        label: pk('menu.paste'),
+        shortcut: 'Ctrl+V',
+        controlId: 'package.list.paste',
+        ...(canPasteIntoList() ? {} : { disabled: true, reason: pk('menu.nothingCopied') }),
+        onAction: () => {
+          const made = pasteIntoList(controller, docs);
+          focusLine(made[0] ?? path);
+        },
+      },
+    ];
+  };
+
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement;
     const inRow = target.closest('[data-line-item]');
@@ -508,6 +554,31 @@ export function Contents({
           for (const l of visible) if (l.kind === 'item') next[l.path] = true;
           patch({ ticks: next, anchor: null });
           controller.announce(pk('ticked', { count: Object.keys(next).length }));
+        }
+        break;
+      case 'c':
+      case 'C':
+        if ((e.ctrlKey || e.metaKey) && !target.matches('input[type="text"]')) {
+          e.preventDefault();
+          copyFromList(controller);
+        }
+        break;
+      case 'v':
+      case 'V':
+        if ((e.ctrlKey || e.metaKey) && !target.matches('input[type="text"]')) {
+          e.preventDefault();
+          const made = pasteIntoList(controller, docs);
+          if (made[0]) focusLine(made[0]);
+        }
+        break;
+      case 'ContextMenu':
+        e.preventDefault();
+        openMenuAt(path, inRow as HTMLElement);
+        break;
+      case 'F10':
+        if (e.shiftKey) {
+          e.preventDefault();
+          openMenuAt(path, inRow as HTMLElement);
         }
         break;
       case ' ':
@@ -609,7 +680,17 @@ export function Contents({
           </button>
         </div>
       ) : null}
-      <div ref={root} onKeyDown={onKeyDown} data-lines-root>
+      <div
+        ref={root}
+        onKeyDown={onKeyDown}
+        onContextMenu={(e) => {
+          const li = (e.target as HTMLElement).closest('[data-line-item]');
+          if (!li) return;
+          e.preventDefault();
+          openMenuAt(li.getAttribute('data-line-item') ?? '', null, { x: e.clientX, y: e.clientY });
+        }}
+        data-lines-root
+      >
         {counts.map(({ g, all, shown }) => {
           if (filtering && shown.length === 0) return null;
           const folded = isFolded(g, all.length);
@@ -700,6 +781,18 @@ export function Contents({
           </p>
         ) : null}
       </div>
+      {menu ? (
+        <PointMenu
+          label={pk('menu.label')}
+          x={menu.x}
+          y={menu.y}
+          items={menuItems(menu.path)}
+          onClose={(chosen) => {
+            setMenu(null);
+            if (!chosen) focusLine(menu.path);
+          }}
+        />
+      ) : null}
     </section>
   );
 }

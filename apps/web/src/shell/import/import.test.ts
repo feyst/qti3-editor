@@ -55,6 +55,20 @@ describe('QTI 2.x import: recognising', () => {
 });
 
 describe('QTI 2.x import: preparing', () => {
+  it('[ADR 0067] an item with labels and no toolName gets the name and version of the app', () => {
+    const prepared = prepareImport(file(item(`<p label="intro">Hi</p>${choice}`)), marker);
+    if (prepared?.kind !== 'item') throw new Error('not an item');
+    const text = fileText(prepared.data, 'old.xml');
+    expect(text).toMatch(/tool-name="QTI 3 Editor"/);
+    expect(text).toMatch(/tool-version="\d+\.\d+\.\d+"/);
+  });
+
+  it('[ADR 0067] an item without labels gets no tool-name', () => {
+    const prepared = prepareImport(file(item(`<p>Hi</p>${choice}`)), marker);
+    if (prepared?.kind !== 'item') throw new Error('not an item');
+    expect(fileText(prepared.data, 'old.xml')).not.toContain('tool-name');
+  });
+
   it('[ADR 0063] an item becomes a one-item package; nothing to look at, no draft', () => {
     const prepared = prepareImport(file(item(`<p>Hi</p>${choice}`)), marker);
     expect(prepared?.kind).toBe('item');

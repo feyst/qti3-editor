@@ -2217,6 +2217,7 @@ export function createController(deps: ControllerDeps) {
       page.refresh(current.id);
       return true;
     }
+    page.holdExportGate(current.id, true);
     state().setDialog({ kind: 'exportBlocked' });
     return false;
   }

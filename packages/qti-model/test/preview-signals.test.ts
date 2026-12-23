@@ -246,7 +246,7 @@ describe('preview signals (layer 3)', () => {
     );
     const sig = ofKind(signals(xml), 'feedback-not-shown')[0] as rp.PreviewSignal;
     expect(rp.formatModelMessage(sig.message, rp.previewMessagesEn)).toBe(
-      'The feedback "GOOD" was not shown: nothing set the outcome "FB" in this run.',
+      'The feedback "GOOD" was not shown: nothing set the result "FB" in this run.',
     );
     for (const code of [
       'preview.template-constraint-unsatisfiable',

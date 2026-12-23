@@ -403,6 +403,11 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.88#Data_Mapping | info§5.115#Data_ResponseDeclaration] MAP-01 positive: mapping on a string with distinct keys; area mapping on a point', () => {
     runCase('MAP-01 positive: mapping on a string with distinct keys; area mapping on a point');
   });
+  it('[info§5.88#Data_Mapping | info§5.115#Data_ResponseDeclaration] MAP-01 negative: two answers that differ only in capitals, without case-sensitive (QTI 2.x text_entry example)', () => {
+    runCase(
+      'MAP-01 negative: two answers that differ only in capitals, without case-sensitive (QTI 2.x text_entry example)',
+    );
+  });
   it('[info§5.88#Data_Mapping | info§5.115#Data_ResponseDeclaration] MAP-01 negative: mapping on a file, area mapping on a string, duplicate key, bad key', () => {
     runCase('MAP-01 negative: mapping on a file, area mapping on a string, duplicate key, bad key');
   });

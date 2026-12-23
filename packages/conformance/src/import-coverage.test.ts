@@ -43,6 +43,7 @@ const asMatrix = (list: readonly ImportRow[]): Matrix => ({
   shared: [],
   files: [],
   expectedRows: null,
+  anchorsWithoutRow: [],
   rows: list.map((r) => ({ id: r.id, kind: 'import', tests: r.tests ?? [] })),
 });
 

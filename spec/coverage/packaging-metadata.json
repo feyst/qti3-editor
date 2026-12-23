@@ -905,7 +905,8 @@
           "0025"
         ],
         "stap": "10"
-      }
+      },
+      "note": "Niet in de gegenereerde attribuut-round-trip: CP 3.0.1 staat geen cpext:variant toe (resource-inhoud {0,0}), dus er is geen XSD-geldig manifest met dit element om te lezen en terug te schrijven, en de editor schrijft het bewust niet (ADR 0015, ADR 0009). De waarden worden wel gelezen uit 3.0.0 en genoemd in het opslagverslag; dat bewijzen de tests onder tests (package-api.test.ts: cp.variant-dropped draagt de variant-ids). De generator slaat de rij over met de reden in de testnaam."
     },
     {
       "id": "cp-3.0.1:cpext:variant/@identifierref",
@@ -943,7 +944,8 @@
           "0025"
         ],
         "stap": "10"
-      }
+      },
+      "note": "Niet in de gegenereerde attribuut-round-trip: CP 3.0.1 staat geen cpext:variant toe (resource-inhoud {0,0}), dus er is geen XSD-geldig manifest met dit element om te lezen en terug te schrijven, en de editor schrijft het bewust niet (ADR 0015, ADR 0009). De waarden worden wel gelezen uit 3.0.0 en genoemd in het opslagverslag; dat bewijzen de tests onder tests (package-api.test.ts: cp.variant-dropped draagt de variant-ids). De generator slaat de rij over met de reden in de testnaam."
     },
     {
       "id": "cp-3.0.1:csm:caseItemURI",
@@ -1726,7 +1728,7 @@
       ],
       "attributeCount": 4,
       "specRef": "impl§6#h.5esb962k7g83",
-      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (one resource for the item); Packing list (View › Packing list, Ctrl+Shift+P) › Contents: Add files…, Rename (F2), Move to a folder…, Remove…; Not right yet: Keep it in the package, Add the file…, Take it off the list (control ids package.file.*, package.fix.*); Package tree › right click or Shift+F10 on a file › Duplicate (control id package.tree.duplicate): a new resource for the copy; Delete (package.tree.delete): the resource of the item leaves the manifest",
+      "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (one resource for the item); Packing list (View › Packing list, Ctrl+Shift+P) › Contents: Add files…, Rename (F2), Move to a folder…, Remove…; Not right yet: Keep it in the package, Add the file…, Take it off the list (control ids package.file.*, package.fix.*); Package tree › right click or Shift+F10 on a file › Duplicate (control id package.tree.duplicate): a new resource for the copy; Packing list › Copy and Paste of questions (Ctrl+C, Ctrl+V, right click or Shift+F10 on a line, Edit › Copy and Paste; control ids package.list.copy, package.list.paste), also into the packing list of another open package: the pasted question is a resource of its own and the files it needs come along (a name taken gets -copy); Delete (package.tree.delete): the resource of the item leaves the manifest",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
       "tests": [
         "apps/web/e2e/picture-file.spec.ts::goes into the package as images/<name>; the manifest lists it; a second gets -2",
@@ -1735,6 +1737,9 @@
         "apps/web/e2e/package-list.spec.ts::Not right yet: every report with its solution; the list of files waits for Enter; F8 reads one report",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > Add files: a resource of its own, kept; a name taken is refused with its reason",
         "apps/web/e2e/package-list.spec.ts::Add files…: not used yet, added just now, saved with the package",
+        "apps/web/src/shell/package/paste.test.ts::Copy and Paste of questions in the packing list (ADR 0051) > [imscp:resource] in another package: the question comes with its picture, unchanged, as a resource of its own",
+        "apps/web/e2e/package-paste.spec.ts::Copy and Paste in the packing list > in another open package: the question comes with its picture, a taken name gets a new one; the context menu and Edit do the same",
+        "apps/web/e2e/package-paste.spec.ts::Copy and Paste in the packing list > Edit > Copy and Edit > Paste work in the packing list, with the ticked questions",
         "apps/web/e2e/package-tree-menu.spec.ts::The menu of a file in the package tree > Duplicate makes a copy next to it, with its own identifier; the copy is XSD-valid",
         "apps/web/e2e/package-tree-menu.spec.ts::The menu of a file in the package tree > the Delete key asks first; Cancel keeps the file, Delete takes it out of the package, and the focus goes to the next row",
         "apps/web/src/shell/package/duplicate.test.ts::Duplicate an item in the package (ux-jury P2-5) > writes a copy next to it, with its own identifier and a title that says copy; same pictures"
@@ -6736,10 +6741,10 @@
       },
       "attributeCount": 0,
       "specRef": "md§2.3#RootClasses",
-      "uiLocation": "Label › Filled in automatically › Kind of question (QTI names) (text with a lock, no field)",
+      "uiLocation": "Label › You fill in › How the student answers (label.interactionKind), at most 256 characters; also kept when it arrives",
       "modelPath": "packages/qti-model/src/cp/qti-metadata.ts#deriveQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#readQtiMetadata; packages/qti-model/src/cp/qti-metadata.ts#qtiMetadataElement; packages/qti-model/src/cp/package.ts#refreshItemMetadata",
       "tests": [
-        "apps/web/src/shell/package/label/Label.test.tsx::QTI metadata: the two values a person gives (md§2.3 scoringMode, toolVendor) > the automatic part is text with no fields"
+        "apps/web/src/shell/package/label/Label.test.tsx::QTI metadata: the two values a person gives (md§2.3 scoringMode, toolVendor) > How the student answers is a free line, at most 256 characters, written as interactionKind"
       ],
       "status": "getest",
       "design": {

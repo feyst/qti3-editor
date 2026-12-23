@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { convertQti2, plainText, type ImportCode, type ImportMessage } from '../src';
+import {
+  convertManifest,
+  convertPackage,
+  convertQti2,
+  convertTestDocument,
+  convertUsageData,
+  plainText,
+  type ImportCode,
+  type ImportMessage,
+} from '../src';
 import { loadItems2, loadItems21 } from './helpers';
 
 /**
@@ -73,6 +82,75 @@ describe('plainText: a sentence of a teacher for every import code', () => {
         expect(s).toContain('"Multiple choice" question');
     });
   }
+
+  it('says the situation of a code in its own sentence, without QTI names', () => {
+    const lines = [
+      plainText(message('import.not-xml', { variant: 'manifest' })),
+      plainText(message('import.not-xml', { variant: 'usage-data' })),
+      plainText(message('import.not-xml')),
+      plainText(message('import.usagedata', { variant: 'converted' })),
+      plainText(message('import.usagedata', { variant: 'empty' })),
+      plainText(message('import.usagedata', { variant: 'unknown' })),
+      plainText(message('import.wrong-root', { kind: 'section' })),
+      plainText(message('import.wrong-root', { kind: 'shared text' })),
+      plainText(message('import.unsupported-root')),
+      plainText(message('import.unsupported-root', { kind: 'test' })),
+      plainText(message('import.unsupported-root', { variant: 'failed' })),
+      plainText(message('import.usagedata')),
+    ];
+    expect(new Set(lines).size).toBe(lines.length);
+    for (const l of lines) expect(l).not.toMatch(QTI_NAME);
+    expect(lines[0]).toContain('packing list');
+    expect(lines[1]).toContain('item statistics');
+    expect(lines[4]).toContain('empty');
+    expect(lines[5]).toContain('not in a format');
+    expect(lines[6]).toContain('a section');
+    expect(lines[7]).toContain('a shared text');
+    expect(lines[8]).toContain('this file is not an item');
+    expect(lines[9]).toContain('This file is a test.');
+    expect(lines[10]).toContain('could not be converted');
+    expect(lines[11]).toContain('kept as it is');
+    expect(lines[11]).not.toContain('converted to');
+  });
+
+  it('the converters set the situation on their messages', () => {
+    const wrong = convertTestDocument(
+      '<assessmentItem xmlns="http://www.imsglobal.org/xsd/imsqti_v2p2" identifier="i" title="t" adaptive="false" timeDependent="false"/>',
+      'section',
+    );
+    expect(wrong.report.messages[0]).toMatchObject({ code: 'import.wrong-root', kind: 'section' });
+    expect(convertUsageData('').report.messages[0]).toMatchObject({ variant: 'empty' });
+    expect(convertUsageData('<a').report.messages[0]).toMatchObject({
+      code: 'import.not-xml',
+      variant: 'usage-data',
+    });
+    expect(convertUsageData('<other/>').report.messages[0]).toMatchObject({ variant: 'unknown' });
+    expect(convertManifest('<a').report.messages[0]).toMatchObject({
+      code: 'import.not-xml',
+      variant: 'manifest',
+    });
+    const ok = convertUsageData(
+      '<usageData xmlns="http://www.imsglobal.org/xsd/imsqti_usagedata_v2p2"/>',
+    );
+    expect(ok.report.messages[0]).toMatchObject({ variant: 'converted' });
+  });
+
+  it('keeps the situation through the package path and sets kind on unsupported-root', () => {
+    const files = new Map([['imsmanifest.xml', new TextEncoder().encode('<manifest')]]);
+    const m = convertPackage(files).report.manifest.messages[0];
+    expect(m).toMatchObject({ code: 'import.not-xml', variant: 'manifest' });
+    expect(m?.plain).toContain('packing list');
+    const root = (xml: string) =>
+      convertQti2(xml).report.messages.find((x) => x.code === 'import.unsupported-root');
+    const ns = 'http://www.imsglobal.org/xsd/imsqti_v2p2';
+    expect(root(`<assessmentTest xmlns="${ns}" identifier="t" title="t"/>`)).toMatchObject({
+      kind: 'test',
+    });
+    expect(
+      root(`<assessmentSection xmlns="${ns}" identifier="t" title="t" visible="true"/>`)?.plain,
+    ).toContain('This file is a section.');
+    expect(root(`<other xmlns="${ns}"/>`)?.kind).toBeUndefined();
+  });
 
   it('names a part it does not know as a part of the item, never by its QTI name', () => {
     const s = plainText(message('import.attribute-not-converted', { element: 'someNewElement' }));

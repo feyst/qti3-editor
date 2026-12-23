@@ -217,7 +217,7 @@ export const PACKAGE_MESSAGES_EN: Readonly<Record<string, string>> = {
   'fix.PKG-01.list-file': 'List "{path}" with the question that uses it',
   'fix.PKG-02.use-found-type': 'Make the type {value}',
   'fix.PKG-04.use-metadata-identifier': 'Use the identifier from the metadata: "{value}"',
-  'fix.PKG-04.use-document-title': 'Use the title of the question: "{value}"',
+  'fix.PKG-04.use-document-title': 'Use the title of the file: "{value}"',
   'fix.PKG-04.use-metadata-title': 'Use the title from the metadata: "{value}"',
   'fix.PKG-06.add-languages': 'Add the missing languages: {languages}',
 };

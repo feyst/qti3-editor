@@ -188,13 +188,13 @@ test.describe('fix buttons in the margin', () => {
       .dblclick();
     await expect(sheet(page)).toBeVisible();
     const note = noteOf(page, 'PKG-04');
-    await expect(note).toContainText('The name in the package list ("Other title") differs');
+    await expect(note).toContainText('The name in the packing list ("Other title") differs');
     await expect(note.locator('[data-fix]').first()).toHaveAttribute(
       'data-fix',
       'use-document-title',
     );
     await expect(note.locator('[data-fix="use-document-title"]')).toHaveText(
-      /^Use the title of the question: "Title q1"$/,
+      /^Use the title of the file: "Title q1"$/,
     );
     await note.locator('[data-fix="use-document-title"]').click();
     await expect(note).toHaveCount(0);

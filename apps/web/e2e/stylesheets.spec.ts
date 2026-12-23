@@ -31,9 +31,9 @@ test.describe('Stylesheets of an item', () => {
 
     // Format › Item stylesheets… opens the dialog of Test › Style sheets….
     await runCommand(page, 'Item stylesheets', /Format › Item stylesheets/);
-    const dialog = page.getByRole('dialog', { name: 'Stylesheets of this question' });
-    await expect(dialog).toContainText('relative to the question file');
-    await expect(dialog).toContainText('This question has no stylesheets.');
+    const dialog = page.getByRole('dialog', { name: 'Stylesheets of this item' });
+    await expect(dialog).toContainText('relative to the item file');
+    await expect(dialog).toContainText('This item has no stylesheets.');
     await dialog.getByRole('button', { name: 'Add a style sheet' }).click();
     await dialog.getByRole('textbox', { name: 'File of style sheet 1' }).fill('look.css');
     await dialog.getByRole('textbox', { name: 'Title of style sheet 1' }).fill('Look');

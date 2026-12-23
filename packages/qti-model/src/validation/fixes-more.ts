@@ -9,8 +9,18 @@
  * RPT-02, OUT-01, DECL-02 (`base-type-not-allowed`).
  */
 import type { XmlElement } from '../xml/nodes';
-import { attr, isQ } from './context';
-import { def, drop, parentOf, remove, type FixDef, type Maker } from './fix-kit';
+import { attr, isQ, textOf } from './context';
+import { positions } from './rules/authoring';
+import {
+  allElements,
+  def,
+  drop,
+  elements,
+  parentOf,
+  remove,
+  type FixDef,
+  type Maker,
+} from './fix-kit';
 
 const number = (value: string | undefined): number | undefined => {
   if (value === undefined || value.trim() === '') return undefined;
@@ -183,6 +193,58 @@ export const MORE_MAKERS: Readonly<Record<string, Maker>> = {
             { params: { attribute: String(problem.params['attribute']) }, all: true },
           ),
         ],
+  'AUTH-11': (el, doc, problem) => {
+    // A pair written the wrong way round ("gap word" for "word gap"): turning it round is the only
+    // reading that fits the choices of the interaction. Other values need the author.
+    if (variantOf(problem.messageKey) !== 'unknown-or-reversed') return [];
+    const declaration = parentOf(doc.root, parentOf(doc.root, el) ?? el);
+    const id = declaration ? attr(declaration, 'identifier') : undefined;
+    const interaction = allElements(doc.root).find(
+      (e) => id !== undefined && attr(e, 'response-identifier') === id,
+    );
+    const allowed = interaction && positions(interaction);
+    const parts = textOf(el).trim().split(/\s+/);
+    const [a, b] = parts;
+    if (
+      !allowed ||
+      allowed.length !== 2 ||
+      parts.length !== 2 ||
+      a === undefined ||
+      b === undefined
+    )
+      return [];
+    if (allowed[0]?.has(b) !== true || allowed[1]?.has(a) !== true) return [];
+    const swapped = `${b} ${a}`;
+    return [
+      def(
+        'swap-pair',
+        'AUTH-11',
+        () => {
+          el.children = [{ kind: 'text', value: swapped }];
+          return undefined;
+        },
+        { params: { value: swapped } },
+      ),
+    ];
+  },
+  'MAP-01': (el, doc, problem) => {
+    // Two answers that differ only in capitals, and no case-sensitive: QTI 3.0 reads them as one
+    // answer (case-sensitive is false when absent). The fix tells them apart; exact duplicates have none.
+    if (variantOf(problem.messageKey) !== 'duplicate-map-key') return [];
+    const mapping = parentOf(doc.root, el);
+    const key = attr(el, 'map-key');
+    if (!mapping || key === undefined) return [];
+    const same = elements(mapping).filter(
+      (e) => isQ(e, 'qti-map-entry') && attr(e, 'map-key')?.toLowerCase() === key.toLowerCase(),
+    );
+    if (new Set(same.map((e) => attr(e, 'map-key'))).size < 2) return [];
+    return [
+      def('tell-capitals-apart', 'MAP-01', () => {
+        for (const e of same) e.attributes['case-sensitive'] = 'true';
+        return undefined;
+      }),
+    ];
+  },
   'TABLE-01': (_el, _doc, problem) => {
     const variant = variantOf(problem.messageKey);
     if (variant === 'span-not-positive') return [setTo('span-one', 'TABLE-01', 'span', '1')];
@@ -296,6 +358,8 @@ export const MORE_MESSAGES_EN: Readonly<Record<string, string>> = {
   'fix.LANG-01.use-xml-lang': 'Make both "{value}"',
   'fix.TEST-06.remove-attribute': 'Take {attribute} off',
   'fix.TEST-06.remove-min-time': 'Take the minimum time off',
+  'fix.AUTH-11.swap-pair': 'Swap the two parts: "{value}"',
+  'fix.MAP-01.tell-capitals-apart': 'Tell capital letters apart',
   'fix.TABLE-01.span-one': 'Make the span 1',
   'fix.TABLE-01.remove-span': 'Take the span off the colgroup',
   'fix.BDO-01.left-to-right': 'Make it left-to-right',

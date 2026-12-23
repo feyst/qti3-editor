@@ -450,3 +450,12 @@ h3.qe-to-h {
   background: var(--qe-hover);
   border-color: var(--qe-rule-strong);
 }
+
+/* The total of a finished preview, above the table of outcomes. */
+.qe-total {
+  font-weight: 600;
+}
+.qe-total-items {
+  margin: 0 0 var(--qe-space-3, 12px);
+  padding-left: 1.2em;
+}

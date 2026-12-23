@@ -15,7 +15,7 @@ export const LABEL_TEXTS = {
     'These come from the {{kind}} itself and are written again at every save. To change one, change the {{kind}}.',
   'pkgLabel.auto.file': 'These come from the file.',
   'pkgLabel.kind.package': 'package',
-  'pkgLabel.kind.item': 'question',
+  'pkgLabel.kind.item': 'item',
   'pkgLabel.kind.test': 'test',
   'pkgLabel.kind.stimulus': 'shared text',
   'pkgLabel.kind.file': 'file',
@@ -79,6 +79,9 @@ export const LABEL_TEXTS = {
   'pkgLabel.scoredBy.announced': 'A person scores this question, or part of it.',
   'pkgLabel.vendor': 'Maker of the tool',
   'pkgLabel.vendor.tooLong': 'At most 256 characters.',
+  'pkgLabel.interactionKind': 'How the student answers',
+  'pkgLabel.interactionKind.hint': 'In your own words, for example drawing on a map.',
+  'pkgLabel.interactionKind.tooLong': 'At most 256 characters.',
   'pkgLabel.noRecord':
     'This label is not written yet. What you fill in here creates it, with the identifier and the title of the {{kind}}.',
 

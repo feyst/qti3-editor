@@ -8,6 +8,13 @@ import { controlEl, focusSoon } from './focus';
 import { editorT } from './editorTexts';
 import { activeXmlEditor } from './xml/active';
 import { pasteFromClipboard } from './clipboard';
+import {
+  canPasteIntoList,
+  chosenQuestions,
+  copyFromList,
+  focusListLine,
+  pasteIntoList,
+} from './package/listClipboard';
 import { PAGE_ENTRIES, pageEntryFor } from './menuOpens';
 import type { ShellController } from './controller';
 import type { ControllerDeps } from './controller';
@@ -572,17 +579,26 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   };
   /** The XML view is shown with its editor: Cut, Copy and Paste then work on its text. */
   const xmlView = () => doc()?.view === 'xml' && activeXmlEditor() !== null;
+  /** The packing list is in front: Copy and Paste there work on its questions (Ctrl+C, Ctrl+V, its context menu). */
+  const inPackageList = () => doc()?.view === 'package';
   for (const verb of ['cut', 'copy'] as const)
     bind(
       `edit.${verb}`,
       () => {
+        if (verb === 'copy' && inPackageList()) {
+          copyFromList(c);
+          return;
+        }
         const xml = xmlView() ? activeXmlEditor() : null;
         if (xml) xml.focus();
         else c.page.editor(doc()?.id ?? '')?.focus();
         // eslint-disable-next-line @typescript-eslint/no-deprecated -- the only way to cut and copy from a menu item
         document.execCommand(verb);
       },
-      () => pageView() !== null || xmlView(),
+      () =>
+        pageView() !== null ||
+        xmlView() ||
+        (verb === 'copy' && inPackageList() && chosenQuestions(c).length > 0),
     );
   for (const [id, plain] of [
     ['edit.paste', false],
@@ -591,6 +607,12 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     bind(
       id,
       () => {
+        if (inPackageList()) {
+          if (plain) return;
+          const made = pasteIntoList(c, state().docs);
+          if (made[0]) focusListLine(made[0]);
+          return;
+        }
         const xml = xmlView() ? activeXmlEditor() : null;
         if (xml) {
           xml.focus();
@@ -611,7 +633,7 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
           c.announce(editorT('menu.paste.blocked'));
         });
       },
-      () => pageView() !== null || xmlView(),
+      () => pageView() !== null || xmlView() || (!plain && inPackageList() && canPasteIntoList()),
     );
   for (const [id, command] of [
     ['answer.moveUp', 'block.moveUp'],

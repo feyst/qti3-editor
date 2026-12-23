@@ -152,7 +152,7 @@ test.describe('A shared text from the open question', () => {
     expect(await savedItem(page, 'items/q3.xml')).not.toContain('qti-assessment-stimulus-ref');
   });
 
-  test('[info:qti-assessment-stimulus | asi-3.0.1:qti-stimulus-body] Make shared text… moves the selected blocks into a stimulus of their own', async ({
+  test('[asi-3.0.1:qti-assessment-stimulus | asi-3.0.1:qti-stimulus-body] Make shared text… moves the selected blocks into a stimulus of their own', async ({
     page,
   }) => {
     test.setTimeout(240_000);

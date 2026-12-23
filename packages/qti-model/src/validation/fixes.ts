@@ -664,7 +664,7 @@ export const fixMessagesEn: Readonly<Record<string, string>> = {
   'fix.DECL-04.reason.needs-package': 'A test may read this result. Open the package to delete it.',
   'fix.DECL-04.reason.read-by-test': 'The test {tests} reads this result.',
   'fix.blocked': 'This cannot be done now.',
-  'fix.on-label': 'This changes the name in the package list, not the question.',
+  'fix.on-label': 'This changes the name in the packing list, not the file itself.',
   'fix.ALT-01.save-description': 'Save the description',
   'fix.ALT-01.description-label': 'What the picture shows',
   'fix.ALT-01.need-description': 'Type what the picture shows first, or choose "It is decoration".',

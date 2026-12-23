@@ -12,32 +12,32 @@ export const INLINE_TEXTS = {
     'Question deleted with its answer variable {{name}}. Ctrl+Z restores both.',
   'editor.interaction.insert.notFromText': 'Select a word in your text first.',
   'editor.interaction.inline.made':
-    'Dropdown made from “{{w}}”. It is the correct answer. Add the other options; Enter adds one.',
+    'Dropdown made from “{{w}}”. It is the correct answer. Add the other answers; Enter adds one.',
   'editor.interaction.text.made':
     'Answer box made from “{{w}}”. It is the correct answer. Add other accepted answers if needed.',
 
   'editor.interaction.inline-choice.roledescription': 'dropdown',
   'editor.interaction.inline-choice.chipText': 'Dropdown',
   'editor.interaction.inline-choice.chipCorrect_one':
-    'Dropdown, {{count}} option, correct: {{name}}. Enter to edit.',
+    'Dropdown, {{count}} answer, correct: {{name}}. Enter to edit.',
   'editor.interaction.inline-choice.chipCorrect':
-    'Dropdown, {{count}} options, correct: {{name}}. Enter to edit.',
+    'Dropdown, {{count}} answers, correct: {{name}}. Enter to edit.',
   'editor.interaction.inline-choice.chipNone_one':
-    'Dropdown, {{count}} option, no correct answer yet. Enter to edit.',
+    'Dropdown, {{count}} answer, no correct answer yet. Enter to edit.',
   'editor.interaction.inline-choice.chipNone':
-    'Dropdown, {{count}} options, no correct answer yet. Enter to edit.',
-  'editor.interaction.inline-choice.popoverLabel': 'Dropdown options',
-  'editor.interaction.inline-choice.optionName': 'Option {{n}}',
-  'editor.interaction.inline-choice.optionCorrect': 'Option {{n}} is correct',
-  'editor.interaction.inline-choice.optionPlaceholder': 'Option',
+    'Dropdown, {{count}} answers, no correct answer yet. Enter to edit.',
+  'editor.interaction.inline-choice.popoverLabel': 'Dropdown answers',
+  'editor.interaction.inline-choice.optionName': 'Answer {{n}}',
+  'editor.interaction.inline-choice.optionCorrect': 'Answer {{n}} is correct',
+  'editor.interaction.inline-choice.optionPlaceholder': 'Answer',
   'editor.interaction.inline-choice.add': 'Add answer',
   'editor.interaction.inline-choice.summary_one':
-    'Dropdown, {{count}} option · the correct one is “{{name}}”',
+    'Dropdown, {{count}} answer · the correct one is “{{name}}”',
   'editor.interaction.inline-choice.summary':
-    'Dropdown, {{count}} options · the correct one is “{{name}}”',
+    'Dropdown, {{count}} answers · the correct one is “{{name}}”',
   'editor.interaction.inline-choice.summaryNone_one':
-    'Dropdown, {{count}} option · no correct answer',
-  'editor.interaction.inline-choice.summaryNone': 'Dropdown, {{count}} options · no correct answer',
+    'Dropdown, {{count}} answer · no correct answer',
+  'editor.interaction.inline-choice.summaryNone': 'Dropdown, {{count}} answers · no correct answer',
 
   'editor.interaction.text-entry.roledescription': 'answer box',
   'editor.interaction.text-entry.chipText': 'Answer box',

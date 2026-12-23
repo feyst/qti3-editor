@@ -16,6 +16,7 @@ import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import type { Doc } from '../store';
 import { afterDialogFrame } from '../focus';
+import { hasRightAnswer } from './keyed';
 
 type Kind = 'RIGHT' | 'WRONG' | 'EMPTY';
 type Where = 'under' | 'here' | 'popup' | 'every' | 'one';
@@ -55,14 +56,7 @@ export function FeedbackDialog({
   const answer = answers.find((a) => a.attributes['identifier'] === answerId) ?? answers[0];
 
   /** Whether the question has a right answer: only then "right" and "wrong" mean anything. */
-  const keyed = (q: FeedbackQuestion): boolean =>
-    item?.root.children.some(
-      (c) =>
-        c.kind === 'element' &&
-        c.name === 'qti-response-declaration' &&
-        c.attributes['identifier'] === q.id &&
-        c.children.some((k) => k.kind === 'element' && k.name === 'qti-correct-response'),
-    ) ?? false;
+  const keyed = (q: FeedbackQuestion): boolean => hasRightAnswer(item, q.id);
   const options = question
     ? KINDS.map((kind) => ({
         value: `${question.id}_${kind}`,

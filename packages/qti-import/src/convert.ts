@@ -69,6 +69,18 @@ export const ASI_SCHEMA_LOCATION =
 
 const kebab = (n: string): string => n.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`);
 
+/** What a file with this root is, in the words of a teacher (for `unsupported-root`). */
+const KIND_OF_ROOT: Readonly<Record<string, ImportMessage['kind']>> = {
+  assessmentTest: 'test',
+  assessmentSection: 'section',
+  assessmentStimulus: 'shared text',
+};
+
+const kindOfRoot = (name: string): { kind?: NonNullable<ImportMessage['kind']> } => {
+  const kind = KIND_OF_ROOT[name];
+  return kind === undefined ? {} : { kind };
+};
+
 /** The marker class on the sheet for a part that could not be converted. */
 export const IMPORT_MARKER_CLASS = 'import-marker';
 /** The class of the block in a marker that holds the 2.x element as text, so it can be shown. */
@@ -80,6 +92,20 @@ export interface ConvertOptions {
    * (the converter has no i18n of its own).
    */
   markerText?: (message: ImportMessage) => string;
+  /**
+   * The name and version of the app (from the build, never hardcoded here). A 2.x item that uses
+   * `label` but has no toolName gets them as tool-name and tool-version, because QTI 3.0 asks the
+   * tool that creates the item to name itself when it writes labels (info§4.1.5, §4.1.6, §5.20.5;
+   * ADR 0067). A toolName the 2.x item has is always kept; without this option nothing is set.
+   */
+  tool?: { readonly name: string; readonly version: string };
+}
+
+/** Whether an element of the item body carries a label that LABEL-01 asks a tool-name for. */
+function usesLabels(el: XmlElement): boolean {
+  if (el.name === 'qti-printed-variable' || el.name === 'track') return false;
+  if (el.attributes['label'] !== undefined) return true;
+  return el.children.some((c) => c.kind === 'element' && usesLabels(c));
 }
 
 const defaultMarkerText = (m: ImportMessage): string =>
@@ -112,8 +138,9 @@ export function convertQti2(
     code: ImportCode,
     text: string,
     version: '2.1' | '2.2' | null = null,
+    extra: Partial<Pick<ImportMessage, 'kind' | 'variant'>> = {},
   ): ConvertResult => {
-    messages.push({ level: 'error', code, text, path: '/' });
+    messages.push({ level: 'error', code, text, path: '/', ...extra });
     return { output: null, report: makeReport(version, messages) };
   };
   const positions = new SourcePositions();
@@ -141,6 +168,7 @@ export function convertQti2(
       'import.unsupported-root',
       `A <${root.name}> is not converted here; this function converts ${roots.join(', ')}.`,
       version,
+      kindOfRoot(root.name),
     );
 
   const ctx: Ctx = {
@@ -154,7 +182,21 @@ export function convertQti2(
   const out = convertElement(root, ctx, [], '', 1, true);
   const converted = Array.isArray(out) ? out[0] : out;
   if (!converted || converted.kind !== 'element')
-    return fail('import.unsupported-root', 'The item could not be converted.', version);
+    return fail('import.unsupported-root', 'The item could not be converted.', version, {
+      variant: 'failed',
+    });
+
+  if (
+    options.tool &&
+    converted.name === 'qti-assessment-item' &&
+    converted.attributes['tool-name'] === undefined &&
+    converted.children.some(
+      (c) => c.kind === 'element' && c.name === 'qti-item-body' && usesLabels(c),
+    )
+  ) {
+    converted.attributes['tool-name'] = options.tool.name;
+    converted.attributes['tool-version'] = options.tool.version;
+  }
 
   const result: XmlDocument = {
     declaration: doc.declaration ?? { version: '1.0', encoding: 'UTF-8' },

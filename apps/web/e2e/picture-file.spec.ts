@@ -107,33 +107,82 @@ test.describe('a picture chosen as a file (user test #6)', () => {
     expectXsdValid(manifest, 'imsmanifest.xml');
   });
 
+  // Once this test took 60 s and passed on the retry in 1.6 s, and the timeout named no step. The steps
+  // below are named, and a failure attaches what the page shows and what the resolver answers.
   test('the page and Try it show the file through one resolver; the item keeps the path', async ({
     page,
-  }) => {
-    await openApp(page);
-    await newItem(page);
-    await insertWithFile(page, 'plant.png');
-    const shown = frames(page).locator('svg image').first();
-    await expect(shown).toHaveAttribute('href', /^blob:/);
-    // The picture really loads: its bytes come from the package, not from the server.
-    expect(
-      await page.evaluate(async () => {
-        const href = document
-          .querySelector('#qe-doc-panel [data-qe-object="interaction"] svg image')
-          ?.getAttribute('href');
-        return href ? (await fetch(href)).status : 0;
-      }),
-    ).toBe(200);
-    await press(page, 'Control+Shift+3');
-    const xml = await page.locator('[data-xml-view]').inputValue();
-    expect(xml).toContain('src="images/plant.png"');
-    expect(xml).not.toContain('blob:');
-    await press(page, 'Control+Shift+1');
-    await frames(page)
-      .first()
-      .click({ position: { x: 5, y: 5 } });
-    await press(page, 'Control+Shift+F2');
-    await expect(frames(page).locator('.qe-try-areas img')).toHaveAttribute('src', /^blob:/);
+  }, testInfo) => {
+    const console_: string[] = [];
+    page.on('console', (m) => console_.push(`${m.type()}: ${m.text()}`));
+    page.on('pageerror', (e) => console_.push(`pageerror: ${e.message}`));
+    page.on('requestfailed', (r) => console_.push(`requestfailed: ${r.url()}`));
+    const started = Date.now();
+    const at = (step: string) => console_.push(`+${String(Date.now() - started)} ms ${step}`);
+    try {
+      await test.step('open and insert the picture', async () => {
+        await openApp(page);
+        await newItem(page);
+        at('item');
+        await insertWithFile(page, 'plant.png');
+        at('inserted');
+      });
+      const shown = frames(page).locator('svg image').first();
+      await test.step('the page shows a blob', async () => {
+        await expect(shown).toHaveAttribute('href', /^blob:/);
+        at('blob href');
+      });
+      await test.step('the resolver answers for the blob', async () => {
+        // The picture really loads: its bytes come from the package, not from the server.
+        expect(
+          await page.evaluate(async () => {
+            const href = document
+              .querySelector('#qe-doc-panel [data-qe-object="interaction"] svg image')
+              ?.getAttribute('href');
+            return href ? (await fetch(href)).status : 0;
+          }),
+        ).toBe(200);
+        at('blob fetched');
+      });
+      await test.step('the item keeps the path', async () => {
+        await press(page, 'Control+Shift+3');
+        const xml = await page.locator('[data-xml-view]').inputValue();
+        expect(xml).toContain('src="images/plant.png"');
+        expect(xml).not.toContain('blob:');
+        await press(page, 'Control+Shift+1');
+        at('xml checked');
+      });
+      await test.step('Try it shows the same file', async () => {
+        await frames(page)
+          .first()
+          .click({ position: { x: 5, y: 5 } });
+        at('clicked');
+        await press(page, 'Control+Shift+F2');
+        await expect(frames(page).locator('.qe-try-areas img')).toHaveAttribute('src', /^blob:/);
+        at('try it');
+      });
+    } catch (error) {
+      const state = await page
+        .evaluate(() => {
+          const image = document.querySelector(
+            '#qe-doc-panel [data-qe-object="interaction"] svg image',
+          );
+          const active = document.activeElement;
+          return {
+            href: image?.getAttribute('href') ?? null,
+            active: `${active?.tagName ?? ''}.${active?.className ?? ''}`,
+            tryImages: [...document.querySelectorAll('.qe-try-areas img')].map((i) =>
+              i.getAttribute('src'),
+            ),
+            dialogs: document.querySelectorAll('[role="dialog"]').length,
+          };
+        })
+        .catch((e: unknown) => ({ unreachable: String(e) }));
+      await testInfo.attach('picture-file-state.json', {
+        body: JSON.stringify({ state, log: console_ }, null, 2),
+        contentType: 'application/json',
+      });
+      throw error;
+    }
   });
 
   test('in an opened package: Media counts its files, a chosen picture never takes a name in use', async ({

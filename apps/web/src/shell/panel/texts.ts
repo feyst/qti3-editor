@@ -13,10 +13,10 @@ export const PANEL_TEXTS = {
   // Stylesheets of an item and of a shared text (qti-stylesheet, info§7.36)
   'props.styles.title': 'Stylesheets',
   'props.styles.edit': 'Edit stylesheets…',
-  'props.styles.item.title': 'Stylesheets of this question',
+  'props.styles.item.title': 'Stylesheets of this item',
   'props.styles.item.intro':
-    'Stylesheets set how this question looks in the player. The path is relative to the question file.',
-  'props.styles.item.none': 'This question has no stylesheets.',
+    'Stylesheets set how this item looks in the player. The path is relative to the item file.',
+  'props.styles.item.none': 'This item has no stylesheets.',
   'props.styles.stimulus.title': 'Stylesheets of this text',
   'props.styles.stimulus.intro':
     'These stylesheets style this text only, not the questions of the items that use it. The path is relative to the text file.',

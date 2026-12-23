@@ -335,7 +335,7 @@ def(
   'variable',
   'A',
   'Value of a variable',
-  'The value of an answer, result, template or context variable. Usually written as just its name.',
+  'The value of an answer, a result, a drawn value or a value from outside. Usually written as just its name.',
   {
     ops: [0, 0],
     idArg: 'identifier',

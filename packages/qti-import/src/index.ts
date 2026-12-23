@@ -19,6 +19,7 @@ export {
   type ImportLevel,
   type ImportMessage,
   type ImportReport,
+  type ImportVariant,
 } from './report';
 export {
   convertManifest,

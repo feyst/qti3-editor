@@ -22,7 +22,7 @@ export const IMPORT_TEXTS = {
   'importReport.bar.doneAfter': 'and nothing is left to look at',
   'importReport.bar.nothing': 'Nothing had to be changed.',
   'importReport.bar.draft':
-    'Its status in the package list is Draft. It stays Draft until you change Status in its label.',
+    'Its status in the packing list is Draft. It stays Draft until you change Status in its label.',
   'importReport.bar.saveHint':
     'It is saved as QTI 3.0 in a new file: the QTI 2.x original stays as it is.',
   'importReport.details': 'Show details',
@@ -52,7 +52,7 @@ export const IMPORT_TEXTS = {
   'importReport.package.itemAttention': '{{count}} need attention',
   'importReport.package.itemAttention_one': '1 needs attention',
   'importReport.package.left': 'Left out of the package',
-  'importReport.package.manifest': 'The package list',
+  'importReport.package.manifest': 'The packing list',
   'importReport.marker': 'Not converted from QTI 2.x: {{text}}',
   'importReport.problems.title': 'Converted from QTI 2.x',
   'importReport.problem': 'This part could not be converted from QTI 2.x: {{text}}',

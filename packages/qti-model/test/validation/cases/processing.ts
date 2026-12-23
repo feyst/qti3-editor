@@ -116,6 +116,20 @@ export const processingCases: RuleCase[] = [
   {
     rule: 'MAP-01',
     polarity: 'negative',
+    name: 'two answers that differ only in capitals, without case-sensitive (QTI 2.x text_entry example)',
+    xml: item(
+      resp(
+        'R1',
+        'single',
+        'string',
+        '<qti-mapping default-value="0"><qti-map-entry map-key="York" mapped-value="1"/><qti-map-entry map-key="york" mapped-value="0.5"/></qti-mapping>',
+      ),
+    ),
+    expect: ['duplicate-map-key'],
+  },
+  {
+    rule: 'MAP-01',
+    polarity: 'negative',
     name: 'mapping on a file, area mapping on a string, duplicate key, bad key',
     xml: item(
       resp(

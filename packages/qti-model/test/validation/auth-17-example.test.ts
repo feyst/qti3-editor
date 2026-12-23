@@ -13,7 +13,7 @@ const keys = (xml: string): string[] =>
   validate(parseDocument(xml), { only: ['AUTH-17'] }).map((p) => p.messageKey);
 
 describe('AUTH-17 on the ADR 0029 example', () => {
-  it('[info§6.50.5#AbstractAttribute_TemplateRuleGroup_qti-set-correct-response] the example sets the key per clone: no report', () => {
+  it('[info§6.50.5#AbstractAttribute_TemplateRuleGroup_qti-set-correct-response | asi-3.0.1:qti-set-correct-response] the example sets the key per clone: no report', () => {
     expect(keys(XML)).toEqual([]);
   });
   it('[info§5.35#Data_CorrectResponse] the same item with a fixed qti-correct-response instead reports fixed-key', () => {

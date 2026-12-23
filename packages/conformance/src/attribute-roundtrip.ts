@@ -55,6 +55,16 @@ export const ROUND_TRIP_VIAS = {
     roots: ['qti-assessment-test', 'qti-assessment-section'],
     attributesOnly: true,
   },
+  'editor-save-processing': {
+    name: 'the item save of the editor, with a declaration or response processing in an item',
+    roots: ['qti-outcome-declaration', 'qti-response-processing'],
+    attributesOnly: true,
+  },
+  'editor-outline-processing': {
+    name: 'the test outline save of the editor, with outcome processing in a test',
+    roots: ['qti-outcome-processing'],
+    attributesOnly: true,
+  },
   'editor-stimulus': {
     name: 'the save of a shared text in the editor',
     roots: ['qti-assessment-stimulus'],

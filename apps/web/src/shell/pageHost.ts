@@ -165,6 +165,17 @@ export function createPageHost(deps: PageHostDeps) {
    * Checks the page again. A new item that was never saved is a draft and says "To do"; Export and
    * Check package ask for the check as it is when the work is done: `draft: false`.
    */
+  /**
+   * Documents whose export was refused: until the dialog is closed every check counts the work not
+   * done as errors, as the gate did. A check that was still waiting would otherwise turn them into
+   * to-do notes under the open dialog and empty its list.
+   */
+  const exportGate = new Set<string>();
+  function holdExportGate(docId: string, on: boolean): void {
+    if (on) exportGate.add(docId);
+    else exportGate.delete(docId);
+  }
+
   function refresh(docId: string, options: { draft?: boolean } = {}): void {
     const session = sessions.get(docId);
     const editor = session?.editor;
@@ -182,7 +193,9 @@ export function createPageHost(deps: PageHostDeps) {
         // A new item that was never saved is a draft: work not done yet is a to-do note. Check,
         // Export and Check package run without `draft` and keep blocking.
         const draft =
-          options.draft ?? store.getState().docs.find((d) => d.id === docId)?.draft === true;
+          options.draft ??
+          (!exportGate.has(docId) &&
+            store.getState().docs.find((d) => d.id === docId)?.draft === true);
         problems = pageProblemsFor(applyAttrs(session.item, attrs), pmDoc, { draft });
         // One note per cause (ADR 0052, 4): what only the schema check finds comes after the
         // rule problems; what a rule already says in plain words is not said twice.
@@ -865,6 +878,7 @@ export function createPageHost(deps: PageHostDeps) {
     pciDiff,
     markSaved,
     refresh,
+    holdExportGate,
     mount,
     unmount,
     forget,

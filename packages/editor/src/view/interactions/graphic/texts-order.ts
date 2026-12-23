@@ -57,7 +57,6 @@ export const GRAPHIC_ORDER_TEXTS = {
   'editor.graphic.try.pair': '{{a}} and {{b}}',
   // ---- Properties of graphic associate
   'editor.graphic.associate.props.howPair': 'How students connect',
-  'editor.graphic.associate.props.pairs': 'Pairs students may make',
   'editor.graphic.associate.props.atMost': 'At most (0 is no limit)',
   'editor.graphic.associate.props.atLeast': 'At least',
   'editor.graphic.associate.props.followHelp_one':

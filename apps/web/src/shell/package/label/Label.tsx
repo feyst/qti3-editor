@@ -446,6 +446,20 @@ function LabelBody({
                   return undefined;
                 }}
               />
+              <TextField
+                id="label.interactionKind"
+                label={lt('interactionKind')}
+                hint={lt('interactionKind.hint')}
+                value={manual.interactionKind}
+                commit={(v) => {
+                  if (v.length > 256) return lt('interactionKind.tooLong');
+                  run('interactionKind', (p) => {
+                    if (subject.resource)
+                      setManual(p, subject.resource.identifier, { interactionKind: v });
+                  });
+                  return undefined;
+                }}
+              />
             </>
           ) : null}
 

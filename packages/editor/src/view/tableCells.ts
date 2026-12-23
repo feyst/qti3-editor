@@ -1,8 +1,7 @@
-import { closeHistory } from '@tiptap/pm/history';
 import { Plugin, PluginKey, Selection, TextSelection, type EditorState } from '@tiptap/pm/state';
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import type { CommandEnv } from './commands';
-import { CellSelection, cellAround, isCellSelection } from './cellSelection';
+import { CellSelection, cellAround, clearSelectedCells, isCellSelection } from './cellSelection';
 import { selectionInfo } from './selectionInfo';
 import { counted } from './countText';
 import { registerCommand, registerPlugin } from './interactions/registry';
@@ -12,8 +11,8 @@ import { tableHere } from './tableEdit';
 /**
  * Selecting cells as in Word (info§5.140): Shift and an arrow key at the edge of a cell, Shift+click
  * or a drag over cells select a rectangle of cells (`CellSelection`). Merge cells then merges the whole
- * selection and Delete or Backspace empties the cells. An arrow key without Shift, Escape or typing
- * ends the selection.
+ * selection and Delete or Backspace empties the cells. An arrow key without Shift or typing ends the
+ * selection; Escape is the block keys' (`blockKeymap.ts`: from cells to one cell, then to the table).
  */
 
 const key = new PluginKey('qe-cell-selection');
@@ -123,17 +122,23 @@ for (const [id, what] of [
     const grid = gridOf(here.table, here.pos);
     const g = grid.cells.find((c) => c.pos === here.cell?.pos);
     if (!g) return { ok: false, reasonKey: 'editor.page.cmd.table.notInCell' };
-    const pick = (keep: (c: GridCell) => boolean) => {
-      const cells = grid.cells.filter(keep);
-      const first = cells[0];
-      const last = cells[cells.length - 1];
-      if (first && last) select(view, first.pos, last.pos);
+    // From the cell at one corner of the grid to the cell at the other: the selection grows over
+    // merged cells by itself. The first and last cell in document order are not the corners when a
+    // merged cell starts in a row above.
+    const bottom = grid.map.length - 1;
+    const right = grid.width - 1;
+    const pick = (top: number, left: number, low: number, end: number) => {
+      const a = grid.map[top]?.slice(left).find(Boolean);
+      const b = grid.map[low]
+        ?.slice(0, end + 1)
+        .reverse()
+        .find(Boolean);
+      if (a && b) select(view, a.pos, b.pos);
     };
-    if (what === 'Cell') pick((c) => c.pos === g.pos);
-    else if (what === 'Row') pick((c) => c.row <= g.row && c.row + c.rowspan > g.row);
-    else if (what === 'Column')
-      pick((c) => c.column <= g.column && c.column + c.colspan > g.column);
-    else pick(() => true);
+    if (what === 'Cell') select(view, g.pos, g.pos);
+    else if (what === 'Row') pick(g.row, 0, g.row, right);
+    else if (what === 'Column') pick(0, g.column, bottom, g.column);
+    else pick(0, 0, bottom, right);
     return { ok: true };
   });
 }
@@ -162,9 +167,12 @@ registerPlugin((env: CommandEnv) => {
           const cell = cellAtElement(view, event.target);
           if (cell === null) return false;
           const sel = view.state.selection;
-          const inside = isCellSelection(sel) && sel.cells.some((c) => c.pos === cell);
+          const hit = view.posAtCoords({ left: event.clientX, top: event.clientY });
+          // A click on the cells or the text that is selected keeps the selection, as in Word: the menu is for it.
+          const inside = isCellSelection(sel)
+            ? sel.cells.some((c) => c.pos === cell)
+            : !sel.empty && hit !== null && hit.pos >= sel.from && hit.pos <= sel.to;
           if (!inside) {
-            const hit = view.posAtCoords({ left: event.clientX, top: event.clientY });
             const at = hit && hit.pos > cell ? hit.pos : cell + 1;
             view.dispatch(
               view.state.tr.setSelection(Selection.near(view.state.doc.resolve(at), 1)),
@@ -232,13 +240,8 @@ registerPlugin((env: CommandEnv) => {
             collapse(view, sel.headCell, arrow === 'right' || arrow === 'down');
             return true;
           }
-          if (event.key === 'Backspace' || event.key === 'Delete') {
-            return runClear(view, env);
-          }
-          if (event.key === 'Escape') {
-            collapse(view, sel.headCell, false);
-            return true;
-          }
+          if (event.key === 'Backspace' || event.key === 'Delete')
+            return clearSelectedCells(view, env);
           if (event.key.length === 1 || event.key === 'Enter')
             collapse(view, sel.anchorCell, false);
           return false;
@@ -256,11 +259,11 @@ registerPlugin((env: CommandEnv) => {
         while (depth > 0 && $head.before(depth) !== cell) depth -= 1;
         if (depth === 0) return false;
         const forward = arrow === 'right' || arrow === 'down';
-        const atEdge =
-          view.endOfTextblock(arrow) &&
-          (forward
-            ? $head.indexAfter(depth) === $head.node(depth).childCount
-            : $head.index(depth) === 0);
+        // At the edge of the cell: the caret is in the last (first) block at every level inside it, so
+        // Down in the first item of a list at the end of a cell goes to the next item, not the next cell.
+        let atEdge = view.endOfTextblock(arrow);
+        for (let d = depth; atEdge && d < $head.depth; d += 1)
+          atEdge = forward ? $head.index(d) === $head.node(d).childCount - 1 : $head.index(d) === 0;
         if (!atEdge) return false;
         const next = neighbour(view.state, here.pos, cell, arrow);
         // Down in the last row is not ours: the gap cursor after the table takes it (createPageEditor).
@@ -307,21 +310,4 @@ function announcePlace(view: EditorView, env: CommandEnv, cellPos: number): void
       columns: grid.map[0]?.length ?? 1,
     }),
   );
-}
-
-function runClear(view: EditorView, env: CommandEnv): boolean {
-  const sel = view.state.selection;
-  if (!isCellSelection(sel)) return false;
-  const tr = view.state.tr;
-  // Same as the command: through the selection itself.
-  sel.replace(tr);
-  const first = sel.cells[0];
-  if (first) tr.setSelection(Selection.near(tr.doc.resolve(tr.mapping.map(first.pos + 1)), 1));
-  view.dispatch(closeHistory(tr).scrollIntoView());
-  env.callbacks.announce(
-    env.t('editor.page.cmd.table.cellsCleared', {
-      cells: counted(env, 'cells', sel.cells.length),
-    }),
-  );
-  return true;
 }

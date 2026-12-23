@@ -1,4 +1,11 @@
-import { cp, parseItem, parseXml, serializeItem, type XmlElement } from '@qti3-editor/qti-model';
+import {
+  cp,
+  parseItem,
+  parseXml,
+  serializeItem,
+  serializeXml,
+  type XmlElement,
+} from '@qti3-editor/qti-model';
 import { flowDoc } from '../src/view/flowDoc';
 import { flowItem, flowNodes } from '../src/view/flowItem';
 import { sharedText } from '../src';
@@ -51,6 +58,39 @@ function saveOutline(xml: string): string {
     : writeTestDocument(readTestDocument(xml));
 }
 
+const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
+const withoutDeclaration = (xml: string): string => xml.replace(/^<\?xml[^>]*\?>\s*/, '');
+
+/** The child of a saved document that was wrapped for the round trip, as a document of its own again. */
+function unwrap(saved: string, name: string): string {
+  const doc = parseXml(saved);
+  const found = doc.root.children.find(
+    (c): c is XmlElement => c.kind === 'element' && c.name === name,
+  );
+  if (!found) throw new Error(`${name} is gone from the saved document`);
+  return serializeXml({ ...doc, root: found });
+}
+
+/** A declaration or response processing as an item holds it: wrapped in an item, saved by the page, taken out. */
+function saveInItem(xml: string): string {
+  const part = withoutDeclaration(xml);
+  const name = /^<([\w-]+)/.exec(part)?.[1] ?? '';
+  const head = `<qti-assessment-item xmlns="${NS}" identifier="w" title="w" adaptive="false" time-dependent="false">`;
+  const body = '<qti-item-body><p>x</p></qti-item-body>';
+  const wrapped =
+    name === 'qti-outcome-declaration'
+      ? `${head}${part}${body}</qti-assessment-item>`
+      : `${head}${body}${part}</qti-assessment-item>`;
+  return unwrap(saveItem(wrapped), name);
+}
+
+/** Outcome processing as a test holds it: wrapped in a test, saved by the outline, taken out. */
+function saveInTest(xml: string): string {
+  const part = withoutDeclaration(xml);
+  const wrapped = `<qti-assessment-test xmlns="${NS}" identifier="w" title="w"><qti-test-part identifier="p" navigation-mode="linear" submission-mode="individual"><qti-assessment-section identifier="s" title="s" visible="true"><qti-assessment-item-ref identifier="i" href="i.xml"/></qti-assessment-section></qti-test-part>${part}</qti-assessment-test>`;
+  return unwrap(saveOutline(wrapped), 'qti-outcome-processing');
+}
+
 for (const area of [
   'item',
   'inhoud',
@@ -66,6 +106,14 @@ for (const area of [
   runAttributeRoundTrip(attributeRoundTripCases(area), {
     via: 'editor-outline',
     roundTrip: saveOutline,
+  });
+  runAttributeRoundTrip(attributeRoundTripCases(area), {
+    via: 'editor-save-processing',
+    roundTrip: saveInItem,
+  });
+  runAttributeRoundTrip(attributeRoundTripCases(area), {
+    via: 'editor-outline-processing',
+    roundTrip: saveInTest,
   });
   runAttributeRoundTrip(attributeRoundTripCases(area), {
     via: 'editor-stimulus',

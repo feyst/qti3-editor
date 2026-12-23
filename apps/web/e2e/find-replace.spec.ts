@@ -228,4 +228,41 @@ test.describe('Find and Replace on the page', () => {
     await press(page, 'Control+Shift+3');
     await expect(page.locator('[data-xml-view]')).toHaveValue(/title="Blue"/);
   });
+
+  test('K9: Enter on a result in Properties opens the field, focuses it and selects the result', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await openItemXml(page, ITEM);
+    await page.locator('.qe-sheet').focus();
+    await press(page, 'Control+f');
+    const what = page.locator('[data-control-id="find.what"]');
+    // Typing keeps the focus in the bar; Enter goes to the field.
+    await what.fill('sun');
+    await expect(page.locator('[data-find-said]')).toHaveText(
+      '1 of 1. Description of the picture, in Properties.',
+    );
+    await expect(what).toBeFocused();
+    await what.press('Enter');
+    const field = page.locator('[data-control-id="page.image.description"]');
+    await expect(field).toBeFocused();
+    expect(
+      await field.evaluate((el: HTMLInputElement) =>
+        el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0),
+      ),
+    ).toBe('sun');
+    // The title is a field of Properties too.
+    await press(page, 'Control+f');
+    await what.fill('Green');
+    await expect(page.locator('[data-find-count]')).toHaveText('1 of 5');
+    await what.press('Shift+Enter');
+    await expect(page.locator('[data-find-said]')).toContainText('Title, in Properties');
+    const title = page.locator('[data-control-id="item.title"]');
+    await expect(title).toBeFocused();
+    expect(
+      await title.evaluate((el: HTMLInputElement) =>
+        el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0),
+      ),
+    ).toBe('Green');
+  });
 });

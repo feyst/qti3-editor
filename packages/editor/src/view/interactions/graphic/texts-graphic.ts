@@ -140,7 +140,6 @@ export const GRAPHIC_TEXTS = {
   'editor.graphic.props.selectionsDark': 'Selected areas dark',
   'editor.graphic.props.selectionsLight': 'Selected areas light',
   'editor.graphic.props.unselectedHidden': 'Hide areas until they are selected',
-  'editor.graphic.props.more': 'Answer variable and more',
   'editor.graphic.props.answerName': 'Answer name',
   'editor.graphic.props.authorLabel': 'Author label',
   'editor.graphic.props.messageFew': 'Message: too few clicks',

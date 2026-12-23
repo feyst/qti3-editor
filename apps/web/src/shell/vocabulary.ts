@@ -111,6 +111,16 @@ export const VOCABULARY: readonly VocabularyRule[] = [
     allow: ['marginView.whyAuthoring', 'a11y.simulate.preset.custom'],
   },
   {
+    concept: 'W3a Answer (not option) in a dropdown in the text',
+    reject: /\boptions?\b/i,
+    keyPrefixes: [
+      'editor.interaction.inline-choice.',
+      'editor.interaction.inline.',
+      'page.props.inline.',
+      'editor.convert.no.blocks',
+    ],
+  },
+  {
     concept: 'W21 Problems (not notes) in the margin',
     reject: /\b\d+ notes?\b|\{\{count\}\} notes?|^Note$/,
     keys: [
@@ -136,6 +146,12 @@ export const VOCABULARY: readonly VocabularyRule[] = [
       'testView.links.',
       'testView.edit.item',
       'testView.addQuestions',
+      'pkgLabel.kind.item',
+      'testView.try.ran',
+      'props.styles.item.',
+      'fix.PKG-04.',
+      'fix.on-label',
+      'validation.PKG-04.',
     ],
     allow: [
       'sharedSheet.head.place.above',
@@ -200,6 +216,11 @@ export const VOCABULARY: readonly VocabularyRule[] = [
     reject: /include from file|insert section from file/i,
   },
   {
+    concept: 'W32 The label asks How the student answers, not the interaction kind',
+    reject: /interaction kind|kind of interaction|interactionKind/i,
+    keys: ['pkgLabel.interactionKind', 'pkgLabel.interactionKind.hint'],
+  },
+  {
     concept:
       'W31 More in teacher words: Anchor name, Note for authors, Read-aloud markup, Address links start from',
     reject: /identifier|authoring label|speech markup|ssml|base address|\bxml:base\b/i,
@@ -211,6 +232,36 @@ export const VOCABULARY: readonly VocabularyRule[] = [
       'page.attr.label.data-ssml',
       'page.attr.label.xml:base',
     ],
+  },
+  {
+    concept: 'Packing list (the name of the view) for imsmanifest.xml, not package list',
+    reject: /\bpackage list\b/i,
+  },
+  {
+    concept: 'W19 Value from outside (not context variable, not Context as a kind of variable)',
+    reject: /\bcontext variables?\b|^context$/i,
+  },
+  {
+    concept: 'W10b Drawn value (not template as a kind of variable)',
+    reject: /^template$/i,
+    keys: ['scoringView.vars.kind.template'],
+  },
+  {
+    concept:
+      'Result (not outcome) for a variable the rules set; the QTI name only with Show QTI names',
+    reject: /\boutcomes?\b/i,
+    allow: ['packageList.kind.outcomes', 'packageList.report.kept.outcomes'],
+  },
+  {
+    concept: 'Answer code (not option name, not base type identifier) for a value such as #ChoiceA',
+    reject: /\boption names?\b|\bbase[- ]?type identifier\b/i,
+  },
+  {
+    concept:
+      'W26 Property sections: Look and More (not Look and classes, Layout classes, More options)',
+    reject:
+      /^(Look and classes|Layout classes|Answer variable and more|More options|More at this level|Advanced)$/,
+    allow: ['menu.item.advancedMenu.title'],
   },
   {
     concept:
