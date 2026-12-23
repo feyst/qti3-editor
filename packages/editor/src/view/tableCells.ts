@@ -3,7 +3,6 @@ import { Plugin, PluginKey, Selection, TextSelection, type EditorState } from '@
 import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view';
 import type { CommandEnv } from './commands';
 import { CellSelection, cellAround, isCellSelection } from './cellSelection';
-import { nodeType } from '../page/schemaAccess';
 import { selectionInfo } from './selectionInfo';
 import { counted } from './countText';
 import { registerCommand, registerPlugin } from './interactions/registry';
@@ -109,23 +108,6 @@ function moveToCell(view: EditorView, cellPos: number, down: boolean): void {
       target = Selection.near(view.state.doc.resolve(hit.pos), down ? 1 : -1);
   }
   view.dispatch(view.state.tr.setSelection(target).scrollIntoView());
-}
-
-/** The caret goes to the block after the table at `tablePos`; a paragraph is added when nothing follows. */
-function leaveBelow(view: EditorView, tablePos: number): boolean {
-  const table = view.state.doc.nodeAt(tablePos);
-  if (!table) return false;
-  const after = tablePos + table.nodeSize;
-  const $after = view.state.doc.resolve(after);
-  const tr = view.state.tr;
-  if ($after.nodeAfter === null) {
-    const paragraph = nodeType('paragraph').create();
-    if (!$after.parent.canReplaceWith($after.index(), $after.index(), paragraph.type)) return false;
-    tr.insert(after, paragraph);
-  }
-  tr.setSelection(Selection.near(tr.doc.resolve(after), 1));
-  view.dispatch(closeHistory(tr).scrollIntoView());
-  return true;
 }
 
 /** Select table, row or column of the cell the cursor is in, as cells (Word: Layout › Select). */
@@ -237,18 +219,6 @@ registerPlugin((env: CommandEnv) => {
       },
       handleKeyDown(view, event) {
         const sel = view.state.selection;
-        // Ctrl+End when the text ends with a table: the paragraph under it (added if needed).
-        if (
-          event.key === 'End' &&
-          event.ctrlKey &&
-          !event.shiftKey &&
-          !event.altKey &&
-          !event.metaKey &&
-          view.state.doc.lastChild?.type.name === 'table'
-        ) {
-          const last = view.state.doc.lastChild;
-          return leaveBelow(view, view.state.doc.content.size - last.nodeSize);
-        }
         const arrow = ARROWS[event.key];
         const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
         if (isCellSelection(sel)) {
@@ -293,8 +263,8 @@ registerPlugin((env: CommandEnv) => {
             : $head.index(depth) === 0);
         if (!atEdge) return false;
         const next = neighbour(view.state, here.pos, cell, arrow);
-        // Down in the last row goes to the paragraph under the table, which is added if there is none.
-        if (!next) return !event.shiftKey && arrow === 'down' && leaveBelow(view, here.pos);
+        // Down in the last row is not ours: the gap cursor after the table takes it (createPageEditor).
+        if (!next) return false;
         if (event.shiftKey) return select(view, cell, next.pos);
         moveToCell(view, next.pos, arrow === 'down');
         return true;

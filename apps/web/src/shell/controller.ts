@@ -2797,6 +2797,7 @@ export function createController(deps: ControllerDeps) {
     packageMedia: (): string[] => (pkgData?.files ?? []).map((f) => f.path).filter(isMediaPath),
     attach,
     showPackage,
+    deliveryData, // the files a save of the open package writes (round trip test)
     storages,
     save,
     saveAs,

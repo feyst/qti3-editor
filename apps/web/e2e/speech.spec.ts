@@ -68,7 +68,7 @@ test.describe('speech on words', () => {
     await expect(dialog.locator('[data-speech-willsay]')).toContainText(
       'Will say: “kilometres per hour”',
     );
-    await expect(dialog.getByText(/The same for the other 1 places/)).toBeVisible();
+    await expect(dialog.getByText(/The same for the other 1 place /)).toBeVisible();
     await dialog.locator('[data-control-id="speech.break.strength"]').selectOption('x-strong');
     await expectNoAxeViolations(page, 'speech dialog');
     await dialog.getByRole('button', { name: 'Apply' }).click();

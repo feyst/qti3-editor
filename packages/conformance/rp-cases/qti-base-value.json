@@ -1,12 +1,12 @@
 {
   "subject": "qti-base-value",
-  "specRef": "info\u00a77.7#Derived_BaseValue",
+  "specRef": "info§7.7#Derived_BaseValue",
   "context": "response",
   "cases": [
     {
       "id": "boolean-true",
       "title": "boolean true",
-      "note": "info\u00a72.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. ",
+      "note": "info§2.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. ",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
       ],
@@ -23,7 +23,7 @@
     {
       "id": "boolean-false",
       "title": "boolean false",
-      "note": "info\u00a72.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. ",
+      "note": "info§2.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. ",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
       ],
@@ -40,7 +40,7 @@
     {
       "id": "integer-positive",
       "title": "positive integer",
-      "note": "info\u00a72.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. ",
+      "note": "info§2.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. ",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
       ],
@@ -57,7 +57,7 @@
     {
       "id": "integer-negative",
       "title": "negative integer",
-      "note": "info\u00a72.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. ",
+      "note": "info§2.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. ",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
       ],
@@ -74,7 +74,7 @@
     {
       "id": "integer-zero",
       "title": "integer zero",
-      "note": "info\u00a72.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. ",
+      "note": "info§2.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. ",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
       ],
@@ -91,7 +91,7 @@
     {
       "id": "float-decimal",
       "title": "float with fraction",
-      "note": "info\u00a72.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. ",
+      "note": "info§2.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. ",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
       ],
@@ -108,7 +108,7 @@
     {
       "id": "float-exponent",
       "title": "float in exponent notation",
-      "note": "info\u00a72.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. float is the xsd:double value space (info\u00a78.13 float: same as the float primitive type).",
+      "note": "info§2.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. float is the xsd:double value space (info§8.13 float: same as the float primitive type).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
       ],
@@ -125,7 +125,7 @@
     {
       "id": "float-negative",
       "title": "negative float",
-      "note": "info\u00a72.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. ",
+      "note": "info§2.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. ",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
       ],
@@ -142,7 +142,7 @@
     {
       "id": "float-inf",
       "title": "float INF",
-      "note": "info\u00a72.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. float values include INF (info\u00a72.11.3.37: \"If the sub-expression is INF\").",
+      "note": "info§2.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. float values include INF (info§2.11.3.37: \"If the sub-expression is INF\").",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
       ],
@@ -159,7 +159,7 @@
     {
       "id": "identifier",
       "title": "identifier",
-      "note": "info\u00a72.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. ",
+      "note": "info§2.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. ",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='identifier'/>"
       ],
@@ -176,7 +176,7 @@
     {
       "id": "string",
       "title": "string with spaces",
-      "note": "info\u00a72.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. ",
+      "note": "info§2.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. ",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='string'/>"
       ],
@@ -193,7 +193,7 @@
     {
       "id": "string-empty",
       "title": "empty string base-value is NULL",
-      "note": "info\u00a72.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. empty strings are treated as NULL (info\u00a72.11.3.34).",
+      "note": "info§2.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. empty strings are treated as NULL (info§2.11.3.34).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='string'/>"
       ],
@@ -206,7 +206,7 @@
     {
       "id": "uri",
       "title": "uri",
-      "note": "info\u00a72.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. ",
+      "note": "info§2.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. ",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='uri'/>"
       ],
@@ -223,7 +223,7 @@
     {
       "id": "pair",
       "title": "pair of identifiers",
-      "note": "info\u00a72.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. a pair value is two identifiers (info\u00a78.13); lexical form is the two identifiers separated by a space.",
+      "note": "info§2.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. a pair value is two identifiers (info§8.13); lexical form is the two identifiers separated by a space.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='pair'/>"
       ],
@@ -240,7 +240,7 @@
     {
       "id": "directed-pair",
       "title": "directedPair of identifiers",
-      "note": "info\u00a72.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. a directedPair is source and destination identifiers (info\u00a78.13); lexical form is two identifiers separated by a space.",
+      "note": "info§2.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. a directedPair is source and destination identifiers (info§8.13); lexical form is two identifiers separated by a space.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='directedPair'/>"
       ],
@@ -257,7 +257,7 @@
     {
       "id": "point",
       "title": "point",
-      "note": "info\u00a72.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. a point is a tuple of two integers, horizontal then vertical (info\u00a78.13); lexical form is two integers separated by a space.",
+      "note": "info§2.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. a point is a tuple of two integers, horizontal then vertical (info§8.13); lexical form is two integers separated by a space.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='point'/>"
       ],
@@ -274,7 +274,7 @@
     {
       "id": "duration",
       "title": "duration is seconds as a float",
-      "note": "info\u00a72.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. a duration is represented as a single float recording time in seconds (info\u00a78.13).",
+      "note": "info§2.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. a duration is represented as a single float recording time in seconds (info§8.13).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='duration'/>"
       ],
@@ -291,7 +291,7 @@
     {
       "id": "has-single-cardinality",
       "title": "base-value always yields single cardinality, usable as qti-multiple operand",
-      "note": "info\u00a72.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. single value; info\u00a72.11.3.8: qti-multiple accepts single operands.",
+      "note": "info§2.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. single value; info§2.11.3.8: qti-multiple accepts single operands.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='multiple' base-type='identifier'/>"
       ],
@@ -307,7 +307,7 @@
     {
       "id": "overrides-default",
       "title": "assigning a base-value replaces the declared default",
-      "note": "info\u00a72.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. setOutcomeValue sets the outcome to the value of the expression (info\u00a76.32.3).",
+      "note": "info§2.11.1.1: the simplest expression, returns a single value from the set defined by the given base-type. setOutcomeValue sets the outcome to the value of the expression (info§6.32.3).",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'><qti-default-value><qti-value>1</qti-value></qti-default-value></qti-outcome-declaration>"
       ],
@@ -317,6 +317,74 @@
           "cardinality": "single",
           "baseType": "integer",
           "value": 5
+        }
+      }
+    },
+    {
+      "id": "boolean-one-is-true",
+      "title": "the boolean 1 is true",
+      "specRef": "info§7.7#Derived_BaseValue",
+      "note": "info§5.14#Data_BaseValue (qti-base-value): the lexical form of the base-type; a boolean is written true, false, 1 or 0 (XML Schema boolean). ",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='boolean'>1</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "boolean-zero-is-false",
+      "title": "the boolean 0 is false",
+      "specRef": "info§7.7#Derived_BaseValue",
+      "note": "info§5.14#Data_BaseValue (qti-base-value): the lexical form of the base-type; a boolean is written true, false, 1 or 0 (XML Schema boolean). ",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='boolean'>0</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "boolean-true-word",
+      "title": "the boolean true is true",
+      "specRef": "info§7.7#Derived_BaseValue",
+      "note": "info§5.14#Data_BaseValue (qti-base-value): the lexical form of the base-type; a boolean is written true, false, 1 or 0 (XML Schema boolean). ",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='boolean'>true</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "boolean-false-word",
+      "title": "the boolean false is false",
+      "specRef": "info§7.7#Derived_BaseValue",
+      "note": "info§5.14#Data_BaseValue (qti-base-value): the lexical form of the base-type; a boolean is written true, false, 1 or 0 (XML Schema boolean). ",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-base-value base-type='boolean'>false</qti-base-value></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
         }
       }
     }

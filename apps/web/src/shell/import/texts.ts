@@ -41,6 +41,7 @@ export const IMPORT_TEXTS = {
   'importReport.line': 'line {{line}}',
   'importReport.messages': 'What was changed',
   'importReport.noMessages': 'Nothing to report.',
+  'importReport.group.count_one': '{{count}} time',
   'importReport.group.count': '{{count}} times',
   'importReport.group.lines': 'lines {{lines}}',
   'importReport.group.linesMore': 'lines {{lines}} and {{more}} more',

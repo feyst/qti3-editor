@@ -1153,6 +1153,78 @@
       "expected": {
         "SCORE": null
       }
+    },
+    {
+      "id": "integer-key-not-a-number-never-matches",
+      "title": "a map-key that is not an integer never matches an integer response",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.1#DerivedCharacteristic_MapEntry.Attr_map-key"
+      ],
+      "note": "info§7.21.1 (map-key): the key is a value of the base-type of the response; 'abc' is no integer, so the entry matches nothing and the default value counts.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='integer'><qti-mapping default-value='0'><qti-map-entry map-key='abc' mapped-value='7'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 5
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        }
+      },
+      "ambiguity": {
+        "question": "A map-key that is not a value of the response's base-type: error, or no match?",
+        "decision": "No match: the entry is skipped and the default value (here 0) counts.",
+        "decidedBy": "model-dev (mapping.ts keyMatches)"
+      }
+    },
+    {
+      "id": "identifier-key-whitespace-trimmed",
+      "title": "the map-key of an identifier is taken without the spaces around it",
+      "specRef": [
+        "info§7.22#Derived_MapResponse",
+        "info§5.88#Data_Mapping",
+        "info§7.21.1#DerivedCharacteristic_MapEntry.Attr_map-key"
+      ],
+      "note": "info§7.21.1 (map-key) and the XSD value space of identifier (NCName, no spaces): ' A ' is the key A.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='RESPONSE' cardinality='single' base-type='identifier'><qti-mapping default-value='0'><qti-map-entry map-key=' A ' mapped-value='7'/></qti-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='SCORE' cardinality='single' base-type='float'><qti-default-value><qti-value>-99</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='SCORE'><qti-map-response identifier='RESPONSE'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "RESPONSE": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "SCORE": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 7.0
+        }
+      },
+      "ambiguity": {
+        "question": "A map-key with spaces around an identifier: the key as written or trimmed?",
+        "decision": "Trimmed (the whitespace of an xs:string attribute is not part of an identifier).",
+        "decidedBy": "model-dev (mapping.ts keyMatches)"
+      }
     }
   ]
 }

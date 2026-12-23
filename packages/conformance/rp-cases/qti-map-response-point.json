@@ -896,6 +896,34 @@
       "expected": {
         "SCORE": null
       }
+    },
+    {
+      "id": "non-point-response-null",
+      "title": "a response that is not a point gives NULL",
+      "specRef": "info§7.22#Derived_MapResponse",
+      "note": "info§7.22: qti-map-response-point works on a response with base-type point.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='S' cardinality='single' base-type='string'><qti-area-mapping default-value='3'><qti-area-map-entry shape='rect' coords='0,0,10,10' mapped-value='1'/></qti-area-mapping></qti-response-declaration>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-map-response-point identifier='S'/></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "S": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "5 5"
+        }
+      },
+      "expected": {
+        "OUT": null
+      },
+      "ambiguity": {
+        "question": "The specification does not say what an operator does with an operand of the wrong type or cardinality; the item is wrong there.",
+        "decision": "The operator reports the mistake (rp.type-mismatch) and gives NULL; it never coerces the value.",
+        "decidedBy": "model-dev (rp.type-mismatch); the engine never makes up a value"
+      }
     }
   ]
 }

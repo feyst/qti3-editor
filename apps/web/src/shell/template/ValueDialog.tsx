@@ -18,6 +18,7 @@ import { editorT } from '../editorTexts';
 import type { Doc } from '../store';
 import { saysOf } from './says';
 import './template.css';
+import { afterDialogFrame } from '../focus';
 
 type Request = Extract<DialogRequest, { kind: 'templateValue' }>;
 type KindName = VariableKind['kind'];
@@ -66,7 +67,7 @@ export function ValueDialog({ doc, request }: { doc: Doc; request: Request }) {
 
   const close = (inserted: boolean) => {
     controller.page.closeDialog(doc.id);
-    window.requestAnimationFrame(() => {
+    afterDialogFrame(() => {
       if (inserted) editor?.focus();
       else controller.focusDocument();
     });

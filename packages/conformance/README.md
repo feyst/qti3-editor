@@ -302,9 +302,52 @@ resolveTemplate })` returns the state after every attempt. Wired in `src/rp/rp.t
 ### Scope
 
 `rp-cases` is item-level response processing of one attempt; test-level expressions, template
-processing and item sessions over several attempts have their own directories (above). Not covered: `qti-custom-operator` (engine-defined, not testable
-against the spec). Known limit of the format: a response that was submitted as NULL cannot be told
+processing and item sessions over several attempts have their own directories (above). `qti-custom-operator` is engine-defined (info§5.37): its cases pin down what this engine does (NULL, a message, the next rule runs). Known limit of the format: a response that was submitted as NULL cannot be told
 apart from one that was never submitted.
+
+### Mutation test of the cases
+
+`tools/mutation-rp.mjs` asks whether the cases above would notice a bug in the engine. It makes one small change to the
+engine source at a time (a comparison flipped, `&&` and `||` swapped, an arithmetic sign swapped, a condition negated, a
+boolean literal flipped; in `operators.ts`, `value.ts`, `rounding.ts`, `mapping.ts` and `geometry.ts`) and runs every
+RP and outcome case against it. A mutant that no case fails is a _survivor_: either behaviour no case pins down (add a
+case) or an equivalent change (same behaviour, nothing to add). Nothing is written to the source; the change is applied
+while Vite transforms the file.
+
+```sh
+node packages/conformance/tools/mutation-rp.mjs --baseline          # every case against the unchanged engine
+node packages/conformance/tools/mutation-rp.mjs --ops qti-gcd,qti-lcm --json survivors.json
+node packages/conformance/tools/mutation-rp.mjs --files geometry --max 200
+```
+
+A full run (828 mutants) takes about 20 minutes, longer on a busy machine.
+
+Result of the run of 22 December 2026 (after the cases it led to): 828 mutants, 93 survived before the new cases and
+29 in the files and operators that were run again afterwards; the full list is in the output of the tool. The ones left
+are equivalent or not reachable from `rp-cases`, in these groups:
+
+- **Message only**: a changed condition that only changes which message is reported (`qti-custom-operator` with and
+  without class and definition, `coords-percent-no-size`, the entry number in a message). The cases compare outcomes,
+  the messages are tested in `qti-model/test` (`spec-rows.test.ts`).
+- **Policy switches**: `integerRange` (default `safe`), `orderedContains` (default `contiguous`), `durationWindow`
+  (default 0), `mapBounds`. A case cannot set a policy, so the other branch is out of reach (`containsSequence`
+  subsequence, `qti-duration-lt` window).
+- **Same result by another road**: `||` to `&&` in a guard whose later code gives the same NULL (divide, integer-divide
+  and integer-modulus by zero, reciprocal of 0 or NaN, `numberAttr` with an empty value); `>` to `>=` where both sides
+  are equal at the bound (`bounded` with a result exactly at the bound, the sort of `lo`/`hi` in `qti-equal`); the
+  generic axis rule in `geometry.ts` that gives the same axis as the ellipse rule; ray casting that gives the same
+  answer as the edge test for a point that `onSegment` already settles; a polygon with an odd number of coordinates and
+  a shape that the schema does not allow (neither can be written as a valid item).
+- **Not an operator of an item**: `qti-test-variables` outside a test, `formatScalar` (used for display in
+  `item-view.ts`, not by an operator), `isBaseType` for a base-type the schema does not allow.
+- **Sign of zero**: `+ 0` after `floor`, `round` and `rounding.ts` that only turns -0 into 0 where no operator can tell
+  them apart. `ceil`, `signum` and `truncate` can (`atan2(0, x)`), and have a case each.
+
+Cases the run led to: the type guards of the boolean, string and duration operands (`qti-not`, `qti-string-match`,
+`qti-duration-lt`), `acot(2)`, an integer 0 from `qti-lcm`, an invalid `min` or `max` of `qti-random-float` and
+`qti-random-integer`, no negative integer zero from `ceil`, `signum` and `truncate`, the limits of the integer range
+with `qti-sum`, the zero radii of an ellipse, a polygon of two points, a vertex of a polygon and an inner edge of a
+concave polygon in `qti-inside`, a map-key that is no integer, and the spaces around the key of an identifier.
 
 ## Layout
 

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import type { Doc } from '../store';
+import { afterDialogFrame } from '../focus';
 
 /**
  * Insert › Table… (`table`, `caption`, `thead`, `th scope="col"`): how many rows and columns, whether
@@ -20,7 +21,7 @@ export function TableDialog({ doc }: { doc: Doc }) {
   const [error, setError] = useState<string | null>(null);
   const close = () => {
     controller.page.closeDialog(doc.id);
-    window.requestAnimationFrame(() => {
+    afterDialogFrame(() => {
       controller.focusDocument();
     });
   };

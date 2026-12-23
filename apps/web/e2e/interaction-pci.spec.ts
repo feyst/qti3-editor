@@ -79,7 +79,7 @@ test.describe('Custom question (PCI)', () => {
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText(
-      /lines change; the other \d+ lines stay exactly as they were/,
+      /Lines that change: 1\. Lines that stay exactly as they were, comments and spacing included: \d+\./,
     );
     await expect(dialog).toContainText('label-min: “Poorly” → “Bad”');
     await expect(dialog.getByRole('button', { name: 'Save', exact: true })).toBeFocused();

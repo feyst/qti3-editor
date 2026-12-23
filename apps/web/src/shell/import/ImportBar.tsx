@@ -53,21 +53,17 @@ function useBar(ref: React.RefObject<HTMLElement | null>, id: string, sentence: 
   useRegion({ id: 'import-bar', order: 3.5 }, ref);
   useEffect(() => {
     if (announced.has(id)) return undefined;
-    announced.add(id);
     // After the focus has moved into the document: that announces the tab and the position first.
-    let fired = false;
+    // The counts of the bar arrive a moment after the bar shows (the page finds its markers), so
+    // the sentence is said once it has stood still for that long, never the first, empty one.
     const timer = window.setTimeout(() => {
-      fired = true;
+      announced.add(id);
       controller.announce(sentence);
     }, 600);
     return () => {
       window.clearTimeout(timer);
-      // Left before it was said: it is said when the bar shows again.
-      if (!fired) announced.delete(id);
     };
-    // The sentence of this bar as it first showed.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [id, sentence, controller]);
 }
 
 const barTitle = (entry: ImportedPackage): string =>

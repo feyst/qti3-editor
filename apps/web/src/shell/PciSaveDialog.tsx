@@ -3,6 +3,7 @@ import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useEffect } from 'react';
 import { useShell } from './context';
 import { editorT } from './editorTexts';
+import { afterDialogFrame } from './focus';
 
 /** One change in plain words, e.g. `data-selected_color: “green” → “blue”`. */
 export function describeChange(c: PciChange): string {
@@ -32,7 +33,7 @@ export function PciSaveDialog({ docId }: { docId: string }) {
   }, []);
   const close = () => {
     store.getState().setDialog(null);
-    window.requestAnimationFrame(() => {
+    afterDialogFrame(() => {
       if (document.activeElement === document.body || !document.activeElement)
         controller.focusDocument();
     });

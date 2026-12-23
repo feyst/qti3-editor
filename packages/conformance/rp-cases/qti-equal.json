@@ -1508,6 +1508,244 @@
           "value": false
         }
       }
+    },
+    {
+      "id": "tolerance-from-variable-inside",
+      "title": "a tolerance that names a variable uses its value",
+      "specRef": "info§5.46#Data_Equal",
+      "note": "info§2.11.3.3 (qti-equal) and info§5.46.2 (tolerance): with a tolerance-mode other than exact, the tolerance attribute holds one or two numbers (or the identifiers of numeric variables): the lower and the upper tolerance; the result is NULL without a usable tolerance. T is 0.5: 1.4 is within 1 ± 0.5.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>",
+        "<qti-outcome-declaration identifier='T' cardinality='single' base-type='float'><qti-default-value><qti-value>0.5</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='T'><qti-base-value base-type='float'>1</qti-base-value><qti-base-value base-type='float'>1.4</qti-base-value></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "tolerance-from-variable-outside",
+      "title": "a tolerance that names a variable uses its value (outside)",
+      "specRef": "info§5.46#Data_Equal",
+      "note": "info§2.11.3.3 (qti-equal) and info§5.46.2 (tolerance): with a tolerance-mode other than exact, the tolerance attribute holds one or two numbers (or the identifiers of numeric variables): the lower and the upper tolerance; the result is NULL without a usable tolerance. T is 0.5: 1.6 is beyond 1 ± 0.5.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>",
+        "<qti-outcome-declaration identifier='T' cardinality='single' base-type='float'><qti-default-value><qti-value>0.5</qti-value></qti-default-value></qti-outcome-declaration>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='T'><qti-base-value base-type='float'>1</qti-base-value><qti-base-value base-type='float'>1.6</qti-base-value></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "tolerance-undeclared-variable-null",
+      "title": "a tolerance that names no variable gives NULL",
+      "specRef": "info§5.46#Data_Equal",
+      "note": "info§2.11.3.3 (qti-equal) and info§5.46.2 (tolerance): with a tolerance-mode other than exact, the tolerance attribute holds one or two numbers (or the identifiers of numeric variables): the lower and the upper tolerance; the result is NULL without a usable tolerance. Z is not declared.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='Z'><qti-base-value base-type='float'>1</qti-base-value><qti-base-value base-type='float'>1.1</qti-base-value></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "tolerance-not-a-number-null",
+      "title": "a tolerance that is not a number gives NULL",
+      "specRef": "info§5.46#Data_Equal",
+      "note": "info§2.11.3.3 (qti-equal) and info§5.46.2 (tolerance): with a tolerance-mode other than exact, the tolerance attribute holds one or two numbers (or the identifiers of numeric variables): the lower and the upper tolerance; the result is NULL without a usable tolerance. abc is neither a number nor a variable.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='abc'><qti-base-value base-type='float'>1</qti-base-value><qti-base-value base-type='float'>1.1</qti-base-value></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "tolerance-second-not-a-number-null",
+      "title": "a second tolerance that is not a number gives NULL",
+      "specRef": "info§5.46#Data_Equal",
+      "note": "info§2.11.3.3 (qti-equal) and info§5.46.2 (tolerance): with a tolerance-mode other than exact, the tolerance attribute holds one or two numbers (or the identifiers of numeric variables): the lower and the upper tolerance; the result is NULL without a usable tolerance. 0.5 abc.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='0.5 abc'><qti-base-value base-type='float'>1</qti-base-value><qti-base-value base-type='float'>1.1</qti-base-value></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "tolerance-first-not-a-number-null",
+      "title": "a first tolerance that is not a number gives NULL",
+      "specRef": "info§5.46#Data_Equal",
+      "note": "info§2.11.3.3 (qti-equal) and info§5.46.2 (tolerance): with a tolerance-mode other than exact, the tolerance attribute holds one or two numbers (or the identifiers of numeric variables): the lower and the upper tolerance; the result is NULL without a usable tolerance. abc 0.5.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='abc 0.5'><qti-base-value base-type='float'>1</qti-base-value><qti-base-value base-type='float'>1.1</qti-base-value></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "tolerance-variable-not-numeric-null",
+      "title": "a tolerance variable that is not numeric gives NULL",
+      "specRef": "info§5.46#Data_Equal",
+      "note": "info§2.11.3.3 (qti-equal) and info§5.46.2 (tolerance): with a tolerance-mode other than exact, the tolerance attribute holds one or two numbers (or the identifiers of numeric variables): the lower and the upper tolerance; the result is NULL without a usable tolerance. T is a string.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='T' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='T'><qti-base-value base-type='float'>1</qti-base-value><qti-base-value base-type='float'>1.1</qti-base-value></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "T": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "0.5"
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "tolerance-variable-multiple-null",
+      "title": "a tolerance variable with multiple cardinality gives NULL",
+      "specRef": "info§5.46#Data_Equal",
+      "note": "info§2.11.3.3 (qti-equal) and info§5.46.2 (tolerance): with a tolerance-mode other than exact, the tolerance attribute holds one or two numbers (or the identifiers of numeric variables): the lower and the upper tolerance; the result is NULL without a usable tolerance. T is a container.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='T' cardinality='multiple' base-type='float'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='T'><qti-base-value base-type='float'>1</qti-base-value><qti-base-value base-type='float'>1.1</qti-base-value></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "T": {
+          "cardinality": "multiple",
+          "baseType": "float",
+          "value": [0.5]
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "tolerance-two-values-lower-side",
+      "title": "two tolerances: the lower one counts below the value",
+      "specRef": "info§5.46#Data_Equal",
+      "note": "info§2.11.3.3 (qti-equal) and info§5.46.2 (tolerance): with a tolerance-mode other than exact, the tolerance attribute holds one or two numbers (or the identifiers of numeric variables): the lower and the upper tolerance; the result is NULL without a usable tolerance. 0.1 0.5: 1 ± (0.1 below, 0.5 above) is [0.9, 1.5].",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='0.1 0.5'><qti-base-value base-type='float'>1</qti-base-value><qti-base-value base-type='float'>0.85</qti-base-value></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "tolerance-two-values-upper-side",
+      "title": "two tolerances: the upper one counts above the value",
+      "specRef": "info§5.46#Data_Equal",
+      "note": "info§2.11.3.3 (qti-equal) and info§5.46.2 (tolerance): with a tolerance-mode other than exact, the tolerance attribute holds one or two numbers (or the identifiers of numeric variables): the lower and the upper tolerance; the result is NULL without a usable tolerance. [0.9, 1.5] contains 1.4.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='absolute' tolerance='0.1 0.5'><qti-base-value base-type='float'>1</qti-base-value><qti-base-value base-type='float'>1.4</qti-base-value></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "relative-negative-value-inside",
+      "title": "relative tolerance with a negative first value: the interval is still ordered",
+      "specRef": "info§5.46#Data_Equal",
+      "note": "info§2.11.3.3 (qti-equal) and info§5.46.2 (tolerance): with a tolerance-mode other than exact, the tolerance attribute holds one or two numbers (or the identifiers of numeric variables): the lower and the upper tolerance; the result is NULL without a usable tolerance. -100 with 10 percent: [-110, -90] contains -95.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='relative' tolerance='10'><qti-base-value base-type='float'>-100</qti-base-value><qti-base-value base-type='float'>-95</qti-base-value></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "relative-negative-value-outside",
+      "title": "relative tolerance with a negative first value: outside",
+      "specRef": "info§5.46#Data_Equal",
+      "note": "info§2.11.3.3 (qti-equal) and info§5.46.2 (tolerance): with a tolerance-mode other than exact, the tolerance attribute holds one or two numbers (or the identifiers of numeric variables): the lower and the upper tolerance; the result is NULL without a usable tolerance. -100 with 10 percent: [-110, -90] does not contain -85.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal tolerance-mode='relative' tolerance='10'><qti-base-value base-type='float'>-100</qti-base-value><qti-base-value base-type='float'>-85</qti-base-value></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "nan-first-null",
+      "title": "a NaN first operand gives NULL",
+      "specRef": "info§5.46#Data_Equal",
+      "note": "info§2.11.3.3: NaN is not a number, the comparison has no value.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal><qti-base-value base-type='float'>NaN</qti-base-value><qti-base-value base-type='float'>1</qti-base-value></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      },
+      "ambiguity": {
+        "question": "The specification does not say what qti-equal gives for NaN.",
+        "decision": "NULL.",
+        "decidedBy": "model-dev (info§2.11.3.3 has no rule; NaN is not a number)"
+      }
+    },
+    {
+      "id": "nan-second-null",
+      "title": "a NaN second operand gives NULL",
+      "specRef": "info§5.46#Data_Equal",
+      "note": "Same for the second operand.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal><qti-base-value base-type='float'>1</qti-base-value><qti-base-value base-type='float'>NaN</qti-base-value></qti-equal></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      },
+      "ambiguity": {
+        "question": "The specification does not say what qti-equal gives for NaN.",
+        "decision": "NULL.",
+        "decidedBy": "model-dev (info§2.11.3.3 has no rule; NaN is not a number)"
+      }
     }
   ]
 }

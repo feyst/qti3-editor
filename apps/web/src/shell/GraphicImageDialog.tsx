@@ -5,6 +5,7 @@ import { useShell } from './context';
 import { useMediaStep } from './useMediaStep';
 import { editorT } from './editorTexts';
 import type { Doc } from './store';
+import { afterDialogFrame } from './focus';
 
 type Request = Extract<DialogRequest, { kind: 'graphicImage' }>;
 
@@ -67,7 +68,7 @@ export function GraphicImageDialog({ doc, request }: { doc: Doc; request: Reques
 
   const close = (done: boolean) => {
     controller.page.closeDialog(doc.id);
-    window.requestAnimationFrame(() => {
+    afterDialogFrame(() => {
       if (done || document.activeElement === document.body || !document.activeElement)
         controller.focusDocument();
     });

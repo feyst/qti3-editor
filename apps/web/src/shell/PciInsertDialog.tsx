@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useShell } from './context';
 import { editorT } from './editorTexts';
 import type { Doc } from './store';
+import { afterDialogFrame } from './focus';
 
 const TYPE = /^[a-z][a-z0-9+.-]*:\S+$/i;
 
@@ -22,7 +23,7 @@ export function PciInsertDialog({ doc }: { doc: Doc }) {
 
   const close = () => {
     controller.page.closeDialog(doc.id);
-    window.requestAnimationFrame(() => {
+    afterDialogFrame(() => {
       if (document.activeElement === document.body || !document.activeElement)
         controller.focusDocument();
     });

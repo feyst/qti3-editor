@@ -149,6 +149,71 @@
       "expected": {
         "OUT": null
       }
+    },
+    {
+      "id": "mod-first-null",
+      "title": "if the first sub-expression is NULL the result is NULL",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.25 (qti-integer-modulus): if y is 0, or if either of the sub-expressions is NULL, the operator results in NULL. The first operand is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-modulus><qti-null/><qti-base-value base-type='integer'>2</qti-base-value></qti-integer-modulus></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "mod-second-null",
+      "title": "if the second sub-expression is NULL the result is NULL",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.25 (qti-integer-modulus): if y is 0, or if either of the sub-expressions is NULL, the operator results in NULL. The second operand is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-modulus><qti-base-value base-type='integer'>4</qti-base-value><qti-null/></qti-integer-modulus></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "mod-both-null",
+      "title": "if both sub-expressions are NULL the result is NULL",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.25 (qti-integer-modulus): if y is 0, or if either of the sub-expressions is NULL, the operator results in NULL. Both operands are NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-modulus><qti-null/><qti-null/></qti-integer-modulus></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "mod-first-null-second-zero",
+      "title": "a NULL first operand and a zero second operand give NULL",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.25 (qti-integer-modulus): if y is 0, or if either of the sub-expressions is NULL, the operator results in NULL. NULL and 0.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-modulus><qti-null/><qti-base-value base-type='integer'>0</qti-base-value></qti-integer-modulus></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "mod-second-zero",
+      "title": "a zero second operand gives NULL",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.25 (qti-integer-modulus): if y is 0, or if either of the sub-expressions is NULL, the operator results in NULL. The second operand is 0.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-modulus><qti-base-value base-type='integer'>4</qti-base-value><qti-base-value base-type='integer'>0</qti-base-value></qti-integer-modulus></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
     }
   ]
 }

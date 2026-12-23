@@ -16,6 +16,7 @@
   },
   "specRefBase": {
     "info": "https://www.imsglobal.org/spec/qti/v3p0/info/",
+    "info-3.0.1": "https://www.imsglobal.org/sites/default/files/spec/qti/v3/info/imsqti_asi_v3p0p1_infomodel_v1p0.html",
     "bind-3.0.1": "https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.html",
     "impl": "https://www.imsglobal.org/spec/qti/v3p0/impl/",
     "vocab": "https://www.imsglobal.org/spec/qti/v3p0/vocab/",

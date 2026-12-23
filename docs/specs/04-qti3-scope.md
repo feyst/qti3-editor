@@ -8,7 +8,8 @@
 ## Normatieve bronnen
 
 - QTI ASI-XSD **3.0.1** (`imsqti_asiv3p0p1_v1p0.xsd`; zelfde namespace als 3.0.0) en het
-  ASI Information Model **3.0** (er is geen Information Model 3.0.1)
+  ASI Information Model **3.0.1** (1 sep 2024; leidend sinds 2026-12-23, zie `docs/bronnen.md`;
+  de `specRef`-anchors komen uit 3.0, met dezelfde nummering)
 - QTI 3 *Best Practices and Implementation Guide* 3.0.1 (één document)
 - QTI 3 Shared Vocabulary and CSS Classes (`qti-*`-klassen en enkele `data-*`-attributen)
 - IMS Content Packaging 1.2 met het QTI 3.0.1-profiel (manifest-XSD), QTI 3.0 Metadata,

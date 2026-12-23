@@ -285,6 +285,38 @@
         "info§5.4.1#DataCharacteristic_AnyN.Attr_min",
         "info§5.4.2#DataCharacteristic_AnyN.Attr_max"
       ]
+    },
+    {
+      "id": "min-variable-null",
+      "title": "a min that is a NULL response variable gives NULL",
+      "specRef": "info§5.84#Data_Logic1toMany",
+      "note": "info§2.11.3.1: at least min and at most max of the sub-expressions are true; a bound without a value (NULL variable) gives NULL.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='M' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-any-n min='M' max='3'><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>true</qti-base-value></qti-any-n></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "max-variable-null",
+      "title": "a max that is a NULL response variable gives NULL",
+      "specRef": "info§5.84#Data_Logic1toMany",
+      "note": "Same for max.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='M' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-any-n min='1' max='M'><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>true</qti-base-value><qti-base-value base-type='boolean'>true</qti-base-value></qti-any-n></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
     }
   ]
 }

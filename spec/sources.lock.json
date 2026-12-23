@@ -37,6 +37,12 @@
       "sha256": "af9d3b8fcbee9a9dbccab411566048abcf5f19b4d32abd08e69d57f487d9ae34",
       "lastModified": null
     },
+    "docs/info-3.0.1.html": {
+      "url": "https://www.imsglobal.org/sites/default/files/spec/qti/v3/info/imsqti_asi_v3p0p1_infomodel_v1p0.html",
+      "size": 5368990,
+      "sha256": "dde409f5d4266480457edbad98e8cf6e1bc7c831ff6be2fbc348038642f0b3c6",
+      "lastModified": "Thu, 09 Jan 2025 15:55:52 GMT"
+    },
     "docs/info.html": {
       "url": "https://www.imsglobal.org/spec/qti/v3p0/info/",
       "size": 5189172,

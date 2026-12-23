@@ -7,6 +7,7 @@ import { editorT } from '../editorTexts';
 import { DeleteButton, List } from '../panel/lists';
 import type { Doc } from '../store';
 import './modal.css';
+import { afterDialogFrame } from '../focus';
 
 type Kind = 'RIGHT' | 'WRONG' | 'EMPTY';
 const KINDS: readonly Kind[] = ['RIGHT', 'WRONG', 'EMPTY'];
@@ -73,7 +74,7 @@ export function ModalFeedbackPanel({ doc }: { doc: Doc }) {
               commit(`modal-remove-${String(i)}`, (it) => modalFeedback.removeModal(it, i));
               // The last pop-up takes the whole panel with it: the focus goes back to the page.
               if (modals.length === 1)
-                window.requestAnimationFrame(() => {
+                afterDialogFrame(() => {
                   controller.focusDocument();
                 });
             }}

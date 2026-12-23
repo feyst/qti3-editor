@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import type { Doc } from '../store';
+import { afterDialogFrame } from '../focus';
 
 type MarkRequest = Extract<DialogRequest, { kind: 'markDetail' }>;
 type RubyRequest = Extract<DialogRequest, { kind: 'ruby' }>;
@@ -12,7 +13,7 @@ function useClose(doc: Doc) {
   const { controller } = useShell();
   return () => {
     controller.page.closeDialog(doc.id);
-    window.requestAnimationFrame(() => {
+    afterDialogFrame(() => {
       controller.focusDocument();
     });
   };

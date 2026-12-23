@@ -358,6 +358,265 @@
         "info§5.104#Data_PatternMatch",
         "info§5.104.1#DataCharacteristic_PatternMatch.Attr_pattern"
       ]
+    },
+    {
+      "id": "pattern-from-string-variable",
+      "title": "a pattern in {braces} is read from a string variable",
+      "specRef": "info§5.104#Data_PatternMatch",
+      "note": "info§2.11.3.41 (qti-pattern-match): true if the string matches the regular expression of the pattern attribute (XML Schema regular expressions, info§5.104.1); NULL gives NULL. info§2.7.2: a value in braces refers to a variable; PAT holds a+.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='S' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='PAT' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-pattern-match pattern=\"{PAT}\"><qti-variable identifier='S'/></qti-pattern-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "S": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "aaa"
+        },
+        "PAT": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "a+"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "pattern-from-string-variable-no-match",
+      "title": "the variable pattern decides: a+ does not match b",
+      "specRef": "info§5.104#Data_PatternMatch",
+      "note": "info§2.11.3.41 (qti-pattern-match): true if the string matches the regular expression of the pattern attribute (XML Schema regular expressions, info§5.104.1); NULL gives NULL. PAT holds a+.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='S' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='PAT' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-pattern-match pattern=\"{PAT}\"><qti-variable identifier='S'/></qti-pattern-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "S": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "b"
+        },
+        "PAT": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "a+"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "pattern-variable-null",
+      "title": "a pattern variable without a value gives NULL",
+      "specRef": "info§5.104#Data_PatternMatch",
+      "note": "info§2.11.3.41 (qti-pattern-match): true if the string matches the regular expression of the pattern attribute (XML Schema regular expressions, info§5.104.1); NULL gives NULL. PAT has no value.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='S' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='PAT' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-pattern-match pattern=\"{PAT}\"><qti-variable identifier='S'/></qti-pattern-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "S": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "a"
+        }
+      },
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "pattern-variable-wrong-type",
+      "title": "a pattern variable that is not a string gives NULL",
+      "specRef": "info§5.104#Data_PatternMatch",
+      "note": "info§2.11.3.41 (qti-pattern-match): true if the string matches the regular expression of the pattern attribute (XML Schema regular expressions, info§5.104.1); NULL gives NULL. PAT is an integer.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='S' cardinality='single' base-type='string'/>",
+        "<qti-response-declaration identifier='PAT' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-pattern-match pattern=\"{PAT}\"><qti-variable identifier='S'/></qti-pattern-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "S": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "a"
+        },
+        "PAT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 1
+        }
+      },
+      "expected": {
+        "OUT": null
+      },
+      "ambiguity": {
+        "question": "The specification does not say what an operator does with an operand of the wrong type or cardinality; the item is wrong there.",
+        "decision": "The operator reports the mistake (rp.type-mismatch) and gives NULL; it never coerces the value.",
+        "decidedBy": "model-dev (rp.type-mismatch); the engine never makes up a value"
+      }
+    },
+    {
+      "id": "not-name-initial-matches-digit",
+      "title": "\\I matches a character that cannot start a name",
+      "specRef": "info§5.104#Data_PatternMatch",
+      "note": "info§2.11.3.41 (qti-pattern-match): true if the string matches the regular expression of the pattern attribute (XML Schema regular expressions, info§5.104.1); NULL gives NULL. info§5.104.1: \\I is the complement of \\i (a name start character); 1 cannot start a name.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='S' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-pattern-match pattern=\"\\I\"><qti-variable identifier='S'/></qti-pattern-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "S": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "1"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "not-name-initial-rejects-letter",
+      "title": "\\I does not match a letter",
+      "specRef": "info§5.104#Data_PatternMatch",
+      "note": "info§2.11.3.41 (qti-pattern-match): true if the string matches the regular expression of the pattern attribute (XML Schema regular expressions, info§5.104.1); NULL gives NULL. a can start a name.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='S' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-pattern-match pattern=\"\\I\"><qti-variable identifier='S'/></qti-pattern-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "S": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "a"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "name-initial-matches-letter",
+      "title": "\\i matches a character that can start a name",
+      "specRef": "info§5.104#Data_PatternMatch",
+      "note": "info§2.11.3.41 (qti-pattern-match): true if the string matches the regular expression of the pattern attribute (XML Schema regular expressions, info§5.104.1); NULL gives NULL. a can start a name.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='S' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-pattern-match pattern=\"\\i\"><qti-variable identifier='S'/></qti-pattern-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "S": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "a"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "not-name-char-matches-space",
+      "title": "\\C matches a character that is not a name character",
+      "specRef": "info§5.104#Data_PatternMatch",
+      "note": "info§2.11.3.41 (qti-pattern-match): true if the string matches the regular expression of the pattern attribute (XML Schema regular expressions, info§5.104.1); NULL gives NULL. info§5.104.1: \\C is the complement of \\c; a space is no name character.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='S' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-pattern-match pattern=\"\\C\"><qti-variable identifier='S'/></qti-pattern-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "S": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": " "
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "not-name-char-rejects-digit",
+      "title": "\\C does not match a digit",
+      "specRef": "info§5.104#Data_PatternMatch",
+      "note": "info§2.11.3.41 (qti-pattern-match): true if the string matches the regular expression of the pattern attribute (XML Schema regular expressions, info§5.104.1); NULL gives NULL. 1 is a name character.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='S' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-pattern-match pattern=\"\\C\"><qti-variable identifier='S'/></qti-pattern-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "S": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "1"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
     }
   ]
 }

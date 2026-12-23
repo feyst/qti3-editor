@@ -1,8 +1,10 @@
 import type { NotShownForView, PlayerResult } from '@qti3-editor/preview-citolab';
+import type { ItemDocument } from '@qti3-editor/qti-model';
 import { notShownLine } from './notShown';
 import { useShellState } from '../context';
 import { fixText } from '../margin/texts';
 import { plainParams } from '../plainParams';
+import { answerWords } from './answerWords';
 import type { AttemptEntry, EmptyScoreFix, FeedbackLine, TraceLine, TypedNote } from './sitting';
 import { pt, type TryTextKey } from './texts';
 
@@ -86,10 +88,12 @@ const playerShows = (player: PlayerResult, f: FeedbackLine): boolean | undefined
 
 function Attempt({
   item,
+  question,
   nullScore,
   onFix,
 }: {
   item: HappenedEntry;
+  question: ItemDocument | null;
   nullScore: string;
   onFix: (fix: EmptyScoreFix) => void;
 }) {
@@ -120,7 +124,9 @@ function Attempt({
         {answers.length === 0
           ? pt('happened.answeredNothing')
           : pt('happened.answered', {
-              list: answers.map(([id, v]) => `${id} = ${v.join(' ')}`).join(', '),
+              list: answers
+                .map(([id, v]) => `${id} = ${answerWords(question, id, v, showQtiNames).join(' ')}`)
+                .join(', '),
             })}
       </p>
       {entry.typed.map((note, i) => {
@@ -246,6 +252,7 @@ function Attempt({
 /** The margin of Try it: per attempt the answer, the score, the feedback and the details. */
 export function WhatHappened({
   entries,
+  question = null,
   outside,
   notShown = [],
   nullScore,
@@ -254,6 +261,8 @@ export function WhatHappened({
   entries: readonly HappenedEntry[];
   /** What the player keeps hidden because it is for another audience than students. */
   notShown?: readonly NotShownForView[];
+  /** The question, to say an answer in its words; without it the answers are said as they are. */
+  question?: ItemDocument | null;
   /** The values from outside this sitting runs with, as a sentence part; empty: none. */
   outside: string;
   /** The engine's sentence for a score without a value (PREV-02). */
@@ -276,7 +285,13 @@ export function WhatHappened({
           {entries.length === 0 ? <p className="qe-muted">{pt('happened.nothingYet')}</p> : null}
         </li>
         {entries.map((item) => (
-          <Attempt key={item.entry.attempt} item={item} nullScore={nullScore} onFix={onFix} />
+          <Attempt
+            key={item.entry.attempt}
+            item={item}
+            question={question}
+            nullScore={nullScore}
+            onFix={onFix}
+          />
         ))}
       </ol>
     </aside>

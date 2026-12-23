@@ -529,6 +529,336 @@
       "expected": {
         "OUT": null
       }
+    },
+    {
+      "id": "multiple-any-order",
+      "title": "multiple [A,B,C] contains [C,A]",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.17 (qti-contains): for unordered containers the values are compared without regard for ordering, [A,B,C] contains [C,A]; [A,B,C] does not contain [B,B] but [A,B,B,C] does. For ordered containers the second must be a strict sub-sequence within the first: [A,B,C] does not contain [C,A] but contains [B,C]. Order does not matter.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='multiple' base-type='identifier'/>",
+        "<qti-response-declaration identifier='Q' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        },
+        "Q": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["C", "A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "multiple-needs-two",
+      "title": "multiple [A,B,C] does not contain [B,B]",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.17 (qti-contains): for unordered containers the values are compared without regard for ordering, [A,B,C] contains [C,A]; [A,B,C] does not contain [B,B] but [A,B,B,C] does. For ordered containers the second must be a strict sub-sequence within the first: [A,B,C] does not contain [C,A] but contains [B,C]. B is there once, the second container wants it twice.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='multiple' base-type='identifier'/>",
+        "<qti-response-declaration identifier='Q' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        },
+        "Q": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["B", "B"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "multiple-two-times",
+      "title": "multiple [A,B,B,C] contains [B,B]",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.17 (qti-contains): for unordered containers the values are compared without regard for ordering, [A,B,C] contains [C,A]; [A,B,C] does not contain [B,B] but [A,B,B,C] does. For ordered containers the second must be a strict sub-sequence within the first: [A,B,C] does not contain [C,A] but contains [B,C]. B is there twice.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='multiple' base-type='identifier'/>",
+        "<qti-response-declaration identifier='Q' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B", "B", "C"]
+        },
+        "Q": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["B", "B"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "multiple-longer-needle",
+      "title": "multiple [A,B] does not contain [A,B,C]",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.17 (qti-contains): for unordered containers the values are compared without regard for ordering, [A,B,C] contains [C,A]; [A,B,C] does not contain [B,B] but [A,B,B,C] does. For ordered containers the second must be a strict sub-sequence within the first: [A,B,C] does not contain [C,A] but contains [B,C]. The second container is larger.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='multiple' base-type='identifier'/>",
+        "<qti-response-declaration identifier='Q' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        },
+        "Q": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "multiple-equal",
+      "title": "multiple [A,B] contains [B,A]",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.17 (qti-contains): for unordered containers the values are compared without regard for ordering, [A,B,C] contains [C,A]; [A,B,C] does not contain [B,B] but [A,B,B,C] does. For ordered containers the second must be a strict sub-sequence within the first: [A,B,C] does not contain [C,A] but contains [B,C]. Every value of the second is in the first.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='multiple' base-type='identifier'/>",
+        "<qti-response-declaration identifier='Q' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        },
+        "Q": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["B", "A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "ordered-tail",
+      "title": "ordered [A,B,C] contains [B,C]",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.17 (qti-contains): for unordered containers the values are compared without regard for ordering, [A,B,C] contains [C,A]; [A,B,C] does not contain [B,B] but [A,B,B,C] does. For ordered containers the second must be a strict sub-sequence within the first: [A,B,C] does not contain [C,A] but contains [B,C]. The sub-sequence is at the end.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='ordered' base-type='identifier'/>",
+        "<qti-response-declaration identifier='Q' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        },
+        "Q": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["B", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "ordered-head",
+      "title": "ordered [A,B,C] contains [A,B]",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.17 (qti-contains): for unordered containers the values are compared without regard for ordering, [A,B,C] contains [C,A]; [A,B,C] does not contain [B,B] but [A,B,B,C] does. For ordered containers the second must be a strict sub-sequence within the first: [A,B,C] does not contain [C,A] but contains [B,C]. The sub-sequence is at the start.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='ordered' base-type='identifier'/>",
+        "<qti-response-declaration identifier='Q' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        },
+        "Q": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "ordered-wrong-order",
+      "title": "ordered [A,B,C] does not contain [C,A]",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.17 (qti-contains): for unordered containers the values are compared without regard for ordering, [A,B,C] contains [C,A]; [A,B,C] does not contain [B,B] but [A,B,B,C] does. For ordered containers the second must be a strict sub-sequence within the first: [A,B,C] does not contain [C,A] but contains [B,C]. The order differs.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='ordered' base-type='identifier'/>",
+        "<qti-response-declaration identifier='Q' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        },
+        "Q": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["C", "A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "ordered-longer-needle",
+      "title": "ordered [B,C] does not contain [A,B,C]",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.17 (qti-contains): for unordered containers the values are compared without regard for ordering, [A,B,C] contains [C,A]; [A,B,C] does not contain [B,B] but [A,B,B,C] does. For ordered containers the second must be a strict sub-sequence within the first: [A,B,C] does not contain [C,A] but contains [B,C]. The second is longer than the first.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='ordered' base-type='identifier'/>",
+        "<qti-response-declaration identifier='Q' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["B", "C"]
+        },
+        "Q": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "ordered-equal",
+      "title": "ordered [A,B] contains [A,B]",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.17 (qti-contains): for unordered containers the values are compared without regard for ordering, [A,B,C] contains [C,A]; [A,B,C] does not contain [B,B] but [A,B,B,C] does. For ordered containers the second must be a strict sub-sequence within the first: [A,B,C] does not contain [C,A] but contains [B,C]. The whole sequence.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='ordered' base-type='identifier'/>",
+        "<qti-response-declaration identifier='Q' cardinality='ordered' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-contains><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-contains></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        },
+        "Q": {
+          "cardinality": "ordered",
+          "baseType": "identifier",
+          "value": ["A", "B"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
     }
   ]
 }

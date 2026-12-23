@@ -532,6 +532,40 @@
           "value": true
         }
       }
+    },
+    {
+      "id": "operand-integer-is-null",
+      "title": "a string-match with an integer operand is a type error: NULL",
+      "note": "info§2.11.3.45 (qti-string-match): both sub-expressions must be single strings.",
+      "ambiguity": {
+        "question": "The specification does not say what an operator does with an operand of the wrong type or cardinality; the item is wrong there.",
+        "decision": "The operator reports the mistake (rp.type-mismatch) and gives NULL; it never coerces the value.",
+        "decidedBy": "model-dev (rp.type-mismatch); the engine never makes up a value"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-string-match case-sensitive='true'><qti-base-value base-type='integer'>1</qti-base-value><qti-base-value base-type='string'>1</qti-base-value></qti-string-match></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "operand-multiple-is-null",
+      "title": "a string-match with a container of strings is a type error: NULL",
+      "note": "info§2.11.3.45 (qti-string-match): both sub-expressions must be single strings; a container is not a single value.",
+      "ambiguity": {
+        "question": "The specification does not say what an operator does with an operand of the wrong type or cardinality; the item is wrong there.",
+        "decision": "The operator reports the mistake (rp.type-mismatch) and gives NULL; it never coerces the value.",
+        "decidedBy": "model-dev (rp.type-mismatch); the engine never makes up a value"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-string-match case-sensitive='true'><qti-multiple><qti-base-value base-type='string'>a</qti-base-value></qti-multiple><qti-base-value base-type='string'>a</qti-base-value></qti-string-match></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
     }
   ]
 }

@@ -82,3 +82,20 @@ export function focusField(fieldId: string, fallback?: () => boolean): void {
 }
 
 export { readCursor };
+
+/**
+ * A dialog gives the focus back in the next animation frame. When the author has meanwhile gone on
+ * to the search (Alt+Q) or a menu, that late return must not pull the focus away: it emptied the
+ * search field and closed its list (WCAG 2.4.3).
+ */
+export function afterDialogFrame(run: () => void): void {
+  window.requestAnimationFrame(() => {
+    const active = document.activeElement;
+    if (
+      active instanceof HTMLElement &&
+      active.closest('[role="search"],[role="menubar"],[role="menu"]')
+    )
+      return;
+    run();
+  });
+}

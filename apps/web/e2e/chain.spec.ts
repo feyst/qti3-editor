@@ -197,7 +197,18 @@ test('a short answer inside the words of a hottext question is refused', async (
   await newItem(page);
   await runCommand(page, 'Select words');
   await page.keyboard.press('Escape');
-  await nextParagraph(page);
+  // Ctrl+End now goes to the place after the question (the gap, where a short answer is allowed);
+  // the caret in the words themselves is where the insert has to be refused.
+  await sheet(page).focus();
+  await page.keyboard.press('Control+End');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Enter');
+  expect(
+    await page.evaluate(
+      () => getSelection()?.anchorNode?.parentElement?.closest('[data-qe-object]') !== null,
+    ),
+    'the caret is in the words of the question',
+  ).toBe(true);
   await runCommand(page, 'Short answer');
   const text = await xml(page);
   const ids = [...text.matchAll(/response-identifier="([^"]+)"/g)].map((m) => m[1]);

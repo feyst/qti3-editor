@@ -91,6 +91,7 @@ Implementation Guide); de *conformance test packages* staan in de 1EdTech-member
 | Id | URL | Versie / datum | Gebruik |
 |---|---|---|---|
 | `info` | <https://www.imsglobal.org/spec/qti/v3p0/info/> | ASI Information Model **3.0**, Final Release 1.0, 1 mei 2022 | Hoofdbron van `specRef`; anchors per klasse en attribuut |
+| `info-3.0.1` | <https://www.imsglobal.org/sites/default/files/spec/qti/v3/info/imsqti_asi_v3p0p1_infomodel_v1p0.html> | ASI Information Model **3.0.1**, 1 sep 2024 | **Leidend** voor wat de spec zegt; nummering en `specRef`-anchors gelijk aan `info` |
 | `bind-3.0.1` | <https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.html> | ASI 3.0.1 Data Model (XSD) checklist, 19 nov 2024 | Fallback-`specRef`, Schematron-regels |
 | `impl` | <https://www.imsglobal.org/spec/qti/v3p0/impl/> | Best Practices and Implementation Guide **3.0.1**, document 2.0, 1 okt 2024 | Packaging, PCI-API, PNP-profiel, `format` van printed variable |
 | `vocab` | <https://www.imsglobal.org/spec/qti/v3p0/vocab/> | Shared Vocabulary and CSS Classes 3.0, Final Release | `qti-*`-klassen en `data-*`-attributen |
@@ -101,9 +102,21 @@ Implementation Guide); de *conformance test packages* staan in de 1EdTech-member
 | `guide` | <https://www.imsglobal.org/spec/qti/v3p0/guide/> | Beginner's Guide 3.0 | Informatief |
 | `data-ssml` | <https://www.imsglobal.org/sites/default/files/spec/qti/v3/data-ssml_infobind/imsqtiv3p0_datassml_v1p0_InfoBind.html> | Support for SSML using the 'data-ssml' Property 1.0, Final Release, 1 juli 2024 | JSON-model van `data-ssml` (normatief via `impl` §5, toegevoegd in ronde 3) |
 
-Er is geen Information Model 3.0.1: de URL's `…/v3p0p1/info` geven 404 en het
-Implementation Guide 3.0.1 linkt zelf naar het 3.0-model. Voor wat in 3.0.1 is gewijzigd
-is de XSD (en de 3.0.1-checklist) dus de enige normatieve bron; zie
+Er is wel een Information Model 3.0.1 (gevonden 2026-12-23). Eerder stond hier dat het niet bestond,
+omdat de URL's `…/v3p0p1/info` 404 geven. Het staat op een ander pad, en de QTI-pagina van 1EdTech
+linkt ernaar. Vanaf 2026-12-23 is `info-3.0.1` leidend voor wat de spec zegt. `info` (3.0) blijft de basis
+van de `specRef`-anchors in de matrix:
+- de paragraafnummers zijn gelijk;
+- de 24 anchors die in 3.0.1 zijn vervallen (o.a. `*_DLSelection_*`, `*_SelectStimulusBody_*`,
+  `DataAttribute_Table_tbody|tr`) worden in de repo niet gebruikt.
+
+§1.2 van 3.0.1 somt de correcties op, met issuenummers uit de repo `github.com/1EdTech/QTI` (alleen voor
+leden). Een paar ervan raken ons:
+- #135: `view` is een spatie-gescheiden lijst, geen komma-lijst (§9.2.2);
+- #142: `ContextVariable/@identifier` is een open string;
+- #131: `ModalFeedback/qti-content-body` is verplicht;
+- #102/#104: de toegestane inhoud van `table` en `dl`.
+De andere verschillen tussen 3.0.0 en 3.0.1 staan in
 [spec-inventaris.md](spec-inventaris.md#300-versus-301).
 
 ## Standaard-RP-templates

@@ -1449,6 +1449,67 @@
         }
       },
       "epsilon": 100000000000.0
+    },
+    {
+      "id": "acot-two",
+      "title": "acot(2) = atan(1/2)",
+      "note": "info§2.11.3.39 (qti-math-operator): acot is the arc cotangent, atan(1/x); acot(1) cannot tell atan(1/x) from atan(x).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='acot'><qti-base-value base-type='float'>2.0</qti-base-value></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.4636476090008061
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "ceil-minus-half-is-positive-zero",
+      "title": "ceil(-0.5) is the integer 0: atan2(0, ceil(-0.5)) = 0",
+      "note": "info§2.11.3.39 (qti-math-operator): the result is an integer; an integer 0 has no sign. atan2(0, y) tells +0 from -0 (0 or pi), so this checks that no -0 comes out of the rounding.",
+      "ambiguity": {
+        "question": "Is there a negative integer zero? The result of ceil, signum and truncate is an integer; a float such as -0.5 truncates to -0 in floating point.",
+        "decision": "No: the integer 0 has no sign, so the result is +0 (atan2 of 0 and it is 0, not pi).",
+        "decidedBy": "model-dev (operators.ts); an integer has no negative zero"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>0.0</qti-base-value><qti-math-operator name='ceil'><qti-base-value base-type='float'>-0.5</qti-base-value></qti-math-operator></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0
+        }
+      },
+      "epsilon": 1e-6
+    },
+    {
+      "id": "signum-minus-zero-is-positive-zero",
+      "title": "signum(-0.0) is the integer 0: atan2(0, signum(-0.0)) = 0",
+      "note": "info§2.11.3.39 (qti-math-operator): the result is an integer; an integer 0 has no sign. atan2(0, y) tells +0 from -0 (0 or pi), so this checks that no -0 comes out of the rounding.",
+      "ambiguity": {
+        "question": "Is there a negative integer zero? The result of ceil, signum and truncate is an integer; a float such as -0.5 truncates to -0 in floating point.",
+        "decision": "No: the integer 0 has no sign, so the result is +0 (atan2 of 0 and it is 0, not pi).",
+        "decidedBy": "model-dev (operators.ts); an integer has no negative zero"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>0.0</qti-base-value><qti-math-operator name='signum'><qti-base-value base-type='float'>-0.0</qti-base-value></qti-math-operator></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0
+        }
+      },
+      "epsilon": 1e-6
     }
   ]
 }

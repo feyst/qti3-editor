@@ -50,11 +50,10 @@ test.describe('The import bar for a reader and the keyboard', () => {
   test('a reader hears the first sentence of the bar after opening', async ({ page }) => {
     await openApp(page);
     await openOld(page);
-    await expect(
-      page
-        .getByRole('status')
-        .filter({ hasText: 'Converted from QTI 2.2. 1 needs your attention' }),
-    ).toBeAttached({ timeout: 5000 });
+    await expect(page.locator('[data-announcer]')).toHaveText(
+      'Converted from QTI 2.2. 1 error and 2 warnings need your attention.',
+      { timeout: 5000 },
+    );
   });
 
   test('F6 and Shift+F6 reach the import bar between the package and the document', async ({

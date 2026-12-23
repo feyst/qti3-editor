@@ -542,6 +542,60 @@
       "expected": {
         "OUT": null
       }
+    },
+    {
+      "id": "string-operand-is-null",
+      "title": "a string operand is a type error: NULL, not a comparison",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.22: both sub-expressions must have a numerical base-type.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gt><qti-base-value base-type='string'>8</qti-base-value><qti-base-value base-type='float'>2</qti-base-value></qti-gt></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      },
+      "ambiguity": {
+        "question": "The specification does not say what an operator does with an operand of the wrong type or cardinality; the item is wrong there.",
+        "decision": "The operator reports the mistake (rp.type-mismatch) and gives NULL; it never coerces the value.",
+        "decidedBy": "model-dev (rp.type-mismatch); the engine never makes up a value"
+      }
+    },
+    {
+      "id": "nan-operand-is-null",
+      "title": "a NaN operand gives NULL",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.22: NaN is not comparable; the engine gives NULL (a NaN float is not a number).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gt><qti-base-value base-type='float'>NaN</qti-base-value><qti-base-value base-type='float'>2</qti-base-value></qti-gt></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      },
+      "ambiguity": {
+        "question": "The specification does not say what a comparison with NaN gives.",
+        "decision": "NULL.",
+        "decidedBy": "model-dev (info§2.11.3.22 has no rule; NaN is not a number)"
+      }
+    },
+    {
+      "id": "nan-second-operand-is-null",
+      "title": "a NaN second operand gives NULL",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "Same for the second operand.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gt><qti-base-value base-type='float'>2</qti-base-value><qti-base-value base-type='float'>NaN</qti-base-value></qti-gt></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      },
+      "ambiguity": {
+        "question": "The specification does not say what a comparison with NaN gives.",
+        "decision": "NULL.",
+        "decidedBy": "model-dev (info§2.11.3.22 has no rule; NaN is not a number)"
+      }
     }
   ]
 }

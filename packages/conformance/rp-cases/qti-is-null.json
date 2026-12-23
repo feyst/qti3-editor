@@ -425,6 +425,62 @@
           "value": true
         }
       }
+    },
+    {
+      "id": "non-empty-string-response",
+      "title": "a string response with text is not NULL",
+      "specRef": "info§5.86#Data_LogicSingle",
+      "note": "info§2.11.3.34 (qti-is-null): the result is true if the sub-expression is NULL and false otherwise. Empty containers and empty strings are both treated as NULL. A string response with text.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='S' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-variable identifier='S'/></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "S": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "a"
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "record-with-field",
+      "title": "a record with a field is not NULL",
+      "specRef": "info§5.86#Data_LogicSingle",
+      "note": "info§2.11.3.34 (qti-is-null): the result is true if the sub-expression is NULL and false otherwise. Empty containers and empty strings are both treated as NULL. A record with one field.",
+      "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-is-null><qti-variable identifier='R'/></qti-is-null></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "record",
+          "value": {
+            "f": {
+              "baseType": "integer",
+              "value": 1
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
     }
   ]
 }

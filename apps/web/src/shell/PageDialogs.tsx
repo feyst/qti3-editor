@@ -29,6 +29,7 @@ import { LinkDialog } from './format/LinkDialog';
 import { TableDialog } from './format/TableDialog';
 import { MarkDetailDialog, RubyDialog } from './format/MoreFormatDialogs'; // ---- ADR 0055 ----
 import type { Doc } from './store';
+import { afterDialogFrame } from './focus';
 
 type FormulaRequest = Extract<DialogRequest, { kind: 'formula' }>;
 type ImageRequest = Extract<DialogRequest, { kind: 'image' }>;
@@ -105,7 +106,7 @@ function useDialogClose(doc: Doc) {
         controller.focusDocument();
       }
     };
-    window.requestAnimationFrame(fallback);
+    afterDialogFrame(fallback);
   };
 }
 

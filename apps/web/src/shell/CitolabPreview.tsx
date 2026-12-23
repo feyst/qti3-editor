@@ -555,6 +555,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
         </article>
         <WhatHappened
           entries={entries}
+          question={item}
           outside={outside}
           notShown={notShown}
           nullScore={engineText('preview.null-score')}

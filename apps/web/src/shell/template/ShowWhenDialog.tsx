@@ -15,6 +15,7 @@ import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import type { Doc } from '../store';
 import './template.css';
+import { afterDialogFrame } from '../focus';
 
 type Request = Extract<DialogRequest, { kind: 'templateText' }>;
 
@@ -36,7 +37,7 @@ export function ShowWhenDialog({ doc, request }: { doc: Doc; request: Request })
 
   const close = (inserted: boolean) => {
     controller.page.closeDialog(doc.id);
-    window.requestAnimationFrame(() => {
+    afterDialogFrame(() => {
       if (inserted) editor?.focus();
       else controller.focusDocument();
     });

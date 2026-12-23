@@ -1085,6 +1085,43 @@
           "value": true
         }
       }
+    },
+    {
+      "id": "inside-percent-variable-inside-container",
+      "title": "qti-inside in percent finds the image through a container around the response",
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside"
+      ],
+      "note": "Image 200 x 100: circle 50%,50%,10% is centre (100,50), radius 10. The response P sits inside qti-multiple.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='circle' coords='50%,50%,10%'><qti-multiple><qti-variable identifier='P'/></qti-multiple></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [100, 50]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='0'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>",
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      }
     }
   ]
 }

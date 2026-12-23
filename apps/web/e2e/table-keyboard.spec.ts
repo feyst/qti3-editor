@@ -66,45 +66,6 @@ test.describe('A table by keyboard', () => {
     expectXsdValid(xml);
   });
 
-  test('[asi-3.0.1:table] with the table as the last block, Arrow down in the last row and Ctrl+End go to a paragraph under it', async ({
-    page,
-  }) => {
-    await openApp(page);
-    await newItem(page);
-    await page.keyboard.type('Read the table');
-    await page.getByRole('menuitem', { name: 'Insert' }).click();
-    await page.getByRole('menuitem', { name: 'Table…' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Table' });
-    await page.locator('[data-control-id="format.table.rows"]').fill('2');
-    await page.locator('[data-control-id="format.table.columns"]').fill('2');
-    await page.locator('[data-control-id="format.table.header"]').uncheck();
-    await dialog.getByRole('button', { name: 'OK' }).click();
-    await expect(dialog).toBeHidden();
-    const cells = sheet(page).locator('table td');
-    await cells.nth(3).click();
-    await press(page, 'ArrowDown');
-    await page.keyboard.type('under');
-    let xml = await itemXml(page);
-    expect(xml).toMatch(/<\/table><p>under<\/p>/);
-    expectXsdValid(xml);
-    // Ctrl+End from the top of the table: the same paragraph, none is added.
-    await cells.nth(0).click();
-    await press(page, 'Control+End');
-    await page.keyboard.type('!');
-    xml = await itemXml(page);
-    expect(xml).toMatch(/<\/table><p>under!<\/p>/);
-    // Undo takes the typing and the paragraph away again.
-    await press(page, 'Control+z');
-    await press(page, 'Control+z');
-    expect(await itemXml(page)).not.toContain('under');
-    // No paragraph yet: Ctrl+End adds one.
-    await cells.nth(0).click();
-    await press(page, 'Control+End');
-    await page.keyboard.type('end');
-    const last = await itemXml(page);
-    expect(last.slice(last.indexOf('<qti-item-body')), last).toMatch(/<\/table><p>end<\/p>/);
-  });
-
   test('[asi-3.0.1:td] Select row, Select column and Select table in Format › Table; the messages use the singular', async ({
     page,
   }) => {

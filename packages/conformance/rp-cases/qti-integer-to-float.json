@@ -112,6 +112,42 @@
       "expected": {
         "OUT": null
       }
+    },
+    {
+      "id": "float-operand-is-null",
+      "title": "a float operand is a type error: NULL",
+      "specRef": "info§5.86#Data_LogicSingle",
+      "note": "info§2.11.3.33: the sub-expression must have base-type integer.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-to-float><qti-base-value base-type='float'>2.5</qti-base-value></qti-integer-to-float></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      },
+      "ambiguity": {
+        "question": "The specification does not say what an operator does with an operand of the wrong type or cardinality; the item is wrong there.",
+        "decision": "The operator reports the mistake (rp.type-mismatch) and gives NULL; it never coerces the value.",
+        "decidedBy": "model-dev (rp.type-mismatch); the engine never makes up a value"
+      }
+    },
+    {
+      "id": "multiple-operand-is-null",
+      "title": "a container operand is a type error: NULL",
+      "specRef": "info§5.86#Data_LogicSingle",
+      "note": "info§2.11.3.33: the sub-expression must have single cardinality.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-to-float><qti-multiple><qti-base-value base-type='integer'>1</qti-base-value><qti-base-value base-type='integer'>2</qti-base-value></qti-multiple></qti-integer-to-float></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      },
+      "ambiguity": {
+        "question": "The specification does not say what an operator does with an operand of the wrong type or cardinality; the item is wrong there.",
+        "decision": "The operator reports the mistake (rp.type-mismatch) and gives NULL; it never coerces the value.",
+        "decidedBy": "model-dev (rp.type-mismatch); the engine never makes up a value"
+      }
     }
   ]
 }

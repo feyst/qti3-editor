@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useShell } from './context';
 import { editorT } from './editorTexts';
 import type { Doc } from './store';
+import { afterDialogFrame } from './focus';
 
 /**
  * Insert > More > Embedded object (old)... (ADR 0049 section 1): the file, its type (filled in from
@@ -27,7 +28,7 @@ export function ObjectInsertDialog({ doc }: { doc: Doc }) {
 
   const close = (inserted: boolean) => {
     controller.page.closeDialog(doc.id);
-    window.requestAnimationFrame(() => {
+    afterDialogFrame(() => {
       if (inserted || document.activeElement === document.body || !document.activeElement)
         controller.focusDocument();
     });

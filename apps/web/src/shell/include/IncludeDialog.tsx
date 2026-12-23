@@ -6,6 +6,7 @@ import { editorT } from '../editorTexts';
 import type { Doc } from '../store';
 import { filesSince, snapshotFiles } from '../undoJournal';
 import { fragmentFiles, importFragment, relativeHref } from './ops';
+import { afterDialogFrame } from '../focus';
 
 /**
  * Insert > Include from file (ADR 0019, addition of 2026-12-05): the file stays a file of its own in
@@ -52,7 +53,7 @@ export function IncludeDialog({ doc }: { doc: Doc }) {
       if (patch) controller.setPackageFiles(patch.before, doc.id, 'include-import-cancelled');
     }
     controller.page.closeDialog(doc.id);
-    window.requestAnimationFrame(() => {
+    afterDialogFrame(() => {
       if (inserted || document.activeElement === document.body) controller.focusDocument();
     });
   };
@@ -60,7 +61,7 @@ export function IncludeDialog({ doc }: { doc: Doc }) {
   const insert = (target: string) => {
     close(true);
     const patch = imported();
-    window.requestAnimationFrame(() => {
+    afterDialogFrame(() => {
       controller.focusDocument();
       // ADR 0062 §2c (G5): the include and the fragment imported here are one step of the page.
       const markId = controller.undoJournal.newId();

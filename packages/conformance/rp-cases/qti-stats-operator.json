@@ -526,6 +526,40 @@
           "value": 3
         }
       }
+    },
+    {
+      "id": "sample-variance-two-values",
+      "title": "sampleVariance of two values is defined (n-1 = 1)",
+      "specRef": "info§5.136#Data_StatsOperator",
+      "note": "info§2.11.3.44: sampleVariance is the sum of squared deviations over n-1; for the values 1 and 3 the mean is 2 and the variance (1+1)/1 = 2.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='sampleVariance'><qti-multiple><qti-base-value base-type='float'>1</qti-base-value><qti-base-value base-type='float'>3</qti-base-value></qti-multiple></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 2
+        }
+      }
+    },
+    {
+      "id": "sample-sd-two-values",
+      "title": "sampleSD of two values is defined",
+      "specRef": "info§5.136#Data_StatsOperator",
+      "note": "sampleSD is the square root of the sample variance: sqrt(2).",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-stats-operator name='sampleSD'><qti-multiple><qti-base-value base-type='float'>1</qti-base-value><qti-base-value base-type='float'>3</qti-base-value></qti-multiple></qti-stats-operator></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 1.4142135623730951
+        }
+      }
     }
   ]
 }

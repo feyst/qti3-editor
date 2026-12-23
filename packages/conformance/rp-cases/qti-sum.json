@@ -230,6 +230,82 @@
           "value": 2147483648
         }
       }
+    },
+    {
+      "id": "integer-largest-safe-value",
+      "title": "the largest safe integer is a valid sum",
+      "note": "info§2.11.3.40 (qti-sum): result is an integer if all operands are integers. 9007199254740990 + 1 = 9007199254740991 = 2^53-1, still inside the safe range.",
+      "ambiguity": {
+        "question": "Does qti-integer have a bounded value set (32-bit signed)? The engine's default policy is the safe range of the platform: +-(2^53-1).",
+        "decision": "An integer result beyond +-(2^53-1) is NULL; 2^53-1 itself is allowed.",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-sum><qti-base-value base-type='integer'>9007199254740990</qti-base-value><qti-base-value base-type='integer'>1</qti-base-value></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 9007199254740991
+        }
+      }
+    },
+    {
+      "id": "integer-beyond-largest-safe-value-is-null",
+      "title": "one beyond the largest safe integer is NULL",
+      "note": "info§2.11.3.40 (qti-sum): result is an integer if all operands are integers. 9007199254740991 + 1 = 2^53 is outside the safe range.",
+      "ambiguity": {
+        "question": "Does qti-integer have a bounded value set (32-bit signed)? The engine's default policy is the safe range of the platform: +-(2^53-1).",
+        "decision": "An integer result beyond +-(2^53-1) is NULL; 2^53-1 itself is allowed.",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-sum><qti-base-value base-type='integer'>9007199254740991</qti-base-value><qti-base-value base-type='integer'>1</qti-base-value></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "integer-smallest-safe-value",
+      "title": "the smallest safe integer is a valid sum",
+      "note": "info§2.11.3.40 (qti-sum): result is an integer if all operands are integers. -9007199254740990 + -1 = -(2^53-1).",
+      "ambiguity": {
+        "question": "Does qti-integer have a bounded value set (32-bit signed)? The engine's default policy is the safe range of the platform: +-(2^53-1).",
+        "decision": "An integer result beyond +-(2^53-1) is NULL; 2^53-1 itself is allowed.",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-sum><qti-base-value base-type='integer'>-9007199254740990</qti-base-value><qti-base-value base-type='integer'>-1</qti-base-value></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": -9007199254740991
+        }
+      }
+    },
+    {
+      "id": "integer-beyond-smallest-safe-value-is-null",
+      "title": "one below the smallest safe integer is NULL",
+      "note": "info§2.11.3.40 (qti-sum): result is an integer if all operands are integers. -9007199254740991 + -1 = -2^53 is outside the safe range.",
+      "ambiguity": {
+        "question": "Does qti-integer have a bounded value set (32-bit signed)? The engine's default policy is the safe range of the platform: +-(2^53-1).",
+        "decision": "An integer result beyond +-(2^53-1) is NULL; 2^53-1 itself is allowed.",
+        "decidedBy": "ADR 0018"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-sum><qti-base-value base-type='integer'>-9007199254740991</qti-base-value><qti-base-value base-type='integer'>-1</qti-base-value></qti-sum></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
     }
   ]
 }

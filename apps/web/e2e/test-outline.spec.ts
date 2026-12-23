@@ -981,7 +981,7 @@ test.describe('Test outline', () => {
     await expect(fbRow).toContainText('Feedback (1)');
     await fbRow.click();
     await fbRow.focus();
-    await expect(page.locator('[data-feedback-props]')).toContainText('1 feedback texts');
+    await expect(page.locator('[data-feedback-props]')).toContainText('1 feedback text stands');
     await press(page, 'Delete');
     await expect(
       page.getByRole('status').filter({ hasText: 'on the Test score sheet' }),

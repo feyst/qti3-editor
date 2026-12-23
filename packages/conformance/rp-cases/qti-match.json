@@ -699,6 +699,588 @@
           "value": true
         }
       }
+    },
+    {
+      "id": "pair-same-order",
+      "title": "pair (A B) matches pair (A B)",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.28 (qti-match): true if the two expressions represent the same value. A pair is unordered (info§4.3.8? A B equals B A), a directedPair is ordered. Same pair.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='pair'/>",
+        "<qti-response-declaration identifier='Q' cardinality='single' base-type='pair'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "pair",
+          "value": ["A", "B"]
+        },
+        "Q": {
+          "cardinality": "single",
+          "baseType": "pair",
+          "value": ["A", "B"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "pair-reversed",
+      "title": "pair (A B) matches pair (B A): a pair has no direction",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.28 (qti-match): true if the two expressions represent the same value. A pair is unordered (info§4.3.8? A B equals B A), a directedPair is ordered. info§4.3.9: the two identifiers of a pair are in no order.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='pair'/>",
+        "<qti-response-declaration identifier='Q' cardinality='single' base-type='pair'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "pair",
+          "value": ["A", "B"]
+        },
+        "Q": {
+          "cardinality": "single",
+          "baseType": "pair",
+          "value": ["B", "A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "pair-second-differs",
+      "title": "pair (A B) does not match pair (A C)",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.28 (qti-match): true if the two expressions represent the same value. A pair is unordered (info§4.3.8? A B equals B A), a directedPair is ordered. The second identifier differs.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='pair'/>",
+        "<qti-response-declaration identifier='Q' cardinality='single' base-type='pair'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "pair",
+          "value": ["A", "B"]
+        },
+        "Q": {
+          "cardinality": "single",
+          "baseType": "pair",
+          "value": ["A", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "pair-first-differs",
+      "title": "pair (A B) does not match pair (C B)",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.28 (qti-match): true if the two expressions represent the same value. A pair is unordered (info§4.3.8? A B equals B A), a directedPair is ordered. The first identifier differs.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='pair'/>",
+        "<qti-response-declaration identifier='Q' cardinality='single' base-type='pair'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "pair",
+          "value": ["A", "B"]
+        },
+        "Q": {
+          "cardinality": "single",
+          "baseType": "pair",
+          "value": ["C", "B"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "pair-crossed-partial",
+      "title": "pair (A B) does not match pair (B C)",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.28 (qti-match): true if the two expressions represent the same value. A pair is unordered (info§4.3.8? A B equals B A), a directedPair is ordered. Only one identifier is shared.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='pair'/>",
+        "<qti-response-declaration identifier='Q' cardinality='single' base-type='pair'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "pair",
+          "value": ["A", "B"]
+        },
+        "Q": {
+          "cardinality": "single",
+          "baseType": "pair",
+          "value": ["B", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "directed-pair-same",
+      "title": "directedPair (A B) matches directedPair (A B)",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.28 (qti-match): true if the two expressions represent the same value. A pair is unordered (info§4.3.8? A B equals B A), a directedPair is ordered. Same direction.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='directedPair'/>",
+        "<qti-response-declaration identifier='Q' cardinality='single' base-type='directedPair'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "directedPair",
+          "value": ["A", "B"]
+        },
+        "Q": {
+          "cardinality": "single",
+          "baseType": "directedPair",
+          "value": ["A", "B"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "directed-pair-reversed",
+      "title": "directedPair (A B) does not match directedPair (B A): a directedPair has a direction",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.28 (qti-match): true if the two expressions represent the same value. A pair is unordered (info§4.3.8? A B equals B A), a directedPair is ordered. info§4.3.10: directedPair is ordered.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='directedPair'/>",
+        "<qti-response-declaration identifier='Q' cardinality='single' base-type='directedPair'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "directedPair",
+          "value": ["A", "B"]
+        },
+        "Q": {
+          "cardinality": "single",
+          "baseType": "directedPair",
+          "value": ["B", "A"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "directed-pair-second-differs",
+      "title": "directedPair (A B) does not match directedPair (A C)",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.28 (qti-match): true if the two expressions represent the same value. A pair is unordered (info§4.3.8? A B equals B A), a directedPair is ordered. The second differs.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='directedPair'/>",
+        "<qti-response-declaration identifier='Q' cardinality='single' base-type='directedPair'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "directedPair",
+          "value": ["A", "B"]
+        },
+        "Q": {
+          "cardinality": "single",
+          "baseType": "directedPair",
+          "value": ["A", "C"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "directed-pair-first-differs",
+      "title": "directedPair (A B) does not match directedPair (C B)",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.28 (qti-match): true if the two expressions represent the same value. A pair is unordered (info§4.3.8? A B equals B A), a directedPair is ordered. The first differs.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='directedPair'/>",
+        "<qti-response-declaration identifier='Q' cardinality='single' base-type='directedPair'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "directedPair",
+          "value": ["A", "B"]
+        },
+        "Q": {
+          "cardinality": "single",
+          "baseType": "directedPair",
+          "value": ["C", "B"]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "record-same",
+      "title": "two records with the same fields and values match",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.28 (qti-match): true if the two expressions represent the same value. A pair is unordered (info§4.3.8? A B equals B A), a directedPair is ordered. Records are the same value when they have the same fields with the same values. The field order does not matter.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='record'/>",
+        "<qti-response-declaration identifier='Q' cardinality='record'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "record",
+          "value": {
+            "x": {
+              "baseType": "integer",
+              "value": 1
+            },
+            "y": {
+              "baseType": "string",
+              "value": "a"
+            }
+          }
+        },
+        "Q": {
+          "cardinality": "record",
+          "value": {
+            "y": {
+              "baseType": "string",
+              "value": "a"
+            },
+            "x": {
+              "baseType": "integer",
+              "value": 1
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "record-value-differs",
+      "title": "records with a different field value do not match",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.28 (qti-match): true if the two expressions represent the same value. A pair is unordered (info§4.3.8? A B equals B A), a directedPair is ordered. Records are the same value when they have the same fields with the same values. x is 1 against 2.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='record'/>",
+        "<qti-response-declaration identifier='Q' cardinality='record'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "record",
+          "value": {
+            "x": {
+              "baseType": "integer",
+              "value": 1
+            }
+          }
+        },
+        "Q": {
+          "cardinality": "record",
+          "value": {
+            "x": {
+              "baseType": "integer",
+              "value": 2
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "record-field-count-differs",
+      "title": "records with a different number of fields do not match",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.28 (qti-match): true if the two expressions represent the same value. A pair is unordered (info§4.3.8? A B equals B A), a directedPair is ordered. Records are the same value when they have the same fields with the same values. The second has an extra field.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='record'/>",
+        "<qti-response-declaration identifier='Q' cardinality='record'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "record",
+          "value": {
+            "x": {
+              "baseType": "integer",
+              "value": 1
+            }
+          }
+        },
+        "Q": {
+          "cardinality": "record",
+          "value": {
+            "x": {
+              "baseType": "integer",
+              "value": 1
+            },
+            "y": {
+              "baseType": "integer",
+              "value": 2
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "record-field-names-differ",
+      "title": "records with different field names do not match",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.28 (qti-match): true if the two expressions represent the same value. A pair is unordered (info§4.3.8? A B equals B A), a directedPair is ordered. Records are the same value when they have the same fields with the same values. x against z.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='record'/>",
+        "<qti-response-declaration identifier='Q' cardinality='record'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "record",
+          "value": {
+            "x": {
+              "baseType": "integer",
+              "value": 1
+            }
+          }
+        },
+        "Q": {
+          "cardinality": "record",
+          "value": {
+            "z": {
+              "baseType": "integer",
+              "value": 1
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "record-base-type-differs",
+      "title": "records whose field has another base type do not match",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.28 (qti-match): true if the two expressions represent the same value. A pair is unordered (info§4.3.8? A B equals B A), a directedPair is ordered. Records are the same value when they have the same fields with the same values. x is an integer against a float.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='record'/>",
+        "<qti-response-declaration identifier='Q' cardinality='record'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "record",
+          "value": {
+            "x": {
+              "baseType": "integer",
+              "value": 1
+            }
+          }
+        },
+        "Q": {
+          "cardinality": "record",
+          "value": {
+            "x": {
+              "baseType": "float",
+              "value": 1
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "different-base-types-null",
+      "title": "values of different base types do not match: NULL, not false",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.28: the sub-expressions must have the same base-type and cardinality.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='Q' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        },
+        "Q": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "A"
+        }
+      },
+      "expected": {
+        "OUT": null
+      },
+      "ambiguity": {
+        "question": "The specification does not say what an operator does with an operand of the wrong type or cardinality; the item is wrong there.",
+        "decision": "The operator reports the mistake (rp.type-mismatch) and gives NULL; it never coerces the value.",
+        "decidedBy": "model-dev (rp.type-mismatch); the engine never makes up a value"
+      }
+    },
+    {
+      "id": "different-cardinality-null",
+      "title": "a single value against a container: NULL",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.28: the sub-expressions must have the same base-type and cardinality.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='identifier'/>",
+        "<qti-response-declaration identifier='Q' cardinality='multiple' base-type='identifier'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-match><qti-variable identifier='P'/><qti-variable identifier='Q'/></qti-match></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "identifier",
+          "value": "A"
+        },
+        "Q": {
+          "cardinality": "multiple",
+          "baseType": "identifier",
+          "value": ["A"]
+        }
+      },
+      "expected": {
+        "OUT": null
+      },
+      "ambiguity": {
+        "question": "The specification does not say what an operator does with an operand of the wrong type or cardinality; the item is wrong there.",
+        "decision": "The operator reports the mistake (rp.type-mismatch) and gives NULL; it never coerces the value.",
+        "decidedBy": "model-dev (rp.type-mismatch); the engine never makes up a value"
+      }
     }
   ]
 }

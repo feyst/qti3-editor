@@ -221,6 +221,57 @@
         "decision": "No 32-bit limit: 9999900000 (outside +-(2^53-1) the engine gives NULL)",
         "decidedBy": "ADR 0018"
       }
+    },
+    {
+      "id": "zero-gives-zero",
+      "title": "if any argument is zero the result is 0",
+      "specRef": "info§5.84#Data_Logic1toMany",
+      "note": "info§2.11.3.12: if any argument is zero, the result is 0, lcm(0,n)=0.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-lcm><qti-base-value base-type='integer'>0</qti-base-value><qti-base-value base-type='integer'>4</qti-base-value></qti-lcm></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "integer",
+          "value": 0
+        }
+      }
+    },
+    {
+      "id": "float-operand-is-null",
+      "title": "a float operand is not an integer: NULL",
+      "specRef": "info§5.84#Data_Logic1toMany",
+      "note": "info§2.11.3.12: all sub-expressions have base-type integer.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-lcm><qti-base-value base-type='float'>4</qti-base-value><qti-base-value base-type='integer'>6</qti-base-value></qti-lcm></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      },
+      "ambiguity": {
+        "question": "The specification does not say what an operator does with an operand of the wrong type or cardinality; the item is wrong there.",
+        "decision": "The operator reports the mistake (rp.type-mismatch) and gives NULL; it never coerces the value.",
+        "decidedBy": "model-dev (rp.type-mismatch); the engine never makes up a value"
+      }
+    },
+    {
+      "id": "zero-result-stays-integer",
+      "title": "lcm with a zero is the integer 0 (an integer operand to qti-integer-to-float proves it)",
+      "note": "info§2.11.3.12 (qti-lcm): the result is an integer, also when it is 0; qti-integer-to-float (info§2.11.3.33) accepts only an integer.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-integer-to-float><qti-lcm><qti-base-value base-type='integer'>0</qti-base-value><qti-base-value base-type='integer'>4</qti-base-value></qti-lcm></qti-integer-to-float></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0.0
+        }
+      }
     }
   ]
 }

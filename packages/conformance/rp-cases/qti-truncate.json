@@ -160,6 +160,28 @@
           "value": "-INF"
         }
       }
+    },
+    {
+      "id": "minus-half-is-positive-zero",
+      "title": "truncate(-0.5) is the integer 0: atan2(0, truncate(-0.5)) = 0",
+      "note": "info§2.11.3.38 (qti-truncate): the result is an integer; an integer 0 has no sign. atan2(0, y) tells +0 from -0 (0 or pi), so this checks that no -0 comes out of the truncation.",
+      "ambiguity": {
+        "question": "Is there a negative integer zero? The result of ceil, signum and truncate is an integer; a float such as -0.5 truncates to -0 in floating point.",
+        "decision": "No: the integer 0 has no sign, so the result is +0 (atan2 of 0 and it is 0, not pi).",
+        "decidedBy": "model-dev (operators.ts); an integer has no negative zero"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-math-operator name='atan2'><qti-base-value base-type='float'>0.0</qti-base-value><qti-truncate><qti-base-value base-type='float'>-0.5</qti-base-value></qti-truncate></qti-math-operator></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "float",
+          "value": 0
+        }
+      },
+      "epsilon": 1e-6
     }
   ]
 }

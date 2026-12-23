@@ -181,11 +181,11 @@ export function importFile(pkg: QtiPackage, init: ImportFile): ImportFileResult 
 }
 
 /**
- * A QTI document that is in the package but has no resource of its own (impl§6.2: the `href` of a
- * resource names the document): the resource is made, of the type its content says (item, stimulus,
- * test or section), and the document stays as it is. The identifier is `RES-` plus the identifier
- * of the document. Returns the identifier of the resource that lists `path`, made now or there
- * already; `undefined` when the file is not there or is not such a document.
+ * A QTI file that is in the package but has no resource of its own (impl§6.2: the `href` of a
+ * resource names the file): the resource is made, of the type its content says (item, stimulus,
+ * test or section), and the bytes stay as they are. The identifier is `RES-` plus the identifier
+ * in the file. Returns the identifier of the resource that lists `path`, made now or there
+ * already; `undefined` when the file is not there or is not a QTI file of those kinds.
  */
 export function ensureResource(pkg: QtiPackage, path: string): string | undefined {
   const bytes = pkg.files.get(path);

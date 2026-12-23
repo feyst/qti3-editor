@@ -15,6 +15,7 @@ import { useMemo, useState } from 'react';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import type { Doc } from '../store';
+import { afterDialogFrame } from '../focus';
 
 type Kind = 'RIGHT' | 'WRONG' | 'EMPTY';
 type Where = 'under' | 'here' | 'popup' | 'every' | 'one';
@@ -79,7 +80,7 @@ export function FeedbackDialog({
 
   const close = (inserted: boolean) => {
     controller.page.closeDialog(doc.id);
-    window.requestAnimationFrame(() => {
+    afterDialogFrame(() => {
       if (inserted || document.activeElement === document.body || !document.activeElement)
         controller.focusDocument();
     });
@@ -131,7 +132,7 @@ export function FeedbackDialog({
     }
     const at = where === 'under' ? feedbackPlace(editor.view.state.doc, question) : undefined;
     // The focus goes back to the page first, so the new block takes it and typing lands in it.
-    window.requestAnimationFrame(() => {
+    afterDialogFrame(() => {
       controller.focusDocument();
       controller.page.run(doc.id, 'insert.feedbackBlock', {
         outcomeIdentifier: 'FEEDBACK',

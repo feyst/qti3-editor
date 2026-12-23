@@ -422,6 +422,19 @@
           "value": "DEF"
         }
       }
+    },
+    {
+      "id": "dotted-name-without-test-context-null",
+      "title": "a name with a dot refers to an item of the test; in an item alone it is undeclared: NULL",
+      "specRef": "info§7.47#Derived_Variable",
+      "note": "info§2.11.1.2: ItemIdentifier.VariableIdentifier reads a variable of another item and only exists in outcome processing of a test; in the response processing of an item there is none.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-variable identifier='ITEM1.SCORE'/></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
     }
   ]
 }

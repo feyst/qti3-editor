@@ -996,6 +996,84 @@
           "value": true
         }
       }
+    },
+    {
+      "id": "figures-variable-null",
+      "title": "figures that is a NULL variable gives NULL",
+      "specRef": "info§5.47#Data_EqualRounded",
+      "note": "info§2.11.3.4 (qti-equal-rounded): both sub-expressions are rounded to figures significant figures (or decimal places) and compared; if either is NULL the result is NULL. F has no value.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='F' cardinality='single' base-type='integer'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='significantFigures' figures='F'><qti-base-value base-type='float'>1.234</qti-base-value><qti-base-value base-type='float'>1.234</qti-base-value></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "first-null",
+      "title": "a NULL first operand gives NULL",
+      "specRef": "info§5.47#Data_EqualRounded",
+      "note": "info§2.11.3.4 (qti-equal-rounded): both sub-expressions are rounded to figures significant figures (or decimal places) and compared; if either is NULL the result is NULL. ",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='significantFigures' figures='3'><qti-null/><qti-base-value base-type='float'>1.234</qti-base-value></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "second-null",
+      "title": "a NULL second operand gives NULL",
+      "specRef": "info§5.47#Data_EqualRounded",
+      "note": "info§2.11.3.4 (qti-equal-rounded): both sub-expressions are rounded to figures significant figures (or decimal places) and compared; if either is NULL the result is NULL. ",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='significantFigures' figures='3'><qti-base-value base-type='float'>1.234</qti-base-value><qti-null/></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "nan-first-null",
+      "title": "a NaN first operand gives NULL",
+      "specRef": "info§5.47#Data_EqualRounded",
+      "note": "info§2.11.3.4: NaN is not a number.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='significantFigures' figures='3'><qti-base-value base-type='float'>NaN</qti-base-value><qti-base-value base-type='float'>1.234</qti-base-value></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      },
+      "ambiguity": {
+        "question": "The specification does not say what qti-equal-rounded gives for NaN.",
+        "decision": "NULL.",
+        "decidedBy": "model-dev (no rule in info§2.11.3.4; NaN is not a number)"
+      }
+    },
+    {
+      "id": "nan-second-null",
+      "title": "a NaN second operand gives NULL",
+      "specRef": "info§5.47#Data_EqualRounded",
+      "note": "Same for the second operand.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-equal-rounded rounding-mode='significantFigures' figures='3'><qti-base-value base-type='float'>1.234</qti-base-value><qti-base-value base-type='float'>NaN</qti-base-value></qti-equal-rounded></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      },
+      "ambiguity": {
+        "question": "The specification does not say what qti-equal-rounded gives for NaN.",
+        "decision": "NULL.",
+        "decidedBy": "model-dev (no rule in info§2.11.3.4; NaN is not a number)"
+      }
     }
   ]
 }

@@ -171,6 +171,107 @@
       "expected": {
         "OUT": null
       }
+    },
+    {
+      "id": "div-first-null",
+      "title": "if the first sub-expression is NULL the result is NULL",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.19 (qti-divide): if either sub-expression is NULL the operator results in NULL; if the second is zero the operator should result in NULL. The first operand is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-divide><qti-null/><qti-base-value base-type='float'>2</qti-base-value></qti-divide></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "div-second-null",
+      "title": "if the second sub-expression is NULL the result is NULL",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.19 (qti-divide): if either sub-expression is NULL the operator results in NULL; if the second is zero the operator should result in NULL. The second operand is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-divide><qti-base-value base-type='float'>4</qti-base-value><qti-null/></qti-divide></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "div-both-null",
+      "title": "if both sub-expressions are NULL the result is NULL",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.19 (qti-divide): if either sub-expression is NULL the operator results in NULL; if the second is zero the operator should result in NULL. Both operands are NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-divide><qti-null/><qti-null/></qti-divide></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "div-first-null-second-zero",
+      "title": "a NULL first operand and a zero second operand give NULL",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.19 (qti-divide): if either sub-expression is NULL the operator results in NULL; if the second is zero the operator should result in NULL. NULL and 0.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-divide><qti-null/><qti-base-value base-type='float'>0</qti-base-value></qti-divide></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "div-second-zero",
+      "title": "a zero second operand gives NULL",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.19 (qti-divide): if either sub-expression is NULL the operator results in NULL; if the second is zero the operator should result in NULL. The second operand is 0.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-divide><qti-base-value base-type='float'>4</qti-base-value><qti-base-value base-type='float'>0</qti-base-value></qti-divide></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "string-operand-is-null",
+      "title": "a string operand is a type error: NULL, not a coerced number",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.19: both sub-expressions must have a numerical base-type.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-divide><qti-base-value base-type='string'>8</qti-base-value><qti-base-value base-type='float'>2</qti-base-value></qti-divide></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      },
+      "ambiguity": {
+        "question": "The specification does not say what an operator does with an operand of the wrong type or cardinality; the item is wrong there.",
+        "decision": "The operator reports the mistake (rp.type-mismatch) and gives NULL; it never coerces the value.",
+        "decidedBy": "model-dev (rp.type-mismatch); the engine never makes up a value"
+      }
+    },
+    {
+      "id": "multiple-operand-is-null",
+      "title": "a container operand is a type error: NULL",
+      "specRef": "info§5.85#Data_LogicPair",
+      "note": "info§2.11.3.19: both sub-expressions must have single cardinality.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='float'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-divide><qti-multiple><qti-base-value base-type='integer'>8</qti-base-value><qti-base-value base-type='integer'>4</qti-base-value></qti-multiple><qti-base-value base-type='float'>2</qti-base-value></qti-divide></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      },
+      "ambiguity": {
+        "question": "The specification does not say what an operator does with an operand of the wrong type or cardinality; the item is wrong there.",
+        "decision": "The operator reports the mistake (rp.type-mismatch) and gives NULL; it never coerces the value.",
+        "decidedBy": "model-dev (rp.type-mismatch); the engine never makes up a value"
+      }
     }
   ]
 }

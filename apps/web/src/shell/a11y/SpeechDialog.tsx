@@ -23,6 +23,7 @@ import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import type { Doc } from '../store';
 import { speak, speechAvailable, stopSpeaking } from './webSpeech';
+import { afterDialogFrame } from '../focus';
 
 type Request = Extract<DialogRequest, { kind: 'speech' }>;
 
@@ -68,7 +69,7 @@ function useClose(doc: Doc) {
   return () => {
     stopSpeaking();
     controller.page.closeDialog(doc.id);
-    window.requestAnimationFrame(() => {
+    afterDialogFrame(() => {
       controller.focusDocument();
     });
   };

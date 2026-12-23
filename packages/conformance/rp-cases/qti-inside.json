@@ -721,6 +721,1414 @@
           "value": true
         }
       }
+    },
+    {
+      "id": "circle-percent-centre-wide",
+      "title": "circle in percent on a wide image: the centre is x against the width, y against the height",
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords"
+      ],
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. Image 200 x 100: centre (150,50), radius 10% of the smaller side = 10 pixels; the centre itself is inside.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='circle' coords='75%,50%,10%'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [150, 50]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      },
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>"
+    },
+    {
+      "id": "circle-percent-radius-wide-edge",
+      "title": "circle in percent on a wide image: the radius is a percentage of the smaller side, not of the width",
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords"
+      ],
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. Image 200 x 100: centre (100,50), radius 30% of min(200,100)=100, so 30 pixels. (100,25) is 25 pixels away: inside; with the width as base the radius would be 60.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='circle' coords='50%,50%,30%'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [100, 25]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      },
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>"
+    },
+    {
+      "id": "circle-percent-radius-wide-outside",
+      "title": "circle in percent on a wide image: just beyond the radius",
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords"
+      ],
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. Image 200 x 100: radius 30 pixels, (100,15) is 35 away: outside.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='circle' coords='50%,50%,30%'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [100, 15]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      },
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>"
+    },
+    {
+      "id": "circle-percent-centre-tall",
+      "title": "circle in percent on a tall image: the centre y is against the height",
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords"
+      ],
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. Image 100 x 200: centre (50,50), radius 10% of min(100,200)=100, so 10 pixels; the centre is inside.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='circle' coords='50%,25%,10%'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [50, 50]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      },
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png' width='100' height='200'/></qti-select-point-interaction></qti-item-body>"
+    },
+    {
+      "id": "ellipse-percent-centre-wide",
+      "title": "ellipse in percent: the centre and both radii each against their own axis",
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords"
+      ],
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. Image 200 x 100: centre (150,50), horizontal radius 10% of 200 = 20, vertical radius 20% of 100 = 20.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='ellipse' coords='75%,50%,10%,20%'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [150, 50]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      },
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>"
+    },
+    {
+      "id": "ellipse-percent-horizontal-edge",
+      "title": "ellipse in percent: a point at the horizontal radius is inside (the boundary counts)",
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords"
+      ],
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. Image 200 x 100: centre (100,50), horizontal radius 10% of 200 = 20, vertical radius 40% of 100 = 40. (120,50) is on the ellipse.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='ellipse' coords='50%,50%,10%,40%'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [120, 50]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      },
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>"
+    },
+    {
+      "id": "ellipse-percent-horizontal-beyond",
+      "title": "ellipse in percent: beyond the horizontal radius is outside",
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords"
+      ],
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. Image 200 x 100: horizontal radius 20; (121,50) is 21 away: outside. With the height as base the radius would be 10, with the smaller side 10.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='ellipse' coords='50%,50%,10%,40%'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [121, 50]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      },
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>"
+    },
+    {
+      "id": "ellipse-percent-vertical-edge",
+      "title": "ellipse in percent: a point at the vertical radius is inside",
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords"
+      ],
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. Image 200 x 100: vertical radius 40% of 100 = 40; (100,90) is exactly 40 below the centre.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='ellipse' coords='50%,50%,10%,40%'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [100, 90]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      },
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>"
+    },
+    {
+      "id": "rect-percent-y-against-height",
+      "title": "rect in percent: y values against the height",
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords"
+      ],
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. Image 200 x 100: left 20, top 10, right 100, bottom 50. (60,45) is inside.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='10%,10%,50%,50%'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [60, 45]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      },
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>"
+    },
+    {
+      "id": "rect-percent-y-beyond-height",
+      "title": "rect in percent: below the bottom (50% of the height)",
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords"
+      ],
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. Image 200 x 100: bottom is 50; (60,55) is below it: outside. With the width as base the bottom would be 100.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='10%,10%,50%,50%'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [60, 55]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      },
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>"
+    },
+    {
+      "id": "rect-edge-left",
+      "title": "a point on the left edge of a rect is inside (the border belongs to the area)",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. Left edge x=2, top 3, right 10, bottom 9; the point is on the left edge.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='2,3,10,9'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [2, 5]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "rect-edge-right",
+      "title": "a point on the right edge of a rect is inside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. On the right edge x=10.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='2,3,10,9'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [10, 5]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "rect-edge-top",
+      "title": "a point on the top edge of a rect is inside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. On the top edge y=3.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='2,3,10,9'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [5, 3]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "rect-edge-bottom",
+      "title": "a point on the bottom edge of a rect is inside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. On the bottom edge y=9.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='2,3,10,9'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [5, 9]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "rect-beyond-bottom",
+      "title": "a point just below the bottom edge of a rect is outside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. A point has whole numbers, so the shape is drawn twice as large. y=19 is below the bottom edge y=18.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='4,6,20,18'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [10, 19]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "rect-beyond-left",
+      "title": "a point just left of the left edge of a rect is outside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. A point has whole numbers, so the shape is drawn twice as large. x=3 is left of x=4.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='4,6,20,18'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [3, 10]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "rect-beyond-top",
+      "title": "a point just above the top edge of a rect is outside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. A point has whole numbers, so the shape is drawn twice as large. y=5 is above y=6.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='4,6,20,18'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [10, 5]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "ellipse-boundary-vertical",
+      "title": "a point exactly on the ellipse (vertical radius) is inside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. Centre (10,10), radii 5 and 3: (10,13) is on the ellipse.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='ellipse' coords='10,10,5,3'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [10, 13]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "ellipse-boundary-horizontal",
+      "title": "a point exactly on the ellipse (horizontal radius) is inside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. (15,10) is on the ellipse.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='ellipse' coords='10,10,5,3'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [15, 10]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "ellipse-just-outside-horizontal",
+      "title": "a point just beyond the horizontal radius is outside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. A point has whole numbers, so the shape is drawn twice as large. x=31 is beyond 30 (centre 20, horizontal radius 10).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='ellipse' coords='20,20,10,6'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [31, 20]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "ellipse-radii-not-swapped",
+      "title": "the horizontal radius is the third number, the vertical radius the fourth",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. (10,14) is 4 below the centre, the vertical radius is 3: outside (if the radii were swapped it would be inside).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='ellipse' coords='10,10,5,3'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [10, 14]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "poly-edge-slanted-left",
+      "title": "a point on the slanted left edge of a polygon is inside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. A point has whole numbers, so the shape is drawn twice as large. Triangle (0,0),(20,0),(10,20); (5,10) is the midpoint of the left edge.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='0,0,20,0,10,20'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [5, 10]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "poly-edge-slanted-right",
+      "title": "a point on the slanted right edge of a polygon is inside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. A point has whole numbers, so the shape is drawn twice as large. (15,10) is the midpoint of the right edge.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='0,0,20,0,10,20'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [15, 10]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "poly-edge-base",
+      "title": "a point on the horizontal base edge of a polygon is inside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. (6,0) lies on the base.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='0,0,10,0,5,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [6, 0]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "poly-extension-of-base",
+      "title": "a point on the line of an edge but beyond its end is outside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. (12,0) is on the line y=0 of the base but right of the corner (10,0).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='0,0,10,0,5,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [12, 0]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "poly-extension-of-base-left",
+      "title": "a point on the line of an edge but before its start is outside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. (-2,0) is on the line y=0 left of the corner (0,0).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='0,0,10,0,5,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [-2, 0]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "poly-extension-above-apex",
+      "title": "a point on the line of a slanted edge beyond the apex is outside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. (6,12) is on the line through (0,0) and (5,10) but beyond the apex (5,10).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='0,0,10,0,5,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [6, 12]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "poly-extension-below-base",
+      "title": "a point on the line of a slanted edge below the base is outside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. (-1,-2) is on the line through (0,0) and (5,10), below the corner (0,0).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='0,0,10,0,5,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [-1, -2]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "poly-same-height-as-apex-outside",
+      "title": "a point level with a vertex but outside is outside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. (-5,10) has the height of the apex (5,10) and lies left of it.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='0,0,10,0,5,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [-5, 10]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "poly-same-height-as-apex-right",
+      "title": "a point level with a vertex, right of it, is outside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. (12,10) has the height of the apex and lies right of it.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='0,0,10,0,5,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [12, 10]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "poly-diamond-level-inside",
+      "title": "a point at the height of two vertices, between them, is inside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. Diamond (5,0),(10,5),(5,10),(0,5); (2,5) is between the left and right corners.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='5,0,10,5,5,10,0,5'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [2, 5]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "poly-diamond-level-right",
+      "title": "a point at the height of two vertices, beyond the right one, is outside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. (12,5) is right of the corner (10,5).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='5,0,10,5,5,10,0,5'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [12, 5]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "poly-diamond-level-left",
+      "title": "a point at the height of two vertices, beyond the left one, is outside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. (-2,5) is left of the corner (0,5).",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='5,0,10,5,5,10,0,5'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [-2, 5]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "poly-diamond-edge",
+      "title": "a point on an edge of the diamond is inside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. A point has whole numbers, so the shape is drawn twice as large. Diamond (10,0),(20,10),(10,20),(0,10); (15,5) is the midpoint of the upper right edge.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='10,0,20,10,10,20,0,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [15, 5]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "poly-percent-edge",
+      "title": "poly in percent: a point on an edge is inside",
+      "specRef": [
+        "info§7.9",
+        "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+        "asi-3.0.1:qti-inside",
+        "asi-3.0.1:qti-inside/@shape",
+        "asi-3.0.1:qti-inside/@coords"
+      ],
+      "note": "info§2.11.3.7: true if the point is inside the area defined by shape and coords. Image 200 x 100: triangle (0,0),(200,0),(100,100); (100,0) is on the base.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='0%,0%,100%,0%,50%,100%'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [100, 0]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      },
+      "ambiguity": {
+        "question": "A coordinate in percent in qti-area-map-entry or qti-inside: relative to what? The spec lets a hotspot percentage count against the interaction's image and Coords (info§7.9) gives the circle rule, but it does not say what the object of an area mapping is.",
+        "decision": "Relative to the width/height of the image of the interaction that the response is bound to; x values against the width, y values against the height, a circle radius against the smaller side; without a known size the area is not evaluated: an area-map-entry does not match and qti-inside gives NULL, never silently pixels (ADR 0030 section 2).",
+        "decidedBy": "ADR 0030"
+      },
+      "itemBody": "<qti-item-body><qti-select-point-interaction response-identifier='P' max-choices='1'><object type='image/png' data='map.png' width='200' height='100'/></qti-select-point-interaction></qti-item-body>"
+    },
+    {
+      "id": "string-operand-null",
+      "title": "a response that is not a point gives NULL",
+      "specRef": "info§5.75#Data_Inside",
+      "note": "info§2.11.3.7: the sub-expression has base-type point.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='S' cardinality='single' base-type='string'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='0,0,10,10'><qti-variable identifier='S'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "S": {
+          "cardinality": "single",
+          "baseType": "string",
+          "value": "5 5"
+        }
+      },
+      "expected": {
+        "OUT": null
+      },
+      "ambiguity": {
+        "question": "The specification does not say what an operator does with an operand of the wrong type or cardinality; the item is wrong there.",
+        "decision": "The operator reports the mistake (rp.type-mismatch) and gives NULL; it never coerces the value.",
+        "decidedBy": "model-dev (rp.type-mismatch); the engine never makes up a value"
+      }
+    },
+    {
+      "id": "record-operand-null",
+      "title": "a record gives NULL",
+      "specRef": "info§5.75#Data_Inside",
+      "note": "info§2.11.3.7: the sub-expression is a point or a container of points.",
+      "responseDeclarations": ["<qti-response-declaration identifier='R' cardinality='record'/>"],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='rect' coords='0,0,10,10'><qti-variable identifier='R'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "R": {
+          "cardinality": "record",
+          "value": {
+            "x": {
+              "baseType": "point",
+              "value": [5, 5]
+            }
+          }
+        }
+      },
+      "expected": {
+        "OUT": null
+      },
+      "ambiguity": {
+        "question": "The specification does not say what an operator does with an operand of the wrong type or cardinality; the item is wrong there.",
+        "decision": "The operator reports the mistake (rp.type-mismatch) and gives NULL; it never coerces the value.",
+        "decidedBy": "model-dev (rp.type-mismatch); the engine never makes up a value"
+      }
+    },
+    {
+      "id": "poly-vertex-leftmost-inside",
+      "title": "the leftmost vertex of a polygon is inside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7 (qti-inside): true if the point is inside the area defined by shape and coords; a point on the boundary is inside (cases qti-inside/*-boundary). Triangle (0,5),(20,0),(20,10); (0,5) is its leftmost vertex.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='0,5,20,0,20,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [0, 5]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "poly-vertex-bottom-inside",
+      "title": "the lowest vertex of a polygon is inside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7 (qti-inside): true if the point is inside the area defined by shape and coords; a point on the boundary is inside (cases qti-inside/*-boundary). Triangle (0,0),(20,0),(10,20); (10,20) is its lowest vertex.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='0,0,20,0,10,20'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [10, 20]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "poly-two-points-is-outside",
+      "title": "a polygon with fewer than three points contains nothing",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7 (qti-inside): true if the point is inside the area defined by shape and coords; a point on the boundary is inside (cases qti-inside/*-boundary). info§5.75.2 gives a polygon at least three points; with two, even a point between them is outside.",
+      "ambiguity": {
+        "question": "A poly with fewer than three points is no area. What is inside it?",
+        "decision": "Nothing: a point is outside.",
+        "decidedBy": "model-dev (geometry.ts)"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='0,0,10,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [50, 50]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "ellipse-zero-radii-center-inside",
+      "title": "an ellipse with both radii 0 is its centre point",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7 (qti-inside): true if the point is inside the area defined by shape and coords; a point on the boundary is inside (cases qti-inside/*-boundary). Centre (10,10), radii 0,0; the centre is inside.",
+      "ambiguity": {
+        "question": "An ellipse with a radius of 0 has no area. Is the one point at its centre inside?",
+        "decision": "Only an ellipse with both radii 0 is the single point of its centre; an ellipse with one radius 0 contains nothing.",
+        "decidedBy": "model-dev (geometry.ts)"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='ellipse' coords='10,10,0,0'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [10, 10]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "ellipse-zero-radii-elsewhere-outside",
+      "title": "an ellipse with both radii 0 contains only its centre",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7 (qti-inside): true if the point is inside the area defined by shape and coords; a point on the boundary is inside (cases qti-inside/*-boundary). Centre (10,10), radii 0,0; (11,10) is outside.",
+      "ambiguity": {
+        "question": "An ellipse with a radius of 0 has no area. Is the one point at its centre inside?",
+        "decision": "Only an ellipse with both radii 0 is the single point of its centre; an ellipse with one radius 0 contains nothing.",
+        "decidedBy": "model-dev (geometry.ts)"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='ellipse' coords='10,10,0,0'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [11, 10]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "ellipse-zero-radii-other-y-outside",
+      "title": "an ellipse with both radii 0 contains only its centre (same x, other y)",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7 (qti-inside): true if the point is inside the area defined by shape and coords; a point on the boundary is inside (cases qti-inside/*-boundary). Centre (10,10), radii 0,0; (10,11) is outside.",
+      "ambiguity": {
+        "question": "An ellipse with a radius of 0 has no area. Is the one point at its centre inside?",
+        "decision": "Only an ellipse with both radii 0 is the single point of its centre; an ellipse with one radius 0 contains nothing.",
+        "decidedBy": "model-dev (geometry.ts)"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='ellipse' coords='10,10,0,0'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [10, 11]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "ellipse-zero-horizontal-radius-is-empty",
+      "title": "an ellipse with horizontal radius 0 contains nothing, not even its centre",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7 (qti-inside): true if the point is inside the area defined by shape and coords; a point on the boundary is inside (cases qti-inside/*-boundary). Centre (10,10), radii 0,5; the centre is outside.",
+      "ambiguity": {
+        "question": "An ellipse with a radius of 0 has no area. Is the one point at its centre inside?",
+        "decision": "Only an ellipse with both radii 0 is the single point of its centre; an ellipse with one radius 0 contains nothing.",
+        "decidedBy": "model-dev (geometry.ts)"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='ellipse' coords='10,10,0,5'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [10, 10]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "ellipse-zero-vertical-radius-is-empty",
+      "title": "an ellipse with vertical radius 0 contains nothing, not even its centre",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7 (qti-inside): true if the point is inside the area defined by shape and coords; a point on the boundary is inside (cases qti-inside/*-boundary). Centre (10,10), radii 5,0; the centre is outside.",
+      "ambiguity": {
+        "question": "An ellipse with a radius of 0 has no area. Is the one point at its centre inside?",
+        "decision": "Only an ellipse with both radii 0 is the single point of its centre; an ellipse with one radius 0 contains nothing.",
+        "decidedBy": "model-dev (geometry.ts)"
+      },
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='ellipse' coords='10,10,5,0'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [10, 10]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": false
+        }
+      }
+    },
+    {
+      "id": "poly-concave-edge-inside",
+      "title": "a point on an inner edge of a concave polygon is inside",
+      "specRef": "info§5.75.2#DataCharacteristic_Inside.Attr_coords",
+      "note": "info§2.11.3.7 (qti-inside): true if the point is inside the area defined by shape and coords; a point on the boundary is inside (cases qti-inside/*-boundary). U shape (0,0),(10,0),(10,10),(8,10),(8,3),(2,3),(2,10),(0,10); (2,5) is on the inner left edge, where a ray to the right crosses an even number of edges.",
+      "responseDeclarations": [
+        "<qti-response-declaration identifier='P' cardinality='single' base-type='point'/>"
+      ],
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-inside shape='poly' coords='0,0,10,0,10,10,8,10,8,3,2,3,2,10,0,10'><qti-variable identifier='P'/></qti-inside></qti-set-outcome-value></qti-response-processing>",
+      "responses": {
+        "P": {
+          "cardinality": "single",
+          "baseType": "point",
+          "value": [2, 5]
+        }
+      },
+      "expected": {
+        "OUT": {
+          "cardinality": "single",
+          "baseType": "boolean",
+          "value": true
+        }
+      }
     }
   ]
 }

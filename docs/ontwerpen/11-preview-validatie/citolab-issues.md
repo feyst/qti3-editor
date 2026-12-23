@@ -1,6 +1,6 @@
 # Concept-issues voor Citolab `qti-components`
 
-Datum: 2026-12-04, aangevuld 2026-12-19 (issues 7–12, `qti-test`; issues 13–19, response processing; stand in 10.0.0-next.97; issue 22 op 2026-12-22, stand in next.99) · **Niet ingediend.** De opdrachtgever beslist of en hoe we dit melden.
+Datum: 2026-12-04, aangevuld 2026-12-19 (issues 7–12, `qti-test`; issues 13–19, response processing; stand in 10.0.0-next.97; issue 22 op 2026-12-22, stand in next.99; stand in next.106 op 2026-12-23) · **Niet ingediend.** De opdrachtgever beslist of en hoe we dit melden.
 
 Gevonden tijdens de spike ([citolab-spike.md](citolab-spike.md)) met `@citolab/qti-components`
 **9.6.2** (`cdn/index.js` en `dist/item.css`), in Playwright 1.65.1 met Chromium 159 en WebKit 27.2.
@@ -71,6 +71,40 @@ slaagde: 54 tests, Chromium en WebKit. Daarnaast is `repro.test.ts` met next.99 
 Het enige verschil met 9.6.2 in `repro.test.ts` is geval 10 (`if(variable A)` met `A = false`):
 de regels worden niet meer uitgevoerd. Dat komt doordat issue 16 is opgelost. De test faalt daar
 met opzet; bij een overstap naar next.99 moet `observed` van dat geval worden bijgewerkt.
+
+**Stand in 10.0.0-next.106** (2026-12-23; `next`-tag, uitgebracht 22-12; `latest` is nog 9.6.2).
+Ontwerper-a heeft alle minimale items in een kale pagina gedraaid, met alleen de player
+(`cdn/index.js` en `dist/item.css`), in Chromium en WebKit (Playwright 1.65.1). Dat zijn de items
+van de spec-analist voor 13–19, de gevallen in `repro/null-operand.json` en
+`repro/not-boolean-false.json`, en `repro/view-list.json`. Dezelfde run is gedaan met 9.6.2 en
+next.99 als vergelijking. Chromium en WebKit geven in elke versie dezelfde uitkomst; alleen de
+tekst van de foutmelding verschilt. Script en uitkomst staan in
+`/home/mark/qti3-work/ontwerper-a/repro-next106/` (`run.mjs`, `out.json`). De verschiltest is niet
+met next.106 gedraaid.
+
+| # | 9.6.2 (`latest`) | next.106 | Wat next.106 doet |
+|---|---|---|---|
+| 13 | open | **open** | `CC2_match` met het goede antwoord geeft nog `SCORE` 0; `match_correct` geeft 1. |
+| 17 | open | **opgelost** | `qti-string-match` met een NULL-operand crasht niet meer, in beide volgordes. De voorwaarde is NULL, dus de `qti-response-else` draait. |
+| 18 | open | **opgelost** | `qti-correct` zonder correct response crasht niet meer. De `qti-match` is NULL, dus de `qti-response-else` draait. |
+| 19 | open | **opgelost** | `qti-not` van NULL is NULL (de else-tak draait), ook in `qti-and`. `qti-is-null` en de controles zijn ongewijzigd goed. |
+| 20 | open | **opgelost** | `qti-match(base, var)` zonder antwoord crasht niet meer. `qti-not(qti-match(var, base))` zonder antwoord voert de regels niet meer uit, dus `qti-match` geeft NULL en niet meer `false`. |
+| 21 | open | **opgelost** | `qti-not` van de boolean `false` geeft `true`. Repro-gevallen 1–7, 9, 11 en 13 voeren de regels nu uit, gevallen 8 en 10 niet; dat is wat de spec vraagt. |
+| 22 | open | **open** | Binnen `qti-item view="candidate"` blijven `view="candidate tutor"` en `"tutor candidate"` verborgen. Next.106 vergelijkt nog steeds het hele attribuut. |
+
+14, 15 en 16 zijn ook in next.106 opgelost (zelfde run). Indienen hoeft dus alleen nog voor 13 en
+22, en voor de punten die hierboven niet in next.106 zijn nagegaan (1–4, 6, 9 en 12). Voor 5, 7, 8,
+10 en 11 zeggen alleen de release-notes dat ze opgelost zijn.
+
+Gevolg voor de overstap naar 10.0: `repro.test.ts` legt het gedrag van 9.6.2 vast. Naar de
+uitkomst in de pagina zullen de gevallen voor 17, 18, 20 en 21 daar met next.106 falen. Dat is de
+bedoeling, want de fouten zijn opgelost. `repro.test.ts` zelf (jsdom) is niet met next.106
+gedraaid. Bij de overstap moet `observed` worden bijgewerkt en kunnen de verdicts in
+`known-differences*.json` weg. Voor 22 verandert niets, dus `narrowViews` blijft nodig.
+
+Het label van geval 7 in `repro/not-boolean-false.json` zei eerst "with A,B true (must not fire)".
+Het item zet `A` en `B` echter op `false`, dus de regels moeten wel worden uitgevoerd. Het label is
+nu "with A,B false (must fire)"; `observed` blijft het gedrag van 9.6.2.
 
 **Spec-verwijzingen nagelopen** door de spec-analist op 2026-12-04, tegen de ASI 3.0.1-XSD, het
 Information Model (`info`) en de Implementation Guide (`impl`). Onder elk issue staat een blok

@@ -27,7 +27,7 @@ it on every element (ADR 0008); the second asks each row for its own. Read both.
 | Toets (test, test part, sections, outcome processing) | 100.0% (27/27) | 100.0% (27/27) | 100.0% (116/116) | 100.0% (119/119) | 50.9% (59/116) | 100.0% (119/119) | 48 | 100.0% (119/119) | 100.0% (119/119) |
 | Stimulus | 100.0% (3/3) | 100.0% (3/3) | 100.0% (66/66) | 100.0% (67/67) | 16.7% (11/66) | 100.0% (67/67) | 50 | 100.0% (67/67) | 100.0% (67/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 100.0% (35/35) | 100.0% (42/42) | 100.0% (21/21) | 100.0% (21/21) | 100.0% (21/21) | 100.0% (21/21) | 0 | 100.0% (21/21) | 100.0% (21/21) |
-| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 100.0% (87/87) | 100.0% (117/117) | 100.0% (12/12) | 100.0% (81/81) | 100.0% (12/12) | 100.0% (81/81) | 0 | 97.5% (79/81) | 0.0% (0/81) |
+| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 100.0% (87/87) | 100.0% (117/117) | 100.0% (12/12) | 100.0% (81/81) | 100.0% (12/12) | 100.0% (81/81) | 0 | 97.5% (79/81) | 97.5% (79/81) |
 
 "Round trip only": a row whose only own tests are cases of the generated attribute round trip
 (`runAttributeRoundTrip`): nothing is lost on reading and writing; the behaviour the spec describes
@@ -54,7 +54,7 @@ Both leave out rows exempt from tests, as the other test columns.
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 17552; linked to at least one matrix row: 16994.
+- Tests that name a spec reference: 17788; linked to at least one matrix row: 17230.
 - References to a section without a matrix row, in tests that link to no row at all: 160.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 79.
 - References that match no matrix row (typo or stale anchor): 29.

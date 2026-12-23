@@ -367,7 +367,7 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     // Right answer: clicked in the player, scored by the editor's engine; the player agrees.
     await choice(page, 'Chlorophyll').click();
     await check(page).click();
-    await expect(attempt(page, 1)).toContainText('Answered: RESPONSE = ChoiceB.');
+    await expect(attempt(page, 1)).toContainText('Answered: RESPONSE = Chlorophyll.');
     await expect(attempt(page, 1)).toContainText('Score: 1.');
     await expect(attempt(page, 1).locator('[data-players-differ]')).toHaveCount(0);
     await expect(page.locator('[data-sitting-left]')).toHaveText(
@@ -403,7 +403,7 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await press(page, 'Space');
     await check(page).focus();
     await press(page, 'Enter');
-    await expect(attempt(page, 1)).toContainText('RESPONSE = ChoiceA');
+    await expect(attempt(page, 1)).toContainText('RESPONSE = Xanthophyll');
   });
 
   test('two attempts: twice wrong is not possible, the second attempt ends the sitting', async ({
@@ -458,7 +458,7 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await choice(page, 'Chlorophyll').click();
     await check(page).click();
     await expect(refused).toHaveCount(0);
-    await expect(attempt(page, 1)).toContainText('Answered: RESPONSE = B.');
+    await expect(attempt(page, 1)).toContainText('Answered: RESPONSE = Chlorophyll.');
   });
 
   test('feedback: the margin says which feedback shows and why; without show-feedback none after the last attempt', async ({

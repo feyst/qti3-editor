@@ -1,12 +1,12 @@
 {
   "subject": "qti-not",
-  "specRef": "info\u00a75.86#Data_LogicSingle",
+  "specRef": "info§5.86#Data_LogicSingle",
   "context": "response",
   "cases": [
     {
       "id": "true",
       "title": "not true is false",
-      "note": "info\u00a72.11.3.35: result is the logical negation of the sub-expression value.",
+      "note": "info§2.11.3.35: result is the logical negation of the sub-expression value.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
       ],
@@ -22,7 +22,7 @@
     {
       "id": "false",
       "title": "not false is true",
-      "note": "info\u00a72.11.3.35: result is the logical negation of the sub-expression value.",
+      "note": "info§2.11.3.35: result is the logical negation of the sub-expression value.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
       ],
@@ -38,7 +38,7 @@
     {
       "id": "null",
       "title": "not NULL is NULL",
-      "note": "info\u00a72.11.3.35: if the sub-expression is NULL then qti-not also results in NULL.",
+      "note": "info§2.11.3.35: if the sub-expression is NULL then qti-not also results in NULL.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
       ],
@@ -50,7 +50,7 @@
     {
       "id": "response-unanswered",
       "title": "not of an unanswered boolean response is NULL",
-      "note": "info\u00a72.11.3.35: if the sub-expression is NULL then qti-not also results in NULL.",
+      "note": "info§2.11.3.35: if the sub-expression is NULL then qti-not also results in NULL.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='single' base-type='boolean'/>"
       ],
@@ -66,7 +66,7 @@
     {
       "id": "response-true",
       "title": "not of a candidate response true is false",
-      "note": "info\u00a72.11.3.35: logical negation of the sub-expression value.",
+      "note": "info§2.11.3.35: logical negation of the sub-expression value.",
       "responseDeclarations": [
         "<qti-response-declaration identifier='R' cardinality='single' base-type='boolean'/>"
       ],
@@ -92,7 +92,7 @@
     {
       "id": "double-negation",
       "title": "not not true is true",
-      "note": "info\u00a72.11.3.35: logical negation applied twice.",
+      "note": "info§2.11.3.35: logical negation applied twice.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
       ],
@@ -108,7 +108,7 @@
     {
       "id": "not-of-null-result",
       "title": "not of an and that is NULL stays NULL",
-      "note": "info\u00a72.11.3.35: NULL sub-expression (qti-and of true and NULL, info\u00a72.11.3.10) gives NULL.",
+      "note": "info§2.11.3.35: NULL sub-expression (qti-and of true and NULL, info§2.11.3.10) gives NULL.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
       ],
@@ -120,7 +120,7 @@
     {
       "id": "not-of-false-and-null",
       "title": "not of an and that is false (false and NULL) is true",
-      "note": "info\u00a72.11.3.35: negation of false; info\u00a72.11.3.10: false if any operand is false.",
+      "note": "info§2.11.3.35: negation of false; info§2.11.3.10: false if any operand is false.",
       "outcomeDeclarations": [
         "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
       ],
@@ -131,6 +131,40 @@
           "baseType": "boolean",
           "value": true
         }
+      }
+    },
+    {
+      "id": "operand-integer-is-null",
+      "title": "not of an integer operand is a type error: NULL",
+      "note": "info§2.11.3.35 (qti-not): the sub-expression must have a single boolean value.",
+      "ambiguity": {
+        "question": "The specification does not say what an operator does with an operand of the wrong type or cardinality; the item is wrong there.",
+        "decision": "The operator reports the mistake (rp.type-mismatch) and gives NULL; it never coerces the value.",
+        "decidedBy": "model-dev (rp.type-mismatch); the engine never makes up a value"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-not><qti-base-value base-type='integer'>1</qti-base-value></qti-not></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
+    },
+    {
+      "id": "operand-multiple-is-null",
+      "title": "not of a container of booleans is a type error: NULL",
+      "note": "info§2.11.3.35 (qti-not): the sub-expression must have a single boolean value; a container is not a single value.",
+      "ambiguity": {
+        "question": "The specification does not say what an operator does with an operand of the wrong type or cardinality; the item is wrong there.",
+        "decision": "The operator reports the mistake (rp.type-mismatch) and gives NULL; it never coerces the value.",
+        "decidedBy": "model-dev (rp.type-mismatch); the engine never makes up a value"
+      },
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='boolean'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-not><qti-multiple><qti-base-value base-type='boolean'>true</qti-base-value></qti-multiple></qti-not></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
       }
     }
   ]

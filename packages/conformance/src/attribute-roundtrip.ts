@@ -60,6 +60,11 @@ export const ROUND_TRIP_VIAS = {
     roots: ['qti-assessment-stimulus'],
     attributesOnly: true,
   },
+  'editor-package': {
+    name: 'the package controller of the editor (open, save)',
+    roots: ['manifest'],
+    attributesOnly: true,
+  },
   'manifest-writer': {
     name: 'the manifest writer of the model',
     roots: ['manifest'],

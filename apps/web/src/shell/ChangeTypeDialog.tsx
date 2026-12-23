@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { useShell } from './context';
 import { editorT } from './editorTexts';
 import type { Doc } from './store';
+import { afterDialogFrame } from './focus';
 
 type Request = Extract<DialogRequest, { kind: 'changeType' }>;
 
@@ -30,7 +31,7 @@ export function ChangeTypeDialog({ doc, request }: { doc: Doc; request: Request 
 
   const close = () => {
     controller.page.closeDialog(doc.id);
-    window.requestAnimationFrame(() => {
+    afterDialogFrame(() => {
       if (document.activeElement === document.body || !document.activeElement)
         controller.focusDocument();
     });

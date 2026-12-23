@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useShell } from './context';
 import { editorT } from './editorTexts';
 import type { Doc } from './store';
+import { afterDialogFrame } from './focus';
 
 type Request = Extract<DialogRequest, { kind: 'interactionFile' }>;
 
@@ -22,7 +23,7 @@ export function InteractionFileDialog({ doc, request }: { doc: Doc; request: Req
 
   const close = (inserted: boolean) => {
     controller.page.closeDialog(doc.id);
-    window.requestAnimationFrame(() => {
+    afterDialogFrame(() => {
       if (inserted || document.activeElement === document.body || !document.activeElement)
         controller.focusDocument();
     });

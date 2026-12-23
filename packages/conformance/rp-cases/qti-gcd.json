@@ -216,6 +216,37 @@
         "decision": "gcd is never negative: 6",
         "decidedBy": "ADR 0018"
       }
+    },
+    {
+      "id": "float-operand-is-null",
+      "title": "a float operand is not an integer: NULL",
+      "specRef": "info§5.84#Data_Logic1toMany",
+      "note": "info§2.11.3.11: all sub-expressions have base-type integer; a sub-expression that is not (an integer) gives NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gcd><qti-base-value base-type='float'>4</qti-base-value><qti-base-value base-type='integer'>6</qti-base-value></qti-gcd></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      },
+      "ambiguity": {
+        "question": "The specification does not say what an operator does with an operand of the wrong type or cardinality; the item is wrong there.",
+        "decision": "The operator reports the mistake (rp.type-mismatch) and gives NULL; it never coerces the value.",
+        "decidedBy": "model-dev (rp.type-mismatch); the engine never makes up a value"
+      }
+    },
+    {
+      "id": "null-operand",
+      "title": "a NULL operand gives NULL",
+      "specRef": "info§5.84#Data_Logic1toMany",
+      "note": "info§2.11.3.11: if any of the sub-expressions is NULL, the result is NULL.",
+      "outcomeDeclarations": [
+        "<qti-outcome-declaration identifier='OUT' cardinality='single' base-type='integer'/>"
+      ],
+      "responseProcessing": "<qti-response-processing><qti-set-outcome-value identifier='OUT'><qti-gcd><qti-base-value base-type='integer'>4</qti-base-value><qti-null/></qti-gcd></qti-set-outcome-value></qti-response-processing>",
+      "expected": {
+        "OUT": null
+      }
     }
   ]
 }
