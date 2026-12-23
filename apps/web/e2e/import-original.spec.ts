@@ -156,7 +156,7 @@ test.describe('A part that could not be converted keeps its original', () => {
       });
       return copy.textContent;
     });
-    expect(label).toContain('multiple choice question');
+    expect(label).toContain('"Multiple choice" question');
     expect(label).not.toMatch(technical);
     await expect(note(page)).not.toContainText(technical);
 

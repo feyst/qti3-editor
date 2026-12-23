@@ -18,6 +18,8 @@ import { useShell } from '../context';
 import { editorT, type AppTextKey } from '../editorTexts';
 import { severityKey, type Problem } from '../problems';
 import type { Doc } from '../store';
+import { groupImported } from '../import/report';
+import { ir } from '../import/texts';
 import './check.css';
 
 /**
@@ -37,6 +39,9 @@ const LANGUAGES = [
   ['de', 'props.languageOption.de'],
   ['fr', 'props.languageOption.fr'],
 ] as const;
+
+/** The rule of a part that could not be converted from QTI 2.x (`importProblems`). */
+const IMPORT_RULE = 'IMPORT-01';
 
 const FIX_KEY: Record<FixId, AppTextKey> = {
   describe: 'page.a11y.fix.describe',
@@ -203,7 +208,9 @@ export function AccessibilityCheck({
     }
   };
 
-  const others = problems.filter((p) => !A11Y_RULES.has(p.ruleId));
+  // What could not be converted from QTI 2.x is no accessibility problem: it has its own heading.
+  const imported = problems.filter((p) => p.ruleId === IMPORT_RULE);
+  const others = problems.filter((p) => !A11Y_RULES.has(p.ruleId) && p.ruleId !== IMPORT_RULE);
   // One list, one count: the head counts what the list below shows, the findings and the other problems.
   const counts = {
     errors:
@@ -219,83 +226,100 @@ export function AccessibilityCheck({
   };
   const headId = `qe-a11y-check-${doc.id}`;
 
-  if (findings.length === 0 && others.length === 0)
+  if (findings.length === 0 && others.length === 0 && imported.length === 0)
     return <ProblemsList emptyText={emptyText} severityLabel={() => ''} problems={[]} />;
 
   return (
     <>
-      <section ref={root} className="qe-a11y-check" aria-labelledby={headId} data-a11y-check>
-        <h3 id={headId} className="qe-a11y-check-head">
-          {editorT('page.a11y.check.title')}
-          <span className="qe-a11y-check-counts">
-            {editorT('page.a11y.check.errors', { n: counts.errors })} ·{' '}
-            {editorT('page.a11y.check.warnings', { n: counts.warnings })} ·{' '}
-            {editorT('page.a11y.check.tips', { n: counts.tips })}
-            {counts.todo > 0 ? <> · {editorT('page.a11y.check.todo', { n: counts.todo })}</> : null}
-          </span>
-        </h3>
-        {findings.length === 0 && others.length === 0 ? (
-          <p className="qe-empty">{editorT('page.a11y.check.none')}</p>
-        ) : null}
-        {/* One list for the findings and the other problems, so the panel has a single `.qe-problems`. */}
-        <ul className="qe-problems">
-          {findings.map((finding, index) => {
-            const problem = shellProblem(finding);
-            const node =
-              finding.pos === null || !pmDoc || finding.pos > pmDoc.content.size
-                ? null
-                : pmDoc.nodeAt(finding.pos);
-            const object = objectName(finding, doc, node);
-            return (
-              <li key={finding.id} className="qe-a11y-finding" data-finding={finding.ruleId}>
-                <button
-                  type="button"
-                  className={`qe-problem qe-sev-${finding.severity}`}
-                  data-problem-id={finding.id}
-                  onClick={() => {
-                    controller.goToProblem(problem);
-                  }}
-                >
-                  <span className="qe-problem-sev">
-                    <SeverityIcon severity={finding.severity} />
-                    <span>{sevLabel(t, finding)}</span>
-                  </span>
-                  <span className="qe-problem-msg">{problem.message}</span>
-                  <span className="qe-problem-place">{problem.place}</span>
-                </button>
-                {finding.fixes.length > 0 || finding.blocksExport ? (
-                  <div
-                    role="group"
-                    className="qe-a11y-fixes"
-                    aria-label={editorT('page.a11y.check.fixes', { message: problem.message })}
+      {findings.length > 0 || others.length > 0 ? (
+        <section ref={root} className="qe-a11y-check" aria-labelledby={headId} data-a11y-check>
+          <h3 id={headId} className="qe-a11y-check-head">
+            {editorT('page.a11y.check.title')}
+            <span className="qe-a11y-check-counts">
+              {editorT('page.a11y.check.errors', { n: counts.errors })} ·{' '}
+              {editorT('page.a11y.check.warnings', { n: counts.warnings })} ·{' '}
+              {editorT('page.a11y.check.tips', { n: counts.tips })}
+              {counts.todo > 0 ? (
+                <> · {editorT('page.a11y.check.todo', { n: counts.todo })}</>
+              ) : null}
+            </span>
+          </h3>
+          {findings.length === 0 && others.length === 0 ? (
+            <p className="qe-empty">{editorT('page.a11y.check.none')}</p>
+          ) : null}
+          {/* One list for the findings and the other problems, so the panel has a single `.qe-problems`. */}
+          <ul className="qe-problems">
+            {findings.map((finding, index) => {
+              const problem = shellProblem(finding);
+              const node =
+                finding.pos === null || !pmDoc || finding.pos > pmDoc.content.size
+                  ? null
+                  : pmDoc.nodeAt(finding.pos);
+              const object = objectName(finding, doc, node);
+              return (
+                <li key={finding.id} className="qe-a11y-finding" data-finding={finding.ruleId}>
+                  <button
+                    type="button"
+                    className={`qe-problem qe-sev-${finding.severity}`}
+                    data-problem-id={finding.id}
+                    onClick={() => {
+                      controller.goToProblem(problem);
+                    }}
                   >
-                    {finding.fixes.map((fix) =>
-                      fix === 'setLanguage' ? (
-                        <span key={fix} className="qe-a11y-fixes">
-                          <label className="qe-sr" htmlFor={`${headId}-lang`}>
-                            {editorT('page.a11y.fix.languageLabel')}
-                          </label>
-                          <select
-                            id={`${headId}-lang`}
-                            className="qe-input"
-                            data-control-id="check.setLanguage"
-                            value={language}
-                            onChange={(e) => {
-                              setLanguage(e.target.value);
-                            }}
-                          >
-                            <option value="">{editorT('page.a11y.fix.languageChoose')}</option>
-                            {LANGUAGES.map(([v, key]) => (
-                              <option key={v} value={v}>
-                                {t(key)}
-                              </option>
-                            ))}
-                          </select>
+                    <span className="qe-problem-sev">
+                      <SeverityIcon severity={finding.severity} />
+                      <span>{sevLabel(t, finding)}</span>
+                    </span>
+                    <span className="qe-problem-msg">{problem.message}</span>
+                    <span className="qe-problem-place">{problem.place}</span>
+                  </button>
+                  {finding.fixes.length > 0 || finding.blocksExport ? (
+                    <div
+                      role="group"
+                      className="qe-a11y-fixes"
+                      aria-label={editorT('page.a11y.check.fixes', { message: problem.message })}
+                    >
+                      {finding.fixes.map((fix) =>
+                        fix === 'setLanguage' ? (
+                          <span key={fix} className="qe-a11y-fixes">
+                            <label className="qe-sr" htmlFor={`${headId}-lang`}>
+                              {editorT('page.a11y.fix.languageLabel')}
+                            </label>
+                            <select
+                              id={`${headId}-lang`}
+                              className="qe-input"
+                              data-control-id="check.setLanguage"
+                              value={language}
+                              onChange={(e) => {
+                                setLanguage(e.target.value);
+                              }}
+                            >
+                              <option value="">{editorT('page.a11y.fix.languageChoose')}</option>
+                              {LANGUAGES.map(([v, key]) => (
+                                <option key={v} value={v}>
+                                  {t(key)}
+                                </option>
+                              ))}
+                            </select>
+                            <button
+                              type="button"
+                              className="qe-btn"
+                              disabled={language === ''}
+                              aria-label={editorT('page.a11y.fix.setLanguage.name', { object })}
+                              data-fix={fix}
+                              onClick={() => {
+                                run(finding, fix, index);
+                              }}
+                            >
+                              {editorT(FIX_KEY[fix])}
+                            </button>
+                          </span>
+                        ) : (
                           <button
+                            key={fix}
                             type="button"
                             className="qe-btn"
-                            disabled={language === ''}
-                            aria-label={editorT('page.a11y.fix.setLanguage.name', { object })}
+                            aria-label={editorT(`${FIX_KEY[fix]}.name` as AppTextKey, { object })}
                             data-fix={fix}
                             onClick={() => {
                               run(finding, fix, index);
@@ -303,53 +327,75 @@ export function AccessibilityCheck({
                           >
                             {editorT(FIX_KEY[fix])}
                           </button>
+                        ),
+                      )}
+                      {finding.blocksExport ? (
+                        <span className="qe-a11y-blocks">
+                          {editorT('page.a11y.check.blocksExport')}
                         </span>
-                      ) : (
-                        <button
-                          key={fix}
-                          type="button"
-                          className="qe-btn"
-                          aria-label={editorT(`${FIX_KEY[fix]}.name` as AppTextKey, { object })}
-                          data-fix={fix}
-                          onClick={() => {
-                            run(finding, fix, index);
-                          }}
-                        >
-                          {editorT(FIX_KEY[fix])}
-                        </button>
-                      ),
-                    )}
-                    {finding.blocksExport ? (
-                      <span className="qe-a11y-blocks">
-                        {editorT('page.a11y.check.blocksExport')}
-                      </span>
-                    ) : null}
-                  </div>
-                ) : null}
+                      ) : null}
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
+            {others.map((p) => (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  className={`qe-problem qe-sev-${p.severity}`}
+                  data-problem-id={p.id}
+                  onClick={() => {
+                    controller.goToProblem(p);
+                  }}
+                >
+                  <span className="qe-problem-sev">
+                    <SeverityIcon severity={p.severity === 'note' ? 'tip' : p.severity} />
+                    <span>{t(severityKey(p))}</span>
+                  </span>
+                  <span className="qe-problem-msg">{p.message}</span>
+                  <span className="qe-problem-place">{p.place}</span>
+                </button>
               </li>
-            );
-          })}
-          {others.map((p) => (
-            <li key={p.id}>
-              <button
-                type="button"
-                className={`qe-problem qe-sev-${p.severity}`}
-                data-problem-id={p.id}
-                onClick={() => {
-                  controller.goToProblem(p);
-                }}
-              >
-                <span className="qe-problem-sev">
-                  <SeverityIcon severity={p.severity === 'note' ? 'tip' : p.severity} />
-                  <span>{t(severityKey(p))}</span>
-                </span>
-                <span className="qe-problem-msg">{p.message}</span>
-                <span className="qe-problem-place">{p.place}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {imported.length > 0 ? (
+        <section
+          className="qe-a11y-check"
+          aria-labelledby={`${headId}-import`}
+          data-import-problems
+        >
+          <h3 id={`${headId}-import`} className="qe-a11y-check-head">
+            {ir('problems.title')}
+          </h3>
+          <ul className="qe-problems">
+            {groupImported(imported).map(({ problem: p, count }) => (
+              <li key={p.id} data-count={count}>
+                <button
+                  type="button"
+                  className={`qe-problem qe-sev-${p.severity}`}
+                  data-problem-id={p.id}
+                  onClick={() => {
+                    controller.goToProblem(p);
+                  }}
+                >
+                  <span className="qe-problem-sev">
+                    <SeverityIcon severity={p.severity === 'note' ? 'tip' : p.severity} />
+                    <span>{t(severityKey(p))}</span>
+                  </span>
+                  <span className="qe-problem-msg">
+                    {p.message}
+                    {count > 1 ? ` (${ir('group.count', { count })})` : ''}
+                  </span>
+                  <span className="qe-problem-place">{p.place}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </>
   );
 }

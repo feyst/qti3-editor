@@ -1,7 +1,9 @@
 import {
   COLUMN_WIDTHS,
   TABLE_SCOPES,
+  captionIsPlain,
   captionOf,
+  hasBorders,
   colgroupsOf,
   gridOf,
   hasHeaderColumn,
@@ -21,7 +23,7 @@ type Editor = Selected['editor'];
 const SCOPE_ID = 'page.own.th.scope' as ControlId;
 
 /**
- * Properties › Table (`table`, `caption`, `thead`, `th/@scope`; info§4.7.1): the header row on or
+ * Properties › Table (`table`, `caption`, `thead`, `th/@scope`; info§5.142.2, §5.142.5, §5.140.2, §5.32, vocab§2.8): the header row on or
  * off, the caption, and the `scope` of the header cell the cursor is in. Rows and columns are
  * changed in Format › Table and the block menu. Shown for any selection inside a table.
  */
@@ -60,16 +62,52 @@ export function TableProperties({ sel }: { sel: Selected }) {
           {editorT(headerCheck.reasonKey)}
         </p>
       )}
-      <CommitTextRow
-        key={`caption-${String(here.pos)}-${captionOf(here.table)}`}
-        id="page.table.caption"
-        label={editorT('page.props.table.caption')}
-        value={captionOf(here.table)}
-        onChange={(v) => {
-          editor.run('table.setCaption', { text: v });
-        }}
-        hint={editorT('page.props.table.captionHint')}
-      />
+      <Row
+        id="page.table.bordered"
+        label={editorT('page.props.table.bordered')}
+        extra={{ hint: editorT('page.props.table.borderedHint') }}
+      >
+        {(f) => (
+          <input
+            {...f}
+            type="checkbox"
+            className="qe-checkbox"
+            checked={hasBorders(here.table)}
+            onChange={(e) => {
+              editor.run('table.setBorders', { on: e.target.checked });
+            }}
+          />
+        )}
+      </Row>
+      {captionIsPlain(here.table) ? (
+        <CommitTextRow
+          key={`caption-${String(here.pos)}-${captionOf(here.table)}`}
+          id="page.table.caption"
+          label={editorT('page.props.table.caption')}
+          value={captionOf(here.table)}
+          onChange={(v) => {
+            editor.run('table.setCaption', { text: v });
+          }}
+          hint={editorT('page.props.table.captionHint')}
+        />
+      ) : (
+        <Row
+          id="page.table.caption"
+          label={editorT('page.props.table.caption')}
+          extra={{ hint: editorT('page.props.table.captionRich') }}
+        >
+          {(f) => (
+            <input
+              {...f}
+              type="text"
+              className="qe-input"
+              readOnly
+              aria-readonly="true"
+              value={captionOf(here.table)}
+            />
+          )}
+        </Row>
+      )}
       {isHeaderCell ? (
         <Row id={SCOPE_ID} label={editorT('page.props.table.scope')}>
           {(f) => (

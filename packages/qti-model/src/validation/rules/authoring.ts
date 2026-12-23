@@ -11,7 +11,7 @@ import { insideShape, resolveCoords } from '../../rp/geometry';
 import { readImageSizes } from '../../rp/image-size';
 import { readPathRule, unreachableScore } from '../../rp/section-score';
 import { resolveDocument } from '../refs';
-import { defineRule } from './define';
+import { CONTENT_DOCS, defineRule } from './define';
 import { CHOICE_ELEMENTS, interactionsOf, responseOf } from './interactions';
 
 const ITEM = ['item'] as const;
@@ -838,6 +838,71 @@ export const AUTH_21 = defineRule({
           { attribute: orientation, class: fromClass },
           { attribute: 'class' },
         );
+    }
+  },
+});
+
+// ---- AUTH-23 -------------------------------------------------------------------------------------
+
+/** Everything below `el` (any namespace), in document order. */
+function allBelow(el: XmlElement): XmlElement[] {
+  return el.children.flatMap((c) => (c.kind === 'element' ? [c, ...allBelow(c)] : []));
+}
+
+/** A header cell has a name for a screen reader: text, a picture with alt, a formula or an aria name. */
+function headerHasText(th: XmlElement): boolean {
+  if (textOf(th).trim() !== '') return true;
+  if ((attr(th, 'aria-label') ?? '').trim() !== '' || attr(th, 'aria-labelledby') !== undefined)
+    return true;
+  return allBelow(th).some(
+    (d) =>
+      d.name === 'math' ||
+      (d.name === 'img' && (attr(d, 'alt') ?? '').trim() !== '') ||
+      (attr(d, 'aria-label') ?? '').trim() !== '' ||
+      attr(d, 'aria-labelledby') !== undefined,
+  );
+}
+
+/**
+ * AUTH-23 (editor policy, axe `empty-table-header`; not a requirement of the specification or WCAG):
+ * a `th` without text gives assistive technology no name for the cells it heads. The top-left cell of
+ * a table with both column and row headers is often empty on purpose and is not reported. Every table
+ * on its own, also a nested one.
+ */
+export const AUTH_23 = defineRule({
+  id: 'AUTH-23',
+  scopes: CONTENT_DOCS,
+  messages: ['empty-header-cell'],
+  check(ctx, report) {
+    const rowsOf = new Map<XmlElement, XmlElement[]>();
+    const rows = (table: XmlElement): XmlElement[] => {
+      let list = rowsOf.get(table);
+      if (!list) {
+        list = ctx.elements.filter((e) => isQ(e, 'tr') && ctx.closest(e, 'table') === table);
+        rowsOf.set(table, list);
+      }
+      return list;
+    };
+    const firstRow = (table: XmlElement): XmlElement | undefined => {
+      const all = rows(table);
+      return (
+        all.find((tr) => {
+          const parent = ctx.parent(tr);
+          return parent !== undefined && isQ(parent, 'thead');
+        }) ?? all[0]
+      );
+    };
+    const cellsOf = (tr: XmlElement): XmlElement[] => kids(tr, 'th', 'td');
+    for (const th of ctx.elements) {
+      if (!isQ(th, 'th') || headerHasText(th)) continue;
+      const table = ctx.closest(th, 'table');
+      const row = ctx.closest(th, 'tr');
+      if (table && row && row === firstRow(table) && cellsOf(row)[0] === th) {
+        const otherHeader = kids(row, 'th').length > 1;
+        const rowHeaders = rows(table).some((r) => r !== row && cellsOf(r)[0]?.name === 'th');
+        if (otherHeader && rowHeaders) continue;
+      }
+      report(th, 'empty-header-cell');
     }
   },
 });

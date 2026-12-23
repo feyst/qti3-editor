@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Changing a table (table, info§4.7.1): rows and columns above, below, left and right, delete a row,
+// Changing a table (table, info§5.142): rows and columns above, below, left and right, delete a row,
 // a column or the table, the header row, the caption and the scope of a header cell. XSD-valid.
 import { parseItem, serializeItem } from '@qti3-editor/qti-model';
 import { TextSelection } from '@tiptap/pm/state';
@@ -77,7 +77,7 @@ const count = (text: string, re: RegExp) => text.match(re)?.length ?? 0;
 function withTable(rows = 3, columns = 2) {
   const e = editor();
   select(e.page, 3);
-  e.page.run('insert.table', { rows, columns, header: true, caption: '' });
+  e.page.run('insert.table', { rows, columns, header: true, caption: '', bordered: false });
   return e.page;
 }
 

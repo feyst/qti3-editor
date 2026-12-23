@@ -1408,6 +1408,12 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.142.3#DataAttribute_Table_col | info§5.142.4#DataAttribute_Table_colgroup | info§5.31#Data_Col | info§5.32#Data_ColGroup | info§5.140.5#DataCharacteristic_TDH.Attr_rowspan | info§5.140.6#DataCharacteristic_TDH.Attr_colspan] TABLE-01 positive: a cell span of 1, or one above 12, is not reported (ADR 0066)', () => {
     runCase('TABLE-01 positive: a cell span of 1, or one above 12, is not reported (ADR 0066)');
   });
+  it('[info§5.140#Data_TDH] AUTH-23 negative: an empty header cell in a table with column headers only', () => {
+    runCase('AUTH-23 negative: an empty header cell in a table with column headers only');
+  });
+  it('[info§5.140#Data_TDH] AUTH-23 positive: header cells with text', () => {
+    runCase('AUTH-23 positive: header cells with text');
+  });
   it('[info§5.140.1#DataCharacteristic_TDH.Attr_headers] TABLE-02 positive: headers that are th ids of the same table', () => {
     runCase('TABLE-02 positive: headers that are th ids of the same table');
   });
@@ -2032,6 +2038,9 @@ describe('rule catalog (ADR 0007): cases per rule', () => {
   });
   it('[info§5.23#Data_BranchRule] AUTH-22 has a positive and a negative test', () => {
     checkRuleCoverage('AUTH-22', false);
+  });
+  it('[info§5.140#Data_TDH] AUTH-23 has a positive and a negative test', () => {
+    checkRuleCoverage('AUTH-23', false);
   });
   it('[vocab§1.2.11.1#data-attribute-data-qti-media-player-controls | vocab§1.2.11.2#data-attribute-qti-media-player-pause-delay | vocab§1.2.11.3#data-attribute-qti-media-player-pause-duration | vocab§1.2.11.4#data-attribute-qti-media-player-pause-count] VOCAB-01 has a positive and a negative test', () => {
     checkRuleCoverage('VOCAB-01', false);

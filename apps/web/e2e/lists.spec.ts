@@ -1,4 +1,4 @@
-// Bulleted and numbered lists (ul, ol, li; info§4.7): the toolbar button and Format › Style make them,
+// Bulleted and numbered lists (ul, ol, li; info§5.95, §5.81): the toolbar button and Format › Style make them,
 // Enter makes an item, Move item in a level makes a sub-list, and the XML is valid for both validators
 // of spec/tools.
 import { execFileSync } from 'node:child_process';

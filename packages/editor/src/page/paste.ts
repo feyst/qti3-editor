@@ -447,6 +447,10 @@ export const PASTE_KEYS = {
   sourceWebPage: 'editor.paste.source.webPage',
   sourcePlainText: 'editor.paste.source.plainText',
   headline: 'editor.paste.headline',
+  paragraphs: 'editor.paste.part.paragraphs',
+  lists: 'editor.paste.part.lists',
+  listItems: 'editor.paste.part.listItems',
+  tables: 'editor.paste.part.tables',
   changedTotal: 'editor.paste.changedTotal',
   removedTotal: 'editor.paste.removedTotal',
   needDescription: 'editor.paste.needDescription',
@@ -477,8 +481,16 @@ export const PASTE_TEXTS_EN: Record<string, string> = {
   'editor.paste.source.googleDocs': 'Google Docs',
   'editor.paste.source.webPage': 'a web page',
   'editor.paste.source.plainText': 'plain text',
-  'editor.paste.headline':
-    'Pasted from {{source}}: {{paragraphs}} paragraphs, {{lists}} lists ({{listItems}} items), {{tables}} tables.',
+  'editor.paste.headline': 'Pasted from {{source}}.',
+  // Only what is there is named: no "0 lists (0 items), 0 tables".
+  'editor.paste.part.paragraphs_one': '{{count}} paragraph.',
+  'editor.paste.part.paragraphs_other': '{{count}} paragraphs.',
+  'editor.paste.part.lists_one': '{{count}} list.',
+  'editor.paste.part.lists_other': '{{count}} lists.',
+  'editor.paste.part.listItems_one': '{{count}} list item.',
+  'editor.paste.part.listItems_other': '{{count}} list items.',
+  'editor.paste.part.tables_one': '{{count}} table.',
+  'editor.paste.part.tables_other': '{{count}} tables.',
   'editor.paste.changedTotal': 'Changed {{count}}',
   'editor.paste.removedTotal': 'Removed {{count}}',
   'editor.paste.needDescription_one': '{{count}} picture needs a description',
@@ -558,9 +570,16 @@ export function pasteReportSummary(report: PasteReport): PasteSummary {
   const lines: SummaryLine[] = [
     {
       key: PASTE_KEYS.headline,
-      params: { source: SOURCE_KEY[report.source], ...report.counts },
+      params: { source: SOURCE_KEY[report.source] },
     },
   ];
+  for (const [part, key] of [
+    ['paragraphs', PASTE_KEYS.paragraphs],
+    ['lists', PASTE_KEYS.lists],
+    ['listItems', PASTE_KEYS.listItems],
+    ['tables', PASTE_KEYS.tables],
+  ] as const)
+    if (report.counts[part] > 0) lines.push({ key, params: { count: report.counts[part] } });
   const changed = sum(report.changed);
   const removed = sum(report.removed);
   if (changed) lines.push({ key: PASTE_KEYS.changedTotal, params: { count: changed } });

@@ -1,4 +1,4 @@
-import { createPackageData, textFile, zipPackage } from '@qti3-editor/platform';
+import { createPackageData, textFile, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { expect, test, type Page } from './fixtures';
 import { openApp, openItemXml, press, sheet } from './helpers';
@@ -152,10 +152,65 @@ test.describe('fix buttons in the margin', () => {
       .first()
       .dblclick();
     await expect(sheet(page)).toBeVisible();
+    // The title of the question is the first way; the label's own title is one of the other ways.
+    await noteOf(page, 'PKG-04').getByText('Other ways').click();
     await expect(noteOf(page, 'PKG-04').locator('[data-fix="use-metadata-title"]')).toHaveText(
       /^Use the title from the metadata: "Other title"$/,
     );
     await chooseAndUndo(page, 'PKG-04', 'use-metadata-title');
+  });
+
+  test('group 4: PKG-04 offers the title of the question first and the label follows it (punt 18)', async ({
+    page,
+  }) => {
+    const pkg = cp.createPackage({ identifier: 'PKG-lead' });
+    cp.addItem(pkg, parseItem(item(response('RESPONSE', 'single') + SCORE, '<p>Hi</p>', 'q1')), {
+      path: 'items/q1.xml',
+    });
+    const files = cp.toPackageData(pkg).data.files.map((f) =>
+      f.path !== 'imsmanifest.xml'
+        ? f
+        : {
+            ...f,
+            bytes: new TextEncoder().encode(
+              new TextDecoder()
+                .decode(f.bytes)
+                .replace(/(<lom:title><lom:string[^>]*>)[^<]*/, '$1Other title'),
+            ),
+          },
+    );
+    await openApp(page);
+    await openBytes(page, '/Documents/Lead.zip', zipPackage(createPackageData(files)));
+    await page
+      .getByRole('treeitem')
+      .filter({ hasText: /^Title q1$/ })
+      .first()
+      .dblclick();
+    await expect(sheet(page)).toBeVisible();
+    const note = noteOf(page, 'PKG-04');
+    await expect(note).toContainText('The name in the package list ("Other title") differs');
+    await expect(note.locator('[data-fix]').first()).toHaveAttribute(
+      'data-fix',
+      'use-document-title',
+    );
+    await expect(note.locator('[data-fix="use-document-title"]')).toHaveText(
+      /^Use the title of the question: "Title q1"$/,
+    );
+    await note.locator('[data-fix="use-document-title"]').click();
+    await expect(note).toHaveCount(0);
+    // The question is as it was; the saved package has its title in the label.
+    await press(page, 'Control+s');
+    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+    const bytes = await page.evaluate(() => {
+      const d = window.__qti3?.controller.disk.get('/Documents/Lead.zip');
+      return d ? [...d] : null;
+    });
+    const manifest = unzipPackage(new Uint8Array(bytes ?? [])).files.find(
+      (f) => f.path === 'imsmanifest.xml',
+    );
+    const text = new TextDecoder().decode(manifest?.bytes);
+    expect(text).toContain('Title q1');
+    expect(text).not.toContain('Other title');
   });
 
   test('group 4: a title the author changes in the Item tab is no PKG-04: the label follows it', async ({

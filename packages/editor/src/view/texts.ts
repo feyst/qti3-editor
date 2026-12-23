@@ -22,6 +22,7 @@ export const VIEW_TEXTS = {
     '{{label}}. Block {{n}} of {{m}}. Enter to edit, arrows for the next block, Alt+Shift+arrows to move, Shift+F10 for actions.',
   'editor.page.announce.firstBlock': 'First block.',
   'editor.page.announce.lastBlock': 'Last block.',
+  'editor.page.announce.endOfPage': 'End of the page. Type to add text.',
   'editor.page.undo.undone': 'Undone',
   'editor.page.undo.redone': 'Redone',
   'editor.page.undo.typing': '{{head}}: typing or formatting.',

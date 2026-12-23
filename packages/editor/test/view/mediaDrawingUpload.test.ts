@@ -131,7 +131,7 @@ describe('drawing on the page', () => {
     const auto = [...scoring.options].find((o) => o.value === 'auto');
     expect(auto?.disabled).toBe(true);
     // a person scores: points and the outcome name come into the sentence
-    expect(mount.querySelector('.qe-ix-sentence')?.textContent).toContain('points');
+    expect(mount.querySelector('.qe-ix-sentence')?.textContent).toContain('maximum score');
     change(field(mount, 'points'), '3');
     expect(page.view.state.doc.firstChild?.attrs['editor']).toMatchObject({ points: 3 });
     change(scoring, 'none');

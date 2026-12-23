@@ -87,7 +87,7 @@ export const PCI_PROPS_TEXTS = {
   'page.props.pci.cancel': 'Cancel',
   'page.props.pci.saveTitle': 'Save this file',
   'page.props.pci.saveHeading':
-    '{{changed}} lines change; the other {{kept}} lines stay exactly as they were, comments and spacing included.',
+    'Lines that change: {{changed}}. Lines that stay exactly as they were, comments and spacing included: {{kept}}.',
   'page.props.pci.saveLayout':
     'The editor writes attributes in a fixed order and one tag per line, so lines of the opened file may look different in the comparison below; the meaning is the same.',
   'page.props.pci.saveChanges': 'What changes',
@@ -95,6 +95,7 @@ export const PCI_PROPS_TEXTS = {
   'page.props.pci.saveDo': 'Save',
   'page.props.pci.saveCancel': 'Cancel',
   'page.props.pci.saveNothing': 'Nothing to save: {{name}} is exactly as it was opened.',
+  'page.props.pci.saved_one': 'Saved. {{count}} change: {{what}}',
   'page.props.pci.saved': 'Saved. {{count}} changes: {{what}}',
   'page.props.pci.change.setting': '{{name}}: “{{from}}” → “{{to}}”',
   'page.props.pci.change.settingAdded': 'setting {{name}} added: “{{to}}”',

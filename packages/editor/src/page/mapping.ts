@@ -490,7 +490,9 @@ function tableFrom(el: XmlElement): PMNode {
   const parts: PMNode[] = [];
   const loose: PMNode[] = [];
   const flushLoose = () => {
-    if (loose.length) parts.push(nodeType('table_body').create({}, loose.splice(0)));
+    // Rows straight under `table` (info§5.142.8) have no `tbody`: it is kept as implicit, not written.
+    if (loose.length)
+      parts.push(nodeType('table_body').create({ implicit: true }, loose.splice(0)));
   };
   for (const c of el.children) {
     if (isBlank(c)) continue;
@@ -830,8 +832,21 @@ function blockToXml(node: PMNode, pos: number, options: WriteOptions): XmlNode {
       return make('dt', attributesOf(node), inlineToXml(node.content, pos + 1, options));
     case 'definition_description':
       return make('dd', attributesOf(node), kids());
-    case 'table':
-      return make('table', attributesOf(node, 'table'), kids());
+    case 'table': {
+      // An implicit `tbody` (rows read straight under `table`, info§5.142.8) is not written.
+      const written = kids();
+      const parts: XmlNode[] = [];
+      node.forEach((part, _offset, i) => {
+        const one = written[i];
+        const bare =
+          part.type.name === 'table_body' &&
+          part.attrs['implicit'] === true &&
+          attributeCountOf(part) === 0;
+        if (bare && one?.kind === 'element') parts.push(...one.children);
+        else if (one) parts.push(one);
+      });
+      return make('table', attributesOf(node, 'table'), parts);
+    }
     case 'table_caption':
       return make('caption', attributesOf(node), inlineToXml(node.content, pos + 1, options));
     case 'table_colgroup':

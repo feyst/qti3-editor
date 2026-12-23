@@ -54,11 +54,11 @@ const callbacks: PageEditorCallbacks = {
   requestLeave: () => undefined,
 };
 
-function setup() {
+function setup(source: string = xml) {
   const mount = document.createElement('div');
   document.body.append(mount);
   const editor = createPageEditor(mount, {
-    item: parseItem(xml),
+    item: parseItem(source),
     t: editorT,
     itemLanguage: 'en',
     callbacks,
@@ -304,6 +304,28 @@ describe('own attributes: Specific to this element (asi-3.0.1; ADR 0055)', () =>
       fireEvent.click(boxes()[i] as HTMLElement);
     }
     expect(t.out()).not.toMatch(/headers=/);
+  }, 30_000);
+
+  it('[asi-3.0.1:th/@headers] a new header id is unique among ids on marks too, and header cells of a nested table are not offered; XSD-valid', async () => {
+    const nested = xml.replace(
+      '<table><tbody><tr><th id="x1"><p>H1</p></th><th><p>H2</p></th><th><p>H3</p></th></tr></tbody></table>',
+      '<p><span id="h2">m</span></p><table><tbody><tr><th><p>H2</p></th><td><p>c</p><table><tbody><tr><th><p>N1</p></th></tr></tbody></table></td></tr></tbody></table>',
+    );
+    const t = setup(nested);
+    const td = (n: PMNode) => n.type.name === 'table_cell' && n.textContent.startsWith('cN1');
+    t.show(td);
+    const boxes = [
+      ...document.querySelectorAll<HTMLInputElement>(
+        '[data-control-id="page.own.td.headers"] input',
+      ),
+    ];
+    // Only H2 of the same table; N1 belongs to the nested table.
+    expect(boxes).toHaveLength(1);
+    fireEvent.click(boxes[0] as HTMLElement);
+    // h1 is a th of the first table and h2 the id of a span: the cell gets h3.
+    expect(t.out()).toMatch(/<th id="h3">\s*<p>H2<\/p>/);
+    expect(t.out()).toMatch(/headers="h3"/);
+    expect(await xsdErrors(t.out())).toEqual([]);
   }, 30_000);
 
   it('no attribute has two controls: an own attribute with a control of its own elsewhere has no page.own control', () => {

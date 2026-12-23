@@ -10,24 +10,32 @@ run itself does that.
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
 Elements and attributes together, shared coverage included: **UI 100.0% (7355/7356)**, **tests 100.0% (7705/7705)**.
-Per row, own coverage only (no shared coverage): **UI 12.8% (940/7356)**, **tests 24.4% (1877/7705)**.
+Per row, own coverage only (no shared coverage): **UI 12.8% (943/7356)**, **tests 100.0% (7705/7705)**.
 The first figure counts an inherited attribute as covered when one generic control or test covers
 it on every element (ADR 0008); the second asks each row for its own. Read both.
 
 ## Elements and attributes
 
-| Category | Elements UI | Elements tests | Attributes UI (shared incl.) | Attributes tests (shared incl.) | Attributes UI per row | Attributes tests per row |
-|---|---:|---:|---:|---:|---:|---:|
-| Item (declaraties, item body, stylesheets) | 100.0% (15/15) | 100.0% (17/17) | 100.0% (56/56) | 100.0% (59/59) | 100.0% (56/56) | 100.0% (59/59) |
-| Interacties en hun kind-elementen | 100.0% (41/41) | 100.0% (41/41) | 100.0% (2012/2012) | 100.0% (2050/2050) | 9.1% (183/2012) | 17.7% (363/2050) |
-| Response processing en expressietaal | 100.0% (73/73) | 100.0% (73/73) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) |
-| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (80/80) | 100.0% (80/80) | 100.0% (4173/4174) | 100.0% (4363/4363) | 2.3% (98/4174) | 15.0% (656/4363) |
-| Feedback (modal, block, inline, test) | 100.0% (8/8) | 100.0% (8/8) | 100.0% (191/191) | 100.0% (194/194) | 10.5% (20/191) | 25.8% (50/194) |
-| Templates (declaraties, processing, template-content) | 100.0% (18/18) | 100.0% (18/18) | 100.0% (249/249) | 100.0% (253/253) | 8.4% (21/249) | 24.1% (61/253) |
-| Toets (test, test part, sections, outcome processing) | 100.0% (27/27) | 100.0% (27/27) | 100.0% (116/116) | 100.0% (119/119) | 50.9% (59/116) | 59.7% (71/119) |
-| Stimulus | 100.0% (3/3) | 100.0% (3/3) | 100.0% (66/66) | 100.0% (67/67) | 16.7% (11/66) | 25.4% (17/67) |
-| Catalog, companion materials, SSML, toegankelijkheid | 100.0% (35/35) | 100.0% (42/42) | 100.0% (21/21) | 100.0% (21/21) | 100.0% (21/21) | 100.0% (21/21) |
-| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 100.0% (87/87) | 100.0% (117/117) | 100.0% (12/12) | 100.0% (81/81) | 100.0% (12/12) | 100.0% (81/81) |
+| Category | Elements UI | Elements tests | Attributes UI (shared incl.) | Attributes tests (shared incl.) | Attributes UI per row | Attributes tests per row | of which round trip only | Round trip: model | Round trip: via the editor |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Item (declaraties, item body, stylesheets) | 100.0% (15/15) | 100.0% (17/17) | 100.0% (56/56) | 100.0% (59/59) | 100.0% (56/56) | 100.0% (59/59) | 0 | 100.0% (59/59) | 83.1% (49/59) |
+| Interacties en hun kind-elementen | 100.0% (41/41) | 100.0% (41/41) | 100.0% (2012/2012) | 100.0% (2050/2050) | 9.1% (183/2012) | 100.0% (2050/2050) | 1687 | 100.0% (2050/2050) | 100.0% (2050/2050) |
+| Response processing en expressietaal | 100.0% (73/73) | 100.0% (73/73) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) | 0 | 100.0% (72/72) | 94.4% (68/72) |
+| Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (80/80) | 100.0% (80/80) | 100.0% (4173/4174) | 100.0% (4363/4363) | 2.4% (101/4174) | 100.0% (4363/4363) | 3601 | 100.0% (4363/4363) | 100.0% (4363/4363) |
+| Feedback (modal, block, inline, test) | 100.0% (8/8) | 100.0% (8/8) | 100.0% (191/191) | 100.0% (194/194) | 10.5% (20/191) | 100.0% (194/194) | 144 | 100.0% (194/194) | 100.0% (194/194) |
+| Templates (declaraties, processing, template-content) | 100.0% (18/18) | 100.0% (18/18) | 100.0% (249/249) | 100.0% (253/253) | 8.4% (21/249) | 100.0% (253/253) | 192 | 100.0% (253/253) | 100.0% (253/253) |
+| Toets (test, test part, sections, outcome processing) | 100.0% (27/27) | 100.0% (27/27) | 100.0% (116/116) | 100.0% (119/119) | 50.9% (59/116) | 100.0% (119/119) | 48 | 100.0% (119/119) | 100.0% (119/119) |
+| Stimulus | 100.0% (3/3) | 100.0% (3/3) | 100.0% (66/66) | 100.0% (67/67) | 16.7% (11/66) | 100.0% (67/67) | 50 | 100.0% (67/67) | 100.0% (67/67) |
+| Catalog, companion materials, SSML, toegankelijkheid | 100.0% (35/35) | 100.0% (42/42) | 100.0% (21/21) | 100.0% (21/21) | 100.0% (21/21) | 100.0% (21/21) | 0 | 100.0% (21/21) | 100.0% (21/21) |
+| Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 100.0% (87/87) | 100.0% (117/117) | 100.0% (12/12) | 100.0% (81/81) | 100.0% (12/12) | 100.0% (81/81) | 0 | 97.5% (79/81) | 0.0% (0/81) |
+
+"Round trip only": a row whose only own tests are cases of the generated attribute round trip
+(`runAttributeRoundTrip`): nothing is lost on reading and writing; the behaviour the spec describes
+is not tested there. "Round trip: model": the case runs through the parser and serializer of the
+model (the output is XSD-valid and canonically equal) or through the manifest writer of the model.
+"Round trip: via the editor": the case runs through the editor as it opens and saves an item or a
+test or section outline (only the roots that save reads; only that every attribute comes back).
+Both leave out rows exempt from tests, as the other test columns.
 
 ## Constraints (Schematron) and vocabulary
 
@@ -46,8 +54,8 @@ it on every element (ADR 0008); the second asks each row for its own. Read both.
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 2975; linked to at least one matrix row: 2433.
-- References to a section without a matrix row, in tests that link to no row at all: 155.
+- Tests that name a spec reference: 17552; linked to at least one matrix row: 16994.
+- References to a section without a matrix row, in tests that link to no row at all: 160.
 - Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 79.
 - References that match no matrix row (typo or stale anchor): 29.
   - `#11  (apps/web/e2e/walkthrough-regression.spec.ts#the package tree follows the title of an open test before it is saved)`

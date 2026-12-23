@@ -1,0 +1,30 @@
+[
+  {
+    "name": "qti-item view=candidate: a list that names candidate",
+    "kind": "view",
+    "view": "candidate",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"view-list\" title=\"view list\" adaptive=\"false\" time-dependent=\"false\" xml:lang=\"en\">\n<qti-item-body>\n<p>Question.</p>\n<qti-rubric-block use=\"instructions\" view=\"candidate\"><qti-content-body><p>For students.</p></qti-content-body></qti-rubric-block>\n<qti-rubric-block use=\"instructions\" view=\"candidate tutor\"><qti-content-body><p>For students and tutors.</p></qti-content-body></qti-rubric-block>\n<qti-rubric-block use=\"instructions\" view=\"tutor candidate\"><qti-content-body><p>For tutors and students.</p></qti-content-body></qti-rubric-block>\n<qti-rubric-block use=\"scoring\" view=\"scorer\"><qti-content-body><p>For scorers.</p></qti-content-body></qti-rubric-block>\n</qti-item-body>\n</qti-assessment-item>\n",
+    "observed": {
+      "shown": {
+        "candidate": true,
+        "candidate tutor": false,
+        "tutor candidate": false,
+        "scorer": false
+      }
+    }
+  },
+  {
+    "name": "qti-item view=scorer",
+    "kind": "view",
+    "view": "scorer",
+    "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<qti-assessment-item xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"view-list\" title=\"view list\" adaptive=\"false\" time-dependent=\"false\" xml:lang=\"en\">\n<qti-item-body>\n<p>Question.</p>\n<qti-rubric-block use=\"instructions\" view=\"candidate\"><qti-content-body><p>For students.</p></qti-content-body></qti-rubric-block>\n<qti-rubric-block use=\"instructions\" view=\"candidate tutor\"><qti-content-body><p>For students and tutors.</p></qti-content-body></qti-rubric-block>\n<qti-rubric-block use=\"instructions\" view=\"tutor candidate\"><qti-content-body><p>For tutors and students.</p></qti-content-body></qti-rubric-block>\n<qti-rubric-block use=\"scoring\" view=\"scorer\"><qti-content-body><p>For scorers.</p></qti-content-body></qti-rubric-block>\n</qti-item-body>\n</qti-assessment-item>\n",
+    "observed": {
+      "shown": {
+        "candidate": false,
+        "candidate tutor": false,
+        "tutor candidate": false,
+        "scorer": true
+      }
+    }
+  }
+]

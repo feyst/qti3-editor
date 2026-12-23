@@ -7,8 +7,10 @@ import { addResource, getResources, type PackageMessage } from './manifest';
 import {
   addItem,
   addStimulus,
+  baseOf,
   bytesToText,
   finalizePackage,
+  resolvePackagePath,
   uniqueId,
   type QtiPackage,
 } from './package';
@@ -176,4 +178,34 @@ export function importFile(pkg: QtiPackage, init: ImportFile): ImportFileResult 
     identifier,
     messages: [...check.messages, ...finalizePackage(pkg)],
   };
+}
+
+/**
+ * A QTI document that is in the package but has no resource of its own (impl§6.2: the `href` of a
+ * resource names the document): the resource is made, of the type its content says (item, stimulus,
+ * test or section), and the document stays as it is. The identifier is `RES-` plus the identifier
+ * of the document. Returns the identifier of the resource that lists `path`, made now or there
+ * already; `undefined` when the file is not there or is not such a document.
+ */
+export function ensureResource(pkg: QtiPackage, path: string): string | undefined {
+  const bytes = pkg.files.get(path);
+  if (!bytes) return undefined;
+  const listed = getResources(pkg.manifest.root).find(
+    (r) =>
+      r.href !== undefined &&
+      resolvePackagePath(baseOf(pkg.manifest.root, r.element) + 'x', r.href) === path,
+  );
+  if (listed) return listed.identifier;
+  const kind = detectKind(bytes);
+  if (kind !== 'item' && kind !== 'stimulus' && kind !== 'test' && kind !== 'section')
+    return undefined;
+  const id = parseXml(bytesToText(bytes)).root.attributes['identifier'];
+  const identifier = uniqueId(pkg, `RES-${id ?? kind}`);
+  addResource(pkg.manifest.root, {
+    identifier,
+    type: RESOURCE_TYPES[kind],
+    href: path,
+    files: [path],
+  });
+  return identifier;
 }

@@ -50,7 +50,7 @@ export const TEMPLATE_VIEW_TEXTS = {
   // ---- what a variable is, as a sentence ----
   'template.says.integer': 'a whole number from {{min}} to {{max}}',
   'template.says.integerStep': 'a whole number from {{min}} to {{max}}, in steps of {{step}}',
-  'template.says.decimal': 'a number from {{min}} to {{max}} with {{decimals}} decimals',
+  'template.says.decimal': 'a number from {{min}} to {{max}}, decimals: {{decimals}}',
   'template.says.words': 'one of: {{words}}',
   'template.says.formula': 'calculated: {{formula}}',
   'template.says.own': 'set by your own rules',
@@ -100,7 +100,7 @@ export const TEMPLATE_VIEW_TEXTS = {
   'template.draws.scoreZero': '{{score}}: check the scoring',
   'template.draws.empty': '(nothing)',
   'template.draws.failed':
-    'Draw {{n}}: the conditions were not met in {{tries}} tries. The variables get their starting values, and the rules after Draw again still run.',
+    'Draw {{n}}: the conditions were not met (tries: {{tries}}). The variables get their starting values, and the rules after Draw again still run.',
   'template.draws.zeroScore':
     'Draw {{n}}: the right answer does not score. Check the correct answer and the scoring.',
   'template.draws.tail':
@@ -117,14 +117,14 @@ export const TEMPLATE_VIEW_TEXTS = {
     'For example = a * b. It takes the place of the answers typed on the page.',
   'template.correct.reads': 'Reads as: {{reads}}',
   'template.correct.readsRounded':
-    'Reads as: {{reads}}, rounded to {{decimals}} decimals. An answer is right when it is the same after rounding.',
+    'Reads as: {{reads}}, rounded (decimals: {{decimals}}). An answer is right when it is the same after rounding.',
   'template.correct.done': 'The correct answer is now: {{reads}}.',
   'template.correct.cleared': 'The formula is gone; the answers typed on the page count again.',
   'template.correct.error.formula': 'The formula is not right yet: {{message}}',
   'template.correct.error.type':
     'This formula gives {{found}}, but the answer box takes {{wanted}}. Change “The answer is” above, or the formula.',
   'template.correct.error.count':
-    'This formula gives {{found}} values, but the answer takes {{wanted}}.',
+    'The number of values the formula gives ({{found}}) is not what the answer takes ({{wanted}}).',
   'template.correct.error.noResponse': 'This answer box has no answer variable yet.',
   // ---- Properties of a field ----
   'template.field.title': 'Value in this text',

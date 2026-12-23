@@ -189,6 +189,7 @@ export const APP_TEXTS = {
   'page.props.inline.counterDown': 'Count down',
   'page.props.inline.boxHeight': 'Box height',
   'page.props.inline.heightAuto': 'Follows expected lines',
+  'page.props.inline.heightLines_one': '{{count}} line',
   'page.props.inline.heightLines': '{{count}} lines',
 
   'page.props.choice.howAnswer': 'How students answer',
@@ -222,6 +223,8 @@ export const APP_TEXTS = {
   'page.props.pairs.howMany': 'Pairs students may make',
   'page.props.pairs.atMost': 'At most',
   'page.props.pairs.atLeast': 'At least',
+  'page.props.pairs.follows_one':
+    'Students make up to {{count}} pair. This follows the options until you change it.',
   'page.props.pairs.follows':
     'Students make up to {{count}} pairs. This follows the options until you change it.',
   'page.props.pairs.followAgain': 'Follow the options again',
@@ -439,7 +442,7 @@ export const APP_TEXTS = {
   'page.props.upload.gives': 'What it gives: the file the student hands in.',
   'page.props.upload.storage': 'Answer storage: one file.',
   // ---- end 3c media ----
-  'page.props.id': 'Identifier',
+  'page.props.id': 'Anchor name',
   'page.props.scoring.mode': 'Scoring',
   'page.props.scoring.points': 'Maximum points',
   'page.props.scoring.autoPoints': 'Points for a right answer',
@@ -547,7 +550,7 @@ export const APP_TEXTS = {
   'page.props.use.scoring': 'Scoring',
   'page.props.use.navigation': 'Navigation',
   'page.props.use.other': 'Other: {{value}}',
-  'page.props.label': 'Authoring label',
+  'page.props.label': 'Note for authors',
   'page.props.dir': 'Text direction',
   'page.props.dirNone': 'Not set',
   'page.props.dirLtr': 'Left to right',

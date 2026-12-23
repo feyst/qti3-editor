@@ -107,3 +107,62 @@ test.describe('The answer name is a QTI name', () => {
     await expect(properties(page).locator('[data-answer-name]')).toContainText('RESPONSE');
   });
 });
+
+test.describe('Instructions for nobody (walkthrough instructies H3, RUBRIC-02)', () => {
+  test('[asi-3.0.1:qti-rubric-block[RubricBlockDType]/@view] info§5.120.2: with every role unticked, Check says nobody sees the instructions', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await openItemXml(page, ITEM);
+    await selectRubric(page);
+    await properties(page).getByRole('checkbox', { name: 'Students' }).uncheck();
+    await press(page, 'F7');
+    const status = page.locator('.qe-statusbar');
+    await expect(status.getByRole('button', { name: /1 warning/ })).toBeVisible();
+    await expect(page.getByText(/No role is chosen for these instructions/).first()).toBeVisible();
+  });
+
+  test('Insert › Instructions for a role starts for students, as instructions', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await openItemXml(page, ITEM.replace(/<qti-rubric-block.*<\/qti-rubric-block>/s, ''));
+    await sheet(page).focus();
+    await press(page, 'Control+End');
+    await runCommand(page, 'Instructions for a role');
+    await expect(page.locator('#qe-doc-panel [data-qe-object="rubric_block"]')).toContainText(
+      'Instructions for students',
+    );
+    const showAs = page.locator('[data-control-id="page.showAs"]');
+    await expect(showAs.locator('option', { hasText: /^Student/ })).toBeAttached();
+    const xml = await itemXml(page);
+    expect(xml).toMatch(/<qti-rubric-block[^>]*view="candidate"/);
+    expect(xml).toMatch(/<qti-rubric-block[^>]*use="instructions"/);
+  });
+
+  test('Show as always offers Student', async ({ page }) => {
+    await openApp(page);
+    await openItemXml(page, ITEM.replace(/<qti-rubric-block.*<\/qti-rubric-block>/s, ''));
+    const showAs = page.locator('[data-control-id="page.showAs"]');
+    await expect(showAs.locator('option', { hasText: /^Student/ })).toBeAttached();
+  });
+});
+
+test.describe('More in teacher words (walkthrough instructies K5)', () => {
+  test('woordenlijst regel 3: id, label and xml:base have a name of their own; the QTI name only with Show QTI names', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await openItemXml(page, ITEM);
+    await page.locator('#qe-doc-panel p', { hasText: 'Question text' }).click();
+    await openMore(page);
+    const panel = properties(page);
+    await expect(panel.getByRole('textbox', { name: 'Anchor name' }).first()).toBeVisible();
+    await expect(panel.getByRole('textbox', { name: 'Note for authors' }).first()).toBeVisible();
+    for (const old of ['Identifier', 'Authoring label', 'Base address', 'Speech markup']) {
+      await expect(panel.getByText(old, { exact: false })).toHaveCount(0);
+    }
+    await runCommand(page, 'Show QTI names');
+    await expect(panel.locator('code.qe-qtiname', { hasText: /^id$/ }).first()).toBeVisible();
+  });
+});

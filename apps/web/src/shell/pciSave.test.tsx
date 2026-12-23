@@ -67,9 +67,9 @@ describe('Save of a file with a custom question (overige.md 6.3)', () => {
       </ShellContextProvider>,
       { wrapper: createTestRuntime().wrapper },
     );
-    const heading = await screen.findByText(/lines change; the other/);
+    const heading = await screen.findByText(/Lines that change: /);
     expect(heading.textContent).toMatch(
-      /\d+ lines change; the other \d+ lines stay exactly as they were/,
+      /Lines that change: \d+\. Lines that stay exactly as they were/,
     );
     expect(screen.getAllByText(/color: “green” → “blue”/).length).toBeGreaterThan(0);
     const save = screen.getByRole('button', { name: editorT('page.props.pci.saveDo') });

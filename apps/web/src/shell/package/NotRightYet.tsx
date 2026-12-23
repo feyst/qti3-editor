@@ -1,6 +1,6 @@
 import { IconCheck, IconError, IconNote, IconWarning } from '@qti3-editor/ui';
 import { cp } from '@qti3-editor/qti-model';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useShellState } from '../context';
 import type { Attention, AttentionGroup, AttentionList, Fix } from './attention';
 import { baseName, extOf, isMediaFile, isPictureFile, type PackageIndex } from './lines';
@@ -70,7 +70,7 @@ function UseFile({
   onUse: (target: string) => void;
   idBase: string;
 }) {
-  const options = candidatesFor(pkg, index, fix.path);
+  const options = useMemo(() => candidatesFor(pkg, index, fix.path), [pkg, index, fix.path]);
   const first = options[0];
   // Pointing at "the same name in other capitals" is the likely repair, so it is chosen; it only
   // happens when the author presses Enter or the button (an arrow key must not change anything).
@@ -371,6 +371,11 @@ export function NotRightYet({
       ) : (
         <>
           {list.blocksExport ? <p className="qe-to-note">{pk('attention.blocksExport')}</p> : null}
+          {list.todo > 0 ? (
+            <p className="qe-to-note" data-attention-todo>
+              {pk('attention.todoNote', { count: list.todo })}
+            </p>
+          ) : null}
           <ul className="qe-pkg-attn" data-attention-list>
             {list.groups.map((g) => (
               <Group

@@ -1023,6 +1023,50 @@ test.describe('Test outline', () => {
     await page.locator('[data-back-to-editing]').click();
   });
 
+  test('[impl§6.2] Save keeps the picture of the instructions in a package whose manifest is bare', async ({
+    page,
+  }) => {
+    test.setTimeout(150_000);
+    await openPackage(page);
+    await page.getByRole('treeitem').filter({ hasText: /exam/i }).first().focus();
+    await press(page, 'Enter');
+    await expect(grid(page)).toBeVisible();
+    await focusRowOf(page, 'section', 'Section A');
+    await pressTool(page, 'Add instructions');
+    await expect(grid(page).locator('tr[data-kind="instructions"]')).toBeFocused();
+    await press(page, 'Enter');
+    const plane = page.locator('[data-test-text]');
+    await expect(plane.locator('[contenteditable="true"]').first()).toBeFocused();
+    await page.keyboard.type('Look at the plant.');
+    await page.getByRole('menuitem', { name: 'Insert' }).click();
+    await page.getByRole('menuitem', { name: /^Picture/ }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await page.locator('[data-control-id="page.image.file"]').setInputFiles({
+      name: 'plant.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+        'base64',
+      ),
+    });
+    await expect(page.locator('[data-control-id="page.image.src"]')).toHaveValue(/^images\//);
+    await page.locator('[data-control-id="page.image.alt"]').fill('A plant');
+    await dialog.getByRole('button', { name: /^(Insert|Apply)$/ }).click();
+    await expect(dialog).toBeHidden();
+    await press(page, 'Escape');
+    await press(page, 'Escape');
+    await expect(plane).toHaveCount(0);
+    await press(page, 'Control+s');
+    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+    const bytes = await page.evaluate((p) => {
+      const data = window.__qti3?.controller.disk.get(p);
+      return data ? [...data] : null;
+    }, PKG);
+    const paths = unzipPackage(new Uint8Array(bytes ?? [])).files.map((f) => f.path);
+    expect(paths.some((f) => /(^|\/)images\/plant.*\.png$/.test(f))).toBe(true);
+  });
+
   test('the text of instructions and test feedback, edited in the test tab (slice 3c-2)', async ({
     page,
   }) => {
@@ -1156,6 +1200,78 @@ test.describe('Test outline', () => {
     await press(page, 'Control+y');
     await expect(plane.locator('[data-qe-object="image"] img')).toHaveCount(1);
     await expect(media).toHaveText(String(start + 1));
+  });
+
+  test('[ADR 0062 §2c] a picture in the text of instructions leaves the package with Ctrl+Z in the outline, also after Save', async ({
+    page,
+  }) => {
+    test.setTimeout(150_000);
+    // A package with a manifest that lists the test: Save keeps what the test refers to.
+    const made = cp.createPackage({ identifier: 'PKG-plant-text' });
+    cp.addTest(made, EXAM, { path: 'tests/exam.xml' });
+    for (let n = 1; n <= 6; n += 1)
+      cp.importFile(made, {
+        path: `items/q${String(n)}.xml`,
+        bytes: new TextEncoder().encode(item(n, n % 2 ? 1 : 2)),
+      });
+    cp.importFile(made, { path: 'sections/extra.xml', bytes: new TextEncoder().encode(EXTRA) });
+    await openPackage(page, true, () => [
+      ...zipPackage(createPackageData(cp.toPackageData(made).data.files)),
+    ]);
+    const pictures = async (): Promise<string[]> => {
+      await press(page, 'Control+s');
+      await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+      const bytes = await page.evaluate((p) => {
+        const data = window.__qti3?.controller.disk.get(p);
+        return data ? [...data] : null;
+      }, PKG);
+      return unzipPackage(new Uint8Array(bytes ?? []))
+        .files.map((f) => f.path)
+        .filter((p) => p.endsWith('.png'));
+    };
+    await page.getByRole('treeitem').filter({ hasText: /exam/i }).first().focus();
+    await press(page, 'Enter');
+    await expect(grid(page)).toBeVisible();
+    await focusRowOf(page, 'section', 'Section A');
+    await pressTool(page, 'Add instructions');
+    const instructions = grid(page).locator('tr[data-kind="instructions"]');
+    await expect(instructions).toBeFocused();
+    await press(page, 'Enter');
+    const plane = page.locator('[data-test-text]');
+    const text = plane.locator('[contenteditable="true"]').first();
+    await expect(text).toBeFocused();
+    await page.keyboard.type('Look at the plant.');
+    await page.getByRole('menuitem', { name: 'Insert' }).click();
+    await page.getByRole('menuitem', { name: /^Picture/ }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await page.locator('[data-control-id="page.image.file"]').setInputFiles({
+      name: 'plant.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+        'base64',
+      ),
+    });
+    await expect(page.locator('[data-control-id="page.image.src"]')).toHaveValue(/^images\//);
+    await page.locator('[data-control-id="page.image.alt"]').fill('A plant');
+    await dialog.getByRole('button', { name: /^(Insert|Apply)$/ }).click();
+    await expect(dialog).toBeHidden();
+    await expect(plane.locator('[data-qe-object="image"] img')).toHaveCount(1);
+
+    // Back in the outline, the text with its picture is one step of the test.
+    await text.focus();
+    await press(page, 'Escape');
+    await press(page, 'Escape');
+    await expect(plane).toHaveCount(0);
+    await expect(instructions).toBeFocused();
+    expect(await pictures()).toHaveLength(1);
+    await press(page, 'Control+z');
+    await expect(instructions).toContainText('(no text yet)');
+    expect(await pictures()).toHaveLength(0);
+    await press(page, 'Control+y');
+    await expect(instructions).toContainText('Look at the plant.');
+    expect(await pictures()).toHaveLength(1);
   });
 
   test('a new test from Start: one part and a section, questions added, saved valid', async ({

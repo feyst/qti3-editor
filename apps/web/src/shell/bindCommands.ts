@@ -815,6 +815,13 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     page('table.deleteColumn'),
     onPageUnless('format.table.deleteColumn'),
   );
+  for (const [id, command] of [
+    ['format.table.selectCell', 'table.selectCell'],
+    ['format.table.selectRow', 'table.selectRow'],
+    ['format.table.selectColumn', 'table.selectColumn'],
+    ['format.table.selectTable', 'table.selectTable'],
+  ] as const)
+    bind(id, page(command), onPageUnless(id));
   bind('format.table.merge', page('table.merge'), onPageUnless('format.table.merge'));
   bind(
     'format.table.mergeRight',

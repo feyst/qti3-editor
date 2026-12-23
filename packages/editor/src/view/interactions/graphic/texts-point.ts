@@ -4,9 +4,10 @@ export const POINT_TEXTS = {
   'editor.graphic.pprops.screenReaderLabel': 'Screen reader label',
   'editor.graphic.select-point.rows': 'Correct points and their areas',
   'editor.graphic.selectPoint.summary':
-    'Select point. {{picture}} {{areas}} areas, {{points}} correct points · students click {{pick}}',
+    'Select point. {{picture}} Areas: {{areas}}, correct points: {{points}} · students click {{pick}}',
   'editor.graphic.pointPick.one': 'one point',
   'editor.graphic.pointPick.any': 'any number of points',
+  'editor.graphic.pointPick.upTo_one': 'up to {{count}} point',
   'editor.graphic.pointPick.upTo': 'up to {{count}} points',
   'editor.graphic.point.set': 'Correct point of area {{n}} set to {{x}}, {{y}}.',
   'editor.graphic.point.added': 'Area {{n}} added, a circle around the correct point {{x}}, {{y}}.',
@@ -50,8 +51,9 @@ export const POINT_TEXTS = {
   'editor.page.object.interaction.position-object-stage': 'Place an object on a picture',
   'editor.graphic.position.rows': 'Objects and their correct places',
   'editor.graphic.position.summary':
-    'Position object. {{picture}} {{objects}} objects, {{placed}} placed · students place {{pick}}',
+    'Position object. {{picture}} Objects: {{objects}}, placed: {{placed}} · students place {{pick}}',
   'editor.graphic.positionPick.once': 'it once',
+  'editor.graphic.positionPick.upTo_one': 'it up to {{count}} time',
   'editor.graphic.positionPick.upTo': 'it up to {{count}} times',
   'editor.graphic.positionPick.any': 'it any number of times',
   'editor.graphic.position.set': 'Object {{n}} placed at {{x}}, {{y}}, close enough: {{tol}} px.',

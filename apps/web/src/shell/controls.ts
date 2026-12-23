@@ -271,6 +271,21 @@ const BASE_CONTROLS = {
     labelKey: 'page.props.equation.edit',
     where: 'properties',
   },
+  'page.feedback.shownWhen': {
+    xsdPath: 'qti-feedback-block/@identifier',
+    labelKey: 'feedback.props.shownWhen',
+    where: 'properties',
+  },
+  'page.feedback.about': {
+    xsdPath: 'qti-feedback-block/@outcome-identifier',
+    labelKey: 'feedback.add.aboutQuestion',
+    where: 'properties',
+  },
+  'page.feedback.answer': {
+    xsdPath: 'qti-feedback-block/@identifier',
+    labelKey: 'feedback.add.whichAnswer',
+    where: 'properties',
+  },
   'page.feedback.showHide': {
     xsdPath: 'qti-feedback-block/@show-hide',
     labelKey: 'page.props.showHide',

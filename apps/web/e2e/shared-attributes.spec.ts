@@ -149,8 +149,9 @@ test.describe('shared attributes in Properties (asi-3.0.1)', () => {
 
   test('video: an accessible name goes onto the video element', async ({ page }) => {
     await start(page);
-    // the video has no size of its own on the page: Esc selects the table, Down reaches the video
+    // the video has no size of its own on the page: Esc selects the cell, Esc again the table, Down reaches the video
     await page.getByText('body cell').click();
+    await press(page, 'Escape');
     await press(page, 'Escape');
     await press(page, 'ArrowDown');
     await openSection(page);

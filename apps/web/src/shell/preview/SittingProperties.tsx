@@ -2,7 +2,6 @@ import { PropertyRow } from '@qti3-editor/ui';
 import { useMemo } from 'react';
 import { PRESETS, PRESET_IDS, presetOf } from '../a11y/simulate';
 import { PRESET_KEY } from '../a11y/simulateLabels';
-import { SimulateButton } from '../a11y/SimulateButton';
 import { SittingSupports } from '../a11y/SittingSupports';
 import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
@@ -135,7 +134,6 @@ export function SittingProperties({ doc }: { doc: Doc }) {
           }}
         />
       </details>
-      <SimulateButton doc={doc} />
       <PropertyRow
         controlId="sitting.maxAttempts"
         label={pt('props.attempts')}

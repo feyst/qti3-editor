@@ -3,11 +3,12 @@ export const GRAPHIC_TEXTS = {
   // ---- the object
   'editor.graphic.hotspot.rows': 'Areas',
   'editor.graphic.hotspot.summary':
-    'Hotspot. {{picture}} {{areas}} areas, {{correct}} correct · students click {{pick}}',
+    'Hotspot. {{picture}} Areas: {{areas}}, correct: {{correct}} · students click {{pick}}',
   'editor.graphic.pictureOf': 'Picture: {{alt}}.',
   'editor.graphic.pictureNoAlt': 'Picture without a description.',
   'editor.graphic.pick.one': 'one area',
   'editor.graphic.pick.any': 'any number of areas',
+  'editor.graphic.pick.upTo_one': 'up to {{count}} area',
   'editor.graphic.pick.upTo': 'up to {{count}} areas',
   'editor.graphic.add': 'Add area',
   'editor.graphic.tryIt': 'Try it',
@@ -128,10 +129,12 @@ export const GRAPHIC_TEXTS = {
   'editor.graphic.props.scaleAreas': 'Areas move and scale with the picture',
   'editor.graphic.props.scaled':
     'The picture is now {{width}} × {{height}}. The areas were scaled.{{circles}}',
-  'editor.graphic.props.circlesToPoly': ' {{count}} circle(s) became free shapes.',
+  'editor.graphic.props.circlesToPoly_one': ' {{count}} circle became a free shape.',
+  'editor.graphic.props.circlesToPoly': ' {{count}} circles became free shapes.',
   'editor.graphic.props.notScaled':
     'The areas were not changed. Check that they still lie on the right parts.{{outside}}',
-  'editor.graphic.props.outside': ' {{count}} area(s) lie outside the picture.',
+  'editor.graphic.props.outside_one': ' {{count}} area lies outside the picture.',
+  'editor.graphic.props.outside': ' {{count}} areas lie outside the picture.',
   'editor.graphic.props.changePicture': 'Change picture…',
   'editor.graphic.props.look': 'Look',
   'editor.graphic.props.selectionsDark': 'Selected areas dark',
@@ -150,6 +153,7 @@ export const GRAPHIC_TEXTS = {
   'editor.graphic.props.orderOwn': 'Own order',
   'editor.graphic.props.orderHelp':
     'The order of the areas in the file is the order students meet them with the keyboard and a screen reader. It also decides who wins where areas overlap.',
-  'editor.graphic.props.described': '{{n}} of {{total}} areas described',
+  'editor.graphic.props.described_one': '{{n}} of {{count}} area described',
+  'editor.graphic.props.described': '{{n}} of {{count}} areas described',
   'editor.graphic.props.empty': '(no name)',
 } as const;

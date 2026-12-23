@@ -11,7 +11,7 @@ export const PROBLEM_TEXTS = {
   'editor.scoring.maxMismatch':
     'The maximum score says {{found}}, but the questions add up to {{computed}}. It is updated when the scoring is next rewritten.',
   'editor.scoring.split':
-    'The {{total}} points scored by a person are kept on question {{rid}}. Divide them over the questions.',
+    'Points scored by a person: {{total}}. They are kept on question {{rid}}. Divide them over the questions.',
   'editor.scoring.notice.maxUpdated': 'The maximum score was out of step and is now updated.',
   'editor.scoring.notice.adaptiveCustom':
     'This item is now adaptive: scoring becomes custom. Add a hint button instead if you only want hints.',

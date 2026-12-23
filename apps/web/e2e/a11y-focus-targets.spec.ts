@@ -42,7 +42,7 @@ test.describe('focus order and targets', () => {
     expect(seen[iCommands + 2]).toBe('package');
   });
 
-  test('2.5.8 Target Size: the resize bars and Preview with student needs are at least 24 px', async ({
+  test('2.5.8 Target Size: the resize bars and the list of student needs are at least 24 px', async ({
     page,
   }) => {
     await openApp(page);
@@ -52,9 +52,9 @@ test.describe('focus order and targets', () => {
       .getByRole('group', { name: 'View' })
       .getByRole('button', { name: 'Preview' })
       .click();
-    await expect(page.locator('[data-simulate-open]')).toBeVisible();
+    await expect(page.locator('[data-sitting-needs]')).toBeVisible();
     const sizes = await page.evaluate(() =>
-      [...document.querySelectorAll('.qe-splitter, [data-simulate-open]')].map((e) => {
+      [...document.querySelectorAll('.qe-splitter, [data-sitting-needs]')].map((e) => {
         const r = e.getBoundingClientRect();
         return { w: r.width, h: r.height };
       }),
@@ -82,8 +82,10 @@ test.describe('focus order and targets', () => {
     await newItem(page);
     await insertChoice(page);
     await press(page, 'F8');
-    const inNote = await page.evaluate(() => !!document.activeElement?.closest('[data-note]'));
-    expect(inNote).toBe(true);
+    // The focus is on the sheet until the margin has drawn the note (a frame): wait for it.
+    await expect
+      .poll(() => page.evaluate(() => !!document.activeElement?.closest('[data-note]')))
+      .toBe(true);
     await press(page, 'Escape');
     const where = await page.evaluate(() => {
       const a = document.activeElement;

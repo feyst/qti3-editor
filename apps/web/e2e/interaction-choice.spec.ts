@@ -135,7 +135,7 @@ test.describe('multiple choice on the page', () => {
     // A key that students cannot give: at least 2 values with one correct (AUTH-11, from validation).
     await page.locator('select[data-control-id="choice.pick"]').selectOption('upto');
     await page.locator('input[data-control-id="choice.minChoices"]').fill('2');
-    await expect(list).toContainText('must give at least 2');
+    await expect(list).toContainText('fewer values (1) than a student must give (2)');
   });
 
   test('Backspace on an empty answer removes it; Alt+Shift+arrow moves; axe and the tree', async ({

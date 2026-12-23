@@ -5,7 +5,7 @@ import { registerCommand } from './interactions/registry';
 import type { CommandResult } from './types';
 
 /**
- * Insert › Link… (`a`, info§4.7.1; Ctrl+Shift+L): the address of the words that are selected, or of the
+ * Insert › Link… (`a`, info§5.1.1; Ctrl+Shift+L): the address of the words that are selected, or of the
  * link the cursor is in, or a new link with the words to show. One dialog; one undo step. An empty
  * address takes the link away. `link.edit` { href, text } does it; without `href` it asks.
  */

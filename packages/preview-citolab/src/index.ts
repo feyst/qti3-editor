@@ -27,7 +27,7 @@ export { adaptForPlayer, type ContextValues, type PreviewAdjustment } from './ad
 export { DEFAULT_INPUT_NAMES, type InputNames } from './names';
 export { type PlacedStimulus } from './stimulus';
 export { loadPreviewRenderer } from './renderer';
-export { applyView, CANDIDATE_VIEW, type NotShownForView } from './view';
+export { applyView, CANDIDATE_VIEW, narrowViews, type NotShownForView } from './view';
 export {
   mountPreviewTest,
   type PreviewTest,

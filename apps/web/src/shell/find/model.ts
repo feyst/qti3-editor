@@ -23,6 +23,8 @@ export interface FindState {
   pkgAt: number;
   /** Replace all in the package waits for its confirmation. */
   confirm: boolean;
+  /** The last thing that happened was a Replace that took the last result away. */
+  replacedAll: boolean;
 }
 
 export type FindScope = 'item' | 'package';
@@ -52,20 +54,21 @@ export const NO_FIND: FindState = {
   pkg: null,
   pkgAt: 0,
   confirm: false,
+  replacedAll: false,
 };
 
 export const optionsOf = (f: FindState): FindOptions => ({
   matchCase: f.matchCase,
   wholeWord: f.wholeWord,
+  keepCase: true,
 });
 
 /**
  * The results the bar counts for one question, in the reading order of the page (`pageFind`). The
- * title of the item is left out there: it is a field of Properties and not on the page. Find in
- * the whole package does count it, where it is the name of the document in the tree.
+ * title of the item counts too (it comes last, with what is not on the page): it is a field of
+ * Properties, and the package list counts it as well, so the numbers agree.
  */
-export const countable = (matches: readonly PageFindMatch[]): PageFindMatch[] =>
-  matches.filter((m) => m.match.part !== 'title');
+export const countable = (matches: readonly PageFindMatch[]): PageFindMatch[] => [...matches];
 
 type PlaceKey =
   | 'text'

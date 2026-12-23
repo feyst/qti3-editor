@@ -239,6 +239,10 @@
         "columnRight": "Insert column right",
         "deleteRow": "Delete row",
         "deleteColumn": "Delete column",
+        "selectCell": "Select cell",
+        "selectRow": "Select row",
+        "selectColumn": "Select column",
+        "selectTable": "Select table",
         "merge": "Merge cells",
         "mergeRight": "Merge cell with the cell to the right",
         "mergeBelow": "Merge cell with the cell below",
@@ -482,7 +486,8 @@
       "saved": "Saved {{time}}",
       "dirty": "Unsaved changes · kept for recovery",
       "otherTabs": "Saved · other tabs have changes",
-      "partial": "Saved {{time}} · {{count}} change not saved: {{reason}}",
+      "partial_one": "Saved {{time}} · {{count}} change not saved: {{reason}}",
+      "partial": "Saved {{time}} · {{count}} changes not saved: {{reason}}",
       "savedNoTime": "Saved"
     },
     "kept": {

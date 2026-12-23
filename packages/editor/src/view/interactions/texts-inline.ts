@@ -18,8 +18,12 @@ export const INLINE_TEXTS = {
 
   'editor.interaction.inline-choice.roledescription': 'dropdown',
   'editor.interaction.inline-choice.chipText': 'Dropdown',
+  'editor.interaction.inline-choice.chipCorrect_one':
+    'Dropdown, {{count}} option, correct: {{name}}. Enter to edit.',
   'editor.interaction.inline-choice.chipCorrect':
     'Dropdown, {{count}} options, correct: {{name}}. Enter to edit.',
+  'editor.interaction.inline-choice.chipNone_one':
+    'Dropdown, {{count}} option, no correct answer yet. Enter to edit.',
   'editor.interaction.inline-choice.chipNone':
     'Dropdown, {{count}} options, no correct answer yet. Enter to edit.',
   'editor.interaction.inline-choice.popoverLabel': 'Dropdown options',
@@ -27,8 +31,12 @@ export const INLINE_TEXTS = {
   'editor.interaction.inline-choice.optionCorrect': 'Option {{n}} is correct',
   'editor.interaction.inline-choice.optionPlaceholder': 'Option',
   'editor.interaction.inline-choice.add': 'Add answer',
+  'editor.interaction.inline-choice.summary_one':
+    'Dropdown, {{count}} option · the correct one is “{{name}}”',
   'editor.interaction.inline-choice.summary':
     'Dropdown, {{count}} options · the correct one is “{{name}}”',
+  'editor.interaction.inline-choice.summaryNone_one':
+    'Dropdown, {{count}} option · no correct answer',
   'editor.interaction.inline-choice.summaryNone': 'Dropdown, {{count}} options · no correct answer',
 
   'editor.interaction.text-entry.roledescription': 'answer box',
@@ -36,6 +44,7 @@ export const INLINE_TEXTS = {
   'editor.interaction.text-entry.chipNone': 'Answer box, empty. Enter to edit.',
   'editor.interaction.text-entry.chipLabel':
     'Answer box, {{text}}: accepts {{answers}}. Enter to edit.',
+  'editor.interaction.text-entry.summary_one': 'Answer box · {{count}} accepted answer',
   'editor.interaction.text-entry.summary': 'Answer box · {{count}} accepted answers',
   'editor.interaction.text-entry.popoverLabel': 'Accepted answers',
   'editor.interaction.text-entry.correctAnswer': 'The correct answer',
@@ -55,7 +64,9 @@ export const INLINE_TEXTS = {
   'editor.interaction.text-entry.moreSettings': 'More settings in Properties',
 
   'editor.interaction.extended-text.summary':
-    'Long answer, about {{lines}} lines · {{format}} · scored by a person',
+    'Long answer, about {{count}} lines · {{format}} · scored by a person',
+  'editor.interaction.extended-text.summary_one':
+    'Long answer, about {{count}} line · {{format}} · scored by a person',
   'editor.interaction.extended-text.format.plain': 'plain text',
   'editor.interaction.extended-text.format.preformatted': 'preformatted text',
   'editor.interaction.extended-text.format.xhtml': 'formatted text',

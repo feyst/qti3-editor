@@ -118,6 +118,10 @@ export function createMediaShelf(): MediaShelf {
  * `itemPath` still points at go in (one chosen and then replaced is left out, so no file is left
  * over: PKG-01). A picture never replaces a file that is there already. Without pictures `data` is
  * returned as it is.
+ *
+ * Save never drops a file (impl§6.2): a manifest that does not list the document gets its resource
+ * first (`cp.ensureResource`), so the pictures become its files; a manifest that cannot be read
+ * (a bare `<manifest/>`) stays as it is and the pictures are written next to the files.
  */
 export function packageDataWithMedia(
   data: PackageData,
@@ -135,7 +139,16 @@ export function packageDataWithMedia(
   const wanted = [...media].filter(([path]) => used.includes(path));
   if (wanted.length === 0) return { data, messages: [] };
   const { opened, messages } = cp.openPackageData(data);
-  if (!opened) return { data, messages };
+  if (!opened) {
+    // The package cannot be read as a package: nothing can be listed, but nothing is dropped.
+    const have = new Set(data.files.map((f) => f.path));
+    const more = wanted.filter(([path]) => !have.has(path));
+    return {
+      data: createPackageData([...data.files, ...more.map(([path, bytes]) => ({ path, bytes }))]),
+      messages,
+    };
+  }
+  cp.ensureResource(opened.package, itemPath);
   for (const [path, bytes] of wanted)
     if (!opened.package.files.has(path)) cp.addFile(opened.package, path, bytes);
   const written = cp.toPackageData(opened.package);

@@ -119,4 +119,17 @@ test.describe('a picture chosen as a file, with Ctrl+Z (ADR 0062 G8)', () => {
       'items/q1.xml',
     ]);
   });
+  test('Ctrl+Z after Save takes the saved file out of the package too', async ({ page }) => {
+    await openQuestion(page);
+    await insertFile(page);
+    expect(await savedPaths(page)).toContain('items/images/plant-2.png');
+    await press(page, 'Control+z');
+    await expect(pictures(page)).toHaveCount(1);
+    await expect(mediaCount(page)).toHaveText('1');
+    expect(await savedPaths(page)).toEqual([
+      'imsmanifest.xml',
+      'items/images/plant.png',
+      'items/q1.xml',
+    ]);
+  });
 });

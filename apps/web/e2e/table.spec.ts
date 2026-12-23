@@ -1,4 +1,4 @@
-// Insert › Table… (table, info§4.7.1): rows, columns, header row and caption in one dialog; Tab in the
+// Insert › Table… (table, info§5.142): rows, columns, header row and caption in one dialog; Tab in the
 // last cell adds a row. Both validators of spec/tools check the XML.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
@@ -54,7 +54,7 @@ test.describe('Table', () => {
     // The cursor is in the first cell.
     await page.keyboard.type('Name');
     const xml = await itemXml(page);
-    expect(xml.replace(/>\s+</g, '><')).toContain('<th scope="col"><p>Name</p></th>');
+    expect(xml.replace(/>\s+</g, '><')).toMatch(/<th [^>]*scope="col"[^>]*><p>Name<\/p><\/th>/);
     expectXsdValid(xml);
 
     // Five Tabs reach the last of the six cells; the sixth adds a row.
@@ -73,7 +73,7 @@ test.describe('Table', () => {
     const dialog = page.getByRole('dialog', { name: 'Table' });
     await page.locator('[data-control-id="format.table.rows"]').fill('40');
     await dialog.getByRole('button', { name: 'OK' }).click();
-    await expect(dialog.getByRole('alert')).toContainText('1 to 30 rows');
+    await expect(dialog.getByRole('alert')).toContainText('Rows: 1 to 30');
     await page.locator('[data-control-id="format.table.rows"]').fill('2');
     await page.locator('[data-control-id="format.table.columns"]').fill('2');
     await page.locator('[data-control-id="format.table.header"]').uncheck();

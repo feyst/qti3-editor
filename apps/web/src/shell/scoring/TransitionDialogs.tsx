@@ -70,7 +70,7 @@ export function TransitionDialog({
               <li key={i}>{ruleSentence(r, sc.say, sc.tr)}</li>
             ))}
           </ul>
-          {drafts > 0 ? <p>{s('transition.back.drafts', { n: String(drafts) })}</p> : null}
+          {drafts > 0 ? <p>{s('transition.back.drafts', { count: drafts })}</p> : null}
           <p>{s('transition.back.undo')}</p>
         </div>
       )}

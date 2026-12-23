@@ -795,7 +795,7 @@ export function TestView({ doc }: { doc: Doc }) {
                     : '',
                   time ? tt('rowTime', { value: time }) : '',
                   links ? tt('rowLinks', { links }) : '',
-                  row.points !== null ? tt('rowPoints', { points: row.points }) : '',
+                  row.points !== null ? tt('rowPoints', { count: row.points }) : '',
                   row.inFile ? tt('inFileRow', { file: row.inFile }) : '',
                   ...lines,
                 ]

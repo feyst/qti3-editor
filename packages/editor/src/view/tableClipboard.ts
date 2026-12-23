@@ -10,6 +10,7 @@ import type { EditorView } from '@tiptap/pm/view';
 import { nodeType } from '../page/schemaAccess';
 import { CellSelection, clearCells, isCellSelection } from './cellSelection';
 import type { CommandEnv } from './commands';
+import { counted } from './countText';
 import { registerPlugin } from './interactions/registry';
 import { emptyLike, tableHere } from './tableEdit';
 import {
@@ -23,7 +24,7 @@ import {
 } from './tableModel';
 
 /**
- * Copy, cut and paste of cells (info§4.7.1). Copy and cut of a cell selection put an HTML table on the
+ * Copy, cut and paste of cells (info§5.140). Copy and cut of a cell selection put an HTML table on the
  * clipboard (and the text with tabs), so it also works with Word and Excel. Paste in a table with an
  * HTML table or tab separated text on the clipboard:
  * - over a cell selection it fills the selected cells one by one; one cell fills them all;
@@ -301,16 +302,20 @@ export function pasteBlock(view: EditorView, env: CommandEnv, block: Block): boo
       const last = coverAt(m, sel.rect.bottom, sel.rect.right);
       if (!first || !last) return false;
       commit(view, m, first, [first, last]);
-      env.callbacks.announce(env.t('editor.page.cmd.table.cellsPasted', { count: written.size }));
+      env.callbacks.announce(
+        env.t('editor.page.cmd.table.cellsPasted', {
+          cells: counted(env, 'cells', written.size),
+        }),
+      );
       return true;
     }
     if (block.rows > sel.rows || block.columns > sel.columns) {
       env.callbacks.status(
         env.t('editor.page.cmd.table.pasteTooBig', {
-          rows: block.rows,
-          columns: block.columns,
-          selectedRows: sel.rows,
-          selectedColumns: sel.columns,
+          rows: counted(env, 'rows', block.rows),
+          columns: counted(env, 'columns', block.columns),
+          selectedRows: counted(env, 'rows', sel.rows),
+          selectedColumns: counted(env, 'columns', sel.columns),
         }),
       );
       return true;
@@ -336,7 +341,11 @@ export function pasteBlock(view: EditorView, env: CommandEnv, block: Block): boo
   );
   if (!first || !last) return false;
   commit(view, m, first, [first, last]);
-  env.callbacks.announce(env.t('editor.page.cmd.table.cellsPasted', { count: block.cells.length }));
+  env.callbacks.announce(
+    env.t('editor.page.cmd.table.cellsPasted', {
+      cells: counted(env, 'cells', block.cells.length),
+    }),
+  );
   return true;
 }
 
@@ -365,7 +374,9 @@ registerPlugin((env: CommandEnv) => {
       if (first) tr.setSelection(Selection.near(tr.doc.resolve(tr.mapping.map(first.pos + 1)), 1));
       view.dispatch(closeHistory(tr).scrollIntoView());
       env.callbacks.announce(
-        env.t('editor.page.cmd.table.cellsCleared', { count: sel.cells.length }),
+        env.t('editor.page.cmd.table.cellsCleared', {
+          cells: counted(env, 'cells', sel.cells.length),
+        }),
       );
     }
     return true;
@@ -382,8 +393,10 @@ registerPlugin((env: CommandEnv) => {
           const text = data.getData('text/plain');
           const selected = isCellSelection(view.state.selection);
           let block = html ? blockFromHtml(html, view) : null;
-          // Text with tabs or lines goes into the cells only over a selection of cells.
-          if (!block && selected && text !== '') block = blockFromText(text);
+          // Text with tabs (a spreadsheet export) fills cells from the cursor; text without tabs goes into the
+          // cells only over a selection of cells.
+          if (!block && text !== '' && (selected || text.includes('\t')))
+            block = blockFromText(text);
           if (!block) return false;
           // One cell of text pasted in a cell is ordinary text.
           if (!selected && block.cells.length === 1 && block.rows * block.columns === 1)

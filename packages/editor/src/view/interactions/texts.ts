@@ -17,8 +17,12 @@ export const INTERACTION_TEXTS = {
   'editor.interaction.choice.newAnswer': 'New answer {{letter}}.',
   'editor.interaction.choice.emptyRemoved': 'Empty answer deleted. {{count}} left.',
   'editor.interaction.choice.moved': 'Moved to position {{i}} of {{n}}.',
+  'editor.interaction.order.summary_one':
+    'Put in order, {{count}} answer · the order on the page is the correct order',
   'editor.interaction.order.summary':
     'Put in order, {{count}} answers · the order on the page is the correct order',
+  'editor.interaction.order.summaryFirst_one':
+    'Put in order, {{count}} answer · correct: the first {{b}}, in this order',
   'editor.interaction.order.summaryFirst':
     'Put in order, {{count}} answers · correct: the first {{b}}, in this order',
   'editor.interaction.order.position': 'Answer, position {{n}}',

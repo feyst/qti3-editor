@@ -50,7 +50,7 @@ export const COMMAND_TEXTS = {
   'editor.page.cmd.link.needsText': 'Type the words the link shows.',
   'editor.page.cmd.table.notHere':
     'A table cannot go here. Put the cursor in the text of the page.',
-  'editor.page.cmd.table.inserted': 'Table inserted, {{rows}} rows and {{columns}} columns.',
+  'editor.page.cmd.table.inserted': 'Table inserted, {{rows}} and {{columns}}.',
   'editor.page.cmd.table.notIn': 'The cursor is not in a table.',
   'editor.page.cmd.table.notInCell': 'Put the cursor in a cell of the table first.',
   'editor.page.cmd.table.notHeaderCell': 'Put the cursor in a header cell first.',
@@ -67,28 +67,38 @@ export const COMMAND_TEXTS = {
   'editor.page.cmd.table.headerOn': 'The first row is now the header row.',
   'editor.page.cmd.table.headerOff': 'The table has no header row now.',
   'editor.page.cmd.table.captionOn': 'Caption set.',
+  'editor.page.cmd.table.captionRich':
+    'The caption has formatting or more than text. Edit it on the page.',
+  'editor.page.cmd.table.bordersOn': 'Lines around the cells added.',
+  'editor.page.cmd.table.bordersOff': 'Lines around the cells removed.',
+  'editor.page.n.rows_one': '{{count}} row',
+  'editor.page.n.rows_other': '{{count}} rows',
+  'editor.page.n.columns_one': '{{count}} column',
+  'editor.page.n.columns_other': '{{count}} columns',
+  'editor.page.n.cells_one': '{{count}} cell',
+  'editor.page.n.cells_other': '{{count}} cells',
   'editor.page.cmd.table.captionOff': 'Caption removed.',
-  'editor.page.cmd.table.mergedDone':
-    'Cells merged. The cell spans {{columns}} columns and {{rows}} rows.',
+  'editor.page.cmd.table.mergedDone': 'Cells merged. The cell spans {{columns}} and {{rows}}.',
   'editor.page.cmd.table.noCellSelection':
     'Select two or more cells first: Shift and the arrow keys at the edge of a cell, or drag over the cells.',
   'editor.page.cmd.table.oneCell': 'Select two or more cells to merge them.',
-  'editor.page.cmd.table.cellsCleared': 'Text of {{count}} cells deleted.',
-  'editor.page.cmd.table.cellsSelected':
-    '{{count}} cells selected: {{rows}} rows and {{columns}} columns.',
+  'editor.page.cmd.table.cellsCleared': 'Text of {{cells}} deleted.',
+  'editor.page.announce.tableCell': 'Row {{row}} of {{rows}}, column {{column}} of {{columns}}.',
+  'editor.page.cmd.table.cellsSelected': '{{cells}} selected: {{rows}} and {{columns}}.',
   'editor.page.cmd.table.pasteTooBig':
-    'Nothing pasted: the copied block is {{rows}} rows by {{columns}} columns and the selection is {{selectedRows}} by {{selectedColumns}}. Select as many cells as you copied, or put the cursor in one cell.',
+    'Nothing pasted: the copied block is {{rows}} by {{columns}} and the selection is {{selectedRows}} by {{selectedColumns}}. Select as many cells as you copied, or put the cursor in one cell.',
   'editor.page.cmd.table.pasteSections':
     'Nothing pasted: a copied cell spans rows of the header (or footer) and of the body. Paste the cells in the body only.',
-  'editor.page.cmd.table.cellsPasted': '{{count}} cells pasted.',
+  'editor.page.cmd.table.cellsPasted': '{{cells}} pasted.',
   'editor.page.cmd.table.splitDone': 'Cell split.',
-  'editor.page.cmd.table.spanDone': 'The cell spans {{columns}} columns and {{rows}} rows.',
+  'editor.page.cmd.table.spanDone': 'The cell spans {{columns}} and {{rows}}.',
   'editor.page.cmd.table.notMerged': 'This cell is not merged.',
   'editor.page.cmd.table.noCellRight': 'There is no cell to the right to merge with.',
   'editor.page.cmd.table.noCellBelow': 'There is no cell below to merge with.',
   'editor.page.cmd.table.spanTooBig': 'A cell can span at most 12 columns or rows.',
   'editor.page.cmd.table.spanOutsideRows':
-    'A cell cannot span past the last row of the header, the body or the footer.',
+    'A cell cannot be merged with a cell in another part of the table: the header row, the body and the footer stay apart.',
+  'editor.page.cmd.table.spanOutsideTable': 'A cell cannot span past the last row of the table.',
   'editor.page.cmd.table.spanOutsideColumns': 'A cell cannot span past the last column.',
   'editor.page.cmd.table.spanOverlap':
     'Another merged cell is in the way. Split it first, or merge a different set of cells.',
@@ -161,8 +171,10 @@ export const COMMAND_TEXTS = {
   'editor.page.more.reason.rubyNotHere': 'A ruby annotation goes in running text.',
   'editor.page.cmd.mark.link.on': 'Link added',
   'editor.page.cmd.mark.link.off': 'Link removed',
+  'editor.page.cmd.pasted_one':
+    'Pasted from {{source}}. {{count}} picture needs a description. Report above the page (F6).',
   'editor.page.cmd.pasted':
-    'Pasted from {{source}}. {{count}} picture(s) need a description. Report above the page (F6).',
+    'Pasted from {{source}}. {{count}} pictures need a description. Report above the page (F6).',
   'editor.page.cmd.pastedClean': 'Pasted from {{source}}. Report above the page (F6).',
   'editor.page.cmd.pasteUndone': 'Paste undone.',
 } as const;

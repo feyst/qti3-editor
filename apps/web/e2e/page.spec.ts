@@ -174,6 +174,10 @@ test.describe('axe on every state of the page', () => {
     await runCommand(page, 'Feedback block');
     await press(page, 'Control+End'); // out of the feedback block: instructions only go on the page itself
     await runCommand(page, 'Instructions for a role');
+    // Inserted for students; tick the Scorers too so that Show as offers both.
+    const props = page.getByRole('complementary', { name: 'Properties' });
+    await props.getByRole('button', { name: 'Instructions' }).click();
+    await props.getByRole('checkbox', { name: 'Scorers' }).check();
     const showAs = page.locator('[data-control-id="page.showAs"]');
     for (const prefix of ['Student', 'Scorer']) {
       const option = showAs.locator('option', { hasText: new RegExp(`^${prefix}`) }).first();

@@ -6,15 +6,10 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.tabTitle': 'Packing list',
   'packageList.untitled': 'Untitled package',
   'packageList.problems.nonePackage': 'No problems in this package.',
-  'packageList.problems.noneTest': 'No problems in this test.',
   'packageList.problems.somePackage_one':
     '{{count}} thing in this package is not right yet. It is listed under Not right yet on the packing list.',
   'packageList.problems.somePackage':
     '{{count}} things in this package are not right yet. They are listed under Not right yet on the packing list.',
-  'packageList.problems.someTest_one':
-    '{{count}} thing in this test is not right yet. It is listed under Not right yet on the packing list.',
-  'packageList.problems.someTest':
-    '{{count}} things in this test are not right yet. They are listed under Not right yet on the packing list.',
   'packageList.problems.go': 'Go to Not right yet',
   'packageList.intro':
     'Everything that goes into the zip is on this page; the editor writes the list of the package from it.',
@@ -142,6 +137,12 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.attention.title': 'Not right yet',
   'packageList.attention.none':
     'Nothing. Every file is used or kept on purpose, and everything an item shows is in the package.',
+  'packageList.attention.todoNote':
+    '{{count}} things are still to do in new files. Do them before you export; the first save turns them into errors.',
+  'packageList.attention.todoNote_one':
+    '{{count}} thing is still to do in a new file. Do it before you export; the first save turns it into an error.',
+  'packageList.attention.todoNote_other':
+    '{{count}} things are still to do in new files. Do them before you export; the first save turns them into errors.',
   'packageList.attention.blocksExport':
     'Errors stop Export for delivery until they are solved. Saving is never stopped.',
   'packageList.attention.error': 'Error',
@@ -195,7 +196,8 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.contents.find.label': 'Find in the package',
   'packageList.contents.find.placeholder': 'Find a title or a file name',
   'packageList.contents.show.label': 'Show',
-  'packageList.contents.found': '{{shown}} of {{total}} lines',
+  'packageList.contents.found_one': '{{shown}} of {{count}} line',
+  'packageList.contents.found': '{{shown}} of {{count}} lines',
   'packageList.contents.groupFound': '{{shown}} of {{total}}',
   'packageList.contents.groupBad': '{{count}} not right yet',
   'packageList.contents.more': 'Show {{count}} more',

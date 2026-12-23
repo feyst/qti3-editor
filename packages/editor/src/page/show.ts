@@ -90,11 +90,6 @@ const str = (node: PMNode, key: string): string | null =>
 const isFeedback = (n: PMNode) =>
   n.type.name === 'feedback_block' || n.type.name === 'feedback_inline';
 const isRubric = (n: PMNode) => n.type.name === 'rubric_block';
-const isInteraction = (n: PMNode) =>
-  n.type.name === 'interaction' ||
-  n.type.name === 'interaction_inline' ||
-  n.type.name === 'gap_match_interaction' ||
-  n.type.name === 'hottext_interaction';
 
 const ROLE_BY_VIEW: Record<string, Role> = {
   scorer: 'scorer',
@@ -133,11 +128,9 @@ function feedbackInfo(node: PMNode, ctx: ShowContext): FeedbackInfo {
  */
 export function deriveSituations(doc: PMNode, ctx: ShowContext = {}): Situation[] {
   const out: Situation[] = [AUTHOR];
-  const seen = { question: false };
   const student: Situation[] = [];
   const roles = new Set<Role>();
   doc.descendants((node) => {
-    if (isInteraction(node)) seen.question = true;
     if (isFeedback(node)) {
       const { question, condition } = feedbackInfo(node, ctx);
       if (condition) {
@@ -154,7 +147,8 @@ export function deriveSituations(doc: PMNode, ctx: ShowContext = {}): Situation[
     }
     return true;
   });
-  if (seen.question) out.push(STUDENT_BEFORE);
+  // Student is always offered (walkthrough instructies K4): instructions for students show there too.
+  out.push(STUDENT_BEFORE);
   out.push(...student);
   for (const role of ROLE_ORDER)
     if (roles.has(role)) out.push({ kind: 'role', key: `role:${role}`, role });

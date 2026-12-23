@@ -114,7 +114,7 @@ function WordsControl({
 }
 
 /**
- * `headers` of a table cell (info§5.172): the header cells of the same table, to tick. A header
+ * `headers` of a table cell (info§5.140.1): the header cells of the same table (not of a table nested in it), to tick. A header
  * cell without an `id` gets one (`h1`, `h2`, ...) in the same transaction, so one Ctrl+Z takes both
  * back. An id in the list that no header cell has stays, with the reason.
  */
@@ -138,6 +138,8 @@ function HeadersControl({
   const cells: Array<{ pos: number; node: PMNode }> = [];
   const base = (table?.pos ?? 0) + 1;
   table?.node.descendants((n, p) => {
+    // A nested table has its own header cells: `headers` names cells of the same table only.
+    if (n.type.name === 'table') return false;
     if (n.type.name === 'table_header') cells.push({ node: n, pos: base + p });
     return true;
   });
@@ -152,6 +154,8 @@ function HeadersControl({
       const used = new Set<string>();
       view.state.doc.descendants((n) => {
         if (typeof n.attrs['id'] === 'string') used.add(n.attrs['id']);
+        // An id on a mark (span, strong, ...) is an xs:ID too: a second one would be invalid.
+        for (const m of n.marks) if (typeof m.attrs['id'] === 'string') used.add(m.attrs['id']);
         return true;
       });
       let n = 1;

@@ -3,7 +3,17 @@ import { describe, expect, it } from 'vitest';
 import { cp } from '@qti3-editor/qti-model';
 import { createPackageData } from '@qti3-editor/platform';
 import { isQti2, prepareImport } from './prepare';
-import { countsOf, reportAsText, summaryOf } from './report';
+import {
+  barSummary,
+  countsOf,
+  groupImported,
+  groupMessages,
+  type MessageGroup,
+  reportAsText,
+  summaryOf,
+  whereOf,
+} from './report';
+import type { Problem } from '../problems';
 import { ir } from './texts';
 
 const NS2 = 'http://www.imsglobal.org/xsd/imsqti_v2p2';
@@ -96,6 +106,19 @@ describe('QTI 2.x import: the report in words', () => {
     expect(summaryOf({ changed: 0, attention: 0 })).toBe('Nothing had to be changed.');
   });
 
+  it('[ADR 0063] the bar counts what is open as the status bar does, and says when nothing is left', () => {
+    expect(barSummary(3, { errors: 3, warnings: 6 })).toBe(
+      '3 things were changed, 3 errors and 6 warnings need your attention.',
+    );
+    expect(barSummary(1, { errors: 1, warnings: 0 })).toBe(
+      '1 thing was changed, 1 error needs your attention.',
+    );
+    expect(barSummary(0, { errors: 0, warnings: 2 })).toBe('2 warnings need your attention.');
+    expect(barSummary(2, { errors: 0, warnings: 0 })).toBe(
+      '2 things were changed, and nothing is left to look at.',
+    );
+  });
+
   it('the text of a report names the file, the version and each message', () => {
     const prepared = prepareImport(file(item(`<blockquote>${choice}</blockquote>`)), marker);
     if (prepared?.kind !== 'item') throw new Error('not an item');
@@ -111,5 +134,88 @@ describe('QTI 2.x import: the report in words', () => {
     expect(out).toContain('old: Converted from QTI 2.2.');
     expect(out).toContain('1 needs your attention.');
     expect(out).toContain('Not converted:');
+  });
+
+  it('[ADR 0063] the same message in one item is one line with a count and the lines behind it', () => {
+    const m = (line: number | undefined, text = 'Check this: a mapEntry has no caseSensitive.') =>
+      ({
+        level: 'warning',
+        code: 'import.attribute-renamed',
+        text,
+        plain: text,
+        path: 'a',
+        ...(line === undefined ? {} : { line }),
+      }) as const;
+    const many = Array.from({ length: 25 }, (_, n) => m(10 + n));
+    const groups = groupMessages([...many, m(3, 'Another sentence.'), m(undefined)]);
+    expect(groups).toHaveLength(2);
+    const [first, second] = groups as [MessageGroup, MessageGroup];
+    expect(groups[0]?.count).toBe(26);
+    expect(groups[0]?.lines).toHaveLength(25);
+    expect(whereOf(first)).toBe('26 times, lines 10, 11, 12, 13, 14 and 20 more');
+    expect(whereOf(second)).toBe('line 3');
+    expect(groupMessages([m(1), m(2, 'x')]).map(whereOf)).toEqual(['line 1', 'line 2']);
+    expect(whereOf((groupMessages([m(undefined), m(undefined)]) as [MessageGroup])[0])).toBe(
+      '2 times',
+    );
+    // the same sentence of a teacher for different QTI texts is one line; a different sentence is not
+    expect(
+      groupMessages([
+        { ...m(1), text: 'A mapEntry has no caseSensitive.', plain: 'Same.' },
+        { ...m(2), text: 'A gapText has no caseSensitive.', plain: 'Same.' },
+        { ...m(3), plain: 'Other.' },
+      ]).map((g) => g.count),
+    ).toEqual([2, 1]);
+    // a different level or code is a different line
+    expect(groupMessages([m(1), { ...m(2), level: 'info' }])).toHaveLength(2);
+  });
+
+  it('the text of a report puts equal messages on one line', () => {
+    const msg = (line: number) => ({
+      level: 'warning' as const,
+      code: 'import.attribute-renamed' as const,
+      text: 'Check this.',
+      plain: 'Check this.',
+      path: 'p',
+      line,
+    });
+    const messages = [msg(1), msg(2), msg(3)];
+    const out = reportAsText({
+      source: 's',
+      kind: 'item',
+      version: '2.1',
+      reports: {
+        'a.xml': {
+          version: '2.1',
+          messages,
+          counts: { info: 0, warning: 3, error: 0 },
+          draft: false,
+        },
+      },
+      manifest: null,
+      omitted: [],
+      drafts: [],
+    });
+    expect(out.match(/Check this\./g)).toHaveLength(1);
+    expect(out).toContain('(3 times, lines 1, 2, 3)');
+  });
+
+  it('Problems shows equal import problems once with a count', () => {
+    const p = (id: string, message: string, severity: Problem['severity'] = 'error'): Problem => ({
+      id,
+      severity,
+      category: 'spec',
+      ruleId: 'IMPORT-01',
+      message,
+      place: `in ${id}`,
+      pos: null,
+      controlId: null,
+    });
+    const out = groupImported([p('1', 'A'), p('2', 'B'), p('3', 'A'), p('4', 'A', 'warning')]);
+    expect(out.map((g) => [g.problem.id, g.count])).toEqual([
+      ['1', 2],
+      ['2', 1],
+      ['4', 1],
+    ]);
   });
 });

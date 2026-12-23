@@ -141,13 +141,17 @@ export function FindBar({ doc }: { doc: Doc | null }) {
         </button>
         <span
           id={`${uid}-count`}
-          className={none && find.query !== '' ? 'qe-find-count qe-find-none' : 'qe-find-count'}
+          className={
+            none && find.query !== '' && !find.replacedAll
+              ? 'qe-find-count qe-find-none'
+              : 'qe-find-count'
+          }
           data-find-count
         >
           {find.query === ''
             ? ''
             : none
-              ? editorT('find.none')
+              ? editorT(find.replacedAll ? 'find.left' : 'find.none')
               : editorT('find.count', { n: at + 1, count })}
         </span>
       </span>

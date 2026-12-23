@@ -22,6 +22,7 @@ import { useTestStore, type TestDocState, type TextPlaneState } from './state';
 import { tt } from './texts';
 import { focusRow } from './TestView';
 import { useMediaStep } from '../useMediaStep';
+import { tieToTestStep } from './testFiles';
 import { useTest } from './useTest';
 
 const { pathFromKey } = testOutline;
@@ -81,6 +82,10 @@ export function TextPlane({ doc }: { doc: Doc }) {
     const p = opened?.textPlane;
     if (!mount || !opened || !p) return undefined;
     const lang = getAttribute(opened.doc.root, 'xml:lang') ?? 'en';
+    // ---- ADR 0062 §2c ---- the marks this opening placed, and the tree its last change made: on
+    // closing, the files of those marks go over to that step of the test (one opening, one step).
+    const marksHere: string[] = [];
+    let madeTree: testOutline.TestDocument | null = null;
     const editor = createPageEditor(mount, {
       item: flowItem([...textOf(opened, p)], lang),
       t: editorT,
@@ -97,7 +102,10 @@ export function TextPlane({ doc }: { doc: Doc }) {
           const history = tr.getMeta('history$') as { redo?: boolean } | undefined;
           const marks = journalMarks(tr);
           if (history) controller.undoJournal.stepped(id, history.redo ? 'redo' : 'undo', marks);
-          else controller.undoJournal.placed(marks);
+          else {
+            controller.undoJournal.placed(marks);
+            marksHere.push(...marks);
+          }
           const now = useTestStore.getState().docs[id];
           const at = now?.textPlane;
           const current = editorRef.current;
@@ -110,7 +118,7 @@ export function TextPlane({ doc }: { doc: Doc }) {
                   ...testOutline.setFeedbackText(now.doc, at.identifier, nodes),
                   selected: pathFromKey(now.selected),
                 };
-          apply(result, at.key);
+          if (apply(result, at.key)) madeTree = useTestStore.getState().docs[id]?.doc ?? madeTree;
         },
         onSelection: () => undefined,
         onPasteReport: () => undefined,
@@ -137,6 +145,8 @@ export function TextPlane({ doc }: { doc: Doc }) {
     return () => {
       off();
       editor.destroy();
+      const files = controller.undoJournal.take(id, marksHere);
+      if (files && madeTree) tieToTestStep(id, madeTree, files);
       if (editorRef.current === editor) editorRef.current = null;
     };
     // One editor per opening: the key changes when another text is opened.

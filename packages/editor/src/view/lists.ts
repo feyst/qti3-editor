@@ -10,7 +10,7 @@ import { registerCommand, registerPlugin } from './interactions/registry';
 import type { CommandResult } from './types';
 
 /**
- * Bulleted and numbered lists (`ul`, `ol`, `li`; info§4.7, the list modules of XHTML). The Format ›
+ * Bulleted and numbered lists (`ul`, `ol`, `li`; info§5.95, §5.81, the list modules of XHTML). The Format ›
  * Style items and the toolbar button turn the paragraphs of the selection into a list, switch a
  * list to the other kind, or turn it back into paragraphs. Enter makes a new item (on an empty item
  * it leaves the list), Ctrl+] makes an item a sub-item and Ctrl+[ takes it out a level. One undo step each.

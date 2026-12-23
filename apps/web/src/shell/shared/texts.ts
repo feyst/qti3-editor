@@ -180,6 +180,7 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.item.makeOk': 'Make shared text',
   'sharedSheet.item.made':
     '“{{text}}” is now a shared text ({{path}}). {{question}} uses it; use it in more items from Shared texts and tools (Ctrl+Shift+K).',
+  'sharedSheet.head.label_one': 'Shared text · {{title}} · used by {{count}} item',
   'sharedSheet.head.label': 'Shared text · {{title}} · used by {{count}} items',
   'sharedSheet.head.labelOne': 'Shared text · {{title}} · only this item',
   'sharedSheet.head.missing': 'Missing shared text · {{title}}',
@@ -227,6 +228,8 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.head.opened': 'Editing the shared text “{{title}}”. Esc twice goes back.',
   'sharedSheet.head.closed': 'Back in the item.',
   'sharedSheet.head.warnTitle': 'Change the text for all items?',
+  'sharedSheet.head.warnBody_one':
+    'It is used by {{count}} item: {{questions}}. The change appears in it.',
   'sharedSheet.head.warnBody':
     'It is used by {{count}} items: {{questions}}. The change appears in all of them.',
   'sharedSheet.head.warnAll': 'Change it in all {{count}}',

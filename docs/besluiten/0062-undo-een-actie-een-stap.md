@@ -191,3 +191,34 @@ een test bewezen; de eigenaar schrijft eerst een falende e2e (zoals `test.fail` 
   `[ADR 0062 §2d] a change of the sheet …`.
 - Replace All in het pakket (G10) kan nu via `usePackageEdit`; de regel "open documenten met rust
   laten" vervalt daarvoor.
+
+## Aanvulling 2: bestanden aan stappen, na Save en in het tekstvlak (2026-12-22)
+
+Twee mechanismen hangen bestanden aan een stap. Ze zijn gelijkwaardig: beide herkennen de stap
+aan zichzelf (aanvulling 1), en beide zetten terug via `restoreFiles` met dezelfde controle (§1.4).
+- Een pagina: een `JournalMarkStep` in de transactie, het journaal per tab (§2c).
+- De toets: de boom die de actie maakte, als sleutel van een `WeakMap` (`tieToTestStep`).
+
+**Regel: een stap met bestanden wordt niet samengevoegd met een latere wijziging.**
+- Toets: `tieToTestStep` zet de laatste sleutel van de toets op `null`
+  (`ontwerper-b-test-step-files-no-merge`). Een latere commit begint dus altijd een eigen stap,
+  welke sleutel hij ook heeft. Zou hij ermee samenvallen, dan stond er een andere boom op die plek,
+  en hingen de bestanden aan een boom die op geen stapel meer staat. Ze gingen dan niet mee met
+  Ctrl+Z.
+- Pagina: ProseMirror voegt transacties binnen `newGroupDelay` samen. Dat mag: de mark gaat mee in
+  het samengevoegde event, en Ctrl+Z neemt de bestanden dan met dat hele event terug.
+
+**Na Save.** Een gekozen afbeelding staat tot Save op de mediaplank van de tab. Na elke Save in het
+open pakket is ze een bestand van het pakket en gaat ze van de plank (`savedInPackage`, zoals
+`adoptPackage`). Ctrl+Z van haar stap haalt haar dan uit het pakket. Een geheugen van de plank zou
+haar alleen van de plank halen; het pakket zou haar ongebruikt houden.
+
+**Het tekstvlak van een toets.** Eén opening van het vlak is één stap van de toets. Zolang het vlak
+open is, volgen de bestanden de geschiedenis van het vlak (journaal). Bij het sluiten gaan de
+bestanden van de marks die nog gelden over naar de boom die de laatste wijziging van het vlak maakte
+(`undoJournal.take` en `tieToTestStep`). Ctrl+Z in de outline neemt dan tekst en afbeelding samen
+terug, ook na Save.
+
+Tests: `picture-undo.spec.ts` ("Ctrl+Z after Save …"), `test-outline.spec.ts` ("[ADR 0062 §2c] a
+picture in the text of instructions leaves the package …"); beide rood zonder de wijziging.
+`undoJournal.test.ts` (`take`).

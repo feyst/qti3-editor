@@ -62,7 +62,15 @@ export function ExportBlockedDialog() {
       onClose={close}
       dialogId="export-blocked"
     >
-      <p>{editorT(packageEntries ? 'page.a11y.export.introPackage' : 'page.a11y.export.intro')}</p>
+      <p data-export-intro={packageEntries?.every((e) => e.todo) ? 'todo' : undefined}>
+        {editorT(
+          packageEntries
+            ? packageEntries.length > 0 && packageEntries.every((e) => e.todo)
+              ? 'page.a11y.export.introTodo'
+              : 'page.a11y.export.introPackage'
+            : 'page.a11y.export.intro',
+        )}
+      </p>
       <div data-export-errors>
         {packageEntries ? (
           <ul className="qe-a11y-export-list">

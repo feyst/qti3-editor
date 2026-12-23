@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseDocument, serializeXml } from '../../src';
-import { applyFix, fixesFor, formatFix, validate } from '../../src/validation';
+import { applyFix, fixesFor, formatFix, formatMessage, validate } from '../../src/validation';
 import type { PackageInfo, Problem } from '../../src/validation';
 import { buildPackage } from './builders';
 import { allCases } from './cases';
@@ -66,13 +66,13 @@ const ROWS: readonly Row[] = [
     rule: 'PKG-06',
     variant: 'lom-language-missing',
     fix: 'add-languages',
-    label: /^Add the language\(s\) /,
+    label: /^Add the missing languages: /,
   },
   {
     rule: 'PKG-06',
     variant: 'lom-language-incomplete',
     fix: 'add-languages',
-    label: /^Add the language\(s\) /,
+    label: /^Add the missing languages: /,
   },
 ];
 
@@ -121,6 +121,38 @@ describe('fixes of group 4 (package and metadata): one edit, said in the button'
         (x) => x.messageKey === key,
       );
     expect(count(result.document, changed).length).toBeLessThan(count(doc, pkg).length);
+  });
+});
+
+describe('PKG-04 title-mismatch: the title of the question is leading (punt 18)', () => {
+  it('offers "Use the title of the question" first, for the label; it changes the label, not the document', () => {
+    const found = candidates('PKG-04', 'title-mismatch')[0];
+    expect(found).toBeDefined();
+    if (!found) return;
+    const { doc, problem, pkg, path } = found;
+    const context = { package: pkg, documentPath: path };
+    const fixes = fixesFor(doc, problem, context);
+    expect(fixes.map((f) => f.id)).toEqual(['use-document-title', 'use-metadata-title']);
+    const [first] = fixes;
+    expect(formatFix(first ?? { labelKey: '', params: {} })).toMatch(
+      /^Use the title of the question: "/,
+    );
+    expect(first?.onLabel).toEqual({
+      from: String(problem.params['metadata']),
+      to: String(problem.params['document']),
+    });
+    expect(applyFix(doc, problem, 'use-document-title', undefined, context).error?.code).toBe(
+      'fix.on-label',
+    );
+  });
+
+  it('says it in the words of the teacher', () => {
+    expect(
+      formatMessage({
+        messageKey: 'validation.PKG-04.title-mismatch',
+        params: { metadata: 'A', document: 'B' },
+      }),
+    ).toBe('The name in the package list ("A") differs from the question\'s title ("B").');
   });
 });
 

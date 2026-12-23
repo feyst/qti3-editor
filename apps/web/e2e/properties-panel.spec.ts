@@ -123,7 +123,7 @@ test.describe('Properties: accessibility', () => {
     await expect(toggle).toBeFocused();
   });
 
-  test('Preview settings start with one Student needs list; the status bar has no Simulate PNP', async ({
+  test('Preview settings start with one Student needs list; the status bar has no Simulate PNP and there is no window for it', async ({
     page,
   }) => {
     await openApp(page);
@@ -152,7 +152,8 @@ test.describe('Properties: accessibility', () => {
     await expect(group.locator('[data-sitting-reader]')).toBeHidden();
     await group.getByText('Choose need by need').click();
     await expect(group.locator('[data-sitting-reader]')).toBeVisible();
-    await expect(page.locator('[data-simulate-open]')).toBeVisible();
+    // The window "Preview with student needs…" is gone: the one list is all there is.
+    await expect(page.locator('[data-simulate-open]')).toHaveCount(0);
     await expectNoAxeViolations(page, 'Preview settings');
   });
 

@@ -53,6 +53,12 @@ export interface Fix {
   /** Safe to apply to all problems of this rule in the file. */
   readonly all?: boolean;
   /**
+   * The fix changes the label of the document in the package list, not the document (PKG-04: the
+   * title of the question is leading). The caller renames the label from `from` to `to`;
+   * {@link applyFix} does not do it.
+   */
+  readonly onLabel?: { readonly from: string; readonly to: string };
+  /**
    * The fix is known but cannot be done now: show it disabled with this reason (`reasonKey` is a
    * `fix.*` key). {@link applyFix} refuses it.
    */
@@ -592,7 +598,7 @@ function ranked(doc: XmlDocument, problem: Problem, defs: FixDef[]): FixDef[] {
   if (defs.length < 2) return defs;
   const before = errorCounts(doc);
   const scored = defs.map((f, index) => {
-    if (f.input) return { f, index, rank: 0 };
+    if (f.input || f.onLabel) return { f, index, rank: 0 };
     const copy = structuredClone(doc);
     const el = resolvePath(copy, problem.location);
     if (!el || f.run(el, copy, undefined)) return { f, index, rank: 0 };
@@ -618,6 +624,7 @@ export function fixesFor(doc: XmlDocument, problem: Problem, context: FixContext
     params: f.params,
     ...(f.input ? { input: f.input } : {}),
     ...(f.all ? { all: true as const } : {}),
+    ...(f.onLabel ? { onLabel: f.onLabel } : {}),
     ...(f.blocked ? { blocked: f.blocked } : {}),
   }));
 }
@@ -639,6 +646,7 @@ export function applyFix(
     ? MAKERS[problem.ruleId]?.(el, copy, problem, context).find((f) => f.id === fixId)
     : undefined;
   if (!el || !fix) return { document: doc, error: { code: 'fix.gone' } };
+  if (fix.onLabel) return { document: doc, error: { code: 'fix.on-label' } };
   const error = fix.run(el, copy, input);
   return error ? { document: doc, error } : { document: copy };
 }
@@ -656,6 +664,7 @@ export const fixMessagesEn: Readonly<Record<string, string>> = {
   'fix.DECL-04.reason.needs-package': 'A test may read this result. Open the package to delete it.',
   'fix.DECL-04.reason.read-by-test': 'The test {tests} reads this result.',
   'fix.blocked': 'This cannot be done now.',
+  'fix.on-label': 'This changes the name in the package list, not the question.',
   'fix.ALT-01.save-description': 'Save the description',
   'fix.ALT-01.description-label': 'What the picture shows',
   'fix.ALT-01.need-description': 'Type what the picture shows first, or choose "It is decoration".',

@@ -17,12 +17,13 @@ import {
   tableHere,
   type TableEditId,
 } from './tableEdit';
+import { counted } from './countText';
 import { registerCommand } from './interactions/registry';
 import type { CommandResult } from './types';
 
 /**
  * Merging and splitting cells (`td`/`th` `colspan` and `rowspan`), the header column (`th scope="row"`)
- * and the column groups (`colgroup`, `col` and their `span`); info§4.7.1.
+ * and the column groups (`colgroup`, `col` and their `span`); info§5.140.5, §5.140.6, §5.31.1, §5.32.1; ADR 0066.
  *
  * A cell is merged with the cell to its right or below it, or its spans are set directly; a split
  * gives every covered place its own empty cell again. The page keeps no cell selection, so the
@@ -98,7 +99,8 @@ function absorbed(plan: SpanPlan): GridCell[] | CommandResult {
     return refused('editor.page.cmd.table.spanTooBig');
   const last = origin.row + rowspan - 1;
   const lastRow = grid.rows[last];
-  if (!lastRow || lastRow.sectionPos !== grid.rows[origin.row]?.sectionPos)
+  if (!lastRow) return refused('editor.page.cmd.table.spanOutsideTable');
+  if (lastRow.sectionPos !== grid.rows[origin.row]?.sectionPos)
     return refused('editor.page.cmd.table.spanOutsideRows');
   if (origin.column + colspan > grid.width)
     return refused('editor.page.cmd.table.spanOutsideColumns');
@@ -254,7 +256,12 @@ function runSpan(
   if ('ok' in spans) return fail(env, spans);
   const result = applySpan(view, { ...base, ...spans });
   if (!result.ok) return fail(env, result);
-  env.callbacks.announce(env.t(doneKey, { columns: spans.colspan, rows: spans.rowspan }));
+  env.callbacks.announce(
+    env.t(doneKey, {
+      columns: counted(env, 'columns', spans.colspan),
+      rows: counted(env, 'rows', spans.rowspan),
+    }),
+  );
   return OK;
 }
 
@@ -784,7 +791,10 @@ registerCommand('table.merge', (view, env) => {
   const result = applySpan(view, plan);
   if (!result.ok) return fail(env, result);
   env.callbacks.announce(
-    env.t('editor.page.cmd.table.mergedDone', { columns: plan.colspan, rows: plan.rowspan }),
+    env.t('editor.page.cmd.table.mergedDone', {
+      columns: counted(env, 'columns', plan.colspan),
+      rows: counted(env, 'rows', plan.rowspan),
+    }),
   );
   return OK;
 });
@@ -800,6 +810,10 @@ registerCommand('table.clearCells', (view, env) => {
   clearCells(tr, sel);
   if (first) tr.setSelection(Selection.near(tr.doc.resolve(tr.mapping.map(first.pos + 1)), 1));
   view.dispatch(closeHistory(tr).scrollIntoView());
-  env.callbacks.announce(env.t('editor.page.cmd.table.cellsCleared', { count: sel.cells.length }));
+  env.callbacks.announce(
+    env.t('editor.page.cmd.table.cellsCleared', {
+      cells: counted(env, 'cells', sel.cells.length),
+    }),
+  );
   return OK;
 });

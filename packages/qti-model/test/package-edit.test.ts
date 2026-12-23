@@ -210,6 +210,20 @@ describe('suggestReplacement and pointReferences (STIM-01, PKG-01, PKG-03)', () 
     expect(cp.suggestReplacement(pkg, 'stimuli/zzzzzz.xml', { kind: 'stimulus' })).toEqual([]);
   });
 
+  it('asks again after a file was replaced: the parsed documents it keeps are per byte array', () => {
+    const pkg = withBroken();
+    const first = cp.suggestReplacement(pkg, 'stimuli/a-long-walk.xml', { kind: 'stimulus' });
+    expect(first[0]).toMatchObject({ path: 'stimuli/Walk-Story.xml' });
+    expect(cp.suggestReplacement(pkg, 'stimuli/a-long-walk.xml', { kind: 'stimulus' })).toEqual(
+      first,
+    );
+    pkg.files.set(
+      'stimuli/Walk-Story.xml',
+      cp.textToBytes(dec(pkg.files.get('stimuli/Walk-Story.xml')).replace('A long walk', 'Zebra')),
+    );
+    expect(cp.suggestReplacement(pkg, 'stimuli/a-long-walk.xml', { kind: 'stimulus' })).toEqual([]);
+  });
+
   it('points the reference of one document at the file and adds the dependency; both documents with no option', async () => {
     const pkg = withBroken();
     const r = cp.pointReferences(pkg, 'stimuli/walk-story.xml', 'stimuli/Walk-Story.xml', {

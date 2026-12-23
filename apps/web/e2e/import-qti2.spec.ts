@@ -98,7 +98,11 @@ test.describe('QTI 2.x import', () => {
     // Only the item opens, not the packing list of its package.
     await expect(page.getByRole('tab', { name: /Packing list/ })).toHaveCount(0);
     await expect(bar(page)).toContainText(/\d+ things? (was|were) changed/);
-    await expect(bar(page)).not.toContainText('need');
+    // One count: the bar says what the status bar says, here one warning of the item itself.
+    await expect(bar(page)).toContainText('1 warning needs your attention');
+    await expect(
+      page.locator('.qe-statusbar').getByRole('button', { name: /1 warning/ }),
+    ).toBeVisible();
     await expect(bar(page)).toContainText('QTI 2.x original stays as it is');
 
     // The details list each change in plain words.
@@ -145,8 +149,12 @@ test.describe('QTI 2.x import', () => {
     await openThroughFileOpen(page, DOC, enc.encode(MARKED));
     await expect(page.locator('.qe-sheet')).toContainText('Before the quote.');
     await expect(bar(page)).toContainText('Converted from QTI 2.2.');
-    await expect(bar(page)).toContainText('1 needs your attention');
-    await expect(bar(page)).toContainText('marked as a draft');
+    // One count: the bar says what the status bar says (a new item is a draft, so only the marker counts).
+    await expect(bar(page)).toContainText('1 error and 2 warnings need your attention');
+    await expect(
+      page.locator('.qe-statusbar').getByRole('button', { name: /1 error/ }),
+    ).toBeVisible();
+    await expect(bar(page)).toContainText('stays Draft until you change Status in its label');
     await expect(page.locator('.qe-sheet .import-marker')).toHaveCount(1);
     await expect(page.locator('.qe-sheet .import-marker')).toContainText(
       'Not converted from QTI 2.x',
@@ -170,6 +178,19 @@ test.describe('QTI 2.x import', () => {
         }),
       )
       .toBe(true);
+
+    // In Problems the failure has a heading of its own, not "Accessibility check".
+    await press(page, 'F7');
+    const problems = page.locator('[data-region="problems"]');
+    await expect(problems.locator('[data-import-problems]')).toContainText(
+      'Converted from QTI 2.x',
+    );
+    await expect(problems.locator('[data-import-problems] [data-problem-id]')).toHaveCount(1);
+    await expect(
+      problems
+        .locator('[data-a11y-check]:not([data-import-problems]) [data-problem-id]')
+        .filter({ hasText: 'could not be converted' }),
+    ).toHaveCount(0);
 
     // It stops Export for delivery, naming the part.
     await page.getByRole('menuitem', { name: 'File', exact: true }).click();
@@ -211,6 +232,84 @@ test.describe('QTI 2.x import', () => {
     await expect(page.locator('.qe-sheet')).toBeVisible();
   });
 
+  test('[ADR 0063] the same message twice in one item is one line with a count and the lines behind it', async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    await openApp(page);
+    // The 2.1 form of an official item: both mapEntry elements lack caseSensitive, one sentence each.
+    const x = example('text_entry.xml').replace(/imsqti_v2p2/g, 'imsqti_v2p1');
+    await openThroughFileOpen(page, '/Documents/mapping.xml', enc.encode(x));
+    await expect(bar(page)).toContainText('Converted from QTI 2.1.');
+    await bar(page).getByRole('button', { name: 'Show details' }).click();
+    const grouped = bar(page).locator('[data-import-message][data-count="2"]');
+    await expect(grouped).toHaveCount(1);
+    await expect(grouped).toContainText(/2 times, lines \d+, \d+/);
+  });
+
+  test('[ADR 0063] the official 2.2 CAT package opens, says what it did with its data files, and saves as QTI 3 at once', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await openApp(page);
+    const cat = readFileSync(
+      join(EXAMPLES, '../CAT/CAT_Test01_Adaptive_CitoCat/CAT_Test01_Adaptive_CitoCat.zip'),
+    );
+    await openThroughFileOpen(page, '/Documents/cat.zip', new Uint8Array(cat));
+    const pkgBar = page.locator('[data-import-bar="package"]');
+    await expect(pkgBar).toBeVisible();
+    await pkgBar.getByRole('button', { name: 'Show details' }).click();
+    // A data file of the adaptive engine says what was done with it, not "1 changed".
+    const data = pkgBar.locator('[data-import-item$="settings.data"]');
+    await expect(data).toContainText('kept as it is');
+    await expect(data).not.toContainText('1 changed');
+    await press(page, 'Control+s');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.evaluate(() => {
+      window.__qti3?.controller.nextPick('/Documents/cat-qti3.zip');
+    });
+    const started = Date.now();
+    await press(page, 'Enter');
+    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+    expect(Date.now() - started).toBeLessThan(10_000);
+    const saved = unzipPackage(
+      new Uint8Array((await diskBytes(page, '/Documents/cat-qti3.zip')) ?? []),
+    );
+    expect(saved.files.some((f) => f.path.endsWith('settings.data'))).toBe(true);
+  });
+
+  test('[ADR 0063] the folder of an item folds into the item, a folder the teacher made stays even with one document', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await openApp(page);
+    const manifest = `<?xml version="1.0" encoding="UTF-8"?>
+<manifest xmlns="http://www.imsglobal.org/xsd/imscp_v1p1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" identifier="M1" xsi:schemaLocation="http://www.imsglobal.org/xsd/imscp_v1p1 http://www.imsglobal.org/xsd/qti/qtiv2p2/qtiv2p2_imscpv1p2_v1p0.xsd">
+<metadata><schema>QTIv2.2 Package</schema><schemaversion>1.0.0</schemaversion></metadata>
+<organizations/>
+<resources>
+<resource identifier="a" type="imsqti_item_xmlv2p2" href="items/textEntry/qti.xml"><file href="items/textEntry/qti.xml"/></resource>
+<resource identifier="b" type="imsqti_item_xmlv2p2" href="items/choice/choice.xml"><file href="items/choice/choice.xml"/></resource>
+<resource identifier="c" type="imsqti_item_xmlv2p2" href="Quizzes/week-one.xml"><file href="Quizzes/week-one.xml"/></resource>
+</resources>
+</manifest>`;
+    const zip = zipPackage({
+      files: [
+        { path: 'imsmanifest.xml', bytes: enc.encode(manifest) },
+        { path: 'items/textEntry/qti.xml', bytes: enc.encode(example('text_entry.xml')) },
+        { path: 'items/choice/choice.xml', bytes: enc.encode(example('choice.xml')) },
+        { path: 'Quizzes/week-one.xml', bytes: enc.encode(example('likert.xml')) },
+      ],
+    });
+    await openThroughFileOpen(page, '/Documents/cat.zip', zip);
+    const tree = page.locator('[role="tree"]');
+    await expect(tree.locator('[role="treeitem"][data-row-id^="item:"]')).toHaveCount(3);
+    // The item folders fold into their items; a folder the teacher made stays, also with one document.
+    await expect(tree.locator('[role="treeitem"][data-row-id^="folder:"]')).toHaveCount(1);
+    await expect(tree.locator('[data-row-id^="folder:"]')).toContainText('Quizzes');
+    await expect(tree).not.toContainText('textEntry');
+  });
+
   test('[ADR 0063] a 2.x package opens as a new package with one bar and a line per item; a marked item opens on its marker', async ({
     page,
   }) => {
@@ -239,7 +338,16 @@ test.describe('QTI 2.x import', () => {
     const pkgBar = page.locator('[data-import-bar="package"]');
     await expect(pkgBar).toBeVisible();
     await expect(pkgBar).toContainText('Converted from QTI 2.2.');
-    await expect(pkgBar).toContainText('1 needs your attention');
+    // One count: the bar, the status bar and "Not right yet" say the same on the packing list.
+    await expect(pkgBar).toContainText('2 errors and 3 warnings need your attention');
+    await expect(
+      page.locator('.qe-statusbar').getByRole('button', { name: /2 errors/ }),
+    ).toBeVisible();
+    await expect(
+      page.locator('.qe-statusbar').getByRole('button', { name: /3 warnings/ }),
+    ).toBeVisible();
+    // A reader hears that the package was converted, once (as it hears it for one item).
+    await expect(page.locator('[data-announcer]')).toContainText('Converted from QTI 2.2.');
     // The bar is the one report: no arrival report that says "made for QTI 3.0.1" next to it.
     await expect(page.locator('[data-arrival]')).toHaveCount(0);
     // The marker is in "Not right yet" of the packing list, as an error.
@@ -253,14 +361,16 @@ test.describe('QTI 2.x import', () => {
       'Richard III (Take 3)',
     );
     await expect(pkgBar.locator('[data-import-item="marked.xml"]')).toContainText(
-      'Marked item: 1 needs attention',
+      'Marked item: 3 need attention',
     );
     // The same button on every line, whatever is in the item.
     await expect(pkgBar.getByRole('button', { name: 'Open item' })).toHaveCount(2);
     await expect(pkgBar.getByRole('button', { name: 'Show on the page' })).toHaveCount(0);
     await pkgBar.locator('[data-import-open="marked.xml"]').click();
     await expect(page.locator('.qe-sheet .import-marker')).toHaveCount(1);
-    await expect(page.locator('[data-import-bar="item"]')).toContainText('1 needs your attention');
+    await expect(page.locator('[data-import-bar="item"]')).toContainText(
+      '1 error and 2 warnings need your attention',
+    );
 
     // Save as: a new zip, the original stays.
     await press(page, 'Control+s');
@@ -365,6 +475,23 @@ test.describe('Save report', () => {
       .poll(() => page.evaluate(() => window.__qti3?.controller.downloads.map((d) => d.fileName)))
       .toEqual(['import-report.txt']);
   });
+});
+
+test('[ADR 0063] a file dropped on the page of a browser with the file system API opens the same way', async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await openApp(page); // the default environment is a browser: the page listens to the drop
+  const xml = example('hottext.xml');
+  await page.evaluate((text) => {
+    const dt = new DataTransfer();
+    dt.items.add(new File([text], 'hottext.xml', { type: 'text/xml' }));
+    for (const type of ['dragenter', 'dragover', 'drop'])
+      window.dispatchEvent(
+        new DragEvent(type, { dataTransfer: dt, bubbles: true, cancelable: true }),
+      );
+  }, xml);
+  await expect(bar(page)).toContainText('Converted from QTI 2.2.');
 });
 
 test('[ADR 0063] a file dropped on the desktop window (a path) opens the same way', async ({

@@ -3,7 +3,7 @@ export const GRAPHIC_ORDER_TEXTS = {
   // ---- graphic order
   'editor.graphic.order.rows': 'Areas, in the correct order',
   'editor.graphic.order.summary':
-    'Graphic order. {{picture}} {{areas}} areas, {{correct}} in the correct answer ({{which}})',
+    'Graphic order. {{picture}} Areas: {{areas}}, in the correct answer: {{correct}} ({{which}})',
   'editor.graphic.order.all': 'all areas',
   'editor.graphic.order.onlySome': 'only the first {{count}}',
   'editor.graphic.order.moved':
@@ -24,6 +24,8 @@ export const GRAPHIC_ORDER_TEXTS = {
   'editor.graphic.order.props.some': 'Only some…',
   'editor.graphic.order.props.from': 'From',
   'editor.graphic.order.props.to': 'To',
+  'editor.graphic.order.props.help_one':
+    'The first {{count}} row of the list is the correct order.',
   'editor.graphic.order.props.help': 'The first {{count}} rows of the list are the correct order.',
   'editor.graphic.order.props.mix': 'Mix the order',
   'editor.graphic.order.props.keep': 'Keep it',
@@ -34,14 +36,18 @@ export const GRAPHIC_ORDER_TEXTS = {
   // ---- graphic associate
   'editor.graphic.associate.rows': 'Areas',
   'editor.graphic.associate.summary':
-    'Graphic associate. {{picture}} {{areas}} areas, {{pairs}} correct pairs · students make {{max}}{{follow}}',
+    'Graphic associate. {{picture}} Areas: {{areas}}, correct pairs: {{pairs}} · students make {{max}}{{follow}}',
   'editor.graphic.associate.noLimit': 'any number of pairs',
+  'editor.graphic.associate.upTo_one': 'up to {{count}} pair',
   'editor.graphic.associate.upTo': 'up to {{count}} pairs',
   'editor.graphic.associate.set': '(set by you)',
   'editor.graphic.associate.pairsCaption': 'Correct pairs',
   'editor.graphic.associate.cellName': '{{a}} connects with {{b}}',
+  'editor.graphic.pair.added_one': '{{a}} and {{b}} are a pair. {{count}} pair.',
   'editor.graphic.pair.added': '{{a}} and {{b}} are a pair. {{count}} pairs.',
+  'editor.graphic.pair.removed_one': 'Pair deleted: {{a}} and {{b}}. {{count}} pair.',
   'editor.graphic.pair.removed': 'Pair deleted: {{a}} and {{b}}. {{count}} pairs.',
+  'editor.graphic.pair.matchMaxRaised_one': '{{name}} can now be used {{count}} time.',
   'editor.graphic.pair.matchMaxRaised': '{{name}} can now be used {{count}} times.',
   'editor.graphic.pair.overMax': 'More than students can make ({{max}}).',
   'editor.graphic.try.associateLabel':
@@ -54,6 +60,8 @@ export const GRAPHIC_ORDER_TEXTS = {
   'editor.graphic.associate.props.pairs': 'Pairs students may make',
   'editor.graphic.associate.props.atMost': 'At most (0 is no limit)',
   'editor.graphic.associate.props.atLeast': 'At least',
+  'editor.graphic.associate.props.followHelp_one':
+    'Students make up to {{count}} pair. Follows the areas until you change it.',
   'editor.graphic.associate.props.followHelp':
     'Students make up to {{count}} pairs. Follows the areas until you change it.',
   'editor.graphic.associate.props.setHelp': 'You set this number; it no longer follows the areas.',

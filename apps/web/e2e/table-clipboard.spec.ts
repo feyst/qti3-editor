@@ -1,4 +1,4 @@
-// Copy, cut and paste of cells (td/th; info§4.7.1): an HTML table on the clipboard, so it also works with
+// Copy, cut and paste of cells (td/th; info§5.140): an HTML table on the clipboard, so it also works with
 // Word and Excel. The clipboard events are sent by hand (a real clipboard needs permissions that differ
 // per browser); the page reads and writes the same data it would get from a real one.
 import { expect, test, type Page } from './fixtures';
@@ -20,6 +20,7 @@ async function newTable(page: Page, rows: number, columns: number): Promise<void
   const dialog = page.getByRole('dialog', { name: 'Table' });
   await page.locator('[data-control-id="format.table.rows"]').fill(String(rows));
   await page.locator('[data-control-id="format.table.columns"]').fill(String(columns));
+  await page.locator('[data-control-id="format.table.bordered"]').uncheck();
   await page.locator('[data-control-id="format.table.header"]').uncheck();
   await dialog.getByRole('button', { name: 'OK' }).click();
   await expect(dialog).toBeHidden();

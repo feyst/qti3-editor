@@ -32,6 +32,11 @@ export const FORMAT_CONTROLS = {
     labelKey: 'page.table.dialog.header',
     where: 'page',
   },
+  'format.table.bordered': {
+    xsdPath: 'table/@class',
+    labelKey: 'page.table.dialog.bordered',
+    where: 'page',
+  },
   'format.table.caption': {
     xsdPath: 'table/caption',
     labelKey: 'page.table.dialog.caption',
@@ -40,6 +45,11 @@ export const FORMAT_CONTROLS = {
   'page.table.header': {
     xsdPath: 'table/thead',
     labelKey: 'page.props.table.header',
+    where: 'properties',
+  },
+  'page.table.bordered': {
+    xsdPath: 'table/@class',
+    labelKey: 'page.props.table.bordered',
     where: 'properties',
   },
   'page.table.caption': {

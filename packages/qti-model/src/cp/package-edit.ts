@@ -58,6 +58,21 @@ const parseDoc = (pkg: QtiPackage, path: string): XmlDocument | undefined => {
     return undefined;
   }
 };
+/**
+ * The document of a file for reading only (the caller must not change it), parsed once per byte array:
+ * a screen that suggests replacements for many broken references asks for every file each time, and a
+ * package of hundreds of items would otherwise be parsed again for each of them.
+ */
+const readonlyDocs = new WeakMap<Uint8Array, XmlDocument | null>();
+const readDoc = (pkg: QtiPackage, path: string): XmlDocument | undefined => {
+  const bytes = pkg.files.get(path);
+  if (!bytes) return undefined;
+  const known = readonlyDocs.get(bytes);
+  if (known !== undefined) return known ?? undefined;
+  const doc = parseDoc(pkg, path);
+  readonlyDocs.set(bytes, doc ?? null);
+  return doc;
+};
 const writeDoc = (pkg: QtiPackage, path: string, doc: XmlDocument): void => {
   pkg.files.set(path, textToBytes(serializeXml(doc)));
 };
@@ -121,7 +136,7 @@ export function suggestReplacement(
   for (const path of pkg.files.keys()) {
     if (path === brokenPath) continue;
     const isXml = /\.xml$/i.test(path);
-    const doc = isXml ? parseDoc(pkg, path) : undefined;
+    const doc = isXml ? readDoc(pkg, path) : undefined;
     if (kind === 'file' ? isXml : kind !== 'any' && doc?.root.name !== roots[kind]) continue;
     const name = baseName(path);
     let best: ReplacementSuggestion | undefined;

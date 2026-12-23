@@ -1,4 +1,4 @@
-// Finishing the table (table, info§4.7.1): merge and split cells (td/th colspan, rowspan), a header column
+// Finishing the table (table, info§5.140): merge and split cells (td/th colspan, rowspan), a header column
 // (th scope="row") and column groups (colgroup, col, span). Both validators of spec/tools check the XML.
 import { expect, test, type Page } from './fixtures';
 import {
@@ -27,6 +27,7 @@ async function newTable(page: Page, rows: number, columns: number): Promise<void
   const dialog = page.getByRole('dialog', { name: 'Table' });
   await page.locator('[data-control-id="format.table.rows"]').fill(String(rows));
   await page.locator('[data-control-id="format.table.columns"]').fill(String(columns));
+  await page.locator('[data-control-id="format.table.bordered"]').uncheck();
   await dialog.getByRole('button', { name: 'OK' }).click();
   await expect(dialog).toBeHidden();
   await expect(sheet(page).locator('table')).toHaveCount(1);

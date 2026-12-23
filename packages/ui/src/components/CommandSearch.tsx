@@ -85,8 +85,12 @@ export function CommandSearch({
     if (!hit || hit.disabled) return;
     setOpen(false);
     setQuery('');
+    // The command starts from where the author was, not from the search field: a dialog that it
+    // opens gives the focus back to its opener, and that must not be the search field (typing
+    // right after the dialog would go into it).
+    const origin = returnRef.current;
     returnRef.current = null;
-    // Let the list close first, then move focus to the target.
+    if (origin?.isConnected) origin.focus();
     hit.perform();
   };
 

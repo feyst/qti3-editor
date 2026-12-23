@@ -31,11 +31,12 @@ export const MORE_FORMAT_TEXTS = {
   'page.table.dialog.title': 'Table',
   'page.table.dialog.rows': 'Rows',
   'page.table.dialog.columns': 'Columns',
+  'page.table.dialog.bordered': 'Lines around the cells',
   'page.table.dialog.header': 'The first row names the columns',
   'page.table.dialog.caption': 'Caption',
   'page.table.dialog.hint':
     'A caption tells what the table is about. The names of the columns are read out by a screen reader. Tab in the last cell adds a row.',
-  'page.table.dialog.range': 'Choose 1 to {{rows}} rows and 1 to {{columns}} columns.',
+  'page.table.dialog.range': 'Rows: 1 to {{rows}}. Columns: 1 to {{columns}}.',
   'page.table.dialog.apply': 'OK',
   'page.table.dialog.cancel': 'Cancel',
   'page.props.table.title': 'Table',
@@ -43,6 +44,11 @@ export const MORE_FORMAT_TEXTS = {
   'page.props.table.headerHint':
     'The first row names the columns. A screen reader reads the names with each cell.',
   'page.props.table.caption': 'Caption',
+  'page.props.table.captionRich':
+    'This caption has formatting or more than text. Edit it on the page.',
+  'page.props.table.bordered': 'Lines around the cells',
+  'page.props.table.borderedHint':
+    'Adds the class qti-bordered to the table and its cells, so every player shows the lines.',
   'page.props.table.captionHint': 'Tells what the table is about. Leave it empty for no caption.',
   'page.props.table.scope': 'This header names',
   'page.props.table.scope.none': 'Not set',

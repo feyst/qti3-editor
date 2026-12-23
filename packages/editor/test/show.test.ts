@@ -35,10 +35,10 @@ const student = (state: 'wrong' | 'right', question: string): Situation => ({
 });
 
 describe('deriveSituations', () => {
-  it('has Author only for an item without question, feedback or rubric', () => {
-    expect(keys(doc(para()))).toEqual(['author']);
+  it('always offers Student, also for an item without question, feedback or rubric', () => {
+    expect(keys(doc(para()))).toEqual(['author', 'student:before']);
   });
-  it('adds Student before answering when there is a question', () => {
+  it('has Student before answering when there is a question', () => {
     expect(keys(doc(para(), interaction()))).toEqual(['author', 'student:before']);
   });
   it('adds wrong/right per question and drops duplicates', () => {
@@ -61,14 +61,16 @@ describe('deriveSituations', () => {
     expect(keys(doc(interaction(), feedback('HINT_3')))).toEqual(['author', 'student:before']);
   });
   it('adds role situations only for views that occur, never Scorer without a rubric', () => {
-    expect(keys(doc(para(), rubric('candidate')))).toEqual(['author']);
+    expect(keys(doc(para(), rubric('candidate')))).toEqual(['author', 'student:before']);
     expect(keys(doc(para(), rubric('scorer tutor')))).toEqual([
       'author',
+      'student:before',
       'role:scorer',
       'role:tutor',
     ]);
     expect(keys(doc(rubric('proctor testConstructor')))).toEqual([
       'author',
+      'student:before',
       'role:invigilator',
       'role:testConstructor',
     ]);

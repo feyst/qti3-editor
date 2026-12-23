@@ -1,9 +1,11 @@
 import type { Node as PMNode } from '@tiptap/pm/model';
+import { GapCursor } from '@tiptap/pm/gapcursor';
 import { NodeSelection, Plugin, Selection, type EditorState } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import { neighbourBlock, topBlock } from '../page/blockModel';
 import { announceBlockSelected } from './announce';
 import { canRunCommand, runCommand, type CommandEnv } from './commands';
+import { CellSelection, cellAround, isCellSelection } from './cellSelection';
 import { focusSelection } from './focusGuard';
 import { mathSource, nodeLabel, OBJECT_TYPES } from './nodeViews';
 import { selectionInfo } from './selectionInfo';
@@ -46,6 +48,18 @@ function selectObject(view: EditorView, pos: number): void {
     view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)).scrollIntoView(),
   );
   focusSelection(view);
+}
+
+/**
+ * A gap cursor after the last block when that block is not text (a picture, a question, a table):
+ * typing there makes a paragraph, so the page never ends where nothing can be typed (WCAG 2.1.1).
+ */
+function gapAtEnd(state: EditorState): Selection | null {
+  const last = state.doc.lastChild;
+  if (!last || last.isTextblock) return null;
+  // Not `GapCursor.valid`: a question or a table has text inside its end, but the author who asks
+  // for the end of the page wants the place after it.
+  return new GapCursor(state.doc.resolve(state.doc.content.size));
 }
 
 const isCell = (name: string) => name === 'table_cell' || name === 'table_header';
@@ -149,6 +163,24 @@ export function createBlockKeymap(env: CommandEnv): Plugin {
         const block = blockSel(state);
         const atom = nodeSel(state);
 
+        // Ctrl+End after a last block that is not text: the gap after it, where typing starts a paragraph.
+        if (key === 'End' && mod && !event.altKey && !event.shiftKey) {
+          const gap = gapAtEnd(state);
+          if (gap) {
+            event.preventDefault();
+            view.dispatch(state.tr.setSelection(gap).scrollIntoView());
+            env.callbacks.announce(env.t('editor.page.announce.endOfPage'));
+            return true;
+          }
+          if (atom) {
+            // A selected object does not move with the browser's Ctrl+End: the caret goes to the end.
+            event.preventDefault();
+            view.dispatch(state.tr.setSelection(Selection.atEnd(state.doc)).scrollIntoView());
+            view.dom.focus({ preventScroll: true });
+            return true;
+          }
+        }
+
         // Formula: Alt+= (macOS: Ctrl+=). Ctrl+= elsewhere is subscript.
         if (
           (key === '=' || event.code === 'Equal') &&
@@ -210,6 +242,21 @@ export function createBlockKeymap(env: CommandEnv): Plugin {
         }
 
         if (key === 'Escape' && plain) {
+          // In a table: Escape selects the cell, the next Escape the whole table (a block).
+          if (isCellSelection(state.selection) && state.selection.cells.length > 1) {
+            event.preventDefault();
+            const head = state.selection.headCell;
+            view.dispatch(state.tr.setSelection(Selection.near(state.doc.resolve(head + 1), 1)));
+            return true;
+          }
+          if (!block && !atom && !isCellSelection(state.selection)) {
+            const cell = cellAround(state);
+            if (cell !== null) {
+              event.preventDefault();
+              view.dispatch(state.tr.setSelection(CellSelection.fromPositions(state.doc, cell)));
+              return true;
+            }
+          }
           if (block) {
             event.preventDefault();
             enterText(view);
@@ -225,6 +272,15 @@ export function createBlockKeymap(env: CommandEnv): Plugin {
           if (key === 'ArrowDown' || key === 'ArrowUp') {
             event.preventDefault();
             const { tr, edge } = neighbourBlock(state, key === 'ArrowDown' ? 1 : -1);
+            if (edge === 'last') {
+              const gap = gapAtEnd(state);
+              if (gap) {
+                view.dispatch(state.tr.setSelection(gap).scrollIntoView());
+                env.callbacks.announce(env.t('editor.page.announce.endOfPage'));
+                view.dom.focus({ preventScroll: true });
+                return true;
+              }
+            }
             if (edge) {
               env.callbacks.announce(
                 env.t(

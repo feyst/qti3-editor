@@ -85,9 +85,9 @@ describe('Label for these n… (ADR 0051, ADR 0050; md§2.7, impl§6.4)', () => 
     cp.setLom(start, q1, { status: 'final' });
     cp.setLom(start, q2, { status: 'draft' });
     const { h } = open(start, ['items/q1.xml', 'items/q2.xml', 'items/q3.xml']);
-    expect(document.body.textContent).toContain('1 say final');
-    expect(document.body.textContent).toContain('1 say draft');
-    expect(document.body.textContent).toContain('1 say nothing');
+    expect(document.body.textContent).toContain('1 says final');
+    expect(document.body.textContent).toContain('1 says draft');
+    expect(document.body.textContent).toContain('1 says nothing');
     type('label.many.status', 'revised');
     await act(async () => {
       fireEvent.click(ok(3));

@@ -29,7 +29,7 @@ export const MEDIA_TEXTS: Record<string, string> = {
   'editor.ix.media.shown.video': 'Video',
   'editor.ix.media.shown.object': 'Other media',
   'editor.ix.media.facts':
-    '{{shown}}, {{files}} file(s), {{tracks}} text track(s), played {{plays}}, {{scoring}}.',
+    '{{shown}}, files: {{files}}, text tracks: {{tracks}}, played: {{plays}}, {{scoring}}.',
   'editor.ix.media.noFile': 'no file yet',
   'editor.ix.media.tracksTitle': 'Subtitles and other text tracks',
   'editor.ix.media.filesTitle': 'Files',
@@ -59,7 +59,7 @@ export const MEDIA_TEXTS: Record<string, string> = {
   'editor.ix.drawing.sentence':
     'Students draw on this picture with the drawing tools of the test and hand in the result as a picture. This answer is {{scoring}}.',
   'editor.ix.drawing.sentence.points':
-    'Students draw on this picture with the drawing tools of the test and hand in the result as a picture. This answer is {{scoring}}, for at most {{points}} points ({{scoreName}}).',
+    'Students draw on this picture with the drawing tools of the test and hand in the result as a picture. This answer is {{scoring}}; maximum score: {{points}} ({{scoreName}}).',
   'editor.ix.drawing.facts': 'Drawing on a picture: {{picture}}, {{scoring}}.',
   'editor.ix.drawing.undescribed': 'picture not described yet',
   'editor.ix.drawing.noNonVisual':
@@ -73,11 +73,11 @@ export const MEDIA_TEXTS: Record<string, string> = {
   'editor.ix.upload.sentence.any':
     'Students hand in one file of any type. This answer is {{scoring}}.',
   'editor.ix.upload.sentence.any.points':
-    'Students hand in one file of any type. This answer is {{scoring}}, for at most {{points}} points ({{scoreName}}).',
+    'Students hand in one file of any type. This answer is {{scoring}}; maximum score: {{points}} ({{scoreName}}).',
   'editor.ix.upload.sentence.listed':
     'Students hand in one file of a type listed above. This answer is {{scoring}}.',
   'editor.ix.upload.sentence.listed.points':
-    'Students hand in one file of a type listed above. This answer is {{scoring}}, for at most {{points}} points ({{scoreName}}).',
+    'Students hand in one file of a type listed above. This answer is {{scoring}}; maximum score: {{points}} ({{scoreName}}).',
   'editor.ix.upload.facts': 'File upload: {{types}}, {{scoring}}.',
   'editor.ix.upload.anyType': 'any file type',
   'editor.ix.upload.button': 'Choose a file',

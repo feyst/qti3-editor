@@ -581,7 +581,7 @@ export function Contents({
           ))}
         </select>
         <span className="qe-pkg-count" id="qe-pkg-count" role="status">
-          {filtering ? pk('contents.found', { shown: shownTotal, total: index.lines.length }) : ''}
+          {filtering ? pk('contents.found', { shown: shownTotal, count: index.lines.length }) : ''}
         </span>
       </div>
       {tickedCount > 0 ? (

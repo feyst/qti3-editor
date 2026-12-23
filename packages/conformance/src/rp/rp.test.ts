@@ -124,9 +124,19 @@ describe('rp-cases files', () => {
       const all = files.flatMap((f) =>
         f.cases.map((c) => ({ id: `${f.file}#${c.id}`, xml: buildItemXml(c) })),
       );
-      const results = await validateQtiAll(all.map((x) => x.xml));
-      const bad = results.flatMap((r, i) =>
-        r.valid ? [] : [`${all[i]?.id ?? '?'}: ${r.errors[0]?.message ?? ''}`],
+      // Runs of 150 documents, and an identical document is validated once: one run of thousands
+      // of documents is slow (and can run past the timeout) on a busy machine.
+      const unique = [...new Set(all.map((x) => x.xml))];
+      const verdict = new Map<string, string>();
+      for (let i = 0; i < unique.length; i += 150) {
+        const run = unique.slice(i, i + 150);
+        const results = await validateQtiAll(run);
+        results.forEach((r, k) => {
+          if (!r.valid) verdict.set(run[k] ?? '', r.errors[0]?.message ?? '');
+        });
+      }
+      const bad = all.flatMap((x) =>
+        verdict.has(x.xml) ? [`${x.id}: ${verdict.get(x.xml) ?? ''}`] : [],
       );
       expect(bad).toEqual([]);
     },

@@ -239,7 +239,7 @@ export function createMemoryPlatform(options: MemoryPlatformOptions = {}): {
             saveAs: true,
             saveFormats: ['zip', 'folder', 'xml'],
             recent: true,
-            nativeDrop: true,
+            nativeDrop: mode === 'native',
           },
     async pickPackage() {
       const path = queue.shift();

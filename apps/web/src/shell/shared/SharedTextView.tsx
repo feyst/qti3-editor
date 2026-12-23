@@ -18,6 +18,7 @@ import { FormulaForm, ImageForm, type DialogTarget } from '../PageDialogs';
 import type { Doc } from '../store';
 import { filesSince, followTransaction, snapshotFiles, type FilesPatch } from '../undoJournal';
 import { pendingWrites } from './pendingWrites';
+import { sharedReload } from './sharedReload';
 import { addStimulusMedia, withManifest } from './stimulusMedia';
 import { sheetChangeKey } from './state';
 import { st } from './texts';
@@ -76,6 +77,9 @@ export function SharedTextView({ doc }: { doc: Doc }) {
     };
   }, [controller, path, summary]);
   const readable = info !== null;
+  // The file changed under the tab by a step of the package: read the page from it again.
+  const reload = sharedReload.use(doc.id);
+  const seenReload = useRef(reload);
 
   useEffect(() => {
     const mount = hostRef.current;
@@ -97,9 +101,15 @@ export function SharedTextView({ doc }: { doc: Doc }) {
         ?.files.find((f) => f.path === sharedText.MANIFEST)?.bytes;
       if (!editor || !now || !sharedText.setSharedTextBody(now, path, editor.currentFlow())) return;
       controller.setPackageFiles(withManifest(now, path, manifest), path, key);
+      written = fileBytes(controller, path);
     };
+    // Read again for a step of the package: the focus stays where it was (the bar of Find).
+    const reread = seenReload.current !== reload;
+    seenReload.current = reload;
     const before = kept.get(doc.id);
     kept.delete(doc.id);
+    // The bytes this page last wrote; the file may change under it (a step of the package).
+    let written = fileBytes(controller, path);
     const resume =
       before && sameBytes(before.bytes, fileBytes(controller, path)) ? before.state : null;
     // A new history: the files tied to steps of the old one stay as they are (ADR 0062 §2c).
@@ -148,20 +158,22 @@ export function SharedTextView({ doc }: { doc: Doc }) {
         setDialog(request);
       },
     });
-    controller.announce(st('view.opened', { title: root.attributes['title'] ?? path }));
-    focusSoon(() => editor.view.dom);
+    if (!reread) {
+      controller.announce(st('view.opened', { title: root.attributes['title'] ?? path }));
+      focusSoon(() => editor.view.dom);
+    }
     return () => {
       off();
       if (timer.current !== undefined) writeBack();
       // The tab may come back: keep its page with what the file is now (G7).
       if (store.getState().docs.some((d) => d.id === doc.id))
-        kept.set(doc.id, { state: editor.view.state, bytes: fileBytes(controller, path) });
+        kept.set(doc.id, { state: editor.view.state, bytes: written });
       editor.destroy();
       if (editorRef.current === editor) editorRef.current = null;
     };
     // One editor per opening of this shared text.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path, readable]);
+  }, [path, readable, reload]);
 
   if (!info)
     return (

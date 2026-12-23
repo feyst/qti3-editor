@@ -155,6 +155,26 @@ export function createUndoJournal() {
       if (direction === 'undo') restoreFiles(files, docId, patch.before, patch.after);
       else restoreFiles(files, docId, patch.after, patch.before);
     },
+    /**
+     * The page that held the marks `ids` of `docId` is gone (the text plane of a test closed): the
+     * files of its actions that are not taken back, as one patch, and out of the journal. Another
+     * history takes them over (`tieToTestStep`). Null when there are none.
+     */
+    take(docId: string, ids: readonly string[]): FilesPatch | null {
+      const list = byDoc.get(docId);
+      if (!list) return null;
+      const before = new Map<string, Uint8Array | null>();
+      const after = new Map<string, Uint8Array | null>();
+      for (const [id, entry] of [...list]) {
+        if (!ids.includes(id)) continue;
+        list.delete(id);
+        if (entry.undone) continue;
+        for (const [path, bytes] of entry.patch.before)
+          if (!before.has(path)) before.set(path, bytes);
+        for (const [path, bytes] of entry.patch.after) after.set(path, bytes);
+      }
+      return before.size > 0 || after.size > 0 ? { before, after } : null;
+    },
     /** A new change in `docId`: what was taken back cannot be brought back any more. */
     edited(docId: string): void {
       const list = byDoc.get(docId);

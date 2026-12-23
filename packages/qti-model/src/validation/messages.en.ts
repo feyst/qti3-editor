@@ -190,7 +190,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.EXPR-04.index-out-of-range': 'The index n ({n}) must be at least 1.',
   'validation.EXPR-04.repeats-out-of-range':
     'The number of repeats ({repeats}) must be at least 1.',
-  'validation.EXPR-04.tolerance-count': 'The tolerance has {count} values; give one or two.',
+  'validation.EXPR-04.tolerance-count': 'The tolerance must be one or two values; it has {count}.',
   'validation.EXPR-04.tolerance-negative': 'The tolerance value {value} must be positive.',
   'validation.EXPR-04.tolerance-missing':
     'The tolerance mode is {mode}, so the tolerance must be given.',
@@ -331,7 +331,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.PKG-04.identifier-mismatch':
     'The metadata identifier "{metadata}" differs from the identifier of the item ("{document}").',
   'validation.PKG-04.title-mismatch':
-    'The metadata title "{metadata}" differs from the title of the document ("{document}").',
+    'The name in the package list ("{metadata}") differs from the question\'s title ("{document}").',
   'validation.PKG-05.doctype': 'The document has a DOCTYPE, which is not processed.',
   'validation.PKG-05.unsafe-path':
     'The path "{path}" in the zip file points outside the extraction folder.',
@@ -398,9 +398,9 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.AUTH-09.no-label':
     'This area has no description for screen readers: add a label for the area.',
   'validation.AUTH-11.too-many-values':
-    'The correct answer has {count} values, but a student can give at most {max}.',
+    'The correct answer has more values ({count}) than a student can give ({max}).',
   'validation.AUTH-11.too-few-values':
-    'The correct answer has {count} values, but a student must give at least {min}.',
+    'The correct answer has fewer values ({count}) than a student must give ({min}).',
   'validation.AUTH-11.match-max-exceeded':
     'The correct answer uses "{identifier}" more than the {max} times it can be used.',
   'validation.AUTH-11.gap-reused': 'The correct answer puts more than one word in gap "{gap}".',
@@ -414,6 +414,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.AUTH-11.required-not-in-key':
     'The {element} "{identifier}" must be paired, but the correct answer does not use it enough.',
   'validation.AUTH-15.gap-without-word': 'The gap "{gap}" has no correct word.',
+  'validation.AUTH-23.empty-header-cell':
+    'This header cell is empty. A screen reader then has no name for the cells it heads.',
   'validation.AUTH-16.no-language':
     'This document has no language, so read-aloud and screen readers do not know which language it is in.',
   'validation.AUTH-16.translation-without-language':

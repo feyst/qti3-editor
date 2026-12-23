@@ -83,7 +83,14 @@
 }
 
 .qe-find-look {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--qe-space-2);
   white-space: nowrap;
+}
+.qe-find-look .qe-find-scope {
+  width: auto;
+  flex: none;
 }
 
 /* Found in the package: the results under the tree. */

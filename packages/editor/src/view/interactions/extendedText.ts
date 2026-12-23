@@ -65,7 +65,7 @@ function declare(
 function summary(t: Translate, xml: XmlElement): string {
   const format = xml.attributes['format'] ?? 'plain';
   return t('editor.interaction.extended-text.summary', {
-    lines: expectedLines(xml),
+    count: expectedLines(xml),
     format: t(`editor.interaction.extended-text.format.${format}`),
   });
 }

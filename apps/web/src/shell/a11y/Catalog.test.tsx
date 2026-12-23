@@ -13,7 +13,6 @@ import { activeDoc } from '../store';
 import { createTestRuntime } from '../testing';
 import { CATALOG_VIEW_TEXTS } from './catalogTexts';
 import { CatalogSection } from './CatalogSection';
-import { SimulateButton } from './SimulateButton';
 import { MaterialsLine } from './MaterialsLine';
 
 // Validating against the ASI schema compiles it in WebAssembly the first time.
@@ -669,44 +668,6 @@ describe('Alternatives in this item', () => {
     fireEvent.click(must(document.querySelector<HTMLElement>('[data-alternatives-table] button')));
     expect(document.querySelector('[data-dialog-id="catalog-alternative"]')).not.toBeNull();
     expect(t.control('catalog.alt.text').value).toBe('Anna cycles.');
-  });
-});
-
-describe('Simulate PNP', () => {
-  it('shows the cards of the chosen supports and the sentences of readAs', () => {
-    const t = setup();
-    t.view(<Dialogs />);
-    t.select(5, 18);
-    t.menu('a11y.glossary');
-    change(t, 'catalog.glossary.definition', 'Def');
-    t.press('ok');
-    t.view(<SimulateButton doc={activeDoc(t.runtime.store.getState()) as never} />);
-    act(() => {
-      fireEvent.click(must(document.querySelector<HTMLElement>('[data-simulate-open]')));
-    });
-    expect(document.querySelector('[data-simulate-none]')).not.toBeNull();
-    act(() => {
-      fireEvent.click(
-        must(document.querySelector<HTMLElement>('[data-simulate-support="glossary-on-screen"]')),
-      );
-    });
-    act(() => {
-      fireEvent.click(must(document.querySelector<HTMLElement>('[data-glossary-word]')));
-    });
-    expect(document.querySelector('[data-glossary-definition]')?.textContent).toContain('Def');
-    expect(document.querySelector('[data-simulate-change="glossary-on-screen"]')).not.toBeNull();
-    act(() => {
-      fireEvent.click(
-        must(document.querySelector<HTMLElement>('[data-simulate-preset="screenReader"]')),
-      );
-    });
-    expect(document.querySelector('[data-simulate-spoken]')).not.toBeNull();
-    act(() => {
-      fireEvent.click(
-        must(document.querySelector<HTMLElement>('[data-simulate-preset="nothing"]')),
-      );
-    });
-    expect(document.querySelector('[data-simulate-card]')).toBeNull();
   });
 });
 

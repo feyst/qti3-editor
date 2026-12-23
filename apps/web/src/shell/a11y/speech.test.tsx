@@ -299,7 +299,7 @@ describe('How … sounds dialog: UI to XML (data-ssml 1.0 §2; info§5.20.10)', 
   it('the same for the other places is one undo step', () => {
     const s = setup('<p>km/h here and km/h there</p>', 1, 5);
     render(<SpeechDialog doc={s.doc()} request={request(1, 5, 'km/h')} />, { wrapper: s.Wrapper });
-    expect(screen.getByText(/The same for the other 1 places where “km\/h” appears/)).toBeTruthy();
+    expect(screen.getByText(/The same for the other 1 place where “km\/h” appears/)).toBeTruthy();
     change('speech.say', 'sub');
     change('speech.sub.alias', 'kph');
     press('Apply');

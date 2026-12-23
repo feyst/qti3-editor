@@ -100,4 +100,18 @@ describe('files of a test step', () => {
     expect(stepTest(journal, 't1', 'undo')).toBe(true);
     expect(text(files.get('imsmanifest.xml'))).toBe('m1');
   });
+
+  it('a change with the same key right after a step with files is a step of its own', () => {
+    const { files, journal, move } = setup();
+    move('same');
+    const doc = useTestStore.getState().docs['t1']?.doc;
+    if (!doc) throw new Error('no test');
+    useTestStore.getState().commit('t1', structuredClone(doc), 'root', 'same');
+    expect(useTestStore.getState().docs['t1']?.undo).toHaveLength(2);
+    // Undo takes back the later change first; the files stay until the step that wrote them.
+    stepTest(journal, 't1', 'undo');
+    expect(files.has('tests/s.xml')).toBe(true);
+    stepTest(journal, 't1', 'undo');
+    expect(files.has('tests/s.xml')).toBe(false);
+  });
 });

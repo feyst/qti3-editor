@@ -19,6 +19,8 @@ export function PackageFind() {
   useShellState((s) => s.docs);
   useShellState((s) => s.pkg);
   const uid = useId();
+  // One tab stop for the whole list; the arrows go from result to result (K10).
+  const [rove, setRove] = useState<number | null>(null);
   const actions = controller.find;
   const shown = find.open && find.scope === 'package';
 
@@ -41,6 +43,15 @@ export function PackageFind() {
       aria-labelledby={`${uid}-title`}
       data-find-found
       onKeyDown={(e) => {
+        if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && e.target instanceof HTMLElement) {
+          const all = [...e.currentTarget.querySelectorAll<HTMLElement>('[data-find-hit]')];
+          const at = all.indexOf(e.target);
+          const next = all[at + (e.key === 'ArrowDown' ? 1 : -1)];
+          if (at >= 0 && next) {
+            e.preventDefault();
+            next.focus();
+          }
+        }
         if (isUndoKey(e) && actions.undoLast()) {
           e.preventDefault();
           e.stopPropagation();
@@ -66,6 +77,15 @@ export function PackageFind() {
                   className="qe-found-hit"
                   data-find-hit={n}
                   aria-current={n === find.pkgAt ? 'true' : undefined}
+                  tabIndex={n === Math.min(rove ?? find.pkgAt, hits.length - 1) ? 0 : -1}
+                  onFocus={() => {
+                    setRove(n);
+                  }}
+                  onBlur={(e) => {
+                    // Out of the list: Tab lands on the current result again.
+                    if (!e.currentTarget.closest('[data-find-found]')?.contains(e.relatedTarget))
+                      setRove(null);
+                  }}
                   onClick={() => {
                     actions.choose(n);
                   }}

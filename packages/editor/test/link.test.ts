@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Insert › Link… (a/@href, info§4.7.1): the address goes on the selected words, a new link types its
+// Insert › Link… (a/@href, info§5.1.1): the address goes on the selected words, a new link types its
 // words, an empty address takes it away, and an address that runs a script is refused. XSD-valid.
 import { parseItem, serializeItem } from '@qti3-editor/qti-model';
 import { TextSelection } from '@tiptap/pm/state';

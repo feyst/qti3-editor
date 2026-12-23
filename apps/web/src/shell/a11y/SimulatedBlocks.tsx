@@ -8,7 +8,7 @@ import { supportLabel } from './simulateLabels';
 import { blockText, PRESETS, simulate, type SimProfile } from './simulate';
 
 /**
- * The blocks of the item as a student with these supports gets them (ADR 0043, Simulate PNP):
+ * The blocks of the item as a student with these supports gets them (ADR 0043):
  * the text of each block with the alternatives that apply, and what a voice would say. A pure
  * view on `readAs`; it keeps no state and writes nothing, so the preview can put it next to the
  * question with the supports it keeps in the sitting.

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Bulleted and numbered lists (ul, ol, li; info§4.7): made from paragraphs, switched, taken out,
+// Bulleted and numbered lists (ul, ol, li; info§5.95, §5.81): made from paragraphs, switched, taken out,
 // split with Enter and moved a level, always XSD-valid.
 import { parseItem, serializeItem } from '@qti3-editor/qti-model';
 import { TextSelection } from '@tiptap/pm/state';

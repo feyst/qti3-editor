@@ -18,6 +18,8 @@ export interface PackageItemSummary {
   /** Folder from the manifest path. */
   readonly folder: string;
   readonly draft: boolean;
+  /** The `identifier` of the document's root element, when it has one. */
+  readonly identifier?: string;
   /** What the document is (ux P1-2); without it, an item. */
   readonly kind?: 'item' | 'stimulus' | 'test';
 }
@@ -129,7 +131,7 @@ export type DialogState =
   | { kind: 'download' }
   // ---- a11y check ----
   /** With `entries`: the errors of a whole package (Export for delivery); without: those of the open item. */
-  | { kind: 'exportBlocked'; entries?: readonly { text: string; place: string }[] }
+  | { kind: 'exportBlocked'; entries?: readonly { text: string; place: string; todo?: true }[] }
   | { kind: 'exportTitle' }
   | { kind: 'saveTitle' }
   | { kind: 'editXml'; docId: string; path: ModelPath }

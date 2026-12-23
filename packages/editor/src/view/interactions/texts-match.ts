@@ -1,8 +1,12 @@
 /** English source texts of Match and Associate (i18n keys `editor.interaction.match.*` and `.associate.*`). */
 export const MATCH_TEXTS = {
+  'editor.interaction.match.summary_one':
+    '{{count}} correct pair · students can make up to {{max}} (one per row)',
   'editor.interaction.match.summary':
-    '{{count}} correct pairs · students make up to {{max}} pairs (one per row)',
-  'editor.interaction.match.summaryFree': '{{count}} correct pairs · students make {{max}} pairs',
+    '{{count}} correct pairs · students can make up to {{max}} (one per row)',
+  'editor.interaction.match.summaryFree_one':
+    '{{count}} correct pair · students make {{max}} in all',
+  'editor.interaction.match.summaryFree': '{{count}} correct pairs · students make {{max}} in all',
   'editor.interaction.match.leftHeading': 'Left options (students start here)',
   'editor.interaction.match.rightHeading': 'Right options',
   'editor.interaction.match.leftName': 'left option {{n}}',
@@ -14,23 +18,33 @@ export const MATCH_TEXTS = {
   'editor.interaction.match.pairsCaption': 'Correct pairs',
   'editor.interaction.match.cornerHeader': 'Left option',
   'editor.interaction.match.cellName': '{{row}} matches {{col}}',
+  'editor.interaction.match.pairAdded_one': 'Pair added: {{row}} matches {{col}}. {{count}} pair.',
   'editor.interaction.match.pairAdded': 'Pair added: {{row}} matches {{col}}. {{count}} pairs.',
+  'editor.interaction.match.pairRemoved_one':
+    'Pair deleted: {{row}} matches {{col}}. {{count}} pair.',
   'editor.interaction.match.pairRemoved': 'Pair deleted: {{row}} matches {{col}}. {{count}} pairs.',
-  'editor.interaction.match.newLeft': 'New left option {{n}}. Students make up to {{max}} pairs.',
+  'editor.interaction.match.newLeft': 'New left option {{n}}. Pairs allowed: {{max}}.',
   'editor.interaction.match.newRight': 'New right option {{letter}}.',
+  'editor.interaction.associate.summary_one':
+    '{{count}} correct pair · students can make up to {{max}}',
   'editor.interaction.associate.summary':
-    '{{count}} correct pairs · students make up to {{max}} pairs',
+    '{{count}} correct pairs · students can make up to {{max}}',
   'editor.interaction.associate.heading': 'Options',
   'editor.interaction.associate.itemName': 'option {{n}}',
   'editor.interaction.associate.itemLabel': 'Option {{n}}',
   'editor.interaction.associate.add': 'Add option',
   'editor.interaction.associate.pairsCaption': 'Correct pairs',
   'editor.interaction.associate.cellName': '{{row}} and {{col}} are a pair',
+  'editor.interaction.associate.pairAdded_one':
+    'Pair added: {{row}} and {{col}} are a pair. {{count}} pair.',
   'editor.interaction.associate.pairAdded':
     'Pair added: {{row}} and {{col}} are a pair. {{count}} pairs.',
+  'editor.interaction.associate.pairRemoved_one':
+    'Pair deleted: {{row}} and {{col}} are a pair. {{count}} pair.',
   'editor.interaction.associate.pairRemoved':
     'Pair deleted: {{row}} and {{col}} are a pair. {{count}} pairs.',
   'editor.interaction.associate.newItem': 'New option {{n}}.',
+  'editor.interaction.pair.matchMaxRaised_one': '{{name}} can now be used {{count}} time.',
   'editor.interaction.pair.matchMaxRaised': '{{name}} can now be used {{count}} times.',
   'editor.interaction.pair.overMax': 'More than students can make ({{max}}).',
   'editor.interaction.row.removed': 'Empty item deleted. {{count}} left.',

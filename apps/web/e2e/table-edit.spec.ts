@@ -1,4 +1,4 @@
-// Changing a table (table, info§4.7.1): Format › Table, the block menu and Properties › Table. Both validators of spec/tools check the XML.
+// Changing a table (table, info§5.142): Format › Table, the block menu and Properties › Table. Both validators of spec/tools check the XML.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -37,6 +37,7 @@ async function newTable(page: Page): Promise<void> {
   const dialog = page.getByRole('dialog', { name: 'Table' });
   await page.locator('[data-control-id="format.table.rows"]').fill('3');
   await page.locator('[data-control-id="format.table.columns"]').fill('2');
+  await page.locator('[data-control-id="format.table.bordered"]').uncheck();
   await dialog.getByRole('button', { name: 'OK' }).click();
   await expect(dialog).toBeHidden();
   await expect(sheet(page).locator('table')).toHaveCount(1);
@@ -83,6 +84,20 @@ test.describe('Table editing', () => {
     await menu.getByRole('menuitem', { name: 'Insert row above' }).click();
     // The header row has a row above it in the thead: three body rows plus the new one.
     await expect(sheet(page).locator('table tr')).toHaveCount(4);
+    expectXsdValid(await itemXml(page));
+  });
+
+  test('[asi-3.0.1:td] a right-click on a cell opens the same menu, with the caret in that cell', async ({
+    page,
+  }) => {
+    await newTable(page);
+    const cell = sheet(page).locator('table tbody tr').nth(1).locator('td').nth(1);
+    await cell.click({ button: 'right' });
+    const menu = page.getByRole('menu');
+    await expect(menu.getByRole('menuitem', { name: 'Insert row below' })).toBeVisible();
+    await menu.getByRole('menuitem', { name: 'Delete row' }).click();
+    // The row that was clicked is gone: the header, one body row.
+    await expect(sheet(page).locator('table tr')).toHaveCount(2);
     expectXsdValid(await itemXml(page));
   });
 

@@ -339,7 +339,9 @@ export const LABEL_TEXTS = {
   'pkgLabel.many.goalPlaceholder': 'what the student can do',
   'pkgLabel.many.goalUri': 'Its web address',
   'pkgLabel.many.differs': 'Different — keep each',
+  'pkgLabel.many.groups_one': '{{count}} says {{value}}',
   'pkgLabel.many.groups': '{{count}} say {{value}}',
+  'pkgLabel.many.groupsNone_one': '{{count}} says nothing',
   'pkgLabel.many.groupsNone': '{{count}} say nothing',
   'pkgLabel.many.replace': 'Also replace what is already there',
   'pkgLabel.many.replaceHint':

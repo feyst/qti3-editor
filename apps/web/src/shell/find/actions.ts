@@ -34,6 +34,8 @@ interface FindDeps {
   packageHost: () => PackageEditHost | null;
   /** One step of the package (ADR 0062 §2d: a question open in a tab takes part). */
   packageEdit: PackageEdit;
+  /** What the package said about the last edit it refused (a tab that cannot take it), or ''. */
+  packageNote: () => string;
   /** Opens the document at `path` of the open package, or brings its tab in front. */
   openPath: (path: string) => void;
   showPackagePanel: () => void;
@@ -153,10 +155,22 @@ export function createFindActions(deps: FindDeps) {
   }
 
   const placeText = (m: PageFindMatch | PackageHit): string =>
-    editorT(`find.place.${placeOf(m.match)}`);
+    // In one question the title is a field of Properties, not a line of the page (K8).
+    !inPackage() && m.match.part === 'title'
+      ? editorT('find.place.titleHere')
+      : editorT(`find.place.${placeOf(m.match)}`);
 
   /** What was found is said when the typing stops, not per letter; anything said sooner wins. */
   let whenTypingStops: number | undefined;
+  /** When Replace, Replace all or an undo last spoke; what the typing says after never covers it. */
+  let actionSaidAt = -Infinity;
+  const ACTION_HOLD_MS = 4000;
+  /** The result of an action (Replace, Undo): said, and kept in the bar until the next action. */
+  function sayAction(text: string): void {
+    actionSaidAt = performance.now();
+    say(text);
+  }
+
   function say(text: string): void {
     window.clearTimeout(whenTypingStops);
     set({ said: text });
@@ -329,14 +343,16 @@ export function createFindActions(deps: FindDeps) {
       say(editorT('find.said.noPackage'));
       return;
     }
-    set({ ...partial, at: 0, pkgAt: 0 });
+    actionSaidAt = -Infinity;
+    set({ ...partial, at: 0, pkgAt: 0, replacedAll: false });
     // Typing in the field is something that happened: Ctrl+Z there is the field's own again.
     last = null;
     if (partial.scope === 'package') deps.showPackagePanel();
     sync(true);
     window.clearTimeout(whenTypingStops);
     whenTypingStops = window.setTimeout(() => {
-      if (find().open) say(describe(results(), find().at));
+      if (find().open && performance.now() - actionSaidAt > ACTION_HOLD_MS)
+        say(describe(results(), find().at));
     }, 500);
   }
 
@@ -409,15 +425,17 @@ export function createFindActions(deps: FindDeps) {
         });
         if (!done) return;
         if (done.replaced === 0) {
-          say(editorT(done.kept > 0 ? 'find.said.notReplaced' : 'find.said.refused'));
+          sayAction(editorT(done.kept > 0 ? 'find.said.notReplaced' : 'find.said.refused'));
           return;
         }
       }
       const after = packageHits();
       if (after.length === 0) {
-        say(editorT('find.said.replacedLast'));
+        sayAction(editorT('find.said.replacedLast'));
+        keepFocus();
         return;
       }
+      actionSaidAt = performance.now();
       choose(Math.min(find().pkgAt, after.length - 1), 0, editorT('find.said.replaced'));
       return;
     }
@@ -429,17 +447,19 @@ export function createFindActions(deps: FindDeps) {
     if (!done) return;
     const after = sync(true);
     if (all) {
-      say(
+      sayAction(
         editorT('find.said.replacedAll', { count: done.replaced }) +
           (done.kept > 0 ? editorT('find.said.skipped', { count: done.kept }) : ''),
       );
+      keepFocus();
       return;
     }
-    say(
+    sayAction(
       after && after.matches.length > 0
         ? describe(after, find().at, editorT('find.said.replaced'))
         : editorT('find.said.replacedLast'),
     );
+    keepFocus();
   }
 
   /** Replaces `targets` in the page of `found` as one step; says why when nothing was replaced. */
@@ -458,7 +478,7 @@ export function createFindActions(deps: FindDeps) {
     );
     const kept = done.skipped.filter((s) => s.reason === 'not-replaceable').length;
     if (done.replaced === 0) {
-      say(editorT(kept > 0 ? 'find.said.notReplaced' : 'find.said.refused'));
+      sayAction(editorT(kept > 0 ? 'find.said.notReplaced' : 'find.said.refused'));
       return null;
     }
     deps.replaceItem(found.docId, () => done.doc, key);
@@ -488,7 +508,9 @@ export function createFindActions(deps: FindDeps) {
     marked = '';
     searched = '';
     if (!changed && done.replaced > 0) {
-      set({ said: '' });
+      // The package refused (a document open in a tab that cannot take it): the bar says which,
+      // and why, in words that stay (the status region has said it already).
+      set({ said: deps.packageNote() || editorT('find.said.refused') });
       return null;
     }
     const step = changed ? deps.packageTop() : null;
@@ -503,15 +525,16 @@ export function createFindActions(deps: FindDeps) {
     const done = runInPackage(paths);
     if (!done) return;
     if (done.replaced === 0) {
-      say(editorT(done.kept > 0 ? 'find.said.notReplaced' : 'find.said.refused'));
+      sayAction(editorT(done.kept > 0 ? 'find.said.notReplaced' : 'find.said.refused'));
       return;
     }
     packageHits();
     sync();
-    say(
+    sayAction(
       editorT('find.said.replacedInPackage', { count: done.replaced, docs: done.documents }) +
         (done.kept > 0 ? editorT('find.said.skipped', { count: done.kept }) : ''),
     );
+    keepFocus();
   }
 
   /**
@@ -533,8 +556,18 @@ export function createFindActions(deps: FindDeps) {
     if (!done) return true;
     if (inPackage()) packageHits();
     sync(true);
-    say(editorT(step.all ? 'find.said.undoneAll' : 'find.said.undone'));
+    sayAction(editorT(step.all ? 'find.said.undoneAll' : 'find.said.undone'));
     return true;
+  }
+
+  /**
+   * Replace took the last result away: its button is off now, and a focus on an off button falls
+   * to the page body. The focus goes to the field of the bar instead (H3).
+   */
+  function keepFocus(): void {
+    const left = inPackage() ? packageHits().length : (results()?.matches.length ?? 0);
+    set({ replacedAll: left === 0 });
+    if (left === 0) set({ focus: find().focus + 1 });
   }
 
   /** The document, the view or the package changed under the bar. */

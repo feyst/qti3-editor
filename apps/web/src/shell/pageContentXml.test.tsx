@@ -140,7 +140,7 @@ describe('Rubric block: Insert writes the XML (info§5.120, info§5.121, ASI 3.0
     expect(editor.run('insert.rubricBlock', {})).toMatchObject({ ok: true });
     const xml = serializeItem(editor.currentItem());
     expect(xml).toMatch(
-      /<qti-rubric-block[^>]*view="scorer"[^>]*><qti-content-body><p\/><\/qti-content-body><\/qti-rubric-block>/,
+      /<qti-rubric-block[^>]*view="candidate"[^>]*><qti-content-body><p\/><\/qti-content-body><\/qti-rubric-block>/,
     );
   });
 

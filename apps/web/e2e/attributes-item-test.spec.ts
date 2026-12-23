@@ -119,7 +119,7 @@ test.describe('Attributes of item and test', () => {
     await openSection(page, 'Attributes of the item body');
     await setField(page, 'Style names', 'wide');
     await setField(page, 'Language (xml:lang)', 'nl');
-    await setField(page, 'Identifier', 'intro');
+    await setField(page, 'Anchor name', 'intro');
     await openSection(page, 'Attributes of the item');
     await addData(page, 'data-bank', 'biology-7');
     await expectNoAxeViolations(page, 'item attributes, light');

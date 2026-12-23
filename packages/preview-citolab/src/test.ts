@@ -19,6 +19,7 @@ import { endAttemptOn, guardOutcomeProcessing, listenToTest, readTestOutcomes } 
 import type { PlayerFeedback, PlayerResult } from './index';
 import { DEFAULT_INPUT_NAMES, nameInputs, syncSliders, type InputNames } from './names';
 import { ensureStyles, loadPreviewRenderer } from './renderer';
+import { narrowViews, type NotShownForView } from './view';
 import { placeStimuli, type StimulusContent } from './stimulus';
 
 /** What the caller knows of one item reference of the copy. */
@@ -70,6 +71,11 @@ export interface PreviewTest {
   endAttempt(): PlayerResult;
   /** What the copy of the item shown now got changed (context variables, see `adapt.ts`). */
   adjustments(): readonly PreviewAdjustment[];
+  /**
+   * What the student does not see, because it is for another audience: in the test itself and in
+   * the item shown now (see `view.ts`).
+   */
+  notShown(): readonly NotShownForView[];
   /** To the item after this one: the player applies branch rules and pre-conditions. */
   next(): void;
   /** To an item by identifier (the student picks it in a nonlinear part). */
@@ -164,6 +170,7 @@ export async function mountPreviewTest(
     stimuli.set(id, list);
   }
   const adjusted = new Map<string, PreviewAdjustment[]>();
+  const hidden = new Map<string, NotShownForView[]>();
 
   const test = doc.createElement('qti-test') as unknown as PlayerTest;
   test.setAttribute('navigate', 'item');
@@ -181,6 +188,7 @@ export async function mountPreviewTest(
     const id = itemRef.identifier ?? itemRef.getAttribute('identifier') ?? '';
     return transformer.fn((d) => {
       adjusted.set(id, adaptForPlayer(d, options.items?.[id]?.contextValues));
+      hidden.set(id, narrowViews(d.documentElement));
       for (const el of Array.from(d.querySelectorAll('qti-catalog-info'))) el.remove();
       for (const el of Array.from(d.querySelectorAll('qti-assessment-stimulus-ref'))) el.remove();
     });
@@ -284,9 +292,15 @@ export async function mountPreviewTest(
       else reject(new Error(message));
     };
   });
+  // The test's own blocks get the same narrowing as the items' (citolab-issues issue 22); a test
+  // without `view` goes to the player as it is.
+  const testDoc = /\sview="/.test(testXml)
+    ? new DOMParser().parseFromString(testXml, 'application/xml')
+    : null;
+  const testHidden = testDoc ? narrowViews(testDoc.documentElement) : [];
   // Before it connects: `test-container` reads `testXML` in its connectedCallback, and its watcher
   // ignores a change before the first update.
-  container.testXML = testXml;
+  container.testXML = testDoc ? new XMLSerializer().serializeToString(testDoc) : testXml;
   host.replaceChildren(test);
   const dispose = (): void => {
     stopListening();
@@ -323,6 +337,7 @@ export async function mountPreviewTest(
     items: refs().map(idOf),
     position: () => current,
     adjustments: () => (current ? (adjusted.get(current.item) ?? []) : []),
+    notShown: () => [...testHidden, ...(current ? (hidden.get(current.item) ?? []) : [])],
     responses() {
       const out: Record<string, string[]> = {};
       for (const v of variables()) {

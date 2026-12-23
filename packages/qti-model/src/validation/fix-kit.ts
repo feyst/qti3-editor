@@ -46,5 +46,5 @@ export const def = (
   id: string,
   rule: string,
   run: FixDef['run'],
-  extra: Partial<Pick<Fix, 'params' | 'input' | 'all'>> = {},
+  extra: Partial<Pick<Fix, 'params' | 'input' | 'all' | 'onLabel'>> = {},
 ): FixDef => ({ id, labelKey: `fix.${rule}.${id}`, params: {}, ...extra, run });

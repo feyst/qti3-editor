@@ -31,7 +31,7 @@ function collect(): Run[] {
     for (const p of problems) {
       for (const f of fixesFor(doc, p)) {
         // A blocked fix is shown with its reason and not applied.
-        if (f.blocked) continue;
+        if (f.blocked || f.onLabel) continue;
         const result = applyFix(doc, p, f.id, f.input ? INPUT[f.input.kind] : undefined);
         if (result.error) throw new Error(`${c.rule} ${f.id}: ${result.error.code}`);
         const after = validate(result.document, { only: [c.rule] });

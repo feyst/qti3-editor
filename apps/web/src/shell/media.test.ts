@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { createPackageData, textFile } from '@qti3-editor/platform';
+import { cp } from '@qti3-editor/qti-model';
 import { describe, expect, it, vi } from 'vitest';
 import {
   createMediaResolver,
@@ -69,6 +70,45 @@ describe('a chosen picture becomes a file of the package (user test #6)', () => 
   it('without pictures the files stay as they are', () => {
     const data = createPackageData([textFile('qe-item.xml', ITEM)]);
     expect(packageDataWithMedia(data, 'qe-item.xml', new Map()).data).toBe(data);
+  });
+});
+
+const TEST = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-test xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="exam" title="Exam">
+  <qti-test-part identifier="p1" navigation-mode="nonlinear" submission-mode="individual">
+    <qti-assessment-section identifier="s1" title="S" visible="true">
+      <qti-rubric-block view="candidate"><p><img src="../images/plant.png" alt="A plant"/></p></qti-rubric-block>
+    </qti-assessment-section>
+  </qti-test-part>
+</qti-assessment-test>`;
+
+describe('Save never drops a file (impl§6.2): a package whose manifest lacks the resource of the test', () => {
+  const shelf = new Map([['images/plant.png', PNG]]);
+  const manifestOf = (files: readonly { path: string; bytes: Uint8Array }[]) =>
+    new TextDecoder().decode(files.find((f) => f.path === 'imsmanifest.xml')?.bytes);
+
+  it('[impl§6.2] a bare <manifest/> keeps the picture of the test among the files', () => {
+    const data = createPackageData([
+      textFile('imsmanifest.xml', '<manifest/>'),
+      textFile('tests/exam.xml', TEST),
+    ]);
+    const { data: out } = packageDataWithMedia(data, 'tests/exam.xml', shelf);
+    expect(out.files.map((f) => f.path).sort()).toEqual([
+      'images/plant.png',
+      'imsmanifest.xml',
+      'tests/exam.xml',
+    ]);
+  });
+
+  it('[impl§6.2.1] a manifest without the resource of the test gets one, with the picture as its file', () => {
+    const empty = cp.toPackageData(cp.createPackage({ identifier: 'P' })).data.files;
+    const data = createPackageData([...empty, textFile('tests/exam.xml', TEST)]);
+    const { data: out } = packageDataWithMedia(data, 'tests/exam.xml', shelf);
+    const manifest = manifestOf(out.files);
+    expect(manifest).toMatch(/type="imsqti_test_xmlv3p0"/);
+    expect(manifest).toMatch(/href="tests\/exam.xml"/);
+    expect(manifest).toMatch(/<file href="images\/plant.png"\s*\/>/);
+    expect(out.files.some((f) => f.path === 'images/plant.png')).toBe(true);
   });
 });
 

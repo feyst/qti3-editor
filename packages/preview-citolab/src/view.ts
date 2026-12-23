@@ -31,15 +31,39 @@ const excerpt = (el: Element): string => {
   return text.length > EXCERPT ? `${text.slice(0, EXCERPT - 1)}…` : text;
 };
 
+const viewsOf = (el: Element): string[] =>
+  (el.getAttribute('view') ?? '').split(/\s+/).filter((v) => v !== '');
+
+const notShownOf = (el: Element, views: string[]): NotShownForView => ({
+  element: el.localName,
+  use: el.getAttribute('use'),
+  views,
+  text: excerpt(el),
+});
+
+/**
+ * For the copy a player gets that marks elements itself (`qti-test`): an element whose list names
+ * `view` gets `view` alone, so the player's whole-attribute comparison shows it (citolab-issues
+ * issue 22). Returns the elements that stay hidden. Changes only the copy.
+ */
+export function narrowViews(root: Element, view: string = CANDIDATE_VIEW): NotShownForView[] {
+  const out: NotShownForView[] = [];
+  for (const el of Array.from(root.querySelectorAll('[view]'))) {
+    const views = viewsOf(el);
+    if (views.includes(view)) el.setAttribute('view', view);
+    else out.push(notShownOf(el, views));
+  }
+  return out;
+}
+
 /** Shows the elements meant for `view` under `root` and returns the ones that stay hidden. */
 export function applyView(root: Element, view: string = CANDIDATE_VIEW): NotShownForView[] {
   const out: NotShownForView[] = [];
   for (const el of Array.from(root.querySelectorAll('[view]'))) {
-    const views = (el.getAttribute('view') ?? '').split(/\s+/).filter((v) => v !== '');
+    const views = viewsOf(el);
     const shown = views.includes(view);
     el.classList.toggle('show', shown);
-    if (!shown)
-      out.push({ element: el.localName, use: el.getAttribute('use'), views, text: excerpt(el) });
+    if (!shown) out.push(notShownOf(el, views));
   }
   return out;
 }

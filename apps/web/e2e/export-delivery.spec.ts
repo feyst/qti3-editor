@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { createPackageData, textFile, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, openApp, runCommand } from './helpers';
+import { expectNoAxeViolations, openApp, press, runCommand } from './helpers';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const PKG = '/Documents/Delivery.zip';
@@ -209,4 +209,54 @@ test('walkthrough H5: on the packing list the status bar and the Problems panel 
   await expect(panel).toContainText('not right yet');
   await expect(panel).not.toContainText('No problems');
   await expect(panel).not.toContainText('in this item');
+});
+
+test('walkthrough 18: on the page of a test the status bar counts what Export for delivery checks', async ({
+  page,
+}) => {
+  await openPackage(page, packageBytes(true));
+  // A new test from Start: its page is the outline, not a question.
+  await page.getByRole('tab', { name: 'Start' }).click();
+  await page.locator('[data-start-tile="test"]').focus();
+  await press(page, 'Enter');
+  await expect(page.getByRole('treegrid', { name: 'Test outline' })).toBeVisible();
+  // The picture of question 2 has no description: that is an error, and it stops the export. So the
+  // status bar must not say "No problems" here.
+  const status = page.locator('.qe-statusbar');
+  await expect(status.getByRole('button', { name: /\d+ errors?/ })).toBeVisible();
+  await expect(status).not.toContainText('No problems');
+  await page.getByRole('menuitem', { name: 'File', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Export for delivery…' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+});
+
+test('walkthrough 18: a package without errors says no problems and exports', async ({ page }) => {
+  await openPackage(page, packageBytes(false));
+  await page.getByRole('tab', { name: 'Start' }).click();
+  await page.locator('[data-start-tile="test"]').focus();
+  await press(page, 'Enter');
+  await expect(page.getByRole('treegrid', { name: 'Test outline' })).toBeVisible();
+  const status = page.locator('.qe-statusbar');
+  await expect(status.getByRole('button', { name: /\d+ errors?/ })).toHaveCount(0);
+});
+
+test('walkthrough 18: a new test with an empty section is a to-do, and the export says to finish it first', async ({
+  page,
+}) => {
+  await openPackage(page, packageBytes(false));
+  await page.getByRole('tab', { name: 'Start' }).click();
+  await page.locator('[data-start-tile="test"]').focus();
+  await press(page, 'Enter');
+  await expect(page.getByRole('treegrid', { name: 'Test outline' })).toBeVisible();
+  const status = page.locator('.qe-statusbar');
+  await expect(status).toContainText(/to do/i);
+  await expect(status).not.toContainText('No problems');
+  await page.getByRole('menuitem', { name: 'File', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Export for delivery…' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('[data-export-intro="todo"]')).toContainText(
+    'Finish the to-do items first',
+  );
+  await expect(dialog.locator('[data-export-errors] li').first()).toBeVisible();
 });

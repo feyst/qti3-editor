@@ -302,3 +302,21 @@ describe('find in a package (ADR 0061 §4)', () => {
     expect(docs.get('items/a.xml')).toBe(a);
   });
 });
+
+// Replace keeps the capitals of the word that was found, as Word does with Match case off.
+describe('keepCase', () => {
+  const run = (body: string, by: string, o: FindOptions = {}) => {
+    const d = parseXml(item(body));
+    const opts = { keepCase: true, ...o };
+    const r = replaceMatches(d, findInDocument(d, 'colour', opts).matches, by, 'colour', opts);
+    return serializeXml(r.doc);
+  };
+  it('a capital at the start stays, all capitals stay, lower case stays as given', () => {
+    const out = run('<p>Colour colour COLOUR</p>', 'color');
+    expect(out).toContain('<p>Color color COLOR</p>');
+  });
+  it('is off with Match case', () => {
+    expect(run('<p>colour</p>', 'Color', { matchCase: true })).toContain('<p>Color</p>');
+    expect(run('<p>Colour</p>', 'color', { matchCase: true })).not.toContain('<p>Color</p>');
+  });
+});

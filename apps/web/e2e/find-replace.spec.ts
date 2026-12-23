@@ -69,7 +69,7 @@ test.describe('Find and Replace on the page', () => {
 
     // A match over formatting is one result; Match case and Whole words narrow it.
     await what.fill('green');
-    await expect(count).toHaveText('1 of 4');
+    await expect(count).toHaveText('1 of 5');
     await expect(sheet.locator('.qe-find').first()).toHaveText(/gre|en/);
     await page.locator('[data-control-id="find.wholeWord"]').check();
     await what.fill('gre');
@@ -128,6 +128,10 @@ test.describe('Find and Replace on the page', () => {
     await expect(said).toHaveText(
       '2 replaced. Ctrl+Z restores them. 1 not replaced: a correct answer stays as it is.',
     );
+    // What the typing says a moment later never covers what the action said: a screen reader
+    // user must hear the result of Replace all.
+    await page.waitForTimeout(800);
+    await expect(said).toHaveText(/^2 replaced\./);
     await expect(sheet).toContainText('the blade sends green light back');
     await expect(page.locator('[data-find-count]')).toHaveText('1 of 1');
 
@@ -193,5 +197,35 @@ test.describe('Find and Replace on the page', () => {
     );
     // The correct answers are found, not replaced.
     await expect(page.locator('[data-xml-view]')).toHaveValue(/<qti-value>leaf<\/qti-value>/);
+  });
+
+  test('Replace as Word does: capitals follow the word, the title counts, nothing left is no error, focus stays', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await openItemXml(page, ITEM);
+    const sheet = page.locator('.qe-sheet');
+    await sheet.focus();
+    await press(page, 'Control+Shift+h');
+    const what = page.locator('[data-control-id="find.what"]');
+    const count = page.locator('[data-find-count]');
+    // One button opens the Replace line, another replaces: two names.
+    await expect(page.getByRole('button', { name: 'Replace', exact: true })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Show Replace' })).toBeVisible();
+    await what.fill('green');
+    // The title of the question is a result too, and the place says where it is.
+    await expect(count).toHaveText('1 of 5');
+    await page.locator('[data-control-id="find.with"]').fill('blue');
+    await page.locator('[data-control-id="find.replaceAll"]').click();
+    await expect(page.locator('[data-find-said]')).toHaveText(/^5 replaced\./);
+    // Nothing left is no error, and the focus is in the field, not on a button that went off.
+    await expect(count).toHaveText('Nothing left to find');
+    await expect(count).not.toHaveClass(/qe-find-none/);
+    await expect(what).toBeFocused();
+    await expect(sheet).toContainText('A leaf looks blue: the leaf sends blue light back');
+    // "Green" in the title became "Blue", not "blue".
+    await press(page, 'Escape');
+    await press(page, 'Control+Shift+3');
+    await expect(page.locator('[data-xml-view]')).toHaveValue(/title="Blue"/);
   });
 });

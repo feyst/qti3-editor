@@ -27,6 +27,7 @@ import { flowPlane } from './flowPlane';
 import { editorT, type AppTextKey } from './editorTexts';
 import { Row, setAttrs, TextRow, type Selected } from './propsParts';
 import { RubricRows } from './RubricProperties';
+import { ShownWhen } from './feedback/ShownWhen';
 import { AltTextPanel } from './a11y/AltTextPanel';
 import { AllAriaAttributes, AriaStateRows } from './a11y/AriaRows';
 import { AlternativesBody, GlossaryBody } from './a11y/CatalogSection';
@@ -494,22 +495,31 @@ function OwnFields({ sel }: { sel: Selected }) {
               </select>
             )}
           </Row>
-          <TextRow
-            id="page.feedback.outcome"
-            label={editorT('page.props.outcome')}
-            value={attrString(node, 'outcome-identifier')}
-            onChange={(v) => {
-              set({ 'outcome-identifier': v });
+          <ShownWhen
+            editor={editor}
+            outcome={attrString(node, 'outcome-identifier')}
+            identifier={attrString(node, 'identifier')}
+            onChange={(next) => {
+              set({ 'outcome-identifier': next.outcome, identifier: next.identifier });
             }}
-          />
-          <TextRow
-            id="page.feedback.identifier"
-            label={editorT('page.props.condition')}
-            value={attrString(node, 'identifier')}
-            onChange={(v) => {
-              set({ identifier: v });
-            }}
-          />
+          >
+            <TextRow
+              id="page.feedback.outcome"
+              label={editorT('page.props.outcome')}
+              value={attrString(node, 'outcome-identifier')}
+              onChange={(v) => {
+                set({ 'outcome-identifier': v });
+              }}
+            />
+            <TextRow
+              id="page.feedback.identifier"
+              label={editorT('page.props.condition')}
+              value={attrString(node, 'identifier')}
+              onChange={(v) => {
+                set({ identifier: v });
+              }}
+            />
+          </ShownWhen>
         </>
       );
     // ---- more: embedded object (ADR 0049 section 1) ----

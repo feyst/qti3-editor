@@ -308,7 +308,7 @@ export function PointsTab({ sc }: { sc: Scoring }) {
                             row,
                             { points: n },
                             `scoring-points-n-${q.id}`,
-                            s('points.pointsSet', { q: question(row), n: fmt(n) }),
+                            s('points.pointsSet', { q: question(row), count: n }),
                           );
                         }}
                       />
@@ -361,7 +361,7 @@ export function PointsTab({ sc }: { sc: Scoring }) {
                                   ? s('points.answerOff', { answer: answerLabel(answer) })
                                   : s('points.answerSet', {
                                       answer: answerLabel(answer),
-                                      n: value.trim(),
+                                      count: Number(value.trim()),
                                     }),
                               );
                           }}

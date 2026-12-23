@@ -159,6 +159,7 @@ export {
 } from './package-props';
 export {
   detectKind,
+  ensureResource,
   importFile,
   type ImportFile,
   type ImportFileResult,

@@ -56,6 +56,11 @@ export const OVERRIDES: Readonly<Record<string, Override>> = {
     value: 'text/plain',
     specRef: 'info§5.135.2#DataCharacteristic_Source.Attr_type',
   },
+  // Where qti-file-href stands in a card it needs a MIME type, and the XSD pattern wants type/subtype.
+  'qti-file-href@mime-type': {
+    value: 'text/plain',
+    specRef: 'info§7.15.1#DerivedCharacteristic_FileHrefCard.Attr_mime-type',
+  },
   'qti-card@support': {
     value: 'spoken',
     specRef: 'info§5.26.1#DataCharacteristic_Card.Attr_support',
@@ -85,7 +90,7 @@ export const OVERRIDES: Readonly<Record<string, Override>> = {
   },
 };
 
-interface Spec {
+export interface Spec {
   name: string;
   ns?: string;
   attrs: Array<[string, string]>;
@@ -140,7 +145,7 @@ function contentOf(typeName: string): string | undefined {
 }
 
 /** All attributes of a type, with those of its bases. */
-function attributesOf(typeName: string): Map<string, AttributeInfo> {
+export function attributesOf(typeName: string): Map<string, AttributeInfo> {
   const out = new Map<string, AttributeInfo>();
   for (const t of [...typeChain(typeName)].reverse())
     for (const [n, a] of Object.entries(t.attributes)) out.set(n, a);
@@ -280,7 +285,7 @@ function valueFor(element: string, name: string, a: AttributeInfo, counter: { n:
 
 const textFor = (element: string): string => OVERRIDES[`#${element}`]?.value ?? 'x';
 
-interface Context {
+export interface Context {
   readonly counter: { n: number };
   readonly ids: Array<{ spec: Spec; name: string; value: string }>;
   readonly refs: Array<{ spec: Spec; name: string; many: boolean }>;
@@ -419,11 +424,16 @@ function documentFor(
   path: ReadonlyArray<{ name: string; type: string | undefined }>,
   type: string | undefined,
   unbuilt: Unbuilt[],
+  decorate?: (target: Spec, ctx: Context, root: Spec) => void,
+  attrsOut?: Array<[string, string]>,
 ): SyntheticDocument | undefined {
   const ctx: Context = { counter: { n: 0 }, ids: [], refs: [] };
   const [first, ...rest] = path;
   if (!first) return undefined;
   const root = build(first.name, first.type, undefined, [...rest], ctx);
+  let target = root;
+  for (const step of rest) target = target.children.find((c) => c.name === step.name) ?? target;
+  decorate?.(target, ctx, root);
   // An IDREF points at an ID of the same file: the element's own `id` if it has one.
   let ok = true;
   for (const r of ctx.refs) {
@@ -444,6 +454,7 @@ function documentFor(
     }
   }
   if (!ok) return undefined;
+  if (attrsOut) attrsOut.push(...target.attrs);
   return {
     element,
     path: path.map((s) => s.name),
@@ -485,4 +496,86 @@ export function buildSyntheticCorpus(): SyntheticCorpus {
     }
   }
   return { documents, unbuilt };
+}
+
+/** An attribute to put on the element of a synthetic document. */
+export interface ExtraAttribute {
+  readonly name: string;
+  readonly value: string;
+  /** `id`: an xs:ID of the file, `idref`: points at one. */
+  readonly integrity?: 'id' | 'idref' | 'idrefs';
+}
+
+export interface DocumentWithAttributes {
+  readonly document: SyntheticDocument;
+  /** The attributes on the element in the end (the required ones the generator wrote, and `extra`). */
+  readonly attributes: ReadonlyArray<readonly [string, string]>;
+}
+
+let reachCache: ReturnType<typeof paths> | undefined;
+let byTypeCache: ReturnType<typeof pathsByType> | undefined;
+
+/** The type the generator reaches for an element name by default (the one of the shortest path). */
+export function reachedType(element: string): string | undefined {
+  reachCache ??= paths();
+  return reachCache.get(element)?.at(-1)?.type;
+}
+
+/**
+ * The synthetic document of an element (of one of its XSD types, when the name has several) with
+ * extra attributes on that element. An attribute the generator already wrote (a required one) keeps
+ * its value; an IDREF(S) attribute points at an ID of the file. `undefined` when the element
+ * cannot be reached from a root or has no ID for an IDREF to point at.
+ */
+export function syntheticDocumentWith(
+  element: string,
+  type: string | undefined,
+  extra: readonly ExtraAttribute[],
+): DocumentWithAttributes | undefined {
+  reachCache ??= paths();
+  byTypeCache ??= pathsByType();
+  const reached = reachedType(element);
+  const useDefault = type === undefined || type === reached;
+  const path = useDefault ? reachCache.get(element) : byTypeCache.get(`${element}\u0000${type}`);
+  if (!path) return undefined;
+  const wantsId = extra.some((a) => a.integrity === 'idref' || a.integrity === 'idrefs');
+  const build = (
+    steps: ReadonlyArray<{ name: string; type: string | undefined }>,
+    withId: boolean,
+  ): DocumentWithAttributes | undefined => {
+    const attributes: Array<[string, string]> = [];
+    const doc = documentFor(
+      element,
+      steps,
+      useDefault ? undefined : type,
+      [],
+      (target, ctx, root) => {
+        for (const a of extra) {
+          if (target.attrs.some(([k]) => k === a.name)) continue;
+          if (a.integrity === 'idref' || a.integrity === 'idrefs') {
+            ctx.refs.push({ spec: target, name: a.name, many: a.integrity === 'idrefs' });
+            target.attrs.push([a.name, 'ref']);
+            continue;
+          }
+          target.attrs.push([a.name, a.value]);
+          if (a.integrity === 'id') ctx.ids.push({ spec: target, name: a.name, value: a.value });
+        }
+        // An IDREF of an element that has no ID around it (a root element): the item that holds it has a
+        // body with a paragraph that carries one, `<qti-item-body><p id="ext">x</p></qti-item-body>`.
+        if (withId) {
+          const p: Spec = { name: 'p', attrs: [['id', 'ext']], children: [], text: 'x' };
+          root.children.push({ name: 'qti-item-body', attrs: [], children: [p] });
+          ctx.ids.push({ spec: p, name: 'id', value: 'ext' });
+        }
+      },
+      attributes,
+    );
+    return doc ? { document: doc, attributes } : undefined;
+  };
+  const direct = build(path, false);
+  if (direct || !wantsId || path[0]?.name === 'qti-assessment-item') return direct;
+  // Held by an item instead, when the element is a child of it (an outcome declaration is).
+  const item = reachCache.get('qti-assessment-item');
+  const step = path[path.length - 1];
+  return item && step ? build([...item, step], true) : undefined;
 }

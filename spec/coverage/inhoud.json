@@ -117543,9 +117543,11 @@
       "default": null,
       "declaredIn": "BaseSequenceXBaseDType",
       "specRef": "info§5.20.2#DataCharacteristic_BaseSequenceXBase.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Table › Lines around the cells (page.table.bordered); Insert › Table… › Lines around the cells (format.table.bordered) — writes qti-bordered (vocab§1.1.6.2)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/e2e/table-borders.spec.ts::Lines around table cells > [asi-3.0.1:table/@class | asi-3.0.1:td/@class | asi-3.0.1:th/@class] a new table is bordered on the table and on every cell, in the sheet and in Preview; Lines turns it off"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -121077,9 +121079,11 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.2#DataCharacteristic_BaseSequence.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Table › Lines around the cells (page.table.bordered); Insert › Table… › Lines around the cells (format.table.bordered) — writes qti-bordered (vocab§1.1.6.2)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/e2e/table-borders.spec.ts::Lines around table cells > [asi-3.0.1:table/@class | asi-3.0.1:td/@class | asi-3.0.1:th/@class] a new table is bordered on the table and on every cell, in the sheet and in Preview; Lines turns it off"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -124793,9 +124797,11 @@
       "default": null,
       "declaredIn": "BaseSequenceDType",
       "specRef": "info§5.16.2#DataCharacteristic_BaseSequence.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › Table › Lines around the cells (page.table.bordered); Insert › Table… › Lines around the cells (format.table.bordered) — writes qti-bordered (vocab§1.1.6.2)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/e2e/table-borders.spec.ts::Lines around table cells > [asi-3.0.1:table/@class | asi-3.0.1:td/@class | asi-3.0.1:th/@class] a new table is bordered on the table and on every cell, in the sheet and in Preview; Lines turns it off"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -138336,10 +138342,11 @@
       "token": "qti-bordered",
       "section": "1.1.6.2 Class = qti-bordered & Class = qti-well",
       "specRef": "vocab§1.1.6.2#class-qti-bordered-class-qti-well",
-      "uiLocation": "Properties › Look › All style classes (search)",
+      "uiLocation": "Properties › Look › All style classes (search); Properties › Table › Lines around the cells (page.table.bordered); Insert › Table… › Lines around the cells (format.table.bordered), on the table and its cells",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [
-        "apps/web/src/shell/PageProperties.test.tsx::class checkboxes write class and exclude each other (alignment)"
+        "apps/web/src/shell/PageProperties.test.tsx::class checkboxes write class and exclude each other (alignment)",
+        "apps/web/e2e/table-borders.spec.ts::Lines around table cells > [asi-3.0.1:table/@class | asi-3.0.1:td/@class | asi-3.0.1:th/@class] a new table is bordered on the table and on every cell, in the sheet and in Preview; Lines turns it off"
       ],
       "status": "getest",
       "design": {

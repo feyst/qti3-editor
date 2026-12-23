@@ -2,7 +2,7 @@
 export const GRAPHIC_GAP_TEXTS = {
   'editor.graphic.graphic-gap-match.rows': 'Drop areas',
   'editor.graphic.graphic-gap-match.summary':
-    'Drag pictures onto a picture. {{picture}} {{areas}} drop areas, {{pieces}} pictures and labels, {{correct}} correct pairs',
+    'Drag pictures onto a picture. {{picture}} Drop areas: {{areas}}, pictures and labels: {{pieces}}, correct pairs: {{correct}}',
   // ---- the insert dialog
   'editor.graphic.dialog.pieces':
     'Pictures students drag (optional: one file or address per line; none gives one label)',
@@ -34,8 +34,9 @@ export const GRAPHIC_GAP_TEXTS = {
   'editor.graphic.gap.gridCaption': 'Correct pairs',
   'editor.graphic.gap.gridCorner': 'Pictures and labels',
   'editor.graphic.gap.cellLabel': '{{piece}} goes on {{area}}',
-  'editor.graphic.gap.pairAdded': 'Pair added: {{piece}} goes on {{area}}. {{n}} pairs.',
-  'editor.graphic.gap.pairRemoved': 'Pair deleted: {{piece}} on {{area}}. {{n}} pairs.',
+  'editor.graphic.gap.pairAdded': 'Pair added: {{piece}} goes on {{area}}. Pairs now: {{n}}.',
+  'editor.graphic.gap.pairRemoved': 'Pair deleted: {{piece}} on {{area}}. Pairs now: {{n}}.',
+  'editor.graphic.gap.matchMaxRaised_one': '{{name}} can now be used {{count}} time.',
   'editor.graphic.gap.matchMaxRaised': '{{name}} can now be used {{count}} times.',
   'editor.graphic.gap.overMax': 'More than students can make ({{max}}).',
   'editor.graphic.gap.firstRow': 'First row.',
@@ -48,6 +49,8 @@ export const GRAPHIC_GAP_TEXTS = {
   // ---- Properties
   'editor.graphic.gap.props.howAnswer': 'How students answer',
   'editor.graphic.gap.props.maxAssociations': 'Pairs students may make: at most',
+  'editor.graphic.gap.props.maxHelp_one':
+    'Students make up to {{count}} pair (the total of what the drop areas take). Follows the drop areas until you change it.',
   'editor.graphic.gap.props.maxHelp':
     'Students make up to {{count}} pairs (the total of what the drop areas take). Follows the drop areas until you change it.',
   'editor.graphic.gap.props.maxFree': 'No limit. Follows the drop areas until you change it.',
@@ -84,5 +87,6 @@ export const GRAPHIC_GAP_TEXTS = {
   'editor.graphic.gap.props.posLeft': 'Left of the picture',
   'editor.graphic.gap.props.posRight': 'Right of the picture',
   'editor.graphic.gap.props.noWhole': 'A drop-area question cannot have a whole-picture area.',
+  'editor.graphic.gap.props.undescribed_one': '{{count}} picture still needs a description.',
   'editor.graphic.gap.props.undescribed': '{{count}} pictures still need a description.',
 } as const;

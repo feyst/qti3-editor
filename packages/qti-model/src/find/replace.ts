@@ -57,6 +57,18 @@ function withElement(
   return { ...root, children: root.children.map((c) => (c === child ? next : c)) };
 }
 
+/** The replacement with the capitals of the found word: all capitals, or a capital at the start. */
+export function withCapitalsOf(found: string, replacement: string): string {
+  const letters = found.match(/\p{L}/gu) ?? [];
+  if (letters.length === 0 || replacement === '') return replacement;
+  const upper = (c: string): boolean => c === c.toUpperCase();
+  if (letters.length > 1 && letters.every(upper)) return replacement.toUpperCase();
+  const [first = ''] = letters;
+  if (upper(first) && letters.slice(1).every((c) => !upper(c)))
+    return replacement.replace(/^./su, (c) => c.toUpperCase());
+  return replacement;
+}
+
 /** Every text node below `el` in document order, with its parent and the parents above it. */
 function textNodes(
   el: XmlElement,
@@ -107,8 +119,13 @@ export function replaceMatches<D extends XmlDocument>(
     compiled && 're' in compiled
       ? new RegExp(`^(?:${compiled.re.source})$`, compiled.re.flags.replace('g', ''))
       : undefined;
+  const keepCase = options.keepCase === true && options.matchCase !== true && !options.regex;
   const replacementFor = (text: string): string =>
-    full ? text.replace(full, replacement) : replacement;
+    full
+      ? text.replace(full, replacement)
+      : keepCase
+        ? withCapitalsOf(text, replacement)
+        : replacement;
 
   // Back to front: a change never moves what comes before it.
   for (const m of [...matches].sort((a, b) => b.index - a.index)) {

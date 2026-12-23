@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
+import { ROUND_TRIP_VIAS, attributeRoundTripCases, type RoundTripVia } from './attribute-roundtrip';
 import { COVERAGE_DIR, REPO_ROOT, SPEC_DIR } from './paths';
 import { loadRpCaseFiles, refsOf } from './rp/load';
 import { loadOutcomeCaseFiles, loadTemplateCaseFiles } from './rp/extra-load';
@@ -147,6 +148,31 @@ const unquote = (s: string): string => s.slice(1, -1);
  * (`packages/conformance`) are skipped: they test the tooling, not the editor, and must not
  * count as coverage of matrix rows.
  */
+/** Test id prefix of a case of the generated attribute round trip through the model. */
+export const ROUND_TRIP_TEST = 'packages/conformance/attribute-roundtrip#';
+
+/**
+ * Test id of a case of the generated attribute round trip (agreed with conformance-tester): through the
+ * model `packages/conformance/attribute-roundtrip#<row id>`, through another reader and writer
+ * `packages/conformance/attribute-roundtrip@<via>#<row id>`, with <via> a key of ROUND_TRIP_VIAS.
+ */
+export const roundTripTestId = (rowId: string, via?: string): string =>
+  via ? `packages/conformance/attribute-roundtrip@${via}#${rowId}` : `${ROUND_TRIP_TEST}${rowId}`;
+
+const isVia = (key: string): key is RoundTripVia => key in ROUND_TRIP_VIAS;
+
+/**
+ * Whether a via runs through the editor (its key starts with `editor-`: the item save, the test
+ * outline save). The other vias (the manifest writer) are code of the model and count with it.
+ */
+export const throughEditor = (via: string): boolean => via.startsWith('editor-');
+
+/** The via of a round-trip test id: '' for the model, undefined for another test. */
+export function roundTripVia(testId: string): string | undefined {
+  const m = /^packages\/conformance\/attribute-roundtrip(?:@([\w-]+))?#/.exec(testId);
+  return m ? (m[1] ?? '') : undefined;
+}
+
 export function discoverSpecTests(
   roots: readonly string[] = ['packages', 'apps'],
   /** Directories (relative to the repo root) that are skipped: the harness's own self-tests. */
@@ -159,6 +185,11 @@ export function discoverSpecTests(
   let wiresTemplateCases = false;
   let wiresOutcomeCases = false;
   let wiresValidationCases = false;
+  /**
+   * Runs of the attribute round trip: `<via>|<area>` (via '' = the model, area '' = every area), read
+   * from the calls `runAttributeRoundTrip(attributeRoundTripCases(...), ...)` of a file.
+   */
+  const roundTripRuns = new Set<string>();
   const found: SpecTestRef[] = [];
   for (const root of roots) {
     const abs = resolve(REPO_ROOT, root);
@@ -177,6 +208,14 @@ export function discoverSpecTests(
       if (/\brunOutcomeCases\(\s*(?!null\b|undefined\b)[^\s)]/.test(text)) wiresOutcomeCases = true;
       if (/\brunValidationCases\(\s*(?!null\b|undefined\b)[^\s)]/.test(text))
         wiresValidationCases = true;
+      // The generated attribute round trip (conformance-tester): one case per attribute row of
+      // the matrix, its id the row id. It lives in packages/conformance, so it is read here too.
+      // A call names its area as a literal; a variable or no argument means every area. A call with
+      // `{ via: '<key>', ... }` runs through that reader and writer (ROUND_TRIP_VIAS), else the model's.
+      for (const m of text.matchAll(
+        /\brunAttributeRoundTrip\(\s*attributeRoundTripCases\(\s*(?:(['"])([^'"]*)\1)?[^)]*\)\s*(?:,\s*\{\s*via:\s*(['"])([\w-]+)\3)?/g,
+      ))
+        roundTripRuns.add(`${m[4] ?? ''}|${m[2] ?? ''}`);
       if (excluded.some((e) => file.startsWith(e + sep))) continue;
       for (const m of text.matchAll(SPEC_TEST_CALL)) {
         const first = m[1] ?? '';
@@ -196,6 +235,17 @@ export function discoverSpecTests(
   // runRpCases registers its tests with computed refs, which the scan cannot read. When some
   // test wires an engine into it, the cases that actually run (not skipped, no open question)
   // count as spec-bound tests.
+  // A case counts when it is not skipped and, through another reader, its document has a root that
+  // reader reads (the same filter the run applies).
+  for (const run of roundTripRuns) {
+    const [via = '', area = ''] = run.split('|');
+    if (via !== '' && !isVia(via)) continue;
+    const roots: readonly string[] | undefined =
+      via === '' ? undefined : ROUND_TRIP_VIAS[via].roots;
+    for (const c of attributeRoundTripCases(area === '' ? undefined : area))
+      if (!c.skip && (!roots || roots.includes(c.root ?? '')))
+        found.push({ ref: c.id, testId: roundTripTestId(c.id, via || undefined) });
+  }
   if (wiresRpCases) {
     for (const file of loadRpCaseFiles()) {
       for (const c of file.cases) {
@@ -292,6 +342,12 @@ export interface CategoryCoverage {
   readonly attributes: CoverageCounts;
   /** Attributes, only their own uiLocation and tests (no shared coverage). */
   readonly attributesStrict: CoverageCounts;
+  /** Of attributesStrict.withTests: rows whose only tests are cases of the attribute round trip. */
+  readonly attributesRoundTripOnly: number;
+  /** Attribute rows (not exempt from tests) with a case of the round trip through the model (and its manifest writer). */
+  readonly attributesRoundTripModel: number;
+  /** Attribute rows (not exempt from tests) with a case of the round trip through the editor (item save, test outline save). */
+  readonly attributesRoundTripEditor: number;
   readonly constraints: CoverageCounts;
   readonly vocabulary: CoverageCounts;
 }
@@ -556,6 +612,15 @@ export function computeCoverage(
     hasTests: (r) => ownTests(r) || (sharedOf(r)?.tests?.length ?? 0) > 0,
   };
   const strict: Predicates = { hasUi: (r) => Boolean(r.uiLocation), hasTests: ownTests };
+  const roundTripOnly = (r: MatrixRow): boolean => {
+    const t = byRow.get(r.id);
+    return Boolean(t?.size) && [...(t ?? [])].every((id) => roundTripVia(id) !== undefined);
+  };
+  const roundTripThrough = (r: MatrixRow, editor: boolean): boolean =>
+    [...(byRow.get(r.id) ?? [])].some((id) => {
+      const via = roundTripVia(id);
+      return via !== undefined && throughEditor(via) === editor;
+    });
   const ids = matrix.categories.length
     ? matrix.categories
     : [...new Set(matrix.rows.map((r) => r.category ?? '?'))].map((id) => ({ id, label: id }));
@@ -568,6 +633,14 @@ export function computeCoverage(
       elements: count(of('element'), effective),
       attributes: count(of('attribute'), effective),
       attributesStrict: count(of('attribute'), strict),
+      attributesRoundTripOnly: of('attribute').filter((r) => !r.exception && roundTripOnly(r))
+        .length,
+      attributesRoundTripModel: of('attribute').filter(
+        (r) => !exemptFromTests(r) && roundTripThrough(r, false),
+      ).length,
+      attributesRoundTripEditor: of('attribute').filter(
+        (r) => !exemptFromTests(r) && roundTripThrough(r, true),
+      ).length,
       constraints: count(of('constraint'), effective),
       vocabulary: count(of('vocabulary-class', 'vocabulary-attribute'), effective),
     };
@@ -625,6 +698,12 @@ const cell = (c: CoverageCounts, what: 'withUi' | 'withTests'): string => {
   return `${pct(c[what], total)} (${String(c[what])}/${String(total)})`;
 };
 
+/** Rows with a round-trip case, of the attribute rows that are not exempt from tests (as `cell`). */
+const roundTripCell = (n: number, c: CoverageCounts): string => {
+  const total = c.total - c.testsExempt;
+  return `${pct(n, total)} (${String(n)}/${String(total)})`;
+};
+
 /** Markdown report for spec/coverage/report.md. Deterministic: no timestamps. */
 export function renderReport(r: CoverageReport): string {
   const out: string[] = [
@@ -652,12 +731,20 @@ export function renderReport(r: CoverageReport): string {
     '',
     '## Elements and attributes',
     '',
-    '| Category | Elements UI | Elements tests | Attributes UI (shared incl.) | Attributes tests (shared incl.) | Attributes UI per row | Attributes tests per row |',
-    '|---|---:|---:|---:|---:|---:|---:|',
+    '| Category | Elements UI | Elements tests | Attributes UI (shared incl.) | Attributes tests (shared incl.) | Attributes UI per row | Attributes tests per row | of which round trip only | Round trip: model | Round trip: via the editor |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
     ...r.categories.map(
       (c) =>
-        `| ${c.label} | ${cell(c.elements, 'withUi')} | ${cell(c.elements, 'withTests')} | ${cell(c.attributes, 'withUi')} | ${cell(c.attributes, 'withTests')} | ${cell(c.attributesStrict, 'withUi')} | ${cell(c.attributesStrict, 'withTests')} |`,
+        `| ${c.label} | ${cell(c.elements, 'withUi')} | ${cell(c.elements, 'withTests')} | ${cell(c.attributes, 'withUi')} | ${cell(c.attributes, 'withTests')} | ${cell(c.attributesStrict, 'withUi')} | ${cell(c.attributesStrict, 'withTests')} | ${String(c.attributesRoundTripOnly)} | ${roundTripCell(c.attributesRoundTripModel, c.attributesStrict)} | ${roundTripCell(c.attributesRoundTripEditor, c.attributesStrict)} |`,
     ),
+    '',
+    '"Round trip only": a row whose only own tests are cases of the generated attribute round trip',
+    '(`runAttributeRoundTrip`): nothing is lost on reading and writing; the behaviour the spec describes',
+    'is not tested there. "Round trip: model": the case runs through the parser and serializer of the',
+    'model (the output is XSD-valid and canonically equal) or through the manifest writer of the model.',
+    '"Round trip: via the editor": the case runs through the editor as it opens and saves an item or a',
+    'test or section outline (only the roots that save reads; only that every attribute comes back).',
+    'Both leave out rows exempt from tests, as the other test columns.',
     '',
     '## Constraints (Schematron) and vocabulary',
     '',

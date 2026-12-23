@@ -454,7 +454,7 @@ test.describe('template items: slice 2 (ADR 0045)', () => {
     await page.locator('select[data-control-id="textEntry.answerIs"]').selectOption('float');
     await formula.fill('= a / b');
     await formula.press('Enter');
-    await expect(page.getByText(/rounded to 2 decimals/)).toBeVisible();
+    await expect(page.getByText(/rounded \(decimals: 2\)/)).toBeVisible();
     text = await xml(page);
     expect(text).toMatch(
       /<qti-set-correct-response identifier="RESPONSE">\s*<qti-round-to figures="2" rounding-mode="decimalPlaces">\s*<qti-divide>/,

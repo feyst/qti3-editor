@@ -1,4 +1,4 @@
-// Insert › Link… (Ctrl+Shift+L; a/@href, info§4.7.1): the address of the selected words, or a new link with
+// Insert › Link… (Ctrl+Shift+L; a/@href, info§5.1.1): the address of the selected words, or a new link with
 // its words; edit and remove from the same dialog. Both validators of spec/tools check the XML.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';

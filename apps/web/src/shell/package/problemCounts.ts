@@ -11,7 +11,7 @@ export interface PackageProblemCounts {
   readonly notes: number;
   /** Of the notes, the work not done yet in a new test (shown as "To do"). */
   readonly todo: number;
-  /** What the counts are about: the whole package, or the test on the page. */
+  /** The page the counts are for; the counts are those of the whole package, which is what export checks. */
   readonly scope: 'package' | 'test';
 }
 
@@ -56,8 +56,9 @@ export function usePackageProblemCounts(doc: Doc | null): PackageProblemCounts |
     if (!scope || !loaded) return undefined;
     const timer = window.setTimeout(() => {
       const list = attentionOf(loaded.pkg, loaded.index, false, drafts);
-      const groups = scope === 'test' ? list.groups.filter((g) => g.scope === 'test') : list.groups;
-      const entries = groups.flatMap((g) => g.entries);
+      // The test counts what "Export for delivery" checks: the whole package. A status bar that says
+      // "No problems" must not be followed by an export that refuses (walkthrough 18).
+      const entries = list.groups.flatMap((g) => g.entries);
       const count = (severity: string) => entries.filter((e) => e.severity === severity).length;
       setCounts({
         errors: count('error'),

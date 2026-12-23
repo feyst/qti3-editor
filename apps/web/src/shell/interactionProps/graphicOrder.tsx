@@ -141,7 +141,7 @@ export function GraphicOrderAccessibility({ ctx }: { ctx: InteractionPropsContex
   return (
     <PropertySection title={editorT('editor.graphic.props.readingOrder')} count={1}>
       <p className="qe-hint" role="status">
-        {editorT('editor.graphic.props.described', { n: described, total: model.rows.length })}
+        {editorT('editor.graphic.props.described', { n: described, count: model.rows.length })}
       </p>
       <Row
         id="graphic.readingOrder"

@@ -384,7 +384,8 @@ function insertCommand(
     }
     case 'insert.rubricBlock': {
       // `use` is required (info§5.120.1): scoring rubrics for a scorer, otherwise instructions.
-      const view = (args['view'] as string | undefined) ?? 'scorer';
+      // Without a choice the instructions are for the students (walkthrough instructies H2).
+      const view = (args['view'] as string | undefined) ?? 'candidate';
       const node = nodeType('rubric_block').create(
         {
           view,

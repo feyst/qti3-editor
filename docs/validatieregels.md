@@ -141,6 +141,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [AUTH-20](#auth-20) | Vraagelementen in een gedeelde tekst | nakomelingen van qti-stimulus-body | authoring | warning | – |
 | [AUTH-21](#auth-21) | Richting van de keuzes: attribuut en klasse zeggen iets anders | qti-choice-interaction en qti-order-interaction met een orientation-attribuut… | authoring | warning | – |
 | [AUTH-22](#auth-22) | Een sprongregel of voorwaarde op een sectiescore die op dat punt niet gehaald kan worden | qti-branch-rule en qti-pre-condition met een van de vormen lt\|lte\|gt\|gte\|equa… | authoring | warning | – |
+| [AUTH-23](#auth-23) | Kopcel zonder tekst | th (ook in geneste tabellen; elke tabel apart) | authoring | warning | – |
 | [VOCAB-01](#vocab-01) | Waarden van de mediaspeler-attributen | qti-media-interaction/@data-qti-media-player-controls, -pause-delay, -pause-d… | spec | warning | – |
 | [DETAILS-01](#details-01) | details alleen waar flow-inhoud mag | details (ASI 3.0.1). | spec | error | opmerking |
 | [CHILD-01](#child-01) | Kinderen in de volgorde en aantallen van het contentmodel | Elk element in de ASI-namespace waarvan het contentmodel een volgorde of maxi… | spec | error | opmerking |
@@ -527,7 +528,7 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Ernst: error
 - specRef: `info§4.5.9#RootCharacteristic_OutcomeDeclaration.Attr_mastery-value`, `bind-3.0.1#SchematronRules`, `info§4.5.7#RootCharacteristic_OutcomeDeclaration.Attr_normal-maximum`
 - Bron: schematron:RULE_SET_SPECIFIC_CLASS_OUTCOMEDEC
-- **Correctie (opmerking):** Let op: normal-minimum heeft in 3.0.1 default 0.0. Een mastery-value onder 0 is dus ook zonder expliciete normal-minimum fout.
+- **Correctie (opmerking):** Een afwezige normal-minimum is geen 0: de XSD-default 0.0 bepaalt alleen geldigheid, de tekst (info§4.5.8) geeft geen default en noemt het minimum optioneel en mogelijk negatief. De schematron-assert not(@mastery-value < @normal-minimum) slaat zonder het attribuut niet aan. Zonder normal-minimum dus geen below-minimum-melding (lead, 2026-12-19).
 
 ## ARIA-01
 
@@ -1555,6 +1556,17 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Ernst: warning
 - specRef: `info§5.23#Data_BranchRule`
 - Bron: editor (ADR 0013, ADR 0037), walkthrough 2026-12-19 (H9)
+
+## AUTH-23
+
+**Kopcel zonder tekst.** Een kopcel (th) zonder tekst geeft hulpmiddelen geen naam voor de cellen eronder of ernaast. Dit is GEEN spec-eis en GEEN WCAG-eis: info§5.140 (TDH) en de XSD (TDHDType is mixed, zonder minimum) staan een lege th toe, en impl, guide en vocab zeggen er niets over. WCAG 2.2 heeft geen succescriterium dat tekst in een th vraagt (1.3.1 gaat over het vastleggen van structuur). De regel volgt de best practice van axe-core: 'empty-table-header' ("Ensure table headers have discernible text"), met in axe-core 4.14.1 alleen de tags cat.name-role-value en best-practice, zonder wcag-tag. Editorbeleid (lead, 2026-12-22, walkthrough tabellen H5). Uitzondering: de linkerbovencel van een tabel met zowel kolom- als rijkoppen is vaak met reden leeg (de hoek boven de rijkoppen). Warning: blokkeert niets.
+
+- Context: th (ook in geneste tabellen; elke tabel apart)
+- Controle: `tekst(th) = th heeft niet-witruimte-tekst in een afstammeling, of een img met niet-lege @alt, of een math-element, of een niet-lege @aria-label, of een @aria-labelledby. Een th zonder tekst(th) ⇒ warning 'empty-header-cell'. Uitzondering, geen melding: de th is de eerste cel van de eerste rij van zijn tabel (eerste tr in thead, anders de eerste tr van de tabel), en die rij bevat nog een th, en een andere rij van dezelfde tabel begint met een th. Geen automatische fix: de auteur typt de kop, of maakt er een gewone cel van (td).`
+- Categorie: authoring
+- Ernst: warning
+- specRef: `info§5.140#Data_TDH`
+- Bron: editor (best practice, axe empty-table-header), walkthrough 2026-12-22 (H5)
 
 ## VOCAB-01
 

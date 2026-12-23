@@ -1,4 +1,4 @@
-// Insert › Table inside a table cell makes a nested table, as in Word (table, td; info§4.7.1). The
+// Insert › Table inside a table cell makes a nested table, as in Word (table, td; info§5.142). The
 // selection of cells, the clipboard and the table commands then work on the inner table only.
 import { expect, test, type Page } from './fixtures';
 import {
@@ -24,6 +24,7 @@ async function insertTable(page: Page, rows: number, columns: number): Promise<v
   const dialog = page.getByRole('dialog', { name: 'Table' });
   await page.locator('[data-control-id="format.table.rows"]').fill(String(rows));
   await page.locator('[data-control-id="format.table.columns"]').fill(String(columns));
+  await page.locator('[data-control-id="format.table.bordered"]').uncheck();
   await page.locator('[data-control-id="format.table.header"]').uncheck();
   await dialog.getByRole('button', { name: 'OK' }).click();
   await expect(dialog).toBeHidden();

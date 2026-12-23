@@ -16,10 +16,13 @@ import {
   type StorageDocument,
 } from '@qti3-editor/platform';
 import {
+  followAllTitles as followAllTitlesIn,
+  followTitle as followTitleIn,
+} from './package/followTitle';
+import {
   cp,
   getAttribute,
   parseDocument,
-  parseItem,
   validation,
   type ItemDocument,
 } from '@qti3-editor/qti-model';
@@ -90,6 +93,7 @@ import { useImports } from './import/state';
 import { ir } from './import/texts';
 import { plainOf } from './import/report';
 import { pendingWrites } from './shared/pendingWrites';
+import { sharedReload } from './shared/sharedReload';
 import type { QuestionKind } from './menus';
 import { createUndoJournal, type FilesPatch } from './undoJournal';
 import {
@@ -156,6 +160,14 @@ const SUMMARY_KIND: Partial<Record<LineKind, PackageItemSummary['kind']>> = {
  * its folder. Other files (sections, label files, media) are not documents of the tree. In the
  * order of the files of the package.
  */
+/** The identifier of the root element of a document, for the tree to tell an item's own folder from a folder of the teacher's. */
+function rootIdentifier(bytes: Uint8Array): { identifier?: string } {
+  const head = cp.bytesToText(bytes.subarray(0, 4000));
+  const root = /<(?:qti-)?assess[\w-]*\b[^>]*>/i.exec(head);
+  const id = root ? /\sidentifier\s*=\s*"([^"]*)"/.exec(root[0])?.[1] : undefined;
+  return id ? { identifier: id } : {};
+}
+
 export function summarisePackage(
   opened: Pick<OpenedPackage, 'data'> & Partial<OpenedPackage>,
 ): PackageItemSummary[] {
@@ -196,6 +208,7 @@ export function summarisePackage(
         (kind === 'item' ? untitledItemName(file.bytes) : titleFromPath(file.path)),
       folder: treeFolder(file.path),
       draft: false,
+      ...rootIdentifier(file.bytes),
       kind,
     });
   }
@@ -653,6 +666,11 @@ export function createController(deps: ControllerDeps) {
    */
   function openFile(docId: string): Uint8Array | null {
     const d = state().docs.find((x) => x.id === docId);
+    if (d?.view === 'sharedText' && storages.get(docId) === pkgStorage) {
+      // A shared text writes into the file itself; what was typed a moment ago is in it first.
+      pendingWrites.flush();
+      return pkgData?.files.find((f) => f.path === pathOfDoc(docId))?.bytes ?? null;
+    }
     if (!d || !QUESTION_VIEWS.has(d.view) || storages.get(docId) !== pkgStorage) return null;
     if (!page.takesPackageChange(docId)) return null;
     const item = page.currentItem(docId);
@@ -672,6 +690,15 @@ export function createController(deps: ControllerDeps) {
     key: string,
   ): (() => OpenDocChange) | null {
     const before = openFile(docId);
+    if (state().docs.find((x) => x.id === docId)?.view === 'sharedText') {
+      if (!before) return null;
+      // The tab takes the file, and reads its page from it again (as one step of the package).
+      return () => {
+        setPackageFiles(new Map([[pathOfDoc(docId), bytes]]), docId, `package-${key}`);
+        sharedReload.bump(docId);
+        return { docId, path: pathOfDoc(docId), before, after: bytes, mark: null };
+      };
+    }
     const item = tryParseItem(cp.bytesToText(bytes));
     if (!before || !item) return null;
     return () => {
@@ -691,6 +718,14 @@ export function createController(deps: ControllerDeps) {
     const expected = direction === 'undo' ? change.after : change.before;
     const target = direction === 'undo' ? change.before : change.after;
     const { docId } = change;
+    const shared = state().docs.find((d) => d.id === docId);
+    if (shared?.view === 'sharedText' && storages.get(docId) === pkgStorage) {
+      // A shared text in a tab: its file goes back (or on) as it was, and the tab reads it again.
+      if (!sameBytes(openFile(docId), expected)) return null;
+      setPackageFiles(new Map([[change.path, target]]), docId, packageChangeKey(direction));
+      sharedReload.bump(docId);
+      return change;
+    }
     if (!state().docs.some((d) => d.id === docId) || !page.has(docId)) {
       if (packageHistoryHost.openTabOf(change.path) !== null) return null;
       if (!sameBytes(packageHistoryHost.fileNow(change.path), expected)) return null;
@@ -809,6 +844,8 @@ export function createController(deps: ControllerDeps) {
   }
 
   // ---- Find and Replace (docs/ontwerpen/find-replace, ADR 0061) ----
+  /** What the package said while Find edited it (a tab that cannot take the change): the bar shows it. */
+  let findNote = '';
   const find = createFindActions({
     store,
     doc,
@@ -822,7 +859,11 @@ export function createController(deps: ControllerDeps) {
       focusDocument();
     },
     packageHost: () => (pkgData ? findHost() : null),
-    packageEdit: (run, key) => packageEditOf(findHost(), state().docs)(run, key),
+    packageEdit: (run, key) => {
+      findNote = '';
+      return packageEditOf(findHost(), state().docs)(run, key);
+    },
+    packageNote: () => findNote,
     openPath: (path) => {
       const summary = state().pkg?.items.find((i) => i.id === path);
       if (summary) openItem(summary);
@@ -842,7 +883,10 @@ export function createController(deps: ControllerDeps) {
   function findHost(): PackageEditHost {
     return {
       packageData,
-      announce,
+      announce: (text) => {
+        findNote = text;
+        announce(text);
+      },
       setPackageFiles,
       inOpenPackage: (docId) => storages.get(docId) === pkgStorage,
       pathOfDoc,
@@ -964,22 +1008,9 @@ export function createController(deps: ControllerDeps) {
     return packageDataWithMedia(itemDataOf(docId), itemPathOf(docId), media.files(docId)).data;
   };
 
-  /** The manifest of `data` with the LOM title of the item at `path` renamed when the item's title changed. */
-  const followTitle = (data: PackageData, path: string, title: string | undefined): PackageData => {
-    const before = pkgData?.files.find((f) => f.path === path);
-    if (!before || title === undefined) return data;
-    let old: string | undefined;
-    try {
-      old = parseItem(cp.bytesToText(before.bytes)).root.attributes.title;
-    } catch {
-      return data;
-    }
-    if (old === undefined || old === title) return data;
-    const opened = cp.openPackageData(data).opened?.package;
-    if (!opened) return data;
-    cp.followItemTitle(opened, path, old, title);
-    return createPackageData(cp.toPackageData(opened, { finalize: false }).data.files);
-  };
+  const followTitle = (data: PackageData, path: string, title: string | undefined): PackageData =>
+    followTitleIn(pkgData, data, path, title);
+  const followAllTitles = (data: PackageData): PackageData => followAllTitlesIn(pkgData, data);
   /**
    * What Save writes: in a package the package is the file, so every open tab of that package is
    * written into it, not only the active one (walkthrough B2). A document that is not in a package
@@ -994,7 +1025,9 @@ export function createController(deps: ControllerDeps) {
         if (pathOfDoc(d.id) === f.path || !files.has(f.path)) files.set(f.path, f);
       }
     }
-    return createPackageData([...files.values()]);
+    const written = createPackageData([...files.values()]);
+    // The manifest is the one of the active tab: the label of every changed title follows (ADR 0013).
+    return followAllTitles(written);
   }
   /** The tabs that share one storage document: the open tabs of one package. */
   const tabsOf = (storage: StorageDocument): string[] =>
@@ -1512,6 +1545,25 @@ export function createController(deps: ControllerDeps) {
       );
   }
 
+  /**
+   * PKG-04, "Use the title of the question": the name of the question in the package list becomes
+   * the title of the question (the question is leading). One step of the package.
+   */
+  function useTitleInLabel(docId: string, from: string, to: string): boolean {
+    if (!pkgData) return false;
+    const opened = cp.openPackageData(pkgData).opened?.package;
+    if (!opened) return false;
+    cp.followItemTitle(opened, pathOfDoc(docId), from, to);
+    const manifest = cp
+      .toPackageData(opened, { finalize: false })
+      .data.files.find((f) => f.path === 'imsmanifest.xml');
+    if (!manifest || manifest.bytes === pkgData.files.find((f) => f.path === manifest.path)?.bytes)
+      return false;
+    setPackageFiles(new Map([[manifest.path, manifest.bytes]]), docId, `label-title-${docId}`);
+    page.refresh(docId); // PKG-04 is checked on the page: look again with the new label
+    return true;
+  }
+
   // ---- 9 shared ---- the package sheet (ADR 0050)
   /** The files of the open package as they are now (with the sheet's changes), or null. */
   const packageData = (): PackageData | null => pkgData;
@@ -1536,7 +1588,7 @@ export function createController(deps: ControllerDeps) {
     const added = [...files].flatMap(([path, bytes]) =>
       bytes && !known.has(path) ? [{ path, bytes }] : [],
     );
-    pkgData = createPackageData([...kept, ...added]);
+    pkgData = followAllTitles(createPackageData([...kept, ...added]));
     refreshPackageContext();
     state().update(docId, () => undefined, changeKey);
     refreshPackageSummary(); // ---- 10 package ----
@@ -2006,6 +2058,9 @@ export function createController(deps: ControllerDeps) {
   function savedInPackage(storage: StorageDocument, data: PackageData): void {
     if (storage !== pkgStorage || !pkgData) return;
     pkgData = data;
+    // The chosen media are files of the package now: Ctrl+Z of their step takes them out of the
+    // package, not only off the shelf (ADR 0062 §2c, G8).
+    for (const id of tabsOf(storage)) media.forget(id);
     rememberSaved(storage, data);
     refreshPackageContext();
     refreshPackageSummary();
@@ -2241,7 +2296,14 @@ export function createController(deps: ControllerDeps) {
     if (!current) return;
     const data = deliveryData();
     if (!data) return;
-    const blockers = deliveryBlockers(data);
+    const blockers = deliveryBlockers(
+      data,
+      new Set(
+        state()
+          .docs.filter((d) => d.draft)
+          .map((d) => pathOfDoc(d.id)),
+      ),
+    );
     if (blockers.length > 0) {
       state().setDialog({ kind: 'exportBlocked', entries: blockers });
       return;
@@ -2472,7 +2534,10 @@ export function createController(deps: ControllerDeps) {
       stepPackageProblem(direction, announce);
       return;
     }
-    const list = problemsOf(current);
+    // The check of a page runs a moment after the last change (the pause of typing): F8 right after
+    // an insertion would meet the list of before and do nothing, so check now, as Check does.
+    if (current) page.refresh(current.id);
+    const list = problemsOf(doc());
     if (!current || list.length === 0) return;
     state().setPanel('problems', true);
     const next = (((current.problemCursor + direction) % list.length) + list.length) % list.length;
@@ -2484,14 +2549,23 @@ export function createController(deps: ControllerDeps) {
       // The note in the margin gets the focus (Tab goes on to its solution); the page shows the
       // place. A problem that is solved in a field of the panel goes to that field, and without
       // a margin (another view) the page itself gets the focus, as before.
-      const note =
-        current.view === 'page' && !target.controlId
-          ? document.querySelector<HTMLElement>(`[data-note="${CSS.escape(target.id)}"]`)
-          : null;
-      if (note) {
+      const findNote = (): HTMLElement | null =>
+        document.querySelector<HTMLElement>(`[data-note="${CSS.escape(target.id)}"]`);
+      if (current.view === 'page' && !target.controlId) {
         if (target.pos !== null) selectInPage(current.id, target.pos, false);
-        note.focus();
-        note.scrollIntoView({ block: 'nearest' });
+        // The panel was opened just now and the margin draws its notes a moment later: wait for the
+        // note instead of leaving the focus on the page.
+        focusSoon(
+          () => {
+            const el = findNote();
+            el?.scrollIntoView({ block: 'nearest' });
+            return el;
+          },
+          () => {
+            goToProblem(target);
+            return true;
+          },
+        );
       } else goToProblem(target);
       announce(
         i18n.t('announce.problem', {
@@ -2661,6 +2735,7 @@ export function createController(deps: ControllerDeps) {
     itemNameOf, // ---- 10 package ----
     isTestTab, // ---- 8 test ----
     packageData, // ---- 9 shared ----
+    useTitleInLabel,
     pathOfDoc,
     inOpenPackage: (docId: string): boolean => storages.get(docId) === pkgStorage,
     openFile, // ---- ADR 0062 §2d ----

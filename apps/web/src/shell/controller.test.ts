@@ -212,10 +212,25 @@ describe('helpers', () => {
         title: 'DNA replication',
         folder: 'Genetics',
         draft: false,
+        identifier: 'd',
         kind: 'item',
       },
-      { id: 'items/loose-item.xml', title: '', folder: '', draft: false, kind: 'item' },
-      { id: 'tests/exam.xml', title: 'Exam', folder: '', draft: false, kind: 'test' },
+      {
+        id: 'items/loose-item.xml',
+        title: '',
+        folder: '',
+        draft: false,
+        identifier: 'l',
+        kind: 'item',
+      },
+      {
+        id: 'tests/exam.xml',
+        title: 'Exam',
+        folder: '',
+        draft: false,
+        identifier: 't',
+        kind: 'test',
+      },
     ]);
   });
   it('sorts the documents of a package by what they are, not by folder, each with its name (ux P1-2)', () => {

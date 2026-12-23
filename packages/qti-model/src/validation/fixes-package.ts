@@ -153,7 +153,18 @@ export const PACKAGE_MAKERS: Readonly<Record<string, Maker>> = {
     const variant = variantOf(problem.messageKey);
     const value = String(problem.params['metadata']);
     const name = variant === 'identifier-mismatch' ? 'identifier' : 'title';
+    // The title of the question is leading: the label in the package list follows it (first fix).
+    const own =
+      name === 'title'
+        ? [
+            def('use-document-title', 'PKG-04', () => undefined, {
+              params: { value: String(problem.params['document']) },
+              onLabel: { from: value, to: String(problem.params['document']) },
+            }),
+          ]
+        : [];
     return [
+      ...own,
       def(
         `use-metadata-${name}`,
         'PKG-04',
@@ -206,6 +217,7 @@ export const PACKAGE_MESSAGES_EN: Readonly<Record<string, string>> = {
   'fix.PKG-01.list-file': 'List "{path}" with the question that uses it',
   'fix.PKG-02.use-found-type': 'Make the type {value}',
   'fix.PKG-04.use-metadata-identifier': 'Use the identifier from the metadata: "{value}"',
+  'fix.PKG-04.use-document-title': 'Use the title of the question: "{value}"',
   'fix.PKG-04.use-metadata-title': 'Use the title from the metadata: "{value}"',
-  'fix.PKG-06.add-languages': 'Add the language(s) {languages}',
+  'fix.PKG-06.add-languages': 'Add the missing languages: {languages}',
 };

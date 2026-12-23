@@ -1,6 +1,6 @@
 # Concept-issues voor Citolab `qti-components`
 
-Datum: 2026-12-04, aangevuld 2026-12-19 (issues 7–12, `qti-test`; issues 13–19, response processing; stand in 10.0.0-next.97) · **Niet ingediend.** De opdrachtgever beslist of en hoe we dit melden.
+Datum: 2026-12-04, aangevuld 2026-12-19 (issues 7–12, `qti-test`; issues 13–19, response processing; stand in 10.0.0-next.97; issue 22 op 2026-12-22, stand in next.99) · **Niet ingediend.** De opdrachtgever beslist of en hoe we dit melden.
 
 Gevonden tijdens de spike ([citolab-spike.md](citolab-spike.md)) met `@citolab/qti-components`
 **9.6.2** (`cdn/index.js` en `dist/item.css`), in Playwright 1.65.1 met Chromium 159 en WebKit 27.2.
@@ -39,6 +39,7 @@ De items hebben alle dezelfde kop; die staat één keer onderaan.
 | 19 | `qti-not` van NULL geeft `true` | zeker, beide engines, 9.6.2 en next.97 (spec-analist, 2026-12-19) | **spec**: `qti-not` van NULL is NULL (`info§2.11.3.35`); een NULL-voorwaarde slaat de `qti-response-if` over (`info§5.117`) | **open** (minimaal item) |
 | 20 | `processResponse()` crasht bij `qti-match` met een NULL tweede operand (en geeft `false` bij NULL als eerste) | zeker, 9.6.2 in jsdom; next.97 in jsdom (model-dev, 2026-12-19) | **spec**: een NULL-operand geeft NULL (`info§2.11.3.28`) | **open** (minimaal item, `repro/null-operand.json`) |
 | 21 | `qti-not` van de boolean `false` geeft `false` (ook `qti-not(qti-base-value false)`) | zeker, 9.6.2 en next.97 in jsdom (model-dev, 2026-12-19) | **spec**: logische negatie (`info§2.11.3.35`) | **open** (minimaal item, `repro/not-boolean-false.json`) |
+| 22 | Een blok met `view="candidate tutor"` blijft verborgen voor een kandidaat; `view` wordt als geheel vergeleken | zeker, 9.6.2 en next.99, Chromium en WebKit, in een kale pagina (ontwerper-a, 2026-12-22) | **spec**: `view` is een lijst (`info§5.120.2`, `§5.160.1`) | **open** in next.99 (minimaal item, `repro/view-list.json`) |
 
 Eerder stond in de spike-notitie dat `qti-custom-operator` de crash van punt 1 veroorzaakte. Dat was
 fout: een custom operator zonder geregistreerde implementatie geeft een lege waarde en een
@@ -945,6 +946,36 @@ negation of the sub-expression's value" (§2.11.3.35); the rules of the `qti-res
 - Verdict `else-if-after-not-of-false` in `known-differences-qti2.json` (eerder met een onjuiste
   oorzaak, de else-if-keten; die is niet de oorzaak).
 
+### 22. A rubric block whose `view` lists several audiences is hidden from all of them
+
+Found by ontwerper-a (2026-12-22) while fixing the item preview (adapter note 5). Run in a bare page
+with only the player (`cdn/index.js` and `dist/item.css`), 9.6.2 and 10.0.0-next.99, in Chromium
+and WebKit (Playwright 1.65.1); all four give the same result. The item is valid against
+`imsqti_asiv3p0p1_v1p0.xsd` (Xerces).
+
+**Item:** four blocks in the item body, with `view="candidate"`, `view="candidate tutor"`,
+`view="tutor candidate"` and `view="scorer"` (`repro/view-list.json`). The item is placed in
+`<qti-item view="candidate">` (also: no `view` on `qti-item`, and `view="scorer"`).
+
+**What happens:** with `qti-item view="candidate"` (or no `view`, which defaults to it) only the block
+`view="candidate"` is shown; `candidate tutor` and `tutor candidate` stay `display: none`. With
+`view="scorer"` only `scorer` is shown. `ItemViewMixin` (`qti-item`) and `TestViewMixin`
+(`qti-test`) both mark a block with `element.getAttribute("view") === this.view`; `item.css` hides
+every `[view]` without the class `show`. 10.0.0-next.99 has the same comparison.
+
+**What we expected:** the blocks `candidate tutor` and `tutor candidate` shown to a candidate. The
+`view` of a rubric block is "a list from an enumerated value set" (§5.120.2; the same for a test's
+rubric block, §5.160.1), and the XSD types it as `xs:list` of the view enumeration.
+
+**Spec-toets** (niet indienen):
+- `info§5.120.2` en `info§5.160.1` (aanhaling vergeleken met `spec/docs/info.html`).
+- Spec-afwijking. Het verschil is in de UI zichtbaar: een blok voor leerlingen en begeleiders
+  verdwijnt.
+- Wij werken eromheen: de item-preview markeert de blokken zelf (`applyView`), de test-preview
+  geeft de player een kopie waarin zo'n lijst alleen `candidate` noemt (`narrowViews`); beide in
+  `packages/preview-citolab/src/view.ts`. What happened noemt de blokken die niet getoond worden.
+  `repro.test.ts` faalt als de player het herstelt.
+
 ---
 
 ## De kop van elk item
@@ -1049,25 +1080,6 @@ WebKit 27.2.
    `packages/preview-citolab/src/view.ts` now marks the blocks for `candidate` and reports the rest
    for What happened; e2e `preview-rubric-view.spec.ts` fails on b469f4d and passes with it.
 
-   Not reported, a candidate issue (repro below): `view` is a list (info§5.120.2, §5.160.1), but
-   both mixins compare the whole attribute with one value
-   (`element.getAttribute("view") === this.view`). So `view="candidate tutor"` is hidden for a
-   candidate, in `qti-item` and in the test preview. Read from the code of 9.6.2
-   (`chunk-I7ACMH74.js`, `chunk-RGBQ65Y2.js`); the repro below has not been run in a page yet:
-
-   ```html
-   <qti-item view="candidate">
-     <item-container>
-       <template>
-         <qti-assessment-item identifier="r" title="R" adaptive="false" time-dependent="false">
-           <qti-item-body>
-             <qti-rubric-block use="instructions" view="candidate">Shown.</qti-rubric-block>
-             <qti-rubric-block use="instructions" view="candidate tutor">Hidden, expected shown.</qti-rubric-block>
-           </qti-item-body>
-         </qti-assessment-item>
-       </template>
-     </item-container>
-   </qti-item>
-   ```
-
-   The item preview no longer depends on this; the test preview still does.
+   A second fault is the player's: `view` is compared as a whole, so `view="candidate tutor"` is
+   hidden from a candidate (issue 22). `applyView()` reads the list itself; the test preview gets a
+   copy in which such a list names `candidate` alone (`narrowViews()`).

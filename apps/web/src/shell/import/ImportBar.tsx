@@ -4,14 +4,17 @@ import type { ImportMessage } from '@qti3-editor/qti-import';
 import { useShell, useShellState } from '../context';
 import type { Doc } from '../store';
 import {
+  barSummary,
   countsOf,
+  groupMessages,
   levelLabel,
   plainOf,
   reportAsJson,
   reportAsText,
   sumCounts,
-  summaryOf,
+  whereOf,
 } from './report';
+import { openOfDoc, useOpenByPath, useOpenOfPackage } from './live';
 import { barKey, useImports, type ImportedPackage } from './state';
 import { ir } from './texts';
 import './import.css';
@@ -31,11 +34,11 @@ export function ImportBar({ doc }: { doc: Doc }) {
   if (!context || !entry) return null;
   if (doc.view === 'package') {
     if (dismissed[barKey(context.key, '')]) return null;
-    return <PackageBar entry={entry} keyOf={context.key} />;
+    return <PackageBar doc={doc} entry={entry} keyOf={context.key} />;
   }
   if (!ITEM_VIEWS.has(doc.view) || !entry.reports[context.path]) return null;
   if (dismissed[barKey(context.key, context.path)]) return null;
-  return <ItemBar docId={doc.id} entry={entry} keyOf={context.key} path={context.path} />;
+  return <ItemBar doc={doc} entry={entry} keyOf={context.key} path={context.path} />;
 }
 
 /** Announced once per bar, when it first shows (the bar is not a live region: a reader hears nothing otherwise). */
@@ -159,62 +162,72 @@ function MessageList({
   if (messages.length === 0) return <p>{ir('noMessages')}</p>;
   return (
     <ul className="qe-import-list" aria-label={label}>
-      {messages.map((m, n) => (
-        <li key={n} data-import-message data-level={m.level} data-code={m.code}>
-          <span className="qe-import-level" data-level={m.level}>
-            {levelLabel(m.level)}:
-          </span>{' '}
-          {plainOf(m)}
-          {names && m.text !== plainOf(m) ? (
-            <span className="qe-import-technical" data-import-technical>
-              {' '}
-              ({m.text})
-            </span>
-          ) : null}
-          {m.line === undefined ? null : (
-            <span className="qe-import-where"> ({ir('line', { line: m.line })})</span>
-          )}
-          {onShow && m.level === 'error' ? (
-            <>
-              {' '}
-              <button
-                type="button"
-                className="qe-linkbtn"
-                data-import-show
-                onClick={() => {
-                  onShow(m);
-                }}
-              >
-                {ir('showOnPage')}
-              </button>
-            </>
-          ) : null}
-        </li>
-      ))}
+      {groupMessages(messages).map((g, n) => {
+        const m = g.message;
+        const where = whereOf(g);
+        return (
+          <li
+            key={n}
+            data-import-message
+            data-level={m.level}
+            data-code={m.code}
+            data-count={g.count}
+          >
+            <span className="qe-import-level" data-level={m.level}>
+              {levelLabel(m.level)}:
+            </span>{' '}
+            {plainOf(m)}
+            {names && m.text !== plainOf(m) ? (
+              <span className="qe-import-technical" data-import-technical>
+                {' '}
+                ({m.text})
+              </span>
+            ) : null}
+            {where === '' ? null : <span className="qe-import-where"> ({where})</span>}
+            {onShow && m.level === 'error' ? (
+              <>
+                {' '}
+                <button
+                  type="button"
+                  className="qe-linkbtn"
+                  data-import-show
+                  onClick={() => {
+                    onShow(m);
+                  }}
+                >
+                  {ir('showOnPage')}
+                </button>
+              </>
+            ) : null}
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
 function ItemBar({
-  docId,
+  doc,
   entry,
   keyOf,
   path,
 }: {
-  docId: string;
+  doc: Doc;
   entry: ImportedPackage;
   keyOf: number;
   path: string;
 }) {
   const { controller } = useShell();
+  const docId = doc.id;
   const [open, setOpen] = useState(false);
   const names = useShellState((s) => s.showQtiNames);
   const report = entry.reports[path];
   const counts = report ? countsOf(report) : { changed: 0, attention: 0 };
+  const now = openOfDoc(doc);
   const draft = entry.drafts.includes(path);
   const messages = useMemo(() => report?.messages ?? [], [report]);
   const ref = useRef<HTMLElement>(null);
-  useBar(ref, `${String(keyOf)}:${path}`, `${barTitle(entry)} ${summaryOf(counts)}`);
+  useBar(ref, `${String(keyOf)}:${path}`, `${barTitle(entry)} ${barSummary(counts.changed, now)}`);
   if (!report) return null;
   return (
     <section
@@ -223,10 +236,10 @@ function ItemBar({
       className="qe-import-bar"
       data-import-bar="item"
       aria-label={ir('bar.label')}
-      data-attention={counts.attention > 0 ? 'true' : 'false'}
+      data-attention={now.errors + now.warnings > 0 ? 'true' : 'false'}
     >
       <p className="qe-import-line">
-        <Title entry={entry} /> {summaryOf(counts)} {draft ? ir('bar.draft') : ''}{' '}
+        <Title entry={entry} /> {barSummary(counts.changed, now)} {draft ? ir('bar.draft') : ''}{' '}
         {ir('bar.saveHint')}
       </p>
       <Actions
@@ -260,7 +273,7 @@ function ItemBar({
   );
 }
 
-function PackageBar({ entry, keyOf }: { entry: ImportedPackage; keyOf: number }) {
+function PackageBar({ doc, entry, keyOf }: { doc: Doc; entry: ImportedPackage; keyOf: number }) {
   const { controller } = useShell();
   const pkg = useShellState((s) => s.pkg);
   const names = useShellState((s) => s.showQtiNames);
@@ -271,6 +284,8 @@ function PackageBar({ entry, keyOf }: { entry: ImportedPackage; keyOf: number })
     const r = entry.reports[p];
     return r ? countsOf(r) : none;
   };
+  const now = useOpenOfPackage(doc);
+  const openByPath = useOpenByPath(open);
   const total = sumCounts([
     ...paths.map(countsAt),
     ...(entry.manifest ? [countsOf(entry.manifest)] : []),
@@ -278,7 +293,7 @@ function PackageBar({ entry, keyOf }: { entry: ImportedPackage; keyOf: number })
   const drafts = paths.filter((p) => entry.drafts.includes(p)).length;
   const known = new Set(pkg?.items.map((i) => i.id));
   const ref = useRef<HTMLElement>(null);
-  useBar(ref, `${String(keyOf)}:`, `${barTitle(entry)} ${summaryOf(total)}`);
+  useBar(ref, `${String(keyOf)}:`, `${barTitle(entry)} ${barSummary(total.changed, now)}`);
   const titles = new Map(pkg?.items.map((i) => [i.id, i.title]));
   return (
     <section
@@ -287,10 +302,10 @@ function PackageBar({ entry, keyOf }: { entry: ImportedPackage; keyOf: number })
       className="qe-import-bar"
       data-import-bar="package"
       aria-label={ir('bar.label')}
-      data-attention={total.attention > 0 ? 'true' : 'false'}
+      data-attention={now.errors + now.warnings > 0 ? 'true' : 'false'}
     >
       <p className="qe-import-line">
-        <Title entry={entry} /> {summaryOf(total)} {drafts > 0 ? ir('bar.draft') : ''}{' '}
+        <Title entry={entry} /> {barSummary(total.changed, now)} {drafts > 0 ? ir('bar.draft') : ''}{' '}
         {ir('bar.saveHint')}
       </p>
       <Actions
@@ -313,9 +328,17 @@ function PackageBar({ entry, keyOf }: { entry: ImportedPackage; keyOf: number })
           <h3>{ir('package.items')}</h3>
           <ul className="qe-import-list" aria-label={ir('package.items')}>
             {paths.map((path) => {
-              const c = countsAt(path);
+              // What is open is the count of the status bar and "Not right yet", not the converter's own.
+              const c = { changed: countsAt(path).changed, attention: openByPath.get(path) ?? 0 };
               // A document is called by its title, not by the file it is in (woordenlijst, regel 4).
               const name = titles.get(path) ?? path;
+              // A file that is no document (data of the adaptive engine, say) says what was done with
+              // it instead of a count: "1 changed" tells a teacher nothing about a file like that.
+              const said = known.has(path)
+                ? ''
+                : groupMessages(entry.reports[path]?.messages ?? [])
+                    .map((g) => plainOf(g.message))
+                    .join(' ');
               const counts = [
                 c.changed > 0 ? ir('package.itemChanged', { count: c.changed }) : '',
                 c.attention > 0 ? ir('package.itemAttention', { count: c.attention }) : '',
@@ -324,9 +347,11 @@ function PackageBar({ entry, keyOf }: { entry: ImportedPackage; keyOf: number })
                 .join(', ');
               return (
                 <li key={path} data-import-item={path}>
-                  {counts === ''
-                    ? ir('package.itemNone', { name })
-                    : ir('package.item', { name, counts })}
+                  {said !== ''
+                    ? ir('package.item', { name, counts: said })
+                    : counts === ''
+                      ? ir('package.itemNone', { name })
+                      : ir('package.item', { name, counts })}
                   {known.has(path) ? (
                     <>
                       {' '}

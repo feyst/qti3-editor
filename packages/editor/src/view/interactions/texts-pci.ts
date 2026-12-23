@@ -21,6 +21,8 @@ export const PCI_TEXTS: Record<string, string> = {
     'The editor cannot show this question type itself: the module draws it.',
   'editor.ix.pci.noModules': 'No module is named yet.',
   'editor.ix.pci.checked.same': 'Checked on opening: written back unchanged.',
+  'editor.ix.pci.checked.differs_one':
+    'Checked on opening: the editor cannot write this file back exactly; {{count}} place differs.',
   'editor.ix.pci.checked.differs':
     'Checked on opening: the editor cannot write this file back exactly; {{count}} places differ.',
   'editor.ix.pci.markup.caption': 'Markup the module starts from · shown, not run',
@@ -75,6 +77,8 @@ export const PCI_TEXTS: Record<string, string> = {
   'editor.ix.pci.try.note':
     'The player of the test loads the module. Until the editor has one, this shows only what the module would be given.',
   'editor.ix.pci.try.fill': 'The editor cannot fill in a correct answer for a custom question.',
+  'editor.ix.pci.problem.open_one':
+    'The editor cannot write this file back exactly; {{count}} place differs.',
   'editor.ix.pci.problem.open':
     'The editor cannot write this file back exactly; {{count}} places differ.',
   'editor.ix.pci.problem.fallbackConfig':

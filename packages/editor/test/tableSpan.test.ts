@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Merging and splitting cells (td/th colspan, rowspan), the header column (th scope=row) and column
-// groups (colgroup, col, span) of a table (info§4.7.1). Every result is XSD-valid.
+// groups (colgroup, col, span) of a table (info§5.140.5, §5.140.6, §5.31.1, §5.32.1; ADR 0066). Every result is XSD-valid.
 import { parseItem, serializeItem } from '@qti3-editor/qti-model';
 import { TextSelection } from '@tiptap/pm/state';
 import { describe, expect, it } from 'vitest';
@@ -79,7 +79,7 @@ const count = (text: string, re: RegExp) => text.match(re)?.length ?? 0;
 function withTable(rows = 3, columns = 2) {
   const e = editor();
   select(e.page, 3);
-  e.page.run('insert.table', { rows, columns, header: true, caption: '' });
+  e.page.run('insert.table', { rows, columns, header: true, caption: '', bordered: false });
   return e.page;
 }
 

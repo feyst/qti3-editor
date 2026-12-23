@@ -40,9 +40,9 @@ export const SHARED_ATTRIBUTE_TEXTS = {
   'page.attr.error.invalid-data-name':
     'Start with data- and use lower case letters, digits and hyphens.',
   'page.attr.error.unknown-attribute': 'This element does not take that attribute.',
-  'page.attr.label.id': 'Identifier',
+  'page.attr.label.id': 'Anchor name',
   'page.attr.label.class': 'Style names',
-  'page.attr.label.label': 'Authoring label',
+  'page.attr.label.label': 'Note for authors',
   'page.attr.label.lang': 'Language',
   'page.attr.label.xml:lang': 'Language (xml:lang)',
   'page.attr.label.dir': 'Text direction',
@@ -96,6 +96,6 @@ export const SHARED_ATTRIBUTE_TEXTS = {
   'page.attr.label.aria-keyshorts': 'Keyboard shortcut (misspelt in the file, kept as it was)',
   'page.attr.label.data-catalog-idref': 'Catalog entry',
   'page.attr.label.data-qti-suppress-tts': 'Keep out of read-aloud',
-  'page.attr.label.data-ssml': 'Speech markup (SSML)',
-  'page.attr.label.xml:base': 'Base address',
+  'page.attr.label.data-ssml': 'Read-aloud markup',
+  'page.attr.label.xml:base': 'Address links start from',
 } as const;

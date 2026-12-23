@@ -131,6 +131,18 @@ export function PackagePanel() {
       : all;
     const out: TreeRow[] = [];
     const groupCount = 5;
+    // A folder that is plainly the home of one item is no grouping: a CAT package keeps every item in
+    // a folder named after it. It folds into the item, which shows by its title. A folder the teacher
+    // made stays, also with one document, as in a file explorer.
+    const perFolder = new Map<string, number>();
+    for (const i of all) perFolder.set(i.folder, (perFolder.get(i.folder) ?? 0) + 1);
+    const ownFolder = (i: PackageItemSummary): boolean => {
+      if (i.folder === '' || perFolder.get(i.folder) !== 1) return false;
+      const folderName = i.folder.slice(i.folder.lastIndexOf('/') + 1);
+      const file = i.id.slice(i.id.lastIndexOf('/') + 1).replace(/\.[^.]*$/, '');
+      return folderName === file || (i.identifier !== undefined && folderName === i.identifier);
+    };
+    const folderOfRow = (i: PackageItemSummary): string => (ownFolder(i) ? '' : i.folder);
     const itemRow = (
       item: PackageItemSummary,
       level: number,
@@ -179,9 +191,9 @@ export function PackagePanel() {
         ),
       });
       if (!groupOpen) return;
-      const folders = [...new Set(inGroup.map((i) => i.folder))].sort(byTitle.compare);
+      const folders = [...new Set(inGroup.map(folderOfRow))].sort(byTitle.compare);
       folders.forEach((folder, fi) => {
-        const inFolder = inGroup.filter((i) => i.folder === folder);
+        const inFolder = inGroup.filter((i) => folderOfRow(i) === folder);
         if (folder === '') {
           inFolder.forEach((item, ii) => {
             itemRow(item, 2, groupId, inFolder.length, ii + 1);

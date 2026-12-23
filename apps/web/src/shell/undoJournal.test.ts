@@ -93,6 +93,26 @@ describe('undoJournal', () => {
     expect(text(files.get('imsmanifest.xml'))).toBe('m2');
   });
 
+  it('take: the files of the marks of a closed page as one patch, without what was taken back', () => {
+    const { files, journal } = setup();
+    const first = placed(journal);
+    let then = snapshotFiles([...files].map(([path, bytes]) => ({ path, bytes })));
+    files.set('images/a.png', b('a'));
+    journal.record('t', first, filesSince(then, new Map(files)));
+    const second = placed(journal);
+    then = snapshotFiles([...files].map(([path, bytes]) => ({ path, bytes })));
+    files.set('images/b.png', b('b'));
+    journal.record('t', second, filesSince(then, new Map(files)));
+    journal.stepped('t', 'undo', [second]);
+    const patch = journal.take('t', [first, second]);
+    expect([...(patch?.after.keys() ?? [])]).toEqual(['images/a.png']);
+    expect(patch?.before.get('images/a.png')).toBeNull();
+    // Out of the journal: a later undo of those marks does nothing.
+    journal.stepped('t', 'undo', [first]);
+    expect(text(files.get('images/a.png'))).toBe('a');
+    expect(journal.take('t', [first, second])).toBeNull();
+  });
+
   it('a mark that went into no step of a page records nothing', () => {
     const { journal, act } = setup();
     expect(journal.record('q1', journal.newId(), act())).toBe(false);

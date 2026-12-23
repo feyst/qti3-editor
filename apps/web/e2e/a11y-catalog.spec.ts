@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, test, type Page } from './fixtures';
+import { expect, test, type Locator, type Page } from './fixtures';
 import {
   expectFocusNotBody,
   expectNoAxeViolations,
@@ -42,10 +42,12 @@ async function openItemTab(page: Page): Promise<void> {
     .click();
 }
 
-/** Simulating a student's needs is in the Preview settings (T3). */
-async function openSimulate(page: Page): Promise<void> {
+/** What a student needs is the one list in the Preview settings (properties-opbouw T3). */
+async function openSittingNeeds(page: Page): Promise<Locator> {
   await page.getByRole('group', { name: 'View' }).getByRole('button', { name: 'Preview' }).click();
-  await page.locator('[data-simulate-open]').click();
+  const sitting = page.locator('[data-sitting-props]');
+  await sitting.getByText('Choose need by need').click();
+  return sitting;
 }
 
 async function selectText(page: Page, text: string, nth = 0): Promise<void> {
@@ -248,7 +250,7 @@ test('alternatives for a paragraph and the tools line', async ({ page }) => {
   expect(xml).toContain('<qti-rule-system-si>');
 });
 
-test('alternatives table: filter and simulate PNP', async ({ page }) => {
+test('alternatives table: filter, and the student needs in Preview settings', async ({ page }) => {
   await itemWithWords(page);
   await press(page, 'Shift+F10');
   await page.locator('[data-object-menu] [data-item-id="a11y.alternatives"]').click();
@@ -262,17 +264,17 @@ test('alternatives table: filter and simulate PNP', async ({ page }) => {
   await expect(table.locator('tbody tr')).toHaveCount(1);
   await expectNoAxeViolations(page, 'alternatives table');
   await press(page, 'Escape');
-  await openSimulate(page);
-  const sim = page.locator('[data-dialog-id="simulate-pnp"]');
-  await sim.locator('[data-simulate-support="transcript"]').check();
-  await expect(sim.locator('[data-simulate-card="transcript"]')).toContainText('Anna cycles.');
-  await sim.locator('[data-simulate-preset="screenReader"]').check();
-  await expect(sim.locator('[data-simulate-spoken]').first()).toBeVisible();
-  await expectNoAxeViolations(page, 'simulate pnp');
+  const sitting = await openSittingNeeds(page);
+  await sitting.locator('[data-sitting-support="transcript"]').check();
+  const gets = page.getByRole('region', { name: 'What this student gets' });
+  await expect(gets.locator('[data-simulated-card="transcript"]')).toContainText('Anna cycles.');
+  await sitting.locator('[data-sitting-needs]').selectOption('screenReader');
+  await expect(gets.locator('[data-simulated-spoken]').first()).toBeVisible();
+  await expectNoAxeViolations(page, 'the preview with student needs');
 });
 
 for (const mode of MODES) {
-  test(`glossary word is a button that opens its definition in Simulate PNP, axe (${mode.name})`, async ({
+  test(`glossary word is a button that opens its definition in Try it with student needs, axe (${mode.name})`, async ({
     page,
   }) => {
     await page.emulateMedia(mode.media);
@@ -286,17 +288,17 @@ for (const mode of MODES) {
       .fill('How far you go in one hour.');
     await dialog.locator('[data-button-id="ok"]').click();
     await expect(dialog).toBeHidden();
-    await openSimulate(page);
-    const sim = page.locator('[data-dialog-id="simulate-pnp"]');
-    await sim.locator('[data-simulate-support="glossary-on-screen"]').check();
-    const word = sim.locator('[data-glossary-word]').first();
+    const sitting = await openSittingNeeds(page);
+    await sitting.locator('[data-sitting-support="glossary-on-screen"]').check();
+    const gets = page.getByRole('region', { name: 'What this student gets' });
+    const word = gets.locator('[data-glossary-word]').first();
     await expect(word).toHaveAttribute('aria-expanded', 'false');
     await word.click();
     await expect(word).toHaveAttribute('aria-expanded', 'true');
-    await expect(sim.locator('[data-glossary-definition]').first()).toContainText(
+    await expect(gets.locator('[data-glossary-definition]').first()).toContainText(
       'How far you go in one hour.',
     );
-    await expectNoAxeViolations(page, `${mode.name}: glossary word in simulate`);
+    await expectNoAxeViolations(page, `${mode.name}: glossary word in the preview`);
   });
 }
 

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Insert › Table… (table, info§4.7.1): rows, columns, a header row of th scope=col and a caption;
+// Insert › Table… (table, info§5.142): rows, columns, a header row of th scope=col and a caption;
 // the table goes after the block the cursor is in, and it is XSD-valid.
 import { parseItem, serializeItem } from '@qti3-editor/qti-model';
 import { TextSelection } from '@tiptap/pm/state';
@@ -66,7 +66,13 @@ describe('table', () => {
     const { page } = editor();
     select(page, 3);
     expect(
-      page.run('insert.table', { rows: 3, columns: 2, header: true, caption: 'Islands' }),
+      page.run('insert.table', {
+        rows: 3,
+        columns: 2,
+        header: true,
+        caption: 'Islands',
+        bordered: false,
+      }),
     ).toEqual({ ok: true });
     const text = (await xml(page)).replace(/>\s+</g, '><');
     expect(text).toMatch(
@@ -79,11 +85,21 @@ describe('table', () => {
   it('without header row has body rows only, and the size is kept in range', async () => {
     const { page } = editor();
     select(page, 3);
-    page.run('insert.table', { rows: 99, columns: 99, header: false });
+    page.run('insert.table', { rows: 99, columns: 99, header: false, bordered: false });
     const text = await xml(page);
     expect(text).not.toContain('<thead>');
     expect(text.match(/<tr>/g)).toHaveLength(30);
     expect(text.match(/<tr><td>/g)).toHaveLength(30);
     expect(text.match(/<td>/g)).toHaveLength(30 * 12);
+  });
+
+  it('[asi-3.0.1:table/@class | asi-3.0.1:td/@class | asi-3.0.1:th/@class] lines are on by default: qti-bordered on the table and on every cell, XSD-valid', async () => {
+    const { page } = editor();
+    select(page, 3);
+    page.run('insert.table', { rows: 3, columns: 2, header: true, caption: '' });
+    const text = (await xml(page)).replace(/>\s+</g, '><');
+    expect(text).toContain('<table class="qti-bordered">');
+    expect(text.match(/<t[dh] [^>]*class="qti-bordered"/g)).toHaveLength(6);
+    expect(text.match(/<t[dh]>/g)).toBeNull();
   });
 });

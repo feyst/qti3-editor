@@ -15,6 +15,7 @@ export function TableDialog({ doc }: { doc: Doc }) {
   const [rows, setRows] = useState('3');
   const [columns, setColumns] = useState('3');
   const [header, setHeader] = useState(true);
+  const [bordered, setBordered] = useState(true);
   const [caption, setCaption] = useState('');
   const [error, setError] = useState<string | null>(null);
   const close = () => {
@@ -43,6 +44,7 @@ export function TableDialog({ doc }: { doc: Doc }) {
       rows: Number(rows),
       columns: Number(columns),
       header,
+      bordered,
       caption,
     });
   };
@@ -107,6 +109,18 @@ export function TableDialog({ doc }: { doc: Doc }) {
           }}
         />
         <span>{editorT('page.table.dialog.header')}</span>
+      </label>
+      <label className="qe-field qe-field-inline">
+        <input
+          type="checkbox"
+          className="qe-checkbox"
+          data-control-id="format.table.bordered"
+          checked={bordered}
+          onChange={(e) => {
+            setBordered(e.target.checked);
+          }}
+        />
+        <span>{editorT('page.table.dialog.bordered')}</span>
       </label>
       <label className="qe-field">
         <span className="qe-field-label">{editorT('page.table.dialog.caption')}</span>

@@ -55,6 +55,11 @@ export interface FindOptions {
   wholeWord?: boolean;
   /** `query` is a JavaScript regular expression (flag `u`). Not offered in the first UI. */
   regex?: boolean;
+  /**
+   * Replace keeps the capitals of the word that was found, as Word does with Match case off:
+   * "Colour" becomes "Color", "COLOUR" becomes "COLOR". Ignored with `matchCase` or `regex`.
+   */
+  keepCase?: boolean;
   /** Only these kinds of match; all kinds when absent. `index` counts the matches returned. */
   kinds?: readonly FindKind[];
 }

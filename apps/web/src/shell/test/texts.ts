@@ -86,7 +86,8 @@ export const TEST_VIEW_TEXTS = {
   'testView.rowAttempts': 'Attempts {{value}} ({{source}})',
   'testView.rowTime': 'Time {{value}}',
   'testView.rowLinks': 'Links to the test: {{links}}',
-  'testView.rowPoints': '{{points}} points',
+  'testView.rowPoints_one': '{{count}} point',
+  'testView.rowPoints': '{{count}} points',
 
   'testView.edit.partAdded': 'Test part added.',
   'testView.edit.sectionAdded': '{{title}} added. Add items with Add items….',
@@ -180,7 +181,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.rule.skips': 'Skips: {{what}}',
   'testView.rule.skipsNothing': 'Skips nothing',
   'testView.rule.neverTrue':
-    'This never happens: at this point {{title}} can have earned at most {{max}} points.',
+    'This never happens: at this point {{title}} can have earned a score of at most {{max}}.',
   'testView.rule.skipsItems': '{{count}} items',
   'testView.rule.skipsItems_one': '{{count}} item',
   'testView.rule.skipsList': '{{names}} ({{items}})',
@@ -275,7 +276,8 @@ export const TEST_VIEW_TEXTS = {
   'testView.preview.feedbackNow': 'Feedback after this answer',
   'testView.preview.points_one': '{{count}} point',
   'testView.preview.points': '{{count}} points',
-  'testView.preview.pointsOf': '{{score}} of {{max}} points',
+  'testView.preview.pointsOf_one': '{{score}} of {{count}} point',
+  'testView.preview.pointsOf': '{{score}} of {{count}} points',
   'testView.preview.noScore': 'no score',
   'testView.preview.handedIn': 'handed in',
   'testView.preview.handedInLater': 'handed in; this part scores at the end',
@@ -323,6 +325,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.try.decision': '{{owner}}: {{sentence}} — {{values}} → {{result}}',
   'testView.try.decisionSkips': '{{line}}; skipped {{items}}',
   'testView.try.messages': 'Notes',
+  'testView.try.ran_one': 'Test run: {{count}} question answered. {{route}}',
   'testView.try.ran': 'Test run: {{count}} questions answered. {{route}}',
   'testView.try.noItems': 'Some items could not be read from the package: {{names}}.',
   'testView.try.notSimulated': 'Not simulated',
@@ -645,6 +648,8 @@ export const TEST_VIEW_TEXTS = {
 
   'testView.props.titleSectionFile': 'From the section file.',
   'testView.props.sectionFile': 'Section file',
+  'testView.props.sectionFileNote_one':
+    'The {{count}} section or item of this file is shown in the outline but cannot be changed here. Inherited settings apply as if the section were in the test.',
   'testView.props.sectionFileNote':
     'The {{count}} sections and items of this file are shown in the outline but cannot be changed here. Inherited settings apply as if the section were in the test.',
   'testView.props.sectionFileMissing': 'The file is not in the package.',
@@ -694,6 +699,8 @@ export const TEST_VIEW_TEXTS = {
   'testView.text.cancel': 'Cancel',
   'testView.instructions.for': 'For: {{views}}',
   'testView.feedbackRow': 'Feedback ({{count}})',
+  'testView.feedbackRowLabel_one':
+    'Feedback: {{count}} text on {{owner}}. Enter goes to the Test score sheet.',
   'testView.feedbackRowLabel':
     'Feedback: {{count}} texts on {{owner}}. Enter goes to the Test score sheet.',
   'testView.view.candidate': 'students',
@@ -738,6 +745,8 @@ export const TEST_VIEW_TEXTS = {
   'testView.props.instructionsKept':
     'Its own style sheets and accessibility information are kept as they are.',
   'testView.props.feedbackRow': 'Feedback on {{title}}',
+  'testView.props.feedbackRowNote_one':
+    '{{count}} feedback text stands on {{title}}. It is set on the Test score sheet.',
   'testView.props.feedbackRowNote':
     '{{count}} feedback texts stand on {{title}}. They are set on the Test score sheet.',
   'testView.props.toScore': 'Go to Test score',

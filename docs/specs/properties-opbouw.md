@@ -98,7 +98,7 @@ Een sectie zonder inhoud zegt in één zin wat erin kan, met de Add-knop. Er sta
 
 ### T3 · Tijdelijke modi (inline balk boven het vel)
 - **Read aloud.** De balk sluit met Esc, staat in de F6-ring en zet de focus terug op de opener (toegankelijkheid.md P2-5).
-- **Preview with student needs…** komt in Preview (woordenlijst W18). Het is één keuzelijst bovenaan de Preview settings. Dit vervangt de link "Simulate PNP" in de statusbalk en "Supports the student asks for" in het paneel.
+- **Student needs** komt in Preview (woordenlijst W18). Het is één keuzelijst bovenaan de Preview settings; wat de student dan krijgt staat in Try it ("What this student gets"). Dit vervangt de link "Simulate PNP" in de statusbalk, het venster "Preview with student needs…" en "Supports the student asks for" in het paneel.
 
 ### T4 · Toegang
 - Shift+F10 op een object heeft altijd **Accessibility**, dat naar T1 gaat met de focus op de eerste sectie.

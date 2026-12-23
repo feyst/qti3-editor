@@ -3,6 +3,12 @@
  * shown, in plain words. Keys `feedback.*` in the `editor` namespace.
  */
 export const FEEDBACK_VIEW_TEXTS = {
+  'feedback.props.shownWhen': 'Shown when',
+  'feedback.props.when.right': 'The answer is right',
+  'feedback.props.when.wrong': 'The answer is wrong or empty',
+  'feedback.props.when.empty': 'The question is not answered',
+  'feedback.props.when.chosen': 'A chosen answer',
+  'feedback.props.when.own': 'Own condition (set in the rules)',
   'feedback.add.title': 'Add feedback',
   'feedback.add.intro':
     'Feedback is text that only some students see. Say where it goes and when it is shown.',

@@ -5,6 +5,7 @@ export const GRAPHIC_CANVAS_TEXTS = {
   'editor.graphic.shape.circle': 'Circle around {{x}}, {{y}} · radius {{r}}',
   'editor.graphic.shape.ellipse':
     'Oval around {{x}}, {{y}} · half width {{rx}}, half height {{ry}}',
+  'editor.graphic.shape.poly_one': 'Free shape with {{count}} point',
   'editor.graphic.shape.poly': 'Free shape with {{count}} points',
   'editor.graphic.canvas.roledescription': 'picture with a pen',
   'editor.graphic.canvas.label': 'Picture: {{alt}}. Pen.',
@@ -17,8 +18,10 @@ export const GRAPHIC_CANVAS_TEXTS = {
   'editor.graphic.canvas.notDrawn': 'not drawn yet: draw it anywhere',
   'editor.graphic.canvas.hint.free':
     'Arrow keys move the pen {{step}} px. Space sets a point: two points make a rectangle, three or more a free shape. Enter finishes. Keys 1 to 9 choose an area.',
+  'editor.graphic.canvas.hint.draw_one':
+    '{{count}} point set. Space sets another. Enter finishes the shape, Backspace takes the last point back, Esc cancels.',
   'editor.graphic.canvas.hint.draw':
-    '{{count}} point(s) set. Space sets another. Enter finishes the shape, Backspace takes the last point back, Esc cancels.',
+    '{{count}} points set. Space sets another. Enter finishes the shape, Backspace takes the last point back, Esc cancels.',
   'editor.graphic.canvas.hint.area':
     'Area {{n}} selected. Arrows move it, Shift and arrows resize it, Page Down goes to its points, Delete removes it, Esc goes back to its row.',
   'editor.graphic.canvas.hint.point':
@@ -32,6 +35,7 @@ export const GRAPHIC_CANVAS_TEXTS = {
   'editor.graphic.canvas.said.resizedPointByPoint':
     'This free shape is resized point by point: use Page Down to go to a point.',
   'editor.graphic.canvas.said.pointRemoved': 'Point deleted. Ctrl+Z restores it. {{count}} left.',
+  'editor.graphic.canvas.said.pointInserted_one': 'Point added halfway. {{count}} point.',
   'editor.graphic.canvas.said.pointInserted': 'Point added halfway. {{count}} points.',
   'editor.graphic.canvas.said.minPoints': 'A free shape needs at least three points.',
   'editor.graphic.canvas.said.noArea': 'There is no area {{n}}.',

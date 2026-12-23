@@ -294,6 +294,16 @@ export function ProblemMargin({ doc }: { doc: Doc }) {
   const fix = (problem: Problem, index: number, chosen: validation.Fix, input?: string) => {
     const source = problem.source;
     if (!source) return;
+    if (chosen.onLabel) {
+      // The label in the package list follows the question; the question stays as it is.
+      if (!controller.useTitleInLabel(doc.id, chosen.onLabel.from, chosen.onLabel.to)) {
+        setFailed({ id: problem.id, text: mt('notSolved') });
+        return;
+      }
+      setFailed(null);
+      solvedAt.current = index;
+      return;
+    }
     const failure: { text: string | null } = { text: null };
     const done = controller.page.replaceItem(
       doc.id,

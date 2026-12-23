@@ -69,13 +69,46 @@ describe('plainText: a sentence of a teacher for every import code', () => {
       expect(s).not.toMatch(QTI_NAME);
       expect(s.endsWith('.')).toBe(true);
       // Something with an element names it in teacher words.
-      if (code === 'import.element-not-converted') expect(s).toContain('multiple choice question');
+      if (code === 'import.element-not-converted')
+        expect(s).toContain('"Multiple choice" question');
     });
   }
 
   it('names a part it does not know as a part of the item, never by its QTI name', () => {
     const s = plainText(message('import.attribute-not-converted', { element: 'someNewElement' }));
     expect(s).toBe('A setting of a part of the item does not exist in QTI 3.0 and is left out.');
+  });
+
+  it('names a part of a test as a part of the test', () => {
+    const s = plainText(
+      message('import.attribute-not-converted', {
+        element: 'someNewElement',
+        path: '/assessmentTest/testPart',
+      }),
+    );
+    expect(s).toBe('A setting of a part of the test does not exist in QTI 3.0 and is left out.');
+  });
+
+  it('[info§2.5.1 | info§4.6.1] an unknown template is not one of the standard templates', () => {
+    const s = plainText(message('import.template-unknown'));
+    expect(s).toContain('not one of the standard templates');
+  });
+
+  it('[info§7.21.3] a mapEntry without case sensitivity says that capitals are ignored', () => {
+    const s = plainText(
+      message('import.value-undefined', { element: 'mapEntry', attribute: 'caseSensitive' }),
+    );
+    expect(s).toContain('ignores capitals');
+    expect(s).toContain('"Ignore capitals"');
+  });
+
+  it('[info§7.21.2 | info§5.120.2] an answer with points may be wrong, and instructions are for any role', () => {
+    expect(plainText(message('import.element-not-converted', { element: 'mapEntry' }))).toContain(
+      'An answer with its points',
+    );
+    expect(
+      plainText(message('import.element-not-converted', { element: 'rubricBlock' })),
+    ).toContain('A block of instructions is not converted');
   });
 
   it('keeps the sentence of the slider, which already says it in plain words', () => {

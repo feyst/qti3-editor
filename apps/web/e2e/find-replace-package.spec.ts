@@ -2,7 +2,7 @@
 // the results stand under the tree, F3 walks them over the documents, and Replace all is one step
 // of the package that a question open in a tab takes part in (ADR 0062 §2d, G10).
 import { cp, parseItem, parseStimulus } from '@qti3-editor/qti-model';
-import { createPackageData, zipPackage } from '@qti3-editor/platform';
+import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
 import { expectNoAxeViolations, openApp, press } from './helpers';
 
@@ -89,6 +89,13 @@ test.describe('Find in the whole package', () => {
     await expect(found.locator('[data-find-hit]')).toHaveCount(6);
     await expect(found.locator('[data-find-doc="items/q2.xml"]')).toContainText('Correct answer');
     await expectNoAxeViolations(page, 'Found in the package');
+    // One tab stop for the list; the arrows go from result to result.
+    await expect(found.locator('[data-find-hit]:not([tabindex="-1"])')).toHaveCount(1);
+    await found.locator('[data-find-hit]').first().focus();
+    await press(page, 'ArrowDown');
+    await expect(found.locator('[data-find-hit]').nth(1)).toBeFocused();
+    await press(page, 'ArrowUp');
+    await expect(found.locator('[data-find-hit]').first()).toBeFocused();
 
     // A result in the list opens its document and shows it there.
     await found.locator('[data-find-doc="items/q3.xml"] [data-find-hit]').click();
@@ -153,5 +160,69 @@ test.describe('Find in the whole package', () => {
     await expect(page.locator('[data-announcer]')).toHaveText(/^Undone/);
     await tab(/Question 1/).click();
     await expect(body).toContainText('Where does a bee live? Ask a bee.');
+  });
+
+  test('Replace all also changes a shared text that is open in a tab, and Ctrl+Z brings it back', async ({
+    page,
+  }) => {
+    test.setTimeout(150_000);
+    await openPackage(page);
+    const what = page.locator('[data-control-id="find.what"]');
+    const found = page.locator('[data-find-found]');
+    const shared = page.locator('[data-shared-text-view] .ProseMirror');
+    await press(page, 'Alt+Shift+F');
+    await what.fill('bee');
+    // The result in the shared text opens its tab, so the tab is open when Replace all runs.
+    await found.locator('[data-find-doc="stimuli/bees.xml"] [data-find-hit]').first().click();
+    await expect(shared).toContainText('A bee lives in a hive.');
+    await page.locator('[data-control-id="find.showReplace"]').click();
+    await page.locator('[data-control-id="find.with"]').fill('wasp');
+    await page.locator('[data-control-id="find.replaceAll"]').click();
+    await page.getByRole('button', { name: /^Replace \d+ in \d+ documents$/ }).click();
+    // The open shared text takes the change like a question does; nothing is skipped.
+    await expect(page.locator('[data-find-said]')).toHaveText(/replaced in \d+ documents\./);
+    await expect(page.locator('[data-find-said]')).not.toContainText('cannot take');
+    await expect(shared).toContainText('A wasp lives in a hive.');
+    // Ctrl+Z with the focus in the bar takes all of it back, the shared text too.
+    await press(page, 'Control+z');
+    await expect(page.locator('[data-find-said]')).toHaveText('Undone: Replace all.');
+    await expect(shared).toContainText('A bee lives in a hive.');
+  });
+
+  test('Replace all that changes a title: after Save the packing list shows it, PKG-04 is silent and the manifest agrees', async ({
+    page,
+  }) => {
+    test.setTimeout(150_000);
+    await openPackage(page);
+    await press(page, 'Alt+Shift+F');
+    await page.locator('[data-control-id="find.what"]').fill('Question 1');
+    await page.locator('[data-control-id="find.showReplace"]').click();
+    await page.locator('[data-control-id="find.with"]').fill('First question');
+    await page.locator('[data-control-id="find.replaceAll"]').click();
+    await page.getByRole('button', { name: /^Replace \d+ in \d+ documents?$/ }).click();
+    await expect(page.locator('[data-find-said]')).toHaveText(
+      /replaced in the package|replaced in/,
+    );
+    await press(page, 'Escape');
+    await press(page, 'Control+s');
+    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+    await page.waitForTimeout(800);
+    const bytes = await page.evaluate((p) => {
+      const data = window.__qti3?.controller.disk.get(p);
+      return data ? [...data] : null;
+    }, PKG);
+    expect(bytes).not.toBeNull();
+    const files = new Map(
+      unzipPackage(new Uint8Array(bytes ?? [])).files.map((f) => [
+        f.path,
+        new TextDecoder().decode(f.bytes),
+      ]),
+    );
+    expect(files.get('items/q1.xml')).toContain('title="First question"');
+    expect(files.get('imsmanifest.xml')).toContain('First question');
+    expect(files.get('imsmanifest.xml')).not.toContain('Question 1');
+    await press(page, 'Control+Shift+P');
+    await expect(page.getByRole('treeitem', { name: /First question/ }).first()).toBeVisible();
+    await expect(page.locator('[data-note-rule="PKG-04"]')).toHaveCount(0);
   });
 });

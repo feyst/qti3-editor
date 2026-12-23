@@ -14,10 +14,13 @@ import {
   thresholdsFromEnv,
   writeReport,
   renderImportSection,
+  ROUND_TRIP_TEST,
+  roundTripTestId,
   type Matrix,
   type MatrixRow,
   type SpecTestRef,
 } from './index';
+import { ROUND_TRIP_VIAS, attributeRoundTripCases } from './attribute-roundtrip';
 import { REPO_ROOT } from './paths';
 import {
   checkRefs,
@@ -106,6 +109,40 @@ describe('coverage counting', () => {
     expect(c?.attributesStrict.withTests).toBe(3); // a1, a2 via prefix, a3 via its own tests
     expect(r.specTestsLinked).toBe(3);
     expect(r.sectionRefs).toEqual(['spec§1']);
+  });
+
+  it('counts attribute rows whose only own tests are round-trip cases', () => {
+    const r = computeCoverage(
+      synthetic,
+      refs(
+        ['a1', `${ROUND_TRIP_TEST}a1`],
+        ['a2', `${ROUND_TRIP_TEST}a2`],
+        ['a2', 'f#two'],
+        ['a3', `${ROUND_TRIP_TEST}a3`],
+      ),
+    );
+    const [c] = r.categories;
+    // a1: round trip only; a2: also a behaviour test; a3: also its own manual test t-x.
+    expect(c?.attributesRoundTripOnly).toBe(1);
+    expect(c?.attributesStrict.withTests).toBe(3);
+  });
+
+  it('counts the round trip through the model and through the editor apart', () => {
+    const r = computeCoverage(
+      synthetic,
+      refs(
+        ['a1', roundTripTestId('a1')],
+        ['a1', roundTripTestId('a1', 'editor-save')],
+        ['a2', roundTripTestId('a2', 'editor-outline')],
+        ['a3', roundTripTestId('a3', 'manifest-writer')],
+      ),
+    );
+    const [c] = r.categories;
+    // The manifest writer is code of the model; both editor saves count as via the editor.
+    expect(c?.attributesRoundTripModel).toBe(2);
+    expect(c?.attributesRoundTripEditor).toBe(2);
+    // a1 and a2 have round-trip cases only, whichever reader; a3 also has its own test t-x.
+    expect(c?.attributesRoundTripOnly).toBe(2);
   });
 
   it('reports references that match nothing as dangling', () => {
@@ -238,6 +275,51 @@ describe('RP case discovery', () => {
       const found = discoverSpecTests([dir], []);
       expect(found.length).toBeGreaterThan(100);
       expect(found.every((f) => f.testId.startsWith('packages/conformance/rp-cases/'))).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('attribute round-trip discovery', () => {
+  it('counts the non-skipped cases of every area passed to runAttributeRoundTrip', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'qti3-conformance-roundtrip-'));
+    try {
+      const run = 'runAttribute' + 'RoundTrip';
+      writeFileSync(join(dir, 'unwired.test.ts'), `attributeRoundTripCases('interacties');`);
+      expect(discoverSpecTests([dir], [])).toEqual([]);
+      writeFileSync(join(dir, 'wired.test.ts'), `${run}(attributeRoundTripCases('interacties'));`);
+      const expected = attributeRoundTripCases('interacties')
+        .filter((c) => !c.skip)
+        .map((c) => ({ ref: c.id, testId: `${ROUND_TRIP_TEST}${c.id}` }));
+      expect(expected.length).toBeGreaterThan(0);
+      expect(discoverSpecTests([dir], [])).toEqual(expected);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('counts a run through the editor apart, for every area and only the roots it reads', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'qti3-conformance-roundtrip-'));
+    try {
+      const run = 'runAttribute' + 'RoundTrip';
+      writeFileSync(
+        join(dir, 'editor.test.ts'),
+        `for (const area of ['item', 'toets']) {\n  ${run}(attributeRoundTripCases(area), { via: 'editor-save', roundTrip });\n  ${run}(attributeRoundTripCases(area), {\n    via: 'editor-outline',\n    roundTrip: outline,\n  });\n}`,
+      );
+      const all = attributeRoundTripCases().filter((c) => !c.skip);
+      const through = (via: 'editor-save' | 'editor-outline') =>
+        all
+          .filter((c) => (ROUND_TRIP_VIAS[via].roots as readonly string[]).includes(c.root ?? ''))
+          .map((c) => ({ ref: c.id, testId: roundTripTestId(c.id, via) }));
+      // Each via reads its own roots only, so neither takes every case.
+      expect(through('editor-save').length).toBeGreaterThan(0);
+      expect(through('editor-outline').length).toBeGreaterThan(0);
+      expect(through('editor-save').length).toBeLessThan(all.length);
+      expect(discoverSpecTests([dir], [])).toEqual([
+        ...through('editor-save'),
+        ...through('editor-outline'),
+      ]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

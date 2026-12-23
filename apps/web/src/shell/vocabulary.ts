@@ -201,6 +201,19 @@ export const VOCABULARY: readonly VocabularyRule[] = [
   },
   {
     concept:
+      'W31 More in teacher words: Anchor name, Note for authors, Read-aloud markup, Address links start from',
+    reject: /identifier|authoring label|speech markup|ssml|base address|\bxml:base\b/i,
+    keys: [
+      'page.props.id',
+      'page.attr.label.id',
+      'page.props.label',
+      'page.attr.label.label',
+      'page.attr.label.data-ssml',
+      'page.attr.label.xml:base',
+    ],
+  },
+  {
+    concept:
       'W29 No rule codes in UI texts (TEST-04, AUTH-12): only with Show QTI names, added by the code',
     reject: /^(?=.*\s).*\b[A-Z]{2,8}-\d{2}\b/,
   },

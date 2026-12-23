@@ -1,8 +1,6 @@
 import { readCatalogs, supportLabelKey } from '@qti3-editor/editor';
 import {
   readAs,
-  readAsMessagesEn,
-  rp,
   type ItemDocument,
   type ReadAsReader,
   type ReadAsResult,
@@ -10,9 +8,9 @@ import {
 } from '@qti3-editor/qti-model';
 
 /**
- * "Simulate PNP" (ADR 0043, design variant B, kaart.md): what a student with these supports
+ * The supports a sitting asks for (ADR 0043, kaart.md): what a student with these supports
  * gets from an item. Everything comes from `readAs` (qti-model); this file only holds the
- * presets and the sort of change a support gives. Nothing here writes to the item.
+ * presets. Nothing here writes to the item.
  */
 
 export interface SimProfile {
@@ -66,18 +64,6 @@ export const OTHER_NEEDS = [
   'extra-time',
 ] as const;
 
-/** How a support is simulated (kaart.md): shown in the item, or only named in the list. */
-export type ChangeKind = 'shown' | 'listOnly';
-export const changeKindOf = (support: string): ChangeKind =>
-  support === 'braille' ||
-  support === 'tactile' ||
-  support === 'transcript' ||
-  support === 'linguistic-guidance' ||
-  support === 'keyboard-directions' ||
-  support.startsWith('ext:')
-    ? 'listOnly'
-    : 'shown';
-
 /** The profile is one of the presets (or none, then the choice is the student's own). */
 export function presetOf(p: SimProfile): PresetId | null {
   const same = (a: readonly string[], b: readonly string[]) =>
@@ -109,7 +95,7 @@ export function simulate(item: ItemDocument, p: SimProfile): ReadAsResult {
 
 /**
  * The supports that do something in this item: those with a card in a catalog, with the label key
- * the dialog uses (`supportLabelKey`). The list the preview offers under Properties of the sitting.
+ * of `supportLabelKey`. The list the preview offers under Properties of the sitting.
  */
 export function supportsInItem(
   item: ItemDocument,
@@ -121,14 +107,6 @@ export function supportsInItem(
     return { support, labelKey: key, ...(params ? { params } : {}) };
   });
 }
-
-/** The sentences of `readAs` for the "What changes" list. */
-export const changeSentences = (r: ReadAsResult): string[] =>
-  r.changes.map((c) => rp.formatModelMessage(c, readAsMessagesEn));
-
-/** Whether any block of the result carries a card of this support. */
-export const hasCardOf = (r: ReadAsResult, support: string): boolean =>
-  r.blocks.some((b) => b.cards.some((c) => c.support === support));
 
 const textOf = (n: XmlNode): string =>
   n.kind === 'text' ? n.value : n.kind === 'element' ? n.children.map(textOf).join('') : '';

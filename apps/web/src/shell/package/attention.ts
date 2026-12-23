@@ -107,6 +107,8 @@ export interface AttentionList {
   readonly errors: number;
   readonly warnings: number;
   readonly notes: number;
+  /** Of the notes, the work not done yet in a draft (a new test). */
+  readonly todo: number;
   /** Errors block export (ADR 0013); saving is never blocked. */
   readonly blocksExport: boolean;
 }
@@ -401,13 +403,17 @@ export function attentionOf(
   ].sort((a, b) => rank[a.severity] - rank[b.severity]);
   // `sort` is stable: the order of the Checkup stays within a severity.
   const count = (s: AttentionSeverity): number => flat.filter((a) => a.severity === s).length;
+  const todos = flat.filter((a) => a.todo === true).length;
+  // A draft's to-do notes are not errors yet: only real errors stop the export until the first save.
+  const blocks = checkup.blocksExport && (todos === 0 || count('error') > 0);
   return {
     groups,
     flat,
     errors: count('error'),
     warnings: count('warning'),
     notes: count('note'),
-    blocksExport: checkup.blocksExport || foreign.length > 0 || markers.length > 0,
+    todo: todos,
+    blocksExport: blocks || foreign.length > 0 || markers.length > 0,
   };
 }
 

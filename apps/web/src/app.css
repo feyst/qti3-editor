@@ -574,6 +574,24 @@ input[data-invalid='true'] {
   outline: none;
 }
 
+/* The gap cursor: a line after a last block that is not text; typing there starts a paragraph. */
+.qe-sheet .ProseMirror-gapcursor {
+  display: none;
+  pointer-events: none;
+  position: relative;
+}
+.qe-sheet.ProseMirror-focused .ProseMirror-gapcursor {
+  display: block;
+}
+.qe-sheet .ProseMirror-gapcursor::after {
+  content: '';
+  display: block;
+  position: absolute;
+  top: -2px;
+  width: 20px;
+  border-top: 2px solid currentColor;
+}
+
 /* A selected object is the blue frame; the browser's text highlight over its insides stays off. */
 .qe-sheet.ProseMirror-hideselection *::selection {
   background: transparent;
@@ -607,9 +625,17 @@ input[data-invalid='true'] {
 
 .qe-sheet td,
 .qe-sheet th {
-  border: 1px solid var(--qe-page-rule);
+  /* Without qti-bordered a guide line only (as the gridlines of Word): no line in any player. */
+  border: 1px dotted var(--qe-page-rule);
   padding: 0.25em 0.5em;
   min-width: 3em;
+}
+
+/* The shared look of vocab§1.1.6.2: what the players draw. */
+.qe-sheet table.qti-bordered,
+.qe-sheet td.qti-bordered,
+.qe-sheet th.qti-bordered {
+  border: 1px solid #888888;
 }
 
 .qe-sheet .qe-object {
@@ -2027,7 +2053,13 @@ span.qe-flagged.qe-flag-error {
 .qe-sitting-supports {
   margin-top: var(--qe-space-4);
   padding-top: var(--qe-space-3);
-  border-top: 1px solid var(--qe-rule-strong);
+  border-top: 1px solid var(--qe-page-rule);
+}
+/* The question stays light in the dark theme: what it offers takes the colours of the page. */
+.qe-sitting-supports .qe-muted,
+.qe-sitting-supports .qe-a11y-blocks,
+.qe-sitting-supports .qe-a11y-hint {
+  color: var(--qe-page-muted);
 }
 .qe-sitting-invalid {
   border-left: 0.25rem solid var(--qe-rule-strong);
@@ -2252,4 +2284,13 @@ span.qe-flagged.qe-flag-error {
 .qe-sitting-needs > summary {
   cursor: pointer;
   padding: 4px 0;
+}
+
+/*
+ * The shared look of qti-bordered (vocab§1.1.6.2: border 1px solid #888888). The player's own sheet
+ * draws it with `var(--table-border-color)` and defines no such variable, so without this the
+ * lines of a bordered table are missing in Preview.
+ */
+.qe-player-host {
+  --table-border-color: #888888;
 }

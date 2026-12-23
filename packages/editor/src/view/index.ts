@@ -14,7 +14,15 @@ export * from './scoreItem';
 export * from './selectionInfo';
 export * from './syncSelection';
 export { TABLE_MAX_COLUMNS, TABLE_MAX_ROWS } from './table';
-export { TABLE_SCOPES, captionOf, hasHeaderRow, tableHere, type TableHere } from './tableEdit';
+export {
+  TABLE_SCOPES,
+  captionIsPlain,
+  captionOf,
+  hasBorders,
+  hasHeaderRow,
+  tableHere,
+  type TableHere,
+} from './tableEdit';
 export { gridOf, type GridCell } from './tableGrid';
 export {
   COLUMN_WIDTHS,

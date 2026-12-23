@@ -78,6 +78,7 @@ export const SPEECH_APP_TEXTS = {
   'a11y.speech.dialog.stop': 'Stop',
   'a11y.speech.dialog.noVoice':
     'This browser has no voice, so Listen is not available. The text above shows what would be said.',
+  'a11y.speech.dialog.same_one': 'The same for the other {{count}} place where “{{text}}” appears',
   'a11y.speech.dialog.same': 'The same for the other {{count}} places where “{{text}}” appears',
   'a11y.speech.dialog.apply': 'Apply',
   'a11y.speech.dialog.remove': 'Delete pronunciation',

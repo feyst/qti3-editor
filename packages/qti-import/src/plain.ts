@@ -20,28 +20,28 @@ const NOUN: Readonly<Record<string, string>> = {
   assessmentSection: 'the section',
   assessmentStimulus: 'the shared text',
   itemBody: 'the text of the item',
-  choiceInteraction: 'the multiple choice question',
-  orderInteraction: 'the put-in-order question',
-  associateInteraction: 'the connect-pairs question',
-  matchInteraction: 'the match-pairs question',
-  gapMatchInteraction: 'the drag-words-into-gaps question',
-  inlineChoiceInteraction: 'the dropdown in the text',
-  textEntryInteraction: 'the short answer',
-  extendedTextInteraction: 'the long answer',
-  hottextInteraction: 'the select-words-in-a-text question',
-  hotspotInteraction: 'the click-areas-on-a-picture question',
-  selectPointInteraction: 'the click-a-point-on-a-picture question',
-  graphicOrderInteraction: 'the put-areas-in-order question',
-  graphicAssociateInteraction: 'the connect-areas-of-a-picture question',
-  graphicGapMatchInteraction: 'the drag-pictures-onto-a-picture question',
-  positionObjectInteraction: 'the place-an-object-on-a-picture question',
-  sliderInteraction: 'the slider',
-  mediaInteraction: 'the media question',
-  uploadInteraction: 'the file upload',
-  drawingInteraction: 'the drawing question',
-  customInteraction: 'the custom question',
-  portableCustomInteraction: 'the custom question',
-  endAttemptInteraction: 'the end-attempt button',
+  choiceInteraction: 'the "Multiple choice" question',
+  orderInteraction: 'the "Put in order" question',
+  associateInteraction: 'the "Connect pairs" question',
+  matchInteraction: 'the "Match pairs" question',
+  gapMatchInteraction: 'the "Drag words into gaps" question',
+  inlineChoiceInteraction: 'the "Dropdown in text" question',
+  textEntryInteraction: 'the "Short answer" question',
+  extendedTextInteraction: 'the "Long answer" question',
+  hottextInteraction: 'the "Select words in a text" question',
+  hotspotInteraction: 'the "Click areas on a picture" question',
+  selectPointInteraction: 'the "Click a point on a picture" question',
+  graphicOrderInteraction: 'the "Put areas of a picture in order" question',
+  graphicAssociateInteraction: 'the "Connect areas of a picture" question',
+  graphicGapMatchInteraction: 'the "Drag pictures onto a picture" question',
+  positionObjectInteraction: 'the "Place an object on a picture" question',
+  sliderInteraction: 'the "Slider" question',
+  mediaInteraction: 'the "Media" question',
+  uploadInteraction: 'the "File upload" question',
+  drawingInteraction: 'the "Drawing on a picture" question',
+  customInteraction: 'the "Custom question"',
+  portableCustomInteraction: 'the "Custom question"',
+  endAttemptInteraction: 'the "End attempt button"',
   simpleChoice: 'an answer',
   inlineChoice: 'an answer',
   hottext: 'a selectable word',
@@ -56,15 +56,15 @@ const NOUN: Readonly<Record<string, string>> = {
   feedbackBlock: 'feedback',
   feedbackInline: 'feedback',
   modalFeedback: 'pop-up feedback',
-  rubricBlock: 'instructions for the scorer',
-  templateBlock: 'text that varies per student',
-  templateInline: 'text that varies per student',
+  rubricBlock: 'a block of instructions',
+  templateBlock: 'a "Text shown only when…" block',
+  templateInline: 'a "Words shown only when…" part',
   printedVariable: 'a drawn value in the text',
   infoControl: 'an information box',
   object: 'an embedded object',
   img: 'a picture',
   table: 'a table',
-  mapEntry: 'a correct answer with its points',
+  mapEntry: 'an answer with its points',
   mapping: 'the points per answer',
   areaMapping: 'the points per area',
   matchTable: 'a table of values',
@@ -77,22 +77,28 @@ const NOUN: Readonly<Record<string, string>> = {
   stylesheet: 'a style sheet',
 };
 
-const noun = (el: string | undefined): string =>
-  el === undefined ? 'a part of the item' : (NOUN[el] ?? 'a part of the item');
+/** A part without a name of its own: of the test when the message comes from a test or section. */
+const fallback = (path: string): string =>
+  /^\/assessment(Test|Section)\b/.test(path) ? 'a part of the test' : 'a part of the item';
+
+const noun = (el: string | undefined, path: string): string =>
+  el === undefined ? fallback(path) : (NOUN[el] ?? fallback(path));
 
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** The place of a package message in words: the package list, a file, its description. */
 function packagePlace(path: string): string {
-  if (path.includes('/metadata')) return 'the description of the package or of a file';
+  if (path.includes('/metadata')) return 'the label of the package or of a file';
   if (path.includes('/resources')) return 'the list of files in the package';
   if (path.includes('/organizations')) return 'the table of contents of the package';
   return 'the package list';
 }
 
 const SIMPLE: Partial<Record<ImportCode, string>> = {
-  'import.not-xml': 'This file cannot be read: it is damaged or it is not a QTI file.',
-  'import.not-qti2': 'This is not a QTI 2.1 or 2.2 file, so it cannot be converted.',
+  'import.not-xml':
+    'This file is damaged or incomplete, so it cannot be read. Export it again from the program it came from.',
+  'import.not-qti2':
+    'This is not a QTI 2.1 or 2.2 file, so it cannot be converted. Check that you chose the right file.',
   'import.already-qti3': 'This file is already QTI 3.0. There is nothing to convert.',
   'import.unsupported-version':
     'Only QTI 2.1 and 2.2 can be converted, and this file is of another version.',
@@ -103,17 +109,17 @@ const SIMPLE: Partial<Record<ImportCode, string>> = {
   'import.template-uri':
     'The standard scoring is now named the way QTI 3.0 names it. Nothing changes for the student.',
   'import.template-unknown':
-    'The scoring of this item is a standard way of scoring that QTI 3.0 does not have. Check the scoring.',
+    'This item uses a scoring template that is not one of the standard templates of QTI 3.0. Not every player can score it. Set up the scoring again, or check that your player knows this template.',
   'import.match-table-converted':
     'A table of values is written in the form QTI 3.0 allows. The result is the same.',
   'import.apip-dropped':
-    'Accessibility information in an older format is not converted. Add it again as a description, or as student needs.',
+    'Accessibility information in an older format, such as spoken text or braille, is left out. Add it again under Alternatives.',
   'import.adaptive-selection':
-    'The adaptive selection of items is written in the form QTI 3.0 uses. Check the test in Preview.',
+    'The adaptive selection of items is written in the form QTI 3.0 uses. It still needs the external program that picks the items; Preview does not pick them. Nothing to do.',
   'import.cat-file-kept':
     'A file for the adaptive selection of items has no QTI format and is kept as it is.',
   'import.legacy-metadata':
-    'The description of this file is in an old format that QTI 3.0 does not use, so it is left out. Fill in the description again.',
+    'The label of this file (for example keywords, author or rights) is in an old format that QTI 3.0 does not use, so it is left out. Fill in the label again if you need it.',
   'import.usagedata': 'A file with usage statistics is kept; only its form is updated.',
   'import.dependency-dropped':
     'A link from one file to another is left out, because that other file is not in the package.',
@@ -125,10 +131,10 @@ const SIMPLE: Partial<Record<ImportCode, string>> = {
 export function plainText(m: ImportMessage): string {
   const fixed = SIMPLE[m.code];
   if (fixed !== undefined) return fixed;
-  const what = noun(m.element);
+  const what = noun(m.element, m.path);
   switch (m.code) {
     case 'import.default-written':
-      return `${cap(what)} did not say how many a student may choose. That is now written out, so it works as before.`;
+      return `${cap(what)} did not say how many a student may choose. QTI 2.1 then allows any number, and that is now written out. Check how many a student may pick in Properties.`;
     case 'import.required-attribute-written':
       return `${cap(what)} was missing a setting that QTI 3.0 needs. It is filled in from the rest of the question. Check that it is what you meant.`;
     case 'import.content-wrapped':
@@ -140,7 +146,9 @@ export function plainText(m: ImportMessage): string {
     case 'import.value-replaced':
       return `A setting of ${what} had a value that does not exist in QTI 3.0. The nearest value is used. Check that it is right.`;
     case 'import.value-undefined':
-      return `A setting of ${what} was not filled in, and QTI 2.1 does not say what that means. QTI 3.0 takes the usual value. Check that the answers are marked as you meant.`;
+      return m.element === 'mapEntry'
+        ? 'For an answer with points it was not stated whether capitals count. QTI 2.1 leaves that open; QTI 3.0 then ignores capitals, so "Paris" and "paris" get the same points. If capitals should count, turn off "Ignore capitals" in Properties.'
+        : `A setting of ${what} was not filled in, and QTI 2.1 does not say what that means. QTI 3.0 takes its default value. Check that the question works as you meant.`;
     case 'import.element-not-converted':
       return `${cap(what)} is not converted: QTI 3.0 has nothing like it. Set it up again.`;
     case 'import.child-not-allowed':

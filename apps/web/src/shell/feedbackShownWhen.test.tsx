@@ -1,0 +1,176 @@
+// Properties of instructions (qti-rubric-block) in an item: who sees them and what kind, in teacher's
+// words (woordenlijst W16 "student", not "candidate"); the QTI values show only with Show QTI names.
+import {
+  createPageEditor,
+  selectionInfo,
+  type PageEditor,
+  type PageEditorCallbacks,
+} from '@qti3-editor/editor';
+import { parseItem, serializeItem } from '@qti3-editor/qti-model';
+import { cleanup, fireEvent, render } from '@testing-library/react';
+import { NodeSelection } from '@tiptap/pm/state';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { ShellContextProvider } from './context';
+import { editorT } from './editorTexts';
+import { PageProperties } from './PageProperties';
+import { activeDoc } from './store';
+import { createTestRuntime } from './testing';
+
+vi.setConfig({ testTimeout: 120_000 });
+
+const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
+const CHOICE = `<qti-choice-interaction response-identifier="RESPONSE" max-choices="1"><qti-simple-choice identifier="A">Red</qti-simple-choice><qti-simple-choice identifier="B">Blue</qti-simple-choice></qti-choice-interaction>`;
+const item = (body: string) => `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="${NS}" identifier="i1" title="T" adaptive="false" time-dependent="false" xml:lang="en">
+<qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier"><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>
+<qti-outcome-declaration identifier="FEEDBACK" cardinality="single" base-type="identifier"/>
+<qti-item-body>${body}</qti-item-body></qti-assessment-item>`;
+
+beforeAll(() => {
+  const rect = { top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 } as DOMRect;
+  Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+  Range.prototype.getBoundingClientRect = () => rect;
+  Element.prototype.scrollIntoView = () => undefined;
+});
+
+const cleanups: (() => void)[] = [];
+afterEach(() => {
+  cleanup();
+  for (const c of cleanups.splice(0)) c();
+});
+
+const callbacks: PageEditorCallbacks = {
+  announce: () => undefined,
+  status: () => undefined,
+  onChange: () => undefined,
+  onSelection: () => undefined,
+  onPasteReport: () => undefined,
+  requestDialog: () => undefined,
+  requestBlockMenu: () => undefined,
+  requestLeave: () => undefined,
+};
+
+function mount(feedback: string, showQtiNames = false) {
+  const host = document.createElement('div');
+  document.body.append(host);
+  const editor: PageEditor = createPageEditor(host, {
+    item: parseItem(item(`${CHOICE}${feedback}`)),
+    t: editorT,
+    itemLanguage: 'en',
+    callbacks,
+    label: 'Item text',
+    describedBy: 'help',
+  });
+  cleanups.push(() => {
+    editor.destroy();
+    host.remove();
+  });
+  let pos = -1;
+  editor.view.state.doc.descendants((n, p) => {
+    if (n.type.name === 'feedback_block') pos = p;
+    return true;
+  });
+  editor.view.dispatch(
+    editor.view.state.tr.setSelection(NodeSelection.create(editor.view.state.doc, pos)),
+  );
+  const { runtime, wrapper } = createTestRuntime();
+  const id = runtime.store.getState().newItem();
+  if (showQtiNames) runtime.store.getState().set({ showQtiNames: true });
+  const context = {
+    ...runtime.context,
+    controller: { page: { editor: () => editor } },
+  } as unknown as typeof runtime.context;
+  const ui = () => {
+    runtime.store.getState().update(id, (d) => {
+      d.page.selection = selectionInfo(editor.view.state);
+    });
+    const doc = activeDoc(runtime.store.getState());
+    if (!doc) throw new Error('no doc');
+    return (
+      <ShellContextProvider value={context}>
+        <PageProperties doc={doc} />
+      </ShellContextProvider>
+    );
+  };
+  const view = render(ui(), { wrapper: ({ children }) => wrapper({ children }) });
+  return {
+    editor,
+    rerender: () => {
+      view.rerender(ui());
+    },
+  };
+}
+
+const BLOCK = (outcome: string, identifier: string, showHide = 'show') =>
+  `<qti-feedback-block outcome-identifier="${outcome}" identifier="${identifier}" show-hide="${showHide}"><qti-content-body><p>Well</p></qti-content-body></qti-feedback-block>`;
+const control = (id: string) =>
+  document.querySelector<HTMLSelectElement | HTMLInputElement>(`[data-control-id="${id}"]`);
+
+async function xsdErrors(xml: string): Promise<string[]> {
+  const path = new URL('../../../../packages/editor/test/helpers.ts', import.meta.url).pathname;
+  const mod = (await import(/* @vite-ignore */ path)) as {
+    validateXsd: (
+      x: Record<string, string>,
+    ) => Promise<Record<string, { valid: boolean; errors: string[] }>>;
+  };
+  const r = (await mod.validateXsd({ x: xml }))['x'];
+  return r?.valid === true ? [] : (r?.errors ?? ['no result']);
+}
+
+describe('Feedback: "Shown when" in teacher words (info§5.52, ADR 0029 section 2b)', () => {
+  it('reads the marks as "The answer is right" and hides the free fields', () => {
+    mount(BLOCK('FEEDBACK', 'RESPONSE_RIGHT'));
+    const select = control('page.feedback.shownWhen') as HTMLSelectElement;
+    expect(select.selectedOptions[0]?.textContent).toBe('The answer is right');
+    expect(control('page.feedback.identifier')).toBeNull();
+    expect(control('page.feedback.outcome')).toBeNull();
+  });
+
+  it('writes outcome FEEDBACK and the mark of the question for wrong, empty and right', async () => {
+    const { editor, rerender } = mount(BLOCK('FEEDBACK', 'RESPONSE_RIGHT'));
+    const select = control('page.feedback.shownWhen') as HTMLSelectElement;
+    fireEvent.change(select, { target: { value: 'wrong' } });
+    rerender();
+    let xml = serializeItem(editor.currentItem());
+    expect(xml).toMatch(/<qti-feedback-block[^>]*identifier="RESPONSE_WRONG"/);
+    expect(xml).toMatch(/<qti-feedback-block[^>]*outcome-identifier="FEEDBACK"/);
+    fireEvent.change(control('page.feedback.shownWhen') as HTMLSelectElement, {
+      target: { value: 'empty' },
+    });
+    rerender();
+    xml = serializeItem(editor.currentItem());
+    expect(xml).toMatch(/identifier="RESPONSE_EMPTY"/);
+    expect(await xsdErrors(xml)).toEqual([]);
+  });
+
+  it('"A chosen answer" writes FEEDBACK_<question> and the identifier of the answer', async () => {
+    const { editor, rerender } = mount(BLOCK('FEEDBACK', 'RESPONSE_RIGHT'));
+    fireEvent.change(control('page.feedback.shownWhen') as HTMLSelectElement, {
+      target: { value: 'chosen' },
+    });
+    rerender();
+    let xml = serializeItem(editor.currentItem());
+    expect(xml).toMatch(/outcome-identifier="FEEDBACK_RESPONSE"/);
+    expect(xml).toMatch(/<qti-feedback-block[^>]*identifier="A"/);
+    const answer = control('page.feedback.answer') as HTMLSelectElement;
+    expect([...answer.options].map((o) => o.textContent)).toEqual(['Red', 'Blue']);
+    fireEvent.change(answer, { target: { value: 'B' } });
+    rerender();
+    xml = serializeItem(editor.currentItem());
+    expect(xml).toMatch(/<qti-feedback-block[^>]*identifier="B"/);
+    expect(await xsdErrors(xml)).toEqual([]);
+  });
+
+  it('an own condition stays as written, with its free fields', () => {
+    mount(BLOCK('FEEDBACK', 'HINT_3'));
+    const select = control('page.feedback.shownWhen') as HTMLSelectElement;
+    expect(select.selectedOptions[0]?.textContent).toBe('Own condition (set in the rules)');
+    expect((control('page.feedback.identifier') as HTMLInputElement).value).toBe('HINT_3');
+  });
+
+  it('the free fields show with Show QTI names for every feedback', () => {
+    mount(BLOCK('FEEDBACK', 'RESPONSE_WRONG'), true);
+    expect((control('page.feedback.identifier') as HTMLInputElement).value).toBe('RESPONSE_WRONG');
+    expect((control('page.feedback.outcome') as HTMLInputElement).value).toBe('FEEDBACK');
+  });
+});

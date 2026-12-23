@@ -77,6 +77,24 @@ export const markupCases: RuleCase[] = [
       '<table><tbody><tr><td colspan="1" rowspan="1">a</td><td colspan="13">b</td></tr></tbody></table>',
     ),
   },
+  // AUTH-23
+  {
+    rule: 'AUTH-23',
+    polarity: 'negative',
+    name: 'an empty header cell in a table with column headers only',
+    xml: inBody(
+      '<table><thead><tr><th></th><th>b</th></tr></thead><tbody><tr><td>x</td><td>y</td></tr></tbody></table>',
+    ),
+    expect: ['empty-header-cell'],
+  },
+  {
+    rule: 'AUTH-23',
+    polarity: 'positive',
+    name: 'header cells with text',
+    xml: inBody(
+      '<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>x</td><td>y</td></tr></tbody></table>',
+    ),
+  },
   // TABLE-02
   {
     rule: 'TABLE-02',

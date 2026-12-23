@@ -122,7 +122,7 @@ test.describe('Gap match', () => {
     await expect(frame(page, 'gap_match_interaction')).toHaveAttribute('role', 'group');
     await expect(frame(page, 'gap_match_interaction')).toHaveAttribute(
       'aria-label',
-      /Drag words into gaps\. Drag words into gaps, 1 gaps/,
+      /Drag words into gaps\. Drag words into gaps\. Gaps: 1/,
     );
     await expectNoAxeViolations(page, 'gap match');
     const tree = frame(page, 'gap_match_interaction');

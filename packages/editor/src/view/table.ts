@@ -4,15 +4,17 @@ import { Fragment, type Node as PMNode } from '@tiptap/pm/model';
 import { TextSelection, type EditorState } from '@tiptap/pm/state';
 import { elementNameOf } from '../page/sharedAttributes';
 import { nodeType } from '../page/schemaAccess';
+import { counted } from './countText';
 import { registerCommand } from './interactions/registry';
 import type { CommandResult } from './types';
 
 /**
- * Insert › Table… (`table`, `caption`, `thead`, `tbody`, `tr`, `th`, `td`; info§4.7.1): a grid of
+ * Insert › Table… (`table`, `caption`, `thead`, `tbody`, `tr`, `th`, `td`; info§5.142, §5.143, §5.140.2): a grid of
  * empty cells after the block the cursor is in. The first row can be a header row (`th scope="col"`,
  * what a screen reader reads as the column names), and a caption names the table. One undo step.
  */
 
+export const BORDERED = 'qti-bordered';
 export const TABLE_MAX_ROWS = 30;
 export const TABLE_MAX_COLUMNS = 12;
 
@@ -49,10 +51,14 @@ export function buildTable(
   columns: number,
   header: boolean,
   caption: string,
+  borders = true,
 ): PMNode {
+  // Visible lines in the editor and in every player: `qti-bordered` (vocab§1.1.6.2) on the table and,
+  // since a border is not inherited, on every cell.
+  const bordered = { classes: borders ? [BORDERED] : [] };
   const cell = (type: 'table_cell' | 'table_header') =>
     nodeType(type).create(
-      type === 'table_header' ? { scope: 'col' } : null,
+      type === 'table_header' ? { ...bordered, scope: 'col' } : bordered,
       nodeType('paragraph').create(),
     );
   const row = (type: 'table_cell' | 'table_header') =>
@@ -72,7 +78,7 @@ export function buildTable(
       Array.from({ length: Math.max(bodyRows, 1) }, () => row('table_cell')),
     ),
   );
-  return nodeType('table').create(null, parts);
+  return nodeType('table').create(bordered, parts);
 }
 
 registerCommand('insert.table', (view, env, args) => {
@@ -90,7 +96,13 @@ registerCommand('insert.table', (view, env, args) => {
   const columns = clamp(args['columns'], TABLE_MAX_COLUMNS, 3);
   const caption = typeof args['caption'] === 'string' ? args['caption'] : '';
   // With only a header row, a body row is still added: a table body needs one.
-  const table = buildTable(header ? Math.max(rows, 2) : rows, columns, header, caption);
+  const table = buildTable(
+    header ? Math.max(rows, 2) : rows,
+    columns,
+    header,
+    caption,
+    args['bordered'] !== false,
+  );
   const tr = view.state.tr.insert(at, Fragment.from(table));
   // The cursor goes to the first cell (the caption is typed in the dialog already).
   let first = at + 1;
@@ -103,7 +115,10 @@ registerCommand('insert.table', (view, env, args) => {
   tr.setSelection(TextSelection.near(tr.doc.resolve(first), 1));
   view.dispatch(closeHistory(tr).scrollIntoView());
   env.callbacks.announce(
-    env.t('editor.page.cmd.table.inserted', { rows: String(rows), columns: String(columns) }),
+    env.t('editor.page.cmd.table.inserted', {
+      rows: counted(env, 'rows', rows),
+      columns: counted(env, 'columns', columns),
+    }),
   );
   return OK;
 });

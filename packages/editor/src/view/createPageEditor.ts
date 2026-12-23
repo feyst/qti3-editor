@@ -1,3 +1,4 @@
+import { gapCursor } from '@tiptap/pm/gapcursor';
 import { describeUndo } from './undoText';
 import { isItemStep } from '../template/itemStep';
 import { JournalMarkStep, journalMarks } from '../template/journalMarkStep';
@@ -78,6 +79,7 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
   const paste = createPastePlugin({ t, callbacks, itemLanguage: options.itemLanguage, flow: use });
   const plugins: Plugin[] = [
     createBlockKeymap(env),
+    gapCursor(),
     ...kindPlugins(env),
     keymap({ 'Mod-z': undo, 'Mod-y': redo, 'Mod-Shift-z': redo }),
     keymap(baseKeymap),

@@ -12,7 +12,8 @@ export function PackageProblemsNote({ doc }: { doc: Doc }) {
   const counts = usePackageProblemCounts(doc);
   if (!counts) return null;
   const open = counts.errors + counts.warnings;
-  const scope = counts.scope === 'test' ? 'Test' : 'Package';
+  // The test page counts the whole package, as Export for delivery does.
+  const scope = 'Package';
   if (open === 0) return <p className="qe-empty">{pk(`problems.none${scope}`)}</p>;
   return (
     <div className="qe-empty" data-package-problems>

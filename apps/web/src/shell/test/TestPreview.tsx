@@ -2,6 +2,7 @@ import { testOutline } from '@qti3-editor/editor';
 import {
   mountPreviewTest,
   type PreviewTest,
+  type NotShownForView,
   type PreviewTestItem,
   type TestPlayerOutcomes,
   type TestPlayerPosition,
@@ -20,6 +21,7 @@ import { previewStimuli } from '../preview/stimuli';
 import { copyIndex, playerTestXml, type CopyIndex } from '../preview/testCopy';
 import { testFiles } from '../preview/testFiles';
 import { pt } from '../preview/texts';
+import { notShownLine } from '../preview/notShown';
 import { useShell, useShellState } from '../context';
 import type { Doc } from '../store';
 import { closeTestPreview, showRuleFromPreview, startTestPreviewAgain } from './previewState';
@@ -482,6 +484,8 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
     return first.map((decision) => ({ kind: 'decision', decision }));
   });
   const [position, setPosition] = useState<TestPlayerPosition | null>(null);
+  /** What the student does not see here, because it is for another audience (info§5.120.2). */
+  const [notShown, setNotShown] = useState<readonly NotShownForView[]>([]);
   const [handedIn, setHandedIn] = useState(false);
   /** Finish test asks first, as a player does: the answers cannot change after it. */
   const [confirmFinish, setConfirmFinish] = useState(false);
@@ -594,6 +598,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
       onPosition: (pos) => {
         if (gone) return;
         setPosition(pos);
+        setNotShown(player.current?.notShown() ?? []);
         setHandedIn(false);
         setDuring(null);
         setEngine(engineView(session));
@@ -618,6 +623,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
           return;
         }
         player.current = handle;
+        setNotShown(handle.notShown());
         setPhase((p) => (p === 'ended' ? p : 'ready'));
         // Ctrl+F2 lands on Back to editing while the player loads; go on to the question.
         if (document.activeElement?.hasAttribute('data-back-to-editing'))
@@ -943,6 +949,17 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
                 {n}
               </p>
             ))}
+            {position
+              ? notShown.map((block, i) => (
+                  <p
+                    key={`${block.element}-${String(i)}`}
+                    className="qe-margin-sub"
+                    data-not-shown={block.views.join(' ')}
+                  >
+                    {notShownLine(block)}
+                  </p>
+                ))
+              : null}
             {preview?.showNotDrawn ? (
               <NotDrawn titles={notDrawn.map((id) => titleOf(id).title)} />
             ) : null}
@@ -973,7 +990,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
                             ? tt('preview.noScore')
                             : e.max === null
                               ? tt('preview.points', { count: e.engine })
-                              : tt('preview.pointsOf', { score: e.engine, max: e.max })
+                              : tt('preview.pointsOf', { score: e.engine, count: e.max })
                           : tt('preview.handedIn')}
                     {e.differs ? (
                       <span className="qe-to-src">

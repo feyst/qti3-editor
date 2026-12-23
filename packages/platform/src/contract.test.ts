@@ -366,6 +366,13 @@ describe('drop on the window and Save report (memory platform)', () => {
     });
     expect(web.platform.storage.capabilities.nativeDrop).toBe(false);
   });
+
+  it('only the desktop gets the drop from its window: a browser with the file system API listens in the page', () => {
+    for (const mode of ['download', 'fs-access', 'native'] as const)
+      expect(createMemoryPlatform({ mode }).platform.storage.capabilities.nativeDrop).toBe(
+        mode === 'native',
+      );
+  });
 });
 
 describe('recovery (all modes)', () => {

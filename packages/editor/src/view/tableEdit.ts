@@ -2,12 +2,13 @@ import { closeHistory } from '@tiptap/pm/history';
 import { type Node as PMNode } from '@tiptap/pm/model';
 import { Selection, type EditorState, type Transaction } from '@tiptap/pm/state';
 import { nodeType } from '../page/schemaAccess';
+import { BORDERED } from './table';
 import { registerCommand } from './interactions/registry';
 import type { CommandResult } from './types';
 
 /**
  * Changing a table that is on the page (`table`, `caption`, `thead`, `tbody`, `tr`, `th`, `td`;
- * info§4.7.1): a row or column above, below, left or right of the cursor, delete a row, a column or
+ * info§5.142, §5.141, §5.140.2): a row or column above, below, left or right of the cursor, delete a row, a column or
  * the whole table, the header row on or off, the caption, and the `scope` of a header cell.
  * One undo step each. A table with merged cells (`colspan` or `rowspan` above 1, from a paste) keeps
  * its rows and columns as they are: the commands say so instead of guessing the grid.
@@ -103,14 +104,39 @@ export const captionOf = (table: PMNode): string => {
   return first?.type.name === 'table_caption' ? first.textContent : '';
 };
 
+/** A caption of plain text only: no formatting, no block content (info§5.25 allows more than text). */
+export const captionIsPlain = (table: PMNode): boolean => {
+  const first = table.firstChild;
+  if (first?.type.name !== 'table_caption') return true;
+  let plain = true;
+  first.forEach((n) => {
+    if (!n.isText || n.marks.length > 0) plain = false;
+  });
+  return plain;
+};
+
 export type TableEditId =
-  'table.delete' | 'table.setHeader' | 'table.setCaption' | 'table.setScope';
+  | 'table.delete'
+  | 'table.setHeader'
+  | 'table.setCaption'
+  | 'table.setScope'
+  | 'table.setBorders'
+  | 'table.selectTable'
+  | 'table.selectCell'
+  | 'table.selectRow'
+  | 'table.selectColumn';
+
+/** Does the table have visible lines: `qti-bordered` on the table itself (vocab§1.1.6.2)? */
+export const hasBorders = (table: PMNode): boolean =>
+  ((table.attrs['classes'] as string[] | undefined) ?? []).includes(BORDERED);
 
 /** Why a command cannot run now, or OK. */
 export function tableEditCheck(state: EditorState, id: TableEditId): CommandResult {
   const here = tableHere(state);
   if (!here) return refused('editor.page.cmd.table.notIn');
-  if (id === 'table.delete' || id === 'table.setCaption') return OK;
+  if (id === 'table.delete' || id === 'table.setCaption' || id === 'table.setBorders') return OK;
+  if (id.startsWith('table.select'))
+    return here.cell ? OK : refused('editor.page.cmd.table.notInCell');
   return here.cell?.node.type.name === 'table_header'
     ? OK
     : refused('editor.page.cmd.table.notHeaderCell');
@@ -156,6 +182,7 @@ registerCommand('table.delete', (view, env) => {
 registerCommand('table.setCaption', (view, env, args) => {
   const here = tableHere(view.state);
   if (!here) return fail(env, refused('editor.page.cmd.table.notIn'));
+  if (!captionIsPlain(here.table)) return fail(env, refused('editor.page.cmd.table.captionRich'));
   const words = text(args, 'text').trim();
   const first = here.table.firstChild;
   const caption0 = first?.type.name === 'table_caption' ? first : null;
@@ -178,6 +205,32 @@ registerCommand('table.setCaption', (view, env, args) => {
   view.dispatch(closeHistory(tr));
   env.callbacks.announce(
     env.t(words === '' ? 'editor.page.cmd.table.captionOff' : 'editor.page.cmd.table.captionOn'),
+  );
+  return OK;
+});
+
+/** Lines on or off: `qti-bordered` on the table and on each of its own cells (not those of a nested table). */
+registerCommand('table.setBorders', (view, env, args) => {
+  const here = tableHere(view.state);
+  if (!here) return fail(env, refused('editor.page.cmd.table.notIn'));
+  const on = args['on'] !== false;
+  const tr = view.state.tr;
+  const withClass = (node: PMNode, pos: number) => {
+    const have = ((node.attrs['classes'] as string[] | undefined) ?? []).filter(
+      (c) => c !== BORDERED,
+    );
+    tr.setNodeMarkup(pos, undefined, { ...node.attrs, classes: on ? [...have, BORDERED] : have });
+  };
+  withClass(here.table, here.pos);
+  here.table.descendants((node, offset) => {
+    if (node.type.name === 'table') return false;
+    if (node.type.name === 'table_cell' || node.type.name === 'table_header')
+      withClass(node, here.pos + 1 + offset);
+    return true;
+  });
+  view.dispatch(closeHistory(tr));
+  env.callbacks.announce(
+    env.t(on ? 'editor.page.cmd.table.bordersOn' : 'editor.page.cmd.table.bordersOff'),
   );
   return OK;
 });

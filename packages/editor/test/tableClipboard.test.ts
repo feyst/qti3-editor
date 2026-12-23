@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Copy, cut and paste of cells (td/th) in a table (info§4.7.1): an HTML table on the clipboard, over a
+// Copy, cut and paste of cells (td/th) in a table (info§5.140): an HTML table on the clipboard, over a
 // cell selection and from a cell, with rows and columns added where needed. Every result is XSD-valid.
 import { parseItem, serializeItem } from '@qti3-editor/qti-model';
 import { TextSelection } from '@tiptap/pm/state';
@@ -109,7 +109,7 @@ function withTable(rows = 3, columns = 3, header = false) {
   const e = editor();
   statuses = e.statuses;
   select(e.page, 3);
-  e.page.run('insert.table', { rows, columns, header, caption: '' });
+  e.page.run('insert.table', { rows, columns, header, caption: '', bordered: false });
   return e.page;
 }
 
@@ -295,5 +295,16 @@ describe('merged cells on the clipboard [asi-3.0.1:td/@colspan | asi-3.0.1:td/@r
     );
     expect(await flat(withHead)).toBe(before);
     expect(statuses.at(-1)).toBe('editor.page.cmd.table.pasteSections');
+  });
+
+  it('[asi-3.0.1:td] tab separated text without HTML fills cells from the cursor', async () => {
+    const page = withTable(2, 2);
+    select(page, cellPos(page, 0, 0) + 2);
+    const c = clip({ 'text/plain': 'A\tB\n1\t2' });
+    expect(fire(page, 'paste', c.data).defaultPrevented).toBe(true);
+    const text = await flat(page);
+    expect(text).toContain('<td><p>A</p></td><td><p>B</p></td>');
+    expect(text).toContain('<td><p>1</p></td><td><p>2</p></td>');
+    expect(count(text, /<tr>/g)).toBe(2);
   });
 });
