@@ -215,6 +215,21 @@ export function summarisePackage(
   return items;
 }
 
+const UNTITLED_ITEM = 'Untitled item';
+
+/** A question name as a file name: no characters a file system refuses, no cut-off dots, not too long. */
+export function fileNameFrom(name: string): string {
+  return name
+    .replace(/[\\/:*?"<>|]/g, '')
+    .replace(/\p{Cc}/gu, '')
+    .replace(/…/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^\.+|\.+$/g, '')
+    .slice(0, 80)
+    .trim();
+}
+
 /** The name of an item file without a title: its first line of text, else "Untitled item". */
 function untitledItemName(bytes: Uint8Array): string {
   const item = tryParseItem(cp.bytesToText(bytes));
@@ -276,7 +291,13 @@ export function createController(deps: ControllerDeps) {
         const pkg = cp.openPackageData(data).opened?.package;
         packageInfoOf = { data: pkgData, key, info: pkg ? indexPackage(pkg).info : null };
       }
-      return packageInfoOf.info ? { package: packageInfoOf.info, documentPath: docId } : undefined;
+      return packageInfoOf.info
+        ? {
+            package: packageInfoOf.info,
+            documentPath: docId,
+            pending: new Set(media.files(docId).keys()),
+          }
+        : undefined;
     },
   });
   let packageInfoOf: {
@@ -450,7 +471,7 @@ export function createController(deps: ControllerDeps) {
   const suggestedNameFor = (id: string) =>
     state()
       .docs.find((d) => d.id === id)
-      ?.attrs.title.trim() || 'Untitled item';
+      ?.attrs.title.trim() || UNTITLED_ITEM;
 
   /** Puts a new, empty item in a new tab; it can start with a question. */
   function newItem(opts: { withChoice?: boolean; insert?: string; title?: string } = {}): string {
@@ -558,8 +579,12 @@ export function createController(deps: ControllerDeps) {
   /** Puts a new test (one part, one empty section) in a new tab, in the outline (ADR 0046). */
   function newTest(): string {
     testCounter += 1;
-    const id = state().newItem({ id: freeDocPath(TEST_FILE) }); // ADR 0057: its path in a package
     const test = createNewTest(testCounter);
+    // ADR 0057: its path in a package. In an open package it follows from the title, like a new
+    // question ("new-test.xml", walkthrough 23 Dec K3); a loose test keeps qe-test.xml.
+    const inPackage = pkgStorage !== null && pkgData !== null;
+    const stem = slugOf(getAttribute(test.root, 'title') ?? '', 'test');
+    const id = state().newItem({ id: freeDocPath(inPackage ? `${stem}.xml` : TEST_FILE) });
     const title = registerTest(id, test, id);
     state().update(id, (d) => {
       d.attrs.title = title;
@@ -831,6 +856,12 @@ export function createController(deps: ControllerDeps) {
       if (view === 'preview') d.preview = { ...d.preview, run: 0, changed: false };
     });
     focusView(view, current.id);
+    // A screen reader user cannot see the view change: say it (the preview announces its own start).
+    if (
+      current.view !== view &&
+      (view === 'page' || view === 'structure' || view === 'xml' || view === 'scoring')
+    )
+      announce(editorT(`view.announce.${view}`));
   }
 
   /** Try it: the same sitting from the start (Shift+F5). */
@@ -922,6 +953,9 @@ export function createController(deps: ControllerDeps) {
 
   function activate(id: string): void {
     state().activate(id);
+    // A click on the tab in front also brings its package back: another package may have been opened
+    // since (it has no tab of its own until a file of it is opened), and the panel shows that one.
+    ensurePackageOf(id);
     if (id === START_ID) focusStartTile();
     else
       focusSoon(
@@ -1538,6 +1572,8 @@ export function createController(deps: ControllerDeps) {
       openPackageList(); // ---- 10 package ----
     else if (only)
       openItem(only); // a file with one question opens as that question, like a document in Word
+    else if (state().docs.length > 0)
+      openPackageList(); // with other tabs open, every package has a tab to come back to
     else
       focusSoon(
         () => document.querySelector<HTMLElement>('[data-region="package"] [role="treeitem"]'),
@@ -1878,6 +1914,27 @@ export function createController(deps: ControllerDeps) {
     focusView('page', item.id);
   }
 
+  /**
+   * The recovered entries, each of a loose question called by its first line of text instead of the
+   * "Untitled item" it was created with (the recovery copy keeps that name). Reading only: the entry
+   * stays where it is until the author opens or discards it.
+   */
+  async function nameRecovered(entries: readonly RecoverySummary[]): Promise<RecoverySummary[]> {
+    return Promise.all(
+      entries.map(async (entry) => {
+        if (entry.title !== UNTITLED_ITEM) return entry;
+        try {
+          const full = await platform.recovery.load(entry.id);
+          const file = full?.data.files.find((f) => f.path === ITEM_FILE);
+          const name = file ? untitledItemName(file.bytes) : '';
+          return name && name !== UNTITLED_ITEM ? { ...entry, title: name } : entry;
+        } catch {
+          return entry;
+        }
+      }),
+    );
+  }
+
   async function openRecovered(entry: RecoverySummary): Promise<void> {
     try {
       const restored = await platform.storage.restore(entry.id);
@@ -1933,8 +1990,16 @@ export function createController(deps: ControllerDeps) {
   }
 
   // ---- saving ----
-  const suggestedName = (d: Doc) =>
-    storages.get(d.id)?.name ?? (d.attrs.title.trim() || 'Untitled item');
+  /**
+   * What the Save dialog offers as the name: the file it was saved as, else the name of the question
+   * as the package tree shows it (title, else first line of text), made fit for a file name.
+   */
+  const suggestedName = (d: Doc) => {
+    const stored = storages.get(d.id)?.name;
+    if (stored !== undefined && stored !== UNTITLED_ITEM) return stored;
+    const named = fileNameFrom(itemNameOf(d.id) ?? d.attrs.title);
+    return named || stored || UNTITLED_ITEM;
+  };
 
   /** Handles what `save` and `saveAs` report. `needs-save-as` opens the Save package dialog. */
   function afterSave(outcome: SaveOutcome): boolean {
@@ -2315,16 +2380,18 @@ export function createController(deps: ControllerDeps) {
     if (!storage) return;
     try {
       const outcome = await storage.exportCopy({ name: `${storage.name}-delivery` }, data);
-      if (outcome.kind === 'exported')
+      if (outcome.kind === 'exported') {
+        state().set({ exportDone: { fileName: outcome.fileName, path: outcome.location } });
         announce(
           editorT('page.export.deliveryDone', {
             name: outcome.fileName,
             place: outcome.location,
           }),
         );
-      else if (outcome.kind === 'downloaded')
+      } else if (outcome.kind === 'downloaded') {
+        state().set({ exportDone: { fileName: outcome.fileName, path: null } });
         announce(editorT('page.export.deliveryDownloaded', { name: outcome.fileName }));
-      else if (outcome.kind === 'in-use')
+      } else if (outcome.kind === 'in-use')
         void platform.dialogs.message({
           title: 'QTI 3 Editor',
           message: editorT('page.export.deliveryInUse', { name: outcome.fileName }),
@@ -2337,6 +2404,26 @@ export function createController(deps: ControllerDeps) {
         kind: 'error',
       });
     }
+  }
+
+  /** "Show in folder" in the bar after an export (desktop). */
+  async function showExportedFile(): Promise<void> {
+    const path = state().exportDone?.path;
+    if (!path) return;
+    try {
+      await platform.lifecycle.showInFolder(path);
+    } catch (error) {
+      void platform.dialogs.message({
+        title: 'QTI 3 Editor',
+        message: platformErrorMessage(error),
+        kind: 'error',
+      });
+    }
+  }
+
+  function dismissExportDone(): void {
+    state().set({ exportDone: null });
+    focusDocument();
   }
 
   /** The "Name this item" dialog: the title goes into the item, then the export goes on. */
@@ -2734,6 +2821,7 @@ export function createController(deps: ControllerDeps) {
     newTest, // ---- 8 test ----
     packageText, // ---- 8 test ----
     itemNameOf, // ---- 10 package ----
+    nameRecovered,
     isTestTab, // ---- 8 test ----
     packageData, // ---- 9 shared ----
     useTitleInLabel,
@@ -2807,6 +2895,8 @@ export function createController(deps: ControllerDeps) {
     exportErrors,
     exportItem,
     exportDelivery,
+    showExportedFile,
+    dismissExportDone,
     exportItemTitled,
     setAttrs,
     saveItemTitled,

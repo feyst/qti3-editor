@@ -13,7 +13,8 @@ import { fileReferences } from './rules/package';
 import type { XmlElement } from '../xml/nodes';
 import { attr, kids, textOf } from './context';
 import { def, elements, remove, type Maker } from './fix-kit';
-import { resolvePackagePath } from './refs';
+import { hrefIn } from '../cp/manifest';
+import { resolvePackagePath, resourceBase } from './refs';
 
 const variantOf = (messageKey: string): string => messageKey.split('.').pop() ?? '';
 
@@ -101,7 +102,10 @@ export const PACKAGE_MAKERS: Readonly<Record<string, Maker>> = {
       // The resource whose document uses the file; with none or several there is no clear owner.
       const owners = resourceElements(doc.root).filter((r) => {
         const href = attr(r, 'href');
-        const docPath = href === undefined ? undefined : resolvePackagePath(undefined, href);
+        const docPath =
+          href === undefined
+            ? undefined
+            : resolvePackagePath(`${resourceBase(doc.root, r)}x`, href);
         const used = docPath === undefined ? undefined : context.package?.documents?.get(docPath);
         return (
           used !== undefined &&
@@ -118,7 +122,7 @@ export const PACKAGE_MAKERS: Readonly<Record<string, Maker>> = {
           (_e, d) => {
             const target = resourceElements(d.root).find((r) => attr(r, 'identifier') === ownerId);
             if (!target) return { code: 'fix.gone' };
-            listFile(target, path);
+            listFile(target, hrefIn(resourceBase(d.root, target), path));
             return undefined;
           },
           { params: { path } },

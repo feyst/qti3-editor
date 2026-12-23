@@ -34,4 +34,29 @@ describe('answerWords', () => {
   it('has nothing to say without an item', () => {
     expect(answerWords(null, 'RESPONSE', ['B'], false)).toEqual(['B']);
   });
+  it('does not read the feedback inside a choice as part of the answer', () => {
+    const withFeedback = parseItem(`<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="${NS}" identifier="a2" title="Feedback" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier"/>
+  <qti-item-body>
+    <qti-choice-interaction response-identifier="RESPONSE" max-choices="1">
+      <qti-simple-choice identifier="A">Parijs<qti-feedback-inline outcome-identifier="FB" identifier="A" show-hide="show"> Goed zo!</qti-feedback-inline></qti-simple-choice>
+    </qti-choice-interaction>
+  </qti-item-body>
+</qti-assessment-item>`);
+    expect(answerWords(withFeedback, 'RESPONSE', ['A'], false)).toEqual(['Parijs']);
+  });
+  it('cuts a long answer without a space at the longest length, not at one character', () => {
+    const long = 'x'.repeat(80);
+    const one = parseItem(`<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="${NS}" identifier="a3" title="Long" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier"/>
+  <qti-item-body>
+    <qti-choice-interaction response-identifier="RESPONSE" max-choices="1">
+      <qti-simple-choice identifier="A">${long}</qti-simple-choice>
+    </qti-choice-interaction>
+  </qti-item-body>
+</qti-assessment-item>`);
+    expect(answerWords(one, 'RESPONSE', ['A'], false)).toEqual([`${'x'.repeat(48)}…`]);
+  });
 });

@@ -183,7 +183,9 @@ export function convertTestDocument(
   const r = convertQti2(input, options, [root]);
   if (r.output === null) {
     // The wrong root gets a message that names the kind that was asked for.
-    const wrong = r.report.messages.find((m) => m.code === 'import.unsupported-root');
+    const wrong = r.report.messages.find(
+      (m) => m.code === 'import.unsupported-root' && m.variant !== 'failed',
+    );
     if (wrong) {
       const given = parseXml(input).root.name;
       return {

@@ -159,6 +159,13 @@ export function resolvePackagePath(from: string, href: string): string | undefin
   return out.join('/');
 }
 
+/** The package path of the `href` of a resource (against its `xml:base`), `undefined` without an `href` or one that leaves the package. */
+export function resourceHrefPath(manifest: XmlElement, r: ResourceInfo): string | undefined {
+  return r.href === undefined
+    ? undefined
+    : resolvePackagePath(`${baseOf(manifest, r.element)}x`, r.href);
+}
+
 /** Package paths of the files a resource lists (with `xml:base` applied). */
 export function resourceFilePaths(manifest: XmlElement, r: ResourceInfo): string[] {
   const base = baseOf(manifest, r.element);

@@ -58,6 +58,11 @@
   font-weight: var(--qe-weight-medium);
 }
 
+.qe-tile-hint {
+  font-weight: 400;
+  color: var(--qe-text-muted);
+}
+
 .qe-tile:hover:not(:disabled) {
   background: var(--qe-surface);
   border-color: var(--qe-accent);
@@ -674,6 +679,16 @@ input[data-invalid='true'] {
 .qe-atom[data-ssml] .qe-ssml-words {
   text-decoration: underline dotted;
   text-underline-offset: 0.25em;
+}
+
+.qe-picture-missing {
+  display: inline-block;
+  min-width: 12em;
+  padding: 1.5em 1em;
+  border: 1px dashed var(--qe-page-accent);
+  color: var(--qe-page-text, inherit);
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .qe-atom:focus-visible {
@@ -1416,6 +1431,20 @@ span.qe-flagged.qe-flag-error {
   align-items: center;
   gap: var(--qe-space-2);
   padding: 0 var(--qe-space-2);
+}
+/* 400% zoom (320 CSS px): the input of an answer got 20px between its letter and its buttons. The
+   buttons go under it, one per line, so the text of the answer keeps the width. */
+@media (max-width: 30rem) {
+  .qe-sheet .qe-ix > .qe-ix-rows > .qe-ix-row {
+    grid-template-columns: 1.6rem minmax(0, 1fr);
+  }
+  .qe-sheet .qe-ix > .qe-ix-rows > .qe-ix-row > button {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .qe-sheet .qe-ix > .qe-ix-rows > .qe-ix-row > .qe-ix-feedback {
+    grid-row: auto;
+  }
 }
 .qe-sheet .qe-ix > .qe-ix-rows > .qe-ix-row > .qe-ix-feedback {
   /* feedback inside the answer: a line of its own under the answer text */
@@ -2259,6 +2288,11 @@ span.qe-flagged.qe-flag-error {
 .qe-ix .qe-ix-pic-pick:disabled,
 .qe-ix .qe-ix-pic-pick[aria-disabled='true'] {
   color: var(--qe-page-muted);
+}
+
+/* The count of differences hugged the frame of the preview: inset it like the other bars. */
+.qe-preview > [data-player-log] {
+  margin: var(--qe-space-3) var(--qe-space-3) 0;
 }
 
 /* A shared text the preview shows above the question (info§7.6): set apart from the question. */

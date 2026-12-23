@@ -122,8 +122,9 @@ test.describe('Properties of a shared text', () => {
     await press(page, 'Control+Shift+K');
     await cell(page, 'items/q3.xml', BEES).click();
     await expect(props(page).locator('[data-kind-title]')).toHaveText('Shared text');
+    // Without style sheets there is no Look section: the button is in More.
     await expect(props(page).locator('section[data-section-id] > h3 .qe-section-title')).toHaveText(
-      ['General', 'Look', 'More'],
+      ['General', 'More'],
     );
     await commit(page, 'Title', 'Bees and honey');
     await expect(grid(page).locator('th', { hasText: 'Bees and honey' })).toBeVisible();
@@ -164,6 +165,21 @@ test.describe('Properties of a shared text', () => {
     expectXsdValid(xml, 'bees.xml');
   });
 
+  test('calm Properties: More of a shared text says "changed" only after the author set something', async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    await openPackage(page);
+    await press(page, 'Control+Shift+K');
+    await cell(page, 'items/q3.xml', BEES).click();
+    const more = props(page).locator('section[data-section-id="shared-more"] > h3');
+    await expect(more).toBeVisible();
+    await expect(more).not.toContainText('changed');
+    await openSection(page, 'More');
+    await commit(page, 'Label', 'Reading 1');
+    await expect(more).toContainText('changed');
+  });
+
   test('[asi-3.0.1:qti-stylesheet] Stylesheets of a shared text: set before the text, XSD-valid, one undo step', async ({
     page,
   }) => {
@@ -171,7 +187,7 @@ test.describe('Properties of a shared text', () => {
     await openPackage(page);
     await press(page, 'Control+Shift+K');
     await cell(page, 'items/q3.xml', BEES).click();
-    await openSection(page, 'Stylesheets');
+    await openSection(page, 'More');
     await props(page).getByRole('button', { name: 'Edit stylesheets…' }).click();
     const dialog = page.getByRole('dialog', { name: 'Stylesheets of this text' });
     await expect(dialog).toContainText('this text only');

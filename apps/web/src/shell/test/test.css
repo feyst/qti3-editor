@@ -51,7 +51,9 @@
   width: 14%;
 }
 .qe-to-c-pts {
-  width: 7%;
+  /* wide enough for "unknown" on one line (walkthrough 23 Dec, K5) */
+  width: 9%;
+  min-width: 5.5rem;
 }
 .qe-to-grid th {
   text-align: start;

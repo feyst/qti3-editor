@@ -5,7 +5,14 @@ import {
   resolvePackagePath,
   resourceFilePaths,
 } from '../src/cp/package';
-import { cp, parseItem, parseStimulus, type XmlElement } from '../src';
+import {
+  cp,
+  parseDocument,
+  parseItem,
+  parseStimulus,
+  validatePackage,
+  type XmlElement,
+} from '../src';
 
 // impl§6.2 (CP 3.0.1 `xml:base`): the `href` of a resource and of a file is read against the `xml:base` of the
 // manifest, of `resources` and of the resource. Every place that reads or writes such a path must do so against
@@ -228,6 +235,10 @@ const PLACES: readonly Place[] = [
       const to = cp.getResources(pkg.manifest.root).find((r) => r.identifier === 'RES-q1');
       expect(to).toBeDefined();
       cp.moveFileToResource(pkg, 'pack/images/a.png', 'RES-q1');
+      const moved = cp
+        .getResources(pkg.manifest.root)
+        .find((r) => r.identifier === 'RES-q1') as cp.ResourceInfo;
+      expect(resourceFilePaths(pkg.manifest.root, moved)).toContain('pack/images/a.png');
       return ['pack/images/a.png'];
     },
   },
@@ -306,3 +317,45 @@ for (const b of BASES) {
     }
   });
 }
+
+/** The problems the validation layer reports for the package (manifest and documents), as sorted lines. */
+function problemsOf(pkg: cp.QtiPackage): string[] {
+  const documents = new Map<string, ReturnType<typeof parseDocument>>();
+  for (const [path, bytes] of pkg.files)
+    if (path.endsWith('.xml')) documents.set(path, parseDocument(cp.bytesToText(bytes)));
+  const found = validatePackage({
+    entries: [...pkg.files.keys(), 'imsmanifest.xml'],
+    manifest: pkg.manifest,
+    documents,
+  });
+  return [...found]
+    .flatMap(([path, list]) => list.map((p) => `${path} ${p.ruleId} ${p.messageKey}`))
+    .sort();
+}
+
+describe('the validation layer reads xml:base too (impl§6.2)', () => {
+  const same = problemsOf(base(BASES[0] as Base));
+  for (const b of BASES) {
+    it(`a package with xml:base on ${b.name} has the problems of the same package without one`, () => {
+      expect(problemsOf(base(b))).toEqual(same);
+    });
+  }
+});
+
+describe('a file put on the list of the package as a resource of its own (keepFile of the packing list; impl§6.2)', () => {
+  for (const b of BASES) {
+    it(`xml:base on ${b.name}: the resource lists the file it was made for`, () => {
+      const pkg = base(b);
+      cp.addFile(pkg, 'pack/images/loose.png', PNG);
+      cp.addResource(pkg.manifest.root, {
+        identifier: 'KEEP',
+        type: 'webcontent',
+        files: ['pack/images/loose.png'],
+      });
+      const made = cp
+        .getResources(pkg.manifest.root)
+        .find((r) => r.identifier === 'KEEP') as cp.ResourceInfo;
+      expect(resourceFilePaths(pkg.manifest.root, made)).toEqual(['pack/images/loose.png']);
+    });
+  }
+});

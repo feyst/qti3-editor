@@ -875,3 +875,28 @@ function serializeEl(el: {
     .join('');
   return `<${el.name}${attrs}>${inner}</${el.name}>`;
 }
+
+describe('highest score of a test (info§2.11.2.7 qti-outcome-maximum)', () => {
+  const body = part('P', section('S', ref('A') + ref('B') + ref('C')));
+  const MAXTOTAL = `<qti-outcome-processing><qti-set-outcome-value identifier="TOTAL"><qti-sum><qti-outcome-maximum outcome-identifier="SCORE"/></qti-sum></qti-set-outcome-value></qti-outcome-processing>`;
+
+  it('[info§2.11.2.7] adds the normal-maximum of every selected item, the same as qti-outcome-maximum', () => {
+    const s = start(testOf(body, BASIC_HEAD, MAXTOTAL), ['A', 'B', 'C']);
+    expect(s.maximum()).toBe(3);
+    s.submit(RIGHT);
+    expect(s.outcomes['TOTAL']).toEqual(flt(3));
+    expect(s.maximum()).toBe(3);
+  });
+
+  it('[info§2.11.2.7] is null when one item has no maximum', () => {
+    const items = itemsFor(['A', 'B']);
+    items['items/C.xml'] = parseItem(itemXml('C').replace(' normal-maximum="1"', '')).root;
+    const s = rp.createTestSession(testOf(body, BASIC_HEAD, MAXTOTAL), { items });
+    expect(s.maximum()).toBeNull();
+  });
+
+  it('[info§2.11.2.7] the result of an item submission carries the maximum of that item', () => {
+    const s = start(testOf(body, BASIC_HEAD), ['A', 'B', 'C']);
+    expect(s.submit(RIGHT).maximum).toBe(1);
+  });
+});

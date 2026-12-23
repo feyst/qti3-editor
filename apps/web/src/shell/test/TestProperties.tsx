@@ -275,7 +275,8 @@ function NodeProperties({ doc, selected }: { doc: Doc; selected?: string }) {
     />,
   );
   if (kind === 'itemRef') {
-    general.push(
+    put(
+      'more',
       <TextField
         key={`category-${pathKey}`}
         controlId="test.category"
@@ -845,10 +846,33 @@ function NodeProperties({ doc, selected }: { doc: Doc; selected?: string }) {
     />,
   );
 
+  // What the author set: the starting values and the identifier the editor fills in do not count.
+  const timeSet = Object.keys(testOutline.ownTimeLimits(el)).length > 0;
+  const sessionControl = testOutline.qtiChild(el, 'qti-item-session-control');
+  const sessionSet =
+    sessionControl !== undefined &&
+    testOutline.SESSION_SETTINGS.some(
+      ({ attr }) => getAttribute(sessionControl, attr) !== undefined,
+    );
+  const rulesSet = testOutline.rulesOf(state.doc, at).length > 0;
+  const linksSet =
+    kind === 'itemRef' &&
+    (linksSummary(state.doc, at).names !== '' || linksSummary(state.doc, at).values !== '');
+  const changed: Partial<Record<TestSectionId, boolean>> = {
+    time: timeSet,
+    session: sessionSet,
+    conditions: rulesSet || linksSet,
+    more:
+      (kind === 'test' &&
+        (testOutline.testStylesheets(state.doc).length > 0 ||
+          testOutline.testVariables(state.doc).length > 0)) ||
+      (kind === 'itemRef' && (getAttribute(el, 'category') ?? '') !== ''),
+  };
+
   return (
     <div className="qe-to-props" data-test-properties>
       <KindHeader name={kindText(kind)} path={crumbs === '' ? [] : [{ label: crumbs }]} />
-      <TestSectionSet slots={slots} />
+      <TestSectionSet slots={slots} changed={changed} />
       {moving ? (
         <MoveToFileDialog
           doc={doc}

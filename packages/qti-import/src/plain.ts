@@ -86,12 +86,12 @@ const noun = (el: string | undefined, path: string): string =>
 
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** The place of a package message in words: the package list, a file, its description. */
+/** The place of a package message in words: the packing list, a file, its description. */
 function packagePlace(path: string): string {
   if (path.includes('/metadata')) return 'the label of the package or of a file';
   if (path.includes('/resources')) return 'the list of files in the package';
   if (path.includes('/organizations')) return 'the table of contents of the package';
-  return 'the package list';
+  return 'the packing list';
 }
 
 const SIMPLE: Partial<Record<ImportCode, string>> = {
@@ -135,12 +135,12 @@ function situationText(m: ImportMessage): string | undefined {
       return undefined;
     case 'import.unsupported-root':
       if (m.variant === 'failed')
-        return 'The item could not be converted. The file itself is not changed.';
+        return 'This file could not be converted. The file itself is not changed.';
       return m.kind === undefined
         ? 'Only an item can be opened on its own, and this file is not an item. Open the zip file of the whole package instead.'
         : `Only an item can be opened on its own. This file is a ${m.kind}. Open the zip file of the whole package instead.`;
     case 'import.wrong-root':
-      return `The packing list says this file is ${m.kind === undefined ? 'another kind of file' : `a ${m.kind}`}, but it holds something else, so it is left out. Check the file in the program it came from and export the package again.`;
+      return `The packing list says this file is ${m.kind === undefined ? 'another kind of file' : `${m.kind === 'item' ? 'an' : 'a'} ${m.kind}`}, but it holds something else, so it is left out. Check the file in the program it came from and export the package again.`;
     case 'import.usagedata':
       if (m.variant === 'empty')
         return 'The item statistics file is empty and is kept as it is. Nothing to do.';
@@ -201,7 +201,7 @@ export function plainText(m: ImportMessage): string {
     case 'import.resource-not-converted':
       // The reason travels in `text` (it is the only place that has it); two reasons are known.
       return /is not in the package\.$/.test(m.text)
-        ? 'A file that the package lists is not in it, so it is left out.'
+        ? 'A file on the packing list is not in the package, so it is left out.'
         : /cannot be converted yet\.$/.test(m.text)
           ? 'A file of a kind that cannot be converted yet is left out of the package.'
           : 'A file is left out of the package, because it cannot be converted. The messages about that file say why.';

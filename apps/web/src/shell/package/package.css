@@ -262,6 +262,17 @@
 .qe-pkg-line.qe-pkg-cur > .qe-pkg-lrow {
   background: var(--qe-hover);
 }
+/* 400% zoom (320 CSS px): the use of a line ("in no test") is set under the name, not squeezed into a
+   column of single letters. */
+@media (max-width: 30rem) {
+  .qe-pkg-lrow {
+    grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+  }
+  .qe-pkg-luse {
+    grid-column: 2 / -1;
+    grid-row: 2;
+  }
+}
 .qe-pkg-lname {
   display: inline-flex;
   gap: var(--qe-space-1);

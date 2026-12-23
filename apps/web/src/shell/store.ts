@@ -145,6 +145,13 @@ export type DialogState =
   | { kind: 'settings' }
   | { kind: 'about' };
 
+/** The result of an export for delivery: a file at `path` (desktop, web with a file picker) or a download. */
+export interface ExportDone {
+  readonly fileName: string;
+  /** Where the file went; `null` for a download, where the browser decides. */
+  readonly path: string | null;
+}
+
 export interface ShellState {
   docs: Doc[];
   activeId: string;
@@ -165,6 +172,8 @@ export interface ShellState {
   nextId: number;
   /** Text for the app-wide polite live region (schil.md section 10). */
   announcement: { text: string; n: number };
+  /** What "Export for delivery…" wrote, shown in a bar until it is put away (K8 of the keyboard walkthrough). */
+  exportDone: ExportDone | null;
   /** Which side panel is open as a drawer in a narrow window. */
   drawer: 'package' | 'properties' | null;
   /** Interface size factor (1 to 2) and page zoom factor. */
@@ -241,6 +250,7 @@ export function createShellStore(): ShellStore {
     dialog: null,
     nextId: 1,
     announcement: { text: '', n: 0 },
+    exportDone: null,
     drawer: null,
     interfaceScale: 1,
     pageZoom: 1,

@@ -8,20 +8,20 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
   'cp.unsafe-path':
     'The path "{path}" is not safe (it is absolute or leaves the package) and was skipped.',
   'cp.nested-manifest':
-    'The package contains another manifest at "{path}"; it is kept as a plain file.',
+    'The package contains another packing list at "{path}"; it is kept as a plain file.',
   'cp.case-conflict': 'The files "{path}" and "{other}" differ only in upper and lower case.',
   'cp.manifest-name-case':
-    'The manifest "{path}" is not named exactly imsmanifest.xml (upper and lower case differ); it was read as the manifest and is saved under the proper name.',
+    'The packing list "{path}" is not named exactly imsmanifest.xml (upper and lower case differ); it was read as the packing list and is saved under the proper name.',
   'cp.encoding-converted':
     'The file "{path}" is encoded as {encoding}; it is read as such and saved as UTF-8.',
   'cp.upgraded.metadata-added':
-    'The manifest had no schema name or schema version; "QTI Package" and 3.0.1 were added.',
+    'The packing list had no schema name or schema version; "QTI Package" and 3.0.1 were added.',
   'cp.no-manifest': 'The package has no imsmanifest.xml.',
-  'cp.unexpected-root': 'The manifest is not a content-packaging manifest (found {found}).',
+  'cp.unexpected-root': 'The file is not the packing list of a QTI package (found {found}).',
   'cp.doctype-present':
-    'The manifest has a DOCTYPE line, which is not allowed and will be left out.',
+    'The packing list has a DOCTYPE line, which is not allowed and will be left out.',
   'cp.organizations-not-empty':
-    'The manifest has organizations; QTI packages use none, they are kept as they are.',
+    'The packing list has organizations; QTI packages use none, they are kept as they are.',
   'cp.duplicate-resource-identifier': 'Two resources have the identifier "{resource}".',
   'cp.resource-type-alias':
     'The resource "{resource}" has type "{type}"; it is written as "{xsd}".',
@@ -48,16 +48,16 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
   'cp.resource-unknown': 'There is no resource "{resource}".',
   'cp.metadata-differs':
     'The metadata of "{resource}" says {field} is {found}, but the item says {item}. It is regenerated from the item.',
-  'cp.upgraded.schemaversion': 'The manifest was updated from CP {from} to CP {to}.',
-  'cp.upgraded.schema-location': 'The schema location of the manifest was updated to CP 3.0.1.',
+  'cp.upgraded.schemaversion': 'The packing list was updated from CP {from} to CP {to}.',
+  'cp.upgraded.schema-location': 'The schema location of the packing list was updated to CP 3.0.1.',
   'cp.upgraded.document-schema-location':
     'The schema location of "{path}" was updated to QTI 3.0.1.',
   'cp.upgraded.resource-type':
     'The type of resource "{resource}" was changed from "{from}" to "{to}".',
   'cp.file-metadata-foreign':
-    'The element {element} in the metadata of "{path}" (resource "{resource}") cannot be validated and makes the manifest invalid. Remove it to export.',
+    'The element {element} in the metadata of "{path}" (resource "{resource}") cannot be validated and makes the packing list invalid. Remove it to export.',
   'cp.file-metadata-dropped':
-    'The element {element} in the metadata of "{path}" (resource "{resource}") cannot be written in a valid manifest and was left out.',
+    'The element {element} in the metadata of "{path}" (resource "{resource}") cannot be written in a valid packing list and was left out.',
   'cp.report.variant-lost':
     'Resource "{resource}": the variant relation ({variants}, variant of {variantOf}) and its accessibility values ({fields}) cannot be stored in QTI 3.0.1 and are not written.',
   'cp.report.catalog-card-offer':
@@ -66,12 +66,12 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
     'The element {element} in the metadata of "{path}" (resource "{resource}") is not written.',
   'cp.import-extension': 'The file "{path}" is a QTI {kind}; its name must end in .xml.',
   'cp.wrapper-folder':
-    'The package was zipped together with its folder "{folder}". The folder is left out: the manifest is now at the root.',
+    'The package was zipped together with its folder "{folder}". The folder is left out: the packing list is now at the root.',
   'cp.duplicate-path': 'The package has the path "{path}" more than once; the last one is used.',
   'cp.name-too-long':
     'The name "{name}" is too long for some file systems (more than 255 bytes, or a path of more than 240 characters).',
   'cp.lom-not-external':
-    'The resource "{resource}" keeps its metadata in the manifest or has no metadata file yet; a record in a file of its own is not added next to it.',
+    'The resource "{resource}" keeps its metadata in the packing list or has no metadata file yet; a record in a file of its own is not added next to it.',
   'cp.lom-language-exists':
     'The resource "{resource}" has a metadata record in "{language}" already.',
   'cp.package-identifier-invalid':
@@ -85,7 +85,7 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
   'cp.move-same-resource': 'The file "{path}" belongs to resource "{resource}" already.',
   'cp.move-last-file':
     'The file "{path}" is the only file of resource "{resource}"; a resource without a file is not allowed.',
-  'cp.organizations-removed': '{count} organization(s) were taken out of the manifest.',
+  'cp.organizations-removed': '{count} organization(s) were taken out of the packing list.',
   'cp.lom-multiple':
     'The metadata record "{source}" has {count} of {element}; the LOM profile allows exactly one (or none). The first one is shown, the others are kept.',
   'cp.rename-empty': 'The name cannot be empty.',
@@ -107,9 +107,9 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
   'cp.stimulus-not-a-resource': 'The shared text "{path}" is not a resource of the package.',
   'cp.file-exists': 'The file "{path}" already exists.',
   'cp.lom-external':
-    'The metadata of "{resource}" is in the file "{path}"; edit it there instead of in the manifest.',
+    'The metadata of "{resource}" is in the file "{path}"; edit it there instead of in the packing list.',
   'cp.not-qti':
-    'The file "{path}" is not a QTI item, shared text or test, and there is no manifest.',
+    'The file "{path}" is not a QTI item, shared text or test, and there is no packing list.',
   'cp.not-lom': 'The file "{path}" is not a LOM metadata record.',
   'cp.item-unreadable':
     'The document "{path}" is not a readable item (it has no text and no reference to one).',

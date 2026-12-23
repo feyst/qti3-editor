@@ -6,6 +6,7 @@ fn main() {
             "release_granted_path",
             "write_file_atomic",
             "open_external",
+            "show_in_folder",
             "allow_with_extension",
         ]),
     ))

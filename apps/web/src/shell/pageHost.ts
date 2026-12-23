@@ -78,9 +78,14 @@ export interface PageHostDeps {
    * document with its label (PKG-04) are checked with it on the page: a picture that is not in the
    * package yet (kept in memory until Save) must not be reported as missing.
    */
-  packageContext?: (
-    docId: string,
-  ) => { package: validation.PackageInfo; documentPath: string } | undefined;
+  packageContext?: (docId: string) =>
+    | {
+        package: validation.PackageInfo;
+        documentPath: string;
+        /** Package paths of files chosen for this document that Save has not written yet. */
+        pending?: ReadonlySet<string>;
+      }
+    | undefined;
 }
 
 /** The object menu that is open (it holds DOM, so it lives here and not in the zustand store). */
@@ -203,8 +208,19 @@ export function createPageHost(deps: PageHostDeps) {
         const context = deps.packageContext?.(docId);
         if (saved && context) {
           // The title and identifier of the document and of its label in the manifest (PKG-04).
-          for (const problem of validation.validate(saved, { ...context, only: ['PKG-04'] }))
+          const { pending, ...checkContext } = context;
+          for (const problem of validation.validate(saved, { ...checkContext, only: ['PKG-04'] }))
             problems.push({ problem, pos: null });
+          // A picture or sound whose file is not in the package, and not waiting for Save either:
+          // the page shows "Picture not found" and Problems names the file.
+          for (const problem of validation.validate(saved, { ...checkContext, only: ['PKG-01'] })) {
+            if (
+              problem.messageKey === 'validation.PKG-01.referenced-file-missing' &&
+              /@(src|data)$/.test(problem.path) &&
+              !pending?.has(String(problem.params['path']))
+            )
+              problems.push({ problem, pos: null });
+          }
         }
         if (saved) {
           const rules = problems.map((p) => p.problem);

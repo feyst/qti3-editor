@@ -139,6 +139,26 @@ describe('checkAttributeValue and isDataAttributeName', () => {
     expect(checkAttributeValue(info('p', 'id'), '1a')).toBe('invalid-identifier');
   });
 
+  it('[asi-3.0.1 xs:IDREF, xs:IDREFS] aria-details, -errormessage, -activedescendant take one id; -controls, -describedby, -flowto, -labelledby, -owns a list of ids', () => {
+    for (const n of ['aria-details', 'aria-errormessage', 'aria-activedescendant']) {
+      expect(checkAttributeValue(info('p', n), 'a1'), n).toBeUndefined();
+      expect(checkAttributeValue(info('p', n), 'a b'), n).toBe('invalid-identifier');
+      expect(checkAttributeValue(info('p', n), '3'), n).toBe('invalid-identifier');
+    }
+    for (const n of [
+      'aria-controls',
+      'aria-describedby',
+      'aria-flowto',
+      'aria-labelledby',
+      'aria-owns',
+    ]) {
+      expect(checkAttributeValue(info('p', n), 'a1'), n).toBeUndefined();
+      expect(checkAttributeValue(info('p', n), 'a1  b2'), n).toBeUndefined();
+      expect(checkAttributeValue(info('p', n), 'a1 3'), n).toBe('invalid-identifier');
+      expect(checkAttributeValue(info('p', n), '3'), n).toBe('invalid-identifier');
+    }
+  });
+
   it('[EXT-01] custom data attributes: data- plus lower case', () => {
     expect(isDataAttributeName('data-my-flag')).toBe(true);
     expect(isDataAttributeName('data-Flag')).toBe(false);

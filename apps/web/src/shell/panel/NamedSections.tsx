@@ -1,5 +1,6 @@
 import { PropertySection } from '@qti3-editor/ui';
 import { Fragment, type ReactNode } from 'react';
+import { editorT } from '../editorTexts';
 
 /**
  * The sections of a view that does not use the sections of a question (a test, a shared text, a
@@ -14,6 +15,8 @@ export interface NamedSections<Id extends string> {
   title: (id: Id) => string;
   /** Sections that start closed. */
   closed?: readonly Id[];
+  /** Sections that start closed unless they hold something the author set (then "changed" shows). */
+  calm?: readonly Id[];
 }
 
 export function createSlots<Id extends string>(): {
@@ -30,9 +33,12 @@ export function createSlots<Id extends string>(): {
 export function NamedSectionSet<Id extends string>({
   spec,
   slots,
+  changed,
 }: {
   spec: NamedSections<Id>;
   slots: Partial<Record<Id, ReactNode[]>>;
+  /** Sections with a value that is not the starting one get the grey word "changed". */
+  changed?: Partial<Record<Id, boolean>>;
 }) {
   return (
     <>
@@ -44,7 +50,12 @@ export function NamedSectionSet<Id extends string>({
             key={id}
             sectionId={`${spec.prefix}-${id}`}
             title={spec.title(id)}
-            defaultOpen={!spec.closed?.includes(id)}
+            defaultOpen={
+              !spec.closed?.includes(id) &&
+              !(spec.calm?.includes(id) === true && changed?.[id] !== true)
+            }
+            changed={changed?.[id] === true}
+            changedLabel={editorT('props.sec.changed')}
           >
             {content.map((node, i) => (
               <Fragment key={i}>{node}</Fragment>

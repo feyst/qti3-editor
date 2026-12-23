@@ -120,11 +120,16 @@ export function collapsiblePlace(state: EditorState): CollapsiblePlace | null {
   for (let d = $from.depth - 1; d >= 0; d -= 1) {
     const container = elementOf($from.node(d), d === 0);
     if (container === undefined) continue;
-    // A caption is not flow content: the block goes after the figure, not between its parts.
+    // The XSD lets a caption hold `details`, but the caption of this editor holds text only: the block
+    // goes after the figure, not between its parts.
     if ($from.node(d + 1).type.name === 'figcaption') continue;
     const at = $from.after(d + 1);
-    if (allowsChild(container, 'details')) return { at, wrap: false };
-    if (allowsChild(container, 'div')) return { at, wrap: true };
+    // The page has to take it there too: inside a gap match question the XSD allows blocks after
+    // the gaps, but on the page a block there would split the question in two (see `tablePlace`).
+    const index = $from.index(d) + 1;
+    const fits = (name: string) => $from.node(d).canReplaceWith(index, index, nodeType(name));
+    if (allowsChild(container, 'details') && fits('details')) return { at, wrap: false };
+    if (allowsChild(container, 'div') && fits('section_block')) return { at, wrap: true };
   }
   return null;
 }

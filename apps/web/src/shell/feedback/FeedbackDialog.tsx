@@ -185,6 +185,7 @@ export function FeedbackDialog({
           <span className="qe-field-label">{editorT('feedback.add.aboutQuestion')}</span>
           <select
             className="qe-input"
+            data-autofocus
             value={question?.id ?? ''}
             onChange={(e) => {
               setQuestionId(e.target.value);
@@ -211,6 +212,8 @@ export function FeedbackDialog({
               <input
                 type="radio"
                 name="qe-feedback-where"
+                // Always the first field: the question list when there is one, else the first choice.
+                {...(w === 'under' && questions.length <= 1 ? { 'data-autofocus': true } : {})}
                 checked={where === w}
                 disabled={off}
                 onChange={() => {
@@ -252,7 +255,6 @@ export function FeedbackDialog({
           <select
             className="qe-input"
             data-control-id="feedback.add.when"
-            data-autofocus
             aria-describedby="qe-feedback-add-intro"
             value={chosen?.value ?? ''}
             disabled={none}

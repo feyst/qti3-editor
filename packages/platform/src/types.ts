@@ -471,6 +471,11 @@ export interface PlatformLifecycle {
   openNewWindow(): Promise<void>;
   /** Opens a web address in the system browser (desktop) or a new tab (web). Only `https:` addresses. */
   openExternal(url: string): Promise<void>;
+  /**
+   * Shows a file the author chose in the system's file manager (desktop). Rejects with `unsupported`
+   * on the web, where the browser decides where a file goes.
+   */
+  showInFolder(path: string): Promise<void>;
   /** Window blur / tab hidden / page about to unload: flush recovery copies. */
   onBackground(listener: () => void): Unsubscribe;
 }

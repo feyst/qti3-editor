@@ -12,13 +12,15 @@ import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from './context';
 import { focusSoon } from './focus';
 import { PopupMenu, type PopupEntry } from './PopupMenu';
-import { QUESTION_KINDS, type QuestionKind } from './menus';
+import { QUESTION_KINDS, groupOfQuestion, type QuestionKind } from './menus';
 import {
   AddToTestDialog,
   DeleteDialog,
   RenameDialog,
   usePackageTreeActions,
 } from './package/TreeActions';
+import { canPasteIntoList, copyFromList, pasteIntoList } from './package/listClipboard';
+import { isOwnFolder } from './package/treeFolders';
 import { pk } from './package/texts';
 import { useMediaStore } from './media';
 import { isPackageView, type PackageItemSummary } from './store';
@@ -136,12 +138,8 @@ export function PackagePanel() {
     // made stays, also with one document, as in a file explorer.
     const perFolder = new Map<string, number>();
     for (const i of all) perFolder.set(i.folder, (perFolder.get(i.folder) ?? 0) + 1);
-    const ownFolder = (i: PackageItemSummary): boolean => {
-      if (i.folder === '' || perFolder.get(i.folder) !== 1) return false;
-      const folderName = i.folder.slice(i.folder.lastIndexOf('/') + 1);
-      const file = i.id.slice(i.id.lastIndexOf('/') + 1).replace(/\.[^.]*$/, '');
-      return folderName === file || (i.identifier !== undefined && folderName === i.identifier);
-    };
+    const ownFolder = (i: PackageItemSummary): boolean =>
+      isOwnFolder(i, perFolder.get(i.folder) ?? 0);
     const folderOfRow = (i: PackageItemSummary): string => (ownFolder(i) ? '' : i.folder);
     const itemRow = (
       item: PackageItemSummary,
@@ -159,7 +157,9 @@ export function PackagePanel() {
         posInSet: at,
         content: (
           <>
-            <span>{highlight(item.title || t('doc.untitledItem'), f)}</span>
+            <span {...(ownFolder(item) ? { title: item.folder } : {})}>
+              {highlight(item.title || t('doc.untitledItem'), f)}
+            </span>
             {item.draft ? <span className="qe-treeitem-tag">{t('package.draft')}</span> : null}
           </>
         ),
@@ -289,6 +289,22 @@ export function PackagePanel() {
           ? {}
           : { disabled: true, reason: pk(saved ? 'tree.onlyQuestions' : 'tree.saveFirst') }),
       },
+      {
+        id: 'copy',
+        label: pk('menu.copy'),
+        controlId: 'package.tree.copy',
+        ...(canDuplicate
+          ? {}
+          : { disabled: true, reason: pk(saved ? 'tree.onlyQuestions' : 'tree.saveFirst') }),
+      },
+      {
+        id: 'paste',
+        label: pk('menu.paste'),
+        controlId: 'package.tree.paste',
+        ...(saved && canPasteIntoList()
+          ? {}
+          : { disabled: true, reason: pk(saved ? 'menu.nothingCopied' : 'tree.saveFirst') }),
+      },
       ...(saved && (item.kind ?? 'item') === 'item' && tests.length > 0
         ? [
             {
@@ -314,7 +330,11 @@ export function PackagePanel() {
     else if (action === 'rename') setDialog({ kind: 'rename', id: menu?.id ?? '' });
     else if (action === 'addToTest') setDialog({ kind: 'addToTest', id: menu?.id ?? '' });
     else if (action === 'delete') setDialog({ kind: 'delete', id: menu?.id ?? '' });
-    else if (action === 'duplicate') {
+    else if (action === 'copy') copyFromList(controller, [item.id]);
+    else if (action === 'paste') {
+      const made = pasteIntoList(controller, docs);
+      if (made[0]) focusRowSoon(row(made[0]));
+    } else if (action === 'duplicate') {
       const to = actions.duplicate(item.id, item.title || t('doc.untitledItem'));
       if (to) focusRowSoon(row(to));
     }
@@ -420,6 +440,8 @@ export function PackagePanel() {
           entries={QUESTION_KINDS.map((kind) => ({
             id: kind,
             label: t(`menu.insert.question.${kind}`),
+            group: t(`menu.insert.question.group.${groupOfQuestion(kind)}`),
+            hint: t(`menu.insert.question.hint.${kind}`),
             controlId: `package.new.${kind}`,
           }))}
           anchor={newMenu}

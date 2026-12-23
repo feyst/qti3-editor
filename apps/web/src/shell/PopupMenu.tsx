@@ -14,6 +14,10 @@ export interface PopupEntry {
   readonly disabled?: boolean;
   readonly reason?: string;
   readonly controlId?: string;
+  /** The group it stands in: a heading comes where the group changes. */
+  readonly group?: string;
+  /** One short line that says what the entry is for. */
+  readonly hint?: string;
 }
 
 /**
@@ -130,37 +134,76 @@ export function PopupMenu({
         style={style}
         onKeyDown={onKeyDown}
       >
-        {entries.map((entry) => (
-          <li key={entry.id} role="none" className="qe-menu-li">
-            <div
-              role="menuitem"
-              tabIndex={-1}
-              className="qe-menuitem"
-              data-item-id={entry.id}
-              data-control-id={entry.controlId}
-              data-label={entry.label}
-              aria-disabled={entry.disabled ? 'true' : undefined}
-              aria-describedby={
-                entry.disabled && entry.reason ? `${labelId}-${entry.id}` : undefined
-              }
-              onClick={() => {
-                choose(entry.id);
-              }}
-            >
-              <span className="qe-menuitem-check" aria-hidden="true" />
-              <span className="qe-menuitem-label">
-                {entry.label}
-                {entry.disabled && entry.reason ? (
-                  <span id={`${labelId}-${entry.id}`} className="qe-menuitem-reason">
-                    {entry.reason}
-                  </span>
-                ) : null}
-              </span>
-            </div>
-          </li>
-        ))}
+        {groupedEntries(entries).map((section, si) => {
+          const rows = section.entries.map((entry) => (
+            <li key={entry.id} role="none" className="qe-menu-li">
+              <div
+                role="menuitem"
+                tabIndex={-1}
+                className="qe-menuitem"
+                data-item-id={entry.id}
+                data-control-id={entry.controlId}
+                data-label={entry.label}
+                aria-disabled={entry.disabled ? 'true' : undefined}
+                aria-describedby={
+                  entry.disabled && entry.reason ? `${labelId}-${entry.id}` : undefined
+                }
+                onClick={() => {
+                  choose(entry.id);
+                }}
+              >
+                <span className="qe-menuitem-check" aria-hidden="true" />
+                <span className="qe-menuitem-label">
+                  {entry.label}
+                  {entry.hint ? <span className="qe-menuitem-hint">{entry.hint}</span> : null}
+                  {entry.disabled && entry.reason ? (
+                    <span id={`${labelId}-${entry.id}`} className="qe-menuitem-reason">
+                      {entry.reason}
+                    </span>
+                  ) : null}
+                </span>
+              </div>
+            </li>
+          ));
+          return section.title === undefined ? (
+            rows
+          ) : (
+            <li key={`group-${String(si)}`} role="none" className="qe-menu-section">
+              <ul
+                role="group"
+                aria-labelledby={`${labelId}-group-${String(si)}`}
+                className="qe-menu-groupbox"
+              >
+                <li
+                  role="presentation"
+                  id={`${labelId}-group-${String(si)}`}
+                  className="qe-menu-group"
+                >
+                  {section.title}
+                </li>
+                {rows}
+              </ul>
+            </li>
+          );
+        })}
       </ul>
     </>,
     document.body,
   );
+}
+
+/** The entries in runs of the same group; an entry without a group stands on its own. */
+function groupedEntries(
+  entries: readonly PopupEntry[],
+): Array<{ title?: string; entries: PopupEntry[] }> {
+  const out: Array<{ title?: string; entries: PopupEntry[] }> = [];
+  for (const entry of entries) {
+    const last = out[out.length - 1];
+    if (last && last.title === entry.group) last.entries.push(entry);
+    else
+      out.push(
+        entry.group === undefined ? { entries: [entry] } : { title: entry.group, entries: [entry] },
+      );
+  }
+  return out;
 }

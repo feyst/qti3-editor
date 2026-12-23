@@ -1,17 +1,23 @@
 // @vitest-environment jsdom
-import { parseItem, serializeItem } from '@qti3-editor/qti-model';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { parseItem, replaceMatches, serializeItem } from '@qti3-editor/qti-model';
 import { redo, redoDepth, undo, undoDepth } from '@tiptap/pm/history';
+import type { Node as PMNode } from '@tiptap/pm/model';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import { describe, expect, it } from 'vitest';
 import { attributeSection, editAttribute } from '../src/page/sharedAttributes';
 import { createPageEditor } from '../src/view/createPageEditor';
+import { pageFind } from '../src/view/find';
+import { conversionOptions } from '../src/view/interactions/convert';
 import type { PageCommandId, PageEditor, PageEditorCallbacks } from '../src/view/types';
 import { validateXsd } from './helpers';
 
 // Property test of editing (06-teststrategie layer 2, info§4.1 and §5.1): random sequences of 5 to 30 edits through the
 // editor API (insert a question, type, format, table, picture, change Properties, delete, paste, undo, redo) must keep
-// four things: (1) Save is XSD-valid; (2) undoing everything gives exactly the starting document; (3) redoing to the
-// end gives what the sequence ended with; (4) save, open and save again give the same bytes.
+// five things: (1) Save is XSD-valid; (2) undoing everything gives exactly the starting document; (3) redoing to the
+// end gives what the sequence ended with; (4) save, open and save again give the same bytes; (5) no interaction is
+// inside another (impl§3.3).
 // A fixed seed list in CI; QTI_PROP_RUNS=<n> and QTI_PROP_SEED=<first seed> make a longer run.
 
 // jsdom has no layout: ProseMirror asks ranges and elements for their rectangles when it scrolls.
@@ -29,6 +35,12 @@ type Op =
   | { k: 'props'; pick: number; row: number; value: number }
   | { k: 'delete'; pick: number }
   | { k: 'paste'; html: number; at: number }
+  | { k: 'move'; pick: number; down: boolean }
+  | { k: 'replace'; word: number; all: boolean }
+  | { k: 'cell'; pick: number; id: number }
+  | { k: 'feedback'; inline: boolean; at: number }
+  | { k: 'key'; pick: number; value: number }
+  | { k: 'convert'; pick: number; to: number }
   | { k: 'undo' }
   | { k: 'redo' };
 
@@ -43,6 +55,23 @@ const KINDS = [
   'gap-match',
   'hottext',
   'slider',
+];
+const REPLACE: ReadonlyArray<readonly [string, string]> = [
+  ['alpha', 'omega'],
+  ['Start', 'End'],
+  ['x', 'a & b <c>'],
+  ['e', ''],
+  ['Pasted', 'Copied'],
+];
+const CELL_COMMANDS: PageCommandId[] = [
+  'table.mergeRight',
+  'table.mergeBelow',
+  'table.split',
+  'table.insertRow',
+  'table.insertColumn',
+  'table.deleteRow',
+  'table.deleteColumn',
+  'table.clearCells',
 ];
 const MARKS = ['mark.strong', 'mark.em', 'mark.underline', 'mark.sub', 'mark.sup'];
 const WORDS = ['alpha', 'beta gamma', 'x < y & z', 'Delta', '  spaced  ', 'é ü ñ', 'one two three'];
@@ -62,12 +91,17 @@ const VALUES = [
   'row',
   'col',
 ];
+const CORPUS = join(process.cwd(), '../conformance/clipboard-corpus');
 const PASTES = [
   '<p>Pasted <b>bold</b> and <i>italic</i></p>',
   '<ul><li>one</li><li>two<ul><li>deep</li></ul></li></ul>',
   '<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>',
   '<h2>Heading</h2><p style="color:red">Red <span style="font-family:Arial">text</span></p>',
   '<p>Line<br>break and <a href="https://example.org">link</a></p>',
+  // The clipboard corpus (Word and Google Docs recordings).
+  ...readdirSync(CORPUS, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => readFileSync(join(CORPUS, e.name, 'clipboard.html'), 'utf8')),
 ];
 
 /** mulberry32: a small seeded generator, so a failing sequence can be run again from its seed. */
@@ -89,20 +123,28 @@ function generate(seed: number): Op[] {
   const ops: Op[] = [];
   for (let i = 0; i < n; i += 1) {
     const roll = r();
-    if (roll < 0.14) ops.push({ k: 'insert', kind: pick(KINDS), at: r() });
-    else if (roll < 0.34) ops.push({ k: 'type', text: pick(WORDS), at: r() });
-    else if (roll < 0.46) ops.push({ k: 'mark', id: pick(MARKS), a: r(), b: r() });
-    else if (roll < 0.54)
+    if (roll < 0.09) ops.push({ k: 'insert', kind: pick(KINDS), at: r() });
+    else if (roll < 0.23) ops.push({ k: 'type', text: pick(WORDS), at: r() });
+    else if (roll < 0.31) ops.push({ k: 'mark', id: pick(MARKS), a: r(), b: r() });
+    else if (roll < 0.36)
       ops.push({
         k: 'table',
         rows: 1 + Math.floor(r() * 4),
         columns: 1 + Math.floor(r() * 4),
         at: r(),
       });
-    else if (roll < 0.6) ops.push({ k: 'image', alt: pick(['', 'A leaf', 'x & y']), at: r() });
-    else if (roll < 0.72) ops.push({ k: 'props', pick: r(), row: r(), value: r() });
-    else if (roll < 0.78) ops.push({ k: 'delete', pick: r() });
-    else if (roll < 0.84) ops.push({ k: 'paste', html: Math.floor(r() * PASTES.length), at: r() });
+    else if (roll < 0.4) ops.push({ k: 'image', alt: pick(['', 'A leaf', 'x & y']), at: r() });
+    else if (roll < 0.48) ops.push({ k: 'props', pick: r(), row: r(), value: r() });
+    else if (roll < 0.52) ops.push({ k: 'delete', pick: r() });
+    else if (roll < 0.58) ops.push({ k: 'paste', html: Math.floor(r() * PASTES.length), at: r() });
+    else if (roll < 0.63) ops.push({ k: 'move', pick: r(), down: r() < 0.5 });
+    else if (roll < 0.67)
+      ops.push({ k: 'replace', word: Math.floor(r() * REPLACE.length), all: r() < 0.5 });
+    else if (roll < 0.73)
+      ops.push({ k: 'cell', pick: r(), id: Math.floor(r() * CELL_COMMANDS.length) });
+    else if (roll < 0.77) ops.push({ k: 'feedback', inline: r() < 0.5, at: r() });
+    else if (roll < 0.81) ops.push({ k: 'key', pick: r(), value: r() });
+    else if (roll < 0.85) ops.push({ k: 'convert', pick: r(), to: r() });
     else if (roll < 0.93) ops.push({ k: 'undo' });
     else ops.push({ k: 'redo' });
   }
@@ -146,7 +188,7 @@ const near = (page: PageEditor, at: number): void => {
   page.view.dispatch(page.view.state.tr.setSelection(TextSelection.near(doc.resolve(pos))));
 };
 
-function apply(page: PageEditor, op: Op): void {
+function apply(page: PageEditor, op: Op): PageEditor | undefined {
   const { view } = page;
   switch (op.k) {
     case 'insert':
@@ -226,6 +268,88 @@ function apply(page: PageEditor, op: Op): void {
         plugin.props.handlePaste?.call(plugin, view, event, null as never);
       return;
     }
+    case 'move': {
+      const kids: number[] = [];
+      view.state.doc.forEach((_n, offset) => kids.push(offset));
+      const pos = kids[Math.floor(op.pick * kids.length)];
+      if (pos === undefined) return;
+      view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)));
+      page.run(op.down ? 'block.moveDown' : 'block.moveUp');
+      return;
+    }
+    case 'replace': {
+      // Replace works on the item as a whole (the app takes it as one step of its own, outside the history of the
+      // page): the page is opened again on the replaced item and that is where undo goes back to.
+      const [word, to] = REPLACE[op.word] as readonly [string, string];
+      const found = pageFind(page.currentItem(), view.state.doc, word);
+      const targets = op.all ? found.matches : found.matches.slice(0, 1);
+      if (targets.length === 0) return;
+      const done = replaceMatches(
+        found.item,
+        targets.map((m) => m.match),
+        to,
+        word,
+      );
+      if (done.replaced === 0) return;
+      page.destroy();
+      return open(serializeItem(done.doc));
+    }
+    case 'cell': {
+      const cells: number[] = [];
+      view.state.doc.descendants((n, pos) => {
+        if (n.type.name === 'table_cell' || n.type.name === 'table_header') cells.push(pos);
+        return true;
+      });
+      const pos = cells[Math.floor(op.pick * cells.length)];
+      if (pos === undefined) return;
+      view.dispatch(
+        view.state.tr.setSelection(TextSelection.near(view.state.doc.resolve(pos + 2))),
+      );
+      page.run(CELL_COMMANDS[op.id] as PageCommandId);
+      return;
+    }
+    case 'feedback':
+      near(page, op.at);
+      page.run(op.inline ? 'insert.feedbackInline' : 'insert.feedbackBlock');
+      return;
+    case 'key': {
+      // The scoring of a question: the correct answer, one of the identifiers of the question or none.
+      const objects: { pos: number; ids: string[] }[] = [];
+      view.state.doc.descendants((n, pos) => {
+        const xml = n.attrs['xml'] as { children?: unknown[] } | undefined;
+        if (!xml || !Array.isArray(n.attrs['key'])) return true;
+        const ids: string[] = [];
+        const walk = (el: { attributes?: Record<string, string>; children?: unknown[] }): void => {
+          const id = el.attributes?.['identifier'];
+          if (id) ids.push(id);
+          for (const c of el.children ?? [])
+            if (c && typeof c === 'object' && 'name' in c)
+              walk(c as { attributes?: Record<string, string>; children?: unknown[] });
+        };
+        walk(xml);
+        objects.push({ pos, ids });
+        return true;
+      });
+      const at = objects[Math.floor(op.pick * objects.length)];
+      if (!at) return;
+      const id = at.ids[Math.floor(op.value * (at.ids.length + 1))];
+      page.setNodeAttrs(at.pos, { key: id === undefined ? [] : [id] });
+      return;
+    }
+    case 'convert': {
+      const objects: { pos: number; node: ReturnType<typeof view.state.doc.nodeAt> }[] = [];
+      view.state.doc.descendants((n, pos) => {
+        if (n.type.name === 'interaction' || n.type.name === 'interaction_inline')
+          objects.push({ pos, node: n });
+        return true;
+      });
+      const at = objects[Math.floor(op.pick * objects.length)];
+      if (!at?.node) return;
+      const options = conversionOptions(at.node).filter((o) => o.possible);
+      const to = options[Math.floor(op.to * options.length)];
+      if (to) page.run('interaction.changeType', { pos: at.pos, to: to.to });
+      return;
+    }
     case 'undo':
       undo(view.state, view.dispatch);
       return;
@@ -242,6 +366,20 @@ const redoAll = (page: PageEditor): void => {
   while (redoDepth(page.view.state) > 0) redo(page.view.state, page.view.dispatch);
 };
 
+/** Every interaction with another interaction around it, as `inner in outer` (impl§3.3). */
+function nestedInteractions(doc: PMNode): string[] {
+  const out: string[] = [];
+  doc.descendants((node, pos) => {
+    if (!node.type.name.includes('interaction')) return true;
+    const $pos = doc.resolve(pos);
+    for (let d = $pos.depth; d > 0; d -= 1)
+      if ($pos.node(d).type.name.includes('interaction'))
+        out.push(`${node.type.name} in ${$pos.node(d).type.name}`);
+    return true;
+  });
+  return out;
+}
+
 interface Run {
   /** The first invariant that broke, or undefined. XSD validity is checked by the caller on `saved`. */
   broken?: string;
@@ -252,13 +390,21 @@ interface Run {
 
 /** Runs a sequence and checks invariants 2 to 4 (1 needs the XSD validator, the caller does it on `saved`). */
 function run(ops: readonly Op[]): Run {
-  const page = open(START);
+  let page = open(START);
   try {
-    const startDoc = page.view.state.doc;
-    const startSave = save(page);
+    let startDoc = page.view.state.doc;
+    let startSave = save(page);
     let i = 0;
     try {
-      for (; i < ops.length; i += 1) apply(page, ops[i] as Op);
+      for (; i < ops.length; i += 1) {
+        const reopened = apply(page, ops[i] as Op);
+        if (reopened) {
+          // Replace: the page is a new one, its history starts here.
+          page = reopened;
+          startDoc = page.view.state.doc;
+          startSave = save(page);
+        }
+      }
     } catch (e) {
       return {
         broken: `op ${String(i)} (${JSON.stringify(ops[i])}) threw: ${String(e)}`,
@@ -268,6 +414,10 @@ function run(ops: readonly Op[]): Run {
     redoAll(page);
     const endDoc = page.view.state.doc;
     const saved = save(page);
+    // impl§3.3: an interaction MUST NOT be nested or contained within any other interaction.
+    const inside = nestedInteractions(endDoc);
+    if (inside.length > 0)
+      return { broken: `an interaction inside another: ${inside.join(', ')}`, saved };
     const nodes: string[] = [];
     endDoc.descendants((n) => {
       nodes.push(n.type.name);
@@ -338,6 +488,10 @@ describe('editing keeps the document valid and undoable (random sequences of 5 t
     // The generator must make something: most sequences change the item, and the kinds of edits all show up.
     const seen = new Set(runs.flatMap((r) => r.result.nodes ?? []));
     process.stderr.write(`kinds of nodes made: ${[...seen].sort().join(' ')}\n`);
+    const count = (re: RegExp) => runs.filter((r) => re.test(r.result.saved)).length;
+    process.stderr.write(
+      `sequences with: span ${String(count(/(col|row)span=/))}, feedback ${String(count(/qti-(modal-)?feedback|<qti-feedback/))}, correct response ${String(count(/qti-correct-response/))}, replaced ${String(count(/omega|End|Copied|a &amp; b/))}\n`,
+    );
     expect(runs.filter((r) => (r.result.nodes ?? []).length > 3).length).toBeGreaterThan(RUNS / 2);
   }, 900_000);
 });
@@ -347,41 +501,66 @@ describe('Properties: the value of an aria-* attribute that points to an id', ()
   // aria-activedescendant are IDREF in the ASI 3.0.1 XSD. Found by the property test (seeds 27, 33, 38 of 300).
   // Owner: model-dev (`checkAttributeValue` in qti-model/src/attributes.ts passes every aria-* value);
   // the Properties panel (frontend-properties) then shows the refusal.
-  it.fails(
-    '[info§5.2.47] a value that is not an id is refused, so Save stays XSD-valid',
-    async () => {
-      const page = open(START);
-      const paragraph = page.view.state.doc.firstChild;
-      if (!paragraph) throw new Error('no paragraph');
-      const edit = editAttribute(paragraph, 'aria-details', 'a b');
-      if (edit.ok) page.setNodeAttrs(0, edit.patch);
-      const result = (await validateXsd({ x: save(page) }))['x'];
-      expect(result?.valid, result?.errors.join('\n')).toBe(true);
-    },
-    120_000,
-  );
+  it('[info§5.2.47] a value that is not an id is refused, so Save stays XSD-valid', async () => {
+    const page = open(START);
+    const paragraph = page.view.state.doc.firstChild;
+    if (!paragraph) throw new Error('no paragraph');
+    const edit = editAttribute(paragraph, 'aria-details', 'a b');
+    if (edit.ok) page.setNodeAttrs(0, edit.patch);
+    const result = (await validateXsd({ x: save(page) }))['x'];
+    expect(result?.valid, result?.errors.join('\n')).toBe(true);
+  }, 120_000);
 });
 
 describe('a table in a gap match question', () => {
   // Found by the property test (seed 1414 of a run of 1500 from seed 1000), shrunk by removing edits while it still fails:
   // a table inserted while the cursor is in the gap match question splits the question in two. Both halves keep the same
   // response-identifier (RESPONSE_2) and the second has a `qti-gap-text` without `identifier`, so Save is not XSD-valid
-  // (info§5.58.1 qti-gap-text, identifier required). Owner: frontend-editor (insert rule of a table: `tablePlace`/`tableCheck`
-  // should refuse inside an interaction, as it does for other blocks).
+  // (info§5.58.1 qti-gap-text, identifier required). The long run of the second property test (seeds 100000-109999) found
+  // it four more times. Fixed: `tablePlace` and `collapsiblePlace` also ask the page schema, so the block goes after the
+  // question, and the question guard (`questionGuard.ts`) refuses any change that makes a response-identifier appear twice
+  // (info§2.2.2.2: one and only one interaction per response variable; the XSD does not check it).
   const shrunk: Op[] = [
     { k: 'insert', kind: 'extended-text', at: 0.8127305749803782 },
     { k: 'insert', kind: 'gap-match', at: 0.933728865114972 },
     { k: 'table', rows: 1, columns: 4, at: 0.5374336554668844 },
     { k: 'table', rows: 3, columns: 4, at: 0.2362844431772828 },
   ];
-  it.fails(
-    '[info§5.58.1] a table is refused inside the question or Save stays XSD-valid',
-    async () => {
-      const result = run(shrunk);
-      expect(result.broken).toBeUndefined();
-      const valid = (await validateXsd({ x: result.saved }))['x'];
-      expect(valid?.errors ?? []).toEqual([]);
-    },
-    120_000,
-  );
+  it('[info§5.58.1] a table is refused inside the question or Save stays XSD-valid', async () => {
+    const result = run(shrunk);
+    expect(result.broken).toBeUndefined();
+    const valid = (await validateXsd({ x: result.saved }))['x'];
+    expect(valid?.errors ?? []).toEqual([]);
+  }, 120_000);
+
+  it('[info§2.2.2.2 | info§5.58.1] the four sequences of the long run keep every response-identifier once and every gap text named', () => {
+    for (const seed of [100750, 102897, 104011, 105542]) {
+      const result = run(generate(seed));
+      expect(result.broken, String(seed)).toBeUndefined();
+      expect(result.saved, String(seed)).not.toMatch(/<qti-gap-text(?![^>]*\bidentifier=)[\s>/]/);
+      const ids = [...result.saved.matchAll(/response-identifier="([^"]+)"/g)].map((m) => m[1]);
+      expect(new Set(ids).size, String(seed)).toBe(ids.length);
+    }
+  }, 120_000);
+});
+
+describe('save, open and save again', () => {
+  // Found by the property test (seeds 102446 and 107926 of a run of 10000 from seed 100000), shrunk by removing edits
+  // while it still fails: after underlining text in two steps, Save writes two neighbouring
+  // `<span class="qti-underline">` where opening the file and saving again writes one. The two text nodes carry marks
+  // the page does not see as equal (one has `qti-underline` in its classes, the other gets it on writing); fixed in `inlineToXml`. Not an XSD problem; the file differs on every second save.
+  const shrunk: Op[] = [
+    { k: 'paste', html: 0, at: 0.5251308751758188 },
+    { k: 'type', text: 'alpha', at: 0.010828873375430703 },
+    { k: 'mark', id: 'mark.underline', a: 0.7150132178794593, b: 0.3969321942422539 },
+    { k: 'insert', kind: 'associate', at: 0.6632850707974285 },
+    { k: 'type', text: 'x < y & z', at: 0.0811390292365104 },
+    { k: 'paste', html: 0, at: 0.8058316921815276 },
+    { k: 'replace', word: 4, all: true },
+    { k: 'table', rows: 3, columns: 3, at: 0.7721296511590481 },
+    { k: 'mark', id: 'mark.underline', a: 0.44733324041590095, b: 0.3308146495837718 },
+  ];
+  it('[info§4.1] gives the same bytes', () => {
+    expect(run(shrunk).broken).toBeUndefined();
+  });
 });

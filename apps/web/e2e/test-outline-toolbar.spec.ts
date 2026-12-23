@@ -323,6 +323,7 @@ test.describe('Test outline toolbar', () => {
       'Move up',
       'Move down',
       'Delete',
+      'Paste items',
       'Properties',
       'Accessibility',
     ];

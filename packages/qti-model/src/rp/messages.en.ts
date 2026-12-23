@@ -8,13 +8,13 @@ import type { ModelMessage } from '../messages';
 export const testSessionMessagesEn: Readonly<Record<string, string>> = {
   'rp.entered-text-bad-base': 'The number base "{base}" is not between 2 and 36; base 10 is used.',
   'rp.entered-text-base-ignored':
-    'The answer "{identifier}" holds a decimal number, which is always read in base 10.',
+    'The answer variable "{identifier}" holds a decimal number, which is always read in base 10.',
   'rp.entered-text-base-type':
-    'The answer "{identifier}" holds {baseType}, which the typed text cannot be read as.',
+    'The answer variable "{identifier}" holds {baseType}, which the typed text cannot be read as.',
   'rp.entered-text-not-a-number': 'The text is not a number in base {base} for "{identifier}".',
   'rp.entered-text-string-identifier':
-    '"{identifier}" is not an answer that holds one text, so it does not receive the typed text.',
-  'rp.entered-text-undeclared': 'The answer "{identifier}" does not exist in this item.',
+    '"{identifier}" is not an answer variable that holds one text, so it does not receive the typed text.',
+  'rp.entered-text-undeclared': 'The answer variable "{identifier}" does not exist in this item.',
   'rp.template-math-not-single':
     'The drawn value "{identifier}" has more than one value and is left as a letter in the equation.',
   'rp.template-param-file':

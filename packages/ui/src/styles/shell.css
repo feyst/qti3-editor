@@ -302,6 +302,36 @@ footer:focus-visible {
   flex: 1;
 }
 
+.qe-menuitem-hint {
+  display: block;
+  white-space: normal;
+  max-width: calc(var(--qe-space-4) * 16);
+  color: var(--qe-text-muted);
+  font-size: var(--qe-fs-s);
+}
+
+.qe-menuitem:has(.qe-menuitem-hint) {
+  padding-top: var(--qe-space-1);
+  padding-bottom: var(--qe-space-1);
+}
+
+.qe-menu-group {
+  padding: var(--qe-space-1) var(--qe-space-2);
+  color: var(--qe-text-muted);
+  font-size: var(--qe-fs-s);
+  font-weight: 600;
+}
+
+.qe-menu-groupbox {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qe-menu-section + .qe-menu-section {
+  border-top: 1px solid var(--qe-rule);
+}
+
 .qe-menuitem-reason {
   display: block;
   white-space: normal;
@@ -831,6 +861,20 @@ footer:focus-visible {
   grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
   gap: var(--qe-space-2);
   align-items: start;
+}
+
+/* A list needs the width of its longest choice: in the narrow Properties column the label goes above it
+   and the list takes the whole width (otherwise "Scored automatically" is cut, in WebKit already without
+   extra text spacing). */
+.qe-prop:has(> .qe-prop-control > select) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.qe-prop:has(> .qe-prop-control > select) > .qe-prop-label {
+  padding-top: 0;
+}
+.qe-prop-control > select {
+  width: 100%;
 }
 
 .qe-prop-label {

@@ -118,6 +118,8 @@ export interface MemoryController {
     newWindows: number;
     closed: boolean;
     opened: string[];
+    /** Paths passed to `showInFolder`. */
+    shown: string[];
   };
   /**
    * Answers the next picker (open file, open folder or save target) with a path on the virtual
@@ -160,6 +162,7 @@ export function createMemoryPlatform(options: MemoryPlatformOptions = {}): {
     newWindows: 0,
     closed: false,
     opened: [] as string[],
+    shown: [] as string[],
   };
   const backgroundListeners = new Set<() => void>();
   const dragListeners = new Set<(over: boolean) => void>();
@@ -381,6 +384,10 @@ export function createMemoryPlatform(options: MemoryPlatformOptions = {}): {
       },
       openExternal(url) {
         state.opened.push(url);
+        return Promise.resolve();
+      },
+      showInFolder(path) {
+        state.shown.push(path);
         return Promise.resolve();
       },
       onBackground(listener) {

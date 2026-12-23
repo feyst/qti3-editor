@@ -1,7 +1,7 @@
 import { XINCLUDE_NAMESPACE } from '../../namespaces';
 import type { XmlElement } from '../../xml/nodes';
 import { attr, isQ, kids, num, qDescendants } from '../context';
-import { resolvePackagePath, resolveRefElement } from '../refs';
+import { resolvePackagePath, resolveRefElement, resourceBase } from '../refs';
 import type { RuleContext } from '../types';
 import { defineRule } from './define';
 
@@ -346,7 +346,14 @@ export const STIM_01 = defineRule({
         continue;
       }
       const resources = pkg.manifest ? qResources(pkg.manifest.root) : undefined;
-      const own = resources?.filter((r) => attr(r, 'href') === path);
+      const own = resources?.filter((r) => {
+        const h = attr(r, 'href');
+        return (
+          pkg.manifest !== undefined &&
+          h !== undefined &&
+          resolvePackagePath(`${resourceBase(pkg.manifest.root, r)}x`, h) === path
+        );
+      });
       if (own && !own.some((r) => (attr(r, 'type') ?? '').includes('stimulus'))) {
         // A resource exists but with another type (e.g. an item type), or there is none at all.
         if (own.length > 0) {

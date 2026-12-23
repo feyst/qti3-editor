@@ -11,6 +11,12 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.problems.somePackage':
     '{{count}} things in this package are not right yet. They are listed under Not right yet on the packing list.',
   'packageList.problems.go': 'Go to Not right yet',
+  // Check on a test: its own problems are listed; the status bar counts the whole package.
+  'packageList.problems.noneTest': 'No problems in this test.',
+  'packageList.problems.elsewhere_one':
+    'The rest of the package has {{count}} thing to look at, as the status bar says.',
+  'packageList.problems.elsewhere':
+    'The rest of the package has {{count}} things to look at, as the status bar says.',
   'packageList.intro':
     'Everything that goes into the zip is on this page; the editor writes the list of the package from it.',
   'packageList.noPackage': 'Open a package first: the packing list shows what is in a package.',

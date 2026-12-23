@@ -56,12 +56,12 @@ Ernst: **H** hinderlijk, **K** klein. De eigenaar is een voorstel; de lead verde
 | 5 | H | **De Start-tegel "Item".** Op Start staat "Item" naast "Test" en "Shared text". Een docent zegt "vraag", niet "item". De pakketlijst heet "Items", de zijbalk "Item 1 of 1". Het woord Item is ingeburgerd in de app maar niet in docentenpraat. Voorstel: de jury beslist over het woord (woordenlijst); als het blijft, een korte regel onder elke tegel ("A question without a type yet"). | 01 | jury / ontwerper-a | open |
 | 6 | H | **Het tabblad Item in het rechterpaneel is vol vaktaal**: "Label", "Top heading level – Heading 1 is written as h2 / h1", "Adaptive", "More – changed" (wat is er veranderd?), "Stylesheets – This question has no stylesheets", "Title" staat leeg terwijl het tabblad een naam toont. | 42 | frontend-properties | open |
 | 7 | H | **Preview is voor een docent te vol**: "Student needs", "Choose need by need", "Attempts", "Refuse an answer that is not valid", "Values from outside – Student / Test / Environment", terwijl hij alleen wil zien wat de leerling ziet. De standaardinstellingen kunnen dichtgeklapt onder één kop "Settings". Het kopje "This is one player: Citolab qti-components" noemt een productnaam. | 08 | frontend-overig (preview) | open |
-| 8 | K | **"Save package" voor één vraag.** Een docent die één vraag opslaat, ziet "Save package", "Package (.zip)", "Package folder" en een naam "Untitled item" die niet de eerste regel van zijn tekst is. Voorstel: de naam vooraf invullen met de naam uit punt 1 en de eerste keuze uitleggen als "A file you can share (.zip)". | 10 | frontend-pakket-etiket | open |
-| 9 | K | **Herstelkop "Recovered: Untitled item"** noemt de naam van de vraag niet, ook al staat er tekst in. "The editor closed unexpectedly" klopt ook niet na een gewoon herladen. | 22 | frontend-pakket-etiket | open |
+| 8 | K | **"Save package" voor één vraag.** Een docent die één vraag opslaat, ziet "Save package", "Package (.zip)", "Package folder" en een naam "Untitled item" die niet de eerste regel van zijn tekst is. Voorstel: de naam vooraf invullen met de naam uit punt 1 en de eerste keuze uitleggen als "A file you can share (.zip)". | 10 | frontend-pakket-etiket | **opgelost** (naam volgt de vraag; dialoog heet Save; 'One file (.zip)', 'Folder of files', 'This question only (.xml)') |
+| 9 | K | **Herstelkop "Recovered: Untitled item"** noemt de naam van de vraag niet, ook al staat er tekst in. "The editor closed unexpectedly" klopt ook niet na een gewoon herladen. | 22 | frontend-pakket-etiket | **opgelost** (koptekst met de naam van de vraag; tekst zegt niet meer 'closed unexpectedly') |
 | 10 | K | **Chromium: Save opent de bestandskiezer van het systeem; er is geen melding vooraf** dat het bestand in een map van de docent komt, en na het opslaan blijft "Not saved yet" staan tot de statusregel bijwerkt. In headless niet te beoordelen. | 10, 11 | frontend-pakket-etiket | open, nakijken op een echt scherm |
-| 11 | K | **"Good to know" begint met "standard QTI 3 files"**: voor een docent die niets van QTI weet is dat de eerste onbekende afkorting. Voorstel: "Your questions are saved as files that other test systems can read (QTI 3)." | 01 | ontwerper-a | open |
-| 12 | K | **Elke zes tegels hebben hetzelfde icoon.** Item, Test, Shared text en Empty package zijn op het oog alleen aan de naam te onderscheiden. | 01 | ontwerper-a | open |
-| 13 | K | **De werkbalkknop Save is een diskette zonder naam** en verandert in Safari en Firefox van betekenis (Download package). De tooltip noemt dat wel, maar het icoon niet. | 01, 31 | frontend-editor | open |
+| 11 | K | **"Good to know" begint met "standard QTI 3 files"**: voor een docent die niets van QTI weet is dat de eerste onbekende afkorting. Voorstel: "Your questions are saved as files that other test systems can read (QTI 3)." | 01 | ontwerper-a | **opgelost** ('files that other test systems can read (QTI 3)') |
+| 12 | K | **Elke zes tegels hebben hetzelfde icoon.** Item, Test, Shared text en Empty package zijn op het oog alleen aan de naam te onderscheiden. | 01 | ontwerper-a | **opgelost** (eigen icoon per tegel) |
+| 13 | K | **De werkbalkknop Save is een diskette zonder naam** en verandert in Safari en Firefox van betekenis (Download package). De tooltip noemt dat wel, maar het icoon niet. | 01, 31 | frontend-editor | **opgelost** (zichtbaar woord Save, in de download-modus Download; naam bleef Save / Download package (.zip)) |
 
 ## Opgelost in deze ronde
 
@@ -72,8 +72,11 @@ Ernst: **H** hinderlijk, **K** klein. De eigenaar is een voorstel; de lead verde
 - **Aanvulling (besluit lead)**: een nieuwe tabel begint zonder koprij, zoals in Word (de dialoog heeft
   "The first row names the columns" standaard uit; `insert.table` zet alleen een `thead` bij
   `header: true`). Zo geeft een nieuwe tabel geen drie AUTH-23-waarschuwingen; die komen pas als de docent
-  zelf een koprij aanzet (Format › Table of Properties › Table › Header row) en leeg laat. Test:
+  zelf een koprij aanzet (Format › Table or Properties › Table › Header row) en leeg laat. Test:
   `apps/web/e2e/table-default.spec.ts`, `table.test.ts`.
+
+- **K8, K9, K11, K12, K13** (ronde 2): zie de tabel. Test: `apps/web/e2e/first-use-start-save.spec.ts`
+  (Chromium en WebKit) en `apps/web/src/shell/fileNameFrom.test.ts`. K10 bewust laten liggen.
 
 ## Schermafbeeldingen
 

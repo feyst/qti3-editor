@@ -1,8 +1,24 @@
-import { IconDocument } from '@qti3-editor/ui';
+import {
+  IconChoice,
+  IconDocument,
+  IconPackage,
+  IconSharedText,
+  IconShortAnswer,
+  IconTest,
+} from '@qti3-editor/ui';
 import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from './context';
 import { formatTime } from './controller';
 import { newSharedText } from './shared/newSharedText';
+
+const TILE_ICON = {
+  item: IconDocument,
+  multipleChoice: IconChoice,
+  shortAnswer: IconShortAnswer,
+  test: IconTest,
+  stimulus: IconSharedText,
+  emptyPackage: IconPackage,
+} as const;
 
 const TILES = [
   'item',
@@ -46,6 +62,7 @@ export function StartView() {
             </h2>
             <ul className="qe-tiles">
               {TILES.map((tile) => {
+                const TileIcon = TILE_ICON[tile];
                 return (
                   <li key={tile}>
                     <button
@@ -62,8 +79,11 @@ export function StartView() {
                         else controller.newItem({ withChoice: tile === 'multipleChoice' });
                       }}
                     >
-                      <IconDocument className="qe-icon qe-tile-icon" />
+                      <TileIcon className="qe-icon qe-tile-icon" />
                       <span>{t(`start.tiles.${tile}`)}</span>
+                      {tile === 'item' ? (
+                        <span className="qe-tile-hint">{t('start.tiles.itemHint')}</span>
+                      ) : null}
                     </button>
                   </li>
                 );

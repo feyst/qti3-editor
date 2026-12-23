@@ -48,7 +48,7 @@ test('three items one after the other: each Ctrl+S keeps the others, and the pac
     await page.getByRole('button', { name: 'New in this package' }).click();
     await page
       .getByRole('menu', { name: 'New in this package' })
-      .getByRole('menuitem', { name: 'Short answer', exact: true })
+      .getByRole('menuitem', { name: /^Short answer\b/ })
       .click();
     await expect(
       page.getByRole('tab', { name: new RegExp(`Short answer ${String(n - 1)}`) }),

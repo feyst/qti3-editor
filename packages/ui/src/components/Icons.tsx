@@ -123,6 +123,32 @@ export const IconDocument = (p: IconProps) => (
     <path d="M4 2.75h5l3 3v7.5H4zM9 2.75v3h3" />
   </Svg>
 );
+/** Start tiles: one picture per kind of new work, so the six tiles can be told apart at a glance. */
+export const IconChoice = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M2.75 3.5h3v3h-3zM2.75 9.5h3v3h-3zM8 5h5.25M8 11h5.25" />
+  </Svg>
+);
+export const IconShortAnswer = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M2.75 4.25h10.5M2.75 8h5M2.75 12.25h10.5" />
+  </Svg>
+);
+export const IconTest = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 2.75h8v10.5H4zM6 6l1 1 2-2M6 10l1 1 2-2M10.5 6h.01M10.5 10h.01" />
+  </Svg>
+);
+export const IconSharedText = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M2.75 2.75h6.5v5.5h-6.5zM11 5.25h2.25v8H6.5V11M4.5 5.5h2.75M4.5 7h1.5" />
+  </Svg>
+);
+export const IconPackage = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M2.75 5.25 8 2.75l5.25 2.5v6.5L8 13.25l-5.25-2.5zM2.75 5.25 8 7.75l5.25-2.5M8 7.75v5.5" />
+  </Svg>
+);
 /** Severity: solid octagon (error), triangle (warning), circle (note). Always shown with a word. */
 export const IconError = (p: IconProps) => (
   <Svg {...p} fill="currentColor" stroke="none">

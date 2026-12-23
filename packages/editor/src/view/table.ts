@@ -31,7 +31,12 @@ export function tablePlace(state: EditorState): number | null {
     if (container === undefined) continue;
     // A caption is not flow content: the table goes after the figure, not between its parts.
     if ($from.node(d + 1).type.name === 'figcaption') continue;
-    if (allowsChild(container, 'table')) return $from.after(d + 1);
+    // The XSD and the page both have to take it there: a gap match question allows a table after its
+    // gaps in the XSD, but on the page it is its gap texts and one paragraph; a table between them
+    // would split the question in two.
+    const index = $from.index(d) + 1;
+    if (allowsChild(container, 'table') && node.canReplaceWith(index, index, nodeType('table')))
+      return $from.after(d + 1);
   }
   return null;
 }

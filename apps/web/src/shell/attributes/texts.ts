@@ -36,7 +36,7 @@ export const SHARED_ATTRIBUTE_TEXTS = {
   'page.attr.error.invalid-number': 'Type a number.',
   'page.attr.error.out-of-range': 'That number is outside the allowed range.',
   'page.attr.error.invalid-identifier':
-    'Start with a letter or underscore; then letters, digits, dots, hyphens or underscores.',
+    'Start with a letter or underscore; then letters, digits, dots, hyphens or underscores. Where several names are allowed, separate them with a space.',
   'page.attr.error.invalid-data-name':
     'Start with data- and use lower case letters, digits and hyphens.',
   'page.attr.error.unknown-attribute': 'This element does not take that attribute.',

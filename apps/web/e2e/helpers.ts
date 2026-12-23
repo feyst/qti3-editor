@@ -227,6 +227,18 @@ export async function openMore(page: Page): Promise<void> {
   if ((await more.getAttribute('aria-expanded')) !== 'true') await more.click();
 }
 
+/**
+ * Opens a section of Properties by its title when it is closed (the sections that hold nothing the
+ * author set start closed: Time, Attempts and review, Conditions and jumps, More, Stylesheets).
+ */
+export async function openPropsSection(page: Page, title: string): Promise<void> {
+  const button = page
+    .getByRole('complementary', { name: 'Properties' })
+    .getByRole('button', { name: title, exact: true });
+  await expect(button).toBeVisible();
+  if ((await button.getAttribute('aria-expanded')) === 'false') await button.click();
+}
+
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 
 /** Both validators of spec/tools must accept the XML (the XSD is the source of truth). */

@@ -31,8 +31,16 @@ const SPEC: NamedSections<TestSectionId> = {
   order: TEST_SECTIONS,
   title: (id) => tt(TITLE[id]),
   closed: ['more'],
+  // Time, attempts and rules start closed until the author sets something in them.
+  calm: ['time', 'session', 'conditions'],
 };
 
-export function TestSectionSet({ slots }: { slots: Partial<Record<TestSectionId, ReactNode[]>> }) {
-  return <NamedSectionSet spec={SPEC} slots={slots} />;
+export function TestSectionSet({
+  slots,
+  changed,
+}: {
+  slots: Partial<Record<TestSectionId, ReactNode[]>>;
+  changed?: Partial<Record<TestSectionId, boolean>>;
+}) {
+  return <NamedSectionSet spec={SPEC} slots={slots} {...(changed ? { changed } : {})} />;
 }

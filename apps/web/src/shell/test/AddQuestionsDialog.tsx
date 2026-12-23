@@ -48,7 +48,9 @@ export function AddQuestionsDialog({
       if (!info) continue; // not an item (a test, a stimulus, a manifest)
       out.push({ path: item.id, title: info.title || item.title, identifier: info.identifier });
     }
-    return out;
+    // Like the tree: by title, numbers by value and without regard for case.
+    const byTitle = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+    return out.sort((a, b) => byTitle.compare(a.title, b.title));
   }, [pkg, state?.filePath, test]);
   const words = filter.trim().toLowerCase();
   const shown = candidates.filter(

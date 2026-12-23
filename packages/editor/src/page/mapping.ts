@@ -929,6 +929,18 @@ function specificOfMark(mark: Mark): Record<string, string | null> {
   );
 }
 
+/**
+ * Two marks write the same element when tag and attributes agree, also when the marks differ in the page (an
+ * underline that carries `qti-underline` in its classes and one that gets the class added on writing): neighbours
+ * that write alike are one element, so Save writes what opening the file and saving again writes (info 4.1).
+ */
+function sameElement(a: XmlElement, b: XmlElement): boolean {
+  if (a.name !== b.name) return false;
+  const x = Object.entries(a.attributes);
+  const y = Object.entries(b.attributes);
+  return x.length === y.length && x.every(([k, v]) => b.attributes[k] === v);
+}
+
 function inlineToXml(content: Fragment, basePos: number, options: WriteOptions): XmlNode[] {
   const root: XmlNode[] = [];
   const stack: { mark: Mark; el: XmlElement }[] = [];
@@ -940,7 +952,7 @@ function inlineToXml(content: Fragment, basePos: number, options: WriteOptions):
     while (keep < stack.length && keep < node.marks.length) {
       const open = stack[keep];
       const next = node.marks[keep];
-      if (!open || !next || !open.mark.eq(next)) break;
+      if (!open || !next || !(open.mark.eq(next) || sameElement(open.el, markElement(next)))) break;
       keep += 1;
     }
     stack.length = keep;

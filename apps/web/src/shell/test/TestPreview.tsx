@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { withResolvedMedia, mimeOf } from '../media';
 import { modelMessageText, type PlainNames } from '../plainParams';
 import { lexical, responseValuesOf } from '../preview/sitting';
+import { itemMaximum } from './itemMaximum';
 import { previewStimuli } from '../preview/stimuli';
 import { copyIndex, playerTestXml, type CopyIndex } from '../preview/testCopy';
 import { testFiles } from '../preview/testFiles';
@@ -693,7 +694,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
             d.attributes['identifier'] === 'SCORE' && d.attributes['external-scored'] !== undefined,
         );
       score = scoreOf(res.attempt?.outcomes);
-      max = asNumber(lexical(res.attempt?.outcomes['MAXSCORE']));
+      max = itemMaximum(res);
       // Outcome processing ran after this answer: feedback "during" shows now (info§2.10). In a
       // part submitted all at once there is none during the test (info§5.159.5).
       if (!simultaneous) {

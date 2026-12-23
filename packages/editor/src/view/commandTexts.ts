@@ -30,7 +30,7 @@ export const COMMAND_TEXTS = {
   'editor.page.cmd.choiceInserted':
     'Multiple choice inserted. Type the question, Enter goes to the first answer.',
   'editor.page.cmd.formulaInserted': 'Equation inserted.',
-  'editor.page.cmd.printedInserted': 'Printed variable inserted.',
+  'editor.page.cmd.printedInserted': 'Value shown in the text inserted.',
   'editor.page.cmd.formulaChanged': 'Equation changed.',
   'editor.page.cmd.imageInserted': 'Picture inserted.',
   'editor.page.cmd.objectInserted':
@@ -167,7 +167,7 @@ export const COMMAND_TEXTS = {
     'This formatting cannot go here: the standard does not allow it in this text.',
   'editor.page.more.reason.notText': 'Select words to give them this formatting.',
   'editor.page.more.reason.collapsibleNotHere':
-    'Collapsible text cannot go here: the standard allows it in the text itself, a section, a list item, a table cell and similar places, not inside a heading, a caption or a question.',
+    'Collapsible text cannot go here: there is no place for it around this text. Put the cursor in the text of the page, a section, a list item, a table cell or a quote.',
   'editor.page.more.reason.rubyNotHere': 'A ruby annotation goes in running text.',
   'editor.page.cmd.mark.link.on': 'Link added',
   'editor.page.cmd.mark.link.off': 'Link removed',

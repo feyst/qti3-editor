@@ -18,6 +18,7 @@ import {
   expectFocusNotBody,
   expectNoAxeViolations,
   openApp,
+  openPropsSection,
   press,
   runCommand,
 } from './helpers';
@@ -273,6 +274,7 @@ test.describe('Test outline', () => {
         'More',
       ],
     );
+    await openPropsSection(page, 'Attempts and review');
     const attempts = props(page).getByLabel('Attempts', { exact: true });
     await expect(attempts.locator('option').first()).toHaveText('Same as above: 2 (from part p1)');
     await attempts.selectOption('3');
@@ -1274,6 +1276,29 @@ test.describe('Test outline', () => {
     expect(await pictures()).toHaveLength(1);
   });
 
+  test('calm Properties: Time, Attempts and Conditions start closed in a new test and say "changed" only after a change', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await openPackage(page);
+    await page.getByRole('tab', { name: 'Start' }).click();
+    await page.locator('[data-start-tile="test"]').focus();
+    await press(page, 'Enter');
+    await expect(grid(page)).toBeVisible();
+    await focusRowOf(page, 'section', 'Section A');
+    const head = (id: string) => props(page).locator(`section[data-section-id="test-${id}"] > h3`);
+    for (const id of ['time', 'session', 'conditions', 'more']) {
+      await expect(head(id).locator('button')).toHaveAttribute('aria-expanded', 'false');
+      await expect(head(id)).not.toContainText('changed');
+    }
+    await expect(head('general').locator('button')).toHaveAttribute('aria-expanded', 'true');
+    await openPropsSection(page, 'Time');
+    await props(page).getByLabel('At most (minutes)', { exact: true }).fill('30');
+    await press(page, 'Tab');
+    await expect(head('time')).toContainText('changed');
+    await expect(head('session')).not.toContainText('changed');
+  });
+
   test('a new test from Start: one part and a section, questions added, saved valid', async ({
     page,
   }) => {
@@ -1303,6 +1328,7 @@ test.describe('Test outline', () => {
     ]);
     // A part-level setting shows up on the items as inherited.
     await focusRowOf(page, 'part', 'part-1');
+    await openPropsSection(page, 'Attempts and review');
     await props(page).getByLabel('Show feedback', { exact: true }).selectOption('true');
     await focusRowOf(page, 'itemRef', 'q1');
     await press(page, 'Alt+Shift+s');
@@ -1330,7 +1356,7 @@ test.describe('Test outline', () => {
     expect(await savedFile(page, PKG, 'tests/exam.xml')).toContain('qti-assessment-test');
     // (This package's manifest is a bare <manifest/>: only the file goes in; adoptPackage.test.ts
     // covers the resource in a readable manifest.)
-    const xml = await savedFile(page, PKG, 'qe-test.xml');
+    const xml = await savedFile(page, PKG, 'new-test.xml');
     expect(xml).toContain('title="Mock exam"');
     expect(xml).toContain('<qti-item-session-control show-feedback="true"/>');
     expectXsdValid(xml, 'new-test.xml', xsdDir());

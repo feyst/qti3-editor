@@ -65,7 +65,7 @@ test.describe('open like Word', () => {
     const recent = page
       .getByRole('region', { name: 'Recent' })
       .or(page.locator('section[aria-labelledby="qe-recent"]'));
-    await expect(recent).not.toContainText('No recent items');
+    await expect(recent).not.toContainText('Nothing opened recently');
     await recent.getByRole('button', { name: /capital/i }).click();
     await expect(tab(page, /Capital/)).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('#qe-doc-panel .ProseMirror')).toBeFocused();
@@ -75,7 +75,7 @@ test.describe('open like Word', () => {
     await openApp(page);
     await page.getByRole('menuitem', { name: 'File' }).click();
     await page.getByRole('menuitem', { name: 'Open recent' }).click();
-    await expect(page.getByRole('menuitem', { name: 'No recent items' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Nothing opened recently' })).toBeVisible();
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
     await offer(page, '/Documents/capital.xml', itemXml('q1', 'Capital', 'Capital of France?'));

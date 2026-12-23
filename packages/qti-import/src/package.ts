@@ -53,6 +53,25 @@ const USAGE_SCHEMA_LOCATION =
  * A usage-data file (statistics about items): the namespace of its elements moves to the 3.0 one, the schema
  * location with it; names and values stay. A file in another vocabulary is kept as it is, with a warning.
  */
+/**
+ * An item resource whose file holds another kind of document: inside a package that is a file that
+ * is not what the packing list says (`wrong-root`), not "open the zip file", for the package is
+ * the zip file. A conversion that failed (`variant` failed) stays as it is.
+ */
+function asWrongRoot(r: ConvertResult, kind: NonNullable<ImportMessage['kind']>): ConvertResult {
+  if (r.output !== null) return r;
+  const wrong = r.report.messages.find(
+    (m) => m.code === 'import.unsupported-root' && m.variant !== 'failed',
+  );
+  if (!wrong) return r;
+  return {
+    output: null,
+    report: makeReport(r.report.version, [
+      { level: 'error', code: 'import.wrong-root', path: '/', kind, text: wrong.text },
+    ]),
+  };
+}
+
 export function convertUsageData(xml: string): ConvertResult {
   const messages: ImportMessage[] = [];
   if (xml.trim() === '')
@@ -192,7 +211,7 @@ export function convertPackage(
     options.convertDocument ??
     ((xml: string, kind: DocumentKind) =>
       kind === 'item'
-        ? convertQti2(xml, options)
+        ? asWrongRoot(convertQti2(xml, options), 'item')
         : kind === 'test' || kind === 'section' || kind === 'stimulus'
           ? convertTestDocument(xml, kind, options)
           : undefined);

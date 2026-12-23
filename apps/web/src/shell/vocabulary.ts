@@ -234,8 +234,19 @@ export const VOCABULARY: readonly VocabularyRule[] = [
     ],
   },
   {
-    concept: 'Packing list (the name of the view) for imsmanifest.xml, not package list',
+    concept: 'W1 "item" only for an item file (H5: not "recent items" for files of any kind)',
+    reject: /\bitems?\b/i,
+    keys: ['start.noRecent', 'menu.file.noRecent'],
+  },
+  {
+    concept: 'W33 Packing list (the name of the view) for imsmanifest.xml, not package list',
     reject: /\bpackage list\b/i,
+  },
+  {
+    concept:
+      'W33 Packing list (not manifest) in the messages about a package; the file name imsmanifest.xml may stay',
+    reject: /\bmanifest\b/i,
+    keyPrefixes: ['cp.', 'validation.PKG-', 'fix.PKG-'],
   },
   {
     concept: 'W19 Value from outside (not context variable, not Context as a kind of variable)',
@@ -248,13 +259,18 @@ export const VOCABULARY: readonly VocabularyRule[] = [
   },
   {
     concept:
-      'Result (not outcome) for a variable the rules set; the QTI name only with Show QTI names',
+      'W34 Result (not outcome) for a variable the rules set; the QTI name only with Show QTI names',
     reject: /\boutcomes?\b/i,
     allow: ['packageList.kind.outcomes', 'packageList.report.kept.outcomes'],
   },
   {
-    concept: 'Answer code (not option name, not base type identifier) for a value such as #ChoiceA',
+    concept:
+      'W35 Answer code (not option name, not base type identifier) for a value such as #ChoiceA',
     reject: /\boption names?\b|\bbase[- ]?type identifier\b/i,
+  },
+  {
+    concept: 'W36 Value shown in the text (not printed variable) for qti-printed-variable',
+    reject: /\bprinted variables?\b|^Value of the variable\b/i,
   },
   {
     concept:

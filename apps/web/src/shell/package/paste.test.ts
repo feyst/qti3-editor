@@ -113,4 +113,17 @@ describe('Copy and Paste of questions in the packing list (ADR 0051)', () => {
     expect(text(target, 'stimuli/tide.xml')).toContain('src="../images/tide-copy.png"');
     expect(text(target, 'items/q1.xml')).toContain('stimuli/tide.xml');
   });
+
+  it('[asi-3.0.1:qti-assessment-item] for a test: a question that is there unchanged is used as it is, a new one is written', () => {
+    const src = source();
+    const clip = copyOf(src, ['items/q1.xml', 'items/q2.xml']);
+    const target = cp.createPackage({ identifier: 'DST' });
+    cp.addFile(target, 'images/map.png', PNG);
+    cp.addItem(target, parseItem(text(src, 'items/q1.xml')), { path: 'items/q1.xml' });
+    const before = [...target.files.keys()].length;
+    const out = pasteQuestions(target, clip, 'copy', true);
+    expect(out.made).toEqual(['items/q1.xml', 'items/q2.xml']);
+    expect([...target.files.keys()].length).toBe(before + 1);
+    expect(cp.getResources(target.manifest.root).map((r) => r.href)).toContain('items/q2.xml');
+  });
 });

@@ -14,7 +14,7 @@ export function fragmentFiles(pkg: cp.QtiPackage): FragmentFile[] {
     .getResources(pkg.manifest.root)
     .filter((r) => cp.canonicalResourceType(r.type) === FRAGMENT && r.href !== undefined)
     .map((r) => ({
-      path: cp.normalisePackagePath(r.href ?? '') ?? r.href ?? '',
+      path: cp.resourceHrefPath(pkg.manifest.root, r) ?? r.href ?? '',
       identifier: r.identifier,
     }))
     .sort((a, b) => a.path.localeCompare(b.path));
@@ -65,7 +65,7 @@ export function fill(text: string, params: Readonly<Record<string, unknown>> = {
 export function resourceOf(pkg: cp.QtiPackage, path: string): cp.ResourceInfo | undefined {
   return cp
     .getResources(pkg.manifest.root)
-    .find((r) => r.href !== undefined && cp.normalisePackagePath(r.href) === path);
+    .find((r) => cp.resourceHrefPath(pkg.manifest.root, r) === path);
 }
 
 export interface ImportedFragment {

@@ -112,13 +112,13 @@ test('a new test sums the item scores: Try the test gives a total for three ques
   await expectNoAxeViolations(page, 'preview of a test with student needs');
   await player.locator('qti-simple-choice[identifier="A"]').first().click();
   await page.locator('[data-test-submit]').click();
-  await expect(page.locator('[data-happened-item="q1"]')).toContainText('Question 1: 1 point');
+  await expect(page.locator('[data-happened-item="q1"]')).toContainText('Question 1: 1 of 1 point');
   await expect(page.locator('[data-happened-item="q1"]')).not.toContainText('Players can differ');
   await page.locator('[data-test-next]').click();
   await expect(where).toContainText('Question 2 of 3');
   await player.locator('qti-simple-choice[identifier="B"]').first().click();
   await page.locator('[data-test-submit]').click();
-  await expect(page.locator('[data-happened-item="q2"]')).toContainText('Question 2: 0 points');
+  await expect(page.locator('[data-happened-item="q2"]')).toContainText('Question 2: 0 of 1 point');
   // Ending before the last question asks first, and says what is still open.
   await expect(page.locator('[data-test-finish]')).toHaveText('End the test');
   await page.locator('[data-test-finish]').click();
@@ -130,8 +130,8 @@ test('a new test sums the item scores: Try the test gives a total for three ques
   // The result says the total in one sentence and lists each question, before the table.
   await expect(page.locator('[data-test-total]')).toHaveText('Score: 1 of 3 points.');
   await expect(page.locator('[data-test-end-questions] li')).toHaveText([
-    /^Question 1: 1 point$/,
-    /^Question 2: 0 points$/,
+    /^Question 1: 1 of 1 point$/,
+    /^Question 2: 0 of 1 point$/,
   ]);
   // This editor and Citolab side by side: 1 point each. The maximum is where they differ:
   // Citolab 9.6.2 has no qti-outcome-maximum (citolab-issues.md, issue 12), so its outcome

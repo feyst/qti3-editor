@@ -5,29 +5,31 @@ import type { ShellEnvironment } from './env';
  * The kinds of question, in the order of Insert › Question; the same choice as New in this package
  * (toetsflow-walkthrough 13). Command `insert.<kind>`, label `menu.insert.question.<kind>`.
  */
-export const QUESTION_KINDS = [
-  'multipleChoice',
-  'shortAnswer',
-  'longAnswer',
-  'dropdown',
-  'order',
-  'match',
-  'associate',
-  'gapMatch',
-  'hottext',
-  'hotspot', // ---- 3b graphic ----
-  'selectPoint', // ---- 3b point ----
-  'positionObject',
-  'graphicOrder', // ---- 3b order ----
-  'graphicAssociate',
-  'graphicGapMatch', // ---- 3b graphic-gap ----
-  'pci', // ---- 3c pci ----
-  'drawing', // ---- 3c media ----
-  'upload',
-  'slider', // ---- 3c slider ----
-  'hintButton', // ---- 3c endattempt ----
+export const QUESTION_GROUPS = [
+  { id: 'choose', kinds: ['multipleChoice', 'dropdown', 'hottext', 'slider'] },
+  { id: 'write', kinds: ['shortAnswer', 'longAnswer'] },
+  { id: 'orderMatch', kinds: ['order', 'match', 'associate', 'gapMatch'] },
+  {
+    id: 'picture',
+    kinds: [
+      'hotspot',
+      'selectPoint',
+      'positionObject',
+      'graphicOrder',
+      'graphicAssociate',
+      'graphicGapMatch',
+      'drawing',
+    ],
+  },
+  { id: 'other', kinds: ['upload', 'pci', 'hintButton'] },
 ] as const;
-export type QuestionKind = (typeof QUESTION_KINDS)[number];
+export type QuestionKind = (typeof QUESTION_GROUPS)[number]['kinds'][number];
+export type QuestionGroupId = (typeof QUESTION_GROUPS)[number]['id'];
+/** Every kind, group by group: the order of every menu that offers them. */
+export const QUESTION_KINDS: readonly QuestionKind[] = QUESTION_GROUPS.flatMap((g) => [...g.kinds]);
+/** The group a kind belongs to. */
+export const groupOfQuestion = (kind: QuestionKind): QuestionGroupId =>
+  QUESTION_GROUPS.find((g) => (g.kinds as readonly string[]).includes(kind))?.id ?? 'other';
 
 export type Spec =
   | { t: 'item'; id: string; key: I18nKey; role?: 'checkbox' | 'radio' }
@@ -163,7 +165,10 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     item('insert.include', 'menu.insert.include'), // ---- 5 include (ADR 0019) ----
     sep(),
     sub('insert.questionMenu', 'menu.insert.question.title', [
-      ...QUESTION_KINDS.map((kind) => item(`insert.${kind}`, `menu.insert.question.${kind}`)),
+      ...QUESTION_GROUPS.flatMap((group, i) => [
+        ...(i > 0 ? [sep()] : []),
+        ...group.kinds.map((kind) => item(`insert.${kind}`, `menu.insert.question.${kind}`)),
+      ]),
       sep(),
     ]),
     sub('insert.feedbackMenu', 'menu.insert.feedbackMenu.title', [

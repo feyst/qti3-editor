@@ -77,7 +77,7 @@ function childTypeName(parentType: string | undefined, childName: string): strin
 
 type Issue = { el: XmlElement; variant: string; params: MessageParams; attribute?: string };
 
-function checkAttributeValue(name: string, info: AttributeInfo, value: string): string | undefined {
+function checkAttributeValue(info: AttributeInfo, value: string): string | undefined {
   const v = value.trim();
   switch (info.kind) {
     case 'enum':
@@ -91,8 +91,10 @@ function checkAttributeValue(name: string, info: AttributeInfo, value: string): 
         ? undefined
         : 'invalid-number';
     case 'identifier':
-      return NCNAME.test(v) || name.startsWith('aria-') ? undefined : 'invalid-identifier';
+      return NCNAME.test(v) ? undefined : 'invalid-identifier';
     default:
+      if (info.integrity === 'idrefs')
+        return v.split(/\s+/).every((t) => NCNAME.test(t)) ? undefined : 'invalid-identifier';
       return undefined;
   }
 }
@@ -228,7 +230,7 @@ function walk(el: XmlElement, typeName: string | undefined, issues: Issue[]): vo
       }
       continue;
     }
-    const problem = checkAttributeValue(name, info, v);
+    const problem = checkAttributeValue(info, v);
     if (problem)
       issues.push({ el, variant: problem, params: { attribute: name, value: v }, attribute: name });
     if (info.fixed !== undefined && v.trim() !== info.fixed) {

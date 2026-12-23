@@ -414,13 +414,14 @@
       "default": null,
       "declaredIn": "AssessmentItemRefDType",
       "specRef": "info§5.6.5#DataCharacteristic_AssessmentItemRef.Attr_href",
-      "uiLocation": "Test › Add questions dialog (automatic relative href); Package tree › right click or Shift+F10 on a question › Add to test… › Test, Section, Add (control ids package.tree.addToTest, package.tree.addToTest.menu, package.tree.addToTest.test, package.tree.addToTest.section): writes an item ref with the relative href in the chosen section",
+      "uiLocation": "Test › Add questions dialog (automatic relative href); Test › Paste questions (Ctrl+V, the row menu, Edit › Paste; control id test.row.paste): the copied questions become item refs at the end of the chosen section; Package tree › right click on a question › Copy, Paste (package.tree.copy, package.tree.paste); Package tree › right click or Shift+F10 on a question › Add to test… › Test, Section, Add (control ids package.tree.addToTest, package.tree.addToTest.menu, package.tree.addToTest.test, package.tree.addToTest.section): writes an item ref with the relative href in the chosen section",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save",
         "apps/web/e2e/package-tree-order-add.spec.ts::Add to test… in the menu of a question > it is not there without a test, nor for a test",
         "apps/web/e2e/package-tree-order-add.spec.ts::Add to test… in the menu of a question > the dialog asks for the section; Add puts an item ref in it, and the package stays valid",
-        "apps/web/e2e/package-tree-order-add.spec.ts::Add to test… in the menu of a question > a test that is open in a tab is not changed from the tree"
+        "apps/web/e2e/package-tree-order-add.spec.ts::Add to test… in the menu of a question > a test that is open in a tab is not changed from the tree",
+        "apps/web/e2e/package-paste-test.spec.ts::the menu of the tree copies a question; Paste in a test adds item refs in the chosen section and the package gets the resource"
       ],
       "status": "getest",
       "design": {

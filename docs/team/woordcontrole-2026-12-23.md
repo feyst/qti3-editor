@@ -43,12 +43,38 @@ Tests die de oude tekst letterlijk noemden, zijn mee aangepast:
 - `preview-signals.test.ts`;
 - `fixes-package.test.ts`.
 
+## Nieuw op 4617e6f
+
+De woordtest faalde op 4617e6f met W1: elf nieuwe teksten voor kopiëren en plakken in de Packing list zeiden "question". De lead heeft ze in 04dd3b2 hersteld.
+
+## H5 en H2 (doorloop eerste gebruik, ontwerper-d)
+
+**H5, Start-tegel "Item".** Besluit: de naam blijft **Item**. Het staat vast in de woordenlijst, in de W1-rij.
+
+- **Waarom één naam.** Een item kan meer vragen bevatten (W2). File › New, de tab "Untitled item", Properties en het pakket zeggen allemaal Item. Een Start met "Question" en een pakket met "Item" geeft één ding twee namen (regel 1).
+- **Voor wie aan "vraag" denkt.** Op Start staan al de tegels Multiple choice en Short answer. Die maken meteen een item met die vraag.
+- **Nog te bouwen (frontend).** De tegel Item krijgt een tweede regel "A blank page for one or more questions" (`start.tiles.itemHint`).
+- **Hersteld in de patch.** "No recent items" wordt "Nothing opened recently": de Recent-lijst bevat bestanden van elke soort. De regel in vocabulary.ts geldt voor `start.noRecent` en `menu.file.noRecent`. In `open-like-word.spec.ts` is de verwachte tekst aangepast.
+
+**H2, vier To do-meldingen na Insert › Multiple choice.** Een probe in packages/editor (harness, `insert.choice`, draft) gaf:
+
+- 3× `AUTH-02 empty-choice`, één per leeg antwoord A–C, met dezelfde zin;
+- 1× `RPT-01 needs-correct-response`.
+
+Gemeld aan model-validatie, met dit voorstel:
+
+- twee of meer lege antwoorden in één vraag worden één melding op de interactie ("Answers A, B and C are empty …");
+- "Show where" springt naar het eerste lege antwoord;
+- dat geldt ook buiten draft.
+
+Ook gemeld: AUTH-01 en RPT-01 hebben dezelfde todo-tekst. De spec zegt hier niets over: AUTH-02 is een eigen auteursregel.
+
 ## Open, per eigenaar
 
 ### model-dev (qti-model, qti-import)
 
 1. **"manifest" in de pakketmeldingen.** Zo'n 20 `cp.*`-meldingen en `validation.PKG-01.*` zeggen "manifest". Het venster heet "Packing list". Voorbeelden: `cp.doctype-present` "The manifest has a DOCTYPE line", `cp.organizations-not-empty`. Niet zelf hersteld, want een paar zijn bewust technisch (`cp.manifest-name-case` noemt `imsmanifest.xml`). Voorstel: "packing list" waar een docent de melding ziet.
-2. **`qti-import/src/plain.ts`.** Regel 94 heeft `'the package list'` en regel 175 "a file that the package lists". Dit is niet aangeraakt, omdat jouw v2 van de importzinnen in dit bestand zit. Neem "packing list" mee.
+2. **`qti-import/src/plain.ts`.** Regel 94 heeft `'the package list'` ("The package list was adjusted…") en regel 175 "a file that the package lists". Dit is niet aangeraakt, omdat jouw v2 van de importzinnen in dit bestand zit. Neem "packing list" mee. Ook doorgegeven in de review van v2, samen met de pakketfout bij unsupported-root (zie import-docentzinnen.md).
 3. **PKG-04 `fix.PKG-04.use-metadata-title`.** Daar staat "Use the title from the metadata". De melding zelf zegt "the name in the packing list". Dat zijn twee woorden voor hetzelfde. Voorstel: "Use the name in the packing list: …". Ook `validation.PKG-04.identifier-mismatch` zegt "metadata identifier".
 4. **Antwoordvariabele.** `rp.entered-text-*` zegt "The answer "{identifier}" holds …". `validation.*` zegt "The answer variable "{identifier}"". Voorstel: één woord, "answer variable".
 5. **`validation.PKG-01.organizations-not-empty`.** "The organizations element of a QTI package must be empty" noemt een elementnaam. De bewering klopt wel: CP 3.0.1-XSD `OrganizationsDType` heeft een lege sequence (`imsqtiv3p0p1_imscpv1p2_v1p0.xsd`). Voorstel: zeg het in docenttaal.
@@ -65,13 +91,13 @@ Tests die de oude tekst letterlijk noemden, zijn mee aangepast:
 
 11. **Onware spec-zin.** `editor.page.more.reason.collapsibleNotHere` zegt dat de standaard `details` niet toestaat "inside a heading, a caption or a question". Volgens de ASI 3.0.1-XSD klopt dat voor koppen (`HTMLTextDType`), maar niet voor `caption` (`CaptionDType`), `figcaption` (`BaseHTML5FlowDType`), `qti-prompt` (`PromptDType`) en `qti-simple-choice` (`SimpleChoiceDType`): die nemen `details` wel. `collapsiblePlace` (`format/more.ts`) zet het blok toch al ná het blok. Voorstel: "Collapsible text cannot go here." zonder reden over de standaard, of de reden laten volgen uit `allowsChild`.
 12. **QTI-elementnaam in docenttekst.** `scoring.row.group`, `scoring.row.groupNamed` en `scoring.say.group` eindigen op "(kept together, as qti-response-processing-fragment)". Voorstel: het haakje alleen met Show QTI names.
-13. **Printed variable.** "Printed variable" (`editor.page.object.printedVariable`, `editor.page.cmd.printedInserted`, `testView.text.help`, `sharedSheet.head.help`, Insert-menu van de toets) is de QTI-naam `qti-printed-variable`. AUTH-06 zegt "The value shown in the text". Dit zijn twee woorden, en de woordenlijst heeft er geen begrip voor. Zie punt 15.
+13. **Printed variable. Besloten (lead): W36 "Value shown in the text"; hersteld in de patch.** Het gaat om het kaderlabel, de melding bij invoegen, de reden bij een verboden plek, de help bij de toetstekst en het pakketblad, en `plain.el.printed-variable`. In `template.spec.ts` is de verwachte tekst aangepast. In een toetstekst heet het Insert-gebaar volgens besluit van de lead "Value of the test…", met de dialoog "Show a value of the test". Het menu-item bouwt ontwerper-b; nu staat er nog "Varies per student › Drawn value…". De help bij de toetstekst noemt geen menupad, zodat ze klopt voor én na die bouw.
 14. **Kleine QTI-namen in hints.** Het gaat om `page.props.inline.visibleLabelHint` "(qti-label)" en `page.props.pci.change.prompt` "the text in qti-prompt". Beide bestaan in de XSD, dus ze zijn niet onwaar. Alleen met Show QTI names?
 
 ### Woordenlijst (lead / ontwerper)
 
-15. **Nieuw begrip nodig voor `qti-printed-variable` in de toets.** In een item heet het al "Drawn value" (W10b). Voorstel: "Value shown in the text", zoals AUTH-06.
-16. **Drie nieuwe termen voor de woordenlijst.** Neem "Packing list", "Result" (outcome-variabele) en "Answer code" (identifier-waarde) op. Ze hebben nu een regel in `vocabulary.ts`, maar geen W-nummer.
+15. **Besloten:** zie punt 13 (W36).
+16. **Besloten:** Packing list, Result en Answer code zijn W33, W34 en W35 in de woordenlijst (W32 was intussen interactionKind). De regels in vocabulary.ts dragen die nummers.
 17. **W26-bijlage.** Die noemt nog `menu.item.advancedMenu.title` ("Advanced"). Dat is een menu en geen sectie van Properties. Het staat als uitzondering in de W26-regel; beslis of het blijft. In de bijlage (r. 216–220) staan ook de nu verwijderde sleutels.
 18. **QTI 3.0 of 3.0.1.** `importReport.bar.saveHint` "saved as QTI 3.0" en `plain.ts` ("QTI 3.0 …") zeggen 3.0. `packageList.report.*` zegt "This editor writes QTI 3.0.1". Het is niet onwaar, want 3.0.1 is een revisie van 3.0. Waar de zin zegt wat de editor schrijft, is 3.0.1 preciezer.
 

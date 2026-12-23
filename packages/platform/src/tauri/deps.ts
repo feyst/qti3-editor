@@ -92,6 +92,8 @@ export interface TauriDeps {
   allowWithExtension(path: string, extension: string): Promise<string>;
   /** Opens an `https:` address in the system browser (Rust command `open_external`, which checks the address itself). */
   openExternal(url: string): Promise<void>;
+  /** Shows a file in the file manager (Rust command `show_in_folder`, which checks the path itself). */
+  showInFolder(path: string): Promise<void>;
   /** Joins path parts with the native separator (so fs scope matching works on Windows). */
   join(...parts: string[]): Promise<string>;
 }

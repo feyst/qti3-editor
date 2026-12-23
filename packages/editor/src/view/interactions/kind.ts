@@ -198,6 +198,11 @@ export interface InteractionKind {
   ownEvents?: boolean;
   /** CSS selector of the control that gets the focus after insertion and after Enter on the selected object. */
   firstControl: string;
+  /**
+   * The control to go on in when the page already has text above the inserted object (the question
+   * is typed): the first answer rather than the question field. Without it `firstControl` is used.
+   */
+  afterTextControl?: string;
   // ---- 3c endattempt ----
   /**
    * Inline kinds: more to do when the object is deleted, in the same transaction (the hint block

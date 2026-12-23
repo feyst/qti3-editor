@@ -108,7 +108,7 @@ test.describe('Custom question (PCI)', () => {
     await page.locator('[data-start-tile="item"]').focus();
     await press(page, 'Enter');
     await page.getByRole('button', { name: 'Insert question' }).click();
-    await page.getByRole('menuitem', { name: 'Custom question (PCI)' }).click();
+    await page.getByRole('menuitem', { name: 'Custom question' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Insert' })).toBeDisabled();

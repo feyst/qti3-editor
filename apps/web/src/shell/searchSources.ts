@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 import type { ShellServices, SearchHit, SearchSource } from '@qti3-editor/ui';
-import { COMMAND_QTI_NAMES, menuSpecs, type Spec } from './menus';
+import { COMMAND_QTI_NAMES, QUESTION_KINDS, groupOfQuestion, menuSpecs, type Spec } from './menus';
 import { tt } from './test/texts';
 import { CONTROLS, controlLabel, qtiName, type ControlId } from './controls';
 import { controlEl } from './focus';
@@ -42,7 +42,11 @@ export function createSearchSources(
         .map((def): SearchHit => {
           const state = commands.state(def.id);
           const binding = bindings.get(def.id);
-          const path = paths.get(def.id);
+          const kind = QUESTION_KINDS.find((k) => def.id === `insert.${k}`);
+          // A kind of question says its group and what it is for, next to the menu path.
+          const path = kind
+            ? `${paths.get(def.id) ?? ''} · ${t(`menu.insert.question.group.${groupOfQuestion(kind)}`)} · ${t(`menu.insert.question.hint.${kind}`)}`
+            : paths.get(def.id);
           return {
             id: def.id,
             kind: 'command',

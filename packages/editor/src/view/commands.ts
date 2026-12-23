@@ -94,6 +94,16 @@ const MARK_OF: Record<string, string> = {
 const INLINE_KINDS = new Set(['inline-choice', 'text-entry', 'end-attempt']);
 const FROM_TEXT_KINDS = new Set(['gap-match', 'hottext']);
 
+/** Whether a text block with words in it comes before `pos` (the question is already typed). */
+function hasTextAbove(doc: PMNode, pos: number): boolean {
+  let found = false;
+  doc.nodesBetween(0, pos, (n) => {
+    if (n.isTextblock && n.textContent.trim() !== '') found = true;
+    return !found;
+  });
+  return found;
+}
+
 const refused = (reasonKey: string): CommandResult => ({ ok: false, reasonKey });
 
 /**
@@ -300,9 +310,12 @@ function insertCommand(
       tr.setSelection(NodeSelection.create(tr.doc, at));
       said('editor.page.cmd.choiceInserted');
       view.dispatch(closeHistory(tr).scrollIntoView());
-      // The focus goes to the first control of the new object (the prompt, interacties.md 4.2).
+      // The focus goes to the first control of the new object (the prompt, interacties.md 4.2); when
+      // the question is already typed above, to the first answer instead.
+      const textAbove = hasTextAbove(view.state.doc, at);
+      const control = textAbove ? (made.afterTextControl ?? made.firstControl) : made.firstControl;
       const dom = view.nodeDOM(at);
-      if (dom instanceof HTMLElement) dom.querySelector<HTMLElement>(made.firstControl)?.focus();
+      if (dom instanceof HTMLElement) dom.querySelector<HTMLElement>(control)?.focus();
       return OK;
     }
     case 'insert.feedbackBlock': {

@@ -17,6 +17,12 @@ export const MARGIN_VIEW_TEXTS = {
   'marginView.todo.AUTH-08.empty-feedback': 'Write the feedback.',
   'marginView.todo.TEST-08.empty-section': 'Add a question to this section.',
   'marginView.todo.AUTH-15.gap-without-word': 'Give each gap its correct word.',
+  // Equal to-do notes of one block are one note with a count (walkthrough H2).
+  'marginView.todo.AUTH-02.empty-choice_one': 'This answer is empty: add text or a picture.',
+  'marginView.todo.AUTH-02.empty-choice_other':
+    '{{count}} answers are empty: add text or a picture.',
+  'marginView.todo.times_one': '{{message}}',
+  'marginView.todo.times_other': '{{message}} ({{count}} times)',
   'marginView.count_one': '{{count}} problem',
   'marginView.count_other': '{{count}} problems',
   'marginView.card': '{{severity}}: {{message}}',

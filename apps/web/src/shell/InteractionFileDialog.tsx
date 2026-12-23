@@ -33,13 +33,16 @@ export function InteractionFileDialog({ doc, request }: { doc: Doc; request: Req
       setAttempted(true);
       return;
     }
-    const result = controller.page.run(doc.id, 'insert.interaction', {
+    const insertion = {
       kind: request.which,
       src: src.trim(),
       ...(drawing ? { alt: alt.trim() } : {}),
+    };
+    // After the dialog is gone, so the focus lands on the first control of the new object (not on the opener).
+    controller.page.closeDialog(doc.id);
+    window.requestAnimationFrame(() => {
+      controller.page.run(doc.id, 'insert.interaction', insertion);
     });
-    if (result && !result.ok) return;
-    close(true);
   };
   const buttons: DialogButton[] = [
     {

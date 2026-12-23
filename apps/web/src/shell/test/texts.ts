@@ -15,6 +15,10 @@ export const TEST_VIEW_TEXTS = {
   'testView.toolbar.rowMenu': 'Row actions',
   'testView.rowMenu.edit': 'Edit…',
   'testView.rowMenu.open': 'Open',
+  'testView.pasteOtherPackage':
+    'This test is in another package than the one in front. Click its tab first, then paste.',
+  'testView.rowMenu.paste': 'Paste items',
+  'testView.rowMenu.pasteNothing': 'Copy an item in the packing list first.',
   'testView.rowMenu.properties': 'Properties',
   'testView.rowMenu.accessibility': 'Accessibility',
   'testView.addPart': 'Add test part',
@@ -690,7 +694,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.text.backScore': 'Back to Test score',
   'testView.text.label': 'Text',
   'testView.text.help':
-    'Write the text as on a page. Questions, feedback blocks and instructions cannot go in this text. Insert › Printed variable shows a value of the test in a paragraph. Ctrl+Z takes back what you typed here. Esc selects the block, as on a page; Esc again goes back.',
+    'Write the text as on a page. Questions, feedback blocks and instructions cannot go in this text. A value shown in the text, from the Insert menu, shows a value of the test in a paragraph. Ctrl+Z takes back what you typed here. Esc selects the block, as on a page; Esc again goes back.',
   'testView.text.opened': '{{heading}}. Esc twice goes back.',
   'testView.text.closed': 'Text written back. Ctrl+Z takes it back as one step.',
   'testView.text.printedTitle': 'Show a value of the test',

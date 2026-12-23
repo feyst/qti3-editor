@@ -350,4 +350,17 @@ describe('points per pair on a picture (lead 2026-12-12; info§5.88 map-key, inf
     const result = await validateXsd({ item: xml });
     expect(result['item']?.valid, result['item']?.errors.join('\n')).toBe(true);
   });
+
+  it('[asi-3.0.1:qti-simple-choice] the text of an answer does not include the feedback inside it', () => {
+    const doc = parseItem(`<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i" title="T" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier"/>
+  <qti-item-body>
+    <qti-choice-interaction response-identifier="RESPONSE" max-choices="1">
+      <qti-simple-choice identifier="A">Paris<qti-feedback-inline outcome-identifier="FB" identifier="A" show-hide="show"> Well done!</qti-feedback-inline></qti-simple-choice>
+    </qti-choice-interaction>
+  </qti-item-body>
+</qti-assessment-item>`);
+    expect(answerOptionsOf(choiceOf(doc.root))).toEqual([{ key: 'A', text: 'Paris' }]);
+  });
 });

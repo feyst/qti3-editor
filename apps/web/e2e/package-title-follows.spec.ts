@@ -44,7 +44,7 @@ test('[ADR 0013] a new question with a title of its own, saved twice, keeps its 
     await page.getByRole('button', { name: 'New in this package' }).click();
     await page
       .getByRole('menu', { name: 'New in this package' })
-      .getByRole('menuitem', { name: 'Short answer', exact: true })
+      .getByRole('menuitem', { name: /^Short answer\b/ })
       .click();
     await expect(
       page.getByRole('tab', { name: new RegExp(`Short answer ${String(n)}`) }),

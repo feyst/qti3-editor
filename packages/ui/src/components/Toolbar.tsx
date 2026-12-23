@@ -2,8 +2,10 @@ import { useId, type ReactNode, type Ref } from 'react';
 import {
   Button,
   Group,
+  Header,
   Menu,
   MenuItem,
+  MenuSection,
   MenuTrigger,
   Popover,
   Separator,
@@ -199,6 +201,10 @@ export interface ToolMenuItem {
   readonly plannedTag?: string;
   /** Why the item is disabled now; shown under the label. */
   readonly reason?: string;
+  /** The group it belongs to: items with the same group stand together under its heading. */
+  readonly group?: string;
+  /** One short line that says what the item is for. */
+  readonly hint?: string;
   onAction(): void;
 }
 
@@ -246,20 +252,60 @@ export function ToolMenuButton({
             });
           }}
         >
-          {items.map((item) => (
-            <MenuItem key={item.id} id={item.id} textValue={item.label} className="qe-menuitem">
-              <span className="qe-menuitem-check" aria-hidden="true" />
-              <span className="qe-menuitem-label">
-                {item.label}
-                {item.disabled && item.reason ? (
-                  <span className="qe-menuitem-reason">{item.reason}</span>
-                ) : null}
-              </span>
-              {item.plannedTag ? <span className="qe-menuitem-tag">{item.plannedTag}</span> : null}
-            </MenuItem>
-          ))}
+          {groupsOf(items).map((section) =>
+            section.title === undefined ? (
+              section.items.map(renderItem)
+            ) : (
+              <MenuSection key={section.title} className="qe-menu-section">
+                <Header className="qe-menu-group">{section.title}</Header>
+                {section.items.map(renderItem)}
+              </MenuSection>
+            ),
+          )}
         </Menu>
       </Popover>
     </MenuTrigger>
+  );
+}
+
+/** The items in runs of the same group; an item without a group stands on its own. */
+function groupsOf(
+  items: readonly ToolMenuItem[],
+): Array<{ title?: string; items: ToolMenuItem[] }> {
+  const out: Array<{ title?: string; items: ToolMenuItem[] }> = [];
+  for (const item of items) {
+    const last = out[out.length - 1];
+    if (last && last.title === item.group) last.items.push(item);
+    else
+      out.push(item.group === undefined ? { items: [item] } : { title: item.group, items: [item] });
+  }
+  return out;
+}
+
+function renderItem(item: ToolMenuItem): ReactNode {
+  return (
+    <MenuItem
+      key={item.id}
+      id={item.id}
+      textValue={item.label}
+      // The name holds all the text that shows, hint included (WCAG 2.5.3).
+      {...(item.hint ? { 'aria-label': `${item.label}. ${item.hint}` } : {})}
+      className="qe-menuitem"
+    >
+      <span className="qe-menuitem-check" aria-hidden="true" />
+      <span className="qe-menuitem-label">
+        {item.label}
+        {item.hint ? (
+          <>
+            {' '}
+            <span className="qe-menuitem-hint">{item.hint}</span>
+          </>
+        ) : null}
+        {item.disabled && item.reason ? (
+          <span className="qe-menuitem-reason">{item.reason}</span>
+        ) : null}
+      </span>
+      {item.plannedTag ? <span className="qe-menuitem-tag">{item.plannedTag}</span> : null}
+    </MenuItem>
   );
 }

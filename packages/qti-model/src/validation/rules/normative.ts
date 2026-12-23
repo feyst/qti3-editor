@@ -6,7 +6,7 @@ import type { XmlElement } from '../../xml/nodes';
 import { allowsChild } from '../../allows-child';
 import { attr, isQ, kids, num } from '../context';
 import type { XmlText } from '../../xml/nodes';
-import { resolvePackagePath, resolveRefElement } from '../refs';
+import { resolvePackagePath, resolveRefElement, resourceBase } from '../refs';
 import { defineRule } from './define';
 
 // ---- MEDIA-02 -----------------------------------------------------------------------------------
@@ -110,7 +110,10 @@ export const PKG_08 = defineRule({
     for (const rs of kids(ctx.root, 'resources')) {
       for (const r of kids(rs, 'resource')) {
         const href = attr(r, 'href');
-        const path = href === undefined ? undefined : resolvePackagePath(undefined, href);
+        const path =
+          href === undefined
+            ? undefined
+            : resolvePackagePath(`${resourceBase(ctx.root, r)}x`, href);
         if (path !== undefined && !resourceFor.has(path)) resourceFor.set(path, r);
       }
     }

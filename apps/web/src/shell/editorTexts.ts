@@ -462,6 +462,11 @@ export const APP_TEXTS = {
   'page.props.scoring.margin.lower': 'Lowest value counts',
   'page.props.scoring.margin.upper': 'Highest value counts',
   'page.export.itemDone': 'Exported {{name}}.',
+  'page.export.bar': 'Export for delivery',
+  'page.export.barDone': '{{name}} is ready for delivery: {{place}}.',
+  'page.export.barDownloaded': '{{name}} was downloaded. Your browser decides where it went.',
+  'page.export.show': 'Show in folder',
+  'page.export.ok': 'OK',
   'page.export.deliveryDone':
     'Wrote {{name}} for delivery to {{place}}. Your working package was not changed.',
   'page.export.deliveryDownloaded':

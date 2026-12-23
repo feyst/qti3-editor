@@ -4,6 +4,8 @@ import { isElement, type XmlElement } from '@qti3-editor/qti-model';
 import { OverflowToolbar, PointMenu, type PointMenuItem } from '@qti3-editor/ui';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { focusSoon } from '../focus';
+import { canPasteIntoList, pasteIntoPackage } from '../package/listClipboard';
+import { TestPasteRegistration } from './pasteInTest';
 import { useShell, useShellState } from '../context';
 import type { Doc } from '../store';
 import { AddQuestionsDialog } from './AddQuestionsDialog';
@@ -89,6 +91,7 @@ export function focusRow(key: string, afterDialog = false): void {
  */
 export function TestView({ doc }: { doc: Doc }) {
   const test = useTest(doc);
+  const docs = useShellState((st) => st.docs);
   /** The item ref of an Outline row: in the test, or in its section file (`key` is `ref:sub`). */
   const itemRefOfRow = (row: testOutline.OutlineRow): XmlElement | undefined => {
     if (row.inFile === null)
@@ -192,6 +195,29 @@ export function TestView({ doc }: { doc: Doc }) {
     apply(result);
     focusRow(testOutline.pathKey(result.selected));
   };
+  /**
+   * Paste: the copied questions are written into the package when they are not there (a question that
+   * is there, unchanged, is used as it is) and become item refs at the end of the chosen section.
+   */
+  const pasteQuestions = () => {
+    if (refuseInFile()) return;
+    // The questions are written into the package in front: that must be the package of this test.
+    if (!controller.inOpenPackage(doc.id)) {
+      controller.announce(tt('pasteOtherPackage'));
+      return;
+    }
+    const out = pasteIntoPackage(controller, docs, true);
+    if (!out) return;
+    const items = out.made.map((path) => ({
+      identifier:
+        /<qti-assessment-item\b[^>]*\sidentifier\s*=\s*"([^"]*)"/.exec(
+          controller.packageText(path) ?? '',
+        )?.[1] ?? path.replace(/^.*\/|\.xml$/g, ''),
+      href: testOutline.relativeHref(state.filePath, path),
+    }));
+    run(testOutline.addItems(state.doc, at, items));
+  };
+
   const addSection = () => {
     if (refuseInFile()) return;
     run(testOutline.addSection(state.doc, at));
@@ -353,6 +379,11 @@ export function TestView({ doc }: { doc: Doc }) {
       openRowMenu(row.key, (box?.left ?? 0) + 24, (box?.top ?? 0) + (box?.height ?? 0) / 2);
       return;
     }
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && key.toLowerCase() === 'v') {
+      handled();
+      pasteQuestions();
+      return;
+    }
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     switch (key) {
       case 'ArrowDown':
@@ -509,7 +540,13 @@ export function TestView({ doc }: { doc: Doc }) {
       ...off('moveDown'),
     });
     add('delete', tt('delete'), removeSelected, { shortcut: 'Delete', ...off('delete') });
-    add('properties', tt('rowMenu.properties'), goToProperties, { separatorBefore: true });
+    add('paste', tt('rowMenu.paste'), pasteQuestions, {
+      separatorBefore: true,
+      shortcut: 'Ctrl+V',
+      controlId: 'test.row.paste',
+      ...(canPasteIntoList() ? {} : { disabled: true, reason: tt('rowMenu.pasteNothing') }),
+    });
+    add('properties', tt('rowMenu.properties'), goToProperties);
     add('accessibility', tt('rowMenu.accessibility'), () => {
       controller.openProperties('accessibility');
     });
@@ -966,6 +1003,7 @@ export function TestView({ doc }: { doc: Doc }) {
           }}
         />
       ) : null}
+      <TestPasteRegistration run={pasteQuestions} />
       {rowMenu && rows.some((r) => r.key === rowMenu.key) ? (
         <PointMenu
           label={tt('toolbar.rowMenu')}

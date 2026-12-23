@@ -2,6 +2,7 @@ import '../editorTexts'; // the texts of the editor namespace load first
 import { describe, expect, it } from 'vitest';
 import { cp } from '@qti3-editor/qti-model';
 import { createPackageData } from '@qti3-editor/platform';
+import { openOf } from './live';
 import { isQti2, prepareImport } from './prepare';
 import {
   barSummary,
@@ -118,6 +119,27 @@ describe('QTI 2.x import: the report in words', () => {
       '1 thing was changed, 2 need your attention.',
     );
     expect(summaryOf({ changed: 0, attention: 0 })).toBe('Nothing had to be changed.');
+  });
+
+  it('[ADR 0063] before the count is in the bar says what was changed and nothing about what is left', () => {
+    expect(barSummary(3, null)).toBe('3 things were changed.');
+    expect(barSummary(0, null)).toBe('');
+  });
+
+  it('[ADR 0063] one check gives the total and the lines per document, drafts as the status bar counts them', () => {
+    const entry = (path: string, severity: 'error' | 'warning' | 'note') =>
+      ({ path, severity }) as never;
+    const list = {
+      groups: [
+        { entries: [entry('a.xml', 'error'), entry('a.xml', 'warning'), entry('b.xml', 'note')] },
+        { entries: [entry('b.xml', 'warning'), entry('x', 'error')] },
+      ],
+    } as never;
+    const { now, byPath } = openOf(list);
+    expect(now).toEqual({ errors: 2, warnings: 2 });
+    expect([...byPath.values()].reduce((n, c) => n + c, 0)).toBe(now.errors + now.warnings);
+    expect(byPath.get('a.xml')).toBe(2);
+    expect(byPath.get('b.xml')).toBe(1);
   });
 
   it('[ADR 0063] the bar counts what is open as the status bar does, and says when nothing is left', () => {

@@ -85,7 +85,7 @@ export interface ImportMessage {
    */
   readonly variant?: ImportVariant;
   /** For `import.wrong-root`: what the packing list said the file is; for `import.unsupported-root`: what it is. */
-  readonly kind?: 'test' | 'section' | 'shared text';
+  readonly kind?: 'item' | 'test' | 'section' | 'shared text';
 }
 
 export type ImportVariant =

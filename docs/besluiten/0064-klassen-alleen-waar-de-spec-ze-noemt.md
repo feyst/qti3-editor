@@ -10,8 +10,10 @@ beschrijft? Een voorbeeld is `qti-writing-orientation-vertical-lr` op een inline
 ## Spec
 - In de XSD is `class` een vrije lijst van tokens (asi `class` op elk body-element). Elke klasse is
   dus XSD-geldig, en een klasse die de spec niet noemt mag in het document staan.
-- Vocab §1.2 legt per interactie vast welke klassen een rendering moet kennen. Dat staat op twee
-  plekken:
+- Vocab §1.2 beschrijft per interactie welke klassen de gedeelde vocabulaire kent. Dat is geen
+  verplichting voor een speler: de gids zegt dat de vocabulaire de interoperabiliteit vergroot en
+  "does not assume any particular CSS usage" (vocab §1, inleiding; correctie spec-analist 2026-12-23,
+  eerder stond hier "moet kennen"). Die beschrijving staat op twee plekken:
   - de tabel "Interaction Classes" aan het begin van §1.2;
   - de subparagrafen per interactie.
   Een klasse die op geen van die twee plekken bij een interactie staat, heeft voor die interactie

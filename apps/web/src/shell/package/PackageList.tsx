@@ -12,7 +12,7 @@ import { setWalkList } from './stepProblem';
 import { usePackageStore } from './state';
 import { pk } from './texts';
 import { useDraftPaths } from './problemCounts';
-import { usePackage, usePackageEdit } from './usePackageEdit';
+import { useLivePackage, usePackageEdit } from './usePackageEdit';
 import { UnsavedPackage } from '../shared/UnsavedPackage';
 import './package.css';
 
@@ -24,7 +24,8 @@ import './package.css';
  */
 export function PackageList() {
   const { controller } = useShell();
-  const loaded = usePackage();
+  // A test open in a tab counts as its tab has it (walkthrough 23 Dec, H4).
+  const loaded = useLivePackage();
   const edit = usePackageEdit();
   const hasPkg = useShellState((s) => s.pkg !== null);
   const packageSummary = useShellState((s) => s.pkg);

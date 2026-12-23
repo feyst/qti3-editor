@@ -91,7 +91,13 @@ const isStimulus = (bytes: Uint8Array): boolean => {
   }
 };
 
-export function pasteQuestions(pkg: cp.QtiPackage, from: QuestionClip, suffix: string): Pasted {
+export function pasteQuestions(
+  pkg: cp.QtiPackage,
+  from: QuestionClip,
+  suffix: string,
+  /** A question that is in the package already, unchanged, is used as it is (a test refers to it). */
+  reuse = false,
+): Pasted {
   const scratch = cp.createPackage({ identifier: 'clip' });
   for (const [p, b] of from.files) scratch.files.set(p, b);
   const taken = new Set([...pkg.files.keys()].map((p) => p.toLowerCase()));
@@ -142,6 +148,11 @@ export function pasteQuestions(pkg: cp.QtiPackage, from: QuestionClip, suffix: s
   for (const path of from.items) {
     const bytes = scratch.files.get(path);
     if (!bytes) continue;
+    const there = pkg.files.get(path);
+    if (reuse && there && same(there, bytes)) {
+      made.push(path);
+      continue;
+    }
     let doc: ItemDocument;
     try {
       doc = parseItem(cp.bytesToText(bytes));

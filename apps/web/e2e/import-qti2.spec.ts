@@ -3,7 +3,7 @@
 // not be converted is a marker on the page, a problem for Check and a stop for Export. Save writes QTI
 // 3.0 and never to the 2.x original. The items come from the official 2.2 examples (`node spec/tools/fetch-qti2.mjs`).
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -98,10 +98,14 @@ test.describe('QTI 2.x import', () => {
     // Only the item opens, not the packing list of its package.
     await expect(page.getByRole('tab', { name: /Packing list/ })).toHaveCount(0);
     await expect(bar(page)).toContainText(/\d+ things? (was|were) changed/);
-    // One count: the bar says what the status bar says, here one warning of the item itself.
-    await expect(bar(page)).toContainText('1 warning needs your attention');
+    // One count: the bar says what the status bar says: the missing language (a warning) and the
+    // picture whose file is not in the package (an error: the item opened alone, without its picture).
+    await expect(bar(page)).toContainText('1 error and 1 warning need your attention');
     await expect(
       page.locator('.qe-statusbar').getByRole('button', { name: /1 warning/ }),
+    ).toBeVisible();
+    await expect(
+      page.locator('.qe-statusbar').getByRole('button', { name: /1 error/ }),
     ).toBeVisible();
     await expect(bar(page)).toContainText('QTI 2.x original stays as it is');
 
@@ -116,7 +120,7 @@ test.describe('QTI 2.x import', () => {
     await page.evaluate(() => {
       window.__qti3?.controller.nextPick('/Documents/choice-qti3.zip');
     });
-    await page.getByRole('radio', { name: /Package \(\.zip\)/ }).check(); // an item offers a single file first
+    await page.getByRole('radio', { name: /One file \(\.zip\)/ }).check(); // an item offers a single file first
     await press(page, 'Enter');
     await expect(page.getByRole('dialog')).toBeHidden();
     await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
@@ -423,7 +427,7 @@ for (const name of ['match.xml', 'hotspot.xml', 'likert.xml', 'extended_text_rub
     await page.evaluate(() => {
       window.__qti3?.controller.nextPick('/Documents/official-qti3.zip');
     });
-    await page.getByRole('radio', { name: /Package \(\.zip\)/ }).check(); // an item offers a single file first
+    await page.getByRole('radio', { name: /One file \(\.zip\)/ }).check(); // an item offers a single file first
     await press(page, 'Enter');
     await expect(page.getByRole('dialog')).toBeHidden();
     await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
@@ -582,5 +586,92 @@ test('[ADR 0063] a converted item is unsaved on its tab and offers a single file
   await expect(page.getByRole('tab', { name: /Marked item.*Unsaved changes/ })).toBeVisible();
   await press(page, 'Control+s');
   await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByRole('radio', { name: /Single item/ })).toBeChecked();
+  await expect(page.getByRole('radio', { name: /This question only/ })).toBeChecked();
+});
+
+test.describe('The count of the import bar of a package', () => {
+  const manifestOf = (ids: string[]): string => `<?xml version="1.0" encoding="UTF-8"?>
+<manifest xmlns="http://www.imsglobal.org/xsd/imscp_v1p1" identifier="M1">
+<metadata><schema>QTIv2.2 Package</schema><schemaversion>1.0.0</schemaversion></metadata>
+<organizations/>
+<resources>
+${ids.map((id) => `<resource identifier="${id}" type="imsqti_item_xmlv2p2" href="${id}.xml"><file href="${id}.xml"/></resource>`).join('\n')}
+</resources>
+</manifest>`;
+
+  test('[ADR 0063] the lines of the items add up to the total of the bar (one check, drafts included)', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    await openApp(page);
+    const zip = zipPackage({
+      files: [
+        { path: 'imsmanifest.xml', bytes: enc.encode(manifestOf(['text_entry', 'marked'])) },
+        { path: 'text_entry.xml', bytes: enc.encode(example('text_entry.xml')) },
+        { path: 'marked.xml', bytes: enc.encode(MARKED) },
+      ],
+    });
+    await openThroughFileOpen(page, '/Documents/sum.zip', zip);
+    const pkgBar = page.locator('[data-import-bar="package"]');
+    await expect(pkgBar).toContainText(
+      /\d+ errors? and \d+ warnings? need your attention|need your attention/,
+    );
+    const total = await page
+      .locator('.qe-statusbar')
+      .getByRole('button', { name: /\d+ (error|warning)/ })
+      .allInnerTexts();
+    const statusTotal = total.reduce((n, t) => n + Number(/\d+/.exec(t)?.[0] ?? 0), 0);
+    await pkgBar.getByRole('button', { name: 'Show details' }).click();
+    const sumOfLines = async (): Promise<number> => {
+      const lines = await pkgBar.locator('[data-import-item]').allInnerTexts();
+      return lines.reduce((n, t) => n + Number(/(\d+) needs? attention/.exec(t)?.[1] ?? 0), 0);
+    };
+    expect(await sumOfLines()).toBe(statusTotal);
+    // An open new item is a draft: what it lacks is a to-do note, in the status bar and in its line.
+    await pkgBar.locator('[data-import-open="marked.xml"]').click();
+    await page.getByRole('tab', { name: /Packing list/ }).click();
+    await expect(pkgBar).toBeVisible();
+    if ((await pkgBar.locator('[data-import-item]').count()) === 0)
+      await pkgBar.getByRole('button', { name: 'Show details' }).click();
+    const now = await page
+      .locator('.qe-statusbar')
+      .getByRole('button', { name: /\d+ (error|warning)/ })
+      .allInnerTexts();
+    const statusNow = now.reduce((n, t) => n + Number(/\d+/.exec(t)?.[0] ?? 0), 0);
+    await expect.poll(sumOfLines).toBe(statusNow);
+  });
+
+  test('[ADR 0063] a big package is not announced as "nothing left" before it was counted', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await openApp(page);
+    const items = readdirSync(EXAMPLES).filter((n) => n.endsWith('.xml'));
+    const ids: string[] = [];
+    const files: { path: string; bytes: Uint8Array }[] = [];
+    for (let i = 0; i < 240; i += 1) {
+      const name = items[i % items.length] ?? 'choice.xml';
+      const id = `${name.replace('.xml', '')}_${String(i)}`;
+      ids.push(id);
+      files.push({
+        path: `${id}.xml`,
+        bytes: enc.encode(
+          example(name).replace(/(<assessmentItem[^>]*?\sidentifier=")[^"]*"/, `$1${id}"`),
+        ),
+      });
+    }
+    files.push({ path: 'marked.xml', bytes: enc.encode(MARKED) });
+    ids.push('marked');
+    const zip = zipPackage({
+      files: [{ path: 'imsmanifest.xml', bytes: enc.encode(manifestOf(ids)) }, ...files],
+    });
+    await openThroughFileOpen(page, '/Documents/big.zip', zip);
+    const heard = new Set<string>();
+    for (let i = 0; i < 200; i += 1) {
+      heard.add(await page.locator('[data-announcer]').innerText());
+      await page.waitForTimeout(100);
+    }
+    expect([...heard].filter((t) => /nothing is left/i.test(t))).toEqual([]);
+    expect([...heard].some((t) => /need your attention/.test(t))).toBe(true);
+  });
 });

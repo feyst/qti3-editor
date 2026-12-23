@@ -194,8 +194,18 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
         else {
           player.current = handle;
           // Ctrl+F2 lands on Back to editing while the player loads; go on to the question.
-          if (document.activeElement?.hasAttribute('data-back-to-editing'))
-            el.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
+          // The focus can also have been lost while the bar re-rendered (it fell to the page): then it
+          // goes to the question too, or else back to the bar, never stays on the page itself.
+          const active = document.activeElement;
+          if (
+            active?.hasAttribute('data-back-to-editing') ||
+            active === document.body ||
+            active?.tagName === 'MAIN'
+          )
+            (
+              el.querySelector<HTMLElement>('[tabindex="0"]') ??
+              document.querySelector<HTMLElement>('[data-citolab-preview] [data-back-to-editing]')
+            )?.focus();
           setAdjustments(handle.adjustments);
           setNotShown(handle.notShown);
           // The first attempt begins when the student can see the question.

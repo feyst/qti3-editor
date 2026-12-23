@@ -180,6 +180,8 @@ export const TEST_CONTROLS = {
   'test.toolbar.addPart': c('qti-test-part', 'testView.addPart'),
   'test.toolbar.addSection': c('qti-assessment-section', 'testView.addSection'),
   'test.toolbar.addItems': c('qti-assessment-item-ref', 'testView.addQuestions'),
+  // Paste: the copied questions become item refs in the chosen section (the row menu, Edit, Ctrl+V)
+  'test.row.paste': c('qti-assessment-item-ref', 'testView.rowMenu.paste'),
   'test.toolbar.fromFile': c('qti-assessment-section-ref', 'testView.sectionFile.open'),
   'test.toolbar.jump': c('qti-branch-rule', 'testView.addJump'),
   'test.toolbar.condition': c('qti-pre-condition', 'testView.addCondition'),

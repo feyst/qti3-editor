@@ -224,7 +224,7 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.head.editing': 'Editing the shared text “{{title}}”, used by: {{questions}}.',
   'sharedSheet.head.back': 'Back to the item',
   'sharedSheet.head.help':
-    'The question is greyed out while you edit the shared text. Questions, feedback and printed variables cannot go in a shared text. Esc selects the block; Esc again goes back to the question.',
+    'The question is greyed out while you edit the shared text. Questions, feedback and values shown in the text cannot go in a shared text. Esc selects the block; Esc again goes back to the question.',
   'sharedSheet.head.opened': 'Editing the shared text “{{title}}”. Esc twice goes back.',
   'sharedSheet.head.closed': 'Back in the item.',
   'sharedSheet.head.warnTitle': 'Change the text for all items?',

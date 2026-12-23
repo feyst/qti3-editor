@@ -5,6 +5,7 @@ import type {
   PlatformMenu,
   Unsubscribe,
 } from '../types';
+import { PlatformError } from '../types';
 
 export const MODIFIED_TITLE_PREFIX = '• ';
 
@@ -61,6 +62,10 @@ export function createWebLifecycle(win: Window): PlatformLifecycle {
       win.open(url, '_blank', 'noopener,noreferrer');
       return Promise.resolve();
     },
+    showInFolder: () =>
+      Promise.reject(
+        new PlatformError('unsupported', 'Showing a file is not available in a browser'),
+      ),
     onBackground: (listener) => watchBackground(win, listener),
   };
 }

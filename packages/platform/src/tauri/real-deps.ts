@@ -99,6 +99,7 @@ export function realDeps(): TauriDeps {
     allowWithExtension: (path, extension) =>
       invoke<string>('allow_with_extension', { path, extension }),
     openExternal: (url) => invoke('open_external', { url }),
+    showInFolder: (path) => invoke('show_in_folder', { path }),
     join: (...parts) => join(...parts),
   };
 }

@@ -23,7 +23,7 @@ test('a tab without changes of its own does not say "Unsaved changes"', async ({
   await page.getByRole('button', { name: 'New in this package' }).click();
   await page
     .getByRole('menu', { name: 'New in this package' })
-    .getByRole('menuitem', { name: 'Short answer', exact: true })
+    .getByRole('menuitem', { name: /^Short answer\b/ })
     .click();
   await page.getByRole('document', { name: 'Item text', exact: true }).focus();
   await page.keyboard.type('Second');

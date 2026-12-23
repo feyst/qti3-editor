@@ -1,6 +1,6 @@
 import type { XmlElement } from '../xml/nodes';
 import { detectKind, type ImportKind } from './import-file';
-import { canonicalResourceType, encodeHref, getResources, type PackageMessage } from './manifest';
+import { canonicalResourceType, getResources, hrefIn, type PackageMessage } from './manifest';
 import { setLom, type LomPatch } from './metadata';
 import { RESOURCE_TYPES } from './namespaces';
 import { baseOf, resolvePackagePath, type QtiPackage } from './package';
@@ -173,7 +173,7 @@ export function moveFileToResource(
       prefix: target.element.prefix,
       ns: target.element.ns,
       namespaces: {},
-      attributes: { href: relativeFrom(base, path) },
+      attributes: { href: hrefIn(base, path) },
       children: sample ? structuredClone(sample.children) : [],
     };
     const lastFile = target.element.children
@@ -209,13 +209,6 @@ export function moveFileToResource(
       );
   }
   return { ok: true, removedResources: removed, messages: [] };
-}
-
-function relativeFrom(base: string, path: string): string {
-  const prefix = base === '' ? '' : base.endsWith('/') ? base : `${base}/`;
-  const rel = path.startsWith(prefix) ? path.slice(prefix.length) : path;
-  // `file/@href` is a URI reference (ADR 0051 §4)
-  return encodeHref(rel);
 }
 
 /**

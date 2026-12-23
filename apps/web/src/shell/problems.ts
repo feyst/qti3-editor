@@ -35,10 +35,21 @@ export const isTodo = (problem: validation.Problem): boolean =>
   problem.severity === 'note' && problem.unfinished === true;
 
 /** A to-do note in plain words, when the shell has them for this rule (no QTI names, ADR 0013). */
-function todoMessage(problem: validation.Problem): string | null {
+function todoMessage(problem: validation.Problem, qti: boolean): string | null {
   if (!isTodo(problem)) return null;
   const key = `marginView.todo.${problem.ruleId}.${problem.messageKey.split('.').pop() ?? ''}`;
-  return key in MARGIN_VIEW_TEXTS ? editorT(key) : null;
+  const count = typeof problem.params['count'] === 'number' ? problem.params['count'] : 1;
+  if (count > 1 && `${key}_other` in MARGIN_VIEW_TEXTS) return editorT(key, { count });
+  const one =
+    key in MARGIN_VIEW_TEXTS
+      ? editorT(key)
+      : count > 1
+        ? editorT(problem.messageKey, plainParams(problem.params, qti))
+        : null;
+  // Several equal notes of one block come as one (the validation layer merges them): say how many.
+  return one !== null && count > 1
+    ? editorT('marginView.todo.times', { message: one, count })
+    : one;
 }
 
 const humanize = (name: string): string => name.replace(/^qti-/, '').replaceAll('-', ' ');
@@ -79,7 +90,7 @@ function toProblems(
       ruleId: problem.ruleId,
       // The rule code is in "Why" of the margin, with Show QTI names (woordenlijst rule 3).
       message:
-        todoMessage(problem) ?? editorT(problem.messageKey, plainParams(problem.params, qti)),
+        todoMessage(problem, qti) ?? editorT(problem.messageKey, plainParams(problem.params, qti)),
       place: last
         ? editorT('page.problem.place', {
             element: plainParams({ element: last.name }, qti)['element'] ?? humanize(last.name),

@@ -152,6 +152,39 @@ describe('plainText: a sentence of a teacher for every import code', () => {
     expect(root(`<other xmlns="${ns}"/>`)?.kind).toBeUndefined();
   });
 
+  it('[impl§6.2] in a package, an item whose file is a test is a file that is not what the packing list says', () => {
+    const CP = 'http://www.imsglobal.org/xsd/imscp_v1p1';
+    const ns = 'http://www.imsglobal.org/xsd/imsqti_v2p2';
+    const manifest = `<manifest xmlns="${CP}" identifier="M"><metadata><schema>QTIv2.2 Package</schema><schemaversion>1.0.0</schemaversion></metadata><organizations/><resources><resource identifier="R1" type="imsqti_item_xmlv2p2" href="a.xml"><file href="a.xml"/></resource></resources></manifest>`;
+    const enc = new TextEncoder();
+    const run = (body: string) =>
+      convertPackage(
+        new Map([
+          ['imsmanifest.xml', enc.encode(manifest)],
+          ['a.xml', enc.encode(body)],
+        ]),
+      );
+    const r = run(`<assessmentTest xmlns="${ns}" identifier="t" title="t"/>`);
+    const m = Object.values(r.report.documents)[0]?.messages[0];
+    expect(m).toMatchObject({ code: 'import.wrong-root', kind: 'item' });
+    expect(m?.plain).toBe(
+      'The packing list says this file is an item, but it holds something else, so it is left out. Check the file in the program it came from and export the package again.',
+    );
+    expect(m?.plain).not.toContain('zip file');
+  });
+
+  it('a conversion that failed stays apart from a wrong root, whatever the kind', () => {
+    const ns = 'http://www.imsglobal.org/xsd/imsqti_v2p2';
+    const wrong = convertTestDocument(
+      `<assessmentSection xmlns="${ns}" identifier="s" title="s" visible="true"/>`,
+      'test',
+    );
+    expect(wrong.report.messages[0]).toMatchObject({ code: 'import.wrong-root', kind: 'test' });
+    expect(plainText(message('import.unsupported-root', { variant: 'failed' }))).toBe(
+      'This file could not be converted. The file itself is not changed.',
+    );
+  });
+
   it('names a part it does not know as a part of the item, never by its QTI name', () => {
     const s = plainText(message('import.attribute-not-converted', { element: 'someNewElement' }));
     expect(s).toBe('A setting of a part of the item does not exist in QTI 3.0 and is left out.');

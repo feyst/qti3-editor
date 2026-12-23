@@ -9,7 +9,13 @@
  * left alone, and the author is told: a later change elsewhere is never overwritten (§1.4).
  */
 
-import { journalMarks } from '@qti3-editor/editor';
+import { journalMarks, retryMissingPictures } from '@qti3-editor/editor';
+
+/** The page showed the step before its files were back: the pictures that found no file try again. */
+const pictures = (): void => {
+  retryMissingPictures();
+  requestAnimationFrame(retryMissingPictures);
+};
 import type { Transaction } from '@tiptap/pm/state';
 
 /** The files before and after an action; `null` is a file that is not there. */
@@ -145,6 +151,7 @@ export function createUndoJournal() {
         if (direction === 'undo') restoreFiles(files, docId, before, after);
         else restoreFiles(files, docId, after, before);
       }
+      pictures();
     },
     /**
      * A step of `docId` that carries `patch` was taken back (`undo`) or brought back (`redo`), by
@@ -154,6 +161,7 @@ export function createUndoJournal() {
       if (!files) return;
       if (direction === 'undo') restoreFiles(files, docId, patch.before, patch.after);
       else restoreFiles(files, docId, patch.after, patch.before);
+      pictures();
     },
     /**
      * The page that held the marks `ids` of `docId` is gone (the text plane of a test closed): the

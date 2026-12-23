@@ -25,7 +25,7 @@ export const PLAIN_TEXTS = {
   'plain.el.rubric-block': 'instructions',
   'plain.el.template-block': 'text shown only when',
   'plain.el.template-inline': 'words shown only when',
-  'plain.el.printed-variable': 'drawn value',
+  'plain.el.printed-variable': 'value shown in the text',
   'plain.el.response-declaration': 'answer variable',
   'plain.el.outcome-declaration': 'result variable',
   'plain.el.template-declaration': 'drawn value',

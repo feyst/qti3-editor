@@ -203,12 +203,14 @@ export function StimulusProperties({ path }: { path: string }) {
       validate: (v) => (IDENTIFIER.test(v) ? null : st('props.identifierBad')),
     }),
   );
+  const sheets = sharedText.stimulusStylesheets(pkg, path);
+  // Style sheets of a shared text: their own section once there are some, else a button in More.
   put(
-    'look',
+    sheets.length > 0 ? 'look' : 'more',
     <StylesheetsSection
       key={`css-${path}`}
       owner="stimulus"
-      sheets={sharedText.stimulusStylesheets(pkg, path)}
+      sheets={sheets}
       onSave={(rows) => {
         const done = edit(
           [],
@@ -255,10 +257,14 @@ export function StimulusProperties({ path }: { path: string }) {
         }}
       />,
     );
+  // What the author set; a shared text starts without a label or a tool.
+  const changed: Partial<Record<SharedSectionId, boolean>> = {
+    more: ['label', 'tool-name', 'tool-version'].some((n) => (attrs[n] ?? '') !== ''),
+  };
   return (
     <>
       <KindHeader name={st('props.kind')} path={[]} />
-      <NamedSectionSet spec={SECTIONS} slots={slots} />
+      <NamedSectionSet spec={SECTIONS} slots={slots} changed={changed} />
     </>
   );
 }

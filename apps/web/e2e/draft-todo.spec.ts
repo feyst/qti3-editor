@@ -67,7 +67,7 @@ test.describe('a new item is a draft until its first save', () => {
     await page.getByRole('button', { name: 'New in this package' }).click();
     await page
       .getByRole('menu', { name: 'New in this package' })
-      .getByRole('menuitem', { name: 'Short answer', exact: true })
+      .getByRole('menuitem', { name: /^Short answer\b/ })
       .click();
     await expect(page.getByRole('tab', { name: /Short answer/ })).toHaveAttribute(
       'aria-selected',

@@ -12,4 +12,5 @@ export const matchKind: InteractionKind = {
   summary,
   render,
   firstControl: '.qe-ix-prompt',
+  afterTextControl: '.qe-ix-row .qe-ix-text',
 };

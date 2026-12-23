@@ -46,7 +46,7 @@ staat nergens als besluit.
 5. **col en colgroup:** `span-not-positive` blijft een **error**. De XSD staat een span ≤ 0 toe
    (`xs:int`), maar info§5.31 en info§5.32 verbieden het met "must". Dat is dezelfde grond als bij
    `col-and-colgroup` (info§5.142.3/.4, XSD-geldig, error). Daarin verschillen col en colgroup van cellen:
-   voor `td`/`th` zegt het informatiemodel niets over de waarde (zie Achtergrond), dus daar is het een
+   voor `td`/`th` zegt het informatiemodel niets over de waarde (zie "Wat de spec zegt"), dus daar is het een
    warning. Een eerdere versie van dit punt (dezelfde dag) maakte er een warning van, op grond van alleen
    de attribuutrijen §5.31.1/§5.32.1. Dat was een onjuiste lezing (spec-analist) en is teruggedraaid.
 

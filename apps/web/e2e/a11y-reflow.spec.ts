@@ -84,6 +84,9 @@ test.describe('the bars at 320x256', () => {
     await start(page, 320, 256);
     const status = page.locator('.qe-statusbar');
     await expect(status.locator('.qe-problem-counter').first()).toBeVisible();
+    // The counts are in a moment after the question went in (a debounce): the bar re-renders once, so
+    // wait for that state before toggling it, not for a time.
+    await expect(status.locator('.qe-problem-counter').first()).toContainText(/\d+ to do|problem/);
     await expect(status.locator('[data-save-status]')).toBeAttached();
     const more = status.getByRole('button', { name: 'Status' });
     await expect(more).toHaveAttribute('aria-expanded', 'false');
@@ -100,6 +103,9 @@ test.describe('the bars at 320x256', () => {
     page,
   }) => {
     await start(page, 320, 256);
+    await expect(page.locator('.qe-statusbar .qe-problem-counter').first()).toContainText(
+      /\d+ to do|problem/,
+    );
     await expectNoAxeViolations(page, 'status folded at 320x256');
     await page.locator('.qe-statusbar').getByRole('button', { name: 'Status' }).click();
     await expectNoAxeViolations(page, 'status unfolded at 320x256');

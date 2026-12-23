@@ -167,8 +167,8 @@ const outOfRange = (info: AttributeDescription, n: number): boolean =>
 
 /**
  * Checks a value against what the XSD says for the attribute kind: enumeration, boolean, integer,
- * number, list of enumeration tokens (`aria-relevant`), identifier (`xs:ID`/NCName; `aria-*` ids are
- * IDREFs and not checked). Returns a code
+ * number, list of enumeration tokens (`aria-relevant`), identifier (`xs:ID`/NCName, also the IDREF attributes of `aria-*`),
+ * an `xs:IDREFS` list (`aria-controls` ...) as ids. Returns a code
  * (`invalid-enum-value`, `invalid-boolean`, `invalid-integer`, `invalid-number`, `out-of-range` for
  * `min`/`max`, `invalid-identifier`)
  * or `undefined` when the value passes. Other kinds are not restricted here.
@@ -196,8 +196,11 @@ export function checkAttributeValue(info: AttributeDescription, value: string): 
       }
       return undefined;
     case 'identifier':
-      return NCNAME.test(v) || info.name.startsWith('aria-') ? undefined : 'invalid-identifier';
+      return NCNAME.test(v) ? undefined : 'invalid-identifier';
     default:
+      // xs:IDREFS (aria-controls, -describedby, -flowto, -labelledby, -owns): one or more ids.
+      if (info.integrity === 'idrefs')
+        return v.split(/\s+/).every((t) => NCNAME.test(t)) ? undefined : 'invalid-identifier';
       return undefined;
   }
 }

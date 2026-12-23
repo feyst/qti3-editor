@@ -336,7 +336,7 @@ test.describe('platform differences', () => {
     await expect.poll(async () => (await active(page)).role).toBe('document');
     await press(page, 'Control+s');
     await expect(
-      page.getByRole('dialog', { name: 'Save package' }).getByLabel('Where'),
+      page.getByRole('dialog', { name: 'Save', exact: true }).getByLabel('Where'),
     ).toBeVisible();
     await press(page, 'Escape');
     await expect.poll(async () => (await active(page)).role).toBe('document');

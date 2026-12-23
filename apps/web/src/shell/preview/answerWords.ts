@@ -1,48 +1,36 @@
-import type { ItemDocument, XmlElement, XmlNode } from '@qti3-editor/qti-model';
+import { answerOptionsOf } from '@qti3-editor/editor';
+import type { ItemDocument, XmlElement } from '@qti3-editor/qti-model';
 
 /** The longest answer text said in the margin; a longer one is cut at a word. */
 const LONGEST = 48;
-
-const textOf = (n: XmlNode): string =>
-  n.kind === 'text'
-    ? n.value
-    : n.kind === 'element'
-      ? n.name === 'img'
-        ? (n.attributes['alt'] ?? '')
-        : n.children.map(textOf).join('')
-      : '';
 
 const clean = (text: string): string => {
   const one = text.replace(/\s+/g, ' ').trim();
   if (one.length <= LONGEST) return one;
   const cut = one.slice(0, LONGEST);
-  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), 1))}…`;
+  const at = cut.lastIndexOf(' ');
+  return `${cut.slice(0, at > 0 ? at : LONGEST)}…`;
 };
 
-/** The identifiers of the choices of an interaction, with the words a student reads for each. */
+/** The identifiers of the answers of an interaction, with the words a student reads for each. */
 function choiceTexts(root: XmlElement, responseId: string): Map<string, string> {
   const out = new Map<string, string>();
-  const collect = (el: XmlElement): void => {
-    const id = el.attributes['identifier'];
-    if (
-      id !== undefined &&
-      /^qti-(simple-choice|inline-choice|hottext|gap-text|gap-img|simple-associable-choice|simple-match-set)$/.test(
-        el.name,
-      )
-    ) {
-      const text = clean(el.children.map(textOf).join(''));
-      if (text !== '') out.set(id, text);
+  const find = (el: XmlElement): XmlElement | undefined =>
+    el.attributes['response-identifier'] === responseId && el.name.endsWith('-interaction')
+      ? el
+      : el.children.flatMap((c) => (c.kind === 'element' ? [find(c)] : [])).find((x) => x);
+  const interaction = find(root);
+  if (!interaction) return out;
+  // The editor's own list of answers (scoring); a pair says its halves.
+  for (const o of answerOptionsOf(interaction) ?? []) {
+    const [a = '', b = ''] = o.key.split(' ');
+    const text = clean(o.text);
+    if (text !== '' && o.to === undefined && o.gap === undefined) out.set(o.key, text);
+    else if (o.to !== undefined) {
+      if (text !== '') out.set(a, text);
+      if (clean(o.to) !== '') out.set(b, clean(o.to));
     }
-    for (const c of el.children) if (c.kind === 'element') collect(c);
-  };
-  const find = (el: XmlElement): boolean => {
-    if (el.attributes['response-identifier'] === responseId && el.name.endsWith('-interaction')) {
-      collect(el);
-      return true;
-    }
-    return el.children.some((c) => c.kind === 'element' && find(c));
-  };
-  find(root);
+  }
   return out;
 }
 

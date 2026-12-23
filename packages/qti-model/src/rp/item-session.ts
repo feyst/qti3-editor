@@ -28,6 +28,7 @@
 import type { ModelMessage } from '../messages';
 import { QTI_ASI_NAMESPACE } from '../namespaces';
 import type { XmlElement } from '../xml/nodes';
+import { normalMaximumOf } from './maximum';
 import { readDeclarations } from './declarations';
 import {
   createContext,
@@ -113,6 +114,11 @@ export interface ItemAttemptSession {
    * last for an adaptive one.
    */
   readonly reportedOutcomes: Readonly<Record<string, Value>>;
+  /**
+   * The highest score: `normal-maximum` of SCORE (info§4.5.7), `null` without one (info§2.11.2.7).
+   * Response processing does not set it, a template has no MAXSCORE.
+   */
+  readonly maximum: number | null;
   /** Every invocation so far, in order. */
   readonly attempts: readonly AttemptResult[];
   /** Ends an attempt with these responses and runs response processing. */
@@ -248,6 +254,7 @@ export function createItemSession(
     get responses() {
       return responses;
     },
+    maximum: normalMaximumOf(item),
     templateValues,
     // The effective correct responses (info§7.10): the declared ones, replaced by what template
     // processing set with qti-set-correct-response. A declaration without one has no entry.

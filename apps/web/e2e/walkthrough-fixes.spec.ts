@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { newItem, openApp, press, runCommand } from './helpers';
+import { insertChoice, newItem, openApp, press, runCommand } from './helpers';
 
 // The findings of the teacher walkthrough of 2026-12-19 (docs/team/walkthrough-2026-12-19.md).
 
@@ -12,17 +12,40 @@ test.describe('walkthrough H10 (typing without a pause)', () => {
     await newItem(page);
     await runCommand(page, 'Put in order');
     await press(page, 'F7');
+    // A new item is a draft: the empty answers are one "To do" note with a count (walkthrough H2).
     const empty = page
       .locator('[data-region="problems"] .qe-problem')
-      .filter({ hasText: 'This answer is empty' });
-    await expect(empty.first()).toBeVisible();
-    const before = await empty.count();
-    expect(before).toBeGreaterThan(0);
+      .filter({ hasText: /answers are empty/ });
+    await expect(empty).toBeVisible();
+    const before = Number(/(\d+) answers are empty/.exec((await empty.textContent()) ?? '')?.[1]);
+    expect(before).toBeGreaterThan(1);
     await page.locator('.qe-ix-row input').nth(0).focus();
     // Keys 80 ms apart for four seconds: no pause of a quarter of a second ever comes.
     const typing = page.keyboard.type('a'.repeat(50), { delay: 80 });
-    await expect(empty).toHaveCount(before - 1, { timeout: 3000 });
+    await expect(
+      page
+        .locator('[data-region="problems"] .qe-problem')
+        .filter({ hasText: `${String(before - 1)} answers are empty` }),
+    ).toBeVisible({ timeout: 3000 });
     await typing;
+  });
+});
+
+test.describe('walkthrough H2 (first use): a fresh question is not a pile of notes', () => {
+  test('a new Multiple choice has one to-do for the empty answers and one for the correct answer', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await newItem(page);
+    await insertChoice(page);
+    await press(page, 'F7');
+    const notes = page.locator('[data-region="problems"] .qe-problem');
+    await expect(notes).toHaveCount(2);
+    await expect(notes.filter({ hasText: /3 answers are empty/ })).toHaveCount(1);
+    await expect(notes.filter({ hasText: /Mark the correct answer/ })).toHaveCount(1);
+    await expect(
+      page.locator('.qe-statusbar').getByRole('button', { name: /2 to do/i }),
+    ).toBeVisible();
   });
 });
 
@@ -36,8 +59,8 @@ test.describe('walkthrough H10: the list of problems keeps up with typing', () =
     await press(page, 'F7');
     const empty = page
       .locator('[data-region="problems"] .qe-problem')
-      .filter({ hasText: 'This answer is empty' });
-    await expect(empty.first()).toBeVisible();
+      .filter({ hasText: /answers? (are|is) empty/ });
+    await expect(empty).toBeVisible();
     const rows = page.locator('.qe-ix-row input');
     const count = await rows.count();
     for (let i = 0; i < count; i += 1) {

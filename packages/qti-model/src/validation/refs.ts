@@ -18,8 +18,9 @@ export function resolvePackagePath(
   const bare = href.split('#')[0]?.split('?')[0]?.trim() ?? '';
   if (bare === '' || isExternalReference(bare) || bare.startsWith('/')) return undefined;
   const base = documentPath === undefined ? [] : documentPath.split('/').slice(0, -1);
-  const out = [...base];
-  for (const part of decodeURIComponent(bare).split('/')) {
+  const out: string[] = [];
+  // the directory part may hold `..` too (an `xml:base` such as `../items/`)
+  for (const part of [...base, ...decodeURIComponent(bare).split('/')]) {
     if (part === '' || part === '.') continue;
     if (part === '..') {
       if (out.length === 0) return undefined;
@@ -40,4 +41,21 @@ export function resolveDocument(ctx: RuleContext, href: string): XmlDocument | u
 export function resolveRefElement(ctx: RuleContext, ref: XmlElement): XmlDocument | undefined {
   const href = attr(ref, 'href');
   return href === undefined ? undefined : resolveDocument(ctx, href);
+}
+
+/**
+ * The directory the `href`s of `resource` are read against: the `xml:base` of the manifest, of `resources` and of
+ * the resource added up (impl§6.2). `resources` is the parent of the resource, found from the manifest.
+ */
+export function resourceBase(manifest: XmlElement, resource: XmlElement): string {
+  const join = (a: string, b: string | undefined): string =>
+    b === undefined ? a : `${a}${b.endsWith('/') || b === '' ? b : `${b}/`}`;
+  const parent = manifest.children.find(
+    (c): c is XmlElement =>
+      c.kind === 'element' && c.name === 'resources' && c.children.includes(resource),
+  );
+  return join(
+    join(join('', manifest.attributes['xml:base']), parent?.attributes['xml:base']),
+    resource.attributes['xml:base'],
+  );
 }

@@ -262,7 +262,7 @@ test.describe('The history of the package (ADR 0062)', () => {
     await page.getByRole('button', { name: 'New in this package' }).click();
     await page
       .getByRole('menu', { name: 'New in this package' })
-      .getByRole('menuitem', { name: 'Short answer', exact: true })
+      .getByRole('menuitem', { name: /^Short answer\b/ })
       .click();
     const text = page.getByRole('document', { name: 'Item text', exact: true });
     await expect(text).toBeVisible();

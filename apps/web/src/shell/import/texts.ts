@@ -40,7 +40,9 @@ export const IMPORT_TEXTS = {
   'importReport.level.error': 'Not converted',
   'importReport.line': 'line {{line}}',
   'importReport.messages': 'What was changed',
-  'importReport.noMessages': 'Nothing to report.',
+  'importReport.noMessages':
+    'Nothing was changed or left out. Warnings about the content are in the margin and in Problems.',
+  'importReport.openItemNamed': 'Open item {{name}}',
   'importReport.group.count_one': '{{count}} time',
   'importReport.group.count': '{{count}} times',
   'importReport.group.lines': 'lines {{lines}}',

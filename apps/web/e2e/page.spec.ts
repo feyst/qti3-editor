@@ -114,7 +114,8 @@ test.describe('accessibility tree', () => {
     const snapshot = await sheet(page).ariaSnapshot();
     expect(snapshot).toContain('document "Item text"');
     expect(snapshot).toMatch(/group "Multiple choice, 3 answers/);
-    expect(snapshot).toContain('img "Picture: A leaf"');
+    // media/leaf.png is not a file of this build: the label says so after the name (the picture view of the page)
+    expect(snapshot).toMatch(/img "Picture: A leaf(\. Picture not found: media\/leaf\.png)?"/);
     expect(snapshot).toContain('img "Equation: x squared"');
     expect(snapshot).toContain('group "Feedback, shown when the answer is right"');
 
@@ -128,7 +129,9 @@ test.describe('accessibility tree', () => {
       expect(named('document', /^Item text$/)).toHaveLength(1);
       expect(named('group', /^Multiple choice, 3 answers/)).toHaveLength(1);
       expect(named('group', /^Feedback, shown when/)).toHaveLength(1);
-      expect(named('image', /^Picture: A leaf$/).length).toBeGreaterThan(0);
+      expect(named('image', /^Picture: A leaf(\. Picture not found.*)?$/).length).toBeGreaterThan(
+        0,
+      );
       expect(named('image', /^Equation: x squared$/).length).toBeGreaterThan(0);
       await cdp.detach();
     }

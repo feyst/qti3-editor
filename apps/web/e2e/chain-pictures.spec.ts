@@ -149,7 +149,7 @@ test('a picture item: gap match, graphic kinds, drawing, upload, custom question
 
   await nextParagraph(page);
   await page.getByRole('button', { name: 'Insert question' }).click();
-  await page.getByRole('menuitem', { name: 'Custom question (PCI)' }).click();
+  await page.getByRole('menuitem', { name: 'Custom question' }).click();
   const pci = page.getByRole('dialog');
   await pci.locator('[data-ix="pci-insert-module"]').fill('myModule');
   await pci.locator('[data-ix="pci-insert-type"]').fill('urn:example.com:pci:thing');

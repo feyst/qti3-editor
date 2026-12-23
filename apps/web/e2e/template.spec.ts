@@ -93,7 +93,7 @@ test.describe('template items: a variable in one go (ADR 0045)', () => {
     await multiplication(page);
     // The page shows the name of the variable, not "Printed variable".
     await expect(fields(page).first()).toHaveText('«a»');
-    await expect(fields(page).first()).toHaveAttribute('aria-label', 'Value of the variable a');
+    await expect(fields(page).first()).toHaveAttribute('aria-label', 'Value shown in the text: a');
     await expect(sheet(page)).toContainText('What is «a» times «b»?');
     await expect(sheet(page)).not.toContainText('Printed variable');
     const text = await xml(page);

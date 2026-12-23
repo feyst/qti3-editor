@@ -44,7 +44,7 @@ import { focusSoon } from './focus';
 import { useLayout } from './useNarrow';
 import { galleryReason } from './gallery';
 import { buildMenus } from './menuModel';
-import { menuSpecs } from './menus';
+import { QUESTION_GROUPS, menuSpecs } from './menus';
 import { OtherViews } from './OtherViews';
 import { ScoringView } from './scoring/ScoringView';
 import { TestTab } from './test/TestPreview'; // ---- 8 test ----
@@ -70,6 +70,7 @@ import { PackageProblemsNote } from './package/PackageProblemsNote';
 import { packagePageScope } from './package/problemCounts';
 import { activeDoc, START_ID, type Doc } from './store';
 import { ItemSharedDialogs } from './shared/ItemSharedDialogs'; // ---- 9 shared ----
+import { ExportBar } from './ExportBar';
 import { ImportBar } from './import/ImportBar'; // ---- QTI 2.x import (ADR 0063) ----
 import { DropOverlay } from './import/DropOverlay';
 
@@ -336,25 +337,28 @@ export function Shell() {
   useEffect(() => {
     let cancelled = false;
     void controller.refreshRecent();
-    void platform.recovery.list().then((entries) => {
-      if (cancelled) return;
-      store.getState().setRecovered([...entries]);
-      // Put the focus on Start (or the recovered entry) as soon as it is there. One attempt after two
-      // frames is not enough: a busy or background WebKit page may not have painted yet (and runs no
-      // frames at all), so keep trying until something has the focus, or the author has moved on.
-      let attempts = 0;
-      const place = () => {
+    void platform.recovery
+      .list()
+      .then((entries) => controller.nameRecovered(entries))
+      .then((entries) => {
         if (cancelled) return;
-        if (document.activeElement !== document.body) return;
-        const el =
-          document.querySelector<HTMLElement>('[data-open-recovered]') ??
-          document.querySelector<HTMLElement>('[data-start-tile]');
-        el?.focus();
-        attempts += 1;
-        if (document.activeElement === document.body && attempts < 100) setTimeout(place, 50);
-      };
-      setTimeout(place, 30);
-    });
+        store.getState().setRecovered(entries);
+        // Put the focus on Start (or the recovered entry) as soon as it is there. One attempt after two
+        // frames is not enough: a busy or background WebKit page may not have painted yet (and runs no
+        // frames at all), so keep trying until something has the focus, or the author has moved on.
+        let attempts = 0;
+        const place = () => {
+          if (cancelled) return;
+          if (document.activeElement !== document.body) return;
+          const el =
+            document.querySelector<HTMLElement>('[data-open-recovered]') ??
+            document.querySelector<HTMLElement>('[data-start-tile]');
+          el?.focus();
+          attempts += 1;
+          if (document.activeElement === document.body && attempts < 100) setTimeout(place, 50);
+        };
+        setTimeout(place, 30);
+      });
     return () => {
       cancelled = true;
     };
@@ -476,33 +480,13 @@ export function Shell() {
       controller.runPage('heading.3');
     }),
   ];
-  const questionItems = [
-    galleryItem('insert.multipleChoice', t('menu.insert.question.multipleChoice')),
-    galleryItem('insert.shortAnswer', t('menu.insert.question.shortAnswer')),
-    galleryItem('insert.longAnswer', t('menu.insert.question.longAnswer')),
-    galleryItem('insert.dropdown', t('menu.insert.question.dropdown')),
-    galleryItem('insert.order', t('menu.insert.question.order')),
-    galleryItem('insert.match', t('menu.insert.question.match')),
-    galleryItem('insert.associate', t('menu.insert.question.associate')),
-    galleryItem('insert.gapMatch', t('menu.insert.question.gapMatch')),
-    galleryItem('insert.hottext', t('menu.insert.question.hottext')),
-    // ---- 3b graphic ----
-    galleryItem('insert.hotspot', t('menu.insert.question.hotspot')),
-    // ---- 3b point ----
-    galleryItem('insert.selectPoint', t('menu.insert.question.selectPoint')),
-    galleryItem('insert.positionObject', t('menu.insert.question.positionObject')),
-    // ---- 3b order ----
-    galleryItem('insert.graphicOrder', t('menu.insert.question.graphicOrder')),
-    galleryItem('insert.graphicAssociate', t('menu.insert.question.graphicAssociate')),
-    galleryItem('insert.graphicGapMatch', t('menu.insert.question.graphicGapMatch')), // ---- 3b graphic-gap ----
-    // ---- 3c pci ----
-    galleryItem('insert.pci', t('menu.insert.question.pci')),
-    // ---- 3c media ----
-    galleryItem('insert.drawing', t('menu.insert.question.drawing')),
-    galleryItem('insert.upload', t('menu.insert.question.upload')),
-    galleryItem('insert.slider', t('menu.insert.question.slider')), // ---- 3c slider ----
-    galleryItem('insert.hintButton', t('menu.insert.question.hintButton')), // ---- 3c endattempt ----
-  ];
+  const questionItems = QUESTION_GROUPS.flatMap((group) =>
+    group.kinds.map((kind) => ({
+      ...galleryItem(`insert.${kind}`, t(`menu.insert.question.${kind}`)),
+      group: t(`menu.insert.question.group.${group.id}`),
+      hint: t(`menu.insert.question.hint.${kind}`),
+    })),
+  );
   const drawerOpen = state.drawer;
   const widthPackage = state.widths.package;
   const widthProps = state.widths.props;
@@ -596,6 +580,7 @@ export function Shell() {
               'file.save',
               env.canSaveInPlace ? t('toolbar.save') : t('toolbar.download'),
               env.canSaveInPlace ? <IconSave /> : <IconDownload />,
+              { text: env.canSaveInPlace ? t('toolbar.saveText') : t('toolbar.downloadText') },
             )}
           />
           <ToolSeparator className={secondary} />
@@ -787,6 +772,7 @@ export function Shell() {
               className="qe-doc-panel"
             >
               {doc === null ? null : <ImportBar doc={doc} />}
+              <ExportBar />
               {state.find.open &&
               doc?.view !== 'page' &&
               (state.find.scope === 'package' || doc?.view === 'structure') ? (

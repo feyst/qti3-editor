@@ -310,12 +310,12 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.PKG-01.referenced-file-missing':
     'This refers to the file "{href}", which is not in the package.',
   'validation.PKG-01.no-manifest': 'The package has no imsmanifest.xml in its root.',
-  'validation.PKG-01.nested-manifest': 'The package contains a nested manifest: {path}.',
+  'validation.PKG-01.nested-manifest': 'The package contains a nested packing list: {path}.',
   'validation.PKG-01.organizations-not-empty':
     'The organizations element of a QTI package must be empty.',
   'validation.PKG-01.file-not-in-resource': 'The file "{path}" is not listed in any resource.',
   'validation.PKG-01.file-missing':
-    'The file "{href}" is listed in the manifest but is not in the package.',
+    'The file "{href}" is listed in the packing list but is not in the package.',
   'validation.PKG-01.href-not-in-files': 'The resource href "{href}" is not one of its files.',
   'validation.PKG-01.href-not-xml': 'The resource href "{href}" must point at an XML file.',
   'validation.PKG-02.type-mismatch':

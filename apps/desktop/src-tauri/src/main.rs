@@ -5,6 +5,7 @@ mod atomic_write;
 mod granted_paths;
 mod open_external;
 mod save_extension;
+mod show_in_folder;
 
 fn main() {
     tauri::Builder::default()
@@ -21,6 +22,7 @@ fn main() {
             granted_paths::release_granted_path,
             atomic_write::write_file_atomic,
             open_external::open_external,
+            show_in_folder::show_in_folder,
             save_extension::allow_with_extension
         ])
         .run(tauri::generate_context!())

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useShell, useShellState } from '../context';
 import { attentionOf } from './attention';
-import { usePackage } from './usePackageEdit';
+import { useLivePackage } from './usePackageEdit';
 import type { Doc } from '../store';
 
 /** How many reports of the packing list ("Not right yet") there are, by kind. */
@@ -46,7 +46,7 @@ export function useDraftPaths(): ReadonlySet<string> {
 }
 
 export function usePackageProblemCounts(doc: Doc | null): PackageProblemCounts | null {
-  const loaded = usePackage();
+  const loaded = useLivePackage();
   const drafts = useDraftPaths();
   const scope = packagePageScope(doc?.view);
   const [counts, setCounts] = useState<PackageProblemCounts | null>(null);

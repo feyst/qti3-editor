@@ -14,7 +14,7 @@ import {
   sumCounts,
   whereOf,
 } from './report';
-import { openOfDoc, useOpenByPath, useOpenOfPackage } from './live';
+import { openOfDoc, useOpenInPackage } from './live';
 import { barKey, useImports, type ImportedPackage } from './state';
 import { ir } from './texts';
 import './import.css';
@@ -48,11 +48,16 @@ const announced = new Set<string>();
  * The bar is a region of its own in the F6 ring (between the package and the document), and its
  * first sentence is announced when it first shows, as Word reads out its message bars.
  */
-function useBar(ref: React.RefObject<HTMLElement | null>, id: string, sentence: string): void {
+function useBar(
+  ref: React.RefObject<HTMLElement | null>,
+  id: string,
+  /** `null` while the bar's counts are not in yet: nothing is said before they are. */
+  sentence: string | null,
+): void {
   const { controller } = useShell();
   useRegion({ id: 'import-bar', order: 3.5 }, ref);
   useEffect(() => {
-    if (announced.has(id)) return undefined;
+    if (sentence === null || announced.has(id)) return undefined;
     // After the focus has moved into the document: that announces the tab and the position first.
     // The counts of the bar arrive a moment after the bar shows (the page finds its markers), so
     // the sentence is said once it has stood still for that long, never the first, empty one.
@@ -280,8 +285,7 @@ function PackageBar({ doc, entry, keyOf }: { doc: Doc; entry: ImportedPackage; k
     const r = entry.reports[p];
     return r ? countsOf(r) : none;
   };
-  const now = useOpenOfPackage(doc);
-  const openByPath = useOpenByPath(open);
+  const { now, byPath: openByPath, ready } = useOpenInPackage(doc);
   const total = sumCounts([
     ...paths.map(countsAt),
     ...(entry.manifest ? [countsOf(entry.manifest)] : []),
@@ -289,7 +293,11 @@ function PackageBar({ doc, entry, keyOf }: { doc: Doc; entry: ImportedPackage; k
   const drafts = paths.filter((p) => entry.drafts.includes(p)).length;
   const known = new Set(pkg?.items.map((i) => i.id));
   const ref = useRef<HTMLElement>(null);
-  useBar(ref, `${String(keyOf)}:`, `${barTitle(entry)} ${barSummary(total.changed, now)}`);
+  useBar(
+    ref,
+    `${String(keyOf)}:`,
+    ready ? `${barTitle(entry)} ${barSummary(total.changed, now)}` : null,
+  );
   const titles = new Map(pkg?.items.map((i) => [i.id, i.title]));
   return (
     <section
@@ -301,8 +309,8 @@ function PackageBar({ doc, entry, keyOf }: { doc: Doc; entry: ImportedPackage; k
       data-attention={now.errors + now.warnings > 0 ? 'true' : 'false'}
     >
       <p className="qe-import-line">
-        <Title entry={entry} /> {barSummary(total.changed, now)} {drafts > 0 ? ir('bar.draft') : ''}{' '}
-        {ir('bar.saveHint')}
+        <Title entry={entry} /> {barSummary(total.changed, ready ? now : null)}{' '}
+        {drafts > 0 ? ir('bar.draft') : ''} {ir('bar.saveHint')}
       </p>
       <Actions
         area="package"
@@ -355,6 +363,7 @@ function PackageBar({ doc, entry, keyOf }: { doc: Doc; entry: ImportedPackage; k
                         type="button"
                         className="qe-linkbtn"
                         data-import-open={path}
+                        aria-label={ir('openItemNamed', { name })}
                         onClick={() => {
                           controller.showImportMarker(path, null);
                         }}

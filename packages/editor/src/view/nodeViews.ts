@@ -17,7 +17,7 @@ import { inlineKindView } from './interactions/inlineView';
 import { kindNodeViews, kindOf } from './interactions/registry';
 import type { EditChange, RenderContext } from './interactions/kind';
 import type { Translate } from './types';
-import { resolveMediaSrc } from './mediaSrc';
+import { onMissingPicture, resolveMediaSrc } from './mediaSrc';
 
 /**
  * Node views of the page (vlak.md sections 3 and 5). Every object has `role=group` (blocks) or
@@ -711,6 +711,41 @@ export function createNodeViews(env: NodeViewEnv): Record<string, NodeViewConstr
       if (height) img.setAttribute('height', height);
       if (node.attrs['needsDescription'] === true) dom.dataset['needsDescription'] = 'true';
       dom.classList.toggle('qe-missing-data', node.attrs['missingData'] === true);
+      dom.removeAttribute('data-not-found');
+      // A file that is not there (not in the package, a broken address) shows its name instead of
+      // an empty frame; Problems names the file too. The picture stays in the frame, hidden: when the
+      // file comes back (redo restores it after the page showed the step) it loads again.
+      const src = ((node.attrs['src'] as string | null) ?? '').trim();
+      const said =
+        src === ''
+          ? env.t('editor.page.object.pictureNotFound')
+          : env.t('editor.page.object.pictureNotFoundFile', { file: src });
+      const note = document.createElement('span');
+      note.className = 'qe-picture-missing';
+      note.setAttribute('aria-hidden', 'true');
+      note.textContent = said;
+      let withdraw: (() => void) | null = null;
+      img.addEventListener('error', () => {
+        if (dom.dataset['notFound'] === 'true') return;
+        dom.dataset['notFound'] = 'true';
+        const label = dom.getAttribute('aria-label');
+        dom.setAttribute('aria-label', label ? `${label}. ${said}` : said);
+        img.hidden = true;
+        dom.replaceChildren(img, note);
+        withdraw = onMissingPicture(() => {
+          img.src = resolveMediaSrc(src);
+        });
+      });
+      img.addEventListener('load', () => {
+        if (dom.dataset['notFound'] !== 'true') return;
+        delete dom.dataset['notFound'];
+        const label = dom.getAttribute('aria-label') ?? '';
+        dom.setAttribute('aria-label', label.replace(`. ${said}`, '').replace(said, ''));
+        img.hidden = false;
+        dom.replaceChildren(img);
+        withdraw?.();
+        withdraw = null;
+      });
       dom.replaceChildren(img);
     }),
   };

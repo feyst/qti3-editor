@@ -33,6 +33,7 @@ class Disk {
   asks: boolean[] = [];
   released: string[] = [];
   opened: string[] = [];
+  shown: string[] = [];
   /** Paths the dialog plugin has not put in the fs scope yet (after a restart). */
   outOfScope = new Set<string>();
   /**
@@ -181,6 +182,10 @@ class Disk {
       },
       openExternal: (url) => {
         this.opened.push(url);
+        return Promise.resolve();
+      },
+      showInFolder: (path) => {
+        this.shown.push(path);
         return Promise.resolve();
       },
       releaseGrantedPath: (path) => {
@@ -982,6 +987,12 @@ describe('Tauri lifecycle', () => {
     const disk = new Disk();
     await launch(disk).lifecycle.setTitle('Exam', { modified: true });
     expect(disk.titles).toEqual(['• Exam']);
+  });
+
+  it('shows a file in the file manager', async () => {
+    const disk = new Disk();
+    await launch(disk).lifecycle.showInFolder('/Documents/exam-delivery.zip');
+    expect(disk.shown).toEqual(['/Documents/exam-delivery.zip']);
   });
 
   it('opens an address through the system opener', async () => {

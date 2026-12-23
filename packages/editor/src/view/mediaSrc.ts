@@ -19,3 +19,21 @@ export function setMediaResolver(next: MediaResolver | null): void {
 export function resolveMediaSrc(src: string): string {
   return src === '' || !resolver ? src : resolver(src);
 }
+
+const missing = new Set<() => void>();
+
+/**
+ * A picture whose file was not there when it loaded asks to be tried again when files come back (undo and redo
+ * restore the files of a step after the page has shown it). Returns the call that withdraws the request.
+ */
+export function onMissingPicture(retry: () => void): () => void {
+  missing.add(retry);
+  return () => {
+    missing.delete(retry);
+  };
+}
+
+/** Files were restored: the pictures that did not find theirs load again. */
+export function retryMissingPictures(): void {
+  for (const retry of [...missing]) retry();
+}

@@ -92,6 +92,7 @@
 import type { ModelMessage } from '../messages';
 import { QTI_ASI_NAMESPACE } from '../namespaces';
 import type { XmlElement } from '../xml/nodes';
+import { sumOfMaxima } from './maximum';
 import { evaluate } from './operators';
 import { createItemSession, type AttemptResult, type ItemAttemptSession } from './item-session';
 import { resolveIncludes } from '../xinclude';
@@ -293,6 +294,8 @@ export interface SubmitResult {
   readonly messages: readonly ModelMessage[];
   /** The item can take another attempt. */
   readonly canRetry: boolean;
+  /** The highest score of the item (info§4.5.7), `null` when it declares none. */
+  readonly maximum?: number | null;
   /** With a clock: the response arrived after `max-time` and was accepted (`allow-late-submission`). */
   readonly late?: boolean;
 }
@@ -341,6 +344,13 @@ export interface TestSession {
   finish(): NavigationResult;
   /** The time spent and left per level (needs `options.now`; without it `levels` is empty). */
   time(): TimeReport;
+  /**
+   * The highest score of the test: what `qti-sum(qti-outcome-maximum SCORE)` gives (info§2.11.2.7),
+   * `null` when one item has no `normal-maximum`. It is the unweighted sum: a `weight-identifier`
+   * of `qti-outcome-maximum` (info§7.28.5) is not applied here. That only the selected items count
+   * is a choice, the same as the engine makes; §2.11.2.7 says "the items referred to in a test".
+   */
+  maximum(): number | null;
 }
 
 // ---- helpers --------------------------------------------------------------------------------
@@ -1519,6 +1529,7 @@ export function createTestSession(
         outcomes: testOutcomes,
         messages,
         canRetry: itemSession.state !== 'closed',
+        maximum: itemSession.maximum,
         ...(late ? { late } : {}),
       };
     },
@@ -1610,6 +1621,18 @@ export function createTestSession(
       }
       endTest(skipped, messages, 'finish');
       return result(skipped, messages);
+    },
+    maximum() {
+      const seen = new Set<string>();
+      const items: XmlElement[] = [];
+      for (const n of itemNodes) {
+        if (seen.has(n.id)) continue;
+        const env = itemEnv(n);
+        if (env.selected === false) continue;
+        seen.add(n.id);
+        items.push(env.item);
+      }
+      return sumOfMaxima(items);
     },
     time() {
       if (!clock) return { levels: [] };

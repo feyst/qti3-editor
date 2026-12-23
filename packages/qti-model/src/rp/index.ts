@@ -222,6 +222,7 @@ export {
   type SessionState,
   type SubmitOptions,
 } from './item-session';
+export { normalMaximumOf, sumOfMaxima } from './maximum';
 export {
   formatPrintedVariable,
   printedVariableOptions,

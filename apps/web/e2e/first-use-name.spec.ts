@@ -15,4 +15,21 @@ test.describe('The name of a new question', () => {
     await expect(tab).toContainText('Which pigment makes a leaf green?');
     await expect(page).toHaveTitle(/^Which pigment makes a leaf green\? - /);
   });
+
+  test('H6: an empty Title field shows the name the tab has, as a placeholder', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await newItem(page);
+    const panel = page.getByRole('complementary', { name: 'Properties' });
+    await panel.getByRole('tab', { name: 'Item', exact: true }).click();
+    const title = panel.locator('[data-control-id="item.title"]');
+    await expect(title).toHaveValue('');
+    await expect(title).toHaveAttribute('placeholder', 'Untitled item');
+    await page.locator('.qe-sheet').click();
+    await page.keyboard.type('Which pigment makes a leaf green?');
+    await panel.getByRole('tab', { name: 'Item', exact: true }).click();
+    await expect(title).toHaveValue('');
+    await expect(title).toHaveAttribute('placeholder', 'Which pigment makes a leaf green?');
+  });
 });

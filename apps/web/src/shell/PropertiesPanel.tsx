@@ -188,6 +188,8 @@ export function ItemProperties({ doc }: { doc: Doc }) {
             type="text"
             className="qe-input"
             value={doc.attrs.title}
+            // Empty: the tab and the package list name the item by its first line; so does this field.
+            placeholder={controller.itemNameOf(doc.id) ?? t('doc.untitledItem')}
             onChange={(e) => {
               set('title', e.target.value);
             }}

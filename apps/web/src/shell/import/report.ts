@@ -51,7 +51,9 @@ const kinds = (what: OpenCounts): string => {
  * The bar's own sentence: "1 thing was changed, 3 errors and 6 warnings need your attention." The open
  * part is the count of the status bar (one number everywhere); once it is 0 the bar says so.
  */
-export function barSummary(changed: number, open: OpenCounts): string {
+export function barSummary(changed: number, open: OpenCounts | null): string {
+  // `null`: not counted yet. The bar says what was changed and nothing about what is left.
+  if (open === null) return changed > 0 ? `${ir('bar.changed', { count: changed })}.` : '';
   const total = open.errors + open.warnings;
   const parts = [
     ...(changed > 0 ? [ir('bar.changed', { count: changed })] : []),

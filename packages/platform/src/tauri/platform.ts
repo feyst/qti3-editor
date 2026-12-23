@@ -75,6 +75,7 @@ export function createTauriPlatformWith(
     },
     openNewWindow: () => deps.window.openWindow(`window-${newId()}`, win.location.href),
     openExternal: (url) => deps.openExternal(url),
+    showInFolder: (path) => deps.showInFolder(path),
     onBackground: (listener) => watchBackground(win, listener),
   };
 

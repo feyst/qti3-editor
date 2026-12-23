@@ -33,6 +33,7 @@ import { createSpeechMarginPlugin } from '../a11y/speechMargin'; // ---- a11y sp
 import { kindPlugins } from './interactions/registry';
 import { createNodeViews, nodeLabel } from './nodeViews';
 import { createPastePlugin } from './pastePlugin';
+import { createQuestionGuard } from './questionGuard';
 import { selectionInfo } from './selectionInfo';
 import type {
   CommandResult,
@@ -99,6 +100,7 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
     createTemplateShowPlugin(t), // ---- 6 template (ADR 0045) ----
     createFlowPlugin(use ? { use, outcomes: options.outcomes ?? [] } : null), // flow content
     createFocusGuard(),
+    createQuestionGuard(),
   ];
 
   const base = options.state

@@ -1,5 +1,9 @@
 /** UI texts of the scoring view (`scoringView.*`); the scoring language itself lives in the editor package. */
 export const SCORING_VIEW_TEXTS = {
+  'view.announce.page': 'Page view',
+  'view.announce.structure': 'Structure view',
+  'view.announce.xml': 'XML view',
+  'view.announce.scoring': 'Scoring view',
   'scoringView.tabs.label': 'Scoring layers',
   'scoringView.tab.points': 'Points',
   'scoringView.tab.variables': 'Variables',

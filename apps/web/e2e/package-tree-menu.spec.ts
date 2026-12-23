@@ -88,6 +88,8 @@ test.describe('The menu of a file in the package tree', () => {
       'Open',
       'Rename…',
       'Duplicate',
+      'Copy',
+      'PasteCopy an item first.',
       'Delete',
     ]);
     await press(page, 'Escape');
@@ -99,7 +101,7 @@ test.describe('The menu of a file in the package tree', () => {
     await start(page);
     await row(page, 'Question 2').focus();
     await press(page, 'Shift+F10');
-    await expect(menu(page).getByRole('menuitem')).toHaveCount(4);
+    await expect(menu(page).getByRole('menuitem')).toHaveCount(6);
     await expect(menu(page).getByRole('menuitem').first()).toBeFocused();
   });
 

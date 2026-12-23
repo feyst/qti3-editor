@@ -683,6 +683,7 @@ function makeKind(order: boolean): InteractionKind {
     summary,
     render,
     firstControl: '.qe-ix-prompt',
+    afterTextControl: '.qe-ix-row .qe-ix-text',
   };
 }
 

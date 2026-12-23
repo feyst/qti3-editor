@@ -9,7 +9,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createPackageData, textFile, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, openApp, press, runCommand } from './helpers';
+import { expectNoAxeViolations, openApp, openPropsSection, press, runCommand } from './helpers';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const PKG = '/Documents/Links package.zip';
@@ -118,6 +118,7 @@ test.describe('links of an item in the test (ADR 0054 section 2)', () => {
     await expect(props(page).locator('[data-props-links="names"]')).toContainText('None');
 
     // Variable names…: SCORE of question 2 counts as SCORE_B.
+    await openPropsSection(page, 'Conditions and jumps');
     await props(page).getByRole('button', { name: 'Variable names…' }).click();
     const dialog = page.getByRole('dialog', { name: 'Variable names' });
     await dialog.getByRole('button', { name: 'Add' }).click();

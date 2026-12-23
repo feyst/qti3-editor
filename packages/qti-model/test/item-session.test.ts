@@ -355,3 +355,35 @@ describe('item session: correctResponses (info§2.5, info§7.10 qti-correct)', (
     expect(s.submit({ RESPONSE: int(7) }).outcomes['SCORE']).toEqual(flt(1));
   });
 });
+
+describe('highest score of an item (info§4.5.7 normal-maximum, info§2.11.2.7)', () => {
+  const itemWith = (decl: string): string =>
+    `<qti-assessment-item xmlns="${NS}" identifier="m" title="m" adaptive="false" time-dependent="false">${decl}<qti-item-body><p>x</p></qti-item-body></qti-assessment-item>`;
+
+  it('[info§4.5.7] is the normal-maximum of SCORE', () => {
+    const s = session(
+      itemWith(
+        `<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float" normal-maximum="3"/>`,
+      ),
+    );
+    expect(s.maximum).toBe(3);
+  });
+
+  it('[info§4.5.7] is null when SCORE declares no maximum (normal-maximum is [0..1]); qti-outcome-maximum then gives NULL, info§2.11.2.7', () => {
+    const s = session(
+      itemWith(
+        `<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>`,
+      ),
+    );
+    expect(s.maximum).toBeNull();
+  });
+
+  it('[info§2.11.2.7] ignores an outcome that is not single (only single cardinality counts)', () => {
+    const s = session(
+      itemWith(
+        `<qti-outcome-declaration identifier="SCORE" cardinality="multiple" base-type="float" normal-maximum="3"/>`,
+      ),
+    );
+    expect(s.maximum).toBeNull();
+  });
+});

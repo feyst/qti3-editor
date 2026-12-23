@@ -8,6 +8,7 @@ import { controlEl, focusSoon } from './focus';
 import { editorT } from './editorTexts';
 import { activeXmlEditor } from './xml/active';
 import { pasteFromClipboard } from './clipboard';
+import { pasteInTest } from './test/pasteInTest';
 import {
   canPasteIntoList,
   chosenQuestions,
@@ -607,6 +608,7 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     bind(
       id,
       () => {
+        if (isTest() && !plain && pasteInTest()) return;
         if (inPackageList()) {
           if (plain) return;
           const made = pasteIntoList(c, state().docs);
@@ -633,7 +635,10 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
           c.announce(editorT('menu.paste.blocked'));
         });
       },
-      () => pageView() !== null || xmlView() || (!plain && inPackageList() && canPasteIntoList()),
+      () =>
+        pageView() !== null ||
+        xmlView() ||
+        (!plain && (inPackageList() || isTest()) && canPasteIntoList()),
     );
   for (const [id, command] of [
     ['answer.moveUp', 'block.moveUp'],

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { IconChevronRight, IconCheck } from '@qti3-editor/ui';
 import { useShellState } from '../context';
 import type { ReportEntry } from './report';
@@ -28,6 +29,8 @@ export function ArrivalReport({
   const parts = usePackageStore((s) => s.list.reportParts);
   const patch = usePackageStore((s) => s.patch);
   const qn = useShellState((s) => s.showQtiNames);
+  // A list with nothing in it stays folded until the reader asks (ADR 0051: lists with nothing fold).
+  const [openEmpty, setOpenEmpty] = useState<Partial<Record<ReportPart, boolean>>>({});
   // A converted file has its own report, the bar above the page: two reports would contradict.
   if (!arrival || arrival.convertedFrom !== undefined) return null;
   if (!open)
@@ -64,7 +67,7 @@ export function ArrivalReport({
       {PARTS.filter((p) => p.part !== 'skipped' || arrival.skipped.length > 0).map(
         ({ part, title, none }) => {
           const list = lists[part];
-          const isOpen = parts[part];
+          const isOpen = list.length > 0 ? parts[part] : openEmpty[part] === true;
           return (
             <div key={part} data-report-part={part}>
               <h3 className="qe-pkg-fold">
@@ -73,7 +76,8 @@ export function ArrivalReport({
                   aria-expanded={isOpen}
                   aria-controls={`qe-report-${part}`}
                   onClick={() => {
-                    patch({ reportParts: { ...parts, [part]: !isOpen } });
+                    if (list.length > 0) patch({ reportParts: { ...parts, [part]: !isOpen } });
+                    else setOpenEmpty({ ...openEmpty, [part]: !isOpen });
                   }}
                 >
                   <IconChevronRight />

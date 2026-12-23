@@ -66,6 +66,7 @@ export {
   renameFile,
   resolvePackagePath,
   resourceFilePaths,
+  resourceHrefPath,
   textToBytes,
   writePackage,
   type AddItemOptions,

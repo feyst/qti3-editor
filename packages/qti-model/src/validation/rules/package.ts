@@ -16,13 +16,23 @@ interface Resource {
   readonly href: string | undefined;
   readonly files: string[];
   readonly dependencies: XmlElement[];
+  /** The directory the `href`s of the resource are read against: the `xml:base` of the manifest, `resources` and the resource (impl§6.2). */
+  readonly base: string;
 }
+
+/** The package path of an `href` of `r` (against its `xml:base`). */
+const pathIn = (r: Resource, href: string): string | undefined =>
+  resolvePackagePath(`${r.base}x`, href);
 
 function resourcesOf(manifest: XmlElement): Resource[] {
   const out: Resource[] = [];
+  const join = (a: string, b: string | undefined): string =>
+    b === undefined ? a : `${a}${b.endsWith('/') || b === '' ? b : `${b}/`}`;
   for (const rs of kids(manifest, 'resources')) {
+    const own = join(join('', attr(manifest, 'xml:base')), attr(rs, 'xml:base'));
     for (const r of kids(rs, 'resource')) {
       out.push({
+        base: join(own, attr(r, 'xml:base')),
         el: r,
         identifier: attr(r, 'identifier'),
         type: attr(r, 'type'),
@@ -118,7 +128,7 @@ export const PKG_01 = defineRule({
       if (pkg) {
         for (const f of kids(r.el, 'file')) {
           const href = attr(f, 'href');
-          const path = href === undefined ? undefined : resolvePackagePath(undefined, href);
+          const path = href === undefined ? undefined : pathIn(r, href);
           if (path !== undefined && !pkg.entries.includes(path))
             report(f, 'file-missing', { href: href ?? '' }, { attribute: 'href' });
         }
@@ -130,9 +140,7 @@ export const PKG_01 = defineRule({
       if (e !== 'imsmanifest.xml' && e.split('/').pop() === 'imsmanifest.xml')
         report(ctx.root, 'nested-manifest', { path: e });
     }
-    const listed = new Set(
-      resources.flatMap((r) => r.files.map((f) => resolvePackagePath(undefined, f) ?? f)),
-    );
+    const listed = new Set(resources.flatMap((r) => r.files.map((f) => pathIn(r, f) ?? f)));
     // One cause, one report: a file that a stimulus ref points to is STIM-01's (not-a-resource)
     // as long as it is in no resource; PKG-01 keeps the files nothing uses.
     const stimulusTargets = new Set<string>();
@@ -163,7 +171,7 @@ export const PKG_02 = defineRule({
     for (const r of resourcesOf(ctx.root)) {
       const m = r.type === undefined ? null : QTI_TYPE.exec(r.type);
       if (!m || r.href === undefined) continue;
-      const path = resolvePackagePath(undefined, r.href);
+      const path = pathIn(r, r.href);
       const doc = path === undefined ? undefined : pkg.documents.get(path);
       if (!doc) continue;
       const expected = ROOT_FOR_TYPE[m[1] ?? ''];
@@ -251,7 +259,7 @@ export const PKG_03 = defineRule({
       const visit = (r: Resource): void => {
         if (seen.has(r)) return;
         seen.add(r);
-        for (const f of r.files) files.add(resolvePackagePath(undefined, f) ?? f);
+        for (const f of r.files) files.add(pathIn(r, f) ?? f);
         for (const d of r.dependencies) {
           const t = byId.get(attr(d, 'identifierref') ?? '');
           if (t) visit(t);
@@ -261,7 +269,7 @@ export const PKG_03 = defineRule({
       return files;
     };
     for (const r of resources) {
-      if (r.href === undefined || resolvePackagePath(undefined, r.href) !== docPath) continue;
+      if (r.href === undefined || pathIn(r, r.href) !== docPath) continue;
       if (r.type === undefined || !QTI_TYPE.test(r.type)) continue;
       const files = reachable(r);
       for (const { el, attribute, ref } of fileReferences(ctx.doc)) {
@@ -274,7 +282,7 @@ export const PKG_03 = defineRule({
           const isStimulusResource = resources.some(
             (x) =>
               x.href !== undefined &&
-              resolvePackagePath(undefined, x.href) === path &&
+              pathIn(x, x.href) === path &&
               (x.type ?? '').includes('stimulus'),
           );
           if (!isStimulusResource || (target && target.root.name !== 'qti-assessment-stimulus'))
@@ -285,7 +293,7 @@ export const PKG_03 = defineRule({
           // The Implementation Guide says a dependency "can be used", not "must": a warning
           // (catalog severity), whether or not another resource lists the file.
           const listedElsewhere = resources.some((x) =>
-            x.files.some((f) => (resolvePackagePath(undefined, f) ?? f) === path),
+            x.files.some((f) => (pathIn(x, f) ?? f) === path),
           );
           report(
             el,
@@ -321,7 +329,7 @@ export const PKG_04 = defineRule({
     if (!pkg?.manifest || docPath === undefined) return;
     const doc = ctx.doc;
     for (const r of resourcesOf(pkg.manifest.root)) {
-      if (r.href === undefined || resolvePackagePath(undefined, r.href) !== docPath) continue;
+      if (r.href === undefined || pathIn(r, r.href) !== docPath) continue;
       const lom = kids(r.el, 'metadata')
         .flatMap((m) => kids(m, 'lom'))
         .flatMap((l) => kids(l, 'general'))[0];
@@ -394,7 +402,7 @@ export const PKG_06 = defineRule({
       if (isQ(doc.root)) for (const l of languagesUsed(doc)) all.add(l);
     for (const lom of loms(ctx.root)) check(lom, [...all]);
     for (const r of resourcesOf(ctx.root)) {
-      const docPath = r.href === undefined ? undefined : resolvePackagePath(undefined, r.href);
+      const docPath = r.href === undefined ? undefined : pathIn(r, r.href);
       const doc = docPath === undefined ? undefined : pkg.documents.get(docPath);
       if (!doc || !isQ(doc.root)) continue;
       for (const lom of loms(r.el)) check(lom, languagesUsed(doc));

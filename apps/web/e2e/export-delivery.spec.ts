@@ -52,8 +52,8 @@ function packageBytes(undescribed: boolean): number[] {
   return [...zipPackage(createPackageData(files))];
 }
 
-async function openPackage(page: Page, bytes: number[]): Promise<void> {
-  await openApp(page);
+async function openPackage(page: Page, bytes: number[], env?: string): Promise<void> {
+  await openApp(page, env);
   await page.evaluate(
     ([path, data]) => {
       const hooks = window.__qti3;
@@ -259,4 +259,42 @@ test('walkthrough 18: a new test with an empty section is a to-do, and the expor
     'Finish the to-do items first',
   );
   await expect(dialog.locator('[data-export-errors] li').first()).toBeVisible();
+});
+
+test.describe('the confirmation after an export (K8 of the keyboard walkthrough)', () => {
+  const exportViaMenu = async (page: Page): Promise<void> => {
+    await page.evaluate((path) => {
+      window.__qti3?.controller.nextPick(path);
+    }, OUT);
+    await page.getByRole('menuitem', { name: 'File', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Export for delivery…' }).click();
+  };
+
+  test('the export names the file and where it went in a bar that stays until OK; the web has no Show in folder', async ({
+    page,
+  }) => {
+    await openPackage(page, packageBytes(false));
+    await exportViaMenu(page);
+    const bar = page.locator('[data-export-bar]');
+    await expect(bar).toContainText('Delivery-delivery.zip is ready for delivery');
+    await expect(bar).toContainText(OUT);
+    await expect(bar.getByRole('button', { name: 'Show in folder' })).toHaveCount(0);
+    await bar.getByRole('button', { name: 'OK' }).click();
+    await expect(bar).toHaveCount(0);
+  });
+
+  test('on the desktop the bar has Show in folder, which hands the file to the file manager; Escape puts the bar away', async ({
+    page,
+  }) => {
+    await openPackage(page, packageBytes(false), 'runtime:tauri');
+    await exportViaMenu(page);
+    const bar = page.locator('[data-export-bar]');
+    await bar.getByRole('button', { name: 'Show in folder' }).click();
+    await expect
+      .poll(() => page.evaluate(() => window.__qti3?.controller.state.shown))
+      .toEqual([OUT]);
+    await bar.focus();
+    await press(page, 'Escape');
+    await expect(bar).toHaveCount(0);
+  });
 });

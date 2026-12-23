@@ -1,0 +1,133 @@
+# Testen: de webversie lokaal starten en een uur handtest
+
+Dit is voor de eerste tester. Je doorloopt als docent in ongeveer een uur de belangrijkste dingen. Per
+stap staat wat je zou moeten zien. Klopt iets niet, noteer dan het stapnummer en wat je zag.
+
+## 1. De webversie lokaal starten
+
+Nodig: Node.js 24 en pnpm (zie `README.md`, "Prerequisites").
+
+```sh
+corepack enable          # eenmalig; pnpm staat vast in package.json
+pnpm install
+pnpm dev                 # open http://localhost:5173 in Chrome of Edge
+```
+
+- Gebruik Chrome of Edge. Daar opent en bewaart de app bestanden met het eigen bestandsvenster van de
+  browser. In Firefox en Safari kan alleen een download gemaakt worden.
+- Poort 5173 bezet? `pnpm --filter @qti3-editor/web dev -- --port 5180`.
+- De QTI 2.x-voorbeelden staan in `spec/examples-qti2/qtiv2p2-examples/items/` (zie `spec/README.md` als de
+  map ontbreekt: `node spec/tools/fetch-qti2.mjs`).
+- Er is geen Ctrl+N in de webversie. Nieuwe dingen maak je met de tegels op het Start-tabblad, het
+  plusje bij het pakket of het opdrachtenvenster (Alt+Q, "Search commands…").
+
+## 2. Handtest (ongeveer 20 stappen)
+
+### Een item maken
+
+1. **Starten.** Open de app. Je ziet het Start-tabblad met de tegels Multiple choice, Short answer, Test,
+   Shared text en Empty package, en "Open a file or package…". Menu bovenaan, kolom Properties rechts.
+2. **Nieuw item.** Kies de tegel Multiple choice of Short answer (of Alt+Q, typ "Multiple choice"). Er opent een tabblad
+   "Untitled item". Typ als eerste regel `Rivers of the Netherlands`, Enter, en op de tweede regel
+   `Which river is the longest in the Netherlands?`. In de statusbalk staat "to do" met een aantal.
+3. **Meerkeuzevraag.** Alt+Q, typ `Multiple choice`, Enter. Onder de tekst komt een kader "Multiple choice,
+   3 answers". Vul de antwoorden A, B, C (`The Rhine`, `The Meuse`, `The IJssel`) en klik bij A op "Mark
+   correct". Er verschijnt een vinkje bij A en onder het kader staat "1 correct · students pick one".
+   De "to do" in de statusbalk is weg.
+4. **Een tweede vraagsoort.** Maak met het plusje bij het pakket (linksboven, naast "Untitled package")
+   een nieuw item "Short answer". Typ `Name the capital of the Netherlands.`. Het kader "Answer box" staat
+   onder de tekst. Het item heet in het pakket "Short answer 1".
+5. **Afbeelding.** Zet de cursor in een tekstregel van het eerste item en kies in de werkbalk het
+   afbeeldingsicoon. In het venster "Picture": kies een bestand ("Choose file…") en vul bij "Description for
+   people who cannot see the picture" een beschrijving in (of vink "Decorative only" aan). Je ziet de
+   afbeelding op de pagina. Laat je de beschrijving leeg, dan krijg je een melding in de marge.
+6. **Tabel.** Zelfde plek, werkbalkicoon tabel. Kies 3 kolommen en 3 rijen, vink "The first row names the
+   columns" aan, OK. Er staat een rooster op de pagina. De lege kopcellen geven waarschuwingen in de marge
+   ("This header cell is empty"): vul ze in en de waarschuwingen verdwijnen.
+7. **Scoring.** Klik rechtsonder op "Scoring". Je ziet "Standard scoring: right or wrong." en een tabel met per
+   vraag het antwoordtype, hoe punten gegeven worden en het aantal punten. Wijzig het aantal punten van
+   de meerkeuzevraag en kijk of "Maximum points" meegaat (niet door mij doorlopen).
+8. **Preview.** Klik rechtsboven "Preview" (of onderaan het tabblad Preview). Je ziet de vraag zoals de student
+   hem krijgt, met "Submit". Kies een antwoord en klik "Submit". Er komt een terugmelding. Met "Back to
+   editing" ga je terug. De preview start met 1 poging.
+
+### Een toets met twee items
+
+9. **Toets maken.** Start-tabblad, tegel Test. Er opent "New test" met de knoppen "Add test part", "Add
+   section", "Add items…". De regels Test, Part 1 en Section A staan al in de opbouw.
+10. **Items toevoegen.** Klik "Add items…", kies het eerste item, "Add". Doe het nog eens voor het tweede.
+    Onder Section A staan nu beide items, met de titel; "2 items" en de totaalpunten staan bij Test.
+    Een item dat al in de toets zit, heet in de lijst "in the test".
+
+### Opslaan en weer openen
+
+11. **Opslaan.** Ctrl+S in het eerste item. Je ziet "Save package": kies een naam en "Package (.zip)",
+    "Save". De statusbalk zegt "Saved" met de tijd en het pakketpaneel toont de naam van het pakket.
+    Ctrl+S bewaart alleen het tabblad waar je in staat. Doe het ook voor het tweede item en de toets.
+12. **Sluiten en opnieuw openen.** Kies op het
+    Start-tabblad "Open a file or package…". Kies het zojuist bewaarde .zip. Het pakket opent met de
+    lijst Items (2), Tests (1). Dubbelklik een item: het opent zoals je het liet.
+
+### QTI 2.x importeren
+
+13. **Een 2.x-voorbeeld openen.** "Open a file or package…" en kies `hottext.xml` uit
+    `spec/examples-qti2/qtiv2p2-examples/items/`. Boven het item staat een balk: "Converted from QTI 2.2.
+    … things were changed, … needs your attention. It is saved as QTI 3.0 in a new file: the QTI 2.x
+    original stays as it is." Het item opent als "Identifying Sentence Errors" met een selecteer-woorden-vraag.
+14. **Het rapport.** Klik "Show details": per wijziging staat een zin in gewone woorden. Gelijke meldingen
+    staan als één regel met een aantal en regelnummers. "Copy report" en "Save report…" geven dezelfde
+    tekst. "Dismiss" haalt de balk weg.
+15. **Opslaan als QTI 3.** Ctrl+S vraagt een nieuwe naam (het 2.x-bestand blijft zoals het was). Controleer
+    in de bestandsverkenner dat het origineel niet is veranderd. Een heel pakket kun je ook proberen:
+    `spec/examples-qti2/qtiv2p2-examples/CAT/CAT_Test01_Adaptive_CitoCat/CAT_Test01_Adaptive_CitoCat.zip`.
+    Het opent met een pakketbalk en een lijst van 11 items plus de toets, in een paar seconden.
+
+### Zoeken, ongedaan maken, controleren, exporteren
+
+16. **Zoeken en vervangen.** Terug in het eerste item: Alt+Q, typ `Replace`. Vul bij Find
+    `Netherlands` en bij "Replace with" `Holland` en klik "Replace all". Beide plaatsen in de tekst
+    veranderen. Sluit de zoekbalk met de ×.
+17. **Ongedaan maken.** Ctrl+Z. Beide wijzigingen gaan in één stap terug naar `Netherlands`. Redo (knop in de werkbalk) zet ze
+    weer terug (niet door mij doorlopen).
+18. **Check.** Klik "Check" (rechtsboven). Onderaan opent het paneel Problems: de problemen van het item,
+    elk met een knop om het op te lossen of te tonen ("Show where"). Zonder problemen staat er "No
+    problems in this item."
+19. **Exporteren.** File > "Export for delivery…". Zijn er nog fouten (bijvoorbeeld een kortantwoordvraag
+    zonder goed antwoord, of een afbeelding die niet in het pakket zit), dan zie je "Fix these before
+    exporting" met een lijst. Los ze op en probeer opnieuw: je kiest dan een bestand en krijgt een zip
+    met het pakket voor afname.
+20. **Afsluiten (niet door mij doorlopen).** Sluit een tabblad met onbewaarde wijzigingen: de app hoort te
+    vragen of je wilt bewaren. Sluit het browservenster zonder te bewaren en open de app opnieuw: de app
+    hoort aan te bieden de tabbladen te herstellen.
+
+## 3. Wat ik zelf zag toen ik de lijst doorliep
+
+Ik heb stap 1 tot 19 doorlopen (behalve de losse onderdelen die erbij staan als "niet door mij doorlopen") in Chromium via Playwright, tegen de build met het testgeheugen als
+bestandssysteem (de bestandsvensters van de browser laten zich niet bedienen). Dit klopte niet of was
+onduidelijk; het zijn bevindingen, geen fouten die ik heb gerepareerd:
+
+- **Opgelost (patch `frontend-overig-testen-fixes-on-7a33916`):**
+  - Het tabblad (en de venstertitel) noemt een item nu zoals de pakketlijst: de titel, anders de eerste regel
+    ("Rivers of the Netherlands"), anders "Untitled item". Controleer in stap 2 dat het tabblad meeverandert
+    terwijl je typt.
+  - Check op het tabblad van een toets zegt hetzelfde als de statusbalk, in toetswoorden: de eigen
+    problemen van de toets, en "The rest of the package has N to look at, as the status bar says" met een
+    knop naar Not right yet. Zonder problemen: "No problems in this test." (stap 18).
+  - "Add items" toont de titel en de bestandsnaam alleen als tweede regel. Dat was al zo; de naam
+    `qe-item.xml` komt doordat een los nieuw item die bestandsnaam houdt tot het in een pakket staat.
+    Een e2e bewaakt de opmaak nu.
+- **Nog open (bij anderen):**
+  - ~~Een afbeelding waarvan het bestand niet in het pakket zit, laat niets zien.~~ Opgelost: de pagina
+    toont "Picture not found: <bestand>" in een gestippeld vlak en Problems meldt dat het bestand niet in
+    het pakket zit. De docent kiest Insert › Picture… en wijst het bestand opnieuw aan, of haalt de
+    afbeelding weg. Een net gekozen afbeelding die nog niet bewaard is, wordt niet gemeld.
+  - Een nieuwe tabel geeft meteen drie waarschuwingen (lege kopcellen).
+  - ~~De nieuwe kortantwoordvraag heet "Short answer 1".~~ Dat is een voorlopige titel; de eerste regel
+    van de tekst verandert die niet. Wie de titel op het tabblad Item (Title) verandert, ziet de nieuwe naam
+    direct in de pakketlijst, op het tabblad en in de toets. De bestandsnaam (`short-answer-1.xml`) en de
+    identifier blijven bewust staan, omdat toetsen er met die naam naar verwijzen; de docent ziet ze niet.
+    Zonder titel blijft "Short answer 1" staan.
+
+Wat goed werkte: een meerkeuzevraag maken en juist markeren, scoring en preview, zoeken en vervangen
+met één stap ongedaan maken, een toets met twee items samenstellen, het pakket opslaan en weer openen,
+de import van een 2.2-voorbeeld met een duidelijk rapport, en de blokkade bij Export met een leesbare lijst.

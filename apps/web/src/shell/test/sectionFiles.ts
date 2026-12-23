@@ -48,7 +48,7 @@ export function writeSectionFile(
   if (!pkg) return { ok: false, files: new Map() };
   const owner = cp
     .getResources(pkg.manifest.root)
-    .find((r) => r.href !== undefined && cp.normalisePackagePath(r.href) === testPath);
+    .find((r) => cp.resourceHrefPath(pkg.manifest.root, r) === testPath);
   const r = cp.importFile(pkg, {
     path: file.path,
     bytes: cp.textToBytes(file.xml),

@@ -43,8 +43,13 @@ const ANSWERS: Readonly<Record<string, string>> = {
   'qti-hotspot-interaction': 'qti-hotspot-choice',
 };
 
+/** The words of an answer: what the feedback inside it says (`qti-feedback-inline`) is not part of it. */
 const textOf = (n: XmlNode): string =>
-  n.kind === 'text' ? n.value : n.kind === 'element' ? n.children.map(textOf).join('') : '';
+  n.kind === 'text'
+    ? n.value
+    : n.kind === 'element' && n.name !== 'qti-feedback-inline'
+      ? n.children.map(textOf).join('')
+      : '';
 
 const clean = (el: XmlElement): string => textOf(el).replace(/\s+/g, ' ').trim();
 
