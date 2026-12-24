@@ -8,6 +8,7 @@ export default defineConfig({
     // One module graph per worker instead of one per file: the tests share no state through modules
     // (checked with --sequence.shuffle), so the imports are paid once.
     isolate: false,
+    setupFiles: ['test/setup.ts'],
     // The corpus tests compile the ASI schema in WebAssembly and validate hundreds of items.
     testTimeout: 300_000,
     hookTimeout: 600_000,

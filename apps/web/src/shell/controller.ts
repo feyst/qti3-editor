@@ -25,7 +25,7 @@ import {
   validation,
   type ItemDocument,
 } from '@qti3-editor/qti-model';
-import { testOutline } from '@qti3-editor/editor';
+import { testOutline, openChipAt } from '@qti3-editor/editor';
 import type { CommandSearchHandle, MenuBarHandle, ShellServices } from '@qti3-editor/ui';
 import type { RefObject } from 'react';
 import type { ShellEnvironment } from './env';
@@ -2990,8 +2990,11 @@ export function createController(deps: ControllerDeps) {
     if (focus) editor.focus();
   }
 
-  /** `module`: the control of Properties to stand on, for a note that is solved there. */
-  function goToProblem(problem: Problem, module?: string): void {
+  /**
+   * `module`: the control of Properties to stand on, for a note that is solved there. `act`: the
+   * author picked this problem (not F8 or Check walking past): a question in the text opens.
+   */
+  function goToProblem(problem: Problem, module?: string, act = false): void {
     const current = doc();
     if (!current) return;
     describeTarget(problem);
@@ -3004,6 +3007,12 @@ export function createController(deps: ControllerDeps) {
       const editor = page.editor(id);
       if (!editor) return null;
       if (problem.pos !== null) selectInPage(id, problem.pos, !module);
+      const at = act && !problem.controlId ? problem.pos : null;
+      if (at !== null && editor.view.state.doc.nodeAt(at)?.type.name === 'interaction_inline') {
+        openChipAt(editor.view.nodeDOM(at));
+        // The focus is in the popover now: that is the target, the page does not take it back.
+        return document.activeElement as HTMLElement | null;
+      }
       const control = module ?? problem.controlId;
       if (control) {
         state().set({ propsTab: module ? 'properties' : 'accessibility' });

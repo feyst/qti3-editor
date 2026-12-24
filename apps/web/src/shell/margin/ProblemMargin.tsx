@@ -387,7 +387,7 @@ export function ProblemMargin({ doc }: { doc: Doc }) {
             fixes={fixes.get(problem.id)}
             failed={failed?.id === problem.id ? failed.text : null}
             onShow={() => {
-              controller.goToProblem(problem);
+              controller.goToProblem(problem, undefined, true);
             }}
             onFix={(chosen, input) => {
               fix(problem, index, chosen, input);

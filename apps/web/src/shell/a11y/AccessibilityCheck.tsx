@@ -212,7 +212,7 @@ export function AccessibilityCheck({
         onClick={() => {
           const at = visited.current.get(p.id) ?? 0;
           visited.current.set(p.id, at + 1);
-          controller.goToProblem(all[at % all.length] ?? p);
+          controller.goToProblem(all[at % all.length] ?? p, undefined, true);
         }}
       >
         <span className="qe-problem-sev">
@@ -284,7 +284,7 @@ export function AccessibilityCheck({
                     className={`qe-problem qe-sev-${finding.severity}`}
                     data-problem-id={finding.id}
                     onClick={() => {
-                      controller.goToProblem(problem);
+                      controller.goToProblem(problem, undefined, true);
                     }}
                   >
                     <span className="qe-problem-sev">

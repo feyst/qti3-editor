@@ -39,6 +39,16 @@ export function pageProblems(
       const pos = el ? positions.get(el) : undefined;
       if (pos !== undefined) return { problem, pos };
     }
-    return { problem, pos: null };
+    // The scoring asks for an answer to RESPONSE: that is solved in its question (web H1).
+    return { problem, pos: NEEDS_ANSWER.test(problem.messageKey) ? responsePos(positions) : null };
   });
+}
+
+/** RPT-01 reports these on the response processing, which is no node of the page. */
+const NEEDS_ANSWER = /^validation\.RPT-01\.needs-/;
+
+function responsePos(positions: ReadonlyMap<XmlElement, number>): number | null {
+  for (const [el, pos] of positions)
+    if (el.attributes['response-identifier'] === 'RESPONSE') return pos;
+  return null;
 }

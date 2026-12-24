@@ -136,6 +136,13 @@ test('a short answer with the mouse: a click opens the answer box, typing never 
   await runCommand(page, 'Short answer');
   await page.keyboard.type('What is the capital?');
 
+  // The problem in the list opens the answer box too.
+  await page.getByRole('button', { name: 'Check', exact: true }).click();
+  await page.locator('.qe-problem', { hasText: 'correct answer' }).click();
+  await expect(popover(page)).toBeVisible();
+  await expect.poll(async () => (await active(page)).label).toBe('The correct answer');
+  await press(page, 'Escape');
+
   await chip(page).click();
   await expect(popover(page)).toBeVisible();
   await expect.poll(async () => (await active(page)).label).toBe('The correct answer');

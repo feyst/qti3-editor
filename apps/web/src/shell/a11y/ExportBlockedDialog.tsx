@@ -63,7 +63,7 @@ export function ExportBlockedDialog() {
           onPress: () => {
             const first = errors[0];
             close();
-            if (first) controller.goToProblem(first);
+            if (first) controller.goToProblem(first, undefined, true);
           },
           keepOpen: true,
         },
