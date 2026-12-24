@@ -371,7 +371,7 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     // Right answer: clicked in the player, scored by the editor's engine; the player agrees.
     await choice(page, 'Chlorophyll').click();
     await check(page).click();
-    await expect(attempt(page, 1)).toContainText('Answered: RESPONSE = Chlorophyll.');
+    await expect(attempt(page, 1)).toContainText('Answered: Question 1 = Chlorophyll.');
     await expect(attempt(page, 1)).toContainText('Score: 1.');
     await expect(attempt(page, 1).locator('[data-players-differ]')).toHaveCount(0);
     await expect(page.locator('[data-sitting-left]')).toHaveText(
@@ -407,7 +407,7 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await press(page, 'Space');
     await check(page).focus();
     await press(page, 'Enter');
-    await expect(attempt(page, 1)).toContainText('RESPONSE = Xanthophyll');
+    await expect(attempt(page, 1)).toContainText('Question 1 = Xanthophyll');
   });
 
   test('two attempts: twice wrong is not possible, the second attempt ends the sitting', async ({
@@ -463,7 +463,7 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await choice(page, 'Chlorophyll').click();
     await check(page).click();
     await expect(refused).toHaveCount(0);
-    await expect(attempt(page, 1)).toContainText('Answered: RESPONSE = Chlorophyll.');
+    await expect(attempt(page, 1)).toContainText('Answered: Question 1 = Chlorophyll.');
   });
 
   test('feedback: the margin says which feedback shows and why; without show-feedback none after the last attempt', async ({
@@ -475,9 +475,9 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     const block = page.locator('.qe-player-host qti-feedback-block');
     await choice(page, 'Xanthophyll').click();
     await check(page).click();
-    await expect(attempt(page, 1)).toContainText('“wrong” shows.');
+    await expect(attempt(page, 1)).toContainText('“Look at the colour again.” shows.');
     await expect(attempt(page, 1)).toContainText(
-      '“right” does not show: the rules chose other feedback.',
+      '“Well done.” does not show: the rules chose other feedback.',
     );
     await expect(attempt(page, 1).locator('[data-players-differ-feedback]')).toHaveCount(0);
     await expect(block).toBeVisible();
@@ -492,7 +492,7 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await choice(page, 'Chlorophyll').click();
     await check(page).click();
     await expect(attempt(page, 1)).toContainText(
-      '“right” does not show: feedback is off after the last attempt in this preview.',
+      '“Well done.” does not show: feedback is off after the last attempt in this preview.',
     );
     await expect(page.locator('.qe-player-host')).toHaveAttribute('data-feedback', 'off');
     await expect(block).toBeHidden();
@@ -516,7 +516,7 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await expect(blocks.filter({ hasText: 'Look at the colour again.' })).toBeHidden();
     await expect(page.locator('.qe-player-host qti-modal-feedback')).toBeHidden();
     await expect(
-      attempt(page, 1).locator('[data-attempt-feedback="shown"]', { hasText: 'right' }),
+      attempt(page, 1).locator('[data-attempt-feedback="shown"]', { hasText: 'Not solved yet.' }),
     ).toHaveCount(1);
   });
 

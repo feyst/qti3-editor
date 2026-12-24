@@ -975,6 +975,9 @@ input[data-invalid='true'] {
   z-index: 30;
   min-width: 18rem;
   max-width: min(28rem, calc(100vw - 16px));
+  /* Never taller than the window: what does not fit scrolls (WCAG 1.4.10). */
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
   padding: var(--qe-space-3);
   background: var(--qe-surface);
   color: var(--qe-text);
@@ -2075,7 +2078,14 @@ span.qe-flagged.qe-flag-error {
 
 /* Scrolling a focused control into view must not leave it under the sticky bars of the page. */
 .qe-doc {
-  scroll-padding-top: calc(var(--qe-h-ctrl) * 2.5);
+  /* Holds everything absolutely positioned inside (the screen reader texts too): without it those
+     make the whole window scroll, and scrolling something into view moves the app under itself. */
+  position: relative;
+  /* The bars of the item page wrap and come and go: PageView measures them (--qe-pagebars-h). */
+  scroll-padding-top: max(
+    calc(var(--qe-h-ctrl) * 2.5),
+    calc(var(--qe-pagebars-h, 0px) + var(--qe-space-4))
+  );
 }
 
 /* Try it (ADR 0052): the question in the middle, What happened in the margin beside it. */

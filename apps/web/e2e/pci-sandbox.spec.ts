@@ -1,0 +1,100 @@
+// ADR 0071: the module of a custom question (PCI, info§5.77) runs in a sandboxed frame of its own
+// origin. It does run, but it cannot reach the storage of the app (localStorage, IndexedDB,
+// cookies), the document of the editor or the network.
+import { expect, test } from './fixtures';
+import { openApp, press } from './helpers';
+
+/** A module that tries everything a hostile package could, and writes what happened in its frame. */
+const PROBE = `define(['qtiCustomInteractionContext'], function (context) {
+  context.register({
+    typeIdentifier: 'urn:example.com:pci:probe',
+    getInstance: function (dom, config) {
+      var out = {};
+      function attempt(name, fn) {
+        try { out[name] = fn(); } catch (e) { out[name] = 'blocked'; }
+      }
+      attempt('read', function () {
+        var v = window.localStorage.getItem('qe-sandbox-probe');
+        return v === 'secret' ? 'LEAKED' : 'empty';
+      });
+      attempt('write', function () {
+        window.localStorage.setItem('qe-sandbox-probe', 'stolen');
+        return 'own storage';
+      });
+      attempt('cookie', function () { return document.cookie.indexOf('qe-probe') >= 0 ? 'LEAKED' : 'empty'; });
+      attempt('parent', function () { return parent.document.title ? 'LEAKED' : 'LEAKED'; });
+      attempt('top', function () { return window.top.localStorage.getItem('qe-sandbox-probe') ? 'LEAKED' : 'LEAKED'; });
+      var pending = [
+        new Promise(function (done) {
+          try {
+            var req = indexedDB.open('qe-probe-from-module');
+            req.onsuccess = function () { out.indexeddb = 'opened'; done(); };
+            req.onerror = function () { out.indexeddb = 'blocked'; done(); };
+          } catch (e) { out.indexeddb = 'blocked'; done(); }
+        }),
+        fetch(document.baseURI).then(
+          function () { out.fetch = 'LEAKED'; },
+          function () { out.fetch = 'blocked'; }
+        )
+      ];
+      Promise.all(pending).then(function () {
+        var p = document.createElement('p');
+        p.setAttribute('data-probe', '');
+        p.textContent = Object.keys(out).sort().map(function (k) { return k + ':' + out[k]; }).join(' ');
+        dom.appendChild(p);
+        config.onready(this);
+      });
+    },
+    getResponse: function () { return { base: null }; },
+    getState: function () { return ''; }
+  });
+});`;
+
+test('a module runs, but cannot reach the storage of the app, its document or the network', async ({
+  page,
+}) => {
+  await openApp(page);
+  // What the app keeps: a value in localStorage and a cookie. The module must see neither.
+  await page.evaluate(() => {
+    localStorage.setItem('qe-sandbox-probe', 'secret');
+    document.cookie = 'qe-probe=secret; path=/';
+  });
+  await page.locator('[data-start-tile="item"]').focus();
+  await press(page, 'Enter');
+  await page.getByRole('button', { name: 'Insert question' }).click();
+  await page.getByRole('menuitem', { name: 'Custom question' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.locator('[data-ix="pci-insert-upload"]').setInputFiles({
+    name: 'probe.js',
+    mimeType: 'text/javascript',
+    buffer: Buffer.from(PROBE),
+  });
+  await dialog.locator('[data-ix="pci-insert-type"]').fill('urn:example.com:pci:probe');
+  await dialog.getByRole('button', { name: 'Insert' }).click();
+  await expect(page.locator('#qe-doc-panel [data-qe-object="interaction"]')).toHaveCount(1);
+  await expect(dialog).toBeHidden();
+
+  await press(page, 'Control+F2');
+  const preview = page.locator('[data-citolab-preview]');
+  await expect(preview.locator('[data-player-state="ready"]')).toBeVisible();
+  await expect(
+    preview.getByRole('note').filter({ hasText: 'cannot reach your work' }),
+  ).toBeVisible();
+  await preview.getByRole('button', { name: 'Run the module' }).click();
+
+  const frame = preview.locator('iframe');
+  await expect(frame).toHaveAttribute('sandbox', 'allow-scripts');
+  // The module ran: it wrote what it found in its own frame.
+  const probe = preview.frameLocator('iframe').locator('[data-probe]');
+  // WebKit gives a sandboxed frame an empty cookie instead of an error: no secret either way.
+  await expect(probe).toHaveText(
+    /^cookie:(blocked|empty) fetch:blocked indexeddb:blocked parent:blocked read:blocked top:blocked write:blocked$/,
+  );
+
+  // And the app still has its own values; the module made no database in the origin of the app.
+  expect(await page.evaluate(() => localStorage.getItem('qe-sandbox-probe'))).toBe('secret');
+  const databases = await page.evaluate(async () =>
+    (await indexedDB.databases()).map((d) => d.name ?? ''),
+  );
+  expect(databases).not.toContain('qe-probe-from-module');
+});

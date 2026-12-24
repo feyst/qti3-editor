@@ -29,7 +29,7 @@ import { flowOutcomesOf, flowUseOf } from './flowPlugin';
 import { printedVariable } from '../template/variables';
 import { createMathNode } from '../page/formula';
 import { headingShift } from '../page/schema';
-import { markType, nodeType } from '../page/schemaAccess';
+import { elementOf, markType, nodeType } from '../page/schemaAccess';
 import { freeResponseIdentifier } from './choice';
 import { createObject } from './interactions/embeddedObject';
 import { linkCheck } from './link';
@@ -293,7 +293,7 @@ function insertCommand(
       // inline objects): two interactions must never share one (ASI 3.0.1, 5.x response-identifier).
       const taken = new Set<string>(takenIdentifiers(state.doc).responses);
       state.doc.descendants((n) => {
-        const rid = (n.attrs['xml'] as XmlElement | undefined)?.attributes['response-identifier'];
+        const rid = elementOf(n)?.attributes['response-identifier'];
         if (rid) taken.add(rid);
       });
       if (made.insert) return made.insert(view, env, freeResponseIdentifier(taken), args);
@@ -323,7 +323,7 @@ function insertCommand(
       // sets it (ADR 0029 section 2b); the rule is written on save. Without a question: plain.
       let question: string | undefined;
       state.doc.descendants((n) => {
-        const rid = (n.attrs['xml'] as XmlElement | undefined)?.attributes['response-identifier'];
+        const rid = elementOf(n)?.attributes['response-identifier'];
         if (rid && question === undefined) question = rid;
         return true;
       });
@@ -348,7 +348,7 @@ function insertCommand(
       // one is put at the cursor. It shows for a right answer to the first question, like the block.
       let question: string | undefined;
       state.doc.descendants((n) => {
-        const rid = (n.attrs['xml'] as XmlElement | undefined)?.attributes['response-identifier'];
+        const rid = elementOf(n)?.attributes['response-identifier'];
         if (rid && question === undefined) question = rid;
         return true;
       });

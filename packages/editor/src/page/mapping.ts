@@ -144,8 +144,10 @@ export function itemToDoc(item: ItemDocument, options: ReadOptions = {}): PMNode
 function blocksFrom(children: readonly XmlNode[], context: Context): PMNode[] {
   const out: PMNode[] = [];
   let run: PMNode[] = [];
+  const hasContent = () =>
+    run.some((n) => !(n.isText && (n.text ?? '').trim() === '' && n.marks.length === 0));
   const flush = () => {
-    if (run.some((n) => !(n.isText && (n.text ?? '').trim() === '' && n.marks.length === 0))) {
+    if (hasContent()) {
       out.push(nodeType('paragraph').create({ implicit: true }, run));
     }
     run = [];
@@ -161,9 +163,14 @@ function blocksFrom(children: readonly XmlNode[], context: Context): PMNode[] {
         out.push(blockFrom(child, context));
       }
     } else {
-      // comment or processing instruction: inline next to text, a block between blocks
-      if (run.length) run.push(nodeType('opaque_inline').create({ xml: clone(child) }));
-      else out.push(nodeType('opaque_block').create({ xml: clone(child) }));
+      // comment or processing instruction: inline next to text, a block between blocks. White space
+      // alone is no text: a paragraph made of it would take what is typed or put in there straight
+      // into the body, which only holds blocks.
+      if (hasContent()) run.push(nodeType('opaque_inline').create({ xml: clone(child) }));
+      else {
+        flush();
+        out.push(nodeType('opaque_block').create({ xml: clone(child) }));
+      }
     }
   }
   flush();

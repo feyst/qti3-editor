@@ -210,6 +210,13 @@ footer:focus-visible {
   min-height: 100%;
 }
 
+/* A document that could not be drawn (DocumentFailed.tsx). */
+.qe-doc-failed {
+  max-width: 34rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
 /* ---------- Menu bar ---------- */
 
 .qe-menubar {

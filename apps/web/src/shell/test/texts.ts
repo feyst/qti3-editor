@@ -243,6 +243,18 @@ export const TEST_VIEW_TEXTS = {
   // ---- Preview of a test (ADR 0052 aanvulling 2026-12-19) ----
   'testView.preview.where': 'Part {{part}} · Section “{{section}}” · Question {{n}} of {{count}}',
   'testView.preview.timeLeft': 'Time left: {{time}}',
+  'testView.preview.timeLeftScopes': 'Time left: {{clocks}}',
+  'testView.preview.clockOf': '{{scope}} {{time}}',
+  'testView.preview.clockScope.item': 'question',
+  'testView.preview.clockScope.section': 'section',
+  'testView.preview.clockScope.part': 'part',
+  'testView.preview.clockScope.test': 'test',
+  'testView.preview.leaveConfirm.title': 'Leave part {{n}}?',
+  'testView.preview.leaveConfirm.text_one':
+    '1 question in this part has no answer yet. After this you cannot go back to this part.',
+  'testView.preview.leaveConfirm.text':
+    '{{count}} questions in this part have no answer yet. After this you cannot go back to this part.',
+  'testView.preview.leaveConfirm.leave': 'Leave part',
   'testView.preview.previous': 'Previous question',
   'testView.preview.previousLinear': 'This part goes forward only.',
   'testView.preview.next': 'Next question',
@@ -277,7 +289,9 @@ export const TEST_VIEW_TEXTS = {
   'testView.preview.outcomesStopped':
     'Citolab stopped while working out the results ({{error}}). Its column shows what it had by then.',
   'testView.preview.outcomesUnknown':
-    'The Citolab player cannot work out all results of this test: it does not know {{elements}}. Its column shows what it had by then; the column of this editor is complete.',
+    'The Citolab player cannot work out all results of this test: it does not know every rule that works them out. Its column shows what it had by then; the column of this editor is complete.',
+  'testView.preview.outcomesUnknownNamed':
+    'The Citolab player cannot work out all results of this test: it does not know every rule that works them out ({{elements}}). Its column shows what it had by then; the column of this editor is complete.',
   'testView.preview.byPerson': 'handed in; a person gives the points later',
   'testView.preview.occurrence': '{{title}} (time {{n}})',
   'testView.preview.feedbackNow': 'Feedback after this answer',
@@ -289,8 +303,9 @@ export const TEST_VIEW_TEXTS = {
   'testView.preview.pointsOf': '{{score}} of {{count}} points',
   'testView.preview.noScore': 'no score',
   'testView.preview.handedIn': 'handed in',
+  'testView.preview.questionTimeUp': 'time is up',
   'testView.preview.handedInLater': 'handed in; this part scores at the end',
-  'testView.preview.timedOut': 'Time ran out: skipped {{items}}.',
+  'testView.preview.timedOut': 'The time ran out, not handed in: {{items}}.',
   'testView.preview.end.notAnswered': 'not handed in',
   'testView.preview.end.timedOut': 'not handed in, the time ran out',
   'testView.preview.end.skippedByRule': 'skipped by a rule',

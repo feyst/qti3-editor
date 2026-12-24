@@ -468,7 +468,7 @@ const HOTSPOT_ITEM = `<?xml version="1.0" encoding="UTF-8"?>
 
 describe('Try scoring takes pairs in teacher words (doorloop punten geven, point 3)', () => {
   const tryPanel = () => {
-    const el = document.querySelector('section.qe-sc-try');
+    const el = document.querySelector('.qe-sc-try');
     if (!el) throw new Error('no Try scoring');
     return el as HTMLElement;
   };

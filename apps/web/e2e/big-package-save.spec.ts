@@ -25,13 +25,16 @@ function noise(n: number, seed: number): Uint8Array {
   return out;
 }
 
-function build(): number[] {
+/** The package as base64: an array of millions of numbers takes ten seconds to reach the page. */
+function build(): string {
   const p = cp.createPackage({ identifier: 'BIG' });
   for (let n = 0; n < 200; n++)
     cp.addItem(p, parseDocument(itemXml(n)) as never, { path: `items/q${String(n)}.xml` });
   for (let m = 0; m < 20; m++) cp.addFile(p, `media/m${String(m)}.png`, noise(200_000, m));
   cp.finalizePackage(p);
-  return [...zipPackage(createPackageData(cp.toPackageData(p).data.files))];
+  return Buffer.from(zipPackage(createPackageData(cp.toPackageData(p).data.files))).toString(
+    'base64',
+  );
 }
 
 const tab = (page: Page, name: RegExp | string) => page.getByRole('tab', { name });
@@ -53,7 +56,10 @@ test('[impl§6.2] Save, Save all and Export for delivery of 200 questions and 20
     ([path, data]) => {
       const hooks = window.__qti3;
       if (!hooks) throw new Error('no hooks');
-      hooks.controller.disk.set(path, new Uint8Array(data));
+      hooks.controller.disk.set(
+        path,
+        Uint8Array.from(atob(data), (c) => c.charCodeAt(0)),
+      );
       hooks.controller.nextPick(path);
     },
     [PKG, build()] as const,

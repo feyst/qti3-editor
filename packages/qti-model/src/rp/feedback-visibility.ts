@@ -61,6 +61,12 @@ export interface ItemFeedbackInput extends Common {
   readonly startOutcomes: Readonly<Record<string, Value>>;
   /** Attempts counted so far (`numAttempts`). 0 before the first attempt. */
   readonly attempts: number;
+  /**
+   * Attempts ended so far, also those that do not count (an end attempt button with
+   * `count-attempt="false"`, info§5.45.3): its response processing ran, so its feedback shows.
+   * Absent: `attempts`.
+   */
+  readonly submissions?: number;
   /** `max-attempts` of the item; absent = 1 (info§7.19.1), 0 = no limit. Ignored when adaptive. */
   readonly maxAttempts?: number;
   readonly adaptive?: boolean;
@@ -151,11 +157,12 @@ export function feedbackVisibility(input: FeedbackInput): FeedbackVisibility {
     closed &&
     input.showFeedback !== true &&
     !(input.adaptive === true && input.allowReview === true);
-  if (input.attempts === 0 || off) {
+  const before = (input.submissions ?? input.attempts) === 0;
+  if (before || off) {
     if (input.kind === 'modal') {
       return {
         visible: false,
-        reason: input.attempts === 0 ? 'modal-before-first-attempt' : 'modal-feedback-off',
+        reason: before ? 'modal-before-first-attempt' : 'modal-feedback-off',
         basis: 'none',
         feedbackOff: off,
       };
@@ -170,6 +177,7 @@ export type ItemFeedbackState = Pick<
   | 'outcomes'
   | 'startOutcomes'
   | 'attempts'
+  | 'submissions'
   | 'maxAttempts'
   | 'adaptive'
   | 'completionStatus'

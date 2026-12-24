@@ -145,6 +145,41 @@ jobs:
           fi
       - run: pnpm --filter @qti3-editor/platform e2e --fail-on-flaky-tests
 
+  # Recovery with several real tabs (IndexedDB, Web Locks) on the production build: apps/web/e2e-web.
+  # Only on a push to main, so that a pull request does not start more jobs.
+  e2e-web:
+    name: E2E web platform (Chromium, WebKit)
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Playwright version
+        id: pw
+        working-directory: apps/web
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        id: browsers
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium-webkit
+      - name: Install browsers and system libraries
+        working-directory: apps/web
+        run: |
+          if [ "${{ steps.browsers.outputs.cache-hit }}" = "true" ]; then
+            pnpm exec playwright install-deps chromium webkit
+          else
+            pnpm exec playwright install --with-deps chromium webkit
+          fi
+      - run: pnpm --filter @qti3-editor/web e2e:web --fail-on-flaky-tests
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-web
+          path: apps/web/playwright-report
+          retention-days: 7
+
   conformance:
     name: Conformance (XSD corpus, coverage)
     runs-on: ubuntu-24.04

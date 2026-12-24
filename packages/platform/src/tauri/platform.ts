@@ -96,6 +96,9 @@ export function createTauriPlatformWith(
     return { ok: true, close: true };
   });
 
+  /** An exit is asking around: a second Exit meanwhile does nothing. */
+  let exiting = false;
+
   const lifecycle: PlatformLifecycle = {
     setTitle: (title, opts) => deps.window.setTitle(`${opts?.modified ? '• ' : ''}${title}`),
     setCloseGuard(next) {
@@ -113,13 +116,23 @@ export function createTauriPlatformWith(
       await deps.window.destroy();
     },
     async requestExit() {
-      // This window first, then every other window in turn; the first Cancel stops the exit.
-      if (guard?.hasUnsavedWork() && !(await guard.confirmClose())) return;
-      for (const label of await deps.window.otherWindowLabels())
-        if (!(await deps.window.askWindowToClose(label))) return;
-      // Only now: had another window said Cancel, this one would have stayed with its work.
-      if (guard?.hasUnsavedWork()) await guard.discardUnsaved?.();
-      await deps.exitApp();
+      if (exiting) return;
+      exiting = true;
+      try {
+        // Every other window in turn, this one last; the first Cancel stops the exit. A window that
+        // answered closes at once and this one ends the app right after its answer, so there is no
+        // window left in which the author types on after saying "Don't save".
+        for (const label of await deps.window.otherWindowLabels())
+          if (!(await deps.window.askWindowToClose(label))) return;
+        if (guard?.hasUnsavedWork()) {
+          await deps.window.focus();
+          if (!(await guard.confirmClose())) return;
+          await guard.discardUnsaved?.();
+        }
+        await deps.exitApp();
+      } finally {
+        exiting = false;
+      }
     },
     openNewWindow: () => deps.window.openWindow(`window-${newId()}`, win.location.href),
     openExternal: (url) => deps.openExternal(url),

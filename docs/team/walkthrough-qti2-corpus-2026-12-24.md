@@ -52,9 +52,11 @@ staat in `walk/qti2-report.json`.
   - Citolab 9.6.2 zoekt alleen naar `<img>`. De geconverteerde vragen hebben de afbeelding als
     `<object type="image/…">`, en QTI 3.0 staat dat toe.
   - De vraag ziet er goed uit, maar de hotspots of het sleepbare object werken niet.
-  - Eigenaar: **ontwerper-a** (Citolab-adapter). Plan: in de preview-kopie wordt `object` met
-    een afbeeldingstype een `img`, net als `narrowViews`; de marge zegt dan waarom. Ook een
-    kandidaat voor `citolab-issues.md`.
+  - Eigenaar: **ontwerper-a** (Citolab-adapter).
+  - *Opgelost*: in de kopie voor de speler wordt de afbeelding van een grafische interactie een
+    `img`, met hetzelfde bestand, dezelfde maat en de tekst als `alt` (`adaptForPlayer`, stap 4).
+    De notitie boven de vraag zegt dat. Issue 23 in `citolab-issues.md`; e2e
+    `preview-graphic-object.spec.ts`.
 - **H2. De tellingen in de pakketmelding en in de vraag kloppen niet met elkaar.**
   - Bij CAT02–CAT09 zegt de pakketmelding "1 changed, 1 needs attention". Open je de vraag, dan
     staat er "nothing is left to look at" en zijn er geen tellers.
@@ -112,10 +114,12 @@ staat in `walk/qti2-report.json`.
 
 - **K1.** In *Try the test* van de CAT-toets staat "Adaptive selection in section
   "assessmentSection-2" is not simulated". Dat is de identifier; de sectie heet "Section 2".
-  Eigenaar: ontwerper-a.
+  Eigenaar: ontwerper-a. *Opgelost*: een sectie in een melding heet naar haar titel
+  (`plainValue`, sleutel `section`); met *Show QTI names* staat de identifier erachter.
 - **K2.** De CAT-toets toont "Players can differ: The player does not keep time limits", maar de
   toets heeft geen `max-time`: alleen lege `timeLimits`. De opmerking hoort er alleen bij een
-  echte tijdsgrens. Eigenaar: ontwerper-a.
+  echte tijdsgrens. Eigenaar: ontwerper-a. *Opgelost*: alleen `qti-time-limits` met `max-time`
+  telt (`fixedDiffers` in TestPreview).
 - **K3.** Bij een los geopend bestand heet een ontbrekende afbeelding "not in the package". De
   docent opende geen pakket. Beter: "is not next to this file". Eigenaar: model-validatie.
 - **K4.** Na het openen van items.zip toont *Selection* rechts `airport.png` ("Uses nothing").

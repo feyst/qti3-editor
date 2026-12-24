@@ -3,7 +3,7 @@
 // (WCAG 2.4.3 Focus Order, 3.2.1 On Focus; the APG dialog pattern returns focus to the invoker).
 // What fails is collected and listed at the end, so one run shows the whole list.
 import { createPackageData, textFile, zipPackage } from '@qti3-editor/platform';
-import { expect, test, type Page } from './fixtures';
+import { expect, test, type Locator, type Page } from './fixtures';
 import { waitForIdle } from './idle';
 import { insertChoice, newItem, openApp, press, axeOn } from './helpers';
 
@@ -19,16 +19,16 @@ async function axeIssues(page: Page, step: string): Promise<string[]> {
   const out: string[] = [];
   for (const mode of MODES) {
     await page.emulateMedia(mode.media);
-    const r = await axeOn(page).analyze();
+    // In forced colors the user's palette decides; axe reads the author colors (#212327 on a forced black
+    // background, while the screenshot shows light text), so color-contrast is not run there.
+    const axe = axeOn(page);
+    if (mode.name === 'forced colors') axe.disableRules(['color-contrast']);
+    const r = await axe.analyze();
     if (r.violations.length > 0 && process.env.SWEEP_SHOTS)
       await page.screenshot({
         path: `${process.env.SWEEP_SHOTS}/${step.replace(/[^a-z0-9]+/gi, '-')}-${mode.name.replace(' ', '')}.png`,
       });
-    // In forced colors the user's palette decides; axe reads the author colors (#212327 on a forced black
-    // background, while the screenshot shows light text), so color-contrast is not meaningful there.
-    for (const v of r.violations.filter(
-      (x) => !(mode.name === 'forced colors' && x.id === 'color-contrast'),
-    ))
+    for (const v of r.violations)
       out.push(
         `${step} (${mode.name}) · ${v.id}: ${v.nodes
           .map(
@@ -174,10 +174,24 @@ const describe = (): string => {
   return `${e.tagName.toLowerCase()}${role ? `[${role}]` : ''}.${(e.getAttribute('class') ?? '').split(' ')[0] ?? ''} "${label}"`;
 };
 
+// The same dialog comes back under several commands and in several contexts (Save, Settings, Shortcuts, About).
+// A dialog whose markup and field values were scanned before is not scanned again; the page around it is
+// scanned by the main view tests. The focus check below still runs for every command.
+const scanned = new Set<string>();
+
+const dialogState = (dialog: Element): string =>
+  dialog.outerHTML.replace(
+    / (id|for|aria-labelledby|aria-describedby|aria-controls|aria-activedescendant)="[^"]*"/g,
+    (attribute) => attribute.replace(/\d+/g, '#'),
+  ) +
+  [...dialog.querySelectorAll<HTMLInputElement>('input, select, textarea')]
+    .map((field) => `\n${field.value} ${String(field.checked)}`)
+    .join('');
+
 async function sweep(
   page: Page,
   context: string,
-  origin: (page: Page) => Promise<void>,
+  { home, origin }: Place,
   setup: (page: Page) => Promise<void>,
 ): Promise<string[]> {
   const found: string[] = [];
@@ -191,12 +205,11 @@ async function sweep(
     })();
     for (let i = 0; i < count; i += 1) {
       try {
-        // The focus before the menu opens: a known place in the document.
-        await origin(page).catch(async () => {
-          // An earlier command changed the view (Scoring, Preview, Package properties): start again.
-          await setup(page);
-          await origin(page);
-        });
+        // The focus before the menu opens: a known place in the document. An earlier command may have
+        // changed the view (Scoring, Preview, Package properties): then start again, without waiting for
+        // the focus call to time out first.
+        if (!(await home(page).isVisible())) await setup(page);
+        await origin(page);
         await page.evaluate(() => {
           document.querySelectorAll('[data-sweep-origin]').forEach((e) => {
             e.removeAttribute('data-sweep-origin');
@@ -240,7 +253,11 @@ async function sweep(
         const id = (await dialog.getAttribute('data-dialog-id')) ?? '?';
         const step = `${context} › ${menu} › ${label} [${id}]`;
         seen.add(id);
-        found.push(...(await axeIssues(page, step)));
+        const state = await dialog.evaluate(dialogState);
+        if (!scanned.has(state)) {
+          scanned.add(state);
+          found.push(...(await axeIssues(page, step)));
+        }
         await page.keyboard.press('Escape');
         const closed = await page
           .locator('[data-dialog-id]')
@@ -285,13 +302,15 @@ async function sweep(
 }
 
 const grid = (page: Page) => page.getByRole('treegrid', { name: 'Test outline' });
-const inSheet = async (page: Page) => {
-  await page.locator('#qe-doc-panel [contenteditable="true"]').first().focus();
-};
-const inOutline = async (page: Page) => {
-  await grid(page).locator('tr.qe-to-row').first().focus();
-};
-for (const [name, setup, origin] of [
+/** Where the focus is before a menu opens. */
+interface Place {
+  home: (page: Page) => Locator;
+  origin: (page: Page) => Promise<void>;
+}
+const at = (home: Place['home']): Place => ({ home, origin: (page) => home(page).focus() });
+const inSheet = at((page) => page.locator('#qe-doc-panel [contenteditable="true"]').first());
+const inOutline = at((page) => grid(page).locator('tr.qe-to-row').first());
+for (const [name, setup, place] of [
   ['item', itemContext, inSheet],
   ['test', testContext, inOutline],
   ['package', packageContext, inOutline],
@@ -301,6 +320,6 @@ for (const [name, setup, origin] of [
   }) => {
     page.setDefaultTimeout(8000);
     await setup(page);
-    expect(await sweep(page, name, origin, setup)).toEqual([]);
+    expect(await sweep(page, name, place, setup)).toEqual([]);
   });
 }

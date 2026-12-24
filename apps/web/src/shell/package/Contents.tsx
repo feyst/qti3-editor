@@ -600,9 +600,12 @@ export function Contents({
 
   return (
     <section data-contents aria-labelledby="qe-contents-h">
-      <h3 className="qe-to-h qe-pkg-contents-h" id="qe-contents-h">
-        {pk('contents.title')}{' '}
-        <span className="qe-pkg-n">({pk('contents.lines', { count: index.lines.length })})</span>
+      {/* The button is not part of the heading: a heading name read as "Contents (1 line) Add files…". */}
+      <div className="qe-pkg-contents-h">
+        <h3 className="qe-to-h" id="qe-contents-h">
+          {pk('contents.title')}{' '}
+          <span className="qe-pkg-n">({pk('contents.lines', { count: index.lines.length })})</span>
+        </h3>
         <span className="qe-pkg-grow" />
         <button
           type="button"
@@ -618,7 +621,7 @@ export function Contents({
           <IconPlus />
           {pk('contents.add')}
         </button>
-      </h3>
+      </div>
       <div className="qe-pkg-find">
         <label className="qe-sr" htmlFor="qe-pkg-filter">
           {pk('contents.find.label')}

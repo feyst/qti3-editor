@@ -41,6 +41,12 @@ export interface Question {
   pairs: AnswerOption[];
   /** Every `identifier` in the interaction: what an answer of identifiers may use. */
   known: string[];
+  /**
+   * The text on the button of a `qti-end-attempt-interaction` (info§5.45): a button is no question
+   * a student answers, so it has its own numbers (`n` counts buttons) and gives no points
+   * (walkthrough adaptive K1). Undefined for a question.
+   */
+  button?: string;
 }
 
 export interface ScoringModel {
@@ -95,8 +101,9 @@ export function questionsOf(root: XmlElement, decls: readonly Declaration[]): Qu
     });
     const isPair = decl.baseType === 'pair' || decl.baseType === 'directedPair';
     const prompt = elementsIn(e).find((c) => c.name === 'qti-prompt');
+    const button = e.name === 'qti-end-attempt-interaction';
     out.push({
-      n: out.length + 1,
+      n: out.filter((q) => (q.button !== undefined) === button).length + 1,
       id,
       kind: e.name.replace(/^qti-|-interaction$/g, ''),
       prompt: prompt ? textOf(prompt).replace(/\s+/g, ' ').trim() : '',
@@ -104,6 +111,7 @@ export function questionsOf(root: XmlElement, decls: readonly Declaration[]): Qu
       options,
       pairs: isPair ? (answerOptionsOf(e) ?? []) : [],
       known,
+      ...(button ? { button: (e.attributes['title'] ?? '').trim() || id } : {}),
     });
   });
   return out;

@@ -55,3 +55,34 @@ export function answerWords(
     return parts.map((p) => `${texts.get(p) ?? p}${showQtiNames ? ` (${p})` : ''}`).join(' – ');
   });
 }
+
+const FEEDBACK_ELEMENTS = new Set([
+  'qti-feedback-block',
+  'qti-feedback-inline',
+  'qti-modal-feedback',
+]);
+
+/**
+ * The first words of a feedback in the item, as the student reads them: the name of the feedback
+ * in the margin when the editor has no word for its identifier (`HINT_HINTREQUEST`, an own
+ * identifier; walkthrough adaptive K3). Empty when there is no such feedback, or it has no text.
+ */
+export function feedbackWords(
+  item: ItemDocument | null,
+  outcome: string,
+  identifier: string,
+): string {
+  if (!item) return '';
+  const text = (el: XmlElement): string =>
+    el.children
+      .map((c) => (c.kind === 'text' ? c.value : c.kind === 'element' ? text(c) : ''))
+      .join('');
+  const find = (el: XmlElement): XmlElement | undefined =>
+    FEEDBACK_ELEMENTS.has(el.name) &&
+    el.attributes['identifier'] === identifier &&
+    el.attributes['outcome-identifier'] === outcome
+      ? el
+      : el.children.flatMap((c) => (c.kind === 'element' ? [find(c)] : [])).find((x) => x);
+  const found = find(item.root);
+  return found ? clean(text(found)) : '';
+}

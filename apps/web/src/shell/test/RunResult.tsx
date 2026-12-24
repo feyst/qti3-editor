@@ -1,5 +1,5 @@
 import { testOutline } from '@qti3-editor/editor';
-import { rp } from '@qti3-editor/qti-model';
+import { rp, type XmlElement } from '@qti3-editor/qti-model';
 import type { ReactNode } from 'react';
 import { useShellState } from '../context';
 import { modelMessageText, plainValue, type PlainNames } from '../plainParams';
@@ -136,18 +136,7 @@ const COMPLETION = ['completed', 'incomplete', 'not_attempted', 'unknown'] as co
  */
 function CompletionValue({ value }: { value: string }) {
   const known = COMPLETION.find((c) => c === value);
-  if (!known) return <>{value}</>;
-  return (
-    <>
-      {tt(`try.completion.${known}`)}
-      {known === 'unknown' ? (
-        <span className="qe-to-src" data-completion-why>
-          {' '}
-          · {tt('try.completion.unknownWhy')}
-        </span>
-      ) : null}
-    </>
-  );
+  return <>{known ? tt(`try.completion.${known}`) : value}</>;
 }
 
 /** A number with a long tail (66.66666666666667) shows with two decimals; the value itself is untouched. */
@@ -155,60 +144,112 @@ export function shortNumber(text: string): string {
   return /^-?\d+\.\d{4,}$/.test(text) ? String(Math.round(Number(text) * 100) / 100) : text;
 }
 
+/**
+ * The titles of the test feedback per outcome and value: a value of FEEDBACK that shows a
+ * `qti-test-feedback` (info§5.157) is named by that block's title (walkthrough shared text, K11).
+ */
+function feedbackTitles(test: XmlElement | undefined): Map<string, string> {
+  const out = new Map<string, string>();
+  const walk = (el: XmlElement) => {
+    for (const c of el.children) {
+      if (c.kind !== 'element') continue;
+      if (c.name === 'qti-test-feedback') {
+        const outcome = c.attributes['outcome-identifier'];
+        const value = c.attributes['identifier'];
+        const title = c.attributes['title'];
+        if (outcome && value && title) out.set(`${outcome}\u0000${value}`, title);
+      }
+      walk(c);
+    }
+  };
+  if (test) walk(test);
+  return out;
+}
+
 /** The outcomes of a run: one column, or *This editor* and the Citolab player side by side. */
 export function OutcomesTable({
   editor,
   player,
   names,
+  test,
 }: {
   editor: Readonly<Record<string, rp.Value>>;
   player?: Readonly<Record<string, string | string[] | null>> | undefined;
   /** Section titles for the section scores (`usePlainNames`). */
   names?: PlainNames | undefined;
+  /** The test, for the titles of its feedback. */
+  test?: XmlElement | undefined;
 }) {
   const showQtiNames = useShellState((st) => st.showQtiNames);
+  const titles = feedbackTitles(test);
+  /** A value list with each feedback value by its title; with Show QTI names the value follows. */
+  const named = (id: string, text: string): string =>
+    titles.size === 0 || text === ''
+      ? text
+      : text
+          .split(', ')
+          .map((v) => {
+            const title = titles.get(`${id}\u0000${v}`);
+            return title === undefined ? v : showQtiNames ? `${title} (${v})` : title;
+          })
+          .join(', ');
   const lexical = (v: string | string[] | null | undefined) =>
     v === null || v === undefined ? '' : Array.isArray(v) ? v.join(', ') : v;
+  // Completion unknown is explained under the table, not in its cell, so the columns keep their
+  // width (walkthrough time per section, K1).
+  const completionUnknown =
+    'completionStatus' in editor && valueOf(editor['completionStatus'] ?? null) === 'unknown';
   return (
-    <table className="qe-to-table" data-try-outcomes>
-      <thead>
-        <tr>
-          <th scope="col">{tt('try.outcome')}</th>
-          <th scope="col">{player ? tt('preview.col.editor') : tt('try.value')}</th>
-          {player ? <th scope="col">{tt('preview.col.player')}</th> : null}
-        </tr>
-      </thead>
-      <tbody>
-        {Object.entries(editor).map(([id, v]) => {
-          const mine = valueOf(v);
-          // A value the player does not keep at all (no such test variable there) is not compared.
-          const kept = player ? id in player : false;
-          const theirs = player && kept ? lexical(player[id]) : '';
-          // Numbers are compared as numbers: the player writes 3 where the engine writes 3.0.
-          // No value in the editor and none in the player is the same, however each writes it.
-          const same =
-            !player ||
-            !kept ||
-            mine === theirs ||
-            (v === null && theirs === '') ||
-            (mine !== '' && theirs !== '' && Number(mine) === Number(theirs));
-          return (
-            <tr key={id} data-outcome={id} data-differs={same ? undefined : ''}>
-              <th scope="row">{outcomeName(id, showQtiNames, names)}</th>
-              <td>
-                {id === 'completionStatus' ? <CompletionValue value={mine} /> : shortNumber(mine)}
-              </td>
-              {player ? (
+    <>
+      <table className="qe-to-table" data-try-outcomes>
+        <thead>
+          <tr>
+            <th scope="col">{tt('try.outcome')}</th>
+            <th scope="col">{player ? tt('preview.col.editor') : tt('try.value')}</th>
+            {player ? <th scope="col">{tt('preview.col.player')}</th> : null}
+          </tr>
+        </thead>
+        <tbody>
+          {Object.entries(editor).map(([id, v]) => {
+            const mine = valueOf(v);
+            // A value the player does not keep at all (no such test variable there) is not compared.
+            const kept = player ? id in player : false;
+            const theirs = player && kept ? lexical(player[id]) : '';
+            // Numbers are compared as numbers: the player writes 3 where the engine writes 3.0.
+            // No value in the editor and none in the player is the same, however each writes it.
+            const same =
+              !player ||
+              !kept ||
+              mine === theirs ||
+              (v === null && theirs === '') ||
+              (mine !== '' && theirs !== '' && Number(mine) === Number(theirs));
+            return (
+              <tr key={id} data-outcome={id} data-differs={same ? undefined : ''}>
+                <th scope="row">{outcomeName(id, showQtiNames, names)}</th>
                 <td>
-                  {kept ? theirs : '—'}
-                  {same ? null : <span className="qe-to-src"> · {tt('preview.differ')}</span>}
+                  {id === 'completionStatus' ? (
+                    <CompletionValue value={mine} />
+                  ) : (
+                    shortNumber(named(id, mine))
+                  )}
                 </td>
-              ) : null}
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+                {player ? (
+                  <td>
+                    {kept ? shortNumber(named(id, theirs)) : '—'}
+                    {same ? null : <span className="qe-to-src"> · {tt('preview.differ')}</span>}
+                  </td>
+                ) : null}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {completionUnknown ? (
+        <p className="qe-to-src" data-completion-why>
+          {tt('try.completion.unknownWhy')}
+        </p>
+      ) : null}
+    </>
   );
 }
 

@@ -93,7 +93,7 @@ export function StatusBarView() {
         saveText =
           doc.changes === 0 && docs.some((d) => d.id !== doc.id && d.changes > 0)
             ? t('status.save.otherTabs')
-            : t('status.save.dirty');
+            : t(st.kept ? 'status.save.dirty' : 'status.save.dirtyNotKept');
         break;
       case 'partial':
         saveText = t('status.save.partial', {
@@ -105,15 +105,16 @@ export function StatusBarView() {
       case 'kept-never':
         saveText =
           st.changes > 0
-            ? t('status.kept.dirtyNever', { count: st.changes })
+            ? st.kept
+              ? t('status.kept.dirtyNever', { count: st.changes })
+              : t('status.save.dirtyNotKept')
             : t('status.kept.never');
         downloadButton = true;
         break;
       case 'kept-dirty':
-        saveText = t('status.kept.dirty', {
-          count: st.changes,
-          time: formatTime(st.lastDownloadAt),
-        });
+        saveText = st.kept
+          ? t('status.kept.dirty', { count: st.changes, time: formatTime(st.lastDownloadAt) })
+          : t('status.save.dirtyNotKept');
         downloadButton = true;
         break;
       case 'kept-clean':
@@ -135,6 +136,7 @@ export function StatusBarView() {
           {errors > 0 ? (
             <ProblemCounter
               kind="error"
+              hint={t('status.problemsHint')}
               label={t('status.errors', { count: errors })}
               onPress={() => {
                 showProblems('error');
@@ -144,6 +146,7 @@ export function StatusBarView() {
           {warnings > 0 ? (
             <ProblemCounter
               kind="warning"
+              hint={t('status.problemsHint')}
               label={t('status.warnings', { count: warnings })}
               onPress={() => {
                 showProblems('warning');
@@ -153,6 +156,7 @@ export function StatusBarView() {
           {doc.page.checkFailed ? (
             <ProblemCounter
               kind="error"
+              hint={t('status.problemsHint')}
               label={editorT('page.checkFailed')}
               onPress={() => {
                 controller.setPanel('problems', true);
@@ -162,6 +166,7 @@ export function StatusBarView() {
           {todo > 0 ? (
             <ProblemCounter
               kind="note"
+              hint={t('status.problemsHint')}
               label={t('status.todo', { count: todo })}
               onPress={() => {
                 controller.setPanel('problems', true);
@@ -171,6 +176,7 @@ export function StatusBarView() {
           {errors + warnings + todo === 0 && !doc.page.checkFailed ? (
             <ProblemCounter
               kind="none"
+              hint={t('status.problemsHint')}
               label={t('status.noProblems')}
               onPress={() => {
                 controller.setPanel('problems', true);

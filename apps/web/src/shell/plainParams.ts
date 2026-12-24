@@ -87,6 +87,11 @@ function scoringWord(value: string): string | undefined {
 
 /** One parameter value in words, or `undefined` when it stays as it is. */
 export function plainValue(key: string, value: string, names: PlainNames = {}): string | undefined {
+  // A section by its title (walkthrough QTI 2.x corpus, K1).
+  if (key === 'section') {
+    const title = names.sectionTitle?.(value);
+    if (title && title !== value) return title;
+  }
   if (TYPE_KEYS.has(key) && CARDINALITIES.has(value)) return editorT(`plain.card.${value}`);
   if (TYPE_KEYS.has(key) && BASE_TYPES.has(value)) return editorT(`plain.type.${value}`);
   if (KIND_KEYS.has(key) && VARIABLE_KINDS.has(value)) return editorT(`plain.var.${value}`);

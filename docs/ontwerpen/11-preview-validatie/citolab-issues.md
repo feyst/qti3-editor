@@ -40,6 +40,7 @@ De items hebben alle dezelfde kop; die staat één keer onderaan.
 | 20 | `processResponse()` crasht bij `qti-match` met een NULL tweede operand (en geeft `false` bij NULL als eerste) | zeker, 9.6.2 in jsdom; next.97 in jsdom (model-dev, 2026-12-19) | **spec**: een NULL-operand geeft NULL (`info§2.11.3.28`) | **open** (minimaal item, `repro/null-operand.json`) |
 | 21 | `qti-not` van de boolean `false` geeft `false` (ook `qti-not(qti-base-value false)`) | zeker, 9.6.2 en next.97 in jsdom (model-dev, 2026-12-19) | **spec**: logische negatie (`info§2.11.3.35`) | **open** (minimaal item, `repro/not-boolean-false.json`) |
 | 22 | Een blok met `view="candidate tutor"` blijft verborgen voor een kandidaat; `view` wordt als geheel vergeleken | zeker, 9.6.2 en next.99, Chromium en WebKit, in een kale pagina (ontwerper-a, 2026-12-22) | **spec**: `view` is een lijst (`info§5.120.2`, `§5.160.1`) | **open** in next.99 (minimaal item, `repro/view-list.json`) |
+| 23 | Een grafische interactie met de afbeelding als `object` gooit een fout; de gebieden of het te slepen object verschijnen niet | zeker, 9.6.2 en next.106, Chromium en WebKit, in een kale pagina (ontwerper-a, 2026-12-24) | **spec**: de afbeelding is `object`, `img` of `picture` (XSD `HotspotInteractionDType`; info 3.0.1 §5.68.5, `object` deprecated) | **open**: geen fout meer, maar de gebieden staan nog niet op hun plek (kale pagina) |
 
 Eerder stond in de spike-notitie dat `qti-custom-operator` de crash van punt 1 veroorzaakte. Dat was
 fout: een custom operator zonder geregistreerde implementatie geeft een lege waarde en een
@@ -1009,6 +1010,40 @@ rubric block, §5.160.1), and the XSD types it as `xs:list` of the view enumerat
   geeft de player een kopie waarin zo'n lijst alleen `candidate` noemt (`narrowViews`); beide in
   `packages/preview-citolab/src/view.ts`. What happened noemt de blokken die niet getoond worden.
   `repro.test.ts` faalt als de player het herstelt.
+
+### 23. A graphic interaction whose picture is an `object` throws, and its areas never appear
+
+Found by ontwerper-a (2026-12-24) in the walkthrough of the QTI 2.x corpus: *Airport Locations*,
+*Low-cost Flying*, *UK Airports* and the 2.1 `hotspot`, `graphic_associate` and `position_object`.
+QTI 2.x writes the picture of a graphic interaction as `object` (the 2.2 XSD allows nothing
+else), and the conversion keeps it. QTI 3.0 still allows `object`, `img` and `picture` there (the
+XSD `HotspotInteractionDType`; Information Model 3.0.1 §5.68.5 `imageSelection`), but marks
+`object` as deprecated; the same sentence is in §5.60.7, §5.61.4, §5.108.3, §5.128.3 and impl
+§3.2.6. Run in a bare page with only the player (`cdn/index.js` and
+`dist/item.css`), 9.6.2 and 10.0.0-next.106, Chromium and WebKit
+(`/home/mark/qti3-work/ontwerper-a/repro23/`): with `img` both hotspots are placed in all four;
+with `object` none is placed in all four, and 9.6.2 also throws. Concept C6 in
+`externe-meldingen.md`.
+
+**What happens:** `findGraphic` takes `img, object[type^="image"]`, but `positionShapes` and
+`graphicSize` get the graphic from `this.querySelector("img")`, and
+`QtiPositionObjectInteraction.firstUpdated` reads `qti-position-object-interaction>img`. With an
+`object` that is null: "Cannot read properties of null (reading 'getAttribute' | 'naturalWidth' |
+'addEventListener')". The picture shows, but the areas or the object to drag do not.
+
+**What we expected:** the areas placed on the picture, as with `img`. Because `object` is
+deprecated, a player that does not place it breaks no MUST; throwing on valid content is still
+bad behaviour (9.6.2). Concept C6 asks for this softer reading.
+
+**Spec-toets** (niet indienen):
+- Information Model 3.0.1 §5.68.5 (`imageSelection`: `object` deprecated, niet verwijderd) en de
+  XSD `HotspotInteractionDType`; spec-toets van de spec-analist bij C6 in `externe-meldingen.md`.
+- Voor ons (ontwerpkeuze lead en eigenaar qti-import, geen spec-plicht): de 2.x-import kan een
+  `object` met `type="image/…"` omzetten naar `img`; dan is stap 4 voor geïmporteerd werk niet nodig.
+- Spec-afwijking, zichtbaar in de UI: de vraag lijkt goed, maar er is niets aan te klikken.
+- Wij werken eromheen: `adaptForPlayer` geeft de player in de kopie een `img` met hetzelfde bestand,
+  dezelfde maat en de tekst als `alt` (`packages/preview-citolab/src/adapt.ts`, stap 4). De preview
+  zegt dat in de notitie boven de vraag. E2e `preview-graphic-object.spec.ts`.
 
 ---
 

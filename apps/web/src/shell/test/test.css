@@ -256,6 +256,12 @@ h3.qe-to-h {
   border-bottom: 1px solid var(--qe-rule);
   overflow-wrap: anywhere;
 }
+/* The results after a run: words stay whole; a short name column does not break mid-word
+   (walkthrough time per section, K1). */
+.qe-to-table[data-try-outcomes] th,
+.qe-to-table[data-try-outcomes] td {
+  overflow-wrap: break-word;
+}
 .qe-to-table thead th {
   font-size: var(--qe-fs-s);
   font-weight: var(--qe-weight-semibold);

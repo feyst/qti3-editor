@@ -1,5 +1,5 @@
 import type { Node as PMNode } from '@tiptap/pm/model';
-import type { XmlElement } from '@qti3-editor/qti-model';
+import { elementOf } from './schemaAccess';
 
 /**
  * A question of the page that feedback can be about (ADR 0042, the *Where* and *When* of the
@@ -21,7 +21,7 @@ export interface FeedbackQuestion {
 export function feedbackQuestions(doc: PMNode): FeedbackQuestion[] {
   const out: FeedbackQuestion[] = [];
   doc.descendants((node, pos) => {
-    const xml = node.attrs['xml'] as XmlElement | undefined;
+    const xml = elementOf(node);
     const id = xml?.attributes['response-identifier'];
     if (xml && id !== undefined && xml.name.endsWith('-interaction')) {
       if (!out.some((q) => q.id === id))

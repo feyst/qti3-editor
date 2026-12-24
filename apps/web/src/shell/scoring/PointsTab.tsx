@@ -121,7 +121,10 @@ export function PointsTab({ sc }: { sc: Scoring }) {
   const computed = computedMaxScore(model.root);
   const max = maxScoreOf(model.root) ?? (computed === null ? undefined : String(computed));
 
+  // A button gives no points and is no question (walkthrough adaptive K1): it is named below.
+  const buttons = model.questions.filter((q) => q.button !== undefined);
   const rows: Row[] = model.questions.flatMap((q) => {
+    if (q.button !== undefined) return [];
     const xml = interactionOf(model.root, q.id);
     const state = controller.page.questionState(sc.doc.id, q.id);
     if (!xml || state === null) return [];
@@ -427,6 +430,14 @@ export function PointsTab({ sc }: { sc: Scoring }) {
           </tfoot>
         </table>
       )}
+      {buttons.length > 0 ? (
+        <p className="qe-sc-help" data-scoring-buttons>
+          {s('points.buttons', {
+            count: buttons.length,
+            list: buttons.map((q) => `“${q.button ?? ''}”`).join(', '),
+          })}
+        </p>
+      ) : null}
       <p className="qe-sc-help">{custom ? s('points.helpCustom') : s('points.helpEdit')}</p>
       {model.template !== undefined ? <TemplateLocation sc={sc} template={model.template} /> : null}
       <button

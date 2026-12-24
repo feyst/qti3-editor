@@ -4,6 +4,7 @@ import {
   endAttemptOn,
   guardOutcomeProcessing,
   listenToTest,
+  outcomeValue,
   pressEndAttempt,
   readTestOutcomes,
   unknownInOutcomeProcessing,
@@ -149,6 +150,17 @@ describe('the player of 9.x and of 10.0 behind one adapter', () => {
     guard.restore();
     expect(() => test.submitItem()).toThrow();
     expect(test.calls).toBe(4);
+  });
+
+  it('[info§5.95] reads a container that qti-multiple nested, with whole variables as members', () => {
+    // 9.6.2: qti-multiple(qti-variable FEEDBACK, qti-base-value HINT_X) after a hint.
+    const nested = [[{ value: 'HINT_A', baseType: 'identifier' }], 'HINT_B'];
+    expect(outcomeValue(nested)).toEqual(['HINT_A', 'HINT_B']);
+    expect(outcomeValue([{ value: ['X', 'Y'] }, null])).toEqual(['X', 'Y']);
+    expect(outcomeValue('1')).toBe('1');
+    expect(outcomeValue(2)).toBe('2');
+    expect(outcomeValue(null)).toBeNull();
+    expect(outcomeValue({ cardinality: 'single' })).toBeNull();
   });
 });
 

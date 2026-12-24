@@ -18,7 +18,7 @@ describe.each<StorageMode>(['native', 'fs-access'])('write-back mode (%s)', (mod
     const doc = platform.storage.create('Exam');
     expect(doc.status).toEqual({ kind: 'never' });
     doc.recordChange();
-    expect(doc.status).toEqual({ kind: 'dirty', savedAt: null });
+    expect(doc.status).toEqual({ kind: 'dirty', savedAt: null, kept: false });
     expect(doc.hasUnsavedChanges).toBe(true);
     expect(await doc.save(pkg())).toEqual({ kind: 'needs-save-as' });
   });
@@ -48,7 +48,7 @@ describe.each<StorageMode>(['native', 'fs-access'])('write-back mode (%s)', (mod
     doc.recordChange();
     controller.nextPick(null);
     expect(await doc.saveAs({ name: 'Exam', format: 'zip' }, pkg())).toEqual({ kind: 'cancelled' });
-    expect(doc.status).toEqual({ kind: 'dirty', savedAt: null });
+    expect(doc.status).toEqual({ kind: 'dirty', savedAt: null, kept: false });
     expect(doc.hasUnsavedChanges).toBe(true);
   });
 
@@ -240,7 +240,7 @@ describe.each<StorageMode>(['native', 'fs-access'])('write-back mode (%s)', (mod
     // A single xml with two files fails while encoding, before touching the disk.
     doc.recordChange();
     await expect(doc.saveAs({ name: 'Exam', format: 'xml' }, pkg())).rejects.toBeDefined();
-    expect(doc.status).toEqual({ kind: 'dirty', savedAt: null });
+    expect(doc.status).toEqual({ kind: 'dirty', savedAt: null, kept: false });
   });
 });
 
@@ -259,10 +259,10 @@ describe('download mode (Firefox/Safari)', () => {
   it('counts changes since the last download and names the file with date and time', async () => {
     const { platform, controller } = createMemoryPlatform({ mode: 'download' });
     const doc = platform.storage.create('Exam');
-    expect(doc.status).toEqual({ kind: 'kept-never', changes: 0 });
+    expect(doc.status).toEqual({ kind: 'kept-never', changes: 0, kept: false });
     doc.recordChange();
     doc.recordChange();
-    expect(doc.status).toEqual({ kind: 'kept-never', changes: 2 });
+    expect(doc.status).toEqual({ kind: 'kept-never', changes: 2, kept: false });
 
     const outcome = await doc.save(pkg());
     expect(outcome).toMatchObject({ kind: 'downloaded', fileName: 'Exam 2026-11-26 1400.zip' });
@@ -279,6 +279,7 @@ describe('download mode (Firefox/Safari)', () => {
       kind: 'kept-dirty',
       changes: 3,
       lastDownloadAt: new Date('2026-11-26T14:00:00'),
+      kept: true,
     });
     expect(doc.changesSinceSave).toBe(3);
     expect(controller.wouldWarnOnUnload()).toBe(false);
@@ -391,18 +392,67 @@ describe('recovery (all modes)', () => {
     },
   );
 
-  it('restarts the 5 s timer on every change (debounce)', async () => {
+  it('writes 500 ms after the first change since a save, then 5 s after the next, however many follow', async () => {
     const { platform, controller } = createMemoryPlatform();
     const doc = platform.storage.create('Exam');
-    doc.setSnapshotSource(() => ({ data: pkg() }));
-    doc.recordChange();
+    let text = '<a/>';
+    doc.setSnapshotSource(() => ({ data: pkg(text) }));
+    const kept = async () => {
+      await settle();
+      const bytes = controller.world.recoveryRecords
+        .get(doc.id)
+        ?.data.files.find((f) => f.path === 'items/q1.xml')?.bytes;
+      return bytes ? new TextDecoder().decode(bytes) : null;
+    };
+    const type = (next: string) => {
+      text = next;
+      doc.recordChange();
+    };
+
+    type('<b/>');
+    controller.clock.advance(499);
+    expect(await kept()).toBeNull();
+    controller.clock.advance(1);
+    expect(await kept()).toBe('<b/>');
+
+    type('<c/>');
     controller.clock.advance(3000);
+    type('<d/>');
+    controller.clock.advance(1999);
+    expect(await kept()).toBe('<b/>'); // not written more often than every 5 s
+    controller.clock.advance(1);
+    expect(await kept()).toBe('<d/>');
+
+    controller.nextPick('/a/Exam.zip');
+    await doc.saveAs({ name: 'Exam', format: 'zip' }, pkg(text));
+    type('<e/>');
+    controller.clock.advance(500);
+    expect(await kept()).toBe('<e/>');
+  });
+
+  it('writes the first change after a restore within 500 ms', async () => {
+    const { platform, controller } = createMemoryPlatform();
+    const doc = platform.storage.create('Exam');
+    doc.setSnapshotSource(() => ({ data: pkg('<a/>') }));
     doc.recordChange();
-    controller.clock.advance(3000);
-    expect(controller.world.recoveryRecords.size).toBe(0);
-    controller.clock.advance(2000);
+    await doc.flushRecovery();
+    controller.crash();
+    const next = controller.restart();
+    const [entry] = await next.platform.recovery.list();
+    const restored = (await next.platform.storage.restore(entry!.id))!;
+    let text = '<a/>';
+    restored.document.setSnapshotSource(() => ({ data: pkg(text) }));
+    text = '<b/>';
+    restored.document.recordChange();
+    next.controller.clock.advance(500);
     await settle();
-    expect(controller.world.recoveryRecords.size).toBe(1);
+    expect(
+      new TextDecoder().decode(
+        next.controller.world.recoveryRecords
+          .get(restored.document.id)
+          ?.data.files.find((f) => f.path === 'items/q1.xml')?.bytes,
+      ),
+    ).toBe('<b/>');
   });
 
   it('writes on blur / tab hidden', async () => {

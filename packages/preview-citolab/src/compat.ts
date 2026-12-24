@@ -92,6 +92,25 @@ export function readTestOutcomes(test: OutcomeSource): Record<string, string | s
   return values;
 }
 
+/**
+ * An outcome value of the player as the lexical values of the editor. A container that
+ * `qti-multiple` built from another container comes back nested, and with whole variables
+ * (`{ value, ... }`) as members: shown as "[object Object]" (walkthrough adaptive P3). The members
+ * are flattened (info§5.95: a container in `qti-multiple` adds its values) and read by value.
+ */
+export function outcomeValue(value: unknown): string | string[] | null {
+  if (value === null || value === undefined) return null;
+  if (!Array.isArray(value)) {
+    if (typeof value === 'object') return 'value' in value ? outcomeValue(value.value) : null;
+    if (typeof value === 'string') return value;
+    return typeof value === 'number' || typeof value === 'boolean' ? String(value) : null;
+  }
+  return value.flatMap((member: unknown) => {
+    const v = outcomeValue(member);
+    return v === null ? [] : Array.isArray(v) ? v : [v];
+  });
+}
+
 /** What the adapter calls on an item to end an attempt. */
 export interface AttemptTarget extends Element {
   processResponse(countNumAttempts?: boolean, reportValidityAfterScoring?: boolean): boolean;

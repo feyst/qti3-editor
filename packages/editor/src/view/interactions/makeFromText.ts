@@ -4,7 +4,7 @@ import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import { canInsert } from '../../page/insertRules';
 import { flowUseOf } from '../flowPlugin';
-import { nodeType } from '../../page/schemaAccess';
+import { elementOf, nodeType } from '../../page/schemaAccess';
 import type { CommandEnv } from '../commands';
 import { freeResponseIdentifier } from '../choice';
 import type { CommandResult } from '../types';
@@ -36,7 +36,7 @@ const refuse = (env: CommandEnv, reasonKey: string): CommandResult => {
 function takenIdentifiers(view: EditorView): Set<string> {
   const taken = new Set<string>();
   view.state.doc.descendants((n) => {
-    const id = (n.attrs['xml'] as XmlElement | undefined)?.attributes['response-identifier'];
+    const id = elementOf(n)?.attributes['response-identifier'];
     if (id) taken.add(id);
     return true;
   });

@@ -31,6 +31,21 @@ describe('message parameters in teacher words (walkthrough H4, woordenlijst rule
     });
   });
 
+  it('names a section by its title, not its identifier (walkthrough QTI 2.x corpus, K1)', () => {
+    const names = {
+      sectionTitle: (id: string) => (id === 'assessmentSection-2' ? 'Section 2' : id),
+    };
+    expect(plainValue('section', 'assessmentSection-2', names)).toBe('Section 2');
+    expect(plainValue('section', 'unknown', names)).toBeUndefined();
+    expect(
+      modelMessageText(
+        { code: 'rp.adaptive-selection-unsupported', params: { section: 'assessmentSection-2' } },
+        false,
+        names,
+      ),
+    ).toBe('Adaptive selection in section "Section 2" is not simulated; the section is left out.');
+  });
+
   it('names a standard scoring, parts of an item and kinds of values', () => {
     expect(plainValue('template', 'match_correct')).toBe('right or wrong');
     expect(

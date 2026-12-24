@@ -4,10 +4,11 @@ export const ENDATTEMPT_PROPS_TEXTS = {
   'page.props.endAttempt.button': 'The button',
   'page.props.endAttempt.counts': 'Counts as an attempt',
   'page.props.endAttempt.adaptive': 'Students can answer again (adaptive item)',
-  'page.props.endAttempt.whatItGives': 'What it gives',
-  'page.props.endAttempt.givesNothing': 'Nothing: a button has no answer to score.',
+  'page.props.endAttempt.noScore':
+    'A button gives no points: pressing it ends the attempt. The points are in the questions.',
   'page.props.endAttempt.after': 'After it',
-  'page.props.endAttempt.afterHint': 'The hint is shown and the student can answer again.',
+  'page.props.endAttempt.afterHint':
+    'The hint is shown and the student can answer again. Handing in an answer finishes the question, also a wrong one.',
   'page.props.endAttempt.afterFinish': 'The question is finished.',
   'page.props.endAttempt.afterNotAdaptive':
     'Students get only one attempt: the hint cannot be followed by a new answer.',

@@ -3,13 +3,20 @@
  * preview (`index.ts`) and the test preview (`test.ts`).
  */
 
+import { sandboxPciFrames } from './pciSandbox';
+
 const STYLE_MARK = 'data-qti-preview-style';
 
 let loading: Promise<void> | undefined;
 
-/** Registers the Citolab custom elements once; later calls reuse the same promise. */
+/**
+ * Registers the Citolab custom elements once; later calls reuse the same promise. PCI frames are
+ * sandboxed right after (ADR 0071).
+ */
 export function loadPreviewRenderer(): Promise<void> {
-  loading ??= import('@citolab/qti-components').then(() => undefined);
+  loading ??= import('@citolab/qti-components').then(() => {
+    sandboxPciFrames();
+  });
   return loading;
 }
 

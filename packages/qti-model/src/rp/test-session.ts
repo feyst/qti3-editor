@@ -255,7 +255,8 @@ export interface ItemRecord {
   readonly attempted: boolean;
   /**
    * The time of a scope ran out (`max-time`) before the item was handed in: the item on screen at
-   * that moment (still `presented`) and the items after it in the scope (`skipped`).
+   * that moment, once it is left and a level refuses a late response (still `presented`), and the
+   * items after it in the scope (`skipped`).
    */
   readonly timedOutBy?: { readonly level: TimeLimit['level']; readonly identifier: string };
   /** For a skipped item: what skipped it. */
@@ -343,6 +344,11 @@ export interface TestSession {
   next(): NavigationResult;
   /** Nonlinear parts only: go to an item of the current part. */
   goto(item: string, occurrence?: number): NavigationResult;
+  /**
+   * Whether `goto` would take the candidate to this item now: an item of the current nonlinear part
+   * outside every scope whose time ran out (reading 6). It changes nothing.
+   */
+  reachable(item: string, occurrence?: number): boolean;
   /** Ends the test: a simultaneous part is submitted, the rest is skipped. */
   finish(): NavigationResult;
   /** The time spent and left per level (needs `options.now`; without it `levels` is empty). */
@@ -1008,16 +1014,20 @@ export function createTestSession(
   };
 
   /**
-   * The question on screen when its scope ran out of time, not handed in: its submit is refused
-   * (info§7.40.3), so the time is the reason it was not handed in. It keeps its status (it was
-   * presented) and gets `timedOutBy`; it is not in `timedOut`, which lists the questions skipped.
-   * In a simultaneous part the responses kept so far are still processed (info§2.8.2), so not there.
+   * The question on screen when its scope ran out of time, not handed in, and left: its submit is
+   * refused (info§7.40.3), so the time is the reason it was not handed in. Only when a level around
+   * it refuses a late response: with allow-late-submission on every expired level the student could
+   * still hand it in, so leaving it is a choice. It keeps its status (it was presented) and gets
+   * `timedOutBy`, the level that refuses; it is not in `timedOut`, which lists the questions
+   * skipped. In a simultaneous part the responses kept so far are still processed (info§2.8.2).
    */
-  const timedOutCurrent = (cur: Node, scope: LevelRef): void => {
+  const timedOutCurrent = (cur: Node, at: number): void => {
     if (isSimultaneous(cur)) return;
+    const refused = expiredAround(cur, at).find((x) => !x.status.allowLateSubmission);
+    if (!refused) return;
     const run = runOf(cur);
     if (run.processed && (run.session?.attempts.length ?? 0) > 0) return;
-    run.timedOutBy ??= { level: scope.level, identifier: scope.id };
+    run.timedOutBy ??= { level: refused.lv.level, identifier: refused.lv.id };
   };
 
   /** QTI_CONTEXT and the context variables of the engine (info§2.2.2.1); the item sessions get them too. */
@@ -1086,6 +1096,34 @@ export function createTestSession(
       .slice(from + 1, to)
       .filter((s) => s.t === 'item')
       .map((s) => s.node);
+
+  /**
+   * Leaving a scope whose time ran out in a nonlinear part: the questions of that scope the student
+   * had not handed in, before the one on screen as well as after it, can no longer be reached (a
+   * scope that ran out cannot be entered again, reading 6), so the time is their reason. Not yet
+   * reached: skipped and listed in `out`; opened and left without handing in: `timedOutBy` only.
+   * Questions outside the scope keep "not handed in". The question on screen is `timedOutCurrent`.
+   * A linear part cannot go back, so a question left there was left for good before the time ran
+   * out; a simultaneous part still processes the responses kept so far (info§2.8.2).
+   */
+  const timedOutInScope = (cur: Node, scope: LevelRef, out: TimedOutEntry[]): void => {
+    if (isLinear(cur) || isSimultaneous(cur) || scope.level === 'item') return;
+    const list =
+      scope.level === 'test'
+        ? itemNodes
+        : itemsBetween(
+            enterAt.get(scope.node as Node) as number,
+            leaveAt.get(scope.node as Node) as number,
+          );
+    const mine = list.filter((n) => n !== cur && n.part === cur.part);
+    timedOutList(mine, scope, out);
+    for (const n of mine) {
+      const run = runOf(n);
+      if (run.status !== 'presented') continue;
+      if (run.processed && (run.session?.attempts.length ?? 0) > 0) continue;
+      run.timedOutBy ??= { level: scope.level, identifier: scope.id };
+    }
+  };
 
   const markSkipped = (
     list: Node[],
@@ -1562,7 +1600,8 @@ export function createTestSession(
         if (lock) {
           // Time ran out: leave the expired scope (reading 6); allow-skipping does not apply.
           const timedOut: TimedOutEntry[] = [];
-          timedOutCurrent(cur, lock.lv);
+          timedOutCurrent(cur, at);
+          timedOutInScope(cur, lock.lv, timedOut);
           if (lock.lv.level === 'test') {
             processPart(cur.part, messages);
             timedOutList(itemNodes, lock.lv, timedOut);
@@ -1594,6 +1633,15 @@ export function createTestSession(
       else advanceSequential(skipped, messages);
       return result(skipped, messages);
     },
+    reachable(item, occurrence = 1) {
+      const cur = idx >= 0 ? (seq[idx] as Step).node : undefined;
+      if (!cur || isLinear(cur)) return false;
+      const target = itemNodes.find(
+        (n) => n.part === cur.part && n.id === item && n.occurrence === occurrence,
+      );
+      if (!target) return false;
+      return !clock || expiredAround(target, clock()).length === 0;
+    },
     goto(item, occurrence = 1) {
       const skipped: Skipped[] = [];
       const cur = idx >= 0 ? (seq[idx] as Step).node : undefined;
@@ -1620,9 +1668,17 @@ export function createTestSession(
           ]);
         }
       }
+      // Leaving a question whose time ran out: it cannot be entered again (reading 6).
+      const timedOut: TimedOutEntry[] = [];
+      if (clock) {
+        const at = clock();
+        timedOutCurrent(cur, at);
+        const lock = expiredAround(cur, at)[0];
+        if (lock) timedOutInScope(cur, lock.lv, timedOut);
+      }
       idx = enterAt.get(target) as number;
       runOf(target).status = 'presented';
-      return result(skipped, []);
+      return result(skipped, [], timedOut);
     },
     finish() {
       const skipped: Skipped[] = [];
@@ -1638,7 +1694,8 @@ export function createTestSession(
           if (wait) return result(skipped, [wait]);
         } else {
           // Finish in a scope that ran out of time: what the time took is said as such (reading 6).
-          timedOutCurrent(cur, lock.lv);
+          timedOutCurrent(cur, at);
+          timedOutInScope(cur, lock.lv, timedOut);
           if (lock.lv.level === 'test') timedOutList(itemNodes, lock.lv, timedOut);
           else if (lock.lv.level !== 'item') {
             timedOutList(

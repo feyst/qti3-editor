@@ -62,6 +62,25 @@ function valueName(q: Question, value: string, showQtiNames: boolean): string {
 }
 
 /**
+ * The name of a response in the margin (walkthrough adaptive K3): "Question 1", or for a button
+ * `pressed` with its text; the identifier only with Show QTI names, after the plain name. A response
+ * that is no question of the item keeps its identifier.
+ */
+export function responseName(
+  root: XmlElement,
+  id: string,
+  showQtiNames: boolean,
+): { name: string; button: boolean } {
+  const q = questionsOf(root, readDeclarations(root)).find((x) => x.id === id);
+  if (!q) return { name: id, button: false };
+  const name =
+    q.button !== undefined
+      ? s('try.buttonName', { button: q.button })
+      : s('try.question', { n: q.n });
+  return { name: showQtiNames ? `${name} (${id})` : name, button: q.button !== undefined };
+}
+
+/**
  * The answers given, per question in words: `[{ question: "Question 1", answer: "B. Amsterdam" }]`.
  * Values of a pair (`A1 B2`) are named one by one. A response that is no question of the item
  * keeps its identifier.
@@ -77,6 +96,13 @@ export function plainAnswers(
     .map(([id, values]) => {
       const q = questions.find((x) => x.id === id);
       if (!q) return { question: id, answer: values.join(', ') };
+      if (q.button !== undefined) {
+        const button = s('try.buttonName', { button: q.button });
+        return {
+          question: showQtiNames ? `${button} (${id})` : button,
+          answer: values.includes('true') ? s('try.wasPressed') : s('try.notPressed'),
+        };
+      }
       const answer = values
         .map((v) =>
           v

@@ -1033,14 +1033,30 @@ describe('Tauri lifecycle', () => {
       expect(disk.exited).toBe(1);
     });
 
-    it('[W-exit] asks this window first and stops on its Cancel, without asking the others', async () => {
+    it('[W-exit] asks this window last: its Cancel still stops the exit', async () => {
       const disk = new Disk();
       disk.otherWindows = [{ label: 'window-2', answer: true }];
       const platform = launch(disk);
-      platform.lifecycle.setCloseGuard(guardOf(true, () => false));
+      let asked: string[] = [];
+      platform.lifecycle.setCloseGuard(
+        guardOf(true, () => {
+          asked = [...disk.askedWindows];
+          return false;
+        }),
+      );
       await platform.lifecycle.requestExit();
-      expect(disk.askedWindows).toEqual([]);
+      expect(asked).toEqual(['window-2']);
       expect(disk.exited).toBe(0);
+    });
+
+    it('[W-exit] a second Exit while the first is still asking does not ask twice', async () => {
+      const disk = new Disk();
+      disk.otherWindows = [{ label: 'window-2', answer: true }];
+      const platform = launch(disk);
+      platform.lifecycle.setCloseGuard(guardOf(true, () => true));
+      await Promise.all([platform.lifecycle.requestExit(), platform.lifecycle.requestExit()]);
+      expect(disk.askedWindows).toEqual(['window-2']);
+      expect(disk.exited).toBe(1);
     });
 
     it('[W-exit] stops at the first window that says Cancel and asks no further', async () => {

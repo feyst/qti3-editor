@@ -17,10 +17,13 @@ export function StatusSegment({ children, grow }: { children: ReactNode; grow?: 
 export function ProblemCounter({
   kind,
   label,
+  hint,
   onPress,
 }: {
   kind: 'error' | 'warning' | 'note' | 'none';
   label: string;
+  /** What the button does, read after its name (and the tooltip). */
+  hint?: string;
   onPress?: () => void;
 }) {
   const icon =
@@ -34,7 +37,12 @@ export function ProblemCounter({
       <IconCheck />
     );
   return (
-    <button type="button" className={`qe-problem-counter qe-sev-${kind}`} onClick={onPress}>
+    <button
+      type="button"
+      className={`qe-problem-counter qe-sev-${kind}`}
+      title={hint}
+      onClick={onPress}
+    >
       {icon}
       <span>{label}</span>
     </button>

@@ -145,15 +145,27 @@ export function realDeps(): TauriDeps {
         const self = getCurrentWindow();
         return getCurrentWebviewWindow().listen<{ reply: string }>(EXIT_ASK, (event) => {
           void emitTo(event.payload.reply, EXIT_HEARD, { from: self.label });
-          void handler().then(async ({ ok, close }) => {
-            await emitTo(event.payload.reply, EXIT_ANSWER, { from: self.label, ok });
-            if (close) await self.destroy();
-          });
+          // A handler that fails must still answer: the asking window waits as long as it takes once it
+          // knows the question was heard. The exit stops, nothing is lost.
+          void handler()
+            .catch(() => ({ ok: false, close: false }))
+            .then(async ({ ok, close }) => {
+              await emitTo(event.payload.reply, EXIT_ANSWER, { from: self.label, ok });
+              if (close) await self.destroy();
+            });
         });
       },
       openWindow: async (label, url) => {
         // Creation errors surface asynchronously through the window's `tauri://error` event.
-        const created = new WebviewWindow(label, { url, title: document.title });
+        // The new window is as large as the one it comes from, with the limits of the first window.
+        const created = new WebviewWindow(label, {
+          url,
+          title: document.title,
+          width: window.innerWidth,
+          height: window.innerHeight,
+          minWidth: 800,
+          minHeight: 600,
+        });
         await new Promise<void>((resolve, reject) => {
           void created.once('tauri://created', () => {
             resolve();

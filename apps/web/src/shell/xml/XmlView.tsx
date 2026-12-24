@@ -171,7 +171,9 @@ export function XmlView({ doc }: { doc: Doc }) {
     const handle = createXmlEditor({
       host: element,
       text: start,
-      label: editorT('xmlEdit.label', { title: doc.attrs.title || i18n.t('doc.untitledItem') }),
+      label: editorT('xmlEdit.label', {
+        title: controller.itemNameOf(docId) ?? (doc.attrs.title || i18n.t('doc.untitledItem')),
+      }),
       onChange: (text) => {
         const model = modelText();
         if (text === model) useXmlDrafts.getState().clear(docId);

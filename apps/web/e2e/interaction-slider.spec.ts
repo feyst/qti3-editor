@@ -23,7 +23,7 @@ async function insertSlider(page: Page): Promise<void> {
 test.describe('Slider', () => {
   test('is inserted with its sentence and one thumb; axe is clean', async ({ page }) => {
     await insertSlider(page);
-    await expect(frame(page)).toHaveAttribute('aria-label', /^Slider\. From 0 to 100/);
+    await expect(frame(page)).toHaveAttribute('aria-label', /^Slider, From 0 to 100/);
     await expect(thumb(page, 'key')).toHaveAttribute('role', 'slider');
     await expect(thumb(page, 'key')).toHaveAttribute('aria-label', 'Correct value on the slider');
     await expect(thumb(page, 'from')).toBeHidden();

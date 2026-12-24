@@ -1,6 +1,8 @@
 import { parseItem } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
-import { kindName, optionLetter, plainAnswers } from './plainNames';
+import { kindName, optionLetter, plainAnswers, responseName } from './plainNames';
+import { questionsOf } from './scoring/model';
+import { readDeclarations } from '@qti3-editor/editor';
 import { createTestRuntime } from './testing';
 
 // The i18n resources of the shell are loaded by the runtime.
@@ -43,5 +45,36 @@ describe('names for the teacher, not QTI names (user test #11)', () => {
 
   it('letters go on after Z', () => {
     expect([0, 1, 25, 26, 27].map(optionLetter)).toEqual(['A', 'B', 'Z', 'AA', 'AB']);
+  });
+
+  it('[info§5.45] a button is no question: its own numbers, its text as its name (walkthrough K1, K3)', () => {
+    const item = parseItem(`<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i" title="t" adaptive="true" time-dependent="false" xml:lang="en">
+<qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier"/>
+<qti-response-declaration identifier="HINTREQUEST" cardinality="single" base-type="boolean"/>
+<qti-response-declaration identifier="RESPONSE_2" cardinality="single" base-type="string"/>
+<qti-item-body>
+<p>Stuck? <qti-end-attempt-interaction response-identifier="HINTREQUEST" title="Hint 1" count-attempt="false"/></p>
+<qti-choice-interaction response-identifier="RESPONSE" max-choices="1"><qti-simple-choice identifier="A">a</qti-simple-choice></qti-choice-interaction>
+<p><qti-text-entry-interaction response-identifier="RESPONSE_2"/></p>
+</qti-item-body>
+</qti-assessment-item>`);
+    const qs = questionsOf(item.root, readDeclarations(item.root));
+    expect(qs.map((q) => [q.id, q.n, q.button])).toEqual([
+      ['HINTREQUEST', 1, 'Hint 1'],
+      ['RESPONSE', 1, undefined],
+      ['RESPONSE_2', 2, undefined],
+    ]);
+    expect(responseName(item.root, 'HINTREQUEST', false)).toEqual({
+      name: 'Button “Hint 1”',
+      button: true,
+    });
+    expect(responseName(item.root, 'RESPONSE_2', true)).toEqual({
+      name: 'Question 2 (RESPONSE_2)',
+      button: false,
+    });
+    expect(plainAnswers(item.root, { HINTREQUEST: ['true'] })).toEqual([
+      { question: 'Button “Hint 1”', answer: 'pressed' },
+    ]);
   });
 });

@@ -10,7 +10,10 @@
  * - a `qti-context-declaration` becomes a `qti-outcome-declaration` whose default is the value of
  *   the scenario, or else the declaration's own default;
  * - `qti-field-value` on `QTI_CONTEXT` becomes a variable with the value of that field;
- * - a `qti-variable` that names nothing declared gets a declaration without a value (NULL).
+ * - a `qti-variable` that names nothing declared gets a declaration without a value (NULL);
+ * - the picture of a graphic interaction written as `object` becomes an `img`: QTI 3.0 allows
+ *   both, but the player looks only for `img` and throws without it, so the areas and the
+ *   object to drag never appear (citolab-issues.md, issue 23; walkthrough QTI 2.x corpus, H1).
  *
  * The author's document is never touched: this works on the parsed copy the transformer hands
  * over. Every change is reported, so the preview can say what it did.
@@ -20,14 +23,25 @@
 export type ContextValues = Readonly<Record<string, string | readonly string[] | null>>;
 
 export interface PreviewAdjustment {
-  kind: 'context-variable' | 'context-field' | 'undeclared-variable';
-  /** The name the author used: the variable, or `QTI_CONTEXT.<field>`. */
+  kind: 'context-variable' | 'context-field' | 'undeclared-variable' | 'picture';
+  /** The name the author used: the variable, or `QTI_CONTEXT.<field>`; for a picture its file. */
   identifier: string;
   /** The value the player got; empty: no value (NULL). */
   value: string[];
   /** The identifier of the variable in the copy, for the adapter to hide it from the outcomes. */
   playerIdentifier: string;
 }
+
+/** The interactions whose picture the player measures and places areas or objects on. */
+const GRAPHIC = new Set([
+  'qti-hotspot-interaction',
+  'qti-graphic-associate-interaction',
+  'qti-graphic-gap-match-interaction',
+  'qti-graphic-order-interaction',
+  'qti-select-point-interaction',
+  'qti-position-object-interaction',
+  'qti-position-object-stage',
+]);
 
 const BUILT_IN = new Set(['completionStatus', 'numAttempts', 'duration']);
 const CONTEXT_RECORD = 'QTI_CONTEXT';
@@ -268,6 +282,23 @@ export function adaptForPlayer(
     declared.add(identifier);
     declare(outcome(identifier, 'single', 'string', []));
     out.push({ kind: 'undeclared-variable', identifier, value: [], playerIdentifier: identifier });
+  }
+
+  // 4. The picture of a graphic interaction as an `img`, with the same file, size and text.
+  for (const el of Array.from(root.getElementsByTagName('*'))) {
+    if (!GRAPHIC.has(el.localName)) continue;
+    for (const obj of childElements(el)) {
+      if (obj.localName !== 'object') continue;
+      if (!(obj.getAttribute('type') ?? '').startsWith('image/')) continue;
+      const data = obj.getAttribute('data') ?? '';
+      const img = make('img');
+      img.setAttribute('src', data);
+      img.setAttribute('alt', obj.textContent.replace(/\s+/g, ' ').trim());
+      for (const name of ['width', 'height', 'id', 'class'])
+        if (obj.hasAttribute(name)) img.setAttribute(name, obj.getAttribute(name) ?? '');
+      obj.replaceWith(img);
+      out.push({ kind: 'picture', identifier: data, value: [], playerIdentifier: '' });
+    }
   }
   return out;
 }

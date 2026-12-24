@@ -113,6 +113,8 @@ test('[ADR 0013] opening a package that is open goes to its tab', async ({ page 
   await expect(
     page.getByRole('status').filter({ hasText: 'Rivers is already open.' }),
   ).toBeAttached();
+  // The focus is on the tab it went to, not somewhere in the document.
+  await expect(openTabs(page).and(page.locator('[aria-selected="true"]'))).toBeFocused();
   await panel(page)
     .getByRole('treeitem', { name: /Short answer 1/ })
     .dblclick();

@@ -14,7 +14,19 @@ const bus = vi.hoisted(() => {
     listeners.push({ label, name, handler });
     return Promise.resolve(() => undefined);
   };
+  const made: { label: string; options: Record<string, unknown> }[] = [];
+  class NewWindow {
+    constructor(label: string, options: Record<string, unknown>) {
+      made.push({ label, options });
+    }
+    once(name: string, handler: () => void) {
+      if (name === 'tauri://created') handler();
+      return Promise.resolve(() => undefined);
+    }
+  }
   return {
+    made,
+    NewWindow,
     state,
     listeners,
     listen: (name: string, handler: Handler) => add(null, name, handler),
@@ -41,7 +53,7 @@ vi.mock('@tauri-apps/api/window', () => ({
 }));
 vi.mock('@tauri-apps/api/webviewWindow', () => ({
   getCurrentWebviewWindow: bus.currentWindow,
-  WebviewWindow: vi.fn(),
+  WebviewWindow: bus.NewWindow,
 }));
 
 /** The app in one window, listening for exit questions. */
@@ -120,6 +132,25 @@ describe('exit events between windows', () => {
       expect(answer).toHaveBeenCalledWith(false);
     } finally {
       vi.useRealTimers();
+    }
+  });
+
+  it('[W-exit] a window whose question fails answers no instead of keeping the exit waiting', async () => {
+    const main = await openWindow('main', true);
+    bus.state.current = 'window-2';
+    await realDeps().window.onExitAsk(() => Promise.reject(new Error('dialog broke')));
+    bus.state.current = 'main';
+    await expect(main.deps.askWindowToClose('window-2')).resolves.toBe(false);
+  });
+
+  it('[A1] opens a new window as large as the one it comes from', async () => {
+    vi.stubGlobal('window', { innerWidth: 1280, innerHeight: 800 });
+    vi.stubGlobal('document', { title: 'QTI 3 Editor' });
+    try {
+      await realDeps().window.openWindow('window-9', 'tauri://localhost/');
+      expect(bus.made.at(-1)?.options).toMatchObject({ width: 1280, height: 800, minWidth: 800 });
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
 });

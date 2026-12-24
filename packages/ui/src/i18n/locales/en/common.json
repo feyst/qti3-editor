@@ -428,6 +428,7 @@
       "adjustedUndeclared": "The question uses names it does not declare: {{list}}. The player got them without a value, so that it does not stop.",
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} without a value",
+      "adjustedPicture": "This player places areas and objects only on a picture in a form of its own. In this preview it got the picture of the question in that form.",
       "adjustedUnchanged": "The question itself is not changed.",
       "logged_one": "{{count}} difference between player and editor logged in this session.",
       "logged_other": "{{count}} differences between player and editor logged in this session."
@@ -509,6 +510,7 @@
     "positionTest": "Test {{n}} of {{total}}",
     "noDocument": "No document",
     "todo": "{{count}} to do",
+    "problemsHint": "Shows them in the Problems panel",
     "errors_one": "{{count}} error",
     "errors_other": "{{count}} errors",
     "warnings_one": "{{count}} warning",
@@ -521,6 +523,7 @@
       "never": "Not saved yet",
       "saved": "Saved {{time}}",
       "dirty": "Unsaved changes · kept for recovery",
+      "dirtyNotKept": "Unsaved changes",
       "otherTabs": "Saved · other tabs have changes",
       "partial_one": "Saved {{time}} · {{count}} change not saved: {{reason}}",
       "partial": "Saved {{time}} · {{count}} changes not saved: {{reason}}",
@@ -574,7 +577,9 @@
       "save": "Save",
       "dontSave": "Don't save",
       "cancel": "Cancel",
-      "windowText": "Some documents have changes that are not saved."
+      "windowText": "These have changes that are not saved:",
+      "andMore_one": "and {{count}} more",
+      "andMore_other": "and {{count}} more"
     },
     "closePackage": {
       "text": "{{name}} has changes that are not saved."
@@ -649,9 +654,9 @@
       "xml": "QTI item (.xml)"
     },
     "dialog": {
-      "openPackage": "Open package",
+      "openPackage": "Open",
       "openFolder": "Open package folder",
-      "savePackage": "Save package",
+      "savePackage": "Save as",
       "saveFolder": "Save package folder"
     }
   },
@@ -660,6 +665,13 @@
     "checkDone": "Check finished: {{summary}}.",
     "problem": "{{severity}} {{n}} of {{total}}: {{message}}",
     "moved": "Answer {{letter}} moved to position {{n}} of {{total}}."
+  },
+  "documentFailed": {
+    "title": "This document cannot be shown",
+    "what": "Something went wrong in the editor while it was showing this document. Your other documents still work.",
+    "kept": "Your changes are still kept for recovery. You can look at the XML of this document, or close it.",
+    "openXml": "Open in XML view",
+    "close": "Close"
   },
   "shell": {
     "commands": "Commands",

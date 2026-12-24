@@ -53,6 +53,10 @@ export const SCORING_VIEW_TEXTS = {
   'scoringView.status.line': 'Scoring: {{form}}',
 
   'scoringView.points.noQuestions': 'This item has no questions yet.',
+  'scoringView.points.buttons_one':
+    'The button {{list}} gives no points: it ends the attempt, and a rule can ask whether it was pressed.',
+  'scoringView.points.buttons_other':
+    'The buttons {{list}} give no points: they end the attempt, and a rule can ask whether one was pressed.',
   'scoringView.points.colQuestion': 'Question',
   'scoringView.points.colAnswer': 'Answer',
   'scoringView.points.colHow': 'How points are given',
@@ -327,6 +331,7 @@ export const SCORING_VIEW_TEXTS = {
   'scoringView.picker.fromItem': 'From this item',
   'scoringView.picker.isCorrect': '{{q}} is correct',
   'scoringView.picker.isAnswered': '{{q}} is answered',
+  'scoringView.picker.isPressed': '“{{button}}” is pressed',
   'scoringView.picker.theAnswer': 'The answer to {{q}}',
   'scoringView.picker.points': 'Points for {{q}}',
   'scoringView.picker.ok': 'OK',
@@ -335,6 +340,11 @@ export const SCORING_VIEW_TEXTS = {
   'scoringView.try.title': 'Try scoring',
   'scoringView.try.now': 'Now',
   'scoringView.try.question': 'Question {{n}}',
+  'scoringView.try.buttons': 'Buttons',
+  'scoringView.try.pressed': 'Pressed “{{button}}”',
+  'scoringView.try.buttonName': 'Button “{{button}}”',
+  'scoringView.try.wasPressed': 'pressed',
+  'scoringView.try.notPressed': 'not pressed',
   'scoringView.try.noAnswer': 'No answer',
   'scoringView.try.noQuestions': 'There are no questions to answer.',
   'scoringView.try.useCorrect': 'Use correct answers',

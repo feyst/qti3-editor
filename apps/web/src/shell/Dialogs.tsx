@@ -352,6 +352,10 @@ function CloseDialog({ docId }: { docId: string }) {
 function CloseWindowDialog() {
   const { t } = useTranslation();
   const { env, controller } = useShell();
+  // A few names tell the windows apart; the rest is counted.
+  const names = controller.unsavedNames();
+  const shown = names.slice(0, 3);
+  const more = names.length - shown.length;
   const buttons: DialogButton[] = [
     {
       id: 'save',
@@ -382,7 +386,19 @@ function CloseWindowDialog() {
       }}
       dialogId="close-window"
     >
-      <p>{t('dialog.closeConfirm.windowText')}</p>
+      {names.length === 1 ? (
+        <p>{t('dialog.closeConfirm.text', { title: names[0] })}</p>
+      ) : (
+        <>
+          <p>{t('dialog.closeConfirm.windowText')}</p>
+          <ul>
+            {shown.map((name, i) => (
+              <li key={i}>{name}</li>
+            ))}
+            {more > 0 && <li>{t('dialog.closeConfirm.andMore', { count: more })}</li>}
+          </ul>
+        </>
+      )}
     </ShellDialog>
   );
 }

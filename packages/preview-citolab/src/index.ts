@@ -9,6 +9,7 @@
  * in the XML, PCI modules through `PreviewOptions.pci`).
  */
 
+import { exposeChoices } from './choice-roles';
 import { expandTemplateValues, type TemplateExpansion } from './template-values';
 import {
   adaptForPlayer,
@@ -16,11 +17,12 @@ import {
   type PciOptions,
   type PreviewAdjustment,
 } from './adapt';
-import { endAttemptOn, pressEndAttempt } from './compat';
+import { endAttemptOn, outcomeValue, pressEndAttempt } from './compat';
 import { DEFAULT_INPUT_NAMES, nameInputs, syncSliders, type InputNames } from './names';
 import { applySolution, restoreAnswers } from './solution';
 import { placeStimuli, type PlacedStimulus, type StimulusContent } from './stimulus';
 import { ensureStyles, loadPreviewRenderer } from './renderer';
+import { pciForPlayer } from './pciSandbox';
 import { applyView, type NotShownForView } from './view';
 
 export {
@@ -37,6 +39,7 @@ export {
 export { DEFAULT_INPUT_NAMES, type InputNames } from './names';
 export { type PlacedStimulus } from './stimulus';
 export { loadPreviewRenderer } from './renderer';
+export { moduleDataUrl, PCI_FRAME_CSP, PCI_FRAME_SANDBOX, pciSandboxReady } from './pciSandbox';
 export { applyView, CANDIDATE_VIEW, narrowViews, type NotShownForView } from './view';
 export {
   mountPreviewTest,
@@ -92,6 +95,13 @@ export interface PreviewOptions {
    * it stay hidden. Default: `candidate`, a student.
    */
   view?: string;
+  /**
+   * The candidate pressed a `qti-end-attempt-interaction` (info§5.45). Without it the player ends
+   * the attempt itself and the host never hears of it. With it the player does nothing on its own:
+   * the host ends the attempt with `endAttempt({ pressed })`, so that its own engine runs the same
+   * attempt.
+   */
+  onPress?: (responseIdentifier: string) => void;
 }
 
 /** One item rendered by the player. */
@@ -144,6 +154,7 @@ interface PlayerVariable {
 interface PlayerItemElement extends HTMLElement {
   variables: PlayerVariable[];
   processResponse(countNumAttempts?: boolean, reportValidityAfterScoring?: boolean): boolean;
+  updateResponseVariable?(identifier: string, value: string | string[] | null): void;
   updateComplete?: Promise<unknown>;
 }
 interface PlayerInteractionElement extends HTMLElement {
@@ -220,7 +231,8 @@ export async function mountPreviewItem(
   const fragment = qtiTransformItem()
     .parse(xml)
     .fn((doc) => {
-      adjustments = adaptForPlayer(doc, options.contextValues, options.pci);
+      // A module only runs in a sandboxed frame, from data: addresses (ADR 0071).
+      adjustments = adaptForPlayer(doc, options.contextValues, pciForPlayer(options.pci));
     })
     // The player shows catalog cards as ordinary text; they are support content, not item text.
     .fn((doc) => {
@@ -289,7 +301,23 @@ export async function mountPreviewItem(
     syncSliders(host, inputNames);
   };
   host.addEventListener(RESPONSE_EVENT, onResponse);
+  const stopChoiceRoles = exposeChoices(host);
   syncSliders(host, inputNames);
+  // info§5.45: a pressed end-attempt button ends the attempt. The host hears of it first and ends
+  // the attempt itself (`endAttempt({ pressed })`); the press made by `endAttempt` passes through.
+  const buttons = (): string[] =>
+    Array.from(host.querySelectorAll('qti-end-attempt-interaction')).map(
+      (el) => el.getAttribute('response-identifier') ?? '',
+    );
+  let pressing = false;
+  const onPress = (e: Event): void => {
+    const id = (e as CustomEvent<{ responseIdentifier?: string } | null>).detail
+      ?.responseIdentifier;
+    if (pressing || !options.onPress || !id) return;
+    e.stopImmediatePropagation();
+    options.onPress(id);
+  };
+  host.addEventListener('end-attempt', onPress, true);
   const placedStimuli = placeStimuli(item, stimuli);
   const notShown = applyView(item, options.view);
 
@@ -341,8 +369,11 @@ export async function mountPreviewItem(
     },
     responses() {
       const out: Record<string, string[]> = {};
+      // An end-attempt response is no answer: it is true only for the attempt its button ends.
+      const pressable = new Set(buttons());
       for (const v of variables()) {
         if (v.type !== 'response' || BUILT_IN_RESPONSES.has(v.identifier)) continue;
+        if (pressable.has(v.identifier)) continue;
         out[v.identifier] = v.value === null ? [] : Array.isArray(v.value) ? v.value : [v.value];
       }
       return out;
@@ -360,7 +391,17 @@ export async function mountPreviewItem(
       let error: string | undefined;
       try {
         const by = endOptions.pressed;
-        if (by === undefined || !pressEndAttempt(host, by)) endAttemptOn(item);
+        // The player keeps a pressed button true; per attempt only the button that ends it is
+        // true, the others are false (info§5.45). Not as "false": this player keeps a boolean as
+        // text, and `qti-not` of the text "false" is false. NULL is what the rules of the editor
+        // read as "not pressed" (ADR 0029 §2a, the `qti-is-null` branch).
+        for (const id of buttons()) item.updateResponseVariable?.(id, null);
+        pressing = true;
+        try {
+          if (by === undefined || !pressEndAttempt(host, by)) endAttemptOn(item);
+        } finally {
+          pressing = false;
+        }
       } catch (e) {
         // Seen with a qti-variable that points at a context variable or at nothing declared: the
         // player throws and leaves its outcomes empty.
@@ -370,7 +411,7 @@ export async function mountPreviewItem(
       const outcomes: PlayerResult['outcomes'] = {};
       let numAttempts: number | null = null;
       for (const v of variables()) {
-        if (v.type === 'outcome') outcomes[v.identifier] = v.value;
+        if (v.type === 'outcome') outcomes[v.identifier] = outcomeValue(v.value);
         if (v.identifier === 'numAttempts' && typeof v.value === 'string')
           numAttempts = Number(v.value);
       }
@@ -385,6 +426,8 @@ export async function mountPreviewItem(
     dispose() {
       host.removeEventListener(STIMULUS_REF_EVENT, keepOffline);
       host.removeEventListener(RESPONSE_EVENT, onResponse);
+      stopChoiceRoles();
+      host.removeEventListener('end-attempt', onPress, true);
       host.replaceChildren();
     },
   };

@@ -147,10 +147,12 @@ test('a new test sums the item scores: Try the test gives a total for three ques
   await expect(page.locator('[data-test-ended] [data-outcome="MAXSCORE"]')).toContainText(
     'Players can differ',
   );
-  // In teacher words, with what the player does not know (walkthrough Try the test, H3).
+  // In teacher words (walkthrough Try the test, H3); the XML name only with Show QTI names
+  // (walkthrough shared text, K11).
   await expect(page.locator('[data-what-happened]')).toContainText(
-    'The Citolab player cannot work out all results of this test: it does not know qti-outcome-maximum.',
+    'The Citolab player cannot work out all results of this test: it does not know every rule that works them out.',
   );
+  await expect(page.locator('[data-what-happened]')).not.toContainText('qti-outcome-maximum');
 
   // Start again: the focus goes to the first question, not to the button that was pressed.
   await page.locator('[data-start-again]').click();

@@ -161,8 +161,64 @@ test('Try the test: one differ card, folded settings, handed in stays handed in,
     'This editor',
     'Citolab player',
   ]);
-  await expect(table.locator('[data-outcome="completionStatus"] td').first()).toHaveText(
-    'unknown · Completion says whether the student finished. Nothing in this test sets it, so it stays unknown; that does not change the score.',
+  await expect(table.locator('[data-outcome="completionStatus"] td').first()).toHaveText('unknown');
+  // The explanation stands under the table, so the columns keep whole words (K1 of the walkthrough
+  // time per section).
+  await expect(page.locator('[data-test-ended] [data-completion-why]')).toHaveText(
+    'Completion says whether the student finished. Nothing in this test sets it, so it stays unknown; that does not change the score.',
   );
+  const name = table.locator('[data-outcome="completionStatus"] th');
+  const box = await name.boundingBox();
+  // One line: the word "Completion" is not broken.
+  expect(box?.height ?? 0).toBeLessThan(40);
   await expectNoAxeViolations(page, 'test preview at the end');
+});
+
+/** A test whose outcome processing picks a test feedback by its identifier. */
+const FEEDBACK_TEST = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-test xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="calm" title="Calm">
+  <qti-outcome-declaration identifier="FEEDBACK" cardinality="single" base-type="identifier"/>
+  <qti-test-part identifier="p1" navigation-mode="linear" submission-mode="individual">
+    <qti-assessment-section identifier="S1" title="Only" visible="true">
+      <qti-assessment-item-ref identifier="a" href="../items/a.xml"/>
+    </qti-assessment-section>
+  </qti-test-part>
+  <qti-outcome-processing>
+    <qti-set-outcome-value identifier="FEEDBACK"><qti-base-value base-type="identifier">FB_1</qti-base-value></qti-set-outcome-value>
+  </qti-outcome-processing>
+  <qti-test-feedback identifier="FB_1" outcome-identifier="FEEDBACK" show-hide="show" access="atEnd" title="Almost there">
+    <qti-content-body><p>Keep going.</p></qti-content-body>
+  </qti-test-feedback>
+</qti-assessment-test>
+`;
+
+test('Results names a test feedback by its title, not its code (walkthrough shared text, K11)', async ({
+  page,
+}) => {
+  const files = [
+    textFile('imsmanifest.xml', '<manifest/>'),
+    textFile('tests/calm.xml', FEEDBACK_TEST),
+  ];
+  files.push(textFile('items/a.xml', item('a')));
+  const bytes = zipPackage(createPackageData(files));
+  await openApp(page);
+  await page.evaluate(
+    ([path, data]) => {
+      const hooks = window.__qti3;
+      if (!hooks) throw new Error('no hooks');
+      hooks.controller.disk.set(path, new Uint8Array(data));
+      hooks.controller.nextPick(path);
+    },
+    [PKG, [...bytes]] as const,
+  );
+  await page.getByRole('button', { name: /^Open/ }).click();
+  await page.getByRole('treeitem').filter({ hasText: /calm/i }).first().focus();
+  await press(page, 'Enter');
+  await expect(page.getByRole('treegrid', { name: 'Test outline' })).toBeVisible();
+  await press(page, 'Control+F2');
+  const settings = page.locator('[data-test-preview-settings]');
+  await settings.getByRole('combobox', { name: 'Answers' }).selectOption({ label: 'All right' });
+  await settings.getByRole('button', { name: 'Run to the end' }).click();
+  const fb = page.locator('[data-try-outcomes] [data-outcome="FEEDBACK"] td').first();
+  await expect(fb).toHaveText('Almost there');
 });

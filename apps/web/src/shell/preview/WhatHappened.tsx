@@ -4,7 +4,8 @@ import { notShownLine } from './notShown';
 import { useShellState } from '../context';
 import { fixText } from '../margin/texts';
 import { plainParams } from '../plainParams';
-import { answerWords } from './answerWords';
+import { answerWords, feedbackWords } from './answerWords';
+import { responseName } from '../plainNames';
 import type { AttemptEntry, EmptyScoreFix, FeedbackLine, TraceLine, TypedNote } from './sitting';
 import { pt, type TryTextKey } from './texts';
 
@@ -62,10 +63,14 @@ function typedLine(note: TypedNote): string {
 }
 
 /** Why the student sees this feedback, or not: the reason of the model in a sentence. */
-function feedbackLine(f: FeedbackLine, showQtiNames: boolean): string {
+function feedbackLine(f: FeedbackLine, showQtiNames: boolean, words = ''): string {
   // The feedback by its name in words (H4); the variable and its value only with Show QTI names.
+  // An identifier without a word is named by the first words of the feedback (K3).
+  const plain = plainParams({ name: f.identifier }, showQtiNames);
+  const named = plain['name'] === f.identifier && words !== '';
   const params = {
-    ...plainParams({ name: f.identifier }, showQtiNames),
+    ...plain,
+    ...(named ? { name: showQtiNames ? `${words} (${f.identifier})` : words } : {}),
     outcome: f.outcome,
     value: or(f.value),
   };
@@ -125,7 +130,13 @@ function Attempt({
           ? pt('happened.answeredNothing')
           : pt('happened.answered', {
               list: answers
-                .map(([id, v]) => `${id} = ${answerWords(question, id, v, showQtiNames).join(' ')}`)
+                .map(([id, v]) => {
+                  const { name, button } = question
+                    ? responseName(question.root, id, showQtiNames)
+                    : { name: id, button: false };
+                  if (button) return pt('happened.pressed', { button: name });
+                  return `${name} = ${answerWords(question, id, v, showQtiNames).join(' ')}`;
+                })
                 .join(', '),
             })}
       </p>
@@ -173,7 +184,7 @@ function Attempt({
               key={`${f.kind}-${f.outcome}-${f.identifier}`}
               data-attempt-feedback={f.visible ? 'shown' : 'hidden'}
             >
-              {feedbackLine(f, showQtiNames)}
+              {feedbackLine(f, showQtiNames, feedbackWords(question, f.outcome, f.identifier))}
               {playerShows(player, f) === !f.visible && !f.feedbackOff ? (
                 <span data-players-differ-feedback>
                   {' '}

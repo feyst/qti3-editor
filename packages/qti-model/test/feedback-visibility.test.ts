@@ -39,6 +39,23 @@ describe('feedbackVisibility (ADR 0033 §1-5, info§7.19.1-7.19.3, info§5.157)'
     });
   });
 
+  it('[info§5.45.3] a hint that does not count as an attempt still ran the rules: its feedback shows', () => {
+    // An adaptive item after one press of a hint button with count-attempt="false".
+    const hint = {
+      kind: 'block' as const,
+      attempts: 0,
+      adaptive: true,
+      completionStatus: 'unknown',
+    };
+    expect(item(hint)).toMatchObject({ visible: false, basis: 'start-values' });
+    expect(item({ ...hint, submissions: 1 })).toMatchObject({
+      visible: true,
+      reason: 'shown-by-outcome',
+      basis: 'outcomes',
+    });
+    expect(item({ ...hint, kind: 'modal', submissions: 1 }).visible).toBe(true);
+  });
+
   it('[info§5.93] show-hide="hide" inverts', () => {
     expect(item({ kind: 'modal', maxAttempts: 2, showHide: 'hide' })).toMatchObject({
       visible: false,

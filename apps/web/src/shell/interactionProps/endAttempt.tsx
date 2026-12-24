@@ -7,7 +7,6 @@ import {
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row, TextRow } from '../propsParts';
-import { ScoringChoice } from './ScoringChoice';
 import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
@@ -79,10 +78,9 @@ export function EndAttemptProperties({ ctx }: { ctx: InteractionPropsContext }) 
         </Row>
       </Slot>
       <Slot id="correct">
-        <ScoringChoice ctx={ctx} />
-        <p className="qe-hint">
-          {editorT('page.props.endAttempt.whatItGives')}:{' '}
-          {editorT('page.props.endAttempt.givesNothing')}
+        {/* One sentence, not the scoring choice: a button is never scored (walkthrough adaptive K2). */}
+        <p className="qe-hint" data-end-attempt-no-score>
+          {editorT('page.props.endAttempt.noScore')}
         </p>
         <p className="qe-hint">
           {editorT('page.props.endAttempt.after')}:{' '}

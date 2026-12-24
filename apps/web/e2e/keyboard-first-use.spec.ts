@@ -87,6 +87,7 @@ test.describe('First use with the keyboard only', () => {
     await pickAgain();
     await page.keyboard.press('Control+o');
     await expect(announcer).toContainText('rivers is already open.');
+    await expect(page.getByRole('tab', { selected: true }).first()).toBeFocused();
 
     // Close it, then reopen: a package nothing was adapted in does not open its empty lists (ADR 0051).
     await page.keyboard.press('Alt+q');

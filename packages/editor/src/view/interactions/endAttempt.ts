@@ -4,7 +4,7 @@ import { NodeSelection, TextSelection, type Transaction } from '@tiptap/pm/state
 import type { EditorView } from '@tiptap/pm/view';
 import { canInsert } from '../../page/insertRules';
 import { flowUseOf } from '../flowPlugin';
-import { nodeType } from '../../page/schemaAccess';
+import { elementOf, nodeType } from '../../page/schemaAccess';
 import type { CommandEnv } from '../commands';
 import type { CommandResult, Translate } from '../types';
 import { closeHistory } from '@tiptap/pm/history';
@@ -278,7 +278,7 @@ export const buttonShowsHint = (doc: PMNode, id: string): boolean =>
 function takenIdentifiers(doc: PMNode): Set<string> {
   const taken = new Set<string>();
   doc.descendants((n) => {
-    const rid = (n.attrs['xml'] as XmlElement | undefined)?.attributes['response-identifier'];
+    const rid = elementOf(n)?.attributes['response-identifier'];
     if (rid) taken.add(rid);
     return true;
   });
@@ -588,7 +588,11 @@ function render(host: HTMLElement, ctx: RenderContext): void {
     parts: { buttonText: text, purpose, countsAsAttempt: attempt },
   });
   adaptive.checked = adaptiveOf(ctx.state);
-  setText(adaptiveText, t('editor.ix.endAttempt.adaptive'));
+  // A finish button shows no hint: the setting says what it does for that button (walkthrough K5).
+  setText(
+    adaptiveText,
+    t(hint ? 'editor.ix.endAttempt.adaptive' : 'editor.ix.endAttempt.adaptiveFinish'),
+  );
   setText(note, t(hint ? 'editor.ix.endAttempt.hintNote' : 'editor.ix.endAttempt.finishNote'));
   setText(go, t('editor.ix.endAttempt.goToHint'));
   go.hidden = !hint;

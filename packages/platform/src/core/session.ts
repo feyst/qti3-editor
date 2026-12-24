@@ -20,6 +20,8 @@ import type { RecoveryService } from './recovery';
 
 /** Recovery copy is written this long after the last change (schil.md §7). */
 export const RECOVERY_DELAY_MS = 5000;
+/** For the first change after a saved or restored state: there is no, or only an older, copy. */
+export const RECOVERY_FIRST_DELAY_MS = 500;
 
 export interface Clock {
   now(): Date;
@@ -79,6 +81,10 @@ export class DocumentSession implements StorageDocument {
   private timer: unknown = null;
   private readonly listeners = new Set<() => void>();
   private chain: Promise<unknown> = Promise.resolve();
+  /** Whether a recovery copy of the unsaved work is stored; only then may the app say so. */
+  private copied: boolean;
+  /** The next change is the first since a save or restore. */
+  private firstChange = true;
   private closed = false;
   private readonly releaseOwner: () => void;
   private readonly stopBackground: Unsubscribe;
@@ -95,6 +101,7 @@ export class DocumentSession implements StorageDocument {
     this.opened = init.opened ?? false;
     this.changes = init.initialChanges ?? 0;
     this.lastDownloadAt = init.lastDownloadAt ?? null;
+    this.copied = (init.initialChanges ?? 0) > 0; // a restored document has its copy
     this.statusValue = this.computeStatus();
     deps.recovery.attach(this.id);
     this.releaseOwner = deps.recovery.claimOwner();
@@ -140,11 +147,13 @@ export class DocumentSession implements StorageDocument {
     this.changes += 1;
     this.incomplete = null;
     this.refresh();
-    this.scheduleRecovery();
+    this.scheduleRecovery(this.firstChange);
   }
 
   setSnapshotSource(source: () => RecoverySnapshot): void {
     this.snapshotSource = source;
+    // An import records its change before there is a source; nothing was scheduled then.
+    if (this.needsRecoveryCopy()) this.scheduleRecovery(this.firstChange && !this.copied);
   }
 
   recordLayout(): void {
@@ -266,6 +275,7 @@ export class DocumentSession implements StorageDocument {
     } else {
       this.cancelTimer();
       await this.deps.recovery.delete(this.id);
+      this.copied = false;
     }
     return { kind: 'saved', at, partial: this.incomplete !== null };
   }
@@ -297,6 +307,7 @@ export class DocumentSession implements StorageDocument {
 
   private finishSave(at: Date, incomplete: IncompleteWork | undefined): void {
     this.changes = 0;
+    this.firstChange = true;
     this.savedAt = at;
     this.incomplete = incomplete && incomplete.changes > 0 ? incomplete : null;
     this.refresh();
@@ -306,13 +317,24 @@ export class DocumentSession implements StorageDocument {
     return this.changes > 0 || this.incomplete !== null || this.deps.mode === 'download';
   }
 
-  private scheduleRecovery(): void {
-    this.cancelTimer();
+  /**
+   * The first change after a saved or restored state is written after {@link RECOVERY_FIRST_DELAY_MS},
+   * later ones at most {@link RECOVERY_DELAY_MS} after the first that is not in the copy (schil.md §7).
+   * A running timer is not restarted: it would never fire while the author keeps typing.
+   */
+  private scheduleRecovery(soon = false): void {
     if (!this.snapshotSource) return;
-    this.timer = this.deps.clock.setTimeout(() => {
-      this.timer = null;
-      void this.flushRecovery();
-    }, RECOVERY_DELAY_MS);
+    if (soon) {
+      this.firstChange = false;
+      this.cancelTimer();
+    } else if (this.timer !== null) return;
+    this.timer = this.deps.clock.setTimeout(
+      () => {
+        this.timer = null;
+        void this.flushRecovery();
+      },
+      soon ? RECOVERY_FIRST_DELAY_MS : RECOVERY_DELAY_MS,
+    );
   }
 
   private cancelTimer(): void {
@@ -336,6 +358,10 @@ export class DocumentSession implements StorageDocument {
         intermediates,
         tabs: snapshot.tabs ?? null,
       });
+      if (!this.copied) {
+        this.copied = true;
+        if (!this.closed) this.refresh();
+      }
     };
     // One write at a time per document, in order. A failed write must not block later ones.
     const next = this.chain.catch(() => undefined).then(write);
@@ -345,9 +371,15 @@ export class DocumentSession implements StorageDocument {
 
   private computeStatus(): SaveStatus {
     if (this.deps.mode === 'download') {
-      if (this.lastDownloadAt === null) return { kind: 'kept-never', changes: this.changes };
+      if (this.lastDownloadAt === null)
+        return { kind: 'kept-never', changes: this.changes, kept: this.copied };
       if (this.changes > 0) {
-        return { kind: 'kept-dirty', changes: this.changes, lastDownloadAt: this.lastDownloadAt };
+        return {
+          kind: 'kept-dirty',
+          changes: this.changes,
+          lastDownloadAt: this.lastDownloadAt,
+          kept: this.copied,
+        };
       }
       return { kind: 'kept-clean', downloadedAt: this.lastDownloadAt };
     }
@@ -359,7 +391,7 @@ export class DocumentSession implements StorageDocument {
         reason: this.incomplete.reason ?? null,
       };
     }
-    if (this.changes > 0) return { kind: 'dirty', savedAt: this.savedAt };
+    if (this.changes > 0) return { kind: 'dirty', savedAt: this.savedAt, kept: this.copied };
     if (!this.target && !this.opened) return { kind: 'never' };
     return { kind: 'saved', savedAt: this.savedAt };
   }

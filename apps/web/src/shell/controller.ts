@@ -1376,7 +1376,8 @@ export function createController(deps: ControllerDeps) {
     state().activate(target.id);
     ensurePackageOf(target.id);
     announce(ir('alreadyOpen', { name: storages.get(target.id)?.name ?? '' }));
-    focusDocument();
+    // On the tab it went to, so the author sees and hears where they are.
+    focusSoon(() => document.getElementById(`qe-doctab-${target.id}`), focusDocument);
     return true;
   }
 
@@ -1520,6 +1521,17 @@ export function createController(deps: ControllerDeps) {
   }
   store.subscribe((s, before) => {
     if (s.activeId !== before.activeId) refreshPackageContext();
+  });
+  // A run of typing is one change (one undo step), but the recovery copy must follow its text: any
+  // other change of a document is news for the copy too (schil.md §7).
+  store.subscribe((s, before) => {
+    if (s.docs === before.docs) return;
+    const previous = new Map(before.docs.map((d) => [d.id, d]));
+    for (const d of s.docs) {
+      const old = previous.get(d.id);
+      // A new step is counted by `recordChange`.
+      if (old && old !== d && old.edits === d.edits) storages.get(d.id)?.recordLayout();
+    }
   });
   // A recovery copy keeps the tabs of its package: an opened, closed or activated tab is news for it.
   store.subscribe((s, before) => {
@@ -2638,6 +2650,11 @@ export function createController(deps: ControllerDeps) {
   }
 
   const unsaved = (d: Doc): boolean => d.changes > 0 || hasXmlDraft(d.id);
+  /** The names of what closing this window would lose, as their tabs show them. */
+  const unsavedNames = (): string[] =>
+    state()
+      .docs.filter(unsaved)
+      .map((d) => itemNameOf(d.id) ?? (d.attrs.title || editorT('doc.untitledItem')));
   /** Anything in this window that closing it would lose. */
   const hasUnsavedWork = (): boolean => state().docs.some(unsaved);
 
@@ -2688,27 +2705,31 @@ export function createController(deps: ControllerDeps) {
     }
     pending.busy = true;
     state().setDialog(null);
+    // Whatever goes wrong while saving, the question is answered: an exit must not wait for ever.
+    let saved = false;
+    try {
+      saved = await saveAllForClose();
+    } finally {
+      pending.busy = false;
+      pending.finish(saved);
+    }
+  }
+
+  async function saveAllForClose(): Promise<boolean> {
     // XML typed in the XML view goes into its question first, as part of saving it.
     for (const d of state().docs.filter((x) => hasXmlDraft(x.id))) {
       state().activate(d.id);
       if (applyXmlDraft(page, d.id) === 'blocked') {
         announce(editorT('xmlEdit.closeBlocked'));
         setView('xml');
-        pending.busy = false;
-        pending.finish(false);
-        return;
+        return false;
       }
     }
     for (;;) {
       const next = state().docs.find((d) => d.changes > 0);
-      if (!next) break;
-      if (!(await saveForClose(next.id))) {
-        pending.busy = false;
-        pending.finish(false);
-        return;
-      }
+      if (!next) return true;
+      if (!(await saveForClose(next.id))) return false;
     }
-    pending.finish(true);
   }
 
   function requestClose(docId: string): void {
@@ -3216,6 +3237,7 @@ export function createController(deps: ControllerDeps) {
     requestClosePackage,
     confirmWindowClose,
     hasUnsavedWork,
+    unsavedNames,
     discardUnsaved,
     answerWindowClose,
     closePackageNow,

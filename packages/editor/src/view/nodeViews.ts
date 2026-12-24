@@ -90,6 +90,19 @@ function choicesOf(el: XmlElement): XmlElement[] {
 const xmlOf = (node: PMNode): XmlElement | null => (node.attrs['xml'] as XmlElement | null) ?? null;
 
 /** The label of a block interaction, e.g. "Multiple choice question, 3 answers". */
+/**
+ * The name of an interaction frame: its label and the summary of the kind, with the kind named once
+ * ("Multiple choice, 3 answers, 0 correct · students pick one", not "Multiple choice, 3 answers.
+ * Multiple choice, 0 correct · students pick one").
+ */
+export function frameLabel(label: string, summary: string): string {
+  const kindName = label.split(',')[0] ?? '';
+  const rest = summary.startsWith(kindName)
+    ? summary.slice(kindName.length).replace(/^[\s,.:]+/, '')
+    : summary;
+  return rest === '' ? label : `${label}, ${rest}`;
+}
+
 export function interactionLabel(t: Translate, node: PMNode): string {
   const el = xmlOf(node);
   if (!el) return t('editor.page.block.interaction');
@@ -114,6 +127,11 @@ export function inlineInteractionLabel(t: Translate, node: PMNode): string {
 export function feedbackLabel(t: Translate, node: PMNode): string {
   const id = (node.attrs['identifier'] as string | null) ?? '';
   const condition = defaultConditionOf(id);
+  // The blocks of a hint button (ADR 0029 sections 2a and 2e): the button is their condition.
+  if (!condition && node.attrs['outcome-identifier'] === 'FEEDBACK') {
+    if (id.startsWith('HINT_')) return t('editor.page.object.feedbackHint');
+    if (id.startsWith('END_')) return t('editor.page.object.feedbackPressed');
+  }
   if (!condition) return t('editor.page.object.feedbackCustom');
   const hide = ((node.attrs['show-hide'] as string | null) ?? 'show') === 'hide';
   return t(`editor.page.object.feedback${hide ? 'Hidden' : 'Shown'}.${condition}`);
@@ -310,7 +328,7 @@ function interactionView(env: NodeViewEnv): NodeViewConstructor {
         'group',
         t('editor.page.object.roledescription.interaction'),
         kind && el
-          ? `${label}. ${kind.summary(t, el, context(node).key, context(node).state)}`
+          ? frameLabel(label, kind.summary(t, el, context(node).key, context(node).state))
           : label,
       );
       tab.textContent = label;

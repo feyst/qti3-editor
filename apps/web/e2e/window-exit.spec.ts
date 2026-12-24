@@ -110,4 +110,28 @@ test.describe('Desktop: more windows and Exit', () => {
     await expect(page.getByRole('tab', { name: 'Start' })).toBeVisible();
     await expect(page.locator('.qe-start-h').filter({ hasText: /^Recovered:/ })).toHaveCount(0);
   });
+
+  test('[A2] the question names what is not saved', async ({ page }) => {
+    await unsavedItem(page);
+    await press(page, 'Control+q');
+    await expect(dialogOf(page)).toContainText('Unsaved words has changes that are not saved.');
+  });
+
+  test('[A2] with more than three, the question names three and counts the rest', async ({
+    page,
+  }) => {
+    await openApp(page, 'os:linux,runtime:tauri');
+    for (const words of ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo']) {
+      await page.getByRole('tab', { name: 'Start' }).click();
+      await newItem(page);
+      await page.keyboard.type(words);
+    }
+    await press(page, 'Control+q');
+    await expect(dialogOf(page).getByRole('listitem')).toHaveText([
+      'Alpha',
+      'Bravo',
+      'Charlie',
+      'and 2 more',
+    ]);
+  });
 });

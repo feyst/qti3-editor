@@ -362,6 +362,9 @@ test.describe('platform differences', () => {
     await page.keyboard.type('x');
     await expect(page.getByRole('button', { name: 'Download package (.zip)' })).toBeVisible();
     await expect(page.getByText(/This browser cannot save back to your files/)).toBeVisible();
+    // "Kept in this browser" is said once the copy is stored; this environment's clock is moved by hand.
+    await expect(page.getByRole('status').filter({ hasText: /^Unsaved changes$/ })).toBeVisible();
+    await page.evaluate(() => window.__qti3?.controller.clock.advance(500));
     await expect(
       page
         .getByRole('status')

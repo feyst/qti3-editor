@@ -1,4 +1,5 @@
 import { rp, type XmlElement } from '@qti3-editor/qti-model';
+import { elementOf } from '../page/schemaAccess';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
@@ -69,8 +70,8 @@ export function hiddenChoices(
 }
 
 const interactionXml = (node: PMNode): XmlElement | null => {
-  const xml = node.attrs['xml'] as XmlElement | null | undefined;
-  return xml && typeof xml === 'object' && xml.name.endsWith('-interaction') ? xml : null;
+  const xml = elementOf(node);
+  return xml?.name.endsWith('-interaction') ? xml : null;
 };
 
 function note(text: string, inline: boolean): () => HTMLElement {

@@ -129,6 +129,48 @@ describe('adaptForPlayer', () => {
     );
     expect(adaptForPlayer(doc)).toEqual([]);
   });
+
+  it('gives the player the picture of a graphic interaction as img (citolab-issues.md, issue 23)', () => {
+    const doc =
+      parse(`<qti-assessment-item xmlns="${NS}" identifier="g" title="g" adaptive="false" time-dependent="false">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier"/>
+  <qti-item-body>
+    <qti-hotspot-interaction response-identifier="RESPONSE" max-choices="1">
+      <object type="image/png" data="images/ukair.png" width="206" height="280">UK airports</object>
+      <qti-hotspot-choice identifier="A" shape="circle" coords="77,115,8"/>
+    </qti-hotspot-interaction>
+    <qti-position-object-stage>
+      <object type="image/png" data="images/uk.png" width="206" height="280">UK</object>
+      <qti-position-object-interaction response-identifier="RESPONSE" max-choices="1">
+        <object type="image/png" data="images/airport.png" width="16" height="16">Airport</object>
+      </qti-position-object-interaction>
+    </qti-position-object-stage>
+    <p><object type="image/png" data="images/other.png">Not in a graphic interaction</object></p>
+    <qti-graphic-order-interaction response-identifier="RESPONSE"><object type="video/mp4" data="clip.mp4"/></qti-graphic-order-interaction>
+  </qti-item-body>
+</qti-assessment-item>`);
+    const changes = adaptForPlayer(doc);
+    expect(changes.map((c) => [c.kind, c.identifier])).toEqual([
+      ['picture', 'images/ukair.png'],
+      ['picture', 'images/uk.png'],
+      ['picture', 'images/airport.png'],
+    ]);
+    const img = named(doc, 'img');
+    expect(img.map((i) => i.getAttribute('src'))).toEqual([
+      'images/ukair.png',
+      'images/uk.png',
+      'images/airport.png',
+    ]);
+    expect(img[0]?.getAttribute('alt')).toBe('UK airports');
+    expect(img[0]?.getAttribute('width')).toBe('206');
+    expect(img[0]?.getAttribute('height')).toBe('280');
+    expect(img[0]?.namespaceURI).toBe(NS);
+    // Only the picture of a graphic interaction, and only a picture.
+    expect(named(doc, 'object').map((o) => o.getAttribute('data'))).toEqual([
+      'images/other.png',
+      'clip.mp4',
+    ]);
+  });
 });
 
 const PCI = (attributes: string, children: string): string =>

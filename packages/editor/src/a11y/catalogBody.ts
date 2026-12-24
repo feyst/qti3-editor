@@ -3,7 +3,7 @@ import type { Node as PMNode } from '@tiptap/pm/model';
 import { NodeSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import type { XmlElement } from '@qti3-editor/qti-model';
-import { markType } from '../page/schemaAccess';
+import { elementOf, markType } from '../page/schemaAccess';
 
 /**
  * The body side of the catalog (ADR 0043): which words and blocks point at a catalog
@@ -326,7 +326,7 @@ export function unlinkCatalog(view: EditorView, idref: string): number {
     return true;
   });
   view.state.doc.descendants((node, pos) => {
-    const xml = node.attrs['xml'] as XmlElement | undefined;
+    const xml = elementOf(node);
     if (!xml) return true;
     const r = withoutRowRefs(xml, idref);
     if (r.count > 0) {
@@ -343,7 +343,7 @@ export function unlinkCatalog(view: EditorView, idref: string): number {
 export function catalogRefCount(doc: PMNode, idref: string): number {
   let n = 0;
   doc.descendants((node) => {
-    const xml = node.attrs['xml'] as XmlElement | undefined;
+    const xml = elementOf(node);
     if (xml) {
       n += withoutRowRefs(xml, idref).count;
       return false;
@@ -470,7 +470,7 @@ export function linkCatalogRow(
 export function catalogUses(doc: PMNode, idref: string): CatalogTarget[] {
   const out: CatalogTarget[] = [];
   doc.descendants((node, pos) => {
-    const xml = node.attrs['xml'] as XmlElement | undefined;
+    const xml = elementOf(node);
     if (xml) {
       for (const el of elementsIn(xml)) {
         if (el.attributes[CATALOG_IDREF] !== idref) continue;

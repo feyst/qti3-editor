@@ -41,6 +41,17 @@ export function InsertFunctionDialog({
     const fromItem: Entry[] = [];
     for (const q of model.questions) {
       const r = q.id;
+      // A button is true when it ended the attempt (info§5.45): pressed or not, nothing to correct.
+      if (q.button !== undefined) {
+        fromItem.push({
+          id: `item-pressed-${r}`,
+          group: s('picker.fromItem'),
+          label: s('picker.isPressed', { button: q.button }),
+          snippet: r,
+          detail: r,
+        });
+        continue;
+      }
       const n = String(q.n);
       const answered = (x: string) => tr('scoring.say.question', { n: x });
       fromItem.push(

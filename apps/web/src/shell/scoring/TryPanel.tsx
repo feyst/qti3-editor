@@ -181,6 +181,9 @@ function outcomeName(id: string, showQtiNames: boolean): string {
 export function TryPanel({ sc, now }: { sc: Scoring; now: ScoringRun }) {
   const { model, ui } = sc;
   const showQtiNames = useShellState((st) => st.showQtiNames);
+  // A button is pressed or not; it is no question with an answer (walkthrough adaptive K1).
+  const questions = model.questions.filter((q) => q.button === undefined);
+  const buttons = model.questions.filter((q) => q.button !== undefined);
   const score = now.outcomes['SCORE'];
   const max = now.values.get('MAXSCORE');
   const scoreNum = score?.cardinality === 'single' ? Number(score.value) : NaN;
@@ -206,19 +209,44 @@ export function TryPanel({ sc, now }: { sc: Scoring; now: ScoringRun }) {
   useViewHandler('calculate', { can: () => true, run: check });
 
   return (
-    <section className="qe-sc-try" aria-label={s('try.title')}>
+    <div className="qe-sc-try">
       <h3 className="qe-sc-h">{s('try.title')}</h3>
-      {model.questions.length === 0 ? <p>{s('try.noQuestions')}</p> : null}
-      {model.questions.map((q) => (
+      {questions.length === 0 ? <p>{s('try.noQuestions')}</p> : null}
+      {questions.map((q) => (
         <AnswerInput key={q.id} sc={sc} q={q} />
       ))}
+      {buttons.length > 0 ? (
+        <fieldset className="qe-sc-answer" data-try-buttons>
+          <legend>{s('try.buttons')}</legend>
+          {buttons.map((q) => (
+            <label key={q.id}>
+              <input
+                type="checkbox"
+                checked={asList(sc.ui.answers[q.id]).includes('true')}
+                onChange={(e) => {
+                  sc.patch({
+                    answers: { ...sc.ui.answers, [q.id]: e.target.checked ? 'true' : null },
+                  });
+                }}
+              />{' '}
+              {s('try.pressed', { button: q.button ?? q.id })}
+              {showQtiNames ? (
+                <>
+                  {' '}
+                  <code>{q.id}</code>
+                </>
+              ) : null}
+            </label>
+          ))}
+        </fieldset>
+      ) : null}
       <div className="qe-sc-buttons">
         <button
           type="button"
           className="qe-btn"
           onClick={() => {
             const answers: Record<string, Answer> = {};
-            for (const q of model.questions) answers[q.id] = correctOf(q);
+            for (const q of questions) answers[q.id] = correctOf(q);
             sc.patch({ answers });
             sc.announce(s('try.correctFilled'));
           }}
@@ -307,6 +335,6 @@ export function TryPanel({ sc, now }: { sc: Scoring; now: ScoringRun }) {
           </button>
         </p>
       ) : null}
-    </section>
+    </div>
   );
 }

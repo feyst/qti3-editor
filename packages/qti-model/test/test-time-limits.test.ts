@@ -719,6 +719,135 @@ describe('which questions the time took (info§7.40.3; walkthrough Try the test,
     expect(record(s, 'q1')?.timedOutBy).toBeUndefined();
     expect(record(s, 'q2')?.timedOutBy).toEqual({ level: 'section', identifier: 'A' });
   });
+  it('goto() away from a question whose section ran out marks it, as next() does (nonlinear)', () => {
+    const { s, at } = timed(
+      testOf(
+        part(
+          'P',
+          section('A', ref('q1') + ref('q2'), limits('max-time="10"')) + section('B', ref('q3')),
+          '',
+          'navigation-mode="nonlinear"',
+        ),
+      ),
+      ['q1', 'q2', 'q3'],
+    );
+    at(11);
+    expect(s.submit(RIGHT).attempt).toBeNull();
+    expect(s.goto('q3').position?.item).toBe('q3');
+    expect(record(s, 'q1')).toMatchObject({
+      status: 'presented',
+      timedOutBy: { level: 'section', identifier: 'A' },
+    });
+    // It cannot be entered again.
+    expect(s.goto('q1').messages[0]?.code).toBe('rp.time-limit-exceeded');
+  });
+  it('goto() from a question with time left marks nothing', () => {
+    const { s, at } = timed(
+      testOf(
+        part(
+          'P',
+          section('A', ref('q1') + ref('q2'), limits('max-time="10"')),
+          '',
+          'navigation-mode="nonlinear"',
+        ),
+      ),
+      ['q1', 'q2'],
+    );
+    at(5);
+    s.goto('q2');
+    expect(record(s, 'q1')?.timedOutBy).toBeUndefined();
+  });
+  it('with allow-late-submission the question on screen could still be handed in: no reason', () => {
+    const { s, at } = timed(
+      testOf(
+        part(
+          'P',
+          section(
+            'A',
+            ref('q1') + ref('q2'),
+            limits('max-time="10" allow-late-submission="true"'),
+          ) + section('B', ref('q3')),
+        ),
+      ),
+      ['q1', 'q2', 'q3'],
+    );
+    at(11);
+    const n = s.next();
+    expect(n.position?.item).toBe('q3');
+    expect(record(s, 'q1')?.timedOutBy).toBeUndefined();
+    // The questions not reached are still taken by the time.
+    expect(record(s, 'q2')?.timedOutBy).toEqual({ level: 'section', identifier: 'A' });
+  });
+  it('nonlinear: the questions of the expired scope before the one on screen get the time as reason too', () => {
+    // Section A: q1 handed in, q2 opened and left, q3 not opened, q4 on screen when A runs out.
+    // Section B: q5 opened and left before; it is outside the scope and keeps "not handed in".
+    const build = (): ReturnType<typeof timed> =>
+      timed(
+        testOf(
+          part(
+            'P',
+            section('B', ref('q5')) +
+              section('A', ref('q1') + ref('q2') + ref('q3') + ref('q4'), limits('max-time="30"')),
+            '',
+            'navigation-mode="nonlinear"',
+          ),
+        ),
+        ['q1', 'q2', 'q3', 'q4', 'q5'],
+      );
+    const byTime = { level: 'section', identifier: 'A' };
+    for (const leave of ['next', 'finish', 'goto'] as const) {
+      const { s, at } = build();
+      s.goto('q1');
+      s.submit(RIGHT);
+      s.goto('q2');
+      s.goto('q4');
+      at(31);
+      const n = leave === 'next' ? s.next() : leave === 'finish' ? s.finish() : s.goto('q5');
+      expect(
+        n.timedOut?.map((x) => x.identifier),
+        leave,
+      ).toEqual(['q3']);
+      expect(record(s, 'q1')?.timedOutBy, leave).toBeUndefined();
+      expect(record(s, 'q2'), leave).toMatchObject({ status: 'presented', timedOutBy: byTime });
+      expect(record(s, 'q3'), leave).toMatchObject({ status: 'skipped', timedOutBy: byTime });
+      expect(record(s, 'q4'), leave).toMatchObject({ status: 'presented', timedOutBy: byTime });
+      expect(record(s, 'q5')?.timedOutBy, leave).toBeUndefined();
+    }
+  });
+  it('reachable(): the questions of an expired scope are closed, the rest of the part is open (reading 6)', () => {
+    const { s, at } = timed(
+      testOf(
+        part(
+          'P',
+          section('B', ref('q1')) + section('A', ref('q2') + ref('q3'), limits('max-time="30"')),
+          '',
+          'navigation-mode="nonlinear"',
+        ),
+      ),
+      ['q1', 'q2', 'q3'],
+    );
+    s.goto('q2');
+    expect(s.reachable('q3')).toBe(true);
+    at(31);
+    expect(s.reachable('q3')).toBe(false);
+    expect(s.reachable('q1')).toBe(true);
+    expect(s.reachable('nope')).toBe(false);
+    // It changes nothing: goto is refused the same way and the candidate stays.
+    expect(s.goto('q3').messages.map((m) => m.code)).toEqual(['rp.time-limit-exceeded']);
+    expect(s.position?.item).toBe('q2');
+  });
+  it('linear: a question left before the time ran out keeps "not handed in"', () => {
+    const { s, at } = timed(
+      testOf(part('P', section('A', ref('q1') + ref('q2') + ref('q3'), limits('max-time="30"')))),
+      ['q1', 'q2', 'q3'],
+    );
+    s.next();
+    at(31);
+    s.next();
+    expect(record(s, 'q1')?.timedOutBy).toBeUndefined();
+    expect(record(s, 'q2')?.timedOutBy).toEqual({ level: 'section', identifier: 'A' });
+    expect(record(s, 'q3')?.timedOutBy).toEqual({ level: 'section', identifier: 'A' });
+  });
   it('in a simultaneous part the question on screen is not marked: its responses still count', () => {
     const { s, at } = timed(
       testOf(

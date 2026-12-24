@@ -1,4 +1,4 @@
-import type { XmlElement } from '@qti3-editor/qti-model';
+import { elementOf } from '../page/schemaAccess';
 import type { Fragment, Node as PMNode } from '@tiptap/pm/model';
 import { Plugin, type Transaction } from '@tiptap/pm/state';
 import { ReplaceAroundStep, ReplaceStep } from '@tiptap/pm/transform';
@@ -21,9 +21,7 @@ import { ReplaceAroundStep, ReplaceStep } from '@tiptap/pm/transform';
 const isQuestion = (node: PMNode): boolean => node.type.name.includes('interaction');
 
 function responseIdOf(node: PMNode): string | undefined {
-  const xml = node.attrs['xml'] as XmlElement | null | undefined;
-  const fromXml =
-    xml && typeof xml === 'object' ? xml.attributes['response-identifier'] : undefined;
+  const fromXml = elementOf(node)?.attributes['response-identifier'];
   const own = node.attrs['xmlAttrs'] as Record<string, string> | undefined;
   return fromXml ?? own?.['response-identifier'];
 }

@@ -222,7 +222,7 @@ function EngineRun({ doc, state }: { doc: Doc; state: TestDocState }) {
               {tt('preview.byEngine')}
             </p>
             <h3>{tt('try.outcomes')}</h3>
-            <OutcomesTable editor={tried.run.outcomes} names={names} />
+            <OutcomesTable editor={tried.run.outcomes} names={names} test={state.doc.root} />
             <EndFeedback
               test={state.doc.root}
               shown={feedbackShown(state.doc.root, tried.run.outcomes, 'atEnd')}
@@ -351,8 +351,9 @@ function fixedDiffers(test: XmlElement, files: ReturnType<typeof testFiles>): st
       allElements(item).some((el) => el.attributes['shuffle'] === 'true'),
   );
   if (drawsOwn) out.push(tt('preview.differTemplates'));
-  const timed = [test, ...Object.values(files.sections)].some(
-    (el) => elements(el, 'qti-time-limits').length > 0,
+  // Only a limit counts: time limits without max-time limit nothing (walkthrough QTI 2.x corpus, K2).
+  const timed = [test, ...Object.values(files.sections)].some((el) =>
+    elements(el, 'qti-time-limits').some((l) => l.attributes['max-time'] !== undefined),
   );
   if (timed) out.push(tt('preview.differTimeLimits'));
   return out;
@@ -425,6 +426,12 @@ interface EngineView {
   /** Seconds left of the tightest time limit; `null`: none, or the clock stands still. */
   left: number | null;
   /**
+   * Every scope around the question with a `max-time`, innermost first, with its seconds left. A
+   * scope's clock counts only the time spent in it (info§2.8.5, ADR 0072), so an outer one can
+   * have less left than an inner one (walkthrough time per section, K3).
+   */
+  clocks: Array<{ level: rp.TimeLimit['level']; left: number }>;
+  /**
    * The time of this scope is up (the model locks it): answers are refused unless every expired
    * level allows late submission (info§7.40.3).
    */
@@ -443,6 +450,13 @@ function engineView(session: rp.TestSession | null): EngineView {
     section: pos?.sections[pos.sections.length - 1] ?? null,
     linear: pos ? pos.navigationMode === 'linear' : true,
     left: remaining.length ? Math.min(...remaining) : null,
+    clocks: report
+      ? report.levels
+          .flatMap((l) =>
+            l.remaining === undefined ? [] : [{ level: l.level, left: l.remaining }],
+          )
+          .reverse()
+      : [],
     timeUp: report?.locked
       ? { ...report.locked, lateAllowed: expired.every((l) => l.allowLateSubmission) }
       : null,
@@ -506,6 +520,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
   const [backToHandedIn, setBackToHandedIn] = useState(false);
   /** Finish test asks first, as a player does: the answers cannot change after it. */
   const [confirmFinish, setConfirmFinish] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState(false);
   const { env } = useShell();
   /** Test feedback `access="during"` after the last answer, by both engines (info§2.10). */
   const [during, setDuring] = useState<{ editor: string[]; player: string[] | null } | null>(null);
@@ -747,12 +762,30 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
     if (!result.ok) add({ kind: 'stopped', error: result.error ?? '' });
     setHandedIn(true);
   };
+  /**
+   * The questions the time took by a step: every one whose record got a time reason, opened ones
+   * too, in the order of the plan (walkthrough time per section, K4). `step` moves the session.
+   */
+  const timedOutBy = <T,>(
+    step: (s: rp.TestSession) => T,
+  ): { out: T; items: Array<{ identifier: string; occurrence: number }> } => {
+    if (!session) throw new Error('no session');
+    const key = (r: rp.ItemRecord) => `${r.identifier} ${String(r.occurrence)}`;
+    const had = new Set(session.items().flatMap((r) => (r.timedOutBy ? [key(r)] : [])));
+    const out = step(session);
+    const items = session
+      .items()
+      .filter((r) => r.timedOutBy && !had.has(key(r)))
+      .map(({ identifier, occurrence }) => ({ identifier, occurrence }));
+    return { out, items };
+  };
   const next = () => {
     const handle = player.current;
     if (!handle || !session) return;
-    const nav = session.state === 'closed' ? null : session.next();
-    const timedOut =
-      nav?.timedOut?.map(({ identifier, occurrence }) => ({ identifier, occurrence })) ?? [];
+    const locked = session.position?.locked !== undefined;
+    const { out: nav, items: timedOut } = timedOutBy((s) =>
+      s.state === 'closed' ? null : s.next(),
+    );
     add(
       ...newDecisions(),
       ...(timedOut.length ? [{ kind: 'timedOut' as const, items: timedOut }] : []),
@@ -760,7 +793,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
     expected.current = idOf(nav?.position);
     // The player keeps no time limits; the editor's clock counts (preview.differTimeLimits). When the
     // time took the student out of a section, part or the test, the player goes where the editor went.
-    if (timedOut.length && nav) {
+    if ((locked || timedOut.length) && nav) {
       const to = idOf(nav.position);
       if (to === null) finish();
       else handle.goTo(to);
@@ -771,7 +804,14 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
     const handle = player.current;
     const planned = index.planOf(id);
     if (!handle || !session || !planned) return;
-    session.goto(planned.planIdentifier, planned.occurrence);
+    // A question in a scope whose time ran out cannot be entered again (reading 6): the model
+    // refuses, and the player stays where the editor is (walkthrough time per section, H1).
+    if (!session.reachable(planned.planIdentifier, planned.occurrence)) return;
+    // Leaving a section whose time ran out: the questions it took are said, as after Next.
+    const { items: timedOut } = timedOutBy((s) =>
+      s.goto(planned.planIdentifier, planned.occurrence),
+    );
+    if (timedOut.length) add({ kind: 'timedOut' as const, items: timedOut });
     expected.current = idOf(session.position);
     handle.goTo(id);
   };
@@ -782,11 +822,39 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
   const unanswered = confirmFinish
     ? (session?.items().filter((r) => !r.attempted && !r.skippedBy && !r.timedOutBy).length ?? 0)
     : 0;
+  /** Whether the student can go to this question of the part now (no scope ran out around it). */
+  const reachable = (id: string): boolean => {
+    const planned = index.planOf(id);
+    return !!planned && !!session && session.reachable(planned.planIdentifier, planned.occurrence);
+  };
+  /**
+   * Next on the last question of a part that is not the last: leaving a test part is final
+   * (ADR 0072), so the student confirms when questions of it are still open (walkthrough time per
+   * section, K2). Not when the time of a scope already took the student out: Next is the only way.
+   */
+  const leavesPart =
+    position !== null &&
+    !lastQuestion &&
+    inPart[inPart.length - 1] === position.item &&
+    !(clock && engine.timeUp);
+  const openInPart = leavesPart
+    ? (session
+        ?.items()
+        .filter((r) =>
+          inPart.some((id) => {
+            const planned = index.planOf(id);
+            return planned?.planIdentifier === r.identifier && planned.occurrence === r.occurrence;
+          }),
+        )
+        .filter((r) => r.status !== 'not-selected' && !r.attempted && !r.skippedBy && !r.timedOutBy)
+        .length ?? 0)
+    : 0;
   const previous = () => {
     const pos = player.current?.position();
     const before = pos ? inPart[inPart.indexOf(pos.item) - 1] : undefined;
     if (before !== undefined) goToQuestion(before);
   };
+  const before = position ? inPart[inPart.indexOf(position.item) - 1] : undefined;
   /** Questions handed in, as `identifier occurrence`. */
   const handedInSet = new Set(
     entries.flatMap((e) => (e.kind === 'question' ? [`${e.item} ${String(e.occurrence)}`] : [])),
@@ -874,7 +942,20 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
               n: at + 1,
               count: order.length,
             })}
-            {left !== null ? ` · ${tt('preview.timeLeft', { time: clockText(left) })}` : ''}
+            {left === null
+              ? ''
+              : engine.clocks.length > 1
+                ? ` · ${tt('preview.timeLeftScopes', {
+                    clocks: engine.clocks
+                      .map((c) =>
+                        tt('preview.clockOf', {
+                          scope: tt(`preview.clockScope.${c.level}`),
+                          time: clockText(c.left),
+                        }),
+                      )
+                      .join(' · '),
+                  })}`
+                : ` · ${tt('preview.timeLeft', { time: clockText(left) })}`}
           </p>
         ) : null}
         {/* The model locks a scope whose time is up (rp test-session 6c); say so at once. */}
@@ -917,6 +998,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
                       ? handedInSet.has(`${planned.planIdentifier} ${String(planned.occurrence)}`)
                       : false;
                     const current = id === position.item;
+                    const closed = !current && !reachable(id);
                     return (
                       <li key={id}>
                         <button
@@ -925,12 +1007,15 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
                           data-test-question={id}
                           aria-current={current ? 'step' : undefined}
                           title={titleOfCopy(id)}
+                          disabled={closed}
+                          data-time-up={closed ? '' : undefined}
                           onClick={() => {
                             if (!current) goToQuestion(id);
                           }}
                         >
                           {tt('preview.questionN', { n: order.indexOf(id) + 1 })}
                           {done ? ` · ${tt('preview.handedIn')}` : ''}
+                          {closed && !done ? ` · ${tt('preview.questionTimeUp')}` : ''}
                         </button>
                       </li>
                     );
@@ -948,7 +1033,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
                 type="button"
                 className="qe-btn"
                 data-test-previous
-                disabled={linear || !position || inPart.indexOf(position.item) <= 0}
+                disabled={linear || before === undefined || !reachable(before)}
                 title={linear ? tt('preview.previousLinear') : undefined}
                 onClick={previous}
               >
@@ -964,7 +1049,15 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
                 {t('preview.submit')}
               </button>
               {lastQuestion ? null : (
-                <button type="button" className="qe-btn" data-test-next onClick={next}>
+                <button
+                  type="button"
+                  className="qe-btn"
+                  data-test-next
+                  onClick={() => {
+                    if (leavesPart && openInPart > 0) setConfirmLeave(true);
+                    else next();
+                  }}
+                >
                   {tt('preview.next')}
                 </button>
               )}
@@ -980,6 +1073,31 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
                 {tt(lastQuestion ? 'preview.finishTest' : 'preview.finish')}
               </button>
             </p>
+            {confirmLeave ? (
+              <ShellDialog
+                isOpen
+                title={tt('preview.leaveConfirm.title', { n: partIndex + 1 })}
+                os={env.os}
+                dialogId="test-preview-leave-part"
+                onClose={() => {
+                  setConfirmLeave(false);
+                }}
+                buttons={[
+                  {
+                    id: 'leave',
+                    label: tt('preview.leaveConfirm.leave'),
+                    role: 'default',
+                    onPress: () => {
+                      setConfirmLeave(false);
+                      next();
+                    },
+                  },
+                  { id: 'cancel', label: tt('preview.finishConfirm.back'), role: 'cancel' },
+                ]}
+              >
+                <p data-leave-confirm>{tt('preview.leaveConfirm.text', { count: openInPart })}</p>
+              </ShellDialog>
+            ) : null}
             {confirmFinish ? (
               <ShellDialog
                 isOpen
@@ -1061,7 +1179,12 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
               </ul>
             ) : null}
             <h3>{tt('try.outcomes')}</h3>
-            <OutcomesTable editor={ending.editor} player={ending.player?.values} names={names} />
+            <OutcomesTable
+              editor={ending.editor}
+              player={ending.player?.values}
+              names={names}
+              test={state.doc.root}
+            />
             <EndFeedback
               test={state.doc.root}
               shown={ending.feedbackEditor}
@@ -1169,7 +1292,10 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
               ) : (
                 <p role="alert">
                   {e.unknown
-                    ? tt('preview.outcomesUnknown', { elements: e.unknown.join(', ') })
+                    ? // The XML names only with Show QTI names (walkthrough shared text, K11).
+                      showQtiNames
+                      ? tt('preview.outcomesUnknownNamed', { elements: e.unknown.join(', ') })
+                      : tt('preview.outcomesUnknown')
                     : tt(e.outcomes ? 'preview.outcomesStopped' : 'preview.stopped', {
                         error: e.error,
                       })}

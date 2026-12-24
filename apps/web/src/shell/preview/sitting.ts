@@ -438,6 +438,8 @@ export function startSitting(item: ItemDocument, scenario: Scenario): Sitting {
   const firstOutcomes = session ? { ...session.outcomes } : {};
   // The attempts that count for max-attempts: a hint with count-attempt="false" does not.
   let counted = 0;
+  // Every attempt that ended, also a hint that does not count: its feedback shows (info§5.45.3).
+  let submitted = 0;
   // The candidate ended the sitting (an adaptive item); the session of the model has no such step.
   let ended = false;
   const isClosed = (): boolean => ended || session === null || session.state === 'closed';
@@ -450,6 +452,7 @@ export function startSitting(item: ItemDocument, scenario: Scenario): Sitting {
             outcomes: open.outcomes,
             startOutcomes: firstOutcomes,
             attempts: counted,
+            submissions: submitted,
             maxAttempts: scenario.maxAttempts,
             adaptive,
             completionStatus: open.completionStatus,
@@ -531,6 +534,7 @@ export function startSitting(item: ItemDocument, scenario: Scenario): Sitting {
       events = [];
       const result = session.submit(responseValues(item, given), { duration: seconds });
       if (result.counted) counted += 1;
+      submitted += 1;
       const outcomes: Record<string, string> = {};
       for (const [id, value] of Object.entries(result.outcomes)) outcomes[id] = lexical(value);
       return {

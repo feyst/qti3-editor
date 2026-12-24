@@ -25,6 +25,7 @@ export function PageView({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
   const { controller } = useShell();
   const hostRef = useRef<HTMLDivElement>(null);
+  const barsRef = useRef<HTMLDivElement>(null);
   const id = doc.id;
   // ---- 9 shared ---- while a shared text of this question is edited, the question is inert
   const inHead = useHeadStore((s) => s.editing?.docId === id);
@@ -44,9 +45,24 @@ export function PageView({ doc }: { doc: Doc }) {
     controller.page.editor(id)?.setShowHidden(showHidden);
   }, [controller, id, showHidden]);
 
+  // What sticks to the top of the document, so that scrolling something into view stays below it.
+  useEffect(() => {
+    const bars = barsRef.current;
+    const scroller = bars?.closest<HTMLElement>('.qe-doc');
+    if (!bars || !scroller || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(() => {
+      scroller.style.setProperty('--qe-pagebars-h', `${String(bars.offsetHeight)}px`);
+    });
+    observer.observe(bars);
+    return () => {
+      observer.disconnect();
+      scroller.style.removeProperty('--qe-pagebars-h');
+    };
+  }, []);
+
   return (
     <div className="qe-pageview">
-      <div className="qe-pagebars">
+      <div ref={barsRef} className="qe-pagebars">
         <FindBar doc={doc} />
         <ShowBar doc={doc} />
         <PasteBar doc={doc} />

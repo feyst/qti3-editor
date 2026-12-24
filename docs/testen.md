@@ -25,15 +25,18 @@ pnpm dev                 # open http://localhost:5173 in Chrome of Edge
 
 ### Een item maken
 
-1. **Starten.** Open de app. Je ziet het Start-tabblad met de tegels Multiple choice, Short answer, Test,
-   Shared text en Empty package, en "Open a file or package…". Menu bovenaan, kolom Properties rechts.
-2. **Nieuw item.** Kies de tegel Multiple choice of Short answer (of Alt+Q, typ "Multiple choice"). Er opent een tabblad
-   "Untitled item". Typ als eerste regel `Rivers of the Netherlands`, Enter, en op de tweede regel
-   `Which river is the longest in the Netherlands?`. In de statusbalk staat "to do" met een aantal.
+1. **Starten.** Open de app. Je ziet het Start-tabblad met de tegels Item ("A blank page for one or more
+   questions"), Multiple choice, Short answer, Test, Shared text en Empty package, en "Open a file or package…". Menu bovenaan, kolom Properties rechts.
+2. **Nieuw item.** Kies de tegel Item. Er opent een tabblad "Untitled item" met de cursor op een lege
+   regel. Typ als eerste regel `Rivers of the Netherlands`, Enter, en op de tweede regel
+   `Which river is the longest in the Netherlands?`. Het tabblad heet nu "Rivers of the Netherlands". (De
+   tegels Multiple choice en Short answer maken meteen een vraag; dan staat de cursor in die vraag en sla je
+   stap 3 over.)
 3. **Meerkeuzevraag.** Alt+Q, typ `Multiple choice`, Enter. Onder de tekst komt een kader "Multiple choice,
    3 answers". Vul de antwoorden A, B, C (`The Rhine`, `The Meuse`, `The IJssel`) en klik bij A op "Mark
-   correct". Er verschijnt een vinkje bij A en onder het kader staat "1 correct · students pick one".
-   De "to do" in de statusbalk is weg.
+   correct". Zolang er geen goed antwoord is, staat in de statusbalk "to do" met een aantal. Na "Mark
+   correct" verschijnt een vinkje bij A, onder het kader staat "1 correct · students pick one" en de "to do"
+   is weg.
 4. **Een tweede vraagsoort.** Maak met het plusje bij het pakket (linksboven, naast "Untitled package")
    een nieuw item "Short answer". Typ `Name the capital of the Netherlands.`. Het kader "Answer box" staat
    onder de tekst. Het item heet in het pakket "Short answer 1".
@@ -46,7 +49,7 @@ pnpm dev                 # open http://localhost:5173 in Chrome of Edge
    ("This header cell is empty"): vul ze in en de waarschuwingen verdwijnen.
 7. **Scoring.** Klik rechtsonder op "Scoring". Je ziet "Standard scoring: right or wrong." en een tabel met per
    vraag het antwoordtype, hoe punten gegeven worden en het aantal punten. Wijzig het aantal punten van
-   de meerkeuzevraag en kijk of "Maximum points" meegaat (niet door mij doorlopen).
+   de meerkeuzevraag: "Maximum points" gaat mee.
 8. **Preview.** Klik rechtsboven "Preview" (of onderaan het tabblad Preview). Je ziet de vraag zoals de student
    hem krijgt, met "Submit". Kies een antwoord en klik "Submit". Er komt een terugmelding. Met "Back to
    editing" ga je terug. De preview start met 1 poging.
@@ -61,9 +64,10 @@ pnpm dev                 # open http://localhost:5173 in Chrome of Edge
 
 ### Opslaan en weer openen
 
-11. **Opslaan.** Ctrl+S in het eerste item. Je ziet "Save package": kies een naam en "Package (.zip)",
-    "Save". De statusbalk zegt "Saved" met de tijd en het pakketpaneel toont de naam van het pakket.
-    Ctrl+S bewaart alleen het tabblad waar je in staat. Doe het ook voor het tweede item en de toets.
+11. **Opslaan.** Ctrl+S in het eerste item. Je ziet het venster "Save": kies een naam (Name) en bij "Save
+    as" "One file (.zip)", dan "Save". De statusbalk zegt "Saved" met de tijd en het pakketpaneel toont de
+    naam van het pakket. Ctrl+S bewaart het hele pakket: ook het tweede item en de toets staan erin (hun
+    tabbladen hebben geen punt meer). Ctrl+S in een ander tabblad van het pakket bewaart zonder venster.
 12. **Sluiten en opnieuw openen.** Kies op het
     Start-tabblad "Open a file or package…". Kies het zojuist bewaarde .zip. Het pakket opent met de
     lijst Items (2), Tests (1). Dubbelklik een item: het opent zoals je het liet.
@@ -86,9 +90,9 @@ pnpm dev                 # open http://localhost:5173 in Chrome of Edge
 
 16. **Zoeken en vervangen.** Terug in het eerste item: Alt+Q, typ `Replace`. Vul bij Find
     `Netherlands` en bij "Replace with" `Holland` en klik "Replace all". Beide plaatsen in de tekst
-    veranderen. Sluit de zoekbalk met de ×.
+    veranderen. Het goede antwoord (het vinkje bij A) blijft staan. Sluit de zoekbalk met de ×.
 17. **Ongedaan maken.** Ctrl+Z. Beide wijzigingen gaan in één stap terug naar `Netherlands`. Redo (knop in de werkbalk) zet ze
-    weer terug (niet door mij doorlopen).
+    weer terug.
 18. **Check.** Klik "Check" (rechtsboven). Onderaan opent het paneel Problems: de problemen van het item,
     elk met een knop om het op te lossen of te tonen ("Show where"). Zonder problemen staat er "No
     problems in this item."
@@ -96,13 +100,16 @@ pnpm dev                 # open http://localhost:5173 in Chrome of Edge
     zonder goed antwoord, of een afbeelding die niet in het pakket zit), dan zie je "Fix these before
     exporting" met een lijst. Los ze op en probeer opnieuw: je kiest dan een bestand en krijgt een zip
     met het pakket voor afname.
-20. **Afsluiten (niet door mij doorlopen).** Sluit een tabblad met onbewaarde wijzigingen: de app hoort te
-    vragen of je wilt bewaren. Sluit het browservenster zonder te bewaren en open de app opnieuw: de app
-    hoort aan te bieden de tabbladen te herstellen.
+20. **Afsluiten.** Sluit een tabblad met onbewaarde wijzigingen (× op het tabblad, of Delete op het
+    tabblad): de app vraagt "Save changes?" met Save, Don't save en Cancel. In Firefox en Safari (waar de
+    app alleen kan downloaden) heet die vraag "Download before closing?", met "Download…", "Close, keep in
+    browser" en Cancel. Sluit het browservenster zonder
+    te bewaren en open de app opnieuw: op het Start-tabblad staat "Recovered: …" met "Open recovered
+    version" en "Discard".
 
 ## 3. Wat ik zelf zag toen ik de lijst doorliep
 
-Ik heb stap 1 tot 19 doorlopen (behalve de losse onderdelen die erbij staan als "niet door mij doorlopen") in Chromium via Playwright, tegen de build met het testgeheugen als
+Ik heb stap 1 tot 20 doorlopen (derde keer op 24 december, op 173ca68) in Chromium via Playwright, tegen de build met het testgeheugen als
 bestandssysteem (de bestandsvensters van de browser laten zich niet bedienen). Dit klopte niet of was
 onduidelijk; het zijn bevindingen, geen fouten die ik heb gerepareerd:
 
@@ -117,6 +124,12 @@ onduidelijk; het zijn bevindingen, geen fouten die ik heb gerepareerd:
     `qe-item.xml` komt doordat een los nieuw item die bestandsnaam houdt tot het in een pakket staat.
     Een e2e bewaakt de opmaak nu.
 - **Nog open (bij anderen):**
+  - Derde doorloop (24 december): in stap 4 staat de cursor van een nieuw Short answer-item in het goede
+    antwoord in plaats van op een tekstregel, zodat de vraag in het antwoordveld belandt; kies eerst Close in de
+    popup. In stap 16 wist Replace all het goede antwoord (het vinkje verdwijnt; Ctrl+Z zet het terug). In
+    stap 10–12 zei Add items in een nog niet bewaard pakket "Open a package with items first", viel de toets
+    na Ctrl+S in een item uit het pakket en gaf opnieuw openen een tweede tabblad van hetzelfde item; in stap
+    15 schreef "This question only (.xml)" niets. Die laatste vier zijn hersteld in de patch die na 173ca68 landt.
   - ~~Een afbeelding waarvan het bestand niet in het pakket zit, laat niets zien.~~ Opgelost: de pagina
     toont "Picture not found: <bestand>" in een gestippeld vlak en Problems meldt dat het bestand niet in
     het pakket zit. De docent kiest Insert › Picture… en wijst het bestand opnieuw aan, of haalt de

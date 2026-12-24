@@ -1,6 +1,6 @@
 import { parseItem } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
-import { answerWords } from './answerWords';
+import { answerWords, feedbackWords } from './answerWords';
 
 // What a student answered, said in the words of the question (Try it, What happened).
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
@@ -58,5 +58,20 @@ describe('answerWords', () => {
   </qti-item-body>
 </qti-assessment-item>`);
     expect(answerWords(one, 'RESPONSE', ['A'], false)).toEqual([`${'x'.repeat(48)}…`]);
+  });
+
+  it('names a feedback by its first words when the editor has no word for it (walkthrough K3)', () => {
+    const fb = parseItem(`<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="${NS}" identifier="f" title="F" adaptive="true" time-dependent="false" xml:lang="en">
+  <qti-outcome-declaration identifier="FEEDBACK" cardinality="multiple" base-type="identifier"/>
+  <qti-item-body>
+    <qti-feedback-block outcome-identifier="FEEDBACK" identifier="HINT_H" show-hide="show">
+      <qti-content-body><p>Think of what   you <em>breathe</em> out.</p></qti-content-body>
+    </qti-feedback-block>
+  </qti-item-body>
+</qti-assessment-item>`);
+    expect(feedbackWords(fb, 'FEEDBACK', 'HINT_H')).toBe('Think of what you breathe out.');
+    expect(feedbackWords(fb, 'OTHER', 'HINT_H')).toBe('');
+    expect(feedbackWords(null, 'FEEDBACK', 'HINT_H')).toBe('');
   });
 });

@@ -95,6 +95,8 @@ export const VIEW_TEXTS = {
   'editor.page.object.feedbackHidden.wrong': 'Feedback, hidden when the answer is wrong',
   'editor.page.object.feedbackHidden.right': 'Feedback, hidden when the answer is right',
   'editor.page.object.feedbackCustom': 'Feedback with its own condition',
+  'editor.page.object.feedbackHint': 'Hint, shown after the student presses its button',
+  'editor.page.object.feedbackPressed': 'Feedback, shown after the student presses the button',
   'editor.page.object.rubric': 'Instructions for {{views}}',
   'editor.page.object.rubricAny': 'Instructions for a role',
   'editor.page.object.view.candidate': 'students',

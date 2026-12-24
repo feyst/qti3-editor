@@ -6,7 +6,7 @@ import { type Command, type EditorState, type Transaction } from '@tiptap/pm/sta
 import type { EditorView } from '@tiptap/pm/view';
 import { readAttributes } from '../../page/attrs';
 import { schema } from '../../page/schema';
-import { nodeType } from '../../page/schemaAccess';
+import { elementOf, nodeType } from '../../page/schemaAccess';
 import type { CommandResult } from '../types';
 
 /** Helpers shared by the gap match and hottext editors (text with gaps / selectable words). */
@@ -87,7 +87,7 @@ export function takenIdentifiers(doc: PMNode): {
     for (const c of el.children) if (c.kind === 'element') walkXml(c);
   };
   doc.descendants((n) => {
-    const xml = n.attrs['xml'] as XmlElement | null | undefined;
+    const xml = elementOf(n);
     if (xml) walkXml(xml);
     const a = n.attrs['xmlAttrs'] as Record<string, string> | undefined;
     if (a?.['identifier']) identifiers.add(a['identifier']);

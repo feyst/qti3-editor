@@ -15,10 +15,14 @@ export function watchBackground(win: Window, listener: () => void): Unsubscribe 
     if (win.document.visibilityState === 'hidden') listener();
   };
   win.addEventListener('pagehide', listener);
+  // A write that starts at `pagehide` is cut off by a reload; one that starts here is not, also while the
+  // browser asks whether to leave.
+  win.addEventListener('beforeunload', listener);
   win.addEventListener('blur', listener);
   win.document.addEventListener('visibilitychange', onVisibility);
   return () => {
     win.removeEventListener('pagehide', listener);
+    win.removeEventListener('beforeunload', listener);
     win.removeEventListener('blur', listener);
     win.document.removeEventListener('visibilitychange', onVisibility);
   };

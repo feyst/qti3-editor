@@ -22,16 +22,34 @@ export function openPopover(anchor: HTMLElement, label: string, onClose: () => v
   const body = h('div', 'qe-popover-body');
   el.append(body);
   anchor.ownerDocument.body.append(el);
+  // Below the chip; when it does not fit there, above it; else as low as it fits. Its height is at
+  // most the window (CSS), so every control can be reached (WCAG 1.4.10, 2.4.11).
   const place = () => {
     const rect = anchor.getBoundingClientRect();
-    el.style.top = `${String(Math.round(rect.bottom + 6))}px`;
+    const view = anchor.ownerDocument.defaultView;
+    const room = view?.innerHeight ?? 0;
+    const height = el.offsetHeight;
+    let top = rect.bottom + 6;
+    if (room > 0 && top + height > room - 8)
+      top = rect.top - 6 - height >= 8 ? rect.top - 6 - height : Math.max(8, room - 8 - height);
+    el.style.top = `${String(Math.round(top))}px`;
     el.style.left = `${String(Math.max(8, Math.round(rect.left)))}px`;
   };
   place();
+  // The body is drawn after the popover opens and grows with "Try it": place it again then.
+  const view = anchor.ownerDocument.defaultView;
+  const resized =
+    view && 'ResizeObserver' in view
+      ? new view.ResizeObserver(() => {
+          place();
+        })
+      : null;
+  resized?.observe(el);
   let closed = false;
   const close = (restore = true) => {
     if (closed) return;
     closed = true;
+    resized?.disconnect();
     el.remove();
     onClose();
     if (restore) anchor.focus();

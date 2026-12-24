@@ -33,9 +33,10 @@ import {
   type ToolButtonProps,
 } from '@qti3-editor/ui';
 import { headingShift } from '@qti3-editor/editor';
-import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { lookAgainForRecovery } from './lateRecovery';
 import { bindShellCommands } from './bindCommands';
 import { useShell, useShellState } from './context';
 import { Dialogs } from './Dialogs';
@@ -54,6 +55,8 @@ import { SharedTextView } from './shared/SharedTextView'; // ---- 9 shared (ux P
 import { PackageList } from './package/PackageList'; // ---- 10 package ----
 import { usePackageStore } from './package/state'; // ---- 10 package ----
 import { pk } from './package/texts'; // ---- 10 package ----
+import { DocumentBoundary, E2eFailure } from './DocumentBoundary';
+import { DocumentFailed } from './DocumentFailed';
 import { PackagePanel } from './PackagePanel';
 import { PageView } from './PageView';
 import { CitolabPreview } from './CitolabPreview';
@@ -88,6 +91,20 @@ export function Shell() {
 
   const state = useShellState((s) => s);
   const doc = activeDoc(state);
+  // A document that could not be drawn, per tab: it gets another try after an edit (XML › Apply).
+  const [failures, setFailures] = useState<Record<string, { changes: number; inXml: boolean }>>({});
+  const failure = doc ? failures[doc.id] : undefined;
+  const failed = doc !== null && failure !== undefined && failure.changes === doc.changes;
+  // The XML view is the way out, unless it is what failed. The panels stay empty meanwhile.
+  const failedHere = failed && (doc.view !== 'xml' || failure.inXml);
+  const resetKey = doc ? `${doc.id}:${doc.view}:${String(doc.changes)}` : 'start';
+  const onDocumentError = () => {
+    if (!doc) return;
+    setFailures((all) => ({
+      ...all,
+      [doc.id]: { changes: doc.changes, inXml: doc.view === 'xml' },
+    }));
+  };
   // ---- 8 test ---- the preview of a test is a state of the test tab (ADR 0052 aanvulling)
   const testPreviewing = useTestStore((s) =>
     doc ? (s.docs[doc.id]?.preview ?? null) !== null : false,
@@ -354,8 +371,16 @@ export function Shell() {
         };
         setTimeout(place, 30);
       });
+    const callOff = lookAgainForRecovery(
+      () => platform.recovery.list(),
+      async (entries) => {
+        const named = await controller.nameRecovered(entries);
+        if (!cancelled) store.getState().setRecovered(named);
+      },
+    );
     return () => {
       cancelled = true;
+      callOff();
     };
   }, [platform, store, controller]);
 
@@ -433,13 +458,6 @@ export function Shell() {
     !flags.get('infobarDismissed');
 
   const secondary = 'qe-tb-secondary';
-  const planned = (id: string, label: string) => ({
-    id,
-    label,
-    disabled: true,
-    plannedTag: t('common.later'),
-    onAction: () => undefined,
-  });
   // A selection of text on the page: the context group with Make gap / dropdown / answer box / selectable.
   const pageEditor = doc && doc.view === 'page' ? controller.page.editor(doc.id) : null;
   const pageSelection = pageEditor?.view.state.selection;
@@ -461,6 +479,15 @@ export function Shell() {
     label,
     disabled: toolbarDisabled || doc === null,
     onAction: run,
+  });
+  // The overflow menu of a compact toolbar: the same commands as the buttons, with the same state.
+  const moreItem = (id: string, label: string) => ({
+    id,
+    label,
+    disabled: toolbarDisabled || commands.state(id) !== 'ready',
+    onAction: () => {
+      commands.execute(id);
+    },
   });
   const paragraphStyleItems = [
     styleItem('style.normal', t('menu.format.styleMenu.normal'), () => {
@@ -647,14 +674,14 @@ export function Shell() {
             controlId="toolbar.more"
             className="qe-more"
             items={[
-              planned('edit.undo', t('toolbar.undo')),
-              planned('edit.redo', t('toolbar.redo')),
-              planned('format.bold', t('toolbar.bold')),
-              planned('format.italic', t('toolbar.italic')),
-              planned('format.underline', t('toolbar.underline')),
-              planned('insert.picture', t('toolbar.picture')),
-              planned('insert.table', t('toolbar.table')),
-              planned('insert.equation', t('toolbar.equation')),
+              moreItem('edit.undo', t('toolbar.undo')),
+              moreItem('edit.redo', t('toolbar.redo')),
+              moreItem('format.bold', t('toolbar.bold')),
+              moreItem('format.italic', t('toolbar.italic')),
+              moreItem('format.underline', t('toolbar.underline')),
+              moreItem('insert.picture', t('toolbar.picture')),
+              moreItem('insert.table', t('toolbar.table')),
+              moreItem('insert.equation', t('toolbar.equation')),
             ]}
           />
           <ContextGroup name={textSelected ? t('context.fromSelection') : null}>
@@ -760,6 +787,8 @@ export function Shell() {
             data-region="document"
             tabIndex={-1}
           >
+            {/* The title of the open document is the first heading of the page (the Start page has its own). */}
+            {doc === null ? null : <h1 className="qe-sr">{nameOf(doc)}</h1>}
             <h2 className="qe-sr">{t('regions.document')}</h2>
             <div
               id="qe-doc-panel"
@@ -767,14 +796,33 @@ export function Shell() {
               aria-labelledby={`qe-doctab-${state.activeId}`}
               className="qe-doc-panel"
             >
-              {doc === null ? null : <ImportBar doc={doc} />}
               <ExportBar />
-              {state.find.open &&
-              doc?.view !== 'page' &&
-              (state.find.scope === 'package' || doc?.view === 'structure') ? (
-                <FindBar doc={doc} />
-              ) : null}
-              {doc === null ? <StartView /> : <DocumentBody doc={doc} />}
+              {doc && failedHere ? (
+                <DocumentFailed
+                  key={doc.id}
+                  onOpenXml={
+                    doc.view !== 'xml' && commands.state('view.xml') === 'ready'
+                      ? () => {
+                          commands.execute('view.xml');
+                        }
+                      : undefined
+                  }
+                  onClose={() => {
+                    controller.requestClose(doc.id);
+                  }}
+                />
+              ) : (
+                <DocumentBoundary resetKey={resetKey} onError={onDocumentError}>
+                  {doc === null ? null : <E2eFailure place="document" docId={doc.id} />}
+                  {doc === null ? null : <ImportBar doc={doc} />}
+                  {state.find.open &&
+                  doc?.view !== 'page' &&
+                  (state.find.scope === 'package' || doc?.view === 'structure') ? (
+                    <FindBar doc={doc} />
+                  ) : null}
+                  {doc === null ? <StartView /> : <DocumentBody doc={doc} />}
+                </DocumentBoundary>
+              )}
             </div>
           </main>
           {problemsOpen ? (
@@ -808,24 +856,28 @@ export function Shell() {
                   </button>
                 }
               />
-              {doc?.view === 'test' ? (
-                <TestProblems doc={doc} />
-              ) : doc && packagePageScope(doc.view) ? (
-                <PackageProblemsNote doc={doc} />
-              ) : doc ? (
-                <AccessibilityCheck
-                  doc={doc}
-                  problems={problems}
-                  emptyText={
-                    doc.page.checkFailed ? editorT('page.checkFailed') : t('problems.none')
-                  }
-                />
-              ) : (
-                <ProblemsList
-                  emptyText={t('problems.none')}
-                  severityLabel={(sev) => t(`problems.severity.${sev}`)}
-                  problems={[]}
-                />
+              {failed ? null : (
+                <DocumentBoundary resetKey={resetKey} onError={onDocumentError}>
+                  {doc?.view === 'test' ? (
+                    <TestProblems doc={doc} />
+                  ) : doc && packagePageScope(doc.view) ? (
+                    <PackageProblemsNote doc={doc} />
+                  ) : doc ? (
+                    <AccessibilityCheck
+                      doc={doc}
+                      problems={problems}
+                      emptyText={
+                        doc.page.checkFailed ? editorT('page.checkFailed') : t('problems.none')
+                      }
+                    />
+                  ) : (
+                    <ProblemsList
+                      emptyText={t('problems.none')}
+                      severityLabel={(sev) => t(`problems.severity.${sev}`)}
+                      problems={[]}
+                    />
+                  )}
+                </DocumentBoundary>
               )}
             </section>
           ) : null}
@@ -839,7 +891,12 @@ export function Shell() {
             data-drawer-open={drawerOpen === 'properties' ? 'true' : undefined}
             tabIndex={-1}
           >
-            <PropertiesPanel />
+            {failed ? null : (
+              <DocumentBoundary resetKey={resetKey} onError={onDocumentError}>
+                {doc === null ? null : <E2eFailure place="properties" docId={doc.id} />}
+                <PropertiesPanel />
+              </DocumentBoundary>
+            )}
             <Splitter
               label={t('shell.splitter')}
               side="right"
@@ -854,7 +911,9 @@ export function Shell() {
         ) : null}
       </div>
       <div ref={statusRef}>
-        <StatusBarView />
+        <DocumentBoundary resetKey={resetKey} onError={onDocumentError}>
+          <StatusBarView />
+        </DocumentBoundary>
       </div>
       <div role="status" aria-live="polite" className="qe-sr" data-announcer>
         <span key={state.announcement.n}>{state.announcement.text}</span>

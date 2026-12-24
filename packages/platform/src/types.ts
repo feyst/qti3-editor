@@ -81,8 +81,9 @@ export class PlatformNotImplementedError extends Error {
  * - `never` (`status.save.never`): new package, nothing written yet and no changes.
  * - `saved` (`status.save.saved`): nothing to save. `savedAt` is `null` for a package that was
  *   opened and not changed since.
- * - `dirty` (`status.save.dirty`): changes since the last save, kept for recovery. Also for a
- *   new package with changes (`savedAt: null`).
+ * - `dirty` (`status.save.dirty`): changes since the last save; also for a new package with
+ *   changes (`savedAt: null`). `kept` is true once a recovery copy of them is stored; until then
+ *   the app must not say so (`status.save.dirtyNotKept`), also in download mode.
  * - `partial` (`status.save.partial`, ADR 0013): saved, but `pendingChanges` intermediate states
  *   are not valid QTI yet; the last valid version was written. `reason` is a caller-supplied
  *   i18n key or text for "scoring rule is incomplete".
@@ -91,15 +92,20 @@ export class PlatformNotImplementedError extends Error {
 export type SaveStatus =
   | { readonly kind: 'never' }
   | { readonly kind: 'saved'; readonly savedAt: Date | null }
-  | { readonly kind: 'dirty'; readonly savedAt: Date | null }
+  | { readonly kind: 'dirty'; readonly savedAt: Date | null; readonly kept: boolean }
   | {
       readonly kind: 'partial';
       readonly savedAt: Date;
       readonly pendingChanges: number;
       readonly reason: string | null;
     }
-  | { readonly kind: 'kept-never'; readonly changes: number }
-  | { readonly kind: 'kept-dirty'; readonly changes: number; readonly lastDownloadAt: Date }
+  | { readonly kind: 'kept-never'; readonly changes: number; readonly kept: boolean }
+  | {
+      readonly kind: 'kept-dirty';
+      readonly changes: number;
+      readonly lastDownloadAt: Date;
+      readonly kept: boolean;
+    }
   | { readonly kind: 'kept-clean'; readonly downloadedAt: Date };
 
 export const SAVE_STATUS_I18N_KEY = {
@@ -232,8 +238,9 @@ export interface StorageDocument {
   /** Writes the recovery copy now (blur, `visibilitychange`, before closing). */
   flushRecovery(): Promise<void>;
   /**
-   * The open tabs or the active tab changed. Counts no change, but a document with unsaved work
-   * writes its recovery copy again within 5 s, so the copy knows the tabs (schil.md §7).
+   * Something the copy keeps changed without a new change: the tabs, or more text in the same
+   * run of typing. A document with unsaved work
+   * writes its recovery copy again within 5 s (schil.md §7).
    */
   recordLayout(): void;
 

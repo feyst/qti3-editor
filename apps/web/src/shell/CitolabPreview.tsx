@@ -2,6 +2,7 @@ import { DrawNote } from './template/DrawNote';
 import { previewItem } from './template/drawsStore';
 import { hasPci } from '@qti3-editor/editor';
 import {
+  moduleDataUrl,
   mountPreviewItem,
   type PlayerResult,
   type NotShownForView,
@@ -94,6 +95,8 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
   const [runModules, setRunModules] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const player = useRef<PreviewItem | null>(null);
+  /** The latest hand-in, for a button pressed in the player (it lives longer than one render). */
+  const press = useRef<(pressed: string) => void>(() => undefined);
   const sitting = useRef<Sitting | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [entries, setEntries] = useState<HappenedEntry[]>([]);
@@ -188,7 +191,12 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
         notice: pt('pci.notRun'),
         ...(runModules
           ? {
-              file: (href: string) => controller.moduleFile(href)?.url,
+              // The module runs in a sandboxed frame of its own origin, where a blob: address of the
+              // app does not load: it gets the file itself as a data: address (ADR 0071).
+              file: (href: string) => {
+                const found = controller.moduleFile(href);
+                return found ? moduleDataUrl(found.text()) : undefined;
+              },
               text: (href: string) => controller.moduleFile(href)?.text(),
             }
           : {}),
@@ -199,6 +207,10 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
         slider: pt('input.slider'),
         upload: pt('input.upload'),
         noValue: pt('input.noValue'),
+      },
+      // A button in the item ends the attempt here, not in the player alone (info§5.45).
+      onPress: (id) => {
+        press.current(id);
       },
     }).then(
       (handle) => {
@@ -237,7 +249,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
     };
   }, [item, xml, stimuli, run, scenarioKey, runModules, controller]);
 
-  const handIn = () => {
+  const handIn = (pressed?: string) => {
     const handle = player.current;
     const current = sitting.current;
     if (!handle || !current || !item || current.closed) return;
@@ -246,13 +258,15 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
     // no value for it either way, so "answered once, then emptied" is what makes it NULL.
     const all = handle.responses();
     for (const [id, value] of Object.entries(all)) if (value.length > 0) answered.current.add(id);
-    const given = Object.fromEntries(
+    const given: Record<string, string[]> = Object.fromEntries(
       Object.entries(all).filter(([id]) => answered.current.has(id)),
     );
+    // The button that ended the attempt is true for this attempt only (info§5.45).
+    if (pressed !== undefined) given[pressed] = ['true'];
     const refused = current.invalid(given);
     setInvalid(refused);
     if (refused.length > 0) return;
-    const result: PlayerResult = handle.endAttempt();
+    const result: PlayerResult = handle.endAttempt(pressed === undefined ? {} : { pressed });
     // The time of this attempt goes into `duration` before the rules run (info§2.2.2.2).
     const now = performance.now();
     const seconds = Math.max(0, (now - attemptStart.current) / 1000);
@@ -310,6 +324,10 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
       solution: current.views.solution.available,
     });
   };
+  // The player calls the latest hand-in (it closes over this render's state).
+  useEffect(() => {
+    press.current = handIn;
+  });
 
   /** The solution of an empty score: one step of the question, then the sitting starts again. */
   const solveEmptyScore = ({ problem, fix }: EmptyScoreFix) => {
@@ -382,8 +400,12 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
       ?.focus();
   }, [closed, last]);
 
-  const fromOutside = adjustments.filter((a) => a.kind !== 'undeclared-variable');
+  const fromOutside = adjustments.filter(
+    (a) => a.kind === 'context-variable' || a.kind === 'context-field',
+  );
   const undeclared = adjustments.filter((a) => a.kind === 'undeclared-variable');
+  /** A picture of a graphic interaction the player got as `img` (citolab-issues.md, issue 23). */
+  const pictures = adjustments.filter((a) => a.kind === 'picture');
   const named = (list: readonly PreviewAdjustment[]): string =>
     list
       .map((a) =>
@@ -492,6 +514,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
                     list: undeclared.map((a) => a.identifier).join(', '),
                   })} `
                 : null}
+              {pictures.length > 0 ? `${t('preview.player.adjustedPicture')} ` : null}
               {t('preview.player.adjustedUnchanged')}
             </p>
           ) : null}
@@ -524,7 +547,9 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
             type="button"
             className="qe-btn qe-submit"
             disabled={state !== 'ready' || closed}
-            onClick={handIn}
+            onClick={() => {
+              handIn();
+            }}
           >
             {t('preview.submit')}
           </button>
@@ -577,7 +602,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
             {ended
               ? pt('ended')
               : closed && entries.length > 0
-                ? pt('over')
+                ? pt(adaptive ? 'overAdaptive' : 'over')
                 : left !== null && entries.length > 0
                   ? pt('left', { count: left })
                   : ''}

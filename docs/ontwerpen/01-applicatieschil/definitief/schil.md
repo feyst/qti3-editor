@@ -377,7 +377,7 @@ Algemeen:
 | **Daarna** | `Ctrl+S` schrijft terug | `Ctrl+S` schrijft terug via de handle (met een toestemmingsprompt als de browser die vraagt) | `Ctrl+S` downloadt direct |
 | **Bestandsnaam** | Wat de gebruiker koos | Idem | `<naam> YYYY-MM-DD HHMM.zip` |
 | **Vaste melding** | — | — | Infobalk boven het document: "This browser cannot save back to your files. Your work is kept in this browser; Download package saves a .zip copy." [*Got it*]. Na *Got it* blijft hij weg op deze computer. |
-| **Automatisch bewaren** | Herstelkopie in app-data, elke 5 s na een wijziging en bij blur | OPFS/IndexedDB, idem | OPFS/IndexedDB, idem. Dit is ook de "Kept in this browser"-kopie. |
+| **Automatisch bewaren** | Herstelkopie in app-data: 500 ms na de eerste wijziging, daarna elke 5 s, en bij blur en herladen | OPFS/IndexedDB, idem | OPFS/IndexedDB, idem. Dit is ook de "Kept in this browser"-kopie. |
 | **Sluiten met wijzigingen** | *Save changes?* — Save · Don't save · Cancel (volgorde per OS) | Idem, plus `beforeunload` | *Download before closing?* — "N changes since your last download. If you close, your work stays kept in this browser." · **Download…** · Close, keep in browser · Cancel. Plus `beforeunload`. |
 | **Na een crash of een gesloten tab** | Start: blok "Recovered: <titel>" — The editor closed unexpectedly… · *Open recovered version* · *Discard* | Idem | Start: lijst "Kept in this browser" (naam + "Last change 14:05 · newer than your last download"), met de uitleg dat dit niet de map Downloads is |
 | **Recent** | Paden | File-handles in IndexedDB (met een toestemmingsprompt bij heropenen) | "Kept in this browser" |
@@ -393,6 +393,14 @@ Algemeen:
 ### 7.1 Aanvulling: herstel zoals Word, en waar de dialoog begint (2026-12-19)
 
 Gevonden in rooktest 2 op de desktop (844930b).
+
+**Wanneer de herstelkopie wordt geschreven.**
+- De eerste wijziging na een bewaarde of herstelde stand staat na 500 ms in de kopie.
+- Daarna hooguit 5 s na de eerste wijziging die er nog niet in staat, ook als de auteur doortypt.
+  Vaker wordt de schijf niet beschreven. Een doorlopende reeks toetsaanslagen is één stap voor
+  Ongedaan maken, maar de kopie volgt de tekst.
+- Ook bij blur, een verborgen tab en `beforeunload`.
+- De statusbalk zegt "kept for recovery" pas als er een kopie is; tot dan "Unsaved changes".
 
 **Het pakket komt terug zoals het was.**
 - *Open recovered version* opent het pakket met dezelfde tabs als bij de crash, in dezelfde

@@ -10,7 +10,7 @@ export const TRY_VIEW_TEXTS = {
   // Names for the inputs of the player that the question itself gives no name (WCAG 4.1.2).
   'tryView.pci.notRun': 'This custom question is not shown: its module has not been run.',
   'tryView.pci.warning':
-    'This question has a module: a program in the package. It runs with the same access as the editor, so run it only when you trust where the package comes from.',
+    'This question has a module: a program in the package. It runs apart from the editor: it cannot reach your work, your files or the internet.',
   'tryView.pci.run': 'Run the module',
   'tryView.pci.running':
     'The modules of this package run. A question stays hidden when its module file is not in the package.',
@@ -45,6 +45,8 @@ export const TRY_VIEW_TEXTS = {
     'The question now gives 0 when the score is empty. The preview started again.',
   'tryView.invalid': 'This answer cannot be handed in yet.',
   'tryView.over': 'The preview is over: no attempts are left.',
+  // An adaptive item has no number of attempts: its rules say when it is done (info§2.2.2.3).
+  'tryView.overAdaptive': 'The preview is over: the question is done.',
   'tryView.ended': 'The preview is over: you ended it.',
   'tryView.endSitting': 'End the preview',
   'tryView.endSittingHint':
@@ -114,6 +116,7 @@ export const TRY_VIEW_TEXTS = {
     'The score of this player is not compared here: the question draws its values, and this player drew its own.',
   'tryView.happened.answered': 'Answered: {{list}}.',
   'tryView.happened.answeredNothing': 'Nothing was answered.',
+  'tryView.happened.pressed': '{{button}} pressed',
   'tryView.happened.score': 'Score: {{score}}.',
   // What the editor could not read in a typed answer (info§5.48.1, info§5.48.2).
   'tryView.happened.typed.notANumber':

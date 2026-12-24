@@ -81,12 +81,17 @@ test('time up in a section: said at once, no answer accepted, Next leaves it and
   await expect(timeUp).toHaveRole('status');
   await expect(page.locator('[data-test-submit]')).toBeDisabled();
   await expectNoAxeViolations(page, 'test preview with the time up');
+  // The question left in the expired section cannot be opened; the ones before it still can
+  // (reading 6; walkthrough time per section, H1).
+  const questions = page.getByRole('navigation', { name: 'Questions in this part' });
+  await expect(questions.getByRole('button', { name: 'Question 4 · time is up' })).toBeDisabled();
+  await expect(questions.getByRole('button', { name: 'Question 2', exact: true })).toBeEnabled();
 
   // Next leaves the section: D is skipped, and with nothing after it the test is over, in the
   // editor and in the player alike.
   await page.locator('[data-test-next]').click();
   await expect(page.getByRole('heading', { name: 'The test is over.' })).toBeVisible();
-  await expect(margin).toContainText('Time ran out: skipped Question D.');
+  await expect(margin).toContainText('The time ran out, not handed in: Question C, Question D.');
   await expect(margin.locator('[data-happened-route]')).toHaveCount(0);
   // The end lists what was not handed in, and why: C was on screen when the time ran out, so the
   // time is its reason too (walkthrough Try the test, K7).
@@ -97,4 +102,31 @@ test('time up in a section: said at once, no answer accepted, Next leaves it and
     /^Question D: not handed in, the time ran out$/,
   ]);
   await expect(where).toHaveCount(0);
+});
+
+test('after the time is up, the questions of the section stay closed and the margin names them', async ({
+  page,
+}) => {
+  test.slow();
+  await page.clock.install();
+  await openTest(page);
+  await press(page, 'Control+F2');
+  const where = page.locator('[data-test-where]');
+  const margin = page.locator('[data-what-happened]');
+  const questions = page.getByRole('navigation', { name: 'Questions in this part' });
+  // Open C and D, then the time runs out at D.
+  await questions.getByRole('button', { name: 'Question 3' }).click();
+  await expect(where).toContainText('Question 3 of 4');
+  await questions.getByRole('button', { name: 'Question 4' }).click();
+  await expect(where).toContainText('Question 4 of 4');
+  await page.clock.fastForward(70_000);
+  await expect(page.locator('[data-test-time-up]')).toBeVisible();
+  // C cannot be opened again: the editor and the player stay at D.
+  await expect(questions.getByRole('button', { name: 'Question 3 · time is up' })).toBeDisabled();
+  // Back to the first section: the margin says which questions the time took.
+  await questions.getByRole('button', { name: 'Question 1' }).click();
+  await expect(where).toContainText('Section “Warm up” · Question 1 of 4');
+  await expect(margin).toContainText('The time ran out, not handed in: Question C, Question D.');
+  await expect(margin.locator('[data-happened-route]')).toHaveCount(0);
+  await expect(questions.getByRole('button', { name: 'Question 4 · time is up' })).toBeDisabled();
 });
