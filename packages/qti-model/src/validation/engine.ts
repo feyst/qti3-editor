@@ -13,6 +13,15 @@ function identifierOf(el: XmlElement): string | undefined {
 }
 
 /**
+ * Whether a problem reports work not done yet (`RuleDef.unfinished`), however the validation was
+ * run: an export check reports it as the error it is, but still calls it a to-do (ADR 0022).
+ */
+export function isUnfinished(problem: Problem): boolean {
+  const rule = RULES.find((r) => r.id === problem.ruleId);
+  return rule?.unfinished?.includes(problem.messageKey.split('.').pop() ?? '') === true;
+}
+
+/**
  * Runs the catalog rules (ADR 0007) over a parsed document and returns the problems in document
  * order. Pure: the document is not changed. Works on the typed tree, not on re-parsed XML.
  *

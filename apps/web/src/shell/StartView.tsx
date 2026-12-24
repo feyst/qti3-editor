@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from './context';
 import { formatTime } from './controller';
 import { newSharedText } from './shared/newSharedText';
+import { groupRecovered } from './recoveredGroups';
 
 const TILE_ICON = {
   item: IconDocument,
@@ -111,15 +112,16 @@ export function StartView() {
               {t('start.recoveryPending', { names: pending.join(', ') })}
             </p>
           ) : null}
-          {recovered.map((entry) =>
-            keptMode ? null : (
+          {(keptMode ? [] : groupRecovered(recovered)).map((group) => {
+            const [entry] = group;
+            return (
               <section
                 key={entry.id}
                 className="qe-start-block"
                 aria-labelledby={`qe-rec-${entry.id}`}
               >
                 <h2 id={`qe-rec-${entry.id}`} className="qe-start-h">
-                  {t('start.recoveredTitle', { title: entry.title })}
+                  {t('start.recoveredTitle', { title: group.map((e) => e.title).join(', ') })}
                 </h2>
                 <p>{t('start.recoveredText')}</p>
                 <div className="qe-row">
@@ -127,21 +129,23 @@ export function StartView() {
                     type="button"
                     className="qe-btn"
                     data-open-recovered
-                    onClick={() => void controller.openRecovered(entry)}
+                    onClick={() => void controller.openRecoveredGroup(group)}
                   >
                     {t('start.openRecovered')}
                   </button>
                   <button
                     type="button"
                     className="qe-btn"
-                    onClick={() => void controller.discardRecovered(entry)}
+                    onClick={() => {
+                      for (const e of group) void controller.discardRecovered(e);
+                    }}
                   >
                     {t('start.discard')}
                   </button>
                 </div>
               </section>
-            ),
-          )}
+            );
+          })}
           {keptMode ? (
             <section className="qe-start-block" aria-labelledby="qe-kept">
               <h2 id="qe-kept" className="qe-start-h">
@@ -150,27 +154,32 @@ export function StartView() {
               <p className="qe-muted">{t('start.keptHelp')}</p>
               {recovered.length > 0 ? (
                 <ul className="qe-kept-list">
-                  {recovered.map((entry) => (
-                    <li key={entry.id}>
-                      <button
-                        type="button"
-                        className="qe-linkbtn"
-                        data-open-recovered
-                        onClick={() => void controller.openRecovered(entry)}
-                      >
-                        {entry.title}
-                      </button>
-                      <span className="qe-muted">
-                        {' '}
-                        {t(
-                          entry.lastDownloadAt ? 'start.keptLastChange' : 'start.keptNotDownloaded',
-                          {
-                            time: formatTime(entry.lastChangeAt),
-                          },
-                        )}
-                      </span>
-                    </li>
-                  ))}
+                  {groupRecovered(recovered).map((group) => {
+                    const [entry] = group;
+                    return (
+                      <li key={entry.id}>
+                        <button
+                          type="button"
+                          className="qe-linkbtn"
+                          data-open-recovered
+                          onClick={() => void controller.openRecoveredGroup(group)}
+                        >
+                          {group.map((e) => e.title).join(', ')}
+                        </button>
+                        <span className="qe-muted">
+                          {' '}
+                          {t(
+                            entry.lastDownloadAt
+                              ? 'start.keptLastChange'
+                              : 'start.keptNotDownloaded',
+                            {
+                              time: formatTime(entry.lastChangeAt),
+                            },
+                          )}
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
               ) : null}
             </section>

@@ -1,4 +1,5 @@
 import { parseXml, serializeXml, type ItemDocument, type XmlElement } from '@qti3-editor/qti-model';
+import { interactionName } from './nodeViews';
 import { toggleMark } from '@tiptap/pm/commands';
 import { closeHistory } from '@tiptap/pm/history';
 import { type Fragment, type Node as PMNode, type NodeType } from '@tiptap/pm/model';
@@ -308,7 +309,15 @@ function insertCommand(
       const at = placeBlock(tr, nodeType('interaction').create({ xml, key }), after);
       if (at === null) return OK;
       tr.setSelection(NodeSelection.create(tr.doc, at));
-      said('editor.page.cmd.choiceInserted');
+      // Only a question with rows of answers has a first answer to go to.
+      env.callbacks.announce(
+        env.t(
+          made.afterTextControl
+            ? 'editor.page.cmd.questionInsertedWithAnswers'
+            : 'editor.page.cmd.questionInserted',
+          { kind: interactionName(env.t, xml) },
+        ),
+      );
       view.dispatch(closeHistory(tr).scrollIntoView());
       // The focus goes to the first control of the new object (the prompt, interacties.md 4.2); when
       // the question is already typed above, to the first answer instead.

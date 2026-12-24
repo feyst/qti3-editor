@@ -261,7 +261,6 @@ export const TEST_VIEW_TEXTS = {
   'testView.preview.previous': 'Previous question',
   'testView.preview.previousLinear': 'This part goes forward only.',
   'testView.preview.next': 'Next question',
-  'testView.preview.finish': 'End the test',
   'testView.preview.finishTest': 'Finish test',
   'testView.preview.finishConfirm.title': 'Finish the test?',
   'testView.preview.finishConfirm.text': 'After this the answers cannot be changed.',

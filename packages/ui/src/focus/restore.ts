@@ -30,6 +30,33 @@ export function captureFocus(): () => void {
 }
 
 /**
+ * Remembers an element and how far everything around it is scrolled; the returned function puts
+ * focus back and shows the same view. Opening the search or the menus scrolls a small window to
+ * its bars, and a bare `focus()` then centres the element, which can push its start out of view
+ * (WCAG 2.4.11).
+ */
+export function rememberPlace(target: HTMLElement): () => boolean {
+  const scrolled: (readonly [Element, number, number])[] = [];
+  for (let el = target.parentElement; el; el = el.parentElement)
+    scrolled.push([el, el.scrollTop, el.scrollLeft]);
+  return () => {
+    if (!target.isConnected) return false;
+    target.focus({ preventScroll: true });
+    for (const [el, top, left] of scrolled) {
+      el.scrollTop = top;
+      el.scrollLeft = left;
+    }
+    // The window may have changed size in between: then the old view can miss the element.
+    const box = target.getBoundingClientRect();
+    // (jsdom has no scrollIntoView.)
+    const scrollable: Partial<Pick<HTMLElement, 'scrollIntoView'>> = target;
+    if (box.bottom <= 0 || box.top >= window.innerHeight)
+      scrollable.scrollIntoView?.({ block: 'nearest' });
+    return true;
+  };
+}
+
+/**
  * Safety net: when the focused element is removed from the DOM the browser puts focus on
  * `body`. Shortly after such a removal, if focus is still on `body`, move it to the fallback.
  * (Chromium and WebKit differ in whether they fire blur on removal, so this watches the DOM.)

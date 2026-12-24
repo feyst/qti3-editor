@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import { attentionOf } from '../package/attention';
-import { useDraftPaths, usePackageProblemCounts } from '../package/problemCounts';
+import { usePackageProblemCounts } from '../package/problemCounts';
 import { pk } from '../package/texts';
 import { useLivePackage } from '../package/usePackageEdit';
 import type { Doc } from '../store';
@@ -23,11 +23,9 @@ export function TestProblems({ doc }: { doc: Doc }) {
   const test = useTest(doc);
   const loaded = useLivePackage();
   const path = controller.pathOfDoc(doc.id);
-  const drafts = useDraftPaths();
   const entries = useMemo(
-    () =>
-      loaded ? problemsOfTest(attentionOf(loaded.pkg, loaded.index, false, drafts), path) : [],
-    [loaded, path, drafts],
+    () => (loaded ? problemsOfTest(attentionOf(loaded.pkg, loaded.index), path) : []),
+    [loaded, path],
   );
   const counts = usePackageProblemCounts(doc);
   // The status bar counts the whole package; this list is the test's own. The difference is said.

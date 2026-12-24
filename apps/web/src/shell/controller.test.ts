@@ -56,15 +56,6 @@ describe('controller with the memory platform', () => {
     expect(activeDoc(runtime.store.getState())?.status.kind).toBe('dirty');
   });
 
-  it('[ADR 0013] a new item stays a draft while it is edited, so its to-do notes stay calm', () => {
-    const { runtime } = createTestRuntime();
-    const id = runtime.controller.newItem();
-    expect(activeDoc(runtime.store.getState())?.draft).toBe(true);
-    type(mountPage(runtime, id), 'x');
-    expect(activeDoc(runtime.store.getState())?.status.kind).toBe('dirty');
-    expect(activeDoc(runtime.store.getState())?.draft).toBe(true);
-  });
-
   it('[WCAG 4.1.3] Undo and Redo say what they took back and brought back, and an empty history says so', () => {
     const { runtime } = createTestRuntime();
     const id = runtime.controller.newItem();

@@ -65,8 +65,6 @@ export type Fix =
       readonly element: string;
     };
 
-const NO_DRAFTS: ReadonlySet<string> = new Set();
-
 export type AttentionSeverity = 'error' | 'warning' | 'note';
 
 export interface Attention {
@@ -86,8 +84,10 @@ export interface Attention {
   readonly path: string | null;
   /** In a test file: the place of the outline it is about (kind and identifier), to go to it. */
   readonly at?: { readonly kind: string; readonly identifier: string };
-  /** Work not done yet in a draft (a new test): shown as "To do", severity `note`. */
+  /** Work not done yet: shown as "To do", severity `note`. */
   readonly todo?: true;
+  /** A to-do that stops the export for delivery until it is done. */
+  readonly blocks?: true;
 }
 
 export type AttentionScope = 'package' | 'test' | 'question' | 'file';
@@ -110,7 +110,7 @@ export interface AttentionList {
   readonly errors: number;
   readonly warnings: number;
   readonly notes: number;
-  /** Of the notes, the work not done yet in a draft (a new test). */
+  /** Of the notes, the work not done yet. */
   readonly todo: number;
   /** Errors block export (ADR 0013); saving is never blocked. */
   readonly blocksExport: boolean;
@@ -246,13 +246,7 @@ export const lastRecheck = (): { rules: readonly string[]; xsd: readonly string[
  * validation layer finds the problems; nothing here decides what is a problem, except the one
  * thing the layer cannot see: a foreign element in `file/metadata` that stays but cannot be checked.
  */
-export function attentionOf(
-  pkg: cp.QtiPackage,
-  index: PackageIndex,
-  qti = false,
-  /** Package paths of the documents that are drafts (a new test): their unfinished work is a to-do note. */
-  drafts: ReadonlySet<string> = NO_DRAFTS,
-): AttentionList {
+export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex, qti = false): AttentionList {
   const checkup = checkupValidator.update(index.info);
   const counts = new Map<string, number>();
   const made = new Map<CheckupProblem, Attention>();
@@ -266,20 +260,21 @@ export function attentionOf(
     const n = counts.get(base) ?? 0;
     counts.set(base, n + 1);
     const todoKey = `marginView.todo.${e.problem.ruleId}.${e.problem.messageKey.split('.').pop() ?? ''}`;
-    const todo =
-      drafts.has(e.documentPath) && e.problem.ruleId === 'TEST-08' && todoKey in MARGIN_VIEW_TEXTS;
+    const todo = validation.isUnfinished(e.problem);
     const a: Attention = {
       key: `${base}\u0001${String(n)}`,
       severity: todo ? 'note' : e.problem.severity,
       rule: e.problem.ruleId,
       ...(todo ? { todo: true as const } : {}),
-      text: todo
-        ? editorT(todoKey)
-        : withRuleCode(
-            editorT(e.problem.messageKey, plainParams(e.problem.params, qti)),
-            e.problem.ruleId,
-            qti,
-          ),
+      ...(todo && e.problem.severity === 'error' ? { blocks: true as const } : {}),
+      text:
+        todo && todoKey in MARGIN_VIEW_TEXTS
+          ? editorT(todoKey)
+          : withRuleCode(
+              editorT(e.problem.messageKey, plainParams(e.problem.params, qti)),
+              e.problem.ruleId,
+              qti,
+            ),
       place,
       qn: qnOf(e),
       fixes: fixesOf(pkg, index, e, kind),
@@ -452,8 +447,6 @@ export function attentionOf(
   // `sort` is stable: the order of the Checkup stays within a severity.
   const count = (s: AttentionSeverity): number => flat.filter((a) => a.severity === s).length;
   const todos = flat.filter((a) => a.todo === true).length;
-  // A draft's to-do notes are not errors yet: only real errors stop the export until the first save.
-  const blocks = checkup.blocksExport && (todos === 0 || count('error') > 0);
   return {
     groups,
     flat,
@@ -461,7 +454,7 @@ export function attentionOf(
     warnings: count('warning'),
     notes: count('note'),
     todo: todos,
-    blocksExport: blocks || foreign.length > 0 || markers.length > 0,
+    blocksExport: checkup.blocksExport || foreign.length > 0 || markers.length > 0,
   };
 }
 

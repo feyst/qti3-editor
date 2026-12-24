@@ -146,7 +146,7 @@ export function TestView({ doc }: { doc: Doc }) {
             .filter((r) => !asFile || (r.kind !== 'test' && r.kind !== 'part'))
         : [],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [state?.doc, state?.show, collapsed, packageRev, asFile],
+    [state?.doc, state?.show, collapsed, packageRev, asFile, test.items],
   );
   const testDoc = state?.doc;
   // The items of section files count too (their rows are read-only, info§7.5).

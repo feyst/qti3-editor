@@ -156,7 +156,7 @@ export function usePackageActions(index: PackageIndex | null, pkg: cp.QtiPackage
     const files = await Promise.all(picked.map(read));
     let result: ReturnType<typeof addFiles> | undefined;
     edit((p) => {
-      result = addFiles(p, files);
+      result = addFiles(p, files, '', controller.chosenFiles());
     }, packageChangeKey('add'));
     if (!result) return [];
     const store = usePackageStore.getState();

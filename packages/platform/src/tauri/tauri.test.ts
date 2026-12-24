@@ -459,6 +459,20 @@ describe('Tauri paths with spaces, non-ASCII characters and Windows separators',
     ]);
   });
 
+  it('the system window of an export says Export for delivery, that of saving says Save as', async () => {
+    const disk = new Disk();
+    const doc = launch(disk).storage.create('Toets');
+    doc.recordChange();
+    disk.picks.push('/home/me/Toets.zip');
+    await doc.saveAs({ name: 'Toets', format: 'zip' }, pkg());
+    disk.picks.push('/home/me/Toets-delivery.zip');
+    await doc.exportCopy({ name: 'Toets-delivery' }, pkg());
+    expect(disk.dialogCalls.map((c) => (c.options as { title?: string }).title)).toEqual([
+      'platform.dialog.savePackage',
+      'platform.dialog.exportPackage',
+    ]);
+  });
+
   it('opens the first path dropped on the window: a zip as a file, anything else as a folder', async () => {
     const disk = new Disk();
     disk.files.set('C:\\Users\\me\\Toets.zip', zipPackage(pkg('<dropped/>')));

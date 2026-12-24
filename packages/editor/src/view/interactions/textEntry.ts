@@ -64,9 +64,12 @@ export function readEntryState(decl: XmlElement): EntryState | null {
       (mapping.attributes['default-value'] ?? '0') !== '0');
   return {
     answers,
+    // Without any answer the file cannot say it: then it is as on every new answer box (web M3).
     ignoreCase:
-      entries.length > 0 &&
-      entries.every((e) => parseXsBoolean(e.attributes['case-sensitive']) === false),
+      mapping === undefined && first === undefined
+        ? true
+        : entries.length > 0 &&
+          entries.every((e) => parseXsBoolean(e.attributes['case-sensitive']) === false),
     baseType: base as BaseType,
     custom,
   };

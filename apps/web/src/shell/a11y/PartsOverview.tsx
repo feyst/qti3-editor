@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import { attentionOf } from '../package/attention';
-import { useDraftPaths } from '../package/problemCounts';
 import { usePackage } from '../package/usePackageEdit';
 import { KindHeader } from '../panel/PanelSections';
 import './a11y.css';
@@ -32,11 +31,10 @@ export function PartsOverview({
 }) {
   const { controller } = useShell();
   const loaded = usePackage();
-  const drafts = useDraftPaths();
   const rows = useMemo<PartRow[]>(() => {
     if (!loaded) return [];
-    return partsOf(loaded.index, attentionOf(loaded.pkg, loaded.index, false, drafts), scope);
-  }, [loaded, scope, drafts]);
+    return partsOf(loaded.index, attentionOf(loaded.pkg, loaded.index), scope);
+  }, [loaded, scope]);
   const open = (row: PartRow): void => {
     controller.openItem({
       id: row.path,

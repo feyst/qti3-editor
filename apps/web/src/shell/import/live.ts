@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { attentionOf, type AttentionList } from '../package/attention';
 import { usePackage } from '../package/usePackageEdit';
-import { packagePageScope, useDraftPaths } from '../package/problemCounts';
+import { packagePageScope } from '../package/problemCounts';
 import { computeProblems, countBySeverity } from '../problems';
 import type { Doc } from '../store';
 import type { OpenCounts } from './report';
@@ -51,7 +51,7 @@ const NOTHING: ReadonlyMap<string, OpenCounts> = new Map();
 
 /**
  * What is open in the whole package (the count of the status bar on the packing list) and per
- * document, from one check that counts the drafts as the status bar does. `ready` is false until
+ * document, from one check that counts as the status bar does. `ready` is false until
  * that check has run: the bar must not say "nothing is left" before it was counted.
  */
 export function useOpenInPackage(
@@ -66,19 +66,18 @@ export function useOpenInPackage(
   ready: boolean;
 } {
   const loaded = usePackage();
-  const drafts = useDraftPaths();
   const scope = always || packagePageScope(doc.view) !== null;
   const [done, setDone] = useState<ReturnType<typeof openOf> | null>(null);
   useEffect(() => {
     if (!scope || !loaded) return undefined;
     // The check of a whole package is not small: it runs when the page is quiet (as the status bar's).
     const timer = window.setTimeout(() => {
-      setDone(openOf(attentionOf(loaded.pkg, loaded.index, false, drafts)));
+      setDone(openOf(attentionOf(loaded.pkg, loaded.index)));
     }, 300);
     return () => {
       window.clearTimeout(timer);
     };
-  }, [loaded, scope, drafts]);
+  }, [loaded, scope]);
   return done
     ? { ...done, ready: true }
     : {

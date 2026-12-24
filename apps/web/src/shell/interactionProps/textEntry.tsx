@@ -1,4 +1,11 @@
-import { freeStringIdentifier, setAttribute, withAttr } from '@qti3-editor/editor';
+import {
+  answersOf,
+  freeStringIdentifier,
+  openChipAt,
+  setAttribute,
+  withAttr,
+} from '@qti3-editor/editor';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { editorT } from '../editorTexts';
 import { Row, TextRow } from '../propsParts';
@@ -10,6 +17,32 @@ import type { InteractionPropsContext } from '.';
 import { AnswerName } from './AnswerName';
 
 const TYPES = ['string', 'integer', 'float'] as const;
+
+/** The accepted answers as the page has them; Edit… opens them in the answer box itself. */
+function CorrectAnswers({ ctx }: { ctx: InteractionPropsContext }) {
+  const answers = answersOf(ctx.key, ctx.state).filter((a) => a !== '');
+  const shown = useId();
+  return (
+    <Row id="textEntry.correct" label={editorT('page.props.inline.correct')}>
+      {(f) => (
+        <div>
+          <span id={shown}>{answers.join(', ') || editorT('page.props.inline.noCorrect')}</span>{' '}
+          <button
+            {...f}
+            type="button"
+            className="qe-btn"
+            aria-describedby={shown}
+            onClick={() => {
+              openChipAt(ctx.sel.editor.view.nodeDOM(ctx.sel.pos));
+            }}
+          >
+            {editorT('page.props.inline.editAnswers')}
+          </button>
+        </div>
+      )}
+    </Row>
+  );
+}
 
 /** Properties of the answer box (interacties.md 2.8, ADR 0020 section 3). */
 export function TextEntryProperties({ ctx }: { ctx: InteractionPropsContext }) {
@@ -84,6 +117,7 @@ export function TextEntryProperties({ ctx }: { ctx: InteractionPropsContext }) {
         />
       </Slot>
       <Slot id="correct">
+        <CorrectAnswers ctx={ctx} />
         <CorrectFormula ctx={ctx} />
       </Slot>
       <Slot id="answer">

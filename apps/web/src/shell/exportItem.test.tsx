@@ -15,6 +15,8 @@ beforeAll(() => {
 });
 afterEach(() => {
   cleanup();
+  // The mounted pages: without isolation the next test file would find them.
+  document.body.replaceChildren();
   vi.restoreAllMocks();
 });
 
@@ -133,5 +135,22 @@ describe('export item', () => {
       /correct answer/,
     );
     vi.useRealTimers();
+  });
+  it('work not done yet stops the export and is called "To do" in the dialog (ADR 0013)', () => {
+    const { runtime, wrapper } = createTestRuntime();
+    const id = runtime.controller.newItem({ withChoice: true });
+    const host = document.createElement('div');
+    document.body.append(host);
+    runtime.controller.page.mount(id, host);
+    const got = captureDownload();
+    runtime.controller.exportItem();
+    expect(got.names).toHaveLength(0);
+    render(<Dialogs />, { wrapper });
+    expect(document.querySelector('[data-export-intro]')?.getAttribute('data-export-intro')).toBe(
+      'todo',
+    );
+    const lines = [...document.querySelectorAll('[data-export-errors] li')];
+    expect(lines.length).toBeGreaterThan(0);
+    for (const line of lines) expect(line.textContent).toMatch(/^To do: /);
   });
 });

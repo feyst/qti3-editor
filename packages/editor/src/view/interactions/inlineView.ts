@@ -1,13 +1,20 @@
 import type { XmlElement } from '@qti3-editor/qti-model';
 import { closeHistory } from '@tiptap/pm/history';
 import type { Node as PMNode } from '@tiptap/pm/model';
-import { NodeSelection, Selection } from '@tiptap/pm/state';
+import {
+  NodeSelection,
+  Plugin,
+  Selection,
+  TextSelection,
+  type EditorState,
+  type Transaction,
+} from '@tiptap/pm/state';
 import type { NodeView, NodeViewConstructor } from '@tiptap/pm/view';
 import type { NodeViewEnv } from '../nodeViews';
 import { h, setAttr, setText } from './dom';
 import type { EditChange, RenderContext } from './kind';
 import { openPopover, type Popover } from './popover';
-import { kindOf } from './registry';
+import { kindOf, registerPlugin } from './registry';
 
 /**
  * The chip of an inline interaction (dropdown, answer box) in the text. It is a button with
@@ -169,6 +176,10 @@ export function inlineKindView(env: NodeViewEnv): NodeViewConstructor {
         context(shown).openMenu(dom);
       }
     });
+    // As a field in a word processor: a click opens it (walkthrough web H1).
+    dom.addEventListener('click', () => {
+      open();
+    });
     dom.addEventListener(OPEN_POPOVER, (e) => {
       open((e as CustomEvent<{ focus?: string }>).detail.focus);
     });
@@ -211,8 +222,49 @@ export function inlineKindView(env: NodeViewEnv): NodeViewConstructor {
   };
 }
 
+/** Where an inline question is selected on the page, or `null`. */
+const selectedChip = (state: EditorState): NodeSelection | null => {
+  const s = state.selection;
+  return s instanceof NodeSelection && s.node.type.name === 'interaction_inline' ? s : null;
+};
+
+/** The caret after the selected chip, so that what comes next does not replace it. */
+const pastChip = (state: EditorState, chip: NodeSelection): Transaction =>
+  state.tr.setSelection(TextSelection.create(state.doc, chip.to));
+
+/**
+ * A chip that is selected on the page (the focus is on the page, not on the chip): Enter opens it,
+ * and typed or pasted text goes after it. Deleting it takes Delete or Backspace.
+ */
+registerPlugin(
+  () =>
+    new Plugin({
+      props: {
+        handleKeyDown(view, event) {
+          const chip = selectedChip(view.state);
+          if (!chip || event.key !== 'Enter' || event.ctrlKey || event.metaKey) return false;
+          event.preventDefault();
+          openChipAt(view.nodeDOM(chip.from));
+          return true;
+        },
+        handleTextInput(view, _from, _to, text) {
+          const chip = selectedChip(view.state);
+          if (!chip) return false;
+          view.dispatch(pastChip(view.state, chip).insertText(text).scrollIntoView());
+          return true;
+        },
+        handlePaste(view) {
+          const chip = selectedChip(view.state);
+          // The handlers after this one paste at the caret.
+          if (chip) view.dispatch(pastChip(view.state, chip));
+          return false;
+        },
+      },
+    }),
+);
+
 /** Opens the popover of the chip whose DOM is `dom` (after Make dropdown / Make answer box). */
-export function openChipAt(dom: Node | null | undefined, focus: string): void {
+export function openChipAt(dom: Node | null | undefined, focus?: string): void {
   if (dom instanceof HTMLElement)
-    dom.dispatchEvent(new CustomEvent(OPEN_POPOVER, { detail: { focus } }));
+    dom.dispatchEvent(new CustomEvent(OPEN_POPOVER, { detail: focus ? { focus } : {} }));
 }

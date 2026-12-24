@@ -1342,6 +1342,11 @@ footer:focus-visible {
   font-size: var(--qe-fs-s);
 }
 
+.qe-shortcuts-list {
+  overflow: auto;
+  max-height: max(8rem, calc(100vh - 14rem));
+}
+
 .qe-shortcuts {
   border-collapse: collapse;
   width: 100%;

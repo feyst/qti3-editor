@@ -103,14 +103,17 @@ export function frameLabel(label: string, summary: string): string {
   return rest === '' ? label : `${label}, ${rest}`;
 }
 
+/** What the kind of a question is called ("Click areas on a picture"). */
+export function interactionName(t: Translate, el: XmlElement): string {
+  const known = `editor.page.object.interaction.${interactionKind(el)}`;
+  const name = t(known);
+  return name === known ? t('editor.page.object.interaction.generic', { name: el.name }) : name;
+}
+
 export function interactionLabel(t: Translate, node: PMNode): string {
   const el = xmlOf(node);
   if (!el) return t('editor.page.block.interaction');
-  const kind = interactionKind(el);
-  const known = `editor.page.object.interaction.${kind}`;
-  const name = t(known);
-  const base =
-    name === known ? t('editor.page.object.interaction.generic', { name: el.name }) : name;
+  const base = interactionName(t, el);
   const n = choicesOf(el).length;
   return n > 0 ? `${base}, ${t('editor.page.object.answers', { count: n })}` : base;
 }

@@ -49,7 +49,8 @@ pnpm dev                 # open http://localhost:5173 in Chrome of Edge
 5. **Afbeelding.** Zet de cursor in een tekstregel van het eerste item en kies in de werkbalk het
    afbeeldingsicoon. In het venster "Picture": kies een bestand ("Choose file…") en vul bij "Description for
    people who cannot see the picture" een beschrijving in (of vink "Decorative only" aan). Je ziet de
-   afbeelding op de pagina. Laat je de beschrijving leeg, dan krijg je een melding in de marge.
+   afbeelding op de pagina en in het pakket onder Media. Laat je de beschrijving leeg en vink je niets aan, dan
+   blijft het venster open met "Describe the picture, or mark it as decorative."
 6. **Tabel.** Zelfde plek, werkbalkicoon tabel. Kies 3 kolommen en 3 rijen, vink "The first row names the
    columns" aan, OK. Er staat een rooster op de pagina. De lege kopcellen geven waarschuwingen in de marge
    ("This header cell is empty"): vul ze in en de waarschuwingen verdwijnen.
@@ -76,36 +77,43 @@ pnpm dev                 # open http://localhost:5173 in Chrome of Edge
     tabbladen hebben geen punt meer). Ctrl+S in een ander tabblad van het pakket bewaart zonder venster.
 12. **Sluiten en opnieuw openen.** Kies op het
     Start-tabblad "Open a file or package…". Kies het zojuist bewaarde .zip. Het pakket opent met de
-    lijst Items (2), Tests (1). Dubbelklik een item: het opent zoals je het liet.
+    tabblad "Packing list" en in het pakketpaneel Items (2), Tests (1). Dubbelklik een item: het opent zoals je het liet.
 
 ### QTI 2.x importeren
 
 13. **Een 2.x-voorbeeld openen.** "Open a file or package…" en kies `hottext.xml` uit
     `spec/examples-qti2/qtiv2p2-examples/items/`. Boven het item staat een balk: "Converted from QTI 2.2.
-    … things were changed, … needs your attention. It is saved as QTI 3.0 in a new file: the QTI 2.x
-    original stays as it is." Het item opent als "Identifying Sentence Errors" met een selecteer-woorden-vraag.
+    2 things were changed, and nothing is left to look at. It is saved as QTI 3.0 in a new file: the QTI 2.x
+    original stays as it is." (Bij een bestand met meer werk staat er "… need your attention".) Het item opent
+    als "Identifying Sentence Errors" met een selecteer-woorden-vraag.
 14. **Het rapport.** Klik "Show details": per wijziging staat een zin in gewone woorden. Gelijke meldingen
     staan als één regel met een aantal en regelnummers. "Copy report" en "Save report…" geven dezelfde
     tekst. "Dismiss" haalt de balk weg.
-15. **Opslaan als QTI 3.** Ctrl+S vraagt een nieuwe naam (het 2.x-bestand blijft zoals het was). Controleer
+15. **Opslaan als QTI 3.** Ctrl+S opent het venster "Save" met een nieuwe naam (`hottext-qti3`); kies "This
+    question only (.xml)" of "One file (.zip)". Het 2.x-bestand blijft zoals het was. Controleer
     in de bestandsverkenner dat het origineel niet is veranderd. Een heel pakket kun je ook proberen:
     `spec/examples-qti2/qtiv2p2-examples/CAT/CAT_Test01_Adaptive_CitoCat/CAT_Test01_Adaptive_CitoCat.zip`.
-    Het opent met een pakketbalk en een lijst van 11 items plus de toets, in een paar seconden.
+    Het opent als tabblad "Packing list" met de balk "Converted from QTI 2.2. … need your attention" en een
+    lijst van 11 items plus de toets, in een paar seconden.
 
 ### Zoeken, ongedaan maken, controleren, exporteren
 
 16. **Zoeken en vervangen.** Terug in het eerste item: Alt+Q, typ `Replace`. Vul bij Find
     `Netherlands` en bij "Replace with" `Holland` en klik "Replace all". Beide plaatsen in de tekst
-    veranderen. Het goede antwoord (het vinkje bij A) blijft staan. Sluit de zoekbalk met de ×.
+    veranderen; onder de velden staat "2 replaced. Ctrl+Z restores them.". Het goede antwoord (het vinkje bij A)
+    blijft staan. Sluit de zoekbalk met de × ("Close Find").
 17. **Ongedaan maken.** Ctrl+Z. Beide wijzigingen gaan in één stap terug naar `Netherlands`. Redo (knop in de werkbalk) zet ze
     weer terug.
 18. **Check.** Klik "Check" (rechtsboven). Onderaan opent het paneel Problems: de problemen van het item,
-    elk met een knop om het op te lossen of te tonen ("Show where"). Zonder problemen staat er "No
-    problems in this item."
+    met erboven het aantal fouten, waarschuwingen en tips. Elk probleem is een knop die naar de plek gaat. Zonder
+    problemen staat er "No problems in this item."
 19. **Exporteren.** File > "Export for delivery…". Zijn er nog fouten (bijvoorbeeld een kortantwoordvraag
     zonder goed antwoord, of een afbeelding die niet in het pakket zit), dan zie je "Fix these before
-    exporting" met een lijst. Los ze op en probeer opnieuw: je kiest dan een bestand en krijgt een zip
-    met het pakket voor afname.
+    exporting" met een lijst. "Packing list" brengt je naar de paklijst. Los ze op en probeer opnieuw: je kiest dan een bestand
+    en bovenaan staat "<naam>.zip is ready for delivery". De zip bevat ook wijzigingen die je nog niet hebt
+    bewaard. (Het goede antwoord van een kortantwoordvraag vul je in bij "Accepted answers": klik op het
+    kader Answer box, of klik in Properties bij "Correct answer" op "Edit…". Met het toetsenbord: ga met Tab of
+    de pijltjes naar het kader en druk Enter.)
 20. **Afsluiten.** Sluit een tabblad met onbewaarde wijzigingen (× op het tabblad, of Delete op het
     tabblad): de app vraagt "Save changes?" met Save, Don't save en Cancel. In Firefox en Safari (waar de
     app alleen kan downloaden) heet die vraag "Download before closing?", met "Download…", "Close, keep in
@@ -115,37 +123,23 @@ pnpm dev                 # open http://localhost:5173 in Chrome of Edge
 
 ## 3. Wat ik zelf zag toen ik de lijst doorliep
 
-Ik heb stap 1 tot 20 doorlopen (derde keer op 24 december, op 173ca68) in Chromium via Playwright, tegen de build met het testgeheugen als
-bestandssysteem (de bestandsvensters van de browser laten zich niet bedienen). Dit klopte niet of was
-onduidelijk; het zijn bevindingen, geen fouten die ik heb gerepareerd:
+Ik heb stap 1 tot 20 doorlopen (vierde keer op 24 december, op 2bfa9d65) in Chromium via Playwright, tegen de
+build met het testgeheugen als bestandssysteem (de bestandsvensters van de browser laten zich niet bedienen),
+plus de Firefox/Safari-modus en de Mac-toetsen. De volledige lijst met stappen om na te doen staat in
+`docs/team/doorloop-2026-12-24.md` (web en desktop). Het zijn bevindingen, geen fouten die ik heb gerepareerd:
 
-- **Opgelost (patch `frontend-overig-testen-fixes-on-7a33916`):**
-  - Het tabblad (en de venstertitel) noemt een item nu zoals de pakketlijst: de titel, anders de eerste regel
-    ("Rivers of the Netherlands"), anders "Untitled item". Controleer in stap 2 dat het tabblad meeverandert
-    terwijl je typt.
-  - Check op het tabblad van een toets zegt hetzelfde als de statusbalk, in toetswoorden: de eigen
-    problemen van de toets, en "The rest of the package has N to look at, as the status bar says" met een
-    knop naar Not right yet. Zonder problemen: "No problems in this test." (stap 18).
-  - "Add items" toont de titel en de bestandsnaam alleen als tweede regel. Dat was al zo; de naam
-    `qe-item.xml` komt doordat een los nieuw item die bestandsnaam houdt tot het in een pakket staat.
-    Een e2e bewaakt de opmaak nu.
-- **Nog open (bij anderen):**
-  - Derde doorloop (24 december): in stap 4 staat de cursor van een nieuw Short answer-item in het goede
-    antwoord in plaats van op een tekstregel, zodat de vraag in het antwoordveld belandt; kies eerst Close in de
-    popup. In stap 16 wist Replace all het goede antwoord (het vinkje verdwijnt; Ctrl+Z zet het terug). In
-    stap 10–12 zei Add items in een nog niet bewaard pakket "Open a package with items first", viel de toets
-    na Ctrl+S in een item uit het pakket en gaf opnieuw openen een tweede tabblad van hetzelfde item; in stap
-    15 schreef "This question only (.xml)" niets. Die laatste vier zijn hersteld in de patch die na 173ca68 landt.
-  - ~~Een afbeelding waarvan het bestand niet in het pakket zit, laat niets zien.~~ Opgelost: de pagina
-    toont "Picture not found: <bestand>" in een gestippeld vlak en Problems meldt dat het bestand niet in
-    het pakket zit. De docent kiest Insert › Picture… en wijst het bestand opnieuw aan, of haalt de
-    afbeelding weg. Een net gekozen afbeelding die nog niet bewaard is, wordt niet gemeld.
-  - Een nieuwe tabel geeft meteen drie waarschuwingen (lege kopcellen).
-  - ~~De nieuwe kortantwoordvraag heet "Short answer 1".~~ Dat is een voorlopige titel; de eerste regel
-    van de tekst verandert die niet. Wie de titel op het tabblad Item (Title) verandert, ziet de nieuwe naam
-    direct in de pakketlijst, op het tabblad en in de toets. De bestandsnaam (`short-answer-1.xml`) en de
-    identifier blijven bewust staan, omdat toetsen er met die naam naar verwijzen; de docent ziet ze niet.
-    Zonder titel blijft "Short answer 1" staan.
+- **Opgelost sinds de derde doorloop:** in stap 4 staat de cursor van een nieuw Short answer-item op de
+  tekstregel; Replace all houdt het goede antwoord; Add items werkt in een nog niet bewaard pakket; de toets
+  blijft na Ctrl+S in het pakket en opnieuw openen geeft geen tweede tabblad; "This question only (.xml)"
+  schrijft het bestand. Het tabblad noemt een item zoals de pakketlijst.
+- **Nog open (bij anderen, zie de doorloop):**
+  - Na "Open recovered version" heeft het tabblad geen punt; Close package vraagt dan niets en het werk is weg.
+  - De toetsopbouw en de statusbalk van een toets volgen een item pas na Ctrl+S in dat item: tot dan "no
+    points set", geen totaal bij Test en "No problems" terwijl het item "1 to do" heeft.
+  - Met twee pakketten open heten beide tabbladen "Packing list".
+  - Een nieuwe tabel geeft meteen drie waarschuwingen (lege kopcellen); dat is bedoeld.
+  - De nieuwe kortantwoordvraag heet "Short answer 1": een voorlopige titel die je op het tabblad Item (Title)
+    verandert. De bestandsnaam en de identifier blijven bewust staan, omdat toetsen ernaar verwijzen.
 
 Wat goed werkte: een meerkeuzevraag maken en juist markeren, scoring en preview, zoeken en vervangen
 met één stap ongedaan maken, een toets met twee items samenstellen, het pakket opslaan en weer openen,

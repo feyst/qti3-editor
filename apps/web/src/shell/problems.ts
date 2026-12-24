@@ -1,4 +1,4 @@
-import type { validation } from '@qti3-editor/qti-model';
+import { validation } from '@qti3-editor/qti-model';
 import { editorT } from './editorTexts';
 import { inMarginOrder } from './margin/order';
 import { MARGIN_VIEW_TEXTS } from './margin/texts';
@@ -30,9 +30,11 @@ export interface Problem {
   readonly todo?: boolean;
 }
 
-/** Work not done yet in a draft: the validation layer marks it (`Problem.unfinished`, with `ValidateOptions.draft`). */
-export const isTodo = (problem: validation.Problem): boolean =>
-  problem.severity === 'note' && problem.unfinished === true;
+/**
+ * Work not done yet: "To do" wherever it is listed, saved or not. The views validate with `draft`,
+ * where it is a note; the export check reports it with the severity that stops the export.
+ */
+export const isTodo = (problem: validation.Problem): boolean => validation.isUnfinished(problem);
 
 /** A to-do note in plain words, when the shell has them for this rule (no QTI names, ADR 0013). */
 function todoMessage(problem: validation.Problem, qti: boolean): string | null {
@@ -112,8 +114,8 @@ function toProblems(
 
 export function countBySeverity(problems: readonly Problem[]) {
   return {
-    errors: problems.filter((p) => p.severity === 'error').length,
-    warnings: problems.filter((p) => p.severity === 'warning').length,
+    errors: problems.filter((p) => p.severity === 'error' && p.todo !== true).length,
+    warnings: problems.filter((p) => p.severity === 'warning' && p.todo !== true).length,
     todo: problems.filter((p) => p.todo === true).length,
   };
 }

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 // The whole shell in jsdom: what the teacher meets on Start, in the menus and toolbar, when saving,
 // closing and leaving. What needs a real browser (layout, focus order, keys) stays in e2e.
-import { createPackageData, zipPackage } from '@qti3-editor/platform';
+import { testOutline } from '@qti3-editor/editor';
+import { createPackageData, textFile, zipPackage } from '@qti3-editor/platform';
 import { closeHistory } from '@tiptap/pm/history';
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -9,6 +10,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { ReloadBoundary } from './ReloadBoundary';
 import { Shell } from './Shell';
 import { activeDoc, START_ID } from './store';
+import { useTestStore } from './test/state';
 import { createTestRuntime } from './testing';
 
 beforeAll(() => {
@@ -46,6 +48,13 @@ function boot(opts: Parameters<typeof createTestRuntime>[0] = {}) {
       let id = '';
       act(() => {
         id = controller.newItem(o);
+      });
+      return id;
+    },
+    newTest() {
+      let id = '';
+      act(() => {
+        id = controller.newTest();
       });
       return id;
     },
@@ -476,6 +485,9 @@ describe('tabs per package', () => {
     const names = all('[role="tab"]').map((e) => e.getAttribute('aria-label') ?? e.textContent);
     expect(names.filter((n) => /packing list/i.test(n))).toHaveLength(2);
     expect(names.filter((n) => /package sheet|shared/i.test(n))).toHaveLength(2);
+    // Two of a kind: the tab says of which package (web walkthrough W-M4).
+    expect(names.filter((n) => /packing list · Alpha/i.test(n))).toHaveLength(1);
+    expect(names.filter((n) => /packing list · Beta/i.test(n))).toHaveLength(1);
     act(() => {
       t.runtime.controller.activate(alpha);
     });
@@ -756,6 +768,68 @@ describe('menus say the keys and follow the view (WCAG 2.2 3.2.4)', () => {
   });
 });
 
+describe('a test and the questions open next to it (web walkthrough W-M1)', () => {
+  it('[impl§6.1] counts the points of a question as its tab has it, before it is saved', async () => {
+    const t = boot();
+    const item = t.newItem({ withChoice: true });
+    t.type('Which pigment?');
+    await t.saveAs('/Documents/points.zip', 'points');
+    const test = t.newTest();
+    const href = t.runtime.controller.pathOfDoc(item);
+    act(() => {
+      const open = useTestStore.getState().docs[test];
+      if (!open) throw new Error('no test');
+      const added = testOutline.addItems(open.doc, [], [{ identifier: 'q1', href }]);
+      useTestStore.getState().commit(test, added.doc, open.selected, 'add');
+    });
+    const points = () => all('[data-test-row] .qe-to-num').map((c) => c.textContent);
+    await waitFor(() => {
+      expect(points()).toContain('no points set');
+    });
+    act(() => {
+      t.runtime.controller.activate(item);
+    });
+    await waitFor(() => {
+      expect(q('[aria-label^="Mark correct"]')).toBeTruthy();
+    });
+    act(() => {
+      fireEvent.click(q('[aria-label^="Mark correct"]'));
+    });
+    act(() => {
+      t.runtime.controller.activate(test);
+    });
+    await waitFor(() => {
+      expect(points()).not.toContain('no points set');
+      expect(points()).toContain('1');
+    });
+  });
+});
+
+describe('a converted package (web walkthrough W-M4)', () => {
+  it('opens at the top: the focus is on the conversion bar, not down in the list', async () => {
+    const t = boot();
+    const v2 = 'http://www.imsglobal.org/xsd/imsqti_v2p2';
+    const question = (id: string) =>
+      `<assessmentItem xmlns="${v2}" identifier="${id}" title="${id}" adaptive="false" timeDependent="false"><itemBody><p>${id}</p></itemBody></assessmentItem>`;
+    const resource = (id: string) =>
+      `<resource identifier="${id}" type="imsqti_item_xmlv2p2" href="${id}.xml"><file href="${id}.xml"/></resource>`;
+    const manifest = `<manifest xmlns="http://www.imsglobal.org/xsd/imscp_v1p1" identifier="M1"><metadata><schema>QTIv2.2 Package</schema><schemaversion>1.0.0</schemaversion></metadata><organizations/><resources>${resource('one')}${resource('two')}</resources></manifest>`;
+    await t.open(
+      '/Documents/old.zip',
+      zipPackage(
+        createPackageData([
+          textFile('imsmanifest.xml', manifest),
+          textFile('one.xml', question('one')),
+          textFile('two.xml', question('two')),
+        ]),
+      ),
+    );
+    await waitFor(() => {
+      expect(document.activeElement?.getAttribute('data-import-bar')).toBe('package');
+    });
+  });
+});
+
 describe('platform differences and the package filter', () => {
   const as = (env: string) => {
     vi.stubEnv('MODE', 'e2e');
@@ -846,5 +920,16 @@ describe('the last safety net', () => {
     expect(notice.textContent).toContain('offered again after reloading');
     expect(within(notice).getByRole('button', { name: 'Reload' })).toBeTruthy();
     vi.restoreAllMocks();
+  });
+});
+
+describe('Help', () => {
+  it('Keyboard shortcuts opens with the focus on the list, not on Close below it', async () => {
+    const t = boot();
+    await t.run('help.shortcuts');
+    const list = within(dialog()).getByRole('region', { name: 'Keyboard shortcuts' });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(list);
+    });
   });
 });

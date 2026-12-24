@@ -90,6 +90,18 @@ describe('[ADR 0063] a converted 2.x item in the shell', () => {
     );
   });
 
+  it('does not say nothing is left while the report asks to check something', async () => {
+    const odd = PLAIN.replace(' maxChoices="1"', ' maxChoices="1" speed="fast"');
+    await open('/Documents/old.xml', enc.encode(odd));
+    press('Show details');
+    await waitFor(() => {
+      expect(bar('item').querySelector('[data-import-message][data-level="warning"]')).toBeTruthy();
+    });
+    const line = () => bar('item').querySelector('.qe-import-line')?.textContent;
+    expect(line()).not.toContain('left to look at');
+    expect(line()).toContain('1 to check under Show details');
+  });
+
   it('saves the report next to the original, as .json or .txt', async () => {
     const { controller } = await open('/Toetsen/old.xml', enc.encode(MARKED));
     const save = async (path: string) => {

@@ -61,3 +61,20 @@ Besluit: kiest de auteur het bestand van een pakket dat open is (dit pakket of e
 schrijft `exportCopy` niets. De uitkomst is dan `in-use`, en de app zegt in een melding dat een
 export altijd een nieuw bestand is en dat er niets is geschreven. Het platform vergelijkt de
 `targetRef`s, dus het werkt voor een pad op de desktop en voor een handle in de browser.
+
+## Aanvulling (2026-12-24) — Onvoltooid werk heet altijd "To do"
+
+Besluit van de lead, op voorstel van model-validatie (desktopdoorloop 24-12, punt L3).
+
+**Aanleiding.** Een ontbrekend goed antwoord heette in een nieuw item "To do" en na de eerste
+opslag "1 error", bij het item, de toets en de paklijst. Een docent die opslaat is niet ineens fout.
+
+**Besluit.**
+1. Onvoltooid werk (de varianten die een regel als `unfinished` noemt, ADR 0022) heet overal en
+   altijd **"To do"**: in het item, de marge, de statusbalk, de toets en de paklijst. Ook na
+   opslaan en ook bij geopende en geïmporteerde bestanden. Het telt niet als error of warning.
+2. *Export for delivery* en *Check package* blijven blokkeren waar de regel een error is (RPT-01,
+   TEST-08 en andere), en noemen het ook daar "To do".
+3. Dit vervangt het onderscheid tussen een nieuw, nooit opgeslagen item en een opgeslagen item:
+   de eerste opslag verandert niets aan de meldingen. Opslaan wordt nooit geblokkeerd.
+4. Gelijke to-do's van één blok worden overal samengevoegd ("3 answers are empty").

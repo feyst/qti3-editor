@@ -663,9 +663,21 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
           onFix={solveEmptyScore}
         />
       </div>
-      <p className="qe-muted" data-player-log={logged}>
-        {t('preview.player.logged', { count: logged })}
-      </p>
+      <PlayerLogLine count={logged} />
     </div>
+  );
+}
+
+/**
+ * How many attempts the preview player scored otherwise than the editor in this session (kept in
+ * playerLog.ts, nothing is sent). Not there while they agree (desktop walkthrough L4).
+ */
+export function PlayerLogLine({ count }: { count: number }) {
+  const { t } = useTranslation();
+  if (count === 0) return null;
+  return (
+    <p className="qe-muted" data-player-log={count}>
+      {t('preview.player.logged', { count })}
+    </p>
   );
 }

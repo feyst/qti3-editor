@@ -153,3 +153,9 @@ Context: de open items die nog in geen pakket zitten, vormen in de boom één on
   wordt dezelfde tab de Packing list van het pakket.
 - Een nieuw pakket (*File › New package*) heeft nog geen plek. Het paneel zegt dan "Not saved yet"
   en geen lege plek. Er is ook geen *Arrival report*, want het pakket kwam nergens vandaan.
+
+## Aanvulling 2026-12-24: een los item slaat alleen zichzelf op
+Besluit van de lead. Een nieuw item (of een nieuwe toets) dat in geen pakket zit, wordt opgeslagen zoals
+Word een document opslaat: alleen zichzelf met zijn eigen bestanden, in zijn eigen nieuwe bestand. Een
+pakket dat daarnaast open is, gaat nooit mee en verandert niet. Na de opslag als zip is het een eigen
+pakket. Het item aan het open pakket toevoegen is een aparte actie, geen bijwerking van Ctrl+S.

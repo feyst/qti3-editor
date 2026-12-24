@@ -56,6 +56,8 @@ export function barSummary(
   open: OpenCounts | null,
   /** What only the check of the whole package sees about this document (H2). */
   elsewhere: OpenCounts = { errors: 0, warnings: 0 },
+  /** What the converter asks the author to check: no problem of the package, so never counted as open. */
+  check = 0,
 ): string {
   // `null`: not counted yet. The bar says what was changed and nothing about what is left.
   if (open === null) return changed > 0 ? `${ir('bar.changed', { count: changed })}.` : '';
@@ -67,7 +69,9 @@ export function barSummary(
       ? [ir('bar.open', { count: total, what: kinds(open) })]
       : more > 0
         ? []
-        : [ir(changed > 0 ? 'bar.doneAfter' : 'bar.done')]),
+        : check > 0
+          ? [ir('bar.check', { count: check })]
+          : [ir(changed > 0 ? 'bar.doneAfter' : 'bar.done')]),
   ];
   const joined = parts.join(', ');
   const text = joined === '' || joined.endsWith('.') ? joined : `${joined}.`;
@@ -75,6 +79,9 @@ export function barSummary(
   const rest = ir('bar.elsewhere', { count: more, what: kinds(elsewhere) });
   return text === '' ? rest : `${text} ${rest}`;
 }
+
+export const toCheck = (report: ImportReport | null | undefined): number =>
+  report?.messages.filter((m) => m.level === 'warning').length ?? 0;
 
 export const levelLabel = (level: ImportLevel): string => ir(`level.${level}`);
 

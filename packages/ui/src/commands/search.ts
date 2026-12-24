@@ -38,6 +38,21 @@ const normalise = (s: string) =>
     .replace(/[\s_]+/g, ' ')
     .trim();
 
+/**
+ * How `q` matches inside a QTI name: at the start of one of its words, never in the middle. A whole
+ * word (a plural "s" may follow) counts fully; only the start of one ("replace" in
+ * "with-replacement") ranks below every command that says the query.
+ */
+const innerScore = (name: string, q: string) => {
+  let score = 0;
+  for (let at = name.indexOf(q); at >= 0; at = name.indexOf(q, at + 1)) {
+    if (/[a-z]/.test(name.charAt(at - 1))) continue;
+    if (/^s?(?![a-z])/.test(name.slice(at + q.length))) return 600;
+    score = 250;
+  }
+  return score;
+};
+
 /** A label as a name: without the "…" that says a dialog follows ("Picture…" is "Picture"). */
 const nameOf = (label: string) => normalise(label.replace(/(?:…|\.\.\.)$/, ''));
 
@@ -56,7 +71,7 @@ export function scoreHit(query: string, hit: SearchHit): number {
     const n = normalise(name);
     if (n === q) best = Math.max(best, 1000);
     else if (n.startsWith(q)) best = Math.max(best, 800);
-    else if (n.includes(q)) best = Math.max(best, 600);
+    else best = Math.max(best, innerScore(n, q));
   }
   const label = normalise(hit.label);
   // One that cannot be performed now only goes before the settings whose label is that word.

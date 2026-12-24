@@ -223,6 +223,7 @@ export class DocumentSession implements StorageDocument {
       format: 'zip',
       near: this.target,
       nearLocation: this.target ? null : (this.init.nearLocation ?? null),
+      purpose: 'export',
     });
     if (!target) return { kind: 'cancelled' };
     if (target.ref === this.target?.ref || this.deps.isOpenTarget?.(target.ref) === true)

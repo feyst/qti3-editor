@@ -9,7 +9,6 @@ import {
   type Platform,
   type RecoverySummary,
   type RecoveryTabs,
-  type SaveStatus,
   type XmlDraftEntry,
   type SaveOutcome,
   type SaveTextRequest,
@@ -396,7 +395,8 @@ export function createController(deps: ControllerDeps) {
   }
 
   /** Focus after the view changed: where each view puts the focus (schil.md section 2). */
-  function focusView(view: View, docId: string): void {
+  /** `fresh`: the tab was just made, so it starts at the top. */
+  function focusView(view: View, docId: string, fresh = false): void {
     const fallback = () => focusDocument();
     if (view === 'page') {
       focusSoon(() => {
@@ -448,6 +448,8 @@ export function createController(deps: ControllerDeps) {
       // ---- 10 package ----
       focusSoon(
         () =>
+          // A converted package opens on its bar: a row of the list would scroll the bar away.
+          (fresh ? docPanel()?.querySelector<HTMLElement>('[data-import-bar="package"]') : null) ??
           docPanel()?.querySelector<HTMLElement>('[data-package-list] [data-line][tabindex="0"]') ??
           docPanel()?.querySelector<HTMLElement>(
             '[data-package-list] button, [data-package-list] [tabindex]',
@@ -630,6 +632,9 @@ export function createController(deps: ControllerDeps) {
     const file = pkgData?.files.find((f) => f.path === path);
     return file ? cp.bytesToText(file.bytes) : null;
   };
+
+  /** The name of the package a tab belongs to ('' without one). */
+  const tabPackageName = (docId: string): string => storages.get(docId)?.name ?? '';
 
   /** Runs a page command on the active document, showing the page first. */
   function runPage(id: PageCommandId, args?: Record<string, unknown>) {
@@ -1053,9 +1058,15 @@ export function createController(deps: ControllerDeps) {
     return open;
   };
   const sharedTabId = (): string => `${SHARED_SHEET_ID}:${String(pkgKeyOf(pkgStorage))}`;
+  /**
+   * The files of the package a document is in: none for a document with a storage of its own, next to
+   * an open package (ADR 0057, aanvulling 2026-12-24). It is saved as itself and its own files.
+   */
+  const filesAround = (docId: string): PackageData['files'] =>
+    storages.has(docId) && storages.get(docId) !== pkgStorage ? [] : (pkgData?.files ?? []);
   /** The package path of the item of a document: its path in the package, or the loose item file. */
   const itemPathOf = (docId: string): string =>
-    pkgData?.files.some((f) => f.path === pathOfDoc(docId)) ? pathOfDoc(docId) : ITEM_FILE;
+    filesAround(docId).some((f) => f.path === pathOfDoc(docId)) ? pathOfDoc(docId) : ITEM_FILE;
   /** "Choose file…": the picture becomes `images/<name>` next to the item; returns the `src`. */
   async function addMedia(docId: string, file: File, folder?: string): Promise<string> {
     const bytes = new Uint8Array(await file.arrayBuffer());
@@ -1153,12 +1164,15 @@ export function createController(deps: ControllerDeps) {
    * since the last save: the save of another tab writes the whole package, but until then a tab
    * with its own work is not clean just because the storage is (walkthrough B2).
    */
+  /** Opened from a recovery copy and not saved since (ADR 0013). */
+  const restoredStorages = new Set<StorageDocument>();
   function changesOf(docId: string, storage: StorageDocument): number {
     const total = storage.changesSinceSave;
     if (total === 0) return 0;
     if (tabsOf(storage).length < 2 && storage !== pkgStorage) return total;
-    // A converted file has never been saved: every tab of it says so until the first save.
-    if (convertedStorages.has(storage)) return total;
+    // A converted file has never been saved, and what came back after a crash is not in its file:
+    // every tab of them says so until a save.
+    if (convertedStorages.has(storage) || restoredStorages.has(storage)) return total;
     const edits = state().docs.find((d) => d.id === docId)?.edits ?? 0;
     return Math.max(0, edits - (savedEdits.get(docId) ?? 0));
   }
@@ -1167,6 +1181,7 @@ export function createController(deps: ControllerDeps) {
   const titleAsked = new Set<string>();
   function markPackageSaved(storage: StorageDocument): void {
     convertedStorages.delete(storage);
+    restoredStorages.delete(storage);
     for (const [id, { original, made }] of conversions)
       if (made === storage) {
         conversions.delete(id);
@@ -1184,15 +1199,13 @@ export function createController(deps: ControllerDeps) {
   const itemDataOf = (docId: string): PackageData => {
     pendingWrites.flush(); // ---- 9 shared ---- text typed into a shared text a moment ago
     const docPath = pathOfDoc(docId);
-    const inPackage = pkgData?.files.some((f) => f.path === docPath) ?? false;
+    const around = filesAround(docId);
+    const inPackage = around.some((f) => f.path === docPath);
     // ---- 8 test ----
     // A loose test never takes the place of the test file of the open package either.
-    const testFile = testFileOf(
-      docId,
-      inPackage || (pkgData?.files.some((f) => f.path === TEST_FILE) ?? false),
-    );
+    const testFile = testFileOf(docId, inPackage || around.some((f) => f.path === TEST_FILE));
     if (testFile) {
-      const rest = (pkgData?.files ?? []).filter((f) => f.path !== testFile.path);
+      const rest = around.filter((f) => f.path !== testFile.path);
       const written = createPackageData([...rest, textFile(testFile.path, testFile.xml)]);
       // The manifest follows the test (ADR 0015): a fragment it includes is a dependency of its
       // resource, one it no longer includes is not. Only a package with a manifest of its own.
@@ -1202,14 +1215,9 @@ export function createController(deps: ControllerDeps) {
     const item = page.currentItem(docId);
     // ---- 9 shared ---- a document without a page (a shared text): the package as it is
     if (!item && inPackage && pkgData) return pkgData;
-    // A loose item never takes the place of a file of the open package (ADR 0057): its own id is
-    // a free path there.
-    const path = inPackage
-      ? docPath
-      : pkgData?.files.some((f) => f.path === ITEM_FILE)
-        ? docId
-        : ITEM_FILE;
-    const others = (pkgData?.files ?? []).filter((f) => f.path !== path);
+    // A document that has no file in its package yet never takes the place of one (ADR 0057).
+    const path = inPackage ? docPath : around.some((f) => f.path === ITEM_FILE) ? docId : ITEM_FILE;
+    const others = around.filter((f) => f.path !== path);
     const written = createPackageData(item ? [...others, textFile(path, itemToXml(item))] : others);
     // A renamed item: its LOM title in the manifest follows when it was the old title (ADR 0013).
     return inPackage && item ? followTitle(written, path, item.root.attributes.title) : written;
@@ -1249,38 +1257,20 @@ export function createController(deps: ControllerDeps) {
           : pathOfDoc(d.id);
     const own = state().docs.filter((d) => storages.get(d.id) === storage);
     const active = own.find((d) => d.id === state().activeId);
-    return { open: own.map(refOf), active: active ? refOf(active) : null };
+    const asked = own.filter((d) => titleAsked.has(d.id)).map(refOf);
+    const [only, ...more] = own;
+    const loose = only && more.length === 0 && isLooseItem(only.id) ? only.id : null;
+    return {
+      ...(loose === null ? {} : { loose: [...media.files(loose).keys()] }),
+      open: own.map(refOf),
+      active: active ? refOf(active) : null,
+      ...(asked.length > 0 ? { asked } : {}),
+    };
   }
   /** The key each document's XML draft is kept under now (ADR 0059, addendum 1). */
-  /**
-   * The time of the last save a status knows of, or null. A draft ends when this changes from what
-   * it was when the draft was first seen: a new item that joins an open package starts with the
-   * package's own save time, and that is not its first save.
-   */
-  const savedStamp = (status: SaveStatus): number | null => {
-    const at =
-      status.kind === 'saved' || status.kind === 'dirty' || status.kind === 'partial'
-        ? status.savedAt
-        : status.kind === 'kept-dirty'
-          ? status.lastDownloadAt
-          : status.kind === 'kept-clean'
-            ? status.downloadedAt
-            : null;
-    return at === null ? null : at.getTime();
-  };
-  const draftStart = new Map<string, number | null>();
-  /** The document was saved: what was a to-do note is a problem from now on (ADR 0013). */
-  function endDraft(docId: string): void {
-    if (state().docs.find((d) => d.id === docId)?.draft)
-      state().update(docId, (x) => {
-        x.draft = false;
-      });
-  }
   const keptDraftKeys = new Map<string, string>();
   function attach(docId: string, storage: StorageDocument): void {
     storages.set(docId, storage);
-    // What the storage was saved as before this document joined it (see `savedStamp`).
-    if (!draftStart.has(docId)) draftStart.set(docId, savedStamp(storage.status));
     seenEdits.set(docId, state().docs.find((d) => d.id === docId)?.edits ?? 0);
     savedEdits.set(docId, state().docs.find((d) => d.id === docId)?.edits ?? 0);
     const push = () => {
@@ -1301,16 +1291,7 @@ export function createController(deps: ControllerDeps) {
   const attrsSeen = new Map<string, string>();
   store.subscribe((s) => {
     for (const d of s.docs) {
-      // The first save ends the draft: what was a to-do note is a problem from then on.
-      if (d.draft) {
-        const stamp = savedStamp(d.status);
-        // Not attached to a storage yet: nothing was saved.
-        if (draftStart.has(d.id) && stamp !== null && stamp !== draftStart.get(d.id))
-          state().update(d.id, (x) => {
-            x.draft = false;
-          });
-      }
-      const key = JSON.stringify([d.attrs, d.draft]);
+      const key = JSON.stringify(d.attrs);
       const before = attrsSeen.get(d.id);
       attrsSeen.set(d.id, key);
       if (before !== undefined && before !== key) page.refresh(d.id);
@@ -1712,7 +1693,7 @@ export function createController(deps: ControllerDeps) {
 
   function showPackage(
     opened: OpenedPackage,
-    opts: { made?: boolean; list?: boolean; convertedFrom?: string } = {},
+    opts: { made?: boolean; list?: boolean; convertedFrom?: string; restored?: boolean } = {},
   ): void {
     stashCurrentPackage(opened.document);
     void refreshRecent();
@@ -1754,8 +1735,8 @@ export function createController(deps: ControllerDeps) {
       openPackageList(); // ---- 10 package ----
     else if (only)
       openItem(only); // a file with one question opens as that question, like a document in Word
-    else if (state().docs.length > 0)
-      openPackageList(); // with other tabs open, every package has a tab to come back to
+    else if (state().docs.length > 0 || opts.restored)
+      openPackageList(); // with other tabs open, or unsaved work, the package has a tab to come back to
     else
       focusSoon(
         () => document.querySelector<HTMLElement>('[data-region="package"] [role="treeitem"]'),
@@ -1984,7 +1965,8 @@ export function createController(deps: ControllerDeps) {
       return;
     }
     const tabId = packageTabId();
-    if (state().docs.some((d) => d.id === tabId)) state().activate(tabId);
+    const fresh = !state().docs.some((d) => d.id === tabId);
+    if (!fresh) state().activate(tabId);
     else {
       state().newItem({ id: tabId, title: packageT('tabTitle') });
       state().update(tabId, (d) => {
@@ -1992,7 +1974,7 @@ export function createController(deps: ControllerDeps) {
       });
       if (pkgStorage) attach(tabId, pkgStorage);
     }
-    focusView('package', tabId);
+    focusView('package', tabId, fresh);
   }
   /** View › *Package sheet* (Ctrl+Shift+K): one tab for the open package. */
   function openSharedSheet(): void {
@@ -2115,10 +2097,21 @@ export function createController(deps: ControllerDeps) {
             const name = file ? untitledItemName(file.bytes) : '';
             return name && name !== UNTITLED_ITEM ? { ...entry, title: name } : entry;
           }
-          // A package: the heading names the question that was open, with the package it is in (K5).
-          const path = full.tabs?.active ?? null;
-          const file = path ? full.data.files.find((f) => f.path === path) : undefined;
-          const name = file ? untitledItemName(file.bytes) : '';
+          // A package: the heading names the questions that were open, the one in front first, with
+          // the package they are in (K5). One name alone would read as the only work that is kept.
+          const open = full.tabs ? [full.tabs.active, ...full.tabs.open] : [];
+          const names = [...new Set(open)].flatMap((path) => {
+            const file = full.data.files.find((f) => f.path === path);
+            const found = file ? untitledItemName(file.bytes) : '';
+            return found ? [found] : [];
+          });
+          const name =
+            names.length > 3
+              ? i18n.t('start.recoveredMore', {
+                  names: names.slice(0, 2).join(', '),
+                  count: names.length - 2,
+                })
+              : names.join(', ');
           return name
             ? { ...entry, title: i18n.t('start.recoveredIn', { name, package: entry.title }) }
             : entry;
@@ -2127,6 +2120,22 @@ export function createController(deps: ControllerDeps) {
         }
       }),
     );
+  }
+
+  function showRecoveredPackage(restored: OpenedPackage, entry: RecoverySummary): void {
+    showPackage(restored, { restored: true });
+    const pkg = state().pkg;
+    if (!pkg) return;
+    // Who had a first save before the crash is not asked for a name again.
+    for (const ref of restored.tabs?.asked ?? []) titleAsked.add(docIdForPath(ref));
+    // Never saved: called after its question, as Start offered it.
+    if (restored.document.location === null && restored.document.name === UNTITLED_ITEM)
+      state().setPackage({ ...pkg, name: entry.title });
+  }
+
+  /** What Start offers as one: opened one after the other, in the order they were worked on. */
+  async function openRecoveredGroup(entries: readonly RecoverySummary[]): Promise<void> {
+    for (const entry of entries) await openRecovered(entry);
   }
 
   async function openRecovered(entry: RecoverySummary): Promise<void> {
@@ -2139,9 +2148,11 @@ export function createController(deps: ControllerDeps) {
         focusStartTile();
         return;
       }
+      restoredStorages.add(restored.document);
       // A copy with a packing list is a package, whatever its files are called.
       const listed = restored.data.files.some((f) => f.path === cp.MANIFEST_PATH);
       // ---- 8 test ----
+      const loose = restored.tabs?.loose;
       const testFile = listed ? undefined : restored.data.files.find((f) => f.path === TEST_FILE);
       const test = testFile ? tryReadTest(cp.bytesToText(testFile.bytes)) : null;
       if (test) {
@@ -2156,18 +2167,18 @@ export function createController(deps: ControllerDeps) {
       }
       // A loose item opens as that item. A package opens with all its items, even when its first
       // question happens to be called ITEM_FILE too.
-      const file = listed ? undefined : restored.data.files.find((f) => f.path === ITEM_FILE);
-      if (!file) {
-        showPackage(restored);
-        return;
-      }
-      const source = cp.bytesToText(file.bytes);
-      const parsed = tryParseItem(source);
+      // A new item with a picture was written as a package of one: it comes back as the item it was.
+      const file =
+        listed && !loose ? undefined : restored.data.files.find((f) => f.path === ITEM_FILE);
+      const source = file ? cp.bytesToText(file.bytes) : '';
+      const parsed = file ? tryParseItem(source) : null;
       if (!parsed) {
-        showPackage(restored);
+        showRecoveredPackage(restored, entry);
         return;
       }
       const id = state().openFromAttrs(attrsFromItem(parsed), freeItemId());
+      for (const f of restored.data.files)
+        if (loose?.includes(f.path)) media.set(id, f.path, f.bytes); // ---- media ----
       page.register(id, parsed, null, source); // ---- 3c pci ----
       attach(id, restored.document);
       focusView('page', id);
@@ -2270,7 +2281,15 @@ export function createController(deps: ControllerDeps) {
    * package). Each is stored under its id. Null when the save makes no package (an XML file).
    */
   function newPackageOf(docId: string, format: PackageFormat | null): string[] | null {
-    if (pkgData || format === 'xml') return null;
+    if (format === 'xml') return null;
+    // Next to an open package, a new document makes a package of itself alone: saving it never takes
+    // that package or another new document along (ADR 0057, aanvulling 2026-12-24).
+    if (pkgData) {
+      const storage = storages.get(docId);
+      const alone =
+        (isLooseItem(docId) || isLooseTest(docId)) && !!storage && !stashed.has(storage);
+      return alone ? [docId] : null;
+    }
     const items = looseItemIds();
     // The new tests go along (walkthrough step 11), after the questions: the first one names the package.
     const tests = state()
@@ -2325,6 +2344,11 @@ export function createController(deps: ControllerDeps) {
   /** After the save: the saved package is the open package; its items share its storage. */
   function adoptPackage(ids: readonly string[], storage: StorageDocument, data: PackageData): void {
     stashCurrentPackage(storage);
+    // The packing list and the sheet of the package that was in front stay with that package.
+    if (pkgStorage && pkgStorage !== storage) {
+      usePackageStore.getState().reset(null);
+      resetSheet();
+    }
     pkgStorage = storage;
     pkgData = data;
     rememberSaved(storage, data);
@@ -2401,7 +2425,6 @@ export function createController(deps: ControllerDeps) {
       if (ok && group) adoptPackage(group, storage, data);
       else if (ok) savedInPackage(storage, data);
       if (ok) markPackageSaved(storage);
-      if (ok) endDraft(docId);
       return ok;
     } catch (error) {
       void platform.dialogs.message({
@@ -2432,7 +2455,6 @@ export function createController(deps: ControllerDeps) {
       if (ok && group) adoptPackage(group, storage, data);
       else if (ok) savedInPackage(storage, data);
       if (ok) markPackageSaved(storage);
-      if (ok) endDraft(docId);
       return ok;
     } catch (error) {
       void platform.dialogs.message({
@@ -2530,7 +2552,7 @@ export function createController(deps: ControllerDeps) {
   function guardExport(): boolean {
     const current = doc();
     if (!current) return false;
-    // A draft is a to-do list while the author works; an export asks for the work as it is.
+    // The page says "To do" while the author works; an export asks for the severity that stops it.
     page.refresh(current.id, { draft: false });
     const fresh = doc();
     if (!fresh || exportBlockers(fresh.page.problems).length === 0) {
@@ -2617,14 +2639,7 @@ export function createController(deps: ControllerDeps) {
     if (!current) return;
     const data = deliveryData();
     if (!data) return;
-    const blockers = deliveryBlockers(
-      data,
-      new Set(
-        state()
-          .docs.filter((d) => d.draft)
-          .map((d) => pathOfDoc(d.id)),
-      ),
-    );
+    const blockers = deliveryBlockers(data);
     if (blockers.length > 0) {
       state().setDialog({ kind: 'exportBlocked', entries: blockers });
       return;
@@ -3278,6 +3293,7 @@ export function createController(deps: ControllerDeps) {
     newItem,
     newTest, // ---- 8 test ----
     packageText,
+    tabPackageName,
     looseItems,
     looseData, // ---- 8 test ----
     itemNameOf, // ---- 10 package ----
@@ -3335,6 +3351,7 @@ export function createController(deps: ControllerDeps) {
     openTestAtSectionFile,
     sectionFileUsers,
     openRecovered,
+    openRecoveredGroup,
     openRecent,
     refreshRecent,
     discardRecovered,
@@ -3344,6 +3361,7 @@ export function createController(deps: ControllerDeps) {
     performSaveAs,
     addMedia, // ---- media ----
     mediaFiles: (docId: string) => media.files(docId), // ---- media ----
+    chosenFiles: () => media.all(),
     resolveMedia, // ---- media ----
     moduleFile,
     moduleScripts,

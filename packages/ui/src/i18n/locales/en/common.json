@@ -381,6 +381,7 @@
       "xml": "Single question"
     },
     "recoveredIn": "{{name}} (in {{package}})",
+    "recoveredMore": "{{names}} and {{count}} more",
     "kept": "Kept in this browser",
     "keptHelp": "These copies are kept by this browser, not in your Downloads folder.",
     "keptLastChange": "Last change {{time}} · newer than your last download",
@@ -403,6 +404,7 @@
     }
   },
   "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
     "newItemTitle": "Untitled item",
     "untitledItem": "Untitled item",
     "placeholder": "Type your question text here.",
@@ -440,8 +442,8 @@
       "adjustedObject_one": "{{list}} is not shown in the preview: only pictures can be shown as object.",
       "adjustedObject_other": "{{list}} are not shown in the preview: only pictures can be shown as object.",
       "adjustedUnchanged": "The question itself is not changed.",
-      "logged_one": "{{count}} difference between player and editor logged in this session.",
-      "logged_other": "{{count}} differences between player and editor logged in this session."
+      "logged_one": "In this session the preview scored {{count}} attempt differently from the editor. Check the scoring of the question.",
+      "logged_other": "In this session the preview scored {{count}} attempts differently from the editor. Check the scoring of the question."
     }
   },
   "props": {
@@ -681,7 +683,8 @@
       "openPackage": "Open",
       "openFolder": "Open package folder",
       "savePackage": "Save as",
-      "saveFolder": "Save package folder"
+      "saveFolder": "Save package folder",
+      "exportPackage": "Export for delivery"
     },
     "appMenu": {
       "about": "About {{app}}",

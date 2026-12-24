@@ -193,7 +193,7 @@ export function createTauriBackend(options: TauriBackendOptions): StorageBackend
       return { kind: 'saved', location: path, extension };
     },
 
-    async pickSaveTarget({ suggestedName, format, near, nearLocation }) {
+    async pickSaveTarget({ suggestedName, format, near, nearLocation, purpose }) {
       const fileName = suggestedFileName(suggestedName, format);
       // Next to the package's own file (or folder), not in the working directory of the process.
       const start = near?.location ?? nearLocation ?? null;
@@ -208,7 +208,9 @@ export function createTauriBackend(options: TauriBackendOptions): StorageBackend
         return dir === null ? null : targetFor(dir, 'folder');
       }
       const path = await deps.dialog.save({
-        title: translate('platform.dialog.savePackage'),
+        title: translate(
+          purpose === 'export' ? 'platform.dialog.exportPackage' : 'platform.dialog.savePackage',
+        ),
         defaultPath: folder === null ? fileName : `${folder}${fileName}`,
         filters: [
           {

@@ -2,9 +2,27 @@
 // loaded, and that module and the text modules it gathers import each other. Loaded first, as the app
 // does, every text is there; entered through one of the others, the bundle would miss that module's
 // texts for the rest of the worker (the test files of a worker share their modules).
+import { afterAll } from 'vitest';
 import './shell/editorTexts';
 import { useMediaStore } from './shell/media';
 
 // The store of chosen pictures is one per module graph, keyed by document id, and those ids start
 // again in every test runtime: each file starts with it empty.
 useMediaStore.setState({ chosen: {} });
+
+// jsdom is one per worker too: what a file leaves in the document (a mounted editor, a dialog) would be
+// found by the queries of the next one. Each file ends with an empty document and empty storage.
+if (typeof document !== 'undefined') {
+  const { cleanup } = await import('@testing-library/react');
+  afterAll(() => {
+    cleanup();
+    for (const node of [document.documentElement, document.head, document.body]) {
+      for (const name of node.getAttributeNames()) node.removeAttribute(name);
+    }
+    document.head.replaceChildren();
+    document.body.replaceChildren();
+    document.title = '';
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+}

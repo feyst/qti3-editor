@@ -151,6 +151,10 @@ export interface RecoverySnapshot {
 export interface RecoveryTabs {
   readonly open: readonly string[];
   readonly active: string | null;
+  /** The tabs that had their first save, or its question for a name: not asked again. */
+  readonly asked?: readonly string[];
+  /** A new item in no package: the files chosen for it, which the copy holds next to it. */
+  readonly loose?: readonly string[];
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -324,7 +328,8 @@ export type PlatformLabelKey =
   | 'platform.dialog.openPackage'
   | 'platform.dialog.openFolder'
   | 'platform.dialog.savePackage'
-  | 'platform.dialog.saveFolder';
+  | 'platform.dialog.saveFolder'
+  | 'platform.dialog.exportPackage';
 
 export interface PlatformStorage {
   readonly capabilities: StorageCapabilities;
@@ -407,6 +412,8 @@ export interface RecoverySummary {
   readonly format: PackageFormat | null;
   readonly location: string | null;
   readonly lastChangeAt: Date;
+  /** The window that wrote the copy: what one window had open belongs together. */
+  readonly session?: string;
   /** Download mode: the last download, or `null`. */
   readonly lastDownloadAt: Date | null;
   readonly changesSinceDownload: number;

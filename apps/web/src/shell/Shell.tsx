@@ -380,6 +380,7 @@ export function Shell() {
       });
     void platform.recovery
       .listPending()
+      .then((entries) => controller.nameRecovered(entries))
       .then((entries) => {
         if (!cancelled) store.getState().setRecoveryPending(entries);
       })
@@ -465,11 +466,17 @@ export function Shell() {
   useEffect(() => {
     document.title = [titleName, titleView, t('app.name')].filter(Boolean).join(' - ');
   }, [titleName, titleView, t]);
+  // Two packing lists (or package sheets) are told apart by the name of their package.
+  const tabName = (d: (typeof state.docs)[number]): string =>
+    (d.view === 'package' || d.view === 'shared') &&
+    state.docs.filter((other) => other.view === d.view).length > 1
+      ? t('doc.tabOfPackage', { title: nameOf(d), name: controller.tabPackageName(d.id) })
+      : nameOf(d);
   const tabs = [
     { id: START_ID, title: t('start.title'), closable: false as const },
     ...state.docs.map((d) => ({
       id: d.id,
-      title: nameOf(d),
+      title: tabName(d),
       dirty: d.changes > 0,
       closable: true as const,
     })),

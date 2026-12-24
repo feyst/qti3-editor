@@ -170,8 +170,8 @@ export function createPageHost(deps: PageHostDeps) {
   }
 
   /**
-   * Checks the page again. A new item that was never saved is a draft and says "To do"; Export and
-   * Check package ask for the check as it is when the work is done: `draft: false`.
+   * Checks the page again. The views say "To do" for work not done yet; Export and Check package
+   * ask for the severity that stops them: `draft: false`.
    */
   /**
    * Documents whose export was refused: until the dialog is closed every check counts the work not
@@ -198,12 +198,9 @@ export function createPageHost(deps: PageHostDeps) {
       let problems: PageProblem[] = [];
       let checkFailed = false;
       try {
-        // A new item that was never saved is a draft: work not done yet is a to-do note. Check,
-        // Export and Check package run without `draft` and keep blocking.
-        const draft =
-          options.draft ??
-          (!exportGate.has(docId) &&
-            store.getState().docs.find((d) => d.id === docId)?.draft === true);
+        // Work not done yet is a to-do note (ADR 0013, ADR 0022); the export gate reads it as the
+        // error it is (`draft: false`).
+        const draft = options.draft ?? !exportGate.has(docId);
         problems = pageProblemsFor(applyAttrs(session.item, attrs), pmDoc, { draft });
         // One note per cause (ADR 0052, 4): what only the schema check finds comes after the
         // rule problems; what a rule already says in plain words is not said twice.
@@ -261,7 +258,7 @@ export function createPageHost(deps: PageHostDeps) {
       editor?.setProblems(
         fresh
           ? computeProblems(fresh)
-              // A to-do note of a draft flags nothing (ADR 0013): the object is not wrong, just not done.
+              // A to-do note flags nothing (ADR 0013): the object is not wrong, just not done.
               .filter((p) => p.pos !== null && p.todo !== true)
               .sort((a, b) => rank[a.severity] - rank[b.severity])
               .map((p) => ({ pos: p.pos as number, severity: p.severity, text: p.message }))
@@ -273,6 +270,11 @@ export function createPageHost(deps: PageHostDeps) {
   /** The first change that waits for a check; it never waits longer than MAX_WAIT (walkthrough H10). */
   const waitingSince = new Map<string, number>();
   const MAX_WAIT = 600;
+  function stopRefresh(docId: string): void {
+    window.clearTimeout(timers.get(docId));
+    timers.delete(docId);
+    waitingSince.delete(docId);
+  }
   function scheduleRefresh(docId: string, delay = 250): void {
     window.clearTimeout(timers.get(docId));
     const since = waitingSince.get(docId) ?? Date.now();
@@ -486,6 +488,12 @@ export function createPageHost(deps: PageHostDeps) {
       ...(session.pciCheck ? { pciCheck: session.pciCheck } : {}),
     });
     session.editor = editor;
+    // However the page is destroyed, the check that waits for it goes with it.
+    const destroy = editor.destroy.bind(editor);
+    editor.destroy = () => {
+      if (session.editor === editor) stopRefresh(docId);
+      destroy();
+    };
     if (session.pending) {
       const { id, args } = session.pending;
       session.pending = null;
@@ -500,9 +508,7 @@ export function createPageHost(deps: PageHostDeps) {
     // A check that was still waiting runs now, not never: otherwise the counts of before the
     // last edit stay in the status bar while another view is shown (user test #9).
     const pending = timers.has(docId);
-    window.clearTimeout(timers.get(docId));
-    timers.delete(docId);
-    waitingSince.delete(docId);
+    stopRefresh(docId);
     if (!session?.editor) return;
     if (pending) refresh(docId);
     session.state = session.editor.view.state;

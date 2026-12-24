@@ -127,3 +127,33 @@ test('a short answer in the popover: accepted answers, Try it, Tab stays inside'
     }
   });
 });
+
+test('a short answer with the mouse: a click opens the answer box, typing never replaces it (walkthrough web H1)', async ({
+  page,
+}) => {
+  await openApp(page);
+  await newItem(page);
+  await runCommand(page, 'Short answer');
+  await page.keyboard.type('What is the capital?');
+
+  await chip(page).click();
+  await expect(popover(page)).toBeVisible();
+  await expect.poll(async () => (await active(page)).label).toBe('The correct answer');
+  await page.keyboard.type('Amsterdam');
+  await press(page, 'Escape');
+  await expect(chip(page)).toHaveAccessibleName(/^Answer box, Amsterdam/);
+  await press(page, 'Enter');
+  await expect(popover(page)).toBeVisible();
+  await press(page, 'Escape');
+
+  await sheet(page).locator('p').first().click();
+  const panel = page.locator('[data-control-id="textEntry.correct"]');
+  await chip(page).click();
+  await press(page, 'Escape');
+  await expect(panel).toBeVisible();
+  await panel.click();
+  await expect(popover(page)).toBeVisible();
+  await press(page, 'Escape');
+  await expect(chip(page)).toHaveCount(1);
+  expect(await xmlView(page)).toMatch(/<qti-value>Amsterdam<\/qti-value>/);
+});

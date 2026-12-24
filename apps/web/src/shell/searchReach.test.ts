@@ -516,3 +516,33 @@ describe('Alt+Q lands on the setting of the question at the cursor', () => {
     expect(misses).toEqual([]);
   });
 });
+
+describe('Alt+Q on the start of a word inside a QTI name', () => {
+  const search = (query: string) => {
+    const index = new SearchIndex();
+    const hits = propertyHits(t, {
+      here: null,
+      nodeType: null,
+      view: 'test',
+      hasSelection: true,
+    }).map((hit) => ({ ...hit, perform: () => undefined }));
+    const replace = { id: 'edit.replace', kind: 'command' as const, label: 'Replace…' };
+    index.register({ id: 'commands', hits: () => [{ ...replace, perform: () => undefined }] });
+    index.register({ id: 'properties', hits: () => hits });
+    return index.search(query);
+  };
+  const repeats = (query: string) =>
+    search(query).findIndex((hit) => hit.qtiNames?.includes('with-replacement'));
+
+  it('[asi-3.0.1:qti-selection/@with-replacement] "replacem" finds "with-replacement", and so does the whole word', () => {
+    expect(repeats('replacem')).toBe(0);
+    expect(repeats('replacement')).toBe(0);
+    expect(repeats('with-replacement')).toBe(0);
+  });
+
+  it('[asi-3.0.1:qti-selection/@with-replacement] "Replace" gives the command first; a match inside a word gives nothing', () => {
+    expect(search('Replace')[0]?.id).toBe('edit.replace');
+    expect(repeats('Replace')).toBeGreaterThan(0);
+    expect(repeats('placement')).toBe(-1);
+  });
+});

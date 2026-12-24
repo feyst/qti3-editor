@@ -37,20 +37,24 @@ test('notes are walked and solved with the keyboard, and lead to the place to so
 }) => {
   await openApp(page);
 
-  await test.step('errors come first and F8 walks them in that order', async () => {
+  await test.step('saved work not done yet stays "To do", and F8 walks the notes', async () => {
     await newItem(page);
     await insertChoice(page);
+    await rows(page).locator('input[type="text"]').nth(0).fill('One');
+    await rows(page).locator('input[type="text"]').nth(1).fill('Two');
     await saveNewItem(page, '/Documents/margin.zip');
-    await expect(notes(page)).toHaveCount(4);
+    await expect(notes(page)).toHaveCount(2);
     const severities = await notes(page).evaluateAll((els) =>
       els.map((el) => el.getAttribute('data-note-severity')),
     );
-    expect(severities).toEqual(['error', 'warning', 'warning', 'warning']);
+    expect(severities).toEqual(['note', 'note']);
     await expect(margin(page)).toHaveAccessibleName('In the margin');
     await press(page, 'F8');
     await expect.poll(() => focusedNote(page)).toBe(0);
     await press(page, 'F8');
     await expect.poll(() => focusedNote(page)).toBe(1);
+    await press(page, 'Shift+F8');
+    await expect.poll(() => focusedNote(page)).toBe(0);
   });
 
   await test.step('Tab and Enter solve a note; the focus goes on; Ctrl+Z brings it back', async () => {
@@ -58,28 +62,26 @@ test('notes are walked and solved with the keyboard, and lead to the place to so
     expect((await active(page)).text).toBe('Delete the empty answer');
     await press(page, 'Enter');
     await expect(rows(page)).toHaveCount(2);
-    await expect.poll(() => focusedNote(page)).toBe(1);
+    await expect.poll(() => focusedNote(page)).toBe(0);
     await expect(margin(page).locator('[data-margin-status]')).toHaveText(
-      'Solved. 3 problems are left.',
+      'Solved. 1 problem is left.',
     );
     await sheet(page).focus();
     await press(page, 'Control+z');
     await expect(rows(page)).toHaveCount(3);
-    await expect(notes(page)).toHaveCount(4);
+    await expect(notes(page)).toHaveCount(2);
   });
 
   await test.step('Show where goes to the place in the page, and Why names the spec', async () => {
-    await notes(page).first().locator('summary', { hasText: 'Why' }).click();
-    await expect(notes(page).first()).toContainText('The specification asks for this:');
-    await notes(page).nth(1).locator('[data-note-show]').click();
+    await notes(page).nth(1).locator('summary', { hasText: 'Why' }).click();
+    await expect(notes(page).nth(1)).toContainText('The specification asks for this:');
+    await notes(page).nth(0).locator('[data-note-show]').click();
     await expectFocusNotBody(page, 'Show where');
     await expect.poll(async () => (await active(page)).label).toContain('Multiple choice');
   });
 
   await test.step('the last note solved leaves the focus in the page', async () => {
     await page.locator('input[data-control-id="choice.correct"]').first().check();
-    await rows(page).locator('input[type="text"]').nth(0).fill('One');
-    await rows(page).locator('input[type="text"]').nth(1).fill('Two');
     await expect(notes(page)).toHaveCount(1);
     await notes(page).locator('[data-fix-main]').click();
     await expect(notes(page)).toHaveCount(0);

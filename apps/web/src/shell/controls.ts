@@ -545,6 +545,11 @@ const BASE_CONTROLS = {
     labelKey: 'page.props.inline.width',
     where: 'properties',
   },
+  'textEntry.correct': {
+    xsdPath: 'qti-correct-response/qti-value',
+    labelKey: 'page.props.inline.correct',
+    where: 'properties',
+  },
   'textEntry.answerIs': {
     xsdPath: 'qti-response-declaration/@base-type',
     labelKey: 'page.props.inline.answerIs',

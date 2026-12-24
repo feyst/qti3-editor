@@ -25,6 +25,7 @@ import { withResolvedMedia, mimeOf } from '../media';
 import { modelMessageText, type PlainNames } from '../plainParams';
 import { lexical, responseValuesOf } from '../preview/sitting';
 import { itemMaximum } from './itemMaximum';
+import { testTotal } from './testTotal';
 import { previewStimuli } from '../preview/stimuli';
 import { copyIndex, playerTestXml, type CopyIndex } from '../preview/testCopy';
 import { testFiles } from '../preview/testFiles';
@@ -32,7 +33,7 @@ import { pt } from '../preview/texts';
 import { notShownLine } from '../preview/notShown';
 import { useShell, useShellState } from '../context';
 import type { Doc } from '../store';
-import { ruleFormula, ruleSentence, valueOf } from './format';
+import { ruleFormula, ruleSentence } from './format';
 import { closeTestPreview, showRuleFromPreview, startTestPreviewAgain } from './previewState';
 import {
   OutcomesTable,
@@ -562,7 +563,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
   const preview = state.preview;
   const clock = preview?.clock === 'runs';
   const [prepared] = useState(() =>
-    prepare(state, controller.packageText, clock, (id) => titleOf(id).title),
+    prepare(state, test.packageText, clock, (id) => titleOf(id).title),
   );
   const session = prepared.session;
   const order = prepared.order;
@@ -1008,12 +1009,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
           )
       : [];
   /** The total of the run in one sentence, when the editor has both the score and the maximum. */
-  const total = (() => {
-    const score = ending?.editor['SCORE'];
-    const max = ending?.editor['MAXSCORE'];
-    if (score === undefined || score === null || max === undefined || max === null) return null;
-    return { score: valueOf(score), max: Number(valueOf(max)) };
-  })();
+  const total = ending && session ? testTotal(ending.editor, session) : null;
   const at = position ? order.indexOf(position.item) : -1;
   // The question the student is at, for Student needs below it.
   const currentHref = position ? index.planOf(position.item)?.href : undefined;
@@ -1186,7 +1182,8 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
                   setConfirmFinish(true);
                 }}
               >
-                {tt(lastQuestion ? 'preview.finishTest' : 'preview.finish')}
+                {/* One name on every question, as the confirmation says it (walkthrough L5). */}
+                {tt('preview.finishTest')}
               </button>
             </p>
             {confirmLeave ? (

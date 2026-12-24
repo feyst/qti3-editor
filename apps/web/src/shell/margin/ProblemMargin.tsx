@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from '../context';
 import { LANGUAGES } from '../languages';
 import { indexPackage } from '../package/lines';
-import { computeProblems, severityKey, type Problem } from '../problems';
+import { computeProblems, severityKey, type Problem, countBySeverity } from '../problems';
 import type { Doc } from '../store';
 import { ir } from '../import/texts';
 import { afterSolved } from './order';
@@ -271,6 +271,16 @@ export function Card({
   );
 }
 
+/** "2 problems, 1 to do": a to-do is no problem yet (ADR 0013), as in the status bar. */
+function countText(problems: readonly Problem[]): string {
+  const { todo } = countBySeverity(problems);
+  const others = problems.length - todo;
+  return [
+    ...(others > 0 || todo === 0 ? [mt('count', { count: others })] : []),
+    ...(todo > 0 ? [mt('todoCount', { count: todo })] : []),
+  ].join(', ');
+}
+
 /**
  * The margin of the page (ADR 0052): every problem of the item as a note beside the page, with
  * its solution as a button, *Show where* and *Why*. F8 walks the notes, the errors first; after a
@@ -363,7 +373,7 @@ export function ProblemMargin({ doc }: { doc: Doc }) {
   return (
     <section className="qe-margin qe-page-margin" aria-label={mt('title')} data-problem-margin>
       <h2>
-        {mt('title')} <span className="qe-muted">{mt('count', { count: problems.length })}</span>
+        {mt('title')} <span className="qe-muted">{countText(problems)}</span>
       </h2>
       <p role="status" className="qe-sr" data-margin-status>
         {status}

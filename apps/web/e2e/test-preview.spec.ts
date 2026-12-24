@@ -77,6 +77,8 @@ test('a question drawn twice, a jump to its second time, the questions of a free
   const margin = page.locator('[data-what-happened]');
   await expect(where).toContainText('Question 1 of 7');
   await expect(player).toContainText('This is question B.');
+  // One name for ending the test, on every question (desktop walkthrough 2026-12-24, L5).
+  await expect(page.locator('[data-test-finish]')).toHaveText('Finish test');
   // The player knows b's second time by another name; the margin says so.
   await expect(margin.locator('[data-players-differ]')).toContainText(
     '“Question B” is asked more than once. The player keeps time 2 as a question of its own.',
@@ -124,7 +126,7 @@ test('a question drawn twice, a jump to its second time, the questions of a free
   await expect(player).toContainText('This is question F.');
   await page.locator('[data-test-submit]').click();
   await expect(questions.locator('[aria-current="step"]')).toHaveText('Question 7 · handed in');
-  // On the last question Next would end the test: the button says Finish test and asks first.
+  // On the last question Next would end the test: there is no Next, and Finish test asks first.
   await expect(page.locator('[data-test-next]')).toHaveCount(0);
   const finishTest = page.locator('[data-test-finish]');
   await expect(finishTest).toHaveText('Finish test');

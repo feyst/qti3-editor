@@ -7,7 +7,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import type { SearchHit, SearchIndex } from '../commands/search';
-import { focusFallback } from '../focus/restore';
+import { focusFallback, rememberPlace } from '../focus/restore';
 import { IconSearch } from './Icons';
 
 export interface CommandSearchHandle {
@@ -45,7 +45,7 @@ export function CommandSearch({
   ref,
 }: CommandSearchProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const returnRef = useRef<HTMLElement | null>(null);
+  const returnRef = useRef<(() => boolean) | null>(null);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -57,7 +57,7 @@ export function CommandSearch({
   const rememberReturn = () => {
     const el = document.activeElement;
     if (el instanceof HTMLElement && el !== document.body && el !== inputRef.current)
-      returnRef.current = el;
+      returnRef.current = rememberPlace(el);
   };
 
   useImperativeHandle(ref, () => ({
@@ -71,12 +71,9 @@ export function CommandSearch({
   const close = (restore: boolean) => {
     setOpen(false);
     setQuery('');
-    const target = returnRef.current;
+    const back = returnRef.current;
     returnRef.current = null;
-    if (restore) {
-      if (target?.isConnected) target.focus();
-      else focusFallback();
-    }
+    if (restore && !back?.()) focusFallback();
   };
 
   const choose = (hit: SearchHit | undefined) => {
@@ -86,9 +83,9 @@ export function CommandSearch({
     // The command starts from where the author was, not from the search field: a dialog that it
     // opens gives the focus back to its opener, and that must not be the search field (typing
     // right after the dialog would go into it).
-    const origin = returnRef.current;
+    const back = returnRef.current;
     returnRef.current = null;
-    if (origin?.isConnected) origin.focus();
+    back?.();
     hit.perform();
   };
 

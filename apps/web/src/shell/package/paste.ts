@@ -97,11 +97,15 @@ export function pasteQuestions(
   suffix: string,
   /** A question that is in the package already, unchanged, is used as it is (a test refers to it). */
   reuse = false,
+  /** Files chosen in open tabs that are not in the package yet: their names are in use. */
+  reserved: ReadonlyMap<string, Uint8Array> = new Map(),
 ): Pasted {
   const scratch = cp.createPackage({ identifier: 'clip' });
   for (const [p, b] of from.files) scratch.files.set(p, b);
   const taken = new Set([...pkg.files.keys()].map((p) => p.toLowerCase()));
   for (const p of from.files.keys()) taken.add(p.toLowerCase()); // never land on a name of the copy itself
+  for (const p of reserved.keys()) taken.add(p.toLowerCase());
+  const chosen = new Map([...reserved].map(([p, b]) => [p.toLowerCase(), b]));
   const free = (path: string): string => {
     const { stem, ext } = splitExt(path);
     let to = `${stem}-copy${ext}`;
@@ -123,8 +127,10 @@ export function pasteQuestions(
     if (!bytes) continue;
     const there = pkg.files.get(path);
     if (there && same(there, bytes)) continue;
+    const other = chosen.get(path.toLowerCase());
     const clash =
       there !== undefined ||
+      (other !== undefined && !same(other, bytes)) ||
       [...pkg.files.keys()].some((p) => p.toLowerCase() === path.toLowerCase());
     if (!clash) {
       write.push(path);

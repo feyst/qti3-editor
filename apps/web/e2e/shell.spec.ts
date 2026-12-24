@@ -69,13 +69,12 @@ test.describe('shell, keyboard only', () => {
         await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
         await expectFocusNotBody(page, 'after save');
 
-        // After the first save the same gaps are problems from validation: the missing correct
-        // response and the empty choices.
-        await expect(page.getByRole('button', { name: '1 error' })).toBeVisible();
-        await expect(page.getByRole('button', { name: '3 warnings' })).toBeVisible();
-        // F8 goes to the note of the first problem in the margin, the error (ADR 0052).
+        // Saving does not turn work not done yet into errors: the same words as before (L3).
+        await expect(page.getByRole('button', { name: /to do/i })).toBeVisible();
+        await expect(page.getByRole('button', { name: '1 error' })).toHaveCount(0);
+        // F8 goes to the note of the first problem in the margin (ADR 0052).
         await press(page, 'F8');
-        await expect.poll(async () => (await active(page)).label).toMatch(/^Error: /);
+        await expect.poll(async () => (await active(page)).label).toMatch(/^To do: /);
       });
       await test.step('Alt+Q finds a setting by QTI name and a place in the structure', async () => {
         await press(page, 'Alt+q');
@@ -195,7 +194,12 @@ test.describe('shell, keyboard only', () => {
       await press(page, 'F10', 'End', 'Enter', 'ArrowDown', 'ArrowDown');
       expect((await active(page)).text).toContain('Keyboard shortcuts');
       await press(page, 'Enter');
-      await expect(page.getByRole('dialog', { name: 'Keyboard shortcuts' })).toBeVisible();
+      const shortcuts = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+      await expect(shortcuts).toBeVisible();
+      // It opens at the top: the heading and the first shortcut are in view, and so is Close.
+      await expect(shortcuts.getByRole('heading')).toBeInViewport();
+      await expect(shortcuts.getByRole('row').nth(1)).toBeInViewport();
+      await expect(shortcuts.getByRole('button', { name: 'Close' })).toBeInViewport();
       for (let i = 0; i < 6; i += 1) {
         await press(page, 'Tab');
         expect(

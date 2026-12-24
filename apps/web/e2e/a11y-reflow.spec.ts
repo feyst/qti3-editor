@@ -35,20 +35,31 @@ test('1.4.10 Reflow: from 640x360 to 320x180 the document keeps half the window 
     await test.step(`${String(w)}x${String(h)}`, async () => {
       await page.setViewportSize({ width: w, height: h });
       await expect.poll(() => docHeight(page)).toBeGreaterThanOrEqual(Math.max(h / 2, 192) - 1);
-      // Focus has to move for the shell to scroll: take it away first.
-      await page.getByRole('menubar').getByRole('menuitem').first().focus();
-      await sheet(page).focus();
-      const seen = await page.evaluate(() => {
-        const r = document.querySelector('#qe-doc-panel .qe-sheet')?.getBoundingClientRect();
+      // The bars follow the window a moment later (the menus fold into one Menu button at 320):
+      // a key pressed before that lands on a bar that is about to be replaced.
+      const menus = page.getByRole('menubar').getByRole('menuitem');
+      await expect(menus).toHaveCount(w > 320 ? 7 : 1);
+      // To the menu bar and back with the keys a user has: Esc returns the caret and scrolls to it.
+      // A bare element.focus() does not: the browser only scrolls for it when it has to set the
+      // selection anew, which differs from run to run.
+      await press(page, 'F10');
+      await expect(menus.first()).toBeFocused();
+      await press(page, 'Escape');
+      // The editor scrolls on the next frame.
+      await expect
+        .poll(() =>
+          sheet(page).evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            return r.bottom > 0 && r.top < window.innerHeight;
+          }),
+        )
+        .toBe(true);
+      // One scroll container: the page itself does not scroll as well as the shell.
+      const pageScrolls = await page.evaluate(() => {
         const el = document.scrollingElement;
-        return {
-          inView: r ? r.bottom > 0 && r.top < window.innerHeight : false,
-          // One scroll container: the page itself does not scroll as well as the shell.
-          scrolls: el ? el.scrollHeight - el.clientHeight : 0,
-        };
+        return el ? el.scrollHeight - el.clientHeight : 0;
       });
-      expect(seen.inView).toBe(true);
-      expect(seen.scrolls).toBeLessThanOrEqual(1);
+      expect(pageScrolls).toBeLessThanOrEqual(1);
     });
   }
   await test.step('at 400% text keeps its width, in the answers and in the package list', async () => {
@@ -140,4 +151,33 @@ test('1.4.10 Reflow and 2.5.8 Target Size: the bars at 320x256', async ({ page }
     );
     expect(small).toBe(0);
   });
+});
+
+// WCAG 2.4.11 Focus Not Obscured: opening the search or the menus scrolls the shell to its bars, and
+// Esc has to bring back what the author was looking at, not the middle of a tall question.
+test('2.4.11 Focus Not Obscured: Esc from Alt+Q and the menu bar returns the view at 427x341', async ({
+  page,
+}) => {
+  await start(page, 427, 341);
+  const focused = () =>
+    page.evaluate(() => {
+      const r = document.activeElement?.getBoundingClientRect();
+      return r ? { top: Math.round(r.top), bottom: Math.round(r.bottom) } : null;
+    });
+  for (const where of ['the caret in the prompt', 'the selected question']) {
+    await test.step(where, async () => {
+      if (where === 'the selected question') {
+        await press(page, 'Escape');
+        await expect(page.locator('.qe-sheet .qe-object:focus')).toHaveCount(1);
+      }
+      for (const key of ['Alt+q', 'F10']) {
+        // The editor scrolls on the next frame: wait until the focus is in view.
+        await expect.poll(async () => (await focused())?.bottom ?? -1).toBeGreaterThan(0);
+        const before = await focused();
+        await press(page, key);
+        await press(page, 'Escape');
+        await expect.poll(focused, { message: `after ${key}, Esc` }).toEqual(before);
+      }
+    });
+  }
 });

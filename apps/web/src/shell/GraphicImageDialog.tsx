@@ -6,6 +6,7 @@ import { useMediaStep } from './useMediaStep';
 import { editorT } from './editorTexts';
 import type { Doc } from './store';
 import { afterDialogFrame } from './focus';
+import { readablePath } from './media';
 
 type Request = Extract<DialogRequest, { kind: 'graphicImage' }>;
 
@@ -44,7 +45,7 @@ export function GraphicImageDialog({ doc, request }: { doc: Doc; request: Reques
     setSrc(href);
     setSized(false);
     setProbe(URL.createObjectURL(file));
-    setChosen({ name: file.name, path: href });
+    setChosen({ name: file.name, path: readablePath(href) });
   };
   const [attempted, setAttempted] = useState(false);
   const missingAlt = attempted && alt.trim() === '';

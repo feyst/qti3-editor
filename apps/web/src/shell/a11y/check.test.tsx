@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 /// <reference types="node" />
+import type { Problem } from '../problems';
 import {
   createPageEditor,
   selectionInfo,
@@ -391,6 +392,28 @@ describe('Accessibility check dock', () => {
       within(alt).getByRole('button', { name: /^Add a description: picture plant\.png$/ }),
     ).toBeTruthy();
     expect(screen.getAllByText(editorT('page.a11y.check.blocksExport')).length).toBeGreaterThan(0);
+  });
+
+  it('the head says Accessibility check only when every row is about accessibility (W-L3)', () => {
+    const s = setup(body, '');
+    const doc = s.sync();
+    const scoring: Problem = {
+      id: 'scoring-1',
+      severity: 'error',
+      category: 'authoring',
+      ruleId: 'SCORE-01',
+      message: 'The scoring needs a correct answer.',
+      place: 'in scoring rules',
+      pos: null,
+      controlId: null,
+    };
+    const own = computeProblems(doc).filter((p) => p.ruleId.startsWith('ALT'));
+    const view = render(<AccessibilityCheck doc={doc} problems={own} emptyText="none" />, {
+      wrapper: s.Wrapper,
+    });
+    expect(within(view.container).getByRole('heading').textContent).toMatch(/^Accessibility check/);
+    view.rerender(<AccessibilityCheck doc={doc} problems={[...own, scoring]} emptyText="none" />);
+    expect(within(view.container).getByRole('heading').textContent).toMatch(/^Check(?! )/);
   });
 
   it('[WCAG 1.3.1] the counts in the head are the rows of the list; a name of a row starts with its visible text', () => {

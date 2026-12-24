@@ -24,7 +24,7 @@ describe('insert.choice', () => {
     expect(runCommand(h.view, 'insert.choice', h.env)).toEqual({ ok: true });
     expect(names(h)).toEqual(['interaction', 'paragraph']);
     expect(h.view.state.selection).toBeInstanceOf(NodeSelection);
-    expect(h.announced.at(-1)).toBe('editor.page.cmd.choiceInserted');
+    expect(h.announced.at(-1)).toContain('editor.page.cmd.questionInsertedWithAnswers');
     h.undo();
     expect(names(h)).toEqual(['paragraph']);
   });

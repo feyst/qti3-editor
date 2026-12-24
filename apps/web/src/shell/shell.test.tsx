@@ -119,12 +119,12 @@ describe('problems (ADR 0013)', () => {
     const host = document.createElement('div');
     document.body.appendChild(host);
     runtime.controller.page.mount(id, host);
-    // Saved, so that what is still to do counts as errors and warnings.
+    // Saved: what is still to do stays "to do" (walkthrough 2026-12-24, L3).
     controller.nextPick('/Documents/item.zip');
     await runtime.controller.performSaveAs(id, 'item', 'zip');
     const said = () => runtime.store.getState().announcement.text;
     runtime.controller.check();
-    expect(said()).toMatch(/^Check finished: \d+ errors?, \d+ (warnings?)\.$/);
+    expect(said()).toMatch(/^Check finished: \d+ to do\.$/);
     const total = computeProblems(activeDoc(runtime.store.getState()) as never).length;
     runtime.controller.stepProblem(1);
     await vi.waitFor(() => {

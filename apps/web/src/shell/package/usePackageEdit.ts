@@ -2,6 +2,7 @@ import { testOutline } from '@qti3-editor/editor';
 import { cp } from '@qti3-editor/qti-model';
 import { useMemo } from 'react';
 import { useShell, useShellState } from '../context';
+import { activeDoc, isPackageView } from '../store';
 import { indexPackage, type PackageIndex } from './lines';
 import type { PackageEdit } from './editApi';
 import { packageEditOf } from './applyEdit';
@@ -34,29 +35,51 @@ export function usePackageEdit(): PackageEdit {
 }
 
 /**
- * The open package as it reads now: like {@link usePackage}, but a test that is open in a tab counts
- * as its tab has it, not as it was last written. A test is edited in its tab and reaches the package
- * file only when it is saved, so the counts of the status bar and the Problems panel (which check
- * the test) must read the tab, or they report what the outline no longer shows (walkthrough 23 Dec, H3).
+ * The files of the open documents that read differently from the open package, by package path: a
+ * test that is open in a tab counts as its tab has it, not as it was last written (walkthrough 23
+ * Dec, H3), and so does a question that is open and not saved (web walkthrough 24 Dec, M1 and M2).
+ * Questions are read only away from a question page: that page lists its own problems, and reading
+ * the package again on every key press there is not worth it.
  */
+export function useLiveFiles(): ReadonlyMap<string, Uint8Array> {
+  const { controller } = useShell();
+  const revision = usePackageStore((s) => s.list.revision);
+  const summary = useShellState((s) => s.pkg);
+  const docs = useShellState((s) => s.docs);
+  const tests = useTestStore((s) => s.docs);
+  const activeView = useShellState((s) => activeDoc(s)?.view);
+  const onQuestion =
+    activeView !== undefined && activeView !== 'test' && !isPackageView(activeView);
+  return useMemo(() => {
+    const live = new Map<string, Uint8Array>();
+    const paths = new Set(controller.packageData()?.files.map((f) => f.path));
+    for (const d of docs) {
+      if (!controller.inOpenPackage(d.id)) continue;
+      const path = controller.pathOfDoc(d.id);
+      if (!paths.has(path)) continue;
+      if (d.view === 'test') {
+        const state = tests[d.id];
+        if (state) live.set(path, cp.textToBytes(testOutline.writeTestDocument(state.doc)));
+      } else if (!onQuestion && d.view !== 'sharedText' && d.status.kind !== 'saved') {
+        const bytes = controller.openFile(d.id);
+        if (bytes) live.set(path, bytes);
+      }
+    }
+    return live;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [revision, summary, docs, tests, onQuestion, controller]);
+}
+
+/** The open package as it reads now: {@link usePackage} with the {@link useLiveFiles} in it. */
 export function useLivePackage(): { pkg: cp.QtiPackage; index: PackageIndex } | null {
   const { controller } = useShell();
   const loaded = usePackage();
-  const docs = useShellState((s) => s.docs);
-  const tests = useTestStore((s) => s.docs);
+  const live = useLiveFiles();
   return useMemo(() => {
     if (!loaded) return null;
-    const live = new Map<string, Uint8Array>();
-    for (const d of docs) {
-      if (d.view !== 'test' || !controller.inOpenPackage(d.id)) continue;
-      const state = tests[d.id];
-      const path = controller.pathOfDoc(d.id);
-      if (state && loaded.pkg.files.has(path))
-        live.set(path, cp.textToBytes(testOutline.writeTestDocument(state.doc)));
-    }
     const data = controller.packageData();
     if (live.size === 0 || !data) return loaded;
     const pkg = withLiveTests(data, live);
     return pkg ? { pkg, index: indexPackage(pkg) } : loaded;
-  }, [loaded, docs, tests, controller]);
+  }, [loaded, live, controller]);
 }

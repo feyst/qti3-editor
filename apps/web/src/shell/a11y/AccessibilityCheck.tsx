@@ -254,7 +254,8 @@ export function AccessibilityCheck({
       {findings.length > 0 || others.length > 0 ? (
         <section ref={root} className="qe-a11y-check" aria-labelledby={headId} data-a11y-check>
           <h3 id={headId} className="qe-a11y-check-head">
-            {editorT('page.a11y.check.title')}
+            {/* A scoring error is no accessibility problem: the head says what the list holds. */}
+            {editorT(others.length === 0 ? 'page.a11y.check.title' : 'page.a11y.check.titleAll')}
             <span className="qe-a11y-check-counts">
               {editorT('page.a11y.check.errors', { n: counts.errors })} ·{' '}
               {editorT('page.a11y.check.warnings', { n: counts.warnings })} ·{' '}

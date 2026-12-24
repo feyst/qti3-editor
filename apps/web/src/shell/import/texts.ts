@@ -25,6 +25,8 @@ export const IMPORT_TEXTS = {
   'importReport.bar.and': '{{first}} and {{second}}',
   'importReport.bar.done': 'Nothing is left to look at.',
   'importReport.bar.doneAfter': 'and nothing is left to look at',
+  'importReport.bar.check': '{{count}} to check under Show details',
+  'importReport.bar.check_one': '1 to check under Show details',
   'importReport.bar.nothing': 'Nothing had to be changed.',
   'importReport.bar.draft':
     'It is marked as a draft. It stays a draft until you change its Status in the label of the question.',

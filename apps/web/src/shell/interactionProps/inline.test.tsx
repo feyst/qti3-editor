@@ -154,6 +154,19 @@ describe('Answer box Properties set the XML', () => {
     expect(t.xml()).toContain('base="16"');
   });
 
+  it('Correct answer shows the answer and Edit… opens the accepted answers (walkthrough web H1)', () => {
+    const t = setup('answerBox');
+    const edit = t.control('textEntry.correct');
+    expect(edit.closest('.qe-field')?.textContent ?? edit.parentElement?.textContent).toContain(
+      'oxygen',
+    );
+    // Make answer box opened it already: close it first.
+    fireEvent.keyDown(document.querySelector('.qe-popover') as Element, { key: 'Escape' });
+    expect(document.querySelector('.qe-popover')).toBeNull();
+    fireEvent.click(edit);
+    expect(document.querySelector('.qe-popover')).not.toBeNull();
+  });
+
   it('Ignore capitals writes the mapping with case-sensitive false, and a number removes it', () => {
     const t = setup('answerBox');
     // A new short answer ignores capitals (walkthrough scoring K4): off and on again.

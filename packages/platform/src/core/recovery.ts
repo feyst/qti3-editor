@@ -165,6 +165,7 @@ function toSummary(meta: RecoveryMeta): RecoverySummary {
     format: meta.format,
     location: meta.location,
     lastChangeAt: new Date(meta.lastChangeAt),
+    session: meta.ownerId,
     lastDownloadAt,
     changesSinceDownload: meta.changesSinceDownload,
     newerThanDownload: meta.lastDownloadAt === null || meta.lastChangeAt > meta.lastDownloadAt,

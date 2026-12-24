@@ -1,5 +1,5 @@
-// A new test is a draft until its first save (walkthrough toets 19): its empty section is a to-do note,
-// "Errors stop Export…" is not said while only to-do notes stand, and the first save makes it an error.
+// The empty section of a new test is a to-do, saved or not (walkthrough toets 19, ADR 0013): it
+// stops the export, but it is not counted as an error.
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import { attentionOf, resetCheckup } from './attention';
@@ -33,18 +33,13 @@ const empty = (list: ReturnType<typeof attentionOf>) =>
   list.flat.filter((a) => a.rule === 'TEST-08');
 
 describe('a new test in a package (walkthrough toets 19)', () => {
-  it('is an error once saved, and a to-do note while it is a draft', () => {
+  it('is a to-do note, saved or not, that still stops the export', () => {
     const p = pkg();
     resetCheckup();
-    const saved = attentionOf(p, indexPackage(p));
-    expect(empty(saved).map((a) => a.severity)).toEqual(['error']);
-    expect(saved.blocksExport).toBe(true);
-
-    resetCheckup();
-    const draft = attentionOf(p, indexPackage(p), false, new Set(['tests/new.xml']));
-    expect(empty(draft).map((a) => [a.severity, a.todo])).toEqual([['note', true]]);
-    expect(draft.todo).toBe(1);
-    expect(draft.errors).toBe(0);
-    expect(draft.blocksExport).toBe(false);
+    const list = attentionOf(p, indexPackage(p));
+    expect(empty(list).map((a) => [a.severity, a.todo, a.blocks])).toEqual([['note', true, true]]);
+    expect(list.todo).toBe(1);
+    expect(list.errors).toBe(0);
+    expect(list.blocksExport).toBe(true);
   });
 });

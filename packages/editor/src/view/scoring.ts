@@ -1710,6 +1710,28 @@ export function computedMaxScore(root: XmlElement): number | null {
 }
 
 /**
+ * A one-question item with a response processing template and no correct answer yet (a to-do),
+ * and none from template processing: the template never gives a point (info§2.11.1.4: qti-correct
+ * is NULL, so the match is NULL and SCORE is set to 0). In a test its maximum is 0, so the maximum
+ * of the test is not empty (desktop walkthrough 2026-12-24, M1). Try it on the item keeps saying
+ * only the score: there the missing key is the to-do.
+ */
+function scoresNothingYet(root: XmlElement): boolean {
+  const ids = new Set<string>();
+  const walk = (el: XmlElement) => {
+    const id = el.attributes['response-identifier'];
+    if (el.name.endsWith('-interaction') && id !== undefined) ids.add(id);
+    for (const c of el.children) if (isEl(c)) walk(c);
+  };
+  for (const c of root.children) if (isEl(c, 'qti-item-body')) walk(c);
+  if (ids.size !== 1) return false;
+  const [id] = [...ids] as [string];
+  if (recognise(root.children, [id]).form !== 'template') return false;
+  const decl = responseDecl(root.children, id);
+  return !!decl && ruleKindOf(decl) === null && !hasComputedKey(root.children, id);
+}
+
+/**
  * The item as Try the test runs it (ADR 0046): SCORE gets `normal-maximum` from
  * {@link computedMaxScore} when it has none. A response processing template writes no maximum,
  * and the test's `qti-outcome-maximum` is NULL as soon as one item has none (info§2.11.2.7), so
@@ -1722,7 +1744,7 @@ export function withComputedMaximum(root: XmlElement): XmlElement {
   const score = root.children[at];
   if (at < 0 || !score || !isEl(score) || score.attributes['normal-maximum'] !== undefined)
     return root;
-  const max = computedMaxScore(root);
+  const max = computedMaxScore(root) ?? (scoresNothingYet(root) ? 0 : null);
   if (max === null) return root;
   const children = [...root.children];
   children[at] = withAttr(score, 'normal-maximum', fmt(max));

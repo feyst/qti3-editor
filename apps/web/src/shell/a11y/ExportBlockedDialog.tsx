@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
+import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
 import { pk as packageT } from '../package/texts';
@@ -11,6 +12,7 @@ import { activeDoc } from '../store';
  */
 export function ExportBlockedDialog() {
   const { env, controller, store } = useShell();
+  const { t } = useTranslation();
   const doc = useShellState((s) => activeDoc(s));
   const dialog = useShellState((s) => s.dialog);
   // The errors of a whole package (Export for delivery), as the gate found them.
@@ -33,6 +35,9 @@ export function ExportBlockedDialog() {
     { key: 'inherited', title: editorT('page.export.inherited'), list: inherited },
   ].filter((g) => g.list.length > 0 && !packageEntries);
   const split = groups.length > 1;
+  const listed: readonly { readonly todo?: boolean }[] = packageEntries ?? errors;
+  const onlyTodo = listed.length > 0 && listed.every((e) => e.todo);
+  const todoLabel = `${t('problems.todo')}: `;
   const close = () => {
     store.getState().setDialog(null);
   };
@@ -73,13 +78,15 @@ export function ExportBlockedDialog() {
       onClose={close}
       dialogId="export-blocked"
     >
-      <p data-export-intro={packageEntries?.every((e) => e.todo) ? 'todo' : undefined}>
+      <p data-export-intro={onlyTodo ? 'todo' : undefined}>
         {editorT(
-          packageEntries
-            ? packageEntries.length > 0 && packageEntries.every((e) => e.todo)
+          onlyTodo
+            ? packageEntries
               ? 'page.a11y.export.introTodo'
-              : 'page.a11y.export.introPackage'
-            : 'page.a11y.export.intro',
+              : 'page.a11y.export.introTodoItem'
+            : packageEntries
+              ? 'page.a11y.export.introPackage'
+              : 'page.a11y.export.intro',
         )}
       </p>
       <div data-export-errors>
@@ -87,6 +94,7 @@ export function ExportBlockedDialog() {
           <ul className="qe-a11y-export-list">
             {packageEntries.map((e, i) => (
               <li key={`${e.text}|${String(i)}`}>
+                {e.todo ? todoLabel : null}
                 {e.text} <span className="qe-prop-hint">{e.place}</span>
               </li>
             ))}
@@ -98,6 +106,7 @@ export function ExportBlockedDialog() {
             <ul className="qe-a11y-export-list">
               {g.list.map((p) => (
                 <li key={p.id}>
+                  {p.todo ? todoLabel : null}
                   {p.message} <span className="qe-prop-hint">{p.place}</span>
                 </li>
               ))}

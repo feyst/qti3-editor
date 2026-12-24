@@ -52,3 +52,9 @@ Afwegingen bij de ernst:
 - De corpustest slaat alleen notes over. Waarschuwingen en errors van AUTH-regels op de officiële
   voorbeelden komen dus in `validation-baseline.json` (conformance-tester, ter beoordeling).
 - De ADR 0013-test kan per toestand de verwachte AUTH-regel opnemen.
+
+## Aanvulling (2026-12-24) — Ernst en het woord "To do"
+
+Zie de aanvulling van dezelfde datum op ADR 0013. De ernst in de catalogus (error, warning, note)
+blijft gelden voor wat export blokkeert. In de weergave heet elke `unfinished`-variant "To do" en
+niet error of warning (`validation.isUnfinished`), los van de vraag of het bestand al is opgeslagen.

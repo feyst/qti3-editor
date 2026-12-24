@@ -17,5 +17,6 @@ export function packageNeedsLook(
   const pkg = cp.openPackageData({ files }).opened;
   if (!pkg || pkg.kind !== 'package') return false;
   const attention = attentionOf(pkg.package, indexPackage(pkg.package));
-  return attention.errors + attention.warnings > 0;
+  // Work still to do counts as neither error nor warning (ADR 0013), and is under "Not right yet".
+  return attention.errors + attention.warnings + attention.todo > 0;
 }

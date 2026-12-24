@@ -1,4 +1,4 @@
-export { blocksExport, RULE_IDS, validate } from './engine';
+export { blocksExport, isUnfinished, RULE_IDS, validate } from './engine';
 export { buildPaths } from './context';
 export { pictureFromObject } from './picture';
 export { parsePath, pathToString, resolvePath } from './path';

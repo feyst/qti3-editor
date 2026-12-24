@@ -10,6 +10,8 @@ const MANIFEST = cp.MANIFEST_PATH;
 export interface PackageEditHost {
   packageData(): PackageData | null;
   announce(text: string): void;
+  /** Files chosen for open questions that are not saved yet: a new file must not take their names. */
+  chosenFiles?(): ReadonlyMap<string, Uint8Array>;
   setPackageFiles(
     files: ReadonlyMap<string, Uint8Array | null>,
     docId: string,

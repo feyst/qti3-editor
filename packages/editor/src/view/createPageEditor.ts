@@ -232,6 +232,8 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
   });
 
   const dispatchMeta = (meta: Record<string, unknown>) => {
+    // A check that was still waiting can report to a page that is gone.
+    if (view.isDestroyed) return;
     view.dispatch(view.state.tr.setMeta(pageViewKey, meta));
   };
 

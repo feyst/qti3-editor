@@ -538,22 +538,31 @@ function ShortcutsDialog() {
       onClose={close}
       dialogId="shortcuts"
     >
-      <table className="qe-shortcuts">
-        <thead>
-          <tr>
-            <th scope="col">{t('dialog.shortcuts.command')}</th>
-            <th scope="col">{t('dialog.shortcuts.shortcut')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.id}>
-              <th scope="row">{row.label}</th>
-              <td>{row.shortcut}</td>
+      {/* The list scrolls, not the dialog, and it has the focus first: the dialog opens at the top. */}
+      <div
+        className="qe-shortcuts-list"
+        role="region"
+        aria-label={t('dialog.shortcuts.title')}
+        tabIndex={0}
+        data-autofocus
+      >
+        <table className="qe-shortcuts">
+          <thead>
+            <tr>
+              <th scope="col">{t('dialog.shortcuts.command')}</th>
+              <th scope="col">{t('dialog.shortcuts.shortcut')}</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.id}>
+                <th scope="row">{row.label}</th>
+                <td>{row.shortcut}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </ShellDialog>
   );
 }

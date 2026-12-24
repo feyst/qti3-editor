@@ -250,12 +250,27 @@ export interface AddResult {
 }
 
 /** Adds files at the top of the package (or in `folder`), each as a resource of its own: not used yet, but kept. */
-export function addFiles(pkg: cp.QtiPackage, files: readonly NewFile[], folder = ''): AddResult {
+export function addFiles(
+  pkg: cp.QtiPackage,
+  files: readonly NewFile[],
+  folder = '',
+  /** Names in use by files that are chosen but not saved yet. */
+  reserved: ReadonlyMap<string, Uint8Array> = new Map(),
+): AddResult {
   const added: string[] = [];
   const spaces: string[] = [];
   const refused: Array<{ name: string; message: cp.PackageMessage }> = [];
   for (const f of files) {
-    const path = pathInFolder(`${folder}/${f.name}`, folder);
+    let path = pathInFolder(`${folder}/${f.name}`, folder);
+    const inUse = new Set([...reserved.keys(), ...pkg.files.keys()].map((p) => p.toLowerCase()));
+    if ([...reserved.keys()].some((p) => p.toLowerCase() === path.toLowerCase())) {
+      const dot = path.lastIndexOf('.');
+      const [stem, ext] =
+        dot > path.lastIndexOf('/') ? [path.slice(0, dot), path.slice(dot)] : [path, ''];
+      let n = 2;
+      while (inUse.has(`${stem}-${String(n)}${ext}`.toLowerCase())) n += 1;
+      path = `${stem}-${String(n)}${ext}`;
+    }
     const check = cp.checkNewFile(pkg, path);
     const bad = check.messages.find((m) => m.severity === 'error');
     if (bad) {

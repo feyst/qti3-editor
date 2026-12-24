@@ -30,6 +30,7 @@ import { TableDialog } from './format/TableDialog';
 import { MarkDetailDialog, RubyDialog } from './format/MoreFormatDialogs'; // ---- ADR 0055 ----
 import type { Doc } from './store';
 import { afterDialogFrame } from './focus';
+import { readablePath } from './media';
 
 type FormulaRequest = Extract<DialogRequest, { kind: 'formula' }>;
 type ImageRequest = Extract<DialogRequest, { kind: 'image' }>;
@@ -315,7 +316,7 @@ export function ImageForm({ target, request }: { target: DialogTarget; request: 
     if (!file) return;
     const href = await target.addMedia(file);
     setSrc(href);
-    setChosen({ name: file.name, path: href });
+    setChosen({ name: file.name, path: readablePath(href) });
   };
 
   const apply = () => {

@@ -51,7 +51,7 @@ export function pasteIntoPackage(
   }
   let out: Pasted = { made: [], renamed: 0, added: 0 };
   const changed = packageEditOf(host, docs)((p) => {
-    out = pasteQuestions(p, clip, pk('tree.copySuffix'), reuse);
+    out = pasteQuestions(p, clip, pk('tree.copySuffix'), reuse, host.chosenFiles?.());
   }, packageChangeKey('paste'));
   // Nothing was written, but a test can still refer to questions that are there already.
   if ((!changed && !reuse) || out.made.length === 0) {

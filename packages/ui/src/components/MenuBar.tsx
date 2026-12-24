@@ -10,7 +10,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
 import type { CommandState } from '../commands/registry';
-import { focusFallback } from '../focus/restore';
+import { focusFallback, rememberPlace } from '../focus/restore';
 import { IconChevronRight } from './Icons';
 
 export interface MenuItemNode {
@@ -111,7 +111,7 @@ export function MenuBar({
     [allMenus, collapsedLabel],
   );
   const rootRef = useRef<HTMLDivElement>(null);
-  const returnRef = useRef<HTMLElement | null>(null);
+  const returnRef = useRef<(() => boolean) | null>(null);
   const pendingCounter = useRef(0);
   const [activeRaw, setActiveId] = useState<string>(menus[0]?.id ?? '');
   // The window changed between wide and narrow: the bar starts again from its first button.
@@ -129,7 +129,7 @@ export function MenuBar({
       active !== document.body &&
       !rootRef.current?.contains(active)
     ) {
-      returnRef.current = active;
+      returnRef.current = rememberPlace(active);
     }
   }, []);
 
@@ -148,10 +148,9 @@ export function MenuBar({
   const leave = useCallback(() => {
     closeAll();
     setShowMnemonics(false);
-    const target = returnRef.current;
+    const back = returnRef.current;
     returnRef.current = null;
-    if (target?.isConnected) target.focus();
-    else focusFallback();
+    if (!back?.()) focusFallback();
   }, [closeAll]);
 
   const openMenu = useCallback((id: string, which: 'first' | 'last' | null = 'first') => {
@@ -381,9 +380,9 @@ export function MenuBar({
     }
     closeAll();
     setShowMnemonics(false);
-    const target = returnRef.current;
+    const back = returnRef.current;
     returnRef.current = null;
-    if (target?.isConnected) target.focus();
+    back?.();
     node.onSelect();
   };
 

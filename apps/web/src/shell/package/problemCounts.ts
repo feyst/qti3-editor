@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useShell, useShellState } from '../context';
+import { useEffect, useState } from 'react';
 import { attentionOf } from './attention';
 import { useLivePackage } from './usePackageEdit';
 import type { Doc } from '../store';
@@ -9,7 +8,7 @@ export interface PackageProblemCounts {
   readonly errors: number;
   readonly warnings: number;
   readonly notes: number;
-  /** Of the notes, the work not done yet in a new test (shown as "To do"). */
+  /** Of the notes, the work not done yet (shown as "To do"). */
   readonly todo: number;
   /** The page the counts are for; the counts are those of the whole package, which is what export checks. */
   readonly scope: 'package' | 'test';
@@ -31,23 +30,8 @@ export function packagePageScope(
       : null;
 }
 
-/**
- * The package paths of the open documents that are drafts (a new test, until its first save): what
- * they lack is a to-do note, not an error.
- */
-export function useDraftPaths(): ReadonlySet<string> {
-  const { controller } = useShell();
-  const docs = useShellState((s) => s.docs);
-  const key = docs
-    .filter((d) => d.draft)
-    .map((d) => controller.pathOfDoc(d.id))
-    .join('\n');
-  return useMemo(() => new Set(key === '' ? [] : key.split('\n')), [key]);
-}
-
 export function usePackageProblemCounts(doc: Doc | null): PackageProblemCounts | null {
   const loaded = useLivePackage();
-  const drafts = useDraftPaths();
   const scope = packagePageScope(doc?.view);
   const [counts, setCounts] = useState<PackageProblemCounts | null>(null);
   // The check of a whole package is not small: it runs when the page is quiet, not in the key
@@ -55,7 +39,7 @@ export function usePackageProblemCounts(doc: Doc | null): PackageProblemCounts |
   useEffect(() => {
     if (!scope || !loaded) return undefined;
     const timer = window.setTimeout(() => {
-      const list = attentionOf(loaded.pkg, loaded.index, false, drafts);
+      const list = attentionOf(loaded.pkg, loaded.index);
       // The test counts what "Export for delivery" checks: the whole package. A status bar that says
       // "No problems" must not be followed by an export that refuses (walkthrough 18).
       const entries = list.groups.flatMap((g) => g.entries);
@@ -71,7 +55,7 @@ export function usePackageProblemCounts(doc: Doc | null): PackageProblemCounts |
     return () => {
       window.clearTimeout(timer);
     };
-  }, [loaded, scope, drafts]);
+  }, [loaded, scope]);
   if (!scope) return null;
   // Until the first count is in, the packing list says nothing about problems rather than "none".
   return counts?.scope === scope ? counts : { errors: 0, warnings: 0, notes: 0, todo: 0, scope };

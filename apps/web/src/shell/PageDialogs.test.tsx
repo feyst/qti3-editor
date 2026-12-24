@@ -120,6 +120,32 @@ describe('picture dialog', () => {
   });
 });
 
+describe('a chosen picture file (desktop walkthrough L6)', () => {
+  it('says the name of the file in the package as the author reads it; the address stays encoded', async () => {
+    const { run } = setup({ ...image, alt: 'A map' });
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!input) throw new Error('no file input');
+    const file = new File([new Uint8Array([137, 80, 78, 71])], 'river map é.png', {
+      type: 'image/png',
+    });
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [file] } });
+      await Promise.resolve();
+    });
+    const status = await screen.findByText(/goes into the package as/);
+    expect(status.textContent).toBe(
+      'river map é.png goes into the package as images/river map é.png.',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }));
+    expect(run).toHaveBeenCalledWith(
+      expect.anything(),
+      'insert.image',
+      expect.objectContaining({ src: 'images/river%20map%20%C3%A9.png' }),
+      expect.anything(),
+    );
+  });
+});
+
 describe('picture dialog for an answer or option (ux-jury P1-1)', () => {
   const into: DialogRequest = { ...image, src: 'cat.png', into: { pos: 4, id: 'ChoiceB' } };
 

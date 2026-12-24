@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import './editorTexts';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { createPackageData, textFile, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -111,11 +111,15 @@ describe('the package before it is saved (ADR 0057, aanvulling 2026-12-19)', () 
       editor.view.state.tr.insertText('Bees', editor.view.state.selection.from),
     );
     runtime.controller.newTest();
-    render(<UnsavedPackage heading="Unsaved" intro="" data-package-list />, { wrapper });
-    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-      'Bees',
-      'New test',
-    ]);
+    const sheet = render(<UnsavedPackage heading="Unsaved" intro="" data-package-list />, {
+      wrapper,
+    });
+    // Only the list itself: without isolation other test files leave mounted pages in the body.
+    expect(
+      within(sheet.container)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['Bees', 'New test']);
     expect(document.querySelector('[data-unsaved-package]')?.textContent).not.toContain('.xml');
 
     controller.nextPick('/Documents/bees.zip');

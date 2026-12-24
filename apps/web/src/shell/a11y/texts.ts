@@ -6,6 +6,7 @@
 export const CHECK_APP_TEXTS = {
   // ---- the check (dock in the problems panel) ----
   'page.a11y.check.title': 'Accessibility check',
+  'page.a11y.check.titleAll': 'Check',
   'page.a11y.check.none': 'Nothing found.',
   'page.a11y.check.errors': 'Errors: {{n}}',
   'page.a11y.check.warnings': 'Warnings: {{n}}',
@@ -54,6 +55,8 @@ export const CHECK_APP_TEXTS = {
     'This package cannot be exported yet: these errors stop it. Warnings and tips do not stop it, and you can still save the package. Fix the following first:',
   'page.a11y.export.introTodo':
     'Finish the to-do items first: this package cannot be exported while they are open. You can still save the package.',
+  'page.a11y.export.introTodoItem':
+    'Finish the to-do items first: this item cannot be exported while they are open. You can still save it.',
   'page.a11y.export.goToFirst': 'Go to the first one',
   'page.a11y.export.close': 'Close',
   // ---- alt text panel and long description ----

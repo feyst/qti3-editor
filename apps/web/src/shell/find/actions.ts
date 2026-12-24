@@ -633,10 +633,16 @@ export function createFindActions(deps: FindDeps) {
   }
 
   /** The document, the view or the package changed under the bar. */
+  /** The document the bar last looked at, for what it said there. */
+  let seen: string | null = null;
+
   function follow(): void {
     if (!find().open) return;
     if (inPackage()) packageHits();
     const doc = deps.doc();
+    // In one question the message is about that question only (in the package it is not).
+    if (doc && seen !== null && doc.id !== seen && !inPackage()) set({ said: '', confirm: false });
+    seen = doc?.id ?? null;
     if (!doc || (doc.view !== 'page' && doc.view !== 'structure')) {
       marked = '';
       return;

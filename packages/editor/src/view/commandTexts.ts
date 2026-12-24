@@ -27,8 +27,9 @@ export const COMMAND_TEXTS = {
   'editor.page.cmd.alreadyTop': 'Already at the top.',
   'editor.page.cmd.alreadyBottom': 'Already at the bottom.',
   'editor.page.cmd.deleted': '{{label}} deleted. Ctrl+Z restores it.',
-  'editor.page.cmd.choiceInserted':
-    'Multiple choice inserted. Type the question, Enter goes to the first answer.',
+  'editor.page.cmd.questionInserted': '{{kind}} inserted.',
+  'editor.page.cmd.questionInsertedWithAnswers':
+    '{{kind}} inserted. Type the question, Enter goes to the first answer.',
   'editor.page.cmd.formulaInserted': 'Equation inserted.',
   'editor.page.cmd.printedInserted': 'Value shown in the text inserted.',
   'editor.page.cmd.formulaChanged': 'Equation changed.',

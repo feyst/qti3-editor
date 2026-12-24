@@ -8,6 +8,7 @@ import {
   mediaPathFor,
   packageDataWithMedia,
   previewMedia,
+  readablePath,
   safeFileName,
   withResolvedMedia,
 } from './media';
@@ -211,5 +212,13 @@ describe('an object of the package in the preview (ADR 0071)', () => {
       '<p><object data="https://example.org/a.png" type="image/png">A</object></p>',
     );
     expect(withResolvedMedia(item, resolve)).toBe(item);
+  });
+});
+
+describe('a package address as the author reads it (desktop walkthrough L6)', () => {
+  it('decodes each part; a part that is no valid escape or holds an escaped slash stays', () => {
+    expect(readablePath('images/river%20map%20%C3%A9.png')).toBe('images/river map é.png');
+    expect(readablePath('images/100%.png')).toBe('images/100%.png');
+    expect(readablePath('a%2Fb/c.png')).toBe('a%2Fb/c.png');
   });
 });

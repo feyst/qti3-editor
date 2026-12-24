@@ -42,6 +42,8 @@ export interface StorageBackend {
     readonly near?: SaveTarget | null;
     /** A location to start in when there is no `near` target yet (a converted file's source). */
     readonly nearLocation?: string | null;
+    /** A copy that is written next to the document: the window says so where it has a title. */
+    readonly purpose?: 'export';
   }): Promise<SaveTarget | null>;
   listRecent(): Promise<readonly RecentRecord[]>;
   openRecent(id: string): Promise<PickedPackage>;

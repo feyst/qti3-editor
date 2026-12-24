@@ -69,6 +69,48 @@ export const useMediaStore = create<{
   },
 }));
 
+const sameBytes = (a: Uint8Array, b: Uint8Array): boolean =>
+  a.length === b.length && a.every((v, i) => v === b[i]);
+
+/**
+ * A chosen file whose path holds another file in `data` (a new item saved into a package that was
+ * opened after the choice): it gets a free name, and the item at `itemPath` follows.
+ */
+function apart(
+  data: PackageData,
+  itemPath: string,
+  wanted: readonly (readonly [string, Uint8Array])[],
+): { data: PackageData; wanted: (readonly [string, Uint8Array])[] } {
+  const files = new Map(data.files.map((f) => [f.path.toLowerCase(), f]));
+  const item = files.get(itemPath.toLowerCase());
+  const scratch = cp.createPackage({ identifier: 'media' });
+  if (item) scratch.files.set(itemPath, item.bytes);
+  const taken = new Set([...files.keys(), ...wanted.map(([p]) => p.toLowerCase())]);
+  const out = wanted.map(([path, bytes]) => {
+    const there = files.get(path.toLowerCase());
+    if (!there || sameBytes(there.bytes, bytes)) return [path, bytes] as const;
+    const dot = path.lastIndexOf('.');
+    const [stem, ext] =
+      dot > path.lastIndexOf('/') ? [path.slice(0, dot), path.slice(dot)] : [path, ''];
+    let to = `${stem}-2${ext}`;
+    for (let n = 3; taken.has(to.toLowerCase()); n += 1) to = `${stem}-${String(n)}${ext}`;
+    taken.add(to.toLowerCase());
+    scratch.files.set(path, bytes);
+    cp.renameFile(scratch, path, to);
+    return [to, bytes] as const;
+  });
+  const written = scratch.files.get(itemPath);
+  return {
+    data:
+      written && written !== item?.bytes
+        ? createPackageData(
+            data.files.map((f) => (f === item ? { path: f.path, bytes: written } : f)),
+          )
+        : data,
+    wanted: out,
+  };
+}
+
 /** The pictures chosen per document, kept until the document is saved and closed. */
 export interface MediaShelf {
   /** Puts the bytes in as a new file; returns the `src` for the item. */
@@ -87,6 +129,8 @@ export interface MediaShelf {
   /** Puts a shelf file back (`bytes`) or takes it off (`null`): undo and redo of a picture. */
   set(docId: string, path: string, bytes: Uint8Array | null): void;
   forget(docId: string): void;
+  /** Every chosen file of every document that is not in a package yet: names that are in use. */
+  all(): ReadonlyMap<string, Uint8Array>;
 }
 
 export function createMediaShelf(): MediaShelf {
@@ -96,8 +140,17 @@ export function createMediaShelf(): MediaShelf {
     add(docId, itemPath, fileName, bytes, taken, folderName) {
       const shelf = shelves.get(docId) ?? new Map<string, Uint8Array>();
       shelves.set(docId, shelf);
+      // Another document may have chosen another file of this name: the two must stay two. The same
+      // file chosen twice keeps one name. A name a document had and undid is its own on redo.
+      const others: string[] = [];
+      for (const [id, names] of known)
+        if (id !== docId)
+          for (const name of names) {
+            const there = shelves.get(id)?.get(name);
+            if (!there || !sameBytes(there, bytes)) others.push(name);
+          }
       const { path, href } = mediaPathFor(
-        [...taken, ...shelf.keys()],
+        [...taken, ...shelf.keys(), ...others],
         itemPath,
         fileName,
         folderName,
@@ -110,12 +163,15 @@ export function createMediaShelf(): MediaShelf {
       return href;
     },
     files: (docId) => shelves.get(docId) ?? new Map(),
+    all: () => new Map([...shelves.values()].flatMap((shelf) => [...shelf])),
     owns: (docId, path) => known.get(docId)?.has(path) ?? false,
     set(docId, path, bytes) {
       const shelf = shelves.get(docId) ?? new Map<string, Uint8Array>();
       shelves.set(docId, shelf);
-      if (bytes) shelf.set(path, bytes);
-      else shelf.delete(path);
+      if (bytes) {
+        shelf.set(path, bytes);
+        known.set(docId, (known.get(docId) ?? new Set<string>()).add(path));
+      } else shelf.delete(path);
       useMediaStore.getState().publish(docId, [...shelf.keys()]);
     },
     forget(docId) {
@@ -154,15 +210,16 @@ export function packageDataWithMedia(
   } catch {
     return { data, messages: [] };
   }
-  const wanted = [...media].filter(([path]) => used.includes(path));
-  if (wanted.length === 0) return { data, messages: [] };
-  const { opened, messages } = cp.openPackageData(data);
+  const chosen = [...media].filter(([path]) => used.includes(path));
+  if (chosen.length === 0) return { data, messages: [] };
+  const { data: own, wanted } = apart(data, itemPath, chosen);
+  const { opened, messages } = cp.openPackageData(own);
   if (!opened) {
     // The package cannot be read as a package: nothing can be listed, but nothing is dropped.
-    const have = new Set(data.files.map((f) => f.path));
+    const have = new Set(own.files.map((f) => f.path));
     const more = wanted.filter(([path]) => !have.has(path));
     return {
-      data: createPackageData([...data.files, ...more.map(([path, bytes]) => ({ path, bytes }))]),
+      data: createPackageData([...own.files, ...more.map(([path, bytes]) => ({ path, bytes }))]),
       messages,
     };
   }
@@ -189,6 +246,25 @@ const MIME: Readonly<Record<string, string>> = {
   ogg: 'audio/ogg',
   vtt: 'text/vtt',
 };
+/**
+ * A package address as the author reads it: `images/river%20map%20%C3%A9.png` is
+ * `images/river map é.png`. For what the screen says only; the address in the item stays encoded.
+ * A part that is no valid escape, or holds an escaped slash, stays as it is.
+ */
+export const readablePath = (href: string): string =>
+  href
+    .split('/')
+    .map((part) => {
+      try {
+        const read = decodeURIComponent(part);
+        // An escaped slash would read as a folder that is not there.
+        return read.includes('/') ? part : read;
+      } catch {
+        return part;
+      }
+    })
+    .join('/');
+
 /** Whether a package path is a media file (picture, sound, film, subtitles): what Media counts. */
 export const isMediaPath = (path: string): boolean =>
   path.slice(path.lastIndexOf('.') + 1).toLowerCase() in MIME;

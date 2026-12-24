@@ -14,6 +14,7 @@ import {
   reportAsJson,
   reportAsText,
   sumCounts,
+  toCheck,
   whereOf,
 } from './report';
 import { openOfDoc, useOpenInPackage } from './live';
@@ -237,7 +238,7 @@ function ItemBar({
   const now = openOfDoc(doc);
   const draft = entry.drafts.includes(path);
   const elsewhere = useOpenInPackage(doc, true).ofPackage.get(path);
-  const summary = barSummary(counts.changed, now, elsewhere);
+  const summary = barSummary(counts.changed, now, elsewhere, toCheck(report));
   // A part that is not converted is taken away from the page: its message goes with it.
   const messages = useMemo(
     () => (report?.messages ?? []).filter((m) => m.level !== 'error' || now.errors > 0),
@@ -351,12 +352,16 @@ function PackageBar({ doc, entry, keyOf }: { doc: Doc; entry: ImportedPackage; k
     ...(entry.manifest ? [countsOf(entry.manifest)] : []),
   ]);
   const drafts = paths.filter((p) => entry.drafts.includes(p)).length;
+  const check = [...paths.map((p) => entry.reports[p]), entry.manifest].reduce(
+    (n, r) => n + toCheck(r),
+    0,
+  );
   const known = new Set(pkg?.items.map((i) => i.id));
   const ref = useRef<HTMLElement>(null);
   useBar(
     ref,
     `${String(keyOf)}:`,
-    ready ? `${barTitle(entry)} ${barSummary(total.changed, now)}` : null,
+    ready ? `${barTitle(entry)} ${barSummary(total.changed, now, undefined, check)}` : null,
   );
   const titles = new Map(pkg?.items.map((i) => [i.id, i.title]));
   const isTest = (p: string) => pkg?.items.find((i) => i.id === p)?.kind === 'test';
@@ -387,7 +392,7 @@ function PackageBar({ doc, entry, keyOf }: { doc: Doc; entry: ImportedPackage; k
       data-attention={now.errors + now.warnings > 0 ? 'true' : 'false'}
     >
       <p className="qe-import-line">
-        <Title entry={entry} /> {barSummary(total.changed, ready ? now : null)}{' '}
+        <Title entry={entry} /> {barSummary(total.changed, ready ? now : null, undefined, check)}{' '}
         {drafts > 0 ? ir('bar.draft') : ''} {ir(saved ? 'bar.savedHint' : 'bar.saveHint')}
       </p>
       <Actions

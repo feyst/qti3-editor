@@ -41,7 +41,7 @@ describe('Problems of a test read the test as its tab has it (walkthrough 23 Dec
     const pkg = withLiveTests(data, live);
     expect(pkg).not.toBeNull();
     if (!pkg) return;
-    const list = attentionOf(pkg, indexPackage(pkg), false, new Set(['tests/t1.xml']));
+    const list = attentionOf(pkg, indexPackage(pkg));
     const all = list.groups.flatMap((g) =>
       g.entries.map((e) => `${g.path ?? ''} ${e.severity} ${e.rule}`),
     );
@@ -49,7 +49,7 @@ describe('Problems of a test read the test as its tab has it (walkthrough 23 Dec
     // and as it was saved the section is still empty: a to-do note
     const before = cp.openPackageData(createPackageData(data.files)).opened?.package;
     const old = before
-      ? attentionOf(before, indexPackage(before), false, new Set(['tests/t1.xml']))
+      ? attentionOf(before, indexPackage(before))
           .groups.flatMap((g) => g.entries)
           .map((e) => e.rule)
       : [];

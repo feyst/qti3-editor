@@ -1,8 +1,9 @@
 import { computedMaxScore, testOutline } from '@qti3-editor/editor';
-import { getAttribute, isElement, parseItem, type XmlElement } from '@qti3-editor/qti-model';
+import { cp, getAttribute, isElement, parseItem, type XmlElement } from '@qti3-editor/qti-model';
 import { useCallback } from 'react';
 import { useShell } from '../context';
 import { itemName } from '../documentTitle';
+import { useLiveFiles } from '../package/usePackageEdit';
 import type { Doc } from '../store';
 import { tt, type TestTextKey } from './texts';
 import { useTestStore, type TestDocState } from './state';
@@ -97,12 +98,21 @@ export function useTest(doc: Doc) {
   const state = useTestStore((s) => s.docs[doc.id]);
   const id = doc.id;
 
+  // What a test says about its questions is about them as their tabs have them, saved or not.
+  const live = useLiveFiles();
+  const packageText = useCallback(
+    (packagePath: string): string | null => {
+      const bytes = live.get(packagePath);
+      return bytes ? cp.bytesToText(bytes) : controller.packageText(packagePath);
+    },
+    [live, controller],
+  );
   const items = useCallback(
     (packagePath: string): ItemInfo | null => {
-      const text = controller.packageText(packagePath);
+      const text = packageText(packagePath);
       return text === null ? null : cachedItemInfo(text);
     },
-    [controller],
+    [packageText],
   );
 
   const filePath = state?.filePath ?? '';
@@ -112,7 +122,7 @@ export function useTest(doc: Doc) {
   /** The section a section ref of the test points to, its hrefs relative to the test. */
   const sectionFile = (href: string): XmlElement | undefined => {
     const path = testOutline.resolveHref(filePath, href);
-    const text = controller.packageText(path);
+    const text = packageText(path);
     return text === null ? undefined : (cachedSection(text, path, filePath) ?? undefined);
   };
 
@@ -156,6 +166,7 @@ export function useTest(doc: Doc) {
     apply,
     select,
     patch,
+    packageText,
     items,
     itemTitle,
     itemPoints,

@@ -2,8 +2,8 @@ import { createPackageData, type PackageData } from '@qti3-editor/platform';
 import { cp } from '@qti3-editor/qti-model';
 
 /**
- * The package with some of its tests as their tabs have them (`live`: package path to the bytes of
- * the test now), made ready the way a save makes it: the manifest lists what the tests refer to
+ * The package with some of its documents as their tabs have them (`live`: package path to the bytes
+ * of the document now), made ready the way a save makes it: the manifest lists what the tests refer to
  * (`finalizePackage`). Without that every question a test uses would be a warning until the next
  * save. Null when the package cannot be read.
  */
