@@ -100,6 +100,10 @@ test.describe('export like Word', () => {
     const dialog = page.getByRole('dialog', { name: 'Name this item' });
     await expect(dialog).toBeVisible();
     const export_ = dialog.getByRole('button', { name: 'Export' });
+    // The title starts as the first line of the question; an empty title cannot be exported.
+    await expect(dialog.getByLabel('Title')).toHaveValue('What is 2 + 2?');
+    await expect(export_).toBeEnabled();
+    await dialog.getByLabel('Title').fill('');
     await expect(export_).toBeDisabled();
     await dialog.getByLabel('Title').fill('Arithmetic');
     const download = page.waitForEvent('download');

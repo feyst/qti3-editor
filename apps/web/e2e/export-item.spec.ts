@@ -1,14 +1,18 @@
 // Export item (ADR 0013, ADR 0030): an error stops it and a dialog lists what to fix; a clean item
 // is downloaded as XML that both validators of spec/tools accept. Spec: ASI 3.0.1 (XSD), info 2.11.
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { expect, test } from './fixtures';
-import { expectNoAxeViolations, insertChoice, newItem, openApp, runCommand } from './helpers';
+import {
+  expectNoAxeViolations,
+  insertChoice,
+  newItem,
+  openApp,
+  runCommand,
+  expectXsdValid,
+} from './helpers';
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const OUT = mkdtempSync(join(tmpdir(), 'qti3-export-'));
 
 // Two validators per item (one starts a JVM): the default 30 s is too tight on a busy machine.
@@ -62,10 +66,7 @@ test('a clean item is downloaded as XML that both validators accept', async ({ p
   expect(file.suggestedFilename()).toMatch(/\.xml$/);
   const path = join(OUT, 'item.xml');
   await file.saveAs(path);
-  for (const tool of ['validate.mjs', 'validate-xerces.mjs']) {
-    const out = execFileSync('node', [join(REPO, 'spec/tools', tool), path], { encoding: 'utf8' });
-    expect(out, tool).toMatch(/1 valid, 0 invalid/);
-  }
+  expectXsdValid(readFileSync(path, 'utf8'), 'item.xml');
   writeFileSync(join(OUT, 'done'), '');
 });
 

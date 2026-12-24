@@ -1,4 +1,4 @@
-// impl§6.2: the `href` of a resource and of a file is read against the `xml:base` of the manifest, of `resources`
+// cp-3.0.1:imscp:manifest|resources|resource/@xml:base (ADR 0051): the `href` of a resource and of a file is read against the `xml:base` of the manifest, of `resources`
 // and of the resource. A package with a base there opens, shows its pictures in the editor and in the preview,
 // saves, exports and opens again, with the same resources and no file lost.
 import { createPackageData, textFile, unzipPackage, zipPackage } from '@qti3-editor/platform';
@@ -123,7 +123,7 @@ async function put(page: Page, path: string, bytes: number[]): Promise<void> {
 }
 
 for (const layout of LAYOUTS) {
-  test(`[impl§6.2] a package with xml:base on ${layout.name} opens, shows its pictures, saves, exports and opens again`, async ({
+  test(`[cp-3.0.1:imscp:manifest/@xml:base | cp-3.0.1:imscp:resources/@xml:base | cp-3.0.1:imscp:resource/@xml:base] a package with xml:base on ${layout.name} opens, shows its pictures, saves, exports and opens again`, async ({
     page,
   }) => {
     await openApp(page);

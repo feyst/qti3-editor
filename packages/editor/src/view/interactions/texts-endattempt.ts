@@ -27,8 +27,11 @@ export const ENDATTEMPT_TEXTS = {
   'editor.ix.endAttempt.finishNote':
     'No hint is shown. The item stays adaptive until you turn it off.',
   'editor.ix.endAttempt.goToHint': 'Go to the hint',
-  'editor.ix.endAttempt.feedback': 'Feedback… (step 5)',
-  'editor.ix.endAttempt.feedbackWhy': 'More feedback than the hint comes with step 5.',
+  'editor.ix.endAttempt.feedback': 'Add feedback after pressing',
+  'editor.ix.endAttempt.goToFeedback': 'Go to the feedback after pressing',
+  'editor.ix.endAttempt.feedbackAdded':
+    'Feedback block added below the paragraph. Students see it after they press the button. Type the feedback now; Ctrl+Z takes the block away.',
+  'editor.ix.endAttempt.tryFeedbackShown': 'The feedback after pressing is shown. {{rest}}',
   'editor.ix.endAttempt.tryIt': 'Try it',
   'editor.ix.endAttempt.tryGroup': 'Try the button',
   'editor.ix.endAttempt.tryPress': 'Press the button',
@@ -49,9 +52,9 @@ export const ENDATTEMPT_TEXTS = {
   'editor.ix.endAttempt.lastGone':
     'Last hint button deleted, with its feedback block. The item is still adaptive: turn off Adaptive in the Item properties to go back to the plain scoring.',
   'editor.ix.endAttempt.becameHint':
-    'The button shows a hint again; its feedback block is back below the paragraph.',
+    'The button shows a hint again; its feedback block is back below the paragraph. Pressing it does not count as an attempt.',
   'editor.ix.endAttempt.becameFinish':
-    'The button finishes the question; its feedback block is deleted.',
+    'The button finishes the question; its hint block is deleted. Pressing it counts as an attempt.',
   'editor.ix.endAttempt.adaptiveOn':
     'The item is adaptive: students can answer again after the hint.',
   'editor.ix.endAttempt.adaptiveOff':

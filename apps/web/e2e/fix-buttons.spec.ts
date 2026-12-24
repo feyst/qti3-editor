@@ -1,6 +1,7 @@
 import { createPackageData, textFile, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { expect, test, type Page } from './fixtures';
+import { waitForIdle } from './idle';
 import { openApp, openItemXml, press, sheet } from './helpers';
 
 /**
@@ -238,7 +239,7 @@ test.describe('fix buttons in the margin', () => {
     await press(page, 'Tab');
     await expect(title).toHaveValue('A better title');
     // Give the check of the page its moment: the label follows, so there is no note.
-    await page.waitForTimeout(800);
+    await waitForIdle(page);
     await expect(noteOf(page, 'PKG-04')).toHaveCount(0);
   });
 });

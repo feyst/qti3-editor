@@ -45,6 +45,13 @@ export const OUTLINE_BUTTONS: readonly OutlineButtonSpec[] = [
     label: 'sectionFile.open',
     controlId: 'test.toolbar.fromFile',
   },
+  {
+    id: 'instructions',
+    group: 'add',
+    rank: 0,
+    label: 'instructions.add',
+    controlId: 'test.toolbar.instructions',
+  },
   { id: 'moveUp', group: 'move', rank: 1, label: 'moveUp', shortcut: 'Alt+Shift+Up' },
   { id: 'moveDown', group: 'move', rank: 1, label: 'moveDown', shortcut: 'Alt+Shift+Down' },
   { id: 'moveIn', group: 'move', rank: 1, label: 'moveIn', shortcut: 'Alt+Shift+Right' },
@@ -57,13 +64,6 @@ export const OUTLINE_BUTTONS: readonly OutlineButtonSpec[] = [
     rank: 2,
     label: 'addCondition',
     controlId: 'test.toolbar.condition',
-  },
-  {
-    id: 'instructions',
-    group: 'rules',
-    rank: 2,
-    label: 'instructions.add',
-    controlId: 'test.toolbar.instructions',
   },
   {
     id: 'styleSheets',

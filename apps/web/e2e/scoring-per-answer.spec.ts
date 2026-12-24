@@ -51,6 +51,8 @@ test('points per answer of a multiple choice question: from Properties to the ta
   await fields.nth(2).fill('-1');
   await fields.nth(2).press('Enter');
   await expect(page.locator('[data-scoring-row-highest="RESPONSE"]')).toHaveText('1');
+  // A negative answer can take the score below 0 (nothing stops it): the table says how low.
+  await expect(page.locator('[data-scoring-lowest]')).toHaveText('Lowest possible score: \u22121');
   await expectNoAxeViolations(page, 'points per answer');
 
   const written = await xml(page);

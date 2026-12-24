@@ -23,6 +23,7 @@ import {
 } from '@qti3-editor/editor';
 import type { ItemDocument } from '@qti3-editor/qti-model';
 import { useRef, useState, type KeyboardEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { create } from 'zustand';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
@@ -139,9 +140,11 @@ export function TemplateRulesTab({ doc }: { doc: Doc }) {
   const sentence = (row: RuleRow): string =>
     row.rule.t === 'exit' && !row.branch ? t('template.rules.row.exit') : rowSentence(row, say, tr);
 
+  const rowElement = (u: string) =>
+    gridRef.current?.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(u)}"]`);
   const focusRow = (u: string) => {
     window.requestAnimationFrame(() => {
-      gridRef.current?.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(u)}"]`)?.focus();
+      rowElement(u)?.focus();
     });
   };
   const select = (u: string) => {
@@ -149,10 +152,15 @@ export function TemplateRulesTab({ doc }: { doc: Doc }) {
     focusRow(u);
   };
 
-  /** Writes the rules into the item (one undo step) and keeps the drafts on the sheet. */
+  /**
+   * Writes the rules into the item (one undo step) and keeps the drafts on the sheet. The sheet is
+   * on screen when this returns, so focus can move at once: what is typed next is not lost.
+   */
   const commit = (next: ScoringRule[], key: string, extra: Partial<Sheet> = {}) => {
-    controller.page.editItem(doc.id, (it) => withTemplateRules(it, next), key);
-    patch({ rules: next, sig: sigOf(controller.page.currentItem(doc.id)), ...extra });
+    flushSync(() => {
+      controller.page.editItem(doc.id, (it) => withTemplateRules(it, next), key);
+      patch({ rules: next, sig: sigOf(controller.page.currentItem(doc.id)), ...extra });
+    });
   };
   const apply = (outcome: OpOutcome, key: string): boolean => {
     if (isOpError(outcome)) {
@@ -164,11 +172,8 @@ export function TemplateRulesTab({ doc }: { doc: Doc }) {
     commit(outcome.rules, key, { selected, collapsed });
     if (outcome.notice) controller.announce(tr(outcome.notice.key, outcome.notice.params));
     if (selected) {
-      if (outcome.focus === 'formula')
-        window.requestAnimationFrame(() => {
-          formulaRef.current?.focus();
-        });
-      else focusRow(selected);
+      if (outcome.focus === 'formula') formulaRef.current?.focus();
+      else rowElement(selected)?.focus();
     }
     return true;
   };
@@ -326,7 +331,7 @@ export function TemplateRulesTab({ doc }: { doc: Doc }) {
             if (!out) return null;
             commit(out.rules, `template-rules-formula-${current.u}`, { selected: current.u });
             controller.announce(out.message ?? t('template.rules.taken'));
-            if (!out.message) focusRow(current.u);
+            if (!out.message) rowElement(current.u)?.focus();
             return out.message;
           }}
           t={t}

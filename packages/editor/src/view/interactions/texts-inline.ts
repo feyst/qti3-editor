@@ -6,8 +6,14 @@ export const INLINE_TEXTS = {
   'editor.interaction.try.typeAnswer': 'Type an answer',
   'editor.interaction.try.check': 'Submit',
   'editor.interaction.try.fill': 'Fill in the correct answer',
+  'editor.interaction.try.fillMore_one':
+    'Fill in the correct answer (and {{count}} more accepted answer)',
+  'editor.interaction.try.fillMore':
+    'Fill in the correct answer (and {{count}} more accepted answers)',
+  'editor.interaction.try.scoreOnly': 'Score {{s}}',
   'editor.interaction.try.correct': 'Score {{s}} of {{max}} · correct',
-  'editor.interaction.try.wrong': 'Score 0 of {{max}} · not correct',
+  'editor.interaction.try.partly': 'Score {{s}} of {{max}} · partly correct',
+  'editor.interaction.try.wrong': 'Score {{s}} of {{max}} · not correct',
   'editor.interaction.object.deleted':
     'Question deleted with its answer variable {{name}}. Ctrl+Z restores both.',
   'editor.interaction.insert.notFromText': 'Select a word in your text first.',
@@ -15,6 +21,10 @@ export const INLINE_TEXTS = {
     'Dropdown made from “{{w}}”. It is the correct answer. Add the other answers; Enter adds one.',
   'editor.interaction.text.made':
     'Answer box made from “{{w}}”. It is the correct answer. Add other accepted answers if needed.',
+
+  'editor.interaction.inline.madeEmpty': 'Dropdown added. Add the answers; Enter adds one.',
+  'editor.interaction.text.madeEmpty': 'Answer box added. Fill in the correct answer.',
+  'editor.interaction.text.madeBelow': 'Answer box added. Type the question in the line above it.',
 
   'editor.interaction.inline-choice.roledescription': 'dropdown',
   'editor.interaction.inline-choice.chipText': 'Dropdown',

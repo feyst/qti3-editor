@@ -65,6 +65,20 @@ export interface TauriWindowApi {
   ): Promise<() => void>;
   /** Closes without another close request. */
   destroy(): Promise<void>;
+  /** Brings this window to the front (before it asks about its unsaved work for an exit). */
+  focus(): Promise<void>;
+  /** Labels of the other windows of the app that are open. */
+  otherWindowLabels(): Promise<string[]>;
+  /**
+   * Asks another window whether it may close for an exit: that window shows its own question about
+   * unsaved work. Resolves with its answer; a window that is gone in the meantime counts as yes.
+   */
+  askWindowToClose(label: string): Promise<boolean>;
+  /**
+   * Answers the exit questions other windows send to this one. With `close` this window closes
+   * itself after the answer is sent. Returns the unlisten function.
+   */
+  onExitAsk(handler: () => Promise<{ ok: boolean; close: boolean }>): Promise<() => void>;
   /** Creates another window of the same app. */
   openWindow(label: string, url: string): Promise<void>;
   /**
@@ -92,6 +106,8 @@ export interface TauriDeps {
   allowWithExtension(path: string, extension: string): Promise<string>;
   /** Opens an `https:` address in the system browser (Rust command `open_external`, which checks the address itself). */
   openExternal(url: string): Promise<void>;
+  /** Ends the whole app, all windows (Rust command `exit_app`). */
+  exitApp(): Promise<void>;
   /** Shows a file in the file manager (Rust command `show_in_folder`, which checks the path itself). */
   showInFolder(path: string): Promise<void>;
   /** Joins path parts with the native separator (so fs scope matching works on Windows). */

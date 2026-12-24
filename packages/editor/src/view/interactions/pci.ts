@@ -497,6 +497,7 @@ export const pciKind: InteractionKind = {
     xml: createPci(rid, {
       module: str(args?.['module']),
       type: str(args?.['type']),
+      path: str(args?.['path']),
     }),
     key: [],
   }),

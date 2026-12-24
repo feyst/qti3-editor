@@ -8,7 +8,7 @@ export const TEXT_TEXTS = {
     'This sentence already has a dropdown or answer box.',
   'editor.interaction.gap.summary':
     'Drag words into gaps. Gaps: {{gaps}} · words in the word bank: {{words}} · correct: {{correct}}',
-  'editor.interaction.gap.keptAsIs': 'kept as it is; the editor for this layout comes later',
+  'editor.interaction.gap.keptAsIs': 'kept as it is; change it with Edit › Edit XML of selection',
   'editor.interaction.gap.panelLabel': 'Correct word for gap {{n}}',
   'editor.interaction.gap.emptyWord': 'word {{n}} (empty)',
   'editor.interaction.gap.required': 'Students must fill this gap',

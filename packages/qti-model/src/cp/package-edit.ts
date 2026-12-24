@@ -459,7 +459,7 @@ export function makeSharedText(
         ]
       : []),
   ];
-  rebaseReferences(root, itemPath, path);
+  rebaseReferences(root, itemPath, path, (p) => pkg.files.has(p));
   const stimulus = parseStimulus(
     serializeXml({
       declaration: { version: '1.0', encoding: 'UTF-8' },
@@ -527,7 +527,7 @@ export function copyStimulusForItem(
   const identifier = unique(`${sdoc.root.attributes['identifier'] ?? 'stimulus'}-copy`, taken);
   sdoc.root.attributes['identifier'] = identifier;
   if (options.title !== undefined) sdoc.root.attributes['title'] = options.title;
-  rebaseReferences(sdoc.root, source, path);
+  rebaseReferences(sdoc.root, source, path, (p) => pkg.files.has(p));
   const stimulus = parseStimulus(serializeXml(sdoc));
   const resource = addStimulus(pkg, stimulus, { path });
   ref.attributes['href'] = relativeReference(itemPath, path);

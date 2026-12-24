@@ -9,7 +9,7 @@ import {
 } from '@qti3-editor/editor';
 import { getAttribute, rp } from '@qti3-editor/qti-model';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
-import { NodeSelection } from '@tiptap/pm/state';
+import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useShell } from '../context';
 import { plainTitle } from './format';
@@ -196,6 +196,16 @@ export function TextPlane({ doc }: { doc: Doc }) {
     syncSelection(view);
     const { selection } = view.state;
     if (selection instanceof NodeSelection && selection.$from.depth === 0) goBack(e);
+    // One Esc is enough from a plain paragraph or heading (walkthrough 23 Dec, K3); inside a list or
+    // a table Esc still selects the block around the cursor, as on a page. A selected value or
+    // picture in such a paragraph counts as its text: right after Insert the value is selected, and
+    // the page learns of a caret moved by End only a moment later.
+    else if (
+      selection.$from.depth === 1 &&
+      (selection instanceof TextSelection ||
+        (selection instanceof NodeSelection && selection.node.isInline))
+    )
+      goBack(e);
   };
   /** Esc outside the page (the heading, the button) goes back too. */
   const onKeyDown = (e: KeyboardEvent) => {

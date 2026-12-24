@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { cp } from '@qti3-editor/qti-model';
 import { createPackageData } from '@qti3-editor/platform';
 import { openOf } from './live';
+import { appTool } from '../appTool';
+import { emptyAttrs } from '../store';
+import { createNewTest } from '../test/testDocs';
 import { isQti2, prepareImport } from './prepare';
 import {
   barSummary,
@@ -34,6 +37,30 @@ const fileText = (data: { files: readonly { path: string; bytes: Uint8Array }[] 
 const attention = (r: Parameters<typeof countsOf>[0] | undefined) =>
   r ? countsOf(r).attention : -1;
 
+describe('QTI 2.x import: the packing list as Windows and macOS name it', () => {
+  const CP2 = 'http://www.imsglobal.org/xsd/imscp_v1p1';
+  const manifest = `<?xml version="1.0" encoding="UTF-8"?><manifest xmlns="${CP2}" identifier="M1"><metadata><schema>QTIv2.2 Package</schema><schemaversion>1.0.0</schemaversion></metadata><organizations/><resources><resource identifier="R1" type="imsqti_item_xmlv2p2" href="a.xml"><file href="a.xml"/></resource></resources></manifest>`;
+  const pack = (manifestPath: string, prefix = ''): ReturnType<typeof createPackageData> =>
+    createPackageData([
+      { path: `${prefix}${manifestPath}`, bytes: enc.encode(manifest) },
+      { path: `${prefix}a.xml`, bytes: enc.encode(item(choice)) },
+    ]);
+  // impl§6.1: `imsmanifest.xml` is the packing list, whatever capitals a file manager made of it
+  it.each([
+    ['IMSMANIFEST.XML', ''],
+    ['ImsManifest.xml', ''],
+    ['imsmanifest.xml', 'Exam/'],
+    ['IMSManifest.XML', 'Exam/'],
+  ])('[impl§6.1] %s in %j is a 2.x package and is converted', (name, prefix) => {
+    const prepared = prepareImport(pack(name, prefix), marker);
+    expect(prepared?.kind).toBe('package');
+    if (prepared?.kind !== 'package') return;
+    const files = prepared.data.files.map((f) => f.path);
+    expect(files).toContain('imsmanifest.xml');
+    expect(files).toContain('a.xml');
+  });
+});
+
 describe('QTI 2.x import: recognising', () => {
   it('[ADR 0063] a 2.x item is recognised, a 3.0 item is not', () => {
     expect(isQti2(file(item(choice)))).toBe(true);
@@ -62,6 +89,15 @@ describe('QTI 2.x import: preparing', () => {
     const text = fileText(prepared.data, 'old.xml');
     expect(text).toMatch(/tool-name="QTI 3 Editor"/);
     expect(text).toMatch(/tool-version="\d+\.\d+\.\d+"/);
+  });
+
+  it('[ADR 0067] a new item, a new test and the import write the same tool and the real version', () => {
+    const tool = appTool();
+    expect(tool.version).not.toBe('0.0.0');
+    expect(emptyAttrs()['tool-name']).toBe(tool.name);
+    expect(emptyAttrs()['tool-version']).toBe(tool.version);
+    expect(createNewTest(1).root.attributes['tool-name']).toBe(tool.name);
+    expect(createNewTest(1).root.attributes['tool-version']).toBe(tool.version);
   });
 
   it('[ADR 0067] an item without labels gets no tool-name', () => {

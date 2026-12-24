@@ -1,5 +1,20 @@
 # Overdracht conformance-tester
 
+## Stand 24 dec (na herstart, basis 173ca68)
+- **Opdracht** (lead, 24-12): (1) stapel op 173ca68; (2) inventarispunten C3-C5, D1-D3, E2 (`docs/team/inventaris-later-2026-12-23.md`); (3) tweede venster + Exit in de desktop-rooktest zodra ontwerper-d levert.
+- **Klaar**: `conformance-tester-stack-on-173ca68.patch` (in batch 30); `conformance-tester-ci-light-on-stack.patch`; `conformance-tester-inventaris-cde-on-batch30.patch` (C3-C5, D1, D2, E2; D3 hoort bij E1). Open lijsten: `menuLater.test.ts` (A3), `textsLater.test.ts` (C1, E1): wie zo'n punt bouwt haalt de regel weg.
+- **Bezig**: opdracht 3, desktop-rooktest met twee vensters en Exit (brief van ontwerper-d: (1) Exit met wijzigingen in beide vraagt per venster Save/Don't save/Cancel en haalt dat venster naar voren; (2) Cancel in het tweede: app blijft; (3) Save zonder plek opent Save as, Cancel stopt Exit; (4) na Don't save niets 'Recovered'; (5) Exit zonder wijzigingen beeindigt het proces). `window-exit` zit NIET in batch 30 (listen-bug): wacht op de nieuwe versie.
+- Werkwijze: een worktree (`/home/mark/qti3-work/conformance-tester/wt16`), alles via `heavy.sh`, een gedeelde CARGO_TARGET_DIR.
+- Rooktest lokaal: `QTI3_SMOKE_TOOLS=/home/mark/qti3-work/conformance-tester/tools`, `apps/desktop/smoke/README.md`; actionlint staat daar ook in `bin/`.
+
+## Stand 24 dec (desktop-rooktest)
+- `apps/desktop/smoke/` (harness.mjs + smoke.mjs, 5 scenario's) + `pnpm --filter @qti3-editor/desktop smoke` + CI-job `desktop-smoke`.
+- Native dialogen via xdotool; `GDK_BACKEND=x11` nodig onder WSLg. GTK-mapkiezer start in Recent: eerst Home in de zijbalk, pad typen, Delete, Return.
+- Waarneming: `recovery-live/<id>` blijft na sluiten staan (heartbeat, veroudert vanzelf); niet geassert.
+- CI (lichte variant, besluit lead 24-12): e2e 4+4 shards, 18 jobs op een PR en 20 op main (plus Xerces erna); `tauri-check.yml` is herbruikbaar, PR's alleen Linux, main en release alle drie; concurrency per ref bestond al.
+- **TE DOEN na de eerste echte GitHub-run**: minuten per job meten en hier noteren (ook: blijven de e2e-shards ruim onder de 30 min).
+- Nog open: "details in een bijschrift" in `packageProperties.test.ts` zodra frontend-editor levert.
+
 ## Stand 23 dec (avond, basis 7a33916)
 - Round trip via de editor: Item 59/59 en Response processing 72/72. De ontbrekende rijen hadden als documentwortel
   `qti-outcome-declaration`, `qti-response-processing` of `qti-outcome-processing`, die geen editor als document opent.

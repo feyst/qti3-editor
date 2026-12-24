@@ -107,3 +107,43 @@ describe('hrefs with %-coding and spaces (impl§6; RFC 3986)', () => {
     expect(manifest).not.toContain('my item');
   });
 });
+
+describe('the manifest named in capitals by Windows or macOS (impl§6.1)', () => {
+  const asData = (files: Array<[string, Uint8Array]>) => ({
+    files: files.map(([path, b]) => ({ path, bytes: b })),
+  });
+
+  it.each(['IMSMANIFEST.XML', 'ImsManifest.xml', 'IMSmanifest.XML'])(
+    '[impl§6.1] %s at the root opens as the package, with a message that it was renamed',
+    (name) => {
+      const files = sample().map(
+        ([p, b]) => [p === 'imsmanifest.xml' ? name : p, b] as [string, Uint8Array],
+      );
+      const r = cp.openPackageData(asData(files));
+      expect(r.opened?.kind).toBe('package');
+      expect(codes(r)).toContain('cp.manifest-name-case');
+      expect(r.opened?.package.files.has('items/q1.xml')).toBe(true);
+    },
+  );
+
+  it('[impl§6.1] inside one folder it opens too, and the folder is taken off', () => {
+    const files = sample().map(
+      ([p, b]) =>
+        [`Exam/${p === 'imsmanifest.xml' ? 'IMSManifest.XML' : p}`, b] as [string, Uint8Array],
+    );
+    const r = cp.openPackageData(asData(files));
+    expect(r.opened?.kind).toBe('package');
+    expect(codes(r)).toEqual(
+      expect.arrayContaining(['cp.manifest-name-case', 'cp.wrapper-folder']),
+    );
+  });
+
+  it('entriesAtRoot gives paths as the reader sees them and drops unsafe ones', () => {
+    const rooted = cp.entriesAtRoot([
+      { path: 'Pack\\IMSMANIFEST.XML' },
+      { path: 'Pack/items/a.xml' },
+      { path: '../evil.xml' },
+    ]);
+    expect(rooted.map((f) => f.path)).toEqual(['imsmanifest.xml', 'items/a.xml']);
+  });
+});

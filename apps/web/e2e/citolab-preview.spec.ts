@@ -211,6 +211,10 @@ const EXPANDS = OUTSIDE.replace(
 const margin = (page: Page) => page.getByRole('complementary', { name: 'What happened' });
 const attempt = (page: Page, n: number) => margin(page).locator(`[data-attempt="${String(n)}"]`);
 const sitting = (page: Page) => page.locator('[data-sitting-props]');
+/** The settings a teacher seldom changes are folded under More settings (first-use H7). */
+const openMore = async (page: Page) => {
+  await sitting(page).locator('[data-sitting-more] > summary').click();
+};
 const check = (page: Page) => page.getByRole('button', { name: 'Submit' });
 const choice = (page: Page, text: string) =>
   page.locator('.qe-player-host qti-simple-choice', { hasText: text });
@@ -439,6 +443,7 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await fileInPlayer(page, TWO);
     await press(page, 'Control+F2');
     await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    await openMore(page);
     await sitting(page).getByLabel('Refuse an answer that is not valid').check();
     await expect(page.locator('[data-sitting-sentence]')).toContainText(
       'An answer that is not valid is refused.',
@@ -651,6 +656,7 @@ test.describe('Try it with the Citolab player (ADR 0052)', () => {
     await expect.poll(() => chosen(page, 'Chlorophyll')).toBe(false);
 
     // Without looking back and without the solution the student sees neither after the end.
+    await openMore(page);
     await sitting(page).getByLabel('The student may look back').uncheck();
     await sitting(page).getByLabel('The student may see the solution').uncheck();
     await expect(page.locator('[data-player-state="ready"]')).toBeVisible();

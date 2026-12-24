@@ -203,6 +203,28 @@ export function answerPoints(root: XmlElement, id: string): Map<string, string> 
   );
 }
 
+/**
+ * The lowest score the points per answer allow when nothing stops it at 0: the sum of the negative
+ * entries for a list, the lowest entry for one answer. Null when it cannot go below 0 or when the
+ * question has a lower bound of its own ("Total at least").
+ */
+export function lowestPossible(root: XmlElement, id: string): number | null {
+  const decl = responseOf(root, id);
+  const map = decl ? mappingOf(decl) : undefined;
+  if (!decl || !map) return null;
+  if ((map.attributes['lower-bound'] ?? '').trim() !== '') return null;
+  const values = elementsOf(map)
+    .filter((e) => e.name === 'qti-map-entry')
+    .map((e) => Number.parseFloat(e.attributes['mapped-value'] ?? ''))
+    .filter((n) => Number.isFinite(n) && n < 0);
+  if (values.length === 0) return null;
+  const low =
+    decl.attributes['cardinality'] === 'single'
+      ? Math.min(...values)
+      : values.reduce((a, b) => a + b, 0);
+  return low < 0 ? low : null;
+}
+
 /** The points of one answer in {@link answerPoints}; '' when it has no entry. */
 export const pointsFor = (points: ReadonlyMap<string, string>, key: string): string =>
   points.get(norm(key, false)) ?? points.get(norm(key, true)) ?? '';

@@ -10,6 +10,32 @@ Script: `/home/mark/qti3-work/ontwerper-a/walk/zz-props-walk.spec.ts`. Dat scrip
 de repo. De ruwe uitkomst staat in `props-report-run1.json` en `props-report-run2.json`, met
 schermafbeeldingen in `props-shots/`.
 
+In de repo staat de meting als e2e: `apps/web/e2e/properties-reach.spec.ts`. Die eist dat elk van
+de 100 attributen binnen 3 kliks te vinden is, of dat er een uitleg bij staat. Ook legt hij per
+attribuut vast waar Alt+Q nu landt. Het doel is Alt+Q 100.
+Stand van Alt+Q (goed met ten minste één van de twee zoekwoorden / met beide):
+- 7a33916: 26 en 16 van de 100 (de eerste versie van de test);
+- 04dd3b2: 32 en 19 van de 100.
+
+De doorloop telde op 7a33916 25; waar dat ene attribuut verschil vandaan komt, is niet uitgezocht.
+Als H1–H3 landen, zet frontend-properties de `alt`-waarden hoger. Met `PROPS_REACH_RECORD=1`
+logt de test de stand zonder te controleren.
+
+**Draait niet standaard (`@slow`).** Er zijn zo'n 200 Alt+Q-zoekvragen. Als een treffer niet getoond
+kan worden (H2), zoekt de app tot 3 s naar het control. Een kortere wachttijd gaf bij hoge load
+wisselende uitkomsten. Wel gedaan om hem sneller te maken:
+- één pagina per vraagsoort (alleen de twee inline-soorten krijgen per zoekvraag een nieuwe vraag);
+- alleen in Chromium;
+- de vraagsoorten draaien parallel.
+
+Met 2 workers bij load 20 duurt hij 7,5–8 minuten: twee keer groen, gelijk aan de opname.
+Draaien:
+
+```
+cd apps/web
+E2E_SLOW=1 pnpm exec playwright test e2e/properties-reach.spec.ts --project=chromium
+```
+
 ## Hoe er is gemeten
 
 - **Vraag maken**: Insert question › soort, in een nieuw item. Bij een vraag op een afbeelding
@@ -99,10 +125,15 @@ en één antwoord ("All of the above") vast wil houden, is dit de instelling die
   object staat. Dat is logisch, maar in de lege vraag zegt niets dat die instelling bestaat.
 - **K7.** Een paar PCI-labels zijn constructeurstaal, en dat is acceptabel: "It hands back"
   (`base-type`), "How many" (`cardinality`) en "Name (starts with data-)".
+- **K8.** In `controls.ts` heeft elk control maar één `xsdPath`. Daardoor zijn
+  qti-order-interaction/@orientation en qti-associable-hotspot/@shape aan geen enkel control
+  gekoppeld, ook al zet hetzelfde control ze. Gemeld aan frontend-properties.
 
-¹ Niet gekoppeld: volgens de dekkingsmatrix bestaat er een element voor ("Put in order ›
-Properties › Layout classes › Answers go", en "Shape" van het vlak). Het control-id deelt zijn
-`xsdPath` met een andere vraagsoort, dus de meting kon het niet koppelen.
+¹ Niet gekoppeld in `CONTROLS`. Beide staan in de app en in de dekkingsmatrix: "Put in order ›
+Properties › Layout classes › Answers go" (`ixclass.orientation`) en "Properties › This area ›
+Shape" (`graphic.area.shape`). Maar het control-id verwijst met zijn `xsdPath` alleen naar
+choice of hotspot-choice. De e2e koppelt ze zelf via `ids` en vindt ze in 1 klik. De ontbrekende
+koppeling in `controls.ts` is K8.
 ² Op de pagina, in de vraag zelf: geen klik nodig.
 
 ## Per vraagsoort

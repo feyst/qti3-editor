@@ -1,16 +1,16 @@
 // Format › More formatting (ADR 0055): the marks of the standard besides bold and italic, the collapsible
 // text and the ruby annotation. The XML is checked with both validators of spec/tools. Spec: info 5.2
 // (abbr, dfn, cite, q, kbd, samp, var, bdi, bdo, small, b, i, label, big, tt, acronym, ruby, details, summary).
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, newItem, openApp, press, runCommand, sheet } from './helpers';
-
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-const OUT = mkdtempSync(join(tmpdir(), 'qti3-format-more-'));
+import {
+  expectNoAxeViolations,
+  newItem,
+  openApp,
+  press,
+  runCommand,
+  sheet,
+  expectXsdValid,
+} from './helpers';
 
 const MODES = [
   { name: 'light', media: { colorScheme: 'light', forcedColors: 'none' } },
@@ -25,15 +25,6 @@ async function xml(page: Page): Promise<string> {
   const text = await page.locator('[data-xml-view]').inputValue();
   await press(page, 'Control+Shift+1');
   return text;
-}
-
-function expectXsdValid(text: string, name: string): void {
-  const file = join(OUT, `${name}.xml`);
-  writeFileSync(file, text);
-  for (const tool of ['validate.mjs', 'validate-xerces.mjs']) {
-    const out = execFileSync('node', [join(REPO, 'spec/tools', tool), file], { encoding: 'utf8' });
-    expect(out, tool).toMatch(/1 valid, 0 invalid/);
-  }
 }
 
 const dialog = (page: Page) => page.getByRole('dialog');

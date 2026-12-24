@@ -10,7 +10,8 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "citolab:watch": "node watch/watch.mjs"
   },
   "dependencies": {
     "@citolab/qti-components": "9.6.2"

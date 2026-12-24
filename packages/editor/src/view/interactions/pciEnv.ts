@@ -1,3 +1,5 @@
+import { cp } from '@qti3-editor/qti-model';
+
 /**
  * What the PCI editor knows about the package around the item (overige.md section 6.4): the
  * paths of its files and the question types its other items already use. The shell sets it when a
@@ -9,6 +11,8 @@ export interface KnownModule {
   id: string;
   /** `custom-interaction-type-identifier`. */
   type: string;
+  /** Package path of the module file, when an item lists one for this module. */
+  path?: string;
 }
 
 export interface PackageContext {
@@ -29,26 +33,20 @@ export const packageContext = (): PackageContext => context;
 
 export type FileStatus = 'package' | 'internet' | 'missing' | 'unknown';
 
-/** Resolves `path` against the folder of the item (`a/b/item.xml` + `../x.js` = `a/x.js`). */
-export function resolvePath(itemPath: string | null, path: string): string {
-  const base =
-    itemPath && itemPath.includes('/') ? itemPath.slice(0, itemPath.lastIndexOf('/')) : '';
-  const parts = (path.startsWith('/') ? path.slice(1) : base ? `${base}/${path}` : path).split('/');
-  const out: string[] = [];
-  for (const p of parts) {
-    if (p === '' || p === '.') continue;
-    if (p === '..') out.pop();
-    else out.push(p);
-  }
-  return out.join('/');
-}
-
-/** Where a module file comes from: in the package (also without `.js`), the internet, or nowhere. */
+/** Where a module file comes from: in the package, the internet, or nowhere. */
 export function fileStatus(path: string, ctx: PackageContext = context): FileStatus {
   const p = path.trim();
   if (/^https?:\/\//i.test(p)) return 'internet';
   if (p === '') return 'missing';
   if (!ctx.files) return 'unknown';
-  const full = resolvePath(ctx.itemPath, p);
-  return ctx.files.includes(full) || ctx.files.includes(`${full}.js`) ? 'package' : 'missing';
+  const files = ctx.files;
+  const found = cp.resolveModulePath(ctx.itemPath ?? '', p, (f) => files.includes(f));
+  return found && files.includes(found.path) ? 'package' : 'missing';
 }
+
+/** The files of the package a module can be: scripts, not the JSON configuration files. */
+export const moduleFiles = (ctx: PackageContext = context): string[] =>
+  (ctx.files ?? []).filter((p) => /\.js$/i.test(p) && !/module_resolution\.js$/i.test(p)).sort();
+
+/** A file as `primary-path` writes it: from the root, without extension (impl§3.7.12.2). */
+export const modulePathOf = (href: string): string => href.replace(/\.js$/i, '');

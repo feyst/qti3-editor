@@ -296,9 +296,10 @@ describe('documentReferences (info§4.6.2, §5.77, §7.17)', () => {
     expect(cp.documentReferences(doc, 'items/i.xml')).toEqual({
       documents: ['rp/t.xml'],
       media: ['m/c.js', 'm/a.js', 'm/b.js'],
+      modules: ['m/c.js', 'm/a.js', 'm/b.js'],
     });
   });
-  it('makes PCI files part of the resource and the template a dependency', () => {
+  it('[impl§6.2.10] makes each PCI file a resource of its own and depends on it and the template', () => {
     const pkg = cp.createPackage({ identifier: 'P' });
     for (const f of ['m/a.js', 'm/b.js', 'm/c.js']) cp.addFile(pkg, f, new Uint8Array([1]));
     cp.addFile(
@@ -326,8 +327,8 @@ describe('documentReferences (info§4.6.2, §5.77, §7.17)', () => {
     const res = cp
       .getResources(pkg.manifest.root)
       .find((x) => x.identifier === r.attributes['identifier']);
-    expect(res?.files).toEqual(['items/i.xml', 'm/c.js', 'm/a.js', 'm/b.js']);
-    expect(res?.dependencies).toEqual(['RP']);
+    expect(res?.files).toEqual(['items/i.xml']);
+    expect(res?.dependencies).toEqual(['RP', 'RES-module-1', 'RES-module-2', 'RES-module-3']);
   });
 });
 

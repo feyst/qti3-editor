@@ -26,7 +26,9 @@ import {
   type PackageMessage,
   type ResourceInfo,
 } from './manifest';
+import { resolveModulePath, type ModulePath } from './module-path';
 import { baseOf, hrefIn, relativeReference } from './manifest';
+import { isAbsoluteReference } from './xml-base';
 
 export { baseOf, relativeReference };
 import {
@@ -138,6 +140,8 @@ export function normalisePackagePath(path: string): string | undefined {
 
 /** Resolves `href` against the directory of `from` (both package paths). `undefined` when it leaves the package or is a URL. */
 export function resolvePackagePath(from: string, href: string): string | undefined {
+  // an absolute `xml:base` makes every reference a reference to somewhere else
+  if (isAbsoluteReference(from)) return undefined;
   if (/^[A-Za-z][A-Za-z0-9+.-]*:/.test(href) || href.startsWith('#') || href.startsWith('//'))
     return undefined;
   const clean = href.split(/[?#]/)[0] ?? '';
@@ -191,6 +195,38 @@ export function wrapperFolder(paths: readonly string[]): string | undefined {
   return only === undefined ? undefined : only.slice(0, only.length - MANIFEST_PATH.length);
 }
 
+/**
+ * A path with the packing list named properly: `IMSManifest.XML` (a package made on Windows or macOS) is
+ * `imsmanifest.xml`, the same rename `readPackage` makes (impl§6.1).
+ */
+export function manifestCasedPath(path: string): string {
+  const slash = path.lastIndexOf('/') + 1;
+  const leaf = path.slice(slash);
+  return leaf !== MANIFEST_PATH && leaf.toLowerCase() === MANIFEST_PATH
+    ? `${path.slice(0, slash)}${MANIFEST_PATH}`
+    : path;
+}
+
+/**
+ * The files as `readPackage` sees them at the top: safe paths only, the packing list named properly and a
+ * folder that holds everything taken off. For a reader that must find the packing list at the root first
+ * (the import of a QTI 2.x package).
+ */
+export function entriesAtRoot<T extends { readonly path: string }>(files: readonly T[]): T[] {
+  const named = files.flatMap((f) => {
+    const path = normalisePackagePath(f.path);
+    return path === undefined ? [] : [{ f, path: manifestCasedPath(path) }];
+  });
+  const prefix = wrapperFolder(named.map((n) => n.path));
+  return named.map(({ f, path }) => ({
+    ...f,
+    path: prefix !== undefined && path.startsWith(prefix) ? path.slice(prefix.length) : path,
+  }));
+}
+
+/** The same names as `isSaveLeftover` of the platform; `save-leftover.test.ts` in conformance keeps them equal. */
+const SAVE_LEFTOVER = /^\.qti-editor-(journal\.json|old-\d+)$/;
+
 export function readPackage(input: PackageEntries): {
   package: QtiPackage | undefined;
   messages: PackageMessage[];
@@ -206,6 +242,8 @@ export function readPackage(input: PackageEntries): {
       messages.push(error('cp.unsafe-path', { path: raw }));
       continue;
     }
+    // the backups and the journal of a save to a folder (platform `core/save-leftover.ts`) are no part of a package
+    if (SAVE_LEFTOVER.test(path)) continue;
     // `IMSManifest.XML` is the manifest on Windows and macOS (case-insensitive file systems), and a
     // package made there may carry it that way: read it under its proper name, and say so.
     const slash = path.lastIndexOf('/') + 1;
@@ -596,16 +634,42 @@ function srcsetUrls(value: string | undefined): string[] {
     .filter((u) => u !== '');
 }
 
+export { resolveModulePath, type ModulePath };
+
+/** The attributes of a PCI that name a module or a module configuration (info§5.77, §7.17). */
+const isModuleReference = (element: string, attribute: string | undefined): boolean =>
+  attribute !== undefined &&
+  ((element === 'qti-interaction-module' && /^(primary|fallback)-path$/.test(attribute)) ||
+    (element === 'qti-interaction-modules' &&
+      /^(primary|secondary)-configuration$/.test(attribute)));
+
+/** How a module path to `target` is written, in the manner of `value`, the path it replaces. */
+function modulePathTo(
+  documentPath: string,
+  value: string,
+  fromRoot: boolean,
+  target: string,
+): string {
+  const next = relativeReference(fromRoot ? '' : documentPath, target);
+  return /\.js$/i.test(value) ? next : next.replace(/\.js$/i, '');
+}
+
 /** What a QTI document points at, and the `title` and `xml:lang` of its root (for the LOM title of its resource). */
 export interface DocumentRefs {
   documents: string[];
   media: string[];
+  /** The PCI modules and module configurations among `media` (info§5.77). */
+  modules?: string[];
   title?: string;
   lang?: string;
 }
 
-/** What a QTI document points at: other QTI documents (stimulus, item refs) and media, as package paths. */
-export function documentReferences(doc: XmlDocument, from: string): DocumentRefs {
+/** What a QTI document points at, with the module paths still as written. */
+function writtenReferences(
+  doc: XmlDocument,
+  from: string,
+): { documents: string[]; media: string[]; moduleValues: string[] } {
+  const moduleValues: string[] = [];
   const documents: string[] = [];
   const media: string[] = [];
   const add = (list: string[], href: string | undefined): void => {
@@ -631,7 +695,10 @@ export function documentReferences(doc: XmlDocument, from: string): DocumentRefs
     if (el.name === 'qti-response-processing') add(documents, el.attributes['template-location']);
     for (const [name, attr] of MEDIA_ATTRIBUTES) {
       if (el.name !== name) continue;
-      if (attr === '')
+      if (isModuleReference(name, attr)) {
+        const value = el.attributes[attr];
+        if (value !== undefined) moduleValues.push(value);
+      } else if (attr === '')
         add(
           media,
           el.children
@@ -643,10 +710,37 @@ export function documentReferences(doc: XmlDocument, from: string): DocumentRefs
       else add(media, el.attributes[attr]);
     }
   }
-  return { documents, media };
+  return { documents, media, moduleValues };
 }
 
-type References = DocumentRefs | null;
+function withModules(
+  written: ReturnType<typeof writtenReferences>,
+  from: string,
+  has: ((path: string) => boolean) | undefined,
+): DocumentRefs {
+  const { documents, media, moduleValues } = written;
+  if (moduleValues.length === 0) return { documents, media };
+  const modules = [
+    ...new Set(moduleValues.flatMap((v) => resolveModulePath(from, v, has)?.path ?? [])),
+  ];
+  return { documents, media: [...new Set([...media, ...modules])], modules };
+}
+
+/**
+ * What a QTI document points at: other QTI documents (stimulus, item refs) and media, as package
+ * paths. `has` says which files the package has, for the module paths of a PCI (see
+ * {@link resolveModulePath}).
+ */
+export function documentReferences(
+  doc: XmlDocument,
+  from: string,
+  has?: (path: string) => boolean,
+): DocumentRefs {
+  return withModules(writtenReferences(doc, from), from, has);
+}
+
+type Written = ReturnType<typeof writtenReferences> & { title?: string; lang?: string };
+type References = Written | null;
 
 /**
  * What a document points at, by the bytes it was read from: a save does not parse a document that
@@ -664,7 +758,22 @@ function fnv1a(bytes: Uint8Array): number {
   return h;
 }
 
-function referencesOf(bytes: Uint8Array, path: string): DocumentRefs | undefined {
+function referencesOf(
+  bytes: Uint8Array,
+  path: string,
+  has: (path: string) => boolean,
+): DocumentRefs | undefined {
+  const read = writtenOf(bytes, path);
+  if (!read) return undefined;
+  const { title, lang } = read;
+  return {
+    ...withModules(read, path, has),
+    ...(title === undefined ? {} : { title }),
+    ...(lang === undefined ? {} : { lang }),
+  };
+}
+
+function writtenOf(bytes: Uint8Array, path: string): Written | undefined {
   const hash = fnv1a(bytes);
   let entry = REFERENCES.get(bytes);
   if (entry?.hash !== hash) {
@@ -679,7 +788,7 @@ function referencesOf(bytes: Uint8Array, path: string): DocumentRefs | undefined
     const title = doc.root.attributes['title'];
     const lang = doc.root.attributes['xml:lang'];
     found = {
-      ...documentReferences(doc, path),
+      ...writtenReferences(doc, path),
       ...(title === undefined ? {} : { title }),
       ...(lang === undefined ? {} : { lang }),
     };
@@ -740,7 +849,7 @@ export function finalizePackage(
       r.href === undefined ? undefined : resolvePackagePath(`${baseOf(root, r.element)}x`, r.href);
     const bytes = path === undefined ? undefined : pkg.files.get(path);
     if (path === undefined || !bytes) continue;
-    const found = referencesOf(bytes, path);
+    const found = referencesOf(bytes, path, (p) => pkg.files.has(p));
     if (found === undefined) messages.push(warn('cp.unreadable-document', { path }));
     else refs.set(r, found);
   }
@@ -780,6 +889,9 @@ export function finalizePackage(
   for (const [r, { media }] of refs)
     for (const m of media) users.set(m, [...(users.get(m) ?? []), r]);
   let shared = 0;
+  let moduleResources = 0;
+  // A PCI module is a resource of its own that the item depends on (impl§6.2.10).
+  const modules = new Set([...refs.values()].flatMap((r) => r.modules ?? []));
   // The first webcontent resource that lists a path, found once (not once per path: that is
   // quadratic in a package with hundreds of media files). The loop below only adds files and
   // resources for the path it is on, so a path's entry is not changed by an earlier path.
@@ -795,8 +907,10 @@ export function finalizePackage(
       continue;
     }
     const listedBy = webcontentListing.get(path);
-    if (list.length === 1 && !listedBy) {
-      const only = list[0] as ResourceInfo;
+    const only = list[0] as ResourceInfo;
+    const ownResource =
+      modules.has(path) && !listedBy && !resourceFilePaths(root, only).includes(path);
+    if (list.length === 1 && !listedBy && !ownResource) {
       if (!resourceFilePaths(root, only).includes(path)) {
         only.element.children.splice(lastFileIndex(only.element) + 1, 0, {
           kind: 'element',
@@ -817,12 +931,17 @@ export function finalizePackage(
       continue;
     }
     let media = listedBy;
-    if (!media && list.length > 1) {
-      const id = uniqueId(pkg, `RES-media-${String(++shared)}`);
+    if (!media && (list.length > 1 || ownResource)) {
+      const id = uniqueId(
+        pkg,
+        modules.has(path)
+          ? `RES-module-${String(++moduleResources)}`
+          : `RES-media-${String(++shared)}`,
+      );
       addResource(root, { identifier: id, type: 'webcontent', href: path, files: [path] });
       media = getResources(root).find((r) => r.identifier === id);
       messages.push({
-        code: 'cp.shared-media-resource',
+        code: ownResource && list.length === 1 ? 'cp.file-added' : 'cp.shared-media-resource',
         params: { resource: id, path },
         severity: 'info',
       });
@@ -1090,18 +1209,25 @@ function rewriteDocumentReferences(
     }
     const was = path === movedTo ? from : path;
     const folderChanged = dirOf(was) !== dirOf(path);
-    const rewrite = (value: string): string | undefined => {
-      const resolved = resolvePackagePath(was, value);
+    const rewrite = (value: string, module = false): string | undefined => {
+      const found = module
+        ? resolveModulePath(was, value, (p) => p === from || pkg.files.has(p))
+        : undefined;
+      const resolved = module ? found?.path : resolvePackagePath(was, value);
       if (resolved === undefined || resolved === '') return undefined;
-      if (resolved !== from && !folderChanged) return undefined;
-      const next = `${relativeReference(path, moved(resolved) as string)}${suffixOf(value)}`;
+      // A path from the root does not change when only the document moves.
+      if (resolved !== from && (!folderChanged || found?.fromRoot)) return undefined;
+      const to = moved(resolved) as string;
+      const next = `${
+        found ? modulePathTo(path, value, found.fromRoot, to) : relativeReference(path, to)
+      }${suffixOf(value)}`;
       return next === value ? undefined : next;
     };
     const state = { changed: false };
     walkElements(doc.root, (el) => {
       for (const [name, value] of Object.entries(el.attributes)) {
         if (value === undefined || !REFERENCE_ATTRIBUTES.has(name)) continue;
-        const next = rewrite(value);
+        const next = rewrite(value, isModuleReference(el.name, name));
         if (next !== undefined) {
           el.attributes[name] = next;
           state.changed = true;
@@ -1239,14 +1365,29 @@ export function repointReferences(
 
 // ---- references inside one document -------------------------------------------------------------------------
 
+interface ReferenceTarget {
+  attribute: string | undefined;
+  value: string;
+  resolved: string;
+  /** Set for a module path: whether it is written from the root of the package. */
+  moduleFromRoot?: boolean;
+}
+
 /** The reference of an element (attribute or, for `qti-file-href`, text) when it resolves to `target`. */
 function referenceTargets(
   el: XmlElement,
   documentPath: string,
-): Array<{ attribute: string | undefined; value: string; resolved: string }> {
-  const out: Array<{ attribute: string | undefined; value: string; resolved: string }> = [];
+  has?: (path: string) => boolean,
+): ReferenceTarget[] {
+  const out: ReferenceTarget[] = [];
   for (const [attribute, value] of Object.entries(el.attributes)) {
     if (value === undefined || !REFERENCE_ATTRIBUTES.has(attribute)) continue;
+    if (isModuleReference(el.name, attribute)) {
+      const found = resolveModulePath(documentPath, value, has);
+      if (found)
+        out.push({ attribute, value, resolved: found.path, moduleFromRoot: found.fromRoot });
+      continue;
+    }
     const resolved = resolvePackagePath(documentPath, value);
     if (resolved !== undefined && resolved !== '') out.push({ attribute, value, resolved });
   }
@@ -1280,9 +1421,13 @@ export function retargetReference(
 ): number {
   let changed = 0;
   walkElements(doc.root, (el) => {
-    for (const ref of referenceTargets(el, documentPath)) {
+    for (const ref of referenceTargets(el, documentPath, (p) => p === oldPath)) {
       if (ref.resolved !== oldPath) continue;
-      const next = `${relativeReference(documentPath, newPath)}${suffixOf(ref.value)}`;
+      const to =
+        ref.moduleFromRoot === undefined
+          ? relativeReference(documentPath, newPath)
+          : modulePathTo(documentPath, ref.value, ref.moduleFromRoot, newPath);
+      const next = `${to}${suffixOf(ref.value)}`;
       if (ref.attribute === undefined) el.children = [{ kind: 'text', value: next }];
       else el.attributes[ref.attribute] = next;
       changed++;
@@ -1344,7 +1489,9 @@ export function removeReferences(
         continue;
       }
       visit(c);
-      const hits = referenceTargets(c, documentPath).filter((r) => r.resolved === targetPath);
+      const hits = referenceTargets(c, documentPath, (p) => p === targetPath).filter(
+        (r) => r.resolved === targetPath,
+      );
       if (hits.length === 0) {
         kept.push(c);
         continue;
@@ -1394,10 +1541,17 @@ export function removeReferences(
  *
  * @returns how many references were rewritten.
  */
-export function rebaseReferences(root: XmlElement, fromPath: string, toPath: string): number {
+export function rebaseReferences(
+  root: XmlElement,
+  fromPath: string,
+  toPath: string,
+  has?: (path: string) => boolean,
+): number {
   let changed = 0;
   walkElements(root, (el) => {
-    for (const ref of referenceTargets(el, fromPath)) {
+    for (const ref of referenceTargets(el, fromPath, has)) {
+      // A module path from the root of the package reads the same from any folder.
+      if (ref.moduleFromRoot) continue;
       const next = `${relativeReference(toPath, ref.resolved)}${suffixOf(ref.value)}`;
       if (next === ref.value) continue;
       if (ref.attribute === undefined) el.children = [{ kind: 'text', value: next }];

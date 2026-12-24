@@ -148,7 +148,7 @@ export const APP_TEXTS = {
   'page.props.pasteNote': 'Paste note: {{note}}',
   'page.props.looksRight': 'Looks right',
   'page.props.interactionLater':
-    'This question type is kept as it is. Its editor comes with a later step.',
+    'This kind of question is kept as it is; change it in the XML view.',
   'page.props.accessibility': 'Accessibility',
   'page.props.screenReaderLabel': 'Screen reader label',
   'menu.paste.blocked':
@@ -273,7 +273,7 @@ export const APP_TEXTS = {
   'page.props.media.autostart': 'Starts by itself',
   'page.props.media.loop': 'Starts again at the end',
   'page.props.media.gives':
-    'What it gives: how often the media was played, as a whole number. Scoring on the number of plays comes with step 4.',
+    'What it gives: how often the media was played, as a whole number. To score on it, write your own rule on the Rules tab of the Scoring view.',
   'page.props.media.shownAs': 'Shown as',
   'page.props.media.width': 'Width (pixels)',
   'page.props.media.height': 'Height (pixels)',

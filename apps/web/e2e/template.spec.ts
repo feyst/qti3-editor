@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from './fixtures';
+import { waitForIdle } from './idle';
 import {
   expectNoAxeViolations,
   insertChoice,
@@ -315,7 +316,8 @@ async function selectText(page: Page, text: string): Promise<void> {
     }
     throw new Error(`text "${wanted}" not found`);
   }, text);
-  await page.waitForTimeout(80);
+  // The page takes the selection over on selectionchange.
+  await waitForIdle(page);
 }
 
 test.describe('template items: shown only when on every kind of answer (ADR 0045 point 2)', () => {
@@ -567,7 +569,7 @@ test.describe('template items: slice 2 (ADR 0045)', () => {
     await expect(sheet(page).locator('.qe-template')).toHaveCount(1);
     expect(await xml(page)).not.toContain('A big number');
     // Coming back from the XML view the page puts its own selection back a moment later.
-    await page.waitForTimeout(300);
+    await waitForIdle(page);
     await sheet(page).focus();
     await expect(sheet(page)).toBeFocused();
     // The second takes the block away together with its variable and its rule; the fields stay.

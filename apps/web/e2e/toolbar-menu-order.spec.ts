@@ -2,6 +2,7 @@
 // overridden by the action landing after it (WebKit, chain-pictures): Insert question > File upload,
 // then at once Escape and Ctrl+Shift+3 shows the XML on the first press.
 import { expect, test } from './fixtures';
+import { waitForIdle } from './idle';
 import { newItem, openApp } from './helpers';
 
 test('a key right after a toolbar menu action is not overridden by the action', async ({
@@ -18,7 +19,7 @@ test('a key right after a toolbar menu action is not overridden by the action', 
   const xml = page.getByRole('textbox', { name: /^XML of / });
   await expect(xml).toBeVisible();
   // It stays: nothing comes back later and puts the page over it.
-  await page.waitForTimeout(1000);
+  await waitForIdle(page);
   await expect(xml).toBeVisible();
   await expect(xml).toBeFocused();
 });

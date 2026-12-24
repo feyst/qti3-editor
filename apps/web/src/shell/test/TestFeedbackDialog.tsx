@@ -125,6 +125,25 @@ export function TestFeedbackDialog({
     openTextPlane(doc.id, { kind: 'feedback', identifier });
   };
 
+  /** "Use percentage": the score of the test becomes percent; the bands already there keep their share. */
+  const usePercent = () => {
+    if (!score) return;
+    const convert = (t: number) => (max ? Math.round((t / max) * 100) : t);
+    test.apply(
+      {
+        ...testOutline.setScore(state.doc, {
+          kind: 'percent',
+          weighted: score.weighted,
+          categories: score.categories,
+          feedback: score.feedback.map((f) => ({ ...f, threshold: convert(f.threshold) })),
+        }),
+        selected: at,
+      },
+      'score-kind',
+    );
+    setThreshold(50);
+  };
+
   const buttons: DialogButton[] = [
     { id: 'add', label: tt('feedbackDlg.add'), role: 'default', disabled: !ready, onPress: add },
     { id: 'cancel', label: tt('feedbackDlg.cancel'), role: 'cancel' },
@@ -234,6 +253,19 @@ export function TestFeedbackDialog({
             />{' '}
             {unit}
           </span>
+          {score.kind === 'sum' ? (
+            <p className="qe-hint" data-feedback-percent>
+              {tt('feedbackDlg.inPoints')}{' '}
+              <button
+                type="button"
+                className="qe-btn"
+                data-control-id="test.score.percent"
+                onClick={usePercent}
+              >
+                {tt('feedbackDlg.usePercent')}
+              </button>
+            </p>
+          ) : null}
           <p className="qe-hint" data-feedback-max>
             {top === null
               ? tt('feedbackDlg.maxUnknown')

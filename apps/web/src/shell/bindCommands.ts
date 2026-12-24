@@ -99,6 +99,21 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
       hasDoc,
     );
   bind(
+    'file.closePackage',
+    () => {
+      c.requestClosePackage();
+    },
+    () => state().pkg !== null,
+  );
+  // Desktop windows: each one has its own tabs, recovery copies and close question. The platform asks about
+  // unsaved work before it closes the window; the app ends when the last window is gone.
+  bind('file.newWindow', () => {
+    void platform.lifecycle.openNewWindow();
+  });
+  bind('file.exit', () => {
+    void platform.lifecycle.requestExit();
+  });
+  bind(
     'file.close',
     () => {
       c.requestClose(state().activeId);

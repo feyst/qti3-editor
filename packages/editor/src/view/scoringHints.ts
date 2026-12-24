@@ -25,10 +25,21 @@ export interface HintButton {
   id: string;
   /** A `qti-feedback-block` `HINT_<id>` follows it ("shows a hint"); otherwise it finishes the question. */
   hint: boolean;
+  /** A `qti-feedback-block` `END_<id>`: feedback after the attempt the button ended (B3). */
+  end?: boolean;
 }
 
 /** The identifier of the feedback block of a hint button. */
 export const hintBlockId = (id: string): string => `HINT_${id}`;
+
+/** The identifier of the feedback block shown after the attempt a button ended (B3). */
+export const endBlockId = (id: string): string => `END_${id}`;
+
+/** The button a rule test is about: `qti-variable H`, or the guarded `qti-and(qti-variable H, …)`. */
+function buttonOfTest(test: XmlNode | undefined): string | null {
+  const first = test && isEl(test, 'qti-and') ? meaningful(test)[0] : test;
+  return first && isEl(first, 'qti-variable') ? (first.attributes['identifier'] ?? null) : null;
+}
 
 /** True for a response condition that is a hint rule or the completion rule of section 2a. */
 export function isHintRule(part: XmlNode): boolean {
@@ -45,11 +56,12 @@ export function isHintRule(part: XmlNode): boolean {
     return isEl(value, 'qti-base-value') && JSON.stringify(value.children).includes('completed');
   if (action.attributes['identifier'] !== 'FEEDBACK' || !isEl(value, 'qti-multiple')) return false;
   const hint = meaningful(value)[1];
-  return (
-    hint !== undefined &&
-    isEl(hint, 'qti-base-value') &&
-    JSON.stringify(hint.children).includes('"HINT_')
-  );
+  if (hint === undefined || !isEl(hint, 'qti-base-value')) return false;
+  const mark = JSON.stringify(hint.children);
+  if (mark.includes('"HINT_')) return true;
+  // B3: the feedback after pressing is only the editor's when its mark names the tested button.
+  const button = buttonOfTest(kids[0]);
+  return button !== null && mark.includes(`"${endBlockId(button)}"`);
 }
 
 /** The button a test `or(is-null(H), not(H))` is about, or `null` when it is not that shape. */
@@ -127,9 +139,12 @@ export function hasHintRules(children: readonly XmlNode[]): boolean {
   return rpEl !== undefined && meaningful(rpEl).some((p) => isHintRule(p) || isGuardGroup(p));
 }
 
-/** Rule 2 for one hint button: the hint comes at FEEDBACK once and stays. */
-function hintRule(id: string): XmlElement {
-  const block = identifierValue(hintBlockId(id));
+/**
+ * Rule 2 for one hint button: the hint comes at FEEDBACK once and stays. The same rule with the
+ * mark `END_<id>` shows the feedback after the attempt the button ended (B3).
+ */
+export function hintRule(id: string, mark = hintBlockId(id)): XmlElement {
+  const block = identifierValue(mark);
   return q('qti-response-condition', {}, [
     q('qti-response-if', {}, [
       q('qti-and', {}, [
@@ -140,7 +155,7 @@ function hintRule(id: string): XmlElement {
         ]),
       ]),
       q('qti-set-outcome-value', { identifier: 'FEEDBACK' }, [
-        q('qti-multiple', {}, [variable('FEEDBACK'), identifierValue(hintBlockId(id))]),
+        q('qti-multiple', {}, [variable('FEEDBACK'), identifierValue(mark)]),
       ]),
     ]),
   ]);
@@ -154,11 +169,19 @@ function unpressedTest(ids: readonly string[]): XmlElement {
   return unpressed.length === 1 ? (unpressed[0] as XmlElement) : q('qti-and', {}, unpressed);
 }
 
-/** Rule 3: a submission without a pressed button completes the item. */
+/**
+ * Rule 3: a submission without a pressed hint button completes the item. A button without a hint
+ * ("finishes the question") ends the attempt like a submission, so it completes the item too: per
+ * call of the response processing at most one end attempt response is true (info§5.45), and the
+ * cycle of an adaptive item only stops at `completed` (info§2.2.2.3). Without hint buttons every
+ * submission completes.
+ */
 function completionRule(ids: readonly string[]): XmlElement {
   return q('qti-response-condition', {}, [
     q('qti-response-if', {}, [
-      unpressedTest(ids),
+      ids.length > 0
+        ? unpressedTest(ids)
+        : q('qti-base-value', { 'base-type': 'boolean' }, [text('true')]),
       q('qti-set-outcome-value', { identifier: 'completionStatus' }, [
         identifierValue('completed'),
       ]),
@@ -178,28 +201,31 @@ export function appendHintRules(
   feedbackRules = 0,
 ): void {
   if (buttons.length === 0) return;
+  // Only the hint buttons hold the item open and keep the answer feedback back (B3, spec-analist).
+  const hintIds = buttons.filter((b) => b.hint).map((b) => b.id);
   const rules: XmlNode[] = [
     ...buttons.filter((b) => b.hint).map((b) => hintRule(b.id)),
-    completionRule(buttons.map((b) => b.id)),
+    ...buttons.filter((b) => b.end === true).map((b) => hintRule(b.id, endBlockId(b.id))),
+    completionRule(hintIds),
   ];
   const at = children.findIndex((c) => isEl(c, 'qti-response-processing'));
   const rpEl = children[at];
   if (rpEl && isEl(rpEl)) {
     let parts = meaningful(rpEl);
-    if (feedbackRules > 0 && parts.length >= feedbackRules) {
+    if (feedbackRules > 0 && parts.length >= feedbackRules && hintIds.length > 0) {
       // The feedback rules only run for a submission, not for a hint request (section 2b).
       const feedback = parts.slice(-feedbackRules);
       parts = [
         ...parts.slice(0, -feedbackRules),
         q('qti-response-condition', {}, [
-          q('qti-response-if', {}, [unpressedTest(buttons.map((b) => b.id)), ...feedback]),
+          q('qti-response-if', {}, [unpressedTest(hintIds), ...feedback]),
         ]),
       ];
     }
     children[at] = { ...rpEl, children: [...parts, ...rules] };
   } else insertInItemOrder(children, q('qti-response-processing', {}, rules));
   if (
-    buttons.some((b) => b.hint) &&
+    buttons.some((b) => b.hint || b.end === true) &&
     !children.some(
       (c) => isEl(c, 'qti-outcome-declaration') && c.attributes['identifier'] === 'FEEDBACK',
     )

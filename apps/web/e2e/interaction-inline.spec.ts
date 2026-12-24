@@ -131,7 +131,9 @@ test.describe('Short answer (answer box)', () => {
     await expect.poll(async () => (await active(page)).label).toBe('The correct answer');
     await press(page, 'Enter');
     await page.keyboard.type('light');
-    await page.getByRole('checkbox', { name: 'Ignore capitals' }).check();
+    await press(page, 'Enter'); // a new row: the popover is drawn again
+    // A new answer box ignores capitals from the start: teachers expect "Light" to count.
+    await expect(page.getByRole('checkbox', { name: 'Ignore capitals' })).toBeChecked();
     await expect(popover(page).getByText(/Each one gives full points/)).toBeVisible();
     await expectNoAxeViolations(page, 'answer box popover');
     await press(page, 'Escape');
@@ -159,6 +161,28 @@ test.describe('Short answer (answer box)', () => {
     await page.getByRole('button', { name: 'Submit' }).click();
     await expect(popover(page).getByRole('status')).toContainText('correct');
     await expectFocusNotBody(page, 'Try it');
+  });
+
+  test('Try it says how many more accepted answers the fill button fills in the first of', async ({
+    page,
+  }) => {
+    await sentenceWithSelectedWord(page);
+    await runCommand(page, 'Short answer');
+    await expect.poll(async () => (await active(page)).label).toBe('The correct answer');
+    await expect(page.getByRole('button', { name: 'Fill in the correct answer' })).toBeVisible();
+    await press(page, 'Enter');
+    await page.keyboard.type('light');
+    await press(page, 'Enter');
+    await expect(
+      page.getByRole('button', { name: 'Fill in the correct answer (and 1 more accepted answer)' }),
+    ).toBeVisible();
+    await page.keyboard.type('glow');
+    await press(page, 'Enter');
+    await expect(
+      page.getByRole('button', {
+        name: 'Fill in the correct answer (and 2 more accepted answers)',
+      }),
+    ).toBeVisible();
   });
 
   test('Tab stays inside the popover', async ({ page }) => {

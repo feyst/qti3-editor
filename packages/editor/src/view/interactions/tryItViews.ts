@@ -13,8 +13,17 @@ import { resolveMediaSrc } from '../mediaSrc';
 
 const idOf = (el: XmlElement): string => el.attributes['identifier'] ?? '';
 
+/** The element without its feedback: a student does not read it as part of the answer. */
+const withoutFeedback = (el: XmlElement): XmlElement => ({
+  ...el,
+  children: el.children
+    .filter((c) => !(c.kind === 'element' && c.name === 'qti-feedback-inline'))
+    .map((c) => (c.kind === 'element' ? withoutFeedback(c) : c)),
+});
+
 const textOrName = (t: Translate, el: XmlElement, fallbackIndex: number): string =>
-  textOf(el).trim() || t('editor.interaction.choice.answerName', { letter: letter(fallbackIndex) });
+  textOf(withoutFeedback(el)).trim() ||
+  t('editor.interaction.choice.answerName', { letter: letter(fallbackIndex) });
 
 const promptText = (xml: XmlElement): string => {
   const p = elementsOf(xml, 'qti-prompt')[0];

@@ -15,7 +15,13 @@
  */
 
 import { adaptForPlayer, type ContextValues, type PreviewAdjustment } from './adapt';
-import { endAttemptOn, guardOutcomeProcessing, listenToTest, readTestOutcomes } from './compat';
+import {
+  endAttemptOn,
+  guardOutcomeProcessing,
+  listenToTest,
+  readTestOutcomes,
+  unknownInOutcomeProcessing,
+} from './compat';
 import type { PlayerFeedback, PlayerResult } from './index';
 import { DEFAULT_INPUT_NAMES, nameInputs, syncSliders, type InputNames } from './names';
 import { ensureStyles, loadPreviewRenderer } from './renderer';
@@ -56,6 +62,12 @@ export interface TestPlayerPosition {
 export interface TestPlayerOutcomes {
   ok: boolean;
   error?: string;
+  /**
+   * Elements of the test's outcome processing the player does not know (no custom element of that
+   * name), in document order; set when it stopped. Such as `qti-outcome-maximum` in 9.6.2
+   * (citolab-issues.md, 12).
+   */
+  unknown?: string[];
   values: Record<string, string | string[] | null>;
 }
 
@@ -388,13 +400,21 @@ export async function mountPreviewTest(
     outcomes() {
       let ok = true;
       let error: string | undefined;
+      let unknown: string[] = [];
       try {
         processing.run();
       } catch (e) {
         ok = false;
         error = e instanceof Error ? e.message : String(e);
+        // The player reads the outcome processing from its test element (9.6.2: `_testElement`).
+        unknown = unknownInOutcomeProcessing(test._testElement ?? test);
       }
-      return { ok, ...(error === undefined ? {} : { error }), values: readTestOutcomes(test) };
+      return {
+        ok,
+        ...(error === undefined ? {} : { error }),
+        ...(unknown.length ? { unknown } : {}),
+        values: readTestOutcomes(test),
+      };
     },
     feedback(access) {
       try {

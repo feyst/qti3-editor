@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i22" title="i22" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-item-body>
+    <qti-rubric-block view="candidate" use="instructions"><qti-content-body><p>candidate</p></qti-content-body></qti-rubric-block>
+    <qti-rubric-block view="candidate tutor" use="instructions"><qti-content-body><p>candidate tutor</p></qti-content-body></qti-rubric-block>
+    <qti-rubric-block view="scorer" use="instructions"><qti-content-body><p>scorer</p></qti-content-body></qti-rubric-block>
+    <p>Body.</p>
+  </qti-item-body>
+</qti-assessment-item>

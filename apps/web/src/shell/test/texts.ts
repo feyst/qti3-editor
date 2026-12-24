@@ -90,6 +90,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.rowAttempts': 'Attempts {{value}} ({{source}})',
   'testView.rowTime': 'Time {{value}}',
   'testView.rowLinks': 'Links to the test: {{links}}',
+  'testView.rowStimulus': 'Uses the shared text {{titles}}',
   'testView.rowPoints_one': '{{count}} point',
   'testView.rowPoints': '{{count}} points',
 
@@ -259,7 +260,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.preview.runFirst':
     'Choose Run to the end in Preview settings to answer every question at once.',
   'testView.preview.col.editor': 'This editor',
-  'testView.preview.col.player': 'Citolab',
+  'testView.preview.col.player': 'Citolab player',
   'testView.preview.differ': 'Players can differ',
   'testView.preview.differRoute':
     'Players can differ: the player went to “{{player}}”, this editor to “{{engine}}”.',
@@ -275,6 +276,8 @@ export const TEST_VIEW_TEXTS = {
     'Section “{{title}}” is hidden and mixed into the shuffle, so the player does not know it: a rule that names this section can work differently there.',
   'testView.preview.outcomesStopped':
     'Citolab stopped while working out the results ({{error}}). Its column shows what it had by then.',
+  'testView.preview.outcomesUnknown':
+    'The Citolab player cannot work out all results of this test: it does not know {{elements}}. Its column shows what it had by then; the column of this editor is complete.',
   'testView.preview.byPerson': 'handed in; a person gives the points later',
   'testView.preview.occurrence': '{{title}} (time {{n}})',
   'testView.preview.feedbackNow': 'Feedback after this answer',
@@ -288,11 +291,23 @@ export const TEST_VIEW_TEXTS = {
   'testView.preview.handedIn': 'handed in',
   'testView.preview.handedInLater': 'handed in; this part scores at the end',
   'testView.preview.timedOut': 'Time ran out: skipped {{items}}.',
+  'testView.preview.end.notAnswered': 'not handed in',
+  'testView.preview.end.timedOut': 'not handed in, the time ran out',
+  'testView.preview.end.skippedByRule': 'skipped by a rule',
+  'testView.preview.handedInAlready':
+    'You handed this question in. In this part each question is handed in on its own, so the answer cannot change any more.',
+  'testView.preview.timeUp':
+    'Time is up for {{scope}}. Answers are no longer accepted: go on with {{button}}.',
+  'testView.preview.timeUpLate': 'Time is up for {{scope}}. A late answer is still accepted.',
+  'testView.preview.scope.test': 'the test',
+  'testView.preview.scope.part': 'part {{n}}',
+  'testView.preview.scope.section': 'the section “{{title}}”',
+  'testView.preview.scope.item': 'this question',
   'testView.preview.notDrawn': 'Not drawn: {{items}}.',
   'testView.preview.differTemplates':
     'The player draws its own values in questions with drawn values or shuffled answers, so the points here can differ from what the student sees.',
   'testView.preview.differTimeLimits':
-    'The player does not keep time limits; the clock in this margin is the one that counts.',
+    'The player does not keep time limits; the clock above the question is the one that counts.',
   'testView.preview.stopped': 'The player stopped: {{error}}',
   'testView.preview.notRendered': 'The player could not show this test: {{error}}',
   'testView.preview.answers.self': 'I answer myself',
@@ -319,6 +334,12 @@ export const TEST_VIEW_TEXTS = {
   'testView.try.name.score': 'Score',
   'testView.try.name.maximum': 'Maximum points',
   'testView.try.name.completion': 'Completion',
+  'testView.try.completion.completed': 'finished',
+  'testView.try.completion.incomplete': 'not finished',
+  'testView.try.completion.not_attempted': 'not started',
+  'testView.try.completion.unknown': 'unknown',
+  'testView.try.completion.unknownWhy':
+    'Completion says whether the student finished. Nothing in this test sets it, so it stays unknown; that does not change the score.',
   'testView.try.selection': 'Selection (draw number {{seed}})',
   'testView.try.route': 'Route',
   'testView.try.routeNone': 'No jumps or conditions were evaluated.',
@@ -386,6 +407,9 @@ export const TEST_VIEW_TEXTS = {
   'testView.feedbackDlg.when': 'When',
   'testView.feedbackDlg.from': 'The score is at least',
   'testView.feedbackDlg.fromLabel': 'The score is at least, in {{unit}}',
+  'testView.feedbackDlg.inPoints':
+    'The bands count in points, because the test score is the sum of the item scores.',
+  'testView.feedbackDlg.usePercent': 'Use percentage',
   'testView.feedbackDlg.max': 'The maximum is {{max}} {{unit}}.',
   'testView.feedbackDlg.maxUnknown':
     'The maximum is not known yet: the Points of some items are unknown.',
@@ -400,7 +424,7 @@ export const TEST_VIEW_TEXTS = {
   'testView.score.feedbackAdded': 'Feedback added from {{threshold}} {{unit}}.',
   'testView.score.feedbackRemoved': 'Feedback deleted. Ctrl+Z brings it back.',
   'testView.score.feedbackText':
-    'Text… opens the text of a feedback in place of this sheet; Esc twice brings you back.',
+    'Text… opens the text of a feedback in place of this sheet; Esc brings you back.',
   'testView.score.textOf': 'Text of {{title}}…',
   'testView.score.text': 'Text…',
   'testView.score.unit.points': 'points',
@@ -694,8 +718,8 @@ export const TEST_VIEW_TEXTS = {
   'testView.text.backScore': 'Back to Test score',
   'testView.text.label': 'Text',
   'testView.text.help':
-    'Write the text as on a page. Questions, feedback blocks and instructions cannot go in this text. A value shown in the text, from the Insert menu, shows a value of the test in a paragraph. Ctrl+Z takes back what you typed here. Esc selects the block, as on a page; Esc again goes back.',
-  'testView.text.opened': '{{heading}}. Esc twice goes back.',
+    'Write the text as on a page. Questions, feedback blocks and instructions cannot go in this text. A value shown in the text, from the Insert menu, shows a value of the test in a paragraph. Ctrl+Z takes back what you typed here. Esc goes back; in a list or a table Esc first selects the block, as on a page.',
+  'testView.text.opened': '{{heading}}. Esc goes back.',
   'testView.text.closed': 'Text written back. Ctrl+Z takes it back as one step.',
   'testView.text.printedTitle': 'Show a value of the test',
   'testView.text.printedLabel': 'Variable',

@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from './fixtures';
-import { openApp } from './helpers';
+import { openApp, press } from './helpers';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const EXAMPLES = join(REPO, 'spec/examples-qti2/qtiv2p2-examples');
@@ -58,7 +58,7 @@ test.describe('Bringing in older material for the first time', () => {
       .locator('[data-import-open]')
       .evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')));
     expect(new Set(names).size).toBe(names.length);
-    for (const el of await bar.locator('[data-import-open]').all())
+    for (const el of await bar.getByRole('button', { name: /^Open item / }).all())
       await expect(el).toHaveText('Open item');
   });
 
@@ -92,5 +92,78 @@ test.describe('Bringing in older material for the first time', () => {
     if (!m || !sheet) throw new Error('no boxes');
     expect(m.x + m.width).toBeLessThanOrEqual(sheet.x + sheet.width + 1);
     expect(await marker.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  });
+
+  const CHOICE = join(EXAMPLES, 'items/choice.xml');
+
+  test('[ADR 0063, AUTH-16] the margin offers the same list of languages as Problems, not an empty field', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await open(page, '/Documents/choice.xml', new Uint8Array(readFileSync(CHOICE)));
+    const input = page.locator('[data-fix-input]').first();
+    await expect(input).toBeVisible();
+    expect(await input.evaluate((el) => el.tagName)).toBe('SELECT');
+    await expect(input.locator('option')).toHaveText([
+      'Choose a language',
+      'English (UK)',
+      'English (US)',
+      'Nederlands',
+      'Deutsch',
+      'Français',
+    ]);
+    await expect(page.getByText('Language of the question').first()).toBeVisible();
+    await input.selectOption('nl');
+    await page.locator('[data-fix="fix.AUTH-16.set-language"], [data-fix-main]').first().click();
+    await expect(page.locator('[data-fix-input]')).toHaveCount(0);
+    await press(page, 'Control+Shift+3');
+    await expect(page.locator('[data-xml-view]')).toHaveValue(/xml:lang="nl"/);
+  });
+
+  test('[ADR 0063] the draft sentence uses no packing list talk, and the bar says Saved once it is saved', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await open(page, '/Documents/marked.xml', new TextEncoder().encode(MARKED));
+    const bar = page.locator('[data-import-bar]').first();
+    await expect(bar).toContainText('It is marked as a draft.');
+    await expect(bar).not.toContainText('packing list');
+    await expect(bar).toContainText('It is saved as QTI 3.0 in a new file');
+    await page.evaluate(() => {
+      window.__qti3?.controller.nextPick('/Documents/marked-qti3.zip');
+    });
+    await press(page, 'Control+s');
+    await page
+      .getByRole('dialog')
+      .getByRole('radio', { name: /One file/ })
+      .check();
+    await page.getByRole('dialog').getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
+    await expect(bar).toContainText('It is now saved as QTI 3.0');
+    await expect(bar).not.toContainText('in a new file');
+  });
+
+  test('[ADR 0063] taking away the marker takes its message out of the details', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await open(page, '/Documents/marked.xml', new TextEncoder().encode(MARKED));
+    const bar = page.locator('[data-import-bar]').first();
+    await bar.getByRole('button', { name: 'Show details' }).click();
+    await expect(bar.locator('[data-import-message][data-level="error"]')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Take away the marker' }).first().click();
+    await expect(page.locator('.qe-sheet .import-marker')).toHaveCount(0);
+    await expect(bar.locator('[data-import-message][data-level="error"]')).toHaveCount(0);
+  });
+
+  test('[ADR 0063] the test of an imported package is opened with "Open test"', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await open(page, '/Documents/echo.zip', new Uint8Array(readFileSync(ECHO)));
+    const bar = page.locator('[data-import-bar="package"]');
+    await bar.getByRole('button', { name: 'Show details' }).click();
+    await expect(bar.getByRole('button', { name: /^Open test / })).toHaveCount(1);
+    await expect(bar.getByRole('button', { name: /^Open test / })).toHaveText('Open test');
   });
 });

@@ -902,7 +902,7 @@
       "qti2-package:CAT_Test01_Adaptive_EchoAdapt.zip:tests/i15211325298566765/test.xml"
     ],
     "reasons": {
-      "qti2-package:*": "CAT test (Citolab): the assessmentItemRef identifiers are not those of the items they point to. info§4.1.1 says they MUST be equal; the import keeps the 2.x identifiers (the test needs them for its CAT section). Warning is right, example does not follow the spec."
+      "qti2-package:*": "CAT test (Citolab): the assessmentItemRef identifiers are not those of the items they point to. info§4.1.1 says they MUST be equal; the import keeps the 2.x identifiers (the test needs them for its CAT section). Warning is right, example does not follow the spec. The fix 'Use the identifier of the question' is offered when the item's identifier is free in the test; in these CAT packages nine items share one identifier (PKG-08), so no ref can take it without clashing (TEST-04) and the repair is in the items."
     }
   },
   "TPL-01": {

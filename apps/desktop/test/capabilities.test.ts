@@ -5,41 +5,72 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf
 
 interface Capability {
   windows: string[];
-  permissions: (string | { identifier: string })[];
+  remote?: unknown;
+  permissions: (string | { identifier: string; allow?: { path: string }[] })[];
 }
 const capability = JSON.parse(read('../src-tauri/capabilities/default.json')) as Capability;
 const identifiers = capability.permissions.map((p) => (typeof p === 'string' ? p : p.identifier));
 
 describe('capabilities (ADR 0004: minimal permissions, user-chosen paths only)', () => {
-  it('grants what the platform storage uses', () => {
-    expect(identifiers).toEqual(
-      expect.arrayContaining([
-        'allow-release-granted-path',
-        'dialog:allow-open',
-        'dialog:allow-save',
-        'dialog:allow-ask',
-        'dialog:allow-message',
-        'fs:allow-read-file',
-        'fs:allow-write-file',
-        'fs:allow-read-dir',
-        'fs:allow-mkdir',
-        'fs:allow-remove',
-        'fs:allow-exists',
-        'core:window:allow-set-title',
-        'core:window:allow-destroy',
-        'core:webview:allow-create-webview-window',
-      ]),
+  // Every permission, and every path a permission names: a new one is a decision (ADR 0004) and changes this list.
+  const leftovers = ['**/.qti-editor-old-*', '**/.qti-editor-journal.json'];
+  const appData = [
+    '$APPDATA/recent.json',
+    ...['recovery', 'recovery-live', 'recovery-drafts'].flatMap((folder) => [
+      `$APPDATA/${folder}`,
+      `$APPDATA/${folder}/**`,
+    ]),
+  ];
+  const allowed: Record<string, string[] | null> = {
+    'core:default': null,
+    'core:window:allow-set-title': null,
+    'core:window:allow-destroy': null,
+    'core:webview:allow-create-webview-window': null,
+    // Exit: the asked window comes to the front, the asking one needs the others' labels.
+    'core:window:allow-set-focus': null,
+    'core:window:allow-get-all-windows': null,
+    'allow-exit-app': null,
+    'allow-release-granted-path': null,
+    'allow-write-file-atomic': null,
+    'allow-open-external': null,
+    'allow-show-in-folder': null,
+    'allow-allow-with-extension': null,
+    'dialog:allow-open': null,
+    'dialog:allow-save': null,
+    'dialog:allow-message': null,
+    'dialog:allow-ask': null,
+    'fs:allow-read-file': leftovers,
+    'fs:allow-write-file': null,
+    'fs:allow-read-dir': null,
+    'fs:allow-mkdir': null,
+    'fs:allow-remove': leftovers,
+    'fs:allow-exists': leftovers,
+    'fs:scope': appData,
+  };
+
+  it('grants exactly the permissions the app uses, each with exactly its own paths', () => {
+    const granted = Object.fromEntries(
+      capability.permissions.map((p) =>
+        typeof p === 'string' ? [p, null] : [p.identifier, (p.allow ?? []).map((a) => a.path)],
+      ),
     );
+    expect(identifiers).toHaveLength(new Set(identifiers).size);
+    expect(granted).toEqual(allowed);
+    for (const p of capability.permissions) {
+      if (typeof p !== 'string') expect(Object.keys(p).sort()).toEqual(['allow', 'identifier']);
+    }
   });
 
-  it('opens up only the app-data folder in advance, never a broad scope', () => {
-    expect(identifiers).toContain('fs:scope-appdata-recursive');
-    expect(identifiers).not.toContain('fs:default');
+  it('opens up only named parts of the app-data folder in advance, never a broad scope', () => {
     const forbidden = identifiers.filter((id) =>
-      /scope-(home|desktop|document|download|\*)|allow-all|fs:allow-rename|fs:allow-copy/.test(id),
+      /(^|:)allow-all($|-)|^fs:default$|scope-|fs:allow-rename|fs:allow-copy|^(shell|opener|http|process):/.test(
+        id,
+      ),
     );
     expect(forbidden).toEqual([]);
-    expect(capability.permissions.every((p) => typeof p === 'string')).toBe(true);
+    expect(capability.remote).toBeUndefined();
+    // Not the folder itself: granted-paths.json is in it.
+    expect(appData.filter((path) => /^\$APPDATA(\/\*.*)?$|granted/.test(path))).toEqual([]);
   });
 
   it('applies to the main window and windows opened through "New window"', () => {

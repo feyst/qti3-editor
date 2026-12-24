@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures';
+import { waitForIdle } from './idle';
 import { expectNoAxeViolations, newItem, openApp, press, sheet } from './helpers';
 
 /** Speech of the accessibility step (ADR 0043): Shift+F10 on words, the dialog, Read aloud. */
@@ -33,7 +34,8 @@ async function selectText(page: Page, text: string, nth = 0): Promise<void> {
     },
     { wanted: text, which: nth },
   );
-  await page.waitForTimeout(80);
+  // The page takes the selection over on selectionchange.
+  await waitForIdle(page);
 }
 
 async function xmlView(page: Page): Promise<string> {

@@ -18,7 +18,7 @@ export const PROBLEM_TEXTS = {
   'editor.scoring.notice.hintGuard': 'A hint rule was rewritten so that a hint is added only once.',
   'editor.scoring.maxUnknown': 'The maximum score is unknown.',
   'editor.scoring.notice.templateToStandard':
-    'There is more than one question now: the score is now added up per question.',
+    'The score is now worked out by rules of its own, added up per question.',
   'editor.scoring.notice.standardToTemplate':
     'There is one question left: the score is calculated by the standard template again.',
   'editor.scoring.notice.externalMoved':

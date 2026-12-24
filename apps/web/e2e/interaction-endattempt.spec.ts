@@ -96,6 +96,33 @@ test.describe('Hint button', () => {
     await expect(popover(page).getByRole('status')).toContainText('The item is finished');
   });
 
+  test('feedback after pressing: the button adds the block, the cursor types in it, Try it shows it (B3)', async ({
+    page,
+  }) => {
+    await withHint(page);
+    await popover(page).getByRole('button', { name: 'Add feedback after pressing' }).click();
+    await expect(popover(page)).toHaveCount(0);
+    await page.keyboard.type('Read the floor plan from left to right.');
+    const xml = await xmlView(page);
+    expect(xml).toContain('identifier="END_HINTREQUEST"');
+    expect(xml).toMatch(/END_HINTREQUEST[\s\S]*Read the floor plan from left to right\./);
+    expect(xml).toMatch(/<qti-base-value base-type="identifier">END_HINTREQUEST</);
+    await chip(page).focus();
+    await press(page, 'Enter');
+    await expect(popover(page)).toBeVisible();
+    await expect(
+      popover(page).getByRole('button', { name: 'Go to the feedback after pressing' }),
+    ).toBeVisible();
+    await popover(page).getByRole('button', { name: 'Try it' }).click();
+    await popover(page).getByRole('button', { name: 'Press the button' }).click();
+    await expect(popover(page).getByRole('status')).toContainText(
+      'The feedback after pressing is shown.',
+    );
+    await expectNoAxeViolations(page, 'hint popover with feedback after pressing');
+    await press(page, 'Escape');
+    await expectFocusNotBody(page, 'after the popover');
+  });
+
   test('finishing the question removes the hint block; Delete removes the button and the rest', async ({
     page,
   }) => {
@@ -107,6 +134,8 @@ test.describe('Hint button', () => {
     let xml = await xmlView(page);
     expect(xml).not.toContain('qti-feedback-block');
     expect(xml).toContain('completionStatus');
+    // Finishing is an attempt that counts (info§5.45.3) and completes the item.
+    expect(xml).toContain('count-attempt="true"');
     await press(page, 'Delete');
     await expect(chip(page)).toHaveCount(0);
     xml = await xmlView(page);

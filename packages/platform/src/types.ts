@@ -257,8 +257,14 @@ export interface StorageDocument {
 }
 
 export interface OpenedPackage {
+  /** The ids of open documents that save to the same file or folder. */
+  readonly alreadyOpen?: readonly string[];
   readonly document: StorageDocument;
   readonly data: PackageData;
+  /** A folder whose last save was cut off: it was put back as it was before that save (ADR 0013). */
+  readonly recoveredSave?: true;
+  /** A folder whose last save was cut off and could not be put back: it has no place to save to (only Save as). */
+  readonly recoveryFailed?: true;
   /** Only from `restore`: intermediate states that were not valid QTI yet (ADR 0013). */
   readonly intermediates?: readonly Intermediate[];
   /** Only from `restore`, when the copy knew them: the tabs that were open (schil.md §7). */
@@ -458,6 +464,12 @@ export interface CloseGuard {
    * and by `requestClose()`.
    */
   confirmClose(): Promise<boolean>;
+  /**
+   * The window is really going to close after `confirmClose` said yes: work the author did not
+   * want is thrown away now, recovery copies included. Not called when the window stays open
+   * (another window said Cancel to an exit).
+   */
+  discardUnsaved?(): Promise<void>;
 }
 
 export interface PlatformLifecycle {
@@ -467,6 +479,11 @@ export interface PlatformLifecycle {
   setCloseGuard(guard: CloseGuard): Unsubscribe;
   /** "Close window" / "Exit": runs `confirmClose` first when work is unsaved, then closes. */
   requestClose(): Promise<void>;
+  /**
+   * "Exit": closes the whole app. Every window with unsaved work asks in turn (its own close guard);
+   * a Cancel anywhere stops the exit. On the web it closes the tab, like `requestClose`.
+   */
+  requestExit(): Promise<void>;
   /** "New window" (desktop) or a new browser tab (web). */
   openNewWindow(): Promise<void>;
   /** Opens a web address in the system browser (desktop) or a new tab (web). Only `https:` addresses. */

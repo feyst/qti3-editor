@@ -210,6 +210,25 @@ export function removeModule(xml: XmlElement, index: number): XmlElement | null 
   return replaceChild(xml, list, replaceChild(list, target, null));
 }
 
+/** Where the module that starts the interaction stands in the list: `@module`, else the first. */
+export function mainModuleIndex(xml: XmlElement): number {
+  const { module, modules } = pciInfo(xml);
+  if (module === '') return modules.length > 0 ? 0 : -1;
+  return modules.findIndex((m) => m.id === module);
+}
+
+/** The module of the interaction becomes `id`, loaded from `path`; other modules stay. */
+export function setMainModule(xml: XmlElement, id: string, path: string): XmlElement {
+  const list = elementsOf(xml, MODULES)[0];
+  const made = createElement(MODULE, { id, 'primary-path': path });
+  const named = withAttr(xml, 'module', id);
+  if (!list) return insertChild(named, createElement(MODULES, {}, [made]));
+  const entries = elementsOf(list, MODULE);
+  const old = entries[mainModuleIndex(xml)] ?? entries.find((m) => attr(m, 'id') === id);
+  const next = old ? replaceChild(list, old, made) : withChildren(list, [...list.children, made]);
+  return replaceChild(named, list, next);
+}
+
 /** Whether a variable element with `name` is in the interaction (and put it in or take it out). */
 export function setVariable(
   xml: XmlElement,
@@ -315,18 +334,36 @@ export const DEFAULT_PCI_TYPE = 'urn:fdc:example.com:pci:custom';
 
 export function createPci(
   responseIdentifier: string,
-  args: { module?: string; type?: string } = {},
+  args: { module?: string; type?: string; path?: string } = {},
 ): XmlElement {
   const attributes: Record<string, string> = {
     'response-identifier': responseIdentifier,
     'custom-interaction-type-identifier': args.type || DEFAULT_PCI_TYPE,
   };
   if (args.module) attributes['module'] = args.module;
+  const modules =
+    args.module && args.path
+      ? [
+          createElement(MODULES, {}, [
+            createElement(MODULE, { id: args.module, 'primary-path': args.path }),
+          ]),
+        ]
+      : [];
   return createElement(
     PCI,
     attributes as { 'response-identifier': string; 'custom-interaction-type-identifier': string },
-    [createElement('qti-prompt', {}, []), createElement(MARKUP, {}, [])] as never,
+    [createElement('qti-prompt', {}, []), ...modules, createElement(MARKUP, {}, [])] as never,
   );
+}
+
+/** A module name for a file: its name without `.js`, as an NCName (the XSD type of `id`). */
+export function moduleNameFor(path: string): string {
+  const stem = path
+    .slice(path.lastIndexOf('/') + 1)
+    .replace(/\.js$/i, '')
+    .replace(/[^A-Za-z0-9_.-]+/g, '-');
+  if (stem === '') return 'module';
+  return /^[A-Za-z_]/.test(stem) ? stem : `_${stem}`;
 }
 
 /** Text of the prompt (for the footer and the name). */

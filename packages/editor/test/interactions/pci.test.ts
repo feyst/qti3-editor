@@ -13,7 +13,9 @@ import {
   guessSetting,
   inertMarkup,
   lineDiff,
+  mainModuleIndex,
   markupSource,
+  moduleNameFor,
   parseMarkup,
   pciChanges,
   pciInfo,
@@ -21,7 +23,10 @@ import {
   removeModule,
   renameSetting,
   resolveFallbackConflict,
+  createPci,
+  setMainModule,
   setMarkup,
+  setModuleField,
   setPackageContext,
   setSetting,
   setVariable,
@@ -360,6 +365,40 @@ describe('PCI: the question on the page', () => {
   });
 });
 
+describe('PCI: a new question with a module file (overige.md 2.6, Insert)', () => {
+  it('[info§5.76 | info§5.77] lists the module by name and path, is XSD-valid and reads back unchanged', async () => {
+    const mount = document.createElement('div');
+    document.body.appendChild(mount);
+    const page = createPageEditor(mount, {
+      item: createItem({ identifier: 'i', title: 't', lang: 'en' }),
+      t,
+      itemLanguage: 'en',
+      callbacks,
+      label: 'Item text',
+      describedBy: 'help',
+    });
+    page.run('insert.interaction', {
+      kind: 'pci',
+      module: 'likert',
+      type: 'urn:example.com:pci:thing',
+      path: 'modules/likert.js',
+    });
+    const out = serializeItem(page.currentItem());
+    const info = pciInfo(findPci(parseItem(out).root) as XmlElement);
+    expect(info.module).toBe('likert');
+    expect(info.modules).toEqual([{ id: 'likert', primary: 'modules/likert.js', fallback: '' }]);
+    expect(serializeItem(parseItem(out))).toBe(out);
+    expect((await validateXsd({ item: out }))['item']?.valid).toBe(true);
+  });
+
+  it('suggests a module name (an NCName) for a file', () => {
+    expect(moduleNameFor('modules/likert.js')).toBe('likert');
+    expect(moduleNameFor('My widget (v2).min.js')).toBe('My-widget-v2-.min');
+    expect(moduleNameFor('3d.js')).toBe('_3d');
+    expect(moduleNameFor('.js')).toBe('module');
+  });
+});
+
 describe('PCI: check on opening shown on the card and in Problems', () => {
   function openWith(check: { same: boolean; count: number; differences: string[] }) {
     const item = parseItem(LIKERT?.xml ?? '');
@@ -421,5 +460,32 @@ describe('PCI: the difference on saving', () => {
     );
     expect(none.identical).toBe(true);
     expect(pciChanges(before, before)).toEqual([]);
+  });
+});
+
+describe('PCI: changing the module of a question (Properties)', () => {
+  const make = (): XmlElement =>
+    createPci('R', { module: 'likert', type: 'urn:x:y', path: 'modules/likert' });
+
+  it('[info§7.17.1] takes the name and file of the new module and keeps the others', () => {
+    const two = setModuleField(addModule(make()).xml, 1, 'id', 'jquery');
+    const next = setMainModule(two, 'scale', 'modules/scale');
+    expect(pciInfo(next).module).toBe('scale');
+    expect(pciInfo(next).modules.map((m) => m.id)).toEqual(['scale', 'jquery']);
+    expect(pciInfo(next).modules[0]?.primary).toBe('modules/scale');
+    expect(mainModuleIndex(next)).toBe(0);
+  });
+
+  it('gives a question without a list one', () => {
+    const next = setMainModule(createPci('R', { module: 'old' }), 'scale', 'modules/scale');
+    expect(pciInfo(next).modules).toEqual([
+      { id: 'scale', primary: 'modules/scale', fallback: '' },
+    ]);
+  });
+
+  it('[info§5.106.2] the file can be taken out: the module name stays', () => {
+    const next = removeModule(make(), 0) as XmlElement;
+    expect(pciInfo(next)).toMatchObject({ module: 'likert', hasModules: false });
+    expect(mainModuleIndex(next)).toBe(-1);
   });
 });

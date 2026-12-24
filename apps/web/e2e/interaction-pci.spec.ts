@@ -1,6 +1,14 @@
-import { createPackageData, textFile, zipPackage } from '@qti3-editor/platform';
+import { createPackageData, textFile, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { expectFocusNotBody, expectNoAxeViolations, openApp, press } from './helpers';
+import {
+  expectFocusNotBody,
+  expectNoAxeViolations,
+  expectXsdValid,
+  openApp,
+  openPropsSection,
+  press,
+  saveNewItem,
+} from './helpers';
 
 const ITEM = `<?xml version="1.0" encoding="UTF-8"?>
 <qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="pci1" title="PCI" time-dependent="false" xml:lang="en">
@@ -112,9 +120,7 @@ test.describe('Custom question (PCI)', () => {
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Insert' })).toBeDisabled();
-    await expect(
-      dialog.getByRole('button', { name: /Add a module to the package/ }),
-    ).toBeDisabled();
+    await expect(dialog.getByRole('button', { name: /Add a module to the package/ })).toBeEnabled();
     await dialog.locator('[data-ix="pci-insert-module"]').fill('myModule');
     await dialog.locator('[data-ix="pci-insert-type"]').fill('urn:example.com:pci:thing');
     await expectNoAxeViolations(page, 'pci insert dialog');
@@ -122,5 +128,87 @@ test.describe('Custom question (PCI)', () => {
     await expect(dialog).toBeHidden();
     await expect(frame(page)).toHaveCount(1);
     await expect(frame(page).locator('.qe-pci-name')).toHaveText('thing');
+  });
+
+  test('a module file is added with the question, saved in the package and runs only when asked', async ({
+    page,
+  }) => {
+    // A module that draws a button in the frame of the player (PCI 1.0 register/getInstance).
+    const source = `define(['qtiCustomInteractionContext'], function (context) {
+      context.register({
+        typeIdentifier: 'urn:example.com:pci:hello',
+        getInstance: function (dom, config) {
+          var button = document.createElement('button');
+          button.textContent = 'hello from the module';
+          dom.appendChild(button);
+          config.onready(this);
+        },
+        getResponse: function () { return { base: { string: 'hi' } }; },
+        getState: function () { return ''; }
+      });
+    });`;
+    await openApp(page);
+    await page.locator('[data-start-tile="item"]').focus();
+    await press(page, 'Enter');
+    await page.getByRole('button', { name: 'Insert question' }).click();
+    await page.getByRole('menuitem', { name: 'Custom question' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.locator('[data-ix="pci-insert-upload"]').setInputFiles({
+      name: 'hello.js',
+      mimeType: 'text/javascript',
+      buffer: Buffer.from(source),
+    });
+    await expect(dialog.locator('[data-ix="pci-insert-module"]')).toHaveValue('hello');
+    await dialog.locator('[data-ix="pci-insert-type"]').fill('urn:example.com:pci:hello');
+    await expectNoAxeViolations(page, 'pci insert dialog with a file');
+    await dialog.getByRole('button', { name: 'Insert' }).click();
+    await expect(frame(page)).toHaveCount(1);
+
+    await saveNewItem(page, '/Documents/hello.zip');
+    const bytes = await page.evaluate(() => [
+      ...(window.__qti3?.controller.disk.get('/Documents/hello.zip') ?? []),
+    ]);
+    const files = unzipPackage(new Uint8Array(bytes)).files;
+    const read = (end: string) =>
+      new TextDecoder().decode(files.find((f) => f.path.endsWith(end))?.bytes);
+    expect(read('modules/hello.js')).toBe(source);
+    expect(read('imsmanifest.xml')).toContain('modules/hello.js');
+    expect(read('imsmanifest.xml')).toContain('<dependency identifierref="RES-module-1"/>');
+    const itemXml = new TextDecoder().decode(
+      files.find((f) => f.path.endsWith('.xml') && !f.path.endsWith('imsmanifest.xml'))?.bytes,
+    );
+    expect(itemXml).toContain('<qti-interaction-module id="hello" primary-path="modules/hello"/>');
+    expectXsdValid(itemXml);
+
+    await press(page, 'Control+F2');
+    const preview = page.locator('[data-citolab-preview]');
+    await expect(preview.locator('[data-player-state="ready"]')).toBeVisible();
+    await expect(preview.locator('iframe')).toHaveCount(0);
+    await preview.getByRole('button', { name: 'Run the module' }).click();
+    await expect(
+      preview.frameLocator('iframe').getByRole('button', { name: 'hello from the module' }),
+    ).toBeVisible();
+  });
+
+  test('the module file is changed and taken out in Properties, with undo', async ({ page }) => {
+    await openPci(page);
+    await openPropsSection(page, 'More');
+    const file = page.locator('[data-control-id="pci.moduleFile"]').first();
+    await expect(file).toHaveValue('items/modules/likert.js');
+    await page.locator('[data-ix="pci-module-upload"]').setInputFiles({
+      name: 'scale.js',
+      mimeType: 'text/javascript',
+      buffer: Buffer.from('//'),
+    });
+    await expect(file).toHaveValue('modules/scale.js');
+    await expect(page.locator('[data-control-id="pci.module"]')).toHaveValue('scale');
+    await press(page, 'Control+z');
+    await expect(file).toHaveValue('items/modules/likert.js');
+    await file.selectOption('');
+    await expect(file).toHaveValue('');
+    await expect(page.locator('[data-control-id="pci.module"]')).toHaveValue('likert');
+    await press(page, 'Control+z');
+    await expect(file).toHaveValue('items/modules/likert.js');
+    await expectNoAxeViolations(page, 'pci module file');
   });
 });

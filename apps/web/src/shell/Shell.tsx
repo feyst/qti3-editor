@@ -44,7 +44,7 @@ import { focusSoon } from './focus';
 import { useLayout } from './useNarrow';
 import { galleryReason } from './gallery';
 import { buildMenus } from './menuModel';
-import { QUESTION_GROUPS, menuSpecs } from './menus';
+import { QUESTION_GROUPS, menuContextsOf, menuSpecs } from './menus';
 import { OtherViews } from './OtherViews';
 import { ScoringView } from './scoring/ScoringView';
 import { TestTab } from './test/TestPreview'; // ---- 8 test ----
@@ -320,17 +320,12 @@ export function Shell() {
   useEffect(
     () =>
       platform.lifecycle.setCloseGuard({
-        hasUnsavedWork: () => store.getState().docs.some((d) => d.changes > 0),
+        hasUnsavedWork: () => controller.hasUnsavedWork(),
         // Closing the window with unsaved work: a native confirmation; per-tab choices use our dialogs.
-        confirmClose: () =>
-          platform.dialogs.confirm({
-            title: t('dialog.closeConfirm.title'),
-            message: t('dialog.closeConfirm.windowText'),
-            okLabel: t('dialog.closeConfirm.dontSave'),
-            cancelLabel: t('dialog.closeConfirm.cancel'),
-          }),
+        confirmClose: () => controller.confirmWindowClose(),
+        discardUnsaved: () => controller.discardUnsaved(),
       }),
-    [platform, store, t],
+    [platform, store, controller],
   );
 
   // ---- start-up: recovery entries ("Recovered" / "Kept in this browser"); focus on Start ----
@@ -381,6 +376,7 @@ export function Shell() {
         (id) => {
           void controller.openRecent(id);
         },
+        menuContextsOf(doc?.view),
       ),
     // `state` and the command version change what the menus show: a view with state of its own
     // (the selected rule, the selected row of the test) tells the menus through `invalidate`.

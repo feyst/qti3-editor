@@ -10,7 +10,7 @@
 import type { XmlElement, XmlNode, XmlText } from '../xml/nodes';
 import { attr, isQ, qDescendants } from './context';
 import { def, drop, elements, parentOf, remove, type FixDef, type Maker } from './fix-kit';
-import { QUOTE_MARKS } from './rules/normative';
+import { QUOTE_MARKS, refIdentifierDifferences } from './rules/normative';
 
 const variantOf = (messageKey: string): string => messageKey.split('.').pop() ?? '';
 
@@ -262,6 +262,53 @@ export const ELEMENT_MAKERS: Readonly<Record<string, Maker>> = {
           }),
         ]
       : [],
+  'TEST-10': (el, doc, _problem, context) => {
+    // Every ref of the test that differs gets the identifier of its item (one click for the 17 of
+    // the CAT package), unless that identifier is taken by another element; what pointed at the
+    // old identifier follows it, as in TEST-04. A second ref of one item is left: after the first
+    // is renamed the item is carried.
+    const refs = qDescendants(doc.root).filter((e) => isQ(e, 'qti-assessment-item-ref'));
+    const found = refIdentifierDifferences(refs, context.documentPath, context.package?.documents);
+    const mine = found.find((f) => f.ref === el);
+    if (!mine) return [];
+    const taken = new Set([doc.root, ...qDescendants(doc.root)].map((x) => attr(x, 'identifier')));
+    const todo: Array<{ ref: XmlElement; id: string; item: string }> = [];
+    const donePaths = new Set<string>();
+    for (const f of found) {
+      if (donePaths.has(f.path) || taken.has(f.item)) continue;
+      donePaths.add(f.path);
+      taken.add(f.item);
+      todo.push({ ref: f.ref, id: f.id, item: f.item });
+    }
+    if (!todo.some((t) => t.ref === el)) return [];
+    const count = todo.length;
+    return [
+      def(
+        'use-item-identifier',
+        'TEST-10',
+        (_e, d) => {
+          const all = [d.root, ...qDescendants(d.root)];
+          // The copy has other elements than `doc`: find the refs again by their old identifier.
+          for (const t of todo) {
+            const ref = all.find(
+              (x) => isQ(x, 'qti-assessment-item-ref') && attr(x, 'identifier') === t.id,
+            );
+            if (!ref) continue;
+            ref.attributes['identifier'] = t.item;
+            for (const x of all) {
+              for (const a of ['target', 'section-identifier'] as const)
+                if (x.attributes[a] === t.id) x.attributes[a] = t.item;
+              if (isQ(x, 'qti-variable') && attr(x, 'identifier')?.startsWith(`${t.id}.`))
+                x.attributes['identifier'] =
+                  t.item + (attr(x, 'identifier') ?? '').slice(t.id.length);
+            }
+          }
+          return undefined;
+        },
+        { params: count > 1 ? { value: mine.item, count } : { value: mine.item }, all: true },
+      ),
+    ];
+  },
   'TEST-04': (el, _doc, problem) => {
     if (variantOf(problem.messageKey) !== 'dot-in-identifier') return [];
     const old = attr(el, 'identifier') ?? '';
@@ -318,4 +365,8 @@ export const ELEMENT_MESSAGES_EN: Readonly<Record<string, string>> = {
   'fix.EXPR-04.remove-anchors': 'Take the ^ and $ off',
   'fix.IDREF-01.new-id': 'Give it an identifier of its own',
   'fix.TEST-04.replace-dot': 'Make it "{value}"',
+  'fix.TEST-10.use-item-identifier': 'Use the identifier of the question: "{value}"',
+  'fix.TEST-10.use-item-identifier_one': 'Use the identifier of the question: "{value}"',
+  'fix.TEST-10.use-item-identifier_other':
+    'Use the identifier of the question in all {count} references',
 };

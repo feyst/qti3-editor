@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 import type { MenuDef, MenuNode, ShellServices } from '@qti3-editor/ui';
-import type { Spec, MenuSpec } from './menus';
+import { labelKeyOf, type MenuContext, type Spec, type MenuSpec } from './menus';
 import { activeDoc, type ShellState } from './store';
 import { viewHandler, type OutlineCommand } from './viewHandlers';
 
@@ -56,6 +56,8 @@ export function buildMenus(
   },
   /** Opens an entry of File > Open recent. */
   openRecent?: (id: string) => void,
+  /** Where the author is: items that say something else there use their own label. */
+  contexts: readonly MenuContext[] = [],
 ): MenuDef[] {
   const { commands, bindings } = services;
   const convert = (spec: Spec): MenuNode => {
@@ -82,7 +84,7 @@ export function buildMenus(
     return {
       kind: 'item',
       id: spec.id,
-      label: t(spec.key),
+      label: t(labelKeyOf(spec, contexts)),
       ...(binding?.label ? { shortcut: binding.label } : {}),
       ...(binding?.ariaKeyShortcuts ? { ariaKeyShortcuts: binding.ariaKeyShortcuts } : {}),
       ...(spec.role ? { role: spec.role, checked: isChecked(spec.id, state) } : {}),

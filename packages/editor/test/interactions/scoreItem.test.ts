@@ -1,6 +1,7 @@
 import { parseItem } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import { scoreItem } from '../../src/view/scoreItem';
+import { scoreLine } from '../../src/view/interactions/tryScore';
 
 const MATCH = 'https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml';
 const MAP = 'https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/map_response.xml';
@@ -24,16 +25,24 @@ ${values ? `<qti-correct-response>${values}</qti-correct-response>` : ''}${opts.
 </qti-response-declaration>
 <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
 ${opts.extraOutcomes ?? ''}
-<qti-item-body><p>x</p></qti-item-body>
+<qti-item-body>${opts.body ?? '<p>x</p>'}</qti-item-body>
 ${rpEl}
 </qti-assessment-item>`);
 }
 
 const given = (...v: string[]) => ({ RESPONSE: v });
+/** The maximum the editor computes needs the interaction in the body. */
+const CHOICE = `<qti-choice-interaction response-identifier="RESPONSE" max-choices="1"><qti-simple-choice identifier="A">a</qti-simple-choice><qti-simple-choice identifier="B">b</qti-simple-choice></qti-choice-interaction>`;
+const TEXT = `<p><qti-text-entry-interaction response-identifier="RESPONSE"/></p>`;
 
 describe('scoreItem (the RP engine)', () => {
   it('choice single and multiple', () => {
-    const single = item({ cardinality: 'single', baseType: 'identifier', correct: ['B'] });
+    const single = item({
+      cardinality: 'single',
+      baseType: 'identifier',
+      correct: ['B'],
+      body: CHOICE,
+    });
     expect(scoreItem(single, given('B'))).toMatchObject({ score: 1, max: 1 });
     expect(scoreItem(single, given('A')).score).toBe(0);
     expect(scoreItem(single, given()).score).toBe(0);
@@ -82,8 +91,11 @@ describe('scoreItem (the RP engine)', () => {
       correct: ['Paris'],
       mapping,
       template: MAP,
+      body: TEXT,
     });
-    expect(scoreItem(text, given('lutetia'))).toMatchObject({ score: 1, max: 2 });
+    // Two accepted answers are two ways to get the same point: the maximum is 1, not 2.
+    expect(scoreItem(text, given('lutetia'))).toMatchObject({ score: 1, max: 1 });
+    expect(scoreItem(text, given('Paris'))).toMatchObject({ score: 1, max: 1 });
     expect(scoreItem(text, given('Rome')).score).toBe(0);
 
     const imported = `<qti-mapping default-value="0" upper-bound="2"><qti-map-entry map-key="Paris" mapped-value="2"/><qti-map-entry map-key="Lutetia" mapped-value="1"/></qti-mapping>`;
@@ -93,6 +105,7 @@ describe('scoreItem (the RP engine)', () => {
       correct: ['Paris'],
       mapping: imported,
       template: MAP,
+      body: TEXT,
     });
     expect(scoreItem(own, given('Paris'))).toMatchObject({ score: 2, max: 2 });
     expect(scoreItem(own, given('Lutetia'))).toMatchObject({ score: 1, max: 2 });
@@ -124,6 +137,11 @@ describe('scoreItem (the RP engine)', () => {
     expect(result.messages).toContain('no-response-processing');
   });
 
+  it('has no maximum when neither MAXSCORE nor the editor can say it (one source: computedMaxScore)', () => {
+    const bare = item({ cardinality: 'single', baseType: 'identifier', correct: ['B'] });
+    expect(scoreItem(bare, given('B'))).toMatchObject({ score: 1, max: null });
+  });
+
   it('the declared MAXSCORE is the maximum; match_correct itself gives 1 point', () => {
     const declared = item({
       cardinality: 'single',
@@ -132,5 +150,19 @@ describe('scoreItem (the RP engine)', () => {
       extraOutcomes: `<qti-outcome-declaration identifier="MAXSCORE" cardinality="single" base-type="float"><qti-default-value><qti-value>4</qti-value></qti-default-value></qti-outcome-declaration>`,
     });
     expect(scoreItem(declared, given('B'))).toMatchObject({ score: 1, max: 4 });
+  });
+});
+
+describe('the line Try it says for a score', () => {
+  const t = ((key: string, o?: Record<string, unknown>) =>
+    `${key.split('.').pop() ?? ''} ${String(o?.['s'])}/${String(o?.['max'])}`) as never;
+  it('says partly correct for a score between nothing and the maximum, and shows the real score', () => {
+    expect(scoreLine(t, { score: 2, max: 2 })).toBe('correct 2/2');
+    expect(scoreLine(t, { score: 1, max: 2 })).toBe('partly 1/2');
+    expect(scoreLine(t, { score: 0, max: 2 })).toBe('wrong 0/2');
+    expect(scoreLine(t, { score: -1, max: 2 })).toBe('wrong -1/2');
+  });
+  it('says only the score when the maximum cannot be known', () => {
+    expect(scoreLine(t, { score: 3, max: null })).toBe('scoreOnly 3/undefined');
   });
 });

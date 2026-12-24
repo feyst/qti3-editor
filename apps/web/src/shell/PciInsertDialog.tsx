@@ -1,25 +1,46 @@
-import { packageContext } from '@qti3-editor/editor';
+import { moduleFiles, moduleNameFor, modulePathOf, packageContext } from '@qti3-editor/editor';
+import { cp } from '@qti3-editor/qti-model';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useShell } from './context';
 import { editorT } from './editorTexts';
 import type { Doc } from './store';
+import { useMediaStep } from './useMediaStep';
 import { afterDialogFrame } from './focus';
 
 const TYPE = /^[a-z][a-z0-9+.-]*:\S+$/i;
 
+/** The module file: one the package has, or one from the computer that goes in with the question. */
+type ModuleFile = { kind: 'package'; path: string } | { kind: 'new'; file: File } | null;
+
 /**
  * Insert: Custom question (PCI), overige.md 2.6. The module and the question type come from what
- * the other items of the package already use, or are typed. Adding a module to the package is
- * step 10 and is shown as unavailable, with the reason.
+ * the other items of the package already use, or are typed. The module file is one of the package
+ * or is added from a file; the question then lists it in `qti-interaction-modules` (info§5.77).
  */
 export function PciInsertDialog({ doc }: { doc: Doc }) {
   const { env, controller } = useShell();
-  const known = packageContext().modules;
+  const { modules: known } = packageContext();
+  const scripts = moduleFiles();
+  const media = useMediaStep(doc);
+  const picker = useRef<HTMLInputElement>(null);
+  const fileFor = (path: string | undefined): ModuleFile =>
+    path !== undefined && scripts.includes(path) ? { kind: 'package', path } : null;
   const [module, setModule] = useState(known[0]?.id ?? '');
   const [type, setType] = useState(known[0]?.type ?? '');
+  const [file, setFile] = useState<ModuleFile>(() => fileFor(known[0]?.path));
+  const [refused, setRefused] = useState<string | null>(null);
   const typeOk = TYPE.test(type.trim());
   const ready = module.trim() !== '' && typeOk;
+
+  const choose = (chosen: File | undefined) => {
+    if (!chosen) return;
+    const script = /\.js$/i.test(chosen.name);
+    setRefused(script ? null : chosen.name);
+    if (!script) return;
+    setFile({ kind: 'new', file: chosen });
+    setModule(moduleNameFor(chosen.name));
+  };
 
   const close = () => {
     controller.page.closeDialog(doc.id);
@@ -28,16 +49,25 @@ export function PciInsertDialog({ doc }: { doc: Doc }) {
         controller.focusDocument();
     });
   };
-  const apply = () => {
-    if (!ready) return;
+  const insert = async () => {
+    let path: string | undefined;
+    if (file?.kind === 'package') path = modulePathOf(cp.relativeReference('', file.path));
+    if (file?.kind === 'new') {
+      const name = `${moduleNameFor(file.file.name)}.js`;
+      path = modulePathOf(await media.addMedia(new File([file.file], name), 'modules'));
+    }
     controller.page.closeDialog(doc.id);
     window.requestAnimationFrame(() => {
-      controller.page.run(doc.id, 'insert.interaction', {
+      media.run('insert.interaction', {
         kind: 'pci',
         module: module.trim(),
         type: type.trim(),
+        ...(path === undefined ? {} : { path }),
       });
     });
+  };
+  const apply = () => {
+    if (ready) void insert();
   };
   const buttons: DialogButton[] = [
     {
@@ -74,6 +104,7 @@ export function PciInsertDialog({ doc }: { doc: Doc }) {
                 onChange={() => {
                   setModule(m.id);
                   setType(m.type);
+                  setFile(fileFor(m.path));
                 }}
               />
               <span>
@@ -120,12 +151,51 @@ export function PciInsertDialog({ doc }: { doc: Doc }) {
           {editorT('page.props.pci.insertTypeBad')}
         </p>
       ) : null}
+      {scripts.length > 0 ? (
+        <label className="qe-field">
+          <span className="qe-field-label">{editorT('page.props.pci.insertFile')}</span>
+          <select
+            className="qe-input"
+            data-ix="pci-insert-file"
+            value={file?.kind === 'package' ? file.path : ''}
+            onChange={(e) => {
+              const path = e.target.value;
+              setFile(path === '' ? null : { kind: 'package', path });
+              if (path !== '') setModule(moduleNameFor(path));
+            }}
+          >
+            <option value="">{editorT('page.props.pci.insertFileNone')}</option>
+            {scripts.map((path) => (
+              <option key={path} value={path}>
+                {path}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
       <p>
-        <button type="button" className="qe-button" disabled aria-describedby="pci-add-why">
+        <button type="button" className="qe-btn" onClick={() => picker.current?.click()}>
           {editorT('page.props.pci.insertAddModule')}
-        </button>{' '}
-        <span id="pci-add-why" className="qe-hint">
-          {editorT('page.props.pci.insertAddModuleWhy')}
+        </button>
+        <input
+          ref={picker}
+          type="file"
+          accept=".js,text/javascript"
+          hidden
+          tabIndex={-1}
+          aria-hidden="true"
+          data-ix="pci-insert-upload"
+          onChange={(e) => {
+            choose(e.target.files?.[0]);
+            e.target.value = '';
+          }}
+        />{' '}
+        <span role="status" className="qe-hint">
+          {refused !== null
+            ? editorT('page.props.pci.insertNotScript', { name: refused })
+            : file?.kind === 'new'
+              ? editorT('page.props.pci.insertFileChosen', { name: file.file.name })
+              : ''}
         </span>
       </p>
       <p className="qe-hint">{editorT('page.props.pci.insertNote')}</p>

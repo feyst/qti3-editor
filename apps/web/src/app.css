@@ -1403,9 +1403,31 @@ span.qe-flagged.qe-flag-error {
   border: 1px solid var(--qe-page-control);
 }
 
-.qe-sheet .qe-btn:hover,
-.qe-page .qe-btn:hover {
+.qe-sheet .qe-btn:hover:not(:disabled),
+.qe-page .qe-btn:hover:not(:disabled) {
   background: var(--qe-page-ok-weak);
+}
+
+/*
+ * A button that is off looks off on the page too (walkthrough Try the test, K7): the rule above
+ * hid the dashed border of .qe-btn:disabled. Grey fill, dashed border, muted text; the text keeps
+ * 5.2:1 on the fill, so it stays readable (WCAG 1.4.3 exempts inactive controls, we do not lean on it).
+ */
+.qe-sheet .qe-btn:disabled,
+.qe-page .qe-btn:disabled {
+  background: var(--qe-page-rule);
+  color: var(--qe-page-muted);
+  border-style: dashed;
+  border-color: var(--qe-page-muted);
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  .qe-sheet .qe-btn:disabled,
+  .qe-page .qe-btn:disabled {
+    color: GrayText;
+    border-color: GrayText;
+  }
 }
 
 .qe-sheet input[type='checkbox'],
@@ -2319,6 +2341,17 @@ span.qe-flagged.qe-flag-error {
   cursor: pointer;
   padding: 4px 0;
 }
+/* Preview settings a teacher seldom needs (first-use H7): folded under one heading. */
+.qe-sitting-more {
+  margin: var(--qe-space-4) 0;
+  border-top: 1px solid var(--qe-rule-strong);
+  padding-top: var(--qe-space-2);
+}
+.qe-sitting-more > summary {
+  cursor: pointer;
+  padding: 4px 0;
+  font-weight: 600;
+}
 
 /*
  * The shared look of qti-bordered (vocab§1.1.6.2: border 1px solid #888888). The player's own sheet
@@ -2327,4 +2360,12 @@ span.qe-flagged.qe-flag-error {
  */
 .qe-player-host {
   --table-border-color: #888888;
+}
+
+/*
+ * Inline feedback in the preview: the player puts it straight behind the answer text ("88 is
+ * even…" for answer 8). A space keeps the two apart; a hidden one takes no room.
+ */
+.qe-player-host qti-feedback-inline::part(feedback) {
+  margin-inline-start: 0.5em;
 }

@@ -1,5 +1,6 @@
 import { DrawNote } from './template/DrawNote';
 import { previewItem } from './template/drawsStore';
+import { hasPci } from '@qti3-editor/editor';
 import {
   mountPreviewItem,
   type PlayerResult,
@@ -88,7 +89,9 @@ function sentence(scenario: Scenario, adaptive: boolean, outside: string): strin
  */
 export function CitolabPreview({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
-  const { controller } = useShell();
+  const { env, controller } = useShell();
+  // A PCI module runs only when the author asks for it, and again after leaving this view.
+  const [runModules, setRunModules] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const player = useRef<PreviewItem | null>(null);
   const sitting = useRef<Sitting | null>(null);
@@ -181,6 +184,15 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
     mountPreviewItem(el, xml, {
       contextValues: playerContext(item, current),
       stimuli: stimuli.shown,
+      pci: {
+        notice: pt('pci.notRun'),
+        ...(runModules
+          ? {
+              file: (href: string) => controller.moduleFile(href)?.url,
+              text: (href: string) => controller.moduleFile(href)?.text(),
+            }
+          : {}),
+      },
       inputNames: {
         textEntry: pt('input.textEntry'),
         extendedText: pt('input.extendedText'),
@@ -223,7 +235,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
       player.current = null;
       sitting.current = null;
     };
-  }, [item, xml, stimuli, run, scenarioKey]);
+  }, [item, xml, stimuli, run, scenarioKey, runModules, controller]);
 
   const handIn = () => {
     const handle = player.current;
@@ -435,6 +447,28 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
           </p>
           <p className="qe-muted">{pt('onePlayer')}</p>
           <DrawNote doc={doc} />
+          {item && hasPci(item) ? (
+            <div role="note" data-pci-modules={runModules ? 'on' : 'off'}>
+              {env.runtime === 'tauri' ? (
+                <p className="qe-muted">{pt('pci.desktop')}</p>
+              ) : runModules ? (
+                <p className="qe-muted">{pt('pci.running')}</p>
+              ) : (
+                <>
+                  <p>{pt('pci.warning')}</p>
+                  <button
+                    type="button"
+                    className="qe-btn"
+                    onClick={() => {
+                      setRunModules(true);
+                    }}
+                  >
+                    {pt('pci.run')}
+                  </button>
+                </>
+              )}
+            </div>
+          ) : null}
           {xml === null ? <p className="qe-muted">{t('preview.noQuestion')}</p> : null}
           {state === 'failed' ? <p role="alert">{pt('notRendered')}</p> : null}
           {startError !== null ? (

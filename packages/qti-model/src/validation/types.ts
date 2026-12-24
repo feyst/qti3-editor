@@ -45,6 +45,11 @@ export interface Problem {
   /** Stable text form of {@link location}: `/qti-assessment-item[1]/qti-item-body[1]@id`. */
   readonly path: string;
   readonly location: ModelPath;
+  /**
+   * With `ValidateOptions.draft`: the places of the equal to-do notes merged into this one (the
+   * other places; this note stands at {@link location}). `params.count` is the number of places.
+   */
+  readonly also?: readonly ModelPath[];
   /** `identifier` (or `id`) of the element, when it has one: a handle that survives reordering. */
   readonly elementIdentifier?: string;
   /** i18n key, `validation.<rule id>.<variant>`; English text in `messages.en.ts`. */

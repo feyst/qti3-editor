@@ -15,6 +15,7 @@ import type { Node as PMNode } from '@tiptap/pm/model';
 import { schema } from '../page/schema';
 import { AUTHOR, hiddenBlocks, situationLabelKey, type Situation } from '../page/show';
 import { createBlockKeymap } from './blockKeymap';
+import { splitSentence } from './interactions/textShared';
 import { createPageViewPlugin, pageViewKey } from './decorations';
 import { pageFind } from './find';
 import { createFlowPlugin } from './flowPlugin';
@@ -83,6 +84,7 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
     gapCursor(),
     ...kindPlugins(env),
     keymap({ 'Mod-z': undo, 'Mod-y': redo, 'Mod-Shift-z': redo }),
+    keymap({ Enter: splitSentence }),
     keymap(baseKeymap),
     history(),
     paste.plugin,
@@ -253,8 +255,9 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
     setShowHidden(on) {
       dispatchMeta({ showHidden: on });
     },
-    find: (query, options) =>
-      pageFind(use ? write(view.state.doc) : item, view.state.doc, query, options),
+    // The item as Save writes it, declarations included: Replace puts it back as the whole item, so
+    // the base item would undo every answer and score set since it was opened or saved.
+    find: (query, options) => pageFind(write(view.state.doc), view.state.doc, query, options),
     setFindMarks(marks) {
       dispatchMeta({ find: marks });
     },

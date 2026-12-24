@@ -4,6 +4,11 @@ export const PCI_PROPS_TEXTS = {
   'page.props.pci.typeHelp': 'The name by which the module knows this question type (a URI).',
   'page.props.pci.module': 'Module',
   'page.props.pci.moduleNone': 'none: uses the list below',
+  'page.props.pci.moduleFile': 'Module file',
+  'page.props.pci.moduleFileNone': 'none',
+  'page.props.pci.moduleFileChoose': 'Choose a module file…',
+  'page.props.pci.moduleFileChanged': 'The module of this question is now {{name}}.',
+  'page.props.pci.moduleFileRemoved': 'This question has no module file now.',
   'page.props.pci.settings': 'Settings the module receives',
   'page.props.pci.settingValue': 'Setting value',
   'page.props.pci.settingValueOf': 'Value of setting {{name}}',
@@ -11,7 +16,8 @@ export const PCI_PROPS_TEXTS = {
   'page.props.pci.correctKept':
     'The opened file has a correct answer ({{values}}). It is kept as it is.',
   'page.props.pci.correctNone': 'No correct answer in this question.',
-  'page.props.pci.scoringLater': 'Changing the scoring: Scoring (step 4).',
+  'page.props.pci.scoringLater':
+    'For your own scoring rule, use the Rules tab of the Scoring view.',
   'page.props.pci.classes': 'Classes',
   'page.props.pci.classesHelp': 'Passed on to the module; what they do is up to the module.',
   'page.props.pci.sheets': 'Style sheets: {{count}} in this question, kept as they are.',
@@ -80,7 +86,11 @@ export const PCI_PROPS_TEXTS = {
   'page.props.pci.insertTypeBad':
     'This is a URI; a URN is advised, for example urn:fdc:example.com:2024:pci:name.',
   'page.props.pci.insertAddModule': 'Add a module to the package…',
-  'page.props.pci.insertAddModuleWhy': 'Adding modules to a package comes with step 10.',
+  'page.props.pci.insertFile': 'Module file in this package',
+  'page.props.pci.insertFileNone': 'none',
+  'page.props.pci.insertFileChosen':
+    '{{name}} goes into the folder modules next to the question when you insert it.',
+  'page.props.pci.insertNotScript': '{{name}} is not a JavaScript file (.js).',
   'page.props.pci.insertNote':
     'A custom question is a small program made by someone else. The editor passes it settings and stores what it hands back; it cannot show or check the question itself.',
   'page.props.pci.insert': 'Insert',

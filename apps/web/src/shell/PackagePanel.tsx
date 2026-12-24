@@ -1,3 +1,4 @@
+import { middleEllipsis } from './StartView';
 import { PackageFind } from './find/PackageFind';
 import {
   IconButton,
@@ -22,7 +23,7 @@ import {
 import { canPasteIntoList, copyFromList, pasteIntoList } from './package/listClipboard';
 import { isOwnFolder } from './package/treeFolders';
 import { pk } from './package/texts';
-import { useMediaStore } from './media';
+import { isMediaPath, useMediaStore } from './media';
 import { isPackageView, type PackageItemSummary } from './store';
 
 function highlight(text: string, filter: string): ReactNode {
@@ -97,7 +98,7 @@ export function PackagePanel() {
     () =>
       new Set([
         ...(opened ? controller.packageMedia() : []),
-        ...docs.flatMap((d) => chosen[d.id] ?? []),
+        ...docs.flatMap((d) => chosen[d.id] ?? []).filter(isMediaPath),
       ]).size,
     [opened, docs, chosen, controller],
   );
@@ -365,12 +366,21 @@ export function PackagePanel() {
       />
       {pkg ? (
         <>
-          <p className="qe-pkg-where">
-            {'unsaved' in pkg || (env.canSaveInPlace && pkg.where === '')
-              ? t('package.notSavedYet') // a new package (File › New package) has no place yet
-              : env.canSaveInPlace
-                ? pkg.where
-                : t('package.where.browser')}
+          <p
+            className="qe-pkg-where"
+            {...(env.canSaveInPlace && pkg.where !== '' ? { title: pkg.where } : {})}
+          >
+            {'unsaved' in pkg || (env.canSaveInPlace && pkg.where === '') ? (
+              t('package.notSavedYet') // a new package (File › New package) has no place yet
+            ) : env.canSaveInPlace ? (
+              // Two packages with the same name differ by their folder: cut in the middle, name and drive stay.
+              <>
+                <span aria-hidden="true">{middleEllipsis(pkg.where)}</span>
+                <span className="qe-sr">{pkg.where}</span>
+              </>
+            ) : (
+              t('package.where.browser')
+            )}
           </p>
           <div className="qe-filter">
             <input

@@ -253,7 +253,10 @@ export interface ItemRecord {
   readonly status: ItemStatus;
   /** At least one attempt was processed (ADR 0036: skipped is not attempted). */
   readonly attempted: boolean;
-  /** For an item that was skipped because the time of a scope ran out (`max-time`). */
+  /**
+   * The time of a scope ran out (`max-time`) before the item was handed in: the item on screen at
+   * that moment (still `presented`) and the items after it in the scope (`skipped`).
+   */
   readonly timedOutBy?: { readonly level: TimeLimit['level']; readonly identifier: string };
   /** For a skipped item: what skipped it. */
   readonly skippedBy?: {
@@ -1004,6 +1007,19 @@ export function createTestSession(
     }
   };
 
+  /**
+   * The question on screen when its scope ran out of time, not handed in: its submit is refused
+   * (info§7.40.3), so the time is the reason it was not handed in. It keeps its status (it was
+   * presented) and gets `timedOutBy`; it is not in `timedOut`, which lists the questions skipped.
+   * In a simultaneous part the responses kept so far are still processed (info§2.8.2), so not there.
+   */
+  const timedOutCurrent = (cur: Node, scope: LevelRef): void => {
+    if (isSimultaneous(cur)) return;
+    const run = runOf(cur);
+    if (run.processed && (run.session?.attempts.length ?? 0) > 0) return;
+    run.timedOutBy ??= { level: scope.level, identifier: scope.id };
+  };
+
   /** QTI_CONTEXT and the context variables of the engine (info§2.2.2.1); the item sessions get them too. */
   const contextVariables: Record<string, Value> = {
     ...options.context?.variables,
@@ -1546,6 +1562,7 @@ export function createTestSession(
         if (lock) {
           // Time ran out: leave the expired scope (reading 6); allow-skipping does not apply.
           const timedOut: TimedOutEntry[] = [];
+          timedOutCurrent(cur, lock.lv);
           if (lock.lv.level === 'test') {
             processPart(cur.part, messages);
             timedOutList(itemNodes, lock.lv, timedOut);
@@ -1610,17 +1627,30 @@ export function createTestSession(
     finish() {
       const skipped: Skipped[] = [];
       const messages: ModelMessage[] = [];
+      const timedOut: TimedOutEntry[] = [];
       if (state === 'closed') return result(skipped, [{ code: 'rp.test-closed' }]);
       if (clock && idx >= 0) {
         const cur = (seq[idx] as Step).node;
         const at = clock();
-        if (expiredAround(cur, at).length === 0) {
+        const lock = expiredAround(cur, at)[0];
+        if (!lock) {
           const wait = minTimeBlock(cur, at, true);
           if (wait) return result(skipped, [wait]);
+        } else {
+          // Finish in a scope that ran out of time: what the time took is said as such (reading 6).
+          timedOutCurrent(cur, lock.lv);
+          if (lock.lv.level === 'test') timedOutList(itemNodes, lock.lv, timedOut);
+          else if (lock.lv.level !== 'item') {
+            timedOutList(
+              itemsBetween(idx, leaveAt.get(lock.lv.node as Node) as number),
+              lock.lv,
+              timedOut,
+            );
+          }
         }
       }
       endTest(skipped, messages, 'finish');
-      return result(skipped, messages);
+      return result(skipped, messages, timedOut);
     },
     maximum() {
       const seen = new Set<string>();

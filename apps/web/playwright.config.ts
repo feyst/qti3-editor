@@ -59,10 +59,16 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   forbidOnly: !!process.env['CI'],
+  // Tests tagged @slow (properties-reach: Alt+Q for 100 settings) run only with E2E_SLOW=1.
+  ...(process.env['E2E_SLOW'] ? {} : { grepInvert: /@slow/ }),
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${port}`,
+    // A click on something that is not there fails in 15 s, not at the end of the test (60–120 s); 15 s is
+    // still more than the expect timeout, so a busy machine is not a reason to fail.
+    actionTimeout: 15_000,
+    navigationTimeout: 15_000,
     trace: 'on-first-retry',
     // Axe measures colours mid-fade otherwise (menus fade in for 80 ms).
     contextOptions: { reducedMotion: 'reduce' },

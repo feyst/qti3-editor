@@ -2,14 +2,13 @@
 // convert it and open it as a new, unsaved document with a bar that says what was changed; what could
 // not be converted is a marker on the page, a problem for Check and a stop for Export. Save writes QTI
 // 3.0 and never to the 2.x original. The items come from the official 2.2 examples (`node spec/tools/fetch-qti2.mjs`).
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, openApp, press } from './helpers';
+import { waitForIdle } from './idle';
+import { expectNoAxeViolations, expectXsdValid, openApp, press } from './helpers';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const EXAMPLES = join(REPO, 'spec/examples-qti2/qtiv2p2-examples/items');
@@ -68,18 +67,6 @@ async function diskBytes(page: Page, path: string): Promise<number[] | null> {
     const data = window.__qti3?.controller.disk.get(where);
     return data ? [...data] : null;
   }, path);
-}
-
-function expectXsdValid(xml: string, name: string): void {
-  const file = join(mkdtempSync(join(tmpdir(), 'qe-import-xsd-')), name);
-  writeFileSync(file, xml);
-  for (const tool of ['validate.mjs', 'validate-xerces.mjs']) {
-    const out = execFileSync('node', [join(REPO, 'spec/tools', tool), file], {
-      cwd: REPO,
-      encoding: 'utf8',
-    });
-    expect(out, tool).toMatch(/1 valid, 0 invalid/);
-  }
 }
 
 test.describe('QTI 2.x import', () => {
@@ -158,7 +145,9 @@ test.describe('QTI 2.x import', () => {
     await expect(
       page.locator('.qe-statusbar').getByRole('button', { name: /1 error/ }),
     ).toBeVisible();
-    await expect(bar(page)).toContainText('stays Draft until you change Status in its label');
+    await expect(bar(page)).toContainText(
+      'stays a draft until you change its Status in the label of the question',
+    );
     await expect(page.locator('.qe-sheet .import-marker')).toHaveCount(1);
     await expect(page.locator('.qe-sheet .import-marker')).toContainText(
       'Not converted from QTI 2.x',
@@ -665,13 +654,26 @@ ${ids.map((id) => `<resource identifier="${id}" type="imsqti_item_xmlv2p2" href=
     const zip = zipPackage({
       files: [{ path: 'imsmanifest.xml', bytes: enc.encode(manifestOf(ids)) }, ...files],
     });
+    // Everything the announcer says from the start, not samples of it.
+    await page.evaluate(() => {
+      const heard: string[] = [];
+      (window as unknown as { __heard: string[] }).__heard = heard;
+      const el = document.querySelector('[data-announcer]');
+      if (!el) throw new Error('no announcer');
+      new MutationObserver(() => {
+        heard.push(el.textContent.trim());
+      }).observe(el, { childList: true, subtree: true, characterData: true });
+    });
+    const heardSoFar = () =>
+      page.evaluate(() => (window as unknown as { __heard: string[] }).__heard);
     await openThroughFileOpen(page, '/Documents/big.zip', zip);
-    const heard = new Set<string>();
-    for (let i = 0; i < 200; i += 1) {
-      heard.add(await page.locator('[data-announcer]').innerText());
-      await page.waitForTimeout(100);
-    }
-    expect([...heard].filter((t) => /nothing is left/i.test(t))).toEqual([]);
-    expect([...heard].some((t) => /need your attention/.test(t))).toBe(true);
+    await expect
+      .poll(async () => (await heardSoFar()).some((t) => /need your attention/.test(t)), {
+        timeout: 60_000,
+      })
+      .toBe(true);
+    await waitForIdle(page);
+    const heard = await heardSoFar();
+    expect(heard.filter((t) => /nothing is left/i.test(t))).toEqual([]);
   });
 });

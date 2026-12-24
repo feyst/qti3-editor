@@ -15,7 +15,8 @@
   overflow: auto;
 }
 .qe-sc-side {
-  flex: 0 0 22rem;
+  flex: 0 1 22rem;
+  min-width: 14rem;
   border-inline-start: 1px solid var(--qe-rule-strong);
   background: var(--qe-panel);
   overflow: auto;
@@ -261,4 +262,17 @@
 .qe-sc-opt.is-active {
   background: var(--qe-accent);
   color: var(--qe-on-accent);
+}
+/* "Set per answer" and "per answer, set on the question" stay on a few lines, not five. */
+.qe-sc-table td[data-scoring-points-of] {
+  min-width: 8rem;
+}
+/* The question column keeps a readable width, and its details button stands on its own line. */
+.qe-sc-table th[scope='row'] {
+  min-width: 8rem;
+}
+.qe-sc-more {
+  display: block;
+  margin-top: var(--qe-space-1);
+  text-align: start;
 }

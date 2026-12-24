@@ -5,6 +5,7 @@
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
+import { waitForIdle } from './idle';
 import { openApp, press } from './helpers';
 
 const PKG = '/Documents/Odd.zip';
@@ -41,7 +42,7 @@ function packageBytes(): number[] {
 async function savedFiles(page: Page): Promise<Map<string, string>> {
   await press(page, 'Control+s');
   await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
-  await page.waitForTimeout(500);
+  await waitForIdle(page);
   const bytes = await page.evaluate((p) => {
     const data = window.__qti3?.controller.disk.get(p);
     return data ? [...data] : null;

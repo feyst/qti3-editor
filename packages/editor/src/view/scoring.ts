@@ -3,7 +3,9 @@ import { elementsOf } from './interactions/model';
 import { defaultScoring, SCORING_MODES, type ScoringMode } from './interactions/scoringModel';
 import {
   appendHintRules,
+  endBlockId,
   hasHintRules,
+  hintRule,
   isGuardGroup,
   isHintRule,
   stripHintRules,
@@ -48,6 +50,8 @@ export interface ScoredInteraction {
   // ---- 3c endattempt ----
   /** An end attempt button: a feedback block `HINT_<id>` follows it ("shows a hint"). */
   hint?: boolean;
+  /** An end attempt button with a feedback block `END_<id>`: feedback after pressing it (B3). */
+  end?: boolean;
 }
 
 const RULE_SCORE = 'SCORE';
@@ -924,8 +928,14 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
     return finish();
   }
   // ---- 3c endattempt ---- not adaptive any more: the hint rules of the adaptive form go.
-  if (options.hintsChanged && hasHintRules(children) && stripHintRules(children))
-    info.notices.push('editor.scoring.notice.hintsRemoved');
+  if (options.hintsChanged && hasHintRules(children)) {
+    // The rules of feedback after pressing (B3) come back with the feedback rules; only the
+    // hint and completion rules of the adaptive form are worth a notice.
+    const rpBefore = JSON.stringify(children.find((c) => isEl(c, 'qti-response-processing')));
+    const adaptiveRules = rpBefore.includes('"HINT_') || rpBefore.includes('"completionStatus"');
+    if (stripHintRules(children) && adaptiveRules)
+      info.notices.push('editor.scoring.notice.hintsRemoved');
+  }
   if (before.form === 'custom' || !options.changed) return finish();
   const priorMismatch = (() => {
     const total = ruleTotal(children, before.rules, interactions);
@@ -1308,7 +1318,11 @@ function syncHintRules(children: XmlNode[], options: SyncOptions, info: ScoringI
   });
   info.notices.push(...inner.notices);
   info.split = info.split ?? inner.split;
-  const list: HintButton[] = buttons.map((b) => ({ id: b.id, hint: b.hint === true }));
+  const list: HintButton[] = buttons.map((b) => ({
+    id: b.id,
+    hint: b.hint === true,
+    end: b.end === true,
+  }));
   // The feedback rules of the standard form go inside the guard (ADR 0029 section 2b).
   const known = recognise(
     children,
@@ -1417,6 +1431,24 @@ function undeclaredFeedbackOutcomes(children: readonly XmlNode[]): string[] {
 }
 
 /**
+ * The buttons (end attempt responses among `ids`) with a feedback element `END_<id>` on the
+ * outcome FEEDBACK: feedback after the attempt the button ended (B3, info§5.45).
+ */
+export function endFeedbackButtons(children: readonly XmlNode[], ids: readonly string[]): string[] {
+  const marks = new Set<string>();
+  const buttons = new Set<string>();
+  const walk = (el: XmlElement) => {
+    if (FEEDBACK_ELEMENTS.has(el.name) && el.attributes['outcome-identifier'] === 'FEEDBACK')
+      marks.add(el.attributes['identifier'] ?? '');
+    if (el.name === 'qti-end-attempt-interaction')
+      buttons.add(el.attributes['response-identifier'] ?? '');
+    for (const c of el.children) if (isEl(c)) walk(c);
+  };
+  for (const c of children) if (isEl(c, 'qti-item-body') || isEl(c, 'qti-modal-feedback')) walk(c);
+  return ids.filter((id) => buttons.has(id) && marks.has(endBlockId(id)));
+}
+
+/**
  * Whether the item needs the response processing to set feedback marks that are not set yet;
  * in that case a response processing template must become the standard form first.
  */
@@ -1425,6 +1457,7 @@ export function feedbackNeedsRules(children: readonly XmlNode[], ids: readonly s
   const body = rpEl ? JSON.stringify(rpEl) : '';
   return (
     feedbackMarks(children, ids).some((m) => !body.includes(`"${m.mark}"`)) ||
+    endFeedbackButtons(children, ids).some((id) => !body.includes(`"${endBlockId(id)}"`)) ||
     answerFeedbackOutcomes(children, ids).some((a) => !body.includes(`"${a.outcome}"`))
   );
 }
@@ -1527,6 +1560,9 @@ export function syncFeedbackRules(children: XmlNode[], ids: readonly string[]): 
     if (body.includes(`"${a.outcome}"`)) continue;
     added.push(q('qti-set-outcome-value', { identifier: a.outcome }, [variable(a.response)]));
   }
+  // B3: the feedback after pressing a button, in the shape of the hint rule (ADR 0029 section 2a).
+  for (const id of endFeedbackButtons(children, ids))
+    if (!body.includes(`"${endBlockId(id)}"`)) added.push(hintRule(id, endBlockId(id)));
   if (added.length === 0) return;
   const at = children.indexOf(rpEl);
   children[at] = { ...rpEl, children: [...rpEl.children, ...added] };

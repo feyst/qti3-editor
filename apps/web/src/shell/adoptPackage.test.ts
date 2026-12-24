@@ -2,6 +2,7 @@ import { cp } from '@qti3-editor/qti-model';
 import { unzipPackage } from '@qti3-editor/platform';
 import { undo } from '@tiptap/pm/history';
 import { describe, expect, it, vi } from 'vitest';
+import { createShellRuntime } from './runtime';
 import { activeDoc } from './store';
 import { createTestRuntime } from './testing';
 
@@ -70,6 +71,8 @@ describe('the first save of a new item opens the saved package (ADR 0057)', () =
     const saved = filesOn(controller, '/Documents/two.zip');
     expect(saved.get(first)).toContain('One');
     expect(saved.get(second)).toContain('Two');
+    expect(saved.get('imsmanifest.xml')).toContain(`href="${first}"`);
+    expect(saved.get('imsmanifest.xml')).toContain(`href="${second}"`);
     expect(runtime.store.getState().pkg?.items.map((i) => i.id)).toEqual([first, second]);
     for (const id of [first, second]) {
       expect(docOf(runtime, id)?.status.kind).toBe('saved');
@@ -80,6 +83,22 @@ describe('the first save of a new item opens the saved package (ADR 0057)', () =
     runtime.store.getState().activate(first);
     await runtime.controller.save();
     expect(filesOn(controller, '/Documents/two.zip').get(first)).toContain('One more');
+  });
+
+  it('a new item and a new test: the package has a packing list that lists both, and the sheet reads it', async () => {
+    const { runtime, controller } = createTestRuntime();
+    const item = runtime.controller.newItem();
+    type(mountPage(runtime, item), 'One');
+    const test = runtime.controller.newTest();
+    controller.nextPick('/Documents/both.zip');
+    expect(await runtime.controller.performSaveAs(item, 'both', 'zip')).toBe(true);
+    const manifest = filesOn(controller, '/Documents/both.zip').get('imsmanifest.xml');
+    expect(manifest).toContain('imsqti_item_xmlv3p0');
+    expect(manifest).toContain('imsqti_test_xmlv3p0');
+    expect(manifest).toContain(`href="${item}"`);
+    expect(manifest).toContain(`href="${test}"`);
+    const data = runtime.controller.packageData();
+    expect(data && cp.openPackageData(data).opened?.package).toBeTruthy();
   });
 
   it('a save of one item keeps what was saved of the others', async () => {
@@ -226,5 +245,27 @@ describe('the first save of a new item opens the saved package (ADR 0057)', () =
     expect(saved.get(first)).not.toBe(saved.get(second));
     expect(saved.get('imsmanifest.xml')).toContain('imsqti_test_xmlv3p0');
     expect(saved.get('imsmanifest.xml')).toContain(`href="${second}"`);
+  });
+
+  it('[ADR 0013] after a crash, a saved package with a new test comes back whole', async () => {
+    const { runtime, controller } = createTestRuntime();
+    const item = runtime.controller.newItem();
+    const page = mountPage(runtime, item);
+    type(page, 'Kept');
+    const test = runtime.controller.newTest();
+    controller.nextPick('/Documents/whole.zip');
+    expect(await runtime.controller.performSaveAs(item, 'whole', 'zip')).toBe(true);
+    type(page, ' changed');
+    await runtime.controller.storages.get(item)?.flushRecovery();
+    controller.crash();
+
+    const after = createShellRuntime({ platform: controller.restart().platform });
+    const [entry] = await after.context.platform.recovery.list();
+    if (!entry) throw new Error('nothing to recover');
+    await after.controller.openRecovered(entry);
+
+    expect(after.store.getState().pkg?.items.map((i) => i.id)).toEqual([item, test]);
+    const files = after.controller.packageData()?.files.map((f) => f.path) ?? [];
+    expect(files.sort()).toEqual(['imsmanifest.xml', item, test].sort());
   });
 });

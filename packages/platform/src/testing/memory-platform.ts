@@ -89,6 +89,10 @@ export class MemoryWorld {
   readonly xmlDrafts = new Map<string, DraftRow>();
   readonly recent = new Map<string, RecentRecord & { path: string }>();
   readonly liveOwners = new Set<string>();
+  /** The last task that had the lock all windows share. */
+  lock: Promise<unknown> = Promise.resolve();
+  /** Paths of `disk` that cannot be changed or removed (no write permission): the write fails. */
+  readonly readOnly = new Set<string>();
 }
 
 export interface MemoryController {
@@ -117,6 +121,8 @@ export interface MemoryController {
     modified: boolean;
     newWindows: number;
     closed: boolean;
+    /** `requestExit` went through: the whole app ended, not just this window. */
+    exited: boolean;
     opened: string[];
     /** Paths passed to `showInFolder`. */
     shown: string[];
@@ -161,6 +167,7 @@ export function createMemoryPlatform(options: MemoryPlatformOptions = {}): {
     modified: false,
     newWindows: 0,
     closed: false,
+    exited: false,
     opened: [] as string[],
     shown: [] as string[],
   };
@@ -178,6 +185,8 @@ export function createMemoryPlatform(options: MemoryPlatformOptions = {}): {
         : Promise.reject(new PlatformError('not-found', `No such file: ${path}`));
     },
     write: (bytes) => {
+      if (world.readOnly.has(path))
+        return Promise.reject(new PlatformError('permission-denied', `Read only: ${path}`));
       world.disk.set(path, bytes);
       return Promise.resolve();
     },
@@ -192,6 +201,8 @@ export function createMemoryPlatform(options: MemoryPlatformOptions = {}): {
     read: (path) => fileIO(`${root}/${path}`).read(),
     write: (path, bytes) => fileIO(`${root}/${path}`).write(bytes),
     remove: (path) => {
+      if (world.readOnly.has(`${root}/${path}`))
+        return Promise.reject(new PlatformError('permission-denied', `Read only: ${path}`));
       world.disk.delete(`${root}/${path}`);
       return Promise.resolve();
     },
@@ -343,6 +354,11 @@ export function createMemoryPlatform(options: MemoryPlatformOptions = {}): {
       return () => world.liveOwners.delete(id);
     },
     liveOwners: () => Promise.resolve(new Set(world.liveOwners)),
+    exclusive(task) {
+      const result = world.lock.then(task);
+      world.lock = result.catch(() => undefined);
+      return result;
+    },
   };
 
   const platform = assemblePlatform({
@@ -375,8 +391,19 @@ export function createMemoryPlatform(options: MemoryPlatformOptions = {}): {
         };
       },
       async requestClose() {
-        if (guard?.hasUnsavedWork() && !(await guard.confirmClose())) return;
+        if (guard?.hasUnsavedWork()) {
+          if (!(await guard.confirmClose())) return;
+          await guard.discardUnsaved?.();
+        }
         state.closed = true;
+      },
+      async requestExit() {
+        if (guard?.hasUnsavedWork()) {
+          if (!(await guard.confirmClose())) return;
+          await guard.discardUnsaved?.();
+        }
+        state.closed = true;
+        state.exited = true;
       },
       openNewWindow() {
         state.newWindows += 1;

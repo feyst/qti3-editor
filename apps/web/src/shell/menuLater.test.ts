@@ -5,6 +5,8 @@ import { KEYMAP } from '@qti3-editor/ui';
 import { menuSpecs, type Spec } from './menus';
 import { activeDoc } from './store';
 import { createTestRuntime } from './testing';
+import { createSearchSources } from './searchSources';
+import { i18n } from '../i18n';
 
 /**
  * Menus say "later" only for what is not built (toegankelijkheid P2-4, 3.2.4 Consistent
@@ -24,14 +26,15 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-function boot() {
-  const { runtime } = createTestRuntime();
+function boot(runtimeKind?: 'tauri', os?: 'windows' | 'macos' | 'linux') {
+  const { runtime } = createTestRuntime(os ? { os } : {});
+  const env = runtimeKind ? { ...runtime.env, runtime: runtimeKind } : runtime.env;
   cleanups.push(
     bindShellCommands(
       {
         store: runtime.store,
         platform: runtime.context.platform,
-        env: runtime.env,
+        env,
         services: runtime.services,
         menubar: { current: null },
         searchBox: { current: null },
@@ -39,7 +42,7 @@ function boot() {
       runtime.controller,
     ),
   );
-  return runtime;
+  return { ...runtime, env };
 }
 
 describe('menu items without "later"', () => {
@@ -54,7 +57,6 @@ describe('menu items without "later"', () => {
     const runtime = boot();
     // Desktop-only commands are bound in the desktop build; Shift+F10 is the page's own key.
     const elsewhere = [
-      'file.exit',
       'view.interfaceLarger',
       'view.interfaceSmaller',
       'view.interfaceReset',
@@ -170,5 +172,54 @@ describe('menu items without "later"', () => {
     expect(activeDoc(runtime.store.getState())?.view).toBe('scoring');
     commands.execute('item.feedback');
     expect(activeDoc(runtime.store.getState())?.page.dialog).toMatchObject({ kind: 'feedback' });
+  });
+});
+
+/**
+ * "No later": a command without a handler is greyed out and marked "later" in the menus, the toolbar and the
+ * search. This list holds what is still open; it only gets shorter. An entry that gets a handler must leave it
+ * (the second test says so), and a new command without a handler fails the first.
+ */
+const OPEN: readonly string[] = ['context.markCorrect', 'context.addAnswer'];
+
+describe('no command is marked "later" outside the list of open items', () => {
+  for (const os of ['windows', 'linux', 'macos'] as const) {
+    it(`[asi-3.0.1:qti-assessment-item] desktop (${os}): the whole register, the menus and the search have no planned command beyond the open list`, () => {
+      const runtime = boot('tauri', os);
+      const { commands } = runtime.services;
+      const everything = commands.list().map((d) => d.id);
+      const planned = everything.filter((id) => commands.state(id) === 'planned');
+      expect(planned.filter((id) => !OPEN.includes(id))).toEqual([]);
+
+      const inMenus = menuSpecs(runtime.env).flatMap((m) => itemIds(m.items));
+      expect(
+        inMenus.filter((id) => commands.state(id) === 'planned' && !OPEN.includes(id)),
+      ).toEqual([]);
+
+      const sources = createSearchSources(
+        i18n.t.bind(i18n),
+        runtime.services,
+        runtime.store,
+        runtime.controller,
+      );
+      const hits = sources.flatMap((source) => source.hits());
+      const later = hits
+        .filter((hit) => hit.planned && !OPEN.includes(hit.id))
+        .map((hit) => hit.id);
+      expect(later).toEqual([]);
+      // The search does show a planned command as "later" (so the check above can fail): the open items that are in a menu or have a key.
+      const shown = hits.filter((hit) => hit.planned).map((hit) => hit.id);
+      // (The search lists the commands of the menus of every system.)
+      const anywhere = menuSpecs(null).flatMap((m) => itemIds(m.items));
+      expect(shown.sort()).toEqual(
+        OPEN.filter((id) => anywhere.includes(id) || runtime.services.bindings.has(id)).sort(),
+      );
+    });
+  }
+
+  it('[asi-3.0.1:qti-assessment-item] every entry of the open list is still without a handler (when it gets one, take it off the list)', () => {
+    const runtime = boot('tauri', 'windows');
+    const { commands } = runtime.services;
+    expect(OPEN.filter((id) => commands.state(id) !== 'planned')).toEqual([]);
   });
 });

@@ -1,0 +1,95 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Citolab qti-components watch</title>
+<!-- A bare page: only the player (the npm build, cdn/index.js) and a host element. -->
+<link rel="stylesheet" href="/lib/dist/item.css">
+<div id="host"></div>
+<script type="module">
+  import { qtiTransformItem } from '/lib/cdn/index.js';
+
+  /**
+   * Renders `xml` (inside a `qti-item` with `view` when given), waits for template processing, sets
+   * the answers, scores unless `score` is false; returns what the page shows.
+   */
+  window.run = async (xml, { answers = {}, score = true, view = null } = {}) => {
+    const host = document.getElementById('host');
+    host.replaceChildren();
+    const logs = [];
+    const warn = console.warn;
+    const error = console.error;
+    console.warn = (...a) => { logs.push('warn: ' + a.map(String).join(' ')); warn(...a); };
+    console.error = (...a) => { logs.push('error: ' + a.map(String).join(' ')); error(...a); };
+    const templated = new Promise((resolve) => {
+      host.addEventListener('qti-template-processing-complete', () => resolve());
+      setTimeout(resolve, 3000);
+    });
+    let container = host;
+    if (view !== null) {
+      container = document.createElement('qti-item');
+      container.setAttribute('view', view);
+      host.append(container);
+    }
+    container.appendChild(qtiTransformItem().parse(xml).htmlDoc());
+    const item = host.querySelector('qti-assessment-item');
+    await item.updateComplete;
+    if (container !== host) await container.updateComplete;
+    await templated;
+    await new Promise((r) => setTimeout(r, 300));
+    for (const [id, value] of Object.entries(answers)) item.updateResponseVariable(id, value);
+    let thrown = null;
+    if (score) {
+      try { item.processResponse(); } catch (e) { thrown = String(e); }
+    }
+    console.warn = warn;
+    console.error = error;
+    const q = (s) => Array.from(host.querySelectorAll(s));
+    return {
+      thrown,
+      variables: Object.fromEntries(item.variables.map((v) => [v.identifier, v.value])),
+      mi: q('mi').map((e) => e.textContent), mn: q('mn').map((e) => e.textContent),
+      ci: q('ci').map((e) => e.textContent), cn: q('cn').map((e) => e.textContent),
+      param: q('param').map((e) => e.getAttribute('value')),
+      shown: Object.fromEntries(q('qti-rubric-block').map((e) => [e.getAttribute('view') ?? '', e.classList.contains('show')])),
+      logs,
+    };
+  };
+  /**
+   * Renders a whole test (a `qti-test` with the test's XML; item hrefs are served from /items/),
+   * waits for the first item and runs the test's outcome processing; returns what it threw and
+   * the test's outcome values.
+   */
+  window.runTest = async (xml) => {
+    const host = document.getElementById('host');
+    host.replaceChildren();
+    const test = document.createElement('qti-test');
+    test.setAttribute('navigate', 'item');
+    const navigation = document.createElement('test-navigation');
+    const container = document.createElement('test-container');
+    navigation.append(container);
+    test.append(navigation);
+    const shown = new Promise((resolve) => {
+      for (const n of ['cito-test-navigated', 'qc-test-navigated'])
+        test.addEventListener(n, () => resolve(), { once: true });
+      setTimeout(resolve, 5000);
+    });
+    container.testXML = xml;
+    host.replaceChildren(test);
+    await shown;
+    await new Promise((r) => setTimeout(r, 500));
+    const errors = [];
+    window.addEventListener('error', (e) => errors.push(String(e.message)));
+    let thrown = null;
+    try { test.outcomeProcessing(); } catch (e) { thrown = String(e); }
+    const variables = {};
+    if (test.testContext) {
+      for (const v of test.testContext.testOutcomeVariables ?? []) variables[v.identifier] = v.value;
+    } else if (typeof test.getOutcome === 'function') {
+      for (const d of test._testElement?.querySelectorAll('qti-outcome-declaration') ?? []) {
+        const id = d.getAttribute('identifier');
+        variables[id] = test.getOutcome(id)?.value ?? null;
+      }
+    }
+    return { thrown, variables, errors, items: test._testElement?.querySelectorAll('qti-assessment-item-ref').length ?? 0 };
+  };
+  window.ready = true;
+</script>

@@ -939,6 +939,11 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     category: 'authoring',
     specRef: ['info§5.140#Data_TDH'],
   },
+  'AUTH-24': {
+    severity: 'warning',
+    category: 'authoring',
+    specRef: ['info§5.42#Data_Details'],
+  },
   'VOCAB-01': {
     severity: 'warning',
     category: 'spec',

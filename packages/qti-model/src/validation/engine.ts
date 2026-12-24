@@ -82,6 +82,13 @@ export function validate(doc: XmlDocument, options: ValidateOptions = {}): Probl
 }
 
 /**
+ * The rules whose to-do notes may be merged: the places are alike (empty answers, empty
+ * feedback, gaps without a word) and every fix of the rule holds for all of them (`Fix.all`). Not
+ * TEST-08: its note says "this section", and each section is a place of its own.
+ */
+const MERGEABLE: ReadonlySet<string> = new Set(['AUTH-02', 'AUTH-08', 'AUTH-15']);
+
+/**
  * Equal to-do notes of one block (the same rule and message, the same parent element: three empty
  * answers of one question) become one note at the first of them, with `params.count`. A fresh
  * question then says "3 answers are empty" once, not three times (walkthrough H2). Problems that
@@ -90,22 +97,31 @@ export function validate(doc: XmlDocument, options: ValidateOptions = {}): Probl
 function mergeUnfinished(problems: readonly Problem[]): Problem[] {
   const groups = new Map<string, number[]>();
   problems.forEach((p, i) => {
-    if (p.unfinished !== true || p.location.attribute !== undefined) return;
+    if (!MERGEABLE.has(p.ruleId) || p.unfinished !== true || p.location.attribute !== undefined)
+      return;
     const parent = pathToString({ steps: p.location.steps.slice(0, -1) });
     const key = `${p.ruleId}\u0000${p.messageKey}\u0000${parent}`;
     groups.set(key, [...(groups.get(key) ?? []), i]);
   });
   const drop = new Set<number>();
-  const count = new Map<number, number>();
+  const count = new Map<number, number[]>();
   for (const at of groups.values()) {
     if (at.length < 2) continue;
-    count.set(at[0] ?? 0, at.length);
+    count.set(at[0] ?? 0, at);
     for (const i of at.slice(1)) drop.add(i);
   }
   return problems.flatMap((p, i) => {
     if (drop.has(i)) return [];
-    const n = count.get(i);
-    return [n === undefined ? p : { ...p, params: { ...p.params, count: n } }];
+    const at = count.get(i);
+    return [
+      at === undefined
+        ? p
+        : {
+            ...p,
+            params: { ...p.params, count: at.length },
+            also: at.slice(1).map((j) => problems[j]?.location ?? p.location),
+          },
+    ];
   });
 }
 

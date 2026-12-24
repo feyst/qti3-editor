@@ -6,6 +6,7 @@ import {
   listenToTest,
   pressEndAttempt,
   readTestOutcomes,
+  unknownInOutcomeProcessing,
   type AttemptTarget,
 } from './compat';
 
@@ -148,5 +149,21 @@ describe('the player of 9.x and of 10.0 behind one adapter', () => {
     guard.restore();
     expect(() => test.submitItem()).toThrow();
     expect(test.calls).toBe(4);
+  });
+});
+
+describe('unknownInOutcomeProcessing', () => {
+  it('[asi-3.0.1:qti-outcome-processing] names the outcome processing elements the player has no element for', () => {
+    if (!customElements.get('qti-sum'))
+      customElements.define('qti-sum', class extends HTMLElement {});
+    const test = document.createElement('qti-test');
+    test.innerHTML = `<qti-assessment-test><qti-outcome-processing>
+      <qti-set-outcome-value identifier="MAXSCORE"><qti-sum><qti-outcome-maximum outcome-identifier="SCORE"/></qti-sum></qti-set-outcome-value>
+    </qti-outcome-processing><qti-test-part><qti-unrelated/></qti-test-part></qti-assessment-test>`;
+    // qti-set-outcome-value is not defined here either; qti-unrelated is outside outcome processing.
+    expect(unknownInOutcomeProcessing(test)).toEqual([
+      'qti-set-outcome-value',
+      'qti-outcome-maximum',
+    ]);
   });
 });

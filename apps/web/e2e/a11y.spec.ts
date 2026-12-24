@@ -1,4 +1,3 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './fixtures';
 import {
   active,
@@ -9,6 +8,7 @@ import {
   press,
   saveNewItem,
   regionName,
+  axeOn,
 } from './helpers';
 
 test.describe('accessibility requirements of schil.md', () => {
@@ -115,9 +115,7 @@ test.describe('accessibility requirements of schil.md', () => {
     await expect(page.getByRole('complementary', { name: 'Properties' })).toBeVisible();
     await press(page, 'F6');
     await expect(page.getByRole('complementary', { name: 'Properties' })).toBeHidden();
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
-      .analyze();
+    const results = await axeOn(page, ['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 

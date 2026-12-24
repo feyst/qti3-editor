@@ -14,7 +14,7 @@ import {
   type XmlElement,
 } from '../src';
 
-// impl§6.2 (CP 3.0.1 `xml:base`): the `href` of a resource and of a file is read against the `xml:base` of the
+// cp-3.0.1:imscp:manifest|resources|resource/@xml:base (CP 3.0.1 `xml:base`, ADR 0051): the `href` of a resource and of a file is read against the `xml:base` of the
 // manifest, of `resources` and of the resource. Every place that reads or writes such a path must do so against
 // that base. For each of these places and each placing of the base: after it two saves in a row give the same
 // manifest, no file of the package is lost, every `file` of the manifest names a file that is there, and the
@@ -270,7 +270,7 @@ const reopen = (pkg: cp.QtiPackage): cp.QtiPackage =>
   cp.openPackageData(cp.toPackageData(pkg).data).opened?.package as cp.QtiPackage;
 
 for (const b of BASES) {
-  describe(`xml:base on ${b.name} (impl§6.2)`, () => {
+  describe(`[cp-3.0.1:imscp:manifest/@xml:base | cp-3.0.1:imscp:resources/@xml:base | cp-3.0.1:imscp:resource/@xml:base] xml:base on ${b.name}`, () => {
     for (const place of PLACES) {
       it(`${place.name}: two saves give the same manifest and no file is lost`, () => {
         const pkg = base(b);
@@ -333,7 +333,7 @@ function problemsOf(pkg: cp.QtiPackage): string[] {
     .sort();
 }
 
-describe('the validation layer reads xml:base too (impl§6.2)', () => {
+describe('[cp-3.0.1:imscp:manifest/@xml:base | cp-3.0.1:imscp:resources/@xml:base | cp-3.0.1:imscp:resource/@xml:base] the validation layer reads xml:base too', () => {
   const same = problemsOf(base(BASES[0] as Base));
   for (const b of BASES) {
     it(`a package with xml:base on ${b.name} has the problems of the same package without one`, () => {
@@ -342,7 +342,7 @@ describe('the validation layer reads xml:base too (impl§6.2)', () => {
   }
 });
 
-describe('a file put on the list of the package as a resource of its own (keepFile of the packing list; impl§6.2)', () => {
+describe('[cp-3.0.1:imscp:manifest/@xml:base | cp-3.0.1:imscp:resources/@xml:base | cp-3.0.1:imscp:resource/@xml:base] a file put on the list of the package as a resource of its own (keepFile of the packing list)', () => {
   for (const b of BASES) {
     it(`xml:base on ${b.name}: the resource lists the file it was made for`, () => {
       const pkg = base(b);

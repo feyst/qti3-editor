@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures';
+import { waitForIdle } from './idle';
 import { active, expectNoAxeViolations, newItem, openApp, press, runCommand } from './helpers';
 
 /** Fixes from the app user test of 2026-12-04 (docs/ontwerpen/gebruikerstest-2026-12-04.md). */
@@ -52,7 +53,7 @@ test.describe('user test fixes', () => {
     await expect(page.locator('#qe-doc-panel [data-qe-object="interaction"]')).toHaveCount(0);
     const inXml = await counts.innerText();
     await press(page, 'Control+Shift+1');
-    await page.waitForTimeout(600);
+    await waitForIdle(page);
     expect(await counts.innerText()).toBe(inXml);
   });
 

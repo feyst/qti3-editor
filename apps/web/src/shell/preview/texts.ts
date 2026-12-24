@@ -8,6 +8,13 @@ import { editorT } from '../editorTexts';
  */
 export const TRY_VIEW_TEXTS = {
   // Names for the inputs of the player that the question itself gives no name (WCAG 4.1.2).
+  'tryView.pci.notRun': 'This custom question is not shown: its module has not been run.',
+  'tryView.pci.warning':
+    'This question has a module: a program in the package. It runs with the same access as the editor, so run it only when you trust where the package comes from.',
+  'tryView.pci.run': 'Run the module',
+  'tryView.pci.running':
+    'The modules of this package run. A question stays hidden when its module file is not in the package.',
+  'tryView.pci.desktop': 'The desktop app does not run modules. The web version can.',
   'tryView.input.textEntry': 'Answer',
   'tryView.input.extendedText': 'Answer',
   'tryView.input.slider': 'Slider',
@@ -24,8 +31,8 @@ export const TRY_VIEW_TEXTS = {
   'tryView.sentence.validate': 'An answer that is not valid is refused.',
   'tryView.sentence.outside': 'Values from outside: {{list}}.',
   'tryView.sentence.change': 'Change…',
-  'tryView.onePlayer':
-    'This is one player: Citolab qti-components. Another player may place and style things differently.',
+  // The name of the player is in About, not here (first-use walkthrough 2026-12-23, H7).
+  'tryView.onePlayer': 'Another player may place and style the question differently.',
   'tryView.notRendered': 'The player could not show this question.',
   'tryView.notStarted': 'The preview could not start: {{error}}',
   'tryView.sharedMissing_one':
@@ -80,6 +87,7 @@ export const TRY_VIEW_TEXTS = {
   'tryView.props.context.testIdentifier': 'Test',
   'tryView.props.context.environmentIdentifier': 'Environment',
   'tryView.props.defaults': 'Back to the usual settings',
+  'tryView.props.more': 'More settings',
 
   'tryView.happened.title': 'What happened',
   'tryView.happened.started': 'The preview started.',

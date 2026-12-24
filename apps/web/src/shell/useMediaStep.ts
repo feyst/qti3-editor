@@ -19,15 +19,15 @@ export function useMediaStep(
     markId?: string,
   ) => CommandResult | null,
 ): {
-  addMedia: (file: File) => Promise<string>;
+  addMedia: (file: File, folder?: string) => Promise<string>;
   run: (id: PageCommandId, args: Record<string, unknown>) => CommandResult | null;
 } {
   const { controller } = useShell();
   const since = useRef<ReadonlyMap<string, Uint8Array> | null>(null);
   return {
-    addMedia: (file) => {
+    addMedia: (file, folder) => {
       since.current ??= new Map(controller.mediaFiles(doc.id));
-      return controller.addMedia(doc.id, file);
+      return controller.addMedia(doc.id, file, folder);
     },
     run: (id, args) => {
       const then = since.current;

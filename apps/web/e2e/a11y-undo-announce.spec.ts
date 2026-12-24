@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures';
+import { waitForIdle } from './idle';
 import { insertChoice, newItem, openApp, press, sheet } from './helpers';
 
 // WCAG 4.1.3 Status Messages: what Undo and Redo change is said in the live region.
@@ -24,7 +25,7 @@ test.describe('Undo and Redo are announced', () => {
     await openApp(page);
     await newItem(page);
     await page.keyboard.type('Hello');
-    await page.waitForTimeout(600);
+    await waitForIdle(page);
     await press(page, 'Control+z');
     await expect(announcer(page)).toHaveText('Undone: typing or formatting.');
     await press(page, 'Control+z');

@@ -187,3 +187,19 @@ export function guardOutcomeProcessing(
     },
   };
 }
+
+/**
+ * Names of the elements in the test's outcome processing that the player has no custom element for:
+ * evaluating one stops outcome processing with "e.calculate is not a function" (citolab-issues.md,
+ * 12: `qti-outcome-maximum` in 9.6.2).
+ */
+export function unknownInOutcomeProcessing(test: Element): string[] {
+  const registry = test.ownerDocument.defaultView?.customElements ?? null;
+  if (!registry) return [];
+  const names = new Set<string>();
+  for (const el of test.querySelectorAll('qti-outcome-processing *')) {
+    const name = el.localName;
+    if (name.startsWith('qti-') && registry.get(name) === undefined) names.add(name);
+  }
+  return [...names];
+}

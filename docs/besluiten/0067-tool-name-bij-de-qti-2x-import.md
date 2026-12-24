@@ -23,7 +23,10 @@ ze zetten, en met welke waarde?
    de app. Die komen uit de build (`productName` en `version` van `tauri.conf.json`, via vite `define`
    `__APP_TOOL__`), niet uit de omzetter. `ConvertOptions.tool` draagt ze; zonder die optie zet de omzetter niets.
 3. Zonder labels zet de omzetter niets.
-4. LABEL-01 blijft een error: een item dat de docent zelf met labels maakt moet de tool ook noemen.
+4. Eén bron voor naam en versie (lead, 2026-12-23): een nieuw item, een nieuwe toets en de import lezen ze alle drie
+   uit `appTool()` (`apps/web/src/shell/appTool.ts`). De "0.0.0" die `emptyAttrs` tot nu toe schreef was een verzonnen
+   versie en is weg; een build zonder `__APP_TOOL__` geeft een fout in plaats van een verzonnen waarde.
+5. LABEL-01 blijft een error: een item dat de docent zelf met labels maakt moet de tool ook noemen.
 
 ## Gevolgen
 - De omzetter maakt het 3.0-item, dus valt hij onder "de tool die het item maakt" (lezing van de spec-analist, niet

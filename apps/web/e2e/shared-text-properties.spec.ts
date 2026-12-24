@@ -3,17 +3,11 @@
 // (qti-stimulus-body), info§7.6 (qti-assessment-stimulus-ref), impl§3.7.7 (Shared Stimulus:
 // data-stimulus-idref, qti-shared-stimulus). The saved files are XSD-valid in both validators of
 // spec/tools; axe on the open sections.
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { cp, parseItem, parseStimulus } from '@qti3-editor/qti-model';
 import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, openApp, press } from './helpers';
+import { expectNoAxeViolations, expectXsdValid, openApp, press } from './helpers';
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const PKG = '/Documents/Bees.zip';
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
 
@@ -77,18 +71,6 @@ async function savedItem(page: Page, file: string): Promise<string> {
   const found = unzipPackage(new Uint8Array(bytes ?? [])).files.find((f) => f.path === file);
   expect(found, file).toBeDefined();
   return new TextDecoder().decode(found?.bytes);
-}
-
-function expectXsdValid(xml: string, name: string): void {
-  const file = join(mkdtempSync(join(tmpdir(), 'qe-shared-xsd-')), name);
-  writeFileSync(file, xml);
-  for (const tool of ['validate.mjs', 'validate-xerces.mjs']) {
-    const out = execFileSync('node', [join(REPO, 'spec/tools', tool), file], {
-      cwd: REPO,
-      encoding: 'utf8',
-    });
-    expect(out, tool).toMatch(/1 valid, 0 invalid/);
-  }
 }
 
 const props = (page: Page) => page.getByRole('complementary', { name: 'Properties' });

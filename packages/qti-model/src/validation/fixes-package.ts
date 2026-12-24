@@ -11,10 +11,11 @@
  */
 import { fileReferences } from './rules/package';
 import type { XmlElement } from '../xml/nodes';
-import { attr, kids, textOf } from './context';
+import { attr, isQ, kids, textOf } from './context';
+import type { PackageInfo } from './types';
 import { def, elements, remove, type Maker } from './fix-kit';
 import { hrefIn } from '../cp/manifest';
-import { resolvePackagePath, resourceBase } from './refs';
+import { itemRefsByPath, resolvePackagePath, resourceBase } from './refs';
 
 const variantOf = (messageKey: string): string => messageKey.split('.').pop() ?? '';
 
@@ -53,7 +54,70 @@ function listFile(resource: XmlElement, href: string): void {
   resource.children.splice(at >= 0 ? at : afterMetadata, 0, file);
 }
 
+/**
+ * PKG-08 (ADR 0069): the questions that share an identifier take the identifier of the one
+ * reference that points at them (what TEST-10 asks as well). Planned on the package as it is; the
+ * fix is offered only when the identifiers of all questions are different afterwards. Each plan
+ * entry is a question whose identifier differs from that of its only reference.
+ */
+function planRefIdentifiers(context: {
+  package?: PackageInfo;
+}): Array<{ path: string; from: string; to: string }> | undefined {
+  const documents = context.package?.documents;
+  if (!documents) return undefined;
+  const refs = itemRefsByPath(documents);
+  const plan: Array<{ path: string; from: string; to: string }> = [];
+  const finalIds = new Map<string, string>();
+  for (const [path, doc] of documents) {
+    if (!isQ(doc.root, 'qti-assessment-item')) continue;
+    const own = attr(doc.root, 'identifier') ?? '';
+    const only = refs.get(path);
+    const to = only?.length === 1 ? only[0] : undefined;
+    if (to !== undefined && to !== own) plan.push({ path, from: own, to });
+    finalIds.set(path, to ?? own);
+  }
+  if (plan.length === 0) return undefined;
+  // Valid afterwards: no two questions with the same identifier.
+  const values = [...finalIds.values()].filter((v) => v !== '');
+  return new Set(values).size === values.length ? plan : undefined;
+}
+
 export const PACKAGE_MAKERS: Readonly<Record<string, Maker>> = {
+  'PKG-08': (_el, _doc, _problem, context) => {
+    const plan = planRefIdentifiers(context);
+    if (!plan) return [];
+    return [
+      {
+        ...def('use-ref-identifiers', 'PKG-08', (_e, manifest) => {
+          // The identifier in the metadata of the resource follows the question (PKG-04).
+          for (const r of resourceElements(manifest.root)) {
+            const href = attr(r, 'href');
+            const path =
+              href === undefined
+                ? undefined
+                : resolvePackagePath(`${resourceBase(manifest.root, r)}x`, href);
+            const step = plan.find((p) => p.path === path);
+            if (!step) continue;
+            for (const m of kids(r, 'metadata'))
+              for (const l of kids(m, 'lom'))
+                for (const g of kids(l, 'general'))
+                  for (const i of kids(g, 'identifier'))
+                    for (const entry of kids(i, 'entry'))
+                      if (textOf(entry).trim() === step.from)
+                        entry.children = [{ kind: 'text', value: step.to }];
+          }
+          return undefined;
+        }),
+        runPackage: (edit) => {
+          for (const step of plan) {
+            const doc = edit(step.path);
+            if (doc) doc.root.attributes['identifier'] = step.to;
+          }
+          return undefined;
+        },
+      },
+    ];
+  },
   'PKG-01': (el, doc, problem, context) => {
     const variant = variantOf(problem.messageKey);
     if (variant === 'file-missing')

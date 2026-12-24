@@ -21,7 +21,7 @@ import { CLOSE_POPOVER } from './popover';
  * case, the base type) and written back by `syncDeclaration` only when it differs from what the
  * declaration says, so a mapping from an official item (other mapped values, bounds) stays as it
  * is until the author changes the answers. A mapping is written for string answers when there
- * is more than one answer or Ignore capitals is on (default-value 0, one entry per answer with
+ * is more than one answer or Ignore capitals is on (new boxes start with it on) (default-value 0, one entry per answer with
  * an explicit `case-sensitive`, mapped-value 1); never for integer and float (MAP-01).
  */
 
@@ -88,7 +88,7 @@ export function answerBoxFromWord(responseIdentifier: string, word: string) {
   return {
     xml: withAttr(xml, 'expected-length', String(Math.max(5, word.length + 2))),
     key: [word],
-    state: { answers: [word], ignoreCase: false, baseType: 'string' as BaseType },
+    state: { answers: [word], ignoreCase: true, baseType: 'string' as BaseType },
   };
 }
 
@@ -427,7 +427,13 @@ function render(host: HTMLElement, ctx: RenderContext): void {
   setAttr(trying, 'aria-label', t('editor.interaction.try.title'));
   setText(tryText, t('editor.interaction.try.typeAnswer'));
   setText(check, t('editor.interaction.try.check'));
-  setText(fill, t('editor.interaction.try.fill'));
+  const extra = rows.filter((a) => a !== '').length - 1;
+  setText(
+    fill,
+    extra > 0
+      ? t('editor.interaction.try.fillMore', { count: extra })
+      : t('editor.interaction.try.fill'),
+  );
   setText(more, t('editor.interaction.text-entry.moreSettings'));
   setText(done, t('editor.interaction.done'));
 }

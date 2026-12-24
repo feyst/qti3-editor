@@ -1,4 +1,11 @@
-import { type AttributeSpec, type MarkSpec, type NodeSpec, Schema } from '@tiptap/pm/model';
+import {
+  type AttributeSpec,
+  type DOMOutputSpec,
+  type MarkSpec,
+  type Node as PMNode,
+  type NodeSpec,
+  Schema,
+} from '@tiptap/pm/model';
 import { type CommonAttrs, commonDefaults, pickCommon } from './attrs';
 
 /**
@@ -137,6 +144,24 @@ const block = (
 /** All XML attributes of an element of a gap match or hottext, lexical (plain JSON data). */
 const xmlAttrs = { default: {} };
 const xmlAtom = { default: null }; // the stored XML subtree of an atom (plain JSON data)
+
+/**
+ * Layout of a sentence of a gap match or hottext (ADR 0070): the element it is written as (`p`, or
+ * `div` holding text) and the blocks around it, outermost first (`blockquote` or `div`, with their
+ * attributes). Sentences next to each other with the same `group` share one wrapper element.
+ */
+export interface SentenceWrap {
+  group: string;
+  name: 'blockquote' | 'div';
+  attributes: Record<string, string>;
+}
+const sentenceLayout = { tag: { default: 'p' }, wrap: { default: null } };
+
+function sentenceDom(n: PMNode, cls: string): DOMOutputSpec {
+  const wrap = (n.attrs['wrap'] as SentenceWrap[] | null) ?? [];
+  const quoted = wrap.some((w) => w.name === 'blockquote');
+  return ['p', { class: quoted ? `${cls} qe-in-quote` : cls }, 0];
+}
 
 /**
  * What an interaction object keeps besides its XML (never written as an attribute):
@@ -412,13 +437,13 @@ export const nodeSpecs: Record<string, NodeSpec> = {
   },
   gm_paragraph: {
     content: '(inline | gap)*',
-    attrs: { xmlAttrs },
-    toDOM: () => ['p', { class: 'qe-gm-paragraph' }, 0],
+    attrs: { xmlAttrs, ...sentenceLayout },
+    toDOM: (n) => sentenceDom(n, 'qe-gm-paragraph'),
   },
   ht_paragraph: {
     content: '(inline | hottext)*',
-    attrs: { xmlAttrs },
-    toDOM: () => ['p', { class: 'qe-ht-paragraph' }, 0],
+    attrs: { xmlAttrs, ...sentenceLayout },
+    toDOM: (n) => sentenceDom(n, 'qe-ht-paragraph'),
   },
   gap_match_interaction: {
     group: 'block',

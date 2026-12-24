@@ -33,6 +33,7 @@ export const MARGIN_VIEW_TEXTS = {
   'marginView.whyAuthoring': 'This is a choice of the editor, not a rule of the specification.',
   'marginView.otherWays': 'Other ways',
   'marginView.apply': 'Apply',
+  'marginView.languageChoose': 'Choose a language',
   'marginView.looking': 'Looking for a way to solve this…',
   'marginView.solved_one': 'Solved. {{count}} problem is left.',
   'marginView.solved_other': 'Solved. {{count}} problems are left.',

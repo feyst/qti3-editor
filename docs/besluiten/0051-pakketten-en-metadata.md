@@ -1,6 +1,6 @@
 # 0051 — Pakketten en metadata (ontwerpstap 10)
 
-Datum: 2026-12-05 · Status: besloten (team, op advies van de jury); aanvulling CSM besloten door de lead 2026-12-05; aanvulling interactionKind besloten door de lead 2026-12-11
+Datum: 2026-12-05 · Status: besloten (team, op advies van de jury); aanvulling CSM besloten door de lead 2026-12-05; aanvulling interactionKind besloten door de lead 2026-12-11; aanvulling xml:base besloten door de lead 2026-12-24
 
 ## Context
 Drie varianten, blind beoordeeld met spec-oordeel in Chromium en WebKit
@@ -193,3 +193,17 @@ Besluit van de lead, via model-pakket. Vastgelegd door spec-analist.
 **Daarbij gerepareerd (model-pakket):** een manifest zonder `metadata`, `schema` of `schemaversion`
 werd zo ook weer geschreven, en was dan XSD-ongeldig tegen CP 3.0.1. De editor vult het nu aan, met
 de info-melding `cp.upgraded.metadata-added` (impl§6.1, ADR 0006).
+
+## Aanvulling 2026-12-24: hoe `xml:base` gelezen wordt (besluit lead, na spec-review)
+
+`xml:base` op `imscp:manifest`, `imscp:resources` en `imscp:resource` wordt gelezen zoals XML Base het
+voorschrijft, dus volgens RFC 3986 §5.2.3 (de enige bron is de CP 3.0.1-XSD; impl§6 en het
+informatiemodel zeggen er niets over). Elke base wordt opgelost tegen de vorige, met de paklijst zelf
+als eerste document. Een base zonder slash aan het eind verliest zijn laatste segment: `pack` met
+`q1.xml` geeft `q1.xml`, en `pack/` met `items` geeft `pack/q1.xml`. Een absolute base
+(`http://…`, `//host/…`) is geen map van het pakket: de bestanden eronder worden niet uit het pakket
+gelezen en PKG-01 geeft de waarschuwing `external-base`. De editor schrijft zelf nooit een `xml:base`;
+een bestaande blijft behouden en nieuwe verwijzingen worden relatief eraan geschreven
+(`cp/xml-base.ts`, `hrefIn`). Rijen: `cp-3.0.1:imscp:manifest/@xml:base`,
+`cp-3.0.1:imscp:resources/@xml:base`, `cp-3.0.1:imscp:resource/@xml:base`; tests
+`xmlbase-rfc.test.ts` en `xmlbase-matrix.test.ts`.

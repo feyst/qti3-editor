@@ -172,6 +172,25 @@ describe('Feedback: "Shown when" in teacher words (info§5.52, ADR 0029 section 
     expect((control('page.feedback.identifier') as HTMLInputElement).value).toBe('HINT_3');
   });
 
+  it('a block of a hint button says the button is its condition, not "Own condition" (ADR 0029 section 2a)', () => {
+    const button = `<p>Stuck? <qti-end-attempt-interaction response-identifier="HINTREQUEST" title="Show hint" count-attempt="false"/></p>`;
+    const extra = `<qti-response-declaration identifier="HINTREQUEST" cardinality="single" base-type="boolean"/>`;
+    for (const mark of ['HINT_HINTREQUEST', 'END_HINTREQUEST']) {
+      mount(BLOCK('FEEDBACK', mark), false, {
+        body: `${CHOICE}${button}${BLOCK('FEEDBACK', mark)}`,
+        extra,
+      });
+      const select = control('page.feedback.shownWhen') as HTMLSelectElement;
+      expect(select.selectedOptions[0]?.textContent).toBe('The student presses “Show hint”');
+      expect(select.options).toHaveLength(1);
+      expect(document.body.textContent).toContain('Shown after the student presses “Show hint”.');
+      expect(document.body.textContent).not.toContain('Own condition');
+      expect(control('page.feedback.identifier')).toBeNull();
+      cleanup();
+      for (const c of cleanups.splice(0)) c();
+    }
+  });
+
   it('the free fields show with Show QTI names for every feedback', () => {
     mount(BLOCK('FEEDBACK', 'RESPONSE_WRONG'), true);
     expect((control('page.feedback.identifier') as HTMLInputElement).value).toBe('RESPONSE_WRONG');

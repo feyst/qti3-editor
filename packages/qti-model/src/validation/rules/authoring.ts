@@ -906,3 +906,23 @@ export const AUTH_23 = defineRule({
     }
   },
 });
+
+// ---- AUTH-24 -------------------------------------------------------------------------------------
+
+/**
+ * AUTH-24 (editor policy, ADR 0068 point 3; the XSD allows it, asi§5.42 BaseHTML5Flow): an interaction
+ * inside a `caption` or `figcaption`. The editor does not offer it, but an imported file can hold it,
+ * and a player may not show a caption as a place to answer. Warning, one per interaction.
+ */
+export const AUTH_24 = defineRule({
+  id: 'AUTH-24',
+  scopes: ['item'],
+  messages: ['question-in-caption'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (!el.name.endsWith('-interaction') || !isQ(el)) continue;
+      if (ctx.closest(el, 'caption') || ctx.closest(el, 'figcaption'))
+        report(el, 'question-in-caption');
+    }
+  },
+});

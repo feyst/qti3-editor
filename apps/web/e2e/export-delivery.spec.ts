@@ -2,17 +2,11 @@
 // "Check and save as zip…" of the packing list are one function. A clean package is written as a
 // zip with a manifest that the XSD accepts and that opens again; an error of the validation layer
 // (ALT-01 first of all) stops it, with the dialog of the export gate and without a file.
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { createPackageData, textFile, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, openApp, press, runCommand } from './helpers';
+import { expectNoAxeViolations, openApp, press, runCommand, expectXsdValid } from './helpers';
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const PKG = '/Documents/Delivery.zip';
 const OUT = '/Documents/Delivery-delivery.zip';
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
@@ -74,18 +68,6 @@ async function diskFiles(page: Page, path = PKG): Promise<Map<string, Uint8Array
     return data ? [...data] : null;
   }, path);
   return new Map(unzipPackage(new Uint8Array(bytes ?? [])).files.map((f) => [f.path, f.bytes]));
-}
-
-function expectXsdValid(xml: string, name: string): void {
-  const file = join(mkdtempSync(join(tmpdir(), 'qe-delivery-')), name);
-  writeFileSync(file, xml);
-  for (const tool of ['validate.mjs', 'validate-xerces.mjs']) {
-    const out = execFileSync('node', [join(REPO, 'spec/tools', tool), file], {
-      cwd: REPO,
-      encoding: 'utf8',
-    });
-    expect(out, tool).toMatch(/1 valid, 0 invalid/);
-  }
 }
 
 /** The disk copy is replaced by a zip with one recognisable file, so that a write shows. */

@@ -27,7 +27,7 @@ import {
   hintAdaptive,
   hintSignature,
 } from './interactions/endAttempt';
-import { hasHintRules, hintBlockId } from './scoringHints';
+import { endBlockId, hasHintRules, hintBlockId } from './scoringHints';
 import {
   isExternalInteraction,
   readAutoState,
@@ -425,17 +425,20 @@ function syncDeclarations(
     id,
     xml,
     state,
-    ...(xml.name === END_ATTEMPT ? { hint: feedbackNow.has(hintBlockId(id)) } : {}),
+    ...(xml.name === END_ATTEMPT
+      ? { hint: feedbackNow.has(hintBlockId(id)), end: feedbackNow.has(endBlockId(id)) }
+      : {}),
   }));
   const adaptiveBefore = original.root.attributes['adaptive'] === 'true';
   const adaptive = hintAdaptive(doc) ?? written.root.attributes['adaptive'] === 'true';
   const hintsChanged =
-    hintSignature(ordered.map((i) => [i.id, i.xml, i.hint === true])) !==
+    hintSignature(ordered.map((i) => [i.id, i.xml, i.hint === true, i.end === true])) !==
       hintSignature(
         [...originals].map(([id, xml]) => [
           id,
           xml,
           feedbackIdsOfBody(originalBody).has(hintBlockId(id)),
+          feedbackIdsOfBody(originalBody).has(endBlockId(id)),
         ]),
       ) ||
     (adaptive !== adaptiveBefore &&

@@ -10,6 +10,7 @@ import type { ModelMessage } from '../messages';
 import { XSI_NAMESPACE } from '../namespaces';
 import type { XmlDocument, XmlElement, XmlNode } from '../xml/nodes';
 import { parseXml } from '../xml/parse';
+import { isAbsoluteReference, mergeBase } from './xml-base';
 import { serializeXml, type SerializeOptions } from '../xml/serialize';
 import {
   CP_EXTENSION_NAMESPACE,
@@ -432,17 +433,20 @@ export function encodeHref(path: string): string {
   );
 }
 
-/** Directory prefix from `xml:base` on the manifest and (optionally) the resource element. */
+/**
+ * The directory the `href`s are read against: the `xml:base` of the manifest, of `resources` and of the resource,
+ * each resolved against the one before it as XML Base and RFC 3986 section 5.2.3 say (see {@link mergeBase}).
+ * An absolute base comes back as it is: it is not a folder of the package.
+ */
 export function baseOf(manifest: XmlElement, resource?: XmlElement): string {
-  const join = (a: string, b: string | undefined): string =>
-    b === undefined ? a : `${a}${b.endsWith('/') || b === '' ? b : `${b}/`}`;
   const resources = manifest.children.find(
     (c): c is XmlElement => c.kind === 'element' && c.name === 'resources',
   );
-  let base = join('', manifest.attributes['xml:base']);
-  base = join(base, resources?.attributes['xml:base']);
-  if (resource) base = join(base, resource.attributes['xml:base']);
-  return base;
+  return mergeBase([
+    manifest.attributes['xml:base'],
+    resources?.attributes['xml:base'],
+    resource?.attributes['xml:base'],
+  ]);
 }
 
 const dirOfPath = (p: string): string =>
@@ -469,7 +473,7 @@ export function relativeReference(from: string, target: string): string {
  * Without a base it is the path itself, as a URI reference.
  */
 export const hrefIn = (base: string, path: string): string =>
-  base === '' ? encodeHref(path) : relativeReference(`${base}x`, path);
+  base === '' || isAbsoluteReference(base) ? encodeHref(path) : relativeReference(`${base}x`, path);
 
 export interface NewResource {
   identifier: string;
@@ -486,7 +490,7 @@ export interface NewResource {
 /** Appends a resource to the manifest and declares the namespaces its metadata needs on the root. */
 export function addResource(manifest: ManifestElement, init: NewResource): CpElement<'resource'> {
   // `href` and `files` are package paths; the new resource has no `xml:base` of its own, so they are written
-  // relative to the base of the manifest and of `resources` (impl§6.2)
+  // relative to the base of the manifest and of `resources` (cp-3.0.1:imscp:resources/@xml:base)
   const at = baseOf(manifest);
   const attrs: Record<string, string> = { identifier: init.identifier, type: init.type };
   if (init.href !== undefined) attrs['href'] = hrefIn(at, init.href);

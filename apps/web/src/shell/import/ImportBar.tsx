@@ -207,6 +207,12 @@ function MessageList({
   );
 }
 
+/** Whether the document has been saved since it was brought in (the status bar says "Saved"). */
+function hasBeenSaved(doc: Doc): boolean {
+  const s = doc.status;
+  return s.kind === 'saved' || s.kind === 'partial' || (s.kind === 'dirty' && s.savedAt !== null);
+}
+
 function ItemBar({
   doc,
   entry,
@@ -219,6 +225,7 @@ function ItemBar({
   path: string;
 }) {
   const { controller } = useShell();
+  const saved = hasBeenSaved(doc);
   const docId = doc.id;
   const [open, setOpen] = useState(false);
   const names = useShellState((s) => s.showQtiNames);
@@ -226,7 +233,11 @@ function ItemBar({
   const counts = report ? countsOf(report) : { changed: 0, attention: 0 };
   const now = openOfDoc(doc);
   const draft = entry.drafts.includes(path);
-  const messages = useMemo(() => report?.messages ?? [], [report]);
+  // A part that is not converted is taken away from the page: its message goes with it.
+  const messages = useMemo(
+    () => (report?.messages ?? []).filter((m) => m.level !== 'error' || now.errors > 0),
+    [report, now.errors],
+  );
   const ref = useRef<HTMLElement>(null);
   useBar(ref, `${String(keyOf)}:${path}`, `${barTitle(entry)} ${barSummary(counts.changed, now)}`);
   if (!report) return null;
@@ -241,7 +252,7 @@ function ItemBar({
     >
       <p className="qe-import-line">
         <Title entry={entry} /> {barSummary(counts.changed, now)} {draft ? ir('bar.draft') : ''}{' '}
-        {ir('bar.saveHint')}
+        {ir(saved ? 'bar.savedHint' : 'bar.saveHint')}
       </p>
       <Actions
         area={docId}
@@ -276,6 +287,7 @@ function ItemBar({
 
 function PackageBar({ doc, entry, keyOf }: { doc: Doc; entry: ImportedPackage; keyOf: number }) {
   const { controller } = useShell();
+  const saved = hasBeenSaved(doc);
   const pkg = useShellState((s) => s.pkg);
   const names = useShellState((s) => s.showQtiNames);
   const [open, setOpen] = useState(false);
@@ -299,6 +311,7 @@ function PackageBar({ doc, entry, keyOf }: { doc: Doc; entry: ImportedPackage; k
     ready ? `${barTitle(entry)} ${barSummary(total.changed, now)}` : null,
   );
   const titles = new Map(pkg?.items.map((i) => [i.id, i.title]));
+  const isTest = (p: string) => pkg?.items.find((i) => i.id === p)?.kind === 'test';
   return (
     <section
       ref={ref}
@@ -310,7 +323,7 @@ function PackageBar({ doc, entry, keyOf }: { doc: Doc; entry: ImportedPackage; k
     >
       <p className="qe-import-line">
         <Title entry={entry} /> {barSummary(total.changed, ready ? now : null)}{' '}
-        {drafts > 0 ? ir('bar.draft') : ''} {ir('bar.saveHint')}
+        {drafts > 0 ? ir('bar.draft') : ''} {ir(saved ? 'bar.savedHint' : 'bar.saveHint')}
       </p>
       <Actions
         area="package"
@@ -363,12 +376,12 @@ function PackageBar({ doc, entry, keyOf }: { doc: Doc; entry: ImportedPackage; k
                         type="button"
                         className="qe-linkbtn"
                         data-import-open={path}
-                        aria-label={ir('openItemNamed', { name })}
+                        aria-label={ir(isTest(path) ? 'openTestNamed' : 'openItemNamed', { name })}
                         onClick={() => {
                           controller.showImportMarker(path, null);
                         }}
                       >
-                        {ir('openItem')}
+                        {ir(isTest(path) ? 'openTest' : 'openItem')}
                       </button>
                     </>
                   ) : null}

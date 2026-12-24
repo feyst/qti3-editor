@@ -76,7 +76,13 @@ import { useSheetStore } from './shared/state';
 import { st as sharedT } from './shared/texts';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import { GALLERY } from './gallery';
-import { createMediaResolver, createMediaShelf, isMediaPath, packageDataWithMedia } from './media';
+import {
+  createMediaResolver,
+  createMediaShelf,
+  isMediaPath,
+  packageDataWithMedia,
+  useMediaStore,
+} from './media';
 import { ITEM_FILE, attrsFromItem, itemToXml, newItemDocument, tryParseItem } from './itemModel';
 import { itemName } from './documentTitle';
 import { identifierOf, slugOf } from './documentNames';
@@ -84,7 +90,7 @@ import { createPageHost } from './pageHost';
 import { i18n } from '../i18n';
 import { editorT } from './editorTexts';
 import { useXmlDrafts } from './xml/draft';
-import { hasXmlDraft } from './xml/draftApply';
+import { applyXmlDraft, discardXmlDraft, hasXmlDraft } from './xml/draftApply';
 import { flags } from './flags';
 import { computeProblems, countBySeverity, severityKey, type Problem } from './problems';
 import { indexPackage, type LineKind } from './package/lines';
@@ -613,6 +619,11 @@ export function createController(deps: ControllerDeps) {
 
   /** The text of a file of the open package (`null` when there is no such file). */
   const packageText = (path: string): string | null => {
+    // Without a package the unsaved questions are it: a test reads them under their own name.
+    if (!pkgData && isLooseItem(path)) {
+      const item = page.currentItem(path);
+      return item ? itemToXml(item) : null;
+    }
     const file = pkgData?.files.find((f) => f.path === path);
     return file ? cp.bytesToText(file.bytes) : null;
   };
@@ -1020,10 +1031,12 @@ export function createController(deps: ControllerDeps) {
   const itemPathOf = (docId: string): string =>
     pkgData?.files.some((f) => f.path === pathOfDoc(docId)) ? pathOfDoc(docId) : ITEM_FILE;
   /** "Choose file…": the picture becomes `images/<name>` next to the item; returns the `src`. */
-  async function addMedia(docId: string, file: File): Promise<string> {
+  async function addMedia(docId: string, file: File, folder?: string): Promise<string> {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const taken = (pkgData?.files ?? []).map((f) => f.path);
-    return media.add(docId, itemPathOf(docId), file.name, bytes, taken);
+    // Module paths are relative to the root of the package (impl§3.7.12.2), pictures to the item.
+    const from = folder === 'modules' ? '' : itemPathOf(docId);
+    return media.add(docId, from, file.name, bytes, taken, folder);
   }
   /** What the page, Try it and the preview load for an address in the item (one resolver). */
   const resolveMedia = createMediaResolver(() => {
@@ -1036,6 +1049,21 @@ export function createController(deps: ControllerDeps) {
     };
   });
   setMediaResolver(resolveMedia);
+  /** The package file a PCI module path of the shown item names: what a player can load, and its text. */
+  function moduleFile(href: string): { url: string; text: () => string } | undefined {
+    const id = state().activeId;
+    if (!id) return undefined;
+    const itemPath = itemPathOf(id);
+    const chosen = media.files(id);
+    const bytesOf = (path: string) =>
+      chosen.get(path) ?? pkgData?.files.find((f) => f.path === path)?.bytes;
+    const found = cp.resolveModulePath(itemPath, href, (p) => bytesOf(p) !== undefined);
+    const bytes = found && bytesOf(found.path);
+    if (!found || !bytes) return undefined;
+    const address = cp.relativeReference(itemPath, found.path);
+    const url = resolveMedia(address);
+    return url === address ? undefined : { url, text: () => cp.bytesToText(bytes) };
+  }
   /** The files to save for a document, with the pictures that were chosen (manifest by qti-model). */
   const dataOf = (docId: string): PackageData => {
     ensurePackageOf(docId);
@@ -1272,6 +1300,21 @@ export function createController(deps: ControllerDeps) {
    * written to (ADR 0063). Everything else opens as it did.
    */
   function takeIn(opened: OpenedPackage): void {
+    // A folder whose last save was cut off was put back as it was: say so, in words (ADR 0013).
+    if (opened.recoveryFailed) {
+      state().setDialog({ kind: 'saveNotUndone' });
+      announce(ir('saveNotUndone.text'));
+    }
+    if (opened.recoveredSave) {
+      const message = ir('saveWasUndone');
+      void platform.dialogs.message({ title: 'QTI 3 Editor', message, kind: 'warning' });
+      announce(message);
+    }
+    // A package that is open already is not opened again: two tabs of one file would overwrite each other.
+    if (opened.alreadyOpen && showOpenPackage(opened.alreadyOpen)) {
+      void opened.document.close();
+      return;
+    }
     const prepared = prepareImport(opened.data, (m) => ir('marker', { text: plainOf(m) }));
     if (!prepared) {
       showPackage(opened);
@@ -1316,6 +1359,27 @@ export function createController(deps: ControllerDeps) {
     if (prepared.kind === 'item' && only) openItem(only);
   }
 
+  /**
+   * Goes to the tab of an open document among `ids` (storage documents of one place): the one in front,
+   * else its packing list, else its last tab. False when none of them has a tab.
+   */
+  function showOpenPackage(ids: readonly string[]): boolean {
+    const found = state().docs.filter((d) => {
+      const id = storages.get(d.id)?.id;
+      return id !== undefined && ids.includes(id);
+    });
+    const target =
+      found.find((d) => d.id === state().activeId) ??
+      found.find((d) => d.view === 'package') ??
+      found.at(-1);
+    if (!target) return false;
+    state().activate(target.id);
+    ensurePackageOf(target.id);
+    announce(ir('alreadyOpen', { name: storages.get(target.id)?.name ?? '' }));
+    focusDocument();
+    return true;
+  }
+
   /** Files dropped on the window (web): the same way in as File > Open. */
   async function openDropped(files: readonly File[]): Promise<void> {
     try {
@@ -1354,7 +1418,9 @@ export function createController(deps: ControllerDeps) {
   /** The file kind a first Save as offers: a converted item stays a single file, as Word keeps .doc a document. */
   function suggestedFormat(docId: string): 'zip' | 'xml' {
     const context = importContextOf(docId);
-    return context && useImports.getState().byKey[context.key]?.kind === 'item' ? 'xml' : 'zip';
+    const item = context && useImports.getState().byKey[context.key]?.kind === 'item';
+    // With a picture or another file beside it the question does not fit in one .xml.
+    return item && singleXmlOf(packageDataOf(docId)) ? 'xml' : 'zip';
   }
 
   /** "Show on the page" of an import report: the item opens on its page and the marker is selected. */
@@ -1418,6 +1484,17 @@ export function createController(deps: ControllerDeps) {
     for (const file of data.files) {
       if (!file.path.endsWith('.xml')) continue;
       const text = cp.bytesToText(file.bytes);
+      const paths = new Map<string, string>();
+      for (const tag of text.matchAll(/<qti-interaction-module\b[^>]*>/g)) {
+        const id = /\sid\s*=\s*"([^"]*)"/.exec(tag[0])?.[1];
+        const href = /\sprimary-path\s*=\s*"([^"]*)"/.exec(tag[0])?.[1];
+        const path =
+          href === undefined
+            ? undefined
+            : cp.resolveModulePath(file.path, href, (p) => data.files.some((f) => f.path === p))
+                ?.path;
+        if (id && path) paths.set(id, path);
+      }
       for (const tag of text.matchAll(/<qti-portable-custom-interaction\b[^>]*>/g)) {
         const attr = (name: string) =>
           new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(tag[0]);
@@ -1425,15 +1502,18 @@ export function createController(deps: ControllerDeps) {
         const type = attr('custom-interaction-type-identifier');
         const id = module?.[1] ?? module?.[2] ?? '';
         const uri = type?.[1] ?? type?.[2] ?? '';
-        if (id && uri) found.set(`${id}|${uri}`, { id, type: uri });
+        const path = paths.get(id);
+        if (id && uri) found.set(`${id}|${uri}`, { id, type: uri, ...(path ? { path } : {}) });
       }
     }
     return [...found.values()];
   }
   function refreshPackageContext(): void {
     const active = state().activeId;
+    // ---- media ---- a module file that was chosen is in the package as far as the page goes.
+    const chosen = active ? [...media.files(active).keys()] : [];
     setPackageContext({
-      files: pkgData ? pkgData.files.map((f) => f.path) : null,
+      files: pkgData ? [...pkgData.files.map((f) => f.path), ...chosen] : null,
       itemPath: pkgData?.files.some((f) => f.path === active) ? active : null,
       modules: knownModules,
     });
@@ -1446,6 +1526,8 @@ export function createController(deps: ControllerDeps) {
     if (s.activeId === before.activeId && s.docs.length === before.docs.length) return;
     for (const storage of new Set(storages.values())) storage.recordLayout();
   });
+
+  useMediaStore.subscribe(refreshPackageContext);
 
   let pkgStorage: StorageDocument | null = null;
 
@@ -1558,6 +1640,13 @@ export function createController(deps: ControllerDeps) {
     const arrival =
       built && opts.convertedFrom ? { ...built, convertedFrom: opts.convertedFrom } : built;
     usePackageStore.getState().reset(arrival);
+    // Several files without a readable packing list: what can be read is shown, and the teacher is told why
+    // there is no packing list (impl§6.1) instead of finding out when something does not work.
+    if (!opts.made && opened.data.files.length > 1 && !cp.openPackageData(opened.data).opened) {
+      const message = ir('noPackingList');
+      void platform.dialogs.message({ title: 'QTI 3 Editor', message, kind: 'warning' });
+      announce(message);
+    }
     knownModules = scanModules(opened.data); // ---- 3c pci ----
     refreshPackageContext();
     state().setPackage({
@@ -1922,12 +2011,24 @@ export function createController(deps: ControllerDeps) {
   async function nameRecovered(entries: readonly RecoverySummary[]): Promise<RecoverySummary[]> {
     return Promise.all(
       entries.map(async (entry) => {
-        if (entry.title !== UNTITLED_ITEM) return entry;
+        const loose = entry.title === UNTITLED_ITEM;
+        const isPackage = entry.format === 'zip' || entry.format === 'folder';
+        if (!loose && !isPackage) return entry;
         try {
           const full = await platform.recovery.load(entry.id);
-          const file = full?.data.files.find((f) => f.path === ITEM_FILE);
+          if (!full) return entry;
+          if (loose) {
+            const file = full.data.files.find((f) => f.path === ITEM_FILE);
+            const name = file ? untitledItemName(file.bytes) : '';
+            return name && name !== UNTITLED_ITEM ? { ...entry, title: name } : entry;
+          }
+          // A package: the heading names the question that was open, with the package it is in (K5).
+          const path = full.tabs?.active ?? null;
+          const file = path ? full.data.files.find((f) => f.path === path) : undefined;
           const name = file ? untitledItemName(file.bytes) : '';
-          return name && name !== UNTITLED_ITEM ? { ...entry, title: name } : entry;
+          return name
+            ? { ...entry, title: i18n.t('start.recoveredIn', { name, package: entry.title }) }
+            : entry;
         } catch {
           return entry;
         }
@@ -1939,9 +2040,16 @@ export function createController(deps: ControllerDeps) {
     try {
       const restored = await platform.storage.restore(entry.id);
       state().setRecovered(state().recovered.filter((e) => e.id !== entry.id));
-      if (!restored) return;
+      if (!restored) {
+        // Another window opened or discarded it after this Start tab was shown (ADR 0013).
+        void platform.dialogs.message({ title: 'QTI 3 Editor', message: ir('recoveryTaken') });
+        focusStartTile();
+        return;
+      }
+      // A copy with a packing list is a package, whatever its files are called.
+      const listed = restored.data.files.some((f) => f.path === cp.MANIFEST_PATH);
       // ---- 8 test ----
-      const testFile = restored.data.files.find((f) => f.path === TEST_FILE);
+      const testFile = listed ? undefined : restored.data.files.find((f) => f.path === TEST_FILE);
       const test = testFile ? tryReadTest(cp.bytesToText(testFile.bytes)) : null;
       if (test) {
         const id = state().openFromAttrs({});
@@ -1955,9 +2063,7 @@ export function createController(deps: ControllerDeps) {
       }
       // A loose item opens as that item. A package opens with all its items, even when its first
       // question happens to be called ITEM_FILE too.
-      const file = restored.data.files.some((f) => f.path === cp.MANIFEST_PATH)
-        ? undefined
-        : restored.data.files.find((f) => f.path === ITEM_FILE);
+      const file = listed ? undefined : restored.data.files.find((f) => f.path === ITEM_FILE);
       if (!file) {
         showPackage(restored);
         return;
@@ -2007,7 +2113,12 @@ export function createController(deps: ControllerDeps) {
       state().setDialog({ kind: 'save' });
       return false;
     }
-    return outcome.kind === 'saved' || outcome.kind === 'downloaded';
+    if (outcome.kind === 'saved' || outcome.kind === 'downloaded') {
+      // The file is now one of the recent ones: Start shows it when the author closes the document.
+      void refreshRecent();
+      return true;
+    }
+    return false;
   }
 
   // ---- ADR 0057 aanvulling ---- the first save of new items makes the open package
@@ -2041,25 +2152,59 @@ export function createController(deps: ControllerDeps) {
       storages.get(id) !== pkgStorage
     );
   };
+  /** A new test made while there is no package: it belongs to the unsaved questions. */
+  const isLooseTest = (id: string): boolean =>
+    /^qe-test(?:-\d+)?\.xml$/.test(id) &&
+    isTestTab(id) &&
+    storages.has(id) &&
+    storages.get(id) !== pkgStorage;
+  const looseItemIds = (): string[] =>
+    state()
+      .docs.map((d) => d.id)
+      .filter(isLooseItem);
+  /** The questions of the package that has not been saved yet, for "Add items" (none with a package). */
+  const looseItems = (): { id: string; title: string }[] =>
+    pkgData ? [] : looseItemIds().map((id) => ({ id, title: itemNameOf(id) ?? '' }));
+  /** The files of the package that has not been saved yet, for a test that plays its questions. */
+  const looseData = (): PackageData | null => {
+    const ids = pkgData ? [] : looseItemIds();
+    return ids.length > 0 ? newPackageData(ids) : null;
+  };
+
   /**
    * The items that form the new package when `docId` is saved first: without an open package, the
    * item and every other open item that is in no package (the tree shows them as one unsaved
    * package). Each is stored under its id. Null when the save makes no package (an XML file).
    */
   function newPackageOf(docId: string, format: PackageFormat | null): string[] | null {
-    if (pkgData || format === 'xml' || !isLooseItem(docId)) return null;
-    return state()
+    if (pkgData || format === 'xml') return null;
+    const items = looseItemIds();
+    // The new tests go along (walkthrough step 11), after the questions: the first one names the package.
+    const tests = state()
       .docs.map((d) => d.id)
-      .filter(isLooseItem);
+      .filter(isLooseTest);
+    if (!isLooseItem(docId) && !(isLooseTest(docId) && items.length > 0)) return null;
+    return [...items, ...tests];
   }
   /** The files of the new package: the items with their chosen media, and a manifest. */
   function newPackageData(ids: readonly string[], name?: string): PackageData {
-    let data = createPackageData(
-      ids.flatMap((id) => {
-        const item = page.currentItem(id);
-        return item ? [textFile(id, itemToXml(item))] : [];
-      }),
-    );
+    // Listed one by one: files without a packing list are no package, and only a single one can
+    // be read as one (`openPackageData`).
+    const listed = cp.createEmptyPackage();
+    for (const id of ids) {
+      const test = testFileOf(id, true);
+      if (test) {
+        const identifier = test.path.replace(/\.xml$/i, '');
+        cp.addTest(listed, test.xml, { path: test.path, identifier });
+        continue;
+      }
+      const item = page.currentItem(id);
+      if (!item) continue;
+      const resource = cp.addItem(listed, item, { path: id });
+      // As a save of the item writes it.
+      listed.files.set(resource.href ?? id, cp.textToBytes(itemToXml(item)));
+    }
+    let data = createPackageData(cp.toPackageData(listed).data.files);
     for (const id of ids) data = packageDataWithMedia(data, id, media.files(id)).data;
     const opened = cp.openPackageData(data).opened?.package;
     if (!opened) return data;
@@ -2139,13 +2284,26 @@ export function createController(deps: ControllerDeps) {
       });
   }
 
+  /**
+   * The one file of a package that holds one question and nothing besides its packing list: what
+   * "This question only (.xml)" writes (a converted item has a packing list, the .xml has not).
+   */
+  function singleXmlOf(data: PackageData): PackageData | null {
+    const rest = data.files.filter((f) => f.path !== 'imsmanifest.xml');
+    return rest.length === 1 && rest[0]?.path.toLowerCase().endsWith('.xml')
+      ? createPackageData(rest)
+      : null;
+  }
+  const dataFor = (format: PackageFormat | null, data: PackageData): PackageData =>
+    format === 'xml' ? (singleXmlOf(data) ?? data) : data;
+
   async function runSave(docId: string): Promise<boolean> {
     const storage = storages.get(docId);
     if (!storage) return false;
     try {
       const fresh = storage.status.kind === 'never' || storage.status.kind === 'kept-never';
       const group = fresh ? newPackageOf(docId, null) : null;
-      const data = group ? newPackageData(group) : packageDataOf(docId);
+      const data = group ? newPackageData(group) : dataFor(storage.format, packageDataOf(docId));
       const ok = afterSave(await storage.save(data));
       if (ok && group) adoptPackage(group, storage, data);
       else if (ok) savedInPackage(storage, data);
@@ -2162,18 +2320,22 @@ export function createController(deps: ControllerDeps) {
     }
   }
 
-  async function performSaveAs(
-    docId: string,
-    name: string,
-    format: PackageFormat,
-  ): Promise<boolean> {
+  /** The last Save as that started; closing the window waits for it (the dialog is gone before it ends). */
+  let lastSaveAs: Promise<boolean> | null = null;
+  function performSaveAs(docId: string, name: string, format: PackageFormat): Promise<boolean> {
+    lastSaveAs = writeAs(docId, name, format);
+    return lastSaveAs;
+  }
+
+  async function writeAs(docId: string, name: string, format: PackageFormat): Promise<boolean> {
     const storage = storages.get(docId);
     if (!storage) return false;
     try {
       const group = newPackageOf(docId, format);
-      const data = group ? newPackageData(group, name) : packageDataOf(docId);
+      const data = group ? newPackageData(group, name) : dataFor(format, packageDataOf(docId));
       const outcome = await storage.saveAs({ name, format }, data);
       const ok = outcome.kind === 'saved' || outcome.kind === 'downloaded';
+      if (ok) void refreshRecent(); // Save as does not go through `afterSave`
       if (ok && group) adoptPackage(group, storage, data);
       else if (ok) savedInPackage(storage, data);
       if (ok) markPackageSaved(storage);
@@ -2451,6 +2613,104 @@ export function createController(deps: ControllerDeps) {
     if (doc() && env.canSaveInPlace) state().setDialog({ kind: 'save' });
   }
 
+  // ---- close the window or exit ---- one question for all the work of this window: Save / Don't save / Cancel.
+  let windowClose: { finish: (ok: boolean) => void; busy: boolean } | null = null;
+
+  /** The close guard of the platform: resolves true when the window may close (saved or not wanted), false on Cancel. */
+  function confirmWindowClose(): Promise<boolean> {
+    if (windowClose) return Promise.resolve(false);
+    return new Promise<boolean>((resolve) => {
+      const pending = {
+        busy: false,
+        finish: (ok: boolean) => {
+          unsubscribe();
+          windowClose = null;
+          resolve(ok);
+        },
+      };
+      windowClose = pending;
+      // Another dialog taking the place of this one counts as Cancel, unless a Save is on its way.
+      const unsubscribe = store.subscribe((s) => {
+        if (!pending.busy && s.dialog?.kind !== 'closeWindow') pending.finish(false);
+      });
+      state().setDialog({ kind: 'closeWindow' });
+    });
+  }
+
+  const unsaved = (d: Doc): boolean => d.changes > 0 || hasXmlDraft(d.id);
+  /** Anything in this window that closing it would lose. */
+  const hasUnsavedWork = (): boolean => state().docs.some(unsaved);
+
+  /** The window goes and the author did not want this work kept: no recovery copy stays behind. */
+  async function discardUnsaved(): Promise<void> {
+    const left = new Set<StorageDocument>();
+    for (const d of state().docs.filter(unsaved)) {
+      discardXmlDraft(d.id);
+      const storage = storages.get(d.id);
+      if (storage) left.add(storage);
+    }
+    for (const storage of left) await storage.close();
+  }
+
+  /** Saves a document by the ordinary route; when it has no place yet, waits for the Save as dialog to end. */
+  async function saveForClose(docId: string): Promise<boolean> {
+    state().activate(docId);
+    lastSaveAs = null;
+    let ok = await runSave(docId);
+    if (!ok && state().dialog?.kind === 'save') {
+      await new Promise<void>((done) => {
+        const off = store.subscribe((s) => {
+          if (s.dialog?.kind !== 'save') {
+            off();
+            done();
+          }
+        });
+      });
+      // No Save as started: the author pressed Cancel.
+      ok = await ((lastSaveAs as Promise<boolean> | null) ?? Promise.resolve(false));
+    }
+    return ok;
+  }
+
+  async function answerWindowClose(answer: 'save' | 'dont-save' | 'cancel'): Promise<void> {
+    const pending = windowClose;
+    if (!pending || pending.busy) return; // the dialog reports its own closing after a button: ignore it
+    if (answer === 'cancel') {
+      if (state().dialog?.kind === 'closeWindow') state().setDialog(null);
+      pending.finish(false);
+      return;
+    }
+    if (answer === 'dont-save') {
+      pending.busy = true; // the dialog that closes now is not a Cancel
+      state().setDialog(null);
+      pending.finish(true);
+      return;
+    }
+    pending.busy = true;
+    state().setDialog(null);
+    // XML typed in the XML view goes into its question first, as part of saving it.
+    for (const d of state().docs.filter((x) => hasXmlDraft(x.id))) {
+      state().activate(d.id);
+      if (applyXmlDraft(page, d.id) === 'blocked') {
+        announce(editorT('xmlEdit.closeBlocked'));
+        setView('xml');
+        pending.busy = false;
+        pending.finish(false);
+        return;
+      }
+    }
+    for (;;) {
+      const next = state().docs.find((d) => d.changes > 0);
+      if (!next) break;
+      if (!(await saveForClose(next.id))) {
+        pending.busy = false;
+        pending.finish(false);
+        return;
+      }
+    }
+    pending.finish(true);
+  }
+
   function requestClose(docId: string): void {
     const target = state().docs.find((d) => d.id === docId);
     if (!target) return;
@@ -2464,7 +2724,56 @@ export function createController(deps: ControllerDeps) {
     } else void closeNow(docId);
   }
 
-  async function closeNow(docId: string, opts: { keepRecovery?: boolean } = {}): Promise<void> {
+  /**
+   * File > Close package: the package in front closes with all its tabs. With unsaved changes the author is
+   * asked once for the whole package, as Word asks for a document.
+   */
+  function requestClosePackage(): void {
+    if (!pkgStorage) return;
+    const storage = pkgStorage;
+    const mine = state().docs.filter((d) => storages.get(d.id) === storage);
+    const open = mine.find((d) => d.changes > 0 || hasXmlDraft(d.id));
+    if (open) {
+      state().activate(open.id);
+      state().setDialog({ kind: 'closePackage' });
+    } else void closePackageNow();
+  }
+
+  async function closePackageNow(opts: { keepRecovery?: boolean } = {}): Promise<void> {
+    const storage = pkgStorage;
+    if (!storage) return;
+    const ids = state()
+      .docs.filter((d) => storages.get(d.id) === storage)
+      .map((d) => d.id);
+    for (const id of ids) await closeNow(id, { ...opts, keepStorage: true });
+    stashed.delete(storage);
+    if (pkgStorage === storage) {
+      pkgStorage = null;
+      pkgData = null;
+      knownModules = [];
+      state().setPackage(null);
+      resetPackageList();
+      refreshPackageContext();
+    }
+    await storage.close(opts.keepRecovery ? { keepRecovery: true } : {});
+    if (state().docs.length === 0) focusStartTile();
+  }
+
+  /** What the Close package dialog says about: the name of the package in front and its unsaved changes. */
+  function packageToClose(): { name: string; changes: number; docId: string | null } {
+    const storage = pkgStorage;
+    const mine = state().docs.filter((d) => storage !== null && storages.get(d.id) === storage);
+    return {
+      name: state().pkg?.name ?? '',
+      changes: mine.reduce((sum, d) => sum + d.changes, 0),
+      docId: mine.find((d) => d.changes > 0)?.id ?? mine[0]?.id ?? null,
+    };
+  }
+
+  async function closeNow(
+    docId: string,
+    opts: { keepRecovery?: boolean; keepStorage?: boolean } = {},
+  ): Promise<void> {
     ensurePackageOf(docId); // the sheet and list of its package are reset, not those of another
     const storage = storages.get(docId);
     storages.delete(docId);
@@ -2483,7 +2792,7 @@ export function createController(deps: ControllerDeps) {
     if (docId.startsWith(PACKAGE_TAB_ID)) resetPackageList(); // ---- 10 package ----
     state().closeDoc(docId);
     // Items of a package share its storage document, which stays open with the package.
-    if (storage && storage !== pkgStorage)
+    if (storage && storage !== pkgStorage && !opts.keepStorage)
       await storage.close(opts.keepRecovery ? { keepRecovery: true } : {});
     const remaining = doc();
     if (remaining)
@@ -2819,7 +3128,9 @@ export function createController(deps: ControllerDeps) {
     focusView,
     newItem,
     newTest, // ---- 8 test ----
-    packageText, // ---- 8 test ----
+    packageText,
+    looseItems,
+    looseData, // ---- 8 test ----
     itemNameOf, // ---- 10 package ----
     nameRecovered,
     isTestTab, // ---- 8 test ----
@@ -2882,6 +3193,7 @@ export function createController(deps: ControllerDeps) {
     addMedia, // ---- media ----
     mediaFiles: (docId: string) => media.files(docId), // ---- media ----
     resolveMedia, // ---- media ----
+    moduleFile,
     /** The media files of the opened package (the Media group counts these and the chosen ones). */
     packageMedia: (): string[] => (pkgData?.files ?? []).map((f) => f.path).filter(isMediaPath),
     attach,
@@ -2901,6 +3213,13 @@ export function createController(deps: ControllerDeps) {
     setAttrs,
     saveItemTitled,
     requestClose,
+    requestClosePackage,
+    confirmWindowClose,
+    hasUnsavedWork,
+    discardUnsaved,
+    answerWindowClose,
+    closePackageNow,
+    packageToClose,
     closeNow,
     suggestedName,
     problemsOf,

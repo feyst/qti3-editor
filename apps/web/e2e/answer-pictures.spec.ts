@@ -2,14 +2,10 @@
 // "Drag pictures onto a picture", with the dialog of Insert › Picture (Choose file…, description).
 // QTI 3.0 XSD: qti-simple-choice and qti-simple-associable-choice hold flow content (an img stands in
 // them), a qti-gap-img holds one img. Each case checks the XML with both validators of spec/tools.
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from './fixtures';
 import {
   expectNoAxeViolations,
+  expectXsdValid,
   insertChoice,
   newItem,
   openApp,
@@ -18,7 +14,6 @@ import {
   sheet,
 } from './helpers';
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64',
@@ -36,18 +31,6 @@ async function itemXml(page: Page): Promise<string> {
   const text = await page.locator('[data-xml-view]').inputValue();
   await press(page, 'Control+Shift+1');
   return text;
-}
-
-function expectXsdValid(xml: string, name: string): void {
-  const file = join(mkdtempSync(join(tmpdir(), 'qe-pic-')), `${name}.xml`);
-  writeFileSync(file, xml);
-  for (const tool of ['validate.mjs', 'validate-xerces.mjs']) {
-    const out = execFileSync('node', [join(REPO, 'spec/tools', tool), file], {
-      cwd: REPO,
-      encoding: 'utf8',
-    });
-    expect(out, tool).toMatch(/1 valid, 0 invalid/);
-  }
 }
 
 const row = (page: Page, id: string) => sheet(page).locator(`.qe-ix-row[data-id="${id}"]`);

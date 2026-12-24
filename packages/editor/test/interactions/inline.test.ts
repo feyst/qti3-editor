@@ -176,19 +176,22 @@ describe('dropdown', () => {
 });
 
 describe('answer box', () => {
-  it('is made from a word: key, length word + 2, no mapping for one case-sensitive answer', () => {
+  it('is made from a word: key, length word + 2, ignoring capitals from the start (K4)', () => {
     const { page, mount } = editor();
     select(page, 'sunlight');
     page.run('make.answerBox');
     const { xml, key: k, state } = atom(page);
     expect(k).toEqual(['sunlight']);
     expect(xml.attributes['expected-length']).toBe('10');
-    expect(state).toMatchObject({ answers: ['sunlight'], ignoreCase: false });
+    expect(state).toMatchObject({ answers: ['sunlight'], ignoreCase: true });
     expect(mount.querySelector('.qe-chip')?.textContent).toBe('sunlight ✓');
     const decl = declaration(page);
     expect(decl?.attributes['base-type']).toBe('string');
     expect(valuesOf(decl)).toEqual(['sunlight']);
-    expect(child(decl, 'qti-mapping')).toHaveLength(0);
+    const entries = child(child(decl, 'qti-mapping')[0], 'qti-map-entry');
+    expect(entries.map((e) => [e.attributes['map-key'], e.attributes['case-sensitive']])).toEqual([
+      ['sunlight', 'false'],
+    ]);
   });
 
   it('several answers or Ignore capitals give a mapping with explicit case-sensitive', () => {
@@ -204,33 +207,35 @@ describe('answer box', () => {
     expect(mapping?.attributes['default-value']).toBe('0');
     const entries = child(mapping, 'qti-map-entry');
     expect(entries.map((e) => [e.attributes['map-key'], e.attributes['case-sensitive']])).toEqual([
-      ['sunlight', 'true'],
-      ['light', 'true'],
+      ['sunlight', 'false'],
+      ['light', 'false'],
     ]);
     expect(valuesOf(decl)).toEqual(['sunlight']);
     const box = popover()?.querySelector<HTMLInputElement>('[data-ix="ignorecase"]');
     if (!box) throw new Error('no checkbox');
-    box.checked = true;
+    box.checked = false;
     box.dispatchEvent(new Event('change', { bubbles: true }));
     decl = declaration(page);
     expect(
       child(child(decl, 'qti-mapping')[0], 'qti-map-entry').map(
         (e) => e.attributes['case-sensitive'],
       ),
-    ).toEqual(['false', 'false']);
+    ).toEqual(['true', 'true']);
   });
 
-  it('Ignore capitals alone also writes the mapping (ADR 0020)', () => {
+  it('Ignore capitals alone also writes the mapping (ADR 0020); off again takes it away', () => {
     const { page } = editor();
     select(page, 'sunlight');
     page.run('make.answerBox');
     const box = popover()?.querySelector<HTMLInputElement>('[data-ix="ignorecase"]');
     if (!box) throw new Error('no checkbox');
-    box.checked = true;
-    box.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(box.checked).toBe(true);
     const entries = child(child(declaration(page), 'qti-mapping')[0], 'qti-map-entry');
     expect(entries).toHaveLength(1);
     expect(entries[0]?.attributes['case-sensitive']).toBe('false');
+    box.checked = false;
+    box.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(child(declaration(page), 'qti-mapping')).toHaveLength(0);
   });
 
   it('a whole number has no mapping and the base type follows', () => {

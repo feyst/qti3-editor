@@ -1,5 +1,13 @@
 import { expect, test } from './fixtures';
-import { expectFocusNotBody, expectNoAxeViolations, openApp, openItemXml, press } from './helpers';
+import { waitForIdle } from './idle';
+import {
+  expectFocusNotBody,
+  expectNoAxeViolations,
+  insertChoice,
+  openApp,
+  openItemXml,
+  press,
+} from './helpers';
 
 // Find and Replace on the page (docs/ontwerpen/find-replace; model: ADR 0061): a bar above the
 // sheet, Ctrl+F, F3 and Ctrl+Shift+G, Replace, and one status region that says "3 of 12" and where.
@@ -130,7 +138,7 @@ test.describe('Find and Replace on the page', () => {
     );
     // What the typing says a moment later never covers what the action said: a screen reader
     // user must hear the result of Replace all.
-    await page.waitForTimeout(800);
+    await waitForIdle(page);
     await expect(said).toHaveText(/^2 replaced\./);
     await expect(sheet).toContainText('the blade sends green light back');
     await expect(page.locator('[data-find-count]')).toHaveText('1 of 1');
@@ -156,6 +164,50 @@ test.describe('Find and Replace on the page', () => {
     // The item itself: the answer key is as it was.
     await press(page, 'Control+Shift+3');
     await expect(page.locator('[data-xml-view]')).toHaveValue(/<qti-value>leaf<\/qti-value>/);
+  });
+
+  test('Replace all keeps the answer marked correct after the item was made, also in Structure', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await page.locator('[data-start-tile="item"]').click();
+    await page.keyboard.type('Rivers of the Netherlands');
+    await press(page, 'Enter');
+    await page.keyboard.type('Which river is the longest in the Netherlands?');
+    await insertChoice(page);
+    const question = page.locator('.qe-sheet [data-qe-object="interaction"]').first();
+    for (const [i, name] of ['The Rhine', 'The Meuse'].entries())
+      await question.locator('input.qe-ix-text').nth(i).fill(name);
+    const mark = question.getByRole('button', { name: /Mark correct, answer A/ });
+    await mark.click();
+    await expect(mark).toHaveAttribute('aria-pressed', 'true');
+
+    const xml = page.locator('[data-xml-view]');
+    const key = /<qti-correct-response>\s*<qti-value>ChoiceA<\/qti-value>/;
+    const replaceAll = async (from: string, to: string) => {
+      await press(page, 'Control+Shift+h');
+      await page.locator('[data-control-id="find.what"]').fill(from);
+      await page.locator('[data-control-id="find.with"]').fill(to);
+      await page.locator('[data-control-id="find.replaceAll"]').click();
+      await expect(page.locator('[data-find-said]')).toHaveText(/replaced/);
+      await press(page, 'Escape');
+    };
+    await page.locator('#qe-doc-panel .qe-sheet p').first().click();
+    await replaceAll('Netherlands', 'Lowlands');
+    await expect(mark).toHaveAttribute('aria-pressed', 'true');
+    await press(page, 'Control+Shift+3');
+    await expect(xml).toHaveValue(/in the Lowlands/i);
+    await expect(xml).toHaveValue(key);
+
+    await press(page, 'Control+Shift+2');
+    await expect(page.getByRole('tree', { name: 'Item structure' })).toBeVisible();
+    await replaceAll('Lowlands', 'delta');
+    await press(page, 'Control+Shift+3');
+    // Replace keeps the capital of the word it found.
+    await expect(xml).toHaveValue(/in the Delta/);
+    await expect(xml).toHaveValue(key);
+    await press(page, 'Control+Shift+1');
+    await expect(mark).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('Structure: rows with a result are marked, the current one is selected, and Replace works there', async ({

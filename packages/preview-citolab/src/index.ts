@@ -5,12 +5,17 @@
  * GPL-3.0-only, so it is loaded lazily and kept out of the MIT-only packages.
  *
  * Nothing here talks to the network: the item is handed over as XML text and rendered in the
- * page. Files the item refers to (pictures, sound, PCI modules) are not resolved yet; see
- * `docs/ontwerpen/11-preview-validatie/citolab-spike.md`.
+ * page. Files the item refers to are not resolved here: the caller does that (pictures and sound
+ * in the XML, PCI modules through `PreviewOptions.pci`).
  */
 
 import { expandTemplateValues, type TemplateExpansion } from './template-values';
-import { adaptForPlayer, type ContextValues, type PreviewAdjustment } from './adapt';
+import {
+  adaptForPlayer,
+  type ContextValues,
+  type PciOptions,
+  type PreviewAdjustment,
+} from './adapt';
 import { endAttemptOn, pressEndAttempt } from './compat';
 import { DEFAULT_INPUT_NAMES, nameInputs, syncSliders, type InputNames } from './names';
 import { applySolution, restoreAnswers } from './solution';
@@ -23,7 +28,12 @@ export {
   type TemplateExpansion,
   type TemplateVariable,
 } from './template-values';
-export { adaptForPlayer, type ContextValues, type PreviewAdjustment } from './adapt';
+export {
+  adaptForPlayer,
+  type ContextValues,
+  type PciOptions,
+  type PreviewAdjustment,
+} from './adapt';
 export { DEFAULT_INPUT_NAMES, type InputNames } from './names';
 export { type PlacedStimulus } from './stimulus';
 export { loadPreviewRenderer } from './renderer';
@@ -64,6 +74,8 @@ export interface PreviewOptions {
    * `QTI_CONTEXT.<field>`. Without an entry a context variable keeps its own default.
    */
   contextValues?: ContextValues;
+  /** What happens with a custom question (PCI). Without it nothing of the module runs. */
+  pci?: PciOptions;
   /**
    * The shared texts of the item (info§7.6): per `qti-assessment-stimulus-ref`, in document order,
    * its identifier and the stimulus document of the package as XML. The player is never left to
@@ -208,7 +220,7 @@ export async function mountPreviewItem(
   const fragment = qtiTransformItem()
     .parse(xml)
     .fn((doc) => {
-      adjustments = adaptForPlayer(doc, options.contextValues);
+      adjustments = adaptForPlayer(doc, options.contextValues, options.pci);
     })
     // The player shows catalog cards as ordinary text; they are support content, not item text.
     .fn((doc) => {

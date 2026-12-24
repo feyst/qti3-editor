@@ -14,6 +14,12 @@ const pkg = (item = '<a/>') =>
 const userWrites = (disk: { atomicWrites: string[] }) =>
   disk.atomicWrites.filter((p) => !p.startsWith('/appdata/'));
 
+/** The package files written, without the backups and the journal of a save to a folder (ADR 0013). */
+const packageWrites = (disk: { atomicWrites: string[] }) =>
+  userWrites(disk).filter((p) => !/\/\.qti-editor-/.test(p));
+const saveLeftovers = (disk: { files: Map<string, Uint8Array> }) =>
+  [...disk.files.keys()].filter((p) => /\/\.qti-editor-/.test(p));
+
 /** In-memory disk shared by "app launches"; app data lives under /appdata. */
 class Disk {
   readonly files = new Map<string, Uint8Array>();
@@ -29,6 +35,12 @@ class Disk {
   readonly dragHandlers = new Set<(over: boolean) => void>();
   closeHandlers: ((event: { preventDefault(): void }) => void | Promise<void>)[] = [];
   destroyed = 0;
+  /** Other windows of the app, the answer each gives to an exit question, and the questions asked. */
+  otherWindows: { label: string; answer: boolean }[] = [];
+  askedWindows: string[] = [];
+  exitAskHandlers: (() => Promise<{ ok: boolean; close: boolean }>)[] = [];
+  focused = 0;
+  exited = 0;
   titles: string[] = [];
   asks: boolean[] = [];
   released: string[] = [];
@@ -166,6 +178,19 @@ class Disk {
           this.destroyed += 1;
           return Promise.resolve();
         },
+        focus: () => {
+          this.focused += 1;
+          return Promise.resolve();
+        },
+        otherWindowLabels: () => Promise.resolve(this.otherWindows.map((w) => w.label)),
+        askWindowToClose: (label) => {
+          this.askedWindows.push(label);
+          return Promise.resolve(this.otherWindows.find((w) => w.label === label)?.answer ?? true);
+        },
+        onExitAsk: (handler) => {
+          this.exitAskHandlers.push(handler);
+          return Promise.resolve(() => undefined);
+        },
         openWindow: () => Promise.resolve(),
         onDragOver: (handler) => {
           this.dragHandlers.add(handler);
@@ -179,6 +204,10 @@ class Disk {
             this.dropHandlers.delete(handler);
           });
         },
+      },
+      exitApp: () => {
+        this.exited += 1;
+        return Promise.resolve();
       },
       openExternal: (url) => {
         this.opened.push(url);
@@ -313,11 +342,12 @@ describe('Tauri storage (plugin-dialog + plugin-fs)', () => {
         textFile('items/b.xml', '<b/>'),
       ]),
     );
-    expect(userWrites(disk)).toEqual([
+    expect(packageWrites(disk)).toEqual([
       '/pkgs/p/items/a.xml',
       '/pkgs/p/items/b.xml',
       '/pkgs/p/imsmanifest.xml',
     ]);
+    expect(saveLeftovers(disk)).toEqual([]);
   });
 
   it('reads zip and xml; a cancelled dialog gives null', async () => {
@@ -552,7 +582,7 @@ describe('Tauri paths with spaces, non-ASCII characters and Windows separators',
     expect([...disk.files.keys()].filter((p) => p.startsWith('/home/'))).toEqual([]);
   });
 
-  it('writes the files of a folder with spaces, keeping package paths with / and the manifest last', async () => {
+  it('writes the files of a folder with spaces, keeping package paths with /; a file that did not change is not written', async () => {
     const disk = new Disk();
     disk.files.set('/pkgs/Mijn pakket/imsmanifest.xml', enc('<m/>'));
     disk.picks.push('/pkgs/Mijn pakket');
@@ -563,9 +593,8 @@ describe('Tauri paths with spaces, non-ASCII characters and Windows separators',
         textFile('items/één vraag.xml', '<a/>'),
       ]),
     );
-    expect(userWrites(disk).map((p) => p.slice('/pkgs/Mijn pakket/'.length))).toEqual([
+    expect(packageWrites(disk).map((p) => p.slice('/pkgs/Mijn pakket/'.length))).toEqual([
       'items/één vraag.xml',
-      'imsmanifest.xml',
     ]);
   });
 });
@@ -607,6 +636,19 @@ describe('Tauri recovery in the app-data folder', () => {
     await doc.flushRecovery();
     return doc;
   };
+
+  it('[W-exit] an exit that goes past a silent window leaves that window’s recovery copy', async () => {
+    const disk = new Disk();
+    // A window that does not answer counts as agreed (real-deps); it never gets to throw anything away.
+    disk.otherWindows = [{ label: 'window-2', answer: true }];
+    const silent = await unsaved(launch(disk));
+    await settle();
+    const main = launch(disk);
+    await main.lifecycle.requestExit();
+    expect(disk.exited).toBe(1);
+    vi.setSystemTime(Date.now() + STALE_AFTER_MS + 1);
+    expect(await launch(disk).recovery.list()).toMatchObject([{ id: silent.id }]);
+  });
 
   it('writes the recovery copy through the atomic command, meta.json last', async () => {
     const disk = new Disk();
@@ -677,6 +719,7 @@ describe('Tauri recovery in the app-data folder', () => {
     const meta = JSON.parse(text(disk.files.get(metaPath))) as Record<string, unknown>;
     delete meta.tabs;
     disk.files.set(metaPath, enc(JSON.stringify(meta)));
+    vi.setSystemTime(Date.now() + STALE_AFTER_MS + 1); // the second window is gone too
     expect(await launch(disk).storage.restore(doc.id)).not.toHaveProperty('tabs');
   });
 
@@ -974,6 +1017,107 @@ describe('Tauri lifecycle', () => {
     expect(clean.prevented).toBe(0);
   });
 
+  describe('exit (all windows)', () => {
+    const guardOf = (unsaved: boolean, answer: () => boolean) => ({
+      hasUnsavedWork: () => unsaved,
+      confirmClose: () => Promise.resolve(answer()),
+    });
+
+    it('[W-exit] ends the app at once when no window has unsaved work', async () => {
+      const disk = new Disk();
+      disk.otherWindows = [{ label: 'window-2', answer: true }];
+      const platform = launch(disk);
+      platform.lifecycle.setCloseGuard(guardOf(false, () => true));
+      await platform.lifecycle.requestExit();
+      expect(disk.askedWindows).toEqual(['window-2']);
+      expect(disk.exited).toBe(1);
+    });
+
+    it('[W-exit] asks this window first and stops on its Cancel, without asking the others', async () => {
+      const disk = new Disk();
+      disk.otherWindows = [{ label: 'window-2', answer: true }];
+      const platform = launch(disk);
+      platform.lifecycle.setCloseGuard(guardOf(true, () => false));
+      await platform.lifecycle.requestExit();
+      expect(disk.askedWindows).toEqual([]);
+      expect(disk.exited).toBe(0);
+    });
+
+    it('[W-exit] stops at the first window that says Cancel and asks no further', async () => {
+      const disk = new Disk();
+      disk.otherWindows = [
+        { label: 'window-2', answer: false },
+        { label: 'window-3', answer: true },
+      ];
+      const platform = launch(disk);
+      platform.lifecycle.setCloseGuard(guardOf(false, () => true));
+      await platform.lifecycle.requestExit();
+      expect(disk.askedWindows).toEqual(['window-2']);
+      expect(disk.exited).toBe(0);
+    });
+
+    it('[W-exit] ends the app when every window agrees after its question', async () => {
+      const disk = new Disk();
+      disk.otherWindows = [
+        { label: 'window-2', answer: true },
+        { label: 'window-3', answer: true },
+      ];
+      const platform = launch(disk);
+      platform.lifecycle.setCloseGuard(guardOf(true, () => true));
+      await platform.lifecycle.requestExit();
+      expect(disk.askedWindows).toEqual(['window-2', 'window-3']);
+      expect(disk.exited).toBe(1);
+    });
+
+    it('[W-exit] a window that is asked to exit comes to the front only when it has unsaved work', async () => {
+      const disk = new Disk();
+      const platform = launch(disk);
+      let unsaved = false;
+      platform.lifecycle.setCloseGuard({
+        hasUnsavedWork: () => unsaved,
+        confirmClose: () => Promise.resolve(false),
+      });
+      const ask = disk.exitAskHandlers[0]!;
+      expect(await ask()).toEqual({ ok: true, close: false });
+      expect(disk.focused).toBe(0);
+      unsaved = true;
+      expect(await ask()).toEqual({ ok: false, close: false });
+      expect(disk.focused).toBe(1);
+    });
+
+    it('[W-exit] a window that agrees throws its unwanted work away and closes itself', async () => {
+      const disk = new Disk();
+      const platform = launch(disk);
+      let discarded = 0;
+      platform.lifecycle.setCloseGuard({
+        ...guardOf(true, () => true),
+        discardUnsaved: () => {
+          discarded += 1;
+          return Promise.resolve();
+        },
+      });
+      expect(await disk.exitAskHandlers[0]!()).toEqual({ ok: true, close: true });
+      expect(discarded).toBe(1);
+    });
+
+    it('[W-exit] keeps this window’s work when a later window says Cancel', async () => {
+      const disk = new Disk();
+      disk.otherWindows = [{ label: 'window-2', answer: false }];
+      const platform = launch(disk);
+      let discarded = 0;
+      platform.lifecycle.setCloseGuard({
+        ...guardOf(true, () => true),
+        discardUnsaved: () => {
+          discarded += 1;
+          return Promise.resolve();
+        },
+      });
+      await platform.lifecycle.requestExit();
+      expect(discarded).toBe(0);
+      expect(disk.exited).toBe(0);
+    });
+  });
+
   it('registers the native close listener only once', () => {
     const disk = new Disk();
     const platform = launch(disk);
@@ -1009,5 +1153,56 @@ describe('Tauri lifecycle', () => {
       name: 'PlatformNotImplementedError',
     });
     expect(launch(new Disk()).menu.native).toBe(false);
+  });
+});
+
+describe('Tauri recovery with two windows (ADR 0013)', () => {
+  /** Web locks as the webviews of one app share them: held until the callback ends. */
+  const sharedLocks = () => {
+    const held = new Set<string>();
+    return {
+      held,
+      locks: {
+        async request(name: string, callback: () => Promise<void>) {
+          held.add(name);
+          try {
+            await callback();
+          } finally {
+            held.delete(name);
+          }
+        },
+        query: () => Promise.resolve({ held: [...held].map((name) => ({ name })) }),
+      },
+    };
+  };
+
+  it('[ADR 0013] does not offer the copy of a window whose timers sleep (minimised)', async () => {
+    const disk = new Disk();
+    const shared = sharedLocks();
+    const windowWithLocks = (id: string) => {
+      let n = 0;
+      const win = windowStub();
+      Object.assign(win.navigator, { locks: shared.locks });
+      return createTauriPlatformWith(disk.deps(), {
+        navigator: { userAgent: 'Linux', platform: '' },
+        win,
+        newId: () => `${id}-${String(++n)}`,
+      });
+    };
+    const first = windowWithLocks('a');
+    const document = first.storage.create('Exam');
+    document.setSnapshotSource(() => ({ data: pkg(), intermediates: [] }));
+    document.recordChange();
+    await vi.waitFor(async () => {
+      await document.flushRecovery();
+      expect([...disk.files.keys()].some((p) => p.endsWith('/meta.json'))).toBe(true);
+    });
+    // The timers of the first window do not run; its heartbeat grows old.
+    vi.setSystemTime(Date.now() + STALE_AFTER_MS * 4);
+    expect(await windowWithLocks('b').recovery.list()).toEqual([]);
+
+    // It crashes: the webview is gone and so is its lock.
+    shared.held.clear();
+    expect(await windowWithLocks('c').recovery.list()).toHaveLength(1);
   });
 });

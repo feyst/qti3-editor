@@ -2,17 +2,11 @@
 // `images/<name>` next to the item, a relative `src` in the item, a `file` in the manifest written by
 // the cp functions of qti-model (CP 3.0.1, impl§6), never overwriting a file that is there. The saved
 // item and manifest are checked by both validators of spec/tools.
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { expect, test, type Page } from './fixtures';
-import { newItem, openApp, press, runCommand } from './helpers';
+import { expectXsdValid, newItem, openApp, press, runCommand } from './helpers';
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64',
@@ -55,19 +49,6 @@ async function saveAs(page: Page, path: string): Promise<Map<string, Uint8Array>
   }, path);
   expect(bytes, `nothing saved at ${path}`).not.toBeNull();
   return new Map(unzipPackage(new Uint8Array(bytes ?? [])).files.map((f) => [f.path, f.bytes]));
-}
-
-/** Both validators of spec/tools. A folder of its own: other runs may empty test-results meanwhile. */
-function expectXsdValid(xml: string, name: string): void {
-  const file = join(mkdtempSync(join(tmpdir(), 'qe-xsd-')), name);
-  writeFileSync(file, xml);
-  for (const tool of ['validate.mjs', 'validate-xerces.mjs']) {
-    const out = execFileSync('node', [join(REPO, 'spec/tools', tool), file], {
-      cwd: REPO,
-      encoding: 'utf8',
-    });
-    expect(out, tool).toMatch(/1 valid, 0 invalid/);
-  }
 }
 
 const text = (files: Map<string, Uint8Array>, path: string): string => {

@@ -104,8 +104,8 @@ export function createIdbRecoveryPersistence(
 
 const LOCK_PREFIX = 'qti3-owner:';
 
-interface LockManagerLike {
-  request(name: string, callback: () => Promise<void>): Promise<void>;
+export interface LockManagerLike {
+  request(name: string, callback: () => Promise<void>): Promise<unknown>;
   query(): Promise<{ held?: { name?: string }[] }>;
 }
 
@@ -116,6 +116,14 @@ interface LockManagerLike {
  */
 export function createWebLocksLiveness(locks: LockManagerLike | undefined): Liveness {
   return {
+    async exclusive(task) {
+      if (!locks) return task();
+      let done: Awaited<ReturnType<typeof task>> | undefined;
+      await locks.request('qti3-recovery', async () => {
+        done = await task();
+      });
+      return done as Awaited<ReturnType<typeof task>>;
+    },
     claim(ownerId) {
       if (!locks) {
         return () => undefined;

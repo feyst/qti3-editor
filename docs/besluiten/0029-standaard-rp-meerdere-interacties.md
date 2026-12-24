@@ -6,7 +6,8 @@ Aangevuld 2026-11-27 op vraag van stap 4: punten n, regelvorm "marge" (§2) en l
 (§2.3). Aangevuld 2026-12-04: "per gekozen antwoord" alleen voor identifier-responsen, en wat de
 editor bij order, associate, match en gap match doet (§2b). Aangevuld 2026-12-04 (ADR 0042): vorm
 "opnieuw proberen" (§2c). Aangevuld 2026-12-04 (stap 6): regelvorm "afgerond" voor float-responsen
-(§2d).
+(§2d). Aangevuld 2026-12-24 (B3, spec-analist): feedback na het indrukken (`END_<H>`), en
+alleen hintknoppen houden een adaptief item open (§2e).
 
 ## Context
 De standaardtemplates (`match_correct`, `map_response`, `map_response_point`) kennen alleen de
@@ -157,6 +158,8 @@ noodzakelijk; dankzij die nulzetting kunnen de optelregels niet over pogingen he
    - De `qti-is-null`-tak is er voor players die een niet-gebruikte knop als NULL doorgeven in
      plaats van `false`. Zonder die tak zou zo'n item nooit afronden.
    - `completionStatus` is ingebouwd en wordt niet gedeclareerd.
+   - Aangevuld 2026-12-24 (§2e): "knop" is hier een hintknop (met `HINT_<H>`-blok). Een
+     finish-knop telt niet mee, zodat hij het item afrondt.
 
 Haalt de auteur de laatste hintknop weg, dan biedt de editor aan om terug te gaan naar
 `adaptive="false"` en de gewone standaardvorm (met melding; Ctrl+Z draait terug).
@@ -221,6 +224,7 @@ van dit hoofdstuk samen in één `qti-response-condition`.
 - Een guard tegen dubbele marks is voor deze regels niet nodig. Ze lopen alleen bij de inzending
   die het item afrondt, en daarna is de sessie gesloten (info §2.2.2.3).
 - Zonder hintknoppen (niet-adaptief) staan de feedbackregels zonder deze guard.
+- Aangevuld 2026-12-24 (§2e): de guard gaat alleen over hintknoppen, niet over finish-knoppen.
 
 **Volgorde in de RP** (vast, en zo herkend):
 1. nulzetting;
@@ -372,6 +376,52 @@ in `rp.createItemSession`:
 
 `match_correct` met een float-`RESPONSE` geeft vandaag geen melding; dat is het gat dat de
 uitbreiding van EXPR-03 dicht.
+
+### 2e. Feedback na het indrukken, en de finish-knop (2026-12-24)
+Voor de knop *Add feedback after pressing* in de popover van een end-attempt-knop (inventaris
+"later", B3). Spec-oordeel: spec-analist, 24-12 (vragen 1–5).
+
+**Hintknop en finish-knop.** De spec kent geen soorten knoppen: een `qti-end-attempt-interaction`
+beëindigt alleen de poging en start de response processing (info §5.45). Wat de knop betekent,
+bepaalt de RP. In deze ADR is een **hintknop** een knop met een `qti-feedback-block
+outcome-identifier="FEEDBACK" identifier="HINT_<H>"`. Een knop zonder dat blok is een
+**finish-knop** ("finishes the question").
+- Per aanroep van de RP is hooguit één end-attempt-respons true; die van de andere knoppen en die
+  bij een gewone inzending zijn false (info §5.45). De respons blijft dus niet true over pogingen.
+- **Afronding (§2a punt 3) en de guard voor antwoordfeedback (§2b, §2c) gaan alleen over de
+  hintknoppen.** Wie op een finish-knop drukt, drukt op geen enkele hintknop: de scoring, de
+  antwoordfeedback en de afronding lopen dan gewoon. Een adaptief item stopt pas bij
+  `completionStatus = completed` (info §2.2.2.3); zonder deze regel rondde een finish-knop het item
+  nooit af.
+- Heeft het item geen hintknop (alleen finish-knoppen), dan heeft de afrondingsregel als voorwaarde
+  `qti-base-value boolean true`: elke inzending rondt af. Er is dan geen guard.
+- `count-attempt` volgt het doel: `false` bij een hintknop (een hint kost geen poging), `true` bij
+  een finish-knop (die poging telt, info §5.45.3). De editor zet het bij het wisselen van doel; de
+  auteur kan het daarna zelf veranderen. De lezing van count-attempt blijft een lezing: het type is
+  boolean, de beschrijving spreekt van "the number of attempts" (§5.45.3).
+
+**Feedback na het indrukken.** Bij knop H een `qti-feedback-block outcome-identifier="FEEDBACK"
+identifier="END_<H>" show-hide="show"` (info §5.49, §5.52), onder het hintblok of anders onder de
+alinea van de knop. De mark `END_<H>` is een waarde, geen variabele; dezelfde naamvorm als de
+respons H is toegestaan (§5.49.2).
+- **Adaptief:** de regel van §2a punt 2 met mark `END_<H>` in plaats van `HINT_<H>`, dus met de
+  guard tegen dubbele marks, want FEEDBACK gaat mee naar de volgende poging. Hij staat bij de
+  hintregels, buiten de guard voor antwoordfeedback.
+- **Niet adaptief:** alle outcomes gaan vóór elke RP-aanroep terug naar hun default (info
+  §2.2.2.3), dus FEEDBACK begint leeg en een guard tegen dubbele marks is niet nodig. De editor
+  schrijft dezelfde regelvorm (één vorm om te herkennen) als feedbackregel na de scoring.
+  `qti-multiple` slaat de NULL-startwaarde over (info §2.11.3.8).
+- FEEDBACK is `multiple identifier` zonder default (§5.49.1), zoals in §2a.
+
+**Volgorde in de RP** blijft die van §2b: nulzetting; scoring; lookups; antwoordfeedback (bij
+hintknoppen binnen de guard); hintregels en `END_`-regels; afronding.
+
+**Herkennen.** Naast `HINT_<H>` is `END_<H>` een herkende mark van de knopregel, maar alleen als H de
+knop is die de voorwaarde test (`qti-variable H`, of de guardvorm `qti-and(qti-variable H, …)`). Een
+`END_`-mark bij een andere voorwaarde is een eigen regel (§4).
+
+**In Properties** toont een `HINT_<H>`- of `END_<H>`-blok bij een bestaande knop H als voorwaarde
+"The student presses “<titel van de knop>”", niet "Own condition".
 
 ### 3. Declaraties
 - `SCORE`: float, single, `qti-default-value` 0, en `normal-maximum` = MAXSCORE. Dat laatste is

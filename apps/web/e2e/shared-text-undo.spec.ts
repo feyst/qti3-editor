@@ -149,6 +149,8 @@ test.describe('Undo on the page of a shared text (ADR 0062 G7)', () => {
     page,
   }) => {
     test.setTimeout(120_000);
+    // The page's clock, so the pause in typing below needs no real wait.
+    await page.clock.install();
     const text = await openSharedText(page);
     await insertPicture(page, text);
     // Away from the text, its title changes in the package sheet: the file is no longer as it was.
@@ -169,8 +171,9 @@ test.describe('Undo on the page of a shared text (ADR 0062 G7)', () => {
     await text.focus();
     await press(page, 'Control+End');
     await page.keyboard.type(' One.');
-    // Two steps of the history: typing after a pause starts a new one.
-    await page.waitForTimeout(800);
+    // Two steps of the history: typing after a pause starts a new one. The pause is on the page's
+    // clock (installed at the start of this test), not a real wait.
+    await page.clock.fastForward(800);
     await page.keyboard.type(' Two.');
     await press(page, 'Control+z');
     await expect(text).not.toContainText('Two.');

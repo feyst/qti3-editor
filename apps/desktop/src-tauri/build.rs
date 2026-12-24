@@ -8,6 +8,7 @@ fn main() {
             "open_external",
             "show_in_folder",
             "allow_with_extension",
+            "exit_app",
         ]),
     ))
     .expect("failed to run tauri-build");

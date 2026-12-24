@@ -1,5 +1,7 @@
 import { languageGap, languagesUsed } from '../../cp/languages';
+import { isAbsoluteReference } from '../../cp/xml-base';
 import { findForeignFileMetadata } from '../../cp/manifest';
+import { resolveModulePath } from '../../cp/module-path';
 import { QTI_ASI_NAMESPACE } from '../../namespaces';
 import type { XmlDocument, XmlElement } from '../../xml/nodes';
 import { attr, isQ, kids, qDescendants, textOf } from '../context';
@@ -16,7 +18,7 @@ interface Resource {
   readonly href: string | undefined;
   readonly files: string[];
   readonly dependencies: XmlElement[];
-  /** The directory the `href`s of the resource are read against: the `xml:base` of the manifest, `resources` and the resource (impl§6.2). */
+  /** The directory the `href`s of the resource are read against: the `xml:base` of the manifest, `resources` and the resource (cp-3.0.1:imscp:resource/@xml:base). */
   readonly base: string;
 }
 
@@ -87,6 +89,7 @@ export const PKG_01 = defineRule({
     'href-not-in-files',
     'href-not-xml',
     'referenced-file-missing',
+    'external-base',
   ],
   check(ctx, report) {
     const pkg = pkgOf(ctx);
@@ -107,7 +110,7 @@ export const PKG_01 = defineRule({
         )
           continue;
         if (isExternalReference(ref)) continue;
-        const path = resolvePackagePath(docPath, ref);
+        const path = pathFrom(docPath, el, ref, pkg.entries);
         if (path === undefined || pkg.entries.includes(path) || seen.has(path)) continue;
         seen.add(path);
         report(el, 'referenced-file-missing', { href: ref, path }, { attribute });
@@ -115,6 +118,12 @@ export const PKG_01 = defineRule({
       return;
     }
     const resources = resourcesOf(ctx.root);
+    // cp-3.0.1:imscp:*/@xml:base: a base with a scheme or authority makes the hrefs under it point outside the package
+    for (const el of [ctx.root, ...kids(ctx.root, 'resources'), ...resources.map((r) => r.el)]) {
+      const base = attr(el, 'xml:base');
+      if (base !== undefined && isAbsoluteReference(base))
+        report(el, 'external-base', { base }, { attribute: 'xml:base', severity: 'warning' });
+    }
     for (const org of kids(ctx.root, 'organizations')) {
       if (kids(org).length > 0) report(org, 'organizations-not-empty');
     }
@@ -205,6 +214,17 @@ const REF_ATTRIBUTES: ReadonlyArray<[element: string | undefined, attribute: str
   ['a', 'href'],
 ];
 
+/** The package path of a reference; a PCI module path has its own reading (impl§3.7.12.2). */
+const pathFrom = (
+  docPath: string,
+  el: XmlElement,
+  ref: string,
+  entries: readonly string[],
+): string | undefined =>
+  el.name === 'qti-interaction-module'
+    ? resolveModulePath(docPath, ref, (p) => entries.includes(p))?.path
+    : resolvePackagePath(docPath, ref);
+
 /** External file references of a QTI document, as written (relative to the document). */
 export function fileReferences(
   doc: XmlDocument,
@@ -274,7 +294,7 @@ export const PKG_03 = defineRule({
       const files = reachable(r);
       for (const { el, attribute, ref } of fileReferences(ctx.doc)) {
         if (isExternalReference(ref)) continue;
-        const path = resolvePackagePath(docPath, ref);
+        const path = pathFrom(docPath, el, ref, pkg.entries);
         // One cause, one report: a stimulus ref to a file that is no stimulus, or no stimulus
         // resource, is STIM-01's; PKG-03 only speaks when the stimulus is a resource of its own.
         if (el.name === 'qti-assessment-stimulus-ref' && path !== undefined) {

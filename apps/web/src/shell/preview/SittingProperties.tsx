@@ -29,6 +29,13 @@ export function SittingProperties({ doc }: { doc: Doc }) {
   const adaptive = item?.root.attributes['adaptive'] === 'true';
   const outside = item ? contextVariables(item) : [];
   const preset = presetOf(scenario.supports);
+  // Open when a setting under it is not the usual one, or the question reads values from outside:
+  // nothing that matters for this question stays out of sight.
+  const moreOpen =
+    !scenario.allowReview ||
+    scenario.validateResponses ||
+    outside.length > 0 ||
+    Object.keys(scenario.context).length > 0;
 
   const change = (fn: (s: Scenario) => void) => {
     store.getState().update(doc.id, (d) => {
@@ -163,33 +170,37 @@ export function SittingProperties({ doc }: { doc: Doc }) {
         )}
       </PropertyRow>
       {check('sitting.showFeedback', pt('props.showFeedback'), 'show-feedback', 'showFeedback')}
-      {check('sitting.allowReview', pt('props.allowReview'), 'allow-review', 'allowReview')}
       {check('sitting.showSolution', pt('props.showSolution'), 'show-solution', 'showSolution')}
-      {check(
-        'sitting.validateResponses',
-        pt('props.validate'),
-        'validate-responses',
-        'validateResponses',
-      )}
-      <fieldset className="qe-fieldset">
-        <legend>{pt('props.outside')}</legend>
-        <p className="qe-muted">
-          {outside.length > 0 ? pt('props.outsideHint') : pt('props.outsideNone')}
-        </p>
-        {item
-          ? outside.map((v) =>
-              text('sitting.context', v.identifier, v.identifier, contextValue(scenario, v)),
-            )
-          : null}
-        {CONTEXT_FIELDS.map((field) =>
-          text(
-            'sitting.qtiContext',
-            pt(`props.context.${field}`),
-            `QTI_CONTEXT.${field}`,
-            scenario.context[`QTI_CONTEXT.${field}`] ?? '',
-          ),
+      {/* What a teacher seldom changes when trying a question (first-use walkthrough, H7). */}
+      <details className="qe-sitting-more" data-sitting-more open={moreOpen}>
+        <summary>{pt('props.more')}</summary>
+        {check('sitting.allowReview', pt('props.allowReview'), 'allow-review', 'allowReview')}
+        {check(
+          'sitting.validateResponses',
+          pt('props.validate'),
+          'validate-responses',
+          'validateResponses',
         )}
-      </fieldset>
+        <fieldset className="qe-fieldset">
+          <legend>{pt('props.outside')}</legend>
+          <p className="qe-muted">
+            {outside.length > 0 ? pt('props.outsideHint') : pt('props.outsideNone')}
+          </p>
+          {item
+            ? outside.map((v) =>
+                text('sitting.context', v.identifier, v.identifier, contextValue(scenario, v)),
+              )
+            : null}
+          {CONTEXT_FIELDS.map((field) =>
+            text(
+              'sitting.qtiContext',
+              pt(`props.context.${field}`),
+              `QTI_CONTEXT.${field}`,
+              scenario.context[`QTI_CONTEXT.${field}`] ?? '',
+            ),
+          )}
+        </fieldset>
+      </details>
       <button
         type="button"
         className="qe-btn"

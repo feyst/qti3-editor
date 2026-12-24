@@ -32,7 +32,13 @@ export function createStorage(deps: SessionDeps): PlatformStorage & {
 
   const wrap = async (picked: PickedPackage | null): Promise<OpenedPackage | null> => {
     if (!picked) return null;
-    const { loaded, target } = picked;
+    const { loaded } = picked;
+    // A folder that is half saved is never written to: the backups beside it must stay as they are.
+    const target = loaded.recoveryFailed ? null : picked.target;
+    // The same file or folder can be open already: the app goes to it instead of opening it twice.
+    const alreadyOpen = target
+      ? [...open].filter((s) => s.targetRef === target.ref).map((s) => s.id)
+      : [];
     // A failing recent list must never stop a package from opening.
     if (target) await backend.rememberRecent(target).catch(() => undefined);
     const session = track({
@@ -41,7 +47,13 @@ export function createStorage(deps: SessionDeps): PlatformStorage & {
       target,
       opened: true,
     });
-    return { document: session, data: loaded.data };
+    return {
+      document: session,
+      data: loaded.data,
+      ...(alreadyOpen.length > 0 ? { alreadyOpen } : {}),
+      ...(loaded.recoveredSave ? { recoveredSave: true as const } : {}),
+      ...(loaded.recoveryFailed ? { recoveryFailed: true as const } : {}),
+    };
   };
 
   const recentEntry = (record: {
@@ -96,8 +108,16 @@ export function createStorage(deps: SessionDeps): PlatformStorage & {
     forgetRecent: (id) => backend.forgetRecent(id),
 
     async restore(id) {
-      const entry = await deps.recovery.load(id);
-      if (!entry) return null;
+      // Alive before the copy is ours, so no other window takes it in between.
+      const release = deps.recovery.claimOwner();
+      const entry = await deps.recovery.take(id).catch((error: unknown) => {
+        release();
+        throw error;
+      });
+      if (!entry) {
+        release();
+        return null;
+      }
       const target = entry.targetRef ? await backend.restoreTarget(entry.targetRef) : null;
       const session = track({
         id: entry.id,
@@ -109,6 +129,7 @@ export function createStorage(deps: SessionDeps): PlatformStorage & {
         initialChanges: Math.max(1, entry.changesSinceDownload),
         lastDownloadAt: entry.lastDownloadAt === null ? null : new Date(entry.lastDownloadAt),
       });
+      release(); // the session holds its own claim
       return {
         document: session,
         data: entry.data,

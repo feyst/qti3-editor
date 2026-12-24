@@ -9,7 +9,13 @@ import { bytesToText, documentReferences, normalisePackagePath, type QtiPackage 
  */
 
 /** The documents of a package: parsed (`documents`, as the validator has them) or a {@link QtiPackage}. */
-export type UsedByPackage = QtiPackage | { readonly documents: ReadonlyMap<string, XmlDocument> };
+export type UsedByPackage =
+  | QtiPackage
+  | {
+      readonly documents: ReadonlyMap<string, XmlDocument>;
+      /** The files of the package, to know where a module path of a PCI points. */
+      readonly files?: ReadonlyMap<string, Uint8Array>;
+    };
 
 /** What is used: a package path (a shared text, an image, a stylesheet...) or a kind of companion material. */
 export type UsedByTarget = string | { readonly material: string };
@@ -54,13 +60,18 @@ export function parsedDocuments(pkg: UsedByPackage): ReadonlyMap<string, XmlDocu
 
 const referencesOf = new WeakMap<XmlDocument, Map<string, ReturnType<typeof documentReferences>>>();
 /** `documentReferences` of a document at a path, computed once per document and path. */
-function cachedReferences(doc: XmlDocument, path: string): ReturnType<typeof documentReferences> {
+function cachedReferences(
+  doc: XmlDocument,
+  path: string,
+  has: (path: string) => boolean,
+): ReturnType<typeof documentReferences> {
   const byPath = referencesOf.get(doc) ?? new Map<string, ReturnType<typeof documentReferences>>();
   referencesOf.set(doc, byPath);
   const found = byPath.get(path);
   if (found) return found;
-  const made = documentReferences(doc, path);
-  byPath.set(path, made);
+  const made = documentReferences(doc, path, has);
+  // Where a module path points depends on the files of the package: not kept.
+  if (!made.modules) byPath.set(path, made);
   return made;
 }
 
@@ -84,11 +95,12 @@ export function materialsOf(doc: XmlDocument): string[] {
  */
 export function usedBy(pkg: UsedByPackage, target: UsedByTarget): UsedBy {
   const docs = parsedDocuments(pkg);
+  const { files } = pkg;
   const wanted = typeof target === 'string' ? normalisePackagePath(target) : undefined;
   const items: string[] = [];
   if (typeof target === 'string' && wanted === undefined) return { items, count: 0 };
   const refsOf = (path: string, doc: XmlDocument): Set<string> => {
-    const r = cachedReferences(doc, path);
+    const r = cachedReferences(doc, path, (p) => files?.has(p) ?? false);
     return new Set([...r.documents, ...r.media]);
   };
   for (const [path, doc] of docs) {

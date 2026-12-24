@@ -130,3 +130,117 @@ describe('adaptForPlayer', () => {
     expect(adaptForPlayer(doc)).toEqual([]);
   });
 });
+
+const PCI = (attributes: string, children: string): string =>
+  `<qti-assessment-item xmlns="${NS}" identifier="p" title="p" time-dependent="false">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="string"/>
+  <qti-item-body>
+    <qti-portable-custom-interaction response-identifier="RESPONSE" custom-interaction-type-identifier="urn:x:y" ${attributes}>
+      <qti-prompt>How well?</qti-prompt>${children}
+      <qti-interaction-markup><div><img src="x" onerror="alert(1)"/></div></qti-interaction-markup>
+    </qti-portable-custom-interaction>
+  </qti-item-body>
+</qti-assessment-item>`;
+const MODULES = (paths: string): string =>
+  `<qti-interaction-modules><qti-interaction-module id="likert" ${paths}/></qti-interaction-modules>`;
+const inPackage = (href: string): string | undefined =>
+  href === 'modules/likert.js' ? 'blob:app/1' : undefined;
+
+describe('adaptForPlayer: custom question (PCI)', () => {
+  it('runs nothing from the package unless asked: the player gets the prompt and a notice', () => {
+    const doc = parse(PCI('module="likert"', MODULES('primary-path="modules/likert.js"')));
+    adaptForPlayer(doc, {}, { notice: 'Not run.' });
+    expect(named(doc, 'qti-portable-custom-interaction')).toHaveLength(0);
+    expect(named(doc, 'img')).toHaveLength(0);
+    expect(named(doc, 'qti-item-body')[0]?.textContent).toContain('How well?');
+    expect(named(doc, 'qti-item-body')[0]?.textContent).toContain('Not run.');
+  });
+
+  it('[info§5.77] points the module at the file of the package', () => {
+    const doc = parse(
+      PCI(
+        'module="likert" data-require-js-url="https://example.com/r.js" data-base-url="https://example.com/" data-label="x"',
+        MODULES('primary-path="modules/likert.js" fallback-path="https://example.com/f.js"'),
+      ),
+    );
+    adaptForPlayer(doc, {}, { notice: 'Not run.', file: inPackage });
+    const module = named(doc, 'qti-interaction-module')[0];
+    expect(module?.getAttribute('primary-path')).toBe('blob:app/1');
+    expect(module?.hasAttribute('fallback-path')).toBe(false);
+    const pci = named(doc, 'qti-portable-custom-interaction')[0];
+    expect(pci?.hasAttribute('data-require-js-url')).toBe(false);
+    expect(pci?.hasAttribute('data-base-url')).toBe(false);
+    expect(pci?.getAttribute('data-label')).toBe('x');
+  });
+
+  it('never loads a module from outside the package', () => {
+    for (const paths of [
+      'primary-path="https://example.com/likert.js"',
+      'primary-path="data:text/javascript,alert(1)"',
+      'primary-path="modules/gone.js"',
+      '',
+    ]) {
+      const doc = parse(PCI('module="likert"', paths === '' ? '' : MODULES(paths)));
+      adaptForPlayer(doc, {}, { notice: 'Not run.', file: inPackage });
+      expect(named(doc, 'qti-portable-custom-interaction'), paths).toHaveLength(0);
+    }
+  });
+});
+
+describe('adaptForPlayer: module configuration files (info§5.77, impl§3.7.12.2)', () => {
+  const files: Record<string, string> = {
+    'modules/likert': 'blob:app/likert',
+    'modules/jquery': 'blob:app/jquery',
+    'modules/spare': 'blob:app/spare',
+    'modules/own': 'blob:app/own',
+  };
+  const json = (paths: Record<string, unknown>) => JSON.stringify({ waitSeconds: 5, paths });
+  const configs: Record<string, string> = {
+    'modules/module_resolution.js': json({ likert: 'modules/likert', jquery: 'modules/jquery' }),
+    'modules/fallback_module_resolution.js': json({ likert: 'modules/spare' }),
+    'cfg/own.js': json({ likert: ['https://example.com/x', 'modules/own'] }),
+    'cfg/broken.js': 'define({',
+  };
+  const run = (xml: string): XMLDocument => {
+    const doc = parse(xml);
+    adaptForPlayer(
+      doc,
+      {},
+      { notice: 'Not run.', file: (href) => files[href], text: (href) => configs[href] },
+    );
+    return doc;
+  };
+  const paths = (doc: XMLDocument) =>
+    named(doc, 'qti-interaction-module').map((m) => [
+      m.getAttribute('id'),
+      m.getAttribute('primary-path'),
+      m.getAttribute('fallback-path'),
+    ]);
+
+  it('[info§5.77.1 | info§5.77.2] reads the default configuration files', () => {
+    expect(paths(run(PCI('module="likert"', '')))).toEqual([
+      ['likert', 'blob:app/likert', 'blob:app/spare'],
+      ['jquery', 'blob:app/jquery', null],
+    ]);
+  });
+
+  it('reads the configuration the item names, never a file from elsewhere', () => {
+    const doc = run(
+      PCI(
+        'module="likert"',
+        '<qti-interaction-modules primary-configuration="cfg/own.js" secondary-configuration="cfg/broken.js"><qti-interaction-module id="likert"/></qti-interaction-modules>',
+      ),
+    );
+    expect(paths(doc)).toEqual([['likert', 'blob:app/own', null]]);
+  });
+
+  it('[info§7.17.2] a path on the module overrides the configuration', () => {
+    const doc = run(PCI('module="likert"', MODULES('primary-path="modules/own"')));
+    expect(paths(doc)[0]).toEqual(['likert', 'blob:app/own', 'blob:app/spare']);
+  });
+
+  it('[info§5.106.2] without @module the first module of the list is loaded', () => {
+    const doc = run(PCI('', MODULES('primary-path="modules/likert"')));
+    expect(named(doc, 'qti-portable-custom-interaction')[0]?.getAttribute('module')).toBe('likert');
+  });
+});

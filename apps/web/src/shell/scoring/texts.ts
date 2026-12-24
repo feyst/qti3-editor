@@ -82,6 +82,7 @@ export const SCORING_VIEW_TEXTS = {
   'scoringView.points.pairGap': '{{from}} in gap {{n}}',
   'scoringView.points.area': 'Area {{n}}',
   'scoringView.points.picture': 'Picture {{n}}',
+  'scoringView.points.lowest': 'Lowest possible score: {{n}}',
   'scoringView.points.answersHint':
     'An empty field gives that answer the points of Any other answer. A negative number takes points off.',
   'scoringView.points.perAnswerOn': '{{q}} now gives points per answer.',

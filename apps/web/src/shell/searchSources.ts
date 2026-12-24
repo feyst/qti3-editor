@@ -1,6 +1,15 @@
 import type { TFunction } from 'i18next';
 import type { ShellServices, SearchHit, SearchSource } from '@qti3-editor/ui';
-import { COMMAND_QTI_NAMES, QUESTION_KINDS, groupOfQuestion, menuSpecs, type Spec } from './menus';
+import {
+  COMMAND_QTI_NAMES,
+  QUESTION_KINDS,
+  groupOfQuestion,
+  labelKeyOf,
+  menuContextsOf,
+  menuSpecs,
+  type MenuContext,
+  type Spec,
+} from './menus';
 import { tt } from './test/texts';
 import { CONTROLS, controlLabel, qtiName, type ControlId } from './controls';
 import { controlEl } from './focus';
@@ -10,13 +19,18 @@ import { activeDoc, type ShellStore } from './store';
 import type { ShellController } from './controller';
 import { useScoringStore } from './scoring/state';
 
-/** Menu path of every command, e.g. "File › Export › Package as .zip…". */
-function menuPaths(t: TFunction): Map<string, string> {
-  const paths = new Map<string, string>();
+/** Menu path and label of every command, e.g. "File › Export › Package as .zip…", in these contexts. */
+function menuPaths(
+  t: TFunction,
+  contexts: readonly MenuContext[],
+): Map<string, { path: string; label: string }> {
+  const paths = new Map<string, { path: string; label: string }>();
   const walk = (specs: Spec[], prefix: string[]) => {
     for (const spec of specs) {
-      if (spec.t === 'item') paths.set(spec.id, [...prefix, t(spec.key)].join(' › '));
-      else if (spec.t === 'sub') walk(spec.items, [...prefix, t(spec.key)]);
+      if (spec.t === 'item') {
+        const label = t(labelKeyOf(spec, contexts));
+        paths.set(spec.id, { path: [...prefix, label].join(' › '), label });
+      } else if (spec.t === 'sub') walk(spec.items, [...prefix, t(spec.key)]);
     }
   };
   for (const menu of menuSpecs(null)) walk(menu.items, [t(menu.key)]);
@@ -35,22 +49,23 @@ export function createSearchSources(
   const commandSource: SearchSource = {
     id: 'commands',
     hits() {
-      const paths = menuPaths(t);
+      const paths = menuPaths(t, menuContextsOf(activeDoc(store.getState())?.view));
       return commands
         .list()
         .filter((def) => paths.has(def.id) || bindings.has(def.id))
         .map((def): SearchHit => {
           const state = commands.state(def.id);
           const binding = bindings.get(def.id);
+          const entry = paths.get(def.id);
           const kind = QUESTION_KINDS.find((k) => def.id === `insert.${k}`);
           // A kind of question says its group and what it is for, next to the menu path.
           const path = kind
-            ? `${paths.get(def.id) ?? ''} · ${t(`menu.insert.question.group.${groupOfQuestion(kind)}`)} · ${t(`menu.insert.question.hint.${kind}`)}`
-            : paths.get(def.id);
+            ? `${entry?.path ?? ''} · ${t(`menu.insert.question.group.${groupOfQuestion(kind)}`)} · ${t(`menu.insert.question.hint.${kind}`)}`
+            : entry?.path;
           return {
             id: def.id,
             kind: 'command',
-            label: t(def.labelKey),
+            label: entry?.label ?? t(def.labelKey),
             ...(path ? { detail: path } : {}),
             ...(binding?.label ? { shortcut: binding.label } : {}),
             ...(COMMAND_QTI_NAMES[def.id] ? { qtiNames: COMMAND_QTI_NAMES[def.id] } : {}),

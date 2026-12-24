@@ -20,7 +20,7 @@ export function AddQuestionsDialog({
   at: testOutline.NodePath;
   onClose: () => void;
 }) {
-  const { env } = useShell();
+  const { env, controller } = useShell();
   const test = useTest(doc);
   const pkg = useShellState((s) => s.pkg);
   const [filter, setFilter] = useState('');
@@ -42,7 +42,8 @@ export function AddQuestionsDialog({
 
   const candidates = useMemo(() => {
     const out: { path: string; title: string; identifier: string }[] = [];
-    for (const item of pkg?.items ?? []) {
+    // Without a package the unsaved questions are the package.
+    for (const item of pkg?.items ?? controller.looseItems()) {
       if (item.id === state?.filePath) continue;
       const info = test.items(item.id);
       if (!info) continue; // not an item (a test, a stimulus, a manifest)
@@ -51,7 +52,7 @@ export function AddQuestionsDialog({
     // Like the tree: by title, numbers by value and without regard for case.
     const byTitle = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
     return out.sort((a, b) => byTitle.compare(a.title, b.title));
-  }, [pkg, state?.filePath, test]);
+  }, [pkg, state?.filePath, test, controller]);
   const words = filter.trim().toLowerCase();
   const shown = candidates.filter(
     (c) => !words || c.title.toLowerCase().includes(words) || c.path.toLowerCase().includes(words),

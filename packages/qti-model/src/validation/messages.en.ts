@@ -309,6 +309,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'The shared text "{href}" is a resource of type "{type}", not a shared text resource.',
   'validation.PKG-01.referenced-file-missing':
     'This refers to the file "{href}", which is not in the package.',
+  'validation.PKG-01.external-base':
+    'The base "{base}" points outside the package, so the files under it are not read from the package.',
   'validation.PKG-01.no-manifest': 'The package has no imsmanifest.xml in its root.',
   'validation.PKG-01.nested-manifest': 'The package contains a nested packing list: {path}.',
   'validation.PKG-01.organizations-not-empty':
@@ -416,6 +418,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.AUTH-15.gap-without-word': 'The gap "{gap}" has no correct word.',
   'validation.AUTH-23.empty-header-cell':
     'This header cell is empty. A screen reader then has no name for the cells it heads.',
+  'validation.AUTH-24.question-in-caption':
+    'This question is inside a caption; players may not show it. Move it into the text.',
   'validation.AUTH-16.no-language':
     'This document has no language, so read-aloud and screen readers do not know which language it is in.',
   'validation.AUTH-16.translation-without-language':

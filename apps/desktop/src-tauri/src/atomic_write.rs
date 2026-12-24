@@ -8,7 +8,8 @@
 //!   of the fs scope: `fs_scope()` holds only what was granted at run time (dialog picks, granted
 //!   paths), never the capability's `fs:scope-appdata-recursive`, and would refuse every app-data
 //!   file. A forbidden file in it (the granted-paths list) is still refused.
-//! - Any other path must be absolute and inside the fs scope: the file the user chose in the save
+//! - Any other path must be absolute, without `..` (the fs scope matches a path that does not exist yet by its text,
+//!   so `/folder/../x` would pass for `/folder/**`), and inside the fs scope: the file the user chose in the save
 //!   dialog, or a file in a folder the user picked. It does not widen the scope; a path that is not
 //!   allowed (or is forbidden, like the granted-paths list) is refused.
 //! - The bytes go to a temporary file in the same folder (so the rename stays on one volume), are
@@ -55,6 +56,15 @@ pub fn write_atomic(target: &Path, bytes: &[u8]) -> io::Result<()> {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
             "the path is not absolute",
+        ));
+    }
+    if target
+        .components()
+        .any(|c| matches!(c, Component::ParentDir))
+    {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "the path leaves its folder with ..",
         ));
     }
     if target.is_dir() {
@@ -161,9 +171,107 @@ fn app_data_relative(text: &str) -> Option<PathBuf> {
     Some(path.to_path_buf())
 }
 
+/// The first parts of the app-data folder that the app uses (`recent.json`, `recovery/`, `recovery-live/`,
+/// `recovery-drafts/`). Everything else in it, the granted-paths list above all, is out of reach of the webview.
+const APP_DATA_NAMES: &[&str] = &[
+    "recent.json",
+    "recovery",
+    "recovery-live",
+    "recovery-drafts",
+];
+
+/// Whether the webview may use `relative` (already plain names): it starts with one of `APP_DATA_NAMES`, spelled
+/// exactly so (a case-insensitive file system treats `Granted-Paths.json` as the list, so an allow-list by exact
+/// name is stronger than a forbidden path), and no part can name something else on Windows (`:` for a stream like
+/// `x::$DATA`, a trailing dot or space that Windows drops, a backslash).
+fn app_data_allowed(relative: &Path) -> bool {
+    let mut parts = relative.components().filter_map(|c| match c {
+        Component::Normal(name) => name.to_str(),
+        _ => None,
+    });
+    let Some(first) = parts.next() else {
+        return false;
+    };
+    if !APP_DATA_NAMES.contains(&first) {
+        return false;
+    }
+    std::iter::once(first).chain(parts).all(|name| {
+        !name.is_empty() && !name.ends_with(['.', ' ']) && !name.contains([':', '\\', '\0'])
+    })
+}
+
 /// The file `relative` names inside the app-data folder `dir`, or `None` if it would leave it.
 fn in_app_data(dir: &Path, relative: &str) -> Option<PathBuf> {
-    app_data_relative(relative).map(|r| dir.join(r))
+    app_data_relative(relative)
+        .filter(|r| app_data_allowed(r))
+        .map(|r| dir.join(r))
+}
+
+/// The path the OS operates on: the canonical path if it exists, otherwise the canonical path of the nearest
+/// existing folder joined with the rest. The fs scope matches a path that does not exist yet by its text, so a new
+/// file in a folder that is a link to somewhere else would pass for a file in the granted folder.
+fn real_path(path: &Path) -> io::Result<PathBuf> {
+    if path.components().any(|c| matches!(c, Component::ParentDir)) {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "the path leaves its folder with ..",
+        ));
+    }
+    // The last part may be a link that the write replaces (it never writes through it), so only the folder is
+    // resolved when the path is not itself a plain existing file or folder.
+    if let Ok(canonical) = fs::canonicalize(path) {
+        return Ok(canonical);
+    }
+    let name = path
+        .file_name()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "no file name"))?;
+    let parent = path.parent().unwrap_or(Path::new("/"));
+    let mut missing = vec![name.to_os_string()];
+    let mut ancestor = parent;
+    let base = loop {
+        if let Ok(canonical) = fs::canonicalize(ancestor) {
+            break canonical;
+        }
+        let Some(up) = ancestor.parent() else {
+            return Err(io::Error::new(
+                io::ErrorKind::NotFound,
+                "no existing folder on the way",
+            ));
+        };
+        let Some(part) = ancestor.file_name() else {
+            return Err(io::Error::new(io::ErrorKind::InvalidInput, "odd path"));
+        };
+        missing.push(part.to_os_string());
+        ancestor = up;
+    };
+    Ok(missing.iter().rev().fold(base, |acc, part| acc.join(part)))
+}
+
+/// The back-ups and the journal of a save to a folder (ADR 0013): `.qti-editor-old-N` and `.qti-editor-journal.json`.
+/// The same names as `isSaveLeftover` in the platform package.
+pub(crate) fn is_save_leftover_name(name: &str) -> bool {
+    name == ".qti-editor-journal.json"
+        || name
+            .strip_prefix(".qti-editor-old-")
+            .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// Whether a write to `path` is inside the granted part of the fs scope. The fs scope does not match names that
+/// start with a dot (`.git`, `.hidden`; that is what keeps `<folder>/.git/hooks` out of reach), so the back-ups and
+/// the journal of a save are allowed by name instead, and only in a folder that is itself granted.
+pub(crate) fn allowed_for_write(scope: &tauri::scope::fs::Scope, path: &Path) -> bool {
+    let Ok(path) = real_path(path) else {
+        return false;
+    };
+    let path = path.as_path();
+    if scope.is_allowed(path) {
+        return true;
+    }
+    let leftover = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .is_some_and(is_save_leftover_name);
+    leftover && path.parent().is_some_and(|folder| scope.is_allowed(folder))
 }
 
 #[tauri::command]
@@ -198,7 +306,7 @@ pub fn write_file_atomic<R: Runtime>(
         return write_atomic(&full, bytes).map_err(|e| e.to_string());
     }
     let path = PathBuf::from(path);
-    if !app.fs_scope().is_allowed(&path) {
+    if !allowed_for_write(&app.fs_scope(), &path) {
         return Err(format!(
             "not allowed on the configured scope: {}",
             path.display()
@@ -210,6 +318,101 @@ pub fn write_file_atomic<R: Runtime>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // ---- Security review of the desktop side (ADR 0004): what a compromised webview can reach ----
+
+    #[test]
+    fn the_webview_reaches_only_the_files_the_app_keeps_in_the_app_data_folder() {
+        for ok in [
+            "recent.json",
+            "recovery/a/meta.json",
+            "recovery-drafts/6e-65.json",
+            "recovery-live/owner-1",
+        ] {
+            assert!(in_app_data(Path::new("/d"), ok).is_some(), "{ok}");
+        }
+        for bad in [
+            // the list of granted folders, also in the spellings that name it on another file system
+            "granted-paths.json",
+            "Granted-Paths.json",
+            "GRANTED-PATHS.JSON",
+            "granted-paths.json.",
+            "granted-paths.json ",
+            "granted-paths.json::$DATA",
+            "granted-paths.json:stream",
+            "granted-paths.json.tmp",
+            // not one of the app's names, or not spelled exactly
+            "Recent.json",
+            "recent.json:evil",
+            "recent.json.",
+            "RECOVERY/a",
+            "recovery /a",
+            "recovery/a:b",
+            "recovery/a.",
+            "recovery/a ",
+            "other/x",
+            "x",
+        ] {
+            assert!(in_app_data(Path::new("/d"), bad).is_none(), "{bad}");
+        }
+    }
+
+    fn picked(
+        dir: &Path,
+    ) -> (
+        tauri::scope::fs::Scope,
+        tauri::App<tauri::test::MockRuntime>,
+    ) {
+        let app = tauri::test::mock_app();
+        let scope = tauri::scope::fs::Scope::new(
+            &app,
+            &tauri::utils::config::FsScope::Scope {
+                allow: Vec::new(),
+                deny: Vec::new(),
+                require_literal_leading_dot: Some(true),
+            },
+        )
+        .unwrap();
+        scope.allow_directory(dir, true).unwrap();
+        (scope, app)
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_new_file_in_a_folder_that_links_out_of_the_granted_folder_is_refused() {
+        let root = scratch("link-out");
+        let granted = root.join("granted");
+        let outside = root.join("outside");
+        fs::create_dir_all(granted.join("items")).unwrap();
+        fs::create_dir_all(&outside).unwrap();
+        std::os::unix::fs::symlink(&outside, granted.join("out")).unwrap();
+        let (scope, _app) = picked(&granted);
+        // the text of the path is inside the granted folder; the place it writes is not
+        assert!(!allowed_for_write(
+            &scope,
+            &granted.join("out").join("new.txt")
+        ));
+        assert!(!allowed_for_write(
+            &scope,
+            &granted.join("out").join("sub").join("new.txt")
+        ));
+        assert!(!allowed_for_write(
+            &scope,
+            &granted.join("out").join(".qti-editor-old-0")
+        ));
+        // a link to a place inside the granted folder stays fine, and so do plain new files
+        std::os::unix::fs::symlink(granted.join("items"), granted.join("again")).unwrap();
+        assert!(allowed_for_write(
+            &scope,
+            &granted.join("again").join("new.xml")
+        ));
+        assert!(allowed_for_write(
+            &scope,
+            &granted.join("items").join("sub").join("new.xml")
+        ));
+        assert!(allowed_for_write(&scope, &granted.join("new.xml")));
+        let _ = fs::remove_dir_all(&root);
+    }
 
     fn scratch(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
@@ -257,6 +460,29 @@ mod tests {
         assert!(write_atomic(&dir.join("missing/Exam.zip"), b"x").is_err());
         assert_eq!(names(&dir), vec!["Exam.zip", "blocked"]);
         fs::remove_dir_all(dir).unwrap();
+    }
+
+    // The fs scope matches a path that does not exist yet by its text, `..` included: `/picked/dir/../x` matches
+    // `/picked/dir/**` and then names a file outside the folder. The command refuses every path with a `..`.
+    #[test]
+    fn refuses_a_path_that_climbs_out_with_dot_dot() {
+        let dir = scratch("dotdot");
+        let inner = dir.join("inner");
+        fs::create_dir_all(&inner).unwrap();
+        let sneaky = inner.join("..").join("outside.txt");
+        let err = write_atomic(&sneaky, b"x").unwrap_err();
+        assert_eq!(err.kind(), io::ErrorKind::InvalidInput);
+        assert!(!dir.join("outside.txt").exists());
+        assert!(names(&inner).is_empty());
+        let deeper = inner
+            .join("a")
+            .join("..")
+            .join("..")
+            .join("..")
+            .join("outside2.txt");
+        assert!(write_atomic(&deeper, b"x").is_err());
+        assert!(names(&dir).iter().all(|n| n == "inner"));
+        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]

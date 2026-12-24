@@ -26,6 +26,7 @@ import {
   bytesToText,
   createPackage,
   finalizePackage,
+  manifestCasedPath,
   normalisePackagePath,
   readPackage,
   wrapperFolder,
@@ -68,7 +69,7 @@ export function openPackageData(data: PackageDataLike): {
   messages: PackageMessage[];
 } {
   const input = data.files.map((f) => [f.path, f.bytes] as const);
-  const normal = input.map(([p]) => normalisePackagePath(p) ?? p);
+  const normal = input.map(([p]) => manifestCasedPath(normalisePackagePath(p) ?? p));
   if (normal.includes(MANIFEST_PATH) || wrapperFolder(normal) !== undefined) {
     const r = readPackage(input);
     return {

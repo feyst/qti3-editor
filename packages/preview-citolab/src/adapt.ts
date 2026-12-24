@@ -41,8 +41,138 @@ const childElements = (el: Element): Element[] =>
 const asList = (v: string | readonly string[] | null): string[] =>
   v === null ? [] : typeof v === 'string' ? [v] : [...v];
 
+/** How the preview treats a portable custom interaction (PCI). */
+export interface PciOptions {
+  /** What stands in place of a question whose module does not run. */
+  notice: string;
+  /**
+   * Set only when the author asked to run the code of the package: the address of a package file
+   * as the item names it, or nothing when the package has no such file.
+   */
+  file?: (href: string) => string | undefined;
+  /** The text of a package file, for the module configuration files. */
+  text?: (href: string) => string | undefined;
+}
+
+/** What `primary-` and `secondary-configuration` are when they are not written (XSD). */
+const CONFIGURATIONS = [
+  ['primary-configuration', 'modules/module_resolution.js'],
+  ['secondary-configuration', 'modules/fallback_module_resolution.js'],
+] as const;
+
+/** The paths per module of a configuration file (impl§3.7.12.2: JSON with `paths`). */
+function configuredPaths(source: string | undefined): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  if (source === undefined) return out;
+  let paths: unknown;
+  try {
+    paths = (JSON.parse(source) as { paths?: unknown } | null)?.paths;
+  } catch {
+    return out;
+  }
+  if (typeof paths !== 'object' || paths === null) return out;
+  for (const [id, value] of Object.entries(paths)) {
+    const list = (Array.isArray(value) ? value : [value]).filter(
+      (v): v is string => typeof v === 'string',
+    );
+    out.set(id, list);
+  }
+  return out;
+}
+
+/** Settings that steer the player itself: an item must not point it at code somewhere else. */
+const PLAYER_SETTINGS = /^data-(require-|base-url$|components-)/;
+
+const notice = (doc: XMLDocument, pci: Element, message: string): void => {
+  const ns = doc.documentElement.namespaceURI;
+  const box = doc.createElementNS(ns, 'div');
+  const prompt = childElements(pci).find((el) => el.localName === 'qti-prompt');
+  for (const node of Array.from(prompt?.childNodes ?? [])) box.appendChild(node);
+  const p = doc.createElementNS(ns, 'p');
+  p.textContent = message;
+  box.appendChild(p);
+  pci.replaceWith(box);
+};
+
+/**
+ * Writes into the copy one list of modules with the addresses of the package files to load: from
+ * the configuration files (info§5.77), a path on a module overriding them (info§7.17.2). Returns
+ * the module that starts the interaction, or nothing when the package has no file for it.
+ */
+function resolveModules(
+  doc: XMLDocument,
+  pci: Element,
+  file: (href: string) => string | undefined,
+  read: PciOptions['text'],
+): string | undefined {
+  const list = childElements(pci).find((el) => el.localName === 'qti-interaction-modules');
+  const [primary, secondary] = CONFIGURATIONS.map(([attribute, fallback]) =>
+    configuredPaths(read?.(list?.getAttribute(attribute) ?? fallback)),
+  );
+  const own = new Map(
+    (list ? childElements(list) : [])
+      .filter((el) => el.localName === 'qti-interaction-module')
+      .map((el) => [el.getAttribute('id') ?? '', el]),
+  );
+  const written = (id: string, name: string, configured: Map<string, string[]> | undefined) => {
+    const path = own.get(id)?.getAttribute(name);
+    return path === null || path === undefined ? (configured?.get(id) ?? []) : [path];
+  };
+  const ns = doc.documentElement.namespaceURI;
+  const resolved = doc.createElementNS(ns, 'qti-interaction-modules');
+  const ids = new Set([...own.keys(), ...(primary?.keys() ?? []), ...(secondary?.keys() ?? [])]);
+  const loaded: string[] = [];
+  for (const id of ids) {
+    const [first, second] = [
+      ...written(id, 'primary-path', primary),
+      ...written(id, 'fallback-path', secondary),
+    ].flatMap((href) => file(href) ?? []);
+    if (first === undefined) continue;
+    const module = doc.createElementNS(ns, 'qti-interaction-module');
+    module.setAttribute('id', id);
+    module.setAttribute('primary-path', first);
+    if (second !== undefined) module.setAttribute('fallback-path', second);
+    resolved.appendChild(module);
+    loaded.push(id);
+  }
+  list?.remove();
+  if (loaded.length > 0) pci.appendChild(resolved);
+  const wanted = pci.getAttribute('module') ?? own.keys().next().value;
+  if (wanted === undefined || !loaded.includes(wanted)) return undefined;
+  pci.setAttribute('module', wanted);
+  return wanted;
+}
+
+/**
+ * A PCI module is a script, and the player runs it with the rights of the page. So nothing of a
+ * PCI reaches the player unless `file` is given, and then only modules that are files of the
+ * package (info§5.77: `primary-path`, `fallback-path`), never an address elsewhere.
+ */
+function adaptPci(doc: XMLDocument, options: PciOptions): void {
+  for (const pci of elementsNamed(doc.documentElement, 'qti-portable-custom-interaction')) {
+    const { file } = options;
+    if (!file) {
+      notice(doc, pci, options.notice);
+      continue;
+    }
+    const wanted = resolveModules(doc, pci, file, options.text);
+    const found = wanted !== undefined;
+    if (!found) {
+      notice(doc, pci, options.notice);
+      continue;
+    }
+    for (const name of Array.from(pci.attributes, (a) => a.name))
+      if (PLAYER_SETTINGS.test(name)) pci.removeAttribute(name);
+  }
+}
+
 /** Adapts the parsed copy in place and returns what was changed. */
-export function adaptForPlayer(doc: XMLDocument, values: ContextValues = {}): PreviewAdjustment[] {
+export function adaptForPlayer(
+  doc: XMLDocument,
+  values: ContextValues = {},
+  pci: PciOptions = { notice: '' },
+): PreviewAdjustment[] {
+  adaptPci(doc, pci);
   const root = doc.documentElement;
   const ns = root.namespaceURI;
   const make = (name: string): Element => doc.createElementNS(ns, name);

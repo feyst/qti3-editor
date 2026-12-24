@@ -31,8 +31,20 @@ export const QUESTION_KINDS: readonly QuestionKind[] = QUESTION_GROUPS.flatMap((
 export const groupOfQuestion = (kind: QuestionKind): QuestionGroupId =>
   QUESTION_GROUPS.find((g) => (g.kinds as readonly string[]).includes(kind))?.id ?? 'other';
 
+/**
+ * Where the author is, for the menu items that say something else there: `test` is a test tab (the
+ * text of its instructions and feedback). A text key in `byContext` replaces the item's own label
+ * while that context is active; the command and everything else about the item stay the same.
+ */
+export type MenuContext = 'test';
 export type Spec =
-  | { t: 'item'; id: string; key: I18nKey; role?: 'checkbox' | 'radio' }
+  | {
+      t: 'item';
+      id: string;
+      key: I18nKey;
+      role?: 'checkbox' | 'radio';
+      byContext?: Partial<Record<MenuContext, I18nKey>>;
+    }
   | { t: 'sub'; id: string; key: I18nKey; items: Spec[] }
   | { t: 'sep'; id: string };
 
@@ -45,6 +57,12 @@ export interface MenuSpec {
 
 const item = (id: string, key: I18nKey, role?: 'checkbox' | 'radio'): Spec =>
   role ? { t: 'item', id, key, role } : { t: 'item', id, key };
+/** An item whose label differs per context. */
+const itemIn = (
+  id: string,
+  key: I18nKey,
+  byContext: Partial<Record<MenuContext, I18nKey>>,
+): Spec => ({ t: 'item', id, key, byContext });
 const sub = (id: string, key: I18nKey, items: Spec[]): Spec => ({ t: 'sub', id, key, items });
 let sepCount = 0;
 const sep = (): Spec => ({ t: 'sep', id: `sep-${String((sepCount += 1))}` });
@@ -86,6 +104,7 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     item('file.checkPackage', 'menu.file.checkPackage'),
     sep(),
     item('file.close', 'menu.file.close'),
+    item('file.closePackage', 'menu.file.closePackage'),
     ...(desktop ? [item('file.newWindow', 'menu.file.newWindow')] : []),
     ...(winLinuxDesktop ? [item('file.exit', 'menu.file.exit')] : []),
   ];
@@ -181,7 +200,9 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     sub('insert.templateMenu', 'menu.insert.templateMenu.title', [
       item('insert.template.block', 'menu.insert.templateMenu.block'),
       item('insert.template.inline', 'menu.insert.templateMenu.inline'),
-      item('insert.template.printed', 'menu.insert.templateMenu.printed'),
+      itemIn('insert.template.printed', 'menu.insert.templateMenu.printed', {
+        test: 'menu.insert.templateMenu.printedInTest',
+      }),
     ]),
     sep(),
     item('insert.stimulus', 'menu.insert.stimulus'),
@@ -399,4 +420,20 @@ export function allCommandDefs(
   ];
   for (const [id, key] of extras) if (!defs.has(id)) defs.set(id, key);
   return [...defs].map(([id, labelKey]) => ({ id, labelKey }));
+}
+
+/** The contexts the menus are in for the view of the active document. */
+export const menuContextsOf = (view: string | undefined): readonly MenuContext[] =>
+  view === 'test' ? ['test'] : [];
+
+/** The label key of an item here: the one of the first active context that has its own, else its own. */
+export function labelKeyOf(
+  spec: { key: I18nKey; byContext?: Partial<Record<MenuContext, I18nKey>> },
+  contexts: readonly MenuContext[],
+): I18nKey {
+  for (const context of contexts) {
+    const own = spec.byContext?.[context];
+    if (own) return own;
+  }
+  return spec.key;
 }

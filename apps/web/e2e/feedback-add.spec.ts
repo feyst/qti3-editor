@@ -109,6 +109,29 @@ test.describe('Add feedback (info§5.93, info§5.52, info§5.49; ADR 0042, Ctrl+
     );
   });
 
+  test('In the Preview the feedback inside an answer stands apart from the answer text', async ({
+    page,
+  }) => {
+    await itemWithKeyedChoice(page);
+    await press(page, 'Control+Shift+f');
+    const dialog = page.getByRole('dialog', { name: 'Add feedback' });
+    await dialog.getByRole('radio', { name: /Inside every answer/ }).check();
+    await dialog.getByRole('button', { name: 'Add feedback' }).click();
+    await page.keyboard.type('Venus is right');
+    await page.getByRole('button', { name: 'Preview', exact: true }).first().click();
+    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+    const panel = page.locator('#qe-doc-panel');
+    const gap = await panel
+      .locator('qti-feedback-inline')
+      .first()
+      .evaluate((el) => {
+        const part = el.shadowRoot?.querySelector('[part="feedback"]');
+        return part ? getComputedStyle(part).marginInlineStart : 'no part';
+      });
+    expect(gap).not.toBe('0px');
+    expect(gap).not.toBe('no part');
+  });
+
   test('inside every answer is off for a question that is not multiple choice', async ({
     page,
   }) => {

@@ -62,6 +62,7 @@ describe('outline toolbar (ADR 0046 aanvulling 2026-12-19)', () => {
         'addSection',
         'addQuestions',
         'sectionFile.open',
+        'instructions.add',
         'moveUp',
         'moveDown',
         'moveIn',
@@ -69,7 +70,6 @@ describe('outline toolbar (ADR 0046 aanvulling 2026-12-19)', () => {
         'delete',
         'addJump',
         'addCondition',
-        'instructions.add',
         'css.open',
         'show',
         'showSettings',
@@ -80,11 +80,19 @@ describe('outline toolbar (ADR 0046 aanvulling 2026-12-19)', () => {
   it('Show goes into the overflow menu first, then Rules, then Move and Delete; Add, Jump and Show settings never', () => {
     const rank = (id: string) => entries().find((e) => e.id === id)?.rank;
     expect(rank('show')).toBe(3);
-    expect(['condition', 'instructions', 'styleSheets'].map(rank)).toEqual([2, 2, 2]);
+    expect(['condition', 'styleSheets'].map(rank)).toEqual([2, 2]);
     expect(['moveUp', 'moveDown', 'moveIn', 'moveOut', 'delete'].map(rank)).toEqual([
       1, 1, 1, 1, 1,
     ]);
-    for (const id of ['addPart', 'addSection', 'addItems', 'fromFile', 'jump', 'showSettings'])
+    for (const id of [
+      'addPart',
+      'addSection',
+      'addItems',
+      'fromFile',
+      'instructions',
+      'jump',
+      'showSettings',
+    ])
       expect(rank(id), id).toBe(0);
   });
 

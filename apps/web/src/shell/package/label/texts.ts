@@ -279,7 +279,7 @@ export const LABEL_TEXTS = {
   'pkgLabel.external.bring': 'Bring it into this label',
   'pkgLabel.external.bringHint': 'The lines move into the packing list and the file goes.',
   'pkgLabel.external.cannot':
-    'Not yet: the file holds lines this editor keeps as they are, and they cannot move.',
+    'The file holds lines this editor keeps as they are, so they stay in the file where they are.',
   'pkgLabel.external.brought': 'The lines of {{file}} are in the label now.',
   'pkgLabel.external.failed': 'The file {{file}} could not be brought in: {{reason}}',
   'pkgLabel.external.nothing': 'nothing the label shows',

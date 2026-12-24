@@ -7,6 +7,7 @@ export const TRY_TEXTS = {
   'editor.interaction.try.byPerson': 'Scored by a person: no automatic score.',
   'editor.interaction.try.itemScore':
     'Item score with only this question answered: {{s}} of {{max}}',
+  'editor.interaction.try.itemScoreOnly': 'Item score with only this question answered: {{s}}',
   'editor.interaction.try.noProcessing':
     'This item has no response processing, so there is no score. Add a scoring rule first.',
   'editor.interaction.try.matches': '{{left}} matches {{right}}',

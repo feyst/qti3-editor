@@ -1,15 +1,10 @@
 // ux-jury P1-1: a picture in a selectable word of "Select words in a text", from the menu of the word
 // (Shift+F10) with the dialog of Insert > Picture. QTI 3.0 XSD: HotTextDType holds inline content,
 // img included. Checked with both validators of spec/tools.
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, newItem, openApp, press, sheet } from './helpers';
+import { waitForIdle } from './idle';
+import { expectNoAxeViolations, expectXsdValid, newItem, openApp, press, sheet } from './helpers';
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64',
@@ -23,18 +18,6 @@ const itemXml = async (page: Page): Promise<string> => {
   await press(page, 'Control+Shift+1');
   return text;
 };
-
-function expectXsdValid(xml: string): void {
-  const file = join(mkdtempSync(join(tmpdir(), 'qe-hot-')), 'hottext-picture.xml');
-  writeFileSync(file, xml);
-  for (const tool of ['validate.mjs', 'validate-xerces.mjs']) {
-    const out = execFileSync('node', [join(REPO, 'spec/tools', tool), file], {
-      cwd: REPO,
-      encoding: 'utf8',
-    });
-    expect(out, tool).toMatch(/1 valid, 0 invalid/);
-  }
-}
 
 async function selectText(page: Page, text: string): Promise<void> {
   await sheet(page).focus();
@@ -56,7 +39,8 @@ async function selectText(page: Page, text: string): Promise<void> {
     }
     throw new Error(`text "${wanted}" not found`);
   }, text);
-  await page.waitForTimeout(80);
+  // The page takes the selection over on selectionchange.
+  await waitForIdle(page);
 }
 
 test.describe('A picture in a selectable word', () => {

@@ -9,7 +9,7 @@ import {
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { createPackageData, type PackageData } from '@qti3-editor/platform';
 import { indexPackage } from '../package/lines';
-import { appTool } from './appTool';
+import { appTool } from '../appTool';
 import { plainOf } from './report';
 
 const firstPlain = (messages: readonly ImportMessage[]): string => {
@@ -49,9 +49,14 @@ export function isQti2(data: PackageData): boolean {
 
 const baseName = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 
-const toolOption = (): { tool?: { name: string; version: string } } => {
-  const tool = appTool();
-  return tool ? { tool: { name: tool.name, version: tool.version } } : {};
+const toolOption = (): { tool: { name: string; version: string } } => ({ tool: appTool() });
+
+const atRoot = (data: PackageData): PackageData => {
+  try {
+    return createPackageData(cp.entriesAtRoot(data.files));
+  } catch {
+    return data; // two files that end up with one path: read the package as it came
+  }
 };
 
 /**
@@ -59,9 +64,11 @@ const toolOption = (): { tool?: { name: string; version: string } } => {
  * caller opens it as it always did. The result is a package in memory that has never been saved.
  */
 export function prepareImport(
-  data: PackageData,
+  opened: PackageData,
   markerText: (message: ImportMessage) => string,
 ): Prepared | null {
+  // `IMSMANIFEST.XML`, or a package zipped with its folder, is read as the editor reads a 3.0 package
+  const data = atRoot(opened);
   if (!isQti2(data)) return null;
   const hasManifest = data.files.some((f) => f.path === cp.MANIFEST_PATH);
   return hasManifest ? preparePackage(data, markerText) : prepareItem(data, markerText);

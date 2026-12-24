@@ -74,7 +74,7 @@ test.describe('Recent on Start with a long path', () => {
       const entry = page.locator('[data-open-recent]').first();
       await expect(entry).toBeVisible();
       // The whole path is the name of the button and the tooltip of the place; the place shown is cut.
-      await expect(entry).toHaveAccessibleName(`capital, ${LONG}`);
+      await expect(entry).toHaveAccessibleName(`capital, Single question, ${LONG}`);
       const place = page.locator('.qe-start-place').first();
       await expect(place).toHaveAttribute('title', LONG);
       await expect(place.locator('[aria-hidden="true"]')).toContainText('…');

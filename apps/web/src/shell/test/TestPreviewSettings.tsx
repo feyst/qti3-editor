@@ -1,5 +1,6 @@
 import { parseItem, type ItemDocument } from '@qti3-editor/qti-model';
 import { useId, useMemo } from 'react';
+import { presetOf } from '../a11y/simulate';
 import { SittingSupports } from '../a11y/SittingSupports';
 import { testFiles } from '../preview/testFiles';
 import type { Doc } from '../store';
@@ -44,6 +45,10 @@ export function TestPreviewSettings({ doc }: { doc: Doc }) {
   }, [testDoc, filePath, packageText]);
   if (!state || !preview) return null;
 
+  // What to show and the student's needs are folded under More settings, as in the preview of a
+  // question (H7; walkthrough Try the test, K4). Open when one of them is not the usual one.
+  const moreOpen =
+    !preview.showPoints || !preview.showNotDrawn || presetOf(preview.supports) !== 'nothing';
   /** A setting that changes what the student gets starts the preview again. */
   const restart = (change: Partial<TestPreviewState>) => {
     patchTestPreview(doc.id, { ...change, run: preview.run + 1, ran: 0 });
@@ -135,42 +140,45 @@ export function TestPreviewSettings({ doc }: { doc: Doc }) {
           </label>
         ))}
       </fieldset>
-      <fieldset className="qe-to-fieldset">
-        <legend>{tt('preview.show')}</legend>
-        <label className="qe-check">
-          <input
-            type="checkbox"
-            className="qe-checkbox"
-            checked={preview.showPoints}
-            onChange={(e) => {
-              patchTestPreview(doc.id, { showPoints: e.target.checked });
+      <details className="qe-sitting-more" data-test-preview-more open={moreOpen}>
+        <summary>{pt('props.more')}</summary>
+        <fieldset className="qe-to-fieldset">
+          <legend>{tt('preview.show')}</legend>
+          <label className="qe-check">
+            <input
+              type="checkbox"
+              className="qe-checkbox"
+              checked={preview.showPoints}
+              onChange={(e) => {
+                patchTestPreview(doc.id, { showPoints: e.target.checked });
+              }}
+            />{' '}
+            {tt('preview.show.points')}
+          </label>
+          <label className="qe-check">
+            <input
+              type="checkbox"
+              className="qe-checkbox"
+              checked={preview.showNotDrawn}
+              onChange={(e) => {
+                patchTestPreview(doc.id, { showNotDrawn: e.target.checked });
+              }}
+            />{' '}
+            {tt('preview.show.notDrawn')}
+          </label>
+        </fieldset>
+        <fieldset className="qe-to-fieldset" data-sitting-supports-group>
+          <legend>{pt('props.supports')}</legend>
+          <p className="qe-prop-hint">{pt('props.supportsHint')}</p>
+          <SittingSupports
+            items={items}
+            value={preview.supports}
+            onChange={(next) => {
+              patchTestPreview(doc.id, { supports: next });
             }}
-          />{' '}
-          {tt('preview.show.points')}
-        </label>
-        <label className="qe-check">
-          <input
-            type="checkbox"
-            className="qe-checkbox"
-            checked={preview.showNotDrawn}
-            onChange={(e) => {
-              patchTestPreview(doc.id, { showNotDrawn: e.target.checked });
-            }}
-          />{' '}
-          {tt('preview.show.notDrawn')}
-        </label>
-      </fieldset>
-      <fieldset className="qe-to-fieldset" data-sitting-supports-group>
-        <legend>{pt('props.supports')}</legend>
-        <p className="qe-prop-hint">{pt('props.supportsHint')}</p>
-        <SittingSupports
-          items={items}
-          value={preview.supports}
-          onChange={(next) => {
-            patchTestPreview(doc.id, { supports: next });
-          }}
-        />
-      </fieldset>
+          />
+        </fieldset>
+      </details>
     </div>
   );
 }

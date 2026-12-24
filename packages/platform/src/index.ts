@@ -13,4 +13,5 @@ export {
   unzipPackage,
   zipPackage,
 } from './core/package-data';
+export { isSaveLeftover } from './core/save-leftover';
 export { orderCloseDialogButtons, type CloseDialogButton } from './core/info';

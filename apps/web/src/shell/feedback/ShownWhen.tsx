@@ -1,6 +1,7 @@
 import { answerFeedback, choicesOf, feedbackQuestions, kindOf } from '@qti3-editor/editor';
 import type { PageEditor } from '@qti3-editor/editor';
 import type { XmlElement } from '@qti3-editor/qti-model';
+import type { Node as PMNode } from '@tiptap/pm/model';
 import type { ReactNode } from 'react';
 import { useShellState } from '../context';
 import { editorT, type AppTextKey } from '../editorTexts';
@@ -32,6 +33,32 @@ export function readShownWhen(
       return { kind: 'chosen', question: q.id, answer: attrs.identifier };
   }
   return { kind: 'own', question: questions[0]?.id ?? '', answer: '' };
+}
+
+/**
+ * The button a feedback block belongs to: outcome FEEDBACK with `HINT_<H>` (the hint) or `END_<H>`
+ * (feedback after pressing) where H is an end attempt button of the page (ADR 0029 section 2a).
+ * `null` when the block is not one of those.
+ */
+export function pressedButton(
+  doc: PMNode,
+  attrs: FeedbackAttrs,
+): { kind: 'hint' | 'end'; title: string } | null {
+  if (attrs.outcome !== 'FEEDBACK') return null;
+  const m = /^(HINT|END)_(.+)$/.exec(attrs.identifier);
+  if (!m?.[2]) return null;
+  const titles: string[] = [];
+  doc.descendants((n) => {
+    const xml = n.attrs['xml'] as XmlElement | null | undefined;
+    if (
+      xml?.name === 'qti-end-attempt-interaction' &&
+      xml.attributes['response-identifier'] === m[2]
+    )
+      titles.push(xml.attributes['title'] ?? '');
+    return titles.length === 0;
+  });
+  const title = titles[0];
+  return title === undefined ? null : { kind: m[1] === 'HINT' ? 'hint' : 'end', title };
 }
 
 /** The attributes a choice writes: what the Add feedback dialog writes for the same choice. */
@@ -77,6 +104,37 @@ export function ShownWhen({
       answers: answers.map((a) => a.attributes['identifier'] ?? ''),
     };
   });
+  // A block of a hint button: its condition is the button, set by the button itself.
+  const button = pressedButton(doc, { outcome, identifier });
+  if (button)
+    return (
+      <>
+        <Row
+          id="page.feedback.shownWhen"
+          label={editorT(
+            showHide === 'hide' ? 'feedback.props.hiddenWhen' : 'feedback.props.shownWhen',
+          )}
+          extra={{
+            hint: editorT(
+              // An adaptive item keeps FEEDBACK over attempts (info§2.2.2.3).
+              editor.currentItem().root.attributes['adaptive'] === 'true'
+                ? 'feedback.props.pressed.stays'
+                : 'feedback.props.pressed.once',
+              { button: button.title },
+            ),
+          }}
+        >
+          {(f) => (
+            <select {...f} className="qe-input" value="pressed" onChange={() => undefined}>
+              <option value="pressed">
+                {editorT('feedback.props.when.pressed', { button: button.title })}
+              </option>
+            </select>
+          )}
+        </Row>
+        {showQti ? children : null}
+      </>
+    );
   const now = readShownWhen({ outcome, identifier }, questions);
   const question = questions.find((q) => q.id === now.question) ?? questions[0];
   const questionName = (q: (typeof questions)[number]): string =>

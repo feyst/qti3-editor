@@ -1,14 +1,10 @@
 // Item setting "Top heading level" (ADR 0019 point 6): with h1 as the top, Heading 1 to 3 are written as
 // h1 to h3 and Properties › Heading level offers h1; the default stays h2. The item is checked with both
 // validators of spec/tools; Ctrl+Z takes the heading back. Spec: asi-3.0.1:h1 (info§5.64#Data_HTMLText).
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from './fixtures';
 import {
   expectNoAxeViolations,
+  expectXsdValid,
   newItem,
   openApp,
   openMore,
@@ -17,7 +13,6 @@ import {
   sheet,
 } from './helpers';
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 test.describe.configure({ timeout: 120_000 });
 
 async function xml(page: Page): Promise<string> {
@@ -25,18 +20,6 @@ async function xml(page: Page): Promise<string> {
   const text = await page.locator('[data-xml-view]').inputValue();
   await press(page, 'Control+Shift+1');
   return text;
-}
-
-function expectXsdValid(text: string, name: string): void {
-  const file = join(mkdtempSync(join(tmpdir(), 'qe-top-')), `${name}.xml`);
-  writeFileSync(file, text);
-  for (const tool of ['validate.mjs', 'validate-xerces.mjs']) {
-    const out = execFileSync('node', [join(REPO, 'spec/tools', tool), file], {
-      cwd: REPO,
-      encoding: 'utf8',
-    });
-    expect(out, tool).toMatch(/1 valid, 0 invalid/);
-  }
 }
 
 const topLevel = (page: Page) => page.locator('[data-control-id="item.topHeading"]');

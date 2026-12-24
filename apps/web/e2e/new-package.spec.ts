@@ -37,7 +37,8 @@ test.describe('a new item becomes a package when it is saved', () => {
     expect(files.sort()).toEqual(['imsmanifest.xml', 'qe-item.xml']);
 
     // The panel shows where the package is kept, not "Not saved yet".
-    await expect(page.locator('.qe-pkg-where')).toHaveText('/Documents/bees.zip');
+    // The path in full for a screen reader; what is shown is cut in the middle when it is long.
+    await expect(page.locator('.qe-pkg-where .qe-sr')).toHaveText('/Documents/bees.zip');
     await expect(page.getByRole('treeitem', { name: /^Items\s*1$/ })).toBeVisible();
     // By its title; without one, by its first line of text (woordenlijst, rule 4).
     await expect(page.getByRole('treeitem', { name: 'Bees live in a hive.' })).toBeVisible();

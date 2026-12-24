@@ -1,3 +1,4 @@
+import { LANGUAGES } from '../languages';
 import {
   A11Y_RULES,
   accessibilityFindings,
@@ -31,14 +32,6 @@ import './check.css';
 
 /** Where "Say how it sounds" goes: the voice control of a formula (speech part). One place to change. */
 const FORMULA_VOICE_CONTROL = 'speech.formula.reading';
-
-const LANGUAGES = [
-  ['en-GB', 'props.languageOption.enGB'],
-  ['en-US', 'props.languageOption.enUS'],
-  ['nl', 'props.languageOption.nl'],
-  ['de', 'props.languageOption.de'],
-  ['fr', 'props.languageOption.fr'],
-] as const;
 
 /** The rule of a part that could not be converted from QTI 2.x (`importProblems`). */
 const IMPORT_RULE = 'IMPORT-01';

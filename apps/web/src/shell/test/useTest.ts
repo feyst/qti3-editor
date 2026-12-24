@@ -16,6 +16,8 @@ export interface ItemInfo {
    * `undefined` when unknown.
    */
   readonly points: number | undefined;
+  /** The shared texts the item uses (`qti-assessment-stimulus-ref`), by title, else by file name. */
+  readonly stimuli: readonly string[];
 }
 
 const outcome = (root: XmlElement, id: string) =>
@@ -34,6 +36,18 @@ function defaultNumber(decl: XmlElement | undefined): number | undefined {
   return text.trim() && Number.isFinite(n) ? n : undefined;
 }
 
+/** The shared texts an item refers to, each by its title, else by the name of its file. */
+export function stimulusTitlesOf(root: XmlElement): string[] {
+  return root.children
+    .filter((c): c is XmlElement => isElement(c) && c.name === 'qti-assessment-stimulus-ref')
+    .map(
+      (c) =>
+        getAttribute(c, 'title')?.trim() ||
+        (getAttribute(c, 'href') ?? '').replace(/^.*\//, '').replace(/\.xml$/, ''),
+    )
+    .filter(Boolean);
+}
+
 /** Title, identifier and highest score of an item file (`null` when it is not an item). */
 export function itemInfoOf(xml: string): ItemInfo | null {
   try {
@@ -49,6 +63,7 @@ export function itemInfoOf(xml: string): ItemInfo | null {
       // Its name for the teacher: title, else its first line of text (documentTitle.ts).
       title: itemName(doc),
       points,
+      stimuli: stimulusTitlesOf(root),
     };
   } catch {
     return null;

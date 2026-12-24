@@ -1,4 +1,5 @@
 import { strFromU8, unzipSync, zipSync, type Zippable } from 'fflate';
+import { isSaveLeftover } from './save-leftover';
 import { PlatformError, type PackageData, type PackageFile, type PackageFormat } from '../types';
 
 const encoder = new TextEncoder();
@@ -34,6 +35,8 @@ export function createPackageData(files: Iterable<PackageFile>): PackageData {
   const byPath = new Map<string, Uint8Array>();
   for (const file of files) {
     const path = normalizePackagePath(file.path);
+    // the backups and the journal of a save to a folder are no part of a package
+    if (isSaveLeftover(path)) continue;
     if (byPath.has(path))
       throw new PlatformError('invalid-package', `The package has the path "${path}" twice`);
     byPath.set(path, file.bytes);
@@ -205,6 +208,8 @@ export function unzipPackage(
     if (path.endsWith('/')) continue;
     // macOS resource forks added by Finder are not part of the package.
     if (path.startsWith('__MACOSX/')) continue;
+    // nor are the backups and the journal of a save to a folder that was zipped while it was cut off
+    if (isSaveLeftover(path)) continue;
     files.push({ path, bytes: fileBytes });
   }
   return createPackageData(files);

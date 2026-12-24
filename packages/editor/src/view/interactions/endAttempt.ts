@@ -36,6 +36,8 @@ import {
 export const END_ATTEMPT = 'qti-end-attempt-interaction';
 const BLOCK_PREFIX = 'HINT_';
 const hintBlock = (id: string): string => `${BLOCK_PREFIX}${id}`;
+/** The feedback after the attempt the button ended (B3): a feedback block `END_<id>`. */
+const endBlock = (id: string): string => `END_${id}`;
 
 // ---- what the document says ---------------------------------------------------------------------
 
@@ -87,11 +89,19 @@ export function hintAdaptive(doc: PMNode): boolean | null {
 /** True when the document has a hint button. */
 export const hasHintButton = (doc: PMNode): boolean => buttonsIn(doc).length > 0;
 
-/** A signature of the hint buttons: id, count-attempt and whether a hint block follows. */
-export function hintSignature(list: readonly (readonly [string, XmlElement, boolean])[]): string {
+/**
+ * A signature of the hint buttons: id, count-attempt, whether a hint block follows and whether
+ * there is feedback after pressing (`END_<id>`, B3).
+ */
+export function hintSignature(
+  list: readonly (readonly [string, XmlElement, boolean, boolean?])[],
+): string {
   return list
     .filter(([, xml]) => xml.name === END_ATTEMPT)
-    .map(([id, xml, hint]) => `${id}|${xml.attributes['count-attempt'] ?? ''}|${String(hint)}`)
+    .map(
+      ([id, xml, hint, end]) =>
+        `${id}|${xml.attributes['count-attempt'] ?? ''}|${String(hint)}|${String(end === true)}`,
+    )
     .sort()
     .join(';');
 }
@@ -187,27 +197,58 @@ function blockPlace(tr: Transaction, pos: number): number | null {
   return null;
 }
 
-function newBlock(id: string): PMNode {
+function newBlock(id: string, identifier = hintBlock(id)): PMNode {
   return nodeType('feedback_block').create(
-    { 'outcome-identifier': 'FEEDBACK', identifier: hintBlock(id), 'show-hide': 'show' },
+    { 'outcome-identifier': 'FEEDBACK', identifier, 'show-hide': 'show' },
     nodeType('paragraph').create(),
   );
 }
 
-/** The feedback block of the hint button `id`: its position and node. */
-function findBlock(doc: PMNode, id: string): { pos: number; node: PMNode } | null {
+/** The feedback block of the hint button `id` (or another of its blocks): its position and node. */
+function findBlock(
+  doc: PMNode,
+  id: string,
+  identifier = hintBlock(id),
+): { pos: number; node: PMNode } | null {
   let found: { pos: number; node: PMNode } | null = null;
   doc.descendants((n, pos) => {
     if (found) return false;
-    if (n.type.name === 'feedback_block' && n.attrs['identifier'] === hintBlock(id))
+    if (n.type.name === 'feedback_block' && n.attrs['identifier'] === identifier)
       found = { pos, node: n };
     return found === null;
   });
   return found;
 }
 
+/**
+ * The feedback after pressing (B3): the block `END_<id>` under the paragraph of the button, after
+ * its hint. Already there: nothing is added. Returns the position inside its first paragraph.
+ */
+export function ensureEndFeedback(tr: Transaction, pos: number, id: string): number | null {
+  const existing = findBlock(tr.doc, id, endBlock(id));
+  if (existing) return existing.pos + 2;
+  const hint = findBlock(tr.doc, id);
+  const at = hint ? hint.pos + hint.node.nodeSize : blockPlace(tr, pos);
+  if (at === null) return null;
+  tr.insert(at, newBlock(id, endBlock(id)));
+  return at + 2;
+}
+
+/** Is there feedback after pressing the button `id` (a block `END_<id>`)? */
+export const buttonHasEndFeedback = (doc: PMNode, id: string): boolean =>
+  feedbackIdsOfDoc(doc).has(endBlock(id));
+
 /** "Shows a hint" (the feedback block is under the paragraph) or "finishes the question" (it is not). */
 export function applyPurpose(tr: Transaction, pos: number, id: string, hint: boolean): void {
+  // A hint costs no attempt; finishing the question is an attempt that counts (info§5.45.3).
+  const button = tr.doc.nodeAt(pos);
+  const xml = button?.attrs['xml'] as XmlElement | undefined;
+  const counts = hint ? 'false' : 'true';
+  if (button && xml?.name === END_ATTEMPT && xml.attributes['count-attempt'] !== counts)
+    tr.setNodeMarkup(pos, undefined, {
+      ...button.attrs,
+      xml: withAttr(xml, 'count-attempt', counts),
+    });
   const block = findBlock(tr.doc, id);
   if (!hint && block) tr.delete(block.pos, block.pos + block.node.nodeSize);
   if (hint && !block) {
@@ -223,7 +264,7 @@ export function setHintPurpose(view: EditorView, pos: number, hint: boolean): vo
   const tr = closeHistory(view.state.tr);
   applyPurpose(tr, pos, idOf(node.attrs['xml'] as XmlElement), hint);
   // The button keeps the selection; a new node object makes its popover and Properties redraw.
-  tr.setNodeMarkup(pos, undefined, { ...node.attrs });
+  tr.setNodeMarkup(pos, undefined, { ...(tr.doc.nodeAt(pos) ?? node).attrs });
   keepSelected(view, tr, [pos]);
   view.dispatch(tr);
 }
@@ -294,6 +335,8 @@ function removeBlock(tr: Transaction, _pos: number, node: PMNode, t: Translate):
   const id = idOf(node.attrs['xml'] as XmlElement);
   const block = findBlock(tr.doc, id);
   if (block) tr.delete(block.pos, block.pos + block.node.nodeSize);
+  const end = findBlock(tr.doc, id, endBlock(id));
+  if (end) tr.delete(end.pos, end.pos + end.node.nodeSize);
   const left = buttonsIn(tr.doc).length - 1;
   return t(left > 0 ? 'editor.ix.endAttempt.removed' : 'editor.ix.endAttempt.lastGone');
 }
@@ -324,11 +367,7 @@ function build(host: HTMLElement): HTMLElement {
   const note = h('p', 'qe-ix-hint', { 'data-ix': 'note' });
   const actions = h('div', 'qe-ix-actions');
   const go = h('button', 'qe-ix-add', { type: 'button', 'data-ix': 'go-hint' });
-  const feedback = h('button', 'qe-ix-add', {
-    type: 'button',
-    'data-ix': 'feedback',
-    'aria-disabled': 'true',
-  });
+  const feedback = h('button', 'qe-ix-add', { type: 'button', 'data-ix': 'feedback' });
   const tryIt = h('button', 'qe-ix-add', {
     type: 'button',
     'data-ix': 'try',
@@ -371,7 +410,17 @@ function build(host: HTMLElement): HTMLElement {
   });
   feedback.addEventListener('click', () => {
     const c = ctx();
-    if (c) c.announce(c.t('editor.ix.endAttempt.feedbackWhy'));
+    if (!c) return;
+    const id = idOf(c.xml);
+    const doc = c.doc?.();
+    const had = doc ? buttonHasEndFeedback(doc, id) : false;
+    c.transact?.((tr, pos) => {
+      const inside = ensureEndFeedback(tr, pos, id);
+      if (inside !== null) tr.setSelection(TextSelection.near(tr.doc.resolve(inside), 1));
+    });
+    root.dispatchEvent(new CustomEvent(CLOSE_POPOVER, { bubbles: true, detail: { keep: true } }));
+    c.focusPage?.();
+    if (!had) c.announce(c.t('editor.ix.endAttempt.feedbackAdded'));
   });
   tryIt.addEventListener('click', () => {
     trying.hidden = !trying.hidden;
@@ -397,6 +446,9 @@ function build(host: HTMLElement): HTMLElement {
       const scoreValue = result.outcomes['SCORE'];
       const score =
         scoreValue && scoreValue.cardinality === 'single' ? String(scoreValue.value) : '0';
+      // B3: the feedback after pressing is shown when FEEDBACK holds its mark (info§5.52).
+      const shown =
+        hint && rp.scalars(result.outcomes['FEEDBACK'] ?? null).includes(endBlock(response));
       if (hint)
         text = adaptiveItem
           ? completed
@@ -411,6 +463,7 @@ function build(host: HTMLElement): HTMLElement {
           score,
           max: maxOf(item.root, result.outcomes),
         });
+      if (shown) text = c.t('editor.ix.endAttempt.tryFeedbackShown', { rest: text });
     }
     setText(status, text);
     c.announce(text);
@@ -539,7 +592,14 @@ function render(host: HTMLElement, ctx: RenderContext): void {
   setText(note, t(hint ? 'editor.ix.endAttempt.hintNote' : 'editor.ix.endAttempt.finishNote'));
   setText(go, t('editor.ix.endAttempt.goToHint'));
   go.hidden = !hint;
-  setText(feedback, t('editor.ix.endAttempt.feedback'));
+  setText(
+    feedback,
+    t(
+      buttonHasEndFeedback(ctx.doc?.() ?? nodeType('doc').create(), idOf(xml))
+        ? 'editor.ix.endAttempt.goToFeedback'
+        : 'editor.ix.endAttempt.feedback',
+    ),
+  );
   setText(tryIt, t('editor.ix.endAttempt.tryIt'));
   setText(done, t('editor.interaction.done'));
   setAttr(trying, 'aria-label', t('editor.ix.endAttempt.tryGroup'));

@@ -2,15 +2,16 @@
 // section for every element, fed by the XSD through the model. One attribute per group (interaction,
 // inline, list item, table cell and header, video) goes into the item XML; the saved item is checked
 // by both validators of spec/tools, and axe passes with the section open (info§5.2#Data_ARIABase).
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, openApp, openItemXml, openMore, press } from './helpers';
+import {
+  expectNoAxeViolations,
+  expectXsdValid,
+  openApp,
+  openItemXml,
+  openMore,
+  press,
+} from './helpers';
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
 const ITEM = `<?xml version="1.0" encoding="UTF-8"?>
 <qti-assessment-item xmlns="${NS}" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="${NS} https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd" identifier="attrs" title="Attributes" adaptive="false" time-dependent="false" xml:lang="en">
@@ -57,19 +58,6 @@ async function itemXml(page: Page): Promise<string> {
   const text = await page.locator('[data-xml-view]').inputValue();
   await press(page, 'Control+Shift+1');
   return text;
-}
-
-/** Both validators of spec/tools. A folder of its own: other runs may empty test-results meanwhile. */
-function expectXsdValid(xml: string): void {
-  const file = join(mkdtempSync(join(tmpdir(), 'qe-attrs-')), 'item.xml');
-  writeFileSync(file, xml);
-  for (const tool of ['validate.mjs', 'validate-xerces.mjs']) {
-    const out = execFileSync('node', [join(REPO, 'spec/tools', tool), file], {
-      cwd: REPO,
-      encoding: 'utf8',
-    });
-    expect(out, tool).toMatch(/1 valid, 0 invalid/);
-  }
 }
 
 /** Sets a text attribute and leaves the field (Enter writes it). */

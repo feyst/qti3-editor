@@ -7,6 +7,12 @@ import type { Problem } from './types';
 
 export interface FixDef extends Fix {
   run: (el: XmlElement, doc: XmlDocument, input: string | undefined) => ModelMessage | undefined;
+  /**
+   * A fix over more files of the package (PKG-08): called after `run`, with `edit` giving a copy of
+   * a document of the package to change (the same copy each time; what was asked for is what
+   * {@link applyFix} returns as `files`).
+   */
+  runPackage?: (edit: (path: string) => XmlDocument | undefined) => ModelMessage | undefined;
 }
 
 export type Maker = (

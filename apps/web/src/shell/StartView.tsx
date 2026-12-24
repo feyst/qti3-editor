@@ -1,5 +1,6 @@
 import {
   IconChoice,
+  IconFolder,
   IconDocument,
   IconPackage,
   IconSharedText,
@@ -177,18 +178,24 @@ export function StartView() {
                       type="button"
                       className="qe-linkbtn"
                       data-open-recent={entry.id}
-                      {...(entry.location
-                        ? {
-                            'aria-label': t('start.recentEntry', {
-                              name: entry.name,
-                              location: entry.location,
-                            }),
-                          }
-                        : {})}
+                      aria-label={t('start.recentEntryKind', {
+                        name: entry.name,
+                        kind: t(`start.recentKind.${entry.format}`),
+                        location: entry.location,
+                      })}
                       onClick={() => void controller.openRecent(entry.id)}
                     >
+                      {entry.format === 'folder' ? (
+                        <IconFolder className="qe-icon qe-recent-icon" />
+                      ) : (
+                        <IconDocument className="qe-icon qe-recent-icon" />
+                      )}{' '}
                       {entry.name}
                     </button>
+                    <span className="qe-muted qe-recent-kind" aria-hidden="true">
+                      {' '}
+                      {t(`start.recentKind.${entry.format}`)}
+                    </span>
                     {entry.location ? (
                       <span
                         className="qe-muted qe-start-place"

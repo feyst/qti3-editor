@@ -155,6 +155,10 @@ describe('Answer box Properties set the XML', () => {
 
   it('Ignore capitals writes the mapping with case-sensitive false, and a number removes it', () => {
     const t = setup('answerBox');
+    // A new short answer ignores capitals (walkthrough scoring K4): off and on again.
+    expect(t.control('textEntry.ignoreCase')).toHaveProperty('checked', true);
+    t.click('textEntry.ignoreCase');
+    expect(t.xml()).not.toContain('case-sensitive="false"');
     t.click('textEntry.ignoreCase');
     expect(t.xml()).toContain('case-sensitive="false"');
     expect(t.xml()).toContain('<qti-mapping default-value="0">');

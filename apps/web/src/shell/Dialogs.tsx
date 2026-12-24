@@ -1,5 +1,6 @@
 import { EditXmlDialog } from './xml/EditXmlDialog';
 import { ImportOriginalDialog } from './import/OriginalDialog';
+import { SaveNotUndoneDialog } from './import/SaveNotUndoneDialog';
 import { ShellDialog, useShellServices, type DialogButton } from '@qti3-editor/ui';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -30,6 +31,8 @@ export function Dialogs() {
       return <ExportTitleDialog />;
     case 'importOriginal':
       return <ImportOriginalDialog text={dialog.text} />;
+    case 'saveNotUndone':
+      return <SaveNotUndoneDialog />;
     case 'editXml':
       return <EditXmlDialog docId={dialog.docId} path={dialog.path} />;
     case 'saveTitle':
@@ -40,6 +43,10 @@ export function Dialogs() {
       return <ItemStylesheetsDialog docId={dialog.docId} />;
     case 'closeConfirm':
       return <CloseDialog docId={dialog.docId} />;
+    case 'closeWindow':
+      return <CloseWindowDialog />;
+    case 'closePackage':
+      return <ClosePackageDialog />;
     case 'xmlClose':
       return <XmlCloseDialog docId={dialog.docId} />;
     case 'shortcuts':
@@ -64,7 +71,12 @@ function ExportTitleDialog({ save = false }: { save?: boolean }) {
   const { t } = useTranslation();
   const { env, controller } = useShell();
   const close = useClose();
-  const [title, setTitle] = useState('');
+  const doc = useShellState((s) => activeDoc(s));
+  // The name the package tree already gives the question (its first line of text), to accept or change.
+  const [title, setTitle] = useState(() => {
+    const name = (doc ? controller.itemNameOf(doc.id) : null) ?? '';
+    return name === t('doc.untitledItem') ? '' : name.replace(/…$/, '').trim();
+  });
   const buttons: DialogButton[] = [
     {
       id: save ? 'save' : 'export',
@@ -116,7 +128,11 @@ function SaveDialog() {
   const [format, setFormat] = useState<PackageFormat>(
     doc ? controller.suggestedFormat(doc.id) : 'zip',
   );
-  const singleOk = !pkg || pkg.items.length <= 1;
+  // A test is saved with its questions, not alone.
+  const singleOk =
+    doc?.view === 'test' && controller.looseItems().length > 0
+      ? false
+      : !pkg || pkg.items.length <= 1;
   const choices: { id: PackageFormat; label: string; help: string; disabled?: boolean }[] = [
     { id: 'zip', label: t('dialog.save.package'), help: t('dialog.save.packageHelp') },
     { id: 'folder', label: t('dialog.save.folder'), help: t('dialog.save.folderHelp') },
@@ -329,6 +345,121 @@ function CloseDialog({ docId }: { docId: string }) {
   );
 }
 
+/**
+ * Closing the window or leaving the app with work that is not saved (the X of the window, File > Exit, Ctrl+Q):
+ * Save / Don't save / Cancel for the whole window, as Word asks.
+ */
+function CloseWindowDialog() {
+  const { t } = useTranslation();
+  const { env, controller } = useShell();
+  const buttons: DialogButton[] = [
+    {
+      id: 'save',
+      label: t('dialog.closeConfirm.save'),
+      role: 'default',
+      onPress: () => {
+        void controller.answerWindowClose('save');
+      },
+    },
+    {
+      id: 'dont-save',
+      label: t('dialog.closeConfirm.dontSave'),
+      role: 'destructive',
+      onPress: () => {
+        void controller.answerWindowClose('dont-save');
+      },
+    },
+    { id: 'cancel', label: t('dialog.closeConfirm.cancel'), role: 'cancel' },
+  ];
+  return (
+    <ShellDialog
+      isOpen
+      title={t('dialog.closeConfirm.title')}
+      os={env.os}
+      buttons={buttons}
+      onClose={() => {
+        void controller.answerWindowClose('cancel');
+      }}
+      dialogId="close-window"
+    >
+      <p>{t('dialog.closeConfirm.windowText')}</p>
+    </ShellDialog>
+  );
+}
+
+/** File > Close package with changes that are not saved: Save / Don't save / Cancel, for the whole package. */
+function ClosePackageDialog() {
+  const { t } = useTranslation();
+  const { env, controller } = useShell();
+  const close = useClose();
+  const info = controller.packageToClose();
+  const inPlace = env.canSaveInPlace;
+  const closeAll = (keepRecovery: boolean) => {
+    close();
+    void controller.closePackageNow(keepRecovery ? { keepRecovery: true } : {});
+  };
+  const saveThenClose = () => {
+    if (info.docId === null) return;
+    void controller.runSave(info.docId).then((ok) => {
+      if (ok) closeAll(false);
+    });
+  };
+  const buttons: DialogButton[] = inPlace
+    ? [
+        {
+          id: 'save',
+          label: t('dialog.closeConfirm.save'),
+          role: 'default',
+          onPress: saveThenClose,
+        },
+        {
+          id: 'dont-save',
+          label: t('dialog.closeConfirm.dontSave'),
+          role: 'destructive',
+          onPress: () => {
+            closeAll(false);
+          },
+        },
+        { id: 'cancel', label: t('dialog.closeConfirm.cancel'), role: 'cancel' },
+      ]
+    : [
+        {
+          id: 'download',
+          label: t('dialog.closeBrowser.download'),
+          role: 'default',
+          onPress: saveThenClose,
+        },
+        {
+          id: 'close',
+          label: t('dialog.closeBrowser.close'),
+          role: 'destructive',
+          onPress: () => {
+            closeAll(true);
+          },
+        },
+        { id: 'cancel', label: t('dialog.closeBrowser.cancel'), role: 'cancel' },
+      ];
+  return (
+    <ShellDialog
+      isOpen
+      title={inPlace ? t('dialog.closeConfirm.title') : t('dialog.closeBrowser.title')}
+      os={env.os}
+      buttons={buttons}
+      onClose={() => {
+        close();
+        controller.focusDocument();
+      }}
+      dialogId="close-package"
+    >
+      <p>
+        {inPlace
+          ? t('dialog.closePackage.text', { name: info.name })
+          : t('dialog.closeBrowser.text', { count: info.changes })}
+      </p>
+    </ShellDialog>
+  );
+}
+
 function XmlCloseDialog({ docId }: { docId: string }) {
   const { env, controller } = useShell();
   const close = useClose();
@@ -437,6 +568,7 @@ function AboutDialog() {
       dialogId="about"
     >
       <p>{t('dialog.about.text')}</p>
+      <p data-about-player>{t('dialog.about.player')}</p>
     </ShellDialog>
   );
 }

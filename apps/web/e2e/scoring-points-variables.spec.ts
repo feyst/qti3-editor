@@ -1,12 +1,12 @@
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, insertChoice, newItem, openApp, press } from './helpers';
-
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+import {
+  expectNoAxeViolations,
+  expectXsdValid,
+  insertChoice,
+  newItem,
+  openApp,
+  press,
+} from './helpers';
 
 /** The item as the XML view shows it; back to the scoring view after. */
 async function xml(page: Page): Promise<string> {
@@ -15,19 +15,6 @@ async function xml(page: Page): Promise<string> {
   await press(page, 'Control+Shift+4');
   await expect(page.locator('[data-scoring-view]')).toBeVisible();
   return text;
-}
-
-/** Both validators of spec/tools. A folder of its own: other runs may empty test-results meanwhile. */
-function expectXsdValid(text: string): void {
-  const file = join(mkdtempSync(join(tmpdir(), 'qe-scoring-')), 'item.xml');
-  writeFileSync(file, text);
-  for (const tool of ['validate.mjs', 'validate-xerces.mjs']) {
-    const out = execFileSync('node', [join(REPO, 'spec/tools', tool), file], {
-      cwd: REPO,
-      encoding: 'utf8',
-    });
-    expect(out, tool).toMatch(/1 valid, 0 invalid/);
-  }
 }
 
 /** A new item with one multiple choice question, answer A correct, in the scoring view. */

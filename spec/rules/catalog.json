@@ -2522,6 +2522,23 @@
       "category": "authoring"
     },
     {
+      "id": "AUTH-24",
+      "title": "Vraag in een bijschrift",
+      "requirement": "Een interactie (qti-*-interaction) in een caption of figcaption. De XSD staat het toe (caption en figcaption nemen flow-inhoud, asi§5.42), maar een speler toont een bijschrift niet noodzakelijk als plek om te antwoorden. Editorbeleid (ADR 0068 punt 3): de editor biedt het niet aan, een import kan het bevatten. Warning: blokkeert niets.",
+      "context": "qti-*-interaction met caption of figcaption als voorouder",
+      "check": "Een element met een naam die op -interaction eindigt in de QTI-namespace en met een voorouder caption of figcaption ⇒ warning 'question-in-caption' op de interactie (één per interactie). Geen automatische fix: de docent verplaatst de vraag naar de tekst.",
+      "severity": "warning",
+      "specRef": [
+        "info§5.42#Data_Details"
+      ],
+      "source": [
+        "editor (ADR 0068 punt 3)",
+        "lead 2026-12-23"
+      ],
+      "correction": null,
+      "category": "authoring"
+    },
+    {
       "id": "VOCAB-01",
       "title": "Waarden van de mediaspeler-attributen",
       "requirement": "De vier attributen uit de shared vocabulary voor qti-media-interaction hebben een vast waardebereik (vocab §1.2.11): data-qti-media-player-controls is een of meer van none, default, play, rewind, captions, audioDescription (hoofdlettergevoelig), gescheiden door witruimte; none en default staan alleen. data-qti-media-player-pause-delay is een aantal seconden ≥ 0; data-qti-media-player-pause-duration een aantal seconden > 0; data-qti-media-player-pause-count een geheel getal > 0 ('an integer > 0', §1.2.11.4). De spec laat open of controls één waarde of een lijst is (\"which specific controls you wish to display\") en of seconden decimalen mogen hebben; wij accepteren een lijst en decimalen, de editor schrijft hele seconden. Warning en geen error: de XSD kent de attributen niet (alleen als data-*, EXT-01) en een player negeert een waarde die hij niet kent. Een onbekende waarde uit een geopend bestand blijft staan. De vormen zonder data- uit de koppen van §1.2.11.2–4 zijn geen attributen (EXT-01).",

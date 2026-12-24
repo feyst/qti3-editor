@@ -1,3 +1,4 @@
+import { appTool } from '../appTool';
 import { testOutline } from '@qti3-editor/editor';
 import { getAttribute } from '@qti3-editor/qti-model';
 import { useTestStore, TEST_FILE } from './state';
@@ -25,8 +26,8 @@ export function createNewTest(n: number): testOutline.TestDocument {
   const doc = testOutline.newTestDocument({
     identifier: `test-${String(n)}`,
     title: n === 1 ? tt('newTitle') : `${tt('newTitle')} ${String(n)}`,
-    toolName: 'QTI 3 Editor',
-    toolVersion: '0.0.0',
+    toolName: appTool().name,
+    toolVersion: appTool().version,
   });
   return testOutline.setScore(doc, NEW_TEST_SCORE).doc;
 }

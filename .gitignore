@@ -34,3 +34,4 @@ Thumbs.db
 !.env.example
 .claude/settings.local.json
 *.log
+apps/desktop/smoke/.tools/

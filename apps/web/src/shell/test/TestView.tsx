@@ -241,8 +241,10 @@ export function TestView({ doc }: { doc: Doc }) {
   /** Enter on "Feedback (n)": the Test score sheet, at its feedback table. */
   const toFeedback = () => {
     patch({ sheet: 'score' });
-    focusSoon(() =>
-      document.querySelector<HTMLElement>('[data-score-feedback] input, [data-score-add-feedback]'),
+    focusSoon(
+      () =>
+        document.querySelector<HTMLElement>('[data-score-feedback] input') ??
+        document.querySelector<HTMLElement>('[data-score-add-feedback]'),
     );
   };
   const addPart = () => {
@@ -820,6 +822,14 @@ export function TestView({ doc }: { doc: Doc }) {
                         .filter(Boolean)
                         .join('; ')
                     : '';
+                // ¶: the item has a shared text above it (walkthrough 23 Dec, K5).
+                const stimuli =
+                  row.kind === 'itemRef' && row.href
+                    ? (test.items(testOutline.resolveHref(state.filePath, row.href))?.stimuli ?? [])
+                    : [];
+                const stimulusText = stimuli.length
+                  ? tt('rowStimulus', { titles: stimuli.map((t) => `“${t}”`).join(', ') })
+                  : '';
                 const label = [
                   tt('rowLabel', { kind: kindText(row.kind), title: shownTitle(row) }),
                   row.kind === 'itemRef' && showQtiNames ? row.identifier : '',
@@ -832,6 +842,7 @@ export function TestView({ doc }: { doc: Doc }) {
                     : '',
                   time ? tt('rowTime', { value: time }) : '',
                   links ? tt('rowLinks', { links }) : '',
+                  stimulusText,
                   row.points !== null ? tt('rowPoints', { count: row.points }) : '',
                   row.inFile ? tt('inFileRow', { file: row.inFile }) : '',
                   ...lines,
@@ -891,6 +902,16 @@ export function TestView({ doc }: { doc: Doc }) {
                         </span>
                         {row.kind === 'itemRef' && showQtiNames ? (
                           <code className="qe-to-id">{row.identifier}</code>
+                        ) : null}
+                        {stimulusText ? (
+                          <span
+                            className="qe-to-links"
+                            aria-hidden="true"
+                            title={stimulusText}
+                            data-row-stimulus
+                          >
+                            {'¶'}
+                          </span>
                         ) : null}
                         {links ? (
                           <span

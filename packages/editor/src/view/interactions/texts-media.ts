@@ -63,7 +63,7 @@ export const MEDIA_TEXTS: Record<string, string> = {
   'editor.ix.drawing.facts': 'Drawing on a picture: {{picture}}, {{scoring}}.',
   'editor.ix.drawing.undescribed': 'picture not described yet',
   'editor.ix.drawing.noNonVisual':
-    'There is no way to draw without seeing the picture. Offer an alternative for this question (step 7).',
+    'There is no way to draw without seeing the picture. Offer an alternative for this question.',
   'editor.ix.drawing.try.canvas': 'Drawing area',
   'editor.ix.drawing.try.handIn': 'Hand in',
   'editor.ix.drawing.try.handedIn': 'Handed in: your drawing, as a picture.',

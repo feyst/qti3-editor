@@ -1,10 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { expect, type Page } from './fixtures';
+import { queueXsdCheck } from './xsd';
 
 /** Focus must never be on `body` after an action (schil.md section 2). Polls briefly: the
  * app moves focus a frame after state changes. */
@@ -132,10 +128,20 @@ export async function saveNewItem(page: Page, path = '/Documents/draft.zip'): Pr
 export const sheet = (page: Page) => page.locator('#qe-doc-panel .qe-sheet');
 
 /** Axe on the whole page with the WCAG 2.2 AA tags; fails with a readable list. */
+/** The WCAG 2.2 AA rules of axe. */
+export const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+/**
+ * Axe on the page with the given rules. Legacy mode runs `axe.run` in the page itself, as the default mode
+ * does per frame, but without opening a blank page for `axe.finishRun` on every call: half the time, the
+ * same results. It does not reach into cross-origin frames; the app has none (no iframe in its source).
+ */
+export function axeOn(page: Page, tags: string[] = WCAG_TAGS): AxeBuilder {
+  return new AxeBuilder({ page }).withTags(tags).setLegacyMode();
+}
+
 export async function expectNoAxeViolations(page: Page, step: string): Promise<void> {
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    .analyze();
+  const results = await axeOn(page).analyze();
   expect(
     results.violations.map(
       (v) =>
@@ -239,17 +245,10 @@ export async function openPropsSection(page: Page, title: string): Promise<void>
   if ((await button.getAttribute('aria-expanded')) === 'false') await button.click();
 }
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-
-/** Both validators of spec/tools must accept the XML (the XSD is the source of truth). */
-export function expectXsdValid(xml: string): void {
-  const file = join(mkdtempSync(join(tmpdir(), 'qe-xsd-')), 'item.xml');
-  writeFileSync(file, xml);
-  for (const tool of ['validate.mjs', 'validate-xerces.mjs']) {
-    const out = execFileSync('node', [join(REPO_ROOT, 'spec/tools', tool), file], {
-      cwd: REPO_ROOT,
-      encoding: 'utf8',
-    });
-    expect(out, tool).toMatch(/1 valid, 0 invalid/);
-  }
+/**
+ * Both validators of spec/tools must accept the XML (the XSD is the source of truth). The check runs
+ * while the test goes on (xsd.ts); the test waits for it at its end and fails there when it is not valid.
+ */
+export function expectXsdValid(xml: string, name?: string): void {
+  queueXsdCheck(xml, new Error().stack?.split('\n')[2]?.trim() ?? 'expectXsdValid', name);
 }

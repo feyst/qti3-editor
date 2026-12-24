@@ -88,7 +88,15 @@ export interface Liveness {
   /** Marks `ownerId` as alive until the returned function is called (or the page is gone). */
   claim(ownerId: string): () => void;
   liveOwners(): Promise<ReadonlySet<string>>;
+  /**
+   * Runs `task` while no other window runs one: taking a recovery copy over is "look, then write".
+   * Optional: without it two windows that ask within a few milliseconds could both get the copy.
+   */
+  exclusive?<T>(task: () => Promise<T>): Promise<T>;
 }
+
+/** Between a draft's key and its window in a stored row; no path holds a NUL. */
+const OWNER_MARK = '\u0000';
 
 export interface RecoveryService {
   readonly ownerId: string;
@@ -96,6 +104,11 @@ export interface RecoveryService {
   write(record: Omit<RecoveryRecord, 'ownerId'>): Promise<void>;
   delete(id: string): Promise<void>;
   load(id: string): Promise<RecoveryRecord | null>;
+  /**
+   * Makes this window the owner of a copy, to open it: `null` when the copy is gone, is open here
+   * already or belongs to another window that is running. The caller claims the owner first.
+   */
+  take(id: string): Promise<RecoveryRecord | null>;
   /** Marks this session alive; returns the release function. */
   claimOwner(): () => void;
   /** Documents that are open in this window are never listed as recoverable. */
@@ -169,22 +182,45 @@ export function createRecoveryService(
   // One claim per window, however many documents are open.
   let claims = 0;
   let releaseClaim: (() => void) | null = null;
+  const exclusive = <T>(task: () => Promise<T>): Promise<T> =>
+    liveness.exclusive ? liveness.exclusive(task) : task();
+  /** Whether `owner` is another window that is running. */
+  const elsewhere = (owner: string, live: ReadonlySet<string>): boolean =>
+    owner !== ownerId && live.has(owner);
+  // Two windows may edit the same file: each keeps its own draft row, under its own name.
+  const rowKey = (docKey: string) => `${docKey}${OWNER_MARK}${ownerId}`;
+  const docKeyOf = (row: DraftRow) => row.docKey.split(OWNER_MARK)[0] ?? row.docKey;
   const store: RecoveryStore = {
-    saveDraft: (draft) => drafts.put({ ...draft, ownerId, savedAt: Date.now() }),
+    saveDraft: (draft) =>
+      drafts.put({ ...draft, docKey: rowKey(draft.docKey), ownerId, savedAt: Date.now() }),
     async loadDrafts() {
       const live = await liveness.liveOwners();
+      // A draft of a copy another window holds (`r:<id>:…`) is that window's too.
+      const held = new Set(
+        (await persistence.listMeta())
+          .filter((meta) => elsewhere(meta.ownerId, live))
+          .map((meta) => meta.id),
+      );
+      const seen = new Set<string>();
       return (await drafts.list())
-        .filter((row) => row.ownerId === ownerId || !live.has(row.ownerId))
+        .filter((row) => !elsewhere(row.ownerId, live))
+        .filter((row) => !held.has(/^r:([^:]+):/.exec(row.docKey)?.[1] ?? ''))
         .toSorted((a, b) => b.savedAt - a.savedAt)
+        .filter((row) => !seen.has(docKeyOf(row)) && seen.add(docKeyOf(row)))
         .map((row): XmlDraftEntry => ({
-          docKey: row.docKey,
+          docKey: docKeyOf(row),
           title: row.title,
           text: row.text,
           base: row.base,
           savedAt: new Date(row.savedAt),
         }));
     },
-    clearDraft: (docKey) => drafts.delete(docKey),
+    async clearDraft(docKey) {
+      const live = await liveness.liveOwners();
+      for (const row of await drafts.list())
+        if (docKeyOf(row) === docKey && !elsewhere(row.ownerId, live))
+          await drafts.delete(row.docKey);
+    },
     async list() {
       const live = await liveness.liveOwners();
       if (!swept) {
@@ -212,7 +248,13 @@ export function createRecoveryService(
       };
       return entry;
     },
-    discard: (id) => persistence.delete(id),
+    discard: (id) =>
+      exclusive(async () => {
+        // The list this came from may be old: another window may have opened the copy since.
+        const live = await liveness.liveOwners();
+        const meta = (await persistence.listMeta()).find((m) => m.id === id);
+        if (!meta || !elsewhere(meta.ownerId, live)) await persistence.delete(id);
+      }),
     async discardAll() {
       for (const summary of await store.list()) await persistence.delete(summary.id);
     },
@@ -223,6 +265,15 @@ export function createRecoveryService(
     write: (record) => persistence.put({ ...record, ownerId }),
     delete: (id) => persistence.delete(id),
     load: (id) => persistence.get(id),
+    take: (id) =>
+      exclusive(async () => {
+        const record = await persistence.get(id);
+        if (!record || active.has(id)) return null;
+        if (elsewhere(record.ownerId, await liveness.liveOwners())) return null;
+        const own = { ...record, ownerId };
+        await persistence.put(own);
+        return own;
+      }),
     claimOwner() {
       claims += 1;
       releaseClaim ??= liveness.claim(ownerId);

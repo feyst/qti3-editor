@@ -15,8 +15,9 @@ export const SCORING_TEXTS: Record<string, string> = {
   'editor.ix.scoring.p.externalMachine': 'Scored by another system',
   'editor.ix.scoring.p.none': 'Not scored',
   'editor.ix.scoring.reason.cannotCheck': 'A drawing or a file cannot be checked by a rule.',
-  'editor.ix.scoring.reason.media': 'Needs a rule on the number of plays: Scoring (step 4).',
-  'editor.ix.scoring.reason.pci': 'Needs a correct answer: Scoring (step 4).',
+  'editor.ix.scoring.reason.media':
+    'Needs your own rule on the number of plays: Rules tab of the Scoring view.',
+  'editor.ix.scoring.reason.pci': 'Needs your own scoring rule: Rules tab of the Scoring view.',
   'editor.ix.scoring.reason.button': 'A button has no answer to score.',
   'editor.ix.scoring.storedHelp':
     'The score of the item adds up the points of its questions. When something in the item is scored automatically, a question scored by a person gets a score of its own.',

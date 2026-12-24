@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
 
+# A new push to the same branch or pull request stops the run that is still busy.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -16,57 +17,133 @@ env:
   TURBO_TELEMETRY_DISABLED: 1
 
 jobs:
-  web:
-    name: Lint, typecheck, test, e2e
+  # Same checks as the local control: typecheck and lint, plus the repo-wide gates (format, licenses,
+  # generated spec files).
+  static:
+    name: Typecheck, lint, format
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6 # reads the version from packageManager
-      - uses: actions/setup-node@v7
+      - uses: ./.github/actions/setup
         with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # 1EdTech sources are not redistributable (docs/bronnen.md): fetch and cache, never commit.
-      - uses: actions/cache@v6
-        with:
-          path: |
-            spec/xsd
-            spec/docs
-            spec/rptemplates
-            spec/examples
-            spec/tools/node_modules
-          key: spec-${{ hashFiles('spec/sources.json', 'spec/sources.lock.json', 'spec/tools/package-lock.json') }}
-      - run: spec/fetch.sh
-      # The QTI 2.x XSDs and example corpus of the import tests and e2e (ADR 0063). With CI set those tests fail
-      # instead of skipping when it is missing.
-      - uses: actions/cache@v6
-        with:
-          path: |
-            spec/xsd-qti2
-            spec/examples-qti2
-            spec/examples-qti21
-          key: spec-qti2-${{ hashFiles('spec/sources-qti2.json', 'spec/sources-qti2.lock.json', 'spec/tools/fetch-qti2.mjs') }}
-      - run: node spec/tools/fetch-qti2.mjs
+          spec: 'true'
       - name: Check generated spec inventory and validation rules
         run: |
           node spec/tools/generate-inventory.mjs --check
           node spec/tools/render-rules.mjs --check
+      - run: pnpm typecheck
       - run: pnpm lint
+      - run: pnpm format:check
       # ADR 0003: allowlist for JS licenses; @citolab/* is the only GPL package.
       - run: pnpm licenses:check
-      - run: pnpm format:check
-      - run: pnpm typecheck
-      # The conformance corpus is slow and runs in its own job below.
-      - run: pnpm exec turbo run test --filter='!@qti3-editor/conformance'
-      - run: pnpm --filter @qti3-editor/web exec playwright install --with-deps chromium webkit
-      - run: pnpm e2e
+
+  # All vitest packages except conformance (own job), split so that every job stays well under 30 minutes.
+  unit:
+    name: Unit tests (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: web
+            filter: --filter=@qti3-editor/web
+          - name: editor
+            filter: --filter=@qti3-editor/editor
+          - name: other packages
+            filter: --filter=!@qti3-editor/web --filter=!@qti3-editor/editor --filter=!@qti3-editor/conformance
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          spec: 'true'
+          qti2: 'true'
+      - run: pnpm exec turbo run test ${{ matrix.filter }}
+
+  # The production build of every package and of the web app, as the release uses it.
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+
+  # Full e2e of the web app, in shards per browser (ADR 0004: Chromium, and WebKit for the macOS/Linux
+  # webview). Every shard builds the e2e bundle itself (playwright.config.ts webServer), so no run tests
+  # a stale build. The browsers are cached per Playwright version; system libraries are installed on
+  # every run because they are not part of the cache.
+  e2e:
+    name: E2E ${{ matrix.browser }} ${{ matrix.shard }}/${{ matrix.total }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        shard: [1, 2, 3, 4]
+        total: [4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          spec: 'true'
+          qti2: 'true'
+      - name: Playwright version
+        id: pw
+        working-directory: apps/web
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        id: browsers
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-${{ matrix.browser }}
+      - name: Install browser and system libraries
+        working-directory: apps/web
+        run: |
+          if [ "${{ steps.browsers.outputs.cache-hit }}" = "true" ]; then
+            pnpm exec playwright install-deps ${{ matrix.browser }}
+          else
+            pnpm exec playwright install --with-deps ${{ matrix.browser }}
+          fi
+      - name: Run the e2e tests
+        working-directory: apps/web
+        run: pnpm exec playwright test --project=${{ matrix.browser }} --shard=${{ matrix.shard }}/${{ matrix.total }} --fail-on-flaky-tests
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}-${{ matrix.shard }}
           path: apps/web/playwright-report
           retention-days: 7
+
+  # The platform package has its own (Chromium) browser tests for the storage modes.
+  e2e-platform:
+    name: E2E platform (Chromium)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Playwright version
+        id: pw
+        working-directory: packages/platform
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        id: browsers
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium
+      - name: Install browser and system libraries
+        working-directory: packages/platform
+        run: |
+          if [ "${{ steps.browsers.outputs.cache-hit }}" = "true" ]; then
+            pnpm exec playwright install-deps chromium
+          else
+            pnpm exec playwright install --with-deps chromium
+          fi
+      - run: pnpm --filter @qti3-editor/platform e2e --fail-on-flaky-tests
 
   conformance:
     name: Conformance (XSD corpus, coverage)
@@ -77,26 +154,17 @@ jobs:
       QTI_ROUNDTRIP_OUT: ${{ github.workspace }}/roundtrip-out
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: ./.github/actions/setup
         with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - uses: actions/cache@v6
-        with:
-          path: |
-            spec/xsd
-            spec/docs
-            spec/rptemplates
-            spec/examples
-            spec/tools/node_modules
-          key: spec-${{ hashFiles('spec/sources.json', 'spec/sources.lock.json', 'spec/tools/package-lock.json') }}
-      - run: spec/fetch.sh
+          spec: 'true'
+          qti2: 'true'
       # CI=true: the harness never skips spec-dependent tests, so a missing spec/ fails the build.
       # Coverage is reporting only for now; set QTI_COVERAGE_ENFORCE=1 here when the build phase ends.
       - run: pnpm --filter @qti3-editor/conformance test
         timeout-minutes: 20
+      # The committed coverage report is generated by the coverage test: it must be up to date.
+      - name: Coverage report is current
+        run: git diff --exit-code -- spec/coverage/report.md
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -173,6 +241,39 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # The real desktop app on Linux (WebKitGTK) through tauri-driver and a virtual display: new item, save,
+  # quit, reopen. See apps/desktop/smoke/README.md. The tools are unpacked into a folder, not installed.
+  desktop-smoke:
+    name: Desktop smoke test (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      QTI3_SMOKE_TOOLS: ${{ github.workspace }}/apps/desktop/smoke/.tools
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xvfb x11-utils unzip
+      - uses: ./.github/actions/setup
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+      # tauri-driver takes minutes to compile: cache it. The WebDriver of WebKit must match the installed
+      # WebKitGTK, so that one is downloaded fresh on every run.
+      - uses: actions/cache@v6
+        with:
+          path: apps/desktop/smoke/.tools/bin/tauri-driver
+          key: tauri-driver-${{ runner.os }}-${{ hashFiles('apps/desktop/smoke/provision.sh') }}
+      - run: apps/desktop/smoke/provision.sh
+      - name: Build the app (debug, no bundle)
+        working-directory: apps/desktop
+        run: pnpm tauri build --debug --no-bundle
+      - name: Run the smoke test
+        working-directory: apps/desktop
+        run: xvfb-run -a pnpm smoke
+
   rust-licenses:
     name: Rust licenses (cargo-deny)
     runs-on: ubuntu-24.04
@@ -193,57 +294,14 @@ jobs:
           diff -u THIRD-PARTY-NOTICES-RUST.txt "$RUNNER_TEMP/notices-rust.txt" \
             || { echo "::error::THIRD-PARTY-NOTICES-RUST.txt is out of date: run pnpm notices:rust"; exit 1; }
 
+  # Format, clippy, Rust tests, platform contract tests and a debug build (tauri-check.yml). A pull
+  # request checks Linux only, to save runner time; Windows and macOS run on a push to main and before
+  # a release.
   tauri-check:
-    # The desktop app on all three systems (ADR 0004): formatted, no clippy warnings, the Rust
-    # tests, the platform contract tests, and a debug build of the app itself. The debug binary is
-    # kept for a week, for a manual smoke test on a system the team does not have.
-    name: Tauri build and test (${{ matrix.platform }})
-    strategy:
-      fail-fast: false
-      matrix:
-        platform: [ubuntu-22.04, windows-latest, macos-latest]
-    runs-on: ${{ matrix.platform }}
-    timeout-minutes: 45
-    defaults:
-      run:
-        shell: bash
-    env:
-      MANIFEST: apps/desktop/src-tauri/Cargo.toml
-    steps:
-      - uses: actions/checkout@v7
-      - name: Install Linux system dependencies
-        if: startsWith(matrix.platform, 'ubuntu')
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy, rustfmt
-      - uses: swatinem/rust-cache@v2
-        with:
-          workspaces: apps/desktop/src-tauri -> target
-      - run: pnpm install --frozen-lockfile
-      - run: cargo fmt --check --manifest-path "$MANIFEST"
-      # generate_context! embeds the frontend, so it must exist before cargo runs.
-      - run: pnpm --filter @qti3-editor/web build:tauri
-      - run: cargo clippy --locked --all-targets --manifest-path "$MANIFEST" -- -D warnings
-      - run: cargo test --locked --manifest-path "$MANIFEST"
-      # Recovery, save and open behave the same in every storage mode (schil.md §6/§7, ADR 0013).
-      - run: pnpm --filter @qti3-editor/platform exec vitest run src/contract.test.ts
-      # The app as `pnpm tauri build` makes it, without installers; the frontend is built above.
-      - name: Build the app (debug, no bundle)
-        working-directory: apps/desktop
-        run: pnpm tauri build --debug --no-bundle --config '{"build":{"beforeBuildCommand":""}}'
-      - uses: actions/upload-artifact@v7
-        with:
-          name: qti3-editor-debug-${{ matrix.platform }}
-          path: |
-            apps/desktop/src-tauri/target/debug/qti3-editor-desktop
-            apps/desktop/src-tauri/target/debug/qti3-editor-desktop.exe
-          if-no-files-found: error
-          retention-days: 7
+    name: Tauri
+    uses: ./.github/workflows/tauri-check.yml
+    with:
+      platforms: >-
+        ${{ github.event_name == 'pull_request'
+        && '["ubuntu-22.04"]'
+        || '["ubuntu-22.04","windows-latest","macos-latest"]' }}

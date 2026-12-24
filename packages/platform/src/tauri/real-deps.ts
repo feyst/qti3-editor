@@ -1,11 +1,21 @@
-import { WebviewWindow } from '@tauri-apps/api/webviewWindow';
-import { getCurrentWindow } from '@tauri-apps/api/window';
+import { getCurrentWebviewWindow, WebviewWindow } from '@tauri-apps/api/webviewWindow';
+import { emitTo } from '@tauri-apps/api/event';
+import { getAllWindows, getCurrentWindow } from '@tauri-apps/api/window';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { invoke } from '@tauri-apps/api/core';
 import { join } from '@tauri-apps/api/path';
 import * as dialog from '@tauri-apps/plugin-dialog';
 import * as fs from '@tauri-apps/plugin-fs';
 import type { TauriDeps } from './deps';
+
+const EXIT_ASK = 'qti3-exit-ask';
+const EXIT_ANSWER = 'qti3-exit-answer';
+const EXIT_HEARD = 'qti3-exit-heard';
+/**
+ * How long a window has to say it heard the exit question. A window that is still loading has no
+ * listener yet; without this limit Exit would wait for it for ever.
+ */
+export const EXIT_HEARD_MS = 5000;
 
 const base = (b: 'appData' | undefined) =>
   b === undefined ? {} : { baseDir: fs.BaseDirectory.AppData };
@@ -82,6 +92,65 @@ export function realDeps(): TauriDeps {
         getCurrentWebview().onDragDropEvent((event) => {
           handler(event.payload.type === 'enter' || event.payload.type === 'over');
         }),
+      focus: () => getCurrentWindow().setFocus(),
+      otherWindowLabels: async () => {
+        const mine = getCurrentWindow().label;
+        return (await getAllWindows()).map((w) => w.label).filter((label) => label !== mine);
+      },
+      askWindowToClose: (label) =>
+        new Promise<boolean>((resolve) => {
+          let finished = false;
+          const listening: (() => void)[] = [];
+          let poll: ReturnType<typeof setInterval> | null = null;
+          const finish = (answer: boolean) => {
+            if (finished) return;
+            finished = true;
+            for (const off of listening) off();
+            clearTimeout(deaf);
+            if (poll !== null) clearInterval(poll);
+            resolve(answer);
+          };
+          const mine = getCurrentWindow().label;
+          // A window that does not say it heard the question has no work the author could answer for:
+          // it counts as agreed, and its recovery copy, if it has one, stays for the next start. Once
+          // it did, the author may take as long as they like.
+          const deaf = setTimeout(() => {
+            finish(true);
+          }, EXIT_HEARD_MS);
+          // Always the window's own `listen`: the global one also hears what is sent to other windows.
+          const self = getCurrentWebviewWindow();
+          void Promise.all([
+            self.listen<{ from: string }>(EXIT_HEARD, (event) => {
+              if (event.payload.from === label) clearTimeout(deaf);
+            }),
+            self.listen<{ from: string; ok: boolean }>(EXIT_ANSWER, (event) => {
+              if (event.payload.from === label) finish(event.payload.ok);
+            }),
+          ]).then(async (offs) => {
+            if (finished) {
+              for (const off of offs) off();
+              return;
+            }
+            listening.push(...offs);
+            // A window that closes meanwhile cannot answer: it counts as agreed.
+            poll = setInterval(() => {
+              void getAllWindows().then((all) => {
+                if (!all.some((w) => w.label === label)) finish(true);
+              });
+            }, 1000);
+            await emitTo(label, EXIT_ASK, { reply: mine });
+          });
+        }),
+      onExitAsk: (handler) => {
+        const self = getCurrentWindow();
+        return getCurrentWebviewWindow().listen<{ reply: string }>(EXIT_ASK, (event) => {
+          void emitTo(event.payload.reply, EXIT_HEARD, { from: self.label });
+          void handler().then(async ({ ok, close }) => {
+            await emitTo(event.payload.reply, EXIT_ANSWER, { from: self.label, ok });
+            if (close) await self.destroy();
+          });
+        });
+      },
       openWindow: async (label, url) => {
         // Creation errors surface asynchronously through the window's `tauri://error` event.
         const created = new WebviewWindow(label, { url, title: document.title });
@@ -98,6 +167,7 @@ export function realDeps(): TauriDeps {
     releaseGrantedPath: (path) => invoke('release_granted_path', { path }),
     allowWithExtension: (path, extension) =>
       invoke<string>('allow_with_extension', { path, extension }),
+    exitApp: () => invoke('exit_app'),
     openExternal: (url) => invoke('open_external', { url }),
     showInFolder: (path) => invoke('show_in_folder', { path }),
     join: (...parts) => join(...parts),

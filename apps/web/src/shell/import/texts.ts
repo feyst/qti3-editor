@@ -22,9 +22,12 @@ export const IMPORT_TEXTS = {
   'importReport.bar.doneAfter': 'and nothing is left to look at',
   'importReport.bar.nothing': 'Nothing had to be changed.',
   'importReport.bar.draft':
-    'Its status in the packing list is Draft. It stays Draft until you change Status in its label.',
+    'It is marked as a draft. It stays a draft until you change its Status in the label of the question.',
   'importReport.bar.saveHint':
     'It is saved as QTI 3.0 in a new file: the QTI 2.x original stays as it is.',
+  'importReport.bar.savedHint': 'It is now saved as QTI 3.0. The QTI 2.x original stays as it is.',
+  'importReport.openTestNamed': 'Open test {{name}}',
+  'importReport.openTest': 'Open test',
   'importReport.details': 'Show details',
   'importReport.hideDetails': 'Hide details',
   'importReport.copy': 'Copy report',
@@ -77,10 +80,24 @@ export const IMPORT_TEXTS = {
   'importReport.drop.announce': 'Drop the file to open it.',
   'importReport.notAPackage':
     'That file is not a QTI item or package. Open or drop a .xml or .zip file.',
+  'importReport.alreadyOpen': '{{name}} is already open.',
+  'importReport.recoveryTaken':
+    'This work is not waiting here any more: it was opened or discarded in another window.',
+  'importReport.noPackingList':
+    'The packing list of this package (imsmanifest.xml) is missing or cannot be read. The questions that can be read are shown, but the package is not complete until it has a packing list.',
   'importReport.file.name': 'import-report',
   'importReport.file.txt': 'Text file',
   'importReport.file.json': 'JSON file',
   'importReport.saved': 'The import report is saved as {{name}}.',
+  'importReport.saveNotUndone.title': 'Not saved completely',
+  'importReport.saveNotUndone.text':
+    'This package was not saved completely last time, and the editor could not put it back. It is open read-only; save it somewhere else with File > Save as…',
+  'importReport.saveNotUndone.details': 'Details',
+  'importReport.saveNotUndone.more':
+    'The folder holds files that start with .qti-editor-: the earlier versions of the files that were being saved, and a list of what was being done. They have not been changed or removed, and nothing has been written to the folder. When the folder can be written to again, opening it once more puts it back.',
+  'importReport.saveNotUndone.close': 'Close',
+  'importReport.saveWasUndone':
+    'The last time this package was saved, the saving was not finished. The package is now as it was after the save before that.',
 } as const;
 
 export type ImportTextKey = keyof typeof IMPORT_TEXTS extends `importReport.${infer K}` ? K : never;

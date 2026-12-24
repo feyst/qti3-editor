@@ -16,6 +16,17 @@ export interface VocabularyRule {
 }
 
 export const VOCABULARY: readonly VocabularyRule[] = [
+  {
+    concept:
+      'W36 The Insert gesture is "Drawn value…" in an item and "Value of the test…" in a test text',
+    reject: /^(?!Value of the test…$)/,
+    keys: ['menu.insert.templateMenu.printedInTest'],
+  },
+  {
+    concept: 'W36 The Insert gesture in an item says what appears, not "Value of the test"',
+    reject: /Value of the test/,
+    keys: ['menu.insert.templateMenu.printed'],
+  },
   { concept: 'W4 Preview (not sitting)', reject: /\bsittings?\b/i },
   {
     concept: 'W4 Preview (not Try it for the whole item)',

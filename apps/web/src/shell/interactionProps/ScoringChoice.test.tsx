@@ -61,7 +61,9 @@ function setup(kind = 'extended-text', opened?: ItemDocument) {
         ? { src: 'images/plant.png', alt: 'A plant', width: 600, height: 380 }
         : {}),
     });
-  else {
+  // A short answer on an empty page leaves the cursor in a new line above it (makeFromText, H4):
+  // select the question itself, as the teacher does by clicking it.
+  if (opened || kind === 'text-entry') {
     let at = -1;
     editor.view.state.doc.descendants((n, pos) => {
       if (at < 0 && n.type.name.startsWith('interaction')) at = pos;

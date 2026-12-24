@@ -10,6 +10,10 @@ export const FEEDBACK_VIEW_TEXTS = {
   'feedback.props.when.empty': 'The question is not answered',
   'feedback.props.when.chosen': 'A chosen answer',
   'feedback.props.when.own': 'Own condition (set in the rules)',
+  'feedback.props.when.pressed': 'The student presses “{{button}}”',
+  'feedback.props.pressed.stays':
+    'Shown after the student presses “{{button}}”. It stays shown at the next attempts.',
+  'feedback.props.pressed.once': 'Shown after the student presses “{{button}}”.',
   'feedback.add.title': 'Add feedback',
   'feedback.add.intro':
     'Feedback is text that only some students see. Say where it goes and when it is shown.',

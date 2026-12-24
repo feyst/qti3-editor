@@ -128,7 +128,34 @@ export function useDecisionLine(doc: Doc): (d: rp.Decision) => string {
   };
 }
 
-/** The outcomes of a run: one column, or *This editor* and *Citolab* side by side. */
+const COMPLETION = ['completed', 'incomplete', 'not_attempted', 'unknown'] as const;
+
+/**
+ * `completionStatus` in teacher words: what it means, and why it is unknown when nothing sets it
+ * (the built-in outcome `completionStatus`; walkthrough Try the test, K3).
+ */
+function CompletionValue({ value }: { value: string }) {
+  const known = COMPLETION.find((c) => c === value);
+  if (!known) return <>{value}</>;
+  return (
+    <>
+      {tt(`try.completion.${known}`)}
+      {known === 'unknown' ? (
+        <span className="qe-to-src" data-completion-why>
+          {' '}
+          · {tt('try.completion.unknownWhy')}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
+/** A number with a long tail (66.66666666666667) shows with two decimals; the value itself is untouched. */
+export function shortNumber(text: string): string {
+  return /^-?\d+\.\d{4,}$/.test(text) ? String(Math.round(Number(text) * 100) / 100) : text;
+}
+
+/** The outcomes of a run: one column, or *This editor* and the Citolab player side by side. */
 export function OutcomesTable({
   editor,
   player,
@@ -168,7 +195,9 @@ export function OutcomesTable({
           return (
             <tr key={id} data-outcome={id} data-differs={same ? undefined : ''}>
               <th scope="row">{outcomeName(id, showQtiNames, names)}</th>
-              <td>{mine}</td>
+              <td>
+                {id === 'completionStatus' ? <CompletionValue value={mine} /> : shortNumber(mine)}
+              </td>
               {player ? (
                 <td>
                   {kept ? theirs : '—'}

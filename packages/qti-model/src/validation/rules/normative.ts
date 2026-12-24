@@ -2,11 +2,11 @@
  * Rules from the audit of the normative sentences in the specification: requirements that the XSD
  * does not enforce. Each rule cites its paragraph; see `spec/rules/catalog.json`.
  */
-import type { XmlElement } from '../../xml/nodes';
+import type { XmlDocument, XmlElement } from '../../xml/nodes';
 import { allowsChild } from '../../allows-child';
 import { attr, isQ, kids, num } from '../context';
 import type { XmlText } from '../../xml/nodes';
-import { resolvePackagePath, resolveRefElement, resourceBase } from '../refs';
+import { itemRefElements, resolvePackagePath, resourceBase } from '../refs';
 import { defineRule } from './define';
 
 // ---- MEDIA-02 -----------------------------------------------------------------------------------
@@ -53,44 +53,62 @@ export const TEST_10 = defineRule({
   scopes: ['test', 'section'],
   messages: ['ref-identifier-differs'],
   check(ctx, report) {
-    const refs = ctx.elements.filter((e) => isQ(e, 'qti-assessment-item-ref'));
-    const targets = new Map<XmlElement, string | undefined>();
-    for (const ref of refs) {
-      const href = attr(ref, 'href');
-      targets.set(
-        ref,
-        href === undefined ? undefined : resolvePackagePath(ctx.options.documentPath, href),
-      );
-    }
-    const itemIdOf = new Map<string, string | undefined>();
-    const itemId = (ref: XmlElement): string | undefined => {
-      const path = targets.get(ref);
-      if (path === undefined) return undefined;
-      if (!itemIdOf.has(path)) {
-        const doc = resolveRefElement(ctx, ref);
-        itemIdOf.set(
-          path,
-          doc && isQ(doc.root, 'qti-assessment-item') ? attr(doc.root, 'identifier') : undefined,
-        );
-      }
-      return itemIdOf.get(path);
-    };
-    // Paths of items that one of their refs names correctly.
-    const carried = new Set<string>();
-    for (const ref of refs) {
-      const path = targets.get(ref);
-      if (path !== undefined && attr(ref, 'identifier') === itemId(ref)) carried.add(path);
-    }
-    for (const ref of refs) {
-      const id = attr(ref, 'identifier');
-      const path = targets.get(ref);
-      const own = itemId(ref);
-      if (id === undefined || path === undefined || own === undefined || own === id) continue;
-      if (carried.has(path)) continue;
-      report(ref, 'ref-identifier-differs', { ref: id, item: own }, { attribute: 'identifier' });
-    }
+    const refs = itemRefElements(ctx.doc);
+    const found = refIdentifierDifferences(
+      refs,
+      ctx.options.documentPath,
+      ctx.options.package?.documents,
+    );
+    for (const { ref, id, item } of found)
+      report(ref, 'ref-identifier-differs', { ref: id, item }, { attribute: 'identifier' });
   },
 });
+
+/** A qti-assessment-item-ref whose identifier is not that of its item, and the item's. */
+export interface RefDifference {
+  readonly ref: XmlElement;
+  readonly id: string;
+  readonly item: string;
+  /** Package path of the item. */
+  readonly path: string;
+}
+
+/**
+ * The refs of a test whose identifier differs from that of the item they point at (TEST-10),
+ * without those of an item that one of its refs names correctly. Shared by the rule and its fix.
+ */
+export function refIdentifierDifferences(
+  refs: readonly XmlElement[],
+  documentPath: string | undefined,
+  documents: ReadonlyMap<string, XmlDocument> | undefined,
+): RefDifference[] {
+  const targets = new Map<XmlElement, string | undefined>();
+  for (const ref of refs) {
+    const href = attr(ref, 'href');
+    targets.set(ref, href === undefined ? undefined : resolvePackagePath(documentPath, href));
+  }
+  const itemId = (ref: XmlElement): string | undefined => {
+    const path = targets.get(ref);
+    const doc = path === undefined ? undefined : documents?.get(path);
+    return doc && isQ(doc.root, 'qti-assessment-item') ? attr(doc.root, 'identifier') : undefined;
+  };
+  // Paths of items that one of their refs names correctly.
+  const carried = new Set<string>();
+  for (const ref of refs) {
+    const path = targets.get(ref);
+    if (path !== undefined && attr(ref, 'identifier') === itemId(ref)) carried.add(path);
+  }
+  const out: RefDifference[] = [];
+  for (const ref of refs) {
+    const id = attr(ref, 'identifier');
+    const path = targets.get(ref);
+    const own = itemId(ref);
+    if (id === undefined || path === undefined || own === undefined || own === id) continue;
+    if (carried.has(path)) continue;
+    out.push({ ref, id, item: own, path });
+  }
+  return out;
+}
 
 // ---- PKG-08 -------------------------------------------------------------------------------------
 

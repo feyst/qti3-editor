@@ -1,3 +1,4 @@
+import { appTool } from './appTool';
 import { NO_FIND, type FindState } from './find/model';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import type {
@@ -139,8 +140,12 @@ export type DialogState =
   | { kind: 'pciSave'; docId: string }
   | { kind: 'itemStylesheets'; docId: string }
   | { kind: 'closeConfirm'; docId: string }
+  | { kind: 'closePackage' }
+  | { kind: 'closeWindow' }
   | { kind: 'xmlClose'; docId: string }
   | { kind: 'importOriginal'; text: string }
+  /** A folder whose cut-off save could not be undone: opened read-only (ADR 0013). */
+  | { kind: 'saveNotUndone' }
   | { kind: 'shortcuts' }
   | { kind: 'settings' }
   | { kind: 'about' };
@@ -210,8 +215,8 @@ export function emptyAttrs(): ItemAttributes {
     'xml:lang': 'en-GB',
     adaptive: false,
     'time-dependent': false,
-    'tool-name': 'QTI 3 Editor',
-    'tool-version': '0.0.0',
+    'tool-name': appTool().name,
+    'tool-version': appTool().version,
   };
 }
 

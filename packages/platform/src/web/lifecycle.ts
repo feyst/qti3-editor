@@ -53,6 +53,9 @@ export function createWebLifecycle(win: Window): PlatformLifecycle {
       guard = null;
       win.close();
     },
+    requestExit() {
+      return this.requestClose();
+    },
     openNewWindow() {
       win.open(win.location.href, '_blank', 'noopener');
       return Promise.resolve();

@@ -163,8 +163,8 @@ const parse = (bytes: Uint8Array): XmlDocument | undefined => {
 };
 
 /** What a QTI document points at, as package paths (documents and files). */
-function referencesOf(doc: XmlDocument, path: string): string[] {
-  const r = cp.documentReferences(doc, path);
+function referencesOf(doc: XmlDocument, path: string, pkg: cp.QtiPackage): string[] {
+  const r = cp.documentReferences(doc, path, (p) => pkg.files.has(p));
   return [...r.documents, ...r.media];
 }
 
@@ -207,7 +207,7 @@ export function indexPackage(pkg: cp.QtiPackage): PackageIndex {
   // Who uses what: the references of the items, tests and shared texts, inverted. A shared text's
   // files count for its items too (the student sees them), like `cp.usedBy`.
   const uses = new Map<string, string[]>();
-  for (const [path, doc] of docs) uses.set(path, referencesOf(doc, path));
+  for (const [path, doc] of docs) uses.set(path, referencesOf(doc, path, pkg));
   const users = new Map<string, string[]>();
   const addUser = (target: string, user: string): void => {
     const list = users.get(target) ?? [];

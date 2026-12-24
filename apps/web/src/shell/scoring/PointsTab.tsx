@@ -2,6 +2,7 @@ import {
   answerOptionsOf,
   answerPoints,
   computedMaxScore,
+  lowestPossible,
   pointsFor,
   isFloat,
   mappingTotals,
@@ -350,6 +351,7 @@ export function PointsTab({ sc }: { sc: Scoring }) {
                           answers={perAnswer}
                           points={answerPoints(sc.model.root, q.id) ?? new Map<string, string>()}
                           showQtiNames={showQtiNames}
+                          lowest={lowestPossible(sc.model.root, q.id)}
                           onChange={(answer, value) => {
                             const done = declarations(
                               (root) => setAnswerPoint(root, q.id, answer.key, value),
@@ -579,12 +581,15 @@ function AnswerPoints({
   answers,
   points,
   showQtiNames,
+  lowest,
   onChange,
 }: {
   label: string;
   answers: readonly AnswerOption[];
   points: ReadonlyMap<string, string>;
   showQtiNames: boolean;
+  /** The lowest score the points allow when it is below 0, else null. */
+  lowest: number | null;
   onChange: (answer: AnswerOption, value: string) => void;
 }) {
   const ids = useId();
@@ -632,6 +637,13 @@ function AnswerPoints({
             {s('points.answersHint')}
           </td>
         </tr>
+        {lowest !== null ? (
+          <tr>
+            <td colSpan={2} className="qe-prop-hint" data-scoring-lowest>
+              {s('points.lowest', { n: lowest.toString().replace('-', '\u2212') })}
+            </td>
+          </tr>
+        ) : null}
       </tfoot>
     </table>
   );

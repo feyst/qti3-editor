@@ -7,9 +7,12 @@ import { rp, type ItemDocument, type ModelMessage, type XmlElement } from '@qti3
  * own rules and outcomes all count, exactly as in delivery.
  */
 
+import { computedMaxScore } from './scoring';
+
 export interface ItemScore {
   score: number;
-  max: number;
+  /** The highest score: the item's MAXSCORE, else what the editor computes; `null` when it cannot be known. */
+  max: number | null;
   /** Final value of every outcome in its lexical form (a list is space separated). */
   outcomes: Record<string, string>;
   /** Codes of what went wrong or is missing, e.g. `no-response-processing` (never sentences). */
@@ -45,29 +48,6 @@ const number = (v: rp.Value): number | null => {
   return typeof s === 'number' ? s : null;
 };
 
-/** The highest score the responses can give, when the item does not declare MAXSCORE. */
-function derivedMax(item: XmlElement): number {
-  let max = 0;
-  for (const decl of elementsOf(item, 'qti-response-declaration')) {
-    const mapping = elementsOf(decl, 'qti-mapping')[0];
-    if (!mapping) {
-      max += 1;
-      continue;
-    }
-    const upper = mapping.attributes['upper-bound'];
-    if (upper !== undefined && Number.isFinite(Number(upper))) {
-      max += Number(upper);
-      continue;
-    }
-    const sum = elementsOf(mapping, 'qti-map-entry')
-      .map((e) => Number(e.attributes['mapped-value'] ?? '0'))
-      .filter((v) => v > 0)
-      .reduce((a, b) => a + b, 0);
-    max += sum > 0 ? sum : 1;
-  }
-  return max > 0 ? max : 1;
-}
-
 const lexical = (v: rp.Value): string => {
   if (v === null) return '';
   if (v.cardinality === 'record') return '';
@@ -93,18 +73,18 @@ export function scoreItem(
   const hasProcessing = elementsOf(root, 'qti-response-processing').length > 0;
   if (!hasProcessing) {
     messages.push('no-response-processing');
-    return { score: 0, max: derivedMax(root), outcomes, messages };
+    return { score: 0, max: computedMaxScore(root), outcomes, messages };
   }
   let result: rp.ProcessingResult;
   try {
     result = rp.runResponseProcessing(root, { responses });
   } catch (error) {
     messages.push(error instanceof Error ? error.message : 'processing-failed');
-    return { score: 0, max: derivedMax(root), outcomes, messages };
+    return { score: 0, max: computedMaxScore(root), outcomes, messages };
   }
   for (const [id, value] of Object.entries(result.outcomes)) outcomes[id] = lexical(value);
   messages.push(...result.messages.map((m: ModelMessage) => m.code));
   const score = number(result.outcomes['SCORE'] ?? null) ?? 0;
   const declared = number(result.outcomes['MAXSCORE'] ?? null);
-  return { score, max: declared ?? derivedMax(root), outcomes, messages };
+  return { score, max: declared ?? computedMaxScore(root), outcomes, messages };
 }

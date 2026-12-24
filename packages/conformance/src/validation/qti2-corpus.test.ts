@@ -68,4 +68,41 @@ describe.skipIf(skip)('the fixes on the findings of converted QTI 2.x examples',
     expect(applied).toBeGreaterThan(20);
     expect(failures).toEqual([]);
   });
+
+  // Walkthrough H6: the CAT packages opened with a note per item-ref and no button. In the official
+  // CAT packages nine items carry the same identifier, so the refs cannot all take the identifier
+  // of their item without clashing with TEST-04: the fix is then not offered, and the cause is the
+  // PKG-08 note of the package (its repair changes the items, not the test).
+  it('[info§4.1.1] the TEST-10 fix is offered only where it leaves the test valid; the CAT packages report the shared identifiers instead', () => {
+    const tests = convertedFindings().filter(
+      (d) => d.id.startsWith('qti2-package:') && d.problems.some((p) => p.ruleId === 'TEST-10'),
+    );
+    expect(tests.length).toBeGreaterThanOrEqual(2);
+    for (const d of tests) {
+      if (!d.info || d.path === undefined) throw new Error(`${d.id}: no package`);
+      const context = { package: d.info, documentPath: d.path };
+      const [first] = d.problems.filter((p) => p.ruleId === 'TEST-10');
+      if (!first) throw new Error(`${d.id}: no TEST-10`);
+      const offered = validation
+        .fixesFor(d.doc, first, context)
+        .some((f) => f.id === 'use-item-identifier');
+      if (offered) {
+        const result = validation.applyFix(d.doc, first, 'use-item-identifier', undefined, context);
+        expect(result.error, d.id).toBeUndefined();
+        const left = validation.validate(result.document, {
+          only: ['TEST-10', 'TEST-04'],
+          ...context,
+        });
+        expect(left, d.id).toEqual([]);
+      } else {
+        const manifest = convertedFindings().find(
+          (m) => m.id === d.id.replace(/:[^:]*$/, ':imsmanifest.xml'),
+        );
+        expect(
+          manifest?.problems.some((p) => p.ruleId === 'PKG-08'),
+          `${d.id}: no fix, so the shared identifiers are reported by PKG-08`,
+        ).toBe(true);
+      }
+    }
+  });
 });

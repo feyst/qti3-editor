@@ -52,6 +52,8 @@ export interface Fix {
   readonly input?: FixInput;
   /** Safe to apply to all problems of this rule in the file. */
   readonly all?: boolean;
+  /** The fix changes other files of the package too: {@link FixResult.files}. */
+  readonly package?: true;
   /**
    * The fix changes the label of the document in the package list, not the document (PKG-04: the
    * title of the question is leading). The caller renames the label from `from` to `to`;
@@ -78,6 +80,11 @@ export interface FixContext {
 export interface FixResult {
   /** The edited copy; the input document when the fix did not apply (see `error`). */
   readonly document: XmlDocument;
+  /**
+   * The other documents of the package a fix over more files changed, as edited copies by package
+   * path (`Fix.package`). The caller writes them with `document` as one step.
+   */
+  readonly files?: ReadonlyMap<string, XmlDocument>;
   readonly error?: ModelMessage;
 }
 
@@ -618,12 +625,15 @@ export function fixesFor(doc: XmlDocument, problem: Problem, context: FixContext
   const make = MAKERS[problem.ruleId];
   const el = resolvePath(doc, problem.location);
   if (!make || !el) return [];
+  const places = problem.also ? problem.also.length + 1 : 1;
   return ranked(doc, problem, make(el, doc, problem, context)).map((f) => ({
     id: f.id,
     labelKey: f.labelKey,
-    params: f.params,
+    // A fix of a merged note holds for every place it stands for: the label says how many.
+    params: f.all && places > 1 ? { ...f.params, count: places } : f.params,
     ...(f.input ? { input: f.input } : {}),
     ...(f.all ? { all: true as const } : {}),
+    ...(f.runPackage ? { package: true as const } : {}),
     ...(f.onLabel ? { onLabel: f.onLabel } : {}),
     ...(f.blocked ? { blocked: f.blocked } : {}),
   }));
@@ -647,8 +657,30 @@ export function applyFix(
     : undefined;
   if (!el || !fix) return { document: doc, error: { code: 'fix.gone' } };
   if (fix.onLabel) return { document: doc, error: { code: 'fix.on-label' } };
-  const error = fix.run(el, copy, input);
-  return error ? { document: doc, error } : { document: copy };
+  // A merged to-do note stands for more places: a fix that is safe for all of them holds for each.
+  const others = fix.all
+    ? (problem.also ?? []).flatMap((path) => {
+        const other = resolvePath(copy, path);
+        return other ? [other] : [];
+      })
+    : [];
+  for (const target of [el, ...others]) {
+    const error = fix.run(target, copy, input);
+    if (error) return { document: doc, error };
+  }
+  if (!fix.runPackage) return { document: copy };
+  const files = new Map<string, XmlDocument>();
+  const edit = (path: string): XmlDocument | undefined => {
+    const held = files.get(path);
+    if (held) return held;
+    const original = context.package?.documents?.get(path);
+    if (!original) return undefined;
+    const made = structuredClone(original);
+    files.set(path, made);
+    return made;
+  };
+  const error = fix.runPackage(edit);
+  return error ? { document: doc, error } : { document: copy, files };
 }
 
 /** English texts of the `fix.*` label keys and errors; `{name}` is replaced from `params`. */
@@ -673,8 +705,13 @@ export const fixMessagesEn: Readonly<Record<string, string>> = {
   'fix.MINMAX-01.raise-min': 'Make the minimum {value}',
   'fix.ID-01.new-identifier': 'Give it an identifier of its own',
   'fix.AUTH-02.remove': 'Delete the empty answer',
+  'fix.AUTH-02.remove_one': 'Delete the empty answer',
+  'fix.AUTH-02.remove_other': 'Delete the {count} empty answers',
   'fix.AUTH-05.mark-scored-by-person': 'Mark the score as given by a person',
   'fix.AUTH-08.remove': 'Delete the empty feedback',
+  'fix.PKG-08.use-ref-identifiers': 'Give each question the identifier of its reference',
+  'fix.AUTH-08.remove_one': 'Delete the empty feedback',
+  'fix.AUTH-08.remove_other': 'Delete the {count} empty feedback texts',
   'fix.ARIA-02.remove-role': 'Take the role off',
   'fix.OUTCOME-01.move-into-range': 'Make it {value}',
   'fix.OUTCOME-01.remove-normal-maximum': 'Take the maximum off',
@@ -688,7 +725,7 @@ export const fixMessagesEn: Readonly<Record<string, string>> = {
   'fix.AUTH-21.use-orientation-attribute': 'Use the orientation attribute',
   'fix.INC-01.remove-attribute': 'Take the {attribute} setting off the included file',
   'fix.AUTH-16.set-language': 'Set the language',
-  'fix.AUTH-16.language-label': 'Language of the item',
+  'fix.AUTH-16.language-label': 'Language of the question',
   'fix.AUTH-16.need-language': 'Choose a language first.',
   'fix.BIND-03.one-choice': 'Allow one answer only',
   'fix.BIND-03.make-multiple': 'Let the question hold several answers',
@@ -697,7 +734,9 @@ export const fixMessagesEn: Readonly<Record<string, string>> = {
 
 /** Text of a fix (`fix.FB-01.show-when-*` has one pattern for every value). */
 export function formatFix(fix: Pick<Fix, 'labelKey' | 'params'>): string {
+  const many = Number(fix.params['count']) > 1 ? fixMessagesEn[`${fix.labelKey}_other`] : undefined;
   const text =
+    many ??
     fixMessagesEn[fix.labelKey] ??
     (fix.labelKey.startsWith('fix.FB-01.show-when-')
       ? 'Show it when {outcome} is "{value}"'

@@ -65,6 +65,8 @@ type Happened =
       kind: 'stopped';
       error: string;
       /** While working out the outcomes at the end. */ outcomes?: boolean;
+      /** Elements of the outcome processing the player does not know (citolab-issues.md, 12). */
+      unknown?: string[];
     };
 
 /** The end of the test: the outcomes and test feedback of both engines. */
@@ -422,21 +424,28 @@ interface EngineView {
   linear: boolean;
   /** Seconds left of the tightest time limit; `null`: none, or the clock stands still. */
   left: number | null;
+  /**
+   * The time of this scope is up (the model locks it): answers are refused unless every expired
+   * level allows late submission (info§7.40.3).
+   */
+  timeUp: { level: rp.TimeLimit['level']; identifier: string; lateAllowed: boolean } | null;
 }
 
 function engineView(session: rp.TestSession | null): EngineView {
   const pos = session?.position ?? null;
-  const remaining = session
-    ? session
-        .time()
-        .levels.map((l) => l.remaining)
-        .filter((r): r is number => r !== undefined)
+  const report = session && pos ? session.time() : null;
+  const remaining = report
+    ? report.levels.map((l) => l.remaining).filter((r): r is number => r !== undefined)
     : [];
+  const expired = report ? report.levels.filter((l) => l.state === 'expired') : [];
   return {
     partIndex: pos && session ? session.plan.parts.findIndex((p) => p.identifier === pos.part) : -1,
     section: pos?.sections[pos.sections.length - 1] ?? null,
     linear: pos ? pos.navigationMode === 'linear' : true,
     left: remaining.length ? Math.min(...remaining) : null,
+    timeUp: report?.locked
+      ? { ...report.locked, lateAllowed: expired.every((l) => l.allowLateSubmission) }
+      : null,
   };
 }
 
@@ -489,6 +498,12 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
   /** What the student does not see here, because it is for another audience (info§5.120.2). */
   const [notShown, setNotShown] = useState<readonly NotShownForView[]>([]);
   const [handedIn, setHandedIn] = useState(false);
+  /**
+   * Questions handed in for good: per item in an individual part, with no attempt left (info§5.159.5).
+   * Going back to one shows it, but it cannot be handed in again (walkthrough Try the test, K5).
+   */
+  const handedInForGood = useRef(new Set<string>());
+  const [backToHandedIn, setBackToHandedIn] = useState(false);
   /** Finish test asks first, as a player does: the answers cannot change after it. */
   const [confirmFinish, setConfirmFinish] = useState(false);
   const { env } = useShell();
@@ -541,7 +556,12 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
       feedbackPlayer: handle ? handle.feedback('atEnd') : null,
     });
     if (playerOutcomes && !playerOutcomes.ok)
-      add({ kind: 'stopped', error: playerOutcomes.error ?? '', outcomes: true });
+      add({
+        kind: 'stopped',
+        error: playerOutcomes.error ?? '',
+        outcomes: true,
+        ...(playerOutcomes.unknown ? { unknown: playerOutcomes.unknown } : {}),
+      });
     setPosition(null);
     setPhase('ended');
   };
@@ -554,6 +574,8 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
     const el = host.current;
     if (!el || !session) return;
     seen.current = session.decisions.length;
+    // A new session: nothing is handed in yet.
+    handedInForGood.current = new Set();
     let gone = false;
     const urls: string[] = [];
     const blob = (bytes: BlobPart, type: string): string => {
@@ -561,7 +583,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
       urls.push(url);
       return url;
     };
-    const data = controller.packageData();
+    const data = controller.packageData() ?? controller.looseData();
     const fileUrls = new Map<string, string>();
     /** A package file as a `blob:` URL, for an address in a file at `fromPath`. */
     const resolverFor =
@@ -610,7 +632,9 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
         if (gone) return;
         setPosition(pos);
         setNotShown(player.current?.notShown() ?? []);
-        setHandedIn(false);
+        const back = handedInForGood.current.has(pos.item);
+        setHandedIn(back);
+        setBackToHandedIn(back);
         setDuring(null);
         setEngine(engineView(session));
         const went = expected.current;
@@ -687,6 +711,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
       const answered = Object.fromEntries(Object.entries(given).filter(([, v]) => v.length > 0));
       const res = session.submit(root ? responseValuesOf(root, answered) : {});
       simultaneous = res.attempt === null;
+      if (!simultaneous && !res.canRetry) handedInForGood.current.add(pos.item);
       byPerson =
         root !== undefined &&
         elements(root, 'qti-outcome-declaration').some(
@@ -733,7 +758,13 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
       ...(timedOut.length ? [{ kind: 'timedOut' as const, items: timedOut }] : []),
     );
     expected.current = idOf(nav?.position);
-    handle.next();
+    // The player keeps no time limits; the editor's clock counts (preview.differTimeLimits). When the
+    // time took the student out of a section, part or the test, the player goes where the editor went.
+    if (timedOut.length && nav) {
+      const to = idOf(nav.position);
+      if (to === null) finish();
+      else handle.goTo(to);
+    } else handle.next();
   };
   /** To a question of this part, as a student does in a nonlinear part (info§5.159.2). */
   const goToQuestion = (id: string) => {
@@ -778,6 +809,20 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
   const handedInList = entries.filter(
     (e): e is Extract<Happened, { kind: 'question' }> => e.kind === 'question',
   );
+  /**
+   * At the end: the questions of the run the student did not hand in, and why, so the teacher sees
+   * them next to the handed-in ones (walkthrough Try the test, H4). Not drawn ones are not part of it.
+   */
+  const notHandedIn =
+    ending && session
+      ? session
+          .items()
+          .filter((r) => r.status !== 'not-selected' && !r.attempted)
+          .filter(
+            (r) =>
+              !handedInList.some((e) => e.item === r.identifier && e.occurrence === r.occurrence),
+          )
+      : [];
   /** The total of the run in one sentence, when the editor has both the score and the maximum. */
   const total = (() => {
     const score = ending?.editor['SCORE'];
@@ -802,6 +847,13 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
   const asksSupports = supports !== undefined && presetOf(supports) !== 'nothing';
   const linear = engine.linear;
   const left = clock ? engine.left : null;
+  const timeUp = clock ? engine.timeUp : null;
+  const scopeName = (up: NonNullable<EngineView['timeUp']>): string =>
+    up.level === 'section'
+      ? tt('preview.scope.section', { title: titleOf(up.identifier).title })
+      : up.level === 'part'
+        ? tt('preview.scope.part', { n: partIndex + 1 })
+        : tt(up.level === 'test' ? 'preview.scope.test' : 'preview.scope.item');
   const sectionTitle = engine.section === null ? '' : titleOf(engine.section).title;
   const partIndex = engine.partIndex;
   const showQtiNames = useShellState((st) => st.showQtiNames);
@@ -823,6 +875,15 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
               count: order.length,
             })}
             {left !== null ? ` · ${tt('preview.timeLeft', { time: clockText(left) })}` : ''}
+          </p>
+        ) : null}
+        {/* The model locks a scope whose time is up (rp test-session 6c); say so at once. */}
+        {position && timeUp && phase === 'ready' ? (
+          <p className="qe-sitting-sentence" role="status" data-test-time-up>
+            {tt(timeUp.lateAllowed ? 'preview.timeUpLate' : 'preview.timeUp', {
+              scope: scopeName(timeUp),
+              button: tt(lastQuestion ? 'preview.finishTest' : 'preview.next'),
+            })}
           </p>
         ) : null}
         {phase === 'failed' ? (
@@ -877,6 +938,11 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
                 </ol>
               </nav>
             ) : null}
+            {backToHandedIn ? (
+              <p className="qe-sitting-sentence" role="status" data-test-handed-in-already>
+                {tt('preview.handedInAlready')}
+              </p>
+            ) : null}
             <p className="qe-note-actions" data-test-nav>
               <button
                 type="button"
@@ -892,7 +958,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
                 type="button"
                 className="qe-btn qe-submit"
                 data-test-submit
-                disabled={handedIn}
+                disabled={handedIn || (timeUp !== null && !timeUp.lateAllowed)}
                 onClick={submit}
               >
                 {t('preview.submit')}
@@ -969,11 +1035,27 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
                 {tt('preview.total', { score: total.score, count: total.max })}
               </p>
             ) : null}
-            {preview?.showPoints && handedInList.length ? (
+            {preview?.showPoints && handedInList.length + notHandedIn.length > 0 ? (
               <ul className="qe-total-items" data-test-end-questions>
                 {handedInList.map((e) => (
                   <li key={`${e.item}-${String(e.occurrence)}`}>
                     {withOccurrence(titleOf(e.item).title, e.occurrence)}: {questionResult(e)}
+                  </li>
+                ))}
+                {notHandedIn.map((r) => (
+                  <li
+                    key={`${r.identifier}-${String(r.occurrence)}`}
+                    data-test-end-not-handed-in={r.identifier}
+                  >
+                    {withOccurrence(titleOf(r.identifier).title, r.occurrence)}:{' '}
+                    {tt(
+                      r.timedOutBy
+                        ? 'preview.end.timedOut'
+                        : // Ending the test early marks the rest as skipped by `finish` (rp endTest).
+                          r.skippedBy && r.skippedBy.owner !== 'finish'
+                          ? 'preview.end.skippedByRule'
+                          : 'preview.end.notAnswered',
+                    )}
                   </li>
                 ))}
               </ul>
@@ -1016,14 +1098,19 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
               <p className="qe-muted">{pt('happened.nothingYet')}</p>
             ) : null}
           </li>
-          {differ.map((d) => (
-            <li key={d} className="qe-margin-note" data-players-differ>
+          {/* One card with one heading for all of them (walkthrough Try the test, K1). */}
+          {differ.length ? (
+            <li className="qe-margin-note" data-players-differ>
               <p>
                 <strong>{tt('preview.differ')}</strong>
               </p>
-              <p className="qe-margin-sub">{d}</p>
+              {differ.map((d) => (
+                <p key={d} className="qe-margin-sub" data-players-differ-note>
+                  {d}
+                </p>
+              ))}
             </li>
-          ))}
+          ) : null}
           {entries.map((e, i) => (
             <li key={i} className="qe-margin-note" data-happened={e.kind}>
               {e.kind === 'question' ? (
@@ -1081,9 +1168,11 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
                 </p>
               ) : (
                 <p role="alert">
-                  {tt(e.outcomes ? 'preview.outcomesStopped' : 'preview.stopped', {
-                    error: e.error,
-                  })}
+                  {e.unknown
+                    ? tt('preview.outcomesUnknown', { elements: e.unknown.join(', ') })
+                    : tt(e.outcomes ? 'preview.outcomesStopped' : 'preview.stopped', {
+                        error: e.error,
+                      })}
                 </p>
               )}
             </li>

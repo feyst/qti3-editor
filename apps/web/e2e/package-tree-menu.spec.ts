@@ -1,17 +1,11 @@
 // ux-jury P2-5: the package tree has a menu for a file (right click, Shift+F10, the Menu key) with
 // Open, Rename…, Duplicate and Delete; the Delete key asks first. Each change is checked in the files
 // of the package, and a duplicate by both validators of spec/tools.
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, newItem, openApp, press } from './helpers';
+import { expectNoAxeViolations, newItem, openApp, press, expectXsdValid } from './helpers';
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const PKG = '/Documents/Tree.zip';
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
 const MODES = [
@@ -164,15 +158,7 @@ test.describe('The menu of a file in the package tree', () => {
     expect(xml, [...all.keys()].join(', ')).not.toBe('');
     expect(xml).toContain('Capital of France?');
     expect(xml).not.toContain('identifier="q1"');
-    const file = join(mkdtempSync(join(tmpdir(), 'qe-tree-')), 'copy.xml');
-    writeFileSync(file, xml);
-    for (const tool of ['validate.mjs', 'validate-xerces.mjs']) {
-      const out = execFileSync('node', [join(REPO, 'spec/tools', tool), file], {
-        cwd: REPO,
-        encoding: 'utf8',
-      });
-      expect(out, tool).toMatch(/1 valid, 0 invalid/);
-    }
+    expectXsdValid(xml, 'copy.xml');
   });
 
   test('the Delete key asks first; Cancel keeps the file, Delete takes it out of the package, and the focus goes to the next row', async ({

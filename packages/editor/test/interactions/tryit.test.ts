@@ -150,9 +150,49 @@ ${decl(1)}${decl(2)}
     btn(trying as HTMLElement, 'fill')?.click();
     btn(trying as HTMLElement, 'check')?.click();
     const text = trying?.querySelector('[role=status]')?.textContent ?? '';
-    expect(text).toContain('editor.interaction.try.itemScore');
+    // match_correct on two questions has no maximum the editor can compute: no "of N".
+    expect(text).toContain('editor.interaction.try.itemScoreOnly');
     // The second question is unanswered, so match_correct gives the item no point: said as such.
     expect(text).toContain('"s":0');
     expect(text).not.toContain('try.correct');
+  });
+});
+
+describe('Try it on an answer with feedback inside it', () => {
+  it('shows the answer without its feedback text', () => {
+    const item = parseItem(`<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i" title="t" time-dependent="false" xml:lang="en">
+<qti-response-declaration identifier="R1" cardinality="single" base-type="identifier"><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration>
+<qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+<qti-item-body><qti-choice-interaction response-identifier="R1" max-choices="1" shuffle="false"><qti-simple-choice identifier="A">Seven</qti-simple-choice><qti-simple-choice identifier="B">Eight<qti-feedback-inline outcome-identifier="FEEDBACK" identifier="ChoiceB" show-hide="show">Eight is even.</qti-feedback-inline></qti-simple-choice></qti-choice-interaction></qti-item-body>
+<qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+</qti-assessment-item>`);
+    const mount = document.createElement('div');
+    document.body.appendChild(mount);
+    const page = createPageEditor(mount, {
+      item,
+      t,
+      itemLanguage: 'en',
+      callbacks: {
+        announce: () => undefined,
+        status: () => undefined,
+        onChange: () => undefined,
+        onSelection: () => undefined,
+        onPasteReport: () => undefined,
+        requestDialog: () => undefined,
+        requestBlockMenu: () => undefined,
+        requestLeave: () => undefined,
+      },
+      label: 'Item text',
+      describedBy: 'help',
+    });
+    page.view.dispatch(
+      page.view.state.tr.setSelection(NodeSelection.create(page.view.state.doc, 0)),
+    );
+    page.run('interaction.tryIt');
+    const rows = [...mount.querySelectorAll('.qe-try .qe-try-row')].map((r) =>
+      r.textContent.trim(),
+    );
+    expect(rows).toEqual(['Seven', 'Eight']);
   });
 });

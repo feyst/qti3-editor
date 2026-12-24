@@ -675,7 +675,7 @@ describe('a label in a file of its own (impl§6.3, ADR 0041 §3)', () => {
     );
     mount(start, labelOf(owner));
     expect(ctl('label.bringIn').hasAttribute('disabled')).toBe(true);
-    expect(document.body.textContent).toContain('cannot move');
+    expect(document.body.textContent).toContain('stay in the file');
   });
 });
 

@@ -196,7 +196,7 @@ function fixesOf(
       return ruleFixes(pkg, index, p);
     return [];
   }
-  if (rule === 'PKG-02') return ruleFixes(pkg, index, p);
+  if (rule === 'PKG-02' || rule === 'PKG-08') return ruleFixes(pkg, index, p);
   if ((rule === 'STIM-01' || rule === 'TEST-07' || rule === 'CAT-03') && variant === 'file-missing')
     return missingFromDoc();
   if (rule === 'PKG-03') return [{ id: 'finalize' }];

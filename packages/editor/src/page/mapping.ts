@@ -16,6 +16,7 @@ import {
   MARK_TAGS,
   schema,
   SECTION_TAGS,
+  type SentenceWrap,
   SPECIFIC_ATTRS,
   UNDERLINE_CLASS,
 } from './schema';
@@ -278,11 +279,13 @@ function blockFrom(el: XmlElement, context: Context): PMNode {
           el,
         );
       }
-      if (context === 'doc' && name === 'qti-gap-match-interaction') {
+      // As text wherever a question may stand: in the body and in its blocks (a div of a layout
+      // grid, a list item, a table cell; ADR 0070). In html-only content it stays opaque.
+      if (context !== 'html' && name === 'qti-gap-match-interaction') {
         const structured = gapMatchFrom(el);
         if (structured) return structured;
       }
-      if (context === 'doc' && name === 'qti-hottext-interaction') {
+      if (context !== 'html' && name === 'qti-hottext-interaction') {
         const structured = hottextFrom(el);
         if (structured) return structured;
       }
@@ -345,9 +348,64 @@ function promptFrom(el: XmlElement): PMNode | null {
   }
 }
 
+/** Blocks that can hold the sentences of a gap match or hottext (ADR 0070). */
+const SENTENCE_WRAPPERS = new Set(['blockquote', 'div']);
+const isSentenceBlock = (c: XmlNode): c is XmlElement =>
+  c.kind === 'element' && isQti(c) && (c.name === 'p' || SENTENCE_WRAPPERS.has(c.name));
+
+/** A `div` holding text is a sentence of its own; a `div` holding blocks wraps sentences. */
+const holdsBlocks = (el: XmlElement): boolean => el.children.some(isSentenceBlock);
+
+/**
+ * The sentences in a `p`, or in a `blockquote`/`div` around sentences (at any depth), with the
+ * wrappers kept as the `wrap` of each sentence; `null` when anything else is in between.
+ */
+function sentencesFrom(
+  el: XmlElement,
+  special: 'qti-gap' | 'qti-hottext',
+  type: 'gm_paragraph' | 'ht_paragraph',
+  wrap: readonly SentenceWrap[],
+  groups: { next: number },
+): PMNode[] | null {
+  if (el.name === 'p' || (el.name === 'div' && !holdsBlocks(el))) {
+    const content = textContent(el, special);
+    if (!content) return null;
+    try {
+      return [
+        nodeType(type).createChecked(
+          { xmlAttrs: plainAttrs(el), tag: el.name, wrap: wrap.length ? wrap : null },
+          content,
+        ),
+      ];
+    } catch {
+      return null;
+    }
+  }
+  if (!SENTENCE_WRAPPERS.has(el.name)) return null;
+  const inner: SentenceWrap[] = [
+    ...wrap,
+    {
+      group: `w${String(groups.next++)}`,
+      name: el.name as SentenceWrap['name'],
+      attributes: plainAttrs(el),
+    },
+  ];
+  const out: PMNode[] = [];
+  for (const c of el.children) {
+    if (isBlank(c)) continue;
+    if (!isSentenceBlock(c)) return null;
+    const sentences = sentencesFrom(c, special, type, inner, groups);
+    if (!sentences) return null;
+    out.push(...sentences);
+  }
+  // An empty wrapper has no sentence to keep it: the interaction stays a generic object.
+  return out.length ? out : null;
+}
+
 /** The structured gap match, or `null` when the interaction does not fit (it stays a generic object). */
 function gapMatchFrom(el: XmlElement): PMNode | null {
   const parts: PMNode[] = [];
+  const groups = { next: 1 };
   let seenWord = false;
   for (const c of el.children) {
     if (isBlank(c)) continue;
@@ -367,14 +425,10 @@ function gapMatchFrom(el: XmlElement): PMNode | null {
         nodeType('gap_text').create({ xmlAttrs: plainAttrs(c) }, value ? [schema.text(value)] : []),
       );
       seenWord = true;
-    } else if (c.name === 'p' && seenWord) {
-      const content = textContent(c, 'qti-gap');
-      if (!content) return null;
-      try {
-        parts.push(nodeType('gm_paragraph').createChecked({ xmlAttrs: plainAttrs(c) }, content));
-      } catch {
-        return null;
-      }
+    } else if (seenWord && isSentenceBlock(c)) {
+      const sentences = sentencesFrom(c, 'qti-gap', 'gm_paragraph', [], groups);
+      if (!sentences) return null;
+      parts.push(...sentences);
     } else return null;
   }
   try {
@@ -389,6 +443,7 @@ function gapMatchFrom(el: XmlElement): PMNode | null {
 
 function hottextFrom(el: XmlElement): PMNode | null {
   const parts: PMNode[] = [];
+  const groups = { next: 1 };
   for (const c of el.children) {
     if (isBlank(c)) continue;
     if (c.kind !== 'element' || c.ns !== QTI_ASI_NAMESPACE) return null;
@@ -397,14 +452,10 @@ function hottextFrom(el: XmlElement): PMNode | null {
       const prompt = promptFrom(c);
       if (!prompt) return null;
       parts.push(prompt);
-    } else if (c.name === 'p') {
-      const content = textContent(c, 'qti-hottext');
-      if (!content) return null;
-      try {
-        parts.push(nodeType('ht_paragraph').createChecked({ xmlAttrs: plainAttrs(c) }, content));
-      } catch {
-        return null;
-      }
+    } else if (isSentenceBlock(c)) {
+      const sentences = sentencesFrom(c, 'qti-hottext', 'ht_paragraph', [], groups);
+      if (!sentences) return null;
+      parts.push(...sentences);
     } else return null;
   }
   try {
@@ -741,27 +792,44 @@ const attrsRecord = (node: PMNode): Record<string, string> => ({
   ...(node.attrs['xmlAttrs'] as Record<string, string>),
 });
 
-/** The children of a gap match or hottext interaction: prompt, words and paragraphs. */
+/**
+ * The children of a gap match or hottext interaction: prompt, words and sentences. Sentences next
+ * to each other with the same wrapper group go into one `blockquote`/`div` again (ADR 0070).
+ */
 function textKids(parent: PMNode, parentPos: number, options: WriteOptions): XmlNode[] {
   const out: XmlNode[] = [];
+  /** The wrapper elements open at this point, outermost first, with their group. */
+  const open: { group: string; el: XmlElement }[] = [];
   parent.forEach((child, offset) => {
     const pos = parentPos + offset + 1;
+    const type = child.type.name;
     const name = {
       qti_prompt: 'qti-prompt',
       gap_text: 'qti-gap-text',
-      gm_paragraph: 'p',
-      ht_paragraph: 'p',
-    }[child.type.name];
-    if (!name) throw new Error(`No XML mapping for node "${child.type.name}"`);
+      gm_paragraph: (child.attrs['tag'] as string | undefined) ?? 'p',
+      ht_paragraph: (child.attrs['tag'] as string | undefined) ?? 'p',
+    }[type];
+    if (!name) throw new Error(`No XML mapping for node "${type}"`);
+    const wrap = (child.attrs['wrap'] as SentenceWrap[] | null | undefined) ?? [];
+    let keep = 0;
+    while (keep < open.length && keep < wrap.length && open[keep]?.group === wrap[keep]?.group)
+      keep += 1;
+    open.length = keep;
+    for (const w of wrap.slice(keep)) {
+      const el = element(w.name, { ...w.attributes }, []);
+      options.onElement?.(el, pos, child);
+      (open.at(-1)?.el.children ?? out).push(el);
+      open.push({ group: w.group, el });
+    }
     const kids =
-      child.type.name === 'gap_text'
+      type === 'gap_text'
         ? child.textContent
           ? [{ kind: 'text' as const, value: child.textContent }]
           : []
         : inlineToXml(child.content, pos + 1, options);
     const el = element(name, attrsRecord(child), kids);
     options.onElement?.(el, pos, child);
-    out.push(el);
+    (open.at(-1)?.el.children ?? out).push(el);
   });
   return out;
 }

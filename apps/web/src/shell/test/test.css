@@ -461,3 +461,9 @@ h3.qe-to-h {
   margin: 0 0 var(--qe-space-3, 12px);
   padding-left: 1.2em;
 }
+
+/* A hint that stands alone in a Properties section (not under a field) takes the whole row: with
+   grid-column 2 it made a second column and squeezed the field labels and lists (walkthrough 23 Dec, K4). */
+.qe-to-props .qe-section-body > .qe-prop-hint {
+  grid-column: auto;
+}

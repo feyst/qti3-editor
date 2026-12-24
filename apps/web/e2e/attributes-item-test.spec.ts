@@ -3,16 +3,10 @@
 // and class/data-* on the test and its parts, set through Properties and saved (info§4.2, §5.43,
 // §5.4, §5.152, §5.6). Each saved file is checked with both validators of spec/tools; axe on the
 // open sections.
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { createPackageData, textFile, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, openApp, openMore, press } from './helpers';
+import { expectNoAxeViolations, openApp, openMore, press, expectXsdValid } from './helpers';
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const PKG = '/Documents/Attributes.zip';
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
 
@@ -62,18 +56,6 @@ async function saved(page: Page, file: string): Promise<string> {
   const found = unzipPackage(new Uint8Array(bytes ?? [])).files.find((f) => f.path === file);
   expect(found, file).toBeDefined();
   return new TextDecoder().decode(found?.bytes);
-}
-
-function expectXsdValid(xml: string, name: string): void {
-  const file = join(mkdtempSync(join(tmpdir(), 'qe-attributes-xsd-')), name);
-  writeFileSync(file, xml);
-  for (const tool of ['validate.mjs', 'validate-xerces.mjs']) {
-    const out = execFileSync('node', [join(REPO, 'spec/tools', tool), file], {
-      cwd: REPO,
-      encoding: 'utf8',
-    });
-    expect(out, tool).toMatch(/1 valid, 0 invalid/);
-  }
 }
 
 const props = (page: Page) => page.getByRole('complementary', { name: 'Properties' });

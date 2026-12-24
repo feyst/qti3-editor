@@ -3,6 +3,7 @@
 // says what happened and where the focus went, and the row menu (Shift+F10 and the ⋯ of a row).
 import { createPackageData, textFile, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
+import { waitForIdle } from './idle';
 import { active, expectNoAxeViolations, openApp, press } from './helpers';
 
 const PKG = '/Documents/Exam package.zip';
@@ -91,9 +92,9 @@ async function select(page: Page, kind: string, text: string): Promise<void> {
 }
 
 const GROUPS = [
-  ['Add test part', 'Add section', 'Add items…', 'Insert from file…'],
+  ['Add test part', 'Add section', 'Add items…', 'Insert from file…', 'Add instructions'],
   ['Move up', 'Move down', 'Into section above', 'Out of section', 'Delete'],
-  ['Jump after this…', 'Only show this if…', 'Add instructions', 'Style sheets…'],
+  ['Jump after this…', 'Only show this if…', 'Style sheets…'],
   ['Show', 'Show settings'],
 ];
 
@@ -137,7 +138,7 @@ test.describe('Test outline toolbar', () => {
     await press(page, 'Home');
     expect(await activeName(page)).toBe('Add test part');
     // The root row is selected: nothing can move, and the buttons say why.
-    for (let i = 0; i < 4; i += 1) await press(page, 'ArrowRight');
+    for (let i = 0; i < 5; i += 1) await press(page, 'ArrowRight');
     expect(await activeName(page)).toBe('Move up');
     const moveUp = toolbar(page).getByRole('button', { name: 'Move up' });
     await expect(moveUp).toHaveAttribute('aria-disabled', 'true');
@@ -193,6 +194,7 @@ test.describe('Test outline toolbar', () => {
       'Add section',
       'Add items…',
       'Insert from file…',
+      'Add instructions',
       'Move up',
       'Move down',
       'Into section above',
@@ -200,7 +202,6 @@ test.describe('Test outline toolbar', () => {
       'Delete',
       'Jump after this…',
       'Only show this if…',
-      'Add instructions',
       'Style sheets…',
       'Show',
       'Show settings',
@@ -222,7 +223,7 @@ test.describe('Test outline toolbar', () => {
     const when = (name: string) => goneAt.get(name) ?? 0;
     // Wider limits are tried first, so a larger number means: went earlier.
     expect(when('Show')).toBeGreaterThanOrEqual(when('Style sheets…'));
-    for (const rule of ['Only show this if…', 'Add instructions', 'Style sheets…'])
+    for (const rule of ['Only show this if…', 'Style sheets…'])
       for (const move of ['Move up', 'Move down', 'Into section above', 'Out of section', 'Delete'])
         expect(when(rule), `${rule} before ${move}`).toBeGreaterThanOrEqual(when(move));
     for (const never of [
@@ -230,6 +231,7 @@ test.describe('Test outline toolbar', () => {
       'Add section',
       'Add items…',
       'Insert from file…',
+      'Add instructions',
       'Jump after this…',
       'Show settings',
     ])
@@ -251,7 +253,6 @@ test.describe('Test outline toolbar', () => {
       'Out of section',
       'Delete',
       'Only show this if…',
-      'Add instructions',
       'Style sheets…',
       'Show: Everything',
     ];
@@ -265,7 +266,7 @@ test.describe('Test outline toolbar', () => {
     await expect(page.getByRole('dialog')).toBeHidden();
     await expect(rowOf(page, 'section', 'Section A')).toBeFocused();
     // The row keeps the focus for a few frames after a dialog (focusRow); let that pass.
-    await page.waitForTimeout(1000);
+    await waitForIdle(page);
 
     // Esc closes the menu and gives the focus back to More actions.
     await more(page).focus();

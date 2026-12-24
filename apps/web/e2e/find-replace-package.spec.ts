@@ -4,7 +4,8 @@
 import { cp, parseItem, parseStimulus } from '@qti3-editor/qti-model';
 import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, openApp, press } from './helpers';
+import { waitForIdle } from './idle';
+import { expectNoAxeViolations, insertChoice, openApp, press } from './helpers';
 
 const PKG = '/Documents/Bees.zip';
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
@@ -162,6 +163,54 @@ test.describe('Find in the whole package', () => {
     await expect(body).toContainText('Where does a bee live? Ask a bee.');
   });
 
+  test('Replace and Replace all in the package keep an answer marked correct in the open question', async ({
+    page,
+  }) => {
+    test.setTimeout(150_000);
+    await openPackage(page);
+    const body = page.getByRole('document', { name: 'Item text', exact: true });
+    await page.getByRole('treeitem', { name: 'Question 1' }).focus();
+    await press(page, 'Enter');
+    await body.getByText('Where does a bee live?').click();
+    await press(page, 'End');
+    await insertChoice(page);
+    const question = page.locator('.qe-sheet [data-qe-object="interaction"]').first();
+    for (const [i, name] of ['In a hive', 'In a nest'].entries())
+      await question.locator('input.qe-ix-text').nth(i).fill(name);
+    const mark = question.getByRole('button', { name: /Mark correct, answer A/ });
+    await mark.click();
+    await expect(mark).toHaveAttribute('aria-pressed', 'true');
+
+    const xml = page.locator('[data-xml-view]');
+    const key = /<qti-correct-response>\s*<qti-value>ChoiceA<\/qti-value>/;
+    const what = page.locator('[data-control-id="find.what"]');
+    const withField = page.locator('[data-control-id="find.with"]');
+    // One result, in the question in front: a step of its page.
+    await body.getByText('Where does a bee live?').click();
+    await press(page, 'Alt+Shift+F');
+    await what.fill('bee');
+    await page.locator('[data-find-doc="items/q1.xml"] [data-find-hit]').first().click();
+    await page.locator('[data-control-id="find.showReplace"]').click();
+    await withField.fill('wasp');
+    await page.locator('[data-control-id="find.replace"]').click();
+    // Replace goes on to the next result, in another question; back to the one that changed.
+    await expect(page.locator('[data-find-said]')).toHaveText(/^Replaced\./);
+    await page.getByRole('tab', { name: /Question 1/ }).click();
+    await expect(body).toContainText('Where does a wasp live?');
+    await expect(mark).toHaveAttribute('aria-pressed', 'true');
+
+    await what.fill('live');
+    await withField.fill('sleep');
+    await page.locator('[data-control-id="find.replaceAll"]').click();
+    await page.getByRole('button', { name: /^Replace \d+ in \d+ documents?$/ }).click();
+    await expect(body).toContainText('Where does a wasp sleep?');
+    await expect(mark).toHaveAttribute('aria-pressed', 'true');
+    await press(page, 'Escape');
+    await press(page, 'Control+Shift+3');
+    await expect(xml).toHaveValue(/a wasp sleep/);
+    await expect(xml).toHaveValue(key);
+  });
+
   test('Replace all also changes a shared text that is open in a tab, and Ctrl+Z brings it back', async ({
     page,
   }) => {
@@ -206,7 +255,7 @@ test.describe('Find in the whole package', () => {
     await press(page, 'Escape');
     await press(page, 'Control+s');
     await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
-    await page.waitForTimeout(800);
+    await waitForIdle(page);
     const bytes = await page.evaluate((p) => {
       const data = window.__qti3?.controller.disk.get(p);
       return data ? [...data] : null;

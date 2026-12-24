@@ -20,7 +20,8 @@ interface Kind {
 const PROMPT = 'qe-ix-prompt';
 const KINDS: Kind[] = [
   { label: 'Multiple choice', dialog: 'none', above: 'qe-ix-text', empty: PROMPT },
-  { label: 'Short answer', dialog: 'none', above: 'qe-ix-text' },
+  // On an empty page the question comes first: a line of the page above the answer box (H4).
+  { label: 'Short answer', dialog: 'none', above: 'qe-ix-text', empty: 'ProseMirror' },
   { label: 'Long answer', dialog: 'none', above: PROMPT },
   { label: 'Dropdown in text', dialog: 'none', above: 'qe-ix-text' },
   { label: 'Put in order', dialog: 'none', above: 'qe-ix-text', empty: PROMPT },

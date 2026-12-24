@@ -1,6 +1,6 @@
 import { assemblePlatform, randomId } from '../core/platform';
 import { createPlatformInfo, detectOperatingSystem } from '../core/info';
-import { createRecoveryService } from '../core/recovery';
+import { createRecoveryService, type Liveness } from '../core/recovery';
 import { watchBackground } from '../web/lifecycle';
 import {
   PlatformNotImplementedError,
@@ -18,11 +18,31 @@ import {
   createFsRecoveryPersistence,
   createHeartbeatLiveness,
 } from './recovery-fs';
+import { createWebLocksLiveness, type LockManagerLike } from '../web/recovery-idb';
 
 export interface TauriPlatformOptions extends PlatformOptions {
   readonly navigator?: Parameters<typeof detectOperatingSystem>[0];
   readonly win?: Window;
   readonly newId?: () => string;
+}
+
+/**
+ * A window counts as running when its heartbeat is fresh or it holds its web lock: a webview that is
+ * minimised runs its timers less than once in `STALE_AFTER_MS`, its lock stays.
+ */
+function createDesktopLiveness(heartbeat: Liveness, locks: Liveness): Liveness {
+  return {
+    claim(ownerId) {
+      const releases = [heartbeat.claim(ownerId), locks.claim(ownerId)];
+      return () => {
+        for (const release of releases) release();
+      };
+    },
+    async liveOwners() {
+      return new Set([...(await heartbeat.liveOwners()), ...(await locks.liveOwners())]);
+    },
+    ...(locks.exclusive ? { exclusive: locks.exclusive.bind(locks) } : {}),
+  };
 }
 
 /** Tauri platform on top of injectable plugin calls (see `real-deps.ts` for the real ones). */
@@ -38,13 +58,16 @@ export function createTauriPlatformWith(
 
   const recovery = createRecoveryService(
     createFsRecoveryPersistence(deps),
-    createHeartbeatLiveness(deps, {
-      now: () => Date.now(),
-      setInterval: (callback, ms) => win.setInterval(callback, ms),
-      clearInterval: (handle) => {
-        win.clearInterval(handle as number);
-      },
-    }),
+    createDesktopLiveness(
+      createHeartbeatLiveness(deps, {
+        now: () => Date.now(),
+        setInterval: (callback, ms) => win.setInterval(callback, ms),
+        clearInterval: (handle) => {
+          win.clearInterval(handle as number);
+        },
+      }),
+      createWebLocksLiveness((win.navigator as { locks?: LockManagerLike }).locks),
+    ),
     newId(),
     createFsDraftPersistence(deps),
   );
@@ -56,9 +79,22 @@ export function createTauriPlatformWith(
       if (!guard?.hasUnsavedWork()) return;
       // Hold the window open, ask in our own dialog, then close for real.
       event.preventDefault();
-      if (await guard.confirmClose()) await deps.window.destroy();
+      if (!(await guard.confirmClose())) return;
+      await guard.discardUnsaved?.();
+      await deps.window.destroy();
     });
   };
+
+  // Another window that wants to exit asks this one first: it shows its own question when it has unsaved
+  // work, and once answered it closes, as Word closes its documents one by one. A window without
+  // unsaved work stays: the exit ends it with the app.
+  void deps.window.onExitAsk(async () => {
+    if (!guard?.hasUnsavedWork()) return { ok: true, close: false };
+    await deps.window.focus();
+    if (!(await guard.confirmClose())) return { ok: false, close: false };
+    await guard.discardUnsaved?.();
+    return { ok: true, close: true };
+  });
 
   const lifecycle: PlatformLifecycle = {
     setTitle: (title, opts) => deps.window.setTitle(`${opts?.modified ? '• ' : ''}${title}`),
@@ -70,8 +106,20 @@ export function createTauriPlatformWith(
       };
     },
     async requestClose() {
-      if (guard?.hasUnsavedWork() && !(await guard.confirmClose())) return;
+      if (guard?.hasUnsavedWork()) {
+        if (!(await guard.confirmClose())) return;
+        await guard.discardUnsaved?.();
+      }
       await deps.window.destroy();
+    },
+    async requestExit() {
+      // This window first, then every other window in turn; the first Cancel stops the exit.
+      if (guard?.hasUnsavedWork() && !(await guard.confirmClose())) return;
+      for (const label of await deps.window.otherWindowLabels())
+        if (!(await deps.window.askWindowToClose(label))) return;
+      // Only now: had another window said Cancel, this one would have stayed with its work.
+      if (guard?.hasUnsavedWork()) await guard.discardUnsaved?.();
+      await deps.exitApp();
     },
     openNewWindow: () => deps.window.openWindow(`window-${newId()}`, win.location.href),
     openExternal: (url) => deps.openExternal(url),

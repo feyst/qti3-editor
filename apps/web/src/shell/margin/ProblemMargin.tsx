@@ -2,6 +2,7 @@ import { cp, validation, type ItemDocument, type XmlDocument } from '@qti3-edito
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from '../context';
+import { LANGUAGES } from '../languages';
 import { indexPackage } from '../package/lines';
 import { computeProblems, severityKey, type Problem } from '../problems';
 import type { Doc } from '../store';
@@ -136,19 +137,38 @@ export function Card({
       <span className="qe-note-input" key={fix.id}>
         <label>
           {fixText(fix.input.labelKey)}{' '}
-          <input
-            type="text"
-            className="qe-input"
-            data-fix-input={fix.id}
-            value={values[fix.id] ?? ''}
-            onChange={(e) => {
-              const v = e.target.value;
-              setValues((all) => ({ ...all, [fix.id]: v }));
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') onFix(fix, values[fix.id] ?? '');
-            }}
-          />
+          {fix.input.kind === 'language' ? (
+            <select
+              className="qe-input"
+              data-fix-input={fix.id}
+              value={values[fix.id] ?? ''}
+              onChange={(e) => {
+                const v = e.target.value;
+                setValues((all) => ({ ...all, [fix.id]: v }));
+              }}
+            >
+              <option value="">{mt('languageChoose')}</option>
+              {LANGUAGES.map(([v, key]) => (
+                <option key={v} value={v}>
+                  {t(key)}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              type="text"
+              className="qe-input"
+              data-fix-input={fix.id}
+              value={values[fix.id] ?? ''}
+              onChange={(e) => {
+                const v = e.target.value;
+                setValues((all) => ({ ...all, [fix.id]: v }));
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') onFix(fix, values[fix.id] ?? '');
+              }}
+            />
+          )}
         </label>
         <button
           type="button"

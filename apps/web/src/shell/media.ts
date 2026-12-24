@@ -26,7 +26,8 @@ export function safeFileName(name: string): string {
 }
 
 /**
- * Where a chosen picture goes: `images/<name>` next to the item. A name that is taken gets `-2`,
+ * Where a chosen file goes: `<folder>/<name>` next to the item (`images/` for a picture,
+ * `modules/` for a PCI module). A name that is taken gets `-2`,
  * `-3`, ... before its extension; an existing file is never overwritten (lead decision step 4).
  * Names that differ only in capitals count as taken (ADR 0051 point 4). `href` is the `src` to
  * write into the item, relative to it and percent-encoded.
@@ -35,18 +36,19 @@ export function mediaPathFor(
   taken: Iterable<string>,
   itemPath: string,
   fileName: string,
+  folderName = 'images',
 ): { path: string; href: string } {
   const used = new Set([...taken].map((p) => p.toLowerCase()));
   const name = safeFileName(fileName);
   const dot = name.lastIndexOf('.');
   const stem = dot > 0 ? name.slice(0, dot) : name;
   const ext = dot > 0 ? name.slice(dot) : '';
-  const folder = folderOf(itemPath);
+  const folder = `${folderOf(itemPath)}${folderName}/`;
   for (let n = 1; ; n += 1) {
     const candidate = n === 1 ? name : `${stem}-${String(n)}${ext}`;
-    const path = cp.normalisePackagePath(`${folder}images/${candidate}`) ?? `images/${candidate}`;
+    const path = cp.normalisePackagePath(`${folder}${candidate}`) ?? `${folderName}/${candidate}`;
     if (!used.has(path.toLowerCase()))
-      return { path, href: `images/${encodeURIComponent(candidate)}` };
+      return { path, href: `${folderName}/${encodeURIComponent(candidate)}` };
   }
 }
 
@@ -70,6 +72,7 @@ export interface MediaShelf {
     fileName: string,
     bytes: Uint8Array,
     taken: Iterable<string>,
+    folderName?: string,
   ): string;
   /** The chosen files of a document: package path to bytes. */
   files(docId: string): ReadonlyMap<string, Uint8Array>;
@@ -84,10 +87,15 @@ export function createMediaShelf(): MediaShelf {
   const shelves = new Map<string, Map<string, Uint8Array>>();
   const known = new Map<string, Set<string>>();
   return {
-    add(docId, itemPath, fileName, bytes, taken) {
+    add(docId, itemPath, fileName, bytes, taken, folderName) {
       const shelf = shelves.get(docId) ?? new Map<string, Uint8Array>();
       shelves.set(docId, shelf);
-      const { path, href } = mediaPathFor([...taken, ...shelf.keys()], itemPath, fileName);
+      const { path, href } = mediaPathFor(
+        [...taken, ...shelf.keys()],
+        itemPath,
+        fileName,
+        folderName,
+      );
       shelf.set(path, bytes);
       const own = known.get(docId) ?? new Set<string>();
       own.add(path);
@@ -132,7 +140,11 @@ export function packageDataWithMedia(
   if (media.size === 0 || !item) return { data, messages: [] };
   let used: string[];
   try {
-    used = cp.documentReferences(parseXml(cp.bytesToText(item.bytes)), itemPath).media;
+    used = cp.documentReferences(
+      parseXml(cp.bytesToText(item.bytes)),
+      itemPath,
+      (p) => media.has(p) || data.files.some((f) => f.path === p),
+    ).media;
   } catch {
     return { data, messages: [] };
   }
@@ -174,8 +186,12 @@ const MIME: Readonly<Record<string, string>> = {
 /** Whether a package path is a media file (picture, sound, film, subtitles): what Media counts. */
 export const isMediaPath = (path: string): boolean =>
   path.slice(path.lastIndexOf('.') + 1).toLowerCase() in MIME;
-export const mimeOf = (path: string): string =>
-  MIME[path.slice(path.lastIndexOf('.') + 1).toLowerCase()] ?? 'application/octet-stream';
+export const mimeOf = (path: string): string => {
+  const extension = path.slice(path.lastIndexOf('.') + 1).toLowerCase();
+  // A PCI module is a script, not media: it is not in MIME, which also says what Media counts.
+  if (extension === 'js') return 'text/javascript';
+  return MIME[extension] ?? 'application/octet-stream';
+};
 
 /**
  * Turns an address in an item into one the screen can load (step 2 of the lead decision): a path

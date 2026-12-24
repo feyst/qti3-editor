@@ -1,28 +1,86 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Permissions for the app windows (ADR 0004). The dialog plugin adds each file or folder the user picks to the fs scope at runtime, so only the app-data folder (recovery copies, recent list) is allowed up front.",
+  "description": "Permissions for the app windows (ADR 0004). The dialog plugin adds each file or folder the user picks to the fs scope at runtime, so up front only these parts of the app-data folder are allowed: recent.json, recovery, recovery-live and recovery-drafts (recovery copies, recent list, XML drafts). Not the whole folder: granted-paths.json is in it, and a webview that can change that list gets every folder it names back at the next start. The fs permissions that read, look up or remove a file also allow, next to the picked folders, exactly the back-ups and the journal of a save to a folder (ADR 0013): names that start with .qti-editor-old- or are .qti-editor-journal.json. Nothing else that is hidden (.git, .hidden) is allowed; writing them goes through write_file_atomic, which checks the folder.",
   "windows": ["main", "window-*"],
   "permissions": [
     "core:default",
     "core:window:allow-set-title",
     "core:window:allow-destroy",
+    "core:window:allow-set-focus",
+    "core:window:allow-get-all-windows",
     "core:webview:allow-create-webview-window",
     "allow-release-granted-path",
     "allow-write-file-atomic",
     "allow-open-external",
     "allow-show-in-folder",
     "allow-allow-with-extension",
+    "allow-exit-app",
     "dialog:allow-open",
     "dialog:allow-save",
     "dialog:allow-message",
     "dialog:allow-ask",
-    "fs:allow-read-file",
+    {
+      "identifier": "fs:allow-read-file",
+      "allow": [
+        {
+          "path": "**/.qti-editor-old-*"
+        },
+        {
+          "path": "**/.qti-editor-journal.json"
+        }
+      ]
+    },
     "fs:allow-write-file",
     "fs:allow-read-dir",
     "fs:allow-mkdir",
-    "fs:allow-remove",
-    "fs:allow-exists",
-    "fs:scope-appdata-recursive"
+    {
+      "identifier": "fs:allow-remove",
+      "allow": [
+        {
+          "path": "**/.qti-editor-old-*"
+        },
+        {
+          "path": "**/.qti-editor-journal.json"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-exists",
+      "allow": [
+        {
+          "path": "**/.qti-editor-old-*"
+        },
+        {
+          "path": "**/.qti-editor-journal.json"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:scope",
+      "allow": [
+        {
+          "path": "$APPDATA/recent.json"
+        },
+        {
+          "path": "$APPDATA/recovery"
+        },
+        {
+          "path": "$APPDATA/recovery/**"
+        },
+        {
+          "path": "$APPDATA/recovery-live"
+        },
+        {
+          "path": "$APPDATA/recovery-live/**"
+        },
+        {
+          "path": "$APPDATA/recovery-drafts"
+        },
+        {
+          "path": "$APPDATA/recovery-drafts/**"
+        }
+      ]
+    }
   ]
 }

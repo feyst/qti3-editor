@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './fixtures';
+import { waitForIdle } from './idle';
 import {
   active,
   expectFocusNotBody,
@@ -34,7 +35,8 @@ async function selectText(page: Page, text: string): Promise<void> {
     throw new Error(`text "${wanted}" not found`);
   }, text);
   // give ProseMirror its selectionchange
-  await page.waitForTimeout(80);
+  // The page takes the selection over on selectionchange.
+  await waitForIdle(page);
 }
 
 async function sentence(page: Page, text: string): Promise<void> {

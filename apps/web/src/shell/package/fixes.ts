@@ -169,6 +169,16 @@ export function applyFix(
       // The model works on a copy: what it made goes into the manifest of the package.
       pkg.manifest.root.attributes = done.document.root.attributes;
       pkg.manifest.root.children = done.document.root.children;
+      // A fix over more files (PKG-08): the other documents it changed go back as the same step. The
+      // model worked from the saved files; what an open tab holds (typed, not saved) is in `pkg.files`
+      // now, so only the identifier it changed is put on that (ADR 0069).
+      for (const [path, doc] of done.files ?? []) {
+        const current = parseAt(pkg, path);
+        const identifier = doc.root.attributes['identifier'];
+        if (!current || identifier === undefined) continue;
+        current.root.attributes['identifier'] = identifier;
+        pkg.files.set(path, cp.textToBytes(serializeXml(current)));
+      }
       return { changed: true, say: { key: 'fix.rule', params: { label: fix.label } } };
     }
     case 'openDoc':

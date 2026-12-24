@@ -1,7 +1,8 @@
 import type { XmlElement, XmlNode } from '@qti3-editor/qti-model';
 import { closeHistory } from '@tiptap/pm/history';
 import { Fragment, type Node as PMNode } from '@tiptap/pm/model';
-import { type EditorState, type Transaction } from '@tiptap/pm/state';
+import { splitBlockAs } from '@tiptap/pm/commands';
+import { type Command, type EditorState, type Transaction } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import { readAttributes } from '../../page/attrs';
 import { schema } from '../../page/schema';
@@ -30,6 +31,22 @@ export const asXml = (name: string, attributes: Record<string, string>): XmlElem
   attributes,
   children: [],
 });
+
+/**
+ * Enter in a sentence inside a quote (or written as a `div`): the new sentence stays in the same
+ * wrapper and keeps the element, but takes no `id` or other attribute along (ADR 0070).
+ */
+export const splitSentence: Command = (state, dispatch) => {
+  const { $from } = state.selection;
+  if ($from.depth < 2) return false;
+  if (!(INTERACTION_TYPES as readonly string[]).includes($from.node(-1).type.name)) return false;
+  const { wrap, tag } = $from.parent.attrs as { wrap?: unknown; tag?: unknown };
+  if ((wrap ?? null) === null && tag === 'p') return false;
+  return splitBlockAs((node) => ({
+    type: node.type,
+    attrs: { tag: node.attrs['tag'] as string, wrap: node.attrs['wrap'] as unknown },
+  }))(state, dispatch);
+};
 
 /** Attributes of a `paragraph` made from the attributes of a `p` element (id, class, lang, ...). */
 export function paragraphAttrs(xmlAttrs: Record<string, string>): Record<string, unknown> {

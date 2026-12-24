@@ -49,6 +49,28 @@ test.describe('walkthrough H2 (first use): a fresh question is not a pile of not
   });
 });
 
+test.describe('walkthrough H2 (first use): the fix of a merged note holds for every empty answer', () => {
+  test('Delete the 3 empty answers takes all three away in one step; Ctrl+Z brings them back', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await newItem(page);
+    await insertChoice(page);
+    const margin = page.locator('[data-problem-margin]');
+    const rows = page.locator('.qe-ix-row');
+    await expect(rows).toHaveCount(3);
+    await expect(margin.locator('[data-note]', { hasText: /3 answers are empty/ })).toHaveCount(1);
+    await margin.locator('[data-fix-main]', { hasText: 'Delete the 3 empty answers' }).click();
+    await expect(rows).toHaveCount(0);
+    await expect(margin.locator('[data-note]', { hasText: /answers? (are|is) empty/ })).toHaveCount(
+      0,
+    );
+    await page.locator('.qe-sheet').focus();
+    await page.keyboard.press('Control+z');
+    await expect(rows).toHaveCount(3);
+  });
+});
+
 test.describe('walkthrough H10: the list of problems keeps up with typing', () => {
   test('the "empty answer" warnings go while the author is still in the field', async ({
     page,

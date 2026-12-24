@@ -103,6 +103,8 @@ test('a new test sums the item scores: Try the test gives a total for three ques
   // what the voice reads; the player goes on where it was.
   const gets = page.getByRole('region', { name: 'What this student gets' });
   await expect(gets).toHaveCount(0);
+  // Student needs are under More settings (walkthrough Try the test, K4).
+  await page.locator('[data-test-preview-more] > summary').click();
   await page.locator('[data-test-preview-settings] [data-sitting-preset="screenReader"]').check();
   await expect(gets.locator('[data-simulated-blocks] > li').first()).toContainText(
     'Pick the right answer, number 1',
@@ -127,15 +129,17 @@ test('a new test sums the item scores: Try the test gives a total for three ques
   await confirm.getByRole('button', { name: 'Finish test' }).click();
   await expect(page.locator('[data-test-ended]')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'The test is over.' })).toBeFocused();
-  // The result says the total in one sentence and lists each question, before the table.
+  // The result says the total in one sentence and lists each question, before the table; the one
+  // not handed in too (walkthrough Try the test, H4).
   await expect(page.locator('[data-test-total]')).toHaveText('Score: 1 of 3 points.');
   await expect(page.locator('[data-test-end-questions] li')).toHaveText([
     /^Question 1: 1 of 1 point$/,
     /^Question 2: 0 of 1 point$/,
+    /^Pick the right answer, number 3: not handed in$/,
   ]);
   // This editor and Citolab side by side: 1 point each. The maximum is where they differ:
   // Citolab 9.6.2 has no qti-outcome-maximum (citolab-issues.md, issue 12), so its outcome
-  // processing stops there and the margin says so.
+  // processing stops there and the margin says so, in teacher words (walkthrough Try the test, H3).
   await expect(outcome(page, 'Score')).toHaveText([/^1(\.0)?$/, /^1(\.0)?$/]);
   await expect(page.locator('[data-test-ended] [data-outcome="SCORE"]')).not.toHaveAttribute(
     'data-differs',
@@ -143,8 +147,9 @@ test('a new test sums the item scores: Try the test gives a total for three ques
   await expect(page.locator('[data-test-ended] [data-outcome="MAXSCORE"]')).toContainText(
     'Players can differ',
   );
+  // In teacher words, with what the player does not know (walkthrough Try the test, H3).
   await expect(page.locator('[data-what-happened]')).toContainText(
-    'Citolab stopped while working out the results',
+    'The Citolab player cannot work out all results of this test: it does not know qti-outcome-maximum.',
   );
 
   // Start again: the focus goes to the first question, not to the button that was pressed.

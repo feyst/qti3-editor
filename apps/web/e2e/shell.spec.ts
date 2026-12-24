@@ -1,4 +1,3 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './fixtures';
 import {
   active,
@@ -8,6 +7,7 @@ import {
   openApp,
   press,
   regionName,
+  axeOn,
 } from './helpers';
 
 test.describe('shell, keyboard only', () => {
@@ -383,9 +383,7 @@ test.describe('platform differences', () => {
 
 test.describe('accessibility (axe)', () => {
   const run = async (page: import('@playwright/test').Page) => {
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze();
+    const results = await axeOn(page).analyze();
     expect(
       results.violations.map(
         (v) =>

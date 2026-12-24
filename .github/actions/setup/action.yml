@@ -1,0 +1,47 @@
+name: Set up the workspace
+description: Node, pnpm (cached), dependencies and, on request, the 1EdTech sources that are fetched and never committed.
+
+inputs:
+  spec:
+    description: Fetch the QTI 3.0 XSDs, docs, rptemplates and examples (spec/fetch.sh).
+    default: 'false'
+  qti2:
+    description: Fetch the QTI 2.x XSDs and example corpus (ADR 0063).
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6 # reads the version from packageManager
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+    # 1EdTech sources are not redistributable (docs/bronnen.md): fetch and cache, never commit.
+    - if: inputs.spec == 'true'
+      uses: actions/cache@v6
+      with:
+        path: |
+          spec/xsd
+          spec/docs
+          spec/rptemplates
+          spec/examples
+          spec/tools/node_modules
+        key: spec-${{ hashFiles('spec/sources.json', 'spec/sources.lock.json', 'spec/tools/package-lock.json') }}
+    - if: inputs.spec == 'true'
+      run: spec/fetch.sh
+      shell: bash
+    # With CI set the tests that need the QTI 2.x corpus fail instead of skipping when it is missing.
+    - if: inputs.qti2 == 'true'
+      uses: actions/cache@v6
+      with:
+        path: |
+          spec/xsd-qti2
+          spec/examples-qti2
+          spec/examples-qti21
+        key: spec-qti2-${{ hashFiles('spec/sources-qti2.json', 'spec/sources-qti2.lock.json', 'spec/tools/fetch-qti2.mjs') }}
+    - if: inputs.qti2 == 'true'
+      run: node spec/tools/fetch-qti2.mjs
+      shell: bash

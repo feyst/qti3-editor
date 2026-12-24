@@ -646,6 +646,99 @@ describe('nonlinear parts and the clock', () => {
   });
 });
 
+describe('which questions the time took (info§7.40.3; walkthrough Try the test, K7)', () => {
+  // Section A runs out on q3: q1 handed in, q2 opened and left without an answer, q4 not reached.
+  const run = (): ReturnType<typeof timed> => {
+    const r = timed(
+      testOf(
+        part(
+          'P',
+          section('A', ref('q1') + ref('q2') + ref('q3') + ref('q4'), limits('max-time="30"')) +
+            section('B', ref('q5')),
+        ),
+      ),
+      ['q1', 'q2', 'q3', 'q4', 'q5'],
+    );
+    r.s.submit(RIGHT);
+    r.s.next();
+    r.s.next();
+    r.at(31);
+    expect(r.s.position?.item).toBe('q3');
+    expect(r.s.submit(RIGHT).attempt).toBeNull();
+    return r;
+  };
+  const byTime = { level: 'section', identifier: 'A' };
+  it('next(): the question on screen and the ones after it in the scope, not the others', () => {
+    const { s } = run();
+    const n = s.next();
+    expect(n.position?.item).toBe('q5');
+    // The list of skipped questions stays the ones not reached.
+    expect(n.timedOut?.map((x) => x.identifier)).toEqual(['q4']);
+    expect(record(s, 'q3')).toMatchObject({
+      status: 'presented',
+      attempted: false,
+      timedOutBy: byTime,
+    });
+    expect(record(s, 'q4')).toMatchObject({ status: 'skipped', timedOutBy: byTime });
+    expect(record(s, 'q1')?.timedOutBy).toBeUndefined();
+    expect(record(s, 'q2')?.timedOutBy).toBeUndefined();
+    expect(record(s, 'q5')?.timedOutBy).toBeUndefined();
+  });
+  it('finish() in the expired section says the same; the next section is ended by finish', () => {
+    const { s } = run();
+    const n = s.finish();
+    expect(s.state).toBe('closed');
+    expect(n.timedOut?.map((x) => x.identifier)).toEqual(['q4']);
+    expect(record(s, 'q3')?.timedOutBy).toEqual(byTime);
+    expect(record(s, 'q4')?.timedOutBy).toEqual(byTime);
+    expect(record(s, 'q2')?.timedOutBy).toBeUndefined();
+    expect(record(s, 'q5')).toMatchObject({ status: 'skipped', skippedBy: { owner: 'finish' } });
+    expect(record(s, 'q5')?.timedOutBy).toBeUndefined();
+  });
+  it('finish() when the test ran out: every question not reached', () => {
+    const { s, at } = timed(
+      testOf(limits('max-time="60"') + part('P', section('S', ref('q1') + ref('q2') + ref('q3')))),
+      ['q1', 'q2', 'q3'],
+    );
+    at(61);
+    const n = s.finish();
+    const test = { level: 'test', identifier: 't' };
+    expect(n.timedOut?.map((x) => x.identifier)).toEqual(['q2', 'q3']);
+    expect(record(s, 'q1')?.timedOutBy).toEqual(test);
+    expect(record(s, 'q3')?.timedOutBy).toEqual(test);
+  });
+  it('a question handed in before the time ran out keeps its result', () => {
+    const { s, at } = timed(
+      testOf(part('P', section('A', ref('q1') + ref('q2'), limits('max-time="30"')))),
+      ['q1', 'q2'],
+    );
+    s.submit(RIGHT);
+    at(31);
+    s.next();
+    expect(record(s, 'q1')).toMatchObject({ attempted: true });
+    expect(record(s, 'q1')?.timedOutBy).toBeUndefined();
+    expect(record(s, 'q2')?.timedOutBy).toEqual({ level: 'section', identifier: 'A' });
+  });
+  it('in a simultaneous part the question on screen is not marked: its responses still count', () => {
+    const { s, at } = timed(
+      testOf(
+        part(
+          'P',
+          section('S', ref('q1') + ref('q2')),
+          limits('max-time="30"'),
+          'submission-mode="simultaneous"',
+        ),
+      ),
+      ['q1', 'q2'],
+    );
+    s.submit(RIGHT);
+    at(31);
+    s.next();
+    expect(record(s, 'q1')?.timedOutBy).toBeUndefined();
+    expect(record(s, 'q2')?.timedOutBy).toEqual({ level: 'part', identifier: 'P' });
+  });
+});
+
 describe('simultaneous submission when time runs out (info§2.8.2)', () => {
   it('responses kept before the limit are scored when next() ends the part', () => {
     const t = testOf(

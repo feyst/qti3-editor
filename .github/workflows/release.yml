@@ -1,7 +1,20 @@
 name: Release
 
-# Builds unsigned installers for Windows, macOS (universal, ad-hoc signed) and Linux and
-# publishes them as a draft GitHub release (ADR 0004).
+# Builds unsigned installers for Windows (nsis, msi), macOS (dmg, universal, ad-hoc signed) and
+# Linux (AppImage, deb) on a v* tag and publishes them as a draft GitHub release (ADR 0004).
+# The version comes from apps/desktop/src-tauri/tauri.conf.json, the same source as the tool name
+# the app writes into imported QTI (appTool); the tag must match it.
+#
+# Nothing is signed and no secrets are used except the automatic GITHUB_TOKEN. For signing and
+# notarisation later, add these repository secrets and pass them as env of the tauri-action step:
+#   macOS:   APPLE_CERTIFICATE (base64 .p12), APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
+#            APPLE_ID, APPLE_PASSWORD (app-specific password), APPLE_TEAM_ID (notarisation);
+#            then replace bundle.macOS.signingIdentity "-" in tauri.conf.json.
+#   Windows: a code-signing certificate (WINDOWS_CERTIFICATE base64 .pfx and
+#            WINDOWS_CERTIFICATE_PASSWORD) or an Azure Trusted Signing / signCommand setup, and
+#            bundle.windows.certificateThumbprint or signCommand in tauri.conf.json.
+#   Updater: TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD, only if updater
+#            artifacts are ever enabled.
 on:
   push:
     tags: ['v*']
@@ -11,7 +24,17 @@ env:
   TURBO_TELEMETRY_DISABLED: 1
 
 jobs:
+  # A pull request only checks Linux (ci.yml), so all three systems are checked before installers are built.
+  tauri-check:
+    name: Tauri
+    uses: ./.github/workflows/tauri-check.yml
+    with:
+      platforms: '["ubuntu-22.04","windows-latest","macos-latest"]'
+
   publish:
+    needs: tauri-check
+    name: Installers (${{ matrix.platform }})
+    timeout-minutes: 45
     permissions:
       contents: write
     strategy:
@@ -19,15 +42,24 @@ jobs:
       matrix:
         include:
           - platform: windows-latest
-            args: ''
+            args: '--bundles nsis,msi'
           - platform: macos-latest
-            args: '--target universal-apple-darwin'
+            args: '--target universal-apple-darwin --bundles dmg'
           # Oldest base with WebKitGTK 4.1, for glibc compatibility of the AppImage.
           - platform: ubuntu-22.04
-            args: ''
+            args: '--bundles appimage,deb'
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v7
+      - name: Tag matches the version in tauri.conf.json
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          version=$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').version")
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match tauri.conf.json version ${version}"
+            exit 1
+          fi
       - name: Install Linux system dependencies
         if: matrix.platform == 'ubuntu-22.04'
         run: |
@@ -49,9 +81,7 @@ jobs:
       - uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Code signing comes later (ADR 0004). Slots, intentionally unset for now:
-          # APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
-          # APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID, TAURI_SIGNING_PRIVATE_KEY
+          # Code signing comes later (ADR 0004): see the secrets listed at the top of this file.
         with:
           projectPath: apps/desktop
           tauriScript: pnpm tauri

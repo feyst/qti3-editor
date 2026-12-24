@@ -246,3 +246,19 @@ describe('writing a folder: names that differ only in capitals', () => {
     expect(unzipPackage(zipPackage(data)).files).toHaveLength(2);
   });
 });
+
+describe('the files of a save to a folder are no part of a package (ADR 0013)', () => {
+  it('createPackageData and unzipPackage leave them out', () => {
+    const files = [
+      textFile('imsmanifest.xml', '<m/>'),
+      textFile('.qti-editor-journal.json', '{}'),
+      textFile('.qti-editor-old-0', 'x'),
+      textFile('.qti-editor-old-12', 'x'),
+      textFile('items/.qti-editor-old-0', 'keeps: not at the root'),
+    ];
+    const expected = ['imsmanifest.xml', 'items/.qti-editor-old-0'];
+    expect(createPackageData(files).files.map((f) => f.path)).toEqual(expected);
+    const zip = zipPackage({ files: files.map((f) => ({ ...f, path: f.path })) });
+    expect(unzipPackage(zip).files.map((f) => f.path)).toEqual(expected);
+  });
+});

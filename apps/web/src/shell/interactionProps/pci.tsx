@@ -3,6 +3,12 @@ import {
   convertFallbackConfiguration,
   fallbackConversion,
   fileStatus,
+  mainModuleIndex,
+  moduleFiles,
+  moduleNameFor,
+  modulePathOf,
+  packageContext,
+  setMainModule,
   markupSource,
   PCI_BASE_TYPES,
   pciInfo,
@@ -17,11 +23,11 @@ import {
   settingsOf,
   type FileStatus,
 } from '@qti3-editor/editor';
-import type { XmlElement } from '@qti3-editor/qti-model';
+import { cp, type XmlElement } from '@qti3-editor/qti-model';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useShell } from '../context';
+import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
 import { AddButton, DeleteButton, List, ListRow } from '../panel/lists';
 import { Row, TextRow } from '../propsParts';
@@ -82,6 +88,98 @@ function ConvertDialog({
   );
 }
 
+/** The module of the question: another file of the package or from the computer, or none. */
+function ModuleFileRow({ ctx }: { ctx: InteractionPropsContext }) {
+  const { controller } = useShell();
+  const docId = useShellState((s) => s.activeId);
+  const picker = useRef<HTMLInputElement>(null);
+  const { xml, apply } = ctx;
+  const index = mainModuleIndex(xml);
+  const written = pciInfo(xml).modules[index]?.primary ?? '';
+  const { files, itemPath } = packageContext();
+  const scripts = moduleFiles();
+  const resolved =
+    written === ''
+      ? undefined
+      : cp.resolveModulePath(itemPath ?? '', written, (p) => files?.includes(p) ?? false)?.path;
+  // What the file says stays selectable when the package has no such file (or it is elsewhere).
+  const current = resolved !== undefined && scripts.includes(resolved) ? resolved : written;
+  const change = (id: string, path: string) => {
+    apply({
+      xml: setMainModule(xml, id, path),
+      step: true,
+      announce: editorT('page.props.pci.moduleFileChanged', { name: id }),
+    });
+  };
+  const remove = removeModule(xml, index);
+  const choose = async (file: File | undefined) => {
+    if (!file || !docId || !/\.js$/i.test(file.name)) return;
+    const name = moduleNameFor(file.name);
+    const href = await controller.addMedia(docId, new File([file], `${name}.js`), 'modules');
+    change(name, modulePathOf(href));
+  };
+  return (
+    <>
+      <Row id="pci.moduleFile" label={editorT('page.props.pci.moduleFile')}>
+        {(f) => (
+          <select
+            {...f}
+            className="qe-input"
+            value={current}
+            onChange={(e) => {
+              const path = e.target.value;
+              if (path !== '') {
+                change(moduleNameFor(path), modulePathOf(cp.relativeReference('', path)));
+              } else if (remove) {
+                apply({
+                  xml: remove,
+                  step: true,
+                  announce: editorT('page.props.pci.moduleFileRemoved'),
+                });
+              }
+            }}
+          >
+            <option value="" disabled={index >= 0 && remove === null}>
+              {editorT('page.props.pci.moduleFileNone')}
+            </option>
+            {current !== '' && !scripts.includes(current) ? (
+              <option value={current}>{current}</option>
+            ) : null}
+            {scripts.map((path) => (
+              <option key={path} value={path}>
+                {path}
+              </option>
+            ))}
+          </select>
+        )}
+      </Row>
+      <p>
+        <button
+          type="button"
+          className="qe-btn"
+          data-control-id="pci.moduleFile"
+          onClick={() => picker.current?.click()}
+        >
+          {editorT('page.props.pci.moduleFileChoose')}
+        </button>
+        <input
+          ref={picker}
+          type="file"
+          accept=".js,text/javascript"
+          hidden
+          tabIndex={-1}
+          aria-hidden="true"
+          data-ix="pci-module-upload"
+          onChange={(e) => {
+            void choose(e.target.files?.[0]);
+            e.target.value = '';
+          }}
+        />
+      </p>
+    </>
+  );
+}
+
 /** Properties of the custom question (overige.md 2.6). */
 export function PciProperties({ ctx }: { ctx: InteractionPropsContext }) {
   useTranslation();
@@ -136,6 +234,7 @@ export function PciProperties({ ctx }: { ctx: InteractionPropsContext }) {
             />
           )}
         </Row>
+        <ModuleFileRow ctx={ctx} />
         {settings.length === 0 ? (
           <p className="qe-hint">{editorT('page.props.pci.settingsNone')}</p>
         ) : (

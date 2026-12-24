@@ -24,7 +24,13 @@ const EXTENSIONS: &[&str] = &["zip", "xml", "txt", "json"];
 /// `path` with `.extension` added, in the same folder; `None` for an extension not on the list, a
 /// relative path, or a path without a file name.
 pub fn with_extension(path: &Path, extension: &str) -> Option<PathBuf> {
-    if !EXTENSIONS.contains(&extension) || !path.is_absolute() {
+    // The fs scope matches a path that does not exist yet by its text, `..` included.
+    if !EXTENSIONS.contains(&extension)
+        || !path.is_absolute()
+        || path
+            .components()
+            .any(|c| matches!(c, std::path::Component::ParentDir))
+    {
         return None;
     }
     let name = path.file_name()?.to_str()?;
@@ -95,6 +101,13 @@ mod tests {
         assert!(with_extension(&abs("docs/report"), "json/../x").is_none());
         assert!(with_extension(&abs("docs/report"), "").is_none());
         assert!(with_extension(Path::new("report"), "json").is_none());
+    }
+
+    #[test]
+    fn refuses_a_path_that_climbs_with_dot_dot() {
+        // The scope matches a path that does not exist yet by its text, `..` included.
+        assert!(with_extension(&abs("docs/pick/../../other/report"), "json").is_none());
+        assert!(with_extension(&abs("docs/pick/../report"), "zip").is_none());
     }
 
     #[test]

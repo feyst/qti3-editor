@@ -513,3 +513,25 @@ describe('recovery in IndexedDB', () => {
     expect(entry?.changesSinceDownload).toBe(1);
   });
 });
+
+describe('web recovery with two tabs (ADR 0013)', () => {
+  it('[ADR 0013] a crashed document goes to one tab, and only when its own tab is gone', async () => {
+    const first = setup({ withFsAccess: true });
+    const document = first.platform.storage.create('Exam');
+    document.setSnapshotSource(() => ({ data: pkg(), intermediates: [] }));
+    document.recordChange();
+    await document.flushRecovery();
+
+    const second = setup({ withFsAccess: true, shared: first.shared });
+    const third = setup({ withFsAccess: true, shared: first.shared });
+    expect(await second.platform.recovery.list()).toEqual([]);
+    expect(await second.platform.storage.restore(document.id)).toBeNull();
+
+    first.shared.locks.held.clear(); // the first tab crashed: the browser drops its lock
+    expect(await second.platform.recovery.list()).toHaveLength(1);
+    expect(await third.platform.recovery.list()).toHaveLength(1);
+    expect(await second.platform.storage.restore(document.id)).not.toBeNull();
+    expect(await third.platform.storage.restore(document.id)).toBeNull();
+    expect(await third.platform.recovery.list()).toEqual([]);
+  });
+});

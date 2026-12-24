@@ -239,6 +239,179 @@ describe('hint button: changes', () => {
   });
 });
 
+describe('feedback after pressing the button (B3; info§5.45, info§5.52, ADR 0029 section 2a)', () => {
+  function withButton() {
+    const e = editor();
+    cursorInFirstParagraph(e.page);
+    e.page.run('insert.interaction', { kind: 'end-attempt' });
+    return e;
+  }
+  function openPopover(page: Page) {
+    const chip = page.view.dom.querySelector<HTMLElement>('.qe-interaction-inline');
+    chip?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    const pop = document.querySelector<HTMLElement>('.qe-popover');
+    if (!pop) throw new Error('no popover');
+    return pop;
+  }
+  const addFeedback = (page: Page) => {
+    openPopover(page).querySelector<HTMLElement>('[data-ix="feedback"]')?.click();
+  };
+  const blocks = (page: Page): string[] => {
+    const out: string[] = [];
+    page.view.state.doc.descendants((n) => {
+      if (n.type.name === 'feedback_block') out.push(n.attrs['identifier'] as string);
+      return true;
+    });
+    return out;
+  };
+  const id = (s: string) => rp.single('identifier', s);
+
+  it('the button adds a block END_<id> after the hint, puts the cursor in it, and is one undo step', () => {
+    const { page, announced } = withButton();
+    addFeedback(page);
+    expect(blocks(page)).toEqual(['HINT_HINTREQUEST', 'END_HINTREQUEST']);
+    expect(announced.at(-1)).toContain('feedbackAdded');
+    const $from = page.view.state.selection.$from;
+    expect($from.node($from.depth - 1).attrs['identifier']).toBe('END_HINTREQUEST');
+    // A second press goes to the block and adds nothing.
+    expect(openPopover(page).querySelector('[data-ix="feedback"]')?.textContent).toContain(
+      'goToFeedback',
+    );
+    addFeedback(page);
+    expect(blocks(page)).toEqual(['HINT_HINTREQUEST', 'END_HINTREQUEST']);
+    undo(page.view.state, page.view.dispatch);
+    expect(blocks(page)).toEqual(['HINT_HINTREQUEST']);
+  });
+
+  it('adaptive: XSD-valid; pressing shows the feedback once, handing in completes the item', async () => {
+    const { page } = withButton();
+    addFeedback(page);
+    const item = page.currentItem();
+    const xml = serializeItem(item);
+    expect(xml).toContain('identifier="END_HINTREQUEST"');
+    const result = await validateXsd({ end: xml });
+    expect(result['end']?.valid, result['end']?.errors.join()).toBe(true);
+    const session = rp.createItemSession(item.root);
+    const pressed = session.submit({ RESPONSE: id('B'), HINTREQUEST: rp.bool(true) });
+    expect(rp.scalars(pressed.outcomes['FEEDBACK'] ?? null)).toEqual([
+      'HINT_HINTREQUEST',
+      'END_HINTREQUEST',
+    ]);
+    expect(session.completionStatus).not.toBe('completed');
+    const again = session.submit({ RESPONSE: id('B'), HINTREQUEST: rp.bool(true) });
+    expect(rp.scalars(again.outcomes['FEEDBACK'] ?? null)).toHaveLength(2);
+    session.submit({ RESPONSE: id('A'), HINTREQUEST: rp.bool(false) });
+    expect(session.completionStatus).toBe('completed');
+  });
+
+  it('not adaptive: the rule follows the scoring, the item stays XSD-valid, pressing shows the feedback', async () => {
+    const { page } = withButton();
+    setAdaptiveOnButtons(page.view, false);
+    addFeedback(page);
+    const item = page.currentItem();
+    expect(item.root.attributes['adaptive']).toBe('false');
+    const xml = serializeItem(item);
+    expect(xml).toContain('END_HINTREQUEST');
+    expect(xml).not.toContain('completionStatus');
+    const result = await validateXsd({ end: xml });
+    expect(result['end']?.valid, result['end']?.errors.join()).toBe(true);
+    const pressed = rp.createItemSession(item.root).submit({
+      RESPONSE: id('A'),
+      HINTREQUEST: rp.bool(true),
+    });
+    expect(rp.scalars(pressed.outcomes['FEEDBACK'] ?? null)).toContain('END_HINTREQUEST');
+    const handed = rp.createItemSession(item.root).submit({
+      RESPONSE: id('A'),
+      HINTREQUEST: rp.bool(false),
+    });
+    expect(rp.scalars(handed.outcomes['FEEDBACK'] ?? null)).not.toContain('END_HINTREQUEST');
+    expect(handed.outcomes['SCORE']).toEqual(rp.float(1));
+  });
+
+  it('Delete takes the feedback after pressing away with the button', () => {
+    const { page } = withButton();
+    addFeedback(page);
+    const chip = page.view.dom.querySelector<HTMLElement>('.qe-interaction-inline');
+    chip?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }));
+    expect(blocks(page)).toEqual([]);
+    expect(serializeItem(page.currentItem())).not.toContain('END_');
+  });
+
+  it('Try it in the popover says the feedback is shown after pressing', () => {
+    const { page } = withButton();
+    addFeedback(page);
+    const pop = openPopover(page);
+    pop.querySelector<HTMLElement>('[data-ix="try"]')?.click();
+    pop.querySelector<HTMLElement>('[data-ix="try-press"]')?.click();
+    const status = pop.querySelector('[data-ix="try-status"]')?.textContent ?? '';
+    expect(status).toContain('tryFeedbackShown');
+    expect(status).toContain('tryPressed');
+    pop.querySelector<HTMLElement>('[data-ix="try-handin"]')?.click();
+    expect(pop.querySelector('[data-ix="try-status"]')?.textContent).not.toContain(
+      'tryFeedbackShown',
+    );
+  });
+});
+
+describe('a button that finishes the question (spec-analist B3 vraag 4; info§5.45, info§2.2.2.3)', () => {
+  const id = (s: string) => rp.single('identifier', s);
+  function withFinish() {
+    const e = editor();
+    cursorInFirstParagraph(e.page);
+    e.page.run('insert.interaction', { kind: 'end-attempt' });
+    const chip = e.page.view.dom.querySelector<HTMLElement>('.qe-interaction-inline');
+    chip?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    const purpose = document.querySelector<HTMLSelectElement>('.qe-popover [data-ix="purpose"]');
+    if (!purpose) throw new Error('no purpose');
+    purpose.value = 'finish';
+    purpose.dispatchEvent(new Event('change'));
+    return e;
+  }
+
+  it('counts as an attempt and completes the adaptive item when pressed; XSD-valid', async () => {
+    const { page } = withFinish();
+    const item = page.currentItem();
+    const xml = serializeItem(item);
+    expect(xml).toContain('count-attempt="true"');
+    const result = await validateXsd({ finish: xml });
+    expect(result['finish']?.valid, result['finish']?.errors.join()).toBe(true);
+    const session = rp.createItemSession(item.root);
+    const pressed = session.submit({ RESPONSE: id('A'), HINTREQUEST: rp.bool(true) });
+    expect(session.completionStatus).toBe('completed');
+    expect(pressed.outcomes['SCORE']).toEqual(rp.float(1));
+  });
+
+  it('back to a hint: no attempt again, and pressing keeps the item open', () => {
+    const { page } = withFinish();
+    const purpose = document.querySelector<HTMLSelectElement>('.qe-popover [data-ix="purpose"]');
+    if (!purpose) throw new Error('no purpose');
+    purpose.value = 'hint';
+    purpose.dispatchEvent(new Event('change'));
+    const item = page.currentItem();
+    expect(serializeItem(item)).toContain('count-attempt="false"');
+    const session = rp.createItemSession(item.root);
+    session.submit({ RESPONSE: id('A'), HINTREQUEST: rp.bool(true) });
+    expect(session.completionStatus).not.toBe('completed');
+  });
+
+  it('with a hint button next to it: only the hint keeps the item open', () => {
+    const { page } = withFinish();
+    page.view.dispatch(
+      page.view.state.tr.setSelection(
+        TextSelection.create(page.view.state.doc, page.view.state.doc.child(0).nodeSize - 1),
+      ),
+    );
+    page.run('insert.interaction', { kind: 'end-attempt' });
+    const item = page.currentItem();
+    const hint = rp.createItemSession(item.root);
+    hint.submit({ RESPONSE: id('A'), HINTREQUEST: rp.bool(false), HINTREQUEST_2: rp.bool(true) });
+    expect(hint.completionStatus).not.toBe('completed');
+    const finish = rp.createItemSession(item.root);
+    finish.submit({ RESPONSE: id('A'), HINTREQUEST: rp.bool(true), HINTREQUEST_2: rp.bool(false) });
+    expect(finish.completionStatus).toBe('completed');
+  });
+});
+
 describe('a hint button in an item that scores nothing by machine', () => {
   it('has no scoring rule and no zeroing, only the hint rules', () => {
     const only = ITEM.replace(/<qti-response-declaration[\s\S]*?<\/qti-response-declaration>/, '')

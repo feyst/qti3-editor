@@ -3,10 +3,14 @@ import { scoreItem } from '../scoreItem';
 import type { Translate } from '../types';
 
 /** The text of a score: "Score 1 of 1 · correct" (interacties.md 4.3, `try.result`). */
-export const scoreLine = (t: Translate, score: { score: number; max: number }): string =>
-  score.score >= score.max
-    ? t('editor.interaction.try.correct', { s: score.score, max: score.max })
-    : t('editor.interaction.try.wrong', { max: score.max });
+export const scoreLine = (t: Translate, score: { score: number; max: number | null }): string =>
+  score.max === null
+    ? t('editor.interaction.try.scoreOnly', { s: score.score })
+    : score.score >= score.max
+      ? t('editor.interaction.try.correct', { s: score.score, max: score.max })
+      : score.score > 0
+        ? t('editor.interaction.try.partly', { s: score.score, max: score.max })
+        : t('editor.interaction.try.wrong', { s: score.score, max: score.max });
 
 /**
  * The line Try it says for one object: the score of the item's own response processing for what
@@ -34,6 +38,8 @@ export function tryLine(
     (c) => c.kind === 'element' && c.name === 'qti-response-declaration',
   ).length;
   if (questions > 1)
-    return t('editor.interaction.try.itemScore', { s: result.score, max: result.max });
+    return result.max === null
+      ? t('editor.interaction.try.itemScoreOnly', { s: result.score })
+      : t('editor.interaction.try.itemScore', { s: result.score, max: result.max });
   return scoreLine(t, result);
 }

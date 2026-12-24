@@ -57,6 +57,18 @@ export const packageCases: RuleCase[] = [
   {
     rule: 'PKG-01',
     polarity: 'negative',
+    name: 'an absolute xml:base on the manifest',
+    pkg: {
+      files: {
+        'imsmanifest.xml': `<manifest ${CP} xml:base="http://cdn.example/x/"><organizations/><resources>${res('a', ITEM, 'a.xml', ['a.xml'])}</resources></manifest>`,
+        'a.xml': itemDoc(),
+      },
+    },
+    expect: ['external-base'],
+  },
+  {
+    rule: 'PKG-01',
+    polarity: 'negative',
     name: 'a picture that an item uses but no resource lists',
     pkg: {
       files: {
@@ -87,6 +99,22 @@ export const packageCases: RuleCase[] = [
     target: 'a.xml',
     expect: ['referenced-file-missing'],
     severities: ['error'],
+  },
+  {
+    rule: 'PKG-01',
+    polarity: 'positive',
+    name: 'a module path is package-relative and has no file extension (impl§3.7.12.2)',
+    pkg: {
+      files: {
+        'imsmanifest.xml': manifest(res('a', ITEM, 'items/a.xml', ['items/a.xml', 'm/mod.js'])),
+        'items/a.xml': itemDoc(
+          '<qti-item-body><p>x</p></qti-item-body><qti-interaction-modules><qti-interaction-module id="m" primary-path="m/mod"/></qti-interaction-modules>',
+        ),
+        'm/mod.js': '',
+      },
+    },
+    target: 'items/a.xml',
+    expect: [],
   },
   {
     rule: 'PKG-01',

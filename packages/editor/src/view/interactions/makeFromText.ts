@@ -88,24 +88,30 @@ export function makeInline(
         ? answerBoxFromWord(responseIdentifier, word)
         : {
             ...createAnswerBox(responseIdentifier),
-            state: { answers: [''], ignoreCase: false, baseType: 'string' },
+            state: { answers: [''], ignoreCase: true, baseType: 'string' },
           };
   const type = nodeType('interaction_inline');
   const $from = state.doc.resolve(from);
   if (!$from.parent.canReplaceWith($from.index(), $from.index(), type))
     return refuse(env, 'editor.page.insert.reason.inQuestionPart');
   const node = type.create({ xml: made.xml, key: made.key, editor: made.state ?? {} });
+  // A short answer on an empty page: the teacher still has to write the question. It gets a line of
+  // its own above the answer box, with the cursor in it; the box opens when it is picked (H4).
+  const only = state.doc.childCount === 1 ? state.doc.firstChild : null;
+  if (kind === 'text-entry' && only?.type.name === 'paragraph' && only.content.size === 0) {
+    const tr = closeHistory(state.tr);
+    tr.insert(only.nodeSize, nodeType('paragraph').create(null, node));
+    tr.setSelection(TextSelection.create(tr.doc, 1));
+    view.dispatch(tr.scrollIntoView());
+    env.callbacks.announce(env.t('editor.interaction.text.madeBelow'));
+    view.focus();
+    return { ok: true };
+  }
   const tr = closeHistory(state.tr.replaceWith(from, to, node));
   tr.setSelection(NodeSelection.create(tr.doc, from));
   view.dispatch(tr.scrollIntoView());
-  env.callbacks.announce(
-    env.t(
-      kind === 'inline-choice' ? 'editor.interaction.inline.made' : 'editor.interaction.text.made',
-      {
-        w: word,
-      },
-    ),
-  );
+  const added = kind === 'inline-choice' ? 'editor.interaction.inline' : 'editor.interaction.text';
+  env.callbacks.announce(word ? env.t(`${added}.made`, { w: word }) : env.t(`${added}.madeEmpty`));
   // The popover opens with the focus on the first thing to fill in (interacties.md 4.2).
   openChipAt(view.nodeDOM(from), word ? FOCUS[kind].word : FOCUS[kind].empty);
   return { ok: true };

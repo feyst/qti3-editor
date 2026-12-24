@@ -141,7 +141,7 @@ async function savedFile(page: Page, path: string, file: string): Promise<string
 
 /**
  * Add feedback… on Test score (ux-jury P1-4): the dialog of Where and When, then the text of the
- * new feedback opens in place of the sheet; Esc twice goes back to the sheet.
+ * new feedback opens in place of the sheet; Esc goes back to the sheet.
  */
 async function addTestFeedback(page: Page): Promise<void> {
   await page.locator('[data-score-add-feedback]').click();
@@ -149,7 +149,6 @@ async function addTestFeedback(page: Page): Promise<void> {
   await dialog.getByRole('button', { name: 'Add feedback' }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('heading', { name: /^Text of feedback/ })).toBeVisible();
-  await press(page, 'Escape');
   await press(page, 'Escape');
   await expect(page.locator('[data-test-sheet="score"]')).toBeVisible();
 }
@@ -618,7 +617,6 @@ test.describe('Test outline', () => {
     ).toBeVisible();
     await page.keyboard.type('You passed.');
     await press(page, 'Escape');
-    await press(page, 'Escape');
     const fb = sheet.locator('[data-feedback="FB_1"]');
     await expect(fb.getByLabel('Title of feedback FB_1')).toHaveValue('Well done');
     await expect(fb.getByLabel(/^From how many percent/)).toHaveValue('50');
@@ -733,7 +731,6 @@ test.describe('Test outline', () => {
     await addOwn.getByRole('button', { name: 'Add feedback' }).click();
     await expect(page.getByRole('heading', { name: /^Text of feedback/ })).toBeVisible();
     await page.keyboard.type('You are through.');
-    await press(page, 'Escape');
     await press(page, 'Escape');
     const ownRow = page.locator('[data-feedback="FB_1"]');
     await expect(ownRow.locator('[data-feedback-field="outcome"]')).toHaveValue('RESULT');
@@ -1057,7 +1054,6 @@ test.describe('Test outline', () => {
     await dialog.getByRole('button', { name: /^(Insert|Apply)$/ }).click();
     await expect(dialog).toBeHidden();
     await press(page, 'Escape');
-    await press(page, 'Escape');
     await expect(plane).toHaveCount(0);
     await press(page, 'Control+s');
     await expect(page.getByRole('status').filter({ hasText: /Saved \d\d:\d\d/ })).toBeVisible();
@@ -1100,11 +1096,9 @@ test.describe('Test outline', () => {
     await expect(plane.locator('[data-qe-object="interaction"]')).toHaveCount(0);
     await expectNoAxeViolations(page, 'text of instructions, light');
 
-    // Esc selects the block, Esc again goes back: on the row, titled by the first line; Ctrl+Z
-    // takes the text back as one step.
+    // One Esc goes back from a paragraph (walkthrough 23 Dec, K3): on the row, titled by the first
+    // line; Ctrl+Z takes the text back as one step.
     await text.focus();
-    await press(page, 'Escape');
-    await expect(plane).toHaveCount(1);
     await press(page, 'Escape');
     await expect(plane).toHaveCount(0);
     await expect(instructions).toBeFocused();
@@ -1137,9 +1131,8 @@ test.describe('Test outline', () => {
     await printed.getByRole('button', { name: 'Insert' }).click();
     await expect(printed).toBeHidden();
     await expect(text).toBeFocused();
-    // The inserted value is selected; End goes back into the text, then Esc twice goes back.
-    await press(page, 'End');
-    await press(page, 'Escape');
+    // The inserted value is selected: one Esc goes back from there too, without a key in between
+    // (the page hears of a caret moved by End only a moment later).
     await press(page, 'Escape');
     await expect(sheet.locator('[data-feedback-text="FB_1"]')).toBeFocused();
 
@@ -1263,7 +1256,6 @@ test.describe('Test outline', () => {
 
     // Back in the outline, the text with its picture is one step of the test.
     await text.focus();
-    await press(page, 'Escape');
     await press(page, 'Escape');
     await expect(plane).toHaveCount(0);
     await expect(instructions).toBeFocused();
@@ -1450,7 +1442,6 @@ test.describe('Test outline', () => {
       await press(page, 'Enter');
       await expect(page.locator('[data-test-text] [contenteditable="true"]')).toBeFocused();
       await expectNoAxeViolations(page, `text of instructions ${scheme}`);
-      await press(page, 'Escape');
       await press(page, 'Escape');
       await expect(grid(page).locator('tr[data-kind="instructions"]')).toBeFocused();
       await expect(page.locator('[data-instructions-props]')).toBeVisible();

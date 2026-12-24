@@ -58896,7 +58896,7 @@
       "tests": [
         "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML",
         "packages/editor/test/interactions/inline.test.ts::inserts an empty answer box at the cursor without a selection",
-        "packages/editor/test/interactions/inline.test.ts::is made from a word: key, length word + 2, no mapping for one case-sensitive answer",
+        "packages/editor/test/interactions/inline.test.ts::is made from a word: key, length word + 2, ignoring capitals from the start (K4)",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
@@ -60571,7 +60571,7 @@
       "uiLocation": "automatic on insert / Make answer box",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/textEntry.ts#textEntryKind",
       "tests": [
-        "packages/editor/test/interactions/inline.test.ts::is made from a word: key, length word + 2, no mapping for one case-sensitive answer"
+        "packages/editor/test/interactions/inline.test.ts::is made from a word: key, length word + 2, ignoring capitals from the start (K4)"
       ],
       "status": "getest",
       "design": {

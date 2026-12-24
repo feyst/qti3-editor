@@ -2,10 +2,10 @@
 // dark and forced colors, and after every dialog the focus must be where it was before the menu was opened
 // (WCAG 2.4.3 Focus Order, 3.2.1 On Focus; the APG dialog pattern returns focus to the invoker).
 // What fails is collected and listed at the end, so one run shows the whole list.
-import AxeBuilder from '@axe-core/playwright';
 import { createPackageData, textFile, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { insertChoice, newItem, openApp, press } from './helpers';
+import { waitForIdle } from './idle';
+import { insertChoice, newItem, openApp, press, axeOn } from './helpers';
 
 test.describe.configure({ timeout: 1_500_000 });
 
@@ -19,9 +19,7 @@ async function axeIssues(page: Page, step: string): Promise<string[]> {
   const out: string[] = [];
   for (const mode of MODES) {
     await page.emulateMedia(mode.media);
-    const r = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze();
+    const r = await axeOn(page).analyze();
     if (r.violations.length > 0 && process.env.SWEEP_SHOTS)
       await page.screenshot({
         path: `${process.env.SWEEP_SHOTS}/${step.replace(/[^a-z0-9]+/gi, '-')}-${mode.name.replace(' ', '')}.png`,
@@ -131,11 +129,11 @@ test('every main view of an item is axe-clean in light, dark and forced colors',
   for (const [name, key] of Object.entries(KEYS)) {
     if (name === 'packageList' || name === 'sharedSheet') continue;
     await press(page, key);
-    await page.waitForTimeout(300);
+    await waitForIdle(page);
     issues.push(...(await axeIssues(page, `view ${name}`)));
   }
   await press(page, 'Alt+F9', 'Control+F2'); // Try it
-  await page.waitForTimeout(500);
+  await waitForIdle(page);
   issues.push(...(await axeIssues(page, 'view try it')));
   expect(issues).toEqual([]);
 });
@@ -148,7 +146,7 @@ test('every main view of a package is axe-clean in light, dark and forced colors
   issues.push(...(await axeIssues(page, 'view test outline')));
   for (const name of ['packageList', 'sharedSheet'] as const) {
     await press(page, KEYS[name]);
-    await page.waitForTimeout(300);
+    await waitForIdle(page);
     issues.push(...(await axeIssues(page, `view ${name}`)));
   }
   await page.getByRole('tab', { name: 'Start' }).click();
@@ -232,10 +230,9 @@ async function sweep(
         );
         await item.click();
         const dialog = page.locator('[data-dialog-id]').first();
-        const opened = await dialog
-          .waitFor({ state: 'visible', timeout: 800 })
-          .then(() => true)
-          .catch(() => false);
+        // Not every command opens a dialog: once the app is at rest it is there or it is not (no fixed wait).
+        await waitForIdle(page);
+        const opened = await dialog.isVisible();
         if (!opened) {
           await page.keyboard.press('Escape');
           continue;

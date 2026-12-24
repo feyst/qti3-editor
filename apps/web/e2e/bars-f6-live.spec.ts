@@ -1,6 +1,7 @@
 // All bars at once (import bar, paste report, browser notice): F6 stops once at each
 // region and a reader hears each message once. WCAG 2.4.3 Focus Order, 4.1.3 Status Messages.
 import { expect, test, type Page } from './fixtures';
+import { waitForIdle } from './idle';
 import {
   expectNoAxeViolations,
   newItem,
@@ -89,7 +90,8 @@ test.describe('Every bar at once', () => {
     await pasteInto(page, '<p>Look</p><img src="media/leaf.png">', 'Look');
     await expect(page.getByRole('region', { name: 'Paste report' })).toBeVisible();
     await sheet(page).focus();
-    await page.waitForTimeout(1500);
+    // Everything the bars say has been said.
+    await waitForIdle(page);
 
     const stops: string[] = [];
     for (let i = 0; i < 14; i += 1) {
@@ -123,7 +125,7 @@ test.describe('Every bar at once', () => {
     await showAs.selectOption({ label: student });
     await expect(page.locator('[data-show-banner]')).toBeVisible();
     await sheet(page).focus();
-    await page.waitForTimeout(1000);
+    await waitForIdle(page);
 
     const stops: string[] = [];
     for (let i = 0; i < 10; i += 1) {

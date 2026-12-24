@@ -7,6 +7,7 @@ import { detectEnvironment } from './env';
 import { itemToXml, tryParseItem } from './itemModel';
 import { activeDoc } from './store';
 import { createTestRuntime } from './testing';
+import { ir } from './import/texts';
 
 describe('environment from the platform', () => {
   it('maps platform info to the shell environment', () => {
@@ -180,6 +181,146 @@ describe('a package whose item is in UTF-16 (xml appendix F)', () => {
     const opened = runtime.controller.page.currentItem('items/q1.xml');
     expect(opened).not.toBeNull();
     expect(activeDoc(runtime.store.getState())?.attrs.title).toBe('Één vraag');
+  });
+});
+
+describe('a package whose packing list is missing or cannot be read', () => {
+  const item = (id: string): string =>
+    `<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="${id}" title="Vraag ${id}" adaptive="false" time-dependent="false"><qti-item-body><p>x</p></qti-item-body></qti-assessment-item>`;
+  const bytes = (s: string) => new TextEncoder().encode(s);
+  const open = async (manifest: string | null) => {
+    const { runtime, controller } = createTestRuntime();
+    controller.disk.set(
+      '/Documents/damaged.zip',
+      zipPackage({
+        files: [
+          ...(manifest === null ? [] : [{ path: 'imsmanifest.xml', bytes: bytes(manifest) }]),
+          { path: 'items/a.xml', bytes: bytes(item('a')) },
+          { path: 'items/b.xml', bytes: bytes(item('b')) },
+        ],
+      }),
+    );
+    controller.nextPick('/Documents/damaged.zip');
+    await runtime.controller.openPackage('file');
+    return { runtime, controller };
+  };
+
+  // impl§6.1: a package has `imsmanifest.xml` at its root; without a readable one the questions are
+  // still shown, and the teacher is told why there is no packing list.
+  it.each([
+    ['is missing', null],
+    [
+      'is cut off',
+      '<manifest xmlns="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1" identifier="M"><resources>',
+    ],
+    ['is empty', ''],
+  ])(
+    '[impl§6.1] says so, in words, when the packing list %s, and keeps the questions',
+    async (_why, manifest) => {
+      const { runtime, controller } = await open(manifest);
+      expect(runtime.store.getState().pkg?.items.map((i) => i.id)).toEqual([
+        'items/a.xml',
+        'items/b.xml',
+      ]);
+      expect(controller.messages).toHaveLength(1);
+      expect(controller.messages[0]?.message).toMatch(/packing list/);
+      expect(controller.messages[0]?.message).not.toMatch(/xml\.|cp\./);
+    },
+  );
+
+  it('says nothing when the packing list is fine', async () => {
+    const { controller } = await open(
+      '<manifest xmlns="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1" identifier="M"><metadata><schema>QTI Package</schema><schemaversion>3.0.0</schemaversion></metadata><organizations/><resources/></manifest>',
+    );
+    expect(controller.messages).toEqual([]);
+  });
+});
+
+describe('a folder whose last save was cut off (ADR 0013)', () => {
+  const bytes = (s: string) => new TextEncoder().encode(s);
+  const item = (id: string, text: string): string =>
+    `<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="${id}" title="Vraag ${id}" adaptive="false" time-dependent="false"><qti-item-body><p>${text}</p></qti-item-body></qti-assessment-item>`;
+  const manifest = `<manifest xmlns="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1" identifier="M"><metadata><schema>QTI Package</schema><schemaversion>3.0.0</schemaversion></metadata><organizations/><resources><resource identifier="R-a" type="imsqti_item_xmlv3p0" href="items/a.xml"><file href="items/a.xml"/></resource></resources></manifest>`;
+
+  async function openCutOffFolder(withJournal: boolean, readOnly: string[] = []) {
+    const { runtime, controller } = createTestRuntime();
+    for (const path of readOnly) controller.world.readOnly.add(path);
+    // the save was changing items/a.xml (new text on disk, the old text in a backup) and had written a new file
+    controller.disk.set('/Documents/Pack/imsmanifest.xml', bytes(manifest));
+    controller.disk.set('/Documents/Pack/items/a.xml', bytes(item('a', 'NEW')));
+    controller.disk.set('/Documents/Pack/items/b.xml', bytes(item('b', 'half written')));
+    if (withJournal) {
+      controller.disk.set('/Documents/Pack/.qti-editor-old-0', bytes(item('a', 'OLD')));
+      controller.disk.set(
+        '/Documents/Pack/.qti-editor-journal.json',
+        bytes(
+          JSON.stringify({
+            version: 1,
+            ops: [
+              { path: 'items/a.xml', backup: 0 },
+              { path: 'items/b.xml', backup: null },
+            ],
+          }),
+        ),
+      );
+    }
+    controller.nextPick('/Documents/Pack');
+    await runtime.controller.openPackage('folder');
+    return { runtime, controller };
+  }
+
+  it('[ADR 0013] says in words that the saving was not finished and puts the package back as it was', async () => {
+    const { runtime, controller } = await openCutOffFolder(true);
+    expect(controller.messages).toHaveLength(1);
+    expect(controller.messages[0]?.message).toMatch(/saving was not finished/);
+    expect(controller.messages[0]?.message).toMatch(/as it was/);
+    expect(runtime.store.getState().pkg?.items.map((i) => i.id)).toEqual(['items/a.xml']);
+    expect(new TextDecoder().decode(controller.disk.get('/Documents/Pack/items/a.xml'))).toContain(
+      'OLD',
+    );
+    expect([...controller.disk.keys()].filter((p) => p.includes('.qti-editor-'))).toEqual([]);
+    expect(controller.disk.has('/Documents/Pack/items/b.xml')).toBe(false);
+  });
+
+  it('[ADR 0013] says in words that the folder is only partly saved when the undo fails, and opens it without a place to save to', async () => {
+    const { runtime, controller } = await openCutOffFolder(true, ['/Documents/Pack/items/a.xml']);
+    // a dialog of the app, not a native message: two sentences, the detail behind Details
+    expect(runtime.store.getState().dialog).toEqual({ kind: 'saveNotUndone' });
+    expect(controller.messages).toEqual([]);
+    const text = ir('saveNotUndone.text');
+    expect(text).toMatch(/not saved completely/);
+    expect(text).toMatch(/Save as/);
+    expect(text.split('. ').length).toBeLessThanOrEqual(2);
+    expect(runtime.store.getState().announcement.text).toBe(text);
+    // the questions that can be read are there, and the backups and the journal are untouched
+    expect(runtime.store.getState().pkg?.items.map((i) => i.id)).toContain('items/a.xml');
+    expect(
+      new TextDecoder().decode(controller.disk.get('/Documents/Pack/.qti-editor-old-0')),
+    ).toContain('OLD');
+    expect(controller.disk.has('/Documents/Pack/.qti-editor-journal.json')).toBe(true);
+    // Save does not write to the folder: it asks where
+    const before = new TextDecoder().decode(controller.disk.get('/Documents/Pack/items/a.xml'));
+    await runtime.controller.save();
+    expect(new TextDecoder().decode(controller.disk.get('/Documents/Pack/items/a.xml'))).toBe(
+      before,
+    );
+    expect(controller.disk.has('/Documents/Pack/.qti-editor-journal.json')).toBe(true);
+  });
+
+  it('says nothing about a folder that was saved properly', async () => {
+    const { controller } = await openCutOffFolder(false);
+    expect(controller.messages.filter((m) => /saving was not finished/.test(m.message))).toEqual(
+      [],
+    );
+  });
+
+  it('[ADR 0013] backups and the journal are no part of the package: not in the question list, not in an export', async () => {
+    const { runtime, controller } = await openCutOffFolder(false);
+    controller.disk.set('/Documents/Pack/.qti-editor-old-7', bytes('stale backup'));
+    controller.nextPick('/Documents/Pack');
+    await runtime.controller.openPackage('folder');
+    const files = runtime.controller.packageData()?.files.map((f) => f.path) ?? [];
+    expect(files.filter((p) => p.includes('.qti-editor-'))).toEqual([]);
   });
 });
 

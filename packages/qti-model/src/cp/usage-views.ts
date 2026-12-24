@@ -54,7 +54,8 @@ export interface UsageView {
  */
 export function usageViews(pkg: UsedByPackage): UsageView[] {
   const docs = parsedDocuments(pkg);
-  const source = { documents: docs };
+  const files = pkg.files;
+  const source = { documents: docs, ...(files ? { files } : {}) };
   const items = [...docs].filter(([, d]) => d.root.name === ITEM_ROOT);
   const views: UsageView[] = [];
   const add = (
@@ -101,7 +102,8 @@ export function usageViews(pkg: UsedByPackage): UsageView[] {
     if (d) holders.push([s, d]);
   }
   for (const [p, d] of holders)
-    for (const m of documentReferences(d, p).media) if (!media.includes(m)) media.push(m);
+    for (const m of documentReferences(d, p, (f) => files?.has(f) ?? false).media)
+      if (!media.includes(m)) media.push(m);
   for (const m of media) add(`media:${m}`, 'media', usedBy(source, m).items, m);
   return views;
 }

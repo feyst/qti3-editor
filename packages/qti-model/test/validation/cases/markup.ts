@@ -95,6 +95,22 @@ export const markupCases: RuleCase[] = [
       '<table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>x</td><td>y</td></tr></tbody></table>',
     ),
   },
+  // AUTH-24
+  {
+    rule: 'AUTH-24',
+    polarity: 'negative',
+    name: 'a choice interaction inside a figcaption',
+    xml: inBody(
+      '<figure><img src="a.png" alt="a"/><figcaption><qti-choice-interaction response-identifier="RESPONSE" max-choices="1"><qti-simple-choice identifier="A">a</qti-simple-choice></qti-choice-interaction></figcaption></figure>',
+    ),
+    expect: ['question-in-caption'],
+  },
+  {
+    rule: 'AUTH-24',
+    polarity: 'positive',
+    name: 'a figcaption with text',
+    xml: inBody('<figure><img src="a.png" alt="a"/><figcaption>Tide</figcaption></figure>'),
+  },
   // TABLE-02
   {
     rule: 'TABLE-02',

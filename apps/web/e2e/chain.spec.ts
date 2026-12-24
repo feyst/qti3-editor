@@ -7,9 +7,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from './fixtures';
-import { expectFocusNotBody, newItem, openApp, press, runCommand, sheet } from './helpers';
+import { expectFocusNotBody, newItem, openApp, press, runCommand, sheet, axeOn } from './helpers';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const OUT = mkdtempSync(join(tmpdir(), 'qti3-chain-'));
@@ -30,14 +29,7 @@ async function xml(page: Page): Promise<string> {
 
 /** One step is done: keep its XML for the XSD and check the page with axe. */
 async function axe(page: Page, step: string): Promise<void> {
-  const builder = new AxeBuilder({ page }).withTags([
-    'wcag2a',
-    'wcag2aa',
-    'wcag21a',
-    'wcag21aa',
-    'wcag22aa',
-  ]);
-  const results = await builder.analyze();
+  const results = await axeOn(page).analyze();
   expect(
     results.violations.map(
       (v) => `${step} · ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`,

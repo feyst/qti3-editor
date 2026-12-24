@@ -58,6 +58,7 @@
       "packageProperties": "Package properties…",
       "checkPackage": "Check package",
       "close": "Close document",
+      "closePackage": "Close package",
       "newWindow": "New window",
       "exit": "Exit"
     },
@@ -194,7 +195,8 @@
         "title": "Varies per student",
         "block": "Text shown only when…",
         "inline": "Words shown only when… (inside a sentence)",
-        "printed": "Drawn value…"
+        "printed": "Drawn value…",
+        "printedInTest": "Value of the test…"
       },
       "stimulus": "Shared text…",
       "stimulusMake": "Make shared text…",
@@ -366,6 +368,13 @@
     "recent": "Recent",
     "noRecent": "Nothing opened recently.",
     "recentEntry": "{{name}}, {{location}}",
+    "recentEntryKind": "{{name}}, {{kind}}, {{location}}",
+    "recentKind": {
+      "zip": "Zip file",
+      "folder": "Folder",
+      "xml": "Single question"
+    },
+    "recoveredIn": "{{name}} (in {{package}})",
     "kept": "Kept in this browser",
     "keptHelp": "These copies are kept by this browser, not in your Downloads folder.",
     "keptLastChange": "Last change {{time}} · newer than your last download",
@@ -404,7 +413,6 @@
     "correct": "✓ Correct",
     "markCorrect": "Mark correct",
     "addAnswer": "Add answer",
-    "placeholderView": "The {{view}} view comes with design step 2. This is a placeholder.",
     "structureTitle": "Item structure",
     "xmlTitle": "XML",
     "markCorrectAnswer": "Mark correct, answer {{letter}}"
@@ -463,9 +471,6 @@
       "noCorrect": "— none chosen",
       "points": "Points",
       "answerName": "Answer name"
-    },
-    "accessibility": {
-      "empty": "Accessibility settings arrive with design step 7."
     },
     "languageOption": {
       "enGB": "English (UK)",
@@ -569,7 +574,10 @@
       "save": "Save",
       "dontSave": "Don't save",
       "cancel": "Cancel",
-      "windowText": "Some documents have changes that are not saved. Close the window anyway?"
+      "windowText": "Some documents have changes that are not saved."
+    },
+    "closePackage": {
+      "text": "{{name}} has changes that are not saved."
     },
     "closeBrowser": {
       "title": "Download before closing?",
@@ -587,7 +595,8 @@
     },
     "about": {
       "title": "About $t(app.name)",
-      "text": "A word-processor-like editor for QTI 3.0 assessment content."
+      "text": "A word-processor-like editor for QTI 3.0 assessment content.",
+      "player": "Preview shows questions with the Citolab qti-components player. Another player may show them differently."
     }
   },
   "infobar": {

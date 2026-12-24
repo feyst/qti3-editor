@@ -1484,6 +1484,11 @@ const BASE_CONTROLS = {
     labelKey: 'page.props.pci.module',
     where: 'properties',
   },
+  'pci.moduleFile': {
+    xsdPath: 'qti-interaction-module/@primary-path',
+    labelKey: 'page.props.pci.moduleFile',
+    where: 'properties',
+  },
   'pci.settingValue': {
     xsdPath: 'qti-portable-custom-interaction/@data-*',
     labelKey: 'page.props.pci.settingValue',

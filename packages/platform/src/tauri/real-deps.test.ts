@@ -1,0 +1,125 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { EXIT_HEARD_MS, realDeps } from './real-deps';
+
+/**
+ * A small event bus with the delivery rule of Tauri 2: an `emitTo(label)` reaches the listeners of that
+ * window, and every global `listen` as well, whatever window it was meant for. An exit question heard
+ * through a global listener would be asked by every window at once, the asking one included.
+ */
+const bus = vi.hoisted(() => {
+  type Handler = (event: { payload: unknown }) => void;
+  const listeners: { label: string | null; name: string; handler: Handler }[] = [];
+  const state = { current: 'main', windows: ['main', 'window-2', 'window-3'] };
+  const add = (label: string | null, name: string, handler: Handler) => {
+    listeners.push({ label, name, handler });
+    return Promise.resolve(() => undefined);
+  };
+  return {
+    state,
+    listeners,
+    listen: (name: string, handler: Handler) => add(null, name, handler),
+    currentWindow: () => {
+      const label = state.current;
+      return {
+        label,
+        listen: (name: string, handler: Handler) => add(label, name, handler),
+        destroy: () => Promise.resolve(),
+      };
+    },
+    emitTo: (target: string, name: string, payload: unknown) => {
+      for (const l of [...listeners])
+        if (l.name === name && (l.label === null || l.label === target)) l.handler({ payload });
+      return Promise.resolve();
+    },
+  };
+});
+
+vi.mock('@tauri-apps/api/event', () => ({ listen: bus.listen, emitTo: bus.emitTo }));
+vi.mock('@tauri-apps/api/window', () => ({
+  getCurrentWindow: bus.currentWindow,
+  getAllWindows: () => Promise.resolve(bus.state.windows.map((label) => ({ label }))),
+}));
+vi.mock('@tauri-apps/api/webviewWindow', () => ({
+  getCurrentWebviewWindow: bus.currentWindow,
+  WebviewWindow: vi.fn(),
+}));
+
+/** The app in one window, listening for exit questions. */
+async function openWindow(label: string, ok: boolean) {
+  bus.state.current = label;
+  const deps = realDeps().window;
+  const asked = vi.fn(() => {
+    return Promise.resolve({ ok, close: false });
+  });
+  await deps.onExitAsk(asked);
+  return { deps, asked };
+}
+
+describe('exit events between windows', () => {
+  beforeEach(() => {
+    bus.listeners.length = 0;
+  });
+
+  it('[W-exit] a question for one window reaches no other window, not the asking one either', async () => {
+    const main = await openWindow('main', true);
+    const second = await openWindow('window-2', true);
+    const third = await openWindow('window-3', true);
+    bus.state.current = 'main';
+    await expect(main.deps.askWindowToClose('window-2')).resolves.toBe(true);
+    expect(second.asked).toHaveBeenCalledTimes(1);
+    expect(third.asked).not.toHaveBeenCalled();
+    expect(main.asked).not.toHaveBeenCalled();
+  });
+
+  it('[W-exit] passes a Cancel of the asked window back to the asking one', async () => {
+    const main = await openWindow('main', true);
+    await openWindow('window-2', false);
+    bus.state.current = 'main';
+    await expect(main.deps.askWindowToClose('window-2')).resolves.toBe(false);
+  });
+
+  it('[W-exit] a window that is still loading and hears nothing does not hold the exit up', async () => {
+    vi.useFakeTimers();
+    try {
+      const main = await openWindow('main', true);
+      bus.state.current = 'main';
+      // window-2 exists but has no listener yet.
+      const answer = vi.fn();
+      void main.deps.askWindowToClose('window-2').then(answer);
+      await vi.advanceTimersByTimeAsync(EXIT_HEARD_MS - 1);
+      expect(answer).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(answer).toHaveBeenCalledWith(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('[W-exit] waits as long as the author needs once the window heard the question', async () => {
+    vi.useFakeTimers();
+    try {
+      const main = await openWindow('main', true);
+      bus.state.current = 'window-2';
+      let say: (ok: boolean) => void = () => undefined;
+      await realDeps().window.onExitAsk(
+        () =>
+          new Promise((resolve) => {
+            say = (ok) => {
+              resolve({ ok, close: false });
+            };
+          }),
+      );
+      bus.state.current = 'main';
+      const answer = vi.fn();
+      void main.deps.askWindowToClose('window-2').then(answer);
+      await vi.advanceTimersByTimeAsync(EXIT_HEARD_MS * 20);
+      expect(answer).not.toHaveBeenCalled();
+      bus.state.current = 'window-2';
+      say(false);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(answer).toHaveBeenCalledWith(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

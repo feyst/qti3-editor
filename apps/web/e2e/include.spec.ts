@@ -1,17 +1,18 @@
 // Insert from file (ADR 0019, addition of 2026-12-05; info§6.4.23): Insert > Insert from file…
 // writes `<xi:include href="…"/>` relative to the document; Properties set the included file and the
 // fallback text; a file can be imported first. The saved item is XSD-valid in both validators.
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, openApp, pasteInto, press, runCommand } from './helpers';
+import {
+  expectNoAxeViolations,
+  openApp,
+  pasteInto,
+  press,
+  runCommand,
+  expectXsdValid,
+} from './helpers';
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const PKG = '/Documents/Includes.zip';
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
 const FRAGMENT = (text: string) =>
@@ -63,18 +64,6 @@ async function xml(page: Page): Promise<string> {
   const text = await page.locator('[data-xml-view]').inputValue();
   await press(page, 'Control+Shift+1');
   return text;
-}
-
-function expectXsdValid(text: string): void {
-  const file = join(mkdtempSync(join(tmpdir(), 'qe-include-xsd-')), 'q1.xml');
-  writeFileSync(file, text);
-  for (const tool of ['validate.mjs', 'validate-xerces.mjs']) {
-    const out = execFileSync('node', [join(REPO, 'spec/tools', tool), file], {
-      cwd: REPO,
-      encoding: 'utf8',
-    });
-    expect(out, tool).toMatch(/1 valid, 0 invalid/);
-  }
 }
 
 test.describe('Insert from file (ADR 0019)', () => {

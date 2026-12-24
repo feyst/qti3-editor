@@ -4,6 +4,7 @@
 // refuse (info: md§2.7.1.3 label title = document title).
 import { unzipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
+import { waitForIdle } from './idle';
 import { newItem, openApp, press } from './helpers';
 
 const PKG = '/Documents/titles.zip';
@@ -62,7 +63,7 @@ test('[ADR 0013] a new question with a title of its own, saved twice, keeps its 
   for (let n = 0; n < 2; n++) {
     await press(page, 'Control+s');
     await saved(page);
-    await page.waitForTimeout(800);
+    await waitForIdle(page);
   }
 
   const files = await zipText(page);
@@ -71,6 +72,6 @@ test('[ADR 0013] a new question with a title of its own, saved twice, keeps its 
   expect(manifest).not.toContain('Short answer 1');
   // Back on the renamed question: PKG-04 has nothing to say.
   await page.getByRole('tab', { name: /Planets in order/ }).click();
-  await page.waitForTimeout(800);
+  await waitForIdle(page);
   await expect(page.locator('[data-note-rule="PKG-04"]')).toHaveCount(0);
 });

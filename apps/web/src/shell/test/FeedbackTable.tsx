@@ -181,15 +181,18 @@ export function FeedbackTable({
     : null;
 
   type Row = Common & { threshold?: number; outcome?: string };
+  // By threshold, the highest first: the highest one the student reaches wins (walkthrough 23 Dec, K7).
   const rows: Row[] = base
-    ? base.feedback.map((f) => ({
-        identifier: f.identifier,
-        title: f.title,
-        access: f.access ?? 'atEnd',
-        partId: f.partId ?? null,
-        showHide: f.showHide ?? 'show',
-        threshold: f.threshold,
-      }))
+    ? [...base.feedback]
+        .sort((x, y) => y.threshold - x.threshold)
+        .map((f) => ({
+          identifier: f.identifier,
+          title: f.title,
+          access: f.access ?? 'atEnd',
+          partId: f.partId ?? null,
+          showHide: f.showHide ?? 'show',
+          threshold: f.threshold,
+        }))
     : testOutline.allFeedback(state.doc).map((f) => ({
         identifier: f.identifier,
         title: f.title ?? '',
@@ -285,6 +288,19 @@ export function FeedbackTable({
       <p className="qe-prop-hint">
         {own ? tt('score.ownFeedbackHint') : tt('score.feedbackHint', { unit })}
       </p>
+      <div className="qe-to-btnrow">
+        <button
+          type="button"
+          className="qe-btn"
+          data-score-add-feedback
+          disabled={own && outcomes.length === 0}
+          onClick={() => {
+            setAdding(true);
+          }}
+        >
+          {tt('score.addFeedback')}
+        </button>
+      </div>
       {rows.length ? (
         <div className="qe-to-tablescroll">
           <table
@@ -478,19 +494,6 @@ export function FeedbackTable({
         />
       ) : null}
       {own && outcomes.length === 0 ? <p className="qe-to-note">{tt('score.noOutcome')}</p> : null}
-      <div className="qe-to-btnrow">
-        <button
-          type="button"
-          className="qe-btn"
-          data-score-add-feedback
-          disabled={own && outcomes.length === 0}
-          onClick={() => {
-            setAdding(true);
-          }}
-        >
-          {tt('score.addFeedback')}
-        </button>
-      </div>
       {adding ? (
         <TestFeedbackDialog
           doc={doc}

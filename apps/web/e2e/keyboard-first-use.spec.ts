@@ -77,12 +77,23 @@ test.describe('First use with the keyboard only', () => {
     ).toBeVisible();
     await expect(focused).toHaveAttribute('aria-label', 'Item text');
 
-    // Reopen: a package nothing was adapted in does not open its empty lists (ADR 0051).
-    await page.evaluate(() => {
-      (
-        window as unknown as { __qti3: { controller: { nextPick(p: string): void } } }
-      ).__qti3.controller.nextPick('/Documents/rivers.zip');
-    });
+    const pickAgain = () =>
+      page.evaluate(() => {
+        (
+          window as unknown as { __qti3: { controller: { nextPick(p: string): void } } }
+        ).__qti3.controller.nextPick('/Documents/rivers.zip');
+      });
+    // What is open already is not opened a second time.
+    await pickAgain();
+    await page.keyboard.press('Control+o');
+    await expect(announcer).toContainText('rivers is already open.');
+
+    // Close it, then reopen: a package nothing was adapted in does not open its empty lists (ADR 0051).
+    await page.keyboard.press('Alt+q');
+    await page.keyboard.type('Close package');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('treeitem')).toHaveCount(0);
+    await pickAgain();
     await page.keyboard.press('Control+o');
     const adapted = page.locator('[data-arrival] [data-report-part="adapted"]');
     await expect(adapted).toContainText('Adapted (0)');

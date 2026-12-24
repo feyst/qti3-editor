@@ -793,6 +793,9 @@ describe('validation rules (catalog cases)', () => {
       'PKG-01 negative: organizations not empty, href not among the files, listed file missing',
     );
   });
+  it('[impl§6#h.5esb962k7g83 | info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path] PKG-01 negative: an absolute xml:base on the manifest', () => {
+    runCase('PKG-01 negative: an absolute xml:base on the manifest');
+  });
   it('[impl§6#h.5esb962k7g83 | info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path] PKG-01 negative: a picture that an item uses but no resource lists', () => {
     runCase('PKG-01 negative: a picture that an item uses but no resource lists');
   });
@@ -802,6 +805,11 @@ describe('validation rules (catalog cases)', () => {
   it('[impl§6#h.5esb962k7g83 | info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path] PKG-01 negative: document refers to a file that is not in the package: reported in the document (ADR 0025)', () => {
     runCase(
       'PKG-01 negative: document refers to a file that is not in the package: reported in the document (ADR 0025)',
+    );
+  });
+  it('[impl§6#h.5esb962k7g83 | info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path] PKG-01 positive: a module path is package-relative and has no file extension (impl§3.7.12.2)', () => {
+    runCase(
+      'PKG-01 positive: a module path is package-relative and has no file extension (impl§3.7.12.2)',
     );
   });
   it('[impl§6#h.5esb962k7g83 | info§7.17.3#DerivedCharacteristic_InteractionModule.Attr_fallback-path] PKG-01 deviation: primary-path may be unreachable when there is a fallback-path (info§7.17.3)', () => {
@@ -1418,6 +1426,12 @@ describe('validation rules (catalog cases)', () => {
   });
   it('[info§5.140#Data_TDH] AUTH-23 positive: header cells with text', () => {
     runCase('AUTH-23 positive: header cells with text');
+  });
+  it('[info§5.42#Data_Details] AUTH-24 negative: a choice interaction inside a figcaption', () => {
+    runCase('AUTH-24 negative: a choice interaction inside a figcaption');
+  });
+  it('[info§5.42#Data_Details] AUTH-24 positive: a figcaption with text', () => {
+    runCase('AUTH-24 positive: a figcaption with text');
   });
   it('[info§5.140.1#DataCharacteristic_TDH.Attr_headers] TABLE-02 positive: headers that are th ids of the same table', () => {
     runCase('TABLE-02 positive: headers that are th ids of the same table');
@@ -2046,6 +2060,9 @@ describe('rule catalog (ADR 0007): cases per rule', () => {
   });
   it('[info§5.140#Data_TDH] AUTH-23 has a positive and a negative test', () => {
     checkRuleCoverage('AUTH-23', false);
+  });
+  it('[info§5.42#Data_Details] AUTH-24 has a positive and a negative test', () => {
+    checkRuleCoverage('AUTH-24', false);
   });
   it('[vocab§1.2.11.1#data-attribute-data-qti-media-player-controls | vocab§1.2.11.2#data-attribute-qti-media-player-pause-delay | vocab§1.2.11.3#data-attribute-qti-media-player-pause-duration | vocab§1.2.11.4#data-attribute-qti-media-player-pause-count] VOCAB-01 has a positive and a negative test', () => {
     checkRuleCoverage('VOCAB-01', false);

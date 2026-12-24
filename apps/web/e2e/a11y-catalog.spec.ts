@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Locator, type Page } from './fixtures';
+import { waitForIdle } from './idle';
 import {
   expectFocusNotBody,
   expectNoAxeViolations,
@@ -78,7 +79,8 @@ async function selectText(page: Page, text: string, nth = 0): Promise<void> {
     },
     { wanted: text, which: nth },
   );
-  await page.waitForTimeout(80);
+  // The page takes the selection over on selectionchange.
+  await waitForIdle(page);
 }
 
 async function xmlView(page: Page): Promise<string> {

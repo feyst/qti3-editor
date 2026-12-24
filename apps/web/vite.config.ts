@@ -1,3 +1,4 @@
+import { availableParallelism } from 'node:os';
 /// <reference types="vitest/config" />
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -132,6 +133,10 @@ export default defineConfig(({ mode }) => {
     },
     clearScreen: false,
     test: {
+      // Local runs share the machine with the author's other work: use at most a quarter of the cores.
+      ...(process.env.CI
+        ? {}
+        : { maxWorkers: Math.max(1, Math.floor(availableParallelism() / 4)) }),
       include: ['src/**/*.test.{ts,tsx}'],
       environment: 'jsdom',
     },

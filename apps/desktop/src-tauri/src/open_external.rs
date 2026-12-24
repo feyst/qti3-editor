@@ -57,6 +57,12 @@ mod tests {
         assert!(!allowed("https://www.imsglobal.org.evil.example/"));
         assert!(!allowed("https://evil.example/https://www.imsglobal.org/"));
         assert!(!allowed("file:///etc/passwd"));
+        // reviewed (security review, desktop): the address after the prefix cannot change the host
+        assert!(!allowed("https://www.imsglobal.org@evil.example/"));
+        assert!(!allowed("https://www.imsglobal.org:444/"));
+        assert!(!allowed("https://www.imsglobal.org./"));
+        assert!(!allowed("-https://www.imsglobal.org/"));
+        assert!(!allowed("https://www.imsglobal.org/a\u{a0}b"));
         assert!(!allowed("https://www.imsglobal.org/a b"));
         assert!(!allowed("https://www.imsglobal.org/a\nb"));
     }
