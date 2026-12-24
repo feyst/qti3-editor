@@ -1,11 +1,13 @@
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { NodeSelection, Plugin } from '@tiptap/pm/state';
 import type { EditorView, NodeView, NodeViewConstructor } from '@tiptap/pm/view';
-import { OBJECT_TYPES, type NodeViewEnv } from '../nodeViews';
+import { OBJECT_TYPES, type NodeViewEnv, frameLabel } from '../nodeViews';
 import {
   GAP_MATCH,
   addWord,
   dataOf,
+  gapImgPicture,
+  wordLabel,
   makeGap,
   removeGap,
   removeWord,
@@ -114,7 +116,8 @@ function gapMatchView(env: NodeViewEnv): NodeViewConstructor {
     const frame = makeFrame('qe-gapmatch');
     const { dom, contentDOM, footer } = frame;
     const add = h('button', 'qe-ix-add', { type: 'button', 'data-ix': 'add-word' });
-    footer.append(add);
+    const addPicture = h('button', 'qe-ix-add', { type: 'button', 'data-ix': 'add-picture' });
+    footer.append(add, addPicture);
     const panel = h('div', 'qe-gap-panel', { role: 'group' });
     panel.contentEditable = 'false';
     panel.hidden = true;
@@ -127,6 +130,11 @@ function gapMatchView(env: NodeViewEnv): NodeViewConstructor {
       const pos = getPos();
       return pos === undefined ? null : pos;
     };
+    /** A word as the author sees it: its text, or "picture: <description>". */
+    const nameOf = (w: PMNode, i: number): string =>
+      w.type.name === 'gap_img'
+        ? t('editor.interaction.gap.pictureWord', { alt: wordLabel(w) })
+        : w.textContent || t('editor.interaction.gap.emptyWord', { n: i + 1 });
 
     const renderPanel = () => {
       const pos = here();
@@ -174,7 +182,7 @@ function gapMatchView(env: NodeViewEnv): NodeViewConstructor {
           radio.name = `${uid}-gap`;
           radio.value = w.id;
           radio.checked = w.id === correct;
-          setText(span, w.node.textContent || t('editor.interaction.gap.emptyWord', { n: i + 1 }));
+          setText(span, nameOf(w.node, i));
         },
       );
       const box = panel.querySelector<HTMLInputElement>('input[data-ix="required"]');
@@ -197,7 +205,7 @@ function gapMatchView(env: NodeViewEnv): NodeViewConstructor {
         const el = doms[i];
         if (!el) return;
         const word = data.words.find((w) => w.id === data.correct.get(gap.id));
-        const text = word?.node.textContent ?? '';
+        const text = word ? nameOf(word.node, data.words.indexOf(word)) : '';
         const label = text
           ? t('editor.interaction.gap.name', { n: i + 1, word: text })
           : t('editor.interaction.gap.nameEmpty', { n: i + 1 });
@@ -216,11 +224,16 @@ function gapMatchView(env: NodeViewEnv): NodeViewConstructor {
       const chips = Array.from(contentDOM.querySelectorAll<HTMLElement>('.qe-gap-text-chip'));
       data.words.forEach((w, i) => {
         const chip = chips[i];
-        const button = chip?.querySelector('button');
+        const button = chip?.querySelector('.qe-gap-text-remove');
         if (!chip || !button) return;
         const last = data.words.length === 1;
-        const text = w.node.textContent || t('editor.interaction.gap.emptyWord', { n: i + 1 });
-        setAttr(button, 'aria-label', t('editor.interaction.gap.removeWord', { w: text }));
+        setAttr(
+          button,
+          'aria-label',
+          w.node.type.name === 'gap_img'
+            ? t('editor.interaction.gap.removePicture', { alt: wordLabel(w.node) })
+            : t('editor.interaction.gap.removeWord', { w: nameOf(w.node, i) }),
+        );
         setAttr(button, 'aria-disabled', last ? 'true' : 'false');
         setAttr(button, 'title', last ? t('editor.interaction.gap.lastWordTitle') : null);
       });
@@ -240,11 +253,12 @@ function gapMatchView(env: NodeViewEnv): NodeViewConstructor {
         dom,
         GAP_MATCH,
         t('editor.page.object.roledescription.interaction'),
-        `${label}. ${summary}`,
+        frameLabel(label, summary),
       );
       setText(frame.tab, label);
       setText(frame.summary, summary);
       setText(add, t('editor.interaction.gap.addWord'));
+      setText(addPicture, t('editor.interaction.gap.addPicture'));
       refresh();
       renderPanel();
     };
@@ -264,6 +278,11 @@ function gapMatchView(env: NodeViewEnv): NodeViewConstructor {
     add.addEventListener('click', () => {
       const pos = here();
       if (pos !== null) dispatchOp(view, env, addWord(view.state, pos));
+    });
+    // A picture to drag (qti-gap-img): the Picture dialog, then it goes into the word bank.
+    addPicture.addEventListener('click', () => {
+      const pos = here();
+      if (pos !== null) env.pickPicture?.(pos, '');
     });
     panel.addEventListener('change', (e) => {
       const target = e.target;
@@ -324,6 +343,9 @@ function gapMatchView(env: NodeViewEnv): NodeViewConstructor {
         if (node.type !== shown.type) return false;
         shown = node;
         render();
+        // PM draws the children after this: a sentence drawn again (a list or a level changed)
+        // has new gaps, to be named when it is done.
+        queueMicrotask(refresh);
         return true;
       },
       stopEvent: (e) => isControl(e.target) && !(e.target as HTMLElement).closest('.qe-gap'),
@@ -361,6 +383,57 @@ function gapTextView(): NodeViewConstructor {
         e.target === button || (e.target instanceof Node && button.contains(e.target)),
       ignoreMutation: (m) =>
         m.target === button || m.target === dom || !contentDOM.contains(m.target),
+    };
+  };
+}
+
+/**
+ * A picture of the word bank (`qti-gap-img`): the picture with its description is a button that
+ * opens the Picture dialog for it; the remove button is the one of every word.
+ */
+function gapImgView(env: NodeViewEnv): NodeViewConstructor {
+  return (initial, view, getPos) => {
+    const { t } = env;
+    const dom = h('span', 'qe-gap-text-chip qe-gap-img-chip');
+    dom.contentEditable = 'false';
+    const change = h('button', 'qe-gap-img-change', { type: 'button' });
+    const img = h('img', 'qe-gap-img-pic', { alt: '' });
+    const label = h('span', 'qe-gap-img-label');
+    change.append(img, label);
+    const remove = h('button', 'qe-gap-text-remove', { type: 'button' });
+    remove.textContent = '×';
+    posOf.set(dom, getPos);
+    dom.append(change, remove);
+    let shown = initial;
+    const draw = () => {
+      const picture = gapImgPicture(shown);
+      const src = resolveMediaSrc(picture?.src ?? '');
+      if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+      const alt = wordLabel(shown);
+      setText(label, alt);
+      setAttr(change, 'aria-label', t('editor.interaction.gap.changePicture', { alt }));
+      // The frame names it too (and disables it for the last word), but a new chip is drawn
+      // after the frame's update.
+      if (!remove.hasAttribute('aria-label'))
+        setAttr(remove, 'aria-label', t('editor.interaction.gap.removePicture', { alt }));
+    };
+    draw();
+    change.addEventListener('click', () => {
+      const at = getPos();
+      if (at === undefined) return;
+      const ixPos = view.state.doc.resolve(at).before();
+      env.pickPicture?.(ixPos, xmlAttrsOf(shown)['identifier'] ?? '');
+    });
+    return {
+      dom,
+      update(node) {
+        if (node.type !== shown.type) return false;
+        shown = node;
+        draw();
+        return true;
+      },
+      stopEvent: (e) => e.target instanceof Node && dom.contains(e.target) && isControl(e.target),
+      ignoreMutation: () => true,
     };
   };
 }
@@ -475,7 +548,7 @@ function hottextView(env: NodeViewEnv): NodeViewConstructor {
         dom,
         HOTTEXT,
         t('editor.page.object.roledescription.interaction'),
-        `${label}. ${summary}`,
+        frameLabel(label, summary),
       );
       setText(frame.tab, label);
       setText(frame.summary, summary);
@@ -632,6 +705,7 @@ function hottextWordView(env: NodeViewEnv): NodeViewConstructor {
 
 registerNodeView('gap_match_interaction', gapMatchView);
 registerNodeView('gap_text', gapTextView);
+registerNodeView('gap_img', gapImgView);
 registerNodeView('gap', gapView);
 registerNodeView('hottext_interaction', hottextView);
 registerNodeView('hottext', hottextWordView);

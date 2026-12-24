@@ -48,17 +48,17 @@ const serializeBody = (item: ItemDocument) =>
 const written: Record<string, string> = {};
 
 describe('the properties of a shared text write the XML (ASI 3.0.1)', () => {
-  for (const [name, value] of [
-    ['identifier', 'bees-2026'],
-    ['title', 'Bees and honey'],
-    ['label', 'Reading 1'],
-    ['xml:lang', 'nl'],
-    ['tool-name', 'QTI 3 Editor'],
-    ['tool-version', '0.1'],
-    ['data-origin', 'bank-7'],
+  // [matrix row, attribute, value]
+  for (const [row, name, value] of [
+    ['identifier', 'identifier', 'bees-2026'],
+    ['title', 'title', 'Bees and honey'],
+    ['label', 'label', 'Reading 1'],
+    ['xml:lang', 'xml:lang', 'nl'],
+    ['tool-name', 'tool-name', 'QTI 3 Editor'],
+    ['tool-version', 'tool-version', '0.1'],
+    ['data-*', 'data-origin', 'bank-7'],
   ] as const) {
-    const row = name.startsWith('data-') ? 'data-*' : name;
-    it(`asi-3.0.1:qti-assessment-stimulus/@${row}: Shared text`, () => {
+    it(`[asi-3.0.1:qti-assessment-stimulus/@${row}] Shared text`, () => {
       const p = pkg();
       const el = S.stimulusElement(p, 'stimuli/bees.xml');
       expect(el?.attributes['identifier']).toBe('bees');
@@ -81,7 +81,7 @@ describe('the properties of a shared text write the XML (ASI 3.0.1)', () => {
     });
   }
 
-  it('asi-3.0.1:qti-stimulus-body/@lang, @class and @data-*: Attributes of the text', () => {
+  it('[asi-3.0.1:qti-stimulus-body/@lang | asi-3.0.1:qti-stimulus-body/@class | asi-3.0.1:qti-stimulus-body/@data-*] Attributes of the text', () => {
     const p = pkg();
     const r = S.setStimulusBodyAttributes(p, 'stimuli/bees.xml', {
       lang: 'nl',
@@ -96,7 +96,7 @@ describe('the properties of a shared text write the XML (ASI 3.0.1)', () => {
     written['body'] = xml;
   });
 
-  it('asi-3.0.1:qti-stimulus-body/@xml:lang: kept and changeable when it was read (ADR 0016 §1)', () => {
+  it('[asi-3.0.1:qti-stimulus-body/@xml:lang] kept and changeable when it was read (ADR 0016 §1)', () => {
     const p = pkg();
     S.setStimulusBodyAttributes(p, 'stimuli/bees.xml', { 'xml:lang': 'de' });
     expect(text(p, 'stimuli/bees.xml')).toContain('<qti-stimulus-body xml:lang="de">');
@@ -106,7 +106,7 @@ describe('the properties of a shared text write the XML (ASI 3.0.1)', () => {
     written['body-xml-lang'] = xml;
   });
 
-  it('asi-3.0.1:qti-assessment-stimulus-ref/@data-*: Attributes of the link', () => {
+  it('[asi-3.0.1:qti-assessment-stimulus-ref/@data-*] Attributes of the link', () => {
     const p = pkg();
     const ref = S.stimulusRefElement(p, 'items/q1.xml', 'stimuli/bees.xml');
     expect(ref?.attributes['identifier']).toBe('bees');
@@ -126,7 +126,7 @@ describe('the properties of a shared text write the XML (ASI 3.0.1)', () => {
 });
 
 describe('where the question shows a shared text (impl§3.7.7, ADR 0040)', () => {
-  it('impl:data-stimulus-idref and impl:qti-shared-stimulus: Above the question', () => {
+  it('[impl:data-stimulus-idref | impl:qti-shared-stimulus] Above the question', () => {
     const p = pkg();
     expect(S.placeOf(q1(p), 'bees')).toBe('player');
     expect(S.placeSharedText(p, 'items/q1.xml', 'bees', 'above').changed).toEqual(['items/q1.xml']);
@@ -139,7 +139,7 @@ describe('where the question shows a shared text (impl§3.7.7, ADR 0040)', () =>
     written['place-above'] = text(p, 'items/q1.xml');
   });
 
-  it('impl:data-stimulus-idref: Left of the question, then Right, then the player decides', () => {
+  it('[impl:data-stimulus-idref] Left of the question, then Right, then the player decides', () => {
     const p = pkg();
     S.placeSharedText(p, 'items/q1.xml', 'bees', 'left');
     expect(bodyXml(p)).toBe(
@@ -165,7 +165,7 @@ describe('where the question shows a shared text (impl§3.7.7, ADR 0040)', () =>
     expect(S.placeOf(q1(p), 'bees')).toBe('player');
   });
 
-  it('impl:data-stimulus-idref: placeInItem does the same on the item the page has, without the package', () => {
+  it('[impl:data-stimulus-idref] placeInItem does the same on the item the page has, without the package', () => {
     const p = pkg();
     const before = q1(p);
     const left = S.placeInItem(before, 'bees', 'left');
@@ -221,7 +221,7 @@ describe('where the question shows a shared text (impl§3.7.7, ADR 0040)', () =>
 });
 
 describe('style sheets of a shared text', () => {
-  it('asi-3.0.1:qti-stylesheet: sets them before the text, reads them back, removes them again', () => {
+  it('[asi-3.0.1:qti-stylesheet] sets them before the text, reads them back, removes them again', () => {
     const p = pkg();
     expect(S.stimulusStylesheets(p, 'stimuli/bees.xml')).toEqual([]);
     const r = S.setStimulusStylesheets(p, 'stimuli/bees.xml', [
@@ -244,7 +244,7 @@ describe('style sheets of a shared text', () => {
 });
 
 describe('a new shared text', () => {
-  it('asi-3.0.1:qti-assessment-stimulus: File › New › Shared text', () => {
+  it('[asi-3.0.1:qti-assessment-stimulus | asi-3.0.1:qti-assessment-stimulus/@identifier | asi-3.0.1:qti-assessment-stimulus/@xml:lang] File › New › Shared text', () => {
     const p = pkg();
     const path = S.sharedTextPath(p, 'The life of a bee');
     const r = S.newSharedText(p, { title: 'The life of a bee', lang: 'en', path });

@@ -193,7 +193,7 @@ function toPlainText(tr: Transaction, ix: Located): void {
   const paragraphs = plainParagraphs(ix.node, wordText);
   tr.replaceWith(ix.pos, ix.pos + ix.node.nodeSize, paragraphs);
   const end = ix.pos + paragraphs.reduce((n, p) => n + p.nodeSize, 0) - 1;
-  tr.setSelection(TextSelection.create(tr.doc, Math.max(1, end)));
+  tr.setSelection(TextSelection.near(tr.doc.resolve(Math.max(1, end)), -1));
 }
 
 /** Delete on a selectable word: plain text again; the last word makes the whole object text. */

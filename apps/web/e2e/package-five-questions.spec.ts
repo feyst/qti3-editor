@@ -92,6 +92,7 @@ test('a new package with five questions: one Ctrl+S saves them all', async ({ pa
   }
   await title(page, 'Planets and moons');
 
+  await expect(page.getByRole('tab', { name: /Unsaved changes/ }).first()).toBeVisible();
   await press(page, 'Control+s');
   await expect(page.getByRole('tab', { name: /Unsaved changes/ })).toHaveCount(0);
   const saved = (await files(page)).filter((f) => /<qti-assessment-item/.test(f.text));

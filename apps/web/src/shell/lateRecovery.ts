@@ -11,12 +11,16 @@ export const LATE_RECOVERY_MS = 25_000;
 export function lookAgainForRecovery(
   list: () => Promise<readonly RecoverySummary[]>,
   show: (entries: readonly RecoverySummary[]) => void | Promise<void>,
+  looked: () => void = () => undefined,
 ): () => void {
   let cancelled = false;
   const timer = setTimeout(() => {
     void list()
       .then((entries) => (cancelled || entries.length === 0 ? undefined : show(entries)))
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .then(() => {
+        if (!cancelled) looked();
+      });
   }, LATE_RECOVERY_MS);
   return () => {
     cancelled = true;

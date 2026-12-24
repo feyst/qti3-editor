@@ -58,6 +58,10 @@ export const POINT_TEXTS = {
   'editor.graphic.positionPick.any': 'it any number of times',
   'editor.graphic.position.set': 'Object {{n}} placed at {{x}}, {{y}}, close enough: {{tol}} px.',
   'editor.graphic.position.notPlaced': 'not placed yet',
+  'editor.graphic.position.total_one':
+    'Points for this picture: {{points}}, from its one object. Choose an object to set its points.',
+  'editor.graphic.position.total_other':
+    'Points for this picture: {{points}}, the sum over its {{count}} objects. Choose an object to set its points.',
   'editor.graphic.position.placedAt': 'at {{x}}, {{y}} · within {{tol}} px',
   'editor.graphic.position.objectAdded': 'Object {{n}} added. Place it on the picture.',
   'editor.graphic.try.which': 'Which object',

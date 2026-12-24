@@ -347,7 +347,7 @@ export function positions(el: XmlElement): Set<string>[] | undefined {
         : undefined;
     }
     case 'qti-gap-match-interaction':
-      return [idsOf(el, 'qti-gap-text'), idsOf(el, 'qti-gap')];
+      return [idsOf(el, 'qti-gap-text', 'qti-gap-img'), idsOf(el, 'qti-gap')];
     case 'qti-graphic-gap-match-interaction':
       return [idsOf(el, 'qti-gap-text', 'qti-gap-img'), idsOf(el, 'qti-associable-hotspot')];
     default:
@@ -614,7 +614,12 @@ export const AUTH_16 = defineRule({
       const catalogId = attr(ctx.closest(card, 'qti-catalog') ?? card, 'id') ?? '';
       for (const entry of kids(card, 'qti-card-entry')) {
         if (attr(entry, 'xml:lang') === undefined)
-          report(entry, 'translation-without-language', { 'catalog-id': catalogId });
+          report(
+            entry,
+            'translation-without-language',
+            { 'catalog-id': catalogId },
+            { severity: 'warning' },
+          );
       }
     }
   },

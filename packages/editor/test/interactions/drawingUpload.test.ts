@@ -15,6 +15,7 @@ import {
   removeType,
   typesOf,
 } from '../../src/view/interactions/upload';
+import { framePrompt, withFramePrompt } from '../../src/view/interactions/ixCommon';
 import { writeItem } from '../../src/view/itemBridge';
 import { validateXsd } from '../helpers';
 
@@ -74,5 +75,40 @@ describe('upload (overige.md 7.4)', () => {
     expect(isMimeType('image/svg+xml')).toBe(true);
     expect(isMimeType('pdf')).toBe(false);
     expect(addType(createUpload('R').xml, 'not a type').ok).toBe(false);
+  });
+
+  it('[asi-3.0.1:qti-prompt] the prompt for Properties: plain text is read and written, a prompt with markup only read', async () => {
+    const made = createUpload('RESPONSE').xml;
+    expect(framePrompt(made)).toEqual({ text: '', plain: true });
+    const set = withFramePrompt(made, 'Hand in your essay as a PDF.');
+    expect(framePrompt(set)).toEqual({ text: 'Hand in your essay as a PDF.', plain: true });
+    const out = write(set);
+    expect(out).toContain('<qti-prompt>Hand in your essay as a PDF.</qti-prompt>');
+    const r = await validateXsd({ upload: out });
+    expect(r['upload']?.valid, r['upload']?.errors.join()).toBe(true);
+    // A prompt with markup (read from a file) stays as it is.
+    const rich: XmlElement = {
+      ...set,
+      children: set.children.map((c) =>
+        c.kind === 'element' && c.name === 'qti-prompt'
+          ? {
+              ...c,
+              children: [
+                {
+                  kind: 'element',
+                  name: 'strong',
+                  prefix: null,
+                  ns: null,
+                  namespaces: {},
+                  attributes: {},
+                  children: [{ kind: 'text', value: 'Hand in' }],
+                },
+              ],
+            }
+          : c,
+      ),
+    };
+    expect(framePrompt(rich)).toEqual({ text: 'Hand in', plain: false });
+    expect(withFramePrompt(rich, 'Other')).toBe(rich);
   });
 });

@@ -2278,8 +2278,6 @@
       "attribute": "aria-label",
       "uiLocation": "Properties › Accessibility › Screen reader label (blocks); Properties › Attributes › aria-label (list items, table cells and rows, media, questions, kept objects)",
       "tests": [
-        "apps/web/e2e/shared-attributes.spec.ts::interaction: a class goes onto the qti-choice-interaction; the XML is valid; axe passes",
-        "apps/web/e2e/shared-attributes.spec.ts::video: an accessible name goes onto the video element",
         "apps/web/src/shell/PageProperties.test.tsx::page properties: UI to XML > screen reader label, role and do-not-read write aria-label, role and data-qti-suppress-tts",
         "apps/web/src/shell/attributes/SharedAttributes.test.tsx::sets aria-label on a video",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > ARIABaseDType: sets every shared attribute through Properties",
@@ -2317,9 +2315,6 @@
       "attribute": "aria-live",
       "uiLocation": "Properties › Accessibility › Announce changes (blocks); Properties › Attributes › aria-live (list items, table cells and rows, media, questions, kept objects)",
       "tests": [
-        "apps/web/e2e/shared-attributes.spec.ts::list item: the caret is in its text; \"Set attributes of\" reaches the li",
-        "apps/web/e2e/shared-attributes.spec.ts::table cell: the caret is in its text; \"Set attributes of\" reaches the td",
-        "apps/web/e2e/shared-attributes.spec.ts::table header cell: the caret is in its text; \"Set attributes of\" reaches the th",
         "apps/web/src/shell/a11y/check.test.tsx::ARIA rows and the general list: UI to XML (info§5.2, vocab§1.1.1.4, vocab§1.1.1.5) > live, hidden and content role write aria-live, aria-hidden and data-qti-a11y-content-role",
         "apps/web/src/shell/attributes/SharedAttributes.test.tsx::sets aria-live on a list item and on a table header",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > ARIABaseDType: sets every shared attribute through Properties",
@@ -3108,7 +3103,6 @@
       "attribute": "class",
       "uiLocation": "Graphic question › Properties › Look (qti-selections-dark/-light, qti-unselected-hidden only); Properties › Attributes › class (every question of this kind)",
       "tests": [
-        "apps/web/e2e/shared-attributes.spec.ts::interaction: a class goes onto the qti-choice-interaction; the XML is valid; axe passes",
         "apps/web/src/shell/attributes/SharedAttributes.test.tsx::sets class on an interaction",
         "apps/web/src/shell/interactionProps/graphicHotspot.test.tsx::Hotspot Properties set the XML > Look, author label and the messages",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > BasePromptInteractionDType: sets every shared attribute through Properties",
@@ -3155,7 +3149,6 @@
       "attribute": "dir",
       "uiLocation": "Properties › Attributes › dir",
       "tests": [
-        "apps/web/e2e/shared-attributes.spec.ts::interaction: a class goes onto the qti-choice-interaction; the XML is valid; axe passes",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > BasePromptInteractionDType: sets every shared attribute through Properties",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > is XSD-valid with all attributes set, and reads back the same (one batch)",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > every element tied to a coverage has the attribute in the XSD, of the same type as the representative"
@@ -3224,8 +3217,6 @@
       "attribute": "data-*",
       "uiLocation": "Properties › Attributes › Other data attributes (name + value, Add / Remove)",
       "tests": [
-        "apps/web/e2e/shared-attributes.spec.ts::a free data attribute can be added and removed",
-        "apps/web/e2e/shared-attributes.spec.ts::a free data attribute reaches the XML",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > BaseSequenceDType: sets every shared attribute through Properties",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > is XSD-valid with all attributes set, and reads back the same (one batch)",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > every element tied to a coverage has the attribute in the XSD, of the same type as the representative"
@@ -3262,9 +3253,6 @@
       "attribute": "dir",
       "uiLocation": "Properties › Advanced › Direction (ltr/rtl/auto); Properties › Attributes › dir (list items, table cells/rows/groups, media, kept objects)",
       "tests": [
-        "apps/web/e2e/shared-attributes.spec.ts::list item: the caret is in its text; \"Set attributes of\" reaches the li",
-        "apps/web/e2e/shared-attributes.spec.ts::table cell: the caret is in its text; \"Set attributes of\" reaches the td",
-        "apps/web/e2e/shared-attributes.spec.ts::table header cell: the caret is in its text; \"Set attributes of\" reaches the th",
         "apps/web/src/shell/attributes/SharedAttributes.test.tsx::sets attributes on the table cell, the list item and the header cell around the caret",
         "apps/web/src/shell/attributes/SharedAttributes.test.tsx::sets dir on a table cell",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > BaseSequenceDType: sets every shared attribute through Properties",
@@ -3278,7 +3266,6 @@
       "attribute": "id",
       "uiLocation": "Properties › Advanced › Id; Properties › Attributes › id (list items, table cells/rows/groups, media, kept objects)",
       "tests": [
-        "apps/web/e2e/shared-attributes.spec.ts::a value the XSD refuses is not written and the field says why",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > BaseSequenceDType: sets every shared attribute through Properties",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > is XSD-valid with all attributes set, and reads back the same (one batch)",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > every element tied to a coverage has the attribute in the XSD, of the same type as the representative"
@@ -3463,7 +3450,6 @@
       "attribute": "data-ssml",
       "uiLocation": "Shift+F10 on words › How … sounds (speech dialog); Properties › Attributes › data-ssml (other objects and containers)",
       "tests": [
-        "apps/web/e2e/speech.spec.ts::speech on words > Shift+F10 › How … sounds: sub for all places, Will say, form 2 in the XML",
         "apps/web/src/shell/a11y/speech.test.tsx::How … sounds dialog: UI to XML (data-ssml 1.0 §2; info§5.20.10) > as these words: writes data-ssml form 2 and says \"Will say\"",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > BaseSequenceXBaseDType: sets every shared attribute through Properties",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > is XSD-valid with all attributes set, and reads back the same (one batch)",
@@ -3534,7 +3520,6 @@
       "attribute": "class",
       "uiLocation": "Properties › Look (curated qti-* classes, all shared-vocabulary classes by search); Properties › Attributes › class (inline text entry and hint button, picture)",
       "tests": [
-        "apps/web/e2e/shared-attributes.spec.ts::inline: the picture gets a language and a class; its id, label and ARIA stay on their own rows",
         "apps/web/src/shell/PageProperties.test.tsx::page properties: UI to XML > class checkboxes write class and exclude each other (alignment)",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > BaseSequenceXBaseEmptyDType: sets every shared attribute through Properties",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > is XSD-valid with all attributes set, and reads back the same (one batch)",
@@ -3617,7 +3602,6 @@
       "attribute": "lang",
       "uiLocation": "Properties › Attributes › lang (hr, picture, inline text entry, hint button)",
       "tests": [
-        "apps/web/e2e/shared-attributes.spec.ts::inline: the picture gets a language and a class; its id, label and ARIA stay on their own rows",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > BaseSequenceXBaseEmptyDType: sets every shared attribute through Properties",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > is XSD-valid with all attributes set, and reads back the same (one batch)",
         "packages/editor/test/sharedAttributes.test.ts::every shared coverage (info§5.2#Data_ARIABase, ADR 0008): one representative per base type, set, written, XSD-valid, read back (ASI 3.0.1) > every element tied to a coverage has the attribute in the XSD, of the same type as the representative"

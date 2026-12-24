@@ -367,36 +367,55 @@ function promptFrom(el: XmlElement): PMNode | null {
 }
 
 /**
- * Blocks that can hold the sentences of a gap match or hottext (ADR 0070): `blockquote`, `div`,
- * and one level of list: `ul`/`ol` with items, an item holding its sentence (`li` with text) or
- * sentences (`li` with `p`'s; the only form in which a gap match may have a gap in a list item).
+ * The blocks that can hold the sentences of a gap match or hottext (ADR 0070), and what each may
+ * hold: `blockquote` and `div`; one level of list (`ul`/`ol` with `li`); and tables, read as the
+ * page reads them with sentences in their cells (`sentenceTableFrom`). An item holds its sentence
+ * (text) or sentences (`p`'s and blocks); the XSD lets a gap stand in a `p` only, a hottext in all.
  */
-const SENTENCE_WRAPPERS = new Set(['blockquote', 'div', 'ul', 'ol', 'li']);
-const LISTS = new Set(['ul', 'ol']);
+const BLOCKS = ['p', 'div', 'blockquote', 'ul', 'ol', 'table'];
+const HOLDS: Record<string, readonly string[]> = {
+  '': BLOCKS,
+  div: BLOCKS,
+  blockquote: BLOCKS,
+  li: BLOCKS,
+  ul: ['li'],
+  ol: ['li'],
+};
 const isSentenceBlock = (c: XmlNode): c is XmlElement =>
-  c.kind === 'element' &&
-  isQti(c) &&
-  (c.name === 'p' || (c.name !== 'li' && SENTENCE_WRAPPERS.has(c.name)));
+  c.kind === 'element' && isQti(c) && BLOCKS.includes(c.name);
 
-/** A `div` or `li` holding text is a sentence of its own; holding blocks, it wraps sentences. */
+/** A `div` or item holding text is a sentence of its own; holding blocks, it wraps sentences. */
 const holdsBlocks = (el: XmlElement): boolean => el.children.some(isSentenceBlock);
 
+type Special = 'qti-gap' | 'qti-hottext';
+type SentenceType = 'gm_paragraph' | 'ht_paragraph';
+/** Group ids handed out while reading one interaction; `inCell` while reading a table cell. */
+interface Reading {
+  next: number;
+  inCell?: boolean;
+}
+
 /**
- * The sentences in a `p`, or in a `blockquote`/`div`/list around sentences (at any depth), with
- * the wrappers kept as the `wrap` of each sentence; `null` when anything else is in between.
+ * The sentences in a `p`, or in the blocks around sentences (at any depth), with the blocks kept as
+ * the `wrap` of each sentence (a table keeps its own `wrap`); `null` when anything else is in between.
  */
 function sentencesFrom(
   el: XmlElement,
-  special: 'qti-gap' | 'qti-hottext',
-  type: 'gm_paragraph' | 'ht_paragraph',
+  special: Special,
+  type: SentenceType,
   wrap: readonly SentenceWrap[],
-  groups: { next: number },
+  groups: Reading,
 ): PMNode[] | null {
-  // A list holds items only, an item is only in a list, and a list is not in a list (one level).
-  if (LISTS.has(wrap.at(-1)?.name ?? '') !== (el.name === 'li')) return null;
-  if (LISTS.has(el.name) && wrap.some((w) => LISTS.has(w.name))) return null;
-  const textOnly = (el.name === 'div' || el.name === 'li') && !holdsBlocks(el);
-  if (el.name === 'p' || textOnly) {
+  if (!(HOLDS[wrap.at(-1)?.name ?? ''] ?? []).includes(el.name)) return null;
+  // A table is not in a table (lists may nest: an `li` holds flow content, LIDType).
+  if (el.name === 'table') {
+    if (groups.inCell) return null;
+    const table = sentenceTableFrom(el, special, type, groups);
+    return table
+      ? [table.type.create({ ...table.attrs, wrap: wrap.length ? wrap : null }, table.content)]
+      : null;
+  }
+  if (el.name === 'p' || ((el.name === 'div' || el.name === 'li') && !holdsBlocks(el))) {
     const content = textContent(el, special);
     if (!content) return null;
     try {
@@ -410,7 +429,7 @@ function sentencesFrom(
       return null;
     }
   }
-  if (!SENTENCE_WRAPPERS.has(el.name)) return null;
+  if (!HOLDS[el.name]) return null;
   const inner: SentenceWrap[] = [
     ...wrap,
     {
@@ -419,18 +438,106 @@ function sentencesFrom(
       attributes: plainAttrs(el),
     },
   ];
+  const out = blockSentences(el, special, type, inner, groups, el.name === 'li');
+  // An empty wrapper has no sentence to keep it: the interaction stays a generic object.
+  return out?.length ? out : null;
+}
+
+const isInlineNode = (c: XmlNode, special: Special): boolean =>
+  c.kind !== 'element' || isQti(c, special) || isInlineElement(c, true);
+
+/**
+ * The sentences of the blocks in an element. With `lead` (an item or a cell: mixed content) the
+ * text before the first block is a sentence of its own, written without an element (`tag:
+ * 'inline'`), as in `<li>Fruit<ul>…</ul></li>`; text after a block keeps the element generic.
+ */
+function blockSentences(
+  el: XmlElement,
+  special: Special,
+  type: SentenceType,
+  wrap: readonly SentenceWrap[],
+  groups: Reading,
+  lead: boolean,
+): PMNode[] | null {
   const out: PMNode[] = [];
-  for (const c of el.children) {
+  let i = 0;
+  if (lead) {
+    while (i < el.children.length && isInlineNode(el.children[i] as XmlNode, special)) i += 1;
+    const run = el.children.slice(0, i);
+    while (run.length && isBlank(run.at(-1) as XmlNode)) run.pop();
+    if (run.some((c) => !isBlank(c))) {
+      // A gap straight in an item or a cell is not valid QTI (LIDType, TDHDType): kept generic.
+      if (special === 'qti-gap' && run.some((c) => c.kind === 'element' && isQti(c, special)))
+        return null;
+      const content = textContent({ ...el, children: run }, special);
+      if (!content) return null;
+      try {
+        out.push(
+          nodeType(type).createChecked(
+            { xmlAttrs: {}, tag: 'inline', wrap: wrap.length ? wrap : null },
+            content,
+          ),
+        );
+      } catch {
+        return null;
+      }
+    }
+  }
+  for (const c of el.children.slice(i)) {
     if (isBlank(c)) continue;
-    const item = LISTS.has(el.name) && c.kind === 'element' && isQti(c) && c.name === 'li';
-    if (!item && !isSentenceBlock(c)) return null;
-    const sentences = sentencesFrom(c, special, type, inner, groups);
+    if (c.kind !== 'element' || !isQti(c)) return null;
+    const sentences = sentencesFrom(c, special, type, wrap, groups);
     if (!sentences) return null;
     out.push(...sentences);
   }
-  // An empty wrapper has no sentence to keep it: the interaction stays a generic object.
-  return out.length ? out : null;
+  return out;
 }
+
+/**
+ * The content of a table cell in a gap match or hottext: its text as one sentence written without
+ * an element (`tag: 'inline'`, as the cell had it), or its blocks as sentences.
+ */
+function cellSentences(
+  cell: XmlElement,
+  special: Special,
+  type: SentenceType,
+  groups: Reading,
+): PMNode[] | null {
+  groups.inCell = true;
+  const out = blockSentences(cell, special, type, [], groups, true);
+  groups.inCell = false;
+  if (!out) return null;
+  // An empty cell: one empty sentence, written as an empty cell again.
+  return out.length ? out : [nodeType(type).create({ xmlAttrs: {}, tag: 'inline', wrap: null })];
+}
+
+/** A table among the sentences: the page's table node with sentences in its cells, or `null`. */
+function sentenceTableFrom(
+  el: XmlElement,
+  special: Special,
+  type: SentenceType,
+  groups: Reading,
+): PMNode | null {
+  const captions = el.children.filter((c) => c.kind === 'element' && isQti(c, 'caption'));
+  // A caption holds no gap or word on the page (the XSD allows a hottext there: kept generic).
+  if (captions.some((c) => hasDescendant(c, special))) return null;
+  // Set from the callbacks below: a cell that is not sentences, or something kept opaque.
+  const off = { cell: false, opaque: false };
+  const table = tableFrom(el, (cell) => {
+    const content = cellSentences(cell, special, type, groups);
+    if (!content) off.cell = true;
+    return content ?? [];
+  });
+  table.descendants((n) => {
+    if (n.type.name === 'opaque_block') off.opaque = true;
+    return !off.opaque;
+  });
+  return off.cell || off.opaque || table.type.name !== 'table' ? null : table;
+}
+
+const hasDescendant = (node: XmlNode, name: string): boolean =>
+  node.kind === 'element' &&
+  ((isQti(node) && node.name === name) || node.children.some((c) => hasDescendant(c, name)));
 
 /** The structured gap match, or `null` when the interaction does not fit (it stays a generic object). */
 function gapMatchFrom(el: XmlElement): PMNode | null {
@@ -454,6 +561,19 @@ function gapMatchFrom(el: XmlElement): PMNode | null {
       parts.push(
         nodeType('gap_text').create({ xmlAttrs: plainAttrs(c) }, value ? [schema.text(value)] : []),
       );
+      seenWord = true;
+    } else if (c.name === 'qti-gap-img') {
+      // One picture (img or object) and nothing else; anything more stays a generic object.
+      const kids = c.children.filter((x) => !isBlank(x));
+      const pic = kids[0];
+      if (
+        kids.length !== 1 ||
+        pic?.kind !== 'element' ||
+        !isQti(pic) ||
+        (pic.name !== 'img' && pic.name !== 'object')
+      )
+        return null;
+      parts.push(nodeType('gap_img').create({ xmlAttrs: plainAttrs(c), content: [clone(pic)] }));
       seenWord = true;
     } else if (seenWord && isSentenceBlock(c)) {
       const sentences = sentencesFrom(c, 'qti-gap', 'gm_paragraph', [], groups);
@@ -546,7 +666,11 @@ function definitionListFrom(el: XmlElement): PMNode {
   return container('definition_list', attrsOf(el, 'definition_list'), items, el);
 }
 
-function rowsFrom(el: XmlElement): PMNode[] | null {
+/** What a table cell holds: flow content on the page, sentences in a gap match or hottext. */
+type CellReader = (cell: XmlElement) => PMNode[];
+const flowCell: CellReader = (cell) => blocksFrom(cell.children, 'flow');
+
+function rowsFrom(el: XmlElement, readCell: CellReader = flowCell): PMNode[] | null {
   const rows: PMNode[] = [];
   for (const r of el.children) {
     if (isBlank(r)) continue;
@@ -557,7 +681,7 @@ function rowsFrom(el: XmlElement): PMNode[] | null {
       if (c.kind !== 'element') return null;
       if (!isQti(c, 'td') && !isQti(c, 'th')) return null;
       const type = c.name === 'td' ? 'table_cell' : 'table_header';
-      const content = blocksFrom(c.children, 'flow');
+      const content = readCell(c);
       cells.push(
         container(type, attrsOf(c, type), content.length ? content : [emptyImplicit()], c),
       );
@@ -567,7 +691,7 @@ function rowsFrom(el: XmlElement): PMNode[] | null {
   return rows;
 }
 
-function tableFrom(el: XmlElement): PMNode {
+function tableFrom(el: XmlElement, readCell: CellReader = flowCell): PMNode {
   const parts: PMNode[] = [];
   const loose: PMNode[] = [];
   const flushLoose = () => {
@@ -599,14 +723,14 @@ function tableFrom(el: XmlElement): PMNode {
       case 'thead':
       case 'tbody':
       case 'tfoot': {
-        const rows = rowsFrom(c);
+        const rows = rowsFrom(c, readCell);
         if (!rows) return opaque(el, false);
         const type = { thead: 'table_head', tbody: 'table_body', tfoot: 'table_foot' }[c.name];
         parts.push(container(type, attrsOf(c, type), rows, c));
         break;
       }
       case 'tr': {
-        const rows = rowsFrom({ ...el, children: [c] });
+        const rows = rowsFrom({ ...el, children: [c] }, readCell);
         if (!rows) return opaque(el, false);
         loose.push(...rows);
         break;
@@ -823,46 +947,105 @@ const attrsRecord = (node: PMNode): Record<string, string> => ({
 });
 
 /**
- * The children of a gap match or hottext interaction: prompt, words and sentences. Sentences next
- * to each other with the same wrapper group go into one `blockquote`/`div` again (ADR 0070).
+ * The children of a gap match or hottext interaction (prompt, words, sentences and tables), or of a
+ * table cell among its sentences. Sentences next to each other with the same wrapper group go into
+ * one `blockquote`/`div`/list again (ADR 0070).
  */
 function textKids(parent: PMNode, parentPos: number, options: WriteOptions): XmlNode[] {
   const out: XmlNode[] = [];
+  const inCell = parent.type.name === 'table_cell' || parent.type.name === 'table_header';
   /** The wrapper elements open at this point, outermost first, with their group. */
   const open: { group: string; el: XmlElement }[] = [];
+  /** Wrappers closed already: one that comes back (a list split in two) does not repeat its id. */
+  const closed = new Set<string>();
+  let previous: PMNode | null = null;
+  // How many sentences stand at each place (the same wrappers): bare text is alone at its place.
+  const placeKey = (n: PMNode) =>
+    ((n.attrs['wrap'] as SentenceWrap[] | null | undefined) ?? []).map((w) => w.group).join(' ');
+  const atPlace = new Map<string, number>();
+  parent.forEach((c) => atPlace.set(placeKey(c), (atPlace.get(placeKey(c)) ?? 0) + 1));
   parent.forEach((child, offset) => {
     const pos = parentPos + offset + 1;
     const type = child.type.name;
-    const name = {
-      qti_prompt: 'qti-prompt',
-      gap_text: 'qti-gap-text',
-      gm_paragraph: (child.attrs['tag'] as string | undefined) ?? 'p',
-      ht_paragraph: (child.attrs['tag'] as string | undefined) ?? 'p',
-    }[type];
-    if (!name) throw new Error(`No XML mapping for node "${type}"`);
     const wrap = (child.attrs['wrap'] as SentenceWrap[] | null | undefined) ?? [];
     let keep = 0;
     while (keep < open.length && keep < wrap.length && open[keep]?.group === wrap[keep]?.group)
       keep += 1;
+    for (const o of open.slice(keep)) closed.add(o.group);
     open.length = keep;
+    const opened = wrap.length > keep;
     for (const w of wrap.slice(keep)) {
-      const el = element(w.name, { ...w.attributes }, []);
+      const attributes = closed.has(w.group)
+        ? Object.fromEntries(Object.entries(w.attributes).filter(([k]) => k !== 'id'))
+        : { ...w.attributes };
+      const el = element(w.name, attributes, []);
       options.onElement?.(el, pos, child);
       (open.at(-1)?.el.children ?? out).push(el);
       open.push({ group: w.group, el });
     }
+    const into = open.at(-1)?.el.children ?? out;
+    if (type === 'table') {
+      into.push(blockToXml(child, pos, options));
+      return;
+    }
+    const before = previous;
+    previous = child;
+    if (type === 'gm_paragraph' || type === 'ht_paragraph') {
+      const kids = inlineToXml(child.content, pos + 1, options);
+      const first = (wrap.length ? opened : before === null) && atPlace.get(placeKey(child)) === 1;
+      if (child.attrs['tag'] === 'inline' && writtenBare(child, wrap, first, inCell)) {
+        into.push(...kids);
+        return;
+      }
+      const tag = child.attrs['tag'] as string | undefined;
+      const el = element(!tag || tag === 'inline' ? 'p' : tag, attrsRecord(child), kids);
+      options.onElement?.(el, pos, child);
+      into.push(el);
+      return;
+    }
+    const name = { qti_prompt: 'qti-prompt', gap_text: 'qti-gap-text', gap_img: 'qti-gap-img' }[
+      type
+    ];
+    if (!name) throw new Error(`No XML mapping for node "${type}"`);
     const kids =
-      type === 'gap_text'
-        ? child.textContent
-          ? [{ kind: 'text' as const, value: child.textContent }]
-          : []
-        : inlineToXml(child.content, pos + 1, options);
+      type === 'gap_img'
+        ? clone((child.attrs['content'] as XmlNode[] | undefined) ?? [])
+        : type === 'gap_text'
+          ? child.textContent
+            ? [{ kind: 'text' as const, value: child.textContent }]
+            : []
+          : inlineToXml(child.content, pos + 1, options);
     const el = element(name, attrsRecord(child), kids);
     options.onElement?.(el, pos, child);
-    (open.at(-1)?.el.children ?? out).push(el);
+    into.push(el);
   });
   return out;
 }
+
+/**
+ * A sentence read as the bare text of an item or a cell is written so again while it comes first
+ * there (mixed content: LIDType, TDHDType), with no attribute of its own. A gap may not stand in
+ * an item or a cell directly, so with a gap, or anywhere else, it is a `p`.
+ */
+function writtenBare(
+  sentence: PMNode,
+  wrap: readonly SentenceWrap[],
+  first: boolean,
+  inCell: boolean,
+): boolean {
+  if (!first || Object.keys(attrsRecord(sentence)).length) return false;
+  if (wrap.length ? wrap.at(-1)?.name !== 'li' : !inCell) return false;
+  let gap = false;
+  sentence.descendants((n) => {
+    if (n.type.name === 'gap') gap = true;
+    return !gap;
+  });
+  return !gap;
+}
+
+/** Whether a table cell holds sentences (it is in a gap match or hottext). */
+const holdsSentences = (cell: PMNode): boolean =>
+  cell.firstChild?.type.name === 'gm_paragraph' || cell.firstChild?.type.name === 'ht_paragraph';
 
 /** The XML of an interaction object as it would be written (for the declaration sync). */
 export function interactionNodeXml(node: PMNode): XmlElement | null {
@@ -960,9 +1143,17 @@ function blockToXml(node: PMNode, pos: number, options: WriteOptions): XmlNode {
     case 'table_row':
       return make('tr', attributesOf(node), kids());
     case 'table_cell':
-      return make('td', attributesOf(node, 'table_cell'), kids());
+      return make(
+        'td',
+        attributesOf(node, 'table_cell'),
+        holdsSentences(node) ? textKids(node, pos, options) : kids(),
+      );
     case 'table_header':
-      return make('th', attributesOf(node, 'table_header'), kids());
+      return make(
+        'th',
+        attributesOf(node, 'table_header'),
+        holdsSentences(node) ? textKids(node, pos, options) : kids(),
+      );
     case 'figure':
       return make('figure', attributesOf(node), kids());
     case 'figcaption':

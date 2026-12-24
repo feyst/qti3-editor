@@ -7,6 +7,9 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  readFileSync,
+  readlinkSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -51,6 +54,15 @@ export function unzipText(zip, entry) {
   const r = spawnSync('unzip', ['-p', zip, entry], { encoding: 'utf8' });
   assert(r.status === 0, `unzip ${entry} failed: ${r.stderr}`);
   return r.stdout;
+}
+
+/** Waits until the display is empty: what is left of an earlier scenario is reported, not inherited. */
+export async function cleanDisplay(h) {
+  const left = () => [...h.displayWindows()].map(([id, name]) => `${id} "${name}"`);
+  const found = left();
+  if (found.length === 0) return;
+  console.log(`  note: windows left by the previous scenario: ${found.join(', ')}`);
+  await poll('an empty display', 15_000, () => left().length === 0);
 }
 
 /** One app environment: its own HOME (so its own app-data folder), driver and fake tools in PATH. */
@@ -119,7 +131,25 @@ export class Harness {
     return session;
   }
 
-  stop(keep) {
+  /** The processes of the app of this environment (its own HOME), not those of another run. */
+  appPids() {
+    const binary = realpathSync(app);
+    return readdirSync('/proc')
+      .filter((pid) => /^\d+$/.test(pid))
+      .filter((pid) => {
+        try {
+          return (
+            readlinkSync(`/proc/${pid}/exe`) === binary &&
+            readFileSync(`/proc/${pid}/environ`, 'utf8').split('\0').includes(`HOME=${this.root}`)
+          );
+        } catch {
+          return false;
+        }
+      })
+      .map(Number);
+  }
+
+  stopDriver() {
     if (this.driver?.pid) {
       try {
         process.kill(-this.driver.pid, 'SIGKILL');
@@ -127,6 +157,32 @@ export class Harness {
         // already gone
       }
     }
+    this.driver = null;
+  }
+
+  /** The machine stops: the app gets no chance to tidy up. Starts a new driver for the next session. */
+  async crash() {
+    for (const pid of this.appPids()) process.kill(pid, 'SIGKILL');
+    this.stopDriver();
+    await this.restart();
+  }
+
+  async restart() {
+    this.stopDriver();
+    await sleep(500);
+    await this.start();
+  }
+
+  stop(keep) {
+    // A scenario may end with the app still open (Cancel on Exit): do not count on the driver taking it along.
+    for (const pid of this.appPids()) {
+      try {
+        process.kill(pid, 'SIGKILL');
+      } catch {
+        // already gone
+      }
+    }
+    this.stopDriver();
     if (keep) console.error(`Kept ${this.root}`);
     else rmSync(this.root, { recursive: true, force: true });
   }
@@ -135,14 +191,40 @@ export class Harness {
     return spawnSync(join(tools, 'bin/xdotool'), args, { env: this.env, encoding: 'utf8' }).stdout;
   }
 
+  /** The close button of the title bar of window `id`. */
+  closeButton(id) {
+    const open = this.windows();
+    assert(open.has(id), `close button: ${id} is not a window of the app`);
+    // The title begins with "• " when the window has unsaved work: what the app knew at the click.
+    this.lastClose = `${id} "${open.get(id)}" of ${[...open].map(([w, name]) => `${w} "${name}"`).join(', ')} at ${new Date().toISOString()}`;
+    const r = spawnSync('python3', ['-I', join(here, 'wmclose.py'), id], {
+      env: this.env,
+      encoding: 'utf8',
+    });
+    assert(r.status === 0, `close button failed: ${r.stderr}`);
+  }
+
   mapped(id) {
     return /Map State: IsViewable/.test(
       spawnSync('xwininfo', ['-id', id], { encoding: 'utf8' }).stdout,
     );
   }
 
-  /** The top-level X windows (id to name) that are big enough to be a window or a dialog. */
+  /**
+   * The windows and dialogs of the app of this environment (id to name). The display is shared by all
+   * scenarios, so a window of an earlier one must not be taken for ours.
+   */
   windows() {
+    const pids = new Set(this.appPids());
+    return new Map(
+      [...this.displayWindows()].filter(([id]) =>
+        pids.has(Number(this.xdotool('getwindowpid', id).trim())),
+      ),
+    );
+  }
+
+  /** All top-level X windows on the display that are big enough to be a window or a dialog. */
+  displayWindows() {
     const tree = spawnSync('xwininfo', ['-root', '-tree'], { encoding: 'utf8' }).stdout;
     const found = new Map();
     for (const m of tree.matchAll(/^ {5}(0x[0-9a-f]+) "([^"]+)":.*? (\d+)x(\d+)\+/gm)) {
@@ -151,8 +233,8 @@ export class Harness {
     return found;
   }
 
-  /** Runs `trigger`, waits for the native file dialog it opens, and types `path` into it. */
-  async chooseFile(trigger, path, { folder = false } = {}) {
+  /** Runs `trigger` and waits for the native window (file chooser, message box) it opens. */
+  async nativeDialog(trigger) {
     const before = this.windows();
     await trigger();
     const dialog = await poll('the native file dialog', 30_000, () => {
@@ -162,6 +244,20 @@ export class Harness {
     step(`native dialog "${dialog.name}"`);
     this.xdotool('windowfocus', '--sync', dialog.id);
     await sleep(500);
+    return dialog;
+  }
+
+  /** Presses a key in a native window and waits until it is gone. */
+  async dismiss(dialog, key) {
+    this.xdotool('key', key);
+    await poll(`the native dialog "${dialog.name}" to close`, 10_000, () =>
+      this.windows().has(dialog.id) ? null : true,
+    );
+  }
+
+  /** Runs `trigger`, waits for the native file dialog it opens, and types `path` into it. */
+  async chooseFile(trigger, path, { folder = false } = {}) {
+    const dialog = await this.nativeDialog(trigger);
     if (folder) {
       // The folder chooser starts in Recent, where it cannot enter a typed folder: go to Home first (the
       // sidebar entry, the dialog sits at 0,0), where it can.

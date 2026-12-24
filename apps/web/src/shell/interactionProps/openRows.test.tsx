@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import {
   createPageEditor,
   selectionInfo,
@@ -153,7 +154,8 @@ describe('cluster A: the messages for too few and too many chosen', () => {
 describe('cluster B: shuffle and keep in place', () => {
   it('[asi-3.0.1:qti-inline-choice-interaction/@shuffle] [asi-3.0.1:qti-inline-choice/@fixed] a dropdown shuffles its options and keeps chosen ones in place', () => {
     const t = setup(DROPDOWN);
-    expect(document.querySelector('[data-control-id="inlineChoice.keepInPlace"]')).toBeNull();
+    // Keep in place is there from the start, so a search can find it (H3).
+    expect(document.querySelector('[data-control-id="inlineChoice.keepInPlace"]')).not.toBeNull();
     t.click('inlineChoice.shuffle');
     expect(t.xml()).toContain('shuffle="true"');
     t.click('inlineChoice.keepInPlace', 1);

@@ -22,47 +22,50 @@ async function saveAs(page: Page, path: string): Promise<string[]> {
   return unzipPackage(new Uint8Array(bytes ?? [])).files.map((f) => f.path);
 }
 
-test.describe('a new item becomes a package when it is saved', () => {
-  test('after Save: the tree shows the package, the package sheet opens, Add items… sees the item', async ({
-    page,
-  }) => {
-    test.setTimeout(120_000);
-    await openApp(page);
-    await newItem(page);
-    await page.keyboard.type('Bees live in a hive.');
-    // Before it is saved the tree names it as the test outline does: by its first line of text
-    // (documentTitle.ts), and it follows the typing.
-    await expect(page.getByRole('treeitem', { name: 'Bees live in a hive.' })).toBeVisible();
-    const files = await saveAs(page, '/Documents/bees.zip');
-    expect(files.sort()).toEqual(['imsmanifest.xml', 'qe-item.xml']);
+test('after the first Save of a new item: the tree shows the package, the sheet opens, and a new test can add the item (ADR 0057 addendum)', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await openApp(page);
+  await newItem(page);
+  await page.keyboard.type('Bees live in a hive.');
+  // Before it is saved the tree names it as the test outline does: by its first line of text
+  // (documentTitle.ts), and it follows the typing.
+  await expect(page.getByRole('treeitem', { name: 'Bees live in a hive.' })).toBeVisible();
+  const files = await saveAs(page, '/Documents/bees.zip');
+  expect(files.sort()).toEqual(['imsmanifest.xml', 'qe-item.xml']);
 
-    // The panel shows where the package is kept, not "Not saved yet".
-    // The path in full for a screen reader; what is shown is cut in the middle when it is long.
-    await expect(page.locator('.qe-pkg-where .qe-sr')).toHaveText('/Documents/bees.zip');
-    await expect(page.getByRole('treeitem', { name: /^Items\s*1$/ })).toBeVisible();
-    // By its title; without one, by its first line of text (woordenlijst, rule 4).
-    await expect(page.getByRole('treeitem', { name: 'Bees live in a hive.' })).toBeVisible();
-    // A title wins, at once in the tree.
-    await page.getByRole('tab', { name: 'Item', exact: true }).click();
-    await page.locator('[data-control-id="item.title"]').fill('Bees');
-    await expect(page.getByRole('treeitem', { name: 'Bees', exact: true })).toBeVisible();
-    await expect(page.getByRole('treeitem', { name: 'Bees live in a hive.' })).toHaveCount(0);
+  // The panel shows where the package is kept, not "Not saved yet".
+  // The path in full for a screen reader; what is shown is cut in the middle when it is long.
+  await expect(page.locator('.qe-pkg-where .qe-sr')).toHaveText('/Documents/bees.zip');
+  await expect(page.getByRole('treeitem', { name: /^Items\s*1$/ })).toBeVisible();
+  // By its title; without one, by its first line of text (woordenlijst, rule 4).
+  await expect(page.getByRole('treeitem', { name: 'Bees live in a hive.' })).toBeVisible();
+  // A title wins, at once in the tree.
+  await page.getByRole('tab', { name: 'Item', exact: true }).click();
+  await page.locator('[data-control-id="item.title"]').fill('Bees');
+  await expect(page.getByRole('treeitem', { name: 'Bees', exact: true })).toBeVisible();
+  await expect(page.getByRole('treeitem', { name: 'Bees live in a hive.' })).toHaveCount(0);
 
-    await press(page, 'Control+Shift+K');
-    await expect(page.locator('[data-sheet-grid]')).toBeVisible();
-    await expect(page.getByText(/^Open a package first/)).toHaveCount(0);
+  await press(page, 'Control+Shift+K');
+  await expect(page.locator('[data-sheet-grid]')).toBeVisible();
+  await expect(page.getByText(/^Open a package first/)).toHaveCount(0);
 
-    await page.getByRole('tab', { name: 'Start' }).click();
-    await page.locator('[data-start-tile="test"]').focus();
-    await press(page, 'Enter');
-    // Wait for the outline of the new test and its selected row before Add items….
-    await expect(page.getByRole('treegrid', { name: 'Test outline' })).toBeVisible();
-    await expect(page.getByRole('tab', { name: /New test/ })).toBeVisible();
-    await expect
-      .poll(() => page.evaluate(() => document.activeElement?.getAttribute('role') ?? null))
-      .toBe('row');
-    await page.getByRole('button', { name: 'Add items…' }).click();
-    const dialog = page.getByRole('dialog', { name: 'Add items' });
-    await expect(dialog.getByRole('checkbox')).toHaveCount(1);
-  });
+  await page.getByRole('tab', { name: 'Start' }).click();
+  await page.locator('[data-start-tile="test"]').focus();
+  await press(page, 'Enter');
+  // Wait for the outline of the new test and its selected row before Add items….
+  await expect(page.getByRole('treegrid', { name: 'Test outline' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: /New test/ })).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.getAttribute('role') ?? null))
+    .toBe('row');
+  await page.getByRole('button', { name: 'Add items…' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add items' });
+  await expect(dialog.getByRole('checkbox')).toHaveCount(1);
+  await dialog.getByRole('checkbox').check();
+  await dialog.getByRole('button', { name: 'Add' }).click();
+  await expect(
+    page.getByRole('treegrid', { name: 'Test outline' }).locator('tr[data-kind="itemRef"]'),
+  ).toHaveCount(1);
 });

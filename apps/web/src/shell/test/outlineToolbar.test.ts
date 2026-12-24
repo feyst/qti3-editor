@@ -113,7 +113,7 @@ describe('outline toolbar (ADR 0046 aanvulling 2026-12-19)', () => {
     expect(soft?.type === 'button' && soft.button.disabledReason).toBeTruthy();
   });
 
-  it('every button that makes a QTI element has a control id; the toolbar ones are unique', () => {
+  it('[asi-3.0.1:qti-test-part | asi-3.0.1:qti-assessment-section | asi-3.0.1:qti-assessment-item-ref] every button that makes a QTI element has a control id; the toolbar ones are unique', () => {
     const ids = OUTLINE_BUTTONS.flatMap((b) => (b.controlId ? [b.controlId] : []));
     expect(ids.length).toBe(8);
     expect(new Set(ids).size).toBe(ids.length);

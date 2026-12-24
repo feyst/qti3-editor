@@ -14,6 +14,7 @@ import { importMarkerReasons } from '../import/scan';
 import { ir } from '../import/texts';
 import { fixText, MARGIN_VIEW_TEXTS } from '../margin/texts';
 import { baseName, type LineKind, type PackageIndex } from './lines';
+import { pk as pt } from './texts';
 
 /**
  * "Not right yet" (ADR 0051): every report of the validation layer (`validatePackage`, grouped by
@@ -37,6 +38,8 @@ export type Fix =
   | { readonly id: 'unlist'; readonly path: string }
   /** The list of the package does not say what a document uses: complete it. */
   | { readonly id: 'finalize' }
+  /** Files without a language (AUTH-16): one language for all of them, proposed and changeable. */
+  | { readonly id: 'setLanguages'; readonly paths: readonly string[]; readonly suggested: string }
   /** The label does not name every language of the content (PKG-06). */
   | { readonly id: 'languages'; readonly owner: cp.MetadataOwner }
   /**
@@ -211,6 +214,19 @@ function fixesOf(
   return [];
 }
 
+/** The language to propose: what the package says, else what its files use, else the computer's. */
+function suggestedLanguage(pkg: cp.QtiPackage): string {
+  return (
+    cp.readLomRecords(pkg, 'manifest')[0]?.fields.languages[0] ||
+    cp.packageLanguagesUsed(pkg).find((l) => l !== '') ||
+    (typeof navigator === 'undefined' ? '' : navigator.language) ||
+    'en'
+  );
+}
+
+const lacksLanguage = (e: CheckupProblem): boolean =>
+  e.problem.messageKey === 'validation.AUTH-16.no-language';
+
 /** One validator for the packing list: a recheck after an edit only validates the documents that changed. */
 const checkupValidator = createCheckupValidator();
 
@@ -277,14 +293,39 @@ export function attentionOf(
     title || index.byPath.get(path)?.title || baseName(path);
 
   const groups: AttentionGroup[] = [];
-  if (checkup.package.length)
+  // Many files without a language are one thing to do, not one warning per file.
+  const unnamed = [...checkup.questions, ...checkup.files].flatMap((g) =>
+    g.problems.some(lacksLanguage) ? [g.problems.find(lacksLanguage) as CheckupProblem] : [],
+  );
+  const together = unnamed.length > 1;
+  const separately = (list: readonly CheckupProblem[]): readonly CheckupProblem[] =>
+    together ? list.filter((e) => !lacksLanguage(e)) : list;
+  const packageEntries = checkup.package.map((e) => make(e, '', 'manifest'));
+  if (together)
+    packageEntries.push({
+      key: 'AUTH-16\u0001package',
+      severity: 'note',
+      rule: 'AUTH-16',
+      text: withRuleCode(pt('attention.noLanguage', { count: unnamed.length }), 'AUTH-16', qti),
+      place: '',
+      qn: 'AUTH-16 · @xml:lang',
+      fixes: [
+        {
+          id: 'setLanguages',
+          paths: unnamed.map((e) => e.documentPath),
+          suggested: suggestedLanguage(pkg),
+        },
+      ],
+      path: null,
+    });
+  if (packageEntries.length)
     groups.push({
       key: 'package',
       scope: 'package',
       kind: 'attention.kind.package',
       name: '',
       path: null,
-      entries: checkup.package.map((e) => make(e, '', 'manifest')),
+      entries: packageEntries,
     });
   for (const t of checkup.tests) {
     const name = titleOf(t.documentPath, t.title);
@@ -306,16 +347,21 @@ export function attentionOf(
       entries,
     });
   }
-  for (const q of checkup.questions)
+  for (const q of checkup.questions) {
+    const own = separately(q.problems);
+    if (own.length === 0) continue;
     groups.push({
       key: `question:${q.documentPath}`,
       scope: 'question',
       kind: 'attention.kind.question',
       name: titleOf(q.documentPath, q.title),
       path: q.documentPath,
-      entries: q.problems.map((e) => make(e, '', 'item')),
+      entries: own.map((e) => make(e, '', 'item')),
     });
-  for (const f of checkup.files)
+  }
+  for (const f of checkup.files) {
+    const own = separately(f.problems);
+    if (own.length === 0) continue;
     groups.push({
       key: `file:${f.path}`,
       scope: 'file',
@@ -325,8 +371,9 @@ export function attentionOf(
           ? titleOf(f.path)
           : baseName(f.path),
       path: f.path,
-      entries: f.problems.map((e) => make(e, '', f.kind)),
+      entries: own.map((e) => make(e, '', f.kind)),
     });
+  }
 
   // A foreign element in `file/metadata`: kept, never thrown away silently, and it makes the manifest
   // invalid because the schema of that element is not available (ADR 0051, herstellen 4).
@@ -398,6 +445,7 @@ export function attentionOf(
   const rank = { error: 0, warning: 1, note: 2 } as const;
   const flat = [
     ...ordered,
+    ...groups.flatMap((g) => g.entries).filter((a) => a.fixes.some((f) => f.id === 'setLanguages')),
     ...groups.flatMap((g) => g.entries).filter((a) => a.rule === 'FILE-METADATA'),
     ...markers,
   ].sort((a, b) => rank[a.severity] - rank[b.severity]);

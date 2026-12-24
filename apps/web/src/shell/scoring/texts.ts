@@ -346,6 +346,7 @@ export const SCORING_VIEW_TEXTS = {
   'scoringView.try.wasPressed': 'pressed',
   'scoringView.try.notPressed': 'not pressed',
   'scoringView.try.noAnswer': 'No answer',
+  'scoringView.try.pointPicture': 'Click on the picture to answer here: {{alt}}',
   'scoringView.try.noQuestions': 'There are no questions to answer.',
   'scoringView.try.useCorrect': 'Use correct answers',
   'scoringView.try.correctFilled': 'The correct answers are filled in.',

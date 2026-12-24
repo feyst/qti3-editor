@@ -22,7 +22,7 @@
       "uiLocation": "On-page area rows: add row / draw with pen (graphic associate, graphic gap match)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/qti-model/src/validation/rules/interactions.ts#HOT_01",
       "tests": [
-        "apps/web/e2e/graphic-order.spec.ts::inserting and four areas: pairs and the maximum that follows ⌊n/2⌋; XML valid",
+        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.60 | info§5.59] graphic gap match and graphic associate: the pairs with the keyboard, played in Try it and Citolab",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
@@ -1913,7 +1913,7 @@
       "uiLocation": "Properties › This area › Can be used at most (graphic.associate.matchMax); graphic gap match: Each drop area / Drop areas table / This drop area (graphic.gap.eachArea, graphic.gap.areaMax, graphic.gap.thisAreaMax); also raised automatically by pairs",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/qti-model/src/validation/rules/interactions.ts#HOT_01",
       "tests": [
-        "apps/web/e2e/graphic-order.spec.ts::a second partner raises match-max and says so; more pairs than allowed only warn",
+        "packages/editor/test/graphic/graphicAssociate.test.ts::a pair that gives an area a second partner raises match-max and tells it",
         "apps/web/src/shell/interactionProps/graphicGapMatch.test.tsx::Drop areas: takes, only pairs with; a raised match-max moves max-associations",
         "apps/web/src/shell/interactionProps/graphicGapMatch.test.tsx::This drop area has its own match-max and match-group next to the table",
         "apps/web/src/shell/interactionProps/graphicOrderAssociate.test.tsx::This area: can be used at most/at least, and only pairs with"
@@ -3849,7 +3849,7 @@
       "uiLocation": "Insert › Question › Multiple choice (insert.multipleChoice)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/choice.ts#choiceKind",
       "tests": [
-        "apps/web/e2e/interaction-choice.spec.ts::the prompt has the focus; Enter walks the answers; Mark correct by key and by click",
+        "apps/web/e2e/interaction-choice.spec.ts::multiple choice: the prompt has the focus; Enter walks the answers; Mark correct by key and by click; rows, axe and score",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
@@ -5860,8 +5860,7 @@
       "modelPath": "packages/qti-model/src/rp/preview-signals.ts#previewSignals; packages/editor/src/view/interactions/custom.ts#customKind",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/e2e/insert-more.spec.ts::Insert > More > Custom question (deprecated): a source that is not well-formed names its line and inserts nothing"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -7668,7 +7667,6 @@
       "uiLocation": "Insert › Question › Drawing (insert.drawing, picture dialog)",
       "modelPath": "packages/editor/src/view/interactions/drawing.ts#drawingKind",
       "tests": [
-        "apps/web/e2e/interaction-media.spec.ts::Insert needs a picture and a description; the scoring word is in the sentence",
         "packages/editor/test/view/mediaDrawingUpload.test.ts::needs a picture and a description; the sentence shows who scores",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -9103,9 +9101,11 @@
       "default": null,
       "declaredIn": "BasePromptInteractionDType",
       "specRef": "info§5.15.2#DataCharacteristic_BasePromptInteraction.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › More › Attributes › Class (page.attr.class), free classes on the interaction",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::the free class field of drawing and upload (info§5.15.2) > [asi-3.0.1:qti-drawing-interaction/@class | asi-3.0.1:qti-upload-interaction/@class] %s: Attributes › Class writes on the interaction; XSD-valid"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -9442,7 +9442,6 @@
       "uiLocation": "Insert › Question › Hint button (insert.hintButton)",
       "modelPath": "packages/qti-model/src/rp/item-session.ts#createItemSession; packages/editor/src/view/interactions/endAttempt.ts#endAttemptKind",
       "tests": [
-        "apps/web/e2e/interaction-endattempt.spec.ts::one step: button, hint block, adaptive item and scoring; Ctrl+Z takes all of it back",
         "packages/editor/test/interactions/endAttempt.test.ts::is one step: the button, the hint block, an adaptive item and the adaptive-safe scoring",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -11251,7 +11250,6 @@
       "uiLocation": "Insert › Question › Long answer (insert.longAnswer)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/extendedText.ts#extendedTextKind",
       "tests": [
-        "apps/web/e2e/interaction-inline.spec.ts::block object with a prompt, no key, valid XML pieces",
         "packages/editor/test/interactions/inline.test.ts::is a block object with a prompt, no key and no correct response",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -13298,7 +13296,7 @@
       "uiLocation": "Format › Make gap / Ctrl+G (make.gap)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/e2e/interaction-text.spec.ts::Make gap from a selected word; the focus is on the gap, never on body",
+        "apps/web/e2e/interaction-text.spec.ts::gap match: a gap from a selected word, the word chooser, Esc and Delete; the focus never on body",
         "packages/editor/test/interactions/gapMatch.test.ts::Make gap turns the paragraph into a gap match: word 1, gap 1, the correct pair",
         "packages/editor/test/interactions/gapMatch.test.ts::a second gap: the word goes to the bank, max-associations follows the gaps",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -15155,12 +15153,11 @@
       "uiLocation": "On-page pieces list › picture source + Add picture (data-gg add-img); Insert dialog ticked pictures; Drag pictures onto a picture › Choose file… (control id graphic.gap.chooseFile): adds a picture to drag, with its description; on-page piece › Change picture (control id graphic.gap.pieceChange): same picture dialog with its file and description; the piece keeps its identifier and pairs",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/graphicGapMatch.ts#setPieceSrc",
       "tests": [
-        "apps/web/e2e/graphic-gap.spec.ts::ticked pictures start undescribed (ALT-01): the row asks, the problem is listed, typing fixes it",
+        "packages/editor/test/graphic/graphicGapMatch.test.ts::ticked pictures begin without a description (ALT-01), saved as needs-description",
         "packages/editor/test/graphic/graphicGapMatch.test.ts::adds a label and a picture, removes one, never the last",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/e2e/answer-pictures.spec.ts::Pictures in answers and options > Drag pictures onto a picture: Choose file… adds a picture to drag, with its description",
-        "apps/web/e2e/answer-pictures.spec.ts::Pictures in answers and options > Drag pictures onto a picture: Change picture on a piece opens the dialog with its file and description; the piece keeps its identifier and pairs",
+        "apps/web/e2e/answer-pictures.spec.ts::a teacher puts pictures in a text, in an answer and on a picture to drag",
         "packages/editor/test/graphic/graphicGapMatch.test.ts::Change picture for a picture to drag (ux-jury P2) > the button of a picture piece asks the dialog with its file and description; the result keeps the identifier; a label has no button",
         "packages/editor/test/graphic/graphicGapMatch.test.ts::Change picture for a picture to drag (ux-jury P2) > a picture to drag needs a description: an empty one, or Decorative, is refused and nothing changes"
       ],
@@ -17149,7 +17146,7 @@
       "uiLocation": "Insert › Question › Gap match (insert.gapMatch); Format › Make gap / Ctrl+G (make.gap)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/gapMatch.ts#gapMatchKind",
       "tests": [
-        "apps/web/e2e/interaction-text.spec.ts::Make gap from a selected word; the focus is on the gap, never on body",
+        "apps/web/e2e/interaction-text.spec.ts::gap match: a gap from a selected word, the word chooser, Esc and Delete; the focus never on body",
         "packages/editor/test/interactions/gapMatch.test.ts::Make gap turns the paragraph into a gap match: word 1, gap 1, the correct pair",
         "packages/editor/test/interactions/gapMatch.test.ts::the placeholder sentence appears in an empty paragraph, with one gap and one word",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -18907,7 +18904,6 @@
       "uiLocation": "Properties › Gap match › Max associations (gapMatch.maxAssociations); also follows gap count automatically",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/gapMatch.ts#gapMatchKind",
       "tests": [
-        "apps/web/e2e/interaction-text.spec.ts::Properties: the correct word and the maximum come from the same key",
         "apps/web/src/shell/interactionProps/textKinds.test.tsx::max-associations, min-associations, shuffle, reuse, correct word and required write their XML",
         "packages/editor/test/interactions/gapMatch.test.ts::a second gap: the word goes to the bank, max-associations follows the gaps"
       ],
@@ -20773,7 +20769,8 @@
       "uiLocation": "Graphic gap match only: Properties › Pictures and labels › Show only when / Variable for a text piece (graphic.gap.pieceShowWhen, graphic.gap.pieceVariable); not in text gap match",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic gap match: Properties write the XML (ASI 3.0.1) > info§5.58.2, info§5.58.3, info§5.58.4 qti-gap-text template-identifier, show-hide and match-group: Pictures and labels"
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic gap match: Properties write the XML (ASI 3.0.1) > info§5.58.2, info§5.58.3, info§5.58.4 qti-gap-text template-identifier, show-hide and match-group: Pictures and labels",
+        "apps/web/src/shell/template/ShownWhen.test.tsx::\"Shown only when\" on every kind of answer (ADR 0045 point 2; info§5.132.4) > [asi-3.0.1:qti-gap-text/@template-identifier | asi-3.0.1:qti-gap-text/@show-hide] qti-gap-text: SHOW_<id>, its rule and the attributes, XSD-valid; emptied, all go"
       ],
       "status": "getest",
       "design": {
@@ -20805,7 +20802,8 @@
       "uiLocation": "Graphic gap match only: Properties › Pictures and labels › Show only when for a text piece (graphic.gap.pieceShowWhen); not in text gap match",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic gap match: Properties write the XML (ASI 3.0.1) > info§5.58.2, info§5.58.3, info§5.58.4 qti-gap-text template-identifier, show-hide and match-group: Pictures and labels"
+        "apps/web/src/shell/interactionProps/uiToXml.test.tsx::Graphic gap match: Properties write the XML (ASI 3.0.1) > info§5.58.2, info§5.58.3, info§5.58.4 qti-gap-text template-identifier, show-hide and match-group: Pictures and labels",
+        "apps/web/src/shell/template/ShownWhen.test.tsx::\"Shown only when\" on every kind of answer (ADR 0045 point 2; info§5.132.4) > [asi-3.0.1:qti-gap-text/@template-identifier | asi-3.0.1:qti-gap-text/@show-hide] qti-gap-text: SHOW_<id>, its rule and the attributes, XSD-valid; emptied, all go"
       ],
       "status": "getest",
       "design": {
@@ -20973,7 +20971,7 @@
       "uiLocation": "Insert › Question › Graphic associate (insert.graphicAssociate)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/graphicAssociate.ts#graphicAssociateKind",
       "tests": [
-        "apps/web/e2e/graphic-order.spec.ts::inserting and four areas: pairs and the maximum that follows ⌊n/2⌋; XML valid",
+        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.60 | info§5.59] graphic gap match and graphic associate: the pairs with the keyboard, played in Try it and Citolab",
         "packages/editor/test/graphic/graphicAssociate.test.ts::has one area with match-max 1, max-associations written, pair and multiple; valid XML",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -22782,7 +22780,7 @@
       "uiLocation": "Insert › Question › Graphic gap match (insert.graphicGapMatch)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/graphicGapMatch.ts#graphicGapMatchKind",
       "tests": [
-        "apps/web/e2e/graphic-gap.spec.ts::the dialog asks for the picture first; inserting makes one label and one area not drawn yet",
+        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.60 | info§5.59] graphic gap match and graphic associate: the pairs with the keyboard, played in Try it and Citolab",
         "packages/editor/test/graphic/graphicGapMatch.test.ts::makes a valid object with one label and one area not drawn yet",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -24511,7 +24509,7 @@
       "uiLocation": "Properties › Pairs students may make › At most / Follow the areas (graphic.gap.maxAssociations, graphic.gap.followAreas)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/graphicGapMatch.ts#graphicGapMatchKind",
       "tests": [
-        "apps/web/e2e/graphic-gap.spec.ts::Properties: max-associations follows the areas until it is set, then follows again",
+        "packages/editor/test/graphic/graphicGapMatch.test.ts::derives max-associations from the areas and follows until the author sets it",
         "apps/web/src/shell/interactionProps/graphicGapMatch.test.tsx::Pairs students may make: follows the areas until set; follow again; at least"
       ],
       "status": "getest",
@@ -24675,7 +24673,7 @@
       "uiLocation": "Insert › Question › Graphic order (insert.graphicOrder)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/graphicOrder.ts#graphicOrderKind",
       "tests": [
-        "apps/web/e2e/graphic-order.spec.ts::inserting: one area not drawn yet, ordered declaration, the key is the row; XML valid",
+        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.68 | info§5.61] hotspot and graphic order: areas by keyboard and mouse, the key by keyboard, played in Try it and Citolab",
         "packages/editor/test/graphic/graphicOrder.test.ts::has one area not drawn yet, a one-row key and ordered declaration; valid XML",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -26464,7 +26462,7 @@
       "uiLocation": "On-page area rows: add row / draw with pen (hotspot, graphic order)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/hotspot.ts#hotspotKind",
       "tests": [
-        "apps/web/e2e/graphic-hotspot.spec.ts::rows: Enter adds a row, Backspace on an empty not drawn name removes it, the last stays",
+        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.68 | info§5.61] hotspot and graphic order: areas by keyboard and mouse, the key by keyboard, played in Try it and Citolab",
         "packages/editor/test/graphic/areas.test.ts::into the chosen row, else the first not drawn, else a new row before the whole picture",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -28236,7 +28234,6 @@
       "uiLocation": "Canvas drawing (pen) / row shape menu / Properties › This area › Shape (graphic.area.shape)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/hotspot.ts#hotspotKind",
       "tests": [
-        "apps/web/e2e/graphic-hotspot.spec.ts::the shape menu changes the shape; the row menu opens with Shift+F10",
         "apps/web/src/shell/interactionProps/graphicHotspot.test.tsx::This area: name, shape, exact coordinates and the unit",
         "packages/editor/test/graphic/canvas.test.ts::Space sets points; Enter finishes: one point is a circle, two a rectangle, three a free shape"
       ],
@@ -28270,7 +28267,7 @@
       "uiLocation": "Canvas drawing/dragging / Properties › This area › coordinates (graphic.area.left/top/right/bottom/cx/cy/r/points)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/hotspot.ts#hotspotKind",
       "tests": [
-        "apps/web/e2e/graphic-hotspot.spec.ts::a mouse drag draws a rectangle; focus stays in the page (R8)",
+        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.68 | info§5.61] hotspot and graphic order: areas by keyboard and mouse, the key by keyboard, played in Try it and Citolab",
         "apps/web/src/shell/interactionProps/graphicHotspot.test.tsx::This area: name, shape, exact coordinates and the unit",
         "packages/editor/test/graphic/canvas.test.ts::arrows move the area, Shift resizes a rectangle, Ctrl is one pixel"
       ],
@@ -28381,7 +28378,7 @@
       "uiLocation": "Insert › Question › Hotspot (insert.hotspot)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/hotspot.ts#hotspotKind",
       "tests": [
-        "apps/web/e2e/graphic-hotspot.spec.ts::inserting makes one area that is not drawn yet; the problem is listed; XML is valid",
+        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.68 | info§5.61] hotspot and graphic order: areas by keyboard and mouse, the key by keyboard, played in Try it and Citolab",
         "packages/editor/test/graphic/hotspot.test.ts::makes the object with one area not drawn yet, valid XML, and a frame with a name",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -30313,7 +30310,7 @@
       "uiLocation": "Format › Make selectable (make.hottext)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/e2e/interaction-text.spec.ts::Make selectable, Mark correct with Enter, the question above the maximum",
+        "apps/web/e2e/interaction-text.spec.ts::hottext: make words selectable, mark with Enter, Delete makes plain text",
         "packages/editor/test/interactions/hottext.test.ts::Make selectable turns the paragraph into a hottext; the word is not yet correct",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -32044,7 +32041,7 @@
       "uiLocation": "Properties › When is each answer shown? (template.show.condition), select words in a text; the editor names the variable SHOW_<id> and writes its rule",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/e2e/template.spec.ts::template items: shown only when on every kind of answer (ADR 0045 point 2) > select words in a text: a condition writes template-identifier on qti-hottext"
+        "apps/web/src/shell/template/ShownWhen.test.tsx::\"Shown only when\" on every kind of answer (ADR 0045 point 2; info§5.132.4) > [asi-3.0.1:qti-hottext/@template-identifier | asi-3.0.1:qti-hottext/@show-hide] qti-hottext: SHOW_<id>, its rule and the attributes, XSD-valid; emptied, all go"
       ],
       "status": "getest",
       "design": {
@@ -32076,7 +32073,7 @@
       "uiLocation": "Properties › When is each answer shown? (template.show.condition), select words in a text; the editor names the variable SHOW_<id> and writes its rule; always written as \"show\" with the condition (no \"hide\" choice)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/e2e/template.spec.ts::template items: shown only when on every kind of answer (ADR 0045 point 2) > select words in a text: a condition writes template-identifier on qti-hottext"
+        "apps/web/src/shell/template/ShownWhen.test.tsx::\"Shown only when\" on every kind of answer (ADR 0045 point 2; info§5.132.4) > [asi-3.0.1:qti-hottext/@template-identifier | asi-3.0.1:qti-hottext/@show-hide] qti-hottext: SHOW_<id>, its rule and the attributes, XSD-valid; emptied, all go"
       ],
       "status": "getest",
       "design": {
@@ -32180,7 +32177,7 @@
       "uiLocation": "Insert › Question › Hottext (insert.hottext); Format › Make selectable (make.hottext)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/hottext.ts#hottextKind",
       "tests": [
-        "apps/web/e2e/interaction-text.spec.ts::Make selectable, Mark correct with Enter, the question above the maximum",
+        "apps/web/e2e/interaction-text.spec.ts::hottext: make words selectable, mark with Enter, Delete makes plain text",
         "packages/editor/test/interactions/hottext.test.ts::Make selectable turns the paragraph into a hottext; the word is not yet correct",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -35776,7 +35773,7 @@
       "uiLocation": "Properties › When is each answer shown? (template.show.condition), dropdown in text; the editor names the variable SHOW_<id> and writes its rule",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#CHOICE_ELEMENTS; packages/editor/src/view/interactions/inlineChoice.ts#optionsOf",
       "tests": [
-        "apps/web/e2e/template.spec.ts::template items: shown only when on every kind of answer (ADR 0045 point 2) > dropdown in a text: a condition writes template-identifier on qti-inline-choice"
+        "apps/web/src/shell/template/ShownWhen.test.tsx::\"Shown only when\" on every kind of answer (ADR 0045 point 2; info§5.132.4) > [asi-3.0.1:qti-inline-choice/@template-identifier | asi-3.0.1:qti-inline-choice/@show-hide] qti-inline-choice: SHOW_<id>, its rule and the attributes, XSD-valid; emptied, all go"
       ],
       "status": "getest",
       "design": {
@@ -35808,7 +35805,7 @@
       "uiLocation": "Properties › When is each answer shown? (template.show.condition), dropdown in text; the editor names the variable SHOW_<id> and writes its rule; always written as \"show\" with the condition (no \"hide\" choice)",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#CHOICE_ELEMENTS; packages/editor/src/view/interactions/inlineChoice.ts#optionsOf",
       "tests": [
-        "apps/web/e2e/template.spec.ts::template items: shown only when on every kind of answer (ADR 0045 point 2) > dropdown in a text: a condition writes template-identifier on qti-inline-choice"
+        "apps/web/src/shell/template/ShownWhen.test.tsx::\"Shown only when\" on every kind of answer (ADR 0045 point 2; info§5.132.4) > [asi-3.0.1:qti-inline-choice/@template-identifier | asi-3.0.1:qti-inline-choice/@show-hide] qti-inline-choice: SHOW_<id>, its rule and the attributes, XSD-valid; emptied, all go"
       ],
       "status": "getest",
       "design": {
@@ -35912,8 +35909,7 @@
       "uiLocation": "Insert › Question › Dropdown (insert.dropdown); Format › Make dropdown (make.dropdown)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/inlineChoice.ts#inlineChoiceKind",
       "tests": [
-        "apps/web/e2e/interaction-inline.spec.ts::made from a selected word: popover on option 2, Esc back to the chip",
-        "apps/web/e2e/interaction-inline.spec.ts::without a selection the empty dropdown is inserted; Properties shows Answer required",
+        "apps/web/e2e/interaction-inline.spec.ts::a dropdown from a selected word: popover, Esc back to the chip, Enter and Delete, axe",
         "packages/editor/test/interactions/inline.test.ts::is made from a selected word: option 1 and the correct answer, popover on option 2",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -38146,8 +38142,7 @@
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/e2e/insert-more.spec.ts::Insert > More > Dropdown: the visible label stands before the list, and is not the text inside it"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -39893,7 +39888,7 @@
       "uiLocation": "Insert › Question › Match (insert.match)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/match.ts#matchKind",
       "tests": [
-        "apps/web/e2e/interaction-match.spec.ts::inserts with the ADR 0020 defaults; the focus goes to the prompt",
+        "apps/web/e2e/interaction-match.spec.ts::match and associate by keyboard: the grid, the rows, the focus never on body, axe",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
@@ -41809,7 +41804,7 @@
       "uiLocation": "Insert › Media (insert.media, file dialog)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/media.ts#mediaKind",
       "tests": [
-        "apps/web/e2e/interaction-media.spec.ts::Insert asks for the file; the sentence is the form; Tab goes to the next field",
+        "apps/web/e2e/interaction-media.spec.ts::media: Insert asks for the file; the sentence is the form; Tab goes to the next field; Try it counts plays",
         "packages/editor/test/view/mediaDrawingUpload.test.ts::asks for the file first, then inserts with one undo step",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -45659,7 +45654,7 @@
       "uiLocation": "Insert › Question › Custom question (insert.pci, PciInsertDialog)",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#PCI_01; packages/editor/src/view/interactions/pci.ts#pciKind",
       "tests": [
-        "apps/web/e2e/interaction-pci.spec.ts::Insert › Custom question asks for module and type",
+        "apps/web/src/shell/interactionFlows.test.tsx::Insert › Custom question asks for module and type",
         "packages/editor/test/interactions/pci.test.ts::a new question made by the insert command has a module and a type, string and single, and is not scored",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -47360,7 +47355,7 @@
       "uiLocation": "Properties › PCI › Type (pci.type); also insert dialog",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#PCI_01; packages/editor/src/view/interactions/pci.ts#pciKind",
       "tests": [
-        "apps/web/e2e/interaction-pci.spec.ts::Insert › Custom question asks for module and type",
+        "apps/web/src/shell/interactionFlows.test.tsx::Insert › Custom question asks for module and type",
         "apps/web/src/shell/interactionProps/pciProps.test.tsx::type, module, setting, classes, configuration, module list, markup and variables write their XML"
       ],
       "status": "getest",
@@ -47389,7 +47384,7 @@
       "uiLocation": "Properties › PCI › Module (pci.module); also insert dialog",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#PCI_01; packages/editor/src/view/interactions/pci.ts#pciKind",
       "tests": [
-        "apps/web/e2e/interaction-pci.spec.ts::Insert › Custom question asks for module and type",
+        "apps/web/src/shell/interactionFlows.test.tsx::Insert › Custom question asks for module and type",
         "apps/web/src/shell/interactionProps/pciProps.test.tsx::type, module, setting, classes, configuration, module list, markup and variables write their XML"
       ],
       "status": "getest",
@@ -47452,8 +47447,8 @@
       "uiLocation": "Insert › Question › Position object (one object) and Add object… (addObjectKind)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/positionObject.ts#positionObjectKind",
       "tests": [
-        "apps/web/e2e/graphic-point.spec.ts::Add object… asks for its picture; a second object has its own declaration",
-        "apps/web/e2e/graphic-point.spec.ts::inserting makes a stage with one object that is not placed yet",
+        "packages/editor/test/graphic/positionObject.test.ts::has a declaration per object, XSD valid, scored separately",
+        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.128 | info§5.107] select point and position object: a point by double click and T, points per object, Try scoring on the picture, played in Citolab",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
@@ -49019,7 +49014,7 @@
       "uiLocation": "Insert › Position object / Add object… (automatic)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/positionObject.ts#positionObjectKind",
       "tests": [
-        "apps/web/e2e/graphic-point.spec.ts::Add object… asks for its picture; a second object has its own declaration"
+        "packages/editor/test/graphic/positionObject.test.ts::has a declaration per object, XSD valid, scored separately"
       ],
       "status": "getest",
       "design": {
@@ -49266,7 +49261,7 @@
       "uiLocation": "Insert › Question › Position object (insert.positionObject)",
       "modelPath": "packages/editor/src/view/interactions/graphic/positionObject.ts#positionObjectKind",
       "tests": [
-        "apps/web/e2e/graphic-point.spec.ts::inserting makes a stage with one object that is not placed yet",
+        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.128 | info§5.107] select point and position object: a point by double click and T, points per object, Try scoring on the picture, played in Citolab",
         "packages/editor/test/graphic/positionObject.test.ts::has a declaration per object, XSD valid, scored separately",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -49440,12 +49435,14 @@
       ],
       "attributeCount": 55,
       "specRef": "info§5.109#Data_Prompt",
-      "uiLocation": "In place: prompt field of block interactions (created empty on insert, plain text only)",
+      "uiLocation": "In place: prompt field of block interactions (created empty on insert, plain text only); file upload also in Properties › How students answer › Prompt (upload.prompt)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/editor/test/interactions/choice.test.ts::has a prompt, three answers with named Mark correct buttons, and no focus loss",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Upload Properties: the prompt and the file types (info§5.165) > [asi-3.0.1:qti-prompt] the prompt of a file upload is written from Properties on Enter, and the page shows it; XSD-valid",
+        "packages/editor/test/interactions/drawingUpload.test.ts::upload (overige.md 7.4) > [asi-3.0.1:qti-prompt] the prompt for Properties: plain text is read and written, a prompt with markup only read"
       ],
       "status": "getest",
       "design": {
@@ -51141,7 +51138,7 @@
       "uiLocation": "Insert › Question › Select point (insert.selectPoint)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/graphic/selectPoint.ts#selectPointKind",
       "tests": [
-        "apps/web/e2e/graphic-point.spec.ts::inserting needs a picture and a description; there is no area to start with",
+        "apps/web/e2e/walkthrough-graphic.spec.ts::[info§5.128 | info§5.107] select point and position object: a point by double click and T, points per object, Try scoring on the picture, played in Citolab",
         "packages/editor/test/graphic/selectPoint.test.ts::a new question has a point response and nothing to score yet",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -53001,10 +52998,9 @@
       "uiLocation": "Page › match/associate row › Enter adds an item; Page › match/associate row › Picture (control id option.picture; Delete picture: option.picture.delete): an img in the option",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/qti-model/src/validation/rules/interactions.ts#CHOICE_ELEMENTS",
       "tests": [
-        "apps/web/e2e/interaction-match.spec.ts::rows: Enter adds, Backspace on an empty row removes, Esc selects the object",
+        "apps/web/e2e/interaction-match.spec.ts::match and associate by keyboard: the grid, the rows, the focus never on body, axe",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/e2e/answer-pictures.spec.ts::Pictures in answers and options > Match pairs: an option takes a picture too",
         "packages/editor/test/interactions/answerPictureUi.test.ts::a picture in an option (match) > options take a picture too; XSD-valid",
         "packages/editor/test/interactions/answerPictureUi.test.ts::a picture in an option (associate) > options take a picture too; XSD-valid"
       ],
@@ -54710,7 +54706,7 @@
       "uiLocation": "Properties › When is each answer shown? (template.show.condition), connect pairs; the editor names the variable SHOW_<id> and writes its rule",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/qti-model/src/validation/rules/interactions.ts#CHOICE_ELEMENTS",
       "tests": [
-        "apps/web/e2e/template.spec.ts::template items: shown only when on every kind of answer (ADR 0045 point 2) > connect pairs: a condition writes template-identifier on qti-simple-associable-choice"
+        "apps/web/src/shell/template/ShownWhen.test.tsx::\"Shown only when\" on every kind of answer (ADR 0045 point 2; info§5.132.4) > [asi-3.0.1:qti-simple-associable-choice/@template-identifier | asi-3.0.1:qti-simple-associable-choice/@show-hide] qti-simple-associable-choice: SHOW_<id>, its rule and the attributes, XSD-valid; emptied, all go"
       ],
       "status": "getest",
       "design": {
@@ -54742,7 +54738,7 @@
       "uiLocation": "Properties › When is each answer shown? (template.show.condition), connect pairs; the editor names the variable SHOW_<id> and writes its rule; always written as \"show\" with the condition (no \"hide\" choice)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/qti-model/src/validation/rules/interactions.ts#CHOICE_ELEMENTS",
       "tests": [
-        "apps/web/e2e/template.spec.ts::template items: shown only when on every kind of answer (ADR 0045 point 2) > connect pairs: a condition writes template-identifier on qti-simple-associable-choice"
+        "apps/web/src/shell/template/ShownWhen.test.tsx::\"Shown only when\" on every kind of answer (ADR 0045 point 2; info§5.132.4) > [asi-3.0.1:qti-simple-associable-choice/@template-identifier | asi-3.0.1:qti-simple-associable-choice/@show-hide] qti-simple-associable-choice: SHOW_<id>, its rule and the attributes, XSD-valid; emptied, all go"
       ],
       "status": "getest",
       "design": {
@@ -54967,8 +54963,7 @@
         "packages/editor/test/interactions/choice.test.ts::adds, removes and moves answers; the key follows",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/e2e/answer-pictures.spec.ts::Pictures in answers and options > Multiple choice: the Picture button of an answer opens the dialog; the picture goes into that answer, next to its words",
-        "apps/web/e2e/answer-pictures.spec.ts::Pictures in answers and options > The Picture button of the toolbar with the caret in an answer puts the picture in that answer, with the same dialog",
+        "apps/web/e2e/answer-pictures.spec.ts::a teacher puts pictures in a text, in an answer and on a picture to drag",
         "packages/editor/test/interactions/answerPictureUi.test.ts::a picture in an answer (Multiple choice) > the dialog result writes an img in the answer, next to its words; XSD-valid",
         "packages/editor/test/interactions/answerPicture.test.ts::a picture in an answer (ux-jury P1-1; the XSD allows flow content in qti-simple-choice) > puts the picture after the words and before the feedback, and reads it back"
       ],
@@ -56643,7 +56638,7 @@
       "uiLocation": "Object menu (Shift+F10) on an answer › Keep in place (choice.keepInPlace)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/choice.ts#choicesOf",
       "tests": [
-        "apps/web/e2e/object-menu.spec.ts::Shift+F10 on an answer: items, Mark correct, Keep in place, Esc back to the answer",
+        "apps/web/e2e/object-menu.spec.ts::Shift+F10 on an answer and on the object: Esc back, Delete and Ctrl+Z, Properties with the focus in it",
         "packages/editor/test/interactions/menus.test.ts::Move down, Keep in place (fixed) and Delete answer change the XML in one step each"
       ],
       "status": "getest",
@@ -56673,7 +56668,7 @@
       "uiLocation": "Properties › When is each answer shown? (template.show.condition), multiple choice; the editor names the variable SHOW_<id> and writes its rule",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/choice.ts#choicesOf",
       "tests": [
-        "apps/web/e2e/template.spec.ts::a condition on an answer writes SHOW_<id>, its rule and template-identifier"
+        "apps/web/src/shell/template/ShownWhen.test.tsx::\"Shown only when\" on every kind of answer (ADR 0045 point 2; info§5.132.4) > [asi-3.0.1:qti-simple-choice/@template-identifier | asi-3.0.1:qti-simple-choice/@show-hide] qti-simple-choice: SHOW_<id>, its rule and the attributes, XSD-valid; emptied, all go"
       ],
       "status": "getest",
       "design": {
@@ -56705,7 +56700,7 @@
       "uiLocation": "Properties › When is each answer shown? (template.show.condition), multiple choice; always written as \"show\" with the condition (no \"hide\" choice)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/choice.ts#choicesOf",
       "tests": [
-        "apps/web/e2e/template.spec.ts::a condition on an answer writes SHOW_<id>, its rule and template-identifier"
+        "apps/web/src/shell/template/ShownWhen.test.tsx::\"Shown only when\" on every kind of answer (ADR 0045 point 2; info§5.132.4) > [asi-3.0.1:qti-simple-choice/@template-identifier | asi-3.0.1:qti-simple-choice/@show-hide] qti-simple-choice: SHOW_<id>, its rule and the attributes, XSD-valid; emptied, all go"
       ],
       "status": "getest",
       "design": {
@@ -56872,7 +56867,7 @@
       "uiLocation": "Insert › Question › Slider (insert.slider)",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#MINMAX_05; packages/editor/src/view/interactions/slider.ts#sliderKind",
       "tests": [
-        "apps/web/e2e/interaction-slider.spec.ts::is inserted with its sentence and one thumb; axe is clean",
+        "apps/web/e2e/interaction-slider.spec.ts::a slider from insert to Try it: thumbs by keyboard and mouse, a range, one score",
         "packages/editor/test/interactions/slider.test.ts::is inserted with bounds 0..100, an integer single declaration and no key",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -58894,7 +58889,7 @@
       "uiLocation": "Insert › Question › Short answer (insert.shortAnswer); Format › Make answer box (make.answerBox)",
       "modelPath": "packages/qti-model/src/rp/response-validity.ts#checkResponses; packages/editor/src/view/interactions/textEntry.ts#textEntryKind",
       "tests": [
-        "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML",
+        "apps/web/e2e/interaction-inline.spec.ts::a short answer in the popover: accepted answers, Try it, Tab stays inside",
         "packages/editor/test/interactions/inline.test.ts::inserts an empty answer box at the cursor without a selection",
         "packages/editor/test/interactions/inline.test.ts::is made from a word: key, length word + 2, ignoring capitals from the start (K4)",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -60843,7 +60838,6 @@
       "uiLocation": "Insert › Question › File upload (insert.upload)",
       "modelPath": "packages/editor/src/view/interactions/upload.ts#uploadKind",
       "tests": [
-        "apps/web/e2e/interaction-media.spec.ts::Rows are the file types; another type is checked; Delete of the last row means any file",
         "packages/editor/test/view/mediaDrawingUpload.test.ts::rows are the file types; none means any file; another type is checked",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -62278,9 +62272,11 @@
       "default": null,
       "declaredIn": "BasePromptInteractionDType",
       "specRef": "info§5.15.2#DataCharacteristic_BasePromptInteraction.Attr_class",
-      "uiLocation": null,
+      "uiLocation": "Properties › More › Attributes › Class (page.attr.class), free classes on the interaction",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
-      "tests": [],
+      "tests": [
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::the free class field of drawing and upload (info§5.15.2) > [asi-3.0.1:qti-drawing-interaction/@class | asi-3.0.1:qti-upload-interaction/@class] %s: Attributes › Class writes on the interaction; XSD-valid"
+      ],
       "status": "getest",
       "design": {
         "adr": [
@@ -62548,12 +62544,12 @@
       "default": null,
       "declaredIn": "UploadInteractionDType",
       "specRef": "info§5.165.1#DataCharacteristic_UploadInteraction.Attr_type",
-      "uiLocation": "On-page file type rows (add/remove type) in the upload question",
+      "uiLocation": "On-page file type rows (add/remove type) in the upload question; Properties › How students answer: Add a file type (upload.addType), Another file type (upload.otherType), Delete (upload.removeType)",
       "modelPath": "packages/editor/src/view/interactions/upload.ts#uploadKind",
       "tests": [
-        "apps/web/e2e/interaction-media.spec.ts::Rows are the file types; another type is checked; Delete of the last row means any file",
         "packages/editor/test/interactions/drawingUpload.test.ts::no rows means no type attribute; rows are a list",
-        "packages/editor/test/view/mediaDrawingUpload.test.ts::rows are the file types; none means any file; another type is checked"
+        "packages/editor/test/view/mediaDrawingUpload.test.ts::rows are the file types; none means any file; another type is checked",
+        "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Upload Properties: the prompt and the file types (info§5.165) > [asi-3.0.1:qti-upload-interaction/@type] Properties add and delete file types like the rows on the page; a type that is not one stays with its reason; XSD-valid"
       ],
       "status": "getest",
       "design": {

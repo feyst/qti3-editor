@@ -107,6 +107,21 @@ describe('lists', () => {
     expect(text.match(/<li>/g)).toHaveLength(2);
   });
 
+  it('Ctrl+] moves an item a level in and Ctrl+[ takes it out again', async () => {
+    const { page } = editor();
+    select(page, 2, page.view.state.doc.content.size - 2);
+    page.run('list.bulleted');
+    select(page, page.view.state.doc.content.size - 4); // in the last item
+    const key = (name: string) =>
+      page.view.someProp('handleKeyDown', (f) =>
+        f(page.view, new KeyboardEvent('keydown', { key: name, ctrlKey: true })),
+      );
+    expect(key(']')).toBe(true);
+    expect((await xml(page)).match(/<ul>/g)).toHaveLength(2);
+    expect(key('[')).toBe(true);
+    expect((await xml(page)).match(/<ul>/g)).toHaveLength(1);
+  });
+
   it('a list cannot start where there is no text, and the first item has no level to go in', () => {
     const { page } = editor();
     select(page, 2);

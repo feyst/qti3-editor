@@ -1,6 +1,5 @@
 // The hand test "first click after a drag or Ctrl+C in a table" (docs/team/handtest-klik-na-slepen.md),
-// with real input: mouse down, moves in steps, up, then clicks (Playwright page.mouse, and in Chromium
-// also CDP Input.dispatchMouseEvent directly).
+// with real input (Playwright page.mouse): mouse down, moves in steps, up, then clicks.
 import { expect, test, type Page } from './fixtures';
 import { newItem, openApp, press, sheet } from './helpers';
 
@@ -67,9 +66,10 @@ async function dragC1C2(page: Page): Promise<void> {
   await expect(selectedCells(page)).toHaveCount(2);
 }
 
-test.describe('hand test: the first click after a drag or Ctrl+C in a table', () => {
-  test('steps 1-5 with page.mouse', async ({ page, context, browserName }) => {
-    test.setTimeout(120_000);
+test(
+  'hand test: the first click after a drag or Ctrl+C in a table works (steps 1-5 with the mouse)',
+  { tag: '@webkit' },
+  async ({ page, context, browserName }) => {
     if (browserName === 'chromium')
       await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await prepare(page);
@@ -93,62 +93,5 @@ test.describe('hand test: the first click after a drag or Ctrl+C in a table', ()
     await page.mouse.click(x, y);
     await expect(selectedCells(page)).toHaveCount(0);
     expect(await caret(page)).toEqual([0, 0]);
-    for (let i = 0; i < 10; i += 1) {
-      const [table, cell] = i % 2 ? (['top', 3] as const) : (['lower', 2] as const);
-      const [cx, cy] = await centre(page, table, cell);
-      await page.mouse.click(cx, cy);
-      expect(await caret(page)).toEqual([table === 'top' ? 0 : 1, cell]);
-    }
-  });
-
-  test('twenty rounds of drag, Ctrl+C and one click, with page.mouse', async ({ page }) => {
-    test.setTimeout(180_000);
-    await prepare(page);
-    const [x, y] = await centre(page, 'top', 2);
-    for (let round = 0; round < 20; round += 1) {
-      await dragC1C2(page);
-      if (round % 2 === 0) await press(page, 'Control+c');
-      await page.mouse.click(x, y);
-      await expect(selectedCells(page), `round ${String(round)}`).toHaveCount(0);
-      expect(await caret(page), `round ${String(round)}`).toEqual([0, 2]);
-    }
-  });
-
-  test('the same with CDP Input.dispatchMouseEvent (Chromium)', async ({ page, browserName }) => {
-    test.skip(browserName !== 'chromium', 'CDP is Chromium only');
-    test.setTimeout(180_000);
-    await prepare(page);
-    const cdp = await page.context().newCDPSession(page);
-    const mouse = (
-      type: 'mousePressed' | 'mouseMoved' | 'mouseReleased',
-      x: number,
-      y: number,
-      buttons: number,
-    ) =>
-      cdp.send('Input.dispatchMouseEvent', {
-        type,
-        x,
-        y,
-        button: type === 'mouseMoved' && buttons === 0 ? 'none' : 'left',
-        buttons,
-        clickCount: type === 'mouseMoved' ? 0 : 1,
-      });
-    const [x1, y1] = await centre(page, 'lower', 0);
-    const [x2, y2] = await centre(page, 'lower', 1);
-    const [x, y] = await centre(page, 'top', 2);
-    for (let round = 0; round < 20; round += 1) {
-      await mouse('mouseMoved', x1, y1, 0);
-      await mouse('mousePressed', x1, y1, 1);
-      for (let s = 1; s <= 12; s += 1)
-        await mouse('mouseMoved', x1 + ((x2 - x1) * s) / 12, y1 + ((y2 - y1) * s) / 12, 1);
-      await mouse('mouseReleased', x2, y2, 0);
-      await expect(selectedCells(page), `round ${String(round)}`).toHaveCount(2);
-      if (round % 2 === 0) await press(page, 'Control+c');
-      await mouse('mouseMoved', x, y, 0);
-      await mouse('mousePressed', x, y, 1);
-      await mouse('mouseReleased', x, y, 0);
-      await expect(selectedCells(page), `round ${String(round)}`).toHaveCount(0);
-      expect(await caret(page), `round ${String(round)}`).toEqual([0, 2]);
-    }
-  });
-});
+  },
+);

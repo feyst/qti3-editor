@@ -8,7 +8,7 @@ import { useDraftPaths, usePackageProblemCounts } from '../package/problemCounts
 import { pk } from '../package/texts';
 import { useLivePackage } from '../package/usePackageEdit';
 import type { Doc } from '../store';
-import { problemsOfTest, rowKeyOfPlace } from './testProblems';
+import { problemsElsewhere, problemsOfTest, rowKeyOfPlace } from './testProblems';
 import { focusRow } from './TestView';
 import { useTest } from './useTest';
 
@@ -31,8 +31,7 @@ export function TestProblems({ doc }: { doc: Doc }) {
   );
   const counts = usePackageProblemCounts(doc);
   // The status bar counts the whole package; this list is the test's own. The difference is said.
-  const own = entries.filter((e) => e.severity !== 'note').length;
-  const elsewhere = Math.max(0, (counts ? counts.errors + counts.warnings : 0) - own);
+  const elsewhere = problemsElsewhere(counts, entries);
   const rest =
     elsewhere > 0 ? (
       <div className="qe-empty" data-package-problems>

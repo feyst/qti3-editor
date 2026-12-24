@@ -11,14 +11,16 @@ import {
   type Spec,
 } from './menus';
 import { ON_OBJECT, pageEntryReason } from './menuOpens';
-import { tt } from './test/texts';
-import { CONTROLS, controlLabel, qtiName, type ControlId } from './controls';
+import { CONTROLS, controlLabel, type ControlId, type ControlInfo } from './controls';
 import { controlEl } from './focus';
 import { focusSoon } from './focus';
 import { STRUCTURE_NODES } from './structure';
 import { activeDoc, type ShellStore } from './store';
 import type { ShellController } from './controller';
 import { useScoringStore } from './scoring/state';
+import { editorT } from './editorTexts';
+import { propertyHits } from './propertyHits';
+import { hiddenOf, partReasonOf, nodeTypeAt, questionAt } from './searchKinds';
 
 /** Menu path and label of every command, e.g. "File › Export › Package as .zip…", in these contexts. */
 function menuPaths(
@@ -38,6 +40,21 @@ function menuPaths(
   return paths;
 }
 
+/**
+ * Opens the closed sections around a control (Look, More…); true while one is closed. A section is
+ * clicked once per call of `perform` (`tried`), because the click draws on the next frame and a
+ * second click would close it again.
+ */
+function openFoldAround(el: HTMLElement, tried: Set<Element>): boolean {
+  const body = el.closest<HTMLElement>('.qe-section-body[hidden]');
+  if (!body) return false;
+  if (!tried.has(body)) {
+    tried.add(body);
+    body.parentElement?.querySelector<HTMLButtonElement>('.qe-section-toggle')?.click();
+  }
+  return true;
+}
+
 /** Commands, settings and structure nodes for Alt+Q. Later steps add their own sources. */
 export function createSearchSources(
   t: TFunction,
@@ -51,8 +68,10 @@ export function createSearchSources(
     id: 'commands',
     hits() {
       const paths = menuPaths(t, menuContextsOf(activeDoc(store.getState())?.view));
+      const inItem = activeDoc(store.getState())?.view === 'page';
       return commands
         .list()
+        .filter((def) => commands.isBound(def.id))
         .filter((def) => paths.has(def.id) || bindings.has(def.id) || ON_OBJECT.has(def.id))
         .map((def): SearchHit => {
           const state = commands.state(def.id);
@@ -74,8 +93,9 @@ export function createSearchSources(
             ...(path ? { detail: path } : {}),
             ...(binding?.label ? { shortcut: binding.label } : {}),
             ...(COMMAND_QTI_NAMES[def.id] ? { qtiNames: COMMAND_QTI_NAMES[def.id] } : {}),
-            ...(state === 'planned' ? { planned: true } : {}),
             disabled: state !== 'ready',
+            // In an open item "Multiple choice" means a question here, not a new item (lead 24-12).
+            ...(inItem && def.id.startsWith('insert.') ? { preferred: true } : {}),
             perform: () => {
               commands.execute(def.id);
             },
@@ -88,26 +108,21 @@ export function createSearchSources(
     id: 'properties',
     hits() {
       const doc = activeDoc(store.getState());
-      return (Object.keys(CONTROLS) as ControlId[]).map((id): SearchHit => {
-        const info = CONTROLS[id];
+      // The question the cursor is in: its settings come first, the other kinds' are marked (H1).
+      const editor = doc ? controller.page.editor(doc.id) : null;
+      const here = editor && doc?.view === 'page' ? questionAt(editor.view.state) : null;
+      const nodeType = editor ? nodeTypeAt(editor.view.state) : null;
+      return propertyHits(t, {
+        here,
+        nodeType,
+        view: doc?.view ?? null,
+        hasSelection: doc !== null && doc.page.selection !== null,
+      }).map((hit): SearchHit => {
+        const id = hit.id as ControlId;
+        const info: ControlInfo = CONTROLS[id];
         const needsQuestion = info.where === 'properties';
-        // Test controls are there only in an open test (ADR 0046); they live on its sheets.
-        const available =
-          info.where === 'test'
-            ? doc?.view === 'test'
-            : doc !== null && (!needsQuestion || doc.page.selection !== null);
         return {
-          id,
-          kind: 'property',
-          label: controlLabel(info, t),
-          detail:
-            info.where === 'scoring'
-              ? t('menu.view.scoring')
-              : info.where === 'test'
-                ? tt('outline')
-                : t(info.where === 'item' ? 'props.tabs.item' : 'props.tabs.properties'),
-          qtiNames: [qtiName(id), info.xsdPath],
-          disabled: !available,
+          ...hit,
           perform: () => {
             const current = activeDoc(store.getState());
             if (!current) return;
@@ -130,11 +145,48 @@ export function createSearchSources(
             }
             store.getState().update(current.id, (d) => {
               if (d.view === 'preview') d.view = 'page';
-              d.selection = needsQuestion ? { kind: 'page' } : { kind: 'item' };
+              d.selection =
+                needsQuestion || info.where === 'accessibility'
+                  ? { kind: 'page' }
+                  : { kind: 'item' };
             });
-            store.getState().set({ propsTab: info.where === 'item' ? 'item' : 'properties' });
+            store.getState().set({
+              propsTab:
+                info.where === 'item'
+                  ? 'item'
+                  : info.where === 'accessibility'
+                    ? 'accessibility'
+                    : 'properties',
+            });
             store.getState().setPanel('properties', true);
-            focusSoon(() => controlEl(id), controller.focusDocument);
+            // A setting the question shows only after another choice: go to that choice and say
+            // why, instead of landing on nothing (H2).
+            const hidden = hiddenOf(id);
+            let said = false;
+            let misses = 0;
+            const tried = new Set<Element>();
+            focusSoon(() => {
+              const own = controlEl(id);
+              // In a section that is closed: open it, the control is there on the next try.
+              if (own && openFoldAround(own, tried)) return null;
+              if (own) return own;
+              // The panel draws a moment after the selection changed: wait a few frames first.
+              misses += 1;
+              if (misses < 4 || !document.querySelector('[data-kind-title]')) return null;
+              const reveal = hidden?.reveal ? controlEl(hidden.reveal) : null;
+              if (!said) {
+                said = true;
+                controller.announce(
+                  editorT(
+                    (!reveal && partReasonOf(id)) || hidden?.reason || 'search.hidden.generic',
+                    {
+                      name: controlLabel(info, t),
+                    },
+                  ),
+                );
+              }
+              return reveal;
+            }, controller.focusDocument);
           },
         };
       });

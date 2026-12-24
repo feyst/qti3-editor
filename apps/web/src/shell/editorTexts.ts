@@ -200,6 +200,53 @@ export const APP_TEXTS = {
   'page.props.choice.atMost': 'At most',
   'page.props.choice.atLeast': 'At least',
   'page.props.choice.keepInPlace': 'Keep in place when shuffling',
+  'structure.props.item.about': 'The question as a whole: its title, language and settings.',
+  'structure.props.item.open': 'Item properties',
+  'structure.props.variables.about':
+    'The values the item keeps: the answers, the score and what is drawn.',
+  'structure.props.variables.open': 'Open variables',
+  'structure.props.itemText.about': 'What the student reads and answers. It is edited on the page.',
+  'structure.props.itemText.open': 'Show in the page',
+  'structure.props.responseProcessing.about': 'How the answers are turned into points.',
+  'structure.props.responseProcessing.open': 'Open scoring rules',
+  'structure.props.templateProcessing.about':
+    'How values are drawn anew for each student. To make one, select a number in the text and press Ctrl+F9.',
+  'structure.props.templateProcessing.open': 'Show the draws',
+  'structure.props.feedback.about': 'Messages the student gets after answering.',
+  'structure.props.feedback.open': 'Add feedback…',
+  'structure.props.stylesheets.about': 'The style sheets that give the item its look.',
+  'structure.props.stylesheets.open': 'Item style sheets…',
+  'structure.props.catalog.about':
+    'Other forms of the content, such as sign language or a glossary.',
+  'structure.props.catalog.open': 'Open alternatives',
+  'structure.props.companion.about': 'Tools students may use, such as a ruler or a calculator.',
+  'structure.props.companion.open': 'Open tools',
+  'structure.props.metadata.about':
+    'What describes the item in its package, such as subject and level.',
+  'structure.props.metadata.open': 'Open the item label',
+  'search.kind.pci': 'Custom question',
+  'search.kind.media': 'Play media',
+  'search.kind.drawing': 'Drawing on a picture',
+  'search.kind.position': 'Place an object on a picture',
+  'search.kind.hint': 'Hint button',
+  'search.kind.custom': 'Custom question',
+  'search.hidden.upTo':
+    'This setting shows once a limit is set under "Students pick". Choose it there first.',
+  'search.hidden.orderUpTo':
+    'This setting shows once a limit is set under "Students order". Choose it there first.',
+  'search.hidden.keepOrder':
+    'This setting shows once two or more areas are in the correct answer. Add areas first.',
+  'search.hidden.strings':
+    'This setting shows once more than one separate answer is allowed. Choose that first.',
+  'search.hidden.point':
+    'This setting shows once a point on the picture is chosen. Choose the point first.',
+  'search.hidden.object':
+    'This setting shows once the object on the picture is chosen. Choose the object first.',
+  'search.hidden.area':
+    'This setting shows once an area of the picture is chosen. Choose the area first.',
+  'search.hidden.generic': '{{name}} is not shown right now.',
+  'page.props.choice.keepInPlaceHint':
+    'Only matters when the answers are shuffled for each student.',
   'page.props.gap.wordMin': 'Must be used … times',
   'page.props.gap.gapWords': 'Only these words fit gap {{n}}',
   'page.props.gap.words': 'The words',
@@ -435,7 +482,10 @@ export const APP_TEXTS = {
   'page.props.drawing.as.picture': 'A picture with alternatives (picture)',
   'page.props.drawing.as.object': 'An object',
   'page.props.drawing.storage': 'Answer storage: one file.',
-  'page.props.upload.rowsHint': 'Change the list on the page, under the question.',
+  'page.props.upload.rowsHint': 'The same list stands on the page, under the question.',
+  'page.props.upload.choose': 'Choose a type…',
+  'page.props.upload.removeType': 'Delete a file type',
+  'page.props.upload.promptOnPage': 'This prompt has formatting: change it on the page.',
   'page.props.upload.gives': 'What it gives: the file the student hands in.',
   'page.props.upload.storage': 'Answer storage: one file.',
   // ---- end 3c media ----

@@ -112,6 +112,25 @@ export default defineConfig(
     files: ['apps/web/**/*.{ts,tsx}'],
     rules: { 'no-restricted-imports': restrict(tauri) },
   },
+  // The e2e run its XSD checks asynchronously (e2e/xsd.ts): a synchronous child process blocks the
+  // worker for seconds per call, and the suite has a budget of 600 s (e2e-snoeiplan, step 4).
+  {
+    files: ['apps/web/e2e/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [tauri],
+          paths: ['node:child_process', 'child_process'].map((name) => ({
+            name,
+            importNames: ['execFileSync', 'execSync', 'spawnSync'],
+            message:
+              'No synchronous child process in e2e: use expectXsdValid from helpers.ts, or spawn (budget 600 s).',
+          })),
+        },
+      ],
+    },
+  },
   {
     files: [
       'apps/web/src/platform/tauri/**/*.{ts,tsx}',

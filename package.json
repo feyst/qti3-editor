@@ -17,6 +17,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "e2e": "turbo run e2e",
+    "e2e:budget": "node scripts/e2e-budget.mjs",
     "licenses:check": "node scripts/check-licenses.mjs",
     "citolab:watch": "node scripts/citolab-watch.mjs",
     "notices:rust": "cd apps/desktop/src-tauri && cargo about generate about.hbs > THIRD-PARTY-NOTICES-RUST.txt"

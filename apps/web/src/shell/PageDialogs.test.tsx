@@ -85,6 +85,17 @@ describe('formula dialog', () => {
 });
 
 describe('picture dialog', () => {
+  it('refuses a size that is not a whole number and stays open', () => {
+    const { run, runtime } = setup({ ...image, alt: 'A cat' });
+    fireEvent.change(document.querySelector('[data-control-id="page.image.width"]') as Element, {
+      target: { value: 'abc' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Insert' }));
+    expect(run).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert').textContent).toContain('whole number');
+    expect(activeDoc(runtime.store.getState())?.page.dialog).not.toBeNull();
+  });
+
   it('does not close without a description or Decorative only', () => {
     const { run, runtime } = setup(image);
     fireEvent.click(screen.getByRole('button', { name: 'Insert' }));

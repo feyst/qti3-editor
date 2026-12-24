@@ -287,26 +287,16 @@ describe('official slider items', () => {
   it('exist in the corpus', () => {
     expect(items.length).toBeGreaterThanOrEqual(2);
   });
-  it('[info§5.134] open and save unchanged in meaning and stay XSD-valid; the state is read', async () => {
+  // Open and save of every official item, XSD validity included: ../roundtrip.test.ts.
+  it('[info§5.134] the state of an opened official slider is read', () => {
     for (const example of items) {
-      const original = parseItem(example.xml);
-      const pm = initialDoc(original);
-      const written = writeItem(original, pm);
-      const out = serializeItem(written, { asiVersion: 'preserve' });
-      expect(mergedFingerprint(bodyOf(written))).toBe(mergedFingerprint(bodyOf(original)));
-      const outside = (i: typeof written) =>
-        JSON.stringify(
-          i.root.children.filter((c) => c.kind !== 'element' || c.name !== 'qti-item-body'),
-        );
-      expect(outside(written)).toBe(outside(original));
-      const result = await validateXsd({ [example.name]: out });
-      expect(result[example.name]?.valid, example.name).toBe(true);
+      const pm = initialDoc(parseItem(example.xml));
       let state: Record<string, unknown> | undefined;
       pm.descendants((n) => {
         if (n.type.name === 'interaction') state = n.attrs['editor'] as Record<string, unknown>;
         return true;
       });
-      expect(state?.['baseType']).toBe('integer');
+      expect(state?.['baseType'], example.name).toBe('integer');
     }
   });
 });

@@ -17,8 +17,12 @@ export interface SearchHit {
   /** Shortcut label, e.g. `Ctrl+S`. */
   readonly shortcut?: string;
   readonly disabled?: boolean;
-  /** Marks a command that is not built yet. */
-  readonly planned?: boolean;
+  /** Goes before the hits that match just as well: what fits where the author is now. */
+  readonly preferred?: boolean;
+  /** A setting of another kind of question than the one at the cursor: below every other hit. */
+  readonly elsewhere?: boolean;
+  /** Added to the score of a match: ranks a hit before or after others of the same name. */
+  readonly bias?: number;
   /** Moves focus to the target of the hit. Called after the search box has closed. */
   readonly perform: () => void;
 }
@@ -38,9 +42,11 @@ const normalise = (s: string) =>
 const nameOf = (label: string) => normalise(label.replace(/(?:…|\.\.\.)$/, ''));
 
 /**
- * Higher is better; 0 is no match. A match on a QTI name ranks above everything else. When the
- * query is exactly the name of a command, that command ranks above a setting of the same name:
- * "Picture" is mostly meant to insert one (lead 2026-12-12, P2-2). Otherwise the order is as it was.
+ * Higher is better; 0 is no match. A match on a QTI name ranks above every other match, except
+ * when the query is exactly the name of a command: that command ranks above the settings, also the
+ * ones that go by that word: "Picture" is mostly meant to insert one (lead 2026-12-12, P2-2). A
+ * setting of the question at the cursor keeps its place above it (`bias`). Among equal matches a preferred
+ * hit comes first; otherwise the order is that of the sources.
  */
 export function scoreHit(query: string, hit: SearchHit): number {
   const q = normalise(query);
@@ -53,13 +59,21 @@ export function scoreHit(query: string, hit: SearchHit): number {
     else if (n.includes(q)) best = Math.max(best, 600);
   }
   const label = normalise(hit.label);
-  if (hit.kind === 'command' && nameOf(hit.label) === q) best = Math.max(best, 510);
+  // One that cannot be performed now only goes before the settings whose label is that word.
+  if (hit.kind === 'command' && nameOf(hit.label) === q)
+    best = Math.max(best, (hit.disabled ?? false) ? 510 : 1003);
   else if (label === q) best = Math.max(best, 500);
   else if (label.startsWith(q)) best = Math.max(best, 400);
   else if (label.includes(q)) best = Math.max(best, 300);
   else if (q.split(' ').every((word) => label.includes(word))) best = Math.max(best, 200);
+  // Of two hits with the same QTI name, the one whose label says the word too comes first
+  // ("picture": the picture file, not "Stored as").
+  if (best >= 600 && label.includes(q)) best += 1;
   const detail = normalise(hit.detail ?? '');
   if (best === 0 && q.split(' ').every((word) => detail.includes(word))) best = 100;
+  if (best > 0 && hit.preferred) best += 1;
+  if (best > 0 && hit.bias) best = Math.max(best + hit.bias, 1);
+  if (best > 0 && (hit.elsewhere ?? false)) return Math.max(best - 1200, 1);
   // Hits that cannot be performed now rank below usable ones that match about as well.
   return best > 0 && (hit.disabled ?? false) ? Math.max(best - 120, 1) : best;
 }

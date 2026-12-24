@@ -36,6 +36,15 @@ export const TEXT_TEXTS = {
   'editor.interaction.gap.wordRemoved':
     'Word “{{w}}” deleted. Ctrl+Z restores it. {{count}} gaps need a new correct word.',
   'editor.interaction.gap.newWord': 'New word in the word bank. Type it.',
+  'editor.interaction.gap.addPicture': 'Add picture',
+  'editor.interaction.gap.pictureAdded':
+    'Picture “{{alt}}” is in the word bank. Words in the word bank: {{n}}. Choose it as the correct word of a gap.',
+  'editor.interaction.gap.pictureChanged': 'Picture changed: “{{alt}}”.',
+  'editor.interaction.gap.removedPicture':
+    'Gap deleted; the picture stays in the word bank. Gaps left: {{n}}. Ctrl+Z restores it.',
+  'editor.interaction.gap.pictureWord': 'picture: {{alt}}',
+  'editor.interaction.gap.changePicture': 'Change picture, {{alt}}',
+  'editor.interaction.gap.removePicture': 'Delete picture, {{alt}}',
   'editor.interaction.gap.correctWord': 'Correct word for gap {{k}}: “{{w}}”.',
   'editor.interaction.hottext.summary':
     'Select words in a text. Selectable words: {{words}} · correct: {{correct}} · students pick {{pick}}',

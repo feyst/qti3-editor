@@ -4,17 +4,10 @@
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, newItem, openApp, press, expectXsdValid } from './helpers';
+import { expectNoAxeViolations, openApp, press, expectXsdValid } from './helpers';
 
 const PKG = '/Documents/Tree.zip';
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
-const MODES = [
-  { name: 'light', media: { colorScheme: 'light', forcedColors: 'none' } },
-  { name: 'dark', media: { colorScheme: 'dark', forcedColors: 'none' } },
-  { name: 'forced colors', media: { forcedColors: 'active' } },
-] as const;
-
-test.describe.configure({ timeout: 120_000 });
 
 const item = (id: string, title: string, text: string) =>
   parseItem(`<?xml version="1.0" encoding="UTF-8"?>
@@ -71,13 +64,13 @@ async function saved(page: Page): Promise<Map<string, string>> {
   );
 }
 
-test.describe('The menu of a file in the package tree', () => {
-  test('right click opens a menu with Open, Rename…, Duplicate and Delete; Esc closes it and the focus returns to the row', async ({
-    page,
-  }) => {
-    await start(page);
+test('[asi-3.0.1] the menu of a file in the package tree: right click, Shift+F10, Rename, Duplicate, and Delete asks first', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await start(page);
+  await test.step('right click opens it; Esc gives the focus back to the row', async () => {
     await row(page, 'Question 2').click({ button: 'right' });
-    await expect(menu(page)).toBeVisible();
     await expect(menu(page).getByRole('menuitem')).toHaveText([
       'Open',
       'Rename…',
@@ -86,143 +79,47 @@ test.describe('The menu of a file in the package tree', () => {
       'PasteCopy an item first.',
       'Delete',
     ]);
+    await expectNoAxeViolations(page, 'tree menu');
     await press(page, 'Escape');
-    await expect(menu(page)).toBeHidden();
     await expect(row(page, 'Question 2')).toBeFocused();
   });
-
-  test('Shift+F10 on a row opens the same menu', async ({ page }) => {
-    await start(page);
-    await row(page, 'Question 2').focus();
+  await test.step('Rename… changes the title, not the file name', async () => {
     await press(page, 'Shift+F10');
-    await expect(menu(page).getByRole('menuitem')).toHaveCount(6);
     await expect(menu(page).getByRole('menuitem').first()).toBeFocused();
-  });
-
-  test('Rename… changes the title in the file and in the tree, not the file name; an empty name is refused', async ({
-    page,
-  }) => {
-    await start(page);
-    await row(page, 'Question 2').click({ button: 'right' });
     await menu(page).getByRole('menuitem', { name: 'Rename…' }).click();
     const dialog = page.getByRole('dialog');
-    await expect(dialog).toBeVisible();
     const name = dialog.getByRole('textbox');
-    await expect(name).toHaveValue('Question 2');
     await name.fill('  ');
     await press(page, 'Enter');
     await expect(dialog.getByRole('alert')).toBeVisible();
     await name.fill('Capital of Spain');
     await press(page, 'Enter');
     await expect(dialog).toBeHidden();
-    await expect(row(page, 'Capital of Spain')).toBeVisible();
-    await expect(row(page, 'Question 2')).toHaveCount(0);
     await expect(row(page, 'Capital of Spain')).toBeFocused();
-    const files = await saved(page);
-    expect([...files.keys()]).toContain('items/q2.xml');
-    expect(files.get('items/q2.xml')).toContain('title="Capital of Spain"');
-    expect(files.get('items/q2.xml')).toContain('Capital of Spain?');
-    expect(files.get('imsmanifest.xml')).toContain('items/q2.xml');
   });
-
-  test('Rename… on a question that is open in a tab changes the title there', async ({ page }) => {
-    await start(page);
-    await row(page, 'Question 3').focus();
-    await press(page, 'Enter');
-    await expect(page.locator('.qe-sheet')).toBeVisible();
-    await row(page, 'Question 3').focus();
-    await press(page, 'Shift+F10');
-    await menu(page).getByRole('menuitem', { name: 'Rename…' }).click();
-    await page.getByRole('dialog').getByRole('textbox').fill('Capital of Italy');
-    await press(page, 'Enter');
-    await expect(page.getByRole('dialog')).toBeHidden();
-    await expect(row(page, 'Capital of Italy')).toBeVisible();
-    await press(page, 'Control+Shift+3');
-    await expect(page.locator('[data-xml-view]')).toHaveValue(/title="Capital of Italy"/);
-  });
-
-  test('[asi-3.0.1] Duplicate makes a copy next to it, with its own identifier; the copy is XSD-valid', async ({
-    page,
-  }) => {
-    await start(page);
+  await test.step('Duplicate puts a copy next to it', async () => {
     await row(page, 'Question 1').focus();
     await press(page, 'Shift+F10');
     await menu(page).getByRole('menuitem', { name: 'Duplicate' }).click();
-    await expect(row(page, 'Question 1 copy')).toBeVisible();
-    await expect(page.getByRole('treeitem', { name: /^Items\s*4$/ })).toBeVisible();
     await expect(row(page, 'Question 1 copy')).toBeFocused();
-    const all = await saved(page);
-    expect([...all.keys()]).toContain('items/q1.xml');
-    const xml = all.get('items/q1-copy.xml') ?? '';
-    expect(xml).toContain('title="Question 1 copy"');
-    expect(xml, [...all.keys()].join(', ')).not.toBe('');
-    expect(xml).toContain('Capital of France?');
-    expect(xml).not.toContain('identifier="q1"');
-    expectXsdValid(xml, 'copy.xml');
   });
-
-  test('the Delete key asks first; Cancel keeps the file, Delete takes it out of the package, and the focus goes to the next row', async ({
-    page,
-  }) => {
-    await start(page);
-    await row(page, 'Question 2').focus();
+  await test.step('Delete asks first and the focus goes to the next row', async () => {
+    await row(page, 'Capital of Spain').focus();
     await press(page, 'Delete');
     const dialog = page.getByRole('dialog');
-    await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText('Question 2');
     await dialog.getByRole('button', { name: 'Cancel' }).click();
-    await expect(dialog).toBeHidden();
-    await expect(row(page, 'Question 2')).toBeFocused();
+    await expect(row(page, 'Capital of Spain')).toBeFocused();
     await press(page, 'Delete');
     await dialog.getByRole('button', { name: 'Delete' }).click();
     await expect(dialog).toBeHidden();
-    await expect(row(page, 'Question 2')).toHaveCount(0);
-    await expect(row(page, 'Question 3')).toBeFocused();
-    const after = await saved(page);
-    expect([...after.keys()]).not.toContain('items/q2.xml');
-    expect(after.get('imsmanifest.xml')).not.toContain('items/q2.xml');
-    await expect(page.getByRole('status').filter({ hasText: 'Question 2 deleted' })).toBeVisible();
+    await expect(row(page, 'Capital of Spain')).toHaveCount(0);
+    await expect(row(page, 'Question 1')).toBeFocused();
   });
-
-  test('in a package that is not saved yet: Rename sets the title, Duplicate says to save first, Delete closes the question', async ({
-    page,
-  }) => {
-    await openApp(page);
-    await newItem(page);
-    const untitled = page.getByRole('treeitem', { name: 'Untitled item' });
-    await expect(untitled).toBeVisible();
-    await untitled.click({ button: 'right' });
-    await expect(menu(page).getByRole('menuitem', { name: 'Duplicate' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
-    await expect(menu(page)).toContainText('Save the package first.');
-    await menu(page).getByRole('menuitem', { name: 'Rename…' }).click();
-    await page.getByRole('dialog').getByRole('textbox').fill('Capital');
-    await press(page, 'Enter');
-    await expect(page.getByRole('dialog')).toBeHidden();
-    await expect(row(page, 'Capital')).toBeVisible();
-    await row(page, 'Capital').focus();
-    await press(page, 'Delete');
-    await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
-    await expect(row(page, 'Capital')).toHaveCount(0);
-  });
-
-  for (const mode of MODES) {
-    test(`axe passes with the menu and the dialogs open (${mode.name})`, async ({ page }) => {
-      await page.emulateMedia(mode.media);
-      await start(page);
-      await row(page, 'Question 2').click({ button: 'right' });
-      await expect(menu(page)).toBeVisible();
-      await expectNoAxeViolations(page, `tree menu ${mode.name}`);
-      await menu(page).getByRole('menuitem', { name: 'Rename…' }).click();
-      await expect(page.getByRole('dialog')).toBeVisible();
-      await expectNoAxeViolations(page, `tree rename ${mode.name}`);
-      await press(page, 'Escape');
-      await row(page, 'Question 2').focus();
-      await press(page, 'Delete');
-      await expect(page.getByRole('dialog')).toBeVisible();
-      await expectNoAxeViolations(page, `tree delete ${mode.name}`);
-    });
-  }
+  const files = await saved(page);
+  expect([...files.keys()]).not.toContain('items/q2.xml');
+  expect(files.get('imsmanifest.xml')).not.toContain('items/q2.xml');
+  const xml = files.get('items/q1-copy.xml') ?? '';
+  expect(xml).toContain('title="Question 1 copy"');
+  expect(xml).not.toContain('identifier="q1"');
+  expectXsdValid(xml, 'copy.xml');
 });

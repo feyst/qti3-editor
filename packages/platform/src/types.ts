@@ -452,6 +452,11 @@ export interface RecoveryStore {
    * Entries of other live windows are not listed. Newest first.
    */
   list(): Promise<readonly RecoverySummary[]>;
+  /**
+   * Entries of a window that may have just crashed: it gave a sign of life moments ago but does not
+   * show that it runs. They cannot be opened yet; `list()` returns them once they count as left behind.
+   */
+  listPending(): Promise<readonly RecoverySummary[]>;
   load(id: string): Promise<RecoveryEntry | null>;
   discard(id: string): Promise<void>;
   /** Discards everything that `list()` returns. */
@@ -519,14 +524,14 @@ export interface PlatformDialogs {
   }): Promise<boolean>;
 }
 
-/**
- * The native menu on macOS (schil.md §4). Installed so far: the system's usual menu with the app's own
- * Quit (ADR 0004); the app's commands are not in it yet.
- */
+/** The native menu on macOS (schil.md §4, ADR 0012): the app's own menus in the system menu bar. */
 export interface PlatformMenu {
   /** True when the OS shows the app's menu (macOS desktop); the in-app menubar is hidden. */
   readonly native: boolean;
-  /** Installs a menu model as the app menu (macOS desktop). Rejects elsewhere. */
+  /**
+   * Shows a menu model as the app menu (macOS desktop); rejects elsewhere. Call it again with every
+   * change: only what differs is updated.
+   */
   install(model: readonly MenuItemModel[]): Promise<void>;
   /** Native menu item activated: gets the command id. */
   onCommand(listener: (commandId: string) => void): Unsubscribe;
@@ -546,7 +551,6 @@ export type MenuRole =
   | 'copy'
   | 'paste'
   | 'select-all'
-  | 'close-window'
   | 'minimize'
   | 'maximize'
   | 'fullscreen';
@@ -558,6 +562,8 @@ export interface MenuItemModel {
   readonly enabled?: boolean;
   readonly items?: readonly MenuItemModel[];
   readonly role?: MenuRole;
+  /** Present: the item has a check mark, on or off. */
+  readonly checked?: boolean;
 }
 
 export interface PlatformInfo {

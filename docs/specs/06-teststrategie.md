@@ -25,7 +25,14 @@ scheidsrechter over de verwachte uitkomsten.
    toetsenbord-/schermlezerchecks per ontwerpstap.
 8. **Gebruikelijke tests.** Unit (Vitest), component, en een rooktest van de Tauri-build op
    Windows, macOS en Linux in CI. Playwright-e2e draait in Chromium én WebKit, omdat
-   macOS en Linux de app in een WebKit-webview draaien.
+   macOS en Linux de app in een WebKit-webview draaien. In WebKit draaien alleen de tests
+   met de tag `@webkit`: de plekken waar WebKit eerder afweek (focus na een dialoog, menu's,
+   caret en selectie, scrollen, slepen, de Citolab-speler, downloads, SVG).
+9. **Begroting.** De hele suite blijft onder 10 minuten. E2e: hooguit 250 tests in Chromium
+   (≤ 600 s testtijd) en 25 in WebKit; `pnpm e2e:budget` telt ze en faalt erboven, in CI
+   en in de controle van de lead. Een nieuwe e2e zegt wat alleen een echte browser laat
+   zien; de rest hoort in Vitest. Geen synchrone child processes in `apps/web/e2e`
+   (eslint).
 
 ## Afspraken
 

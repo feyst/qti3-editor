@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CommandRegistry } from './registry';
-import { scoreHit, SearchIndex, type SearchHit } from './search';
+import { scoreHit, type SearchHit, SearchIndex } from './search';
 
 describe('CommandRegistry', () => {
   const make = () => {
@@ -12,9 +12,9 @@ describe('CommandRegistry', () => {
     return registry;
   };
 
-  it('a command without handler is planned and does nothing', () => {
+  it('a command without handler is disabled, not bound and does nothing', () => {
     const registry = make();
-    expect(registry.state('a')).toBe('planned');
+    expect(registry.state('a')).toBe('disabled');
     expect(registry.execute('a')).toBe(false);
   });
 
@@ -31,13 +31,13 @@ describe('CommandRegistry', () => {
     expect(run).toHaveBeenCalledTimes(1);
   });
 
-  it('unbinding returns to planned and notifies subscribers', () => {
+  it('unbinding disables the command again and notifies subscribers', () => {
     const registry = make();
     const listener = vi.fn();
     registry.subscribe(listener);
     const unbind = registry.bind('b', { run: () => undefined });
     unbind();
-    expect(registry.state('b')).toBe('planned');
+    expect(registry.state('b')).toBe('disabled');
     expect(listener).toHaveBeenCalled();
   });
 
@@ -109,11 +109,39 @@ describe('SearchIndex', () => {
     );
   });
 
+  it('a setting of another kind of question ranks below any hit here, even an exact name', () => {
+    const here = hit('h', 'Keep in place', { detail: 'Selection' });
+    const other = hit('o', 'Other', { disabled: true, elsewhere: true, qtiNames: ['fixed'] });
+    expect(scoreHit('fixed', other)).toBeGreaterThan(0);
+    expect(scoreHit('keep in place', here)).toBeGreaterThan(scoreHit('fixed', other));
+  });
+
   it('matches by words in any order and in the detail line', () => {
     expect(scoreHit('answers maximum', hit('p', 'Maximum answers'))).toBeGreaterThan(0);
     expect(
       scoreHit('export', hit('p', 'Package as .zip…', { detail: 'File › Export' })),
     ).toBeGreaterThan(0);
     expect(scoreHit('nothing', hit('p', 'Save'))).toBe(0);
+  });
+});
+
+describe('a command named as the query', () => {
+  const hit = (over: Partial<SearchHit>): SearchHit => ({
+    id: 'x',
+    kind: 'command',
+    label: 'Picture…',
+    perform: () => undefined,
+    ...over,
+  });
+  const setting = hit({ kind: 'property', label: 'Stored as', qtiNames: ['picture'] });
+
+  it('goes before a setting that goes by that word (lead 2026-12-12, P2-2)', () => {
+    expect(scoreHit('picture', hit({}))).toBeGreaterThan(scoreHit('picture', setting));
+  });
+
+  it('does not when it cannot be performed now', () => {
+    const off = scoreHit('picture', hit({ disabled: true }));
+    expect(off).toBeLessThan(scoreHit('picture', setting));
+    expect(off).toBeLessThan(scoreHit('picture', hit({ kind: 'structure' })));
   });
 });

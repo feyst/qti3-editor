@@ -1,3 +1,5 @@
+// Try it in the browser: focus, keys and axe. The other question kinds are tested in
+// packages/editor/test/interactions/tryit.test.ts.
 import { expect, test, type Page } from './fixtures';
 import {
   active,
@@ -31,10 +33,10 @@ async function choiceWithKey(page: Page): Promise<void> {
   await press(page, 'Control+Enter');
 }
 
-test.describe('Try it on a multiple choice object', () => {
-  test('Ctrl+Shift+F2 turns the object into the student view and back; the XML never changes', async ({
-    page,
-  }) => {
+test(
+  'Ctrl+Shift+F2 turns the object into the student view and back, as does the menu; the XML never changes',
+  { tag: '@webkit' },
+  async ({ page }) => {
     await choiceWithKey(page);
     const before = await xml(page);
     await page.locator('.qe-ix-row input').nth(1).focus();
@@ -64,64 +66,12 @@ test.describe('Try it on a multiple choice object', () => {
     await expect(frame(page)).not.toHaveClass(/qe-trying/);
     await expect.poll(async () => (await active(page)).role).toBe('group');
     expect(await xml(page)).toBe(before);
-  });
 
-  test('Back to editing and the object menu entry work, in Chromium and WebKit', async ({
-    page,
-  }) => {
-    await choiceWithKey(page);
+    // The menu entry and the button do the same.
     await runCommand(page, 'Try it');
     await expect(frame(page)).toHaveClass(/qe-trying/);
     await page.getByRole('button', { name: 'Back to editing' }).click();
     await expectFocusNotBody(page, 'back to editing');
     await expect(frame(page)).not.toHaveClass(/qe-trying/);
-  });
-});
-
-test.describe('Try it on other kinds', () => {
-  test('order: move buttons, fill in the correct order, score', async ({ page }) => {
-    await openApp(page);
-    await newItem(page);
-    await runCommand(page, 'Put in order');
-    await page.locator('.qe-ix-row input').nth(0).focus();
-    await press(page, 'Control+Shift+F2');
-    await expect(frame(page)).toHaveClass(/qe-trying/);
-    await expect(page.getByRole('button', { name: /^Move down/ }).first()).toBeVisible();
-    await page.getByRole('button', { name: 'Fill in the correct answer' }).click();
-    await page.getByRole('button', { name: 'Submit' }).last().click();
-    await expect(frame(page).locator('[data-try="result"]')).toContainText('Score 1 of 1');
-    await expectNoAxeViolations(page, 'try it order');
-  });
-
-  test('long answer is scored by a person', async ({ page }) => {
-    await openApp(page);
-    await newItem(page);
-    await runCommand(page, 'Long answer');
-    await page.keyboard.press('Escape');
-    await press(page, 'Control+Shift+F2');
-    await expect(frame(page)).toHaveClass(/qe-trying/);
-    await page.getByRole('button', { name: 'Submit' }).last().click();
-    await expect(
-      page.getByRole('status').filter({ hasText: 'Scored by a person' }).first(),
-    ).toBeVisible();
-  });
-});
-
-test.describe('Try it on a dropdown', () => {
-  test("Ctrl+Shift+F2 on the chip opens its popover on the student control; the score is the engine's", async ({
-    page,
-  }) => {
-    await openApp(page);
-    await newItem(page);
-    await runCommand(page, 'Dropdown');
-    // The popover opens on the first empty option; mark option 1 correct and name the options.
-    await page.getByRole('radio', { name: 'Answer 1 is correct' }).check();
-    await page.getByRole('button', { name: 'Close' }).click();
-    await expectFocusNotBody(page, 'popover closed');
-    await press(page, 'Control+Shift+F2');
-    const select = page.locator('.qe-ix-try-select');
-    await expect(select).toBeFocused();
-    await page.getByRole('button', { name: 'Submit' }).click();
-    await expect(page.locator('.qe-ix-try-status')).toContainText('Score');
-  });
-});
+  },
+);

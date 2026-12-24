@@ -123,5 +123,6 @@ areas (select point: its correct points; position object: the place of the objec
 - Insert: one line in `gallery.ts` (`insert('<kind id>')`), the menu item in `menus.ts` and `Shell.tsx`,
   the key `menu.insert.question.<id>` in `packages/ui` `common.json`.
 - Try it: `kind.tryIt` (`TryItSpec`, see `hotspot.ts`); the score is `scoreItem` (RP engine), never your own.
-- e2e: `apps/web/e2e/graphic-hotspot.spec.ts` is the pattern (picture dialog, pen with keys and mouse, rows, Esc
-  levels, shape menu, Try it, axe, ariaSnapshot). Run with `E2E_PORT=<free port> E2E_OUT=<own dir>`.
+- e2e: one step in `apps/web/e2e/walkthrough-graphic.spec.ts`, the only e2e for graphic questions (picture as a
+  file, pen with keys and mouse, the key, points, export, Try it, the Citolab column). Rows, menus and XML go in
+  vitest. Run with `E2E_PORT=<free port> E2E_OUT=<own dir>`.

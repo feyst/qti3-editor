@@ -142,9 +142,8 @@ describe('the answer menu of multiple choice', () => {
         'properties',
       ]),
     );
-    // The two commands are filled in by other editors; the item is off until they exist.
-    const tryIt = byId(entries, 'object.tryIt');
-    if (tryIt.disabled) expect(tryIt.reasonKey).toBe('editor.menu.reason.notBuilt');
+    expect(byId(entries, 'object.tryIt').disabled).toBeFalsy();
+    expect(byId(entries, 'object.changeType').disabled).toBeFalsy();
   });
 
   it('Delete on the object removes it and its declaration in one undo step', () => {

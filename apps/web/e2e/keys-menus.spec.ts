@@ -1,121 +1,66 @@
-import { expect, test, type Page } from './fixtures';
+import { expect, test } from './fixtures';
 import {
   active,
   expectFocusNotBody,
-  expectNoAxeViolations,
+  insertChoice,
   newItem,
   openApp,
   press,
-  sheet,
+  runCommand,
 } from './helpers';
 
-async function itemWithSentence(page: Page): Promise<void> {
+// What the menus hold, what is off and why, and what the commands do at the cursor is tested in
+// menuContext.test.ts, menuLater.test.ts and packages/editor/test.
+test('a gap from a selected word by Ctrl+G and the context group; Mark correct and Add answer at the cursor', async ({
+  page,
+}) => {
   await openApp(page);
   await newItem(page);
   await page.keyboard.type('The leaf is green');
-}
-
-async function openQuestionMenu(page: Page): Promise<void> {
-  await page.getByRole('menuitem', { name: 'Insert', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Question', exact: true }).click();
-}
-
-test.describe('Make gap shortcut, menus and the context group', () => {
-  test('Ctrl+G with a selected word makes a gap match', async ({ page }) => {
-    await itemWithSentence(page);
-    await press(page, 'Shift+Control+ArrowLeft');
-    await press(page, 'Control+g');
-    await expect(page.locator('.qe-sheet [data-qe-object], .qe-sheet [data-gap-match]').first())
-      .toBeVisible({ timeout: 5000 })
-      .catch(() => undefined);
-    await expect(page.getByRole('button', { name: /^Gap 1/ })).toBeVisible();
-    await expectFocusNotBody(page, 'Ctrl+G');
-  });
-
-  test('Insert › Question lists Connect pairs, Drag words into gaps and Select words in a text', async ({
-    page,
-  }) => {
-    await itemWithSentence(page);
-    await openQuestionMenu(page);
-    for (const name of [/Connect pairs/, /Drag words into gaps/, /Select words in a text/]) {
-      await expect(page.getByRole('menuitem', { name })).toBeVisible();
-    }
-    await expectNoAxeViolations(page, 'Question menu open');
-  });
-
-  test('gallery items without a selected word are disabled with the reason, and Enter says it', async ({
-    page,
-  }) => {
-    await itemWithSentence(page);
-    await openQuestionMenu(page);
-    const gap = page.getByRole('menuitem', { name: /Drag words into gaps/ });
-    await expect(gap).toHaveAttribute('aria-disabled', 'true');
-    await expect(gap).toContainText('Select a word in your text first.');
-    // The reason is described to screen readers.
-    const described = await gap.getAttribute('aria-describedby');
-    expect(described).toBeTruthy();
-    await gap.focus();
-    await press(page, 'Enter');
-    await expect(
-      page.getByRole('status').filter({ hasText: 'Select a word in your text first.' }).first(),
-    ).toBeVisible();
-    await expectFocusNotBody(page, 'Enter on a disabled item');
-    // A dropdown can still be made without a selection.
-    await expect(page.getByRole('menuitem', { name: /Dropdown in text/ })).not.toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
-  });
-
-  test('gallery items work once a word is selected', async ({ page }) => {
-    await itemWithSentence(page);
-    await press(page, 'Shift+Control+ArrowLeft');
-    await openQuestionMenu(page);
-    const hot = page.getByRole('menuitem', { name: /Select words in a text/ });
-    await expect(hot).not.toHaveAttribute('aria-disabled', 'true');
-    await hot.click();
-    await expect(page.getByRole('button', { name: /selectable word/ }).first()).toBeVisible();
-  });
-
-  test('Alt+Q finds the gallery on its QTI name and the Make commands on their names', async ({
-    page,
-  }) => {
-    await itemWithSentence(page);
-    await press(page, 'Alt+q');
-    await page.keyboard.type('qti-gap-match-interaction');
-    await expect(page.getByRole('option', { name: /Drag words into gaps/ })).toBeVisible();
-    await press(page, 'Escape');
-    await press(page, 'Alt+q');
-    await page.keyboard.type('Make gap');
-    await expect(page.getByRole('option', { name: /Make gap/ })).toBeVisible();
-    await press(page, 'Escape');
-  });
-
-  test('the context group appears with a selection; Shift+F6 lands on it and F6 returns to the page', async ({
-    page,
-  }) => {
-    await itemWithSentence(page);
+  await test.step('the context group appears; Shift+F6 lands on it and F6 returns', async () => {
     await expect(page.locator('.qe-contextgroup button')).toHaveCount(0);
     await press(page, 'Shift+Control+ArrowLeft');
     const group = page.getByRole('group', { name: 'Make from selected text' });
-    await expect(group).toBeVisible();
     await expect(group.getByRole('button', { name: 'Make gap' })).toBeVisible();
     await press(page, 'Shift+F6');
     expect((await active(page)).label).toBe('Make gap');
-    await expectNoAxeViolations(page, 'context group focused');
     await press(page, 'F6');
     await expect.poll(async () => (await active(page)).role).toBe('document');
-    // The selection is back: Make gap still works.
+  });
+  await test.step('Ctrl+G makes the gap of the selected word', async () => {
     await press(page, 'Control+g');
     await expect(page.getByRole('button', { name: /^Gap 1/ })).toBeVisible();
-    await expect(sheet(page)).toBeVisible();
+    await expectFocusNotBody(page, 'Ctrl+G');
   });
-
-  test('Make dropdown from the context group makes a dropdown of the word', async ({ page }) => {
-    await itemWithSentence(page);
-    await press(page, 'Shift+Control+ArrowLeft');
-    await page.getByRole('button', { name: 'Make dropdown' }).click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await expectFocusNotBody(page, 'Make dropdown');
+  await openApp(page);
+  await newItem(page);
+  await page.keyboard.type('The leaf is green');
+  await test.step('without a selected word the gallery says why', async () => {
+    await page.getByRole('button', { name: 'Insert question' }).click();
+    const gap = page.getByRole('menuitem', { name: /Drag words into gaps/ });
+    await expect(gap).toBeDisabled();
+    await expect(gap).toContainText('Select a word in your text first');
+    await press(page, 'Escape');
+  });
+  await test.step('Alt+Q: Mark correct and Add answer work on the answer of the cursor', async () => {
+    await openApp(page);
+    await newItem(page);
+    await insertChoice(page);
+    await page.keyboard.type('Which pigment?');
+    await press(page, 'Enter');
+    await page.keyboard.type('Chlorophyll');
+    await press(page, 'Enter');
+    await page.keyboard.type('Carotene');
+    const rows = page.locator('#qe-doc-panel [data-qe-object="interaction"] .qe-ix-row');
+    await runCommand(page, 'Mark correct');
+    await expect(rows.nth(1).locator('button[data-ix="mark"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await press(page, 'Shift+Tab');
+    const before = await rows.count();
+    await runCommand(page, 'Add answer');
+    await expect(rows).toHaveCount(before + 1);
+    await expect(rows.nth(2).locator('input.qe-ix-text')).toBeFocused();
   });
 });

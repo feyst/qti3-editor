@@ -25,7 +25,7 @@
       "uiLocation": "Page › Tools line › Materials dialog › Calculator",
       "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -165,7 +165,7 @@
       "uiLocation": "Materials dialog › Calculator › Kind",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -203,7 +203,7 @@
       "uiLocation": "Shift+F10 › Alternatives / Add to glossary / Translate; Properties › Accessibility › Alternatives; picture › Long description",
       "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::alternatives for a paragraph and the tools line",
+        "packages/editor/test/a11y/catalog.test.ts::[asi-3.0.1:qti-card] a glossary card makes qti-catalog-info, the catalog with its id and the card; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › alternatives for a paragraph (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > text alternatives, the language of the card, and an own support ext:name",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -337,7 +337,7 @@
       "uiLocation": "Shift+F10 on words › Translate › one row per language",
       "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/catalog.ts#readCatalogs",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::translate a word: one entry per language with xml:lang and one default",
+        "packages/editor/test/a11y/catalog.test.ts::[asi-3.0.1:qti-card-entry] a translation card has one entry per language with xml:lang and default (CAT-02), XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Shift+F10 › translate (info§5.26 to §5.29, §5.63; impl §3.7.10.2) > writes one entry per language with xml:lang and one default, in the same catalog as the glossary",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -584,7 +584,7 @@
       "uiLocation": "Page › Tools line › Materials dialog (automatic container)",
       "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/qti-model/src/cp/used-by.ts#materialsOf",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -623,7 +623,7 @@
       "uiLocation": "Materials dialog › Calculator/Rule/Protractor › Description",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -660,7 +660,7 @@
       "uiLocation": "Materials dialog › Digital material",
       "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -697,7 +697,7 @@
       "uiLocation": "Materials dialog › Digital material › File type",
       "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
       ],
@@ -728,7 +728,7 @@
       "uiLocation": "Materials dialog › Digital material › Label",
       "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
       ],
@@ -832,7 +832,7 @@
       "uiLocation": "Materials dialog › Calculator/Digital material › File",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -1038,7 +1038,7 @@
       "uiLocation": "Materials dialog › Protractor › System SI",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -1075,7 +1075,7 @@
       "uiLocation": "Materials dialog › Protractor › System US",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -1112,7 +1112,7 @@
       "uiLocation": "Materials dialog › Protractor › Major increment (protractor SI)",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -1149,7 +1149,7 @@
       "uiLocation": "Materials dialog › Protractor › Major increment unit (protractor SI)",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
       ],
@@ -1184,7 +1184,7 @@
       "uiLocation": "Materials dialog › Protractor › Major increment (protractor US)",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -1223,7 +1223,7 @@
       "uiLocation": "Materials dialog › Protractor › Major increment unit (protractor US)",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
       ],
@@ -1258,7 +1258,7 @@
       "uiLocation": "Materials dialog › Ruler › Major increment (ruler SI)",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -1297,7 +1297,7 @@
       "uiLocation": "Materials dialog › Ruler › Major increment unit (ruler SI)",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
       ],
@@ -1332,7 +1332,7 @@
       "uiLocation": "Materials dialog › Ruler › Major increment (ruler US)",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -1372,7 +1372,7 @@
       "uiLocation": "Materials dialog › Ruler › Major increment unit (ruler US)",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
       ],
@@ -1408,7 +1408,7 @@
       "uiLocation": "Materials dialog › Ruler › Length",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > a ruler with a length that is not a whole number is refused",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
@@ -1446,7 +1446,7 @@
       "uiLocation": "Materials dialog › Protractor › Minor increment, optional (protractor SI)",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -1483,7 +1483,7 @@
       "uiLocation": "Materials dialog › Protractor › Minor increment unit (protractor SI)",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
       ],
@@ -1518,7 +1518,7 @@
       "uiLocation": "Materials dialog › Protractor › Minor increment, optional (protractor US)",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -1557,7 +1557,7 @@
       "uiLocation": "Materials dialog › Protractor › Minor increment unit (protractor US)",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
       ],
@@ -1592,7 +1592,7 @@
       "uiLocation": "Materials dialog › Ruler › Minor increment, optional (ruler SI)",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -1631,7 +1631,7 @@
       "uiLocation": "Materials dialog › Ruler › Minor increment unit (ruler SI)",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
       ],
@@ -1666,7 +1666,7 @@
       "uiLocation": "Materials dialog › Ruler › Minor increment, optional (ruler US)",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -1706,7 +1706,7 @@
       "uiLocation": "Materials dialog › Ruler › Minor increment unit (ruler US)",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element"
       ],
@@ -1741,7 +1741,7 @@
       "uiLocation": "Materials dialog › Physical material",
       "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -1779,7 +1779,7 @@
       "uiLocation": "Materials dialog › Protractor",
       "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -1818,7 +1818,7 @@
       "uiLocation": "Materials dialog › Calculator/Digital › Icon",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials; packages/qti-model/src/validation/rules/package.ts#fileReferences",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -1856,7 +1856,7 @@
       "uiLocation": "Materials dialog › Ruler",
       "modelPath": "packages/qti-model/src/read-as.ts#readAs; packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -1894,7 +1894,7 @@
       "uiLocation": "Materials dialog › Ruler › System SI",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -1932,7 +1932,7 @@
       "uiLocation": "Materials dialog › Ruler › System US",
       "modelPath": "packages/editor/src/a11y/companion.ts#readMaterials",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::a calculator in the tools line",
+        "packages/editor/test/a11y/companion.test.ts::[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > every kind of tool, the XML in the fixed order, XSD-valid",
         "apps/web/src/shell/a11y/Catalog.test.tsx::Materials (info§5.33, §5.24, §5.126, §5.110) > the line lists the tools, the full calculator-info is written, and removing all removes the element",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -3046,7 +3046,7 @@
       "uiLocation": "Page: shown on the page as a dotted word (Spoken as marked: sub); Shift+F10 › Write as data-ssml (a11y.ssml.toData), or Remove the SSML markup, keep the words (a11y.ssml.unwrap)",
       "modelPath": "packages/qti-model/src/xml/parse.ts#parseXml",
       "tests": [
-        "apps/web/e2e/a11y-catalog.spec.ts::SSML element from another tool: shown as a word, written as data-ssml (light)"
+        "packages/editor/test/a11y/ssmlElements.test.ts::[external:ssml:sub] info§2.13.2: an SSML element is read, kept and valid; the editor knows its name, its words and its attributes"
       ],
       "status": "getest",
       "design": {

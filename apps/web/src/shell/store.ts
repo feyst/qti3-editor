@@ -199,6 +199,9 @@ export interface ShellActions {
   update: (id: string, fn: (doc: Doc) => void, changeKey?: string | null) => void;
   setPackage: (pkg: PackageSummary | null) => void;
   setRecovered: (entries: RecoverySummary[]) => void;
+  /** Titles of work that may be from a window that just crashed: announced, not yet offered. */
+  recoveryPending: readonly string[];
+  setRecoveryPending: (entries: readonly RecoverySummary[]) => void;
   setRecent: (entries: RecentEntry[]) => void;
   setPanel: (name: keyof ShellState['panels'], open: boolean) => void;
   setDialog: (dialog: DialogState | null) => void;
@@ -244,6 +247,7 @@ export function createShellStore(): ShellStore {
     activeId: START_ID,
     pkg: null,
     recovered: [],
+    recoveryPending: [],
     recent: [],
     panels: { package: true, properties: true, problems: false },
     showQtiNames: false,
@@ -324,6 +328,9 @@ export function createShellStore(): ShellStore {
 
     setPackage: (pkg) => {
       set({ pkg });
+    },
+    setRecoveryPending: (entries) => {
+      set({ recoveryPending: entries.map((e) => e.title) });
     },
     setRecovered: (recovered) => {
       set({ recovered });

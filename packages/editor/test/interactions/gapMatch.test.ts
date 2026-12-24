@@ -160,7 +160,7 @@ describe('a gap match that is read', () => {
     expect((words[1]?.attrs['xmlAttrs'] as Record<string, string>)['match-max']).toBe('1');
   });
 
-  it('a gap match with a table around a gap stays a generic object (ADR 0070)', () => {
+  it('a gap match with a gap straight in a table cell (not valid QTI) stays a generic object (ADR 0070)', () => {
     const odd = `<qti-gap-match-interaction response-identifier="RESPONSE"><qti-gap-text identifier="A" match-max="1">one</qti-gap-text><table><tbody><tr><td>It is <qti-gap identifier="G1"/>.</td></tr></tbody></table></qti-gap-match-interaction>`;
     const doc = initialDoc(parseItem(itemXml(odd)));
     expect(doc.child(0).type.name).toBe('interaction');

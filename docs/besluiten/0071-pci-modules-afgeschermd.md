@@ -111,6 +111,62 @@ Optie 1 voor web, nu. Op desktop blijft de module uit tot de tweede stap (zie on
   - De modules gaan ook hier als `data:`-URL; de buurbestanden zoals hierboven.
   - "Run the module" staat op desktop aan, met dezelfde waarschuwing als op het web.
 
+## Aanvulling: de CSP van het app-venster, en blob: (24-12, H1)
+
+In de desktopdoorloop (ontwerper-a, H1) bleef Try the test leeg. qti-test haalt elk item met
+`fetch` van een `blob:`-adres dat de app van het pakketbestand maakt (`TestPreview.tsx`), en
+`connect-src` stond alleen het commandokanaal toe. Op het web heeft de app geen CSP, dus daar viel
+het niet op. Dit is nagelopen per directive, voor alles wat de app zelf als `blob:` of `data:`
+maakt:
+
+| Directive | Wat het laadt | Was | Nu |
+|---|---|---|---|
+| `connect-src` | items voor qti-test (`fetch` van `blob:`) | `ipc: http://ipc.localhost` | `+ blob:` |
+| `img-src` | plaatjes in de preview, in de editor en in het pakketpaneel (`blob:`, `data:`) | `'self' data: blob:` | gelijk |
+| `media-src` | `audio`/`video`/`source`/`track` in de preview (`blob:`) | `'self' blob:` | gelijk |
+| `object-src` | niets: een plaatje als `object` gaat in de preview als `img` | `'none'` | gelijk |
+| `frame-src` | Citolab-frame (`srcdoc`), PCI-frame (`qti-pci:`) | ongewijzigd | gelijk |
+| `script-src`, `style-src` | alleen de app zelf; geen `blob:`-scripts of -stylesheets | ongewijzigd | gelijk |
+
+- **Waarom `connect-src blob:` veilig is.** Een `blob:`-adres maakt alleen de pagina zelf, uit
+  bytes die ze al heeft; `blob:` voegt geen netwerk toe. `fetch` leest alleen bytes; er draait
+  niets van.
+- **Waarom `object-src` op `'none'` blijft.** Een `blob:`-adres heeft de origin van de app. Een
+  `object` van zo'n adres met een HTML- of SVG-bestand uit een pakket zou een document met de
+  origin van de app zijn, dicht bij de IPC van Tauri. Dat risico nemen we niet, ook niet op het
+  web (daar zou het de opslag van de app raken). Daarom laadt de preview geen enkel `object` van
+  het pakket (`withoutObjects` in `apps/web/src/shell/media.ts`, de ene plek waar de preview
+  adressen omzet, voor Citolab-preview, Try the test en stimuli):
+  - een plaatje als `object` (`type` begint met `image/`, alleen tekst als fallback) wordt het
+    `img` dat QTI 3.0.1 vraagt (`pictureFromObject` uit qti-model, info§5.68.5): zelfde bestand
+    en maat, de fallbacktekst als `alt`. Dat laadt als elk plaatje (`img-src blob:`). SVG als
+    `img` draait geen script.
+  - elk ander `object` van het pakket verliest in de kopie voor de player zijn `data`; de player
+    toont de fallback. Een `object` met een adres buiten het pakket blijft staan; dat krijgt nooit
+    de origin van de app, en op desktop houdt `object-src 'none'` het tegen.
+  - Het opgeslagen item verandert niet; alleen de kopie voor de player. De round-trip blijft
+    lossless.
+- **Bewaakt.** In Rust (`main.rs`) staat welke waarden elke directive mag hebben. De web-e2e
+  `desktop-csp.spec.ts` draait de webbuild onder precies deze CSP, met een positieve controle,
+  in Chromium en WebKit (@webkit). Hij speelt Try the test met een plaatje als `img` en als
+  `object` (dat als `img` geladen moet zijn, zonder `object` in de player), en de preview van
+  een vraag. Zonder `blob:` bleef de toets leeg (tegenproef). De rooktest `test-preview` speelt
+  dezelfde toets in de echte app (Linux, WebKitGTK), met het plaatje van beide vragen; met de
+  oude `connect-src` blijft hij hangen op "Question 1 of 2" (tegenproef). Unittests in
+  `media.test.ts`: plaatje als `object` wordt `img`, HTML-`object` en `object` met elementen als
+  fallback laden niet, een adres buiten het pakket blijft.
+- **Webviews.** Chromium (de e2e) staat voor WebView2 op Windows, WebKit (e2e en rooktest) voor
+  WKWebView op macOS en WebKitGTK op Linux. Op Windows en macOS draait geen rooktest (geen
+  WebDriver voor WKWebView); daar dekt de handtest van de desktopdoorloop Try the test. WebView2
+  vertaalt de eigen schema's naar `http://<naam>.localhost`; voor `blob:` maakt dat niets uit,
+  omdat het adres van dezelfde origin komt als de pagina.
+- **Gevolg.** Een `object` met iets anders dan een plaatje (HTML, video als `object`) toont in
+  de preview zijn fallback, ook op het web, waar het eerst wel laadde. MEDIA-03 (model-validatie)
+  raadt de auteur al aan zo'n plaatje als `img` te zetten.
+- **Risico.** Een nieuwe manier van laden (bijvoorbeeld een stylesheet van een item als `blob:`
+  of een font) loopt op desktop opnieuw tegen de CSP. De e2e vangt dat alleen voor wat hij
+  speelt; zet daar een stap bij als zoiets erbij komt.
+
 ## Waarom
 
 Optie 1 sluit het gat waar het nu open staat (web, na "Run the module") zonder nieuwe hosting en

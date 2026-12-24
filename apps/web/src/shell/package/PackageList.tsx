@@ -158,6 +158,9 @@ export function PackageList() {
         onUseFile={(f, target) => {
           actions.useFile(f, target);
         }}
+        onSetLanguages={(f, chosen) => {
+          actions.setLanguages(f, chosen);
+        }}
         onOpen={actions.openDoc}
       />
       <Contents pkg={pkg} index={index} attention={attention} edit={edit} actions={actions} />

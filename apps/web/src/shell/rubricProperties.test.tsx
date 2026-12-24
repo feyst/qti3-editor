@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // Properties of instructions (qti-rubric-block) in an item: who sees them and what kind, in teacher's
 // words (woordenlijst W16 "student", not "candidate"); the QTI values show only with Show QTI names.
 import {
@@ -103,7 +104,7 @@ const BLOCK = (view: string, use = 'instructions') =>
 const checkbox = (role: string) =>
   document.querySelector<HTMLInputElement>(`[data-rubric-view="${role}"]`);
 
-describe('Instructions in an item: Properties in teacher words (info§5.120, woordenlijst W16)', () => {
+describe('Instructions in an item: Properties in teacher words (info§5.120, woordenlijst W16) [info§5.120 | asi-3.0.1:qti-rubric-block[RubricBlockDType]/@view | asi-3.0.1:qti-rubric-block[RubricBlockDType]/@use]', () => {
   it('names the roles "Students", "Scorers" and not the QTI values', () => {
     mount(BLOCK('candidate scorer'));
     const panel = document.body.textContent;

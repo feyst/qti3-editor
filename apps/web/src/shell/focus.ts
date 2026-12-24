@@ -61,6 +61,18 @@ export const fieldEl = (fieldId: string): HTMLElement | null =>
 export const controlEl = (controlId: string): HTMLElement | null =>
   document.querySelector<HTMLElement>(`[data-control-id="${CSS.escape(controlId)}"]`);
 
+/** `controlEl`, after opening the closed Properties section the control stands in. */
+export function openedControlEl(controlId: string): HTMLElement | null {
+  const el = controlEl(controlId);
+  for (let at = el?.closest('.qe-section-body[hidden]'); at; at = at.parentElement) {
+    if (at.matches('.qe-section-body[hidden]'))
+      at.parentElement
+        ?.querySelector<HTMLButtonElement>(':scope > .qe-section-head > .qe-section-toggle')
+        ?.click();
+  }
+  return el;
+}
+
 export function placeCaretAtEnd(el: HTMLElement): void {
   el.focus();
   const selection = document.getSelection();

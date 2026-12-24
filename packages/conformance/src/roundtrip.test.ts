@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  canonicalForm,
   cp,
   parseDocument,
   parseItem,
@@ -9,7 +10,7 @@ import {
   serializeStimulus,
   serializeXml,
 } from '@qti3-editor/qti-model';
-import { describe, expect, it } from 'vitest';
+import { describe, expect } from 'vitest';
 import {
   canonicalXml,
   mapLimit,
@@ -215,10 +216,84 @@ describe.skipIf(skipWithoutSpec('examples'))('round-trip of the official example
     600_000,
   );
 
-  it('leaves the known-invalid items equally invalid after a round trip', async () => {
-    const list = selectExamples({ kind: 'item', valid: false });
-    const outputs = list.map((e) => serializers.item(readExample(e), 'preserve'));
-    const results = await validateQtiAll(outputs, { version: '3.0.0' });
-    expect(results.flatMap((r, i) => (r.valid ? [list[i]?.id] : []))).toEqual([]);
-  });
+  // Every ASI document, the known-invalid ones too: the model neither repairs nor loses anything.
+  const asiKinds = ['item', 'stimulus', 'test', 'section'] as const;
+  const written = (e: Example, asiVersion: 'preserve' | '3.0.1'): string => {
+    const xml = readExample(e);
+    if (e.kind === 'item' || e.kind === 'stimulus') return serializers[e.kind](xml, asiVersion);
+    return serializeXml(parseDocument(xml));
+  };
+
+  specTest(
+    ['info§4.1#Root_AssessmentItem', 'info§4.4#Root_AssessmentTest'],
+    'every official ASI document: the output means the same to the model, and writing it again changes nothing',
+    () => {
+      const list = selectExamples({ kind: asiKinds });
+      expect(list.filter((e) => e.kind === 'item').length).toBeGreaterThanOrEqual(300);
+      expect(list.filter((e) => e.kind === 'stimulus').length).toBeGreaterThanOrEqual(2);
+      const bad = list.flatMap((e) => {
+        const source = readExample(e);
+        const out = written(e, 'preserve');
+        const options = { ignoreInsignificantWhitespace: true };
+        const pretty = serializeXml(parseDocument(source), { pretty: true });
+        const problems = [
+          canonicalForm(parseDocument(out)) === canonicalForm(parseDocument(source))
+            ? ''
+            : 'differs for the model',
+          serializeXml(parseDocument(out)) === out ? '' : 'the output is not a fixed point',
+          canonicalForm(parseDocument(pretty), options) ===
+          canonicalForm(parseDocument(source), options)
+            ? ''
+            : 'pretty printing changes the meaning',
+          serializeXml(parseDocument(pretty), { pretty: true }) === pretty
+            ? ''
+            : 'pretty printing is not idempotent',
+        ].filter(Boolean);
+        return problems.map((p) => `${e.id}: ${p}`);
+      });
+      expect(bad).toEqual([]);
+    },
+    600_000,
+  );
+
+  specTest(
+    'info§4.1#Root_AssessmentItem',
+    'pretty-printed output stays valid (every fifth valid official example)',
+    async () => {
+      const sample = selectExamples({ kind: asiKinds, valid: true }).filter((_, i) => i % 5 === 0);
+      const results = await Promise.all(
+        sample.map((e) =>
+          validateQtiAll([serializeXml(parseDocument(readExample(e)), { pretty: true })], {
+            version: versionFor(e),
+          }).then((r) => r[0]),
+        ),
+      );
+      expect(sample.length).toBeGreaterThan(0);
+      expect(sample.filter((_, i) => !results[i]?.valid).map((e) => e.id)).toEqual([]);
+    },
+    600_000,
+  );
+
+  // The one list of examples that are invalid themselves is KNOWN_INVALID (corpus.ts).
+  specTest(
+    'info§4.1#Root_AssessmentItem',
+    'a known-invalid example is, after a round trip, invalid with the same errors',
+    async () => {
+      const list = selectExamples({ kind: asiKinds, valid: false });
+      expect(list.length).toBeGreaterThan(0);
+      for (const e of list) {
+        const options = { version: e.knownInvalid?.version ?? versionFor(e) };
+        const [source, out] = await validateQtiAll(
+          [readExample(e), written(e, 'preserve')],
+          options,
+        );
+        // Line numbers differ (the serializer reflows the text); the messages do not.
+        const messages = (r: typeof source): string[] =>
+          (r?.errors ?? []).map((x) => x.message.replace(/doc\d+\.xml(:\d+)?/g, 'doc.xml'));
+        expect(source?.valid, e.id).toBe(false);
+        expect(messages(out), e.id).toEqual(messages(source));
+      }
+    },
+    600_000,
+  );
 });

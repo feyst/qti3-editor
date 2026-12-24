@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // UI to XML for the interaction Properties that the matrix lists as built but not yet tested (group
 // interacties): each scenario inserts the question, changes Properties through the same controls the author
 // uses, serialises the item and checks the XML. Every item is checked against the ASI 3.0.1 XSD (one batch).

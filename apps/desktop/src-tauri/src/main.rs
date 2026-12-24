@@ -30,9 +30,7 @@ fn main() {
             granted_paths::init(app.handle())
         })
         .on_menu_event(|app, event| {
-            if event.id() == app_menu::QUIT_ID {
-                app_menu::ask_to_exit(app);
-            }
+            app_menu::on_menu(app, event.id().as_ref());
         })
         .invoke_handler(tauri::generate_handler![
             granted_paths::release_granted_path,
@@ -354,6 +352,8 @@ mod tests {
         assert!(directive("script-src").is_none_or(|v| v == ["'self'"]));
         // the directives that do not fall back to default-src
         assert_eq!(directive("base-uri"), Some(vec!["'self'"]));
+        // no `object` at all: as a blob: address it would get the origin of the app; the preview
+        // shows a picture as object as an img (ADR 0071)
         assert_eq!(directive("object-src"), Some(vec!["'none'"]));
         assert_eq!(directive("frame-ancestors"), Some(vec!["'none'"]));
         assert_eq!(directive("form-action"), Some(vec!["'self'"]));
@@ -361,10 +361,11 @@ mod tests {
         assert!(!csp.contains("asset:"));
         assert!(conf["app"]["security"].get("assetProtocol").is_none());
         assert!(!csp.contains("unsafe-eval") && !csp.contains('*'));
-        // the only thing the page may connect to is the command channel
+        // the page connects to the command channel only, and reads the blob: addresses it made
+        // itself (Try the test fetches its items from them, H1); nothing on the network
         assert_eq!(
             directive("connect-src"),
-            Some(vec!["ipc:", "http://ipc.localhost"])
+            Some(vec!["ipc:", "http://ipc.localhost", "blob:"])
         );
     }
 

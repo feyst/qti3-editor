@@ -8,7 +8,8 @@ import { afterAll, describe, expect, it } from 'vitest';
 const dir = mkdtempSync(join(tmpdir(), 'xmllint-cache-'));
 process.env['XMLLINT_CACHE_DIR'] = dir;
 delete process.env['XMLLINT_CACHE'];
-delete process.env['CI'];
+// The cache is also on in CI.
+process.env['CI'] = 'true';
 const { cacheStats, runXmllint } = await import('../src/index.mjs');
 
 const SCHEMA = `<?xml version="1.0"?><xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="a" type="xs:string"/></xs:schema>`;
@@ -43,5 +44,24 @@ describe('xmllint result cache', () => {
     const other = { ...job('<a>x</a>'), schema: [{ fileName: 's.xsd', contents: SCHEMA + ' ' }] };
     await runXmllint(other);
     expect(cacheStats.misses).toBe(misses + 3);
+  });
+  it('keeps a result per document: a batch runs only what it has not seen', async () => {
+    const batch = (...docs: string[]) => ({
+      ...job(''),
+      xml: docs.map((contents, i) => ({ fileName: `doc${String(i)}.xml`, contents })),
+    });
+    const first = await runXmllint(batch('<a>1</a>', '<d/>'));
+    const misses = cacheStats.misses;
+    const hits = cacheStats.hits;
+    // Other order and other names: the invalid document keeps its error, under its new name.
+    const again = await runXmllint(batch('<d/>', '<a>2</a>', '<a>1</a>'));
+    expect(cacheStats.hits).toBe(hits + 2);
+    expect(cacheStats.misses).toBe(misses + 1);
+    expect(again.valid).toBe(false);
+    expect(again.errors.map((e) => e.loc?.fileName)).toEqual(['doc0.xml']);
+    expect(first.errors.map((e) => e.loc?.fileName)).toEqual(['doc1.xml']);
+    expect(again.errors.map((e) => e.rawMessage.replaceAll('doc0.xml', 'doc1.xml'))).toEqual(
+      first.errors.map((e) => e.rawMessage),
+    );
   });
 });

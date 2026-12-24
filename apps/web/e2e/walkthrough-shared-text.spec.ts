@@ -1,17 +1,13 @@
 // Walkthrough 23 Dec: a test with a shared reading text for three questions, feedback per score
 // band and instructions for the scorer (ADR 0046, 0050). Tries the test, exports it for delivery and
 // opens the export again. With WALK_SHOTS=<dir> every step leaves a screenshot there.
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { cp, parseItem, parseStimulus } from '@qti3-editor/qti-model';
 import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { openApp, press, runCommand } from './helpers';
+import { expectXsdValid, openApp, press, runCommand } from './helpers';
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
 const SHOTS = process.env['WALK_SHOTS'];
 const BEES = '/Documents/Bees.zip';
@@ -56,18 +52,6 @@ async function shot(page: Page, name: string): Promise<void> {
   mkdirSync(SHOTS, { recursive: true });
   n += 1;
   await page.screenshot({ path: join(SHOTS, `${String(n).padStart(2, '0')}-${name}.png`) });
-}
-
-function expectXsdValid(xml: string, name: string): void {
-  const file = join(mkdtempSync(join(tmpdir(), 'qe-walk-')), name);
-  writeFileSync(file, xml);
-  for (const tool of ['validate.mjs', 'validate-xerces.mjs']) {
-    const out = execFileSync('node', [join(REPO, 'spec/tools', tool), file], {
-      cwd: REPO,
-      encoding: 'utf8',
-    });
-    expect(out, tool).toMatch(/1 valid, 0 invalid/);
-  }
 }
 
 test('a teacher makes a test with a shared text, feedback per score band and a scorer rubric, tries it, exports it and opens the export', async ({

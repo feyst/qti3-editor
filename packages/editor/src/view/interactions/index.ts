@@ -144,4 +144,4 @@ export { GRAPHIC_CANVAS_TEXTS } from './graphic/texts-canvas';
 export { POINT_TEXTS } from './graphic/texts-point';
 export { GRAPHIC_GAP_TEXTS } from './graphic/texts-gap'; // ---- 3b graphic-gap ----
 export * from './scorerRubric';
-export { scoreNameOf } from './ixCommon';
+export { framePrompt, scoreNameOf, withFramePrompt } from './ixCommon';

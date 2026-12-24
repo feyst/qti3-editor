@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The journal on the pages of the shell (ADR 0062 §2c): a step with files on a page that is not
 // shown, taken back from Scoring, and typing in Properties right after such a step.
 import { describe, expect, it } from 'vitest';

@@ -94,6 +94,11 @@ const common = commonDefaults;
 const specific = (node: string) =>
   Object.fromEntries((SPECIFIC_ATTRS[node] ?? []).map((a) => [a, { default: null }]));
 
+/** The first number of an `ol` from its `start` attribute (1 without one, or when not a number). */
+export function listStart(start: string | undefined): number {
+  return start !== undefined && /^\s*-?\d+\s*$/.test(start) ? Number.parseInt(start, 10) : 1;
+}
+
 /** HTML attributes for the editor DOM (display only; the model keeps the real values). */
 export function displayAttrs(attrs: Record<string, unknown>): Record<string, string> {
   const c: CommonAttrs = pickCommon(attrs);
@@ -169,8 +174,20 @@ function sentenceDom(n: PMNode, cls: string): DOMOutputSpec {
   if (wrap.some((w) => w.name === 'blockquote')) classes.push('qe-in-quote');
   const listAt = n.attrs['tag'] === 'li' ? wrap.length - 1 : wrap.length - 2;
   const list = wrap[listAt]?.name;
-  if ((list === 'ul' || list === 'ol') && (n.attrs['tag'] === 'li' || wrap.at(-1)?.name === 'li'))
+  if ((list === 'ul' || list === 'ol') && (n.attrs['tag'] === 'li' || wrap.at(-1)?.name === 'li')) {
     classes.push('qe-li', list === 'ul' ? 'qe-li-bullet' : 'qe-li-number');
+    // How deep the item is: lists in lists indent, each level with its own bullet.
+    const depth = wrap.filter((w) => w.name === 'ul' || w.name === 'ol').length;
+    return [
+      'p',
+      {
+        class: classes.join(' '),
+        'data-li-depth': String(depth),
+        style: `--qe-li-depth: ${String(depth)}`,
+      },
+      0,
+    ];
+  }
   return ['p', { class: classes.join(' ') }, 0];
 }
 
@@ -222,7 +239,19 @@ export const nodeSpecs: Record<string, NodeSpec> = {
   blockquote: block('blockquote', 'blockquote', { content: 'html_block+', defining: true }),
   horizontal_rule: block('horizontal_rule', 'hr', { toDOM: (n) => ['hr', displayAttrs(n.attrs)] }),
   bullet_list: block('bullet_list', 'ul', { content: 'list_item+' }),
-  ordered_list: block('ordered_list', 'ol', { content: 'list_item+' }),
+  ordered_list: block('ordered_list', 'ol', {
+    content: 'list_item+',
+    // `start` is not in the QTI 3 XSD (OULDType) but is kept when read: the page numbers as the
+    // players that know HTML will.
+    toDOM: (n) => {
+      const start = listStart((n.attrs['extra'] as Record<string, string> | undefined)?.['start']);
+      return [
+        'ol',
+        { ...displayAttrs(n.attrs), ...(start === 1 ? {} : { start: String(start) }) },
+        0,
+      ];
+    },
+  }),
   list_item: {
     content: 'flow+',
     defining: true,
@@ -249,9 +278,16 @@ export const nodeSpecs: Record<string, NodeSpec> = {
     group: 'html_block block',
     content: 'table_caption? table_colgroup* table_head? table_body+ table_foot?',
     isolating: true,
-    attrs: blockAttrs('table'),
+    // `wrap`: the blocks around a table among the sentences of a gap match or hottext (ADR 0070).
+    attrs: { ...blockAttrs('table'), wrap: { default: null } },
     parseDOM: [{ tag: 'table', getAttrs: (d) => domCommon(d) }],
-    toDOM: (n) => ['table', displayAttrs(n.attrs), 0],
+    toDOM: (n) => {
+      const attrs = displayAttrs(n.attrs);
+      const wrap = (n.attrs['wrap'] as SentenceWrap[] | null) ?? [];
+      if (!wrap.some((w) => w.name === 'blockquote')) return ['table', attrs, 0];
+      const cls = [attrs['class'], 'qe-in-quote'].filter(Boolean).join(' ');
+      return ['table', { ...attrs, class: cls }, 0];
+    },
   },
   table_caption: {
     content: 'flow+',
@@ -293,7 +329,7 @@ export const nodeSpecs: Record<string, NodeSpec> = {
     toDOM: (n) => ['tr', displayAttrs(n.attrs), 0],
   },
   table_cell: {
-    content: 'flow+',
+    content: '(flow | sentence)+',
     isolating: true,
     attrs: { ...common(), ...specific('table_cell'), pasteNote: { default: null } },
     parseDOM: [
@@ -309,7 +345,7 @@ export const nodeSpecs: Record<string, NodeSpec> = {
     toDOM: (n) => ['td', { ...displayAttrs(n.attrs), ...spanDisplay(n.attrs) }, 0],
   },
   table_header: {
-    content: 'flow+',
+    content: '(flow | sentence)+',
     isolating: true,
     attrs: { ...common(), ...specific('table_header'), pasteNote: { default: null } },
     parseDOM: [
@@ -446,19 +482,31 @@ export const nodeSpecs: Record<string, NodeSpec> = {
     attrs: { xmlAttrs },
     toDOM: () => ['span', { class: 'qe-gap-text' }, 0],
   },
+  /**
+   * A picture to drag into a gap (`qti-gap-img`, info§5.56): the word bank holds it next to the
+   * words. `content` is the stored `img` or `object` of the element (lossless).
+   */
+  gap_img: {
+    atom: true,
+    selectable: true,
+    attrs: { xmlAttrs, content: { default: [] } },
+    toDOM: () => ['span', { class: 'qe-gap-text-chip qe-gap-img-chip' }],
+  },
   gm_paragraph: {
+    group: 'sentence',
     content: '(inline | gap)*',
     attrs: { xmlAttrs, ...sentenceLayout },
     toDOM: (n) => sentenceDom(n, 'qe-gm-paragraph'),
   },
   ht_paragraph: {
+    group: 'sentence',
     content: '(inline | hottext)*',
     attrs: { xmlAttrs, ...sentenceLayout },
     toDOM: (n) => sentenceDom(n, 'qe-ht-paragraph'),
   },
   gap_match_interaction: {
     group: 'block',
-    content: 'qti_prompt? gap_text+ gm_paragraph+',
+    content: 'qti_prompt? (gap_text | gap_img)+ (gm_paragraph | table)+',
     isolating: true,
     defining: true,
     attrs: { xmlAttrs, ...interactionState },
@@ -466,7 +514,7 @@ export const nodeSpecs: Record<string, NodeSpec> = {
   },
   hottext_interaction: {
     group: 'block',
-    content: 'qti_prompt? ht_paragraph+',
+    content: 'qti_prompt? (ht_paragraph | table)+',
     isolating: true,
     defining: true,
     attrs: { xmlAttrs, ...interactionState },

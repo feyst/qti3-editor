@@ -6,6 +6,7 @@ import type { CommandEnv } from '../commands';
 import type { CommandResult } from '../types';
 import { isRowEditable, findRow, setAnswerPicture } from './answerPicture';
 import { HOTTEXT, setWordPicture } from './hottext';
+import { GAP_MATCH, setPictureWord } from './gapMatch';
 import { applyOp, announcer } from './textShared';
 import { addPiece, piecePictureOf, setPiecePicture } from './graphic/graphicGapMatch';
 import { registerCommand, registerPlugin } from './registry';
@@ -71,6 +72,19 @@ export function putPictureInAnswer(
     const op = setWordPicture(view.state, pos, id, {
       src,
       alt: decorative ? '' : alt,
+      ...(width ? { width } : {}),
+      ...(height ? { height } : {}),
+    });
+    return applyOp(view, env.t, announcer(env.callbacks), op);
+  }
+  // A picture of the word bank of a gap match: a qti-gap-img (GapImgDType, info§5.56). It is
+  // dragged like a word, so it needs a description (no decorative picture).
+  if (node?.type.name === GAP_MATCH) {
+    if (src === '') return refuse('editor.interaction.picture.needsFile');
+    if (alt === '') return refuse('editor.interaction.picture.needsDescription');
+    const op = setPictureWord(view.state, pos, id === '' ? null : id, {
+      src,
+      alt,
       ...(width ? { width } : {}),
       ...(height ? { height } : {}),
     });

@@ -1,5 +1,6 @@
 export { blocksExport, RULE_IDS, validate } from './engine';
 export { buildPaths } from './context';
+export { pictureFromObject } from './picture';
 export { parsePath, pathToString, resolvePath } from './path';
 export { RULE_META, CATALOG_VERSION } from './generated/rules';
 export { RULES } from './rules';

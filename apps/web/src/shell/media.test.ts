@@ -7,6 +7,7 @@ import {
   createMediaShelf,
   mediaPathFor,
   packageDataWithMedia,
+  previewMedia,
   safeFileName,
   withResolvedMedia,
 } from './media';
@@ -146,5 +147,69 @@ describe('one resolver for what the screen loads (user test #6, step 2)', () => 
     expect(xml).toContain('src="blob:x"');
     expect(ITEM).toContain('src="images/plant.png"');
     expect(withResolvedMedia(ITEM, (src) => src)).toBe(ITEM);
+  });
+});
+
+describe('an object of the package in the preview (ADR 0071)', () => {
+  const withBody = (body: string) =>
+    ITEM.replace(/<qti-item-body>.*<\/qti-item-body>/, `<qti-item-body>${body}</qti-item-body>`);
+  const resolve = (src: string) => (src.startsWith('media/') ? `blob:${src}` : src);
+
+  it('[asi-3.0.1:img | asi-3.0.1:object] a picture as object becomes an img with its fallback text as alt (info§5.68.5)', () => {
+    const xml = withResolvedMedia(
+      withBody(
+        '<p><object data="media/leaf.png" type="image/png" width="20" xml:lang="nl">A  leaf</object></p>',
+      ),
+      resolve,
+    );
+    const img = new DOMParser()
+      .parseFromString(xml, 'application/xml')
+      .getElementsByTagName('img')[0];
+    expect(img?.namespaceURI).toBe('http://www.imsglobal.org/xsd/imsqtiasi_v3p0');
+    expect(img?.getAttribute('src')).toBe('blob:media/leaf.png');
+    expect(img?.getAttribute('alt')).toBe('A leaf');
+    expect(img?.getAttribute('width')).toBe('20');
+    expect(img?.getAttributeNS('http://www.w3.org/XML/1998/namespace', 'lang')).toBe('nl');
+    expect(xml).not.toContain('<object');
+  });
+
+  it('[asi-3.0.1:object] the preview hears which pictures it shows as img; an object that only loses its data is not one', () => {
+    const { pictures } = previewMedia(
+      withBody(
+        '<p><object data="media/leaf.png" type="image/png">A leaf</object><object data="media/page.html" type="text/html">A page</object></p>',
+      ),
+      resolve,
+    );
+    expect(pictures).toEqual(['media/leaf.png']);
+    expect(previewMedia(ITEM, (src) => src).pictures).toEqual([]);
+  });
+
+  it('[asi-3.0.1:object] the preview hears which objects of the package it does not show; a picture or an address outside is not one', () => {
+    const { objects } = previewMedia(
+      withBody(
+        '<p><object data="media/leaf.png" type="image/png">A leaf</object><object data="media/page.html" type="text/html">A page</object><object data="https://example.org/a.html" type="text/html">Away</object></p>',
+      ),
+      resolve,
+    );
+    expect(objects).toEqual(['media/page.html']);
+    expect(previewMedia(ITEM, (src) => src).objects).toEqual([]);
+  });
+
+  it('[asi-3.0.1:object] any other object of the package does not load: no data, the fallback shows', () => {
+    for (const object of [
+      '<object data="media/page.html" type="text/html">A page</object>',
+      '<object data="media/leaf.png" type="image/png"><img src="media/leaf.png" alt="A leaf"/></object>',
+    ]) {
+      const xml = withResolvedMedia(withBody(`<p>${object}</p>`), resolve);
+      expect(xml).toContain('<object');
+      expect(xml).not.toContain('data="');
+    }
+  });
+
+  it('[asi-3.0.1:object] an object from outside the package stays as it was', () => {
+    const item = withBody(
+      '<p><object data="https://example.org/a.png" type="image/png">A</object></p>',
+    );
+    expect(withResolvedMedia(item, resolve)).toBe(item);
   });
 });

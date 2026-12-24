@@ -1,8 +1,9 @@
+// @vitest-environment jsdom
 import { setRetry } from '@qti3-editor/editor';
 import { cp, parseItem, parseStimulus } from '@qti3-editor/qti-model';
 import { zipPackage } from '@qti3-editor/platform';
 import { redo, undo } from '@tiptap/pm/history';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { downloadName, formatTime, summarisePackage } from './controller';
 import { detectEnvironment } from './env';
 import { itemToXml, tryParseItem } from './itemModel';
@@ -64,6 +65,23 @@ describe('controller with the memory platform', () => {
     expect(activeDoc(runtime.store.getState())?.draft).toBe(true);
   });
 
+  it('[WCAG 4.1.3] Undo and Redo say what they took back and brought back, and an empty history says so', () => {
+    const { runtime } = createTestRuntime();
+    const id = runtime.controller.newItem();
+    // jsdom has no layout, and undo scrolls the selection into view.
+    Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+    Range.prototype.getBoundingClientRect = () => new DOMRect();
+    type(mountPage(runtime, id), 'Hello');
+    const said = () => runtime.store.getState().announcement.text;
+    runtime.controller.undoRedo('undo');
+    expect(said()).toBe('Undone: typing or formatting.');
+    runtime.controller.undoRedo('redo');
+    expect(said()).toMatch(/^Redone: /);
+    runtime.controller.undoRedo('undo');
+    runtime.controller.undoRedo('undo');
+    expect(said()).toBe('Nothing to undo.');
+  });
+
   it('a run of typing is one change; a structural command is a new one', () => {
     const { runtime } = createTestRuntime();
     const id = runtime.controller.newItem();
@@ -94,6 +112,26 @@ describe('controller with the memory platform', () => {
     await runtime.controller.save();
     expect(runtime.store.getState().dialog).toBeNull();
     expect(activeDoc(runtime.store.getState())?.status.kind).toBe('saved');
+  });
+
+  it('[W-desktop] on the desktop Save asks once, in the system’s window, with the name as offered', async () => {
+    const { runtime, controller } = createTestRuntime();
+    Object.assign(runtime.env, { runtime: 'tauri' });
+    const id = runtime.controller.newItem();
+    type(mountPage(runtime, id), 'Leaf colours');
+    controller.nextPick('/home/teacher/leaves.zip');
+    await runtime.controller.save();
+    await vi.waitFor(() => {
+      expect(controller.disk.has('/home/teacher/leaves.zip')).toBe(true);
+    });
+    expect(runtime.store.getState().dialog).toBeNull();
+    // the forms the window cannot offer are their own commands: a folder, and one .xml
+    controller.nextPick('/home/teacher/leaves-folder');
+    runtime.controller.saveAs('folder');
+    await vi.waitFor(() => {
+      expect([...controller.disk.keys()].some((k) => k.includes('leaves-folder'))).toBe(true);
+    });
+    expect(runtime.store.getState().dialog).toBeNull();
   });
 
   it('download mode: first Save explains, then downloads with date and time in the name', async () => {

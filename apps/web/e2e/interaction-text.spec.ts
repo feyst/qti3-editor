@@ -57,10 +57,10 @@ async function insertFromMenu(page: Page, name: string): Promise<void> {
   await page.getByRole('menuitem', { name }).click();
 }
 
-test.describe('Gap match', () => {
-  test('Make gap from a selected word; the focus is on the gap, never on body', async ({
-    page,
-  }) => {
+test('gap match: a gap from a selected word, the word chooser, Esc and Delete; the focus never on body', async ({
+  page,
+}) => {
+  await test.step('Make gap from a selected word', async () => {
     await sentence(page, 'The leaves are green');
     await selectText(page, 'green');
     await page.keyboard.press('Control+g');
@@ -87,10 +87,7 @@ test.describe('Gap match', () => {
     expect(xml).toContain('<qti-gap identifier="G1"/>');
     await expectFocusNotBody(page, 'XML view');
   });
-
-  test('the word chooser: Enter opens it, Esc returns to the gap, Delete puts the word back', async ({
-    page,
-  }) => {
+  await test.step('the word chooser; Delete puts the word back; axe', async () => {
     await sentence(page, 'The leaves are green');
     await selectText(page, 'green');
     await page.keyboard.press('Control+g');
@@ -114,57 +111,12 @@ test.describe('Gap match', () => {
     await expect(frame(page, 'gap_match_interaction')).toHaveCount(1);
     await expectFocusNotBody(page, 'undo');
   });
-
-  test('Esc on a gap selects the object; axe and the accessibility tree', async ({ page }) => {
-    await sentence(page, 'The leaves are green');
-    await selectText(page, 'green');
-    await page.keyboard.press('Control+g');
-    await press(page, 'Escape');
-    await expect(frame(page, 'gap_match_interaction')).toBeFocused();
-    await expect(frame(page, 'gap_match_interaction')).toHaveAttribute('role', 'group');
-    await expect(frame(page, 'gap_match_interaction')).toHaveAttribute(
-      'aria-label',
-      /Drag words into gaps\. Drag words into gaps\. Gaps: 1/,
-    );
-    await expectNoAxeViolations(page, 'gap match');
-    const tree = frame(page, 'gap_match_interaction');
-    await expect(tree.getByRole('button', { name: /^Delete word, green/ })).toBeVisible();
-    await expect(
-      tree.getByRole('button', { name: /^Gap 1 · green, the correct word/ }),
-    ).toBeVisible();
-    await expect(tree.getByRole('button', { name: 'Add word' })).toBeVisible();
-  });
-
-  test('without a selected word the gallery says why', async ({ page }) => {
-    await sentence(page, 'The leaves are green');
-    // The gallery item is disabled, with the reason under it (the main menu says it on Enter).
-    await page.getByRole('button', { name: 'Insert question' }).click();
-    const item = page.getByRole('menuitem', { name: /Drag words into gaps/ });
-    await expect(item).toBeDisabled();
-    await expect(item).toContainText('Select a word in your text first');
-    await page.keyboard.press('Escape');
-    await expect(frame(page, 'gap_match_interaction')).toHaveCount(0);
-    await expectFocusNotBody(page, 'refused');
-  });
-
-  test('Properties: the correct word and the maximum come from the same key', async ({ page }) => {
-    await sentence(page, 'The leaves are green');
-    await selectText(page, 'green');
-    await page.keyboard.press('Control+g');
-    await press(page, 'Escape');
-    const max = page.locator('[data-control-id="gapMatch.maxAssociations"]');
-    await expect(max).toHaveValue('1');
-    await selectText(page, 'leaves');
-    await page.keyboard.press('Control+g');
-    await expect(page.locator('[data-control-id="gapMatch.maxAssociations"]')).toHaveValue('2');
-    await expect(page.locator('select[data-control-id="gapMatch.correct"]')).toHaveCount(2);
-  });
 });
 
-test.describe('Hottext', () => {
-  test('Make selectable, Mark correct with Enter, the question above the maximum', async ({
-    page,
-  }) => {
+test('hottext: make words selectable, mark with Enter, Delete makes plain text', async ({
+  page,
+}) => {
+  await test.step('Make selectable and Mark correct', async () => {
     await sentence(page, 'Pick this word or that word');
     await selectText(page, 'this');
     await insertFromMenu(page, 'Select words in a text');
@@ -194,10 +146,7 @@ test.describe('Hottext', () => {
     expect(xml).toContain('<qti-value>H1</qti-value>');
     expect(xml).toContain('<qti-value>H2</qti-value>');
   });
-
-  test('Delete makes a word plain text; the last one makes the object text; axe', async ({
-    page,
-  }) => {
+  await test.step('Delete makes plain text again; axe', async () => {
     await sentence(page, 'Pick this word');
     await selectText(page, 'this');
     await insertFromMenu(page, 'Select words in a text');

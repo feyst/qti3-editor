@@ -123,6 +123,19 @@ export class Session {
     return this.cmd('POST', '/execute/sync', { script: source, args });
   }
 
+  /** The window handles WebDriver knows. */
+  handles() {
+    return this.cmd('GET', '/window/handles');
+  }
+
+  currentHandle() {
+    return this.cmd('GET', '/window');
+  }
+
+  switchTo(handle) {
+    return this.cmd('POST', '/window', { handle });
+  }
+
   /** Closes the window as the user does (the app gets its close request and quits cleanly). */
   closeWindow() {
     return this.cmd('DELETE', '/window').catch(() => {});

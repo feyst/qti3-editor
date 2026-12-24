@@ -10,6 +10,7 @@ import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 import { MoreSection, PictureSection, useChosenName, useGraphic } from './graphicShared';
+import { ScoringChoice } from './ScoringChoice';
 
 const OBJECT = 'qti-position-object-interaction';
 
@@ -45,6 +46,30 @@ const withObject = (
 });
 
 const OBJECT_SIDE = 120;
+
+/**
+ * The object `rid` as a question of its own (K5): its element, and its way of scoring and points,
+ * kept per object in the state of the stage. Properties scores it with the shared ScoringChoice.
+ */
+function objectContext(
+  ctx: InteractionPropsContext,
+  object: XmlElement,
+  rid: string,
+): InteractionPropsContext {
+  return {
+    ...ctx,
+    xml: object,
+    key: [],
+    state: graphic.objectScoringOf(ctx.state, rid),
+    apply: (change) => {
+      const { state, ...rest } = change;
+      ctx.apply({
+        ...rest,
+        ...(state ? { state: graphic.withObjectScoring(ctx.state, rid, state) } : {}),
+      });
+    },
+  };
+}
 
 /** The size of a chosen picture, scaled down to at most OBJECT_SIDE; null when it cannot be read. */
 async function naturalSize(file: File): Promise<{ width: string; height: string } | null> {
@@ -352,6 +377,15 @@ export function PositionProperties({ ctx }: { ctx: InteractionPropsContext }) {
           />
         ) : null}
       </Slot>
+      <Slot id="correct">
+        {row && object ? <ScoringChoice ctx={objectContext(ctx, object, row.id)} /> : null}
+        <p className="qe-hint" data-hint="position.total">
+          {editorT('editor.graphic.position.total', {
+            points: graphic.stagePoints(xml, ctx.state),
+            count: objectsOf(xml).length,
+          })}
+        </p>
+      </Slot>
       <PictureSection g={g} />
       <MoreSection g={g} messages={false} />
     </>
@@ -360,6 +394,6 @@ export function PositionProperties({ ctx }: { ctx: InteractionPropsContext }) {
 
 /** Position object in the fixed sections: the chosen object, with its place, is Selected part. */
 export const positionSections = (ctx: InteractionPropsContext): PanelSections =>
-  slotted(PositionProperties, { ctx }, ['general', 'part', 'look', 'more'], {
+  slotted(PositionProperties, { ctx }, ['general', 'correct', 'part', 'look', 'more'], {
     usePartTitle: () => useChosenName(ctx, 'qti-hotspot-choice', 'listed', { store }, 'object'),
   });

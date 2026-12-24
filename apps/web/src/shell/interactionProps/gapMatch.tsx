@@ -9,6 +9,12 @@ import type { InteractionPropsContext } from '.';
 import { AnswerName } from './AnswerName';
 import { parseXsBoolean } from '@qti3-editor/qti-model';
 
+/** A word of the word bank as the author sees it: its text, or "picture: <description>". */
+const wordName = (node: Parameters<typeof gapMatch.wordLabel>[0], i: number): string =>
+  node.type.name === 'gap_img'
+    ? editorT('editor.interaction.gap.pictureWord', { alt: gapMatch.wordLabel(node) })
+    : node.textContent || editorT('editor.interaction.gap.emptyWord', { n: i + 1 });
+
 /** Properties of Drag words into gaps (interacties.md 2.5): the answer, the gaps, the words. */
 export function GapMatchProperties({ ctx }: { ctx: InteractionPropsContext }) {
   useTranslation();
@@ -131,8 +137,7 @@ export function GapMatchProperties({ ctx }: { ctx: InteractionPropsContext }) {
                       <option value="">{editorT('page.props.gap.noWord')}</option>
                       {data.words.map((w, wi) => (
                         <option key={w.id} value={w.id}>
-                          {w.node.textContent ||
-                            editorT('editor.interaction.gap.emptyWord', { n: wi + 1 })}
+                          {wordName(w.node, wi)}
                         </option>
                       ))}
                     </select>
@@ -178,10 +183,7 @@ export function GapMatchProperties({ ctx }: { ctx: InteractionPropsContext }) {
               {data.words.map((w, wi) => (
                 <li key={w.id}>
                   <label className="qe-check">
-                    <span>
-                      {w.node.textContent ||
-                        editorT('editor.interaction.gap.emptyWord', { n: wi + 1 })}
-                    </span>
+                    <span>{wordName(w.node, wi)}</span>
                     <input
                       type="number"
                       min={0}
@@ -197,7 +199,7 @@ export function GapMatchProperties({ ctx }: { ctx: InteractionPropsContext }) {
                           gapMatch.setPartAttr(
                             editor.view.state,
                             w.pos,
-                            'gap_text',
+                            w.node.type.name === 'gap_img' ? 'gap_img' : 'gap_text',
                             'match-min',
                             n > 0 ? String(n) : null,
                           ),
@@ -252,10 +254,7 @@ export function GapMatchProperties({ ctx }: { ctx: InteractionPropsContext }) {
                             );
                           }}
                         />
-                        <span>
-                          {w.node.textContent ||
-                            editorT('editor.interaction.gap.emptyWord', { n: wi + 1 })}
-                        </span>
+                        <span>{wordName(w.node, wi)}</span>
                       </label>
                     </li>
                   ))}

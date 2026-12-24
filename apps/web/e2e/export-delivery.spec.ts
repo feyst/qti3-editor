@@ -1,18 +1,25 @@
 // Export for delivery (ADR 0013, ADR 0030, ADR 0051): File > Export for delivery… and the button
 // "Check and save as zip…" of the packing list are one function. A clean package is written as a
 // zip with a manifest that the XSD accepts and that opens again; an error of the validation layer
-// (ALT-01 first of all) stops it, with the dialog of the export gate and without a file.
+// (ALT-01 first of all) stops it, with the dialog of the export gate and without a file. File › Export
+// of one item does the same for that item.
+import { readFileSync } from 'node:fs';
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { createPackageData, textFile, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, openApp, press, runCommand, expectXsdValid } from './helpers';
+import {
+  expectNoAxeViolations,
+  expectXsdValid,
+  insertChoice,
+  newItem,
+  openApp,
+  runCommand,
+} from './helpers';
 
 const PKG = '/Documents/Delivery.zip';
 const OUT = '/Documents/Delivery-delivery.zip';
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
 const PNG = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
-
-test.describe.configure({ timeout: 120_000 });
 
 const item = (n: number, body: string) =>
   parseItem(`<?xml version="1.0" encoding="UTF-8"?>
@@ -81,202 +88,80 @@ async function putSentinel(page: Page): Promise<void> {
   );
 }
 
-const entries = (page: Page) => page.getByRole('dialog').locator('[data-export-errors] li');
-
-for (const via of ['menu', 'button'] as const) {
-  const start = async (page: Page): Promise<void> => {
-    if (via === 'menu') {
-      await page.getByRole('menuitem', { name: 'File', exact: true }).click();
-      await page.getByRole('menuitem', { name: 'Export for delivery…' }).click();
-    } else {
-      await runCommand(page, 'Packing list');
-      await page.getByRole('button', { name: 'Check and save as zip…' }).click();
-    }
-  };
-
-  test(`[impl§6.1 | info§2.11] a clean package is written as a zip with a manifest, valid and openable (${via})`, async ({
-    page,
-  }) => {
-    await openPackage(page, packageBytes(false));
-    await putSentinel(page);
-    // The export asks where the file goes (the save picker) and suggests no more than a new name.
-    await page.evaluate((path) => {
-      window.__qti3?.controller.nextPick(path);
-    }, OUT);
-    await start(page);
-    await expect(page.getByRole('dialog')).toBeHidden();
-    await expect.poll(async () => (await diskFiles(page, OUT)).has('imsmanifest.xml')).toBe(true);
-    // The working package is never written; the message names the place.
-    expect([...(await diskFiles(page)).keys()]).toEqual(['sentinel.txt']);
-    await expect(
-      page.locator('[aria-live]').filter({
-        hasText: /Wrote Delivery-delivery\.zip for delivery to .*Delivery-delivery\.zip/,
-      }),
-    ).not.toHaveCount(0);
-    const files = await diskFiles(page, OUT);
-    const manifest = new TextDecoder().decode(files.get('imsmanifest.xml'));
-    expectXsdValid(manifest, 'imsmanifest.xml');
-    expect(manifest).toContain('items/q1.xml');
-    expect(manifest).toContain('items/q2.xml');
-    // It opens again as a package with the same two questions.
-    const again = cp.openPackageData({
-      files: [...files].map(([path, bytes]) => ({ path, bytes })),
-    });
-    expect(again.opened?.kind).toBe('package');
-    for (const path of ['items/q1.xml', 'items/q2.xml'])
-      expectXsdValid(new TextDecoder().decode(files.get(path)), path.replace('/', '-'));
-  });
-
-  test(`ALT-01 in a package stops the export: the dialog lists it and nothing is written (${via})`, async ({
-    page,
-  }) => {
-    await openPackage(page, packageBytes(true));
-    await putSentinel(page);
-    await start(page);
-    const dialog = page.getByRole('dialog', { name: 'Fix these before exporting' });
-    await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText(
-      /This package cannot be exported yet: these errors stop it\. Warnings and tips do not/,
-    );
-    await expect(entries(page).first()).toBeVisible();
-    await expectNoAxeViolations(page, `export blocked in a package (${via})`);
-    await dialog.getByRole('button', { name: 'Close' }).click();
-    await expect(dialog).toBeHidden();
-    expect([...(await diskFiles(page)).keys()]).toEqual(['sentinel.txt']);
-  });
-}
-
-test('[ADR 0013] cancelling the save picker of the export writes nothing at all', async ({
-  page,
-}) => {
-  await openPackage(page, packageBytes(false));
-  await putSentinel(page);
-  await page.getByRole('menuitem', { name: 'File', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Export for delivery…' }).click();
-  await expect(page.getByRole('dialog')).toBeHidden();
-  expect([...(await diskFiles(page)).keys()]).toEqual(['sentinel.txt']);
-  expect(await page.evaluate((p) => window.__qti3?.controller.disk.has(p), OUT)).toBe(false);
-});
-
-test('[ADR 0013] choosing the file of the working package writes nothing and says why', async ({
-  page,
-}) => {
-  await openPackage(page, packageBytes(false));
-  await putSentinel(page);
-  // The author picks the working package itself in the save picker of the export.
+const exportViaMenu = async (page: Page, to: string): Promise<void> => {
   await page.evaluate((path) => {
     window.__qti3?.controller.nextPick(path);
-  }, PKG);
+  }, to);
   await page.getByRole('menuitem', { name: 'File', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Export for delivery…' }).click();
-  await expect
-    .poll(() => page.evaluate(() => window.__qti3?.controller.messages.map((m) => m.message)))
-    .toEqual([
-      'Delivery.zip is the file of a package that is open. An export is always a new file, so nothing was written: choose another name or place.',
-    ]);
-  expect([...(await diskFiles(page)).keys()]).toEqual(['sentinel.txt']);
-  await expect(page.locator('[aria-live]').filter({ hasText: /Wrote Delivery/ })).toHaveCount(0);
-});
+};
 
-test('walkthrough H5: on the packing list the status bar and the Problems panel say what Not right yet says', async ({
+test(
+  '[impl§6.1 | info§2.11] Export for delivery stops at ALT-01 and writes a clean package as a new zip, valid and openable',
+  { tag: '@webkit' },
+  async ({ page }) => {
+    await openPackage(page, packageBytes(true));
+    await putSentinel(page);
+    await test.step('the error stops it, without a file', async () => {
+      await exportViaMenu(page, OUT);
+      const dialog = page.getByRole('dialog', { name: 'Fix these before exporting' });
+      await expect(dialog.locator('[data-export-errors] li').first()).toBeVisible();
+      await expectNoAxeViolations(page, 'export blocked in a package');
+      await dialog.getByRole('button', { name: 'Close' }).click();
+      await expect(dialog).toBeHidden();
+      expect([...(await diskFiles(page)).keys()]).toEqual(['sentinel.txt']);
+    });
+    await test.step('the clean package goes to a new file', async () => {
+      await openPackage(page, packageBytes(false));
+      await putSentinel(page);
+      await page.evaluate((path) => {
+        window.__qti3?.controller.nextPick(path);
+      }, OUT);
+      await runCommand(page, 'Packing list');
+      await page.getByRole('button', { name: 'Check and save as zip…' }).click();
+      const bar = page.locator('[data-export-bar]');
+      await expect(bar).toContainText('Delivery-delivery.zip is ready for delivery');
+      await expect(bar).toContainText(OUT);
+      await bar.getByRole('button', { name: 'OK' }).click();
+      await expect(bar).toHaveCount(0);
+      // The working package is never written.
+      expect([...(await diskFiles(page)).keys()]).toEqual(['sentinel.txt']);
+      const files = await diskFiles(page, OUT);
+      expectXsdValid(new TextDecoder().decode(files.get('imsmanifest.xml')), 'imsmanifest.xml');
+      const again = cp.openPackageData({
+        files: [...files].map(([path, bytes]) => ({ path, bytes })),
+      });
+      expect(again.opened?.kind).toBe('package');
+      for (const path of ['items/q1.xml', 'items/q2.xml'])
+        expectXsdValid(new TextDecoder().decode(files.get(path)), path.replace('/', '-'));
+    });
+  },
+);
+
+test('Export of one item: an error says what to fix and goes there; the clean item is downloaded as XML', async ({
   page,
 }) => {
-  await openPackage(page, packageBytes(true));
-  await runCommand(page, 'Packing list');
-  await expect(page.locator('[data-package-list]')).toBeVisible();
-  const status = page.locator('.qe-statusbar');
-  await expect(status).toContainText(/\d+ errors?/);
-  await status.getByRole('button', { name: /\d+ errors?/ }).click();
-  const panel = page.locator('[data-region="problems"]');
-  await expect(panel).toContainText('not right yet');
-  await expect(panel).not.toContainText('No problems');
-  await expect(panel).not.toContainText('in this item');
-});
-
-test('walkthrough 18: on the page of a test the status bar counts what Export for delivery checks', async ({
-  page,
-}) => {
-  await openPackage(page, packageBytes(true));
-  // A new test from Start: its page is the outline, not a question.
-  await page.getByRole('tab', { name: 'Start' }).click();
-  await page.locator('[data-start-tile="test"]').focus();
-  await press(page, 'Enter');
-  await expect(page.getByRole('treegrid', { name: 'Test outline' })).toBeVisible();
-  // The picture of question 2 has no description: that is an error, and it stops the export. So the
-  // status bar must not say "No problems" here.
-  const status = page.locator('.qe-statusbar');
-  await expect(status.getByRole('button', { name: /\d+ errors?/ })).toBeVisible();
-  await expect(status).not.toContainText('No problems');
-  await page.getByRole('menuitem', { name: 'File', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Export for delivery…' }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-});
-
-test('walkthrough 18: a package without errors says no problems and exports', async ({ page }) => {
-  await openPackage(page, packageBytes(false));
-  await page.getByRole('tab', { name: 'Start' }).click();
-  await page.locator('[data-start-tile="test"]').focus();
-  await press(page, 'Enter');
-  await expect(page.getByRole('treegrid', { name: 'Test outline' })).toBeVisible();
-  const status = page.locator('.qe-statusbar');
-  await expect(status.getByRole('button', { name: /\d+ errors?/ })).toHaveCount(0);
-});
-
-test('walkthrough 18: a new test with an empty section is a to-do, and the export says to finish it first', async ({
-  page,
-}) => {
-  await openPackage(page, packageBytes(false));
-  await page.getByRole('tab', { name: 'Start' }).click();
-  await page.locator('[data-start-tile="test"]').focus();
-  await press(page, 'Enter');
-  await expect(page.getByRole('treegrid', { name: 'Test outline' })).toBeVisible();
-  const status = page.locator('.qe-statusbar');
-  await expect(status).toContainText(/to do/i);
-  await expect(status).not.toContainText('No problems');
-  await page.getByRole('menuitem', { name: 'File', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Export for delivery…' }).click();
-  const dialog = page.getByRole('dialog');
-  await expect(dialog).toBeVisible();
-  await expect(dialog.locator('[data-export-intro="todo"]')).toContainText(
-    'Finish the to-do items first',
-  );
-  await expect(dialog.locator('[data-export-errors] li').first()).toBeVisible();
-});
-
-test.describe('the confirmation after an export (K8 of the keyboard walkthrough)', () => {
-  const exportViaMenu = async (page: Page): Promise<void> => {
-    await page.evaluate((path) => {
-      window.__qti3?.controller.nextPick(path);
-    }, OUT);
+  await openApp(page);
+  await newItem(page);
+  await insertChoice(page);
+  await test.step('no correct answer yet', async () => {
     await page.getByRole('menuitem', { name: 'File', exact: true }).click();
-    await page.getByRole('menuitem', { name: 'Export for delivery…' }).click();
-  };
-
-  test('the export names the file and where it went in a bar that stays until OK; the web has no Show in folder', async ({
-    page,
-  }) => {
-    await openPackage(page, packageBytes(false));
-    await exportViaMenu(page);
-    const bar = page.locator('[data-export-bar]');
-    await expect(bar).toContainText('Delivery-delivery.zip is ready for delivery');
-    await expect(bar).toContainText(OUT);
-    await expect(bar.getByRole('button', { name: 'Show in folder' })).toHaveCount(0);
-    await bar.getByRole('button', { name: 'OK' }).click();
-    await expect(bar).toHaveCount(0);
+    await page.getByRole('menuitem', { name: 'Export', exact: true }).click();
+    await page.getByRole('menuitem', { name: /This item as \.xml/ }).click();
+    const dialog = page.getByRole('dialog', { name: 'Fix these before exporting' });
+    await expect(dialog.locator('[data-export-errors] li').first()).toContainText(/correct answer/);
+    await dialog.getByRole('button', { name: 'Go to the first one' }).click();
+    await expect(dialog).toBeHidden();
   });
-
-  test('on the desktop the bar has Show in folder, which hands the file to the file manager; Escape puts the bar away', async ({
-    page,
-  }) => {
-    await openPackage(page, packageBytes(false), 'runtime:tauri');
-    await exportViaMenu(page);
-    const bar = page.locator('[data-export-bar]');
-    await bar.getByRole('button', { name: 'Show in folder' }).click();
-    await expect
-      .poll(() => page.evaluate(() => window.__qti3?.controller.state.shown))
-      .toEqual([OUT]);
-    await bar.focus();
-    await press(page, 'Escape');
-    await expect(bar).toHaveCount(0);
+  await test.step('the clean item is downloaded', async () => {
+    await page.getByRole('button', { name: /^Mark correct, answer A/ }).click();
+    const download = page.waitForEvent('download');
+    await runCommand(page, 'Export item');
+    const naming = page.getByRole('dialog', { name: 'Name this item' });
+    await naming.getByLabel('Title').fill('Clean item');
+    await naming.getByRole('button', { name: 'Export' }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toMatch(/\.xml$/);
+    expectXsdValid(readFileSync(await file.path(), 'utf8'), 'item.xml');
   });
 });

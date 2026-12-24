@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import {
   createPageEditor,
   selectionInfo,
@@ -404,7 +405,7 @@ describe('Drawing Properties set the XML', () => {
   });
 });
 
-describe('Upload Properties mirror the rows', () => {
+describe('Upload Properties: the prompt and the file types (info§5.165)', () => {
   it('shows the file types made on the page', () => {
     const t = setup('upload');
     expect(document.body.textContent).toContain(editorT('editor.ix.upload.anyHint'));
@@ -415,4 +416,68 @@ describe('Upload Properties mirror the rows', () => {
     }
     expect(t.xml()).toContain('type="application/pdf"');
   });
+
+  it('[asi-3.0.1:qti-upload-interaction/@type] Properties add and delete file types like the rows on the page; a type that is not one stays with its reason; XSD-valid', async () => {
+    const t = setup('upload');
+    t.change('upload.addType', 'application/pdf');
+    expect(t.xml()).toContain('type="application/pdf"');
+    // The page has the same row.
+    expect(t.editor.view.dom.querySelector('.qe-ix-row[data-id="application/pdf"]')).not.toBeNull();
+    // PDF is not offered twice.
+    const offered = [...(t.control('upload.addType') as HTMLSelectElement).options].map(
+      (o) => o.value,
+    );
+    expect(offered).not.toContain('application/pdf');
+
+    t.change('upload.otherType', 'not a type');
+    fireEvent.keyDown(t.control('upload.otherType'), { key: 'Enter' });
+    t.refresh();
+    expect(document.body.textContent).toContain(editorT('editor.ix.upload.notMime'));
+    expect(t.control('upload.otherType')).toHaveProperty('value', 'not a type');
+    expect(t.xml()).toContain('type="application/pdf"');
+
+    t.change('upload.otherType', 'image/svg+xml');
+    fireEvent.keyDown(t.control('upload.otherType'), { key: 'Enter' });
+    t.refresh();
+    expect(t.xml()).toContain('type="application/pdf image/svg+xml"');
+    expect(t.control('upload.otherType')).toHaveProperty('value', '');
+    expect(document.body.textContent).not.toContain(editorT('editor.ix.upload.notMime'));
+
+    t.click('upload.removeType');
+    expect(t.xml()).toContain('type="image/svg+xml"');
+    expect(await xsdErrors(t.xml())).toEqual([]);
+  });
+
+  it('[asi-3.0.1:qti-prompt] the prompt of a file upload is written from Properties on Enter, and the page shows it; XSD-valid', async () => {
+    const t = setup('upload');
+    t.change('upload.prompt', 'Hand in your essay as a PDF.');
+    fireEvent.keyDown(t.control('upload.prompt'), { key: 'Enter' });
+    t.refresh();
+    expect(t.xml()).toContain('<qti-prompt>Hand in your essay as a PDF.</qti-prompt>');
+    expect(t.editor.view.dom.querySelector<HTMLInputElement>('[data-ix="prompt"]')?.value).toBe(
+      'Hand in your essay as a PDF.',
+    );
+    expect(await xsdErrors(t.xml())).toEqual([]);
+  });
+
+  it('renders every registered upload control (with one file type)', () => {
+    const t = setup('upload');
+    t.change('upload.addType', 'image/png');
+    for (const id of ids('upload'))
+      expect(document.querySelector(`[data-control-id="${id}"]`), id).not.toBeNull();
+  });
+});
+
+describe('the free class field of drawing and upload (info§5.15.2)', () => {
+  it.each(['drawing', 'upload'] as const)(
+    '[asi-3.0.1:qti-drawing-interaction/@class | asi-3.0.1:qti-upload-interaction/@class] %s: Attributes › Class writes on the interaction; XSD-valid',
+    async (kind) => {
+      const t = setup(kind);
+      t.change('page.attr.class', 'wide-box');
+      fireEvent.blur(t.control('page.attr.class'));
+      t.refresh();
+      expect(t.xml()).toMatch(new RegExp(`<qti-${kind}-interaction [^>]*class="wide-box"`));
+      expect(await xsdErrors(t.xml())).toEqual([]);
+    },
+  );
 });

@@ -36,8 +36,8 @@ import { headingShift } from '@qti3-editor/editor';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { appMenuModel } from './appMenu';
 import { lookAgainForRecovery } from './lateRecovery';
+import { useNativeMenu } from './useNativeMenu';
 import { bindShellCommands } from './bindCommands';
 import { useShell, useShellState } from './context';
 import { Dialogs } from './Dialogs';
@@ -59,6 +59,7 @@ import { pk } from './package/texts'; // ---- 10 package ----
 import { DocumentBoundary, E2eFailure } from './DocumentBoundary';
 import { DocumentFailed } from './DocumentFailed';
 import { PackagePanel } from './PackagePanel';
+import { ReloadBoundary } from './ReloadBoundary';
 import { PageView } from './PageView';
 import { CitolabPreview } from './CitolabPreview';
 import { PropertiesPanel } from './PropertiesPanel';
@@ -320,15 +321,6 @@ export function Shell() {
     else root.setAttribute('data-theme', state.theme);
   }, [state.theme]);
 
-  // ---- macOS app menu: our own Quit asks about unsaved work (ADR 0004); the texts follow i18n
-  useEffect(() => {
-    if (!platform.menu.native) return;
-    // On failure the system's menu stays; recovery still keeps the work.
-    platform.menu.install(appMenuModel(t)).catch((error: unknown) => {
-      console.warn('app menu', error);
-    });
-  }, [platform, t]);
-
   // ---- window title and close guard (the platform writes the recovery copy itself) ----
   // ---- 10 package ---- a CP 3.0.0 package says so in the title bar
   // A tab, the window and the close question name an item as the package tree does (documentTitle.ts):
@@ -336,9 +328,14 @@ export function Shell() {
   const nameOf = (d: (typeof state.docs)[number]): string =>
     controller.itemNameOf(d.id) ?? (d.attrs.title || t('doc.untitledItem'));
   const compatibility = usePackageStore((s) => s.list.arrival?.compatibility === true);
-  const activeTitle =
+  const titled =
     (doc ? nameOf(doc) : t('app.name')) +
     (compatibility && state.pkg !== null ? ` ${pk('compat')}` : '');
+  // The taskbar and Alt+Tab show a desktop window by its title only: it names the app too.
+  const activeTitle =
+    env.runtime === 'tauri' && doc
+      ? t('app.windowTitle', { document: titled, app: t('app.name') })
+      : titled;
   const anyUnsaved = state.docs.some((d) => d.changes > 0);
   useEffect(() => {
     void platform.lifecycle.setTitle(activeTitle, { modified: anyUnsaved });
@@ -381,11 +378,21 @@ export function Shell() {
         };
         setTimeout(place, 30);
       });
+    void platform.recovery
+      .listPending()
+      .then((entries) => {
+        if (!cancelled) store.getState().setRecoveryPending(entries);
+      })
+      .catch(() => undefined);
     const callOff = lookAgainForRecovery(
       () => platform.recovery.list(),
       async (entries) => {
         const named = await controller.nameRecovered(entries);
         if (!cancelled) store.getState().setRecovered(named);
+      },
+      // What still shows a sign of life by now belongs to a window that runs: nothing to announce.
+      () => {
+        store.getState().setRecoveryPending([]);
       },
     );
     return () => {
@@ -407,6 +414,10 @@ export function Shell() {
           onDisabled: (reason) => {
             controller.announce(reason);
           },
+          labelKeyNow: (id) =>
+            (id === 'edit.undo' && controller.undoesTyping('undo') && 'menu.edit.undoTyping') ||
+            (id === 'edit.redo' && controller.undoesTyping('redo') && 'menu.edit.redoTyping') ||
+            null,
         },
         (id) => {
           void controller.openRecent(id);
@@ -419,7 +430,11 @@ export function Shell() {
     [env, t, services, state, controller, doc, commandVersion],
   );
 
+  useNativeMenu(platform, services, t, menus, state.dialog !== null);
+
   // ---- toolbar ----
+  const undoLabel = controller.undoesTyping('undo') ? t('toolbar.undoTyping') : t('toolbar.undo');
+  const redoLabel = controller.undoesTyping('redo') ? t('toolbar.redoTyping') : t('toolbar.redo');
   const commandButton = (
     id: string,
     label: string,
@@ -432,7 +447,6 @@ export function Shell() {
       label,
       icon,
       disabled: s !== 'ready',
-      ...(s === 'planned' ? { plannedNote: t('common.notBuilt') } : {}),
       ...(binding?.label ? { shortcut: binding.label } : {}),
       ...(binding?.ariaKeyShortcuts ? { ariaKeyShortcuts: binding.ariaKeyShortcuts } : {}),
       controlId: `toolbar.${id}`,
@@ -567,7 +581,6 @@ export function Shell() {
               ref={menubarRef}
               menus={menus}
               label={t('regions.menubar')}
-              plannedLabel={t('common.later')}
               mnemonics={env.os !== 'mac'}
               {...(layout.tiny ? { collapsedLabel: t('menu.collapsed') } : {})}
             />
@@ -578,7 +591,6 @@ export function Shell() {
             label={t('search.title')}
             placeholder={t('search.placeholder')}
             noResults={t('search.noResults')}
-            plannedLabel={t('common.later')}
             kindLabel={(kind) => t(`search.kind.${kind}`)}
             resultCount={(count) => t('search.results', { count })}
             showQtiNames={state.showQtiNames}
@@ -618,12 +630,12 @@ export function Shell() {
           />
           <ToolSeparator className={secondary} />
           <ToolButton
-            {...commandButton('edit.undo', t('toolbar.undo'), <IconUndo />, {
+            {...commandButton('edit.undo', undoLabel, <IconUndo />, {
               className: secondary,
             })}
           />
           <ToolButton
-            {...commandButton('edit.redo', t('toolbar.redo'), <IconRedo />, {
+            {...commandButton('edit.redo', redoLabel, <IconRedo />, {
               className: secondary,
             })}
           />
@@ -684,8 +696,8 @@ export function Shell() {
             controlId="toolbar.more"
             className="qe-more"
             items={[
-              moreItem('edit.undo', t('toolbar.undo')),
-              moreItem('edit.redo', t('toolbar.redo')),
+              moreItem('edit.undo', undoLabel),
+              moreItem('edit.redo', redoLabel),
               moreItem('format.bold', t('toolbar.bold')),
               moreItem('format.italic', t('toolbar.italic')),
               moreItem('format.underline', t('toolbar.underline')),
@@ -777,7 +789,10 @@ export function Shell() {
             data-drawer-open={drawerOpen === 'package' ? 'true' : undefined}
             tabIndex={-1}
           >
-            <PackagePanel />
+            <ReloadBoundary what="packageList">
+              <E2eFailure place="packageList" />
+              <PackagePanel />
+            </ReloadBoundary>
             <Splitter
               label={t('shell.splitter')}
               side="left"
@@ -929,6 +944,7 @@ export function Shell() {
       <div role="status" aria-live="polite" className="qe-sr" data-announcer>
         <span key={state.announcement.n}>{state.announcement.text}</span>
       </div>
+      <E2eFailure place="app" />
       <DropOverlay />
       <span id="qe-problem-description" className="qe-sr">
         {state.problemDescription}

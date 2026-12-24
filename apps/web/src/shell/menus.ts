@@ -95,6 +95,13 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     sep(),
     item('file.save', inPlace ? 'menu.file.save' : 'menu.file.download'),
     ...(inPlace ? [item('file.saveAs', 'menu.file.saveAs')] : []),
+    // The system's Save window cannot offer these two forms.
+    ...(desktop && inPlace
+      ? [
+          item('file.saveAsFolder', 'menu.file.saveAsFolder'),
+          item('file.saveAsSingle', 'menu.file.saveAsSingle'),
+        ]
+      : []),
     item('file.exportDelivery', 'menu.file.exportDelivery'),
     sub('file.exportMenu', 'menu.file.exportMenu.title', [
       item('file.export.item', 'menu.file.exportMenu.item'),

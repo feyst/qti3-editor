@@ -203,6 +203,31 @@
 .qe-sc-answer label {
   display: block;
 }
+/* A point answer: click on the picture (walkthrough graphic K4). */
+.qe-sc-point-picture {
+  position: relative;
+  display: block;
+  margin: 0 0 var(--qe-space-3);
+  padding: 0;
+  border: 1px solid var(--qe-rule-strong);
+  background: var(--qe-surface);
+  cursor: crosshair;
+}
+.qe-sc-point-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.qe-sc-point-mark {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 2px solid var(--qe-text);
+  border-radius: 50%;
+  background: var(--qe-surface);
+  pointer-events: none;
+}
 .qe-sc-answer > .qe-sc-warn {
   margin: var(--qe-space-1) 0 0;
   color: var(--qe-warn);

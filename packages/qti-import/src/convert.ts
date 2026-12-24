@@ -21,6 +21,7 @@ import {
   attributesOf,
   isDataAttributeName,
   parseXml,
+  pictureFromObject,
   QTI_ASI_NAMESPACE,
   rp,
   serializeXml,
@@ -375,16 +376,13 @@ function pictureObject(
   source: XmlElement,
 ): XmlNode {
   if (converted.kind !== 'element' || converted.name !== 'object') return converted;
-  const { data, type, ...rest } = converted.attributes;
   const note = (level: ImportLevel, text: string, variant?: 'no-description' | 'kept') => {
     const m = say(ctx, level, 'import.picture-object', text, at);
     if (variant) ctx.messages[ctx.messages.indexOf(m)] = { ...m, variant };
   };
-  if (
-    data === undefined ||
-    !/^image\//i.test(type ?? '') ||
-    source.children.some((c) => c.kind === 'element')
-  ) {
+  // The fallback as it was written: what the conversion leaves out must not be lost unnoticed.
+  const picture = pictureFromObject({ ...converted, children: source.children });
+  if (!picture) {
     note(
       'warning',
       'This <object> stays an object: only an object of an image type with plain fallback text becomes an <img>. QTI 3.0.1 deprecates <object> here.',
@@ -392,19 +390,14 @@ function pictureObject(
     );
     return converted;
   }
-  const alt = source.children
-    .map((c) => (c.kind === 'text' ? c.value : ''))
-    .join('')
-    .replace(/\s+/g, ' ')
-    .trim();
-  if (alt === '')
+  if (picture.attributes['alt'] === '')
     note(
       'warning',
       'This <object> is written as <img> with an empty alt, because it has no fallback text.',
       'no-description',
     );
   else note('info', 'This <object> is written as <img>, its fallback text as alt.');
-  return newElement('img', { src: data, alt, ...rest }, []);
+  return picture;
 }
 
 /**

@@ -53,6 +53,8 @@ export function buildMenus(
     reasonOf: (id: string) => string | null;
     /** Enter on a disabled item with a reason. */
     onDisabled: (reason: string) => void;
+    /** The label key of a command whose name says what it will do now ("Undo Typing"). */
+    labelKeyNow?: (id: string) => ReturnType<typeof labelKeyOf> | null;
   },
   /** Opens an entry of File > Open recent. */
   openRecent?: (id: string) => void,
@@ -84,7 +86,7 @@ export function buildMenus(
     return {
       kind: 'item',
       id: spec.id,
-      label: t(labelKeyOf(spec, contexts)),
+      label: t(reasons?.labelKeyNow?.(spec.id) ?? labelKeyOf(spec, contexts)),
       ...(binding?.label ? { shortcut: binding.label } : {}),
       ...(binding?.ariaKeyShortcuts ? { ariaKeyShortcuts: binding.ariaKeyShortcuts } : {}),
       ...(spec.role ? { role: spec.role, checked: isChecked(spec.id, state) } : {}),

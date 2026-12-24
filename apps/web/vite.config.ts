@@ -1,10 +1,27 @@
 import { availableParallelism } from 'node:os';
 /// <reference types="vitest/config" />
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import license from 'rollup-plugin-license';
 import { defineConfig, type Plugin, type PluginOption } from 'vite';
+
+/**
+ * Test files that replace modules or globals (vi.mock, vi.stubGlobal, fake timers) keep their own
+ * module graph. Every other file shares one per worker. Read from the sources, so no list to keep.
+ */
+function isolatedTests(): string[] {
+  const root = fileURLToPath(new URL('./src', import.meta.url));
+  return readdirSync(root, { recursive: true, encoding: 'utf8' })
+    .filter((file) => /\.test\.tsx?$/.test(file))
+    .filter((file) =>
+      /\bvi\.(mock|doMock|stubGlobal|stubEnv|useFakeTimers|resetModules)\(/.test(
+        readFileSync(join(root, file), 'utf8'),
+      ),
+    )
+    .map((file) => `src/${file.replaceAll('\\', '/')}`);
+}
 
 const repoFile = (path: string) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
 
@@ -99,6 +116,7 @@ const tauriConf = JSON.parse(
 ) as { productName: string; version: string };
 
 export default defineConfig(({ mode }) => {
+  const isolated = mode === 'test' ? isolatedTests() : [];
   const isTauri = mode === 'tauri';
   const isE2e = mode === 'e2e';
   const platformDir = isTauri ? 'tauri' : isE2e ? 'e2e' : 'web';
@@ -137,8 +155,23 @@ export default defineConfig(({ mode }) => {
       ...(process.env.CI
         ? {}
         : { maxWorkers: Math.max(1, Math.floor(availableParallelism() / 4)) }),
-      include: ['src/**/*.test.{ts,tsx}'],
-      environment: 'jsdom',
+      // Most tests need no DOM: node is the default, and a file that renders or touches the document
+      // says so on its first line (`// @vitest-environment jsdom`).
+      environment: 'node',
+      setupFiles: ['src/testSetup.ts'],
+      projects: [
+        {
+          extends: true,
+          test: {
+            name: 'shared',
+            include: ['src/**/*.test.{ts,tsx}'],
+            exclude: isolated,
+            // One module graph per worker instead of one per file (checked with --sequence.shuffle).
+            isolate: false,
+          },
+        },
+        { extends: true, test: { name: 'isolated', include: isolated } },
+      ],
     },
   };
 });

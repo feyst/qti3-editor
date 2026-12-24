@@ -88,6 +88,8 @@ export interface Liveness {
   /** Marks `ownerId` as alive until the returned function is called (or the page is gone). */
   claim(ownerId: string): () => void;
   liveOwners(): Promise<ReadonlySet<string>>;
+  /** Live owners that only a recent sign of life speaks for: they may have just crashed. */
+  unconfirmedOwners?(): Promise<ReadonlySet<string>>;
   /**
    * Runs `task` while no other window runs one: taking a recovery copy over is "look, then write".
    * Optional: without it two windows that ask within a few milliseconds could both get the copy.
@@ -234,6 +236,14 @@ export function createRecoveryService(
           if (active.has(meta.id)) return false;
           return meta.ownerId === ownerId || !live.has(meta.ownerId);
         })
+        .toSorted((a, b) => b.lastChangeAt - a.lastChangeAt)
+        .map(toSummary);
+    },
+    async listPending() {
+      const unconfirmed = (await liveness.unconfirmedOwners?.()) ?? new Set<string>();
+      if (unconfirmed.size === 0) return [];
+      return (await persistence.listMeta())
+        .filter((meta) => !active.has(meta.id) && elsewhere(meta.ownerId, unconfirmed))
         .toSorted((a, b) => b.lastChangeAt - a.lastChangeAt)
         .map(toSummary);
     },

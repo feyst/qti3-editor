@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { cp } from '@qti3-editor/qti-model';
 import { act, cleanup, fireEvent, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';

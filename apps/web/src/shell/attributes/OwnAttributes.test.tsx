@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { createPageEditor, type PageEditorCallbacks } from '@qti3-editor/editor';
 import { parseItem, serializeItem } from '@qti3-editor/qti-model';
 import { cleanup, fireEvent, render } from '@testing-library/react';

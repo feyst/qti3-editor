@@ -13,6 +13,7 @@ const LABEL: Readonly<Record<Fix['id'], PackageTextKey>> = {
   addFile: 'fix.addFile',
   useFile: 'fix.useFile',
   takeOut: 'fix.takeOut',
+  setLanguages: 'fix.setLanguages',
   unlist: 'fix.unlist',
   finalize: 'fix.finalize',
   languages: 'fix.languages.button',
@@ -119,6 +120,45 @@ function UseFile({
   );
 }
 
+type SetLanguagesFix = Extract<Fix, { id: 'setLanguages' }>;
+
+function SetLanguages({ fix, onSet }: { fix: SetLanguagesFix; onSet: (language: string) => void }) {
+  const [value, setValue] = useState(fix.suggested);
+  return (
+    <span className="qe-pkg-use">
+      <label>
+        {pk('fix.setLanguages.label')}{' '}
+        <input
+          type="text"
+          className="qe-input"
+          data-control-id="package.fix.setLanguage"
+          value={value}
+          onChange={(e) => {
+            setValue(e.target.value);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && value.trim()) {
+              e.preventDefault();
+              onSet(value);
+            }
+          }}
+        />
+      </label>
+      <button
+        type="button"
+        className="qe-btn"
+        data-fix="setLanguages"
+        disabled={!value.trim()}
+        onClick={() => {
+          onSet(value);
+        }}
+      >
+        {pk('fix.setLanguages')}
+      </button>
+    </span>
+  );
+}
+
 const SeverityIcon = ({ severity }: { severity: Attention['severity'] }) =>
   severity === 'error' ? <IconError /> : severity === 'warning' ? <IconWarning /> : <IconNote />;
 
@@ -129,6 +169,7 @@ function Entry({
   idBase,
   onFix,
   onUseFile,
+  onSetLanguages,
 }: {
   entry: Attention;
   pkg: cp.QtiPackage;
@@ -136,6 +177,7 @@ function Entry({
   idBase: string;
   onFix: (fix: Fix) => void;
   onUseFile: (fix: Extract<Fix, { id: 'useFile' }>, target: string) => void;
+  onSetLanguages: (fix: SetLanguagesFix, language: string) => void;
 }) {
   const current = usePackageStore((s) => s.list.cursor === entry.key);
   const qn = useShellState((s) => s.showQtiNames);
@@ -161,6 +203,16 @@ function Entry({
       </span>
       <span className="qe-pkg-fixes">
         {entry.fixes.map((f, i) => {
+          if (f.id === 'setLanguages')
+            return (
+              <SetLanguages
+                key={f.id}
+                fix={f}
+                onSet={(language) => {
+                  onSetLanguages(f, language);
+                }}
+              />
+            );
           if (f.id === 'useFile')
             return (
               <UseFile
@@ -285,6 +337,7 @@ function Group({
   index,
   onFix,
   onUseFile,
+  onSetLanguages,
   onOpen,
 }: {
   group: AttentionGroup;
@@ -292,6 +345,7 @@ function Group({
   index: PackageIndex;
   onFix: (fix: Fix) => void;
   onUseFile: (fix: Extract<Fix, { id: 'useFile' }>, target: string) => void;
+  onSetLanguages: (fix: SetLanguagesFix, language: string) => void;
   onOpen: (path: string) => void;
 }) {
   const doc = group.path ? index.byPath.get(group.path) : undefined;
@@ -331,6 +385,7 @@ function Group({
             idBase={`${headingId}-${String(i)}`}
             onFix={onFix}
             onUseFile={onUseFile}
+            onSetLanguages={onSetLanguages}
           />
         ))}
       </ul>
@@ -348,6 +403,7 @@ export function NotRightYet({
   index,
   onFix,
   onUseFile,
+  onSetLanguages,
   onOpen,
 }: {
   list: AttentionList;
@@ -355,6 +411,7 @@ export function NotRightYet({
   index: PackageIndex;
   onFix: (fix: Fix) => void;
   onUseFile: (fix: Extract<Fix, { id: 'useFile' }>, target: string) => void;
+  onSetLanguages: (fix: SetLanguagesFix, language: string) => void;
   onOpen: (path: string) => void;
 }) {
   const n = list.errors + list.warnings;
@@ -385,6 +442,7 @@ export function NotRightYet({
                 index={index}
                 onFix={onFix}
                 onUseFile={onUseFile}
+                onSetLanguages={onSetLanguages}
                 onOpen={onOpen}
               />
             ))}

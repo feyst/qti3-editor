@@ -5,7 +5,13 @@
  * functions of `@qti3-editor/qti-model`, which list each picture as a `file` of the item resource,
  * or as a `webcontent` resource with dependencies when more items use it (ADR 0015).
  */
-import { cp, parseXml, type PackageMessage } from '@qti3-editor/qti-model';
+import {
+  cp,
+  parseXml,
+  pictureFromObject,
+  type PackageMessage,
+  type XmlElement,
+} from '@qti3-editor/qti-model';
 import { createPackageData, type PackageData } from '@qti3-editor/platform';
 import { create } from 'zustand';
 
@@ -218,10 +224,10 @@ export function createMediaResolver(
   };
 }
 
-/** The attributes that load a file, per element (HTML in the item body). */
+/** The attributes that load a file, per element (HTML in the item body). An `object` is not among
+ * them: see {@link withoutObjects}. */
 const LOADS: ReadonlyArray<readonly [string, string]> = [
   ['img', 'src'],
-  ['object', 'data'],
   ['source', 'src'],
   ['track', 'src'],
   ['audio', 'src'],
@@ -234,9 +240,23 @@ const LOADS: ReadonlyArray<readonly [string, string]> = [
  * never changed by this.
  */
 export function withResolvedMedia(xml: string, resolve: (src: string) => string): string {
+  return previewMedia(xml, resolve).xml;
+}
+
+/**
+ * {@link withResolvedMedia}, and what {@link withoutObjects} did, with the files as the item has
+ * them: the pictures written as `object` that the preview shows as `img`, and the other objects
+ * of the package it does not show. The preview tells the author both.
+ */
+export function previewMedia(
+  xml: string,
+  resolve: (src: string) => string,
+): { xml: string; pictures: string[]; objects: string[] } {
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
-  if (doc.getElementsByTagName('parsererror').length > 0) return xml;
-  let changed = false;
+  if (doc.getElementsByTagName('parsererror').length > 0) return { xml, pictures: [], objects: [] };
+  const pictures: string[] = [];
+  const objects: string[] = [];
+  let changed = withoutObjects(doc, resolve, pictures, objects);
   for (const [name, attr] of LOADS)
     for (const el of Array.from(doc.getElementsByTagNameNS('*', name))) {
       const value = el.getAttribute(attr);
@@ -247,5 +267,64 @@ export function withResolvedMedia(xml: string, resolve: (src: string) => string)
         changed = true;
       }
     }
-  return changed ? new XMLSerializer().serializeToString(doc) : xml;
+  return { xml: changed ? new XMLSerializer().serializeToString(doc) : xml, pictures, objects };
 }
+
+/**
+ * No `object` of the package loads in the preview (ADR 0071): as a `blob:` address it would get
+ * the origin of the app, and a package could bring HTML or SVG with script in it. A picture as
+ * `object` becomes the `img` QTI 3.0.1 asks for ({@link pictureFromObject}, info§5.68.5), which
+ * then loads as any picture; any other `object` of the package loses its `data`, so the player
+ * shows its fallback content. An address outside the package stays: it never gets the origin of
+ * the app. Returns whether the document changed; the file of each picture it made an `img` goes
+ * into `pictures`, that of each other object into `objects`.
+ */
+function withoutObjects(
+  doc: Document,
+  resolve: (src: string) => string,
+  pictures: string[],
+  objects: string[],
+): boolean {
+  let changed = false;
+  for (const el of Array.from(doc.getElementsByTagNameNS('*', 'object'))) {
+    const data = el.getAttribute('data');
+    if (data === null || data === '' || resolve(data) === data) continue;
+    const attributes: Record<string, string> = {};
+    for (const a of Array.from(el.attributes)) attributes[a.name] = a.value;
+    const children = Array.from(el.childNodes).map((n) =>
+      n.nodeType === n.ELEMENT_NODE
+        ? asElement(n.nodeName, {}, [])
+        : { kind: 'text' as const, value: n.nodeType === n.TEXT_NODE ? (n.nodeValue ?? '') : '' },
+    );
+    const picture = pictureFromObject(asElement('object', attributes, children));
+    if (picture) {
+      const img = doc.createElementNS(el.namespaceURI, el.prefix ? `${el.prefix}:img` : 'img');
+      img.setAttribute('src', picture.attributes['src'] ?? data);
+      img.setAttribute('alt', picture.attributes['alt'] ?? '');
+      // The other attributes as they were, namespaced ones (xml:lang) included.
+      for (const a of Array.from(el.attributes))
+        if (a.name !== 'data' && a.name !== 'type') img.setAttributeNode(a.cloneNode() as Attr);
+      el.replaceWith(img);
+      pictures.push(data);
+    } else {
+      el.removeAttribute('data');
+      objects.push(data);
+    }
+    changed = true;
+  }
+  return changed;
+}
+
+const asElement = (
+  name: string,
+  attributes: Record<string, string>,
+  children: XmlElement['children'],
+): XmlElement => ({
+  kind: 'element',
+  name,
+  prefix: null,
+  ns: null,
+  namespaces: {},
+  attributes,
+  children,
+});

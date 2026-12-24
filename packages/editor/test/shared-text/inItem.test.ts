@@ -1,7 +1,8 @@
 // The shared texts of a question as heads on its page (ADR 0050 step 3, variant B). Spec: info§7.6
 // (qti-assessment-stimulus-ref), info§4.3 and info§5.137 (qti-assessment-stimulus and its
-// qti-stimulus-body), STIM-01 (a reference whose file is missing). The written stimulus is checked
-// against the ASI 3.0.1 XSD.
+// qti-stimulus-body), STIM-01 (a reference whose file is missing), PKG-03 (the dependency of the
+// item on the stimulus). The written documents are checked against the ASI 3.0.1 XSD. What the
+// browser adds (the dialogs, the focus, one undo step of the page) is in the e2e shared-text*.
 import { cp, parseItem, parseStimulus, parseXml } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import { sharedText as S } from '../../src';
@@ -69,6 +70,67 @@ describe('shared texts in a question', () => {
     expect(after?.path).toBe(bees?.path);
     expect(after?.body.length).toBe(2);
     const result = await validateXsd({ 'bees.xml': xml });
+    expect(Object.values(result).every((r) => r.valid)).toBe(true);
+  });
+
+  it('[asi-3.0.1:qti-assessment-stimulus-ref | PKG-03] Insert › Shared text… gives the question the reference and its resource the dependency; Remove from this item takes both away and keeps the text', async () => {
+    const p = pkg();
+    cp.addItem(p, item(3, ''), { path: 'items/q3.xml' });
+    const resource = (path: string) =>
+      cp.getResources(p.manifest.root).find((r) => r.files.includes(path));
+    const bees = resource('stimuli/bees.xml')?.identifier;
+    expect(bees).toBeTruthy();
+
+    const linked = cp.linkSharedText(p, 'items/q3.xml', 'stimuli/bees.xml');
+    expect(linked).toMatchObject({ ok: true, refIdentifier: 'bees' });
+    const xml = cp.bytesToText(p.files.get('items/q3.xml') ?? new Uint8Array());
+    expect(xml).toMatch(/<qti-assessment-stimulus-ref [^>]*href="\.\.\/stimuli\/bees\.xml"/);
+    expect(resource('items/q3.xml')?.dependencies).toContain(bees);
+    // The head of the question, and the other questions see one more user.
+    const q3 = parseItem(xml);
+    expect(S.sharedTextsIn(p, 'items/q3.xml', q3)[0]?.usedBy).toEqual([
+      'items/q1.xml',
+      'items/q2.xml',
+      'items/q3.xml',
+    ]);
+    const result = await validateXsd({ 'q3.xml': xml });
+    expect(Object.values(result).every((r) => r.valid)).toBe(true);
+
+    expect(cp.unlinkSharedText(p, 'items/q3.xml', 'bees').ok).toBe(true);
+    expect(cp.bytesToText(p.files.get('items/q3.xml') ?? new Uint8Array())).not.toContain(
+      'qti-assessment-stimulus-ref',
+    );
+    expect(resource('items/q3.xml')?.dependencies ?? []).not.toContain(bees);
+    // The shared text stays in the package, for the questions that still use it.
+    expect(cp.bytesToText(p.files.get('stimuli/bees.xml') ?? new Uint8Array())).toContain(
+      '<p>Bees.</p>',
+    );
+  });
+
+  it('[asi-3.0.1:qti-assessment-stimulus | asi-3.0.1:qti-stimulus-body] Only in this item: the copy gets the new text, the other question keeps the shared one (ADR 0062 G6)', async () => {
+    const p = pkg();
+    const copy = cp.copyStimulusForItem(p, 'items/q2.xml', 'bees');
+    expect(copy.ok).toBe(true);
+    const path = copy.stimulusPath ?? '';
+    expect(path).toBe('stimuli/bees-copy.xml');
+    const nodes = parseXml(
+      `<qti-stimulus-body xmlns="${NS}"><p>Bees.</p><p>Only for q2.</p></qti-stimulus-body>`,
+    ).root.children;
+    expect(S.setSharedTextBody(p, path, nodes)).toBe(true);
+    const text = (file: string) => cp.bytesToText(p.files.get(file) ?? new Uint8Array());
+    // q2 points to its copy, q1 to the shared text, which did not change.
+    expect(text('items/q2.xml')).toContain('href="../stimuli/bees-copy.xml"');
+    expect(text('items/q1.xml')).toContain('href="../stimuli/bees.xml"');
+    expect(text('stimuli/bees.xml')).not.toContain('Only for q2.');
+    expect(text(path)).toContain('<p>Only for q2.</p>');
+    const q2 = parseItem(text('items/q2.xml'));
+    expect(S.sharedTextsIn(p, 'items/q2.xml', q2)[0]?.usedBy).toEqual(['items/q2.xml']);
+    // A resource of its own, and q2 depends on it (PKG-03).
+    const resource = (file: string) =>
+      cp.getResources(p.manifest.root).find((r) => r.files.includes(file));
+    expect(resource(path)?.identifier).toBeTruthy();
+    expect(resource('items/q2.xml')?.dependencies).toContain(resource(path)?.identifier);
+    const result = await validateXsd({ 'q2.xml': text('items/q2.xml'), 'copy.xml': text(path) });
     expect(Object.values(result).every((r) => r.valid)).toBe(true);
   });
 });

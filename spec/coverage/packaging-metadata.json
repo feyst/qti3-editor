@@ -41,7 +41,7 @@
       "tests": [
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file",
-        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
       ],
       "status": "getest",
       "exception": {
@@ -96,7 +96,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
       ],
       "status": "getest",
       "exception": {
@@ -151,7 +151,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
       ],
       "status": "getest",
       "exception": {
@@ -202,7 +202,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
       ],
       "status": "getest",
       "exception": {
@@ -258,7 +258,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
       ],
       "status": "getest",
       "exception": {
@@ -312,7 +312,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
       ],
       "status": "getest",
       "exception": {
@@ -367,7 +367,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
       ],
       "status": "getest",
       "exception": {
@@ -398,7 +398,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
       ],
       "status": "getest",
       "exception": {
@@ -445,7 +445,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
       ],
       "status": "getest",
       "exception": {
@@ -502,7 +502,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
       ],
       "status": "getest",
       "exception": {
@@ -549,7 +549,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
       ],
       "status": "getest",
       "exception": {
@@ -580,7 +580,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
       ],
       "status": "getest",
       "exception": {
@@ -611,7 +611,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
       ],
       "status": "getest",
       "exception": {
@@ -660,7 +660,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
       ],
       "status": "getest",
       "exception": {
@@ -693,7 +693,7 @@
       "tests": [
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file",
-        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
       ],
       "status": "getest",
       "exception": {
@@ -724,7 +724,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
       ],
       "status": "getest",
       "exception": {
@@ -755,7 +755,7 @@
       "uiLocation": "Packing list (View › Packing list, Ctrl+Shift+P) › Contents › the line of a variant file: the AfA sentence with the DRD values (read-only), and the arrival report › Adapted; lost on save as 3.0.1 (ADR 0015)",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/save-report.ts#saveReport",
       "tests": [
-        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
       ],
       "status": "getest",
       "exception": {
@@ -788,7 +788,7 @@
       "tests": [
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file",
-        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted"
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
       ],
       "status": "getest",
       "exception": {
@@ -850,7 +850,7 @@
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [
         "apps/web/src/shell/package/list.test.ts::the arrival report (ADR 0051, ADR 0006, ADR 0015) > a 3.0.0 package: adapted to 3.0.1, the variant that is lost, a note kept, a foreign note reported",
-        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted",
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies",
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
       ],
@@ -888,7 +888,7 @@
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [
         "apps/web/src/shell/package/list.test.ts::the arrival report (ADR 0051, ADR 0006, ADR 0015) > a 3.0.0 package: adapted to 3.0.1, the variant that is lost, a note kept, a foreign note reported",
-        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted",
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies",
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
       ],
@@ -927,7 +927,7 @@
       "modelPath": "packages/qti-model/src/cp/manifest.ts#upgradeManifest; packages/qti-model/src/cp/manifest.ts#getResources",
       "tests": [
         "apps/web/src/shell/package/list.test.ts::the arrival report (ADR 0051, ADR 0006, ADR 0015) > a 3.0.0 package: adapted to 3.0.1, the variant that is lost, a note kept, a foreign note reported",
-        "apps/web/e2e/package-list.spec.ts::Packing list > the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted",
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies",
         "packages/qti-model/test/package-api.test.ts::cp.variant-dropped names what is lost (ADR 0015, aanvulling) > carries the variant ids, what they are a variant of, and the AfA DRD values",
         "packages/qti-model/test/package-report.test.ts::saveReport (ADR 0051 §5, ADR 0015 aanvulling, ADR 0009) > names the variant relation and the DRD values per resource, and offers a catalog card for a plain file"
       ],
@@ -1224,7 +1224,7 @@
         "apps/web/src/shell/package/label/Label.test.tsx::Learning goals (CSM impl§6.4, csm 1.1 XSD) > Remove this goal takes the set away with its last goal",
         "apps/web/src/shell/package/label/Label.test.tsx::Learning goals (CSM impl§6.4, csm 1.1 XSD) > Add a learning goal: an address alone is enough, the code is taken from it and stays changeable",
         "apps/web/src/shell/package/label/LabelForMany.test.tsx::Label for these n… (ADR 0051, ADR 0050; md§2.7, impl§6.4) > puts a status, an author, a language and a learning goal on every chosen label, in one undo step",
-        "apps/web/e2e/package-label.spec.ts::Label for these n…: a status for two questions, nothing is overwritten"
+        "apps/web/e2e/package-label.spec.ts::[impl§6 | md§2.7] the label: a line, Label for these n…, the tab Package and the package itself end up in a saved manifest the XSD accepts"
       ],
       "status": "getest",
       "design": {
@@ -1407,19 +1407,15 @@
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; also in an opened package: the chosen picture becomes a file of the item resource; Packing list (View › Packing list, Ctrl+Shift+P) › Contents: Add files…, Rename (F2), Move to a folder…, Remove…; Not right yet: Keep it in the package, Add the file…, Take it off the list (control ids package.file.*, package.fix.*); Package tree › right click or Shift+F10 on a file › Duplicate (package.tree.duplicate): the copy gets its own file entry; Delete (package.tree.delete, also the Delete key, asks first): the file leaves the package",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource; packages/qti-model/src/cp/package-props.ts#moveFileToResource",
       "tests": [
-        "apps/web/e2e/picture-file.spec.ts::goes into the package as images/<name>; the manifest lists it; a second gets -2",
-        "apps/web/e2e/picture-file.spec.ts::in an opened package: Media counts its files, a chosen picture never takes a name in use",
         "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out",
         "packages/qti-model/test/package-props.test.ts::moveFileToResource > moves a file entry to another resource; the href of the old one goes, the target without href takes it as its href",
         "apps/web/src/shell/package/list.test.ts::Not right yet: PKG-01 and its solutions > Keep it in the package lists the file as a webcontent resource and survives finalising (cp-3.0.1)",
-        "apps/web/e2e/package-list.spec.ts::Not right yet: every report with its solution; the list of files waits for Enter; F8 reads one report",
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > Add files: a resource of its own, kept; a name taken is refused with its reason",
-        "apps/web/e2e/package-list.spec.ts::Add files…: not used yet, added just now, saved with the package",
+        "apps/web/e2e/package-list.spec.ts::Contents by keyboard: groups, Find, F2, move, delete with Ctrl+Z, Add files…, and a bank of 200 questions",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > rename keeps the extension, refuses capitals-only differences and writes %20 for a kept space",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > move takes the folder and every question follows",
-        "apps/web/e2e/package-list.spec.ts::Contents: five groups, Find, Show…, a line opens to its actions, rename (F2), move, remove and Ctrl+Z",
-        "apps/web/e2e/package-tree-menu.spec.ts::The menu of a file in the package tree > Duplicate makes a copy next to it, with its own identifier; the copy is XSD-valid",
-        "apps/web/e2e/package-tree-menu.spec.ts::The menu of a file in the package tree > the Delete key asks first; Cancel keeps the file, Delete takes it out of the package, and the focus goes to the next row"
+        "apps/web/e2e/package-tree-menu.spec.ts::[asi-3.0.1] the menu of a file in the package tree: right click, Shift+F10, Rename, Duplicate, and Delete asks first"
       ],
       "status": "getest",
       "design": {
@@ -1449,14 +1445,11 @@
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml; also in an opened package: the chosen picture becomes a file of the item resource; Packing list › Contents › Rename (F2) / Move to a folder…: the href of the file entry and of the resource follow, and every document that uses the file",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
       "tests": [
-        "apps/web/e2e/picture-file.spec.ts::goes into the package as images/<name>; the manifest lists it; a second gets -2",
-        "apps/web/e2e/picture-file.spec.ts::in an opened package: Media counts its files, a chosen picture never takes a name in use",
         "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > rename keeps the extension, refuses capitals-only differences and writes %20 for a kept space",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > move takes the folder and every question follows",
-        "apps/web/e2e/package-list.spec.ts::Contents: five groups, Find, Show…, a line opens to its actions, rename (F2), move, remove and Ctrl+Z",
-        "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > Add files: a resource of its own, kept; a name taken is refused with its reason",
-        "apps/web/e2e/package-list.spec.ts::Add files…: not used yet, added just now, saved with the package"
+        "apps/web/e2e/package-list.spec.ts::Contents by keyboard: groups, Find, F2, move, delete with Ctrl+Z, Add files…, and a bank of 200 questions",
+        "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > Add files: a resource of its own, kept; a name taken is refused with its reason"
       ],
       "status": "getest",
       "design": {
@@ -1490,7 +1483,6 @@
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#parseManifest; packages/qti-model/src/cp/manifest.ts#createManifest",
       "tests": [
-        "apps/web/e2e/picture-file.spec.ts::goes into the package as images/<name>; the manifest lists it; a second gets -2",
         "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out"
       ],
       "status": "getest",
@@ -1591,7 +1583,7 @@
         "apps/web/src/shell/package/label/Label.test.tsx::Kept as it arrived, and a label in a file of its own (impl§6.3) > shows a foreign element of file/metadata and Remove takes it out",
         "apps/web/src/shell/package/label/Label.test.tsx::Kept as it arrived, and a label in a file of its own (impl§6.3) > shows a LOM line the editor has no field for with its words, and the advice against it",
         "apps/web/src/shell/package/list.test.ts::a note from another program in file/metadata (ADR 0051, herstellen 4) > Remove takes it out; nothing is thrown away before",
-        "apps/web/e2e/package-list.spec.ts::a foreign note in file/metadata: kept, an error with Remove, never thrown away silently"
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies"
       ],
       "status": "getest",
       "design": {
@@ -1664,7 +1656,7 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLomRecords; packages/qti-model/src/cp/manifest.ts#addResource",
       "tests": [
         "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
-        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
+        "apps/web/e2e/package-label.spec.ts::[impl§6 | md§2.7] the label: a line, Label for these n…, the tab Package and the package itself end up in a saved manifest the XSD accepts"
       ],
       "status": "getest",
       "design": {
@@ -1731,17 +1723,13 @@
       "uiLocation": "Automatic: File › Save / Save as (zip or folder) of an item that has a picture chosen as a file (Insert › Picture › Choose file…); a loose item becomes a package and qti-model writes imsmanifest.xml (one resource for the item); Packing list (View › Packing list, Ctrl+Shift+P) › Contents: Add files…, Rename (F2), Move to a folder…, Remove…; Not right yet: Keep it in the package, Add the file…, Take it off the list (control ids package.file.*, package.fix.*); Package tree › right click or Shift+F10 on a file › Duplicate (control id package.tree.duplicate): a new resource for the copy; Packing list › Copy and Paste of questions (Ctrl+C, Ctrl+V, right click or Shift+F10 on a line, Edit › Copy and Paste; control ids package.list.copy, package.list.paste), also into the packing list of another open package: the pasted question is a resource of its own and the files it needs come along (a name taken gets -copy); Delete (package.tree.delete): the resource of the item leaves the manifest",
       "modelPath": "packages/qti-model/src/cp/manifest.ts#getResources; packages/qti-model/src/cp/manifest.ts#addResource",
       "tests": [
-        "apps/web/e2e/picture-file.spec.ts::goes into the package as images/<name>; the manifest lists it; a second gets -2",
         "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out",
         "apps/web/src/shell/package/list.test.ts::Not right yet: PKG-01 and its solutions > Keep it in the package lists the file as a webcontent resource and survives finalising (cp-3.0.1)",
-        "apps/web/e2e/package-list.spec.ts::Not right yet: every report with its solution; the list of files waits for Enter; F8 reads one report",
+        "apps/web/e2e/package-list.spec.ts::the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > Add files: a resource of its own, kept; a name taken is refused with its reason",
-        "apps/web/e2e/package-list.spec.ts::Add files…: not used yet, added just now, saved with the package",
+        "apps/web/e2e/package-list.spec.ts::Contents by keyboard: groups, Find, F2, move, delete with Ctrl+Z, Add files…, and a bank of 200 questions",
         "apps/web/src/shell/package/paste.test.ts::Copy and Paste of questions in the packing list (ADR 0051) > [imscp:resource] in another package: the question comes with its picture, unchanged, as a resource of its own",
-        "apps/web/e2e/package-paste.spec.ts::Copy and Paste in the packing list > in another open package: the question comes with its picture, a taken name gets a new one; the context menu and Edit do the same",
-        "apps/web/e2e/package-paste.spec.ts::Copy and Paste in the packing list > Edit > Copy and Edit > Paste work in the packing list, with the ticked questions",
-        "apps/web/e2e/package-tree-menu.spec.ts::The menu of a file in the package tree > Duplicate makes a copy next to it, with its own identifier; the copy is XSD-valid",
-        "apps/web/e2e/package-tree-menu.spec.ts::The menu of a file in the package tree > the Delete key asks first; Cancel keeps the file, Delete takes it out of the package, and the focus goes to the next row",
+        "apps/web/e2e/package-tree-menu.spec.ts::[asi-3.0.1] the menu of a file in the package tree: right click, Shift+F10, Rename, Duplicate, and Delete asks first",
         "apps/web/src/shell/package/duplicate.test.ts::Duplicate an item in the package (ux-jury P2-5) > writes a copy next to it, with its own identifier and a title that says copy; same pictures"
       ],
       "status": "getest",
@@ -1889,7 +1877,7 @@
         "apps/web/src/shell/media.test.ts::on save the manifest lists the picture with the item; a replaced one is left out",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > rename keeps the extension, refuses capitals-only differences and writes %20 for a kept space",
         "apps/web/src/shell/package/list.test.ts::files: rename, move, add, remove (ADR 0051 §4) > move takes the folder and every question follows",
-        "apps/web/e2e/package-list.spec.ts::Contents: five groups, Find, Show…, a line opens to its actions, rename (F2), move, remove and Ctrl+Z"
+        "apps/web/e2e/package-list.spec.ts::Contents by keyboard: groups, Find, F2, move, delete with Ctrl+Z, Add files…, and a bank of 200 questions"
       ],
       "status": "getest",
       "design": {
@@ -2387,7 +2375,7 @@
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
         "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:version | cp-3.0.1:lom:status | cp-3.0.1:lom:contribute[ContributeLifeCycle.Type] | cp-3.0.1:lom:role[RoleLifeCycle.Type] | cp-3.0.1:lom:entity | cp-3.0.1:lom:date | cp-3.0.1:lom:dateTime] md§2.7.2: version, status and a contribution with role, entity and date round trip",
         "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
-        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest",
+        "apps/web/e2e/package-label.spec.ts::[impl§6 | md§2.7] the label: a line, Label for these n…, the tab Package and the package itself end up in a saved manifest the XSD accepts",
         "apps/web/src/shell/package/label/Label.test.tsx::Kept as it arrived, and a label in a file of its own (impl§6.3) > shows a foreign element of file/metadata and Remove takes it out",
         "apps/web/src/shell/package/label/Label.test.tsx::Kept as it arrived, and a label in a file of its own (impl§6.3) > shows a LOM line the editor has no field for with its words, and the advice against it",
         "apps/web/src/shell/package/label/listLines.test.tsx::More lines: lists of structures (md§2.7) > Also worked on it: a name and a role are written as lifeCycle/contribute, the manifest stays valid",
@@ -2530,7 +2518,7 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
         "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
-        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
+        "apps/web/e2e/package-label.spec.ts::[impl§6 | md§2.7] the label: a line, Label for these n…, the tab Package and the package itself end up in a saved manifest the XSD accepts"
       ],
       "status": "getest",
       "design": {
@@ -2886,7 +2874,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
         "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
-        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
+        "apps/web/e2e/package-label.spec.ts::[impl§6 | md§2.7] the label: a line, Label for these n…, the tab Package and the package itself end up in a saved manifest the XSD accepts"
       ],
       "status": "getest",
       "design": {
@@ -3175,7 +3163,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
         "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
-        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
+        "apps/web/e2e/package-label.spec.ts::[impl§6 | md§2.7] the label: a line, Label for these n…, the tab Package and the package itself end up in a saved manifest the XSD accepts"
       ],
       "status": "getest",
       "design": {
@@ -3247,7 +3235,7 @@
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
         "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:version | cp-3.0.1:lom:status | cp-3.0.1:lom:contribute[ContributeLifeCycle.Type] | cp-3.0.1:lom:role[RoleLifeCycle.Type] | cp-3.0.1:lom:entity | cp-3.0.1:lom:date | cp-3.0.1:lom:dateTime] md§2.7.2: version, status and a contribution with role, entity and date round trip",
         "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
-        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
+        "apps/web/e2e/package-label.spec.ts::[impl§6 | md§2.7] the label: a line, Label for these n…, the tab Package and the package itself end up in a saved manifest the XSD accepts"
       ],
       "status": "getest",
       "design": {
@@ -3526,7 +3514,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
         "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
-        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest",
+        "apps/web/e2e/package-label.spec.ts::[impl§6 | md§2.7] the label: a line, Label for these n…, the tab Package and the package itself end up in a saved manifest the XSD accepts",
         "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Title: the title of the question and the first title text of its label say the same (PKG-04)"
       ],
       "status": "getest",
@@ -4013,7 +4001,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
         "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
-        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
+        "apps/web/e2e/package-label.spec.ts::[impl§6 | md§2.7] the label: a line, Label for these n…, the tab Package and the package itself end up in a saved manifest the XSD accepts"
       ],
       "status": "getest",
       "design": {
@@ -4221,7 +4209,7 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
         "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
-        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
+        "apps/web/e2e/package-label.spec.ts::[impl§6 | md§2.7] the label: a line, Label for these n…, the tab Package and the package itself end up in a saved manifest the XSD accepts"
       ],
       "status": "getest",
       "design": {
@@ -4291,7 +4279,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
         "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
-        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest",
+        "apps/web/e2e/package-label.spec.ts::[impl§6 | md§2.7] the label: a line, Label for these n…, the tab Package and the package itself end up in a saved manifest the XSD accepts",
         "apps/web/src/shell/package/label/Label.test.tsx::More lines: Add a line… > offers the lines the model can write by rubric; Version and a Number in another system"
       ],
       "status": "getest",
@@ -4437,7 +4425,7 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLomRecords; packages/qti-model/src/cp/metadata.ts#newLom",
       "tests": [
         "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
-        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest",
+        "apps/web/e2e/package-label.spec.ts::[impl§6 | md§2.7] the label: a line, Label for these n…, the tab Package and the package itself end up in a saved manifest the XSD accepts",
         "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Title: the title of the question and the first title text of its label say the same (PKG-04)"
       ],
       "status": "getest",
@@ -5266,7 +5254,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
         "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
-        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
+        "apps/web/e2e/package-label.spec.ts::[impl§6 | md§2.7] the label: a line, Label for these n…, the tab Package and the package itself end up in a saved manifest the XSD accepts"
       ],
       "status": "getest",
       "design": {
@@ -5335,7 +5323,7 @@
       "tests": [
         "packages/qti-model/test/package-matrix-rows.test.ts::the LOM profile (md§2.7; CP 3.0.1 imports the loose LOM binding) > [cp-3.0.1:lom:version | cp-3.0.1:lom:status | cp-3.0.1:lom:contribute[ContributeLifeCycle.Type] | cp-3.0.1:lom:role[RoleLifeCycle.Type] | cp-3.0.1:lom:entity | cp-3.0.1:lom:date | cp-3.0.1:lom:dateTime] md§2.7.2: version, status and a contribution with role, entity and date round trip",
         "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
-        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
+        "apps/web/e2e/package-label.spec.ts::[impl§6 | md§2.7] the label: a line, Label for these n…, the tab Package and the package itself end up in a saved manifest the XSD accepts"
       ],
       "status": "getest",
       "design": {
@@ -5628,7 +5616,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
         "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
-        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
+        "apps/web/e2e/package-label.spec.ts::[impl§6 | md§2.7] the label: a line, Label for these n…, the tab Package and the package itself end up in a saved manifest the XSD accepts"
       ],
       "status": "getest",
       "design": {
@@ -5764,7 +5752,7 @@
       "modelPath": "packages/qti-model/src/cp/metadata.ts#readLom; packages/qti-model/src/cp/metadata.ts#applyLom",
       "tests": [
         "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
-        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
+        "apps/web/e2e/package-label.spec.ts::[impl§6 | md§2.7] the label: a line, Label for these n…, the tab Package and the package itself end up in a saved manifest the XSD accepts"
       ],
       "status": "getest",
       "design": {
@@ -6513,7 +6501,7 @@
       "tests": [
         "packages/qti-model/test/package-lom.test.ts::the rest of the LOM profile (ADR 0051 §2; md§2.7) > writes every field, reads it back, and the manifest is XSD-valid",
         "apps/web/src/shell/package/label/Label.test.tsx::the label: LOM fields (md§2.7, CP 3.0.1 ResourceMetadataDType) > Description, Keywords, Author, Status, Kind, Copyright, Rights are written under their LOM names",
-        "apps/web/e2e/package-label.spec.ts::a line: title, status, author, rights, a second language, a goal and a version end up in the saved manifest"
+        "apps/web/e2e/package-label.spec.ts::[impl§6 | md§2.7] the label: a line, Label for these n…, the tab Package and the package itself end up in a saved manifest the XSD accepts"
       ],
       "status": "getest",
       "design": {

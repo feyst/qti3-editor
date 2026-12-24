@@ -49,6 +49,7 @@ export function StartView() {
   const { t } = useTranslation();
   const { controller, env } = useShell();
   const recovered = useShellState((s) => s.recovered);
+  const pending = useShellState((s) => s.recoveryPending);
   const recent = useShellState((s) => s.recent);
   const keptMode = !env.canSaveInPlace;
 
@@ -105,6 +106,11 @@ export function StartView() {
           </section>
         </div>
         <div className="qe-start-right">
+          {pending.length > 0 ? (
+            <p className="qe-start-block" role="status">
+              {t('start.recoveryPending', { names: pending.join(', ') })}
+            </p>
+          ) : null}
           {recovered.map((entry) =>
             keptMode ? null : (
               <section
@@ -156,7 +162,12 @@ export function StartView() {
                       </button>
                       <span className="qe-muted">
                         {' '}
-                        {t('start.keptLastChange', { time: formatTime(entry.lastChangeAt) })}
+                        {t(
+                          entry.lastDownloadAt ? 'start.keptLastChange' : 'start.keptNotDownloaded',
+                          {
+                            time: formatTime(entry.lastChangeAt),
+                          },
+                        )}
                       </span>
                     </li>
                   ))}

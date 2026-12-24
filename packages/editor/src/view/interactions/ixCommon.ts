@@ -80,6 +80,19 @@ function frameOf(root: HTMLElement): Frame {
   };
 }
 
+/**
+ * The prompt (`qti-prompt`, info§5.109) of a media, drawing or upload question as Properties shows
+ * it: its text, and whether it is plain text. A prompt with markup is changed on the page only.
+ */
+export function framePrompt(xml: XmlElement): { text: string; plain: boolean } {
+  const el = elementsOf(xml, 'qti-prompt')[0];
+  return { text: el ? textOf(el) : '', plain: el === undefined || isPlainText(el) };
+}
+
+/** Writes the prompt text, the same edit as the prompt row on the page; markup is left alone. */
+export const withFramePrompt = (xml: XmlElement, value: string): XmlElement =>
+  setPrompt(xml, value);
+
 /** Draws the prompt row and remembers the context for the event handlers. */
 export function paintFrame(frame: Frame, ctx: RenderContext, summary: string): void {
   live.set(frame.root, ctx);

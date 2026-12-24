@@ -21,7 +21,6 @@
       "uiLocation": "Test › Properties › Selection › Adaptive › Engine › File",
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::a section from a file, read-only rows, Copy into this test and an adaptive engine (slice 3)",
         "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -55,7 +54,6 @@
       "uiLocation": "Adaptive › Engine › Identifier (proposed from file name)",
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::a section from a file, read-only rows, Copy into this test and an adaptive engine (slice 3)",
         "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle"
       ],
       "status": "getest",
@@ -86,7 +84,6 @@
       "uiLocation": "Adaptive › Engine › File / Pick from package",
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::a section from a file, read-only rows, Copy into this test and an adaptive engine (slice 3)",
         "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle"
       ],
       "status": "getest",
@@ -123,7 +120,6 @@
       "uiLocation": "Test › Properties › Selection › Questions: adaptive + engine file",
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readAdaptiveSelection; packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::a section from a file, read-only rows, Copy into this test and an adaptive engine (slice 3)",
         "packages/editor/test/test-outline/sections.test.ts::the engine switches the section to adaptive and drops Choose n and Shuffle",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -293,6 +289,7 @@
       "uiLocation": "Test › Add questions (automatic); Properties › General › Identifier",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
       "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (asi-3.0.1) > info§5.6.1 qti-assessment-item-ref identifier",
         "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save"
       ],
       "status": "getest",
@@ -418,10 +415,10 @@
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save",
-        "apps/web/e2e/package-tree-order-add.spec.ts::Add to test… in the menu of a question > it is not there without a test, nor for a test",
-        "apps/web/e2e/package-tree-order-add.spec.ts::Add to test… in the menu of a question > the dialog asks for the section; Add puts an item ref in it, and the package stays valid",
-        "apps/web/e2e/package-tree-order-add.spec.ts::Add to test… in the menu of a question > a test that is open in a tab is not changed from the tree",
-        "apps/web/e2e/package-paste-test.spec.ts::the menu of the tree copies a question; Paste in a test adds item refs in the chosen section and the package gets the resource"
+        "apps/web/src/shell/package/treeMenu.test.tsx::Add to test… in the menu of a question > it is not there without a test",
+        "apps/web/src/shell/package/treeMenu.test.tsx::Add to test… in the menu of a question > [asi-3.0.1:qti-assessment-item-ref/@href] the dialog asks for the section; Add puts an item ref in it",
+        "apps/web/src/shell/package/treeMenu.test.tsx::Add to test… in the menu of a question > [asi-3.0.1:qti-assessment-item-ref/@href] it is not there for a test, and a test open in a tab is not changed",
+        "apps/web/src/shell/package/paste.test.ts::Copy and Paste of questions in the packing list (ADR 0051) > [asi-3.0.1:qti-assessment-item] for a test: a question that is there unchanged is used as it is, a new one is written"
       ],
       "status": "getest",
       "design": {
@@ -690,8 +687,7 @@
       "uiLocation": "Test › Properties › Attributes › class (shared attributes section, ADR 0056)",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
-        "packages/editor/test/test-outline/attributes.test.ts::Attributes of the test and its parts write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-section/@class and asi-3.0.1:qti-assessment-section/@data-*: Attributes",
-        "apps/web/e2e/attributes-item-test.spec.ts::Attributes of item and test > asi-3.0.1:qti-assessment-test/@class, asi-3.0.1:qti-assessment-section/@class and @data-*: Attributes in the test outline"
+        "packages/editor/test/test-outline/attributes.test.ts::Attributes of the test and its parts write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-section/@class and asi-3.0.1:qti-assessment-section/@data-*: Attributes"
       ],
       "status": "getest",
       "design": {
@@ -784,8 +780,7 @@
       "uiLocation": "Test › Properties › Attributes › data-… name and value (shared attributes section, ADR 0056)",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
-        "packages/editor/test/test-outline/attributes.test.ts::Attributes of the test and its parts write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-section/@class and asi-3.0.1:qti-assessment-section/@data-*: Attributes",
-        "apps/web/e2e/attributes-item-test.spec.ts::Attributes of item and test > asi-3.0.1:qti-assessment-test/@class, asi-3.0.1:qti-assessment-section/@class and @data-*: Attributes in the test outline"
+        "packages/editor/test/test-outline/attributes.test.ts::Attributes of the test and its parts write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-section/@class and asi-3.0.1:qti-assessment-section/@data-*: Attributes"
       ],
       "status": "getest",
       "design": {
@@ -817,12 +812,10 @@
       "uiLocation": "Test › toolbar › Insert section from file…; the links of an item in the section file show in the Outline row (⇄)",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::a section from a file, read-only rows, Copy into this test and an adaptive engine (slice 3)",
         "packages/editor/test/test-outline/sections.test.ts::inserts a ref after the selected section, named after the file",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/src/shell/test/itemInTests.test.ts::template values a test gives an item > follows a section file: its hrefs are relative to the file, not to the test",
-        "apps/web/e2e/test-item-links.spec.ts::links of an item in a section file (ADR 0054 section 2) > the Outline row in the file has ⇄, and the Draws of the item say the test value"
+        "apps/web/src/shell/test/itemInTests.test.ts::template values a test gives an item > follows a section file: its hrefs are relative to the file, not to the test"
       ],
       "status": "getest",
       "design": {
@@ -853,7 +846,6 @@
       "uiLocation": "Test › Insert from file… › Identifier (control id test.sectionFile.identifier); empty: made from the file name; Properties › Identifier",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::a section from a file, read-only rows, Copy into this test and an adaptive engine (slice 3)",
         "packages/editor/test/test-outline/sections.test.ts::inserts a ref after the selected section, named after the file",
         "packages/editor/test/test-outline/sections.test.ts::section files > [asi-3.0.1:qti-assessment-section-ref/@identifier] a typed identifier is used; empty is made from the file name"
       ],
@@ -919,7 +911,6 @@
       "uiLocation": "Insert section from file… ; Properties › File",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::a section from a file, read-only rows, Copy into this test and an adaptive engine (slice 3)",
         "packages/editor/test/test-outline/sections.test.ts::inserts a ref after the selected section, named after the file"
       ],
       "status": "getest",
@@ -1053,6 +1044,7 @@
       "uiLocation": "Test › Properties › General › Title",
       "modelPath": "packages/qti-model/src/validation/context.ts#documentKind; packages/editor/src/test-outline/document.ts#readTestDocument",
       "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (asi-3.0.1) > info§4.4.2 qti-assessment-test title",
         "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid"
       ],
       "status": "getest",
@@ -1087,8 +1079,7 @@
       "uiLocation": "Test › Properties › Attributes › class (shared attributes section, ADR 0056)",
       "modelPath": "packages/qti-model/src/validation/context.ts#documentKind; packages/editor/src/test-outline/document.ts#readTestDocument",
       "tests": [
-        "packages/editor/test/test-outline/attributes.test.ts::Attributes of the test and its parts write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-test/@class and asi-3.0.1:qti-assessment-test/@data-*: Attributes",
-        "apps/web/e2e/attributes-item-test.spec.ts::Attributes of item and test > asi-3.0.1:qti-assessment-test/@class, asi-3.0.1:qti-assessment-section/@class and @data-*: Attributes in the test outline"
+        "packages/editor/test/test-outline/attributes.test.ts::Attributes of the test and its parts write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-test/@class and asi-3.0.1:qti-assessment-test/@data-*: Attributes"
       ],
       "status": "getest",
       "design": {
@@ -1181,8 +1172,7 @@
       "uiLocation": "Test › Properties › Attributes › data-… name and value (shared attributes section, ADR 0056)",
       "modelPath": "packages/qti-model/src/validation/context.ts#documentKind; packages/editor/src/test-outline/document.ts#readTestDocument",
       "tests": [
-        "packages/editor/test/test-outline/attributes.test.ts::Attributes of the test and its parts write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-test/@class and asi-3.0.1:qti-assessment-test/@data-*: Attributes",
-        "apps/web/e2e/attributes-item-test.spec.ts::Attributes of item and test > asi-3.0.1:qti-assessment-test/@class, asi-3.0.1:qti-assessment-section/@class and @data-*: Attributes in the test outline"
+        "packages/editor/test/test-outline/attributes.test.ts::Attributes of the test and its parts write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-test/@class and asi-3.0.1:qti-assessment-test/@data-*: Attributes"
       ],
       "status": "getest",
       "design": {
@@ -1521,6 +1511,7 @@
       "uiLocation": "Test › Properties › Per item › max-attempts",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (asi-3.0.1) > info§7.19.1 qti-item-session-control max-attempts",
         "apps/web/e2e/test-outline.spec.ts::an opened test: inheritance, Properties, keyboard editing, undo and an XSD-valid save"
       ],
       "status": "getest",
@@ -1551,6 +1542,7 @@
       "uiLocation": "Test › Properties › Per item › show-feedback",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (asi-3.0.1) > info§7.19.2 qti-item-session-control show-feedback",
         "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid"
       ],
       "status": "getest",
@@ -1921,7 +1913,6 @@
       "uiLocation": "Test › Rules › Edit rules myself… › Add rule › If; Test score › feedback (automatic)",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
         "packages/editor/test/test-outline/ownRules.test.ts::adds an If with a Set inside and an Otherwise; the test then has its own rules",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -1962,7 +1953,6 @@
       "uiLocation": "Test › Rules › Add “Otherwise”",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
         "packages/editor/test/test-outline/ownRules.test.ts::adds an If with a Set inside and an Otherwise; the test then has its own rules",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -2170,7 +2160,6 @@
       "uiLocation": "Test › Rules › Edit rules myself… › Add rule › If … condition",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
         "packages/editor/test/test-outline/ownRules.test.ts::adds an If with a Set inside and an Otherwise; the test then has its own rules",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -2211,8 +2200,6 @@
       "uiLocation": "Test › Test score sheet (automatic standard score); Rules › Edit rules myself…; jumps on a section score (automatic)",
       "modelPath": "packages/qti-model/src/rp/processing.ts#runOutcomeProcessing",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
-        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
         "packages/editor/test/test-outline/ownRules.test.ts::adds an If with a Set inside and an Otherwise; the test then has its own rules",
         "packages/editor/test/test-outline/ownRules.test.ts::removes the outcome processing when the last rule goes",
         "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back",
@@ -2261,7 +2248,6 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/e2e/test-item-links.spec.ts::groups of rules in the test score (ADR 0054 section 3; info§5.103) > Group, its name, Alt+Shift+Right and Left: an outcome-processing-fragment, XSD-valid",
         "packages/editor/test/test-outline/ownRules.test.ts::groups of rules (ADR 0054 section 3 and aanvulling; info§5.103, info§5.103.1) > Group, rename, Alt+Shift+Right and Left, Ungroup: an outcome-processing-fragment with its name, same result"
       ],
       "status": "getest",
@@ -2402,7 +2388,6 @@
       "uiLocation": "Test › toolbar › Add instructions",
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readRubricBlocks",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::instructions on a section and test feedback after each answer or on a part (slice 3c)",
         "packages/editor/test/test-outline/rubric.test.ts::go on the selected level, for the candidate, before the children",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -4228,7 +4213,6 @@
       "uiLocation": "Test › Properties › Instructions › For",
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readRubricBlocks",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::instructions on a section and test feedback after each answer or on a part (slice 3c)",
         "packages/editor/test/test-outline/rubric.test.ts::change For and Use; For keeps at least one; Delete removes them"
       ],
       "status": "getest",
@@ -4276,7 +4260,6 @@
       "uiLocation": "Test › Properties › Instructions › Use",
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readRubricBlocks",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::instructions on a section and test feedback after each answer or on a part (slice 3c)",
         "packages/editor/test/test-outline/rubric.test.ts::change For and Use; For keeps at least one; Delete removes them"
       ],
       "status": "getest",
@@ -4469,7 +4452,6 @@
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
         "apps/web/e2e/test-outline.spec.ts::a new test from Start: one part and a section, questions added, saved valid",
-        "apps/web/e2e/test-outline.spec.ts::instructions on a section and test feedback after each answer or on a part (slice 3c)",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
@@ -4634,7 +4616,7 @@
       "uiLocation": "Test › Properties › General › Submission",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::instructions on a section and test feedback after each answer or on a part (slice 3c)"
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (asi-3.0.1) > info§5.159.5 qti-test-part submission-mode"
       ],
       "status": "getest",
       "design": {
@@ -4938,7 +4920,6 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/e2e/test-item-links.spec.ts::links of an item in the test (ADR 0054 section 2) > Variable names… and Template values… write the item ref in XSD order; problems keep OK off",
         "packages/editor/test/test-outline/itemRefLinks.test.ts::links of an item ref (ADR 0054 section 2) > variable names: written before the weight (info§5.6.12-13), read back, removed when empty"
       ],
       "status": "getest",
@@ -4970,7 +4951,6 @@
       "uiLocation": "Test › select a question in the outline › Properties › Links to the test › Variable names… › In the question (control id test.links.source)",
       "modelPath": "packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
       "tests": [
-        "apps/web/e2e/test-item-links.spec.ts::links of an item in the test (ADR 0054 section 2) > Variable names… and Template values… write the item ref in XSD order; problems keep OK off",
         "packages/editor/test/test-outline/itemRefLinks.test.ts::links of an item ref (ADR 0054 section 2) > variable names: written before the weight (info§5.6.12-13), read back, removed when empty"
       ],
       "status": "getest",
@@ -5002,7 +4982,6 @@
       "uiLocation": "Test › select a question in the outline › Properties › Links to the test › Variable names… › In the test (control id test.links.target)",
       "modelPath": "packages/qti-model/src/rp/test-environment.ts#createTestEnvironment",
       "tests": [
-        "apps/web/e2e/test-item-links.spec.ts::links of an item in the test (ADR 0054 section 2) > Variable names… and Template values… write the item ref in XSD order; problems keep OK off",
         "packages/editor/test/test-outline/itemRefLinks.test.ts::links of an item ref (ADR 0054 section 2) > variable names: written before the weight (info§5.6.12-13), read back, removed when empty"
       ],
       "status": "getest",
@@ -5034,7 +5013,6 @@
       "uiLocation": "Test › Test score › Weight of <question>",
       "modelPath": "packages/qti-model/src/rp/test-environment.ts#createTestEnvironment; packages/qti-model/src/rp/test-score.ts#setItemWeight",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
         "packages/editor/test/test-outline/score.test.ts::the first weight makes the score weighted, removing the last one undoes that",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -5068,7 +5046,6 @@
       "uiLocation": "Test score › Weight (automatic WEIGHT)",
       "modelPath": "packages/qti-model/src/rp/test-environment.ts#createTestEnvironment; packages/qti-model/src/rp/test-score.ts#setItemWeight",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
         "packages/editor/test/test-outline/score.test.ts::the first weight makes the score weighted, removing the last one undoes that"
       ],
       "status": "getest",
@@ -5099,7 +5076,6 @@
       "uiLocation": "Test score › Weight of <question>",
       "modelPath": "packages/qti-model/src/rp/test-environment.ts#createTestEnvironment; packages/qti-model/src/rp/test-score.ts#setItemWeight",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
         "packages/editor/test/test-outline/score.test.ts::the first weight makes the score weighted, removing the last one undoes that"
       ],
       "status": "getest",

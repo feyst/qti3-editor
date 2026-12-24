@@ -73,7 +73,8 @@ export const TEST_VIEW_TEXTS = {
   'testView.time.max': 'at most {{minutes}} min',
   'testView.time.min': 'at least {{minutes}} min',
   'testView.time.late': 'late answers accepted',
-  'testView.points.unknown': 'unknown',
+  'testView.points.unknown': 'no points set',
+  'testView.points.maxUnknown': 'not known',
 
   'testView.setting.max-attempts': 'Attempts',
   'testView.setting.show-feedback': 'Show feedback',

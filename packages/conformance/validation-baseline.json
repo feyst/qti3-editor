@@ -2,6 +2,11 @@
   "ADAPT-01": {
     "status": "example-violates-spec",
     "note": "Rule is right, the example breaks the spec; confirmed by the spec-analist.",
+    "reasons": {
+      "qti2:*": "hint.xml is adaptive but never sets completionStatus to completed; the rule is right and the fix 'complete after the first answer' keeps the item valid.",
+      "qti2-package:*": "hint.xml is adaptive but never sets completionStatus to completed; the rule is right and the fix 'complete after the first answer' keeps the item valid.",
+      "qti21:*": "hint.xml is adaptive but never sets completionStatus to completed; the rule is right and the fix 'complete after the first answer' keeps the item valid."
+    },
     "documents": [
       "qti-examples/qtiv3-examples/packaging/items/hint.xml",
       "qti-examples/qtiv3-examples/packaging/maxfiles/example/adaptive.xml",
@@ -9,16 +14,16 @@
       "qti2-package:items.zip:hint.xml",
       "qti21:hint.xml",
       "qti2:items/hint.xml"
-    ],
-    "reasons": {
-      "qti2:*": "hint.xml is adaptive but never sets completionStatus to completed; the rule is right and the fix 'complete after the first answer' keeps the item valid.",
-      "qti2-package:*": "hint.xml is adaptive but never sets completionStatus to completed; the rule is right and the fix 'complete after the first answer' keeps the item valid.",
-      "qti21:*": "hint.xml is adaptive but never sets completionStatus to completed; the rule is right and the fix 'complete after the first answer' keeps the item valid."
-    }
+    ]
   },
   "AUTH-01": {
     "status": "authoring-expected",
     "note": "Editor policy rule (ADR 0022): the example is fine QTI, the editor shows the hint on purpose.",
+    "reasons": {
+      "qti2:*": "The example has no correct response or mapping on purpose (open answer, adaptive or template item); the import keeps it so. Editor policy warning (ADR 0022), the fix 'add a correct answer' needs the author.",
+      "qti2-package:*": "The example has no correct response or mapping on purpose (open answer, adaptive or template item); the import keeps it so. Editor policy warning (ADR 0022), the fix 'add a correct answer' needs the author.",
+      "qti21:*": "The example has no correct response or mapping on purpose (open answer, adaptive or template item); the import keeps it so. Editor policy warning (ADR 0022), the fix 'add a correct answer' needs the author."
+    },
     "documents": [
       "qti-examples/QTI3_BPIG_Examples/items/Example04-feedbackBlock-templateBlock.xml",
       "qti-examples/QTI3_BPIG_Examples/items/Example05-feedbackBlock-adaptive.xml",
@@ -75,16 +80,16 @@
       "qti2:items/choice_multiple_chocolade.xml",
       "qti2:items/likert.xml",
       "qti2:items/upload_composite.xml"
-    ],
-    "reasons": {
-      "qti2:*": "The example has no correct response or mapping on purpose (open answer, adaptive or template item); the import keeps it so. Editor policy warning (ADR 0022), the fix 'add a correct answer' needs the author.",
-      "qti2-package:*": "The example has no correct response or mapping on purpose (open answer, adaptive or template item); the import keeps it so. Editor policy warning (ADR 0022), the fix 'add a correct answer' needs the author.",
-      "qti21:*": "The example has no correct response or mapping on purpose (open answer, adaptive or template item); the import keeps it so. Editor policy warning (ADR 0022), the fix 'add a correct answer' needs the author."
-    }
+    ]
   },
   "AUTH-05": {
     "status": "authoring-expected",
     "note": "Editor policy rule (ADR 0022): the example is fine QTI, the editor shows the hint on purpose.",
+    "reasons": {
+      "qti2:*": "Scored by a person (extended text, drawing, upload): 2.x has no externalScored marker, so the import leaves it. The sentence is understandable; the fix marks the score as given outside the item.",
+      "qti2-package:*": "Scored by a person (extended text, drawing, upload): 2.x has no externalScored marker, so the import leaves it. The sentence is understandable; the fix marks the score as given outside the item.",
+      "qti21:*": "Scored by a person (extended text, drawing, upload): 2.x has no externalScored marker, so the import leaves it. The sentence is understandable; the fix marks the score as given outside the item."
+    },
     "documents": [
       "qti-examples/PCI_ImplementationGuide_Examples/Likert/likert-item.xml",
       "qti-examples/PCI_ImplementationGuide_Examples/measuringPh.xml",
@@ -151,16 +156,16 @@
       "qti2:items/extended_text_rubric.xml",
       "qti2:items/nested_object.xml",
       "qti2:items/upload.xml"
-    ],
-    "reasons": {
-      "qti2:*": "Scored by a person (extended text, drawing, upload): 2.x has no externalScored marker, so the import leaves it. The sentence is understandable; the fix marks the score as given outside the item.",
-      "qti2-package:*": "Scored by a person (extended text, drawing, upload): 2.x has no externalScored marker, so the import leaves it. The sentence is understandable; the fix marks the score as given outside the item.",
-      "qti21:*": "Scored by a person (extended text, drawing, upload): 2.x has no externalScored marker, so the import leaves it. The sentence is understandable; the fix marks the score as given outside the item."
-    }
+    ]
   },
   "AUTH-09": {
     "status": "authoring-expected",
     "note": "Editor policy rule (ADR 0022 line): area without a hotspot label; the example is fine QTI, the editor shows the hint on purpose.",
+    "reasons": {
+      "qti2:*": "The 2.x hotspot or area has no label (2.x has no such requirement); a description for screen readers is an editor policy (ADR 0022). Right, understandable, fix 'add a label'.",
+      "qti2-package:*": "The 2.x hotspot or area has no label (2.x has no such requirement); a description for screen readers is an editor policy (ADR 0022). Right, understandable, fix 'add a label'.",
+      "qti21:*": "The 2.x hotspot or area has no label (2.x has no such requirement); a description for screen readers is an editor policy (ADR 0022). Right, understandable, fix 'add a label'."
+    },
     "documents": [
       "qti-examples/QTI3_BPIG_Examples/items/QTI3-hotspot.xml",
       "qti-examples/QTI3_BPIG_Examples/items/example-graphic-assoc-1.xml",
@@ -199,459 +204,53 @@
       "qti2:items/graphic_order.xml",
       "qti2:items/hotspot.xml",
       "qti2:items/media_coords.xml"
-    ],
-    "reasons": {
-      "qti2:*": "The 2.x hotspot or area has no label (2.x has no such requirement); a description for screen readers is an editor policy (ADR 0022). Right, understandable, fix 'add a label'.",
-      "qti2-package:*": "The 2.x hotspot or area has no label (2.x has no such requirement); a description for screen readers is an editor policy (ADR 0022). Right, understandable, fix 'add a label'.",
-      "qti21:*": "The 2.x hotspot or area has no label (2.x has no such requirement); a description for screen readers is an editor policy (ADR 0022). Right, understandable, fix 'add a label'."
-    }
+    ]
   },
   "AUTH-11": {
     "status": "example-violates-spec",
     "note": "Correct response 'C1 squirrel' is reversed: in graphic gap match the choice is the source and the hotspot the target (info §5.60). The pair count without max-associations is not a violation (ADR 0026, correction). Confirmed by the spec-analist.",
+    "reasons": {
+      "qti2:*": "data-attributes.xml and media_coords.xml write the directed pairs gap-first ('C1 squirrel'); 2.x and 3.0 both say source (gapText/gapImg) first, as the official gap_match.xml does ('W G1'). The import cannot know the intent, so the error is right: the sentence says 'does not match ... or its parts are in the wrong order'. The fix 'Swap the two parts' turns the pair round when that is the only reading that fits the interaction (lead decision 2026-12-23); the corpus test checks that the result is valid.",
+      "qti2-package:*": "data-attributes.xml and media_coords.xml write the directed pairs gap-first ('C1 squirrel'); 2.x and 3.0 both say source (gapText/gapImg) first, as the official gap_match.xml does ('W G1'). The import cannot know the intent, so the error is right: the sentence says 'does not match ... or its parts are in the wrong order'. The fix 'Swap the two parts' turns the pair round when that is the only reading that fits the interaction (lead decision 2026-12-23); the corpus test checks that the result is valid."
+    },
     "documents": [
       "qti-examples/qtiv3-examples/packaging/items/media_coords.xml",
       "qti2-package:items.zip:data-attributes.xml",
       "qti2-package:items.zip:media_coords.xml",
       "qti2:items/data-attributes.xml",
       "qti2:items/media_coords.xml"
-    ],
-    "reasons": {
-      "qti2:*": "data-attributes.xml and media_coords.xml write the directed pairs gap-first ('C1 squirrel'); 2.x and 3.0 both say source (gapText/gapImg) first, as the official gap_match.xml does ('W G1'). The import cannot know the intent, so the error is right: the sentence says 'does not match ... or its parts are in the wrong order'. The fix 'Swap the two parts' turns the pair round when that is the only reading that fits the interaction (lead decision 2026-12-23); the corpus test checks that the result is valid.",
-      "qti2-package:*": "data-attributes.xml and media_coords.xml write the directed pairs gap-first ('C1 squirrel'); 2.x and 3.0 both say source (gapText/gapImg) first, as the official gap_match.xml does ('W G1'). The import cannot know the intent, so the error is right: the sentence says 'does not match ... or its parts are in the wrong order'. The fix 'Swap the two parts' turns the pair round when that is the only reading that fits the interaction (lead decision 2026-12-23); the corpus test checks that the result is valid."
-    }
+    ]
   },
   "AUTH-15": {
     "status": "example-violates-spec",
-    "documents": ["qti2-package:items.zip:data-attributes.xml", "qti2:items/data-attributes.xml"],
+    "note": "A gap without a correct word is incomplete; the 2.x example data-attributes.xml only demonstrates data-* attributes.",
     "reasons": {
       "qti2:*": "data-attributes.xml has a gap (C1/C3) without a correct word; the 2.2 example only demonstrates data-* attributes. Correct warning, the example is incomplete.",
       "qti2-package:*": "data-attributes.xml has a gap (C1/C3) without a correct word; the 2.2 example only demonstrates data-* attributes. Correct warning, the example is incomplete."
     },
-    "note": "A gap without a correct word is incomplete; the 2.x example data-attributes.xml only demonstrates data-* attributes."
-  },
-  "AUTH-16": {
-    "status": "authoring-expected",
-    "note": "Editor policy rule (ADR 0038): QTI does not require xml:lang (language [0..1]); the examples are fine QTI, the editor warns on purpose.",
-    "documents": [
-      "qti-examples/QTI3_BPIG_Examples/items/unbelievable_night_item1.xml",
-      "qti-examples/QTI3_BPIG_Examples/items/unbelievable_night_item3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_CompWater_01/composition_of_water_qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_CompWater_02/composition_of_water_qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_CompWater_03/composition_of_water_qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_CompWater_04/composition_of_water_qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Gap_Match_01/gap-match-qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Gap_Match_02/gap-match-qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Gap_Match_03/gap-match-qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Graphic_Gap_Match_01/graphic-gap-match-qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Graphic_Gap_Match_02/graphic-gap-match-qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Graphic_Gap_Match_03/graphic-gap-match-qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Hotspot_01/hotspot-qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Hotspot_02/hotspot-qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Hotspot_03/hotspot-qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Hottext_01/hottext-qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Hottext_02/hottext-qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Luggage_01/unattended_luggage_qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Luggage_02/unattended_luggage_qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Luggage_03/unattended_luggage_qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Luggage_04/unattended_luggage_qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Luggage_05/unattended_luggage_qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Match_01/match_qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Match_02/match_qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Match_03/match_qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_RichardTake2_01/inline_choice_qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_RichardTake3_01/text_entry_qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_WritingPostcard_01/extended_text_qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_WritingPostcard_02/extended_text_qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_WritingPostcard_03/extended_text_qti3.xml",
-      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_hottext-sv-3/hottext-sv-3.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-13b92f311fc0/SineRule-002-maths.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-1ccd6e04685f/ShortAnswer-extText-postcard.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-200e2c3f7d76/matching-associate-trigDeriv.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-2a2cfb9f4dde/Likert-match-questionSet.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-371b0f88774a/MultipleChoice-choice-polynomials.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-3cd82285401e/MultipleAnswer-choice-materials.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-5c1b1e2d56bd/either-or.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-75bd778a3504/essay-vacation.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-7e4520cd463f/Likert-choice-questionSet.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-7f35b6c393d5/matching-match-trigDeriv.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-83210b60ed8f/TF-choice.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-90b59b73c8e4/upload-file.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-992e8bd3c9ac/hotspot-maximum.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-bd44a757f562/SineRule-001.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-be3cd3bdd3d4/order-mountains.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-c0bdd9a130c7/text_entry-calculus.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-d565dbe89933/text_entry-Lycidas.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-e475c3c922f6/order-maths.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-f9f3153e2ba4/TheAnswer-001.xml",
-      "qti-examples/qtiv3-examples/packaging/CASE/testitems/-TX_G06SAMP_001.xml",
-      "qti-examples/qtiv3-examples/packaging/CASE/testitems/-TX_G06SAMP_004.xml",
-      "qti-examples/qtiv3-examples/packaging/CASE/testitems/-TX_G06SAMP_005.xml",
-      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/A_104374830.xml",
-      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/A_1724166344.xml",
-      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/A_1845621905.xml",
-      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/A_1925743812.xml",
-      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/A_2121083126.xml",
-      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/A_2140438487.xml",
-      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/A_265237402.xml",
-      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/A_403910368.xml",
-      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/A_603808326.xml",
-      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/A_79197713.xml",
-      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/B_110728156.xml",
-      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/B_1312708806.xml",
-      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/B_1541841167.xml",
-      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/B_1553271053.xml",
-      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/B_1992117307.xml",
-      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/B_2082409940.xml",
-      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/B_426321584.xml",
-      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/B_568428036.xml",
-      "qti-examples/qtiv3-examples/packaging/CASEWithOutcome/B_790429330.xml",
-      "qti-examples/qtiv3-examples/packaging/basicFeedbackTest/id-53a79b001624/Example01-modalFeedback.xml",
-      "qti-examples/qtiv3-examples/packaging/basicFeedbackTest/id-692fc07cc3e2/Example05-feedbackBlock-adaptive.xml",
-      "qti-examples/qtiv3-examples/packaging/basicFeedbackTest/id-a360e0fa63e6/Example03-feedbackBlock-solution.xml",
-      "qti-examples/qtiv3-examples/packaging/basicFeedbackTest/id-b0dd9e732083/Example02-feedbackInline.xml",
-      "qti-examples/qtiv3-examples/packaging/ccPackage/testitems/QUE_102010.xml",
-      "qti-examples/qtiv3-examples/packaging/ccPackage/testitems/QUE_102011.xml",
-      "qti-examples/qtiv3-examples/packaging/ccPackage/testitems/QUE_102012.xml",
-      "qti-examples/qtiv3-examples/packaging/ccPackage/testitems/QUE_102013.xml",
-      "qti-examples/qtiv3-examples/packaging/ccPackage/testitems/QUE_102015.xml",
-      "qti-examples/qtiv3-examples/packaging/ccPackage/testitems/QUE_102016.xml",
-      "qti-examples/qtiv3-examples/packaging/ccPackage/testitems/QUE_104045.xml",
-      "qti-examples/qtiv3-examples/packaging/ccPackage/testitems/QUE_104047.xml",
-      "qti-examples/qtiv3-examples/packaging/ccPackage/testitems/QUE_104048.xml",
-      "qti-examples/qtiv3-examples/packaging/ccPackage/testitems/QUE_104049.xml",
-      "qti-examples/qtiv3-examples/packaging/ccPackage/testitems/QUE_104051.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/A_104374830.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/A_1724166344.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/A_1845621905.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/A_1925743812.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/A_2121083126.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/A_2140438487.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/A_265237402.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/A_403910368.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/A_603808326.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/A_79197713.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/B_110728156.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/B_1312708806.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/B_1541841167.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/B_1553271053.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/B_1992117307.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/B_2082409940.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/B_426321584.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/B_568428036.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/B_790429330.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/C_1040094513.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/C_125080616.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/C_1403975437.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/C_1523210801.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/C_1759289459.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/C_1990748733.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/C_2059910905.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/C_748642656.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/C_837739994.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/D_1010823154.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/D_1141014364.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/D_1279631403.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/D_1973054364.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/D_2051452460.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/D_235732284.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/D_479465969.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/D_514842512.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/D_525465264.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/D_898920432.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/E_1171606219.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/E_134048013.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/E_1362075109.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/E_1399904697.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/E_1477168682.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/E_1493092933.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/E_1570830319.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/E_1884870891.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/E_835678250.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/E_889853140.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/F_1344365064.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/F_1564647515.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/F_521041065.xml",
-      "qti-examples/qtiv3-examples/packaging/englishBasicLevelV2/F_837664539.xml",
-      "qti-examples/qtiv3-examples/packaging/englishHighLevelV2/Item1_1792983784.xml",
-      "qti-examples/qtiv3-examples/packaging/englishHighLevelV2/Item1_410949756.xml",
-      "qti-examples/qtiv3-examples/packaging/englishHighLevelV2/Item1_619462302.xml",
-      "qti-examples/qtiv3-examples/packaging/englishHighLevelV2/Item2_205541527.xml",
-      "qti-examples/qtiv3-examples/packaging/englishHighLevelV2/Item2_863783866.xml",
-      "qti-examples/qtiv3-examples/packaging/englishHighLevelV2/Item3_837431413.xml",
-      "qti-examples/qtiv3-examples/packaging/englishHighLevelV2/Item4_357463136.xml",
-      "qti-examples/qtiv3-examples/packaging/englishHighLevelV2/Item5_154730035.xml",
-      "qti-examples/qtiv3-examples/packaging/englishHighLevelV2/Item6_1645506707.xml",
-      "qti-examples/qtiv3-examples/packaging/externalMetadata/testitems/-TX_G06SAMP_001.xml",
-      "qti-examples/qtiv3-examples/packaging/externalMetadata/testitems/-TX_G06SAMP_004.xml",
-      "qti-examples/qtiv3-examples/packaging/externalMetadata/testitems/-TX_G06SAMP_005.xml",
-      "qti-examples/qtiv3-examples/packaging/feedbackTest/id-38d47747fb30/Example02-feedbackInline.xml",
-      "qti-examples/qtiv3-examples/packaging/feedbackTest/id-5e216df10030/Example03-feedbackBlock-solution.xml",
-      "qti-examples/qtiv3-examples/packaging/feedbackTest/id-9c33d141576e/Example05-feedbackBlock-adaptive.xml",
-      "qti-examples/qtiv3-examples/packaging/feedbackTest/id-aaa0bbf5da1d/Example03-feedbackBlock-solution-random.xml",
-      "qti-examples/qtiv3-examples/packaging/feedbackTest/id-d599169403d2/Example04-feedbackBlock-templateBlock.xml",
-      "qti-examples/qtiv3-examples/packaging/feedbackTest/id-fa3ee5852723/Example01-modalFeedback.xml",
-      "qti-examples/qtiv3-examples/packaging/interactionMixSaxonyV3/Choicemultiple_2014410822.xml",
-      "qti-examples/qtiv3-examples/packaging/interactionMixSaxonyV3/Choicemultiple_871212949.xml",
-      "qti-examples/qtiv3-examples/packaging/interactionMixSaxonyV3/Choicesingle_853928446.xml",
-      "qti-examples/qtiv3-examples/packaging/interactionMixSaxonyV3/Choicetruefalse_176040516.xml",
-      "qti-examples/qtiv3-examples/packaging/interactionMixSaxonyV3/Hotspot_278940407.xml",
-      "qti-examples/qtiv3-examples/packaging/interactionMixSaxonyV3/Hottext_801974120.xml",
-      "qti-examples/qtiv3-examples/packaging/interactionMixSaxonyV3/Matchmultiple_1038910213.xml",
-      "qti-examples/qtiv3-examples/packaging/interactionMixSaxonyV3/Matchsingle_143114773.xml",
-      "qti-examples/qtiv3-examples/packaging/interactionMixSaxonyV3/Order_913967682.xml",
-      "qti-examples/qtiv3-examples/packaging/interactionMixSaxonyV3/TextEntry_883368511.xml",
-      "qti-examples/qtiv3-examples/packaging/interactionMixSaxonyV3/TextEntrynumeric_2040297025.xml",
-      "qti-examples/qtiv3-examples/packaging/interactionMixSaxonyV3/TextEntrynumeric_770468849.xml",
-      "qti-examples/qtiv3-examples/packaging/interactionMixSaxonyV3/TextEntrysubset_806481421.xml",
-      "qti-examples/qtiv3-examples/packaging/items/Example01-modalFeedback.xml",
-      "qti-examples/qtiv3-examples/packaging/items/Example02-feedbackInline.xml",
-      "qti-examples/qtiv3-examples/packaging/items/Example03-feedbackBlock-solution-random.xml",
-      "qti-examples/qtiv3-examples/packaging/items/Example03-feedbackBlock-solution.xml",
-      "qti-examples/qtiv3-examples/packaging/items/Example04-feedbackBlock-templateBlock.xml",
-      "qti-examples/qtiv3-examples/packaging/items/Example05-feedbackBlock-adaptive.xml",
-      "qti-examples/qtiv3-examples/packaging/items/adaptive.xml",
-      "qti-examples/qtiv3-examples/packaging/items/adaptive_template.xml",
-      "qti-examples/qtiv3-examples/packaging/items/associate.xml",
-      "qti-examples/qtiv3-examples/packaging/items/audio-video.xml",
-      "qti-examples/qtiv3-examples/packaging/items/choice.xml",
-      "qti-examples/qtiv3-examples/packaging/items/choice_aria.xml",
-      "qti-examples/qtiv3-examples/packaging/items/choice_fixed.xml",
-      "qti-examples/qtiv3-examples/packaging/items/choice_multiple.xml",
-      "qti-examples/qtiv3-examples/packaging/items/choice_multiple_chocolade.xml",
-      "qti-examples/qtiv3-examples/packaging/items/choice_multiple_rtl.xml",
-      "qti-examples/qtiv3-examples/packaging/items/choice_ruby.xml",
-      "qti-examples/qtiv3-examples/packaging/items/drawing.xml",
-      "qti-examples/qtiv3-examples/packaging/items/essay.xml",
-      "qti-examples/qtiv3-examples/packaging/items/extended_text.xml",
-      "qti-examples/qtiv3-examples/packaging/items/extended_text_rubric.xml",
-      "qti-examples/qtiv3-examples/packaging/items/feedback_adaptive.xml",
-      "qti-examples/qtiv3-examples/packaging/items/figures.xml",
-      "qti-examples/qtiv3-examples/packaging/items/gap_match.xml",
-      "qti-examples/qtiv3-examples/packaging/items/graphic_associate.xml",
-      "qti-examples/qtiv3-examples/packaging/items/graphic_gap_match.xml",
-      "qti-examples/qtiv3-examples/packaging/items/graphic_gap_match_text.xml",
-      "qti-examples/qtiv3-examples/packaging/items/graphic_order.xml",
-      "qti-examples/qtiv3-examples/packaging/items/hint.xml",
-      "qti-examples/qtiv3-examples/packaging/items/hotspot.xml",
-      "qti-examples/qtiv3-examples/packaging/items/hottext.xml",
-      "qti-examples/qtiv3-examples/packaging/items/inline_choice.xml",
-      "qti-examples/qtiv3-examples/packaging/items/inline_choice_math.xml",
-      "qti-examples/qtiv3-examples/packaging/items/likert.xml",
-      "qti-examples/qtiv3-examples/packaging/items/match.xml",
-      "qti-examples/qtiv3-examples/packaging/items/math.xml",
-      "qti-examples/qtiv3-examples/packaging/items/mc_calc5.xml",
-      "qti-examples/qtiv3-examples/packaging/items/media_coords.xml",
-      "qti-examples/qtiv3-examples/packaging/items/nested_object.xml",
-      "qti-examples/qtiv3-examples/packaging/items/order.xml",
-      "qti-examples/qtiv3-examples/packaging/items/order_partial_scoring.xml",
-      "qti-examples/qtiv3-examples/packaging/items/order_rtl.xml",
-      "qti-examples/qtiv3-examples/packaging/items/orkney1.xml",
-      "qti-examples/qtiv3-examples/packaging/items/orkney2.xml",
-      "qti-examples/qtiv3-examples/packaging/items/position_object.xml",
-      "qti-examples/qtiv3-examples/packaging/items/select_point.xml",
-      "qti-examples/qtiv3-examples/packaging/items/slider.xml",
-      "qti-examples/qtiv3-examples/packaging/items/svg.xml",
-      "qti-examples/qtiv3-examples/packaging/items/template.xml",
-      "qti-examples/qtiv3-examples/packaging/items/template_image.xml",
-      "qti-examples/qtiv3-examples/packaging/items/text_entry.xml",
-      "qti-examples/qtiv3-examples/packaging/items/upload.xml",
-      "qti-examples/qtiv3-examples/packaging/items/upload_composite.xml",
-      "qti-examples/qtiv3-examples/packaging/maxfiles/example/adaptive.xml",
-      "qti-examples/qtiv3-examples/packaging/maxfiles/example/choice.xml",
-      "qti-examples/qtiv3-examples/packaging/maxfiles/example/choice_multiple.xml",
-      "qti-examples/qtiv3-examples/packaging/maxfiles/example/hotspot.xml",
-      "qti-examples/qtiv3-examples/packaging/metaData/choice.xml",
-      "qti-examples/qtiv3-examples/packaging/pci-simple/src/measuring_ph.xml",
-      "qti-examples/qtiv3-examples/packaging/pci/src/fractions1.xml",
-      "qti-examples/qtiv3-examples/packaging/pci/src/fractions_deps.xml",
-      "qti-examples/qtiv3-examples/packaging/pci/src/measuring_ph.xml",
-      "qti-examples/qtiv3-examples/packaging/sharedMedia/example/graphic_order.xml",
-      "qti-examples/qtiv3-examples/packaging/sharedMedia/example/hotspot.xml",
-      "qti-examples/qtiv3-examples/packaging/sharedStimulus/exemplar04.xml",
-      "qti-examples/qtiv3-examples/packaging/sharedStimulus/exemplar05.xml",
-      "qti-examples/qtiv3-examples/packaging/sharedStimulus/exemplar06.xml",
-      "qti-examples/qtiv3-examples/packaging/simple/choice.xml",
-      "qti-examples/qtiv3-examples/packaging/svg/svg.xml",
-      "qti-examples/qtiv3-examples/packaging/testWithLti/elements.xml",
-      "qti-examples/qtiv3-examples/packaging/test_package_minfiles/example/adaptive.xml",
-      "qti-examples/qtiv3-examples/packaging/test_package_minfiles/example/choice.xml",
-      "qti-examples/qtiv3-examples/packaging/test_package_minfiles/example/choice_multiple.xml",
-      "qti-examples/qtiv3-examples/packaging/test_package_minfiles/example/hotspot.xml",
-      "qti-examples/qtiv3-examples/tests/rtest01-set01.xml",
-      "qti-examples/qtiv3-examples/tests/rtest01-set02.xml",
-      "qti-examples/qtiv3-examples/tests/rtest01-set03.xml",
-      "qti2-package:items.zip:Example01-modalFeedback.xml",
-      "qti2-package:items.zip:Example02-feedbackInline.xml",
-      "qti2-package:items.zip:Example03-feedbackBlock-solution-random.xml",
-      "qti2-package:items.zip:Example03-feedbackBlock-solution.xml",
-      "qti2-package:items.zip:Example04-feedbackBlock-templateBlock.xml",
-      "qti2-package:items.zip:Example05-feedbackBlock-adaptive.xml",
-      "qti2-package:items.zip:adaptive.xml",
-      "qti2-package:items.zip:adaptive_template.xml",
-      "qti2-package:items.zip:associate.xml",
-      "qti2-package:items.zip:audio-video.xml",
-      "qti2-package:items.zip:choice.xml",
-      "qti2-package:items.zip:choice_aria.xml",
-      "qti2-package:items.zip:choice_fixed.xml",
-      "qti2-package:items.zip:choice_multiple.xml",
-      "qti2-package:items.zip:choice_multiple_chocolade.xml",
-      "qti2-package:items.zip:choice_multiple_rtl.xml",
-      "qti2-package:items.zip:choice_ruby.xml",
-      "qti2-package:items.zip:data-attributes.xml",
-      "qti2-package:items.zip:drawing.xml",
-      "qti2-package:items.zip:essay.xml",
-      "qti2-package:items.zip:extended_text.xml",
-      "qti2-package:items.zip:extended_text_rubric.xml",
-      "qti2-package:items.zip:feedback_adaptive.xml",
-      "qti2-package:items.zip:figures.xml",
-      "qti2-package:items.zip:gap_match.xml",
-      "qti2-package:items.zip:graphic_associate.xml",
-      "qti2-package:items.zip:graphic_gap_match.xml",
-      "qti2-package:items.zip:graphic_gap_match_text.xml",
-      "qti2-package:items.zip:graphic_order.xml",
-      "qti2-package:items.zip:hint.xml",
-      "qti2-package:items.zip:hotspot.xml",
-      "qti2-package:items.zip:hottext.xml",
-      "qti2-package:items.zip:inline_choice.xml",
-      "qti2-package:items.zip:inline_choice_math.xml",
-      "qti2-package:items.zip:likert.xml",
-      "qti2-package:items.zip:match.xml",
-      "qti2-package:items.zip:math.xml",
-      "qti2-package:items.zip:mc_calc5.xml",
-      "qti2-package:items.zip:media_coords.xml",
-      "qti2-package:items.zip:nested_object.xml",
-      "qti2-package:items.zip:order.xml",
-      "qti2-package:items.zip:order_partial_scoring.xml",
-      "qti2-package:items.zip:order_rtl.xml",
-      "qti2-package:items.zip:orkney1.xml",
-      "qti2-package:items.zip:orkney2.xml",
-      "qti2-package:items.zip:position_object.xml",
-      "qti2-package:items.zip:select_point.xml",
-      "qti2-package:items.zip:slider.xml",
-      "qti2-package:items.zip:svg.xml",
-      "qti2-package:items.zip:template.xml",
-      "qti2-package:items.zip:template_image.xml",
-      "qti2-package:items.zip:text_entry.xml",
-      "qti2-package:items.zip:upload.xml",
-      "qti2-package:items.zip:upload_composite.xml",
-      "qti21:adaptive.xml",
-      "qti21:adaptive_template.xml",
-      "qti21:associate.xml",
-      "qti21:choice.xml",
-      "qti21:choice_fixed.xml",
-      "qti21:choice_multiple.xml",
-      "qti21:choice_multiple_chocolade.xml",
-      "qti21:drawing.xml",
-      "qti21:extended_text.xml",
-      "qti21:feedback.xml",
-      "qti21:feedback_adaptive.xml",
-      "qti21:gap_match.xml",
-      "qti21:graphic_associate.xml",
-      "qti21:graphic_gap_match.xml",
-      "qti21:graphic_order.xml",
-      "qti21:hint.xml",
-      "qti21:hotspot.xml",
-      "qti21:hottext.xml",
-      "qti21:inline_choice.xml",
-      "qti21:likert.xml",
-      "qti21:match.xml",
-      "qti21:math.xml",
-      "qti21:nested_object.xml",
-      "qti21:order.xml",
-      "qti21:order_partial_scoring.xml",
-      "qti21:position_object.xml",
-      "qti21:select_point.xml",
-      "qti21:shufflechoice.xml",
-      "qti21:shufflegap_match.xml",
-      "qti21:shuffleinline_choice.xml",
-      "qti21:slider.xml",
-      "qti21:template.xml",
-      "qti21:template_image.xml",
-      "qti21:text_entry.xml",
-      "qti21:text_entry1.xml",
-      "qti21:text_entry2.xml",
-      "qti21:towns.xml",
-      "qti21:upload.xml",
-      "qti21:upload_composite.xml",
-      "qti2:items/Example01-modalFeedback.xml",
-      "qti2:items/Example02-feedbackInline.xml",
-      "qti2:items/Example03-feedbackBlock-solution-random.xml",
-      "qti2:items/Example03-feedbackBlock-solution.xml",
-      "qti2:items/Example04-feedbackBlock-templateBlock.xml",
-      "qti2:items/Example05-feedbackBlock-adaptive.xml",
-      "qti2:items/adaptive.xml",
-      "qti2:items/adaptive_template.xml",
-      "qti2:items/associate.xml",
-      "qti2:items/audio-video.xml",
-      "qti2:items/choice.xml",
-      "qti2:items/choice_aria.xml",
-      "qti2:items/choice_fixed.xml",
-      "qti2:items/choice_multiple.xml",
-      "qti2:items/choice_multiple_chocolade.xml",
-      "qti2:items/choice_multiple_rtl.xml",
-      "qti2:items/choice_ruby.xml",
-      "qti2:items/data-attributes.xml",
-      "qti2:items/drawing.xml",
-      "qti2:items/essay.xml",
-      "qti2:items/extended_text.xml",
-      "qti2:items/extended_text_rubric.xml",
-      "qti2:items/feedback_adaptive.xml",
-      "qti2:items/figures.xml",
-      "qti2:items/gap_match.xml",
-      "qti2:items/graphic_associate.xml",
-      "qti2:items/graphic_gap_match.xml",
-      "qti2:items/graphic_gap_match_text.xml",
-      "qti2:items/graphic_order.xml",
-      "qti2:items/hint.xml",
-      "qti2:items/hotspot.xml",
-      "qti2:items/hottext.xml",
-      "qti2:items/inline_choice.xml",
-      "qti2:items/inline_choice_math.xml",
-      "qti2:items/likert.xml",
-      "qti2:items/match.xml",
-      "qti2:items/math.xml",
-      "qti2:items/mc_calc5.xml",
-      "qti2:items/media_coords.xml",
-      "qti2:items/nested_object.xml",
-      "qti2:items/order.xml",
-      "qti2:items/order_partial_scoring.xml",
-      "qti2:items/order_rtl.xml",
-      "qti2:items/orkney1.xml",
-      "qti2:items/orkney2.xml",
-      "qti2:items/position_object.xml",
-      "qti2:items/select_point.xml",
-      "qti2:items/slider.xml",
-      "qti2:items/svg.xml",
-      "qti2:items/template.xml",
-      "qti2:items/template_image.xml",
-      "qti2:items/text_entry.xml",
-      "qti2:items/upload.xml",
-      "qti2:items/upload_composite.xml"
-    ],
-    "reasons": {
-      "qti2:*": "2.x items have no xml:lang (it was optional there); the import cannot guess the language. The warning is right; the fix 'Set the language' writes xml:lang and keeps the item valid.",
-      "qti2-package:*": "2.x items have no xml:lang (it was optional there); the import cannot guess the language. The warning is right; the fix 'Set the language' writes xml:lang and keeps the item valid.",
-      "qti21:*": "2.x items have no xml:lang (it was optional there); the import cannot guess the language. The warning is right; the fix 'Set the language' writes xml:lang and keeps the item valid."
-    }
+    "documents": ["qti2-package:items.zip:data-attributes.xml", "qti2:items/data-attributes.xml"]
   },
   "AUTH-17": {
     "status": "authoring-expected",
     "note": "Editor policy rule (ADR 0044): mc_calc5 draws random values but keeps one fixed key (qti-correct-response) that response processing does not derive from a template variable; valid QTI, the editor warns on purpose.",
+    "reasons": {
+      "qti2:*": "mc_calc5 draws random template values and fixes the correct answer before they exist; the warning is right (ADR 0044), the example is a calculation example, not a model answer.",
+      "qti2-package:*": "mc_calc5 draws random template values and fixes the correct answer before they exist; the warning is right (ADR 0044), the example is a calculation example, not a model answer."
+    },
     "documents": [
       "qti-examples/QTI3_BPIG_Examples/items/mc_calc5.xml",
       "qti-examples/qtiv3-examples/packaging/items/mc_calc5.xml",
       "qti2-package:items.zip:mc_calc5.xml",
       "qti2:items/mc_calc5.xml"
-    ],
-    "reasons": {
-      "qti2:*": "mc_calc5 draws random template values and fixes the correct answer before they exist; the warning is right (ADR 0044), the example is a calculation example, not a model answer.",
-      "qti2-package:*": "mc_calc5 draws random template values and fixes the correct answer before they exist; the warning is right (ADR 0044), the example is a calculation example, not a model answer."
-    }
+    ]
   },
   "BIND-04": {
     "status": "warning-confirmed",
     "note": "Correct warning, confirmed by the spec-analist; the XSD allows the example.",
+    "reasons": {
+      "qti2:*": "The 2.x example declares a response variable (HINTREQUEST) that no interaction uses. Warning is right; the fix deletes it.",
+      "qti2-package:*": "The 2.x example declares a response variable (HINTREQUEST) that no interaction uses. Warning is right; the fix deletes it."
+    },
     "documents": [
       "qti-examples/QTI3_BPIG_Examples/items/Example04-feedbackBlock-templateBlock.xml",
       "qti-examples/QTI3_BPIG_Examples/items/QTI3-custom-stylesheet.xml",
@@ -662,15 +261,15 @@
       "qti-examples/qtiv3-examples/packaging/items/Example04-feedbackBlock-templateBlock.xml",
       "qti2-package:items.zip:Example04-feedbackBlock-templateBlock.xml",
       "qti2:items/Example04-feedbackBlock-templateBlock.xml"
-    ],
-    "reasons": {
-      "qti2:*": "The 2.x example declares a response variable (HINTREQUEST) that no interaction uses. Warning is right; the fix deletes it.",
-      "qti2-package:*": "The 2.x example declares a response variable (HINTREQUEST) that no interaction uses. Warning is right; the fix deletes it."
-    }
+    ]
   },
   "DECL-04": {
     "status": "example-violates-spec",
     "note": "Confirmed by the spec-analist; Example04: seenHint, ASKHINT, oMult, oPower; postcard: FEEDBACK. info§4.1.12 says every declared variable must be referenced.",
+    "reasons": {
+      "qti2:*": "The 2.x example declares outcomes it never uses (Example04: seenHint, ASKHINT); import cannot remove them. Warning right, the fix deletes the declaration.",
+      "qti2-package:*": "The 2.x example declares outcomes it never uses (Example04: seenHint, ASKHINT); import cannot remove them. Warning right, the fix deletes the declaration."
+    },
     "documents": [
       "qti-examples/QTI3_BPIG_Examples/items/Example04-feedbackBlock-templateBlock.xml",
       "qti-examples/qtiv3-examples/packaging/BBQsTest/id-1ccd6e04685f/ShortAnswer-extText-postcard.xml",
@@ -678,38 +277,34 @@
       "qti-examples/qtiv3-examples/packaging/items/Example04-feedbackBlock-templateBlock.xml",
       "qti2-package:items.zip:Example04-feedbackBlock-templateBlock.xml",
       "qti2:items/Example04-feedbackBlock-templateBlock.xml"
-    ],
-    "reasons": {
-      "qti2:*": "The 2.x example declares outcomes it never uses (Example04: seenHint, ASKHINT); import cannot remove them. Warning right, the fix deletes the declaration.",
-      "qti2-package:*": "The 2.x example declares outcomes it never uses (Example04: seenHint, ASKHINT); import cannot remove them. Warning right, the fix deletes the declaration."
-    }
+    ]
   },
   "EXPR-01": {
     "status": "example-violates-spec",
     "note": "Rule is right, the example breaks the spec; confirmed by the spec-analist.",
+    "reasons": {
+      "qti2:*": "Already wrong in the 2.x original (feedback_adaptive.xml, `member` with PREVIOUSRESPONSES first and RESPONSE second) and in the official 3.0 copy: info says member takes the single value first and the container second, so the operands are swapped. Our conversion copies the order faithfully; it is not an import bug and the import must not repair it silently.",
+      "qti2-package:*": "Already wrong in the 2.x original (feedback_adaptive.xml, `member` with PREVIOUSRESPONSES first and RESPONSE second) and in the official 3.0 copy: info says member takes the single value first and the container second, so the operands are swapped. Our conversion copies the order faithfully; it is not an import bug and the import must not repair it silently."
+    },
     "documents": [
       "qti-examples/qtiv3-examples/packaging/items/feedback_adaptive.xml",
       "qti2-package:items.zip:feedback_adaptive.xml",
       "qti2:items/feedback_adaptive.xml"
-    ],
-    "reasons": {
-      "qti2:*": "Already wrong in the 2.x original (feedback_adaptive.xml, `member` with PREVIOUSRESPONSES first and RESPONSE second) and in the official 3.0 copy: info says member takes the single value first and the container second, so the operands are swapped. Our conversion copies the order faithfully; it is not an import bug and the import must not repair it silently.",
-      "qti2-package:*": "Already wrong in the 2.x original (feedback_adaptive.xml, `member` with PREVIOUSRESPONSES first and RESPONSE second) and in the official 3.0 copy: info says member takes the single value first and the container second, so the operands are swapped. Our conversion copies the order faithfully; it is not an import bug and the import must not repair it silently."
-    }
+    ]
   },
   "EXPR-03": {
     "status": "warning-confirmed",
     "note": "Warning intended (spec-analist, ADR 0029 2d): the example uses match_correct on a float RESPONSE; fine QTI, but a computed key can carry a rounding tail. Examples are not changed.",
+    "reasons": {
+      "qti2:*": "template.xml compares floats with equal-style operators; warning is intended (ADR 0029 2d), understandable.",
+      "qti2-package:*": "template.xml compares floats with equal-style operators; warning is intended (ADR 0029 2d), understandable."
+    },
     "documents": [
       "qti-examples/QTI3_BPIG_Examples/items/template_digging.xml",
       "qti-examples/qtiv3-examples/packaging/items/template.xml",
       "qti2-package:items.zip:template.xml",
       "qti2:items/template.xml"
-    ],
-    "reasons": {
-      "qti2:*": "template.xml compares floats with equal-style operators; warning is intended (ADR 0029 2d), understandable.",
-      "qti2-package:*": "template.xml compares floats with equal-style operators; warning is intended (ADR 0029 2d), understandable."
-    }
+    ]
   },
   "EXT-01": {
     "status": "example-violates-spec",
@@ -731,20 +326,25 @@
   "LABEL-01": {
     "status": "example-violates-spec",
     "note": "label on content elements without tool-name/tool-version (info§5.15.5/§5.16.5/§5.20.5). BPIG feedbackBlock-solution-random: label on qti-text-entry-interaction (the packaging copy of the same item does have tool-name). media_coords: label on qti-media-interaction and object. label on track is excluded by ADR 0024: audio-video.xml no longer reports it (ADR 0024). Confirmed by the spec-analist.",
+    "reasons": {
+      "qti2:*": "media_coords.xml uses label on content and has no toolName in 2.x (identical in the official 3.0 copy). Since ADR 0067 the import names the app as tool-name/tool-version for such an item (the corpus test runs without that option, as the converter alone cannot know the app), and the app does when it opens the file; copies of a toolName the item has are kept. The error is right (info§5.20.5) and the fixes 'set the tool name/version' repair it.",
+      "qti2-package:*": "media_coords.xml uses label on content and has no toolName in 2.x (identical in the official 3.0 copy). Since ADR 0067 the import names the app as tool-name/tool-version for such an item (the corpus test runs without that option, as the converter alone cannot know the app), and the app does when it opens the file; copies of a toolName the item has are kept. The error is right (info§5.20.5) and the fixes 'set the tool name/version' repair it."
+    },
     "documents": [
       "qti-examples/QTI3_BPIG_Examples/items/feedbackBlock-solution-random.xml",
       "qti-examples/qtiv3-examples/packaging/items/media_coords.xml",
       "qti2-package:items.zip:media_coords.xml",
       "qti2:items/media_coords.xml"
-    ],
-    "reasons": {
-      "qti2:*": "media_coords.xml uses label on content and has no toolName in 2.x (identical in the official 3.0 copy). Since ADR 0067 the import names the app as tool-name/tool-version for such an item (the corpus test runs without that option, as the converter alone cannot know the app), and the app does when it opens the file; copies of a toolName the item has are kept. The error is right (info§5.20.5) and the fixes 'set the tool name/version' repair it.",
-      "qti2-package:*": "media_coords.xml uses label on content and has no toolName in 2.x (identical in the official 3.0 copy). Since ADR 0067 the import names the app as tool-name/tool-version for such an item (the corpus test runs without that option, as the converter alone cannot know the app), and the app does when it opens the file; copies of a toolName the item has are kept. The error is right (info§5.20.5) and the fixes 'set the tool name/version' repair it."
-    }
+    ]
   },
   "MAP-01": {
     "status": "example-violates-spec",
     "note": "Rule is right, the example breaks the spec; confirmed by the spec-analist.",
+    "reasons": {
+      "qti2:*": "The 2.x answers 'York' and 'york' differ only in capitals and have no caseSensitive (2.1 requires it in the information model, not the schema). In 3.0 case-sensitive defaults to false, so they are one answer given twice: error is right. The import reports it; the fix 'Tell capital letters apart' sets case-sensitive=true on both.",
+      "qti2-package:*": "The 2.x answers 'York' and 'york' differ only in capitals and have no caseSensitive (2.1 requires it in the information model, not the schema). In 3.0 case-sensitive defaults to false, so they are one answer given twice: error is right. The import reports it; the fix 'Tell capital letters apart' sets case-sensitive=true on both.",
+      "qti21:*": "The 2.x answers 'York' and 'york' differ only in capitals and have no caseSensitive (2.1 requires it in the information model, not the schema). In 3.0 case-sensitive defaults to false, so they are one answer given twice: error is right. The import reports it; the fix 'Tell capital letters apart' sets case-sensitive=true on both."
+    },
     "documents": [
       "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_RichardTake3_01/text_entry_qti3.xml",
       "qti-examples/qtiv3-examples/packaging/items/text_entry.xml",
@@ -753,12 +353,55 @@
       "qti21:text_entry1.xml",
       "qti21:text_entry2.xml",
       "qti2:items/text_entry.xml"
-    ],
+    ]
+  },
+  "MEDIA-03": {
+    "status": "example-violates-spec",
+    "note": "Rule is right: object is deprecated there and the example still uses it.",
     "reasons": {
-      "qti2:*": "The 2.x answers 'York' and 'york' differ only in capitals and have no caseSensitive (2.1 requires it in the information model, not the schema). In 3.0 case-sensitive defaults to false, so they are one answer given twice: error is right. The import reports it; the fix 'Tell capital letters apart' sets case-sensitive=true on both.",
-      "qti2-package:*": "The 2.x answers 'York' and 'york' differ only in capitals and have no caseSensitive (2.1 requires it in the information model, not the schema). In 3.0 case-sensitive defaults to false, so they are one answer given twice: error is right. The import reports it; the fix 'Tell capital letters apart' sets case-sensitive=true on both.",
-      "qti21:*": "The 2.x answers 'York' and 'york' differ only in capitals and have no caseSensitive (2.1 requires it in the information model, not the schema). In 3.0 case-sensitive defaults to false, so they are one answer given twice: error is right. The import reports it; the fix 'Tell capital letters apart' sets case-sensitive=true on both."
-    }
+      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Graphic_Gap_Match_01/graphic-gap-match-qti3.xml": "The example shows the picture of a graphic interaction with object, which the specification deprecates (info 5.68.5); the fix gives an img.",
+      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Graphic_Gap_Match_02/graphic-gap-match-qti3.xml": "The example shows the picture of a graphic interaction with object, which the specification deprecates (info 5.68.5); the fix gives an img.",
+      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Graphic_Gap_Match_03/graphic-gap-match-qti3.xml": "The example shows the picture of a graphic interaction with object, which the specification deprecates (info 5.68.5); the fix gives an img.",
+      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Hotspot_01/hotspot-qti3.xml": "The example shows the picture of a graphic interaction with object, which the specification deprecates (info 5.68.5); the fix gives an img.",
+      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Hotspot_02/hotspot-qti3.xml": "The example shows the picture of a graphic interaction with object, which the specification deprecates (info 5.68.5); the fix gives an img.",
+      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Hotspot_03/hotspot-qti3.xml": "The example shows the picture of a graphic interaction with object, which the specification deprecates (info 5.68.5); the fix gives an img.",
+      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-992e8bd3c9ac/hotspot-maximum.xml": "The example shows the picture of a graphic interaction with object, which the specification deprecates (info 5.68.5); the fix gives an img.",
+      "qti-examples/qtiv3-examples/packaging/interactionMixSaxonyV3/Hotspot_278940407.xml": "The example shows the picture of a graphic interaction with object, which the specification deprecates (info 5.68.5); the fix gives an img.",
+      "qti-examples/qtiv3-examples/packaging/items/graphic_associate.xml": "The example shows the picture of a graphic interaction with object, which the specification deprecates (info 5.68.5); the fix gives an img.",
+      "qti-examples/qtiv3-examples/packaging/items/graphic_gap_match.xml": "The example shows the picture of a graphic interaction with object, which the specification deprecates (info 5.68.5); the fix gives an img.",
+      "qti-examples/qtiv3-examples/packaging/items/graphic_gap_match_text.xml": "The example shows the picture of a graphic interaction with object, which the specification deprecates (info 5.68.5); the fix gives an img.",
+      "qti-examples/qtiv3-examples/packaging/items/graphic_order.xml": "The example shows the picture of a graphic interaction with object, which the specification deprecates (info 5.68.5); the fix gives an img.",
+      "qti-examples/qtiv3-examples/packaging/items/hotspot.xml": "The example shows the picture of a graphic interaction with object, which the specification deprecates (info 5.68.5); the fix gives an img.",
+      "qti-examples/qtiv3-examples/packaging/items/media_coords.xml": "The example shows the picture of a graphic interaction with object, which the specification deprecates (info 5.68.5); the fix gives an img.",
+      "qti-examples/qtiv3-examples/packaging/items/position_object.xml": "The example shows the picture of a graphic interaction with object, which the specification deprecates (info 5.68.5); the fix gives an img.",
+      "qti-examples/qtiv3-examples/packaging/items/select_point.xml": "The example shows the picture of a graphic interaction with object, which the specification deprecates (info 5.68.5); the fix gives an img.",
+      "qti-examples/qtiv3-examples/packaging/maxfiles/example/hotspot.xml": "The example shows the picture of a graphic interaction with object, which the specification deprecates (info 5.68.5); the fix gives an img.",
+      "qti-examples/qtiv3-examples/packaging/sharedMedia/example/graphic_order.xml": "The example shows the picture of a graphic interaction with object, which the specification deprecates (info 5.68.5); the fix gives an img.",
+      "qti-examples/qtiv3-examples/packaging/sharedMedia/example/hotspot.xml": "The example shows the picture of a graphic interaction with object, which the specification deprecates (info 5.68.5); the fix gives an img.",
+      "qti-examples/qtiv3-examples/packaging/test_package_minfiles/example/hotspot.xml": "The example shows the picture of a graphic interaction with object, which the specification deprecates (info 5.68.5); the fix gives an img."
+    },
+    "documents": [
+      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Graphic_Gap_Match_01/graphic-gap-match-qti3.xml",
+      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Graphic_Gap_Match_02/graphic-gap-match-qti3.xml",
+      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Graphic_Gap_Match_03/graphic-gap-match-qti3.xml",
+      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Hotspot_01/hotspot-qti3.xml",
+      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Hotspot_02/hotspot-qti3.xml",
+      "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Hotspot_03/hotspot-qti3.xml",
+      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-992e8bd3c9ac/hotspot-maximum.xml",
+      "qti-examples/qtiv3-examples/packaging/interactionMixSaxonyV3/Hotspot_278940407.xml",
+      "qti-examples/qtiv3-examples/packaging/items/graphic_associate.xml",
+      "qti-examples/qtiv3-examples/packaging/items/graphic_gap_match.xml",
+      "qti-examples/qtiv3-examples/packaging/items/graphic_gap_match_text.xml",
+      "qti-examples/qtiv3-examples/packaging/items/graphic_order.xml",
+      "qti-examples/qtiv3-examples/packaging/items/hotspot.xml",
+      "qti-examples/qtiv3-examples/packaging/items/media_coords.xml",
+      "qti-examples/qtiv3-examples/packaging/items/position_object.xml",
+      "qti-examples/qtiv3-examples/packaging/items/select_point.xml",
+      "qti-examples/qtiv3-examples/packaging/maxfiles/example/hotspot.xml",
+      "qti-examples/qtiv3-examples/packaging/sharedMedia/example/graphic_order.xml",
+      "qti-examples/qtiv3-examples/packaging/sharedMedia/example/hotspot.xml",
+      "qti-examples/qtiv3-examples/packaging/test_package_minfiles/example/hotspot.xml"
+    ]
   },
   "OUT-01": {
     "status": "example-violates-spec",
@@ -771,6 +414,9 @@
   "PKG-01": {
     "status": "example-violates-spec",
     "note": "Files missing from the package or not listed in any resource (impl §6.1 MUST). README files are excluded by the corpus test (ADR 0025). Confirmed by the spec-analist.",
+    "reasons": {
+      "qti2-package:*": "The official package lists files the zip does not contain (big_buck_bunny.mp4, texttrack-jpn.vtt, blueStar.png) or contains files outside resources (.DS_Store). Package example is incomplete; messages say which file, understandable."
+    },
     "documents": [
       "qti-examples/PCI_ImplementationGuide_Examples/imsmanifest.xml",
       "qti-examples/PCI_ImplementationGuide_Examples/measuringPh.xml",
@@ -782,10 +428,7 @@
       "qti2-package:CAT_Test01_Adaptive_EchoAdapt.zip:imsmanifest.xml",
       "qti2-package:items.zip:audio-video.xml",
       "qti2-package:items.zip:data-attributes.xml"
-    ],
-    "reasons": {
-      "qti2-package:*": "The official package lists files the zip does not contain (big_buck_bunny.mp4, texttrack-jpn.vtt, blueStar.png) or contains files outside resources (.DS_Store). Package example is incomplete; messages say which file, understandable."
-    }
+    ]
   },
   "PKG-02": {
     "status": "example-violates-spec",
@@ -827,30 +470,30 @@
   },
   "PKG-08": {
     "status": "authoring-expected",
+    "note": "Warning (spec says distinct identifiers, not in which set): the official 2.x package repeats identifiers.",
+    "reasons": {
+      "qti2-package:*": "The converted package lists items that share an identifier (variants of one item, e.g. choice_multiple.xml, _rtl and _chocolade, and extended_text, template). 2.x did not forbid it; QTI 3.0 asks distinct identifiers (info§2.2). Warning is right and names the other file; the teacher renames one."
+    },
     "documents": [
       "qti2-package:CAT_Test01_Adaptive_CitoCat.zip:imsmanifest.xml",
       "qti2-package:CAT_Test01_Adaptive_EchoAdapt.zip:imsmanifest.xml",
       "qti2-package:items.zip:imsmanifest.xml"
-    ],
-    "reasons": {
-      "qti2-package:*": "The converted package lists items that share an identifier (variants of one item, e.g. choice_multiple.xml, _rtl and _chocolade, and extended_text, template). 2.x did not forbid it; QTI 3.0 asks distinct identifiers (info§2.2). Warning is right and names the other file; the teacher renames one."
-    },
-    "note": "Warning (spec says distinct identifiers, not in which set): the official 2.x package repeats identifiers."
+    ]
   },
   "RP-02": {
     "status": "example-violates-spec",
     "note": "Rule is right, the example breaks the spec; confirmed by the spec-analist.",
+    "reasons": {
+      "qti2:*": "Same swapped `member` operands as EXPR-01 in the 2.x original of feedback_adaptive.xml (identical in the 3.0 copy); the condition then has no boolean type. Not caused by the conversion.",
+      "qti2-package:*": "Same swapped `member` operands as EXPR-01 in the 2.x original of feedback_adaptive.xml (identical in the 3.0 copy); the condition then has no boolean type. Not caused by the conversion."
+    },
     "documents": [
       "qti-examples/qtiv3-examples/packaging/items/feedback_adaptive.xml",
       "qti-examples/qtiv3-examples/packaging/maxfiles/example/adaptive.xml",
       "qti-examples/qtiv3-examples/packaging/test_package_minfiles/example/adaptive.xml",
       "qti2-package:items.zip:feedback_adaptive.xml",
       "qti2:items/feedback_adaptive.xml"
-    ],
-    "reasons": {
-      "qti2:*": "Same swapped `member` operands as EXPR-01 in the 2.x original of feedback_adaptive.xml (identical in the 3.0 copy); the condition then has no boolean type. Not caused by the conversion.",
-      "qti2-package:*": "Same swapped `member` operands as EXPR-01 in the 2.x original of feedback_adaptive.xml (identical in the 3.0 copy); the condition then has no boolean type. Not caused by the conversion."
-    }
+    ]
   },
   "RPT-01": {
     "status": "example-violates-spec",
@@ -891,6 +534,9 @@
   "TEST-10": {
     "status": "example-violates-spec",
     "note": "info§4.1.1 says the identifiers of ref and item MUST be the same; these packages give each ref its own identifier. A warning (ADR 0015 point 8); confirmed by the spec-analist.",
+    "reasons": {
+      "qti2-package:*": "CAT test (Citolab): the assessmentItemRef identifiers are not those of the items they point to. info§4.1.1 says they MUST be equal; the import keeps the 2.x identifiers (the test needs them for its CAT section). Warning is right, example does not follow the spec. The fix 'Use the identifier of the question' is offered when the item's identifier is free in the test; in these CAT packages nine items share one identifier (PKG-08), so no ref can take it without clashing (TEST-04) and the repair is in the items."
+    },
     "documents": [
       "qti-examples/qtiv3-examples/packaging/BBQsTest/assessment.xml",
       "qti-examples/qtiv3-examples/packaging/basicFeedbackTest/assessment.xml",
@@ -900,23 +546,20 @@
       "qti-examples/qtiv3-examples/packaging/test_package_minfiles/example/rtest.xml",
       "qti2-package:CAT_Test01_Adaptive_CitoCat.zip:tests/i15211325298566765/test.xml",
       "qti2-package:CAT_Test01_Adaptive_EchoAdapt.zip:tests/i15211325298566765/test.xml"
-    ],
-    "reasons": {
-      "qti2-package:*": "CAT test (Citolab): the assessmentItemRef identifiers are not those of the items they point to. info§4.1.1 says they MUST be equal; the import keeps the 2.x identifiers (the test needs them for its CAT section). Warning is right, example does not follow the spec. The fix 'Use the identifier of the question' is offered when the item's identifier is free in the test; in these CAT packages nine items share one identifier (PKG-08), so no ref can take it without clashing (TEST-04) and the repair is in the items."
-    }
+    ]
   },
   "TPL-01": {
     "status": "example-violates-spec",
     "note": "Rule is right, the example breaks the spec; confirmed by the spec-analist.",
+    "reasons": {
+      "qti2:*": "Already wrong in the 2.x original (template.xml: setCorrectResponse/setTemplateValue gives an integer from integerDivide where the float RESPONSE or float variable is declared) and identical in the official 3.0 copy. The import converts element for element and keeps the types.",
+      "qti2-package:*": "Already wrong in the 2.x original (template.xml: setCorrectResponse/setTemplateValue gives an integer from integerDivide where the float RESPONSE or float variable is declared) and identical in the official 3.0 copy. The import converts element for element and keeps the types."
+    },
     "documents": [
       "qti-examples/qtiv3-examples/packaging/items/template.xml",
       "qti2-package:items.zip:template.xml",
       "qti2:items/template.xml"
-    ],
-    "reasons": {
-      "qti2:*": "Already wrong in the 2.x original (template.xml: setCorrectResponse/setTemplateValue gives an integer from integerDivide where the float RESPONSE or float variable is declared) and identical in the official 3.0 copy. The import converts element for element and keeps the types.",
-      "qti2-package:*": "Already wrong in the 2.x original (template.xml: setCorrectResponse/setTemplateValue gives an integer from integerDivide where the float RESPONSE or float variable is declared) and identical in the official 3.0 copy. The import converts element for element and keeps the types."
-    }
+    ]
   },
   "VAL-01": {
     "status": "example-violates-spec",

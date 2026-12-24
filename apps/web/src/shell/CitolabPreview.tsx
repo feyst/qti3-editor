@@ -26,7 +26,7 @@ import { PRESET_KEY, READER_KEY, supportLabel } from './a11y/simulateLabels';
 import { VoiceReads } from './a11y/VoiceReads';
 import { editorT } from './editorTexts';
 import { useShell } from './context';
-import { withResolvedMedia } from './media';
+import { previewMedia } from './media';
 import { logPlayerDifference, playerDifferences } from './playerLog';
 import {
   contextValue,
@@ -142,10 +142,11 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
     [controller, doc.id, doc.preview.run],
   );
   // The player loads pictures itself: package files become the blob URLs of the page (user test #6).
-  const xml = useMemo(
-    () => (item ? withResolvedMedia(serializeItem(item), controller.resolveMedia) : null),
+  const media = useMemo(
+    () => (item ? previewMedia(serializeItem(item), controller.resolveMedia) : null),
     [item, controller],
   );
+  const xml = media?.xml ?? null;
   // The shared texts of the question come from the package: the player never loads them itself.
   const stimuli = useMemo(
     () =>
@@ -413,12 +414,26 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
       ?.focus();
   }, [closed, last]);
 
-  const fromOutside = adjustments.filter(
+  // A picture written as object reaches the player as img already (ADR 0071): said as the player's.
+  const adjusted: readonly PreviewAdjustment[] = [
+    ...(media?.pictures ?? [])
+      .filter((file) => !adjustments.some((a) => a.kind === 'picture' && a.identifier === file))
+      .map((file): PreviewAdjustment => ({
+        kind: 'picture',
+        identifier: file,
+        value: [],
+        playerIdentifier: '',
+      })),
+    ...adjustments,
+  ];
+  /** An object of the package that is no picture: the player shows its fallback (ADR 0071). */
+  const objects = media?.objects ?? [];
+  const fromOutside = adjusted.filter(
     (a) => a.kind === 'context-variable' || a.kind === 'context-field',
   );
-  const undeclared = adjustments.filter((a) => a.kind === 'undeclared-variable');
+  const undeclared = adjusted.filter((a) => a.kind === 'undeclared-variable');
   /** A picture of a graphic interaction the player got as `img` (citolab-issues.md, issue 23). */
-  const pictures = adjustments.filter((a) => a.kind === 'picture');
+  const pictures = adjusted.filter((a) => a.kind === 'picture');
   const named = (list: readonly PreviewAdjustment[]): string =>
     list
       .map((a) =>
@@ -515,8 +530,8 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
               })}
             </p>
           ) : null}
-          {adjustments.length > 0 ? (
-            <p role="note" data-player-adjusted={adjustments.length}>
+          {adjusted.length + objects.length > 0 ? (
+            <p role="note" data-player-adjusted={adjusted.length + objects.length}>
               {fromOutside.length > 0
                 ? `${t('preview.player.adjustedContext', { list: named(fromOutside) })} `
                 : null}
@@ -526,6 +541,12 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
                   })} `
                 : null}
               {pictures.length > 0 ? `${t('preview.player.adjustedPicture')} ` : null}
+              {objects.length > 0
+                ? `${t('preview.player.adjustedObject', {
+                    count: objects.length,
+                    list: objects.join(', '),
+                  })} `
+                : null}
               {t('preview.player.adjustedUnchanged')}
             </p>
           ) : null}

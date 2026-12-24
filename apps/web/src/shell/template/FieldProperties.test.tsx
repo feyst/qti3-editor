@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import {
   createPageEditor,
   selectionInfo,
@@ -164,6 +165,17 @@ describe('Properties › Value in this text › More: UI to XML on qti-printed-v
     s.rerender(r);
     fireEvent.click(control('template.field.powerForm') as HTMLInputElement);
     expect(tag(s.xmlOut())).not.toContain('power-form');
+  });
+
+  it('(info§7.30.7) a number of decimals is written as the format; emptied, the format goes', () => {
+    const s = setup(selectNode('printed_variable'));
+    const r = render(s.ui(), { wrapper: s.Wrapper });
+    const decimals = () => control('template.field.decimals') as HTMLInputElement;
+    fireEvent.change(decimals(), { target: { value: '1' } });
+    expect(tag(s.xmlOut())).toContain('format="%.1f"');
+    s.rerender(r);
+    fireEvent.change(decimals(), { target: { value: '' } });
+    expect(tag(s.xmlOut())).not.toContain('format=');
   });
 
   it('all six attributes together are XSD-valid (ASI 3.0.1)', { timeout: 120_000 }, async () => {

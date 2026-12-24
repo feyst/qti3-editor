@@ -1,10 +1,13 @@
+// @vitest-environment jsdom
+import { resolvePath, serializeItem } from '@qti3-editor/qti-model';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { CONTROLS } from '../controls';
 import { activeDoc } from '../store';
 import { createTestRuntime } from '../testing';
 import { ScoringView } from './ScoringView';
-import { useScoringStore } from './state';
+import { emptyScoringUi, useScoringStore } from './state';
+import { scoringXmlTarget } from './xmlTarget';
 
 beforeAll(() => {
   const rect = { top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 } as DOMRect;
@@ -34,8 +37,46 @@ function setup() {
     const item = runtime.controller.page.currentItem(id);
     return item ? JSON.stringify(item.root) : '';
   };
-  return { runtime, id, view, xml };
+  const written = () => {
+    const item = runtime.controller.page.currentItem(id);
+    return item ? serializeItem(item, { pretty: true }) : '';
+  };
+  return { runtime, id, view, xml, written };
 }
+
+const one = (selector: string): Element => {
+  const found = document.querySelector(selector);
+  if (!found) throw new Error(`nothing matches ${selector}`);
+  return found;
+};
+
+/** The Rules tab with the template written out: If, Set 1, Otherwise, Set 0. */
+function rulesEditable() {
+  const s = setup();
+  act(() => {
+    useScoringStore.getState().patch(s.id, { tab: 'rules' });
+  });
+  takeOver();
+  act(() => {
+    useScoringStore.getState().patch(s.id, { tab: 'rules' });
+  });
+  return s;
+}
+const rows = () => [...document.querySelectorAll<HTMLElement>('[data-scoring-grid] tbody tr')];
+
+function formula(value: string): void {
+  const bar = one('[data-control-id="scoringview.rule.formula"]') as HTMLInputElement;
+  fireEvent.change(bar, { target: { value } });
+  fireEvent.keyDown(bar, { key: 'Enter' });
+}
+const tryButton = (name: string): void => {
+  fireEvent.click(screen.getByRole('button', { name }));
+};
+const tab = (id: string, name: 'points' | 'variables' | 'rules'): void => {
+  act(() => {
+    useScoringStore.getState().patch(id, { tab: name });
+  });
+};
 
 /** "Edit rules myself…" opens the dialog; its default button does it. */
 function takeOver() {
@@ -213,5 +254,114 @@ describe('UI to XML: what the controls write (QTI 3.0 ASI response processing an
     const box = screen.getByRole('checkbox', { name: 'candidate' });
     fireEvent.click(box);
     expect(xml()).toContain('"view":"candidate"');
+  });
+});
+
+describe('UI to XML: rules, variables and Try scoring (ADR 0034)', () => {
+  it('the layer bar says what the template does, without its 1EdTech name; Try scoring fills and clears', () => {
+    const { id } = setup();
+    const bar = one('[data-scoring-layerbar]').textContent;
+    expect(bar).toContain('Standard scoring: right or wrong.');
+    expect(bar).not.toContain('match_correct');
+    tab(id, 'rules');
+    tryButton('Use correct answers');
+    expect(one('[data-scoring-results] .qe-sc-score').textContent).toBe('1.0');
+    tryButton('Clear');
+    expect(one('[data-scoring-results] .qe-sc-score').textContent).toBe('0.0');
+  });
+
+  it('[asi-3.0.1:qti-response-processing/@template | asi-3.0.1:qti-variable/@identifier | asi-3.0.1:qti-set-outcome-value/@identifier | asi-3.0.1:qti-base-value/@base-type] own rules are written out without a template; a typed number is a float', () => {
+    const { written } = setup();
+    expect(written()).toMatch(/<qti-response-processing template="[^"]*match_correct\.xml"\/>/);
+    cleanup();
+    const s = rulesEditable();
+    expect(s.written()).not.toContain('template="');
+    expect(s.written()).toContain('<qti-response-condition>');
+    expect(s.written()).toContain('<qti-variable identifier="RESPONSE"/>');
+    expect(s.written()).toContain('<qti-set-outcome-value identifier="SCORE">');
+    fireEvent.click(rows()[1] as Element);
+    formula('2.5');
+    expect(rows()[1]?.textContent).toContain('SCORE becomes 2.5.');
+    expect(s.written()).toContain('<qti-base-value base-type="float">2.5</qti-base-value>');
+  });
+
+  it('[asi-3.0.1:qti-base-value/@base-type] a formula of the wrong type stays a draft with the problem said; the XML keeps the rule', () => {
+    const { written } = rulesEditable();
+    fireEvent.click(rows()[1] as Element);
+    formula('TRUE');
+    expect(rows()[1]?.textContent).toContain('draft');
+    expect(rows()[1]?.querySelector('.qe-sc-problem')).not.toBeNull();
+    expect(written()).toContain('<qti-base-value base-type="float">1</qti-base-value>');
+  });
+
+  it('Insert Set is a draft until its formula is valid; then it is a rule in the XML', () => {
+    const { written } = rulesEditable();
+    fireEvent.click(rows()[3] as Element);
+    fireEvent.click(one('[data-scoring-insert="set"]'));
+    formula('SUM(SCORE, 3.0)');
+    expect(rows()).toHaveLength(5);
+    expect(rows()[4]?.textContent).not.toContain('draft');
+    expect(written()).toContain('<qti-sum>');
+  });
+
+  it('[asi-3.0.1:qti-outcome-declaration/@base-type] a new result is a float outcome; MAXSCORE of own rules is set by the author', () => {
+    const { id, written } = rulesEditable();
+    tab(id, 'variables');
+    fireEvent.change(screen.getByLabelText('New result'), { target: { value: 'BONUS' } });
+    fireEvent.click(one('[data-control-id="scoringview.variable.new"]'));
+    expect(written()).toMatch(/<qti-outcome-declaration base-type="float"[^>]*identifier="BONUS"/);
+    tab(id, 'variables');
+    const max = one('[data-scoring-maxscore]') as HTMLInputElement;
+    fireEvent.change(max, { target: { value: '7' } });
+    fireEvent.blur(max);
+    expect(written()).toMatch(/identifier="MAXSCORE"[\s\S]*?<qti-value>7<\/qti-value>/);
+  });
+
+  it('a score above the maximum is warned about, with Set the maximum to x (W17b, W17c)', () => {
+    const { id, written } = rulesEditable();
+    tab(id, 'variables');
+    const max = one('[data-scoring-maxscore]') as HTMLInputElement;
+    fireEvent.change(max, { target: { value: '1' } });
+    fireEvent.blur(max);
+    tab(id, 'rules');
+    fireEvent.click(rows()[1] as Element);
+    formula('3.0');
+    tryButton('Use correct answers');
+    expect(one('.qe-sc-warnings').textContent).toContain('above the maximum');
+    tryButton('Set the maximum to 3');
+    expect(document.querySelector('.qe-sc-warnings')).toBeNull();
+    expect(written()).toMatch(/identifier="MAXSCORE"[\s\S]*?<qti-value>3<\/qti-value>/);
+  });
+
+  it('Evaluate formula says the value; example students become columns; the sentences can be Dutch', () => {
+    const { runtime } = rulesEditable();
+    const announce = vi.spyOn(runtime.controller, 'announce');
+    tryButton('Use correct answers');
+    fireEvent.click(rows()[0] as Element);
+    tryButton('Evaluate formula');
+    expect(announce.mock.calls.flat().join(' ')).toContain('This formula gives TRUE');
+    fireEvent.click(one('[data-scoring-save-student]'));
+    expect(screen.getByRole('columnheader', { name: 'Student A' })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Language of the sentences'), {
+      target: { value: 'nl' },
+    });
+    expect(rows()[0]?.textContent).toContain('Als');
+  });
+});
+
+describe('Edit XML of selection in the scoring view (ADR 0059)', () => {
+  it('Variables gives the declaration of the chosen variable, Rules the response processing', () => {
+    const { runtime, id } = setup();
+    const item = runtime.controller.page.currentItem(id);
+    if (!item) throw new Error('no item');
+    const ui = emptyScoringUi();
+    const named = (tab: 'points' | 'variables' | 'rules') => {
+      const path = scoringXmlTarget(item, { ...ui, tab });
+      const el = path ? resolvePath(item, path) : undefined;
+      return el ? `${el.name} ${el.attributes['identifier'] ?? ''}`.trim() : null;
+    };
+    expect(named('variables')).toBe('qti-outcome-declaration SCORE');
+    expect(named('rules')).toBe('qti-response-processing');
+    expect(named('points')).toBeNull();
   });
 });

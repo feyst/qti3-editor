@@ -49,5 +49,20 @@ test.describe('Start', () => {
     expect(row).not.toBeNull();
     if (column && row) expect(row.x + row.width).toBeLessThanOrEqual(column.x + column.width + 1);
     await expectNoAxeViolations(page, 'start with a long recent place');
+
+    // 1.4.10 Reflow: in a narrow window nothing scrolls sideways.
+    await page.setViewportSize({ width: 320, height: 256 });
+    await expect(place.locator('[aria-hidden="true"]')).toContainText('…');
+    // The layout follows the new size a moment later.
+    const overflow = () =>
+      page.evaluate(() => {
+        const wide = (el: Element | null) => (el ? el.scrollWidth > el.clientWidth + 1 : false);
+        return {
+          page: document.documentElement.scrollWidth > window.innerWidth,
+          start: wide(document.querySelector('.qe-start')),
+          panel: wide(document.getElementById('qe-doc-panel')),
+        };
+      });
+    await expect.poll(overflow).toEqual({ page: false, start: false, panel: false });
   });
 });

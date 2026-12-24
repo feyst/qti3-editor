@@ -117,6 +117,7 @@ export function Card({
   onFix,
   onShow,
   onShowXml,
+  onAddModule,
   failed,
 }: {
   /** The document of the page; a test's notes have none, so they show no import-marker actions. */
@@ -127,6 +128,8 @@ export function Card({
   onShow: () => void;
   /** The XML view at the problem; a test's notes have none. */
   onShowXml?: () => void;
+  /** The module list in Properties, for a custom question without a module (PCI-03). */
+  onAddModule?: () => void;
   failed: string | null;
 }) {
   const { t } = useTranslation();
@@ -239,7 +242,11 @@ export function Card({
             {mt('showWhere')}
           </button>
         ) : null}
-        {onShowXml && fixes?.length === 0 && problem.severity === 'error' ? (
+        {onAddModule && problem.ruleId === 'PCI-03' ? (
+          <button type="button" className="qe-btn" data-note-module onClick={onAddModule}>
+            {mt('addModule')}
+          </button>
+        ) : onShowXml && fixes?.length === 0 && problem.severity === 'error' ? (
           <button type="button" className="qe-linkbtn" data-note-xml onClick={onShowXml}>
             {mt('showInXml')}
           </button>
@@ -374,6 +381,9 @@ export function ProblemMargin({ doc }: { doc: Doc }) {
             }}
             onFix={(chosen, input) => {
               fix(problem, index, chosen, input);
+            }}
+            onAddModule={() => {
+              controller.goToProblem(problem, 'pci.moduleAdd');
             }}
             {...(problem.category === 'spec' && problem.source
               ? {

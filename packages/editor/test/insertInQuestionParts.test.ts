@@ -222,17 +222,20 @@ describe('a block inserted in a part of a question does not split it, and no que
   it('[info§5.58.1] a change that would split a question is not made, whatever made it', () => {
     const page = withQuestion('gap-match');
     const { view } = page;
-    let between = -1;
+    let word = -1;
+    let sentence = -1;
     view.state.doc.descendants((node, pos) => {
-      if (node.type.name === 'gm_paragraph' && between < 0) between = pos;
-      return between < 0;
+      if (node.type.name === 'gap_text' && word < 0) word = pos;
+      if (node.type.name === 'gm_paragraph' && sentence < 0) sentence = pos;
+      return sentence < 0;
     });
     const before = view.state.doc;
-    // Straight into the question, between its gap texts and its sentence: no command chooses a place.
-    view.dispatch(view.state.tr.insert(between, buildTable(2, 2, false, '')));
+    // Straight into the word bank, before its first word: no command chooses a place. (Between the
+    // words and the sentence a table is a sentence, ADR 0070.)
+    view.dispatch(view.state.tr.insert(word, buildTable(2, 2, false, '')));
     expect(view.state.doc.eq(before)).toBe(true);
     // A block that the question takes is still fine: a paragraph after the sentence.
-    view.dispatch(view.state.tr.insertText('more', between + 1));
+    view.dispatch(view.state.tr.insertText('more', sentence + 1));
     expect(view.state.doc.eq(before)).toBe(false);
   });
 

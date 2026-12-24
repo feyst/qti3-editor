@@ -22,6 +22,7 @@ import { FormulaRow } from './FormulaRow';
 
 const TEXT_ATOMS: Record<string, string> = {
   gap_text: 'qti-gap-text',
+  gap_img: 'qti-gap-img',
   gap: 'qti-gap',
   hottext: 'qti-hottext',
 };

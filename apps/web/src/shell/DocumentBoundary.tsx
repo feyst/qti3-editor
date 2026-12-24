@@ -34,15 +34,15 @@ export class DocumentBoundary extends Component<
   }
 }
 
-export type BoundaryPlace = 'document' | 'properties';
+export type BoundaryPlace = 'document' | 'properties' | 'packageList' | 'app';
 
 /**
- * Lets an end-to-end test break one document on purpose (`window.__qti3Fail`). Does nothing outside
+ * Lets an end-to-end test break one part on purpose (`window.__qti3Fail`). Does nothing outside
  * the e2e build.
  */
-export function E2eFailure({ place, docId }: { place: BoundaryPlace; docId: string }) {
+export function E2eFailure({ place, docId }: { place: BoundaryPlace; docId?: string }) {
   if (import.meta.env.MODE !== 'e2e') return null;
-  const fail = (window as { __qti3Fail?: { place: BoundaryPlace; docId: string } }).__qti3Fail;
+  const fail = (window as { __qti3Fail?: { place: BoundaryPlace; docId?: string } }).__qti3Fail;
   if (fail?.place === place && fail.docId === docId) throw new Error(`e2e failure in ${place}`);
   return null;
 }

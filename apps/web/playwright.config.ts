@@ -59,10 +59,13 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 10_000 },
   forbidOnly: !!process.env['CI'],
-  // Tests tagged @slow (properties-reach: Alt+Q for 100 settings) run only with E2E_SLOW=1.
+  // Tests tagged @slow run only with E2E_SLOW=1.
   ...(process.env['E2E_SLOW'] ? {} : { grepInvert: /@slow/ }),
   retries: process.env['CI'] ? 1 : 0,
-  reporter: process.env['CI'] ? [['github'], ['html', { open: 'never' }]] : 'list',
+  // In CI a run over the time budget fails (e2e/budget-reporter.ts).
+  reporter: process.env['CI']
+    ? [['github'], ['html', { open: 'never' }], ['./e2e/budget-reporter.ts']]
+    : 'list',
   use: {
     baseURL: `http://localhost:${port}`,
     // A click on something that is not there fails in 15 s, not at the end of the test (60–120 s); 15 s is
@@ -75,7 +78,10 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    // WebKit runs only the tests tagged @webkit: the places where it differed before (focus after a
+    // dialog, menus, caret and selection, scrolling, dragging, the Citolab player, downloads, SVG).
+    // Tag with test(title, { tag: '@webkit' }, ...); the title and its spec refs stay as they are.
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, grep: /@webkit/ },
   ],
   webServer: {
     command: prebuilt

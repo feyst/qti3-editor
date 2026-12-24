@@ -27,18 +27,10 @@ const xmlView = async (page: import('@playwright/test').Page) => {
   return text;
 };
 
-test.describe('Match', () => {
-  test('inserts with the ADR 0020 defaults; the focus goes to the prompt', async ({ page }) => {
-    await insert(page, 'Match pairs');
-    await expect.poll(async () => (await active(page)).label).toContain('Question or instruction');
-    const xml = await xmlView(page);
-    expect(xml).toContain('max-associations="2"');
-    expect(xml).toContain('base-type="directedPair"');
-    expect(xml).toContain('cardinality="multiple"');
-    await expectFocusNotBody(page, 'after the view switch');
-  });
-
-  test('pairs: keyboard in the grid, key in the XML, focus never on body', async ({ page }) => {
+test('match and associate by keyboard: the grid, the rows, the focus never on body, axe', async ({
+  page,
+}) => {
+  await test.step('match: the grid by keyboard, ADR 0020 defaults', async () => {
     await insert(page, 'Match pairs');
     const first = frame(page).getByRole('checkbox').first();
     await first.focus();
@@ -57,11 +49,7 @@ test.describe('Match', () => {
     await press(page, 'Control+z');
     await expectFocusNotBody(page, 'undo');
   });
-
-  test('rows: Enter adds, Backspace on an empty row removes, Esc selects the object', async ({
-    page,
-  }) => {
-    await insert(page, 'Match pairs');
+  await test.step('rows: Enter adds, Backspace on an empty row removes, Esc selects the object', async () => {
     const left = page.locator('[data-set="0"] .qe-ix-row input');
     await left.first().focus();
     await page.keyboard.type('Bean');
@@ -73,9 +61,7 @@ test.describe('Match', () => {
     await expect(frame(page)).toBeFocused();
     await expectFocusNotBody(page, 'Esc');
   });
-
-  test('axe and the accessibility tree', async ({ page }) => {
-    await insert(page, 'Match pairs');
+  await test.step('axe and the accessibility tree', async () => {
     await expectNoAxeViolations(page, 'match');
     await expect(frame(page)).toHaveAttribute('role', 'group');
     await expect(frame(page).getByRole('table')).toBeVisible();
@@ -83,10 +69,7 @@ test.describe('Match', () => {
     await expect(frame(page).getByRole('rowheader').first()).toBeVisible();
     await expect(frame(page).getByRole('checkbox').first()).toHaveAccessibleName(/matches/);
   });
-});
-
-test.describe('Associate', () => {
-  test('a triangle of cells; pairs are undirected; axe', async ({ page }) => {
+  await test.step('associate: a triangle of cells, undirected pairs', async () => {
     await insert(page, 'Connect pairs');
     await expect(frame(page).getByRole('checkbox')).toHaveCount(6);
     await frame(page).getByRole('checkbox').first().check();

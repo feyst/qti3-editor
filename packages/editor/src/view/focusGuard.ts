@@ -20,6 +20,11 @@ export function focusSelection(view: EditorView): void {
     }
   }
   view.dom.focus({ preventScroll: true });
+  // The caret's DOM can be gone while the sheet had no focus (a node view drawn again, say, after a
+  // dialog inserted into a question): ProseMirror then has no selection to compare and leaves the
+  // browser without one, so typing goes nowhere. Put the state's selection in the DOM.
+  const anchor = view.dom.ownerDocument.getSelection()?.anchorNode ?? null;
+  if (!anchor || !view.dom.contains(anchor)) view.focus();
 }
 
 /** Puts the focus on the sheet and the caret/selection in the editor state (R3). */

@@ -2,7 +2,7 @@ import { setMaxScore, type Answer, type ScoringRun } from '@qti3-editor/editor';
 import { useViewHandler } from '../viewHandlers';
 import type { XmlElement } from '@qti3-editor/qti-model';
 import { useId } from 'react';
-import { useShellState } from '../context';
+import { useShell, useShellState } from '../context';
 import { modelMessageText } from '../plainParams';
 import { answerLabel } from './answerLabel';
 import { s, type Scoring } from './useScoring';
@@ -57,6 +57,85 @@ export function unknownValues(q: Question, typed: string[]): string[] {
     const want = t === 'identifier' ? 1 : 2;
     return parts.length !== want || parts.some((p) => !known.has(p));
   });
+}
+
+/** The picture a point answer is given on: of select point, or of the stage of a position object. */
+export function pictureOfPoint(
+  root: XmlElement,
+  rid: string,
+): { src: string; alt: string; width: number; height: number } | null {
+  const img = (el: XmlElement) =>
+    el.children.find((c): c is XmlElement => c.kind === 'element' && c.name === 'img');
+  const walk = (el: XmlElement, parent: XmlElement | null): XmlElement | undefined => {
+    if (el.attributes['response-identifier'] === rid && el.name.endsWith('-interaction'))
+      return el.name === 'qti-position-object-interaction' && parent ? img(parent) : img(el);
+    for (const c of el.children)
+      if (c.kind === 'element') {
+        const found = walk(c, el);
+        if (found) return found;
+      }
+    return undefined;
+  };
+  const found = walk(root, null);
+  const width = Number(found?.attributes['width']);
+  const height = Number(found?.attributes['height']);
+  if (!found || !(width > 0) || !(height > 0)) return null;
+  return { src: found.attributes['src'] ?? '', alt: found.attributes['alt'] ?? '', width, height };
+}
+
+const SHOWN_WIDTH = 320;
+
+/**
+ * A point answer given by clicking on the picture (walkthrough graphic 2026-12-24, K4): the click
+ * becomes "x y" in picture pixels; more points when the question takes more. The text field stays
+ * for the keyboard.
+ */
+function PointPicture({
+  root,
+  q,
+  values,
+  set,
+}: {
+  root: XmlElement;
+  q: Question;
+  values: string[];
+  set: (a: Answer) => void;
+}) {
+  const { controller } = useShell();
+  const picture = pictureOfPoint(root, q.id);
+  if (!picture) return null;
+  const k = Math.min(1, SHOWN_WIDTH / picture.width);
+  const points = values
+    .map((v) => v.trim().split(/\s+/).map(Number))
+    .filter((p) => p.length === 2 && p.every(Number.isFinite));
+  return (
+    <button
+      type="button"
+      className="qe-sc-point-picture"
+      data-try-picture={q.id}
+      style={{ width: picture.width * k, height: picture.height * k }}
+      aria-label={s('try.pointPicture', { alt: picture.alt })}
+      onClick={(e) => {
+        // A click with the mouse only: Enter or Space has no place on the picture.
+        if (e.detail === 0) return;
+        const box = e.currentTarget.getBoundingClientRect();
+        const x = Math.round((e.clientX - box.left) / k);
+        const y = Math.round((e.clientY - box.top) / k);
+        const point = `${String(x)} ${String(y)}`;
+        set(q.decl.cardinality === 'single' ? point : [...values, point]);
+      }}
+    >
+      <img src={controller.resolveMedia(picture.src)} alt="" draggable={false} />
+      {points.map(([x = 0, y = 0], i) => (
+        <span
+          key={i}
+          className="qe-sc-point-mark"
+          aria-hidden="true"
+          style={{ left: x * k, top: y * k }}
+        />
+      ))}
+    </button>
+  );
 }
 
 function AnswerInput({ sc, q }: { sc: Scoring; q: Question }) {
@@ -143,7 +222,7 @@ function AnswerInput({ sc, q }: { sc: Scoring; q: Question }) {
     );
   }
   const unknown = typeof value === 'string' ? unknownValues(q, asList(value)) : [];
-  return (
+  const typed = (
     <label className="qe-sc-answer">
       <span>{name}</span>
       <input
@@ -163,6 +242,13 @@ function AnswerInput({ sc, q }: { sc: Scoring; q: Question }) {
         </span>
       ) : null}
     </label>
+  );
+  if (q.decl.baseType !== 'point') return typed;
+  return (
+    <div className="qe-sc-point">
+      {typed}
+      <PointPicture root={sc.model.root} q={q} values={asList(value)} set={set} />
+    </div>
   );
 }
 

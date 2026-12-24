@@ -762,16 +762,10 @@ export function runAttributeRoundTrip(
       });
       for (const c of cases) {
         const name = `${c.element}${c.type ? `[${c.type}]` : ''}/@${c.attribute} survives parse and serialize with a valid value`;
-        const notRead =
-          via && c.skip === undefined && !(via.roots as readonly string[]).includes(c.root ?? '')
-            ? `the document of ${c.element} is a ${c.root ?? '?'}, not read by this round trip`
-            : undefined;
-        if (c.skip !== undefined || notRead !== undefined) {
-          specTest.skip(
-            [c.specRef, c.id],
-            `${name} (skipped: ${c.skip ?? notRead ?? ''})`,
-            () => undefined,
-          );
+        // A case of another kind of document is not this round trip's: no test, not a skipped one.
+        if (via && !(via.roots as readonly string[]).includes(c.root ?? '') && !c.skip) continue;
+        if (c.skip !== undefined) {
+          specTest.skip([c.specRef, c.id], `${name} (skipped: ${c.skip})`, () => undefined);
           continue;
         }
         it(

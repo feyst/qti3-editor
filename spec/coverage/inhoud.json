@@ -2067,7 +2067,6 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/e2e/format-more.spec.ts::Format › More formatting > Abbreviation is only a mark: <abbr> without a title (the schematron refuses one); XSD-valid",
         "packages/editor/test/format/more.test.ts::Format › More formatting: marks > q and bdo ask for their value first; with it they write cite and dir (abbr is only a mark: the schematron refuses title on it, EXT-01)"
       ],
       "status": "getest",
@@ -16853,8 +16852,7 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > q and bdo ask for their value first; with it they write cite and dir (abbr is only a mark: the schematron refuses title on it, EXT-01)",
-        "apps/web/e2e/format-more.spec.ts::Format › More formatting > Override text direction asks for the direction, which the standard requires"
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > q and bdo ask for their value first; with it they write cite and dir (abbr is only a mark: the schematron refuses title on it, EXT-01)"
       ],
       "status": "getest",
       "design": {
@@ -35437,8 +35435,7 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "packages/editor/test/format/more.test.ts::Format › More formatting: collapsible text > directly in the item body it goes into a div (details is invalid there); XSD-valid",
-        "apps/web/e2e/format-more.spec.ts::Format › More formatting > Collapsible text goes into a section when it is directly in the page; XSD-valid; one undo step"
+        "packages/editor/test/format/more.test.ts::Format › More formatting: collapsible text > directly in the item body it goes into a div (details is invalid there); XSD-valid"
       ],
       "status": "getest",
       "design": {
@@ -37272,8 +37269,7 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > mark.dfn wraps the words in <dfn> (XSD-valid) and a second run takes it off",
-        "apps/web/e2e/format-more.spec.ts::Format › More formatting > a mark from the menu gets a checkmark and is written as its element; again takes it off"
+        "packages/editor/test/format/more.test.ts::Format › More formatting: marks > mark.dfn wraps the words in <dfn> (XSD-valid) and a second run takes it off"
       ],
       "status": "getest",
       "design": {
@@ -51712,8 +51708,7 @@
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
         "packages/editor/test/format/topHeading.test.ts::Top heading level > with h1 as the top, Heading 1 to 3 are written as h1, h2, h3; XSD-valid",
-        "apps/web/e2e/top-heading.spec.ts::Top heading level > the default is h2; the item setting makes Heading 1 an h1; one Ctrl+Z takes it back",
-        "apps/web/e2e/top-heading.spec.ts::Top heading level > Properties › Heading level offers h1 with the setting"
+        "apps/web/src/shell/PageProperties.test.tsx::page properties: UI to XML > [asi-3.0.1:h1] with h1 as the top heading level, Heading level offers h1 to h3"
       ],
       "status": "getest",
       "design": {
@@ -53527,7 +53522,6 @@
       "uiLocation": "Format › Style › Heading / toolbar Paragraph style › Heading 1 (written h2); Properties › Heading level",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/e2e/page.spec.ts::from the UI to XML > heading, formula, pictures and feedback end up in the XML view and survive save and reopen",
         "packages/editor/test/view-commands/commands.test.ts::headings, marks and blocks > Heading 1 is h2 and toggles back to a paragraph",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -68007,7 +68001,7 @@
         "apps/web/src/shell/PageProperties.test.tsx::page properties: UI to XML > image: description, decorative and the not-described state",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/e2e/answer-pictures.spec.ts::Pictures in answers and options > Multiple choice: the Picture button of an answer opens the dialog; the picture goes into that answer, next to its words"
+        "apps/web/e2e/answer-pictures.spec.ts::a teacher puts pictures in a text, in an answer and on a picture to drag"
       ],
       "status": "getest",
       "design": {
@@ -88675,8 +88669,6 @@
       "uiLocation": "Insert › Template › Value of a variable (Ctrl+F9, value dialog) on the page; test composer › Instructions › Properties › Show a test value after the text",
       "modelPath": "packages/qti-model/src/rp/printed-variable.ts#formatPrintedVariable; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/e2e/template.spec.ts::a selected number becomes the field «a»; declaration, rule and field are written",
-        "apps/web/e2e/template.spec.ts::without a selection the dialog inserts a new or an existing variable; errors stay in the dialog",
         "packages/editor/test/test-outline/rubric.test.ts::change For and Use; For keeps at least one; Delete removes them",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -88872,8 +88864,6 @@
       "uiLocation": "Value dialog › Which variable / new name (page); Instructions › Show a test value after the text (test outcome)",
       "modelPath": "packages/qti-model/src/rp/printed-variable.ts#formatPrintedVariable; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/e2e/template.spec.ts::a selected number becomes the field «a»; declaration, rule and field are written",
-        "apps/web/e2e/template.spec.ts::without a selection the dialog inserts a new or an existing variable; errors stay in the dialog",
         "packages/editor/test/test-outline/rubric.test.ts::change For and Use; For keeps at least one; Delete removes them"
       ],
       "status": "getest",
@@ -94398,8 +94388,7 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "packages/editor/test/format/more.test.ts::Format › More formatting: ruby annotation > writes base, brackets and reading as HTML5 ruby; XSD-valid; reads back for the dialog",
-        "apps/web/e2e/format-more.spec.ts::Format › More formatting > Ruby annotation: base, reading and brackets; opens again from Properties"
+        "packages/editor/test/format/more.test.ts::Format › More formatting: ruby annotation > writes base, brackets and reading as HTML5 ruby; XSD-valid; reads back for the dialog"
       ],
       "status": "getest",
       "design": {
@@ -97890,8 +97879,7 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "packages/editor/test/format/more.test.ts::Format › More formatting: ruby annotation > writes base, brackets and reading as HTML5 ruby; XSD-valid; reads back for the dialog",
-        "apps/web/e2e/format-more.spec.ts::Format › More formatting > Ruby annotation: base, reading and brackets; opens again from Properties"
+        "packages/editor/test/format/more.test.ts::Format › More formatting: ruby annotation > writes base, brackets and reading as HTML5 ruby; XSD-valid; reads back for the dialog"
       ],
       "status": "getest",
       "design": {
@@ -105088,7 +105076,7 @@
       "uiLocation": "Insert › Media (one source per file); add file on the media object",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/qti-model/src/validation/rules/structure.ts#ARIA_01",
       "tests": [
-        "apps/web/e2e/interaction-media.spec.ts::Media question > Insert asks for the file; the sentence is the form; Tab goes to the next field",
+        "apps/web/e2e/interaction-media.spec.ts::media: Insert asks for the file; the sentence is the form; Tab goes to the next field; Try it counts plays",
         "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > files, text tracks and shown as",
         "packages/editor/test/view/mediaDrawingUpload.test.ts::media on the page > asks for the file first, then inserts with one undo step",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -112534,8 +112522,7 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "packages/editor/test/format/more.test.ts::Format › More formatting: collapsible text > directly in the item body it goes into a div (details is invalid there); XSD-valid",
-        "apps/web/e2e/format-more.spec.ts::Format › More formatting > Collapsible text goes into a section when it is directly in the page; XSD-valid; one undo step"
+        "packages/editor/test/format/more.test.ts::Format › More formatting: collapsible text > directly in the item body it goes into a div (details is invalid there); XSD-valid"
       ],
       "status": "getest",
       "design": {
@@ -117546,7 +117533,7 @@
       "uiLocation": "Properties › Table › Lines around the cells (page.table.bordered); Insert › Table… › Lines around the cells (format.table.bordered) — writes qti-bordered (vocab§1.1.6.2)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [
-        "apps/web/e2e/table-borders.spec.ts::Lines around table cells > [asi-3.0.1:table/@class | asi-3.0.1:td/@class | asi-3.0.1:th/@class] a new table is bordered on the table and on every cell, in the sheet and in Preview; Lines turns it off"
+        "packages/editor/test/table.test.ts::table > [asi-3.0.1:table/@class | asi-3.0.1:td/@class | asi-3.0.1:th/@class] lines are on by default: qti-bordered on the table and on every cell, XSD-valid"
       ],
       "status": "getest",
       "design": {
@@ -121082,7 +121069,7 @@
       "uiLocation": "Properties › Table › Lines around the cells (page.table.bordered); Insert › Table… › Lines around the cells (format.table.bordered) — writes qti-bordered (vocab§1.1.6.2)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [
-        "apps/web/e2e/table-borders.spec.ts::Lines around table cells > [asi-3.0.1:table/@class | asi-3.0.1:td/@class | asi-3.0.1:th/@class] a new table is bordered on the table and on every cell, in the sheet and in Preview; Lines turns it off"
+        "packages/editor/test/table.test.ts::table > [asi-3.0.1:table/@class | asi-3.0.1:td/@class | asi-3.0.1:th/@class] lines are on by default: qti-bordered on the table and on every cell, XSD-valid"
       ],
       "status": "getest",
       "design": {
@@ -124800,7 +124787,7 @@
       "uiLocation": "Properties › Table › Lines around the cells (page.table.bordered); Insert › Table… › Lines around the cells (format.table.bordered) — writes qti-bordered (vocab§1.1.6.2)",
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [
-        "apps/web/e2e/table-borders.spec.ts::Lines around table cells > [asi-3.0.1:table/@class | asi-3.0.1:td/@class | asi-3.0.1:th/@class] a new table is bordered on the table and on every cell, in the sheet and in Preview; Lines turns it off"
+        "packages/editor/test/table.test.ts::table > [asi-3.0.1:table/@class | asi-3.0.1:td/@class | asi-3.0.1:th/@class] lines are on by default: qti-bordered on the table and on every cell, XSD-valid"
       ],
       "status": "getest",
       "design": {
@@ -132377,7 +132364,6 @@
       "uiLocation": "Paste (HTML/Word clipboard, parse rule)",
       "modelPath": "packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/e2e/page.spec.ts::pasting > report, undo, keep text only, and a picture without description",
         "packages/editor/test/paste.test.ts::paste corpus: word-windows.html > Word list → ul with nested ul",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -136008,7 +135994,7 @@
       "uiLocation": "Insert › Media (video file, default) / Properties › Shown as video",
       "modelPath": "packages/qti-model/src/cp/package.ts#documentReferences; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/e2e/interaction-media.spec.ts::Media question > Insert asks for the file; the sentence is the form; Tab goes to the next field",
+        "apps/web/e2e/interaction-media.spec.ts::media: Insert asks for the file; the sentence is the form; Tab goes to the next field; Try it counts plays",
         "apps/web/src/shell/interactionProps/mediaProps.test.tsx::Media Properties set the XML > files, text tracks and shown as",
         "packages/editor/test/view/mediaDrawingUpload.test.ts::media on the page > asks for the file first, then inserts with one undo step",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -138121,10 +138107,9 @@
         "packages/qti-model/test/xinclude.test.ts::the engine follows includes in rules > response rules from a fragment run (ResponseRuleGroup)",
         "packages/qti-model/test/xinclude.test.ts::the test session follows includes in the test, in sections and in items > a whole section included in the test part, with its own relative hrefs",
         "packages/qti-model/test/xinclude.test.ts::schema validity of an include in a section (SectionPart) > [asi-3.0.1] a test with xi:include in a section validates against the XSD",
-        "apps/web/e2e/include.spec.ts::Include from file (ADR 0019) > chooses a file of the package, sets the fallback and writes valid XML",
-        "apps/web/e2e/include.spec.ts::Include from file (ADR 0019) > imports a file from the computer and includes it",
-        "apps/web/e2e/include.spec.ts::Include from file (ADR 0019) > refuses a file that is not a fragment",
-        "apps/web/e2e/include.spec.ts::Include from file (ADR 0019) > refuses a block include inside a quote, with a reason, and writes nothing",
+        "apps/web/src/shell/include/IncludeDialog.test.tsx::Include from file (ADR 0019) > the fallback text of Properties is written as xi:fallback",
+        "apps/web/src/shell/include/IncludeDialog.test.tsx::Include from file (ADR 0019) > [ADR 0062 G5] the include and the imported file are one step: undo takes both, redo brings both",
+        "apps/web/src/shell/include/IncludeDialog.test.tsx::Include from file (ADR 0019) > a block include inside a quote is refused and the imported file goes again",
         "apps/web/src/shell/include/ops.test.ts::include operations (ADR 0019) > writes the href relative to the document, with %20 for a space",
         "apps/web/src/shell/include/ops.test.ts::include operations (ADR 0019) > imports a fragment as a resource and a dependency of the document",
         "packages/editor/test/insertRules.test.ts::an included file (xi:include, info§6.4.23) > cannot go as a block inside a quote; it offers to go after it",
@@ -138136,8 +138121,6 @@
         "packages/editor/test/test-outline/includeRow.test.ts::xi:include row (info§2.12) > [info§2.12] is a row of kind include with its href as the title, without rules or points",
         "packages/editor/test/test-outline/includeRow.test.ts::xi:include row (info§2.12) > [info§2.12] headings view hides it like an item ref",
         "packages/editor/test/test-outline/includeRow.test.ts::xi:include row (info§2.12) > [info§2.12] moves up and down, and is removed; the XML stays XSD-valid",
-        "apps/web/e2e/test-outline-include.spec.ts::Test outline: fragment (xi:include) in a section > [info§2.12] shows the row with its file, offers no jumps, and Delete removes it",
-        "apps/web/e2e/test-outline-include.spec.ts::Test outline: fragment (xi:include) in a section > [info§2.12] Insert from file: a fragment is included, not referenced; a wrong root is refused; undo takes it out",
         "packages/editor/test/test-outline/includeAdd.test.ts::addInclude (info§2.12) > [info§2.12] goes after the selected item, selected afterwards, one undo step",
         "packages/editor/test/test-outline/includeAdd.test.ts::addInclude (info§2.12) > [info§2.12] at the end of a selected section; in the last section of a part or the test",
         "packages/editor/test/test-outline/includeAdd.test.ts::addInclude (info§2.12) > [info§2.12] there is no place without a section: nothing changes"
@@ -138348,7 +138331,7 @@
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [
         "apps/web/src/shell/PageProperties.test.tsx::class checkboxes write class and exclude each other (alignment)",
-        "apps/web/e2e/table-borders.spec.ts::Lines around table cells > [asi-3.0.1:table/@class | asi-3.0.1:td/@class | asi-3.0.1:th/@class] a new table is bordered on the table and on every cell, in the sheet and in Preview; Lines turns it off"
+        "packages/editor/test/table.test.ts::table > [asi-3.0.1:table/@class | asi-3.0.1:td/@class | asi-3.0.1:th/@class] lines are on by default: qti-bordered on the table and on every cell, XSD-valid"
       ],
       "status": "getest",
       "design": {

@@ -82,6 +82,8 @@ const SECTION_PANELS: Record<string, (ctx: InteractionPropsContext) => PanelSect
 
 /** Kinds whose own panel already holds the scoring choice (3c and extended text). */
 const OWN_SCORING = new Set([
+  // Scored per object, in its own Properties (positionSections, K5).
+  'qti-position-object-stage',
   'qti-extended-text-interaction',
   'qti-portable-custom-interaction',
   'qti-slider-interaction',
@@ -127,6 +129,11 @@ function contextOf(sel: Selected, xml: XmlElement): InteractionPropsContext {
       if (change.announce) editor.announce(change.announce);
     },
   };
+}
+
+/** The element name of the question a node is (also for hottext and gap match), or `null`. */
+export function interactionElementOf(node: PMNode): string | null {
+  return xmlOf(node)?.name ?? null;
 }
 
 function xmlOf(node: PMNode): XmlElement | null {

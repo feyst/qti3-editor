@@ -20,6 +20,11 @@ import { defaultScoring } from './interactions/scoringModel';
 import { elementsOf, sameList, textOf } from './interactions/model';
 import './interactions';
 import { pciProblems } from './interactions/pciProblems';
+import {
+  objectIdsOf,
+  objectScoringOf,
+  withObjectScoring,
+} from './interactions/graphic/positionObject';
 import type { PciOpenCheck } from './pciCheck';
 import {
   END_ATTEMPT,
@@ -66,9 +71,18 @@ function withReadState(
     const xml = n.attrs['xml'] as XmlElement | null;
     let state = xml ? kindOf(xml.name)?.readState?.(root, xml) : null;
     // ---- 3c scoring ---- who scores this question, from `external-scored` of the opened item
-    const read = xml ? readScoringState(root, xml, questions) : null;
+    // ---- 3b point ---- a stage: each object is a question of its own, with its own scoring (K5)
+    const stage = xml?.name === 'qti-position-object-stage' ? xml : null;
+    const objects = stage ? objectIdsOf(stage) : [];
+    for (const rid of objects) {
+      const obj = stage ? interactionWith(stage, rid) : undefined;
+      const own = obj ? readScoringState(root, obj, questions) : null;
+      const auto = obj && !own ? readAutoState(root, obj) : null;
+      if (own || auto) state = withObjectScoring(state ?? {}, rid, { ...own, ...auto });
+    }
+    const read = xml && objects.length === 0 ? readScoringState(root, xml, questions) : null;
     if (read) state = { ...state, ...read };
-    const auto = xml && !read ? readAutoState(root, scoredPart(xml)) : null;
+    const auto = xml && objects.length === 0 && !read ? readAutoState(root, xml) : null;
     if (auto) state = { ...state, ...auto };
     // ---- 3c pci ----
     if (state && xml?.name === 'qti-portable-custom-interaction' && extra.pciCheck)
@@ -83,16 +97,13 @@ function withReadState(
   return tr.doc;
 }
 
-/**
- * The interaction whose rule tells the points of an object: a stage of position object is scored
- * per object with the points of the stage, so its first object says them (walkthrough graphic H3).
- */
-function scoredPart(xml: XmlElement): XmlElement {
-  if (xml.name !== 'qti-position-object-stage') return xml;
-  return (
-    xml.children.find(
-      (c): c is XmlElement => c.kind === 'element' && c.name === 'qti-position-object-interaction',
-    ) ?? xml
+/** The object `rid` of a stage. */
+function interactionWith(stage: XmlElement, rid: string): XmlElement | undefined {
+  return stage.children.find(
+    (c): c is XmlElement =>
+      c.kind === 'element' &&
+      c.name === 'qti-position-object-interaction' &&
+      c.attributes['response-identifier'] === rid,
   );
 }
 
@@ -104,11 +115,17 @@ function scoringStateChanged(
   state: Readonly<Record<string, unknown>>,
 ): boolean {
   if (state['fixKey'] === true) return true;
+  // A stage: does the scoring of any of its objects differ from the item (K5)?
+  if (old.name === 'qti-position-object-stage')
+    return objectIdsOf(old).some((rid) => {
+      const obj = interactionWith(old, rid);
+      return obj ? scoringStateChanged(root, obj, questions, objectScoringOf(state, rid)) : false;
+    });
   const read = readScoringState(root, old, questions);
   const chosen = state['scoring'];
   if (typeof chosen === 'string' && chosen !== (read?.scoring ?? defaultScoring(old.name)))
     return true;
-  const auto = read ? null : readAutoState(root, scoredPart(old));
+  const auto = read ? null : readAutoState(root, old);
   if (JSON.stringify(state['margin'] ?? null) !== JSON.stringify(auto?.margin ?? null)) return true;
   const points = state['points'];
   return typeof points === 'number' && points !== (read?.points ?? auto?.points);

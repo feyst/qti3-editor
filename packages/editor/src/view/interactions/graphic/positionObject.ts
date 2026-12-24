@@ -59,6 +59,61 @@ const DEFAULT_TOLERANCE = 60;
 const objectsOf = (xml: XmlElement): XmlElement[] => elementsOf(xml, OBJECT);
 const ridOf = (obj: XmlElement): string => obj.attributes['response-identifier'] ?? '';
 
+/**
+ * How each object is scored, in the editor state of the stage (walkthrough graphic 2026-12-24, K5):
+ * every `qti-position-object-interaction` has its own response, so its own way of scoring and its
+ * own points, as any other question. `objectScoring[rid]` holds `scoring` and `points`.
+ */
+export const OBJECT_SCORING = 'objectScoring';
+const SCORING_KEYS = ['scoring', 'points'] as const;
+type ObjectScoring = Record<string, Record<string, unknown>>;
+
+const scoringMap = (state: Readonly<Record<string, unknown>>): ObjectScoring => {
+  const v = state[OBJECT_SCORING];
+  return typeof v === 'object' && v !== null ? (v as ObjectScoring) : {};
+};
+
+/** The scoring state of object `rid` (`scoring`, `points`); empty when never chosen. */
+export function objectScoringOf(
+  state: Readonly<Record<string, unknown>>,
+  rid: string,
+): Record<string, unknown> {
+  return { ...scoringMap(state)[rid] };
+}
+
+/** The stage state with the scoring keys of `change` set for object `rid` (other keys are ignored). */
+export function withObjectScoring(
+  state: Readonly<Record<string, unknown>>,
+  rid: string,
+  change: Readonly<Record<string, unknown>>,
+): Record<string, unknown> {
+  const own: Record<string, unknown> = { ...scoringMap(state)[rid] };
+  for (const k of SCORING_KEYS) if (k in change) own[k] = change[k];
+  return { ...state, [OBJECT_SCORING]: { ...scoringMap(state), [rid]: own } };
+}
+
+/** Is `rid` an object on this stage? */
+export function stageHolds(stage: XmlElement, rid: string): boolean {
+  return stage.name === STAGE && objectsOf(stage).some((o) => ridOf(o) === rid);
+}
+
+/** The response identifiers of the objects of a stage, in order. */
+export const objectIdsOf = (stage: XmlElement): string[] => objectsOf(stage).map(ridOf);
+
+/**
+ * The points of the whole stage: the sum over its objects (`none` gives 0, the others their
+ * points, 1 when not set). With an area map that is not the standard form the item may say more;
+ * the Scoring view has the exact highest score.
+ */
+export function stagePoints(stage: XmlElement, state: Readonly<Record<string, unknown>>): number {
+  return objectsOf(stage).reduce((sum, obj) => {
+    const own = objectScoringOf(state, ridOf(obj));
+    if (own['scoring'] === 'none') return sum;
+    const n = own['points'];
+    return sum + (typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : 1);
+  }, 0);
+}
+
 const entriesOf = (state: Readonly<Record<string, unknown>>): XmlElement[] =>
   Array.isArray(state['entries']) ? (state['entries'] as XmlElement[]) : [];
 
@@ -247,9 +302,8 @@ function expand(
       : null;
     const tol = area?.shape === 'circle' ? (area.r ?? DEFAULT_TOLERANCE) : DEFAULT_TOLERANCE;
     const own: ObjectState = {
-      // How the objects are scored and their points are those of the stage (Properties, Scoring).
-      ...(state['scoring'] !== undefined ? { scoring: state['scoring'] } : {}),
-      ...(state['points'] !== undefined ? { points: state['points'] } : {}),
+      // How this object is scored and its points (Properties, Scoring), K5.
+      ...objectScoringOf(state, rid),
       point,
       tol,
       base: bases[rid] ?? null,

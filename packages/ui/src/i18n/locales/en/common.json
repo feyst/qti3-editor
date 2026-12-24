@@ -1,6 +1,7 @@
 {
   "app": {
-    "name": "QTI 3 Editor"
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
   },
   "welcome": {
     "noDocument": "No document is open. Create a new item or open an existing one to start."
@@ -17,8 +18,6 @@
     "statusBar": "Status bar"
   },
   "common": {
-    "notBuilt": "Not built yet",
-    "later": "later",
     "close": "Close",
     "cancel": "Cancel",
     "ok": "OK",
@@ -51,6 +50,8 @@
       "save": "Save",
       "download": "Download package (.zip)",
       "saveAs": "Save as…",
+      "saveAsFolder": "Save as folder…",
+      "saveAsSingle": "Save as single question…",
       "exportDelivery": "Export for delivery…",
       "exportMenu": {
         "title": "Export",
@@ -66,7 +67,9 @@
     "edit": {
       "title": "Edit",
       "undo": "Undo",
+      "undoTyping": "Undo Typing",
       "redo": "Redo",
+      "redoTyping": "Redo Typing",
       "cut": "Cut",
       "copy": "Copy",
       "paste": "Paste",
@@ -328,7 +331,9 @@
     "download": "Download package (.zip)",
     "downloadText": "Download",
     "undo": "Undo",
+    "undoTyping": "Undo Typing",
     "redo": "Redo",
+    "redoTyping": "Redo Typing",
     "paragraphStyle": "Paragraph style",
     "bold": "Bold",
     "italic": "Italic",
@@ -379,6 +384,8 @@
     "kept": "Kept in this browser",
     "keptHelp": "These copies are kept by this browser, not in your Downloads folder.",
     "keptLastChange": "Last change {{time}} · newer than your last download",
+    "keptNotDownloaded": "Last change {{time}} · not downloaded yet",
+    "recoveryPending": "Unsaved work from a moment ago: {{names}}. You can open it in a few seconds.",
     "recoveredTitle": "Recovered: {{title}}",
     "recoveredText": "This work was open and not saved when the editor was last closed. A recovered copy is available.",
     "openRecovered": "Open recovered version",
@@ -430,6 +437,8 @@
       "adjustedValue": "{{name}} = {{value}}",
       "adjustedNoValue": "{{name}} without a value",
       "adjustedPicture": "This player places areas and objects only on a picture in a form of its own. In this preview it got the picture of the question in that form.",
+      "adjustedObject_one": "{{list}} is not shown in the preview: only pictures can be shown as object.",
+      "adjustedObject_other": "{{list}} are not shown in the preview: only pictures can be shown as object.",
       "adjustedUnchanged": "The question itself is not changed.",
       "logged_one": "{{count}} difference between player and editor logged in this session.",
       "logged_other": "{{count}} differences between player and editor logged in this session."
@@ -495,7 +504,6 @@
       "de": "Deutsch",
       "fr": "Français"
     },
-    "notBuilt": "This part of the editor is not built yet.",
     "inXml": "The XML view shows the whole item. Go back to the page to see the properties of what you select."
   },
   "problems": {
@@ -530,6 +538,8 @@
     "errors_other": "{{count}} errors",
     "warnings_one": "{{count}} warning",
     "warnings_other": "{{count}} warnings",
+    "tips_one": "{{count}} tip",
+    "tips_other": "{{count}} tips",
     "noProblems": "No problems",
     "views": "View",
     "zoom": "Zoom {{percent}}%",
@@ -566,7 +576,6 @@
     "save": {
       "title": "Save",
       "name": "Name",
-      "where": "Where",
       "saveAs": "Save as",
       "package": "One file (.zip)",
       "packageHelp": "Everything in one file that you can share or open again.",
@@ -588,7 +597,7 @@
     },
     "closeConfirm": {
       "title": "Save changes?",
-      "text": "{{title}} has changes that are not saved.",
+      "text": "“{{title}}” has changes that are not saved.",
       "save": "Save",
       "dontSave": "Don't save",
       "cancel": "Cancel",
@@ -597,7 +606,7 @@
       "andMore_other": "and {{count}} more"
     },
     "closePackage": {
-      "text": "{{name}} has changes that are not saved."
+      "text": "“{{name}}” has changes that are not saved."
     },
     "closeBrowser": {
       "title": "Download before closing?",
@@ -681,16 +690,7 @@
       "hideOthers": "Hide Others",
       "showAll": "Show All",
       "quit": "Quit {{app}}",
-      "file": "File",
-      "closeWindow": "Close Window",
-      "edit": "Edit",
-      "undo": "Undo",
-      "redo": "Redo",
-      "cut": "Cut",
-      "copy": "Copy",
-      "paste": "Paste",
       "selectAll": "Select All",
-      "view": "View",
       "fullscreen": "Enter Full Screen",
       "window": "Window",
       "minimize": "Minimise",
@@ -709,6 +709,18 @@
     "kept": "Your changes are still kept for recovery. You can look at the XML of this document, or close it.",
     "openXml": "Open in XML view",
     "close": "Close"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "Something went wrong",
+      "what": "The editor ran into a problem and cannot go on. Reload it to continue."
+    },
+    "packageList": {
+      "title": "The contents of the package cannot be shown",
+      "what": "Something went wrong in the editor while it was showing the list. Your open document still works."
+    },
+    "kept": "Work that was not saved is offered again after reloading.",
+    "reload": "Reload"
   },
   "shell": {
     "commands": "Commands",

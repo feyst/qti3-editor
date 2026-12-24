@@ -8,6 +8,9 @@ inputs:
   qti2:
     description: Fetch the QTI 2.x XSDs and example corpus (ADR 0063).
     default: 'false'
+  xmllint-cache:
+    description: Name of the job; keeps the xmllint result cache of its tests between runs.
+    default: ''
 
 runs:
   using: composite
@@ -45,3 +48,12 @@ runs:
     - if: inputs.qti2 == 'true'
       run: node spec/tools/fetch-qti2.mjs
       shell: bash
+    # xmllint results are a pure function of the document, the schema and the xmllint-wasm version
+    # (packages/xmllint-runner). A run restores the latest cache of its job and saves what it added.
+    - if: inputs.xmllint-cache != ''
+      uses: actions/cache@v6
+      with:
+        path: packages/xmllint-runner/node_modules/.cache/xmllint-runner
+        key: xmllint-${{ inputs.xmllint-cache }}-${{ hashFiles('spec/sources.lock.json', 'packages/xmllint-runner/package.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: |
+          xmllint-${{ inputs.xmllint-cache }}-${{ hashFiles('spec/sources.lock.json', 'packages/xmllint-runner/package.json') }}-

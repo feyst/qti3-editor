@@ -1,10 +1,12 @@
-// The toolbar of the test outline (ADR 0046 aanvulling 2026-12-19): one tab stop with the arrow
-// keys along it, More actions when the panel is narrow (Add and Delete never go), Delete that
-// says what happened and where the focus went, and the row menu (Shift+F10 and the ⋯ of a row).
+// The toolbar of the test outline (ADR 0046 aanvulling 2026-12-19), as only a browser shows it: one tab
+// stop with the arrow keys along it, Delete that says what happened and where the focus went, the row
+// menu (Shift+F10, right click and the ⋯ of a row), and what goes into More actions when the panel is
+// narrow. The order and names of the buttons, the overflow order and the reasons are vitest
+// (apps/web/src/shell/test/outlineToolbar.test.ts); axe in the colour modes is the sweep.
 import { createPackageData, textFile, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
 import { waitForIdle } from './idle';
-import { active, expectNoAxeViolations, openApp, press } from './helpers';
+import { active, expectNoAxeViolations, openApp, press, runCommand } from './helpers';
 
 const PKG = '/Documents/Exam package.zip';
 
@@ -98,278 +100,185 @@ const GROUPS = [
   ['Show', 'Show settings'],
 ];
 
-const MODES = [
-  { name: 'light', media: { colorScheme: 'light', forcedColors: 'none' } },
-  { name: 'dark', media: { colorScheme: 'dark', forcedColors: 'none' } },
-  { name: 'forced colors', media: { forcedColors: 'active' } },
-] as const;
-
 test.describe('Test outline toolbar', () => {
-  test('[asi-3.0.1:qti-test-part] [asi-3.0.1:qti-assessment-section] [asi-3.0.1:qti-assessment-item-ref] the four groups in a fixed order, each button with its word', async ({
+  test('[asi-3.0.1:qti-test-part | asi-3.0.1:qti-assessment-section | asi-3.0.1:qti-assessment-item-ref] wide: the groups in order, one tab stop, Show, Delete with the focus on the next row, and the row menu', async ({
     page,
   }) => {
-    test.setTimeout(150_000);
     await page.setViewportSize({ width: 2400, height: 900 });
     await openTest(page);
-    await expect(more(page)).toHaveCount(0);
-    const names = await toolbar(page)
-      .getByRole('button')
-      .evaluateAll((buttons) => buttons.map((b) => b.getAttribute('aria-label')));
-    expect(names).toEqual(GROUPS.flat());
-    await expect(toolbar(page).getByRole('separator')).toHaveCount(3);
-    await expect(
-      toolbar(page).locator('[data-control-id="test.toolbar.addPart"]'),
-    ).toHaveAccessibleName('Add test part');
-    await expectNoAxeViolations(page, 'outline toolbar, light');
-  });
 
-  test('one tab stop: the arrows, Home and End run along the buttons, a button that is off stays on the path and says why', async ({
-    page,
-  }) => {
-    test.setTimeout(150_000);
-    await page.setViewportSize({ width: 2400, height: 900 });
-    await openTest(page);
-    await expect(more(page)).toHaveCount(0);
-    await toolbar(page).getByRole('button', { name: 'Add test part' }).focus();
-    await press(page, 'ArrowRight');
-    expect(await activeName(page)).toBe('Add section');
-    await press(page, 'End');
-    expect(await activeName(page)).toBe('Show settings');
-    await press(page, 'Home');
-    expect(await activeName(page)).toBe('Add test part');
-    // The root row is selected: nothing can move, and the buttons say why.
-    for (let i = 0; i < 5; i += 1) await press(page, 'ArrowRight');
-    expect(await activeName(page)).toBe('Move up');
-    const moveUp = toolbar(page).getByRole('button', { name: 'Move up' });
-    await expect(moveUp).toHaveAttribute('aria-disabled', 'true');
-    await expect(moveUp).toHaveAccessibleDescription(/Select a part, section or item/);
-    // Tab leaves the toolbar in one step.
-    await press(page, 'Tab');
-    expect((await active(page)).role).not.toBe('');
-    expect(await page.evaluate(() => !!document.activeElement?.closest('[role="toolbar"]'))).toBe(
-      false,
-    );
-    // Shift+Tab comes back to the button where the arrows left it.
-    await press(page, 'Shift+Tab');
-    expect(await activeName(page)).toBe('Move up');
-  });
-
-  test('a laptop of 1280 px with Properties open: Add, Jump after this… and Show settings are on the bar', async ({
-    page,
-  }) => {
-    test.setTimeout(150_000);
-    await openTest(page);
-    expect(page.viewportSize()?.width).toBe(1280);
-    const buttons = (name: string) => toolbar(page).getByRole('button', { name, exact: true });
-    for (const name of [
-      'Add test part',
-      'Add section',
-      'Add items…',
-      'Insert from file…',
-      'Jump after this…',
-      'Show settings',
-    ])
-      await expect(buttons(name), name).toBeVisible();
-    await expect(more(page)).toBeVisible();
-    // What does not fit is in More actions, not lost.
-    await expect(buttons('Style sheets…')).toHaveCount(0);
-    await more(page).click();
-    await expect(
-      page
-        .getByRole('menu', { name: 'More actions' })
-        .getByRole('menuitem', { name: /^Style sheets…/ }),
-    ).toBeVisible();
-    await press(page, 'Escape');
-  });
-
-  test('narrow: Show goes into More actions first, then Rules, then Move and Delete, with the same working; Add, Jump and Show settings stay', async ({
-    page,
-  }) => {
-    test.setTimeout(180_000);
-    await page.setViewportSize({ width: 2400, height: 900 });
-    await openTest(page);
-    await expect(more(page)).toHaveCount(0);
-    const all = [
-      'Add test part',
-      'Add section',
-      'Add items…',
-      'Insert from file…',
-      'Add instructions',
-      'Move up',
-      'Move down',
-      'Into section above',
-      'Out of section',
-      'Delete',
-      'Jump after this…',
-      'Only show this if…',
-      'Style sheets…',
-      'Show',
-      'Show settings',
-    ];
-    const limit = (px: number) =>
-      toolbar(page).evaluate((el, w) => (el.style.maxWidth = `${String(w)}px`), px);
-    const onBar = () =>
-      toolbar(page)
+    await test.step('the four groups in a fixed order, nothing in More actions', async () => {
+      await expect(more(page)).toHaveCount(0);
+      const names = await toolbar(page)
         .getByRole('button')
-        .evaluateAll((bs) => bs.map((b) => b.getAttribute('aria-label') ?? ''));
-    const full = (await toolbar(page).boundingBox())?.width ?? 0;
-    // Walk the bar narrower and note when each button goes: it never comes back at a smaller width.
-    const goneAt = new Map<string, number>();
-    for (let w = Math.floor(full); w >= 640; w -= 25) {
-      await limit(w);
-      const shown = await onBar();
-      for (const name of all) if (!shown.includes(name) && !goneAt.has(name)) goneAt.set(name, w);
-    }
-    const when = (name: string) => goneAt.get(name) ?? 0;
-    // Wider limits are tried first, so a larger number means: went earlier.
-    expect(when('Show')).toBeGreaterThanOrEqual(when('Style sheets…'));
-    for (const rule of ['Only show this if…', 'Style sheets…'])
-      for (const move of ['Move up', 'Move down', 'Into section above', 'Out of section', 'Delete'])
-        expect(when(rule), `${rule} before ${move}`).toBeGreaterThanOrEqual(when(move));
-    for (const never of [
-      'Add test part',
-      'Add section',
-      'Add items…',
-      'Insert from file…',
-      'Add instructions',
-      'Jump after this…',
-      'Show settings',
-    ])
-      expect(goneAt.has(never), never).toBe(false);
-    const buttons = (name: string) => toolbar(page).getByRole('button', { name, exact: true });
-    await limit(700);
-    await expect(more(page)).toBeVisible();
-
-    // The menu lists what went, in the order of the bar, and works: Jump after this… on a section.
-    await select(page, 'section', 'Section A');
-    await more(page).click();
-    const menu = page.getByRole('menu', { name: 'More actions' });
-    const items = await menu.getByRole('menuitem').allTextContents();
-    expect(items.some((t) => t.includes('Only show this if…'))).toBe(true);
-    const order = [
-      'Move up',
-      'Move down',
-      'Into section above',
-      'Out of section',
-      'Delete',
-      'Only show this if…',
-      'Style sheets…',
-      'Show: Everything',
-    ];
-    const positions = order.map((o) => items.findIndex((t) => t.includes(o)));
-    expect(positions.every((p) => p >= 0)).toBe(true);
-    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
-    await expectNoAxeViolations(page, 'More actions open, light');
-    await menu.getByRole('menuitem', { name: /Only show this if…/ }).click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
-    await expect(page.getByRole('dialog')).toBeHidden();
-    await expect(rowOf(page, 'section', 'Section A')).toBeFocused();
-    // The row keeps the focus for a few frames after a dialog (focusRow); let that pass.
-    await waitForIdle(page);
-
-    // Esc closes the menu and gives the focus back to More actions.
-    await more(page).focus();
-    await press(page, 'Enter');
-    await expect(menu).toBeVisible();
-    await press(page, 'Escape');
-    await expect(menu).toBeHidden();
-    expect(await activeName(page)).toBe('More actions');
-
-    // Back to wide: everything is on the bar again, and More actions is gone.
-    await limit(5000);
-    await expect(more(page)).toHaveCount(0);
-    await expect(buttons('Style sheets…')).toBeVisible();
-  });
-
-  test('Show is a menu of two choices; Delete says what happened and puts the focus on the next row', async ({
-    page,
-  }) => {
-    test.setTimeout(150_000);
-    await page.setViewportSize({ width: 2400, height: 900 });
-    await openTest(page);
-    await toolbar(page).getByRole('button', { name: 'Show', exact: true }).click();
-    await page.getByRole('menuitemradio', { name: /Parts and sections only/ }).click();
-    await expect(grid(page).locator('tr[data-kind="itemRef"]')).toHaveCount(0);
-    await toolbar(page).getByRole('button', { name: 'Show', exact: true }).click();
-    await page.getByRole('menuitemradio', { name: /Everything/ }).click();
-    await expect(grid(page).locator('tr[data-kind="itemRef"]')).toHaveCount(4);
-
-    await select(page, 'itemRef', 'Question 2');
-    await toolbar(page).getByRole('button', { name: 'Delete' }).click();
-    await expect(
-      page.locator('[role="status"]').filter({ hasText: 'q2 deleted. Ctrl+Z restores it.' }),
-    ).toHaveCount(1);
-    await expect(grid(page).locator('tr[data-kind="itemRef"]')).toHaveCount(3);
-    // q2 was last in Section A: the focus goes to the row that took its place, Section B.
-    await expect.poll(async () => (await active(page)).role).toBe('row');
-    await expect(grid(page).locator('tr[aria-selected="true"]')).toHaveCount(1);
-    await press(page, 'Control+z');
-    await expect(grid(page).locator('tr[data-kind="itemRef"]')).toHaveCount(4);
-  });
-
-  test('the row menu: Shift+F10, right click and the ⋯ of a row; fixed order; Esc gives the focus back', async ({
-    page,
-  }) => {
-    test.setTimeout(150_000);
-    await openTest(page);
-    await select(page, 'section', 'Section A');
-    await press(page, 'Shift+F10');
-    const menu = page.getByRole('menu', { name: 'Row actions' });
-    await expect(menu).toBeVisible();
-    const order = [
-      'Jump after this…',
-      'Only show this if…',
-      'Add instructions',
-      'Move up',
-      'Move down',
-      'Delete',
-      'Paste items',
-      'Properties',
-      'Accessibility',
-    ];
-    const texts = await menu.getByRole('menuitem').allTextContents();
-    // Each item starts with its name; a shortcut or a reason may follow.
-    expect(texts.map((t) => order.find((o) => t.startsWith(o)))).toEqual(order);
-    await expectNoAxeViolations(page, 'row menu, light');
-    await press(page, 'Escape');
-    await expect(menu).toBeHidden();
-    await expect(rowOf(page, 'section', 'Section A')).toBeFocused();
-
-    // The ⋯ of a row, then a choice: Delete takes the row away.
-    await rowOf(page, 'itemRef', 'Question 4').hover();
-    await rowOf(page, 'itemRef', 'Question 4').getByRole('button', { name: 'Row actions' }).click();
-    await expect(menu).toBeVisible();
-    await menu.getByRole('menuitem', { name: 'Delete' }).click();
-    await expect(rowOf(page, 'itemRef', 'Question 4')).toHaveCount(0);
-
-    // Right click on a rule-less item row opens the same menu.
-    await rowOf(page, 'itemRef', 'Question 3').click({ button: 'right' });
-    await expect(menu).toBeVisible();
-    await press(page, 'Escape');
-  });
-
-  for (const mode of MODES) {
-    test(`the toolbar, More actions and the row menu are axe-clean (${mode.name})`, async ({
-      page,
-    }) => {
-      test.setTimeout(150_000);
-      await page.emulateMedia(mode.media);
-      await page.setViewportSize({ width: 2400, height: 900 });
-      await openTest(page);
-      await select(page, 'section', 'Section A');
-      await expectNoAxeViolations(page, `outline toolbar, ${mode.name}`);
-      await toolbar(page).evaluate((el) => (el.style.maxWidth = '900px'));
-      await expect(more(page)).toBeVisible();
-      await more(page).click();
-      await expect(page.getByRole('menu', { name: 'More actions' })).toBeVisible();
-      await expectNoAxeViolations(page, `More actions open, ${mode.name}`);
-      await press(page, 'Escape');
-      await expect(page.getByRole('menu', { name: 'More actions' })).toBeHidden();
-      await rowOf(page, 'section', 'Section A').focus();
-      await press(page, 'Shift+F10');
-      await expect(page.getByRole('menu', { name: 'Row actions' })).toBeVisible();
-      await expectNoAxeViolations(page, `row menu open, ${mode.name}`);
+        .evaluateAll((buttons) => buttons.map((b) => b.getAttribute('aria-label')));
+      expect(names).toEqual(GROUPS.flat());
+      await expect(toolbar(page).getByRole('separator')).toHaveCount(3);
     });
-  }
+
+    await test.step('one tab stop: arrows, Home and End; a button that is off says why', async () => {
+      await toolbar(page).getByRole('button', { name: 'Add test part' }).focus();
+      await press(page, 'ArrowRight');
+      expect(await activeName(page)).toBe('Add section');
+      await press(page, 'End');
+      expect(await activeName(page)).toBe('Show settings');
+      await press(page, 'Home');
+      for (let i = 0; i < 5; i += 1) await press(page, 'ArrowRight');
+      expect(await activeName(page)).toBe('Move up');
+      const moveUp = toolbar(page).getByRole('button', { name: 'Move up' });
+      await expect(moveUp).toHaveAttribute('aria-disabled', 'true');
+      await expect(moveUp).toHaveAccessibleDescription(/Select a part, section or item/);
+      // Tab leaves the toolbar in one step; Shift+Tab comes back where the arrows left it.
+      await press(page, 'Tab');
+      expect(await page.evaluate(() => !!document.activeElement?.closest('[role="toolbar"]'))).toBe(
+        false,
+      );
+      await press(page, 'Shift+Tab');
+      expect(await activeName(page)).toBe('Move up');
+    });
+
+    await test.step('Show is a menu of two choices', async () => {
+      await toolbar(page).getByRole('button', { name: 'Show', exact: true }).click();
+      await page.getByRole('menuitemradio', { name: /Parts and sections only/ }).click();
+      await expect(grid(page).locator('tr[data-kind="itemRef"]')).toHaveCount(0);
+      await toolbar(page).getByRole('button', { name: 'Show', exact: true }).click();
+      await page.getByRole('menuitemradio', { name: /Everything/ }).click();
+      await expect(grid(page).locator('tr[data-kind="itemRef"]')).toHaveCount(4);
+    });
+
+    await test.step('Delete says what happened and puts the focus on the next row', async () => {
+      await select(page, 'itemRef', 'Question 2');
+      await toolbar(page).getByRole('button', { name: 'Delete' }).click();
+      await expect(
+        page.locator('[role="status"]').filter({ hasText: 'q2 deleted. Ctrl+Z restores it.' }),
+      ).toHaveCount(1);
+      await expect(grid(page).locator('tr[data-kind="itemRef"]')).toHaveCount(3);
+      await expect.poll(async () => (await active(page)).role).toBe('row');
+      await expect(grid(page).locator('tr[aria-selected="true"]')).toHaveCount(1);
+      await press(page, 'Control+z');
+      await expect(grid(page).locator('tr[data-kind="itemRef"]')).toHaveCount(4);
+    });
+
+    await test.step('the row menu: Shift+F10, the ⋯ of a row and a right click', async () => {
+      await select(page, 'section', 'Section A');
+      await press(page, 'Shift+F10');
+      const menu = page.getByRole('menu', { name: 'Row actions' });
+      await expect(menu).toBeVisible();
+      const order = [
+        'Jump after this…',
+        'Only show this if…',
+        'Add instructions',
+        'Move up',
+        'Move down',
+        'Delete',
+        'Paste items',
+        'Properties',
+        'Accessibility',
+      ];
+      const texts = await menu.getByRole('menuitem').allTextContents();
+      expect(texts.map((t) => order.find((o) => t.startsWith(o)))).toEqual(order);
+      await expectNoAxeViolations(page, 'row menu, light');
+      await press(page, 'Escape');
+      await expect(menu).toBeHidden();
+      await expect(rowOf(page, 'section', 'Section A')).toBeFocused();
+      await rowOf(page, 'itemRef', 'Question 4').hover();
+      await rowOf(page, 'itemRef', 'Question 4')
+        .getByRole('button', { name: 'Row actions' })
+        .click();
+      await menu.getByRole('menuitem', { name: 'Delete' }).click();
+      await expect(rowOf(page, 'itemRef', 'Question 4')).toHaveCount(0);
+      await rowOf(page, 'itemRef', 'Question 3').click({ button: 'right' });
+      await expect(menu).toBeVisible();
+      await press(page, 'Escape');
+    });
+  });
+
+  test('narrow: More actions takes what does not fit and works; at 1280 px with Properties Add, Jump and Show settings stay; feedback actions stay in view', async ({
+    page,
+  }) => {
+    await openTest(page);
+    const buttons = (name: string) => toolbar(page).getByRole('button', { name, exact: true });
+
+    await test.step('a laptop of 1280 px with Properties open', async () => {
+      expect(page.viewportSize()?.width).toBe(1280);
+      for (const name of [
+        'Add test part',
+        'Add section',
+        'Add items…',
+        'Insert from file…',
+        'Jump after this…',
+        'Show settings',
+      ])
+        await expect(buttons(name), name).toBeVisible();
+      await expect(more(page)).toBeVisible();
+      await expect(buttons('Style sheets…')).toHaveCount(0);
+    });
+
+    await test.step('More actions lists what went, in the order of the bar, and works', async () => {
+      await toolbar(page).evaluate((el) => (el.style.maxWidth = '700px'));
+      await select(page, 'section', 'Section A');
+      await more(page).click();
+      const menu = page.getByRole('menu', { name: 'More actions' });
+      const items = await menu.getByRole('menuitem').allTextContents();
+      const order = [
+        'Move up',
+        'Move down',
+        'Into section above',
+        'Out of section',
+        'Delete',
+        'Only show this if…',
+        'Style sheets…',
+        'Show: Everything',
+      ];
+      const positions = order.map((o) => items.findIndex((t) => t.includes(o)));
+      expect(positions.every((p) => p >= 0)).toBe(true);
+      expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+      await expectNoAxeViolations(page, 'More actions open, light');
+      await menu.getByRole('menuitem', { name: /Only show this if…/ }).click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
+      await expect(page.getByRole('dialog')).toBeHidden();
+      await expect(rowOf(page, 'section', 'Section A')).toBeFocused();
+      // The row keeps the focus for a few frames after a dialog (focusRow); let that pass.
+      await waitForIdle(page);
+      // Esc closes the menu and gives the focus back to More actions.
+      await more(page).focus();
+      await press(page, 'Enter');
+      await expect(menu).toBeVisible();
+      await press(page, 'Escape');
+      await expect(menu).toBeHidden();
+      expect(await activeName(page)).toBe('More actions');
+      await toolbar(page).evaluate((el) => (el.style.maxWidth = ''));
+    });
+
+    await test.step('Test score: Text… and Delete of a feedback row stay in view on a narrow sheet', async () => {
+      // A new test has the standard test score, where feedback is added.
+      await runCommand(page, 'New test');
+      await page.getByRole('tab', { name: 'Test score' }).click();
+      await page.locator('[data-score-add-feedback]').click();
+      const dialog = page.getByRole('dialog', { name: 'Add feedback' });
+      await dialog
+        .getByRole('textbox', { name: 'Title (leave empty to show none)' })
+        .fill('Well done');
+      await dialog.getByRole('button', { name: 'Add feedback' }).click();
+      await page.getByRole('button', { name: 'Back to Test score' }).click();
+      const row = page.locator('[data-test-sheet="score"] [data-feedback]');
+      await expect(row).toHaveCount(1);
+      for (const width of [1400, 1100]) {
+        await page.setViewportSize({ width, height: 900 });
+        const scroll = await page.locator('.qe-to-tablescroll').boundingBox();
+        for (const button of [
+          row.getByRole('button', { name: 'Text of Well done…' }),
+          row.getByRole('button', { name: /^Delete/ }),
+        ]) {
+          await expect(button).toBeInViewport({ ratio: 1 });
+          const box = await button.boundingBox();
+          expect(
+            box && scroll && box.x + box.width <= scroll.x + scroll.width + 1,
+            String(width),
+          ).toBe(true);
+        }
+      }
+    });
+  });
 });

@@ -215,6 +215,60 @@ const CASES: Case[] = [
     read: sessionOf('p1', 'validate-responses'),
     expected: 'true',
   },
+  // The rows the e2e test-outline flows covered alone before the e2e suite was pruned (gebied 8).
+  {
+    spec: 'info§4.4.2',
+    property: 'qti-assessment-test title',
+    set: (d) => T.setNodeAttribute(d, [], 'title', 'Final exam').doc,
+    read: (d) => getAttribute(d.root, 'title'),
+    expected: 'Final exam',
+  },
+  {
+    spec: 'info§5.159.5',
+    property: 'qti-test-part submission-mode',
+    set: setAttr('p1', 'submission-mode', 'simultaneous'),
+    read: attrOf('p1', 'submission-mode'),
+    expected: 'simultaneous',
+  },
+  {
+    spec: 'info§5.6.1',
+    property: 'qti-assessment-item-ref identifier',
+    set: setAttr('q1', 'identifier', 'water'),
+    read: attrOf('water', 'identifier'),
+    expected: 'water',
+  },
+  {
+    spec: 'info§7.19.1',
+    property: 'qti-item-session-control max-attempts',
+    set: session('A', 'max-attempts', '3'),
+    read: sessionOf('A', 'max-attempts'),
+    expected: '3',
+  },
+  {
+    spec: 'info§7.19.2',
+    property: 'qti-item-session-control show-feedback',
+    set: session('q1', 'show-feedback', 'true'),
+    read: sessionOf('q1', 'show-feedback'),
+    expected: 'true',
+  },
+  {
+    spec: 'info§5.157.5',
+    property: 'qti-test-feedback title',
+    set: (d) =>
+      T.setFeedback(d, {
+        identifier: 'FB_1',
+        outcomeIdentifier: 'FEEDBACK',
+        access: 'atEnd',
+        showHide: 'show',
+        title: 'Well done',
+        partId: null,
+      }).doc,
+    read: (d) => {
+      const fb = T.feedbackElement(d, 'FB_1');
+      return fb ? getAttribute(fb, 'title') : undefined;
+    },
+    expected: 'Well done',
+  },
   // metadata ref of the adaptive selection
   {
     spec: 'info§7.3.1',

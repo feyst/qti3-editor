@@ -84,9 +84,11 @@ editorkeuze binnen de spec.
    editor hem niet meer bij als de auteur een gebied verschuift. Daarom krijgt area mapping wél een n,
    in de regel: bij n ≠ 1 is de term `qti-product(float n, qti-map-response-point R)`
    (info§2.11.3.16, info§2.11.1.6); bij n = 1 blijft het de gewone term. De herkenning (§4) leest
-   beide vormen. Het maximum (§3) is n × het maximum van de area mapping. Met n ≠ 1 is er geen
-   template meer (zoals bij match). Bij position object gelden de punten van de stage voor elk
-   object op die stage. Mapping (`qti-map-response`) blijft zonder n.
+   beide vormen. Het maximum (§3): MAXSCORE = n × het hoogste `mapped-value`, begrensd door
+   `upper-bound`. Met n ≠ 1 is er geen template meer (zoals bij match). Bij position object heeft elk object (elke
+   `qti-position-object-interaction`, met een eigen respons) zijn eigen n en zijn eigen manier van
+   scoren, zoals elke andere vraag. De editor bewaart die per object in de state van de stage en
+   toont het totaal van de stage als som. Mapping (`qti-map-response`) blijft zonder n.
 
    **De regelvorm "marge"**, exact:
    `qti-response-if` → `qti-equal` met `tolerance-mode` `absolute` of `relative` en een
@@ -459,14 +461,18 @@ knop is die de voorwaarde test (`qti-variable H`, of de guardvorm `qti-and(qti-v
   printed variable.
 - **Maximum per responsvariabele**:
   - match, bereik, marge en afgerond: n (de punten in de regel; standaard 1);
-  - mapping of area mapping met `upper-bound`: die `upper-bound` (area mapping: × n, §2);
-  - mapping of area mapping zonder `upper-bound`, single: het grootste van de `mapped-value`'s en
-    `default-value`, minstens 0;
-  - mapping of area mapping zonder `upper-bound`, multiple/ordered: de som van de k grootste
+  - mapping of area mapping, single: het grootste van de `mapped-value`'s en `default-value`,
+    minstens 0;
+  - mapping of area mapping, multiple/ordered: de som van de k grootste
     positieve `mapped-value`'s. Daarbij is k = `max-choices`/`max-associations` als die niet 0 is,
     anders alle entries. Elke entry telt één keer: `map_response` telt elke waarde één keer, en
     bij area mapping telt elk gebied één keer (ADR 0018). Een positieve `default-value` maakt
     het maximum onbegrensd.
+  - een `upper-bound` begrenst dat maximum: het wordt min(`upper-bound`, het maximum hierboven)
+    (info§5.88.2, info§5.5.2: "The upper bound for the result of mapping a container"). Bij een
+    positieve `default-value` is de `upper-bound` de enige grens en dus het maximum. Area mapping:
+    × n (§2). **Correctie (2026-12-24, lead):** eerst stond hier "die `upper-bound`", ook als de
+    mapping hem niet kan halen; MAXSCORE was dan te hoog.
 - **Onbegrensd of niet te berekenen** (positieve `default-value` zonder `upper-bound`, of een
   sleutel uit template processing): de editor schrijft geen MAXSCORE en geen `normal-maximum`, en
   toont "maximum unknown".

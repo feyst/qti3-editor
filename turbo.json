@@ -12,7 +12,58 @@
     "typecheck": {
       "dependsOn": ["^typecheck"]
     },
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
     "test": {
+      "dependsOn": ["^transit"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/spec/**",
+        "!$TURBO_ROOT$/spec/tools/node_modules/**",
+        "!$TURBO_ROOT$/spec/coverage/report.md",
+        "$TURBO_ROOT$/docs/**/*.md",
+        "$TURBO_ROOT$/docs/**/*.html"
+      ],
+      "env": [
+        "CI",
+        "QTI_*",
+        "UPDATE_*",
+        "XMLLINT_*",
+        "DUMP_PACKAGE_SAVE",
+        "ENGINE_DIFF_REPORT",
+        "FUZZ_STATS",
+        "GENERATE_RULE_TESTS"
+      ],
+      "outputs": []
+    },
+    "@qti3-editor/conformance#test": {
+      "dependsOn": ["^transit"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/spec/**",
+        "!$TURBO_ROOT$/spec/tools/node_modules/**",
+        "!$TURBO_ROOT$/spec/coverage/report.md",
+        "$TURBO_ROOT$/docs/**/*.md",
+        "$TURBO_ROOT$/docs/**/*.html",
+        "$TURBO_ROOT$/packages/*/src/**",
+        "$TURBO_ROOT$/packages/*/test/**",
+        "$TURBO_ROOT$/packages/*/package.json",
+        "$TURBO_ROOT$/apps/*/src/**",
+        "$TURBO_ROOT$/apps/*/e2e/**",
+        "$TURBO_ROOT$/apps/*/package.json",
+        "$TURBO_ROOT$/licenses/**"
+      ],
+      "env": [
+        "CI",
+        "QTI_*",
+        "UPDATE_*",
+        "XMLLINT_*",
+        "DUMP_PACKAGE_SAVE",
+        "ENGINE_DIFF_REPORT",
+        "FUZZ_STATS",
+        "GENERATE_RULE_TESTS"
+      ],
       "outputs": []
     },
     "e2e": {

@@ -33,46 +33,44 @@ const kinds: [string, (page: Page) => Promise<void>][] = [
   ['a table', insertTable],
 ];
 
-for (const [name, insert] of kinds) {
-  test.describe(`after ${name} at the end`, () => {
-    test('Ctrl+End and typing put the text in a paragraph after it', async ({ page }) => {
-      await openApp(page);
-      await newItem(page);
-      await insert(page);
-      await sheet(page).focus();
-      await press(page, 'Control+End');
-      await page.keyboard.type('ZZ');
-      const last = await lastBlock(page);
-      expect(last.text).toContain('ZZ');
-      expect(last.tag).toBe('P');
-    });
-
-    test('ArrowDown from the cell or the block at the end goes on to a place to type', async ({
-      page,
-    }) => {
-      await openApp(page);
-      await newItem(page);
-      await insert(page);
-      await sheet(page).focus();
-      await press(page, 'Control+End');
-      await press(page, 'ArrowUp');
-      for (let i = 0; i < 4; i += 1) await press(page, 'ArrowDown');
-      await page.keyboard.type('ZZ');
-      expect((await lastBlock(page)).text).toContain('ZZ');
-    });
-  });
+/** A further new item, in a tab of its own. */
+async function anotherItem(page: Page): Promise<void> {
+  await page.getByRole('tab', { name: 'Start' }).click();
+  await newItem(page);
 }
 
-test('ArrowDown in the last cell of a table at the end of the page goes after the table', async ({
-  page,
-}) => {
-  await openApp(page);
-  await newItem(page);
-  await insertTable(page);
-  await sheet(page).locator('table tbody td').last().click();
-  for (let i = 0; i < 3; i += 1) await press(page, 'ArrowDown');
-  await page.keyboard.type('ZZ');
-  const last = await lastBlock(page);
-  expect(last.tag).toBe('P');
-  expect(last.text).toContain('ZZ');
-});
+test(
+  'Ctrl+End and ArrowDown after a picture, question, formula or table at the end lead to a paragraph to type in',
+  { tag: '@webkit' },
+  async ({ page }) => {
+    await openApp(page);
+    for (const [name, insert] of kinds) {
+      await test.step(`after ${name}: Ctrl+End`, async () => {
+        await anotherItem(page);
+        await insert(page);
+        await sheet(page).focus();
+        await press(page, 'Control+End');
+        await page.keyboard.type('ZZ');
+        const last = await lastBlock(page);
+        expect(last.text).toContain('ZZ');
+        expect(last.tag).toBe('P');
+      });
+      await test.step(`after ${name}: ArrowDown`, async () => {
+        await press(page, 'ArrowUp');
+        for (let i = 0; i < 4; i += 1) await press(page, 'ArrowDown');
+        await page.keyboard.type('YY');
+        expect((await lastBlock(page)).text).toContain('YY');
+      });
+    }
+    await test.step('ArrowDown in the last cell of a table goes after the table', async () => {
+      await anotherItem(page);
+      await insertTable(page);
+      await sheet(page).locator('table tbody td').last().click();
+      for (let i = 0; i < 3; i += 1) await press(page, 'ArrowDown');
+      await page.keyboard.type('ZZ');
+      const last = await lastBlock(page);
+      expect(last.tag).toBe('P');
+      expect(last.text).toContain('ZZ');
+    });
+  },
+);

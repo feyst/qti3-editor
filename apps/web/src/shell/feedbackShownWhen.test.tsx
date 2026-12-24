@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // Properties of instructions (qti-rubric-block) in an item: who sees them and what kind, in teacher's
 // words (woordenlijst W16 "student", not "candidate"); the QTI values show only with Show QTI names.
 import {
@@ -130,7 +131,7 @@ describe('Feedback: "Shown when" in teacher words (info§5.52, ADR 0029 section 
     expect(control('page.feedback.outcome')).toBeNull();
   });
 
-  it('writes outcome FEEDBACK and the mark of the question for wrong, empty and right', async () => {
+  it('[asi-3.0.1:qti-feedback-block[FeedbackBlockDType]/@outcome-identifier | asi-3.0.1:qti-feedback-block[FeedbackBlockDType]/@identifier | asi-3.0.1:qti-feedback-block[FeedbackBlockDType]/@show-hide] writes outcome FEEDBACK and the mark of the question for wrong, empty and right', async () => {
     const { editor, rerender } = mount(BLOCK('FEEDBACK', 'RESPONSE_RIGHT'));
     const select = control('page.feedback.shownWhen') as HTMLSelectElement;
     fireEvent.change(select, { target: { value: 'wrong' } });
@@ -144,6 +145,7 @@ describe('Feedback: "Shown when" in teacher words (info§5.52, ADR 0029 section 
     rerender();
     xml = serializeItem(editor.currentItem());
     expect(xml).toMatch(/identifier="RESPONSE_EMPTY"/);
+    expect(xml).toMatch(/<qti-feedback-block[^>]*show-hide="show"/);
     expect(await xsdErrors(xml)).toEqual([]);
   });
 

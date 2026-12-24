@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // ADR 0062 §2d: a step of the package that changes a question open in a tab is one step of that
 // question's page, and the package step knows it by the page history it left behind.
 import { closeHistory } from '@tiptap/pm/history';

@@ -9,7 +9,20 @@ const items = loadExamples().filter((e) => e.root === 'qti-assessment-item');
 describe('item body <-> ProseMirror document (corpus)', () => {
   it('has the official corpus', () => {
     expect(items.length).toBeGreaterThanOrEqual(300);
+    // Kinds that have no open-and-save test of their own (overige.md 11.1).
+    for (const name of ['media', 'drawing', 'upload'])
+      expect(
+        items.some((i) => i.xml.includes(`<qti-${name}-interaction`)),
+        name,
+      ).toBe(true);
   });
+
+  // The editor writes the item body; everything else of the item stays as it was read.
+  const outsideBody = (item: ReturnType<typeof parseItem>): string =>
+    JSON.stringify([
+      item.root.attributes,
+      item.root.children.filter((c) => c.kind !== 'element' || c.name !== 'qti-item-body'),
+    ]);
 
   // Split in chunks so each test stays far inside the time-out, also on a loaded machine.
   const CHUNK = 40;
@@ -42,6 +55,9 @@ describe('item body <-> ProseMirror document (corpus)', () => {
           );
         }
 
+        if (outsideBody(written) !== outsideBody(original))
+          failures.push(`${example.name}: changed outside the body`);
+
         const again = initialDoc(parseItem(xml));
         if (!again.eq(pm)) failures.push(`${example.name}: not stable`);
         outputs[example.name] = xml;
@@ -52,9 +68,14 @@ describe('item body <-> ProseMirror document (corpus)', () => {
         .filter(([, r]) => !r.valid)
         .map(([name, r]) => `${name}: ${r.errors[0] ?? ''}`);
       // An item that was already XSD-invalid in the corpus may stay invalid; none may become invalid.
-      const originals = await validateXsd(
-        Object.fromEntries(chunk.filter((e) => e.name in outputs).map((e) => [e.name, e.xml])),
-      );
+      // Only the sources of invalid outputs are validated: the corpus round trip of
+      // packages/conformance checks the sources themselves.
+      const invalidNames = new Set(invalid.map((line) => line.split(':')[0] ?? ''));
+      const suspects = chunk.filter((e) => invalidNames.has(e.name));
+      const originals =
+        suspects.length > 0
+          ? await validateXsd(Object.fromEntries(suspects.map((e) => [e.name, e.xml])))
+          : {};
       const newlyInvalid = invalid.filter(
         (line) => originals[line.split(':')[0] ?? '']?.valid !== false,
       );

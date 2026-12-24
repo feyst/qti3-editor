@@ -163,6 +163,20 @@ describe('node views', () => {
     expect(fb?.querySelector('.qe-object-content')?.textContent).toContain('No.');
   });
 
+  it('names a picture and a formula as role=img, in words', () => {
+    const r = rig(
+      '<p><img src="a.png" alt="A leaf"/> <math xmlns="http://www.w3.org/1998/Math/MathML" alttext="x squared"><msup><mi>x</mi><mn>2</mn></msup></math></p>',
+    );
+    for (const [start, words] of [
+      ['Picture: ', 'A leaf'],
+      ['Equation: ', 'x squared'],
+    ] as const) {
+      const named = r.mount.querySelector(`[aria-label^="${start}"]`);
+      expect(named?.getAttribute('role')).toBe('img');
+      expect(named?.getAttribute('aria-label')).toContain(words);
+    }
+  });
+
   it('keep the same DOM element when the node updates (R1)', () => {
     const r = rig();
     const before = r.mount.querySelector('[data-qe-object=feedback_block]');

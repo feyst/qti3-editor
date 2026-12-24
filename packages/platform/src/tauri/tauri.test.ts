@@ -189,10 +189,11 @@ class Disk {
           this.askedWindows.push(label);
           return Promise.resolve(this.otherWindows.find((w) => w.label === label)?.answer ?? true);
         },
-        setAppMenu: (model) => {
-          this.appMenus.push(model);
+        setAppMenu: (model, { fresh }) => {
+          this.appMenus.push({ model, fresh });
           return Promise.resolve();
         },
+        onMenuCommand: () => Promise.resolve(() => undefined),
         onExitRequest: (handler) => {
           this.exitRequestHandlers.push(handler);
           return Promise.resolve(() => undefined);
@@ -1193,14 +1194,20 @@ describe('Tauri lifecycle', () => {
     expect(mac.menu.native).toBe(true);
     const disk = new Disk();
     const model = [{ id: 'app', label: 'App', items: [{ id: 'quit', label: 'Quit' }] }];
-    await launch(disk, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)').menu.install(model);
-    expect(disk.appMenus).toEqual([model]);
+    const front = launch(disk, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)');
+    await front.menu.install(model);
+    await front.menu.install(model);
+    // only the first time: after that only what differs is updated
+    expect(disk.appMenus).toEqual([
+      { model, fresh: true },
+      { model, fresh: false },
+    ]);
     const other = launch(disk);
     expect(other.menu.native).toBe(false);
     await expect(other.menu.install(model)).rejects.toMatchObject({
       name: 'PlatformNotImplementedError',
     });
-    expect(disk.appMenus).toHaveLength(1);
+    expect(disk.appMenus).toHaveLength(2);
   });
 });
 
@@ -1252,5 +1259,39 @@ describe('Tauri recovery with two windows (ADR 0013)', () => {
     // It crashes: the webview is gone and so is its lock.
     shared.held.clear();
     expect(await windowWithLocks('c').recovery.list()).toHaveLength(1);
+  });
+
+  it('[W-crash] names the work of a window that has just crashed before it can be offered', async () => {
+    const disk = new Disk();
+    const shared = sharedLocks();
+    const windowWithLocks = (id: string) => {
+      let n = 0;
+      const win = windowStub();
+      Object.assign(win.navigator, { locks: shared.locks });
+      return createTauriPlatformWith(disk.deps(), {
+        navigator: { userAgent: 'Linux', platform: '' },
+        win,
+        newId: () => `${id}-${String(++n)}`,
+      });
+    };
+    const document = windowWithLocks('a').storage.create('Exam');
+    document.setSnapshotSource(() => ({ data: pkg(), intermediates: [] }));
+    document.recordChange();
+    await vi.waitFor(async () => {
+      await document.flushRecovery();
+      expect([...disk.files.keys()].some((p) => p.endsWith('/meta.json'))).toBe(true);
+    });
+    // Running: its lock is held, so there is nothing to announce.
+    expect(await windowWithLocks('b').recovery.listPending()).toEqual([]);
+
+    // It crashes: the lock is gone at once, its last sign of life is not old yet.
+    shared.held.clear();
+    const next = windowWithLocks('c');
+    expect(await next.recovery.list()).toEqual([]);
+    expect(await next.recovery.listPending()).toMatchObject([{ title: 'Exam' }]);
+
+    vi.setSystemTime(Date.now() + STALE_AFTER_MS + 1);
+    expect(await next.recovery.list()).toMatchObject([{ title: 'Exam' }]);
+    expect(await next.recovery.listPending()).toEqual([]);
   });
 });

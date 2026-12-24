@@ -1,9 +1,12 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
-import { XmllintCrashError, memoryPages, runXmllint } from '@qti3-editor/xmllint-runner';
+import {
+  XmllintCrashError,
+  loadSchemaSet,
+  memoryPages,
+  runXmllint,
+} from '@qti3-editor/xmllint-runner';
 import { XSD_DIR, xsdAvailable } from './paths';
-import { readXmlText, rootInfo } from './xml-text';
+import { rootInfo } from './xml-text';
 
 /** QTI version to validate against. The editor targets 3.0.1; 3.0.0 is for old material. */
 export type QtiVersion = '3.0.0' | '3.0.1';
@@ -71,75 +74,14 @@ export function selectSchema(xml: string, options: ValidateOptions = {}): Schema
   return family;
 }
 
-interface SchemaSet {
-  readonly schema: { fileName: string; contents: string }[];
-  readonly preload: { fileName: string; contents: string }[];
-}
-
-let catalogCache: Map<string, string> | undefined;
-let rootsCache: Record<string, string> | undefined;
-const schemaSets = new Map<SchemaId, SchemaSet>();
-
-function loadCatalog(): { catalog: Map<string, string>; roots: Record<string, string> } {
+/** Validates documents against one schema in a single xmllint run. */
+async function runBatch(id: SchemaId, docs: readonly string[]): Promise<ValidationResult[]> {
   if (!xsdAvailable()) {
     throw new Error(
       'spec/xsd is missing: run spec/fetch.sh first (see packages/conformance/README.md)',
     );
   }
-  catalogCache ??= new Map(
-    [
-      ...readFileSync(join(XSD_DIR, 'catalog.xml'), 'utf8').matchAll(
-        /<uri name="([^"]+)" uri="([^"]+)"/g,
-      ),
-    ].flatMap((m) => (m[1] && m[2] ? [[m[1], m[2]] as const] : [])),
-  );
-  rootsCache ??= JSON.parse(readFileSync(join(XSD_DIR, 'roots.json'), 'utf8')) as Record<
-    string,
-    string
-  >;
-  return { catalog: catalogCache, roots: rootsCache };
-}
-
-/**
- * Loads a root XSD plus everything it imports from spec/xsd. Remote schemaLocations are
- * rewritten to flat in-memory file names (basenames are unique in the set); the files on disk
- * are never modified.
- */
-function loadSchemaSet(id: SchemaId): SchemaSet {
-  const cached = schemaSets.get(id);
-  if (cached) return cached;
-  const { catalog, roots } = loadCatalog();
-  const rootRel = roots[id];
-  if (!rootRel) throw new Error(`unknown schema id ${id}`);
-  const files = new Map<string, string>();
-  const queue = [rootRel];
-  for (let rel = queue.shift(); rel !== undefined; rel = queue.shift()) {
-    const name = basename(rel);
-    if (files.has(name)) continue;
-    const remote = [...catalog].find(([, v]) => v === rel)?.[0];
-    const text = readXmlText(join(XSD_DIR, rel)).replace(
-      /(<xs(?:d)?:(?:import|include|redefine)\b[^>]*?schemaLocation\s*=\s*["'])([^"']+)(["'])/g,
-      (_all, a: string, loc: string, z: string) => {
-        const abs = remote ? new URL(loc, remote).href : loc;
-        const target = catalog.get(abs);
-        if (!target) throw new Error(`no local copy for ${abs} (imported from ${rel})`);
-        queue.push(target);
-        return a + basename(target) + z;
-      },
-    );
-    files.set(name, text);
-  }
-  const entries = [...files].map(([fileName, contents]) => ({ fileName, contents }));
-  const [first, ...rest] = entries;
-  if (!first) throw new Error(`empty schema set for ${id}`);
-  const set = { schema: [first], preload: rest };
-  schemaSets.set(id, set);
-  return set;
-}
-
-/** Validates documents against one schema in a single xmllint run. */
-async function runBatch(id: SchemaId, docs: readonly string[]): Promise<ValidationResult[]> {
-  const { schema, preload } = loadSchemaSet(id);
+  const { schema, preload } = loadSchemaSet(XSD_DIR, id);
   const names = docs.map((_, i) => `doc${String(i)}.xml`);
   // In a child process: see @qti3-editor/xmllint-runner (xmllint-wasm's worker threads crash Node now and then).
   const { errors: allErrors } = await runXmllint({

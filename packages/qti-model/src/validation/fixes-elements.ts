@@ -5,11 +5,12 @@
  *
  * Rules: HOT-01 (`default-not-last`), COORDS-01 (`poly-not-closed`), RUBRIC-01, Q-01, CAT-04,
  * CAT-02 (`multiple-defaults`), TEST-08, TABLE-02, BIND-04 (`unused`), EXPR-04, IDREF-01
- * (`duplicate-id` on `id`), TEST-04 (`dot-in-identifier`).
+ * (`duplicate-id` on `id`), MEDIA-03, TEST-04 (`dot-in-identifier`).
  */
 import type { XmlElement, XmlNode, XmlText } from '../xml/nodes';
 import { attr, isQ, qDescendants } from './context';
 import { def, drop, elements, parentOf, remove, type FixDef, type Maker } from './fix-kit';
+import { pictureFromObject } from './picture';
 import { QUOTE_MARKS, refIdentifierDifferences } from './rules/normative';
 
 const variantOf = (messageKey: string): string => messageKey.split('.').pop() ?? '';
@@ -262,6 +263,16 @@ export const ELEMENT_MAKERS: Readonly<Record<string, Maker>> = {
           }),
         ]
       : [],
+  'MEDIA-03': (el) =>
+    pictureFromObject(el)
+      ? [
+          def('use-picture', 'MEDIA-03', (object) => {
+            const picture = pictureFromObject(object);
+            if (picture) Object.assign(object, picture);
+            return undefined;
+          }),
+        ]
+      : [],
   'TEST-10': (el, doc, _problem, context) => {
     // Every ref of the test that differs gets the identifier of its item (one click for the 17 of
     // the CAT package), unless that identifier is taken by another element; what pointed at the
@@ -365,6 +376,7 @@ export const ELEMENT_MESSAGES_EN: Readonly<Record<string, string>> = {
   'fix.EXPR-04.remove-anchors': 'Take the ^ and $ off',
   'fix.IDREF-01.new-id': 'Give it an identifier of its own',
   'fix.TEST-04.replace-dot': 'Make it "{value}"',
+  'fix.MEDIA-03.use-picture': 'Use a picture instead',
   'fix.TEST-10.use-item-identifier': 'Use the identifier of the question: "{value}"',
   'fix.TEST-10.use-item-identifier_one': 'Use the identifier of the question: "{value}"',
   'fix.TEST-10.use-item-identifier_other':

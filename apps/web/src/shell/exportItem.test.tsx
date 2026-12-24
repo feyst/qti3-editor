@@ -1,5 +1,6 @@
+// @vitest-environment jsdom
 import { parseItem, serializeItem, type XmlElement } from '@qti3-editor/qti-model';
-import { cleanup, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { Dialogs } from './Dialogs';
 import { createTestRuntime } from './testing';
@@ -113,5 +114,24 @@ describe('export item', () => {
     render(<Dialogs />, { wrapper });
     expect(document.querySelector('[data-export-group="inherited"]')).not.toBeNull();
     expect(document.querySelector('[data-export-group="fresh"]')).toBeNull();
+  });
+
+  it('a check that was still waiting does not empty the list of an export that is blocked', () => {
+    vi.useFakeTimers();
+    const { runtime, wrapper } = createTestRuntime();
+    const id = runtime.controller.newItem({ withChoice: true });
+    const host = document.createElement('div');
+    document.body.append(host);
+    runtime.controller.page.mount(id, host);
+    // No answer is marked correct: match_correct has nothing to compare with. The check still waits.
+    runtime.controller.exportItem();
+    render(<Dialogs />, { wrapper });
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(document.querySelector('[data-export-errors] li')?.textContent).toMatch(
+      /correct answer/,
+    );
+    vi.useRealTimers();
   });
 });

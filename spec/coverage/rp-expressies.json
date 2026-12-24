@@ -482,7 +482,6 @@
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › literal or VALUE()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::a formula typed in the bar ends up in the XML as a float; Ctrl+Z takes it back",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
@@ -527,7 +526,7 @@
       "uiLocation": "Scoring › Rules › formula bar › literal or VALUE() literal type or VALUE(\"..\", type)",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::a formula typed in the bar ends up in the XML as a float; Ctrl+Z takes it back"
+        "apps/web/src/shell/scoring/ScoringView.test.tsx::UI to XML: rules, variables and Try scoring (ADR 0034) > [asi-3.0.1:qti-response-processing/@template | asi-3.0.1:qti-variable/@identifier | asi-3.0.1:qti-set-outcome-value/@identifier | asi-3.0.1:qti-base-value/@base-type] own rules are written out without a template; a typed number is a float"
       ],
       "status": "getest",
       "design": {
@@ -931,7 +930,6 @@
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › CORRECT()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
@@ -5212,7 +5210,6 @@
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › = / MATCH()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
@@ -7757,7 +7754,6 @@
       "uiLocation": "Test score sheet (automatic MAXSCORE); Test › Rules › Edit rules myself… › Add rule / Edit rule › formula (typed; group F test functions allowed, OwnRuleDialog) › OUTCOMEMAX()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
         "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -7890,7 +7886,6 @@
       "uiLocation": "Test score (automatic SCORE); formula › OUTCOMEMAX(X)",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
         "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back",
         "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§7.28.1-5 qti-outcome-maximum outco…: test"
       ],
@@ -7923,7 +7918,6 @@
       "uiLocation": "Test score › Weight (automatic WEIGHT); formula › weight-identifier:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
         "packages/editor/test/test-outline/score.test.ts::the first weight makes the score weighted, removing the last one undoes that",
         "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§7.28.1-5 qti-outcome-maximum outco…: test"
       ],
@@ -9464,8 +9458,6 @@
       "uiLocation": "Scoring › Rules › Insert If (Ctrl+Shift+I wraps)",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML",
-        "apps/web/e2e/scoring-view.spec.ts::keys: arrows move the selection, Alt+Shift+Down moves a rule, Delete removes it, Ctrl+Shift+I wraps",
         "apps/web/src/shell/scoring/ScoringView.test.tsx::Edit rules myself writes the template out: no template attribute, a response condition",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -9506,7 +9498,6 @@
       "uiLocation": "Scoring › Rules › Insert Otherwise",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
@@ -9713,8 +9704,6 @@
       "uiLocation": "Scoring › Rules › Insert If + formula bar condition",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML",
-        "apps/web/e2e/scoring-view.spec.ts::keys: arrows move the selection, Alt+Shift+Down moves a rule, Delete removes it, Ctrl+Shift+I wraps",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
@@ -9755,8 +9744,6 @@
       "uiLocation": "Automatic on insert (template or standard form); Scoring › Rules",
       "modelPath": "packages/qti-model/src/rp/processing.ts#runResponseProcessing; packages/qti-model/src/rp/templates.ts#standardTemplate",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Edit rules myself writes the template out; a formula edit ends up in the XML",
-        "apps/web/e2e/scoring.spec.ts::two questions get the standard response processing and score up to 2 (ADR 0029)",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
@@ -9788,8 +9775,7 @@
       "uiLocation": "Automatic (one question → match_correct/map_response/map_response_point); removed by Scoring › Edit rules myself",
       "modelPath": "packages/qti-model/src/rp/processing.ts#runResponseProcessing; packages/qti-model/src/rp/templates.ts#standardTemplate",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Ctrl+Shift+4 opens it; the layer bar says what the template does; Points says how the question is scored",
-        "apps/web/e2e/scoring.spec.ts::two questions get the standard response processing and score up to 2 (ADR 0029)"
+        "apps/web/src/shell/scoring/ScoringView.test.tsx::UI to XML: rules, variables and Try scoring (ADR 0034) > [asi-3.0.1:qti-response-processing/@template | asi-3.0.1:qti-variable/@identifier | asi-3.0.1:qti-set-outcome-value/@identifier | asi-3.0.1:qti-base-value/@base-type] own rules are written out without a template; a typed number is a float"
       ],
       "status": "getest",
       "design": {
@@ -10351,8 +10337,6 @@
       "uiLocation": "Scoring › Rules › Insert Set",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML",
-        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
         "packages/editor/test/test-outline/ownRules.test.ts::adds an If with a Set inside and an Otherwise; the test then has its own rules",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -10386,8 +10370,8 @@
       "uiLocation": "Scoring › Rules › formula bar target select",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML",
-        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)"
+        "apps/web/src/shell/scoring/ScoringView.test.tsx::UI to XML: rules, variables and Try scoring (ADR 0034) > [asi-3.0.1:qti-response-processing/@template | asi-3.0.1:qti-variable/@identifier | asi-3.0.1:qti-set-outcome-value/@identifier | asi-3.0.1:qti-base-value/@base-type] own rules are written out without a template; a typed number is a float",
+        "packages/editor/test/test-outline/ownRules.test.ts::Edit rules myself > adds an If with a Set inside and an Otherwise; the test then has its own rules"
       ],
       "status": "getest",
       "design": {
@@ -11268,7 +11252,6 @@
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › + / SUM()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS; packages/qti-model/src/validation/expressions.ts#OPERATORS",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
@@ -11361,7 +11344,6 @@
       "uiLocation": "Test › Test score sheet (automatic SUM of SCORE, per category); Test › Rules › Edit rules myself… › Add rule / Edit rule › formula (typed; group F test functions allowed, OwnRuleDialog) › TESTVARIABLES()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
         "packages/editor/test/test-outline/score.test.ts::a score per category, and own rules are recognised",
         "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -11496,7 +11478,6 @@
       "uiLocation": "Test score (automatic SCORE); formula › TESTVARIABLES(X)",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
         "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back",
         "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§7.39.1, info§7.39.3-6 qti-test-var…: test"
       ],
@@ -11529,7 +11510,6 @@
       "uiLocation": "Test score › Weight (automatic WEIGHT); formula › weight-identifier:",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
         "packages/editor/test/test-outline/score.test.ts::the first weight makes the score weighted, removing the last one undoes that",
         "packages/editor/test/test-outline/formulaXml.test.ts::formula to XML and back: expression attributes in outcome processing (a test) and response processing (an item) > info§7.39.1, info§7.39.3-6 qti-test-var…: test"
       ],
@@ -11822,7 +11802,6 @@
       "uiLocation": "Scoring › Rules › formula bar / Insert function (Shift+F3) › name or VARIABLE()",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
@@ -11855,7 +11834,7 @@
       "uiLocation": "Scoring › Rules › formula bar › name or VARIABLE() variable name",
       "modelPath": "packages/qti-model/src/rp/operators.ts#OPERATORS",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Insert Set adds a draft; a valid formula makes it a rule in the XML"
+        "apps/web/src/shell/scoring/ScoringView.test.tsx::UI to XML: rules, variables and Try scoring (ADR 0034) > [asi-3.0.1:qti-response-processing/@template | asi-3.0.1:qti-variable/@identifier | asi-3.0.1:qti-set-outcome-value/@identifier | asi-3.0.1:qti-base-value/@base-type] own rules are written out without a template; a typed number is a float"
       ],
       "status": "getest",
       "design": {

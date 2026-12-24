@@ -19,10 +19,9 @@ export function useShortcuts(isBlocked: () => boolean = () => false): void {
             (p) => p !== null && matchesEvent(p, event),
           )
         ) {
-          if (commands.state(id) === 'ready') {
+          if (commands.execute(id) || commands.refuse(id)) {
             event.preventDefault();
             event.stopPropagation();
-            commands.execute(id);
             return;
           }
         }

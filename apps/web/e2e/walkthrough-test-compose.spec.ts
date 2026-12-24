@@ -1,18 +1,15 @@
 // Walkthrough 23 Dec: a teacher puts a test together from existing questions (ADR 0046, 0051, 0052).
 // Opens a package, makes a test with two sections, adds questions from the package and from another
 // open package (Copy in the tree, Paste in the test), orders them, weighs one, checks, tries the test
-// and exports for delivery. With WALK_SHOTS=<dir> every step leaves a screenshot there.
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+// and exports for delivery; then closes the unsaved test like Word (docs/testen.md steps 9, 10, 18, 19
+// and the first half of 20; the crash of step 20 is in chain.spec.ts). With WALK_SHOTS=<dir> every step leaves a screenshot there.
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { openApp, press, runCommand } from './helpers';
+import { expectXsdValid, openApp, press, runCommand } from './helpers';
 
-const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
 const SHOTS = process.env['WALK_SHOTS'];
 const BIOLOGY = '/Documents/Biology.zip';
@@ -55,18 +52,6 @@ async function shot(page: Page, name: string): Promise<void> {
   mkdirSync(SHOTS, { recursive: true });
   n += 1;
   await page.screenshot({ path: join(SHOTS, `${String(n).padStart(2, '0')}-${name}.png`) });
-}
-
-function expectXsdValid(xml: string, name: string): void {
-  const file = join(mkdtempSync(join(tmpdir(), 'qe-walk-')), name);
-  writeFileSync(file, xml);
-  for (const tool of ['validate.mjs', 'validate-xerces.mjs']) {
-    const out = execFileSync('node', [join(REPO, 'spec/tools', tool), file], {
-      cwd: REPO,
-      encoding: 'utf8',
-    });
-    expect(out, tool).toMatch(/1 valid, 0 invalid/);
-  }
 }
 
 test('a teacher puts a test together from questions of two packages, tries it and exports it', async ({
@@ -231,4 +216,14 @@ test('a teacher puts a test together from questions of two packages, tries it an
   expect(files.has('items/b1.xml')).toBe(true);
   expectXsdValid(files.get('imsmanifest.xml') ?? '', 'imsmanifest.xml');
   expectXsdValid(t, 'test.xml');
+
+  await test.step('testen 20: closing the unsaved test asks first, Cancel keeps it', async () => {
+    const tab = page.getByRole('tab', { name: /Biology test 3/ });
+    await tab.focus();
+    await press(page, 'Delete');
+    const ask = page.getByRole('dialog', { name: 'Save changes?' });
+    await expect(ask).toBeVisible();
+    await ask.getByRole('button', { name: 'Cancel' }).click();
+    await expect(tab).toBeVisible();
+  });
 });

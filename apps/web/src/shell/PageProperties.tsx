@@ -155,6 +155,7 @@ const GROUP_KEY: Record<CuratedClass['group'], AppTextKey> = {
 const TEXT_KIND = new Set(['gap_match_interaction', 'hottext_interaction']);
 const INSIDE_TEXT_KIND = new Set([
   'gap_text',
+  'gap_img',
   'gm_paragraph',
   'ht_paragraph',
   'qti_prompt',

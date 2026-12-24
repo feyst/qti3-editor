@@ -5,8 +5,11 @@ import { createPageEditor } from '../../src/view/createPageEditor';
 import { setArea } from '../../src/view/interactions/graphic/areas';
 import { circleArea } from '../../src/view/interactions/graphic/geometry';
 import {
+  objectScoringOf,
   readPositionModel,
   splitPositionModel,
+  stagePoints,
+  withObjectScoring,
 } from '../../src/view/interactions/graphic/positionObject';
 import { scoreItem } from '../../src/view/scoreItem';
 import type { PageEditorCallbacks } from '../../src/view/types';
@@ -94,6 +97,11 @@ describe('position object: a stage with two objects (info§5.107, info§5.108)',
     const ids = [...xml.matchAll(/<qti-response-declaration[^>]*identifier="([^"]+)"/g)].map(
       (m) => m[1] ?? '',
     );
+    // Each object answers in its own declaration (asi-3.0.1:qti-position-object-interaction/@response-identifier).
+    const answered = [
+      ...xml.matchAll(/<qti-position-object-interaction[^>]*response-identifier="([^"]+)"/g),
+    ].map((m) => m[1] ?? '');
+    expect(answered).toEqual(ids);
     const [a, b] = ids;
     const both = scoreItem(item, { [a ?? '']: ['100 100'], [b ?? '']: ['400 300'] });
     const one = scoreItem(item, { [a ?? '']: ['100 100'], [b ?? '']: ['0 0'] });
@@ -102,14 +110,16 @@ describe('position object: a stage with two objects (info§5.107, info§5.108)',
     expect(one.score).toBeLessThan(both.score);
   });
 
-  it('[info§2.11.3.16] the points of the stage count for each object and stay when opened again (walkthrough graphic H3)', async () => {
+  it('[info§2.11.3.16] an object has its own points; they stay when opened again (walkthrough graphic H3, K5)', async () => {
     const page = editor();
     place(page, [{ x: 450, y: 230 }]);
     const { attrs, pos } = stage(page);
     page.view.dispatch(
       page.view.state.tr.setNodeMarkup(pos, undefined, {
         ...attrs,
-        editor: { ...(attrs['editor'] as Record<string, unknown>), points: 2 },
+        editor: withObjectScoring(attrs['editor'] as Record<string, unknown>, 'RESPONSE', {
+          points: 2,
+        }),
       }),
     );
     const item = page.currentItem();
@@ -142,7 +152,41 @@ describe('position object: a stage with two objects (info§5.107, info§5.108)',
       label: 'Item text',
       describedBy: 'help',
     });
-    expect((stage(again).attrs['editor'] as Record<string, unknown>)['points']).toBe(2);
+    expect(
+      objectScoringOf(stage(again).attrs['editor'] as Record<string, unknown>, 'RESPONSE'),
+    ).toEqual({ points: 2 });
     expect(serializeItem(again.currentItem())).toBe(xml);
+  });
+
+  it('[info§5.107] two objects, each its own points: 2 and 3, maximum 5 (K5)', () => {
+    const page = editor();
+    page.run('insert.interaction', {
+      kind: 'position-object-add',
+      pos: stage(page).pos,
+      ...picture,
+    });
+    place(page, [
+      { x: 100, y: 100 },
+      { x: 400, y: 300 },
+    ]);
+    const { attrs, pos } = stage(page);
+    let state = attrs['editor'] as Record<string, unknown>;
+    state = withObjectScoring(state, 'RESPONSE', { points: 2 });
+    state = withObjectScoring(state, 'RESPONSE_2', { points: 3 });
+    page.view.dispatch(
+      page.view.state.tr.setNodeMarkup(pos, undefined, { ...attrs, editor: state }),
+    );
+    const item = page.currentItem();
+    const xml = serializeItem(item);
+    expect(xml).toMatch(
+      /<qti-base-value base-type="float">2<\/qti-base-value>\s*<qti-map-response-point identifier="RESPONSE"\/>/,
+    );
+    expect(xml).toMatch(
+      /<qti-base-value base-type="float">3<\/qti-base-value>\s*<qti-map-response-point identifier="RESPONSE_2"\/>/,
+    );
+    expect(stagePoints(stage(page).attrs['xml'] as XmlElement, state)).toBe(5);
+    const both = scoreItem(item, { RESPONSE: ['100 100'], RESPONSE_2: ['400 300'] });
+    expect(both).toMatchObject({ score: 5, max: 5 });
+    expect(scoreItem(item, { RESPONSE: ['0 0'], RESPONSE_2: ['400 300'] }).score).toBe(3);
   });
 });

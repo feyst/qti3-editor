@@ -40,7 +40,6 @@ export const MENU_TEXTS = {
   'editor.menu.removeGap': 'Delete gap',
   'editor.menu.gapProperties': 'Gap properties',
   'editor.menu.edit': 'Edit',
-  'editor.menu.reason.notBuilt': 'Not available yet.',
   'editor.menu.reason.top': 'Already at the top.',
   'editor.menu.reason.bottom': 'Already at the bottom.',
   'editor.menu.reason.lastAnswer': 'A question needs at least one answer.',

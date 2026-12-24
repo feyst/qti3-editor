@@ -186,6 +186,21 @@ describe('jumps and conditions', () => {
     expectValid(doc);
   });
 
+  // Walkthrough 2026-12-19, H9 (AUTH-22): the jump dialog says that a rule can never be true.
+  it('knows that a section score cannot reach a value at its place', () => {
+    const doc = open();
+    const never = (value: number) =>
+      T.ruleNeverTrue(
+        doc,
+        at(doc, 'A'),
+        'branch-rule',
+        { ...lessThan(doc, 'A', value), op: 'gte' },
+        () => 1,
+      );
+    expect(never(99)?.max).toBe(2);
+    expect(never(1)).toBeNull();
+  });
+
   it('an own formula is kept as written', () => {
     let doc = open();
     const expr = rp.buildPathRule('pre-condition', { outcome: 'SCORE_A', op: 'gt', value: 0 })

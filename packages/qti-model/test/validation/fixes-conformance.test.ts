@@ -95,6 +95,7 @@ describe('fixes keep the document valid and solve their problem', () => {
         "LABEL-01",
         "LANG-01",
         "MAP-01",
+        "MEDIA-03",
         "MINMAX-01",
         "MINMAX-02",
         "MINMAX-03",

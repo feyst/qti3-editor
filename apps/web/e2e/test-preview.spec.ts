@@ -22,6 +22,7 @@ const item = (id: string) => `<?xml version="1.0" encoding="UTF-8"?>
 const TEST = `<?xml version="1.0" encoding="UTF-8"?>
 <qti-assessment-test xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="drill" title="Drill">
   <qti-test-part identifier="p1" navigation-mode="linear" submission-mode="individual">
+    <qti-time-limits allow-late-submission="false"/>
     <qti-assessment-section identifier="S" title="Practice" visible="true">
       <qti-selection select="4" with-replacement="true"/>
       <qti-ordering shuffle="true"/>
@@ -80,6 +81,10 @@ test('a question drawn twice, a jump to its second time, the questions of a free
   await expect(margin.locator('[data-players-differ]')).toContainText(
     '“Question B” is asked more than once. The player keeps time 2 as a question of its own.',
   );
+
+  // Time limits without max-time limit nothing, so no note about them (info§7.40).
+  await expect(margin.locator('[data-players-differ]')).toHaveCount(1);
+  await expect(margin.locator('[data-players-differ-note]')).toHaveCount(1);
 
   await page.locator('[data-test-submit]').click();
   await page.locator('[data-test-next]').click();

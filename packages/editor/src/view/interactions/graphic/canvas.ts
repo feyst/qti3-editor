@@ -277,6 +277,10 @@ export function createAreaCanvas(host: HTMLElement, options: CanvasOptions): Are
     options.onView?.({ ...view });
   };
 
+  // Position object: the rows are objects, placed with T (walkthrough graphic 2026-12-24, K3).
+  const objects = (): boolean => state?.kind === 'position-object';
+  const word = (key: string): string => (objects() ? `${key}.object` : key);
+
   function chooseArea(id: string | null, announce = true): void {
     selectedId = id;
     pointIndex = 0;
@@ -291,11 +295,11 @@ export function createAreaCanvas(host: HTMLElement, options: CanvasOptions): Are
     if (c.placed === false) {
       mode = 'draw';
       drawingFor = c.id;
-      if (announce) say('editor.graphic.canvas.said.drawing', { n: indexOf(c.id) + 1 });
+      if (announce) say(word('editor.graphic.canvas.said.drawing'), { n: indexOf(c.id) + 1 });
     } else {
       mode = 'area';
       drawingFor = null;
-      if (announce) say('editor.graphic.canvas.said.areaSelected', { n: indexOf(c.id) + 1 });
+      if (announce) say(word('editor.graphic.canvas.said.areaSelected'), { n: indexOf(c.id) + 1 });
     }
     options.onSelect(c.id);
     render();
@@ -575,16 +579,18 @@ export function createAreaCanvas(host: HTMLElement, options: CanvasOptions): Are
     const sel = selected();
     const hint =
       mode === 'free'
-        ? t('editor.graphic.canvas.hint.free', { step: view.step })
-        : mode === 'draw'
-          ? t('editor.graphic.canvas.hint.draw', { count: pending.length })
-          : mode === 'area'
-            ? t('editor.graphic.canvas.hint.area', { n })
-            : t('editor.graphic.canvas.hint.point', {
-                i: pointIndex + 1,
-                n: sel ? pointsOfChosen(sel).length : 0,
-                area: n,
-              });
+        ? t(word('editor.graphic.canvas.hint.free'), { step: view.step })
+        : mode === 'draw' && objects() && pending.length === 0
+          ? t('editor.graphic.canvas.hint.objectNotPlaced', { n })
+          : mode === 'draw'
+            ? t('editor.graphic.canvas.hint.draw', { count: pending.length })
+            : mode === 'area'
+              ? t(word('editor.graphic.canvas.hint.area'), { n })
+              : t('editor.graphic.canvas.hint.point', {
+                  i: pointIndex + 1,
+                  n: sel ? pointsOfChosen(sel).length : 0,
+                  area: n,
+                });
     setText(hintText, hint);
     if (stepSelect.value !== String(view.step)) stepSelect.value = String(view.step);
     snapBox.checked = view.snap;

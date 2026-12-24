@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { TextSelection } from '@tiptap/pm/state';
 import { afterEach, describe, expect, it } from 'vitest';
 import { bindShellCommands } from './bindCommands';
@@ -7,14 +8,6 @@ import { activeDoc } from './store';
 import { createTestRuntime } from './testing';
 import { createSearchSources } from './searchSources';
 import { i18n } from '../i18n';
-
-/**
- * Menus say "later" only for what is not built (toegankelijkheid P2-4, 3.2.4 Consistent
- * Identification). The list below is the set of menu items that have no handler yet: a menu item
- * without a handler that is not in it fails. Items that are not built are not in the menus at all
- * (visie: no "later" in menus); only the ones listed here, which ontwerper-d is building, stay. An item that gets a handler can leave the list.
- */
-const NOT_BUILT: readonly string[] = [];
 
 function itemIds(specs: readonly Spec[]): string[] {
   return specs.flatMap((s) => (s.t === 'item' ? [s.id] : s.t === 'sub' ? itemIds(s.items) : []));
@@ -45,15 +38,14 @@ function boot(runtimeKind?: 'tauri', os?: 'windows' | 'macos' | 'linux') {
   return { ...runtime, env };
 }
 
-describe('menu items without "later"', () => {
-  it('[asi-3.0.1:qti-assessment-item] every menu item has a command behind it, except the ones listed as not built', () => {
+describe('every command has a handler (visie: nothing is shown as coming later)', () => {
+  it('[asi-3.0.1:qti-assessment-item] web: every menu item', () => {
     const runtime = boot();
     const ids = menuSpecs(runtime.env).flatMap((m) => itemIds(m.items));
-    const planned = ids.filter((id) => runtime.services.commands.state(id) === 'planned');
-    expect(planned.filter((id) => !NOT_BUILT.includes(id))).toEqual([]);
+    expect(ids.filter((id) => !runtime.services.commands.isBound(id))).toEqual([]);
   });
 
-  it('[asi-3.0.1:qti-assessment-item] every shortcut in the key table has a command behind it', () => {
+  it('[asi-3.0.1:qti-assessment-item] web: every shortcut in the key table', () => {
     const runtime = boot();
     // Desktop-only commands are bound in the desktop build; Shift+F10 is the page's own key.
     const elsewhere = [
@@ -63,9 +55,31 @@ describe('menu items without "later"', () => {
       'context.menu',
     ];
     const unbound = KEYMAP.map((k) => k.id).filter(
-      (id) => !elsewhere.includes(id) && runtime.services.commands.state(id) === 'planned',
+      (id) => !elsewhere.includes(id) && !runtime.services.commands.isBound(id),
     );
     expect(unbound).toEqual([]);
+  });
+
+  for (const os of ['windows', 'linux', 'macos'] as const) {
+    it(`[asi-3.0.1:qti-assessment-item] desktop (${os}): the whole register`, () => {
+      const { commands } = boot('tauri', os).services;
+      const ids = commands.list().map((d) => d.id);
+      expect(ids.filter((id) => !commands.isBound(id))).toEqual([]);
+    });
+  }
+
+  it('[asi-3.0.1:qti-assessment-item] web: the search offers nothing the web cannot do', () => {
+    const runtime = boot();
+    const hits = createSearchSources(
+      i18n.t.bind(i18n),
+      runtime.services,
+      runtime.store,
+      runtime.controller,
+    )
+      .filter((source) => source.id === 'commands')
+      .flatMap((source) => source.hits());
+    expect(hits.length).toBeGreaterThan(0);
+    expect(hits.filter((hit) => !runtime.services.commands.isBound(hit.id))).toEqual([]);
   });
 
   it('[asi-3.0.1:qti-assessment-item] a key combination has one meaning: Move and Draw again no longer share keys with other commands', () => {
@@ -165,61 +179,12 @@ describe('menu items without "later"', () => {
     commands.execute('item.settings');
     expect(runtime.store.getState().propsTab).toBe('item');
     commands.execute('item.advanced.catalog');
-    expect(runtime.store.getState().propsTab).toBe('accessibility');
+    expect(runtime.store.getState().propsTab).toBe('item');
     commands.execute('format.classes');
     expect(runtime.store.getState().propsTab).toBe('properties');
     commands.execute('item.advanced.variables');
     expect(activeDoc(runtime.store.getState())?.view).toBe('scoring');
     commands.execute('item.feedback');
     expect(activeDoc(runtime.store.getState())?.page.dialog).toMatchObject({ kind: 'feedback' });
-  });
-});
-
-/**
- * "No later": a command without a handler is greyed out and marked "later" in the menus, the toolbar and the
- * search. This list holds what is still open; it only gets shorter. An entry that gets a handler must leave it
- * (the second test says so), and a new command without a handler fails the first.
- */
-const OPEN: readonly string[] = [];
-
-describe('no command is marked "later" outside the list of open items', () => {
-  for (const os of ['windows', 'linux', 'macos'] as const) {
-    it(`[asi-3.0.1:qti-assessment-item] desktop (${os}): the whole register, the menus and the search have no planned command beyond the open list`, () => {
-      const runtime = boot('tauri', os);
-      const { commands } = runtime.services;
-      const everything = commands.list().map((d) => d.id);
-      const planned = everything.filter((id) => commands.state(id) === 'planned');
-      expect(planned.filter((id) => !OPEN.includes(id))).toEqual([]);
-
-      const inMenus = menuSpecs(runtime.env).flatMap((m) => itemIds(m.items));
-      expect(
-        inMenus.filter((id) => commands.state(id) === 'planned' && !OPEN.includes(id)),
-      ).toEqual([]);
-
-      const sources = createSearchSources(
-        i18n.t.bind(i18n),
-        runtime.services,
-        runtime.store,
-        runtime.controller,
-      );
-      const hits = sources.flatMap((source) => source.hits());
-      const later = hits
-        .filter((hit) => hit.planned && !OPEN.includes(hit.id))
-        .map((hit) => hit.id);
-      expect(later).toEqual([]);
-      // The search does show a planned command as "later" (so the check above can fail): the open items that are in a menu or have a key.
-      const shown = hits.filter((hit) => hit.planned).map((hit) => hit.id);
-      // (The search lists the commands of the menus of every system.)
-      const anywhere = menuSpecs(null).flatMap((m) => itemIds(m.items));
-      expect(shown.sort()).toEqual(
-        OPEN.filter((id) => anywhere.includes(id) || runtime.services.bindings.has(id)).sort(),
-      );
-    });
-  }
-
-  it('[asi-3.0.1:qti-assessment-item] every entry of the open list is still without a handler (when it gets one, take it off the list)', () => {
-    const runtime = boot('tauri', 'windows');
-    const { commands } = runtime.services;
-    expect(OPEN.filter((id) => commands.state(id) !== 'planned')).toEqual([]);
   });
 });

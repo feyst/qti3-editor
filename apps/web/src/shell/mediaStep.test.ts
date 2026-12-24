@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // A picture chosen as a file for a question goes with the step that puts it in (ADR 0062 §2c, G8),
 // on a real page history: Ctrl+Z takes the picture and its file out, Ctrl+Y brings both back.
 import { describe, expect, it } from 'vitest';

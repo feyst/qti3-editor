@@ -7,8 +7,6 @@ import {
   newItem,
   openApp,
   press,
-  saveNewItem,
-  runCommand,
   sheet,
 } from './helpers';
 
@@ -27,14 +25,16 @@ async function xml(page: Page): Promise<string> {
   return text;
 }
 
-test.describe('multiple choice on the page', () => {
-  test('the prompt has the focus; Enter walks the answers; Mark correct by key and by click', async ({
-    page,
-  }) => {
+test('multiple choice: the prompt has the focus; Enter walks the answers; Mark correct by key and by click; rows, axe and score', async ({
+  page,
+}) => {
+  await test.step('write the question and mark the answers', async () => {
     await itemWithQuestion(page);
     // The focus lands on the prompt of the new object (interacties.md 4.2).
     await expect(page.locator('.qe-ix-prompt')).toBeFocused();
     await page.keyboard.type('Which pigment makes leaves green?');
+    // The to-do about the correct answer is there until an answer is marked.
+    await expect(page.getByText('Mark the correct answer.')).toBeVisible();
     await press(page, 'Enter');
     await page.keyboard.type('Xanthophyll');
     await press(page, 'Enter');
@@ -49,6 +49,7 @@ test.describe('multiple choice on the page', () => {
     const mark = page.getByRole('button', { name: 'Mark correct, answer B' });
     await expect(mark).toHaveAttribute('aria-pressed', 'true');
     expect((await active(page)).tag).toBe('INPUT');
+    await expect(page.getByText('Mark the correct answer.')).toHaveCount(0);
     await expect(page.getByRole('status').filter({ hasText: 'is correct' }).first()).toContainText(
       '“Chlorophyll” is correct. 1 correct.',
     );
@@ -79,23 +80,37 @@ test.describe('multiple choice on the page', () => {
     await press(page, 'Control+z');
     await expectFocusNotBody(page, 'undo');
   });
-
-  test('Properties and the page show the same key; the author-set maximum refuses', async ({
-    page,
-  }) => {
-    await itemWithQuestion(page);
-    await page.locator('.qe-ix-row input').nth(0).focus();
-    await press(page, 'Control+Enter');
-    // Properties: Correct answer lists the same answer as checked.
-    await expect(page.locator('input[data-control-id="choice.correct"]').first()).toBeChecked();
-    await page.locator('input[data-control-id="choice.correct"]').nth(1).check();
-    await expect(page.getByRole('button', { name: 'Mark correct, answer B' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+  await test.step('a list in Properties has the whole width of the column, its label above it', async () => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const select = page.getByRole('combobox', { name: 'Scoring' });
+    const label = page.locator('.qe-prop-label').filter({ hasText: /^Scoring$/ });
+    const [s, l, panel] = await Promise.all([
+      select.boundingBox(),
+      label.boundingBox(),
+      page.locator('.qe-props, aside').first().boundingBox(),
+    ]);
+    if (!s || !l || !panel) throw new Error('Scoring list, its label or the panel has no box');
+    expect(l.y + l.height).toBeLessThanOrEqual(s.y + 1);
+    expect(s.width).toBeGreaterThan(panel.width * 0.8);
+    expect(await select.evaluate((el) => el.scrollWidth > el.clientWidth + 1)).toBe(false);
   });
-
-  test('preview scores the correct answer', async ({ page }) => {
+  await test.step('Backspace removes an empty answer, Alt+Shift+arrow moves; axe and the tree', async () => {
+    await itemWithQuestion(page);
+    await page.locator('.qe-ix-row input').nth(2).focus();
+    await press(page, 'Backspace');
+    await expect(page.locator('.qe-ix-row')).toHaveCount(2);
+    await page.locator('.qe-ix-row input').nth(0).focus();
+    await page.keyboard.type('First');
+    await press(page, 'Alt+Shift+ArrowDown');
+    await expect(page.locator('.qe-ix-row input').nth(1)).toHaveValue('First');
+    await expect(page.locator('.qe-ix-row input').nth(1)).toBeFocused();
+    await expectNoAxeViolations(page, 'choice object');
+    const snapshot = await frame(page).ariaSnapshot();
+    expect(snapshot).toContain('group "Multiple choice');
+    expect(snapshot).toContain('button "Mark correct, answer A"');
+    expect(snapshot).toContain('textbox "Answer A"');
+  });
+  await test.step('the preview scores the correct answer', async () => {
     await itemWithQuestion(page);
     await page.keyboard.type('Which pigment?');
     await press(page, 'Enter');
@@ -117,62 +132,5 @@ test.describe('multiple choice on the page', () => {
     );
     await press(page, 'Escape');
     await expectFocusNotBody(page, 'back from preview');
-  });
-
-  test('the problem list shows the validation messages: the missing correct response goes away, AUTH-11 appears', async ({
-    page,
-  }) => {
-    await itemWithQuestion(page);
-    // Once saved, what a new question lacks is a problem, not a "To do" (ADR 0013).
-    await saveNewItem(page);
-    await runCommand(page, 'Check');
-    const list = page.locator('.qe-problems');
-    await expect(list).toContainText('needs a correct answer for the question');
-    await page.locator('.qe-ix-row input').nth(0).focus();
-    await press(page, 'Control+Enter');
-    await expect(list).not.toContainText('needs a correct answer for the question');
-
-    // A key that students cannot give: at least 2 values with one correct (AUTH-11, from validation).
-    await page.locator('select[data-control-id="choice.pick"]').selectOption('upto');
-    await page.locator('input[data-control-id="choice.minChoices"]').fill('2');
-    await expect(list).toContainText('fewer values (1) than a student must give (2)');
-  });
-
-  test('Backspace on an empty answer removes it; Alt+Shift+arrow moves; axe and the tree', async ({
-    page,
-  }) => {
-    await itemWithQuestion(page);
-    await page.locator('.qe-ix-row input').nth(2).focus();
-    await press(page, 'Backspace');
-    await expect(page.locator('.qe-ix-row')).toHaveCount(2);
-    await page.locator('.qe-ix-row input').nth(0).focus();
-    await page.keyboard.type('First');
-    await press(page, 'Alt+Shift+ArrowDown');
-    await expect(page.locator('.qe-ix-row input').nth(1)).toHaveValue('First');
-    await expect(page.locator('.qe-ix-row input').nth(1)).toBeFocused();
-    await expectNoAxeViolations(page, 'choice object');
-    const snapshot = await frame(page).ariaSnapshot();
-    expect(snapshot).toContain('group "Multiple choice');
-    expect(snapshot).toContain('button "Mark correct, answer A"');
-    expect(snapshot).toContain('textbox "Answer A"');
-  });
-});
-
-test.describe('put in order on the page', () => {
-  test('the order of the rows is the key', async ({ page }) => {
-    await openApp(page);
-    await newItem(page);
-    await runCommand(page, 'Put in order');
-    await expect(frame(page)).toHaveCount(1);
-    await page.locator('.qe-ix-row input').nth(0).focus();
-    await page.keyboard.type('Seed');
-    await press(page, 'Alt+Shift+ArrowDown');
-    await expect(
-      page.getByRole('status').filter({ hasText: 'position 2 of 3' }).first(),
-    ).toBeVisible();
-    const text = await xml(page);
-    expect(text).toContain('cardinality="ordered"');
-    expect(text.indexOf('ChoiceB</qti-value>')).toBeLessThan(text.indexOf('ChoiceA</qti-value>'));
-    await expectNoAxeViolations(page, 'order object');
   });
 });

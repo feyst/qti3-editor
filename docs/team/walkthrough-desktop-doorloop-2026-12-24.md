@@ -48,8 +48,16 @@ De CI-build controleert alleen dat de app daar bouwt.
 - "Quit QTI 3 Editor" in het appmenu: hetzelfde.
 - "Quit" in het Dock, en afmelden of de computer uitzetten: deze vragen **niet** (bekende beperking, zie H3).
 - Na "Quit" vanuit het Dock biedt de volgende start het werk aan onder "Recovered" (binnen ongeveer een halve minuut).
-- Het menu zelf: About, Services, Hide, Cmd+W (vraagt), Cmd+C, Cmd+V, Cmd+X, Cmd+A, Cmd+Z en Shift+Cmd+Z in de tekst,
-  volledig scherm, en de open vensters in het Window-menu.
+- Het appmenu: About, Settings, Services, Hide; Cmd+W sluit het tabblad; volledig scherm (View) en de open vensters in
+  het Window-menu.
+
+**macOS: systeemmenu (H4).**
+
+- Dezelfde menu's en items als de menubalk op Windows; grijs waar een commando niet kan; vinkjes bij panelen en thema.
+- Elke sneltoets werkt precies een keer (probeer Cmd+B, Cmd+S, Cmd+Z, Cmd+W): vet gaat niet aan en meteen weer uit.
+- Cmd+C, Cmd+V, Cmd+X, Cmd+A en Cmd+Z in de tekst, in een veld van het eigenschappenpaneel en in een dialoog.
+- Met een dialoog open staan de menu-items uit.
+- Twee vensters: het menu volgt het voorste venster; ook na het sluiten van het eerste venster.
 
 **Windows en macOS: PCI-preview (batch 31, ADR 0071).** Op Linux automatisch getest; WebView2 en WKWebView alleen met
 de hand.
@@ -65,8 +73,9 @@ de hand.
 
 Daarna met de hand, op elk platform:
 
-1. Save, Save as en Open: titels ("Save as", "Open"), voorgestelde naam, bestandsfilter, vervangvraag, Cancel; een pad
-   met spaties en accenten; "Folder of files".
+1. Save, Save as en Open: alleen het venster van het systeem (geen eigen venster ervoor), titels ("Save as", "Open"),
+   voorgestelde naam, bestandsfilter, vervangvraag, Cancel; een pad met spaties en accenten; "Save as folder…" en
+   "Save as single question…"; de venstertitel is "<document> — QTI 3 Editor".
 2. Recent na een herstart: openen werkt zonder opnieuw te kiezen.
 3. Sluitknop van het venster, met en zonder wijzigingen en met twee vensters (zoals hierboven).
 4. File > Exit met wijzigingen in twee vensters: elk vraagt, het gevraagde venster komt naar voren, Cancel stopt.
@@ -79,7 +88,7 @@ Daarna met de hand, op elk platform:
 | # | Punt | Eigenaar | Stand |
 |---|---|---|---|
 | H3 | macOS (niet getest, afgeleid uit de broncode van Tauri 2.12.7): Tauri's standaardmenu heeft het systeemeigen Quit, dat geen sluitverzoek naar de vensters stuurt, dus Cmd+Q sloot zonder "Save changes?". De herstelkopie bleef bestaan. | ontwerper-d | Gebouwd: op macOS een eigen menu met een eigen Quit (Cmd+Q) dat de Exit van de app aanroept, en een exit zonder code wordt tegengehouden zolang er een venster is. Nog op een Mac te controleren. Gat: Quit in het Dock en afmelden lopen via `terminate:`, en tao 0.37.3 heeft geen `applicationShouldTerminate`, dus de app kan dat niet tegenhouden. Geaccepteerd (lead, 24-12): de herstelkopie wordt 0,5 s na de eerste wijziging sinds het opslaan geschreven (daarna uiterlijk na 5 s) en de volgende start biedt "Recovered" aan. Bekend bij Tauri: [tauri#9198](https://github.com/tauri-apps/tauri/issues/9198). |
-| H4 | macOS (uit de code, niet op een Mac gezien): de app verbergt de eigen menubalk op macOS, maar de commando's staan niet in het systeemmenu. Insert, Format, Item, Help en het eigen File-menu zijn daar alleen via werkbalk, commandozoeker en sneltoetsen te bereiken (ADR 0012 wil het systeemmenu). | lead | Open. |
+| H4 | macOS (uit de code): de app verborg de eigen menubalk, maar de commando's stonden niet in het systeemmenu. | ontwerper-d | Gebouwd: het systeemmenu komt uit het commandomodel (ADR 0012, ADR 0004). Nog op een Mac te controleren. |
 
 ## Niet beoordeeld
 

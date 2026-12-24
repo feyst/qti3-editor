@@ -27,7 +27,7 @@ describe('MenuBar disabled items with a reason', () => {
   it('shows the reason under the label, describes the item with it, and reports Enter or a click', () => {
     const onDisabled = vi.fn();
     const onSelect = vi.fn();
-    render(<MenuBar menus={menus(onDisabled, onSelect)} label="Main menu" plannedLabel="Later" />);
+    render(<MenuBar menus={menus(onDisabled, onSelect)} label="Main menu" />);
     fireEvent.click(screen.getByRole('menuitem', { name: 'Insert' }));
     const item = screen.getByRole('menuitem', { name: /Drag words into gaps/ });
     expect(item.getAttribute('aria-disabled')).toBe('true');
@@ -48,7 +48,7 @@ describe('MenuBar disabled items with a reason', () => {
     const m = menus(onDisabled, () => undefined);
     const first = m[0]?.items[0];
     if (first?.kind === 'item') Reflect.deleteProperty(first, 'reason');
-    render(<MenuBar menus={m} label="Main menu" plannedLabel="Later" />);
+    render(<MenuBar menus={m} label="Main menu" />);
     fireEvent.click(screen.getByRole('menuitem', { name: 'Insert' }));
     fireEvent.click(screen.getByRole('menuitem', { name: /Drag words into gaps/ }));
     expect(onDisabled).not.toHaveBeenCalled();

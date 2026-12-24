@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /// <reference types="node" />
 import {
   createPageEditor,
@@ -390,6 +391,32 @@ describe('Accessibility check dock', () => {
       within(alt).getByRole('button', { name: /^Add a description: picture plant\.png$/ }),
     ).toBeTruthy();
     expect(screen.getAllByText(editorT('page.a11y.check.blocksExport')).length).toBeGreaterThan(0);
+  });
+
+  it('[WCAG 1.3.1] the counts in the head are the rows of the list; a name of a row starts with its visible text', () => {
+    const s = setup(body, '');
+    const doc = s.sync();
+    render(<AccessibilityCheck doc={doc} problems={computeProblems(doc)} emptyText="none" />, {
+      wrapper: s.Wrapper,
+    });
+    // A sentence that stands more than once is one row with its number of times.
+    const rows = (severity: string) =>
+      [...document.querySelectorAll(`.qe-problem.qe-sev-${severity}`)].reduce(
+        (n, el) => n + Number(el.closest('li')?.getAttribute('data-count') ?? 1),
+        0,
+      );
+    const errors = rows('error');
+    const warnings = rows('warning');
+    expect(errors + warnings).toBeGreaterThan(0);
+    expect(document.querySelector('.qe-a11y-check-counts')?.textContent).toContain(
+      `Errors: ${String(errors)} · Warnings: ${String(warnings)}`,
+    );
+    expect(screen.queryByText('none')).toBeNull();
+    for (const button of document.querySelectorAll('button.qe-problem')) {
+      const name = button.getAttribute('aria-label');
+      const seen = button.textContent.replace(/\s+/g, ' ').trim();
+      if (name) expect(name.startsWith(seen)).toBe(true);
+    }
   });
 
   it('Mark as decorative fixes ALT-01 in the XML, announces it and moves the focus on', async () => {

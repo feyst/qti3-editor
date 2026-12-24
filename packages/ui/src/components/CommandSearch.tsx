@@ -21,7 +21,6 @@ export interface CommandSearchProps {
   label: string;
   placeholder: string;
   noResults: string;
-  plannedLabel: string;
   kindLabel: (kind: SearchHit['kind']) => string;
   /** Live-region text for the result count, e.g. "3 results". */
   resultCount: (n: number) => string;
@@ -40,7 +39,6 @@ export function CommandSearch({
   label,
   placeholder,
   noResults,
-  plannedLabel,
   kindLabel,
   resultCount,
   showQtiNames = false,
@@ -170,7 +168,6 @@ export function CommandSearch({
             }}
           >
             <span className="qe-search-opt-label">{hit.label}</span>
-            {hit.planned ? <span className="qe-menuitem-tag">{plannedLabel}</span> : null}
             <span className="qe-search-opt-detail">
               {kindLabel(hit.kind)}
               {hit.detail ? ` · ${hit.detail}` : ''}

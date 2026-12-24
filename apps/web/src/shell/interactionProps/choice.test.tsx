@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import {
   createPageEditor,
   selectionInfo,
@@ -134,5 +135,20 @@ describe('Order Properties set the XML', () => {
     expect(t.xml()).not.toContain('max-choices=');
     fireEvent.click(t.control('order.shuffle'));
     expect(t.xml()).toContain('shuffle="false"');
+  });
+
+  it('Keep in place when shuffling is in Properties for every answer, also before shuffle is on (H3)', () => {
+    for (const kind of ['choice', 'order'] as const) {
+      const t = setup(kind);
+      const boxes = document.querySelectorAll<HTMLInputElement>(
+        `[data-control-id="${kind}.keepInPlace"]`,
+      );
+      expect(boxes.length).toBeGreaterThan(1);
+      fireEvent.click(boxes[0] as HTMLInputElement);
+      const xml = t.xml();
+      expect(xml.match(/fixed="true"/g)?.length).toBe(1);
+      expect(xml).toMatch(/<qti-simple-choice[^>]*fixed="true"/);
+      cleanup();
+    }
   });
 });

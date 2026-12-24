@@ -410,6 +410,11 @@ const BASE_CONTROLS = {
     labelKey: 'page.props.choice.keepInPlace',
     where: 'properties',
   },
+  'order.keepInPlace': {
+    xsdPath: 'qti-simple-choice/@fixed',
+    labelKey: 'page.props.choice.keepInPlace',
+    where: 'properties',
+  },
   'order.pick': {
     xsdPath: 'qti-order-interaction/@max-choices',
     labelKey: 'page.props.order.students',
@@ -1052,6 +1057,27 @@ const BASE_CONTROLS = {
     labelKey: 'page.props.media.trackDefault',
     where: 'properties',
   },
+  // info§5.165: the prompt and the file types of a file upload question, also in Properties.
+  'upload.prompt': {
+    xsdPath: 'qti-upload-interaction/qti-prompt',
+    labelKey: 'editor.interaction.promptLabel',
+    where: 'properties',
+  },
+  'upload.addType': {
+    xsdPath: 'qti-upload-interaction/@type',
+    labelKey: 'editor.ix.upload.addType',
+    where: 'properties',
+  },
+  'upload.otherType': {
+    xsdPath: 'qti-upload-interaction/@type',
+    labelKey: 'editor.ix.upload.otherTypeLabel',
+    where: 'properties',
+  },
+  'upload.removeType': {
+    xsdPath: 'qti-upload-interaction/@type',
+    labelKey: 'page.props.upload.removeType',
+    where: 'properties',
+  },
   'drawing.picture': {
     xsdPath: 'img/@src',
     labelKey: 'page.props.drawing.picture',
@@ -1686,12 +1712,12 @@ const BASE_CONTROLS = {
   'graphic.a11y.description': {
     xsdPath: 'img/@alt',
     labelKey: 'editor.graphic.props.description',
-    where: 'properties',
+    where: 'accessibility',
   },
   'graphic.a11y.label': {
     xsdPath: 'qti-select-point-interaction/@aria-label',
     labelKey: 'editor.graphic.pprops.screenReaderLabel',
-    where: 'properties',
+    where: 'accessibility',
   },
   'graphic.gap.pieceShowWhen': {
     xsdPath: 'qti-gap-img/@show-hide',

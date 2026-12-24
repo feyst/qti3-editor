@@ -137,7 +137,11 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
   'PCI-03': {
     severity: 'error',
     category: 'spec',
-    specRef: ['info§5.106.2#DataCharacteristic_PortableCustomInteraction.Attr_module'],
+    specRef: [
+      'info§5.106.2#DataCharacteristic_PortableCustomInteraction.Attr_module',
+      'info§5.106#DataAttribute_PortableCustomInteraction_qti-interaction-modules',
+      'info§5.77#Data_InteractionModules',
+    ],
   },
   'PCI-05': {
     severity: 'warning',
@@ -711,6 +715,20 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§5.96.2#DataCharacteristic_Object.Attr_type',
     ],
   },
+  'MEDIA-03': {
+    severity: 'warning',
+    category: 'spec',
+    specRef: [
+      'info§5.68.5#DataAttribute_HotspotInteraction_imageSelection',
+      'info§5.60.7#DataAttribute_GraphicGapMatchInteraction_imageSelection',
+      'info§5.61.4#DataAttribute_GraphicOrderInteraction_imageSelection',
+      'info§5.128.3#DataAttribute_SelectPointInteraction_object',
+      'info§5.108.3#DataAttribute_PositionObjectStage_imageSelection',
+      'info§5.107.4#DataAttribute_PositionObjectInteraction_object',
+      'info§5.56.10#DataAttribute_GapImg_object',
+      'impl§3.2',
+    ],
+  },
   'TRACK-01': {
     severity: 'error',
     category: 'spec',
@@ -880,7 +898,7 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     ],
   },
   'AUTH-16': {
-    severity: 'warning',
+    severity: 'note',
     category: 'authoring',
     specRef: [
       'info§4.1.4#RootCharacteristic_AssessmentItem.Attr_language',

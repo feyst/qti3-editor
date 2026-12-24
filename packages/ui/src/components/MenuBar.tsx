@@ -63,7 +63,6 @@ export interface MenuBarProps {
   /** Accessible name, "Main menu". */
   label: string;
   /** Text shown (and read) on items whose feature is not built yet. */
-  plannedLabel: string;
   /** Show the Alt-mnemonic underline (Windows, Linux). */
   mnemonics?: boolean;
   /** Name of the one button the bar folds into; without it every menu has its own button. */
@@ -87,7 +86,6 @@ function enabledItems(list: HTMLElement): ItemEl[] {
 export function MenuBar({
   menus: allMenus,
   label,
-  plannedLabel,
   mnemonics = true,
   collapsedLabel,
   ref,
@@ -438,7 +436,6 @@ export function MenuBar({
             </li>
           );
         }
-        const planned = node.state === 'planned';
         const disabled = node.state !== 'ready';
         return (
           <li key={node.id} role="none" className="qe-menu-li">
@@ -454,7 +451,6 @@ export function MenuBar({
               className="qe-menuitem"
               data-item-id={node.id}
               data-label={node.label}
-              data-planned={planned ? 'true' : undefined}
               aria-disabled={disabled ? 'true' : undefined}
               aria-describedby={disabled && node.reason ? `qe-reason-${node.id}` : undefined}
               aria-checked={node.role ? (node.checked ?? false) : undefined}
@@ -474,7 +470,6 @@ export function MenuBar({
                   </span>
                 ) : null}
               </span>
-              {planned ? <span className="qe-menuitem-tag">{plannedLabel}</span> : null}
               {node.shortcut ? (
                 <span className="qe-menuitem-shortcut" aria-hidden="true">
                   {node.shortcut}

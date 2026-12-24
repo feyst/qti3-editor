@@ -194,7 +194,7 @@ describe('answer box', () => {
     ]);
   });
 
-  it('several answers or Ignore capitals give a mapping with explicit case-sensitive', () => {
+  it('[asi-3.0.1:qti-map-entry/@map-key | asi-3.0.1:qti-map-entry/@mapped-value | asi-3.0.1:qti-mapping/@default-value] several answers or Ignore capitals give a mapping with explicit case-sensitive', () => {
     const { page } = editor();
     select(page, 'sunlight');
     page.run('make.answerBox');
@@ -210,6 +210,7 @@ describe('answer box', () => {
       ['sunlight', 'false'],
       ['light', 'false'],
     ]);
+    expect(entries.map((e) => e.attributes['mapped-value'])).toEqual(['1', '1']);
     expect(valuesOf(decl)).toEqual(['sunlight']);
     const box = popover()?.querySelector<HTMLInputElement>('[data-ix="ignorecase"]');
     if (!box) throw new Error('no checkbox');

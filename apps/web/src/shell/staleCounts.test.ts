@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import type { ItemDocument } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import { activeDoc } from './store';

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The identifier of the answer is a QTI name: Properties show it only with Show QTI names
 // (woordenlijst regel 3), not as "Answer name: RESPONSE" for every question.
 import { act, cleanup, render } from '@testing-library/react';

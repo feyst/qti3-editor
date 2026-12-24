@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import type { PageEditor } from '@qti3-editor/editor';
 import { TextSelection } from '@tiptap/pm/state';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';

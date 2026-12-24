@@ -41,6 +41,10 @@ function createDesktopLiveness(heartbeat: Liveness, locks: Liveness): Liveness {
     async liveOwners() {
       return new Set([...(await heartbeat.liveOwners()), ...(await locks.liveOwners())]);
     },
+    async unconfirmedOwners() {
+      const held = await locks.liveOwners();
+      return new Set([...(await heartbeat.liveOwners())].filter((owner) => !held.has(owner)));
+    },
     ...(locks.exclusive ? { exclusive: locks.exclusive.bind(locks) } : {}),
   };
 }
@@ -142,14 +146,30 @@ export function createTauriPlatformWith(
   // Quit from outside the page (the macOS menu) is this app's own Exit, with its questions.
   void deps.window.onExitRequest(() => void lifecycle.requestExit());
 
+  // The app menu is one for all windows: after this one lost the focus, another may have set its own.
+  let menuMayBeReplaced = true;
+  win.addEventListener('focus', () => {
+    menuMayBeReplaced = true;
+  });
   const menu: PlatformMenu = {
     native: os === 'macos',
     // Windows and Linux keep the menu bar in the page: a native one would come next to it.
-    install: (model) =>
-      os === 'macos'
-        ? deps.window.setAppMenu(model)
-        : Promise.reject(new PlatformNotImplementedError('menu.install')),
-    onCommand: () => () => undefined,
+    install: (model) => {
+      if (os !== 'macos') {
+        return Promise.reject(new PlatformNotImplementedError('menu.install'));
+      }
+      const fresh = menuMayBeReplaced;
+      menuMayBeReplaced = false;
+      return deps.window.setAppMenu(model, { fresh });
+    },
+    onCommand(listener) {
+      const unlisten = deps.window.onMenuCommand(listener);
+      return () => {
+        void unlisten.then((stop) => {
+          stop();
+        });
+      };
+    },
   };
 
   const backend = createTauriBackend({ deps, translate, now: () => Date.now() });
@@ -163,6 +183,7 @@ export function createTauriPlatformWith(
   };
   const recoveryStore: RecoveryStore = {
     list: () => recovery.store.list(),
+    listPending: () => recovery.store.listPending(),
     load: (id) => recovery.store.load(id),
     saveDraft: (draft) => recovery.store.saveDraft(draft),
     loadDrafts: () => recovery.store.loadDrafts(),

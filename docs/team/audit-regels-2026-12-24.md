@@ -9,6 +9,8 @@ Basis: 173ca68 + model-validatie-stack. 128 regels; per regel: (a) zegt de meldi
 
 - Uit de qti2-corpusdoorloop (ontwerper-a, H3): TEST-10 noemt het item bij zijn titel en zegt het gevolg; soorten waarden in formulemeldingen ("single float") staan in docentwoorden; AUTH-16 zegt niet meer "This document". De knop "Swap the two parts" (AUTH-11) verscheen al bij alle 24 omgedraaide paren in het corpus.
 
+- H4 (apart geleverd): AUTH-16 is een tip en de packing list zet met één knop de taal van alle bestanden zonder taal. K3: een los .xml-bestand zegt "not next to this file".
+
 ## Grotere punten (niet gedaan)
 | Maat | Punt |
 |---|---|
@@ -16,8 +18,6 @@ Basis: 173ca68 + model-validatie-stack. 128 regels; per regel: (a) zegt de meldi
 | M | Meer fixes: SCOPE-01 (gap/hottext verwijderen), SHOW-02 (vraag uit feedback halen), DECL-01 (hernoemen), TABLE-01 (col of colgroup weghalen), PAT-01 (patroon weghalen), STIM-01 en TEST-07 (verwijzing verwijderen), STIM-02. |
 | M | "Why" toont ruwe spec-ankers (`bind-3.0.1#SchematronRules, info§5.132#...`); leesbare paragraaftitels zijn vriendelijker. |
 | M | Meldingen over onderdelen die alleen in XML bestaan (data-ssml, aria-*, bdo, xpointer, href) houden XML-woorden. |
-| M | qti2-corpus H4: "No language is set" (AUTH-16) staat bij 88 van 108 vragen; een handeling op pakketniveau ("Set the language of N items") of de import neemt de taal over. |
-| M | qti2-corpus K3: bij een los geopend .xml-bestand zegt PKG-01 "not in the package"; beter "not next to this file". De regel weet niet dat het pakket om één bestand heen is gemaakt. |
 | S | Show in XML view zet de cursor bij het element, maar selecteert het niet. In een dev-build (StrictMode) gaat de cursorplaats verloren bij de dubbele mount. |
 
 ## Per regel
@@ -141,7 +141,7 @@ Basis: 173ca68 + model-validatie-stack. 128 regels; per regel: (a) zegt de meldi
 | AUTH-13 | warning | aangevuld (1/1) | handeling in de melding | info§5.115.5#DataAttribute_ResponseDeclaration_qti-correct-response (+4) | 2 |
 | AUTH-14 | error | was goed | handeling in de melding | info§4.1.9#RootCharacteristic_AssessmentItem.Attr_dataExtension (+5) | 4 |
 | AUTH-15 | warning | aangevuld (1/1) | handeling in de melding | info§5.57#Data_GapMatchInteraction (+1) | 4 |
-| AUTH-16 | warning | was goed | knop: set-language | info§4.1.4#RootCharacteristic_AssessmentItem.Attr_language (+2) | 7 |
+| AUTH-16 | note | was goed | knop: set-language | info§4.1.4#RootCharacteristic_AssessmentItem.Attr_language (+2) | 7 |
 | AUTH-17 | warning | was goed | handeling in de melding | info§2.7#Main2p7 (+2) | 3 |
 | AUTH-18 | warning | aangevuld (1/1) | handeling in de melding | info§5.132.4#DataCharacteristic_SimpleChoice.Attr_show-hide (+2) | 2 |
 | AUTH-19 | warning | was goed | knop: loop-question, remove-loop | info§5.92.4#DataCharacteristic_MediaInteraction.Attr_loop (+2) | 4 |

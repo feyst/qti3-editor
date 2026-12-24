@@ -1,3 +1,4 @@
+import { graphic } from '@qti3-editor/editor';
 import type { XmlElement } from '@qti3-editor/qti-model';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import type { EditorState, Transaction } from '@tiptap/pm/state';
@@ -16,21 +17,10 @@ function ridOf(node: PMNode): string | undefined {
   return attrs?.['response-identifier'];
 }
 
-/**
- * A stage of position object holds a question per object (`expand` in positionObject.ts); their
- * points and way of scoring are those of the stage (walkthrough graphic 2026-12-24, H3).
- */
+/** A stage of position object holding object `rid`: each object is a question of its own (K5). */
 function holdsObject(node: PMNode, rid: string): boolean {
   const xml = node.attrs['xml'] as XmlElement | null | undefined;
-  return (
-    xml?.name === 'qti-position-object-stage' &&
-    xml.children.some(
-      (c) =>
-        c.kind === 'element' &&
-        c.name === 'qti-position-object-interaction' &&
-        c.attributes['response-identifier'] === rid,
-    )
-  );
+  return xml ? graphic.stageHolds(xml, rid) : false;
 }
 
 /** The interaction of the page that answers into `rid`, with its position. */
@@ -51,7 +41,9 @@ export function findQuestion(doc: PMNode, rid: string): { pos: number; node: PMN
 export function questionStateOf(doc: PMNode, rid: string): QuestionState | null {
   const found = findQuestion(doc, rid);
   if (!found) return null;
-  return (found.node.attrs['editor'] as QuestionState | undefined) ?? {};
+  const state = (found.node.attrs['editor'] as QuestionState | undefined) ?? {};
+  // An object of a stage: its own way of scoring and points (K5).
+  return holdsObject(found.node, rid) ? graphic.objectScoringOf(state, rid) : state;
 }
 
 /**
@@ -66,5 +58,12 @@ export function questionStateTr(
 ): Transaction | null {
   const found = findQuestion(state.doc, rid);
   if (!found) return null;
-  return state.tr.setNodeMarkup(found.pos, undefined, { ...found.node.attrs, editor: { ...next } });
+  const editor = holdsObject(found.node, rid)
+    ? graphic.withObjectScoring(
+        (found.node.attrs['editor'] as QuestionState | undefined) ?? {},
+        rid,
+        next,
+      )
+    : { ...next };
+  return state.tr.setNodeMarkup(found.pos, undefined, { ...found.node.attrs, editor });
 }

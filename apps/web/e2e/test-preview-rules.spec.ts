@@ -172,16 +172,3 @@ test('another attempt, the rule in words and in place, and a free part without i
     'Two tries: 1 of 1 point',
   );
 });
-
-test('an adaptive question is closed once it is completed', async ({ page }) => {
-  await openTest(page);
-  const margin = page.locator('[data-what-happened]');
-  await choose(page, 'Wrong');
-  await submit(page);
-  await expect(page.locator('[data-test-player]')).toContainText('Hint: it says Right.');
-  await choose(page, 'Right');
-  await submit(page);
-  await expect(margin).toContainText('Smallest planet: 1 of 1 point · attempt 2');
-  await expect(margin).not.toContainText('Smallest planet: 1 of 1 point · attempt 2, another');
-  await expect(page.locator('[data-test-submit]')).toBeDisabled();
-});

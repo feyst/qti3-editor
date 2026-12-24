@@ -42,6 +42,36 @@ export const MEDIA_02 = defineRule({
   },
 });
 
+// ---- MEDIA-03 -----------------------------------------------------------------------------------
+
+/** Where QTI 3.0.1 deprecates `object` as the picture (info§5.68.5 and on; impl§3.2). */
+const PICTURE_HOLDERS = [
+  'qti-hotspot-interaction',
+  'qti-graphic-gap-match-interaction',
+  'qti-graphic-order-interaction',
+  'qti-graphic-associate-interaction',
+  'qti-select-point-interaction',
+  'qti-position-object-interaction',
+  'qti-position-object-stage',
+  'qti-gap-img',
+];
+
+export const MEDIA_03 = defineRule({
+  id: 'MEDIA-03',
+  scopes: ['item'],
+  messages: ['deprecated-object'],
+  check(ctx, report) {
+    for (const el of ctx.elements) {
+      if (!isQ(el, ...PICTURE_HOLDERS)) continue;
+      for (const obj of kids(el, 'object')) {
+        // An object of another type is MEDIA-02's error.
+        const type = attr(obj, 'type')?.trim().toLowerCase();
+        if (type === undefined || type.startsWith('image/')) report(obj, 'deprecated-object');
+      }
+    }
+  },
+});
+
 // ---- TEST-10 ------------------------------------------------------------------------------------
 
 /**

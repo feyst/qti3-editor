@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { undo } from '@tiptap/pm/history';
 import { TextSelection } from '@tiptap/pm/state';
 import { beforeAll, describe, expect, it } from 'vitest';

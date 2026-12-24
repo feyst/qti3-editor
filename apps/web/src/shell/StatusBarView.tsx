@@ -10,6 +10,7 @@ import { usePackageProblemCounts } from './package/problemCounts';
 import { activeDoc, type View } from './store';
 import { useLayout } from './useNarrow';
 import { useXmlDrafts } from './xml/draft';
+import { isTestTab } from './test/testDocs';
 
 const VIEWS = ['page', 'structure', 'xml', 'scoring', 'preview'] as const satisfies readonly View[];
 const LANG_KEY = {
@@ -54,6 +55,16 @@ export function StatusBarView() {
     const kind = pkg?.items.find((i) => i.id === controller.pathOfDoc(doc.id))?.kind ?? 'item';
     const same = pkg?.items.filter((i) => (i.kind ?? 'item') === kind) ?? [];
     const inPackage = same.findIndex((i) => i.id === controller.pathOfDoc(doc.id));
+    // A new test or item is not in the package yet: a test counts as a test, after those of the package.
+    const positionOutsidePackage = () => {
+      const test = isTestTab(doc.id);
+      const open = docs.filter((d) => isTestTab(d.id) === test);
+      const before = test ? (pkg?.items.filter((i) => i.kind === 'test').length ?? 0) : 0;
+      return t(test ? 'status.positionTest' : 'status.position', {
+        n: before + open.findIndex((d) => d.id === doc.id) + 1,
+        total: before + open.length,
+      });
+    };
     position =
       doc.view === 'package'
         ? (pkg?.name ?? '')
@@ -69,10 +80,7 @@ export function StatusBarView() {
                 total: same.length,
               },
             )
-          : t('status.position', {
-              n: docs.findIndex((d) => d.id === doc.id) + 1,
-              total: docs.length,
-            });
+          : positionOutsidePackage();
   }
 
   let saveText = '';

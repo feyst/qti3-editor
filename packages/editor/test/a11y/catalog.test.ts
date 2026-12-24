@@ -49,7 +49,7 @@ function setup(text = 'The average speed is not the speed. Average speed again.'
 }
 
 describe(`catalog model (${CAT})`, () => {
-  it('a glossary card makes qti-catalog-info, the catalog with its id and the card; XSD-valid', async () => {
+  it('[asi-3.0.1:qti-card] a glossary card makes qti-catalog-info, the catalog with its id and the card; XSD-valid', async () => {
     const { item } = setup();
     const next = upsertCard(item(), 'glossary-average-speed', {
       support: 'glossary-on-screen',
@@ -63,6 +63,22 @@ describe(`catalog model (${CAT})`, () => {
     expect(xml).toContain('<qti-html-content>How far you go in one hour.</qti-html-content>');
     // XSD order: the catalog comes after the body.
     expect(xml.indexOf('<qti-item-body')).toBeLessThan(xml.indexOf('<qti-catalog-info'));
+    expect(await valid(xml)).toEqual([]);
+  });
+
+  it('[info§5.29 | asi-3.0.1] a catalog in a scored item is written after the body and before the response processing; XSD-valid', async () => {
+    const scored = parseItem(
+      `<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i" title="t" adaptive="false" time-dependent="false" xml:lang="en"><qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier"><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration><qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/><qti-item-body><qti-choice-interaction response-identifier="RESPONSE" max-choices="1"><qti-simple-choice identifier="A">Yes</qti-simple-choice><qti-simple-choice identifier="B">No</qti-simple-choice></qti-choice-interaction></qti-item-body><qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct"/></qti-assessment-item>`,
+    );
+    const xml = serializeItem(
+      upsertCard(scored, 'glossary-yes', {
+        support: 'glossary-on-screen',
+        text: 'Agreed.',
+      }) as ItemDocument,
+    );
+    const at = (tag: string): number => xml.indexOf(`<${tag}`);
+    expect(at('qti-item-body')).toBeLessThan(at('qti-catalog-info'));
+    expect(at('qti-catalog-info')).toBeLessThan(at('qti-response-processing'));
     expect(await valid(xml)).toEqual([]);
   });
 
@@ -89,7 +105,7 @@ describe(`catalog model (${CAT})`, () => {
     });
   });
 
-  it('a translation card has one entry per language with xml:lang and default (CAT-02), XSD-valid', async () => {
+  it('[asi-3.0.1:qti-card-entry] a translation card has one entry per language with xml:lang and default (CAT-02), XSD-valid', async () => {
     const { item } = setup();
     const it = upsertCard(item(), 'glossary-x', {
       support: 'keyword-translation',

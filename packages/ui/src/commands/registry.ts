@@ -12,14 +12,15 @@ export interface CommandHandler {
   run(): void;
   /** Return false to disable the command for now (it stays visible, `aria-disabled`). */
   isEnabled?(): boolean;
+  /** What the shortcut of a disabled command does, to say why nothing happens. */
+  whenDisabled?(): void;
 }
 
 /**
  * - `ready`: has a handler and is enabled.
- * - `disabled`: has a handler but is not available in the current situation.
- * - `planned`: no handler yet, the feature is not built.
+ * - `disabled`: not available in the current situation, or not bound in this build.
  */
-export type CommandState = 'ready' | 'disabled' | 'planned';
+export type CommandState = 'ready' | 'disabled';
 
 export class CommandRegistry {
   private readonly defs = new Map<string, CommandDef>();
@@ -60,9 +61,14 @@ export class CommandRegistry {
     return [...this.defs.values()];
   }
 
+  /** Whether this build does something for the command; desktop-only commands are not bound on the web. */
+  isBound(id: string): boolean {
+    return this.handlers.has(id);
+  }
+
   state(id: string): CommandState {
     const handler = this.handlers.get(id);
-    if (!handler) return 'planned';
+    if (!handler) return 'disabled';
     return handler.isEnabled && !handler.isEnabled() ? 'disabled' : 'ready';
   }
 
@@ -70,6 +76,14 @@ export class CommandRegistry {
   execute(id: string): boolean {
     if (this.state(id) !== 'ready') return false;
     this.handlers.get(id)?.run();
+    return true;
+  }
+
+  /** For the shortcut of a disabled command: says why. Returns whether there was something to say. */
+  refuse(id: string): boolean {
+    const handler = this.handlers.get(id);
+    if (this.state(id) !== 'disabled' || !handler?.whenDisabled) return false;
+    handler.whenDisabled();
     return true;
   }
 

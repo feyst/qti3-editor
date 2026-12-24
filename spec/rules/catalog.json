@@ -571,7 +571,9 @@
       "check": "@module or qti-interaction-modules.",
       "severity": "error",
       "specRef": [
-        "info§5.106.2#DataCharacteristic_PortableCustomInteraction.Attr_module"
+        "info§5.106.2#DataCharacteristic_PortableCustomInteraction.Attr_module",
+        "info§5.106#DataAttribute_PortableCustomInteraction_qti-interaction-modules",
+        "info§5.77#Data_InteractionModules"
       ],
       "source": [
         "info-model"
@@ -1994,6 +1996,30 @@
       "category": "spec"
     },
     {
+      "id": "MEDIA-03",
+      "title": "Geen object als afbeelding van een grafische interactie",
+      "requirement": "Een object als afbeelding van een grafische interactie of gap-img is deprecated in QTI 3.0.1: gebruik img of picture (info §5.68.5, §5.60.7, §5.61.4, §5.128.3, §5.108.3, §5.107.4, §5.56.10; graphic associate alleen impl §3.2). De XSD staat het nog toe (choice object | img | picture), dus warning. Een object elders in de tekst is niet deprecated.",
+      "context": "object als kind van qti-hotspot-interaction, qti-graphic-gap-match-interaction, qti-graphic-order-interaction, qti-graphic-associate-interaction, qti-select-point-interaction, qti-position-object-interaction, qti-position-object-stage, qti-gap-img",
+      "check": "object met een image-type (of zonder type) ⇒ warning 'deprecated-object'. Fix 'use-picture' alleen bij een image-type en alleen tekst als inhoud: img met src, alt, width en height.",
+      "severity": "warning",
+      "specRef": [
+        "info§5.68.5#DataAttribute_HotspotInteraction_imageSelection",
+        "info§5.60.7#DataAttribute_GraphicGapMatchInteraction_imageSelection",
+        "info§5.61.4#DataAttribute_GraphicOrderInteraction_imageSelection",
+        "info§5.128.3#DataAttribute_SelectPointInteraction_object",
+        "info§5.108.3#DataAttribute_PositionObjectStage_imageSelection",
+        "info§5.107.4#DataAttribute_PositionObjectInteraction_object",
+        "info§5.56.10#DataAttribute_GapImg_object",
+        "impl§3.2"
+      ],
+      "source": [
+        "info-model",
+        "impl"
+      ],
+      "correction": null,
+      "category": "spec"
+    },
+    {
       "id": "TRACK-01",
       "title": "Ondertiteling heeft een taal",
       "requirement": "srclang: 'This attribute must be present if the tag's kind attribute is in the subtitles state' (info §5.163.3). De XSD maakt srclang optioneel. Welke state een track zonder kind heeft, zegt de spec niet: de tabel waarnaar info §5.163.1 verwijst ontbreekt. In HTML is dat subtitles. Daarom bij een ontbrekende kind een warning en geen error. Nagerekend met libxml2 (2026-12-11): XSD-geldig, dus de XSD-validatie meldt het niet.",
@@ -2377,10 +2403,10 @@
     {
       "id": "AUTH-16",
       "title": "Taal ontbreekt",
-      "requirement": "Een qti-assessment-item of qti-assessment-stimulus zonder xml:lang heeft geen taal: voorlezen, schermlezers en de keuze van een vertaling weten dan niet welke taal de inhoud is. QTI eist het niet (language [0..1], info §4.1.4 en §4.3.4; geen default); dit is een editorregel (ADR 0038). Warning, blokkeert export niet. xml:lang=\"\" is een bewuste keuze 'onbekend' (ADR 0016) en geeft geen melding. Tweede geval: een qti-card-entry zonder xml:lang in een qti-card met support='keyword-translation'; de player kan zo'n vertaling niet kiezen (entries onderscheiden zich met xml:lang, info §5.27.1). Bij andere supports geen melding, want daar mogen data-*-attributen het onderscheid maken. Elementen in het item zonder lang/xml:lang erven de taal en geven geen melding.",
+      "requirement": "Een qti-assessment-item of qti-assessment-stimulus zonder xml:lang heeft geen taal: voorlezen, schermlezers en de keuze van een vertaling weten dan niet welke taal de inhoud is. QTI eist het niet (language [0..1], info §4.1.4 en §4.3.4; geen default); dit is een editorregel (ADR 0038). Geen taal op item of stimulus is een note (tip): na openen of omzetten geldt het vaak voor alle bestanden tegelijk, en de packing list biedt één knop voor allemaal. Blokkeert export niet. xml:lang=\"\" is een bewuste keuze 'onbekend' (ADR 0016) en geeft geen melding. Tweede geval: een qti-card-entry zonder xml:lang in een qti-card met support='keyword-translation'; de player kan zo'n vertaling niet kiezen (entries onderscheiden zich met xml:lang, info §5.27.1). Bij andere supports geen melding, want daar mogen data-*-attributen het onderscheid maken. Elementen in het item zonder lang/xml:lang erven de taal en geven geen melding.",
       "context": "qti-assessment-item, qti-assessment-stimulus; qti-card-entry in qti-card[@support='keyword-translation']",
-      "check": "root (item of stimulus) zonder @xml:lang ⇒ warning 'no-language'; qti-card-entry zonder @xml:lang (en zonder xml:lang op een voorouder binnen de kaart) met ouder qti-card[@support='keyword-translation'] ⇒ warning 'translation-without-language' (parameter: catalog-id).",
-      "severity": "warning",
+      "check": "root (item of stimulus) zonder @xml:lang ⇒ note 'no-language'; qti-card-entry zonder @xml:lang (en zonder xml:lang op een voorouder binnen de kaart) met ouder qti-card[@support='keyword-translation'] ⇒ warning 'translation-without-language' (parameter: catalog-id).",
+      "severity": "note",
       "specRef": [
         "info§4.1.4#RootCharacteristic_AssessmentItem.Attr_language",
         "info§4.3.4#RootCharacteristic_AssessmentStimulus.Attr_language",

@@ -48,3 +48,9 @@ export class XmllintCrashError extends Error {}
 
 export function runXmllint(job: XmllintJob, options?: XmllintRunOptions): Promise<XmllintResult>;
 export const cacheStats: { hits: number; misses: number };
+
+/** A root XSD of `xsdDir` (roots.json) with its imports, loaded once per process. */
+export function loadSchemaSet(
+  xsdDir: string,
+  id: string,
+): { schema: XmllintFile[]; preload: XmllintFile[] };

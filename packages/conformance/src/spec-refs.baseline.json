@@ -64,18 +64,6 @@
     {
       "test": "packages/qti-model/test/validation/catalog.test.ts::English messages > has exactly one text for every message variant of the rules and of the XSD check",
       "reason": "Completeness of our message catalogue (tooling)."
-    },
-    {
-      "test": "packages/qti-model/test/xsd.test.ts::XSD validity of round-trip output > %s is invalid in the source too (%s)",
-      "reason": "Bookkeeping of the official examples that are invalid themselves."
-    },
-    {
-      "test": "packages/qti-model/test/xsd.test.ts::XSD validity of round-trip output > fails only for the official examples that are invalid themselves",
-      "reason": "Bookkeeping of the official examples that are invalid themselves."
-    },
-    {
-      "test": "packages/qti-model/test/xsd.test.ts::XSD validity of round-trip output > validates every output (no skipped documents)",
-      "reason": "Checks that the run skips no document (tooling)."
     }
   ],
   "tests": []

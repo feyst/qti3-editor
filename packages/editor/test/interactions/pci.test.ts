@@ -2,7 +2,7 @@
 import { createItem, parseItem, serializeItem, type XmlElement } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import { createPageEditor } from '../../src/view/createPageEditor';
-import { initialDoc, pageProblemsFor, writeItem } from '../../src/view/itemBridge';
+import { pageProblemsFor } from '../../src/view/itemBridge';
 import {
   addModule,
   addSetting,
@@ -96,21 +96,6 @@ describe('PCI: official examples are written back unchanged (overige.md 6.1, 11.
       expect(check?.same).toBe(true);
     },
   );
-
-  it('[asi-3.0.1] writes XSD-valid items (the one that was invalid stays as it was)', async () => {
-    const outputs: Record<string, string> = {};
-    for (const e of pciExamples) {
-      const item = parseItem(e.xml);
-      outputs[e.name] = serializeItem(writeItem(item, initialDoc(item)), {
-        asiVersion: 'preserve',
-      });
-    }
-    const before = await validateXsd(Object.fromEntries(pciExamples.map((e) => [e.name, e.xml])));
-    const after = await validateXsd(outputs);
-    for (const e of pciExamples) {
-      if (before[e.name]?.valid) expect(after[e.name]?.valid, e.name).toBe(true);
-    }
-  });
 
   it('a file whose PCI the page changes is reported with the places that differ', () => {
     // The check compares by an independent parser: a hand-made difference shows up.

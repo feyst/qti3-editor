@@ -5,6 +5,8 @@
  * Keys are `validation.<rule id>.<variant>`; a test keeps this file and the rules in step.
  */
 export const validationMessagesEn: Readonly<Record<string, string>> = {
+  'validation.MEDIA-03.deprecated-object':
+    'This picture is included in an old way that some players do not show well. Use a picture instead.',
   'validation.EXT-01.not-data-attribute':
     'The attribute "{attribute}" is not allowed here. Extra attributes must start with "data-".',
   'validation.EXT-01.invalid-data-attribute':
@@ -67,7 +69,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.COORDS-01.ellipse-deprecated':
     'The shape "ellipse" is deprecated: use "circle" or "poly".',
   'validation.PCI-03.no-module':
-    'A custom question needs a module or a list of modules. Add the module it runs.',
+    'This custom question has no module, so it cannot run. Add a module in Properties.',
   'validation.SCOPE-01.gap-outside-gap-match':
     'A gap can only be used inside a “Drag words into gaps” question. Move it into such a question, or delete it.',
   'validation.SCOPE-01.hottext-outside-hottext':

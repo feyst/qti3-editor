@@ -2,6 +2,17 @@ import { testOutline } from '@qti3-editor/editor';
 import { describe, expect, it } from 'vitest';
 import { createNewTest, tryReadTest } from './testDocs';
 
+async function xsdErrors(xml: string): Promise<string[]> {
+  const path = new URL('../../../../../packages/editor/test/helpers.ts', import.meta.url).pathname;
+  const mod = (await import(/* @vite-ignore */ path)) as {
+    validateXsd: (
+      x: Record<string, string>,
+    ) => Promise<Record<string, { valid: boolean; errors: string[] }>>;
+  };
+  const r = (await mod.validateXsd({ x: xml }))['x'];
+  return r?.valid === true ? [] : (r?.errors ?? ['no result']);
+}
+
 // ADR 0046, addendum 2026-12-12 (doorloop punten geven): a new test counts from the start.
 describe('the test score of a new test (ADR 0046 addendum 2026-12-12)', () => {
   it('[asi-3.0.1:qti-outcome-processing] a new test sums the item scores; SCORE and MAXSCORE are declared', () => {
@@ -17,6 +28,10 @@ describe('the test score of a new test (ADR 0046 addendum 2026-12-12)', () => {
     expect(xml).toMatch(/<qti-outcome-declaration[^>]*identifier="MAXSCORE"/);
     expect(xml).toContain('<qti-test-variables variable-identifier="SCORE"/>');
   });
+
+  it('[info§5.152 | info§5.157] the new test with its sum is valid against the XSD', async () => {
+    expect(await xsdErrors(testOutline.writeTestDocument(createNewTest(1)))).toEqual([]);
+  }, 30_000);
 
   it('an opened test without rules stays without rules', () => {
     const xml = `<?xml version="1.0" encoding="UTF-8"?>

@@ -2,7 +2,7 @@
 import { createItem, parseItem, serializeItem, type XmlElement } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import { createPageEditor } from '../../src/view/createPageEditor';
-import { initialDoc, writeItem } from '../../src/view/itemBridge';
+import { initialDoc } from '../../src/view/itemBridge';
 import { readModel, setArea } from '../../src/view/interactions/graphic/areas';
 import { rectArea } from '../../src/view/interactions/graphic/geometry';
 import {
@@ -278,16 +278,12 @@ describe('official items with a graphic gap match', () => {
     e.xml.includes('<qti-graphic-gap-match-interaction'),
   );
 
-  it('exist in the corpus and open and save without a change; the first edit writes max-associations', () => {
+  // Open and save of every official item without a change: ../roundtrip.test.ts.
+  it('exist in the corpus; without max-associations the areas are counted', () => {
     expect(official.length).toBeGreaterThan(0);
     for (const example of official) {
       const original = parseItem(example.xml);
       const doc = initialDoc(original);
-      // The body loses white space between blocks (documented); nothing else may change.
-      const tight = (x: string) => x.replace(/>\s+</g, '><');
-      expect(tight(serializeItem(writeItem(original, doc), { asiVersion: 'preserve' }))).toBe(
-        tight(serializeItem(original, { asiVersion: 'preserve' })),
-      );
       let found: XmlElement | null = null;
       doc.descendants((n) => {
         if (n.type.name === 'interaction' && n.attrs['key'] !== null)

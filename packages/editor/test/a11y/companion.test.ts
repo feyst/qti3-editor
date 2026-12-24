@@ -31,7 +31,7 @@ const valid = async (xml: string) => {
 };
 
 describe(`companion materials (${SPEC})`, () => {
-  it('every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid', async () => {
+  it('[asi-3.0.1:qti-companion-materials-info] every kind at once, in the order calculator, rule, protractor, digital, physical; XSD-valid', async () => {
     const m = emptyMaterials();
     m.physical = ['Scrap paper'];
     m.digital = [
@@ -46,7 +46,7 @@ describe(`companion materials (${SPEC})`, () => {
       {
         ...defaultProtractor(),
         system: 'si',
-        minor: null,
+        minor: { value: '0.05', unit: 'Radian' },
         major: { value: '0.1', unit: 'Radian' },
       },
     ];
@@ -90,6 +90,14 @@ describe(`companion materials (${SPEC})`, () => {
     // minimum-length has no unit attribute (info 5.127.1), the increments have one.
     expect(xml).not.toMatch(/<qti-minimum-length[^>]*unit/);
     expect(xml).toContain('<qti-major-increment unit="Inch">1</qti-major-increment>');
+    for (const increment of [
+      '<qti-minor-increment unit="Millimeter">1</qti-minor-increment>',
+      '<qti-major-increment unit="Centimeter">1</qti-major-increment>',
+      '<qti-minor-increment unit="Inch">0.5</qti-minor-increment>',
+      '<qti-minor-increment unit="Radian">0.05</qti-minor-increment>',
+      '<qti-major-increment unit="Radian">0.1</qti-major-increment>',
+    ])
+      expect(xml).toContain(increment);
     expect(xml).toContain('<qti-calculator-info label="TI-84" mime-type="text/html">');
     expect(xml).toContain('<qti-resource-icon>tools/ti.png</qti-resource-icon>');
     expect(xml).toContain('<qti-description>Basic calculator</qti-description>');
@@ -112,6 +120,8 @@ describe(`companion materials (${SPEC})`, () => {
     ];
     const xml = serializeItem(writeMaterials(base(), m));
     expect(xml).toContain('<qti-increment-us>');
+    expect(xml).toContain('<qti-minor-increment unit="Minute">30</qti-minor-increment>');
+    expect(xml).toContain('<qti-major-increment unit="Degree">10</qti-major-increment>');
     expect(await valid(xml)).toEqual([]);
   });
 

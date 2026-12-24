@@ -192,6 +192,13 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.fix.unlisted': '{{file}} taken off the list of the package.',
   'packageList.fix.completed': 'The list of the package is complete.',
   'packageList.fix.languages': 'The label now names the languages: {{languages}}.',
+  'packageList.attention.noLanguage':
+    '{{count}} items or shared texts have no language yet. Read-aloud and screen readers need it.',
+  'packageList.attention.noLanguage_one': '1 item or shared text has no language yet.',
+  'packageList.fix.setLanguages': 'Set the language of all of them',
+  'packageList.fix.setLanguages.label': 'Language',
+  'packageList.fix.languageSet': 'The language {{language}} is set on {{count}} files.',
+  'packageList.fix.languageSet_one': 'The language {{language}} is set on 1 file.',
   'packageList.fix.foreign': 'The note {{element}} on {{file}} is deleted.',
 
   // ---- contents ----

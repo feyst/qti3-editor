@@ -390,17 +390,21 @@ export function maxOf(
   const defaultValue = num(mapping.attributes['default-value']);
   const upper = mapping.attributes['upper-bound'];
   const times = kind === 'area' ? points : 1;
-  if (upper !== undefined && Number.isFinite(Number(upper))) return Number(upper) * times;
-  if (defaultValue > 0) return null;
+  // The upper-bound bounds the result of the mapping (info§5.88.2, info§5.5.2): it is the maximum
+  // only when the mapping can reach it.
+  const bound = upper !== undefined && Number.isFinite(Number(upper)) ? Number(upper) : null;
+  const bounded = (highest: number): number =>
+    (bound === null ? highest : Math.min(bound, highest)) * times;
+  if (defaultValue > 0) return bound === null ? null : bound * times;
   const cardinality = decl?.attributes['cardinality'];
   if (cardinality !== 'multiple' && cardinality !== 'ordered')
-    return Math.max(0, defaultValue, ...entries) * times;
+    return bounded(Math.max(0, defaultValue, ...entries));
   const limit = num(
     interaction.attributes['max-choices'] ?? interaction.attributes['max-associations'],
     0,
   );
   const positive = entries.filter((v) => v > 0).sort((a, b) => b - a);
-  return (limit > 0 ? positive.slice(0, limit) : positive).reduce((a, b) => a + b, 0) * times;
+  return bounded((limit > 0 ? positive.slice(0, limit) : positive).reduce((a, b) => a + b, 0));
 }
 
 // ---- recognising the response processing --------------------------------------------------------

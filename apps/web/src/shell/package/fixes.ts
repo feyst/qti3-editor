@@ -77,7 +77,7 @@ export function applyFix(
   pkg: cp.QtiPackage,
   index: PackageIndex,
   fix: Fix,
-  extra: { readonly bytes?: Uint8Array; readonly target?: string } = {},
+  extra: { readonly bytes?: Uint8Array; readonly target?: string; readonly language?: string } = {},
 ): FixOutcome {
   const nothing: FixOutcome = { changed: false, say: { key: 'fix.nothing', params: {} } };
   switch (fix.id) {
@@ -131,6 +131,25 @@ export function applyFix(
     case 'finalize': {
       const messages = cp.finalizePackage(pkg);
       return { changed: messages.length > 0, say: { key: 'fix.completed', params: {} } };
+    }
+    case 'setLanguages': {
+      const language = extra.language?.trim() ?? '';
+      if (!language) return nothing;
+      let count = 0;
+      for (const path of fix.paths) {
+        const doc = parseAt(pkg, path);
+        if (!doc || doc.root.attributes['xml:lang'] !== undefined) continue;
+        doc.root.attributes['xml:lang'] = language;
+        pkg.files.set(path, cp.textToBytes(serializeXml(doc)));
+        count += 1;
+      }
+      // A label of the package that names languages keeps naming the ones the content uses.
+      const declared = cp.readLomRecords(pkg, 'manifest')[0]?.fields.languages;
+      if (count > 0 && declared)
+        cp.setLom(pkg, 'manifest', {
+          languages: cp.languageList({ declared, used: cp.packageLanguagesUsed(pkg) }),
+        });
+      return { changed: count > 0, say: { key: 'fix.languageSet', params: { count, language } } };
     }
     case 'languages': {
       const used =

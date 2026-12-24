@@ -1126,11 +1126,13 @@ input[data-invalid='true'] {
   white-space: normal;
 }
 
-/* a sentence that is an item of a list (ADR 0070): a bullet or its number, like a list on the sheet */
+/* a sentence that is an item of a list (ADR 0070): a bullet or its number, like a list on the sheet;
+   a list in a list is indented a level (--qe-li-depth), each level with its own bullet. The number
+   is the item's own (data-li-n, from the list's start). */
 .qe-sheet .qe-li {
   position: relative;
   margin-block: 0;
-  padding-inline-start: 1.75em;
+  padding-inline-start: calc(1.75em * var(--qe-li-depth, 1));
 }
 
 .qe-sheet .qe-li:has(+ :not(.qe-li)),
@@ -1140,30 +1142,26 @@ input[data-invalid='true'] {
 
 .qe-sheet .qe-li::before {
   position: absolute;
-  inset-inline-start: 0.25em;
+  inset-inline-start: calc(1.75em * (var(--qe-li-depth, 1) - 1) + 0.25em);
 }
 
 .qe-sheet .qe-li-bullet::before {
   content: '\2022';
 }
 
-.qe-sheet .qe-li-start {
-  counter-reset: qe-li;
+.qe-sheet .qe-li-bullet[data-li-depth='2']::before {
+  content: '\25E6';
 }
 
-.qe-sheet .qe-li-number {
-  counter-increment: qe-li;
+.qe-sheet .qe-li-bullet:not([data-li-depth='1'], [data-li-depth='2'])::before {
+  content: '\25AA';
 }
 
 .qe-sheet .qe-li-number::before {
-  content: counter(qe-li) '.';
+  content: attr(data-li-n) '.';
 }
 
 /* the second sentence of the same item: no bullet or number of its own */
-.qe-sheet .qe-li-more {
-  counter-increment: none;
-}
-
 .qe-sheet .qe-li-more::before {
   content: none;
 }
@@ -1174,6 +1172,7 @@ input[data-invalid='true'] {
   gap: var(--qe-space-1);
   margin: 0 var(--qe-space-2) var(--qe-space-2) 0;
   padding: 0 var(--qe-space-2);
+  vertical-align: middle;
   border: 1px solid var(--qe-page-control);
   border-radius: var(--qe-radius);
   background: var(--qe-page-bg);
@@ -2420,4 +2419,23 @@ span.qe-flagged.qe-flag-error {
  */
 .qe-player-host qti-feedback-inline::part(feedback) {
   margin-inline-start: 0.5em;
+}
+
+/* a picture in the word bank of a gap match (qti-gap-img) */
+.qe-gap-img-change {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--qe-space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.qe-gap-img-pic {
+  max-block-size: 2.5em;
+  max-inline-size: 6em;
+  object-fit: contain;
 }

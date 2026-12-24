@@ -170,12 +170,12 @@ describe('the check shows what the validation layer finds (kaart.md "Accessibili
     for (const id of A11Y_RULES) expect(validation.RULE_IDS).toContain(id);
   });
 
-  it('a missing language is AUTH-16 (warning) with the fix "set a language", never filled in', () => {
+  it('a missing language is AUTH-16 (a tip, ADR 0038) with the fix "set a language", never filled in', () => {
     const { editor } = rig(xml('<p>Text</p>', ''));
     const lang = accessibilityFindings(editor.problems(), editor.view.state.doc).find(
       (f) => f.ruleId === 'AUTH-16',
     );
-    expect(lang).toMatchObject({ severity: 'warning', object: 'item', fixes: ['setLanguage'] });
+    expect(lang).toMatchObject({ severity: 'tip', object: 'item', fixes: ['setLanguage'] });
     expect(lang?.blocksExport).toBe(false);
     expect(serializeItem(editor.currentItem())).not.toContain('xml:lang');
   });

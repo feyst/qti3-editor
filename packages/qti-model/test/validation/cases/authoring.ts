@@ -749,7 +749,7 @@ export const authoringCases: RuleCase[] = [
     name: 'item and stimulus without xml:lang',
     xml: item(''),
     expect: ['no-language'],
-    severities: ['warning'],
+    severities: ['note'],
   },
   {
     rule: 'AUTH-16',

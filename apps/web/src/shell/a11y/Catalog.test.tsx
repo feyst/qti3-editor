@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { undo } from '@tiptap/pm/history';
 import { catalogWordTarget, type PageEditor } from '@qti3-editor/editor';
 import { serializeItem, type ItemDocument } from '@qti3-editor/qti-model';

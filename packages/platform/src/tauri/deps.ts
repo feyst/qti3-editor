@@ -76,8 +76,13 @@ export interface TauriWindowApi {
    * unsaved work. Resolves with its answer; a window that is gone in the meantime counts as yes.
    */
   askWindowToClose(label: string): Promise<boolean>;
-  /** Replaces the app menu (macOS). */
-  setAppMenu(model: readonly MenuItemModel[]): Promise<void>;
+  /**
+   * Shows the app menu (macOS). With the same items as the last call only what is enabled or checked
+   * changes; `fresh` rebuilds it, after another window may have replaced it.
+   */
+  setAppMenu(model: readonly MenuItemModel[], options: { fresh: boolean }): Promise<void>;
+  /** A command chosen in the app menu while this window was in front. */
+  onMenuCommand(handler: (commandId: string) => void): Promise<() => void>;
   /** The system asked the app to quit (the macOS Quit item): this window is the one to run Exit. */
   onExitRequest(handler: () => void): Promise<() => void>;
   /**

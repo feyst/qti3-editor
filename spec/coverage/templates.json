@@ -200,8 +200,7 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > an element name with several XSD types gets a document for each type",
-        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > a text shown only when: block and words, with their rule, undone in one step"
+        "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > an element name with several XSD types gets a document for each type"
       ],
       "status": "getest",
       "design": {
@@ -340,8 +339,7 @@
         "packages/qti-model/test/template-rules.test.ts::the type of a value against its target (info§5.130, TPL-01) > wrong kind: correct response of an outcome, default of a template variable (TPL-01)",
         "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info§5.156, §5.149, §5.150, §5.130, §6.50) > reads every kind of rule and writes the same elements back, XSD-valid",
         "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info§5.156, §5.149, §5.150, §5.130, §6.50) > a Set rule for the correct answer or a starting value, with the targets that fit",
-        "packages/editor/test/template/slice2.test.ts::the correct answer as a formula (info§6.50.5 qti-set-correct-response; ADR 0029 section 2d) > writes one rule for the response and reads it back; XSD-valid",
-        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > the correct answer as a formula; a float key is rounded on both sides"
+        "packages/editor/test/template/slice2.test.ts::the correct answer as a formula (info§6.50.5 qti-set-correct-response; ADR 0029 section 2d) > writes one rule for the response and reads it back; XSD-valid"
       ],
       "status": "getest",
       "design": {
@@ -603,7 +601,6 @@
       "uiLocation": "Value of a variable… (one rule per variable); When is each answer shown (automatic)",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
-        "apps/web/e2e/template.spec.ts::a selected number becomes the field «a»; declaration, rule and field are written",
         "packages/editor/test/template/template.test.ts::writes SHOW_<id> (identifier, single) and a condition without else; XSD-valid",
         "packages/editor/test/template/template.test.ts::writes a declaration and one rule per kind, XSD-valid, and reads the kind back",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -637,7 +634,6 @@
       "uiLocation": "Value of a variable… › Name",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
-        "apps/web/e2e/template.spec.ts::a selected number becomes the field «a»; declaration, rule and field are written",
         "packages/editor/test/template/template.test.ts::writes a declaration and one rule per kind, XSD-valid, and reads the kind back"
       ],
       "status": "getest",
@@ -2575,8 +2571,7 @@
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > a text shown only when: block and words, with their rule, undone in one step"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -4333,7 +4328,7 @@
       "uiLocation": "Insert › Template content › Text shown only when… (block) / Words shown only when… (inside a sentence) › Condition; Properties › Show this text only when (control ids template.text.dialogCondition, template.text.condition); automatic SHOW_<id>",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > a text shown only when: block and words, with their rule, undone in one step"
+        "apps/web/src/shell/template/ShownWhen.test.tsx::\"Shown only when\" on every kind of answer (ADR 0045 point 2; info§5.132.4) > [asi-3.0.1:qti-template-block[TemplateBlockDType]/@template-identifier | asi-3.0.1:qti-template-block[TemplateBlockDType]/@show-hide] a text shown only when is a template block with its rule, XSD-valid (info§5.145)"
       ],
       "status": "getest",
       "design": {
@@ -4366,7 +4361,7 @@
       "uiLocation": "Properties › Show this text only when › Turn it round: hide when the condition holds (control id template.text.hide)",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > a text shown only when: block and words, with their rule, undone in one step"
+        "apps/web/src/shell/template/ShownWhen.test.tsx::\"Shown only when\" on every kind of answer (ADR 0045 point 2; info§5.132.4) > [asi-3.0.1:qti-template-block[TemplateBlockDType]/@template-identifier | asi-3.0.1:qti-template-block[TemplateBlockDType]/@show-hide] a text shown only when is a template block with its rule, XSD-valid (info§5.145)"
       ],
       "status": "getest",
       "design": {
@@ -4396,7 +4391,6 @@
       "uiLocation": "Insert › Template content › Text shown only when… (block) / Words shown only when… (inside a sentence) (automatic text<n>)",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > a text shown only when: block and words, with their rule, undone in one step",
         "packages/editor/test/template/slice2.test.ts::answers, gaps and areas shown only when (info§5.132.4) > finds a free identifier for a new text"
       ],
       "status": "getest",
@@ -4464,7 +4458,6 @@
       "uiLocation": "Properties › Multiple choice › When is each answer shown › condition",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
-        "apps/web/e2e/template.spec.ts::a condition on an answer writes SHOW_<id>, its rule and template-identifier",
         "packages/editor/test/template/template.test.ts::writes SHOW_<id> (identifier, single) and a condition without else; XSD-valid",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -4571,8 +4564,7 @@
         "packages/qti-model/test/template-rules.test.ts::after the maximum number of attempts (info§5.150, ADR 0014) > the defaults apply and the rules after the constraint still run",
         "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info§5.156, §5.149, §5.150, §5.130, §6.50) > reads every kind of rule and writes the same elements back, XSD-valid",
         "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info§5.156, §5.149, §5.150, §5.130, §6.50) > a new Draw again rule is a draft until its condition is valid; then every draw obeys it",
-        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info§5.156, §5.149, §5.150, §5.130, §6.50) > Draw again stands only at the top (info§5.150): from inside an If it goes after it, and it does not move in",
-        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > Before the question: the template processing as rows; a Draw again rule holds in every draw"
+        "packages/editor/test/template/rules.test.ts::the template processing as rules (ADR 0045; info§5.156, §5.149, §5.150, §5.130, §6.50) > Draw again stands only at the top (info§5.150): from inside an If it goes after it, and it does not move in"
       ],
       "status": "getest",
       "design": {
@@ -4604,9 +4596,6 @@
       "uiLocation": "Insert › Template › Value of a variable… (Ctrl+F9) › new variable; Properties › Choice › When is each answer shown (automatic SHOW_<id>)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [
-        "apps/web/e2e/template.spec.ts::a condition on an answer writes SHOW_<id>, its rule and template-identifier",
-        "apps/web/e2e/template.spec.ts::a selected number becomes the field «a»; declaration, rule and field are written",
-        "apps/web/e2e/template.spec.ts::without a selection the dialog inserts a new or an existing variable; errors stay in the dialog",
         "packages/editor/test/template/template.test.ts::writes SHOW_<id> (identifier, single) and a condition without else; XSD-valid",
         "packages/editor/test/template/template.test.ts::writes a declaration and one rule per kind, XSD-valid, and reads the kind back",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -4640,8 +4629,6 @@
       "uiLocation": "Insert › Template › Value of a variable… (Ctrl+F9) › Name; Scoring › Variables › Name (rename)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [
-        "apps/web/e2e/template.spec.ts::a selected number becomes the field «a»; declaration, rule and field are written",
-        "apps/web/e2e/template.spec.ts::without a selection the dialog inserts a new or an existing variable; errors stay in the dialog",
         "packages/editor/test/template/template.test.ts::writes a declaration and one rule per kind, XSD-valid, and reads the kind back"
       ],
       "status": "getest",
@@ -4719,7 +4706,6 @@
       "uiLocation": "Value of a variable… › Kind (automatic integer/float/string/formula type)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [
-        "apps/web/e2e/template.spec.ts::a selected number becomes the field «a»; declaration, rule and field are written",
         "packages/editor/test/template/template.test.ts::writes a declaration and one rule per kind, XSD-valid, and reads the kind back"
       ],
       "status": "getest",
@@ -4751,10 +4737,9 @@
       "tests": [
         "apps/web/src/shell/scoring/VariablesTab.test.tsx::Fill in the value (ADR 0054 section 1; info§5.151.4 param-variable, §5.151.5 math-variable, §2.3.3) > two boxes, closed until one is ticked, with where the value would go; false is written as no attribute",
         "apps/web/src/shell/scoring/VariablesTab.test.tsx::Fill in the value (ADR 0054 section 1; info§5.151.4 param-variable, §5.151.5 math-variable, §2.3.3) > a name in no formula says so",
-        "apps/web/e2e/scoring-points-variables.spec.ts::Fill in the value (ADR 0054 section 1; info§5.151.4-5) > a template value: In formulas writes math-variable, XSD-valid; the block passes axe",
         "packages/editor/src/scoring/templateUse.test.ts::where a template value is filled in (ADR 0054 section 1) > formulas with mi or ci named like it (info§2.3.3), params whose value is it (info§7.29.2)",
         "packages/editor/src/scoring/templateUse.test.ts::where a template value is filled in (ADR 0054 section 1) > math-variable and param-variable are written as true and left out as false (info§5.151.4, §5.151.5), XSD-valid",
-        "apps/web/e2e/citolab-preview.spec.ts::Try it with the Citolab player (ADR 0052) > a template value with math-variable or param-variable stands in the formula and in the object parameter (ADR 0054 §1)"
+        "apps/web/e2e/citolab-preview.spec.ts::values from outside, supports of the sitting and template values in formula and object"
       ],
       "status": "getest",
       "design": {
@@ -4785,12 +4770,10 @@
       "tests": [
         "apps/web/src/shell/scoring/VariablesTab.test.tsx::Fill in the value (ADR 0054 section 1; info§5.151.4 param-variable, §5.151.5 math-variable, §2.3.3) > two boxes, closed until one is ticked, with where the value would go; false is written as no attribute",
         "apps/web/src/shell/scoring/VariablesTab.test.tsx::Fill in the value (ADR 0054 section 1; info§5.151.4 param-variable, §5.151.5 math-variable, §2.3.3) > a name in no formula says so",
-        "apps/web/e2e/scoring-points-variables.spec.ts::Fill in the value (ADR 0054 section 1; info§5.151.4-5) > a template value: In formulas writes math-variable, XSD-valid; the block passes axe",
         "packages/editor/src/scoring/templateUse.test.ts::where a template value is filled in (ADR 0054 section 1) > formulas with mi or ci named like it (info§2.3.3), params whose value is it (info§7.29.2)",
         "packages/editor/src/scoring/templateUse.test.ts::where a template value is filled in (ADR 0054 section 1) > math-variable and param-variable are written as true and left out as false (info§5.151.4, §5.151.5), XSD-valid",
-        "apps/web/e2e/citolab-preview.spec.ts::Try it with the Citolab player (ADR 0052) > a template value with math-variable or param-variable stands in the formula and in the object parameter (ADR 0054 §1)",
-        "packages/editor/test/template/mathVariableMark.test.ts::template variables in formulas on the page > marks every mi named like the variable; the formula says it is filled in",
-        "apps/web/e2e/template-in-formulas.spec.ts::template values in formulas (ADR 0054 section 1) > the letter is marked on the page, Draws shows the drawn value in its place"
+        "apps/web/e2e/citolab-preview.spec.ts::values from outside, supports of the sitting and template values in formula and object",
+        "packages/editor/test/template/mathVariableMark.test.ts::template variables in formulas on the page > marks every mi named like the variable; the formula says it is filled in"
       ],
       "status": "getest",
       "design": {
@@ -4887,11 +4870,8 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/e2e/test-item-links.spec.ts::links of an item in the test (ADR 0054 section 2) > Variable names… and Template values… write the item ref in XSD order; problems keep OK off",
         "packages/editor/test/test-outline/itemRefLinks.test.ts::links of an item ref (ADR 0054 section 2) > template values: an expression of the test after the weight (info§5.6.14, info§5.152), read back as a formula",
-        "apps/web/src/shell/test/itemInTests.test.ts::template values a test gives an item > reads a formula and a constant; the Outline summary uses the same source",
-        "apps/web/e2e/test-item-links.spec.ts::Draws of an item that a test gives values (ADR 0054 section 2) > a formula and a constant from the test each get a line under their variable",
-        "apps/web/e2e/test-item-links.spec.ts::links of an item in a section file (ADR 0054 section 2) > the Outline row in the file has ⇄, and the Draws of the item say the test value"
+        "apps/web/src/shell/test/itemInTests.test.ts::template values a test gives an item > reads a formula and a constant; the Outline summary uses the same source"
       ],
       "status": "getest",
       "design": {
@@ -4921,7 +4901,6 @@
       "uiLocation": "Test › select a question in the outline › Properties › Links to the test › Template values… › Variable (control id test.links.template)",
       "modelPath": "packages/qti-model/src/rp/test-session.ts#createTestSession",
       "tests": [
-        "apps/web/e2e/test-item-links.spec.ts::links of an item in the test (ADR 0054 section 2) > Variable names… and Template values… write the item ref in XSD order; problems keep OK off",
         "packages/editor/test/test-outline/itemRefLinks.test.ts::links of an item ref (ADR 0054 section 2) > template values: an expression of the test after the weight (info§5.6.14, info§5.152), read back as a formula"
       ],
       "status": "getest",
@@ -5165,7 +5144,6 @@
       "uiLocation": "Properties › Multiple choice › When is each answer shown › condition (formula)",
       "modelPath": "packages/qti-model/src/rp/rules.ts#executeRules",
       "tests": [
-        "apps/web/e2e/template.spec.ts::a condition on an answer writes SHOW_<id>, its rule and template-identifier",
         "packages/editor/test/template/template.test.ts::writes SHOW_<id> (identifier, single) and a condition without else; XSD-valid",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -7222,8 +7200,7 @@
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
-        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > a text shown only when: block and words, with their rule, undone in one step"
+        "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
       "status": "getest",
       "design": {
@@ -8980,7 +8957,7 @@
       "uiLocation": "Insert › Template content › Words shown only when… › Condition; Properties › Show this text only when (control ids template.text.dialogCondition, template.text.condition); automatic SHOW_<id>",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > a text shown only when: block and words, with their rule, undone in one step"
+        "apps/web/src/shell/template/ShownWhen.test.tsx::\"Shown only when\" on every kind of answer (ADR 0045 point 2; info§5.132.4) > [asi-3.0.1:qti-template-inline[TemplateInlineDType]/@template-identifier | asi-3.0.1:qti-template-inline[TemplateInlineDType]/@show-hide] words shown only when are a template inline with its rule, XSD-valid (info§5.148)"
       ],
       "status": "getest",
       "design": {
@@ -9013,7 +8990,7 @@
       "uiLocation": "Properties › Show this text only when › Turn it round: hide when the condition holds (control id template.text.hide)",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > a text shown only when: block and words, with their rule, undone in one step"
+        "apps/web/src/shell/template/ShownWhen.test.tsx::\"Shown only when\" on every kind of answer (ADR 0045 point 2; info§5.132.4) > [asi-3.0.1:qti-template-inline[TemplateInlineDType]/@template-identifier | asi-3.0.1:qti-template-inline[TemplateInlineDType]/@show-hide] words shown only when are a template inline with its rule, XSD-valid (info§5.148)"
       ],
       "status": "getest",
       "design": {
@@ -9043,7 +9020,6 @@
       "uiLocation": "Insert › Template content › Words shown only when… (automatic text<n>)",
       "modelPath": "packages/qti-model/src/validation/rules/interactions.ts#SHOW_01; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/e2e/template.spec.ts::template items: slice 2 (ADR 0045) > a text shown only when: block and words, with their rule, undone in one step",
         "packages/editor/test/template/slice2.test.ts::answers, gaps and areas shown only when (info§5.132.4) > finds a free identifier for a new text"
       ],
       "status": "getest",
@@ -9111,7 +9087,6 @@
       "uiLocation": "Value of a variable… / When is each answer shown (automatic)",
       "modelPath": "packages/qti-model/src/rp/processing.ts#runTemplateProcessing; packages/qti-model/src/rp/template-rules.ts#templateFormulaViolations",
       "tests": [
-        "apps/web/e2e/template.spec.ts::a selected number becomes the field «a»; declaration, rule and field are written",
         "packages/editor/test/template/template.test.ts::writes a declaration and one rule per kind, XSD-valid, and reads the kind back",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",

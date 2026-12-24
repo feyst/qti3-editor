@@ -7,8 +7,9 @@
 //   interrupted-save   a folder with the journal and a backup of a cut-off save is put back as it was when it
 //                      is opened, and the author is told
 //   citolab-preview    Ctrl+F2 loads the preview player (iframe/blob) without Content-Security-Policy violations
+//   test-preview       Try the test plays a test of two questions with pictures (blob: items, img and object as img)
 //   open-external      Help > QTI 3 specification starts xdg-open with the 1EdTech address (a fake xdg-open)
-//   (second window: the app has no way to open one yet, File > New window is marked "later")
+// Two windows (File > New window): Exit and recovery, see two-windows.mjs.
 //
 // The native Save and Open dialogs cannot be driven by WebDriver and the Tauri build has no `nextPick` hook
 // (that exists only in the memory platform of the e2e build), so the dialogs are driven as a user would:
@@ -22,6 +23,7 @@ import {
   Harness,
   assert,
   checkTools,
+  cleanDisplay,
   files,
   poll,
   recoveryFiles,
@@ -29,38 +31,13 @@ import {
   step,
   unzipText,
 } from './harness.mjs';
+import { newItem, pollPage, runCommand, savedStatus, bodyText, documentText } from './app.mjs';
+import { twoWindowScenarios } from './two-windows.mjs';
+import { pciScenarios } from './pci-sandbox.mjs';
+import { testPreviewScenarios } from './test-preview.mjs';
 
 const QUESTION = 'Which pigment makes a leaf green?';
 const SPEC_URL = 'https://www.imsglobal.org/spec/qti/v3p0/info';
-
-const bodyText = (session) => session.script('return document.body.innerText');
-const documentText = (session) =>
-  session.script('return document.querySelector("[role=document]")?.innerText ?? ""');
-
-async function newItem(session) {
-  await session.click(await session.waitFor('[data-start-tile="item"]'));
-  await session.waitFor('[role="document"]');
-}
-
-/** Alt+Q, the command search: the first command that matches wins. */
-async function runCommand(session, query) {
-  await session.chord(['Alt'], 'q');
-  await session.keys(query);
-  await poll(`a command for "${query}"`, 10_000, () => session.exists('[role="option"]'));
-  await session.press('Enter');
-}
-
-/** poll() that says what the page showed when it gave up. */
-async function pollPage(session, what, ms, fn) {
-  try {
-    return await poll(what, ms, fn);
-  } catch (error) {
-    const page = (await bodyText(session).catch(() => '')).replace(/\s+/g, ' ');
-    throw new Error(`${error.message}\nThe page says (end): ${page.slice(-500)}`);
-  }
-}
-
-const savedStatus = (session) => async () => /Saved \d\d:\d\d/.test(await bodyText(session));
 
 const scenarios = {
   async 'zip-roundtrip'(h) {
@@ -82,10 +59,8 @@ const scenarios = {
         .replace(/\.[^.]+~[^.]+\./g, '.')})`,
     );
 
-    await session.chord(['Ctrl'], 's');
-    await session.waitFor('[role="dialog"]');
-    // The Save dialog of the app: One file (.zip), the name from the question. Enter saves.
-    await h.chooseFile(() => session.press('Enter'), join(h.docs, 'leaf'));
+    // Save of an unsaved document opens the native "Save as" at once: one file (.zip).
+    await h.chooseFile(() => session.chord(['Ctrl'], 's'), join(h.docs, 'leaf'));
     await poll('the Saved status', 30_000, savedStatus(session));
     const saved = readdirSync(h.docs);
     step(`saved: ${saved.join(', ')}`);
@@ -140,16 +115,8 @@ const scenarios = {
     const folder = join(h.docs, 'Pack');
     mkdirSync(folder);
 
-    await session.chord(['Ctrl'], 's');
-    await session.waitFor('[role="dialog"]');
-    await session.click(
-      await session.findByText(
-        '[role="dialog"] label, [role="dialog"] [role="radio"]',
-        'Folder of files',
-      ),
-    );
-    const saveButton = await session.findByText('[role="dialog"] button', '^Save$');
-    await h.chooseFile(() => session.click(saveButton), folder, { folder: true });
+    // File > Save as folder…: the native folder chooser, no dialog of the app first.
+    await h.chooseFile(() => runCommand(session, 'Save as folder'), folder, { folder: true });
     await poll('the Saved status', 30_000, savedStatus(session)).catch(async (error) => {
       throw new Error(
         `${error.message}\nThe page says: ${(await bodyText(session)).replace(/\s+/g, ' ').slice(-500)}\nWindows: ${[...h.windows().values()].join(', ')}`,
@@ -321,12 +288,18 @@ function readdirSafe(path) {
 checkTools();
 const only = process.env.QTI3_SMOKE_ONLY?.split(',');
 let failed = 0;
-for (const [name, run] of Object.entries(scenarios)) {
+for (const [name, run] of Object.entries({
+  ...scenarios,
+  ...twoWindowScenarios,
+  ...pciScenarios,
+  ...testPreviewScenarios,
+})) {
   if (only && !only.includes(name)) continue;
   console.log(`scenario ${name}`);
   const h = new Harness(name);
   let ok = false;
   try {
+    await cleanDisplay(h);
     await h.start();
     await run(h);
     ok = true;

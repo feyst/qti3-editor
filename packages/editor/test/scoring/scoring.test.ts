@@ -303,6 +303,37 @@ describe('the maximum per response (ADR 0029 section 3)', () => {
       ),
     ).toBe(4);
   });
+  it('[info§5.88.2 | info§5.5.2] upper-bound only bounds: below it the highest mapped-value is the maximum', () => {
+    const single = `<qti-mapping default-value="0" upper-bound="5">${entries(1, 2)}</qti-mapping>`;
+    expect(maxOf('mapping', d('single', single), interaction())).toBe(2);
+    expect(
+      maxOf(
+        'mapping',
+        d(
+          'multiple',
+          `<qti-mapping default-value="0" upper-bound="5">${entries(1, 2)}</qti-mapping>`,
+        ),
+        interaction(),
+      ),
+    ).toBe(3);
+    // An area mapping: min(upper-bound, highest mapped-value), times the points n of the rule.
+    const area = d(
+      'single',
+      `<qti-area-mapping default-value="0" upper-bound="5"><qti-area-map-entry shape="circle" coords="10,10,5" mapped-value="1"/><qti-area-map-entry shape="circle" coords="50,50,5" mapped-value="2"/></qti-area-mapping>`,
+    );
+    expect(maxOf('area', area, interaction(), 3)).toBe(6);
+    // A positive default value: the upper-bound is the only limit there is.
+    expect(
+      maxOf(
+        'mapping',
+        d(
+          'multiple',
+          `<qti-mapping default-value="1" upper-bound="5">${entries(1, 2)}</qti-mapping>`,
+        ),
+        interaction(),
+      ),
+    ).toBe(5);
+  });
   it('multiple: the k largest positive values (k = max-choices), else all', () => {
     const decl = d(
       'multiple',

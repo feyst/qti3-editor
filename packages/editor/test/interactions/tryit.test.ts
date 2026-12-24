@@ -196,3 +196,29 @@ describe('Try it on an answer with feedback inside it', () => {
     expect(rows).toEqual(['Seven', 'Eight']);
   });
 });
+
+describe('Try it on other kinds', () => {
+  it('order: move buttons, the correct order filled in scores', () => {
+    const { page, mount } = open();
+    page.run('insert.interaction', { kind: 'order' });
+    page.run('interaction.tryIt');
+    const frame = mount.querySelector('[data-qe-object="interaction"]') as HTMLElement;
+    expect(frame.querySelector('.qe-try button[aria-label*="try.moveDown"]')).not.toBeNull();
+    btn(frame, 'fill')?.click();
+    btn(frame, 'check')?.click();
+    expect(frame.querySelector('[role=status]')?.textContent).toContain(
+      'try.correct {"s":1,"max":1}',
+    );
+  });
+
+  it('dropdown: the command opens the student control on the chip and the engine scores it', () => {
+    const { page } = open();
+    page.run('insert.interaction', { kind: 'inline-choice' });
+    page.run('interaction.tryIt');
+    const select = document.querySelector('.qe-ix-try-select');
+    expect(select).not.toBeNull();
+    const pop = select?.closest('.qe-popover') ?? document.body;
+    [...pop.querySelectorAll('button')].find((b) => b.textContent.includes('try.check'))?.click();
+    expect(document.querySelector('.qe-ix-try-status')?.textContent).toContain('try.scoreOnly');
+  });
+});

@@ -26,8 +26,12 @@ export const MARGIN_VIEW_TEXTS = {
   'marginView.count_one': '{{count}} problem',
   'marginView.count_other': '{{count}} problems',
   'marginView.card': '{{severity}}: {{message}}',
+  // PKG-01 in a loose file: there is no package to speak of (qti2-corpus walkthrough K3).
+  'marginView.fileNotBeside':
+    'This refers to the file "{{href}}", which is not next to this file. Put it there, or choose another one.',
   'marginView.showWhere': 'Show where',
   'marginView.showInXml': 'Show in XML view',
+  'marginView.addModule': 'Add module…',
   'marginView.why': 'Why',
   'marginView.whyRule': 'Rule {{rule}}.',
   'marginView.whySpec': 'The specification asks for this: {{refs}}.',

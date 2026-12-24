@@ -41,19 +41,18 @@
   border-collapse: collapse;
   table-layout: fixed;
 }
+/* The name column keeps the rest: at 1280 px a long title still wraps between its words. */
 .qe-to-c-sel {
-  width: 30%;
+  width: 20%;
 }
 .qe-to-c-att {
-  width: 16%;
-}
-.qe-to-c-time {
   width: 14%;
 }
+.qe-to-c-time {
+  width: 11%;
+}
 .qe-to-c-pts {
-  /* wide enough for "unknown" on one line (walkthrough 23 Dec, K5) */
-  width: 9%;
-  min-width: 5.5rem;
+  width: 11%;
 }
 .qe-to-grid th {
   text-align: start;
@@ -66,7 +65,7 @@
   padding: var(--qe-space-1) var(--qe-space-2);
   border-bottom: 1px solid var(--qe-rule);
   vertical-align: top;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .qe-to-row {
   cursor: default;
@@ -88,8 +87,14 @@
 }
 .qe-to-name {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--qe-space-2);
+}
+/* A title that has too little room beside its kind goes to the next line, whole words first. */
+.qe-to-title {
+  flex: 1 1 8rem;
+  min-width: 0;
 }
 .qe-to-twisty {
   flex: 0 0 1rem;

@@ -5,7 +5,9 @@ import { TextSelection, type EditorState } from '@tiptap/pm/state';
 import { elementNameOf } from '../page/sharedAttributes';
 import { nodeType } from '../page/schemaAccess';
 import { counted } from './countText';
-import { registerCommand } from './interactions/registry';
+import { registerCommand, registerPlugin } from './interactions/registry';
+import { WORDS } from './interactions/gapMatch';
+import { fixSentenceTables, sentenceTablePlugin } from './interactions/sentenceTable';
 import type { CommandResult } from './types';
 
 /**
@@ -31,9 +33,13 @@ export function tablePlace(state: EditorState): number | null {
     if (container === undefined) continue;
     // A caption is not flow content: the table goes after the figure, not between its parts.
     if ($from.node(d + 1).type.name === 'figcaption') continue;
-    // The XSD and the page both have to take it there: a gap match question allows a table after its
-    // gaps in the XSD, but on the page it is its gap texts and one paragraph; a table between them
-    // would split the question in two.
+    // A table among the sentences of a gap match or hottext holds no table (ADR 0070): the new one
+    // goes after it.
+    if (isCellOfInteraction($from, d)) continue;
+    // A word of a gap match is no sentence: from the word bank the table goes after the question.
+    if (WORD_PARTS.has($from.node(d + 1).type.name)) continue;
+    // The XSD and the page both have to take it there; a table that the question cannot take where
+    // the cursor is would split it in two.
     const index = $from.index(d) + 1;
     if (allowsChild(container, 'table') && node.canReplaceWith(index, index, nodeType('table')))
       return $from.after(d + 1);
@@ -91,6 +97,18 @@ export function buildTable(
   return nodeType('table').create(bordered, parts);
 }
 
+function isCellOfInteraction($from: EditorState['selection']['$from'], depth: number): boolean {
+  const name = $from.node(depth).type.name;
+  if (name !== 'table_cell' && name !== 'table_header') return false;
+  for (let d = depth - 1; d >= 0; d -= 1)
+    if (INTERACTIONS.has($from.node(d).type.name)) return true;
+  return false;
+}
+const INTERACTIONS = new Set(['gap_match_interaction', 'hottext_interaction']);
+const WORD_PARTS = new Set<string>(WORDS);
+
+registerPlugin(() => sentenceTablePlugin());
+
 registerCommand('insert.table', (view, env, args) => {
   const at = tablePlace(view.state);
   if (at === null) {
@@ -123,6 +141,8 @@ registerCommand('insert.table', (view, env, args) => {
     return first === at + 1;
   });
   tr.setSelection(TextSelection.near(tr.doc.resolve(first), 1));
+  // Among the sentences of a gap match or hottext the cells hold sentences from the start.
+  fixSentenceTables(tr);
   view.dispatch(closeHistory(tr).scrollIntoView());
   env.callbacks.announce(
     env.t('editor.page.cmd.table.inserted', {

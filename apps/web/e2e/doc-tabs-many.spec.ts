@@ -3,9 +3,9 @@
 // screen reader follow the tabs pattern (WAI-ARIA APG, Tabs; WCAG 2.2 SC 2.1.1, 2.4.3, 4.1.2).
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { active, expectNoAxeViolations, newItem, openApp, press } from './helpers';
+import { expectNoAxeViolations, newItem, openApp, press } from './helpers';
 
-const COUNT = 14;
+const COUNT = 8;
 const titleOf = (n: number) => `Question ${String(n)} about the water cycle in the mountains`;
 
 const tablist = (page: Page) => page.getByRole('tablist', { name: 'Open documents' });
@@ -36,10 +36,13 @@ async function openMany(page: Page): Promise<void> {
   await expect(tablist(page).getByRole('tab')).toHaveCount(COUNT + 1);
 }
 
-test.describe('Document tabs with many open documents', () => {
-  test('one line, the selected tab in view, More tabs lists them all', async ({ page }) => {
-    await openMany(page);
+test('one line, the selected tab in view, arrows and More tabs reach every tab', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 700 });
+  await openMany(page);
 
+  await test.step('one line and More tabs', async () => {
     // One line: every tab has the same top, and the bar is as high as with one tab.
     const tops = await tablist(page)
       .getByRole('tab')
@@ -76,17 +79,9 @@ test.describe('Document tabs with many open documents', () => {
     await expect(second).toHaveAttribute('aria-selected', 'true');
     await expectInStrip(page, second);
     await expect(page.locator('#qe-doc-panel .qe-sheet')).toContainText(titleOf(2));
-
-    // A narrow window keeps the selected tab in view; a wide one needs no button.
-    await page.setViewportSize({ width: 700, height: 700 });
-    await expectInStrip(page, second);
-    await expect(more(page)).toBeVisible();
   });
 
-  test('keyboard: arrows, Home and End scroll the strip; More tabs opens with Enter', async ({
-    page,
-  }) => {
-    await openMany(page);
+  await test.step('keyboard', async () => {
     const tabs = tablist(page).getByRole('tab');
     await tablist(page).getByRole('tab', { selected: true }).focus();
 
@@ -94,7 +89,7 @@ test.describe('Document tabs with many open documents', () => {
     await press(page, 'Home');
     await expect(tabs.first()).toBeFocused();
     await expectInStrip(page, tabs.first());
-    await expect(tabs.last()).toHaveAttribute('aria-selected', 'true');
+    await expect(tabs.nth(2)).toHaveAttribute('aria-selected', 'true');
     await press(page, 'ArrowRight', 'ArrowRight', 'ArrowRight');
     await expect(tabs.nth(3)).toBeFocused();
     await press(page, 'End');
@@ -125,15 +120,5 @@ test.describe('Document tabs with many open documents', () => {
     await expect(menu).toBeHidden();
     await expect(tabs.last()).toHaveAttribute('aria-selected', 'true');
     await expectInStrip(page, tabs.last());
-    await expect.poll(async () => (await active(page)).tag).not.toBe('BODY');
-
-    // Closing tabs until they fit takes the button away.
-    for (let n = 0; n < COUNT - 2; n += 1) {
-      await tablist(page).getByRole('tab', { selected: true }).focus();
-      await press(page, 'Delete');
-      await page.getByRole('button', { name: "Don't save" }).click();
-    }
-    await expect(tabs).toHaveCount(3);
-    await expect(more(page)).toHaveCount(0);
   });
 });

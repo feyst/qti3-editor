@@ -110,6 +110,7 @@ describe('Edit rules myself', () => {
     const xml = expectValid(doc);
     expect(xml).toContain('<qti-outcome-condition>');
     expect(xml).toContain('<qti-outcome-else>');
+    expect(xml).toContain('<qti-set-outcome-value identifier="PASSED">');
     expect(T.hasOwnRules(doc)).toBe(true);
     expect(T.ownRows(doc, T.readOwnRules(doc)).map((r) => `${String(r.depth)}${r.kind}`)).toEqual([
       '0set',
@@ -229,6 +230,7 @@ describe('Rules › Variables', () => {
     }).doc;
     const xml = expectValid(doc);
     expect(xml).toContain('external-scored="human"');
+    expect(xml).toContain('interpretation="Grade from 1 to 10"');
     expect(xml).toContain('<qti-interpolation-table');
     expect(xml).toMatch(/<qti-context-declaration [^>]*identifier="LOCALE"/);
     const score = T.testVariables(doc).find((v) => v.id === 'SCORE');

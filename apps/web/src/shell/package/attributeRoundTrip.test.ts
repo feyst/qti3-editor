@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { createPackageData, textFile } from '@qti3-editor/platform';
 import {
   attributeRoundTripCases,

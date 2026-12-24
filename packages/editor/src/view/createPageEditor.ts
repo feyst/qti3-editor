@@ -1,5 +1,6 @@
 import { gapCursor } from '@tiptap/pm/gapcursor';
 import { describeUndo } from './undoText';
+import { undoKindPlugin } from './undoKind';
 import { isItemStep } from '../template/itemStep';
 import { JournalMarkStep, journalMarks } from '../template/journalMarkStep';
 import { createTemplateShowPlugin } from '../template/showPlugin';
@@ -27,6 +28,7 @@ import { initialDoc, pageProblemsFor, writeItem } from './itemBridge';
 import { findRow, rowPicture } from './interactions/answerPicture';
 import { answerTarget } from './interactions/answerPictureCommand';
 import { requestWordPicture } from './interactions/hottext';
+import { gapImgPicture } from './interactions/gapMatch';
 import { piecePictureOf } from './interactions/graphic/graphicGapMatch';
 import { menuEntries } from './interactions/menus';
 import { mathVariableNames } from '../scoring/templateUse';
@@ -87,6 +89,7 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
     keymap({ Enter: splitSentence }),
     keymap(baseKeymap),
     history(),
+    undoKindPlugin(),
     paste.plugin,
     createPageViewPlugin(
       { situation: options.situation ?? AUTHOR, margin: options.margin ?? false },
@@ -123,6 +126,32 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
         callbacks.announce(text);
       },
       pickPicture: (pos, id) => {
+        const ix = view.state.doc.nodeAt(pos);
+        if (ix?.type.name === 'gap_match_interaction') {
+          // A picture of the word bank (qti-gap-img): a new one (id '') or this one.
+          const words: PMNode[] = [];
+          ix.forEach((child) => {
+            if (
+              child.type.name === 'gap_img' &&
+              (child.attrs['xmlAttrs'] as Record<string, string>)['identifier'] === id
+            )
+              words.push(child);
+          });
+          const word = id ? words[0] : undefined;
+          const picture = word ? gapImgPicture(word) : null;
+          callbacks.requestDialog({
+            kind: 'image',
+            mode: picture ? 'edit' : 'insert',
+            pos: null,
+            src: picture?.src ?? '',
+            alt: picture?.alt ?? '',
+            decorative: false,
+            width: picture?.width ?? '',
+            height: picture?.height ?? '',
+            into: { pos, id },
+          });
+          return;
+        }
         if (view.state.doc.nodeAt(pos)?.type.name === 'hottext_interaction') {
           requestWordPicture(view.state, pos, id, (r) => {
             callbacks.requestDialog(r);

@@ -1,5 +1,13 @@
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, insertChoice, newItem, openApp, press, sheet } from './helpers';
+import {
+  expectNoAxeViolations,
+  insertChoice,
+  newItem,
+  openApp,
+  press,
+  saveNewItem,
+  sheet,
+} from './helpers';
 
 // WCAG 1.4.10 Reflow: at 400% zoom (320 CSS px wide) the document stays usable.
 const SIZES = [
@@ -19,40 +27,45 @@ async function start(page: Page, w: number, h: number): Promise<void> {
 const docHeight = (page: Page) =>
   page.evaluate(() => document.querySelector('main.qe-doc')?.getBoundingClientRect().height ?? 0);
 
-for (const { w, h } of SIZES) {
-  test.describe(`${String(w)}x${String(h)}`, () => {
-    test(`1.4.10 Reflow: at ${String(w)}x${String(h)} the document is at least half the window and 12rem`, async ({
-      page,
-    }) => {
-      await start(page, w, h);
-      expect(await docHeight(page)).toBeGreaterThanOrEqual(Math.max(h / 2, 192) - 1);
-    });
-
-    test(`1.4.10 Reflow: at ${String(w)}x${String(h)} focus brings the page into view and the shell scrolls once`, async ({
-      page,
-    }) => {
-      await start(page, w, h);
+test('1.4.10 Reflow: from 640x360 to 320x180 the document keeps half the window and the shell scrolls once', async ({
+  page,
+}) => {
+  await start(page, SIZES[0].w, SIZES[0].h);
+  for (const { w, h } of SIZES) {
+    await test.step(`${String(w)}x${String(h)}`, async () => {
+      await page.setViewportSize({ width: w, height: h });
+      await expect.poll(() => docHeight(page)).toBeGreaterThanOrEqual(Math.max(h / 2, 192) - 1);
+      // Focus has to move for the shell to scroll: take it away first.
+      await page.getByRole('menubar').getByRole('menuitem').first().focus();
       await sheet(page).focus();
-      const visible = await page.evaluate(() => {
+      const seen = await page.evaluate(() => {
         const r = document.querySelector('#qe-doc-panel .qe-sheet')?.getBoundingClientRect();
-        return r ? r.bottom > 0 && r.top < window.innerHeight : false;
-      });
-      expect(visible).toBe(true);
-      // One scroll container: the page itself does not scroll as well as the shell.
-      const scrolls = await page.evaluate(() => {
         const el = document.scrollingElement;
-        return el ? el.scrollHeight - el.clientHeight : 0;
+        return {
+          inView: r ? r.bottom > 0 && r.top < window.innerHeight : false,
+          // One scroll container: the page itself does not scroll as well as the shell.
+          scrolls: el ? el.scrollHeight - el.clientHeight : 0,
+        };
       });
-      expect(scrolls).toBeLessThanOrEqual(1);
+      expect(seen.inView).toBe(true);
+      expect(seen.scrolls).toBeLessThanOrEqual(1);
     });
+  }
+  await test.step('at 400% text keeps its width, in the answers and in the package list', async () => {
+    await page.setViewportSize({ width: 320, height: 256 });
+    const answer = await page.getByRole('textbox', { name: 'Answer B' }).boundingBox();
+    expect(answer?.width ?? 0).toBeGreaterThan(120);
+    await saveNewItem(page);
+    await press(page, 'Control+Shift+P');
+    const use = page.locator('.qe-pkg-luse').first();
+    await use.scrollIntoViewIfNeeded();
+    expect((await use.boundingBox())?.width ?? 0).toBeGreaterThan(80);
   });
-}
+});
 
-test.describe('the bars at 320x256', () => {
-  test('1.4.10 Reflow: the menu bar is one Menu button with the same menus and the arrow keys', async ({
-    page,
-  }) => {
-    await start(page, 320, 256);
+test('1.4.10 Reflow and 2.5.8 Target Size: the bars at 320x256', async ({ page }) => {
+  await start(page, 320, 256);
+  await test.step('1.4.10 Reflow: the menu bar is one Menu button with the same menus and the arrow keys', async () => {
     const bar = page.getByRole('menubar', { name: 'Main menu' });
     const button = bar.getByRole('menuitem', { name: 'Menu' });
     await expect(button).toHaveCount(1);
@@ -77,11 +90,7 @@ test.describe('the bars at 320x256', () => {
         .first(),
     ).toBeVisible();
   });
-
-  test('1.4.10 Reflow: the status bar keeps the problems and the save message and folds the rest', async ({
-    page,
-  }) => {
-    await start(page, 320, 256);
+  await test.step('1.4.10 Reflow: the status bar keeps the problems and the save message and folds the rest', async () => {
     const status = page.locator('.qe-statusbar');
     await expect(status.locator('.qe-problem-counter').first()).toBeVisible();
     // The counts are in a moment after the question went in (a debounce): the bar re-renders once, so
@@ -98,11 +107,7 @@ test.describe('the bars at 320x256', () => {
     await more.click();
     await expect(status.getByRole('group', { name: 'View' })).toBeHidden();
   });
-
-  test('1.4.10 Reflow: axe is clean with the status folded and unfolded, and F6 still finds the toolbar', async ({
-    page,
-  }) => {
-    await start(page, 320, 256);
+  await test.step('1.4.10 Reflow: axe is clean with the status folded and unfolded, and F6 still finds the toolbar', async () => {
     await expect(page.locator('.qe-statusbar .qe-problem-counter').first()).toContainText(
       /\d+ to do|problem/,
     );
@@ -124,9 +129,7 @@ test.describe('the bars at 320x256', () => {
     }
     expect(regions.join('|')).toMatch(/Commands|toolbar|Toolbar/i);
   });
-
-  test('2.5.8 Target Size: the targets in More are at least 24 px', async ({ page }) => {
-    await start(page, 320, 256);
+  await test.step('2.5.8 Target Size: the targets in More are at least 24 px', async () => {
     const more = page.getByRole('button', { name: /^More/ }).first();
     await more.click();
     const small = await page.evaluate(

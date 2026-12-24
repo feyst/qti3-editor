@@ -29,7 +29,6 @@ function setup(showQtiNames: boolean) {
       label="Search commands and settings"
       placeholder=""
       noResults="No results"
-      plannedLabel="Later"
       kindLabel={() => 'Setting'}
       resultCount={(n) => `${String(n)} results`}
       showQtiNames={showQtiNames}
@@ -80,7 +79,6 @@ describe('CommandSearch runs a command from where the author was', () => {
           label="Search"
           placeholder=""
           noResults="No results"
-          plannedLabel="Later"
           kindLabel={() => 'Command'}
           resultCount={(n) => `${String(n)} results`}
           showQtiNames={false}

@@ -21,6 +21,19 @@ export function problemsOfTest(list: AttentionList, documentPath: string): Atten
   return group ? [...group.entries] : [];
 }
 
+/**
+ * What the status bar counts outside this test: the status bar counts the errors and warnings of the
+ * whole package (what export checks), the Problems panel of a test lists the test's own. The
+ * difference is said under the list (hand test 2026-12-23), so Check never says less than the bar.
+ */
+export function problemsElsewhere(
+  counts: { readonly errors: number; readonly warnings: number } | null,
+  own: readonly Attention[],
+): number {
+  const mine = own.filter((e) => e.severity !== 'note').length;
+  return Math.max(0, (counts ? counts.errors + counts.warnings : 0) - mine);
+}
+
 /** The row key of the place a report is about, or `null` when the test has no such place (a section file). */
 export function rowKeyOfPlace(root: XmlElement, at: NonNullable<Attention['at']>): string | null {
   const wanted = KIND[at.kind];

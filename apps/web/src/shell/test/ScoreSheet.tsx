@@ -143,7 +143,7 @@ export function ScoreSheet({ doc }: { doc: Doc }) {
               {tt('score.maximum')}
             </th>
             <td className="qe-to-num" data-score-max>
-              {maxKnown ? String(max) : tt('points.unknown')}
+              {maxKnown ? String(max) : tt('points.maxUnknown')}
             </td>
           </tr>
         </tfoot>
@@ -155,7 +155,7 @@ export function ScoreSheet({ doc }: { doc: Doc }) {
               // NULL when a question has no maximum (info§2.11.2.7): unknown, not "(empty)".
               max:
                 run.run.outcomes['MAXSCORE'] == null
-                  ? tt('points.unknown')
+                  ? tt('points.maxUnknown')
                   : valueOf(run.run.outcomes['MAXSCORE']),
             })
           : tt('score.maxHint')}

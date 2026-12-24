@@ -1,6 +1,6 @@
 import type { XmlElement, XmlNode } from '@qti3-editor/qti-model';
 import { closeHistory } from '@tiptap/pm/history';
-import { Fragment, type Node as PMNode } from '@tiptap/pm/model';
+import { Fragment, type Node as PMNode, type ResolvedPos } from '@tiptap/pm/model';
 import { splitBlockAs } from '@tiptap/pm/commands';
 import { type Command, type EditorState, type Transaction } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
@@ -8,10 +8,27 @@ import { readAttributes } from '../../page/attrs';
 import { schema } from '../../page/schema';
 import { elementOf, nodeType } from '../../page/schemaAccess';
 import type { CommandResult } from '../types';
+import { tableToPage } from './sentenceTable';
 
 /** Helpers shared by the gap match and hottext editors (text with gaps / selectable words). */
 
 export const INTERACTION_TYPES = ['gap_match_interaction', 'hottext_interaction'] as const;
+
+const CELLS = new Set(['table_cell', 'table_header']);
+
+/**
+ * Whether the node at `depth` of `$pos` holds sentences: a gap match or hottext, or a cell of a
+ * table among its sentences (ADR 0070).
+ */
+export function holdsSentencesAt($pos: ResolvedPos, depth: number): boolean {
+  if (depth < 0) return false;
+  const node = $pos.node(depth);
+  if ((INTERACTION_TYPES as readonly string[]).includes(node.type.name)) return true;
+  if (!CELLS.has(node.type.name)) return false;
+  for (let d = depth - 1; d >= 0; d -= 1)
+    if ((INTERACTION_TYPES as readonly string[]).includes($pos.node(d).type.name)) return true;
+  return false;
+}
 
 export const xmlAttrsOf = (node: PMNode): Record<string, string> =>
   (node.attrs['xmlAttrs'] as Record<string, string> | undefined) ?? {};
@@ -39,12 +56,16 @@ export const asXml = (name: string, attributes: Record<string, string>): XmlElem
 export const splitSentence: Command = (state, dispatch) => {
   const { $from } = state.selection;
   if ($from.depth < 2) return false;
-  if (!(INTERACTION_TYPES as readonly string[]).includes($from.node(-1).type.name)) return false;
+  if (!holdsSentencesAt($from, $from.depth - 1)) return false;
   const { wrap, tag } = $from.parent.attrs as { wrap?: unknown; tag?: unknown };
   if ((wrap ?? null) === null && tag === 'p') return false;
+  // The bare text of a cell split in two is two `p`'s (a cell with more than one sentence).
   return splitBlockAs((node) => ({
     type: node.type,
-    attrs: { tag: node.attrs['tag'] as string, wrap: node.attrs['wrap'] as unknown },
+    attrs: {
+      tag: tag === 'inline' ? 'p' : (node.attrs['tag'] as string),
+      wrap: node.attrs['wrap'] as unknown,
+    },
   }))(state, dispatch);
 };
 
@@ -130,10 +151,11 @@ export interface Part {
 }
 
 /** Direct children of an interaction of a type, with absolute positions. */
-export function childrenOfType(ix: Located, type: string): Part[] {
+export function childrenOfType(ix: Located, type: string | readonly string[]): Part[] {
+  const types: readonly string[] = typeof type === 'string' ? [type] : type;
   const out: Part[] = [];
   ix.node.forEach((child, offset) => {
-    if (child.type.name === type)
+    if (types.includes(child.type.name))
       out.push({
         id: xmlAttrsOf(child)['identifier'] ?? '',
         pos: ix.pos + 1 + offset,
@@ -163,6 +185,10 @@ export function plainParagraphs(ix: PMNode, restore: (atom: PMNode) => string): 
   const out: PMNode[] = [];
   ix.forEach((child) => {
     const type = child.type.name;
+    if (type === 'table') {
+      out.push(tableToPage(child, restore));
+      return;
+    }
     if (type !== 'qti_prompt' && type !== 'gm_paragraph' && type !== 'ht_paragraph') return;
     const nodes: PMNode[] = [];
     child.content.forEach((n) => {

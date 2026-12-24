@@ -74,6 +74,7 @@ const NODE_ELEMENTS: Readonly<Record<string, string>> = {
   hottext_interaction: 'qti-hottext-interaction',
   qti_prompt: 'qti-prompt',
   gap_text: 'qti-gap-text',
+  gap_img: 'qti-gap-img',
   gm_paragraph: 'p',
   ht_paragraph: 'p',
   gap: 'qti-gap',

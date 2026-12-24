@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import {
   createPageEditor,
   selectionInfo,
@@ -125,8 +126,8 @@ describe('Dropdown Properties set the XML', () => {
   });
 
   it('renders every registered dropdown control', () => {
-    const t = setup('dropdown');
-    t.click('inlineChoice.shuffle'); // Keep in place shows once the options shuffle
+    setup('dropdown');
+    // Keep in place is there before the options shuffle (H3: Alt+Q must find it).
     for (const id of ids('inlineChoice'))
       expect(document.querySelector(`[data-control-id="${id}"]`), id).not.toBeNull();
   });

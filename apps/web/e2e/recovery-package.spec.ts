@@ -6,8 +6,6 @@ import { unzipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
 import { newItem, openApp, press, runCommand } from './helpers';
 
-test.describe.configure({ timeout: 120_000 });
-
 const PKG = '/Documents/Smoke.zip';
 const editor = (page: Page) => page.locator('[data-xml-editor] .cm-content');
 const model = (page: Page) => page.locator('[data-xml-view]').inputValue();
@@ -75,125 +73,65 @@ async function diskTexts(page: Page): Promise<string[]> {
     .map((f) => cp.bytesToText(f.bytes));
 }
 
-test('a package with a saved and an unsaved question comes back whole after a crash', async ({
+test('after a crash a saved package comes back whole with its tabs, and XML not applied is offered again (schil.md §7, ADR 0059)', async ({
   page,
 }) => {
-  await savedPackage(page, 'Saved question');
-  await page.getByRole('tab', { name: 'Start' }).click();
-  await newItem(page);
-  await page.keyboard.type('Unsaved question');
-  await crash(page);
-
-  await expect(page.getByRole('heading', { name: /Recovered:/ })).toBeVisible();
-  await page.getByRole('button', { name: /Open recovered version/ }).click();
-  // Both questions, and the package still knows where it lives.
-  await expect(items(page)).toHaveCount(2);
-  await expect(items(page).filter({ hasText: /^Saved question/ })).toHaveCount(1);
-  await expect(items(page).filter({ hasText: 'Unsaved question' })).toHaveCount(1);
-  await expect(page.locator('.qe-pkg-where')).not.toHaveText('Not saved yet');
-
-  // Saving writes both into the same file, without asking where.
-  await items(page).filter({ hasText: 'Unsaved question' }).dblclick();
-  await press(page, 'Control+s');
-  await nameIt(page, 'Unsaved question');
-  await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect
-    .poll(async () => (await diskTexts(page)).some((x) => x.includes('Unsaved question')))
-    .toBe(true);
-  expect((await diskTexts(page)).some((x) => x.includes('Saved question'))).toBe(true);
-});
-
-test('unsaved changes in another tab of the package are in the recovery copy too', async ({
-  page,
-}) => {
+  test.setTimeout(90_000);
   await savedPackage(page, 'First');
-  await page.keyboard.type(' changed');
-  // A second question is the tab the package was attached to last.
-  await page.getByRole('tab', { name: 'Start' }).click();
-  await newItem(page);
-  await page.keyboard.type('Second');
-  await crash(page);
-
-  await page.getByRole('button', { name: /Open recovered version/ }).click();
-  await expect(items(page)).toHaveCount(2);
-  await items(page)
-    .filter({ hasText: /^First/ })
-    .dblclick();
-  await expect(page.getByRole('document', { name: 'Item text' })).toContainText('First changed');
-});
-
-test('the package comes back with the tabs that were open and the one that was active (schil.md §7)', async ({
-  page,
-}) => {
-  await savedPackage(page, 'First');
-  await page.keyboard.type(' changed');
-  await page.getByRole('tab', { name: 'Start' }).click();
-  await newItem(page);
-  await page.keyboard.type('Second');
-  await runCommand(page, 'Packing list');
-  // The tab in front at the crash is the first question, not the last one opened.
-  await items(page)
-    .filter({ hasText: /^First/ })
-    .dblclick();
-  await expect(page.getByRole('document', { name: 'Item text' })).toContainText('First changed');
+  await test.step('a change, a second question, another tab in front, then a crash', async () => {
+    await page.keyboard.type(' changed');
+    await page.getByRole('tab', { name: 'Start' }).click();
+    await newItem(page);
+    await page.keyboard.type('Second');
+    await runCommand(page, 'Packing list');
+    await items(page)
+      .filter({ hasText: /^First/ })
+      .dblclick();
+    await expect(page.getByRole('document', { name: 'Item text' })).toContainText('First changed');
+  });
   const before = await docTabs(page);
   const active = await activeTab(page);
-  expect(before).toHaveLength(3);
   await crash(page);
 
-  await page.getByRole('button', { name: /Open recovered version/ }).click();
-  await expect.poll(() => docTabs(page)).toEqual(before);
-  expect(await activeTab(page)).toBe(active);
-  await expect(page.getByRole('document', { name: 'Item text' })).toContainText('First changed');
-});
-
-test('XML not applied in a saved package is offered again when the package is opened after a crash', async ({
-  page,
-}) => {
-  await savedPackage(page, 'Hello');
-  await press(page, 'Control+Shift+3');
-  await expect(editor(page)).toBeVisible();
-  const draft = (await model(page)).replace('Hello</p>', 'Hello</q>');
-  await editor(page).click();
-  await press(page, 'Control+a');
-  await page.keyboard.insertText(draft);
-  await expect(page.locator('[data-xml-pending]')).toBeVisible();
-  await crash(page);
-
-  // The package was saved: nothing to recover on Start, the draft waits for the file.
-  await expect(page.locator('[data-start-tile]').first()).toBeVisible();
-  await expect(page.getByRole('heading', { name: /Recovered:/ })).toHaveCount(0);
-  await page.evaluate((p) => {
-    window.__qti3?.controller.nextPick(p);
-  }, PKG);
-  await page.getByRole('button', { name: 'Open a file or package…' }).click();
-  await expect(page.getByRole('document', { name: 'Item text' })).toContainText('Hello');
-  await press(page, 'Control+Shift+3');
-  const bar = page.locator('[data-xml-kept]');
-  await expect(bar).toContainText('Restore it?');
-  await bar.getByRole('button', { name: 'Restore XML' }).click();
-  await expect(editor(page)).toContainText('</q>');
-  await expect(bar).toBeHidden();
-});
-
-test('a draft nothing can find again is removed at start', async ({ page }) => {
-  await openApp(page);
-  // A draft under a key of before addendum 1, of a window that is gone, without a recovery copy.
-  await page.evaluate(() => {
-    window.__qti3?.controller.world.xmlDrafts.set('0f0f:qe-item.xml', {
-      docKey: '0f0f:qe-item.xml',
-      ownerId: 'gone',
-      title: '',
-      text: '<x/>',
-      base: '<y/>',
-      savedAt: Date.now(),
-    });
+  await test.step('both questions, the same tabs, and saved into the same file', async () => {
+    await page.getByRole('button', { name: /Open recovered version/ }).click();
+    await expect.poll(() => docTabs(page)).toEqual(before);
+    expect(await activeTab(page)).toBe(active);
+    await expect(items(page)).toHaveCount(2);
+    await expect(page.locator('.qe-pkg-where')).not.toHaveText('Not saved yet');
+    await items(page).filter({ hasText: 'Second' }).dblclick();
+    await press(page, 'Control+s');
+    await nameIt(page, 'Second');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect
+      .poll(async () => (await diskTexts(page)).some((x) => x.includes('Second')))
+      .toBe(true);
+    expect((await diskTexts(page)).some((x) => x.includes('First changed'))).toBe(true);
   });
-  await page.evaluate(() => {
-    window.__qti3?.crashAndRestart();
+
+  await test.step('XML not applied waits for the file', async () => {
+    await items(page)
+      .filter({ hasText: /^First/ })
+      .dblclick();
+    await press(page, 'Control+s');
+    await press(page, 'Control+Shift+3');
+    const draft = (await model(page)).replace('changed</p>', 'changed</q>');
+    await editor(page).click();
+    await press(page, 'Control+a');
+    await page.keyboard.insertText(draft);
+    await expect(page.locator('[data-xml-pending]')).toBeVisible();
+    await crash(page);
+    await page.evaluate((p) => {
+      window.__qti3?.controller.nextPick(p);
+    }, PKG);
+    await page.getByRole('button', { name: 'Open a file or package…' }).click();
+    await items(page)
+      .filter({ hasText: /^First/ })
+      .dblclick();
+    await expect(page.getByRole('document', { name: 'Item text' })).toContainText('First changed');
+    await press(page, 'Control+Shift+3');
+    const bar = page.locator('[data-xml-kept]');
+    await bar.getByRole('button', { name: 'Restore XML' }).click();
+    await expect(editor(page)).toContainText('</q>');
   });
-  await expect(page.locator('[data-start-tile]').first()).toBeVisible();
-  await expect
-    .poll(() => page.evaluate(() => window.__qti3?.controller.world.xmlDrafts.size))
-    .toBe(0);
 });

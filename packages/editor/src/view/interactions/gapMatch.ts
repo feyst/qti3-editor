@@ -3,13 +3,15 @@ import {
   text as xmlText,
   type QtiChild,
   type XmlElement,
+  type XmlNode,
 } from '@qti3-editor/qti-model';
 import { Fragment, type Node as PMNode } from '@tiptap/pm/model';
 import { TextSelection, type EditorState, type Transaction } from '@tiptap/pm/state';
-import { schema } from '../../page/schema';
+import { schema, type SentenceWrap } from '../../page/schema';
 import { nodeType } from '../../page/schemaAccess';
 import { freeResponseIdentifier } from '../choice';
 import type { Translate } from '../types';
+import { type AnswerPicture, rowPicture } from './answerPicture';
 import type { Binding, InteractionKind, RenderContext } from './kind';
 import { elementsOf, textOf } from './model';
 import {
@@ -45,7 +47,36 @@ export const pairOf = (v: string): [string, string] => {
   return [w, g];
 };
 
-const wordText = (w: PMNode): string => w.textContent;
+/** The words of the word bank: words (`gap_text`) and pictures (`gap_img`, info§5.56). */
+export const WORDS = ['gap_text', 'gap_img'] as const;
+
+/** The text a word puts back in the sentence when its gap goes (a picture: none). */
+const wordText = (w: PMNode): string => (w.type.name === 'gap_img' ? '' : w.textContent);
+
+/** The picture of a picture word: its `img`, or its `object` with the label of the word. */
+export function gapImgPicture(w: PMNode): AnswerPicture | null {
+  if (w.type.name !== 'gap_img') return null;
+  const content = (w.attrs['content'] as XmlNode[] | undefined) ?? [];
+  const img = rowPicture(
+    createElement('qti-gap-img', { identifier: '', 'match-max': '0' }, [
+      ...content,
+    ] as QtiChild<'qti-gap-img'>[]),
+  );
+  if (img) return img;
+  const object = content.find((n): n is XmlElement => n.kind === 'element');
+  if (!object) return null;
+  return {
+    src: object.attributes['data'] ?? '',
+    alt: xmlAttrsOf(w)['object-label'] ?? '',
+  };
+}
+
+/** What a word is called in the page and the announcements: its text, or its picture's description. */
+export function wordLabel(w: PMNode): string {
+  if (w.type.name !== 'gap_img') return w.textContent;
+  const picture = gapImgPicture(w);
+  return picture?.alt || (picture?.src.split('/').at(-1) ?? '');
+}
 
 export interface GapMatchData {
   ix: Located;
@@ -56,7 +87,7 @@ export interface GapMatchData {
 }
 
 export function dataOf(ix: Located): GapMatchData {
-  const words = childrenOfType(ix, 'gap_text');
+  const words = childrenOfType(ix, WORDS);
   const gaps = atomsOfType(ix, 'gap');
   const correct = new Map<string, string>();
   for (const v of keyOf(ix.node)) {
@@ -136,6 +167,29 @@ export const PLACEHOLDER_AFTER = ' is the gap.';
 export const PLACEHOLDER_WORD = 'answer';
 
 /**
+ * A gap stands in a `p` only (HTMLTextDType; not in a `div`, `li` or cell, info§5.57): a sentence
+ * written as `div` or `li` becomes a `p` inside that element, which keeps the attributes. The bare
+ * text of a cell is written as a `p` by the writer as soon as it holds a gap.
+ */
+function asGapSentence(tr: Transaction, pos: number, container: PMNode): void {
+  const sentence = tr.doc.nodeAt(pos);
+  const tag = sentence?.attrs['tag'] as string | undefined;
+  if (!sentence || (tag !== 'div' && tag !== 'li')) return;
+  let max = 0;
+  container.forEach((child) => {
+    for (const w of (child.attrs['wrap'] as SentenceWrap[] | null) ?? []) {
+      const n = /^w(\d+)$/.exec(w.group);
+      if (n) max = Math.max(max, Number(n[1]));
+    }
+  });
+  const wrap = [
+    ...((sentence.attrs['wrap'] as SentenceWrap[] | null) ?? []),
+    { group: `w${String(max + 1)}`, name: tag, attributes: xmlAttrsOf(sentence) },
+  ];
+  tr.setNodeMarkup(pos, undefined, { ...sentence.attrs, xmlAttrs: {}, tag: 'p', wrap });
+}
+
+/**
  * Make gap (Ctrl+G): a selected word in a plain paragraph makes a gap match of that paragraph; a
  * selected word in the text of a gap match makes the next gap. `placeholder` is the gallery in an
  * empty paragraph.
@@ -159,7 +213,8 @@ export function makeGap(
     const gapId = numbered('G', new Set([...identifiers, wordId]));
     const tr = state.tr;
     tr.replaceWith(word.from, word.to, gapNode(gapId));
-    const last = childrenOfType(ix, 'gap_text').at(-1);
+    asGapSentence(tr, $from.before(), $from.node(-1));
+    const last = childrenOfType(ix, WORDS).at(-1);
     const at = last ? last.pos + last.node.nodeSize : ix.pos + 1;
     tr.insert(at, wordNode(wordId, word.word));
     tr.setNodeMarkup(ix.pos, undefined, {
@@ -237,7 +292,8 @@ function toPlainText(tr: Transaction, ix: Located, restore: (gap: PMNode) => str
   const paragraphs = plainParagraphs(ix.node, restore);
   tr.replaceWith(ix.pos, ix.pos + ix.node.nodeSize, paragraphs);
   const end = ix.pos + paragraphs.reduce((n, p) => n + p.nodeSize, 0) - 1;
-  tr.setSelection(TextSelection.create(tr.doc, Math.max(1, end)));
+  // The text ends in a paragraph or, after a table, in its last cell.
+  tr.setSelection(TextSelection.near(tr.doc.resolve(Math.max(1, end)), -1));
 }
 
 /** Remove gap (Delete on a gap, gap menu): the correct word is back in the sentence. */
@@ -265,16 +321,20 @@ export function removeGap(state: EditorState, gapPos: number): Op {
   if (value) tr.replaceWith(gapPos, gapPos + 1, schema.text(value));
   else tr.delete(gapPos, gapPos + 1);
   const rest = keyOf(ix.node).filter((v) => pairOf(v)[1] !== gapId);
-  // A word that belonged to this gap only goes from the bank, unless it is the last one.
+  // A word that belonged to this gap only goes from the bank, unless it is the last one. A
+  // picture was put in the bank on purpose: it stays.
   const stillUsed = rest.some((v) => pairOf(v)[0] === wordId);
-  if (word && !stillUsed && data.words.length > 1)
+  const picture = word?.node.type.name === 'gap_img';
+  if (word && !picture && !stillUsed && data.words.length > 1)
     tr.delete(word.pos, word.pos + word.node.nodeSize);
   const here = tr.mapping.map(ix.pos);
   tr.setNodeMarkup(here, undefined, { ...tr.doc.nodeAt(here)?.attrs, key: rest });
   normalize(tr, here);
   return {
     tr,
-    announce: `gap.removed|${JSON.stringify({ w: value, n: data.gaps.length - 1 })}`,
+    announce: picture
+      ? `gap.removedPicture|${JSON.stringify({ n: data.gaps.length - 1 })}`
+      : `gap.removed|${JSON.stringify({ w: value, n: data.gaps.length - 1 })}`,
   };
 }
 
@@ -282,7 +342,8 @@ export function removeGap(state: EditorState, gapPos: number): Op {
 export function removeWord(state: EditorState, wordPos: number): Op {
   const ix = ancestor(state.doc, wordPos, GAP_MATCH);
   const node = state.doc.nodeAt(wordPos);
-  if (!ix || node?.type.name !== 'gap_text') return refuse('editor.interaction.insert.notHere');
+  if (!ix || (node?.type.name !== 'gap_text' && node?.type.name !== 'gap_img'))
+    return refuse('editor.interaction.insert.notHere');
   const data = dataOf(ix);
   if (data.words.length <= 1) return refuse('editor.interaction.gap.lastWord');
   const id = xmlAttrsOf(node)['identifier'] ?? '';
@@ -292,7 +353,7 @@ export function removeWord(state: EditorState, wordPos: number): Op {
   normalize(tr, here);
   return {
     tr,
-    announce: `gap.wordRemoved|${JSON.stringify({ w: node.textContent, count: lost })}`,
+    announce: `gap.wordRemoved|${JSON.stringify({ w: wordLabel(node), count: lost })}`,
   };
 }
 
@@ -301,7 +362,7 @@ export function addWord(state: EditorState, ixPos: number): Op {
   const node = state.doc.nodeAt(ixPos);
   if (node?.type.name !== GAP_MATCH) return refuse('editor.interaction.insert.notHere');
   const ix = { pos: ixPos, node };
-  const words = childrenOfType(ix, 'gap_text');
+  const words = childrenOfType(ix, WORDS);
   const { identifiers } = takenIdentifiers(state.doc);
   const id = numbered('GT', identifiers);
   const last = words.at(-1);
@@ -310,6 +371,55 @@ export function addWord(state: EditorState, ixPos: number): Op {
   normalize(tr, ixPos);
   tr.setSelection(TextSelection.create(tr.doc, at + 1));
   return { tr, focusAt: at + 1, announce: 'gap.newWord|{}' };
+}
+
+const imgOf = (picture: AnswerPicture): XmlElement =>
+  createElement('img', {
+    src: picture.src,
+    alt: picture.alt,
+    ...(picture.width ? { width: picture.width } : {}),
+    ...(picture.height ? { height: picture.height } : {}),
+  });
+
+/**
+ * + Picture: a picture word in the word bank (`qti-gap-img` with an `img`), or a new picture for
+ * the picture word `id`. One transaction; the key and match-max follow ({@link normalize}).
+ */
+export function setPictureWord(
+  state: EditorState,
+  ixPos: number,
+  id: string | null,
+  picture: AnswerPicture,
+): Op & { id?: string } {
+  const node = state.doc.nodeAt(ixPos);
+  if (node?.type.name !== GAP_MATCH) return refuse('editor.interaction.picture.gone');
+  const ix = { pos: ixPos, node };
+  const content = [imgOf(picture)];
+  if (id !== null) {
+    const word = childrenOfType(ix, 'gap_img').find((w) => w.id === id);
+    if (!word) return refuse('editor.interaction.picture.gone');
+    return {
+      tr: state.tr.setNodeMarkup(word.pos, undefined, { ...word.node.attrs, content }),
+      id,
+      announce: `gap.pictureChanged|${JSON.stringify({ alt: picture.alt })}`,
+    };
+  }
+  const words = childrenOfType(ix, WORDS);
+  const { identifiers } = takenIdentifiers(state.doc);
+  const newId = numbered('GI', identifiers);
+  const last = words.at(-1);
+  const at = last ? last.pos + last.node.nodeSize : ixPos + 1;
+  const tr = state.tr.insert(
+    at,
+    nodeType('gap_img').create({ xmlAttrs: { identifier: newId, 'match-max': '1' }, content }),
+  );
+  normalize(tr, ixPos);
+  return {
+    tr,
+    id: newId,
+    focusAt: at,
+    announce: `gap.pictureAdded|${JSON.stringify({ alt: picture.alt, n: words.length + 1 })}`,
+  };
 }
 
 /** The correct word of a gap (`null`: none). */
@@ -327,7 +437,7 @@ export function setCorrectWord(state: EditorState, gapPos: number, wordId: strin
   const word = data.words.find((w) => w.id === wordId);
   return {
     tr,
-    announce: `gap.correctWord|${JSON.stringify({ k, w: word ? wordText(word.node) : '' })}`,
+    announce: `gap.correctWord|${JSON.stringify({ k, w: word ? wordLabel(word.node) : '' })}`,
   };
 }
 
@@ -344,7 +454,7 @@ export function setGapRequired(state: EditorState, gapPos: number, required: boo
 export function setPartAttr(
   state: EditorState,
   pos: number,
-  type: 'gap' | 'gap_text',
+  type: 'gap' | 'gap_text' | 'gap_img',
   name: string,
   value: string | null,
 ): Op {
@@ -433,7 +543,7 @@ function declare(xml: XmlElement): Binding {
 function summary(t: Translate, xml: XmlElement, key: readonly string[]): string {
   return t('editor.interaction.gap.summary', {
     gaps: countGaps(xml),
-    words: elementsOf(xml, 'qti-gap-text').length,
+    words: elementsOf(xml, 'qti-gap-text').length + elementsOf(xml, 'qti-gap-img').length,
     correct: key.length,
   });
 }

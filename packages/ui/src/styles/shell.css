@@ -359,14 +359,6 @@ footer:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.qe-menuitem-tag {
-  color: var(--qe-text-muted);
-  font-size: var(--qe-fs-s);
-  border: 1px dashed var(--qe-ctrl-border);
-  padding: 0 0.3077rem;
-  border-radius: var(--qe-radius);
-}
-
 .qe-menuitem-arrow {
   margin-left: 1.2308rem;
 }

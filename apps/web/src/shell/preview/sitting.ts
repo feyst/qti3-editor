@@ -310,6 +310,11 @@ export interface TraceLine {
 
 /** One feedback of the item after an attempt: what the student sees and why (ADR 0033). */
 export interface FeedbackLine {
+  /**
+   * Which feedback element of the item, counted in document order: outcome and identifier do not
+   * tell them apart (a block that shows, one that hides and a pop-up may share both).
+   */
+  position: number;
   identifier: string;
   outcome: string;
   kind: 'modal' | 'block' | 'inline';
@@ -461,7 +466,8 @@ export function startSitting(item: ItemDocument, scenario: Scenario): Sitting {
             allowReview: scenario.allowReview,
             closed: closedNow,
           })
-          .map((f) => ({
+          .map((f, position) => ({
+            position,
             identifier: f.identifier,
             outcome: f.outcomeIdentifier,
             kind: KIND[f.element],

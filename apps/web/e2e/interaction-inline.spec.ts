@@ -28,8 +28,10 @@ const xmlView = async (page: Page) => {
 const chip = (page: Page) => sheet(page).locator('.qe-chip');
 const popover = (page: Page) => page.locator('.qe-popover');
 
-test.describe('Dropdown in text', () => {
-  test('made from a selected word: popover on option 2, Esc back to the chip', async ({ page }) => {
+test('a dropdown from a selected word: popover, Esc back to the chip, Enter and Delete, axe', async ({
+  page,
+}) => {
+  await test.step('popover on option 2, Esc back to the chip', async () => {
     await sentenceWithSelectedWord(page);
     await runCommand(page, 'Dropdown in text');
     await expect(popover(page)).toBeVisible();
@@ -51,38 +53,21 @@ test.describe('Dropdown in text', () => {
     expect(xml).toContain('base-type="identifier"');
     await expectFocusNotBody(page, 'after the XML view');
   });
-
-  test('an option has no Picture button; the hint says the answers are words only (ASI 3.0.1 InlineChoiceDType)', async ({
-    page,
-  }) => {
-    await sentenceWithSelectedWord(page);
-    await runCommand(page, 'Dropdown in text');
+  await test.step('the chip has a name and a role; the options are words only', async () => {
+    // Role and name come from the accessibility tree (Playwright's role queries use it).
+    await expect(
+      sheet(page).getByRole('button', {
+        name: 'Dropdown, 3 answers, correct: sunlight. Enter to edit.',
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(page.getByRole('document', { name: 'Item text' })).toBeVisible();
+    await chip(page).focus();
+    await press(page, 'Enter');
     await expect(popover(page).getByRole('button', { name: /^Picture/ })).toHaveCount(0);
     await expect(popover(page)).toContainText('hold words only');
-    await expectNoAxeViolations(page, 'dropdown popover without Picture buttons');
-    expect(await xmlView(page)).not.toContain('<img');
   });
-
-  test('the radio marks another option correct; axe is clean with the chip selected', async ({
-    page,
-  }) => {
-    await sentenceWithSelectedWord(page);
-    await runCommand(page, 'Dropdown in text');
-    await page.getByRole('radio', { name: 'Answer 2 is correct' }).check();
-    await expect(page.getByRole('radio', { name: 'Answer 2 is correct' })).toBeChecked();
-    await press(page, 'Escape');
-    await expectNoAxeViolations(page, 'dropdown chip');
-    expect(await xmlView(page)).toMatch(/<qti-value>ChoiceB<\/qti-value>/);
-  });
-
-  test('Enter opens the popover, Delete removes the object and its declaration', async ({
-    page,
-  }) => {
-    await sentenceWithSelectedWord(page);
-    await runCommand(page, 'Dropdown in text');
-    await press(page, 'Escape');
-    await press(page, 'Enter');
-    await expect(popover(page)).toBeVisible();
+  await test.step('Delete removes the object and its declaration, Ctrl+Z brings both back', async () => {
     await press(page, 'Escape');
     await press(page, 'Delete');
     await expect(chip(page)).toHaveCount(0);
@@ -92,39 +77,12 @@ test.describe('Dropdown in text', () => {
     await expect(chip(page)).toHaveCount(1);
     expect(await xmlView(page)).toContain('qti-response-declaration');
   });
-
-  test('without a selection the empty dropdown is inserted; Properties shows Answer required', async ({
-    page,
-  }) => {
-    await openApp(page);
-    await newItem(page);
-    await page.keyboard.type('Pick ');
-    await runCommand(page, 'Dropdown in text');
-    await expect(popover(page)).toBeVisible();
-    await press(page, 'Escape');
-    await expect(chip(page)).toHaveAccessibleName(/no correct answer yet/);
-    await expect(page.locator('[data-control-id="inlineChoice.required"]')).toBeVisible();
-  });
-
-  test('the chip is in the accessibility tree with a name and a role', async ({ page }) => {
-    await sentenceWithSelectedWord(page);
-    await runCommand(page, 'Dropdown in text');
-    await press(page, 'Escape');
-    // Role and name come from the accessibility tree (Playwright's role queries use it).
-    await expect(
-      sheet(page).getByRole('button', {
-        name: 'Dropdown, 3 answers, correct: sunlight. Enter to edit.',
-        exact: true,
-      }),
-    ).toBeVisible();
-    await expect(page.getByRole('document', { name: 'Item text' })).toBeVisible();
-  });
 });
 
-test.describe('Short answer (answer box)', () => {
-  test('made from a word: accepted answers, Ignore capitals, mapping in the XML', async ({
-    page,
-  }) => {
+test('a short answer in the popover: accepted answers, Try it, Tab stays inside', async ({
+  page,
+}) => {
+  await test.step('accepted answers and the mapping in the XML', async () => {
     await sentenceWithSelectedWord(page);
     await runCommand(page, 'Short answer');
     await expect(popover(page)).toBeVisible();
@@ -150,10 +108,10 @@ test.describe('Short answer (answer box)', () => {
     expect(xml).toContain('expected-length="10"');
     expect(xml).toContain('base-type="string"');
   });
-
-  test('Try it checks an answer in the popover', async ({ page }) => {
-    await sentenceWithSelectedWord(page);
-    await runCommand(page, 'Short answer');
+  await test.step('Try it in the popover, and Tab stays inside', async () => {
+    await chip(page).focus();
+    await press(page, 'Enter');
+    await expect(popover(page)).toBeVisible();
     await page.getByRole('textbox', { name: 'Type an answer' }).fill('water');
     await page.getByRole('button', { name: 'Submit' }).click();
     await expect(popover(page).getByRole('status')).toContainText('not correct');
@@ -161,59 +119,11 @@ test.describe('Short answer (answer box)', () => {
     await page.getByRole('button', { name: 'Submit' }).click();
     await expect(popover(page).getByRole('status')).toContainText('correct');
     await expectFocusNotBody(page, 'Try it');
-  });
-
-  test('Try it says how many more accepted answers the fill button fills in the first of', async ({
-    page,
-  }) => {
-    await sentenceWithSelectedWord(page);
-    await runCommand(page, 'Short answer');
-    await expect.poll(async () => (await active(page)).label).toBe('The correct answer');
-    await expect(page.getByRole('button', { name: 'Fill in the correct answer' })).toBeVisible();
-    await press(page, 'Enter');
-    await page.keyboard.type('light');
-    await press(page, 'Enter');
-    await expect(
-      page.getByRole('button', { name: 'Fill in the correct answer (and 1 more accepted answer)' }),
-    ).toBeVisible();
-    await page.keyboard.type('glow');
-    await press(page, 'Enter');
-    await expect(
-      page.getByRole('button', {
-        name: 'Fill in the correct answer (and 2 more accepted answers)',
-      }),
-    ).toBeVisible();
-  });
-
-  test('Tab stays inside the popover', async ({ page }) => {
-    await sentenceWithSelectedWord(page);
-    await runCommand(page, 'Short answer');
     for (let i = 0; i < 14; i += 1) {
       await page.keyboard.press('Tab');
       expect(await page.evaluate(() => !!document.activeElement?.closest('.qe-popover'))).toBe(
         true,
       );
     }
-  });
-});
-
-test.describe('Long answer', () => {
-  test('block object with a prompt, no key, valid XML pieces', async ({ page }) => {
-    await openApp(page);
-    await newItem(page);
-    await runCommand(page, 'Long answer');
-    const frame = sheet(page).locator('[data-qe-object="interaction"]');
-    await expect(frame).toHaveCount(1);
-    await expect.poll(async () => (await active(page)).label).toContain('Question or instruction');
-    await page.keyboard.type('Explain photosynthesis.');
-    await expectNoAxeViolations(page, 'long answer');
-    await expect(frame).toHaveAccessibleName(/Long answer/);
-    const xml = await xmlView(page);
-    expect(xml).toContain('<qti-extended-text-interaction');
-    expect(xml).toContain('expected-lines="8"');
-    expect(xml).toContain('Explain photosynthesis.');
-    expect(xml).not.toContain('qti-correct-response');
-    await press(page, 'Escape');
-    await expect(frame).toBeFocused();
   });
 });

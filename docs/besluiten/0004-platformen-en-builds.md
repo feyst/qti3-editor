@@ -316,10 +316,12 @@ Gevraagd voor de QTI 2.x-import (ADR 0063).
 Sluiten van een venster en File > Exit vragen per venster naar onopgeslagen werk. Tauri's standaardmenu op macOS
 beëindigt de app met het systeemeigen Quit, zonder die vraag. Daarom:
 
-- Op macOS installeert de frontend een eigen menu (`appMenu.ts`, via de Menu-API van `@tauri-apps/api`, teksten uit
-  i18n): het standaardmenu met een eigen Quit (Cmd+Q). Dat item heeft geen handler in de pagina; Rust (`app_menu.rs`)
-  vangt het event en laat een venster de Exit van de app uitvoeren, ook als het venster dat het menu maakte al dicht is.
-  De commando's van de app zelf (Insert, Format, Item, Help) staan nog niet in dit menu.
+- Op macOS vult de frontend het systeemmenu (ADR 0012) uit hetzelfde commandomodel als de menubalk elders
+  (`appMenu.ts`, Menu-API van `@tauri-apps/api`): dezelfde menu's, teksten uit i18n, aan/uit en vinkjes uit de
+  commandostatus. About en Settings staan in het appmenu; Cut, Copy, Paste en Select all zijn systeemitems, zodat ze ook
+  in tekstvelden werken; achter een dialoog staan alle commando's uit en zijn Undo en Redo die van het tekstveld.
+- Quit (Cmd+Q) is een eigen item. Geen enkel item heeft een handler in de pagina: het menu is er een voor alle vensters,
+  dus Rust (`app_menu.rs`) stuurt wat gekozen is naar het voorste venster, en dat venster zet bij focus zijn eigen menu.
 - Op alle platforms wordt een `ExitRequested` zonder code tegengehouden zolang er een venster is, en naar dezelfde Exit
   geleid. Zonder venster (het laatste is gesloten) en met een code (`exit_app`) gaat de exit door.
 

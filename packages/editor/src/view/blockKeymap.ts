@@ -7,6 +7,7 @@ import { announceBlockSelected } from './announce';
 import { canRunCommand, runCommand, type CommandEnv } from './commands';
 import { CellSelection, cellAround, isCellSelection } from './cellSelection';
 import { focusSelection } from './focusGuard';
+import { sentenceListTab } from './lists';
 import { mathSource, nodeLabel, OBJECT_TYPES } from './nodeViews';
 import { selectionInfo } from './selectionInfo';
 import type { PageCommandId } from './types';
@@ -247,6 +248,7 @@ export function createBlockKeymap(env: CommandEnv): Plugin {
         if (key === 'Tab' && !mod && !event.altKey) {
           event.preventDefault();
           const direction = event.shiftKey ? -1 : 1;
+          if (sentenceListTab(view, env, direction > 0)) return true;
           if (!tabInTable(view, direction, env)) tabToObject(view, direction, env);
           return true;
         }

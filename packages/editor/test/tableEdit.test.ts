@@ -165,6 +165,53 @@ describe('table editing', () => {
     expect(await flat(page)).toMatch(/<th><p\/><\/th><\/tr><\/thead>/);
   });
 
+  it('[asi-3.0.1:table/@class | asi-3.0.1:td/@class | asi-3.0.1:th/@class] turns the lines of an existing table on and off', async () => {
+    const page = withTable(); // inserted without lines
+    into(page, 1, 0);
+    expect(page.run('table.setBorders', { on: true })).toEqual({ ok: true });
+    let text = await flat(page);
+    expect(count(text, /class="qti-bordered"/g)).toBe(1 + 6);
+    expect(page.run('table.setBorders', { on: false })).toEqual({ ok: true });
+    text = await flat(page);
+    expect(text).not.toContain('qti-bordered');
+  });
+
+  it('[asi-3.0.1:td] in a nested table the commands act on the inner table only', async () => {
+    const page = withTable(2, 2);
+    into(page, 1, 0);
+    page.view.dispatch(page.view.state.tr.insertText('outer'));
+    expect(
+      page.run('insert.table', { rows: 2, columns: 2, header: false, bordered: false }),
+    ).toEqual({ ok: true });
+    // The cursor is in the first inner cell.
+    page.view.dispatch(page.view.state.tr.insertText('inner'));
+    expect(page.run('table.insertRow', { where: 'below' })).toEqual({ ok: true });
+    expect(page.run('table.insertColumn', { where: 'right' })).toEqual({ ok: true });
+    let text = await flat(page);
+    expect(count(text, /<table>/g)).toBe(2);
+    expect(count(text, /<tr>/g)).toBe(2 + 3); // outer (header and body row) + inner
+    expect(count(text, /<th /g)).toBe(2);
+    expect(count(text, /<td>/g)).toBe(2 + 9);
+    expect(page.run('table.mergeRight')).toEqual({ ok: true });
+    text = await flat(page);
+    expect(count(text, /<td colspan="2">/g)).toBe(1);
+    expect(count(text, /<td>/g)).toBe(2 + 7);
+    let typed = 0;
+    page.view.state.doc.descendants((node, pos) => {
+      if (node.isText && node.text === 'inner') typed = pos;
+    });
+    select(page, typed);
+    expect(page.run('table.selectRow')).toEqual({ ok: true });
+    expect(page.run('table.clearCells')).toEqual({ ok: true });
+    text = await flat(page);
+    expect(text).not.toContain('inner');
+    expect(text).toContain('<p>outer</p>');
+    expect(page.run('table.delete')).toEqual({ ok: true });
+    text = await flat(page);
+    expect(count(text, /<table>/g)).toBe(1);
+    expect(text).toContain('<p>outer</p>');
+  });
+
   it('refuses outside a table', () => {
     const { page } = editor();
     select(page, 3);

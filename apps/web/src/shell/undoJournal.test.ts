@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The files of an action tied to a step of its tab (ADR 0062 §2c, §1.4).
 import { describe, expect, it } from 'vitest';
 import { JournalMarkStep } from '@qti3-editor/editor';

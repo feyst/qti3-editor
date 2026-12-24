@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { serializeItem } from '@qti3-editor/qti-model';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';

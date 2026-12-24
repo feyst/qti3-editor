@@ -27,6 +27,8 @@ const ITEM = `<?xml version="1.0" encoding="UTF-8"?>
 <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
 </qti-assessment-item>`;
 
+const opened: ReturnType<typeof createPageEditor>[] = [];
+
 function editor(xml = ITEM) {
   const announced: string[] = [];
   const callbacks: PageEditorCallbacks = {
@@ -49,11 +51,14 @@ function editor(xml = ITEM) {
     label: 'Item text',
     describedBy: 'help',
   });
+  opened.push(page);
   return { page, mount, announced };
 }
 type Page = ReturnType<typeof editor>['page'];
 
 afterEach(() => {
+  // An editor left open reads the DOM from a timer after the file is done.
+  for (const page of opened.splice(0)) page.destroy();
   document.body.innerHTML = '';
 });
 
@@ -444,8 +449,8 @@ describe('official items with an end attempt button (overige.md 11.1)', () => {
     expect(items.length).toBeGreaterThanOrEqual(3);
   });
 
-  it('opened and saved untouched they stay as they were: body, declarations, response processing, adaptive', async () => {
-    const outputs: Record<string, string> = {};
+  it('opened and saved untouched they stay as they were: declarations, response processing, adaptive', () => {
+    // XSD validity of every official item after open and save: ../roundtrip.test.ts.
     for (const example of items) {
       const original = parseItem(example.xml);
       const written = writeItem(original, initialDoc(original));
@@ -459,13 +464,7 @@ describe('official items with an end attempt button (overige.md 11.1)', () => {
       expect(written.root.attributes['adaptive'], example.name).toBe(
         original.root.attributes['adaptive'],
       );
-      outputs[example.name] = serializeItem(written, { asiVersion: 'preserve' });
     }
-    const results = await validateXsd(outputs);
-    const originals = await validateXsd(Object.fromEntries(items.map((e) => [e.name, e.xml])));
-    for (const [name, r] of Object.entries(results))
-      if (originals[name]?.valid !== false)
-        expect(r.valid, `${name}: ${r.errors.join()}`).toBe(true);
   });
 
   it('the button is a chip with its facts in the name, and opened items keep their adaptive state', () => {

@@ -13,12 +13,32 @@ these scenarios, each with its own app and its own temporary `HOME`:
 - `citolab-preview`: Ctrl+F2 loads the preview player (iframe/blob). The page reports no Content-Security-Policy
   violation; a positive control checks that the listener does report a forbidden connection. Violations
   inside the iframe itself are out of reach (WebKitGTK offers no console to WebDriver).
+- `pci-sandbox`: a package folder with a custom question (PCI) whose module loads a file next to it;
+  Ctrl+F2, Run the module. The frame is sandboxed and loads `qti-pci://localhost/` (ADR 0071); the
+  module runs, loads its neighbour, and finds the storage of the app, `parent`, the IPC of Tauri and
+  the files of the app closed. The storage of the app is unchanged.
+- `test-preview` (`test-preview.mjs`): a package folder with a test of two questions, one with a picture
+  (`img`) and one with a picture as `object`; Try the test shows "Question 1 of 2" with the picture
+  loaded, then question 2 with its picture (the `object` shown as `img`, `object-src 'none'`), and the page reports no Content-Security-Policy violation (H1: the items
+  come from `blob:` addresses, connect-src).
 - `open-external`: Help > QTI 3 specification starts `xdg-open` with the 1EdTech address. A fake `xdg-open`
   first in `PATH` writes its argument to a file.
 
-Not covered: a second window. The app cannot open one yet (File > New window is marked "later").
+Two windows (`two-windows.mjs`, File > New window). Exit: `exit-clean`, `exit-discard-both` (each window
+asks in turn and has the focus; no recovery copy and nothing "Recovered" afterwards), `exit-cancel` and
+`exit-cancel-first`, `exit-save-as` (Cancel in the native Save as stops Exit, choosing a file saves and ends),
+`exit-while-loading`. Recovery after the app is killed (ADR 0013, ADR 0059): `recovery-both-once`,
+`recovery-old-list`, `recovery-discard-old-list`, `recovery-hidden-window`, `recovery-drafts-same-file`,
+`recovery-draft-twice`. These wait for the 20 s heartbeat to go stale, so they take minutes.
 
-The native Save and Open dialogs cannot be driven by WebDriver, and the Tauri build has no `nextPick`
+The close button of a window: `close-button-clean`, `close-button-cancel-dont-save`, `close-button-save`,
+`close-button-two-windows`. There is no window manager on the virtual display, so `wmclose.py` sends the
+message one would send (WM_DELETE_WINDOW); WebDriver's "close window" destroys the window without asking.
+
+Not covered here: a real
+minimise (`recovery-hidden-window` unmaps the window instead).
+
+Save of an unsaved document and File > Save as folder… open the native dialog at once (no dialog of the app first). The native Save and Open dialogs cannot be driven by WebDriver, and the Tauri build has no `nextPick`
 hook (that exists only in the memory platform of the e2e build). The dialogs are therefore driven like a
 user does it: `xdotool` focuses the GTK file chooser, Ctrl+L, the path, Return. The folder chooser starts in
 "Recent", where it cannot enter a typed folder, so the test clicks "Home" in its sidebar first. Set
@@ -26,7 +46,7 @@ user does it: `xdotool` focuses the GTK file chooser, Ctrl+L, the path, Return. 
 
 ## Run it locally
 
-Needs `xvfb-run`, `xwininfo` (x11-utils), `unzip` and the Tauri build dependencies (WebKitGTK 4.1).
+Needs `python3` with libX11, `xvfb-run`, `xwininfo` (x11-utils), `unzip` and the Tauri build dependencies (WebKitGTK 4.1).
 
 ```sh
 # once: the tools go into a local folder, nothing is installed system-wide
@@ -36,7 +56,7 @@ export QTI3_SMOKE_TOOLS=/some/folder          # default: apps/desktop/smoke/.too
 # the app (debug build, no installer)
 pnpm --filter @qti3-editor/desktop exec tauri build --debug --no-bundle
 
-# the test (about 40 seconds)
+# the test (about 8 minutes)
 xvfb-run -a pnpm --filter @qti3-editor/desktop smoke
 ```
 

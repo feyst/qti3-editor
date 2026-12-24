@@ -49,18 +49,32 @@ const bus = vi.hoisted(() => {
 vi.mock('@tauri-apps/api/event', () => ({ listen: bus.listen, emitTo: bus.emitTo }));
 const menus = vi.hoisted(() => {
   const created: string[] = [];
+  const calls: string[] = [];
   const item = (kind: string) => ({
-    new: (options: Record<string, unknown>) => {
+    new: (options: { id?: string; accelerator?: string }) => {
+      if (options.accelerator === 'Nope') return Promise.reject(new Error('unsupported key'));
       created.push(`${kind} ${JSON.stringify({ ...options, items: undefined })}`);
-      return Promise.resolve({ kind, options });
+      const call = (name: string) => (value?: boolean) => {
+        calls.push(`${name} ${options.id ?? kind} ${String(value)}`);
+        return Promise.resolve();
+      };
+      return Promise.resolve({
+        setEnabled: call('enabled'),
+        setChecked: call('checked'),
+        close: () => Promise.resolve(),
+      });
     },
   });
-  return { created, item, setAsAppMenu: vi.fn() };
+  return { created, calls, item, setAsAppMenu: vi.fn() };
 });
 vi.mock('@tauri-apps/api/menu', () => ({
-  Menu: { new: () => Promise.resolve({ setAsAppMenu: menus.setAsAppMenu }) },
+  Menu: {
+    new: () =>
+      Promise.resolve({ setAsAppMenu: menus.setAsAppMenu, close: () => Promise.resolve() }),
+  },
   Submenu: menus.item('submenu'),
   MenuItem: menus.item('item'),
+  CheckMenuItem: menus.item('check'),
   PredefinedMenuItem: menus.item('predefined'),
 }));
 vi.mock('@tauri-apps/api/window', () => ({
@@ -180,24 +194,60 @@ describe('exit events between windows', () => {
     expect(heard).toHaveBeenCalledOnce();
   });
 
-  it('[W-exit] builds the app menu natively, our own items without a handler in the page', async () => {
-    await realDeps().window.setAppMenu([
-      {
-        id: 'app',
-        label: 'App',
-        items: [
-          { id: 'about', label: 'About', role: 'about' },
-          { id: 'separator-1', label: '', role: 'separator' },
-          { id: 'quit', label: 'Quit', accelerator: 'CmdOrCtrl+Q' },
-        ],
-      },
-    ]);
+  const model = (enabled: boolean, checked: boolean) => [
+    {
+      id: 'app',
+      label: 'App',
+      items: [
+        { id: 'about', label: 'About', role: 'about' as const },
+        { id: 'separator-1', label: '', role: 'separator' as const },
+        { id: 'cmd:file.save', label: 'Save', accelerator: 'Cmd+S', enabled },
+        { id: 'cmd:view.x', label: 'X', checked },
+        { id: 'cmd:odd', label: 'Odd', accelerator: 'Nope' },
+      ],
+    },
+  ];
+
+  it('[W-menu] builds the app menu natively, our own items without a handler in the page', async () => {
+    menus.created.length = 0;
+    menus.setAsAppMenu.mockClear();
+    await realDeps().window.setAppMenu(model(true, false), { fresh: true });
     expect(menus.created.sort()).toEqual([
-      'item {"id":"quit","text":"Quit","accelerator":"CmdOrCtrl+Q"}',
+      'check {"id":"cmd:view.x","text":"X","checked":false}',
+      'item {"id":"cmd:file.save","text":"Save","enabled":true,"accelerator":"Cmd+S"}',
+      // a key the system cannot show is left out, the item stays
+      'item {"id":"cmd:odd","text":"Odd"}',
       'predefined {"item":"Separator"}',
       'predefined {"item":{"About":null},"text":"About"}',
       'submenu {"id":"app","text":"App"}',
     ]);
     expect(menus.setAsAppMenu).toHaveBeenCalledOnce();
+  });
+
+  it('[W-menu] updates only what differs, and rebuilds when asked or when the items change', async () => {
+    const window = realDeps().window;
+    await window.setAppMenu(model(true, false), { fresh: true });
+    menus.calls.length = 0;
+    menus.setAsAppMenu.mockClear();
+    await window.setAppMenu(model(false, true), { fresh: false });
+    expect(menus.calls).toEqual(['enabled cmd:file.save false', 'checked cmd:view.x true']);
+    expect(menus.setAsAppMenu).not.toHaveBeenCalled();
+    await window.setAppMenu(model(false, true), { fresh: true });
+    await window.setAppMenu([{ id: 'app', label: 'Other', items: [] }], { fresh: false });
+    expect(menus.setAsAppMenu).toHaveBeenCalledTimes(2);
+  });
+
+  it('[W-menu] hears a command on this window and puts the check mark back', async () => {
+    const heard = vi.fn();
+    bus.state.current = 'window-2';
+    const window = realDeps().window;
+    await window.setAppMenu(model(true, true), { fresh: true });
+    await window.onMenuCommand(heard);
+    menus.calls.length = 0;
+    await bus.emitTo('main', 'qti3-menu-command', 'view.x');
+    expect(heard).not.toHaveBeenCalled();
+    await bus.emitTo('window-2', 'qti3-menu-command', 'view.x');
+    expect(heard).toHaveBeenCalledWith('view.x');
+    expect(menus.calls).toEqual(['checked cmd:view.x true']);
   });
 });

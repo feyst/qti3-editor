@@ -36,6 +36,7 @@ export {
 export * from './texts';
 export * from './types';
 export * from './undoText';
+export { stepIsTyping } from './undoKind';
 export * from './interactions';
 export * from './mediaSrc';
 // ---- 3c pci ----

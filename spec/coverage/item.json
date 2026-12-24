@@ -21,8 +21,8 @@
       "uiLocation": "Select point / Position object › scoring area per correct point (T or double click)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponsePoint",
       "tests": [
-        "apps/web/e2e/graphic-point.spec.ts::T places the object: a circle around the point, key and mapping; Close enough by Properties",
-        "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping",
+        "packages/editor/test/graphic/positionObject.test.ts::has a declaration per object, XSD valid, scored separately",
+        "packages/editor/test/graphic/selectPoint.test.ts::one correct point: mapped-value 1, upper-bound 1, the point in the key",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
@@ -60,7 +60,7 @@
       "uiLocation": "Select point / Position object › scoring area (circle drawn around the point)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponsePoint",
       "tests": [
-        "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping"
+        "packages/editor/test/graphic/selectPoint.test.ts::one correct point: mapped-value 1, upper-bound 1, the point in the key"
       ],
       "status": "getest",
       "design": {
@@ -93,7 +93,7 @@
       "uiLocation": "Properties › Select point › Move inside; Position object › Close enough",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponsePoint",
       "tests": [
-        "apps/web/e2e/graphic-point.spec.ts::T places the object: a circle around the point, key and mapping; Close enough by Properties",
+        "packages/editor/test/graphic/positionObject.test.ts::has a declaration per object, XSD valid, scored separately",
         "apps/web/src/shell/interactionProps/graphicPosition.test.tsx::Close enough: the tolerance is the radius of the one circle entry"
       ],
       "status": "getest",
@@ -123,7 +123,7 @@
       "uiLocation": "Select point / Position object › scoring area (automatic, ADR 0030)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponsePoint",
       "tests": [
-        "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping"
+        "packages/editor/test/graphic/selectPoint.test.ts::one correct point: mapped-value 1, upper-bound 1, the point in the key"
       ],
       "status": "getest",
       "design": {
@@ -155,8 +155,8 @@
       "uiLocation": "Properties/Page › Select point, Position object › correct point (automatic)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponsePoint",
       "tests": [
-        "apps/web/e2e/graphic-point.spec.ts::T places the object: a circle around the point, key and mapping; Close enough by Properties",
-        "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping",
+        "packages/editor/test/graphic/positionObject.test.ts::has a declaration per object, XSD valid, scored separately",
+        "packages/editor/test/graphic/selectPoint.test.ts::one correct point: mapped-value 1, upper-bound 1, the point in the key",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
@@ -216,7 +216,7 @@
       "uiLocation": "Select point / Position object › correct point (automatic 1)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponsePoint",
       "tests": [
-        "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping"
+        "packages/editor/test/graphic/selectPoint.test.ts::one correct point: mapped-value 1, upper-bound 1, the point in the key"
       ],
       "status": "getest",
       "design": {
@@ -245,7 +245,7 @@
       "uiLocation": "Select point / Position object › correct point (automatic 0)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponsePoint",
       "tests": [
-        "apps/web/e2e/graphic-point.spec.ts::T puts the correct point: a row with its circle, the key and the area mapping"
+        "packages/editor/test/graphic/selectPoint.test.ts::one correct point: mapped-value 1, upper-bound 1, the point in the key"
       ],
       "status": "getest",
       "design": {
@@ -348,7 +348,7 @@
       "tests": [
         "apps/web/src/shell/shell.test.tsx::the Item tab attributes end up on qti-assessment-item",
         "apps/web/src/shell/shell.test.tsx::the Item tab sets the item attributes under their XSD names",
-        "apps/web/e2e/package-tree-menu.spec.ts::The menu of a file in the package tree > Rename… changes the title in the file and in the tree, not the file name; an empty name is refused"
+        "apps/web/e2e/package-tree-menu.spec.ts::[asi-3.0.1] the menu of a file in the package tree: right click, Shift+F10, Rename, Duplicate, and Delete asks first"
       ],
       "status": "getest",
       "design": {
@@ -567,8 +567,7 @@
       "uiLocation": "Item › Attributes of the item › data-… name and value (control ids page.attr.data-*)",
       "modelPath": "packages/qti-model/src/item.ts#parseItem",
       "tests": [
-        "apps/web/src/shell/attributes/itemAttributes.test.ts::Item › Attributes: UI to XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-item/@data-*: Attributes of the item",
-        "apps/web/e2e/attributes-item-test.spec.ts::Attributes of item and test > asi-3.0.1:qti-item-body/@class, @xml:lang, @id and asi-3.0.1:qti-assessment-item/@data-*: Item › Attributes"
+        "apps/web/src/shell/attributes/itemAttributes.test.ts::Item › Attributes: UI to XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-item/@data-*: Attributes of the item"
       ],
       "status": "getest",
       "design": {
@@ -601,7 +600,6 @@
       "uiLocation": "Test › Rules › Variables › New variable, kind Context › Add variable",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration; packages/qti-model/src/rp/context-variables.ts#readContextDeclarations; packages/qti-model/src/rp/context-variables.ts#setContextDeclaration; packages/qti-model/src/rp/context-variables.ts#removeContextDeclaration",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
         "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes",
         "packages/qti-model/test/context-variables.test.ts::the test binds QTI_CONTEXT for itself and its items > a context variable declared by an item gets the value the engine binds, else its default",
         "packages/qti-model/test/context-variables.test.ts::editing context declarations (info§5.34) > adds a declaration as the first child of an item and of a test, and reads it back",
@@ -637,7 +635,6 @@
       "uiLocation": "Test › Rules › Variables › New variable (kind Context) / Name; Scoring › Variables › Name (rename existing item declarations)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration; packages/qti-model/src/rp/context-variables.ts#setContextDeclaration",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
         "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes",
         "packages/qti-model/test/context-variables.test.ts::editing context declarations (info§5.34) > refuses QTI_CONTEXT, an empty identifier, an unknown base type and a missing base type",
         "packages/qti-model/test/context-variables.test.ts::QTI_CONTEXT always resolves (info§2.2.2.1) > has three string fields, empty when nobody set them"
@@ -784,7 +781,6 @@
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations",
       "tests": [
         "apps/web/src/shell/scoring/VariablesTab.test.tsx::meanings (scoring.md section 4; info§5.35.1 and info§5.41.1 interpretation) > a response: meaning of the correct answer and of the pre-filled answer; the key stays",
-        "apps/web/e2e/scoring-points-variables.spec.ts::meanings in Variables (scoring.md section 4; info§5.35.1 interpretation) > the meaning of the correct answer is written and stays when the key changes on the page",
         "packages/editor/src/scoring/responseDecl.test.ts::meanings and totals of a response declaration (scoring.md sections 3 and 4) > interpretation on the correct answer (info§5.35.1); null without a pre-filled answer (info§5.41.1)"
       ],
       "status": "getest",
@@ -820,7 +816,6 @@
       "uiLocation": "Scoring › Variables › Start value; Properties › Slider › Start; Variables › MAXSCORE",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Variables: a new result is declared with its type; MAXSCORE of custom rules is set by you",
         "apps/web/src/shell/interactionProps/slider.test.tsx::bounds, step, answer type, start, look: each control writes its attribute",
         "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -1147,8 +1142,7 @@
       "uiLocation": "Item › Attributes of the item body › id (shared attributes section)",
       "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/editor/src/page/mapping.ts#itemBodyToDoc",
       "tests": [
-        "apps/web/src/shell/attributes/itemAttributes.test.ts::Item › Attributes: UI to XML (ASI 3.0.1) > asi-3.0.1:qti-item-body/@id: Attributes of the item body",
-        "apps/web/e2e/attributes-item-test.spec.ts::Attributes of item and test > asi-3.0.1:qti-item-body/@class, @xml:lang, @id and asi-3.0.1:qti-assessment-item/@data-*: Item › Attributes"
+        "apps/web/src/shell/attributes/itemAttributes.test.ts::Item › Attributes: UI to XML (ASI 3.0.1) > asi-3.0.1:qti-item-body/@id: Attributes of the item body"
       ],
       "status": "getest",
       "design": {
@@ -1180,8 +1174,7 @@
       "uiLocation": "Item › Attributes of the item body › class (shared attributes section)",
       "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/editor/src/page/mapping.ts#itemBodyToDoc",
       "tests": [
-        "apps/web/src/shell/attributes/itemAttributes.test.ts::Item › Attributes: UI to XML (ASI 3.0.1) > asi-3.0.1:qti-item-body/@class: Attributes of the item body",
-        "apps/web/e2e/attributes-item-test.spec.ts::Attributes of item and test > asi-3.0.1:qti-item-body/@class, @xml:lang, @id and asi-3.0.1:qti-assessment-item/@data-*: Item › Attributes"
+        "apps/web/src/shell/attributes/itemAttributes.test.ts::Item › Attributes: UI to XML (ASI 3.0.1) > asi-3.0.1:qti-item-body/@class: Attributes of the item body"
       ],
       "status": "getest",
       "design": {
@@ -1220,8 +1213,7 @@
       "uiLocation": "Item › Attributes of the item body › xml:lang (offered because qti-item-body has no lang, ADR 0016 §1, ADR 0056 §1) (shared attributes section)",
       "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/editor/src/page/mapping.ts#itemBodyToDoc",
       "tests": [
-        "apps/web/src/shell/attributes/itemAttributes.test.ts::Item › Attributes: UI to XML (ASI 3.0.1) > asi-3.0.1:qti-item-body/@xml:lang: Attributes of the item body",
-        "apps/web/e2e/attributes-item-test.spec.ts::Attributes of item and test > asi-3.0.1:qti-item-body/@class, @xml:lang, @id and asi-3.0.1:qti-assessment-item/@data-*: Item › Attributes"
+        "apps/web/src/shell/attributes/itemAttributes.test.ts::Item › Attributes: UI to XML (ASI 3.0.1) > asi-3.0.1:qti-item-body/@xml:lang: Attributes of the item body"
       ],
       "status": "getest",
       "design": {
@@ -1339,7 +1331,7 @@
       "uiLocation": "Properties › Text entry › accepted answers (one entry per answer); Scoring › Points › Points per answer (scoringview.points.how; one row per choice, per pair for match, associate and gap match)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [
-        "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML",
+        "apps/web/e2e/interaction-inline.spec.ts::a short answer in the popover: accepted answers, Try it, Tab stays inside",
         "apps/web/src/shell/interactionProps/inline.test.tsx::Ignore capitals writes the mapping with case-sensitive false, and a number removes it",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -1371,7 +1363,7 @@
       "uiLocation": "Properties › Text entry › accepted answers; Scoring › Points › Points per answer (scoringview.points.how; one row per choice, per pair for match, associate and gap match): the key is the choice or the pair \"source target\"",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [
-        "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML"
+        "packages/editor/test/interactions/inline.test.ts::[asi-3.0.1:qti-map-entry/@map-key | asi-3.0.1:qti-map-entry/@mapped-value | asi-3.0.1:qti-mapping/@default-value] several answers or Ignore capitals give a mapping with explicit case-sensitive"
       ],
       "status": "getest",
       "design": {
@@ -1400,7 +1392,7 @@
       "uiLocation": "Properties › Text entry › accepted answers (automatic 1); Scoring › Points › Points per answer (scoringview.points.how; one row per choice, per pair for match, associate and gap match): the points of the row",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [
-        "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML"
+        "packages/editor/test/interactions/inline.test.ts::[asi-3.0.1:qti-map-entry/@map-key | asi-3.0.1:qti-map-entry/@mapped-value | asi-3.0.1:qti-mapping/@default-value] several answers or Ignore capitals give a mapping with explicit case-sensitive"
       ],
       "status": "getest",
       "design": {
@@ -1429,7 +1421,7 @@
       "uiLocation": "Properties › Text entry › Ignore capitals",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [
-        "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML",
+        "apps/web/e2e/interaction-inline.spec.ts::a short answer in the popover: accepted answers, Try it, Tab stays inside",
         "apps/web/src/shell/interactionProps/inline.test.tsx::Ignore capitals writes the mapping with case-sensitive false, and a number removes it"
       ],
       "status": "getest",
@@ -1462,7 +1454,7 @@
       "uiLocation": "Properties › Text entry › several answers or Ignore capitals (automatic)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [
-        "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML",
+        "apps/web/e2e/interaction-inline.spec.ts::a short answer in the popover: accepted answers, Try it, Tab stays inside",
         "apps/web/src/shell/interactionProps/inline.test.tsx::Ignore capitals writes the mapping with case-sensitive false, and a number removes it",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -1554,7 +1546,7 @@
       "uiLocation": "Properties › Text entry › accepted answers (automatic 0)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/rp/mapping.ts#mapResponse",
       "tests": [
-        "apps/web/e2e/interaction-inline.spec.ts::made from a word: accepted answers, Ignore capitals, mapping in the XML"
+        "packages/editor/test/interactions/inline.test.ts::[asi-3.0.1:qti-map-entry/@map-key | asi-3.0.1:qti-map-entry/@mapped-value | asi-3.0.1:qti-mapping/@default-value] several answers or Ignore capitals give a mapping with explicit case-sensitive"
       ],
       "status": "getest",
       "design": {
@@ -1781,8 +1773,6 @@
       "uiLocation": "Scoring › Variables › New result (also SCORE/MAXSCORE automatic)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Variables: a new result is declared with its type; MAXSCORE of custom rules is set by you",
-        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
         "apps/web/src/shell/scoring/ScoringView.test.tsx::a new variable is an outcome declaration; Shown to sets @view",
         "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -1816,7 +1806,6 @@
       "uiLocation": "Scoring › Variables › New result name / Name",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Variables: a new result is declared with its type; MAXSCORE of custom rules is set by you",
         "apps/web/src/shell/scoring/ScoringView.test.tsx::a new variable is an outcome declaration; Shown to sets @view",
         "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
       ],
@@ -1897,7 +1886,7 @@
       "uiLocation": "Scoring › Variables › New result › Type",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Variables: a new result is declared with its type; MAXSCORE of custom rules is set by you"
+        "apps/web/src/shell/scoring/ScoringView.test.tsx::UI to XML: rules, variables and Try scoring (ADR 0034) > [asi-3.0.1:qti-outcome-declaration/@base-type] a new result is a float outcome; MAXSCORE of own rules is set by the author"
       ],
       "status": "getest",
       "design": {
@@ -1967,7 +1956,6 @@
       "uiLocation": "Test › Rules › Variables › Meaning (test outcomes)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
         "packages/editor/test/test-outline/ownRules.test.ts::lists the declarations with the ones the editor writes, and adds, changes and removes"
       ],
       "status": "getest",
@@ -2030,7 +2018,6 @@
       "uiLocation": "Scoring › Variables › Normal maximum; Properties › question › Points; written on SCORE also with a response processing template, from the maximum of the template; a maximum of 0 writes none (ADR 0029 §3 addendum)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [
-        "apps/web/e2e/scoring.spec.ts::two questions get the standard response processing and score up to 2 (ADR 0029)",
         "apps/web/src/shell/interactionProps/ScoringChoice.test.tsx::who scores, the highest score and the instructions for the scorer"
       ],
       "status": "getest",
@@ -2187,7 +2174,7 @@
       "uiLocation": "Insert › question (automatic)",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readDeclarations; packages/qti-model/src/item.ts#findDeclaration",
       "tests": [
-        "apps/web/e2e/interaction-inline.spec.ts::Enter opens the popover, Delete removes the object and its declaration",
+        "apps/web/e2e/interaction-inline.spec.ts::a dropdown from a selected word: popover, Esc back to the chip, Enter and Delete, axe",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
       ],
@@ -2335,12 +2322,9 @@
       "uiLocation": "Item: Format › Item stylesheets…, or Properties › Stylesheets › Edit stylesheets… (dialog; control ids item.css.*); shared text: Properties › Stylesheets › Edit stylesheets… (control ids stimulus.css.*); test: Test › toolbar › Style sheets… (control ids test.css.*)",
       "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
         "packages/editor/test/test-outline/ownRules.test.ts::writes them after the declarations and before the parts, in order",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/e2e/stylesheets.spec.ts::Stylesheets of an item > [asi-3.0.1:qti-stylesheet] Format › Item stylesheets… opens the dialog; a sheet is written before the item body and undone in one step",
-        "apps/web/e2e/shared-text-properties.spec.ts::Properties of a shared text > [asi-3.0.1:qti-stylesheet] Stylesheets of a shared text: set before the text, XSD-valid, one undo step",
         "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] reads href, type, media and title in order",
         "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] an item gets its sheets before the body, after the declarations, XSD-valid",
         "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] a stimulus gets its sheet before the stimulus body, XSD-valid",
@@ -2348,7 +2332,7 @@
         "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] nothing changed: the same tree comes back; a changed list keeps the elements of unchanged rows",
         "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] an item with no sheets: none are written, and all can be removed",
         "packages/qti-model/test/stylesheets.test.ts::stylesheets elsewhere are kept > [asi-3.0.1:qti-stylesheet] in ${parent}: parsed and written back unchanged, still XSD-valid",
-        "packages/editor/test/shared-text/properties.test.ts::style sheets of a shared text > asi-3.0.1:qti-stylesheet: sets them before the text, reads them back, removes them again"
+        "packages/editor/test/shared-text/properties.test.ts::style sheets of a shared text > [asi-3.0.1:qti-stylesheet] sets them before the text, reads them back, removes them again"
       ],
       "status": "getest",
       "design": {
@@ -2377,14 +2361,11 @@
       "uiLocation": "Stylesheets dialog of an item (Format › Item stylesheets…), a shared text (Properties › Stylesheets) or a test (Test › Style sheets…) › File of style sheet n (control ids item.css.href, stimulus.css.href, test.css.href)",
       "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
         "packages/editor/test/test-outline/ownRules.test.ts::writes them after the declarations and before the parts, in order",
         "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] reads href, type, media and title in order",
         "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] an item gets its sheets before the body, after the declarations, XSD-valid",
         "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] a stimulus gets its sheet before the stimulus body, XSD-valid",
-        "apps/web/e2e/stylesheets.spec.ts::Stylesheets of an item > [asi-3.0.1:qti-stylesheet] Format › Item stylesheets… opens the dialog; a sheet is written before the item body and undone in one step",
-        "apps/web/e2e/shared-text-properties.spec.ts::Properties of a shared text > [asi-3.0.1:qti-stylesheet] Stylesheets of a shared text: set before the text, XSD-valid, one undo step",
-        "packages/editor/test/shared-text/properties.test.ts::style sheets of a shared text > asi-3.0.1:qti-stylesheet: sets them before the text, reads them back, removes them again"
+        "packages/editor/test/shared-text/properties.test.ts::style sheets of a shared text > [asi-3.0.1:qti-stylesheet] sets them before the text, reads them back, removes them again"
       ],
       "status": "getest",
       "design": {
@@ -2416,14 +2397,11 @@
       "uiLocation": "Stylesheets dialog of an item (Format › Item stylesheets…), a shared text (Properties › Stylesheets) or a test (Test › Style sheets…) › Type of style sheet n (automatic text/css) (control ids item.css.type, stimulus.css.type, test.css.type)",
       "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
         "packages/editor/test/test-outline/ownRules.test.ts::writes them after the declarations and before the parts, in order",
         "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] reads href, type, media and title in order",
         "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] an item gets its sheets before the body, after the declarations, XSD-valid",
         "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] a stimulus gets its sheet before the stimulus body, XSD-valid",
-        "apps/web/e2e/stylesheets.spec.ts::Stylesheets of an item > [asi-3.0.1:qti-stylesheet] Format › Item stylesheets… opens the dialog; a sheet is written before the item body and undone in one step",
-        "apps/web/e2e/shared-text-properties.spec.ts::Properties of a shared text > [asi-3.0.1:qti-stylesheet] Stylesheets of a shared text: set before the text, XSD-valid, one undo step",
-        "packages/editor/test/shared-text/properties.test.ts::style sheets of a shared text > asi-3.0.1:qti-stylesheet: sets them before the text, reads them back, removes them again"
+        "packages/editor/test/shared-text/properties.test.ts::style sheets of a shared text > [asi-3.0.1:qti-stylesheet] sets them before the text, reads them back, removes them again"
       ],
       "status": "getest",
       "design": {
@@ -2451,13 +2429,11 @@
       "uiLocation": "Stylesheets dialog of an item (Format › Item stylesheets…), a shared text (Properties › Stylesheets) or a test (Test › Style sheets…) › Media of style sheet n (control ids item.css.media, stimulus.css.media, test.css.media)",
       "modelPath": "packages/qti-model/src/item.ts#getItemParts; packages/qti-model/src/cp/package.ts#documentReferences",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::Edit rules myself, Variables and style sheets (slice 3)",
         "packages/editor/test/test-outline/ownRules.test.ts::writes them after the declarations and before the parts, in order",
         "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] reads href, type, media and title in order",
         "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] an item gets its sheets before the body, after the declarations, XSD-valid",
         "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] a stimulus gets its sheet before the stimulus body, XSD-valid",
-        "apps/web/e2e/shared-text-properties.spec.ts::Properties of a shared text > [asi-3.0.1:qti-stylesheet] Stylesheets of a shared text: set before the text, XSD-valid, one undo step",
-        "packages/editor/test/shared-text/properties.test.ts::style sheets of a shared text > asi-3.0.1:qti-stylesheet: sets them before the text, reads them back, removes them again"
+        "packages/editor/test/shared-text/properties.test.ts::style sheets of a shared text > [asi-3.0.1:qti-stylesheet] sets them before the text, reads them back, removes them again"
       ],
       "status": "getest",
       "design": {
@@ -2489,8 +2465,7 @@
         "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] reads href, type, media and title in order",
         "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] an item gets its sheets before the body, after the declarations, XSD-valid",
         "packages/qti-model/test/stylesheets.test.ts::stylesheets of an item, a stimulus and a test > [asi-3.0.1:qti-stylesheet] a stimulus gets its sheet before the stimulus body, XSD-valid",
-        "apps/web/e2e/stylesheets.spec.ts::Stylesheets of an item > [asi-3.0.1:qti-stylesheet] Format › Item stylesheets… opens the dialog; a sheet is written before the item body and undone in one step",
-        "packages/editor/test/shared-text/properties.test.ts::style sheets of a shared text > asi-3.0.1:qti-stylesheet: sets them before the text, reads them back, removes them again"
+        "packages/editor/test/shared-text/properties.test.ts::style sheets of a shared text > [asi-3.0.1:qti-stylesheet] sets them before the text, reads them back, removes them again"
       ],
       "status": "getest",
       "design": {
@@ -2523,7 +2498,6 @@
       "uiLocation": "Scoring › Variables › Start value; Properties › question › Correct answer",
       "modelPath": "packages/qti-model/src/rp/declarations.ts#readValueList",
       "tests": [
-        "apps/web/e2e/scoring-view.spec.ts::Variables: a new result is declared with its type; MAXSCORE of custom rules is set by you",
         "apps/web/src/shell/interactionProps/choice.test.tsx::Correct answer is the same key as Mark correct",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"

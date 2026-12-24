@@ -122,17 +122,12 @@ function SaveDialog() {
   const { t } = useTranslation();
   const { env, controller } = useShell();
   const doc = useShellState((s) => activeDoc(s));
-  const pkg = useShellState((s) => s.pkg);
   const close = useClose();
   const [name, setName] = useState(doc ? controller.suggestedName(doc) : '');
   const [format, setFormat] = useState<PackageFormat>(
     doc ? controller.suggestedFormat(doc.id) : 'zip',
   );
-  // A test is saved with its questions, not alone.
-  const singleOk =
-    doc?.view === 'test' && controller.looseItems().length > 0
-      ? false
-      : !pkg || pkg.items.length <= 1;
+  const singleOk = doc ? controller.singleXmlAllowed(doc.id) : false;
   const choices: { id: PackageFormat; label: string; help: string; disabled?: boolean }[] = [
     { id: 'zip', label: t('dialog.save.package'), help: t('dialog.save.packageHelp') },
     { id: 'folder', label: t('dialog.save.folder'), help: t('dialog.save.folderHelp') },
@@ -179,12 +174,6 @@ function SaveDialog() {
           }}
         />
       </label>
-      {env.runtime === 'tauri' ? (
-        <label className="qe-field">
-          <span className="qe-field-label">{t('dialog.save.where')}</span>
-          <input type="text" className="qe-input" readOnly value="Documents" />
-        </label>
-      ) : null}
       <fieldset className="qe-fieldset">
         <legend className="qe-field-label">{t('dialog.save.saveAs')}</legend>
         {choices.map((c) => (

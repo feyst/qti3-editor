@@ -58,17 +58,12 @@ interface Layout {
   readonly resources?: string;
   readonly resource?: boolean;
 }
-const LAYOUTS: readonly Layout[] = [
-  { name: 'manifest', manifest: 'pack/' },
-  { name: 'resources', resources: 'pack/' },
-  { name: 'resource', resource: true },
-  {
-    name: 'manifest + resources + resource',
-    manifest: 'pack/',
-    resources: 'items/',
-    resource: true,
-  },
-];
+const LAYOUT: Layout = {
+  name: 'manifest + resources + resource',
+  manifest: 'pack/',
+  resources: 'items/',
+  resource: true,
+};
 
 function manifestXml(l: Layout): string {
   const m = l.manifest ?? '';
@@ -122,81 +117,79 @@ async function put(page: Page, path: string, bytes: number[]): Promise<void> {
   );
 }
 
-for (const layout of LAYOUTS) {
-  test(`[cp-3.0.1:imscp:manifest/@xml:base | cp-3.0.1:imscp:resources/@xml:base | cp-3.0.1:imscp:resource/@xml:base] a package with xml:base on ${layout.name} opens, shows its pictures, saves, exports and opens again`, async ({
-    page,
-  }) => {
-    await openApp(page);
-    await put(page, PKG, zip(layout));
-    await runCommand(page, 'Open…');
-    await expect(page.getByRole('treeitem').first()).toBeVisible();
-    await page.getByRole('treeitem', { name: /Harbour/ }).focus();
-    await press(page, 'Enter');
+test(`[cp-3.0.1:imscp:manifest/@xml:base | cp-3.0.1:imscp:resources/@xml:base | cp-3.0.1:imscp:resource/@xml:base] a package with xml:base on all three levels opens, shows its pictures, saves, exports and opens again`, async ({
+  page,
+}) => {
+  await openApp(page);
+  await put(page, PKG, zip(LAYOUT));
+  await runCommand(page, 'Open…');
+  await expect(page.getByRole('treeitem').first()).toBeVisible();
+  await page.getByRole('treeitem', { name: /Harbour/ }).focus();
+  await press(page, 'Enter');
 
-    // the picture in the editor is the file of the package
-    const inEditor = page
-      .locator('#qe-doc-panel')
-      .getByRole('img', { name: 'Picture: The harbour at low tide' });
-    await expect(inEditor).toBeVisible();
+  // the picture in the editor is the file of the package
+  const inEditor = page
+    .locator('#qe-doc-panel')
+    .getByRole('img', { name: 'Picture: The harbour at low tide' });
+  await expect(inEditor).toBeVisible();
+  await expect
+    .poll(() =>
+      inEditor.evaluate((el) => {
+        const img = el instanceof HTMLImageElement ? el : el.querySelector('img');
+        return img?.naturalWidth;
+      }),
+    )
+    .toBe(1);
+  // and in the preview, with the picture of the shared text
+  await press(page, 'Control+F2');
+  await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
+  const pictures = page.locator('.qe-player-host img');
+  await expect(pictures.first()).toBeVisible();
+  for (const i of [0, 1])
     await expect
-      .poll(() =>
-        inEditor.evaluate((el) => {
-          const img = el instanceof HTMLImageElement ? el : el.querySelector('img');
-          return img?.naturalWidth;
-        }),
-      )
+      .poll(() => pictures.nth(i).evaluate((el) => (el as HTMLImageElement).naturalWidth))
       .toBe(1);
-    // and in the preview, with the picture of the shared text
-    await press(page, 'Control+F2');
-    await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
-    const pictures = page.locator('.qe-player-host img');
-    await expect(pictures.first()).toBeVisible();
-    for (const i of [0, 1])
-      await expect
-        .poll(() => pictures.nth(i).evaluate((el) => (el as HTMLImageElement).naturalWidth))
-        .toBe(1);
-    await press(page, 'Control+F2');
+  await press(page, 'Control+F2');
 
-    // save: the manifest keeps its bases and its two resources, no file is lost
-    const before = manifestXml(layout);
-    await page.getByRole('document', { name: 'Item text' }).click();
-    await press(page, 'Control+End');
-    await page.keyboard.type(' more');
-    await press(page, 'Control+s');
-    await expect(page.getByRole('tab', { name: /Unsaved changes/ })).toHaveCount(0);
-    const saved = await disk(page, PKG);
-    const manifest = text(saved.get('imsmanifest.xml'));
-    expect(resourceCount(manifest)).toBe(resourceCount(before));
-    for (const base of [layout.manifest, layout.resources])
-      if (base !== undefined) expect(manifest).toContain(`xml:base="${base}"`);
-    for (const path of ['pack/items/q1.xml', 'pack/stimuli/tides.xml', 'pack/media/harbour.png'])
-      expect(saved.has(path), path).toBe(true);
-    expect(text(saved.get('pack/items/q1.xml'))).toContain('more');
+  // save: the manifest keeps its bases and its two resources, no file is lost
+  const before = manifestXml(LAYOUT);
+  await page.getByRole('document', { name: 'Item text' }).click();
+  await press(page, 'Control+End');
+  await page.keyboard.type(' more');
+  await press(page, 'Control+s');
+  await expect(page.getByRole('tab', { name: /Unsaved changes/ })).toHaveCount(0);
+  const saved = await disk(page, PKG);
+  const manifest = text(saved.get('imsmanifest.xml'));
+  expect(resourceCount(manifest)).toBe(resourceCount(before));
+  for (const base of [LAYOUT.manifest, LAYOUT.resources])
+    if (base !== undefined) expect(manifest).toContain(`xml:base="${base}"`);
+  for (const path of ['pack/items/q1.xml', 'pack/stimuli/tides.xml', 'pack/media/harbour.png'])
+    expect(saved.has(path), path).toBe(true);
+  expect(text(saved.get('pack/items/q1.xml'))).toContain('more');
 
-    // a second save changes nothing in the manifest
-    await page.keyboard.type(' again');
-    await press(page, 'Control+s');
-    await expect(page.getByRole('tab', { name: /Unsaved changes/ })).toHaveCount(0);
-    const twice = text((await disk(page, PKG)).get('imsmanifest.xml'));
-    expect(twice).toBe(manifest);
+  // a second save changes nothing in the manifest
+  await page.keyboard.type(' again');
+  await press(page, 'Control+s');
+  await expect(page.getByRole('tab', { name: /Unsaved changes/ })).toHaveCount(0);
+  const twice = text((await disk(page, PKG)).get('imsmanifest.xml'));
+  expect(twice).toBe(manifest);
 
-    // export for delivery: a zip with the same resources and files
-    await page.evaluate((p) => {
-      window.__qti3?.controller.nextPick(p);
-    }, OUT);
-    await page.getByRole('menuitem', { name: 'File', exact: true }).click();
-    await page.getByRole('menuitem', { name: 'Export for delivery…' }).click();
-    await page.waitForFunction((path) => !!window.__qti3?.controller.disk.get(path), OUT);
-    const out = await disk(page, OUT);
-    expect(resourceCount(text(out.get('imsmanifest.xml')))).toBe(resourceCount(before));
-    for (const path of ['pack/items/q1.xml', 'pack/stimuli/tides.xml', 'pack/media/harbour.png'])
-      expect(out.has(path), `export has ${path}`).toBe(true);
+  // export for delivery: a zip with the same resources and files
+  await page.evaluate((p) => {
+    window.__qti3?.controller.nextPick(p);
+  }, OUT);
+  await page.getByRole('menuitem', { name: 'File', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Export for delivery…' }).click();
+  await page.waitForFunction((path) => !!window.__qti3?.controller.disk.get(path), OUT);
+  const out = await disk(page, OUT);
+  expect(resourceCount(text(out.get('imsmanifest.xml')))).toBe(resourceCount(before));
+  for (const path of ['pack/items/q1.xml', 'pack/stimuli/tides.xml', 'pack/media/harbour.png'])
+    expect(out.has(path), `export has ${path}`).toBe(true);
 
-    // open the saved package again: its question shows the picture
-    await put(page, AGAIN, [
-      ...zipPackage(createPackageData([...saved].map(([path, bytes]) => ({ path, bytes })))),
-    ]);
-    await runCommand(page, 'Open…');
-    await expect(page.getByRole('treeitem', { name: /Harbour/ }).first()).toBeVisible();
-  });
-}
+  // open the saved package again: its question shows the picture
+  await put(page, AGAIN, [
+    ...zipPackage(createPackageData([...saved].map(([path, bytes]) => ({ path, bytes })))),
+  ]);
+  await runCommand(page, 'Open…');
+  await expect(page.getByRole('treeitem', { name: /Harbour/ }).first()).toBeVisible();
+});

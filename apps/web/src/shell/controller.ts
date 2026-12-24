@@ -30,7 +30,7 @@ import { testOutline } from '@qti3-editor/editor';
 import type { CommandSearchHandle, MenuBarHandle, ShellServices } from '@qti3-editor/ui';
 import type { RefObject } from 'react';
 import type { ShellEnvironment } from './env';
-import { controlEl, docPanel, focusSoon } from './focus';
+import { docPanel, focusSoon, openedControlEl } from './focus';
 import {
   exportBlockers,
   firstTemplateUse,
@@ -286,6 +286,8 @@ export function createController(deps: ControllerDeps) {
       if (direction === 1) services.regions.focusNext();
       else services.regions.focusPrevious();
     },
+    // Opened from, or saved as, one .xml file: there is no package the author knows of.
+    isLooseFile: () => state().pkg?.where.toLowerCase().endsWith('.xml') ?? false,
     packageContext: (docId) => {
       if (!pkgData) return undefined;
       // The label of an item follows its title as Save writes it (ADR 0013): a title the author
@@ -785,6 +787,29 @@ export function createController(deps: ControllerDeps) {
     return { ...change, mark: changeOpenQuestion(docId, item, key) };
   }
 
+  /** Is there a step for `undoRedo` to take? Follows the same order of histories. */
+  function canUndoRedo(direction: 'undo' | 'redo'): boolean {
+    // A flow plane does not tell the shell about its edits, so it is not asked.
+    if (flowPlane.current()) return true;
+    const current = doc();
+    if (!current) return false;
+    if (current.view === 'shared' || current.view === 'package')
+      return usePackageStore.getState().list[direction].length > 0;
+    if (current.view === 'test')
+      return (useTestStore.getState().docs[current.id]?.[direction].length ?? 0) > 0;
+    if (current.view === 'page' || current.view === 'scoring')
+      return page.canStepItem(current.id, direction);
+    return false;
+  }
+
+  /** Only the page knows what its steps were; elsewhere the label stays Undo and Redo. */
+  function undoesTyping(direction: 'undo' | 'redo'): boolean {
+    const current = doc();
+    if (flowPlane.current() || !current) return false;
+    if (current.view !== 'page' && current.view !== 'scoring') return false;
+    return page.typingStep(current.id, direction);
+  }
+
   function undoRedo(direction: 'undo' | 'redo'): void {
     // An open flow plane (text of instructions or test feedback) has its own undo.
     const plane = flowPlane.current();
@@ -1195,7 +1220,20 @@ export function createController(deps: ControllerDeps) {
    * only the one attached last (schil.md §7). Another tab's unsaved changes are part of the work.
    */
   function snapshotOf(docId: string): PackageData {
-    return packageDataOf(docId);
+    // Text typed into a shared text belongs to the package shown now: written before looking away.
+    pendingWrites.flush();
+    const storage = storages.get(docId);
+    const other = storage ? stashed.get(storage) : undefined;
+    if (!storage || !other) return packageDataOf(docId);
+    // A copy of a package in the background reads it without showing it: the panel, the checks and
+    // the saves stay with the package of the tab in front.
+    const shown = [pkgStorage, pkgData, knownModules] as const;
+    [pkgStorage, pkgData, knownModules] = [storage, other.data, other.modules];
+    try {
+      return packageDataOf(docId);
+    } finally {
+      [pkgStorage, pkgData, knownModules] = shown;
+    }
   }
   /**
    * The tabs of a package as its recovery copy keeps them (schil.md §7, addendum): the package
@@ -1707,7 +1745,12 @@ export function createController(deps: ControllerDeps) {
     // After a crash the package comes back as it was left, like a document in Word.
     if (opened.tabs && reopenTabs(opened.tabs)) return;
     const only = state().pkg?.items.length === 1 ? state().pkg?.items[0] : undefined;
-    if (opts.list !== false && packageNeedsLook(opened.data.files, arrival))
+    // A converted package is new and unsaved (ADR 0063): it always gets a tab, which carries the import
+    // bar and is where opening the original again goes.
+    if (
+      opts.list !== false &&
+      (opts.convertedFrom !== undefined || packageNeedsLook(opened.data.files, arrival))
+    )
       openPackageList(); // ---- 10 package ----
     else if (only)
       openItem(only); // a file with one question opens as that question, like a document in Word
@@ -2160,7 +2203,7 @@ export function createController(deps: ControllerDeps) {
   /** Handles what `save` and `saveAs` report. `needs-save-as` opens the Save package dialog. */
   function afterSave(outcome: SaveOutcome): boolean {
     if (outcome.kind === 'needs-save-as') {
-      state().setDialog({ kind: 'save' });
+      askSaveAs();
       return false;
     }
     if (outcome.kind === 'saved' || outcome.kind === 'downloaded') {
@@ -2659,8 +2702,36 @@ export function createController(deps: ControllerDeps) {
     else void save();
   }
 
-  function saveAs(): void {
-    if (doc() && env.canSaveInPlace) state().setDialog({ kind: 'save' });
+  function saveAs(format?: PackageFormat): void {
+    if (doc() && env.canSaveInPlace) askSaveAs(format);
+  }
+
+  /**
+   * Asks for the name and place of the active document. On the desktop the system's own window asks
+   * both, once; in the browser the app's dialog comes first (name and form), then the browser's.
+   */
+  function askSaveAs(format?: PackageFormat): void {
+    const current = doc();
+    if (!current) return;
+    if (env.runtime !== 'tauri') {
+      state().setDialog({ kind: 'save' });
+      return;
+    }
+    void performSaveAs(
+      current.id,
+      suggestedName(current),
+      format ?? suggestedFormat(current.id),
+    ).then(() => {
+      focusDocument();
+    });
+  }
+
+  /** Whether the document can be saved as one .xml: one question, not a test with its questions. */
+  function singleXmlAllowed(docId: string): boolean {
+    const target = state().docs.find((d) => d.id === docId);
+    if (target?.view === 'test' && looseItems().length > 0) return false;
+    const pkg = state().pkg;
+    return !pkg || pkg.items.length <= 1;
   }
 
   // ---- close the window or exit ---- one question for all the work of this window: Save / Don't save / Cancel.
@@ -2712,16 +2783,18 @@ export function createController(deps: ControllerDeps) {
     state().activate(docId);
     lastSaveAs = null;
     let ok = await runSave(docId);
-    if (!ok && state().dialog?.kind === 'save') {
-      await new Promise<void>((done) => {
-        const off = store.subscribe((s) => {
-          if (s.dialog?.kind !== 'save') {
-            off();
-            done();
-          }
+    if (!ok) {
+      if (state().dialog?.kind === 'save') {
+        await new Promise<void>((done) => {
+          const off = store.subscribe((s) => {
+            if (s.dialog?.kind !== 'save') {
+              off();
+              done();
+            }
+          });
         });
-      });
-      // No Save as started: the author pressed Cancel.
+      }
+      // No Save as started, or Cancel in the system's window: not saved.
       ok = await ((lastSaveAs as Promise<boolean> | null) ?? Promise.resolve(false));
     }
     return ok;
@@ -2902,7 +2975,8 @@ export function createController(deps: ControllerDeps) {
     if (focus) editor.focus();
   }
 
-  function goToProblem(problem: Problem): void {
+  /** `module`: the control of Properties to stand on, for a note that is solved there. */
+  function goToProblem(problem: Problem, module?: string): void {
     const current = doc();
     if (!current) return;
     describeTarget(problem);
@@ -2914,11 +2988,12 @@ export function createController(deps: ControllerDeps) {
     const open = (): HTMLElement | null => {
       const editor = page.editor(id);
       if (!editor) return null;
-      if (problem.pos !== null) selectInPage(id, problem.pos);
-      if (problem.controlId) {
-        state().set({ propsTab: 'accessibility' });
+      if (problem.pos !== null) selectInPage(id, problem.pos, !module);
+      const control = module ?? problem.controlId;
+      if (control) {
+        state().set({ propsTab: module ? 'properties' : 'accessibility' });
         state().setPanel('properties', true);
-        focusSoon(() => controlEl(problem.controlId ?? ''), focusDocument);
+        focusSoon(() => openedControlEl(control), focusDocument);
       }
       return editor.view.dom;
     };
@@ -2969,7 +3044,8 @@ export function createController(deps: ControllerDeps) {
     state().setPanel('problems', true);
     const first = list[0];
     const current = doc();
-    const { errors, warnings } = countBySeverity(list);
+    const { errors, warnings, todo } = countBySeverity(list);
+    const tips = list.filter((p) => p.severity === 'note' && p.todo !== true).length;
     announce(
       list.length === 0
         ? i18n.t('announce.checkNone')
@@ -2977,6 +3053,8 @@ export function createController(deps: ControllerDeps) {
             summary: [
               errors > 0 ? i18n.t('status.errors', { count: errors }) : '',
               warnings > 0 ? i18n.t('status.warnings', { count: warnings }) : '',
+              todo > 0 ? i18n.t('status.todo', { count: todo }) : '',
+              tips > 0 ? i18n.t('status.tips', { count: tips }) : '',
             ]
               .filter(Boolean)
               .join(', '),
@@ -3231,6 +3309,8 @@ export function createController(deps: ControllerDeps) {
     runPage,
     openProperties,
     undoRedo,
+    canUndoRedo,
+    undoesTyping,
     setInterfaceScale,
     announce,
     setView,
@@ -3245,6 +3325,7 @@ export function createController(deps: ControllerDeps) {
     takeIn,
     importContextOf,
     suggestedFormat,
+    singleXmlAllowed,
     refuseFile,
     showImportMarker,
     showImportOriginal,

@@ -56,4 +56,18 @@ describe('the pop-up after submitting (info§2.6, info§5.93; ADR 0042, addition
     const [m] = modalFeedback.modalFeedbacks(one.root);
     expect(m && 'title' in modalFeedback.modalAttr(m, 'title', '').attributes).toBe(false);
   });
+
+  it('[asi-3.0.1:qti-modal-feedback/@data-*] a data attribute of a pop-up is written on qti-modal-feedback, XSD-valid', async () => {
+    const added = modalFeedback.addModalFeedback(parseItem(ITEM), {
+      outcome: 'FEEDBACK',
+      identifier: 'RESPONSE_WRONG',
+    });
+    const tagged = modalFeedback.changeModal(added, 0, (m) =>
+      modalFeedback.modalAttr(m, 'data-topic', 'leaves'),
+    );
+    const xml = serializeItem(writeItem(tagged, initialDoc(tagged)));
+    expect(xml).toMatch(/<qti-modal-feedback [^>]*data-topic="leaves"/);
+    const result = await validateXsd({ item: xml });
+    expect(result['item']?.valid, result['item']?.errors.join('\n')).toBe(true);
+  });
 });

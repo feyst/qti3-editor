@@ -9,9 +9,12 @@ import { nodeType } from '../page/schemaAccess';
 import type { CommandEnv } from './commands';
 import { registerCommand, registerPlugin } from './interactions/registry';
 import {
+  atItemStart,
   enterInItem,
+  indentSentences,
   inSentences,
   placeOf,
+  sentenceDepth,
   sentenceListPlugin,
   toggleSentenceList,
 } from './interactions/sentenceList';
@@ -22,7 +25,8 @@ import type { CommandResult } from './types';
  * Style items and the toolbar button turn the paragraphs of the selection into a list, switch a
  * list to the other kind, or turn it back into paragraphs. Enter makes a new item (on an empty item
  * it leaves the list), Ctrl+] makes an item a sub-item and Ctrl+[ takes it out a level. One undo step each.
- * In the text of a gap match or hottext the same commands make list items of the sentences, one level
+ * In the text of a gap match or hottext the same commands make list items of the sentences, and
+ * there Tab at the start of an item indents it and Shift+Tab takes it out a level, as in Word
  * (`sentenceList.ts`, ADR 0070).
  */
 
@@ -56,6 +60,12 @@ export function listCheck(
   state: EditorState,
   id: 'list.bulleted' | 'list.numbered' | 'list.indent' | 'list.outdent',
 ): CommandResult {
+  if ((id === 'list.indent' || id === 'list.outdent') && inSentences(state))
+    return indentSentences(state, id === 'list.indent')
+      ? OK
+      : refused(
+          id === 'list.indent' ? 'editor.page.cmd.list.noIndent' : 'editor.page.cmd.list.noOutdent',
+        );
   if (id === 'list.indent')
     return sinkListItem(item())(state) ? OK : refused('editor.page.cmd.list.noIndent');
   if (id === 'list.outdent')
@@ -127,6 +137,19 @@ export function toggleList(view: EditorView, env: CommandEnv, kind: ListKind): C
 }
 
 function indent(view: EditorView, env: CommandEnv, deeper: boolean): CommandResult {
+  if (inSentences(view.state)) {
+    const tr = indentSentences(view.state, deeper);
+    if (!tr)
+      return refused(deeper ? 'editor.page.cmd.list.noIndent' : 'editor.page.cmd.list.noOutdent');
+    view.dispatch(closeHistory(tr).scrollIntoView());
+    const n = sentenceDepth(view.state);
+    env.callbacks.announce(
+      n === 0
+        ? env.t('editor.page.cmd.list.off')
+        : env.t('editor.page.cmd.list.level', { level: n }),
+    );
+    return OK;
+  }
   const run = deeper ? sinkListItem(item()) : liftListItem(item());
   if (
     !run(view.state, (tr) => {
@@ -139,6 +162,15 @@ function indent(view: EditorView, env: CommandEnv, deeper: boolean): CommandResu
     n === 0 ? env.t('editor.page.cmd.list.off') : env.t('editor.page.cmd.list.level', { level: n }),
   );
   return OK;
+}
+
+/**
+ * Tab / Shift+Tab at the start of an item in the text of a gap match or hottext: a level deeper or
+ * back (as in Word). Elsewhere, or where it cannot, Tab keeps its own meaning (next cell, object).
+ */
+export function sentenceListTab(view: EditorView, env: CommandEnv, deeper: boolean): boolean {
+  if (!atItemStart(view.state) || !indentSentences(view.state, deeper)) return false;
+  return indent(view, env, deeper).ok;
 }
 
 registerCommand('list.bulleted', (view, env) => toggleList(view, env, 'bullet_list'));

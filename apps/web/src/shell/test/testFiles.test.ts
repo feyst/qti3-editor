@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // The files of an action in a test tab follow its step in the test's history (ADR 0062 §2c, G5).
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createUndoJournal } from '../undoJournal';

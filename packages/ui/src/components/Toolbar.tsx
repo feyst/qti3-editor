@@ -91,8 +91,6 @@ export interface ToolButtonProps {
   disabledReason?: string;
   /** Written as `data-test-action`, the stable name tests find the button by. */
   testAction?: string;
-  /** Set on a button for a feature that is not built yet; adds the note to the tooltip. */
-  plannedNote?: string;
   hasMenu?: boolean;
   /** Extra class, e.g. to hide the button in narrow windows. */
   className?: string;
@@ -115,18 +113,12 @@ export function ToolButton(props: ToolButtonProps) {
     disabled,
     disabledReason,
     testAction,
-    plannedNote,
     hasMenu,
     onPress,
     className: extra,
   } = props;
   const reasonId = useId();
-  const tip = [
-    label,
-    shortcut ? `(${shortcut})` : '',
-    plannedNote ? `- ${plannedNote}` : '',
-    disabledReason ? `- ${disabledReason}` : '',
-  ]
+  const tip = [label, shortcut ? `(${shortcut})` : '', disabledReason ? `- ${disabledReason}` : '']
     .filter(Boolean)
     .join(' ');
   const className = `qe-tbtn${text ? ' qe-tbtn-text' : ''}${extra ? ` ${extra}` : ''}`;
@@ -198,7 +190,6 @@ export interface ToolMenuItem {
   readonly id: string;
   readonly label: string;
   readonly disabled?: boolean;
-  readonly plannedTag?: string;
   /** Why the item is disabled now; shown under the label. */
   readonly reason?: string;
   /** The group it belongs to: items with the same group stand together under its heading. */
@@ -305,7 +296,6 @@ function renderItem(item: ToolMenuItem): ReactNode {
           <span className="qe-menuitem-reason">{item.reason}</span>
         ) : null}
       </span>
-      {item.plannedTag ? <span className="qe-menuitem-tag">{item.plannedTag}</span> : null}
     </MenuItem>
   );
 }

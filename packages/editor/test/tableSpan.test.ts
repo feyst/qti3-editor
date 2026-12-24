@@ -242,7 +242,7 @@ describe('table cells: merge, split, header column, column groups', () => {
     expect(count(text, /<tr>/g)).toBeGreaterThanOrEqual(3);
     expect(text).not.toContain('<tr></tr>');
   });
-  it('turns the first column of the body rows into header cells and back', async () => {
+  it('[asi-3.0.1:th/@scope] turns the first column of the body rows into header cells and back', async () => {
     const page = withTable(3, 2);
     into(page, 1, 1);
     expect(page.run('table.setHeaderColumn', { on: true })).toEqual({ ok: true });
@@ -256,7 +256,7 @@ describe('table cells: merge, split, header column, column groups', () => {
     expect(count(text, /<th /g)).toBe(2);
   });
 
-  it('sets column groups with span and col elements and removes them', async () => {
+  it('[asi-3.0.1:colgroup/@span | asi-3.0.1:col/@span] sets column groups with span and col elements and removes them', async () => {
     const page = withTable(2, 4);
     into(page, 1, 0);
     expect(
@@ -278,7 +278,7 @@ describe('table cells: merge, split, header column, column groups', () => {
     expect(await flat(page)).not.toContain('colgroup');
   });
 
-  it('sets a width class on a column group and a column, and keeps other attributes', async () => {
+  it('[asi-3.0.1:col/@class | asi-3.0.1:colgroup/@class | vocab§2.8] sets a width class on a column group and a column, and keeps other attributes', async () => {
     const page = withTable(2, 4);
     into(page, 1, 0);
     expect(

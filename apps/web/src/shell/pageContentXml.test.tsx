@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // Page content to XML for rows the matrix lists as built but not yet tested (group inhoud and feedback): inline
 // feedback in Properties and the rubric block from Insert. Every item is checked against the ASI 3.0.1 XSD.
 import {

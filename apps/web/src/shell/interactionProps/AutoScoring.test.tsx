@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { resetSectionState } from '@qti3-editor/ui';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';

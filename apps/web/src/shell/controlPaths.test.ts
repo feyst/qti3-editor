@@ -1,6 +1,9 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import './editorTexts';
 import { OWN_ATTRIBUTES, ownControlId } from './attributes/own';
+import { xsdPathsOf } from './controlPaths';
 import { CONTROLS, type ControlId } from './controls';
 
 /**
@@ -57,5 +60,42 @@ describe('Control registry: one path, one row', () => {
       ),
     );
     expect(Object.keys(TAKEN_ON_PURPOSE).filter((id) => !live.has(id))).toEqual([]);
+  });
+});
+
+const COVERAGE = join(__dirname, '../../../../spec/coverage');
+const IN_MATRIX = new Set(
+  readdirSync(COVERAGE)
+    .filter((file) => file.endsWith('.json'))
+    .flatMap((file) => {
+      const { entries = [] } = JSON.parse(readFileSync(join(COVERAGE, file), 'utf8')) as {
+        entries?: { xsdPath?: string }[];
+      };
+      return entries.map((e) => e.xsdPath ?? '');
+    }),
+);
+
+describe('Every path a control sets (walkthrough Properties K8)', () => {
+  it('[asi-3.0.1:qti-associable-hotspot/@shape | asi-3.0.1:qti-order-interaction/@orientation] the shared controls name both kinds', () => {
+    expect(xsdPathsOf('graphic.area.shape')).toEqual([
+      'qti-hotspot-choice/@shape',
+      'qti-associable-hotspot/@shape',
+    ]);
+    expect(xsdPathsOf('ixclass.orientation')).toEqual(
+      expect.arrayContaining([
+        'qti-choice-interaction/@orientation',
+        'qti-order-interaction/@orientation',
+      ]),
+    );
+  });
+
+  it('a path beyond the first one is a row of the coverage matrix', () => {
+    const unknown = (Object.keys(CONTROLS) as ControlId[]).flatMap((id) =>
+      xsdPathsOf(id)
+        .slice(1)
+        .filter((path) => !IN_MATRIX.has(path))
+        .map((path) => `${id}: ${path}`),
+    );
+    expect(unknown).toEqual([]);
   });
 });

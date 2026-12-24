@@ -113,7 +113,7 @@
       "uiLocation": "Insert › Feedback › Feedback block (content body, automatic)",
       "modelPath": "packages/editor/src/page/mapping.ts#itemBodyToDoc",
       "tests": [
-        "apps/web/e2e/page.spec.ts::heading, formula, pictures and feedback end up in the XML view and survive save and reopen",
+        "packages/editor/test/template/templateNesting.test.ts::info§5.145: a template block goes inside feedback and inside a template block > [asi-3.0.1:qti-template-block[TemplateBlockDType] | asi-3.0.1:qti-content-body[FeedbackContentBodyDType]] inside a feedback block: in its content body, XSD-valid",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > an element name with several XSD types gets a document for each type"
@@ -220,7 +220,6 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/e2e/feedback-add.spec.ts::Add feedback (ADR 0042, Ctrl+Shift+F) > In a pop-up after submitting: a panel under the page; title and text end up in qti-modal-feedback; it can be removed",
         "packages/editor/test/modalFeedback.test.ts::the pop-up after submitting (ADR 0042, addition) > a pop-up for a wrong answer gets its outcome and rule, is XSD-valid and is shown by the engine",
         "packages/editor/test/modalFeedback.test.ts::the pop-up after submitting (ADR 0042, addition) > removing it leaves the other pop-ups; the title is optional"
       ],
@@ -379,7 +378,6 @@
       "uiLocation": "Insert › Feedback › Feedback block",
       "modelPath": "packages/qti-model/src/rp/feedback-visibility.ts#itemFeedbackVisibility; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/e2e/page.spec.ts::heading, formula, pictures and feedback end up in the XML view and survive save and reopen",
         "apps/web/src/shell/PageProperties.test.tsx::feedback block: show-hide and identifiers",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)"
@@ -2081,7 +2079,8 @@
       "uiLocation": "Properties › Feedback block › Outcome (default FEEDBACK on insert)",
       "modelPath": "packages/qti-model/src/rp/feedback-visibility.ts#itemFeedbackVisibility; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/src/shell/PageProperties.test.tsx::feedback block: show-hide and identifiers"
+        "apps/web/src/shell/PageProperties.test.tsx::feedback block: show-hide and identifiers",
+        "apps/web/src/shell/feedbackShownWhen.test.tsx::Feedback: \"Shown when\" in teacher words (info§5.52, ADR 0029 section 2b) > [asi-3.0.1:qti-feedback-block[FeedbackBlockDType]/@outcome-identifier | asi-3.0.1:qti-feedback-block[FeedbackBlockDType]/@identifier | asi-3.0.1:qti-feedback-block[FeedbackBlockDType]/@show-hide] writes outcome FEEDBACK and the mark of the question for wrong, empty and right"
       ],
       "status": "getest",
       "design": {
@@ -2111,7 +2110,8 @@
       "modelPath": "packages/qti-model/src/rp/feedback-visibility.ts#itemFeedbackVisibility; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
         "apps/web/src/shell/PageProperties.test.tsx::feedback block: show-hide and identifiers",
-        "apps/web/src/shell/interactionProps/endAttempt.test.tsx::the text, the attempt count and the purpose"
+        "apps/web/src/shell/interactionProps/endAttempt.test.tsx::the text, the attempt count and the purpose",
+        "apps/web/src/shell/feedbackShownWhen.test.tsx::Feedback: \"Shown when\" in teacher words (info§5.52, ADR 0029 section 2b) > [asi-3.0.1:qti-feedback-block[FeedbackBlockDType]/@outcome-identifier | asi-3.0.1:qti-feedback-block[FeedbackBlockDType]/@identifier | asi-3.0.1:qti-feedback-block[FeedbackBlockDType]/@show-hide] writes outcome FEEDBACK and the mark of the question for wrong, empty and right"
       ],
       "status": "getest",
       "design": {
@@ -2143,7 +2143,8 @@
       "uiLocation": "Properties › Feedback block › Show/hide",
       "modelPath": "packages/qti-model/src/rp/feedback-visibility.ts#itemFeedbackVisibility; packages/editor/src/page/schema.ts#nodeSpecs",
       "tests": [
-        "apps/web/src/shell/PageProperties.test.tsx::feedback block: show-hide and identifiers"
+        "apps/web/src/shell/PageProperties.test.tsx::feedback block: show-hide and identifiers",
+        "apps/web/src/shell/feedbackShownWhen.test.tsx::Feedback: \"Shown when\" in teacher words (info§5.52, ADR 0029 section 2b) > [asi-3.0.1:qti-feedback-block[FeedbackBlockDType]/@outcome-identifier | asi-3.0.1:qti-feedback-block[FeedbackBlockDType]/@identifier | asi-3.0.1:qti-feedback-block[FeedbackBlockDType]/@show-hide] writes outcome FEEDBACK and the mark of the question for wrong, empty and right"
       ],
       "status": "getest",
       "design": {
@@ -4118,8 +4119,6 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/e2e/feedback-add.spec.ts::Add feedback (ADR 0042, Ctrl+Shift+F) > Insert › Feedback › Inline feedback puts the selected words in a qti-feedback-inline with a mark",
-        "apps/web/e2e/feedback-add.spec.ts::Add feedback (ADR 0042, Ctrl+Shift+F) > Inside every answer: a feedback field in each answer; the XML has the inline feedback and the copy rule",
         "packages/editor/test/view/feedbackInline.test.ts::Inline feedback from a selection > keeps bold and a formula inside the feedback",
         "packages/editor/test/view/feedbackInline.test.ts::Inline feedback from a selection > refuses a selection over two paragraphs, with a reason, and changes nothing"
       ],
@@ -5945,7 +5944,6 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "apps/web/e2e/feedback-add.spec.ts::Add feedback (ADR 0042, Ctrl+Shift+F) > In a pop-up after submitting: a panel under the page; title and text end up in qti-modal-feedback; it can be removed",
         "packages/editor/test/modalFeedback.test.ts::the pop-up after submitting (ADR 0042, addition) > a pop-up for a wrong answer gets its outcome and rule, is XSD-valid and is shown by the engine",
         "packages/editor/test/modalFeedback.test.ts::the pop-up after submitting (ADR 0042, addition) > removing it leaves the other pop-ups; the title is optional"
       ],
@@ -5976,7 +5974,6 @@
       "uiLocation": "Insert › Feedback › Add feedback… (Ctrl+Shift+F) › In a pop-up after submitting, or Insert › Feedback › Feedback after answering; then the panel Pop-ups after submitting under the page › Feedback variable (control id feedback.modal.outcome; default FEEDBACK)",
       "modelPath": "packages/qti-model/src/rp/feedback-visibility.ts#itemFeedbackVisibility; packages/qti-model/src/item.ts#getItemParts",
       "tests": [
-        "apps/web/e2e/feedback-add.spec.ts::Add feedback (ADR 0042, Ctrl+Shift+F) > In a pop-up after submitting: a panel under the page; title and text end up in qti-modal-feedback; it can be removed",
         "packages/editor/test/modalFeedback.test.ts::the pop-up after submitting (ADR 0042, addition) > a pop-up for a wrong answer gets its outcome and rule, is XSD-valid and is shown by the engine",
         "packages/editor/test/modalFeedback.test.ts::the pop-up after submitting (ADR 0042, addition) > removing it leaves the other pop-ups; the title is optional"
       ],
@@ -6010,7 +6007,6 @@
       "uiLocation": "Insert › Feedback › Add feedback… (Ctrl+Shift+F) › In a pop-up after submitting, or Insert › Feedback › Feedback after answering; then the panel Pop-ups after submitting under the page › When it applies (control id feedback.modal.showHide)",
       "modelPath": "packages/qti-model/src/rp/feedback-visibility.ts#itemFeedbackVisibility; packages/qti-model/src/item.ts#getItemParts",
       "tests": [
-        "apps/web/e2e/feedback-add.spec.ts::Add feedback (ADR 0042, Ctrl+Shift+F) > In a pop-up after submitting: a panel under the page; title and text end up in qti-modal-feedback; it can be removed",
         "packages/editor/test/modalFeedback.test.ts::the pop-up after submitting (ADR 0042, addition) > a pop-up for a wrong answer gets its outcome and rule, is XSD-valid and is shown by the engine",
         "packages/editor/test/modalFeedback.test.ts::the pop-up after submitting (ADR 0042, addition) > removing it leaves the other pop-ups; the title is optional"
       ],
@@ -6041,7 +6037,6 @@
       "uiLocation": "Insert › Feedback › Add feedback… (Ctrl+Shift+F) › In a pop-up after submitting, or Insert › Feedback › Feedback after answering; then the panel Pop-ups after submitting under the page › When (control id feedback.modal.when)",
       "modelPath": "packages/qti-model/src/rp/feedback-visibility.ts#itemFeedbackVisibility; packages/qti-model/src/item.ts#getItemParts",
       "tests": [
-        "apps/web/e2e/feedback-add.spec.ts::Add feedback (ADR 0042, Ctrl+Shift+F) > In a pop-up after submitting: a panel under the page; title and text end up in qti-modal-feedback; it can be removed",
         "packages/editor/test/modalFeedback.test.ts::the pop-up after submitting (ADR 0042, addition) > a pop-up for a wrong answer gets its outcome and rule, is XSD-valid and is shown by the engine",
         "packages/editor/test/modalFeedback.test.ts::the pop-up after submitting (ADR 0042, addition) > removing it leaves the other pop-ups; the title is optional"
       ],
@@ -6071,9 +6066,9 @@
       "uiLocation": "Insert › Feedback › Add feedback… (Ctrl+Shift+F) › In a pop-up after submitting, or Insert › Feedback › Feedback after answering; then the panel Pop-ups after submitting under the page › Title (leave empty to show none) (control id feedback.modal.title)",
       "modelPath": "packages/qti-model/src/rp/feedback-visibility.ts#itemFeedbackVisibility; packages/qti-model/src/item.ts#getItemParts",
       "tests": [
-        "apps/web/e2e/feedback-add.spec.ts::Add feedback (ADR 0042, Ctrl+Shift+F) > In a pop-up after submitting: a panel under the page; title and text end up in qti-modal-feedback; it can be removed",
         "packages/editor/test/modalFeedback.test.ts::the pop-up after submitting (ADR 0042, addition) > a pop-up for a wrong answer gets its outcome and rule, is XSD-valid and is shown by the engine",
-        "packages/editor/test/modalFeedback.test.ts::the pop-up after submitting (ADR 0042, addition) > removing it leaves the other pop-ups; the title is optional"
+        "packages/editor/test/modalFeedback.test.ts::the pop-up after submitting (ADR 0042, addition) > removing it leaves the other pop-ups; the title is optional",
+        "apps/web/src/shell/feedback/ModalFeedbackPanel.test.tsx::the pop-up panel (ADR 0042, addition) > [asi-3.0.1:qti-modal-feedback/@title] a typed title and text are written; an emptied title goes"
       ],
       "status": "getest",
       "design": {
@@ -6104,7 +6099,7 @@
       "uiLocation": "Insert › Feedback › Add feedback… › In a pop-up after submitting; the panel Pop-ups after submitting under the page › data-… name and value (control ids page.attr.data-name, page.attr.data-value)",
       "modelPath": "packages/qti-model/src/rp/feedback-visibility.ts#itemFeedbackVisibility; packages/qti-model/src/item.ts#getItemParts",
       "tests": [
-        "apps/web/e2e/feedback-add.spec.ts::Add feedback (ADR 0042, Ctrl+Shift+F) > In a pop-up after submitting: a panel under the page; title and text end up in qti-modal-feedback; it can be removed"
+        "packages/editor/test/modalFeedback.test.ts::the pop-up after submitting (info§2.6, info§5.93; ADR 0042, addition) > [asi-3.0.1:qti-modal-feedback/@data-*] a data attribute of a pop-up is written on qti-modal-feedback, XSD-valid"
       ],
       "status": "getest",
       "design": {
@@ -6138,8 +6133,6 @@
       "uiLocation": "Test › Test score › Add feedback",
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readTestFeedback; packages/qti-model/src/rp/test-structure.ts#testFeedbackVisibility",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::instructions on a section and test feedback after each answer or on a part (slice 3c)",
-        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
         "packages/editor/test/test-outline/rubric.test.ts::stands on the test or a part, with a Feedback (n) row at the end of the level",
         "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
@@ -6177,7 +6170,6 @@
       "uiLocation": "Test score › Feedback › When",
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readTestFeedback; packages/qti-model/src/rp/test-structure.ts#testFeedbackVisibility",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::instructions on a section and test feedback after each answer or on a part (slice 3c)",
         "packages/editor/test/test-outline/rubric.test.ts::the standard test score keeps feedback in a part, during, hidden"
       ],
       "status": "getest",
@@ -6209,7 +6201,6 @@
       "uiLocation": "Test score › Feedback (automatic FEEDBACK; own rules: Variable select)",
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readTestFeedback; packages/qti-model/src/rp/test-structure.ts#testFeedbackVisibility",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::instructions on a section and test feedback after each answer or on a part (slice 3c)",
         "packages/editor/test/test-outline/rubric.test.ts::stands on the test or a part, with a Feedback (n) row at the end of the level"
       ],
       "status": "getest",
@@ -6244,7 +6235,6 @@
       "uiLocation": "Test score › Feedback › Show or hide",
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readTestFeedback; packages/qti-model/src/rp/test-structure.ts#testFeedbackVisibility",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::instructions on a section and test feedback after each answer or on a part (slice 3c)",
         "packages/editor/test/test-outline/rubric.test.ts::the standard test score keeps feedback in a part, during, hidden"
       ],
       "status": "getest",
@@ -6276,7 +6266,6 @@
       "uiLocation": "Test score › Add feedback (automatic FB_n)",
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readTestFeedback; packages/qti-model/src/rp/test-structure.ts#testFeedbackVisibility",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid",
         "packages/editor/test/test-outline/score.test.ts::an empty test score, then percent with feedback at the end, valid and read back"
       ],
       "status": "getest",
@@ -6307,7 +6296,7 @@
       "uiLocation": "Test score › Feedback › Title",
       "modelPath": "packages/qti-model/src/rp/test-structure.ts#readTestFeedback; packages/qti-model/src/rp/test-structure.ts#testFeedbackVisibility",
       "tests": [
-        "apps/web/e2e/test-outline.spec.ts::the Test score sheet: percentage, a weight and feedback at the end, saved valid"
+        "packages/editor/test/test-outline/properties.test.ts::Test › Properties: each property of the composer is written, read back and XSD-valid (asi-3.0.1) > info§5.157.5 qti-test-feedback title"
       ],
       "status": "getest",
       "design": {

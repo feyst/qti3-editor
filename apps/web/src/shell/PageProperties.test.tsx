@@ -1,10 +1,12 @@
+// @vitest-environment jsdom
 import {
   createPageEditor,
+  headingShift,
   selectionInfo,
   type PageEditor,
   type PageEditorCallbacks,
 } from '@qti3-editor/editor';
-import { parseItem, serializeItem } from '@qti3-editor/qti-model';
+import { parseItem, serializeItem, validate } from '@qti3-editor/qti-model';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -135,6 +137,21 @@ describe('page properties: UI to XML', () => {
     });
     s.rerender(r, 'props');
     expect(s.xmlOut()).toContain('<h3>Title</h3>');
+  });
+
+  it('[asi-3.0.1:h1] with h1 as the top heading level, Heading level offers h1 to h3', () => {
+    headingShift.value = 0;
+    cleanups.push(() => {
+      headingShift.value = 1;
+    });
+    const s = setup(caretIn('heading'));
+    render(s.ui('props'), { wrapper: s.Wrapper });
+    const options = [...(control('page.heading.level') as HTMLSelectElement).options];
+    expect(options.slice(0, 3).map((o) => o.textContent)).toEqual([
+      expect.stringMatching(/Heading 1 · written as h1/),
+      expect.stringMatching(/Heading 2 · written as h2/),
+      expect.stringMatching(/Heading 3 · written as h3/),
+    ]);
   });
 
   it('language on a paragraph writes lang only', () => {
@@ -268,3 +285,70 @@ function activeDocOf(s: { ui: (t: 'a11y') => React.ReactElement }) {
   const el = s.ui('a11y');
   return (el.props as { doc: Parameters<typeof accessibilityCount>[0] }).doc;
 }
+
+describe('table properties: UI to XML', () => {
+  const table = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="${NS}" identifier="t1" title="T" time-dependent="false" xml:lang="en">
+<qti-item-body><table><tbody><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></tbody></table></qti-item-body></qti-assessment-item>`;
+
+  function open(source = table) {
+    const made = setup(caretIn('table_cell'), source);
+    const view = render(made.ui('props'), { wrapper: made.Wrapper });
+    const act = (id: string, run: (el: HTMLElement) => void) => {
+      const el = control(id);
+      if (!el) throw new Error(`no control ${id}`);
+      run(el);
+      made.rerender(view, 'props');
+    };
+    const click = (id: string) => {
+      act(id, (el) => {
+        fireEvent.click(el);
+      });
+    };
+    const fill = (id: string, value: string) => {
+      act(id, (el) => {
+        fireEvent.change(el, { target: { value } });
+        fireEvent.blur(el);
+      });
+    };
+    return { ...made, click, fill, xml: () => made.xmlOut().replace(/>\s+</g, '><') };
+  }
+
+  it('[asi-3.0.1:thead | asi-3.0.1:caption | asi-3.0.1:th/@scope] header row, caption, scope and header column', () => {
+    const t = open();
+    t.click('page.table.header');
+    expect(t.xml()).toContain('<thead>');
+    t.click('page.table.header');
+    expect(t.xml()).not.toContain('<thead>');
+    t.fill('page.table.caption', 'Letters');
+    expect(t.xml()).toContain('<caption>Letters</caption>');
+    t.click('page.table.headerColumn');
+    expect(t.xml()).toContain('<th scope="row">a</th>');
+  });
+
+  it('an empty header cell is warned about (AUTH-23)', () => {
+    const t = open(table.replace('<td>a</td>', '<td/>'));
+    t.click('page.table.header');
+    expect(validate(parseItem(t.xmlOut())).map((p) => p.ruleId)).toContain('AUTH-23');
+  });
+
+  it('[asi-3.0.1:td/@colspan] merges, splits and turns the lines off', () => {
+    const t = open();
+    t.click('page.table.mergeRight');
+    expect(t.xml()).toContain('colspan="2"');
+    t.click('page.table.split');
+    expect(t.xml()).not.toContain('colspan="2"');
+    const lines = () => t.xml().includes('qti-bordered');
+    const before = lines();
+    t.click('page.table.bordered');
+    expect(lines()).toBe(!before);
+  });
+
+  it('[asi-3.0.1:colgroup/@span] adds a column group', () => {
+    const t = open();
+    const add = [...document.querySelectorAll<HTMLElement>('[data-table-colgroups] button')][0];
+    if (!add) throw new Error('no button to add a column group');
+    fireEvent.click(add);
+    expect(t.xml()).toContain('<colgroup');
+  });
+});

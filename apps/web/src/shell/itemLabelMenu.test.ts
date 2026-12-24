@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { cp } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import { bindShellCommands } from './bindCommands';

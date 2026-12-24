@@ -72,10 +72,10 @@ const stop = (page: Page) =>
     return `${name}|${box?.getAttribute('aria-label') ?? ''}`;
   });
 
-test.describe('Every bar at once', () => {
-  test('[4.1.3] each message is said once and [2.4.3] F6 stops once per region', async ({
-    page,
-  }) => {
+test('[4.1.3] each message is said once and [2.4.3] F6 stops once per region, with every bar at once', async ({
+  page,
+}) => {
+  await test.step('import bar and paste report', async () => {
     await openApp(page);
     await page.evaluate(
       ([bytes]) => {
@@ -108,15 +108,12 @@ test.describe('Every bar at once', () => {
     expect(new Set(heard).size, `said twice: ${JSON.stringify(heard)}`).toBe(heard.length);
     await expectNoAxeViolations(page, 'all bars');
   });
-
-  test('[4.1.3] Show as a student: the banner is said once, F6 stops once per region and axe is clean', async ({
-    page,
-  }) => {
-    await openApp(page);
+  await test.step('the banner of Show as a student', async () => {
+    await page.getByRole('tab', { name: 'Start' }).click();
     await newItem(page);
     await page.keyboard.type('Text');
     await runCommand(page, 'Feedback block');
-    await listen(page);
+    await page.evaluate(() => ((window as unknown as { __said: string[] }).__said.length = 0));
     const showAs = page.locator('[data-control-id="page.showAs"]');
     const student = await showAs
       .locator('option', { hasText: /^Student/ })

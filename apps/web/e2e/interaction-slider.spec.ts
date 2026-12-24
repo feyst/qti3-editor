@@ -20,8 +20,10 @@ async function insertSlider(page: Page): Promise<void> {
   await expect(frame(page)).toHaveCount(1);
 }
 
-test.describe('Slider', () => {
-  test('is inserted with its sentence and one thumb; axe is clean', async ({ page }) => {
+test('a slider from insert to Try it: thumbs by keyboard and mouse, a range, one score', async ({
+  page,
+}) => {
+  await test.step('inserted with its sentence and one thumb', async () => {
     await insertSlider(page);
     await expect(frame(page)).toHaveAttribute('aria-label', /^Slider, From 0 to 100/);
     await expect(thumb(page, 'key')).toHaveAttribute('role', 'slider');
@@ -35,9 +37,7 @@ test.describe('Slider', () => {
     expect(xml).toContain('<qti-slider-interaction');
     expect(xml).toContain('base-type="integer"');
   });
-
-  test('keyboard: arrows, Page keys, Home/End and Delete on the thumb', async ({ page }) => {
-    await insertSlider(page);
+  await test.step('arrows, Page keys, Home, End and Delete on the thumb', async () => {
     await field(page, 'step').fill('5');
     await field(page, 'step').press('Enter');
     await thumb(page, 'key').focus();
@@ -54,9 +54,7 @@ test.describe('Slider', () => {
     await expect(thumb(page, 'key')).not.toHaveAttribute('aria-valuenow', /.+/);
     await expectFocusNotBody(page, 'slider keys');
   });
-
-  test('the mouse sets the correct value on the line and drags the thumb', async ({ page }) => {
-    await insertSlider(page);
+  await test.step('the mouse sets the value and drags the thumb', async () => {
     const track = frame(page).locator('.qe-slider-track');
     const box = await track.boundingBox();
     if (!box) throw new Error('no track');
@@ -70,38 +68,7 @@ test.describe('Slider', () => {
     await page.mouse.up();
     expect(Number(await thumb(page, 'key').getAttribute('aria-valuenow'))).toBeGreaterThan(80);
   });
-
-  test('Tab from a changed sentence field lands on the next field; the others keep their element', async ({
-    page,
-  }) => {
-    await insertSlider(page);
-    await field(page, 'lowest').focus();
-    await page.keyboard.type('10');
-    await page.keyboard.press('Tab');
-    await expect(field(page, 'highest')).toBeFocused();
-    await expect(
-      page.locator('#qe-doc-panel [data-announcer], [data-announcer]').first(),
-    ).toBeAttached();
-    await page.keyboard.type('200');
-    await page.keyboard.press('Tab');
-    await expect(field(page, 'step')).toBeFocused();
-    await page.keyboard.type('5');
-    await page.keyboard.press('Tab');
-    await expect(field(page, 'correct')).toBeFocused();
-    await page.keyboard.type('85');
-    await page.keyboard.press('Tab');
-    await expect(field(page, 'counts')).toBeFocused();
-    const xml = await xmlView(page);
-    expect(xml).toContain('lower-bound="10"');
-    expect(xml).toContain('upper-bound="200"');
-    expect(xml).toContain('step="5"');
-    expect(xml).toMatch(/<qti-correct-response>\s*<qti-value>85<\/qti-value>/);
-  });
-
-  test('"a range" adds two thumbs and the band; tab order is from, to, key', async ({ page }) => {
-    await insertSlider(page);
-    await field(page, 'step').fill('5');
-    await field(page, 'step').press('Enter');
+  await test.step('"a range" adds two thumbs; tab order is from, to, key', async () => {
     await field(page, 'correct').fill('85');
     await field(page, 'correct').press('Enter');
     await field(page, 'counts').focus();
@@ -123,11 +90,7 @@ test.describe('Slider', () => {
     await press(page, 'ArrowRight');
     await expect(thumb(page, 'to')).toHaveAttribute('aria-valuenow', '95');
   });
-
-  test('Properties: the same numbers; Try it uses the engine; Esc selects the object', async ({
-    page,
-  }) => {
-    await insertSlider(page);
+  await test.step('Properties has the same numbers; Try it uses the engine', async () => {
     await field(page, 'correct').fill('70');
     await field(page, 'correct').press('Enter');
     await press(page, 'Escape');

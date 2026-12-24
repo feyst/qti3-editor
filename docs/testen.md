@@ -20,6 +20,12 @@ pnpm dev                 # open http://localhost:5173 in Chrome of Edge
   map ontbreekt: `node spec/tools/fetch-qti2.mjs`).
 - Er is geen Ctrl+N in de webversie. Nieuwe dingen maak je met de tegels op het Start-tabblad, het
   plusje bij het pakket of het opdrachtenvenster (Alt+Q, "Search commands…").
+- Op een Mac in de browser zijn de toetsen ⌘K (opdrachtenvenster), ⌘S en ⌘Z in plaats van Alt+Q, Ctrl+S
+  en Ctrl+Z. Lees de toetsen in de stappen hieronder dan zo.
+- Firefox en Safari kunnen niet terugschrijven naar je bestanden. Opslaan is daar downloaden: de eerste keer
+  opent het venster "Download your package", daarna downloadt Ctrl+S meteen een .zip, zonder het venster
+  "Save" en zonder "Saved" in de statusbalk. Stap 11 en 15 zien er daar dus anders uit; controleer dan het
+  gedownloade bestand.
 
 ## 2. Handtest (ongeveer 20 stappen)
 
@@ -32,7 +38,7 @@ pnpm dev                 # open http://localhost:5173 in Chrome of Edge
    `Which river is the longest in the Netherlands?`. Het tabblad heet nu "Rivers of the Netherlands". (De
    tegels Multiple choice en Short answer maken meteen een vraag; dan staat de cursor in die vraag en sla je
    stap 3 over.)
-3. **Meerkeuzevraag.** Alt+Q, typ `Multiple choice`, Enter. Onder de tekst komt een kader "Multiple choice,
+3. **Meerkeuzevraag.** Alt+Q, typ `Multiple choice`, Enter (of werkbalk "Insert question" › Multiple choice). Onder de tekst komt een kader "Multiple choice,
    3 answers". Vul de antwoorden A, B, C (`The Rhine`, `The Meuse`, `The IJssel`) en klik bij A op "Mark
    correct". Zolang er geen goed antwoord is, staat in de statusbalk "to do" met een aantal. Na "Mark
    correct" verschijnt een vinkje bij A, onder het kader staat "1 correct · students pick one" en de "to do"

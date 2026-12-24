@@ -309,6 +309,39 @@ export const normativeCases: RuleCase[] = [
     xml: item(resp('RESPONSE', 'single', 'point') + body(imageObject('application/pdf'))),
     expect: ['not-an-image'],
   },
+  // MEDIA-03
+  {
+    rule: 'MEDIA-03',
+    polarity: 'positive',
+    name: 'an img as the picture, and an object elsewhere in the body',
+    xml: item(
+      resp('RESPONSE', 'single', 'point') +
+        body(
+          '<p><object data="film.mp4" type="video/mp4">film</object><object data="a.png" type="image/png">a</object></p>' +
+            '<qti-select-point-interaction response-identifier="RESPONSE" max-choices="1"><img src="a.png" alt="a"/></qti-select-point-interaction>',
+        ),
+    ),
+  },
+  {
+    rule: 'MEDIA-03',
+    polarity: 'negative',
+    name: 'an object of an image type as the picture of a select point interaction',
+    xml: item(resp('RESPONSE', 'single', 'point') + body(imageObject('image/png'))),
+    expect: ['deprecated-object'],
+    severities: ['warning'],
+  },
+  {
+    rule: 'MEDIA-03',
+    polarity: 'negative',
+    name: 'an object with markup inside is reported too (and keeps its content)',
+    xml: item(
+      resp('RESPONSE', 'single', 'point') +
+        body(
+          '<qti-select-point-interaction response-identifier="RESPONSE" max-choices="1"><object data="a.png" type="image/png"><p>A map</p></object></qti-select-point-interaction>',
+        ),
+    ),
+    expect: ['deprecated-object'],
+  },
   // TEST-10
   {
     rule: 'TEST-10',

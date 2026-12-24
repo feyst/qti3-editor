@@ -24,6 +24,12 @@ export const GRAPHIC_CANVAS_TEXTS = {
     '{{count}} points set. Space sets another. Enter finishes the shape, Backspace takes the last point back, Esc cancels.',
   'editor.graphic.canvas.hint.area':
     'Area {{n}} selected. Arrows move it, Shift and arrows resize it, Page Down goes to its points, Delete removes it, Esc goes back to its row.',
+  'editor.graphic.canvas.hint.free.object':
+    'Arrow keys move the pen {{step}} px. T puts the correct place of the chosen object at the pen. Keys 1 to 9 choose an object.',
+  'editor.graphic.canvas.hint.area.object':
+    'Object {{n}}: its correct place is chosen. Arrows move it, Shift and arrows change how close is close enough, Esc goes back to its row.',
+  'editor.graphic.canvas.hint.objectNotPlaced':
+    'Object {{n}} is not placed yet. Move the pen with the arrow keys and press T, or click where it goes.',
   'editor.graphic.canvas.hint.point':
     'Point {{i}} of {{n}} of area {{area}}. Arrows move it, Page Down and Page Up go to the next and previous point, Home goes back to the area.',
   'editor.graphic.canvas.said.pointSet': 'Point {{n}} set at {{x}}, {{y}}.',
@@ -31,6 +37,9 @@ export const GRAPHIC_CANVAS_TEXTS = {
   'editor.graphic.canvas.said.needPoint': 'Set a point first with Space.',
   'editor.graphic.canvas.said.drawing': 'Drawing area {{n}}. Use the arrow keys and Space.',
   'editor.graphic.canvas.said.areaSelected': 'Area {{n}} selected.',
+  'editor.graphic.canvas.said.areaSelected.object': 'Object {{n}} chosen.',
+  'editor.graphic.canvas.said.drawing.object':
+    'Object {{n}} is not placed yet: press T where it goes.',
   'editor.graphic.canvas.said.pointSelected': 'Point {{i}} of {{n}} selected.',
   'editor.graphic.canvas.said.resizedPointByPoint':
     'This free shape is resized point by point: use Page Down to go to a point.',

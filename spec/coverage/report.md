@@ -10,7 +10,7 @@ run itself does that.
 Per ADR 0008 an attribute row also counts as covered when `shared` in `index.json` has a coverage for its (`declaredIn`, `attribute`): one generic control or test covers the attribute on every element that inherits it (for example the ARIA attributes).
 
 Elements and attributes together, shared coverage included: **UI 100.0% (7356/7356)**, **tests 100.0% (7705/7705)**.
-Per row, own coverage only (no shared coverage): **UI 12.8% (944/7356)**, **tests 100.0% (7705/7705)**.
+Per row, own coverage only (no shared coverage): **UI 12.9% (946/7356)**, **tests 100.0% (7705/7705)**.
 The first figure counts an inherited attribute as covered when one generic control or test covers
 it on every element (ADR 0008); the second asks each row for its own. Read both.
 
@@ -19,13 +19,13 @@ it on every element (ADR 0008); the second asks each row for its own. Read both.
 | Category | Elements UI | Elements tests | Attributes UI (shared incl.) | Attributes tests (shared incl.) | Attributes UI per row | Attributes tests per row | of which round trip only | Round trip: model | Round trip: via the editor |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Item (declaraties, item body, stylesheets) | 100.0% (15/15) | 100.0% (17/17) | 100.0% (56/56) | 100.0% (59/59) | 100.0% (56/56) | 100.0% (59/59) | 0 | 100.0% (59/59) | 100.0% (59/59) |
-| Interacties en hun kind-elementen | 100.0% (41/41) | 100.0% (41/41) | 100.0% (2012/2012) | 100.0% (2050/2050) | 9.1% (183/2012) | 100.0% (2050/2050) | 1687 | 100.0% (2050/2050) | 100.0% (2050/2050) |
+| Interacties en hun kind-elementen | 100.0% (41/41) | 100.0% (41/41) | 100.0% (2012/2012) | 100.0% (2050/2050) | 9.2% (185/2012) | 100.0% (2050/2050) | 1685 | 100.0% (2050/2050) | 100.0% (2050/2050) |
 | Response processing en expressietaal | 100.0% (73/73) | 100.0% (73/73) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) | 100.0% (72/72) | 0 | 100.0% (72/72) | 100.0% (72/72) |
 | Inhoud: HTML5, MathML, XInclude, rubric blocks, printed variables | 100.0% (80/80) | 100.0% (80/80) | 100.0% (4174/4174) | 100.0% (4363/4363) | 2.4% (102/4174) | 100.0% (4363/4363) | 3599 | 100.0% (4363/4363) | 100.0% (4363/4363) |
 | Feedback (modal, block, inline, test) | 100.0% (8/8) | 100.0% (8/8) | 100.0% (191/191) | 100.0% (194/194) | 10.5% (20/191) | 100.0% (194/194) | 144 | 100.0% (194/194) | 100.0% (194/194) |
 | Templates (declaraties, processing, template-content) | 100.0% (18/18) | 100.0% (18/18) | 100.0% (249/249) | 100.0% (253/253) | 8.4% (21/249) | 100.0% (253/253) | 192 | 100.0% (253/253) | 100.0% (253/253) |
 | Toets (test, test part, sections, outcome processing) | 100.0% (27/27) | 100.0% (27/27) | 100.0% (116/116) | 100.0% (119/119) | 50.9% (59/116) | 100.0% (119/119) | 48 | 100.0% (119/119) | 100.0% (119/119) |
-| Stimulus | 100.0% (3/3) | 100.0% (3/3) | 100.0% (66/66) | 100.0% (67/67) | 16.7% (11/66) | 100.0% (67/67) | 50 | 100.0% (67/67) | 100.0% (67/67) |
+| Stimulus | 100.0% (3/3) | 100.0% (3/3) | 100.0% (66/66) | 100.0% (67/67) | 16.7% (11/66) | 100.0% (67/67) | 47 | 100.0% (67/67) | 100.0% (67/67) |
 | Catalog, companion materials, SSML, toegankelijkheid | 100.0% (35/35) | 100.0% (42/42) | 100.0% (21/21) | 100.0% (21/21) | 100.0% (21/21) | 100.0% (21/21) | 0 | 100.0% (21/21) | 100.0% (21/21) |
 | Content packaging en metadata (CP, QTI-MD, LOM, CSM, AfA DRD) | 100.0% (87/87) | 100.0% (117/117) | 100.0% (12/12) | 100.0% (81/81) | 100.0% (12/12) | 100.0% (81/81) | 0 | 97.5% (79/81) | 97.5% (79/81) |
 
@@ -54,17 +54,26 @@ Both leave out rows exempt from tests, as the other test columns.
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 17977; linked to at least one matrix row: 17284.
-- References to a section without a matrix row, in tests that link to no row at all: 178.
-- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 102.
-- References to the QTI 2.x import matrix or a standard template (checked against spec/mapping and spec/rptemplates, no row here): 12.
+- Tests that name a spec reference: 17994; linked to at least one matrix row: 17297.
+- References to a section without a matrix row, in tests that link to no row at all: 192.
+- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 106.
+- References to the QTI 2.x import matrix or a standard template (checked against spec/mapping and spec/rptemplates, no row here): 13.
 - References with a placeholder the scan cannot expand (write the values in the loop as a literal list): 1.
   - `${specRef(name)}  (packages/qti-import/test/convert-test.test.ts#<${name}> is <${ELEMENT_MAP[name] ?? '?'}>)`
-- References that match no matrix row (typo or stale anchor): 3.
+- References that match no matrix row (typo or stale anchor): 5.
   - `imscp:resource  (apps/web/src/shell/package/paste.test.ts#a name or identifier that is taken by something else gets a new one; the question follows)`
   - `imscp:resource  (apps/web/src/shell/package/paste.test.ts#a shared text comes along and keeps pointing at its own files)`
   - `imscp:resource  (apps/web/src/shell/package/paste.test.ts#in another package: the question comes with its picture, unchanged, as a resource of its own)`
-- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 0 test refs, 0 distinct anchors.
+  - `user test #2  (apps/web/src/shell/shellFlows.test.tsx#Start › Multiple choice puts the cursor in the prompt)`
+  - `user test #9  (apps/web/src/shell/shellFlows.test.tsx#the status bar counts the page as it is, also in another view)`
+- References to an anchor of the spec that has no matrix row (a section heading, or a class that is neither element nor attribute), in tests that link to no row at all: 28 test refs, 7 distinct anchors.
+  - `info§5.107.4#DataAttribute_PositionObjectInteraction_object` (4 tests)
+  - `info§5.108.3#DataAttribute_PositionObjectStage_imageSelection` (4 tests)
+  - `info§5.128.3#DataAttribute_SelectPointInteraction_object` (4 tests)
+  - `info§5.56.10#DataAttribute_GapImg_object` (4 tests)
+  - `info§5.60.7#DataAttribute_GraphicGapMatchInteraction_imageSelection` (4 tests)
+  - `info§5.61.4#DataAttribute_GraphicOrderInteraction_imageSelection` (4 tests)
+  - `info§5.68.5#DataAttribute_HotspotInteraction_imageSelection` (4 tests)
 
 ## Exceptions
 
@@ -105,5 +114,5 @@ B: converted with a rule, C: not convertible (reported). Its own test is
 | required | 1 | 0 | 1 | 0 | 1 | 0 | 0 | 1 |
 | resourceTypes | 12 | 11 | 1 | 0 | 0 | 0 | 12 | 0 |
 | metadata | 21 | 21 | 0 | 0 | 0 | 0 | 21 | 0 |
-| constructs | 15 | 12 | 2 | 1 | 9 | 1 | 5 | 4 |
-| **all** | 2869 | 2245 | 468 | 156 | 2675 | 156 | 38 | 144 |
+| constructs | 16 | 12 | 3 | 1 | 10 | 1 | 5 | 4 |
+| **all** | 2870 | 2245 | 469 | 156 | 2676 | 156 | 38 | 144 |

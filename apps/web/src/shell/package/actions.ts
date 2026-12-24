@@ -78,6 +78,17 @@ export function usePackageActions(index: PackageIndex | null, pkg: cp.QtiPackage
     return changed;
   };
 
+  /** One language for every file that has none, as one step. */
+  const setLanguages = (f: Extract<Fix, { id: 'setLanguages' }>, language: string): boolean => {
+    if (!index) return false;
+    let outcome: ReturnType<typeof applyFix> | undefined;
+    const changed = edit((p) => {
+      outcome = applyFix(p, index, f, { language });
+    }, packageChangeKey(f.id));
+    if (outcome) say(outcome.say.key as PackageTextKey, outcome.say.params);
+    return changed;
+  };
+
   const openDoc = (path: string): void => {
     const line = index?.byPath.get(path);
     if (!line || (line.kind !== 'item' && line.kind !== 'test')) return;
@@ -175,5 +186,5 @@ export function usePackageActions(index: PackageIndex | null, pkg: cp.QtiPackage
     return changed;
   };
 
-  return { fix, useFile, openDoc, rename, move, remove, add, replace, say };
+  return { fix, useFile, setLanguages, openDoc, rename, move, remove, add, replace, say };
 }

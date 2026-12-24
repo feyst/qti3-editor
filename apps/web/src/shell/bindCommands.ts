@@ -4,6 +4,8 @@ import { emptyScoringUi, useScoringStore } from './scoring/state';
 import type { PageCommandId } from '@qti3-editor/editor';
 import { GALLERY, galleryCheck } from './gallery';
 import { flowPlane } from './flowPlane';
+import { usePackageStore } from './package/state';
+import { useTestStore } from './test/state';
 import { controlEl, focusSoon } from './focus';
 import { editorT } from './editorTexts';
 import { activeXmlEditor } from './xml/active';
@@ -36,8 +38,8 @@ import {
 const SPEC_URL = 'https://www.imsglobal.org/spec/qti/v3p0/info';
 
 /**
- * Connects command ids to the controller. A command that is not bound here is "planned":
- * it stays in the menus, disabled and marked, until its feature is built.
+ * Connects command ids to the controller. Every command in the menus and the key table is bound here
+ * (menuLater.test.ts); what only the desktop can do is not bound, and not in the menus, on the web.
  */
 export function bindShellCommands(deps: ControllerDeps, c: ShellController): () => void {
   const { store, platform, services, menubar, searchBox, env } = deps;
@@ -83,6 +85,25 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     },
     hasDoc,
   );
+  if (env.canSaveInPlace && env.runtime === 'tauri') {
+    bind(
+      'file.saveAsFolder',
+      () => {
+        c.saveAs('folder');
+      },
+      hasDoc,
+    );
+    bind(
+      'file.saveAsSingle',
+      () => {
+        c.saveAs('xml');
+      },
+      () => {
+        const active = activeDoc(store.getState());
+        return active !== null && c.singleXmlAllowed(active.id);
+      },
+    );
+  }
   bind(
     'view.readAloud',
     () => {
@@ -555,10 +576,19 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     },
     hasItem,
   );
-  const accessibilityTarget = (selector: string) => () => {
-    openProperties('accessibility', () => document.querySelector<HTMLElement>(selector));
+  // The tools and the alternatives are in the Item tab, section "Accessibility and tools" (T2); the
+  // section is opened first when the author closed it.
+  const toolsTarget = (selector: string) => () => {
+    openProperties('item', () => {
+      const target = document.querySelector<HTMLElement>(selector);
+      target
+        ?.closest('section')
+        ?.querySelector<HTMLElement>('button[aria-expanded="false"]')
+        ?.click();
+      return target;
+    });
   };
-  bind('item.advanced.catalog', accessibilityTarget('[data-alternatives-open]'), hasItem);
+  bind('item.advanced.catalog', toolsTarget('[data-alternatives-open]'), hasItem);
   for (const id of [
     'item.advanced.companion',
     'insert.tools.calculator',
@@ -566,7 +596,7 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     'insert.tools.protractor',
     'insert.tools.other',
   ])
-    bind(id, accessibilityTarget('[data-materials-open]'), hasItem);
+    bind(id, toolsTarget('[data-materials-open]'), hasItem);
   bind(
     'format.classes',
     () => {
@@ -910,19 +940,29 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
     },
     () => doc()?.view === 'page' || doc()?.view === 'scoring',
   );
-  bind(
-    'edit.undo',
-    () => {
-      c.undoRedo('undo');
-    },
-    onPage,
-  );
-  bind(
-    'edit.redo',
-    () => {
-      c.undoRedo('redo');
-    },
-    onPage,
+  // Undo and Redo are off without a step to take; the shortcut then still says so.
+  for (const direction of ['undo', 'redo'] as const) {
+    const run = () => {
+      c.undoRedo(direction);
+    };
+    unbinds.push(
+      commands.bind(`edit.${direction}`, {
+        run,
+        isEnabled: () => onPage() && c.canUndoRedo(direction),
+        whenDisabled: () => {
+          if (onPage()) run();
+        },
+      }),
+    );
+  }
+  // The histories of a test and of the package are stores of their own.
+  unbinds.push(
+    useTestStore.subscribe(() => {
+      commands.invalidate();
+    }),
+    usePackageStore.subscribe(() => {
+      commands.invalidate();
+    }),
   );
   bind('edit.settings', () => {
     state().setDialog({ kind: 'settings' });

@@ -85,11 +85,22 @@ function feedbackLine(f: FeedbackLine, showQtiNames: boolean, words = ''): strin
   return pt('happened.fb.modalOff', params);
 }
 
-/** Whether the player shows this feedback; undefined: the player does not have it. */
-const playerShows = (player: PlayerResult, f: FeedbackLine): boolean | undefined =>
-  player.feedback.find(
+/**
+ * Whether the player shows this feedback; undefined: the player does not have it. Feedbacks of one
+ * kind that share outcome and identifier are matched in document order.
+ */
+const playerShows = (
+  player: PlayerResult,
+  lines: readonly FeedbackLine[],
+  f: FeedbackLine,
+): boolean | undefined => {
+  const nth = lines
+    .filter((l) => l.kind === f.kind && l.identifier === f.identifier && l.outcome === f.outcome)
+    .findIndex((l) => l.position === f.position);
+  return player.feedback.filter(
     (p) => p.kind === f.kind && p.identifier === f.identifier && p.outcomeIdentifier === f.outcome,
-  )?.shown;
+  )[nth]?.shown;
+};
 
 function Attempt({
   item,
@@ -180,12 +191,9 @@ function Attempt({
       {entry.feedback.length > 0 ? (
         <ul className="qe-margin-feedback">
           {entry.feedback.map((f) => (
-            <li
-              key={`${f.kind}-${f.outcome}-${f.identifier}`}
-              data-attempt-feedback={f.visible ? 'shown' : 'hidden'}
-            >
-              {feedbackLine(f, showQtiNames, feedbackWords(question, f.outcome, f.identifier))}
-              {playerShows(player, f) === !f.visible && !f.feedbackOff ? (
+            <li key={f.position} data-attempt-feedback={f.visible ? 'shown' : 'hidden'}>
+              {feedbackLine(f, showQtiNames, feedbackWords(question, f.position))}
+              {playerShows(player, entry.feedback, f) === !f.visible && !f.feedbackOff ? (
                 <span data-players-differ-feedback>
                   {' '}
                   {pt(f.visible ? 'happened.playerHides' : 'happened.playerShows')}

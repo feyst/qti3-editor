@@ -1,0 +1,64 @@
+// @vitest-environment jsdom
+// The panel of pop-ups under the page (ADR 0042, addition; info§2.6, info§5.93
+// qti-modal-feedback): typing a title and a text, and taking a pop-up away.
+import { modalFeedback } from '@qti3-editor/editor';
+import { cleanup, fireEvent, render } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { useShellState } from '../context';
+import { activeDoc } from '../store';
+import { mountNewItem, stubLayout, xsdErrors } from '../testingPage';
+import { ModalFeedbackPanel } from './ModalFeedbackPanel';
+
+vi.setConfig({ testTimeout: 120_000 });
+beforeAll(stubLayout);
+const cleanups: (() => void)[] = [];
+afterEach(() => {
+  cleanup();
+  for (const c of cleanups.splice(0)) c();
+});
+
+function Panel() {
+  const doc = useShellState((s) => activeDoc(s));
+  return doc ? <ModalFeedbackPanel doc={doc} /> : null;
+}
+
+function setup() {
+  const s = mountNewItem();
+  cleanups.push(s.unmount);
+  s.runtime.controller.page.editItem(
+    s.id,
+    (item) =>
+      modalFeedback.addModalFeedback(item, { outcome: 'FEEDBACK', identifier: 'RESPONSE_EMPTY' }),
+    'modal-add',
+  );
+  render(<Panel />, { wrapper: s.wrapper });
+  return s;
+}
+
+const type = (selector: string, value: string) => {
+  const field = document.querySelector(selector) as HTMLInputElement;
+  fireEvent.change(field, { target: { value } });
+  fireEvent.blur(field);
+};
+
+describe('the pop-up panel (ADR 0042, addition)', () => {
+  it('[asi-3.0.1:qti-modal-feedback/@title] a typed title and text are written; an emptied title goes', async () => {
+    const s = setup();
+    type('[data-control-id="feedback.modal.title"]', 'Not quite');
+    type('[data-modal-text]', 'Look at the picture again');
+    const written = s.xml();
+    expect(written).toMatch(/<qti-modal-feedback [^>]*title="Not quite"/);
+    expect(written).toContain('Look at the picture again');
+    expect(await xsdErrors(written)).toEqual([]);
+    type('[data-control-id="feedback.modal.title"]', '');
+    expect(s.xml()).not.toContain('title="Not quite"');
+  });
+
+  it('Delete takes the pop-up out of the item and the panel goes with the last one', () => {
+    const s = setup();
+    expect(s.xml()).toContain('<qti-modal-feedback');
+    fireEvent.click(document.querySelector('[data-control-id="feedback.modal.remove"]') as Element);
+    expect(s.xml()).not.toContain('<qti-modal-feedback');
+    expect(document.querySelector('[data-modal-feedback]')).toBeNull();
+  });
+});

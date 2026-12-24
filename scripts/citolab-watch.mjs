@@ -32,7 +32,7 @@ const E2E_SPECS = [
   'e2e/citolab-preview.spec.ts',
   'e2e/citolab-preview-shared.spec.ts',
   'e2e/test-preview.spec.ts',
-  'e2e/test-default-score.spec.ts',
+  'e2e/test-preview-time-up.spec.ts',
   'e2e/try-it.spec.ts',
 ];
 /** The Citolab issues (docs/ontwerpen/11-preview-validatie/citolab-issues.md) per known difference. */

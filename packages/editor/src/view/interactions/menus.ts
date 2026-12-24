@@ -133,20 +133,13 @@ function blockEntries(
   ];
 }
 
-/** Try it and Change question type: filled in by the commands of the other editors; off until then. */
+/** Try it and Change question type: the commands of tryIt.ts and convert.ts. */
 function objectEntries(view: EditorView, env: CommandEnv, pos: number): MenuEntry[] {
-  const hook = (id: string, labelKey: string, command: string): MenuEntry => {
-    const run = commandOf(command);
-    return entry(
-      id,
-      labelKey,
-      () => {
-        selectTop(view, pos);
-        run?.(view, env, { pos });
-      },
-      run ? {} : { disabled: true, reasonKey: 'editor.menu.reason.notBuilt' },
-    );
-  };
+  const hook = (id: string, labelKey: string, command: string): MenuEntry =>
+    entry(id, labelKey, () => {
+      selectTop(view, pos);
+      commandOf(command)?.(view, env, { pos });
+    });
   return [
     hook('object.tryIt', 'editor.menu.tryIt', 'interaction.tryIt'),
     hook('object.changeType', 'editor.menu.changeType', 'interaction.changeType'),

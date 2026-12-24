@@ -1,3 +1,4 @@
+import { StructureProperties } from './StructureProperties';
 import { PanelHeader, PanelTabs, PropertyRow, type FieldA11y } from '@qti3-editor/ui';
 import {
   hasHintButton,
@@ -16,7 +17,6 @@ import { ToolsSection } from './a11y/ToolsSection';
 import { SittingProperties } from './preview/SittingProperties';
 import { useTestStore } from './test/state';
 import { pt } from './preview/texts';
-import { STRUCTURE_NODES } from './structure';
 import { activeDoc, emptyAttrs, type Doc, type ItemAttributes, type PropsTab } from './store';
 import { TestProperties, TestWhole } from './test/TestProperties'; // ---- 8 test ----
 import { SheetProperties } from './shared/SheetProperties'; // ---- 9 shared ----
@@ -365,16 +365,8 @@ export function SelectionProperties({ doc }: { doc: Doc }) {
   // In the XML and Structure views the selection of the page is not shown, so its properties
   // are not either (user test #16): XML says where they are, Structure follows its own tree.
   if (doc.view === 'xml') return <p className="qe-empty">{t('props.inXml')}</p>;
-  if (sel.kind === 'structure' || doc.view === 'structure') {
-    const id = sel.kind === 'structure' ? sel.node : 'item';
-    const node = STRUCTURE_NODES.find((n) => n.id === id);
-    return (
-      <>
-        <p className="qe-breadcrumb">{node ? t(node.labelKey) : ''}</p>
-        <p className="qe-empty">{t('props.notBuilt')}</p>
-      </>
-    );
-  }
+  if (sel.kind === 'structure' || doc.view === 'structure')
+    return <StructureProperties doc={doc} />;
   if (head && doc.view === 'page')
     return <HeadProperties doc={doc} refIdentifier={head.refIdentifier} />;
   return <PageProperties doc={doc} />;

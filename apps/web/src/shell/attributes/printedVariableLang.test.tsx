@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 // Properties › Attributes on a printed variable (ADR 0056 §1, ADR 0016 §1): `qti-printed-variable`
 // has no `lang`, only `xml:lang` (info§5.111), so the section offers Language (xml:lang) and writes
 // it. The written item is checked against the ASI 3.0.1 XSD.

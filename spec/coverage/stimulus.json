@@ -26,7 +26,7 @@
       "tests": [
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
-        "packages/editor/test/shared-text/properties.test.ts::a new shared text > asi-3.0.1:qti-assessment-stimulus: File › New › Shared text"
+        "packages/editor/test/shared-text/properties.test.ts::a new shared text > [asi-3.0.1:qti-assessment-stimulus | asi-3.0.1:qti-assessment-stimulus/@identifier | asi-3.0.1:qti-assessment-stimulus/@xml:lang] File › New › Shared text"
       ],
       "status": "getest",
       "design": {
@@ -57,7 +57,7 @@
       "uiLocation": "Package sheet › a shared text › Properties › Shared text › Identifier (control id shared.identifier)",
       "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
       "tests": [
-        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-stimulus/@identifier: Shared text"
+        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > [asi-3.0.1:qti-assessment-stimulus/@identifier] Shared text"
       ],
       "status": "getest",
       "design": {
@@ -87,7 +87,7 @@
       "uiLocation": "Package sheet › a shared text › Properties › Shared text › Title (control id shared.title)",
       "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
       "tests": [
-        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-stimulus/@title: Shared text"
+        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > [asi-3.0.1:qti-assessment-stimulus/@title] Shared text"
       ],
       "status": "getest",
       "design": {
@@ -117,7 +117,7 @@
       "uiLocation": "Package sheet › a shared text › Properties › Shared text › Label (control id shared.label)",
       "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
       "tests": [
-        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-stimulus/@label: Shared text"
+        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > [asi-3.0.1:qti-assessment-stimulus/@label] Shared text"
       ],
       "status": "getest",
       "design": {
@@ -158,7 +158,7 @@
       "uiLocation": "Package sheet › a shared text › Properties › Shared text › Language (control id shared.language)",
       "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
       "tests": [
-        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-stimulus/@xml:lang: Shared text"
+        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > [asi-3.0.1:qti-assessment-stimulus/@xml:lang] Shared text"
       ],
       "status": "getest",
       "design": {
@@ -188,7 +188,7 @@
       "uiLocation": "Package sheet › a shared text › Properties › Shared text › Made with (tool) (control id shared.toolName)",
       "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
       "tests": [
-        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-stimulus/@tool-name: Shared text"
+        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > [asi-3.0.1:qti-assessment-stimulus/@tool-name] Shared text"
       ],
       "status": "getest",
       "design": {
@@ -218,7 +218,7 @@
       "uiLocation": "Package sheet › a shared text › Properties › Shared text › Tool version (control id shared.toolVersion)",
       "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
       "tests": [
-        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-stimulus/@tool-version: Shared text"
+        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > [asi-3.0.1:qti-assessment-stimulus/@tool-version] Shared text"
       ],
       "status": "getest",
       "design": {
@@ -251,7 +251,7 @@
       "uiLocation": "Package sheet › a shared text › Properties › Attributes of the shared text › data-… name and value (control ids page.attr.data-*)",
       "modelPath": "packages/qti-model/src/item.ts#parseStimulus",
       "tests": [
-        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-stimulus/@data-*: Shared text"
+        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > [asi-3.0.1:qti-assessment-stimulus/@data-*] Shared text"
       ],
       "status": "getest",
       "design": {
@@ -401,7 +401,7 @@
       "uiLocation": "Package sheet › a shared text › Properties › In <question> › Attributes of the link › data-… name and value (control ids page.attr.data-*)",
       "modelPath": "packages/qti-model/src/cp/stimulus-link.ts#linkSharedText; packages/qti-model/src/item.ts#getItemParts",
       "tests": [
-        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > asi-3.0.1:qti-assessment-stimulus-ref/@data-*: Attributes of the link"
+        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > [asi-3.0.1:qti-assessment-stimulus-ref/@data-*] Attributes of the link"
       ],
       "status": "getest",
       "design": {
@@ -465,7 +465,7 @@
         "packages/editor/test/flow/flow.test.ts::a shared text (StimulusBodyDType) > writes loose text as a paragraph, because the body is not mixed content",
         "packages/editor/test/flow/flow.test.ts::a shared text (StimulusBodyDType) > writes a details block at the top level inside a div (StimulusBodyDType has no details)",
         "packages/editor/test/flow/flow.test.ts::flow page for stimulus > gives the nodes back, edited, and the body is XSD-valid in its place",
-        "apps/web/e2e/shared-text.spec.ts::Package sheet > the shared text above the question: step in, the warning, change it in all questions"
+        "apps/web/e2e/shared-text.spec.ts::Shared texts and tools > [asi-3.0.1:qti-stimulus-body] the sheet sets, copies, clears and undoes tools and shows a text in one more question; above the question the text changes for all of them"
       ],
       "status": "getest",
       "design": {
@@ -2065,7 +2065,7 @@
       "uiLocation": null,
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [
-        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > asi-3.0.1:qti-stimulus-body/@xml:lang: kept and changeable when it was read (ADR 0016 §1)"
+        "packages/editor/test/shared-text/properties.test.ts::the properties of a shared text write the XML (ASI 3.0.1) > [asi-3.0.1:qti-stimulus-body/@xml:lang] kept and changeable when it was read (ADR 0016 §1)"
       ],
       "status": "getest",
       "exception": {
@@ -2246,9 +2246,9 @@
       "uiLocation": "Package sheet › a shared text › Properties › In <question> › Where the question shows it (control id shared.place)",
       "modelPath": null,
       "tests": [
-        "packages/editor/test/shared-text/properties.test.ts::where the question shows a shared text (impl§3.7.7, ADR 0040) > impl:data-stimulus-idref and impl:qti-shared-stimulus: Above the question",
-        "packages/editor/test/shared-text/properties.test.ts::where the question shows a shared text (impl§3.7.7, ADR 0040) > impl:data-stimulus-idref: Left of the question, then Right, then the player decides",
-        "packages/editor/test/shared-text/properties.test.ts::where the question shows a shared text (impl§3.7.7, ADR 0040) > impl:data-stimulus-idref: placeInItem does the same on the item the page has, without the package"
+        "packages/editor/test/shared-text/properties.test.ts::where the question shows a shared text (impl§3.7.7, ADR 0040) > [impl:data-stimulus-idref | impl:qti-shared-stimulus] Above the question",
+        "packages/editor/test/shared-text/properties.test.ts::where the question shows a shared text (impl§3.7.7, ADR 0040) > [impl:data-stimulus-idref] Left of the question, then Right, then the player decides",
+        "packages/editor/test/shared-text/properties.test.ts::where the question shows a shared text (impl§3.7.7, ADR 0040) > [impl:data-stimulus-idref] placeInItem does the same on the item the page has, without the package"
       ],
       "status": "getest",
       "design": {
@@ -2271,7 +2271,7 @@
       "uiLocation": "Package sheet › a shared text › Properties › In <question> › Where the question shows it (control id shared.place; written on the docking element, automatic)",
       "modelPath": "packages/editor/src/page/classes.ts#ALL_CLASSES",
       "tests": [
-        "packages/editor/test/shared-text/properties.test.ts::where the question shows a shared text (impl§3.7.7, ADR 0040) > impl:data-stimulus-idref and impl:qti-shared-stimulus: Above the question"
+        "packages/editor/test/shared-text/properties.test.ts::where the question shows a shared text (impl§3.7.7, ADR 0040) > [impl:data-stimulus-idref | impl:qti-shared-stimulus] Above the question"
       ],
       "status": "getest",
       "design": {

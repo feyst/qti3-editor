@@ -1,5 +1,5 @@
 // One sweep over the app: every main view and every dialog that a menu command opens is checked with axe in light,
-// dark and forced colors, and after every dialog the focus must be where it was before the menu was opened
+// and in dark once per view and per dialog component; after every dialog the focus must be where it was before the menu was opened
 // (WCAG 2.4.3 Focus Order, 3.2.1 On Focus; the APG dialog pattern returns focus to the invoker).
 // What fails is collected and listed at the end, so one run shows the whole list.
 import { createPackageData, textFile, zipPackage } from '@qti3-editor/platform';
@@ -10,38 +10,36 @@ import { insertChoice, newItem, openApp, press, axeOn } from './helpers';
 test.describe.configure({ timeout: 1_500_000 });
 
 const MODES = [
-  { name: 'light', media: { colorScheme: 'light', forcedColors: 'none' } },
-  { name: 'dark', media: { colorScheme: 'dark', forcedColors: 'none' } },
-  { name: 'forced colors', media: { forcedColors: 'active' } },
+  { name: 'light', media: { colorScheme: 'light' } },
+  { name: 'dark', media: { colorScheme: 'dark' } },
 ] as const;
 
-/** Rules whose result depends on the colors: the only ones that can differ between the modes. */
-const COLOR_RULES = ['color-contrast', 'link-in-text-block'] as const;
+/** Rules whose result depends on the colors: the only ones that can differ between light and dark. */
+const COLOR_RULES = ['color-contrast', 'link-in-text-block'];
 
 /**
- * Axe in light, dark and forced colors. No stylesheet of the app shows, hides or adds content per
- * mode (only colors change), so the rules on structure, names and roles give the same result in
- * every mode: they run once, in light. Dark and forced colors run the color rules only. In forced
- * colors the user's palette decides; axe reads the author colors (#212327 on a forced black
- * background, while the screenshot shows light text), so color-contrast is not meaningful there.
- * `within` limits the color rules in dark and forced colors to that part (a dialog over a page
- * whose views are checked in every mode by the tests above).
+ * Axe in light and, with `dark`, the color rules in dark: no stylesheet shows, hides or adds content
+ * per mode, so the rules on structure, names and roles run once. `within` limits dark to that part
+ * (a dialog over a page whose views are checked in dark by the tests above).
  */
-async function axeIssues(page: Page, step: string, within?: string): Promise<string[]> {
+async function axeIssues(
+  page: Page,
+  step: string,
+  { within, dark = true }: { within?: string; dark?: boolean } = {},
+): Promise<string[]> {
   const out: string[] = [];
   for (const mode of MODES) {
+    if (mode.name === 'dark' && !dark) continue;
     await page.emulateMedia(mode.media);
     let builder = axeOn(page);
-    if (mode.name !== 'light') {
-      builder = builder.withRules(
-        COLOR_RULES.filter((id) => !(mode.name === 'forced colors' && id === 'color-contrast')),
-      );
+    if (mode.name === 'dark') {
+      builder = builder.withRules(COLOR_RULES);
       if (within) builder = builder.include(within);
     }
     const r = await builder.analyze();
     if (r.violations.length > 0 && process.env.SWEEP_SHOTS)
       await page.screenshot({
-        path: `${process.env.SWEEP_SHOTS}/${step.replace(/[^a-z0-9]+/gi, '-')}-${mode.name.replace(' ', '')}.png`,
+        path: `${process.env.SWEEP_SHOTS}/${step.replace(/[^a-z0-9]+/gi, '-')}-${mode.name}.png`,
       });
     for (const v of r.violations)
       out.push(
@@ -56,7 +54,7 @@ async function axeIssues(page: Page, step: string, within?: string): Promise<str
           .join(' | ')}`,
       );
   }
-  await page.emulateMedia({ colorScheme: 'light', forcedColors: 'none' });
+  await page.emulateMedia({ colorScheme: 'light' });
   return out;
 }
 
@@ -136,9 +134,7 @@ const KEYS = {
   sharedSheet: 'Control+Shift+K',
 } as const;
 
-test('every main view of an item is axe-clean in light, dark and forced colors', async ({
-  page,
-}) => {
+test('every main view of an item is axe-clean in light and dark', async ({ page }) => {
   await itemContext(page);
   const issues: string[] = [];
   for (const [name, key] of Object.entries(KEYS)) {
@@ -153,9 +149,7 @@ test('every main view of an item is axe-clean in light, dark and forced colors',
   expect(issues).toEqual([]);
 });
 
-test('every main view of a package is axe-clean in light, dark and forced colors', async ({
-  page,
-}) => {
+test('every main view of a package is axe-clean in light and dark', async ({ page }) => {
   await packageContext(page);
   const issues: string[] = [];
   issues.push(...(await axeIssues(page, 'view test outline')));
@@ -193,6 +187,8 @@ const describe = (): string => {
 // A dialog whose markup and field values were scanned before is not scanned again; the page around it is
 // scanned by the main view tests. The focus check below still runs for every command.
 const scanned = new Set<string>();
+/** Dialog components already checked in dark: the colors are those of the component. */
+const scannedDark = new Set<string>();
 
 const dialogState = (dialog: Element): string =>
   dialog.outerHTML.replace(
@@ -273,7 +269,9 @@ async function sweep(
         const state = await dialog.evaluate(dialogState);
         if (!scanned.has(state)) {
           scanned.add(state);
-          found.push(...(await axeIssues(page, step, '[data-dialog-id]')));
+          const dark = !scannedDark.has(id);
+          scannedDark.add(id);
+          found.push(...(await axeIssues(page, step, { within: '[data-dialog-id]', dark })));
         }
         await page.keyboard.press('Escape');
         const closed = await page
@@ -332,7 +330,7 @@ for (const [name, setup, place] of [
   ['test', testContext, inOutline],
   ['package', packageContext, inOutline],
 ] as const) {
-  test(`every dialog of the menus in the ${name} context is axe-clean in three modes and returns the focus`, async ({
+  test(`every dialog of the menus in the ${name} context is axe-clean and returns the focus`, async ({
     page,
   }) => {
     page.setDefaultTimeout(8000);

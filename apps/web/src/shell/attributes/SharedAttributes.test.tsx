@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { createPageEditor, type PageEditorCallbacks } from '@qti3-editor/editor';
 import { parseItem, serializeItem } from '@qti3-editor/qti-model';
 import { cleanup, fireEvent, render } from '@testing-library/react';
@@ -20,6 +21,7 @@ const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <qti-item-body><p>Text <img src="a.png" alt="A cat"/></p>
 <ul><li><p>one</p></li></ul>
 <table><tbody><tr><th><p>h</p></th><td><p>c</p></td></tr></tbody></table>
+<qti-feedback-block outcome-identifier="FEEDBACK" identifier="X" show-hide="show"><qti-content-body><p>fed</p></qti-content-body></qti-feedback-block>
 <video controls="controls"><source src="v.mp4" type="video/mp4"/></video>
 <qti-choice-interaction response-identifier="RESPONSE" max-choices="1"><qti-simple-choice identifier="A">x</qti-simple-choice><qti-simple-choice identifier="B">y</qti-simple-choice></qti-choice-interaction>
 </qti-item-body></qti-assessment-item>`;
@@ -175,6 +177,28 @@ describe('shared attributes: one section for every element, written into the XML
       document.querySelector('[data-control-id="page.attr.data-add"]') as HTMLElement,
     );
     expect(s.xmlOut()).toMatch(/<p[^>]*data-topic="maths"/);
+  });
+
+  it('a data attribute goes to the feedback block around the caret, not to the paragraph in it', () => {
+    const s = setup();
+    s.show((n) => n.type.name === 'paragraph' && n.textContent === 'fed');
+    const scope = document.querySelector<HTMLSelectElement>(
+      '[data-control-id="page.attr.scope"]',
+    ) as HTMLSelectElement;
+    const feedback = [...scope.options].find((o) => o.textContent === 'Feedback');
+    fireEvent.change(scope, { target: { value: feedback?.value } });
+    fireEvent.change(control('data-name') as HTMLInputElement, { target: { value: 'data-topic' } });
+    const values = [
+      ...document.querySelectorAll<HTMLInputElement>('[data-control-id="page.attr.data-value"]'),
+    ];
+    fireEvent.change(values[values.length - 1] as HTMLInputElement, {
+      target: { value: 'leaves' },
+    });
+    fireEvent.click(
+      document.querySelector('[data-control-id="page.attr.data-add"]') as HTMLElement,
+    );
+    expect(s.xmlOut()).toMatch(/<qti-feedback-block [^>]*data-topic="leaves"/);
+    expect(s.xmlOut()).not.toMatch(/<p [^>]*data-topic/);
   });
 });
 

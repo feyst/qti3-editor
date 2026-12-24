@@ -99,11 +99,10 @@ async function openQuestion(page: Page, name: string): Promise<string[]> {
   return elsewhere;
 }
 
-test.describe('the shared text in the preview (info§7.6)', () => {
-  test('shows the text of the package above the question, with its table and picture', async ({
-    page,
-  }) => {
-    test.setTimeout(180_000);
+test('the shared text of the package stands above the question; a missing one is said (info§7.6)', async ({
+  page,
+}) => {
+  await test.step('the text above the question, with its table and picture', async () => {
     const elsewhere = await openQuestion(page, 'Tides5');
     const host = page.locator('.qe-player-host');
     const stimulus = host.locator('[data-stimulus-idref="tides"] qti-assessment-stimulus');
@@ -139,22 +138,7 @@ test.describe('the shared text in the preview (info§7.6)', () => {
     expect(elsewhere).toEqual([]);
   });
 
-  test('uses the place the question gives the shared text (ADR 0040)', async ({ page }) => {
-    test.setTimeout(180_000);
-    const elsewhere = await openQuestion(page, 'Docked1');
-    const host = page.locator('.qe-player-host');
-    const place = host.locator('qti-item-body [data-stimulus-idref="tides"]');
-    await expect(place.locator('qti-assessment-stimulus')).toContainText(
-      'The tides at the harbour this week.',
-    );
-    await expect(host.locator('[data-stimulus-idref]')).toHaveCount(1);
-    await expect(host.locator('[data-qti-preview-stimulus]')).toHaveCount(0);
-    await expectNoAxeViolations(page, 'preview with a placed shared text');
-    expect(elsewhere).toEqual([]);
-  });
-
-  test('says so when the shared text is not in the package', async ({ page }) => {
-    test.setTimeout(180_000);
+  await test.step('a shared text that is not in the package', async () => {
     const elsewhere = await openQuestion(page, 'Lost1');
     await expect(page.locator('[data-shared-missing="1"]')).toHaveText(
       'The shared text “Tide table” is not in the package, so the preview cannot show it.',

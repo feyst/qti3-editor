@@ -1,5 +1,6 @@
+// @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CONTROLS } from './controls';
 import { PropertiesPanel } from './PropertiesPanel';
 import { computeProblems } from './problems';
@@ -111,6 +112,65 @@ describe('problems (ADR 0013)', () => {
     const named = computeProblems(doc, true).map((p) => p.place);
     for (const [i, p] of plain.entries())
       if (p.place !== named[i]) expect(named[i]).toMatch(/\(qti-[a-z-]+\)/);
+  });
+  it('[WCAG 4.1.3] Check says what it found and F8 says which problem of how many', async () => {
+    const { runtime, controller } = createTestRuntime();
+    const id = runtime.controller.newItem({ withChoice: true });
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    runtime.controller.page.mount(id, host);
+    // Saved, so that what is still to do counts as errors and warnings.
+    controller.nextPick('/Documents/item.zip');
+    await runtime.controller.performSaveAs(id, 'item', 'zip');
+    const said = () => runtime.store.getState().announcement.text;
+    runtime.controller.check();
+    expect(said()).toMatch(/^Check finished: \d+ errors?, \d+ (warnings?)\.$/);
+    const total = computeProblems(activeDoc(runtime.store.getState()) as never).length;
+    runtime.controller.stepProblem(1);
+    await vi.waitFor(() => {
+      expect(said()).toMatch(new RegExp(` of ${String(total)}: `));
+    });
+  });
+  it('[WCAG 4.1.3] Check on a new question names what is still to do, and a finished item has no problems', async () => {
+    const { runtime, controller } = createTestRuntime();
+    const said = () => runtime.store.getState().announcement.text;
+    const mount = (id: string) => {
+      const host = document.createElement('div');
+      document.body.appendChild(host);
+      runtime.controller.page.mount(id, host);
+    };
+    mount(runtime.controller.newItem({ withChoice: true }));
+    runtime.controller.check();
+    expect(said()).toMatch(/^Check finished: \d+ to do\.$/);
+
+    controller.disk.set(
+      '/Documents/done.xml',
+      new TextEncoder().encode(
+        '<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="done" title="Done" time-dependent="false" adaptive="false" xml:lang="en"><qti-item-body><p>Read this.</p></qti-item-body></qti-assessment-item>',
+      ),
+    );
+    controller.nextPick('/Documents/done.xml');
+    await runtime.controller.openPackage('file');
+    const done = activeDoc(runtime.store.getState());
+    if (!done) throw new Error('not opened');
+    mount(done.id);
+    runtime.controller.check();
+    expect(said()).toBe('Check finished: no problems.');
+
+    // Only a tip (notes only, among them AUTH-04: a question with one answer): the summary names it too.
+    controller.disk.set(
+      '/Documents/tip.xml',
+      new TextEncoder().encode(
+        '<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="tip" title="Tip" time-dependent="false" adaptive="false" xml:lang="en"><qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier"><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration><qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float" normal-maximum="1"/><qti-item-body><qti-choice-interaction response-identifier="RESPONSE" max-choices="1"><qti-prompt>Pick it.</qti-prompt><qti-simple-choice identifier="A">Yes</qti-simple-choice></qti-choice-interaction></qti-item-body><qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct"/></qti-assessment-item>',
+      ),
+    );
+    controller.nextPick('/Documents/tip.xml');
+    await runtime.controller.openPackage('file');
+    const tip = activeDoc(runtime.store.getState());
+    if (!tip) throw new Error('not opened');
+    mount(tip.id);
+    runtime.controller.check();
+    expect(said()).toBe('Check finished: 3 tips.');
   });
   it('come from the validation of the item as it would be saved, and never block Save', () => {
     const { runtime } = createTestRuntime();

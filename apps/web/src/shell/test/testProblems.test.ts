@@ -1,7 +1,8 @@
 import { parseTest } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import type { Attention, AttentionList } from '../package/attention';
-import { problemsOfTest, rowKeyOfPlace } from './testProblems';
+import { PACKAGE_LIST_TEXTS } from '../package/texts';
+import { problemsElsewhere, problemsOfTest, rowKeyOfPlace } from './testProblems';
 
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
 // No white space between the elements, so the row keys are the plain indices.
@@ -38,5 +39,23 @@ describe('the problems of an open test (Problems panel)', () => {
     expect(rowKeyOfPlace(root, { kind: 'section', identifier: 'sA' })).toBe('0.0');
     expect(rowKeyOfPlace(root, { kind: 'item-ref', identifier: 'q1' })).toBe('0.0.0');
     expect(rowKeyOfPlace(root, { kind: 'item-ref', identifier: 'nope' })).toBeNull();
+  });
+});
+
+describe('Check on a test says what the status bar says (hand test 2026-12-23)', () => {
+  it('names the problems of the rest of the package, in words of a test', () => {
+    const own = problemsOfTest(list, 'tests/exam.xml');
+    // The status bar counts the three errors of the package; the test has one of its own.
+    const elsewhere = problemsElsewhere({ errors: 3, warnings: 0 }, own);
+    expect(elsewhere).toBe(2);
+    // The panel says it in the words of the status bar (TestProblems.tsx, packageList.problems.elsewhere).
+    expect(PACKAGE_LIST_TEXTS['packageList.problems.elsewhere']).toBe(
+      'The rest of the package has {{count}} things to look at, as the status bar says.',
+    );
+    // A note of the test itself does not take the place of a problem elsewhere.
+    const note = { ...own[0], severity: 'note' } as Attention;
+    expect(problemsElsewhere({ errors: 1, warnings: 1 }, [note])).toBe(2);
+    expect(problemsElsewhere({ errors: 1, warnings: 0 }, own)).toBe(0);
+    expect(problemsElsewhere(null, own)).toBe(0);
   });
 });

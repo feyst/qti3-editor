@@ -1,6 +1,6 @@
 import { getCurrentWebviewWindow, WebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { emitTo } from '@tauri-apps/api/event';
-import { Menu, MenuItem, PredefinedMenuItem, Submenu } from '@tauri-apps/api/menu';
+import { CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu } from '@tauri-apps/api/menu';
 import { getAllWindows, getCurrentWindow } from '@tauri-apps/api/window';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { invoke } from '@tauri-apps/api/core';
@@ -22,34 +22,107 @@ const PREDEFINED = {
   copy: 'Copy',
   paste: 'Paste',
   'select-all': 'SelectAll',
-  'close-window': 'CloseWindow',
   minimize: 'Minimize',
   maximize: 'Maximize',
   fullscreen: 'Fullscreen',
 } as const;
 
-/** No `action` on our own items: Rust handles their events, also after this window has closed. */
-async function nativeMenuItem(
-  model: MenuItemModel,
-): Promise<Submenu | MenuItem | PredefinedMenuItem> {
-  const { id, label: text, role } = model;
+type ChildItem = Submenu | MenuItem | CheckMenuItem | PredefinedMenuItem;
+type NativeItem = Menu | ChildItem;
+
+interface ShownMenu {
+  /** The model without what `setEnabled` and `setChecked` can change. */
+  readonly shape: string;
+  readonly models: Map<string, MenuItemModel>;
+  readonly own: Map<string, MenuItem | CheckMenuItem>;
+  readonly all: NativeItem[];
+}
+
+const shapeOf = (model: readonly MenuItemModel[]) =>
+  JSON.stringify(model, (key, value: unknown) =>
+    key === 'enabled' ? undefined : key === 'checked' ? true : value,
+  );
+
+const flatten = (model: readonly MenuItemModel[]): MenuItemModel[] =>
+  model.flatMap((item) => [item, ...flatten(item.items ?? [])]);
+
+/** No `action` on our own items: Rust handles their events, whichever window built the menu. */
+async function nativeMenuItem(model: MenuItemModel, shown: ShownMenu): Promise<ChildItem> {
+  const { id, label: text, role, enabled, checked, accelerator } = model;
+  let item: ChildItem;
   if (model.items) {
-    const items = await Promise.all(model.items.map(nativeMenuItem));
-    return Submenu.new({ id, text, items });
+    const items = await Promise.all(model.items.map((child) => nativeMenuItem(child, shown)));
+    item = await Submenu.new({ id, text, items });
+  } else if (role === 'separator') {
+    item = await PredefinedMenuItem.new({ item: 'Separator' });
+  } else if (role) {
+    item = await PredefinedMenuItem.new({ item: PREDEFINED[role], text });
+  } else {
+    const options = { id, text, ...(enabled === undefined ? {} : { enabled }) };
+    const make = (key: { accelerator?: string }) =>
+      checked === undefined
+        ? MenuItem.new({ ...options, ...key })
+        : CheckMenuItem.new({ ...options, ...key, checked });
+    // A key the system cannot show must not cost the whole menu.
+    const own = await make(accelerator === undefined ? {} : { accelerator }).catch(() => make({}));
+    shown.own.set(id, own);
+    item = own;
   }
-  if (role === 'separator') return PredefinedMenuItem.new({ item: 'Separator' });
-  if (role) return PredefinedMenuItem.new({ item: PREDEFINED[role], text });
-  return MenuItem.new({
-    id,
-    text,
-    ...(model.accelerator === undefined ? {} : { accelerator: model.accelerator }),
-    ...(model.enabled === undefined ? {} : { enabled: model.enabled }),
-  });
+  shown.all.push(item);
+  return item;
+}
+
+/** One app menu per window, kept up to date; calls run one after the other. */
+function appMenu() {
+  let shown: ShownMenu | null = null;
+  let queue: Promise<void> = Promise.resolve();
+
+  const show = async (model: readonly MenuItemModel[], fresh: boolean) => {
+    const shape = shapeOf(model);
+    const models = new Map(flatten(model).map((item) => [item.id, item]));
+    if (shown && !fresh && shown.shape === shape) {
+      for (const [id, item] of shown.own) {
+        const before = shown.models.get(id);
+        const after = models.get(id);
+        if (after?.enabled !== undefined && after.enabled !== before?.enabled)
+          await item.setEnabled(after.enabled);
+        if (after?.checked !== undefined && after.checked !== before?.checked)
+          await (item as CheckMenuItem).setChecked(after.checked);
+      }
+      shown = { ...shown, models };
+      return;
+    }
+    const next: ShownMenu = { shape, models, own: new Map(), all: [] };
+    const items = await Promise.all(model.map((item) => nativeMenuItem(item, next)));
+    const menu = await Menu.new({ items });
+    await menu.setAsAppMenu();
+    next.all.push(menu);
+    const old = shown;
+    shown = next;
+    for (const item of old?.all ?? []) await item.close().catch(() => undefined);
+  };
+
+  return {
+    set(model: readonly MenuItemModel[], fresh: boolean): Promise<void> {
+      const done = queue.then(() => show(model, fresh));
+      queue = done.catch(() => undefined);
+      return done;
+    },
+    /** A click flips a check mark by itself; the model says what it is until the app changes it. */
+    async restoreCheck(commandId: string): Promise<void> {
+      for (const [id, model] of shown?.models ?? []) {
+        if (id.endsWith(`:${commandId}`) && model.checked !== undefined)
+          await (shown?.own.get(id) as CheckMenuItem | undefined)?.setChecked(model.checked);
+      }
+    },
+  };
 }
 
 const EXIT_ASK = 'qti3-exit-ask';
 /** Sent by the Rust side (`app_menu::EXIT_REQUEST`). */
 const EXIT_REQUEST = 'qti3-exit-request';
+/** Sent by the Rust side (`app_menu::MENU_COMMAND`). */
+const MENU_COMMAND = 'qti3-menu-command';
 const EXIT_ANSWER = 'qti3-exit-answer';
 const EXIT_HEARD = 'qti3-exit-heard';
 /**
@@ -63,6 +136,7 @@ const base = (b: 'appData' | undefined) =>
 
 /** Binds `TauriDeps` to the official plugins (plugin-fs, plugin-dialog) and the window API. */
 export function realDeps(): TauriDeps {
+  const menus = appMenu();
   return {
     fs: {
       readFile: (path, b) => fs.readFile(path, base(b)),
@@ -182,10 +256,12 @@ export function realDeps(): TauriDeps {
             await emitTo(label, EXIT_ASK, { reply: mine });
           });
         }),
-      async setAppMenu(model) {
-        const menu = await Menu.new({ items: await Promise.all(model.map(nativeMenuItem)) });
-        await menu.setAsAppMenu();
-      },
+      setAppMenu: (model, { fresh }) => menus.set(model, fresh),
+      onMenuCommand: (handler) =>
+        getCurrentWebviewWindow().listen<string>(MENU_COMMAND, ({ payload }) => {
+          void menus.restoreCheck(payload);
+          handler(payload);
+        }),
       onExitRequest: (handler) =>
         getCurrentWebviewWindow().listen(EXIT_REQUEST, () => {
           handler();

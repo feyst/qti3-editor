@@ -70,8 +70,8 @@ describe('answerWords', () => {
     </qti-feedback-block>
   </qti-item-body>
 </qti-assessment-item>`);
-    expect(feedbackWords(fb, 'FEEDBACK', 'HINT_H')).toBe('Think of what you breathe out.');
-    expect(feedbackWords(fb, 'OTHER', 'HINT_H')).toBe('');
-    expect(feedbackWords(null, 'FEEDBACK', 'HINT_H')).toBe('');
+    expect(feedbackWords(fb, 0)).toBe('Think of what you breathe out.');
+    expect(feedbackWords(fb, 1)).toBe('');
+    expect(feedbackWords(null, 0)).toBe('');
   });
 });

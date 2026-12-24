@@ -134,46 +134,48 @@ export function InlineChoiceProperties({ ctx }: { ctx: InteractionPropsContext }
             />
           )}
         </Row>
-        {parseXsBoolean(xml.attributes['shuffle']) === true ? (
-          <Row id="inlineChoice.keepInPlace" label={editorT('page.props.inline.keepInPlace')}>
-            {() => (
-              <ul className="qe-checklist">
-                {options.map((c, i) => {
-                  const id = c.attributes['identifier'] ?? '';
-                  return (
-                    <li key={id}>
-                      <label className="qe-check">
-                        <input
-                          type="checkbox"
-                          className="qe-checkbox"
-                          data-control-id="inlineChoice.keepInPlace"
-                          checked={parseXsBoolean(c.attributes['fixed']) === true}
-                          onChange={(e) => {
-                            apply({
-                              xml: mapChildren(
-                                xml,
-                                (o) =>
-                                  o.attributes['identifier'] === id
-                                    ? withAttr(o, 'fixed', e.target.checked ? 'true' : null)
-                                    : o,
-                                'qti-inline-choice',
-                              ),
-                              step: true,
-                            });
-                          }}
-                        />
-                        <span>
-                          {textOf(c).trim() ||
-                            editorT('editor.interaction.inline-choice.optionName', { n: i + 1 })}
-                        </span>
-                      </label>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </Row>
-        ) : null}
+        <Row
+          id="inlineChoice.keepInPlace"
+          label={editorT('page.props.inline.keepInPlace')}
+          extra={{ hint: editorT('page.props.choice.keepInPlaceHint') }}
+        >
+          {() => (
+            <ul className="qe-checklist">
+              {options.map((c, i) => {
+                const id = c.attributes['identifier'] ?? '';
+                return (
+                  <li key={id}>
+                    <label className="qe-check">
+                      <input
+                        type="checkbox"
+                        className="qe-checkbox"
+                        data-control-id="inlineChoice.keepInPlace"
+                        checked={parseXsBoolean(c.attributes['fixed']) === true}
+                        onChange={(e) => {
+                          apply({
+                            xml: mapChildren(
+                              xml,
+                              (o) =>
+                                o.attributes['identifier'] === id
+                                  ? withAttr(o, 'fixed', e.target.checked ? 'true' : null)
+                                  : o,
+                              'qti-inline-choice',
+                            ),
+                            step: true,
+                          });
+                        }}
+                      />
+                      <span>
+                        {textOf(c).trim() ||
+                          editorT('editor.interaction.inline-choice.optionName', { n: i + 1 })}
+                      </span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Row>
       </Slot>
       <Slot id="correct">
         <Row id="inlineChoice.correct" label={editorT('page.props.choice.correct')}>

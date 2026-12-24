@@ -1,5 +1,6 @@
-import { cp } from '@qti3-editor/qti-model';
-import { unzipPackage } from '@qti3-editor/platform';
+// @vitest-environment jsdom
+import { cp, parseItem } from '@qti3-editor/qti-model';
+import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { undo } from '@tiptap/pm/history';
 import { describe, expect, it, vi } from 'vitest';
 import { createShellRuntime } from './runtime';
@@ -267,5 +268,44 @@ describe('the first save of a new item opens the saved package (ADR 0057)', () =
     expect(after.store.getState().pkg?.items.map((i) => i.id)).toEqual([item, test]);
     const files = after.controller.packageData()?.files.map((f) => f.path) ?? [];
     expect(files.sort()).toEqual(['imsmanifest.xml', item, test].sort());
+  });
+
+  it('[ADR 0013] writing the recovery copy of another package does not change the package shown', async () => {
+    const { runtime, controller } = createTestRuntime();
+    const xml = (name: string) =>
+      `<?xml version="1.0" encoding="UTF-8"?><qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="${name}" title="${name}" adaptive="false" time-dependent="false"><qti-item-body><p>${name}</p></qti-item-body></qti-assessment-item>`;
+    const open = async (name: string) => {
+      const pkg = cp.createPackage({ identifier: name });
+      for (const n of ['1', '2'])
+        cp.addItem(pkg, parseItem(xml(`${name}${n}`)), { path: `${name}${n}.xml` });
+      controller.disk.set(
+        `/Documents/${name}.zip`,
+        zipPackage(createPackageData(cp.toPackageData(pkg).data.files)),
+      );
+      controller.nextPick(`/Documents/${name}.zip`);
+      await runtime.controller.openPackage('file');
+      runtime.controller.openItem({ id: `${name}1.xml`, title: name, folder: '', draft: false });
+      return runtime.store.getState().activeId;
+    };
+    const first = await open('a');
+    const second = await open('b');
+    type(mountPage(runtime, second), 'changed');
+    runtime.store.getState().activate(first);
+    await runtime.controller.storages.get(second)?.flushRecovery();
+
+    expect(runtime.store.getState().pkg?.name).toBe('a');
+    expect(
+      runtime.controller
+        .packageData()
+        ?.files.map((f) => f.path)
+        .sort(),
+    ).toEqual(['a1.xml', 'a2.xml', 'imsmanifest.xml']);
+    // The copy is still that of the other package.
+    const copy = [...controller.world.recoveryRecords.values()].find((r) => r.title === 'b');
+    expect(copy?.data.files.map((f) => f.path).sort()).toEqual([
+      'b1.xml',
+      'b2.xml',
+      'imsmanifest.xml',
+    ]);
   });
 });

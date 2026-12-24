@@ -1,4 +1,12 @@
-import { choicesOf, orderKeyFor, setPick, setShuffle, textOf, withAttr } from '@qti3-editor/editor';
+import {
+  choicesOf,
+  mapChildren,
+  orderKeyFor,
+  setPick,
+  setShuffle,
+  textOf,
+  withAttr,
+} from '@qti3-editor/editor';
 import { editorT } from '../editorTexts';
 import { MessageRows, Row } from '../propsParts';
 import type { PanelSections } from '../panel/sections';
@@ -124,6 +132,48 @@ export function choiceSections(ctx: InteractionPropsContext): PanelSections {
               apply({ xml: setShuffle(xml, e.target.checked), step: true });
             }}
           />
+        )}
+      </Row>
+      <Row
+        id={order ? 'order.keepInPlace' : 'choice.keepInPlace'}
+        label={editorT('page.props.choice.keepInPlace')}
+        extra={{ hint: editorT('page.props.choice.keepInPlaceHint') }}
+      >
+        {() => (
+          <ul className="qe-checklist">
+            {rows.map((c, i) => {
+              const id = identifier(c);
+              return (
+                <li key={id}>
+                  <label className="qe-check">
+                    <input
+                      type="checkbox"
+                      className="qe-checkbox"
+                      data-control-id={order ? 'order.keepInPlace' : 'choice.keepInPlace'}
+                      checked={parseXsBoolean(c.attributes['fixed']) === true}
+                      onChange={(e) => {
+                        apply({
+                          xml: mapChildren(
+                            xml,
+                            (o) =>
+                              identifier(o) === id
+                                ? withAttr(o, 'fixed', e.target.checked ? 'true' : null)
+                                : o,
+                            'qti-simple-choice',
+                          ),
+                          step: true,
+                        });
+                      }}
+                    />
+                    <span>
+                      {String.fromCharCode(65 + i)}.{' '}
+                      {textOf(c).trim() || editorT('page.props.choice.empty')}
+                    </span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </Row>
     </>

@@ -68,8 +68,8 @@ deze items nu via de tekstvorm in plaats van via het opgeslagen XML-object.
   (interacties.md 2.5); de `blockquote` gaat dan verloren. Bewust: de vraag bestaat dan niet meer.
 - Plakken of slepen van een zin naar een andere wrapper neemt `wrap` mee; de groeps-id kan dan
   samenvallen met een groep die er al staat, en dan delen ze één wrapper. Dat is wat de docent ziet.
-- Tabellen en plaatjes als woorden blijven generiek tot ze gebouwd zijn (lead, 24-12: tabel en
-  `qti-gap-img` volgen). Lijsten: zie hieronder.
+- Tabellen blijven generiek tot ze gebouwd zijn (lead, 24-12: de tabel volgt). Lijsten en
+  plaatjes als woord: zie hieronder.
 
 ## Aanvulling: lijsten (24-12)
 
@@ -93,9 +93,94 @@ eerste. Het corpus heeft er geen; het gaat om wat docenten zelf maken of importe
 - **Weergave.** Een item toont een opsommingsteken of zijn nummer (CSS-teller). Waar een lijst
   begint en welke zin de tweede van een item is, zijn decoraties: een node ziet zijn buren niet.
   Een tweede zin in hetzelfde item krijgt geen eigen teken.
-- **Bewust niet:** geneste lijsten, Tab/Ctrl+] om in te springen, en het attribuut `start`
-  zetten (we schrijven het wel terug als het er stond; de nummering in de pagina begint dan
-  toch bij 1).
+- **Lijsten in lijsten (aanvulling 24-12).** Een `li` bevat flow-inhoud (LIDType), dus ook een
+  `ul`/`ol`; dat geldt voor gap match en hottext allebei. Lijsten nesten zonder grens bij het
+  lezen. Tekst vóór de eerste blok in een item (`<li>Fruit<ul>…</ul></li>`) is een zin zonder
+  eigen element (`tag: 'inline'`). Die wordt zo teruggeschreven zolang hij alleen op zijn plek
+  staat. Met een gap wordt het een `p`, want een gap mag niet direct in een `li`. Tekst ná een
+  blok in een item houdt de interactie generiek.
+- **Inspringen zoals in Word.** Tab aan het begin van een item maakt het een subitem van het item
+  ervoor, in een lijst van dezelfde soort. Staat er aan het eind van dat item al een sublijst,
+  dan sluit het daarbij aan. De subitems van het item gaan mee. Shift+Tab zet het een niveau
+  terug, direct na zijn ouder; de items erna in zijn lijst worden zijn subitems. Op het bovenste
+  niveau haalt Shift+Tab het uit de lijst. Ctrl+] / Ctrl+[ en Format › Indent/Outdent doen
+  hetzelfde, ook bij een selectie over meer items. Het maximum is negen niveaus.
+  Waar het niet kan (het eerste item heeft geen item ervoor), houdt Tab zijn eigen betekenis:
+  de volgende cel of het volgende object. Midden in een zin springt Tab ook niet in. Een item dat
+  als `li` met tekst geschreven was, krijgt een `li` om zijn zin zodra er een subitem onder
+  komt; zijn attributen gaan naar die `li`.
+- **Nummers.** Elk item krijgt zijn nummer als decoratie (`data-li-n`); de CSS toont
+  `attr(data-li-n)`. Een geneste lijst telt apart, en de ouderlijst telt na de sublijst door. Elk
+  niveau springt verder in en heeft een eigen opsommingsteken (•, ◦, ▪).
+- **`start`.** `start` staat niet in OULDType, maar de XSD laat via `extensionAnyTypeLax.Attr`
+  (`anyAttribute ##any lax`) elk attribuut toe; een item met `start` is dus geldig. We schrijven
+  het terug zoals het was, en de pagina telt er nu vanaf: in de zinnen via `data-li-n`, op het
+  blad via het `start`-attribuut van de `ol`. Zo toont de pagina het nummer dat een HTML-speler
+  toont. `start` *zetten* kan niet: QTI kent het niet, dus het is geen eigenschap die we
+  aanbieden.
+- **Een lijst in twee delen.** Haalt een commando een item midden uit een lijst, dan schrijft de
+  writer het tweede deel zonder de `id` van de lijst. Anders staat dezelfde id er twee keer in.
+
+## Aanvulling: tabellen tussen de zinnen (24-12)
+
+Een gap match en een hottext mogen blokinhoud hebben, ook `table` (info§5.57, §5.66, §5.142). Een
+cel (`td`/`th`, TDHDType) bevat flow-inhoud. Een hottext mag direct in een cel staan, een gap
+alleen in een `p` (HTMLTextDType). Voorstel M uit de teamnotitie was eigen nodes
+`gm_table`/`gm_row`/`gm_cell`. Gekozen is het hergebruik van de tabelnode van het blad.
+
+- **Opties.**
+  - A. Platte zinnen met de tabel in `wrap`, zoals bij lijsten. Weergave met CSS-grid lukt niet:
+    de woordjes staan in dezelfde container, en een cel met meer zinnen of een `rowspan` past er
+    niet in.
+  - B. Eigen tabelnodes per interactie. Dat is een tweede tabeleditor: rij- en
+    kolomcommando's, spans, kop en bijschrift opnieuw bouwen.
+  - C. De tabelnode van het blad, met zinnen in de cellen.
+- **Keuze: C.** Alle tabelcommando's, Tab tussen cellen, spans, kop, bijschrift en lijnen werken
+  meteen. De browser tekent de tabel zelf.
+- **Model.** De inhoud van gap match is `qti_prompt? (gap_text | gap_img)+ (gm_paragraph |
+  table)+`; voor hottext geldt hetzelfde met `ht_paragraph`. Een cel mag `(flow | sentence)+`
+  bevatten. Een tabel tussen de zinnen heeft een eigen `wrap` (bijv. in een citaat).
+- **Lezen.** Een tabel wordt gelezen zoals het blad hem leest, met zinnen in de cellen. Een cel met
+  alleen tekst is één zin zonder element (`tag: 'inline'`). Een lege cel is een lege zin. Een cel
+  met blokken krijgt zinnen per blok; ook lijsten in een cel kunnen. Generiek blijven: een tabel
+  in een cel, een gap of woord in een `caption`, een ander blok in een cel (kop, plaatjesblok),
+  en een gap direct in een cel (ongeldige QTI).
+- **Bewerken.** Insert › Table in de zinnen zet de tabel na de zin, met zinnen in de cellen. Een
+  plugin houdt dat zo na elke wijziging. Wat een commando of plakken in zo'n cel zet, wordt een
+  zin. Een zin die in een tabel op het blad terechtkomt, wordt weer een alinea. Enter in de kale
+  tekst van een cel geeft twee `p`'s. Een gap maken in een cel schrijft een `p`. Gaat de laatste
+  gap weg, dan wordt de tabel een gewone tabel op het blad, met het woord terug in de zin.
+- **Gap in een `div`- of `li`-zin.** Een gap in een zin die als `div` of `li` geschreven was, maakt
+  er een `p` in dat element van. De XSD laat een gap alleen in een `p` toe. Dit gat bestond al
+  sinds C2 en is hiermee dicht.
+- **Focus na een dialoog.** Werd de interactie opnieuw getekend terwijl het blad geen focus had,
+  dan bleef de browser zonder selectie en ging typen verloren. `focusSelection` zet daarom de
+  selectie van de editor terug in de DOM als die er niet meer is.
+
+## Aanvulling: plaatjes in de woordenbank (24-12)
+
+Een gap match mag naast `qti-gap-text` ook `qti-gap-img` als woord hebben
+(info§5.57#Data_GapMatchInteraction, info§5.56 GapImg). Daarvoor was er geen andere route dan
+de XML.
+
+- **Model.** Een nieuwe node `gap_img` (atom) in de woordenbank, naast `gap_text`, met de
+  attributen van het element en het opgeslagen `img` of `object` (verliesvrij). Een
+  `qti-gap-img` met iets anders dan precies één `img` of `object` (een `picture`, twee plaatjes,
+  tekst) houdt de interactie generiek.
+- **Woord als elk ander.** Een plaatjeswoord kan het juiste woord van een gap zijn; `match-max`
+  en de sleutel volgen zoals bij woorden. In de pagina, de keuzelijst van een gap en Properties
+  heet het "picture: <beschrijving>".
+- **Maken en wijzigen.** Add picture onderaan de vraag opent de Picture-dialoog; het plaatje gaat
+  het pakket in en de woordenbank in (`GI1`, ...). Klikken op het plaatje opent dezelfde dialoog
+  om het te wijzigen; de identifier blijft. Een beschrijving is verplicht (een decoratief
+  plaatje kan een student niet herkennen bij het slepen).
+- **Verwijderen.** Het kruisje verwijdert het plaatje, zoals bij een woord (gaps die het hadden,
+  verliezen hun juiste woord). Een gap verwijderen laat het plaatje in de woordenbank staan; een
+  woord gaat in dat geval terug in de zin, een plaatje niet.
+- **Validatie.** De paarcontrole van gap match (`positions` in qti-model) telt nu ook de
+  identifiers van `qti-gap-img` als woord.
+- **Bewust niet:** `object` en `picture` maken (lezen kan voor `object`), `object-label` zetten,
+  en `top`/`left` (alleen voor graphic gap match).
 
 ## Tests
 
@@ -105,6 +190,22 @@ eerste. Het corpus heeft er geen; het gaat om wat docenten zelf maken of importe
 - `packages/editor/test/roundtrip.test.ts` (corpus) blijft groen.
 - e2e `apps/web/e2e/sentence-layout.spec.ts`: het corpusitem gap_match.xml openen, een woord aan een
   gat geven, opslaan; de XML houdt het citaat en is XSD-geldig.
+- Tabellen: `packages/editor/test/interactions/sentenceTable.test.ts`:
+  - lezen en schrijven met caption, colgroup, thead, lege en kale cellen, rijen direct onder
+    `table`, een tabel in een citaat en een lijst in een cel (zelfde betekenis, stabiel,
+    XSD-geldig);
+  - wat generiek blijft;
+  - Insert table, rij en kolom erbij, Enter in een kale cel;
+  - een gap in een `li`-zin;
+  - de laatste gap weg.
+  e2e `apps/web/e2e/sentence-table.spec.ts` (Chromium): tabel invoegen via de dialoog, typen, Tab
+  en een rij erbij, een gap maken in een cel, XML, XSD en axe.
+- Geneste lijsten en `start`: in `sentenceList.test.ts`:
+  - lezen en schrijven;
+  - de getoonde nummers en diepten;
+  - Tab en Shift+Tab, ook uit de lijst en bij een `li` met tekst.
+  e2e in `sentence-list.spec.ts`: de nummers zoals de pagina ze toont (`::before`, vanaf `start`,
+  ook op het blad), inspringen met Tab en terug met Shift+Tab, XSD en axe.
 - Lijsten: `packages/editor/test/interactions/sentenceList.test.ts`:
   - lezen en schrijven van `ol`/`ul` met `li` en `li>p`, in een citaat, twee lijsten na elkaar
     (zelfde betekenis, stabiel, XSD-geldig);
@@ -117,3 +218,13 @@ eerste. Het corpus heeft er geen; het gaat om wat docenten zelf maken of importe
   e2e `apps/web/e2e/sentence-list.spec.ts` (Chromium en WebKit): zinnen van een gap match worden
   een lijst, genummerd, het volgende item en weer uit de lijst; een hottext met een lijst opent
   als tekst. Axe en XSD.
+- Plaatjes: `packages/editor/test/interactions/gapImg.test.ts`:
+  - lezen en schrijven, stabiel en XSD-geldig;
+  - wat generiek blijft;
+  - de naam;
+  - juist woord en `match-max`, zonder validatiefout;
+  - Add picture en wijzigen;
+  - gap verwijderen en plaatje verwijderen.
+
+  e2e `apps/web/e2e/gap-img.spec.ts` (Chromium en WebKit): Add picture met de dialoog, juist woord
+  van gap 1, wijzigen; axe en beide XSD-validators.

@@ -2,6 +2,7 @@ import {
   ItemPartsStep,
   JournalMarkStep,
   journalMarks,
+  stepIsTyping,
   applyItemStep,
   isItemStep,
   partsPatch,
@@ -73,6 +74,8 @@ export interface PageHostDeps {
   leave: (direction: 1 | -1) => void;
   /** Files tied to steps of the page (ADR 0062 §2c); the page says when a step goes or comes. */
   journal?: UndoJournal;
+  /** The document came as one .xml file, so a missing file is not missing "from a package". */
+  isLooseFile?: () => boolean;
   /**
    * What validation needs to know of the package a document is in. Only the rules that compare the
    * document with its label (PKG-04) are checked with it on the page: a picture that is not in the
@@ -219,7 +222,12 @@ export function createPageHost(deps: PageHostDeps) {
               /@(src|data)$/.test(problem.path) &&
               !pending?.has(String(problem.params['path']))
             )
-              problems.push({ problem, pos: null });
+              problems.push({
+                problem: deps.isLooseFile?.()
+                  ? { ...problem, messageKey: 'marginView.fileNotBeside' }
+                  : problem,
+                pos: null,
+              });
           }
         }
         if (saved) {
@@ -879,6 +887,13 @@ export function createPageHost(deps: PageHostDeps) {
     return true;
   }
 
+  /** Whether the next Undo or Redo of the item is about typing (the label "Undo Typing"). */
+  function typingStep(docId: string, direction: 'undo' | 'redo'): boolean {
+    const session = sessions.get(docId);
+    const state = session?.editor?.view.state ?? session?.state;
+    return state ? stepIsTyping(state, direction) : false;
+  }
+
   return {
     register,
     has,
@@ -901,6 +916,7 @@ export function createPageHost(deps: PageHostDeps) {
     standardScoring,
     stepItem,
     canStepItem,
+    typingStep,
     rebase,
     pciDiff,
     markSaved,

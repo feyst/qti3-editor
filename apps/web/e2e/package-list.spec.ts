@@ -154,12 +154,12 @@ async function saveAndCheck(page: Page): Promise<Map<string, string>> {
   return files;
 }
 
-test.describe('Packing list', () => {
-  test('the arrival report stays on the page, can be put away and brought back; a 3.0.0 package says it is adapted', async ({
-    page,
-  }) => {
-    test.setTimeout(40_000);
-    await openPackage(page, packageBytes({ old: true }));
+test('the packing list of a package that was brought in: the report, Not right yet with its solutions, and copies', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await test.step('the arrival report of a 3.0.0 package, and a note of another program', async () => {
+    await openPackage(page, packageBytes({ old: true, foreign: true }));
     // A package with something to report opens the packing list; the focus is on a line of it.
     await expect(list(page)).toBeVisible();
     await expect(page.getByRole('tab', { name: /Packing list/ })).toBeVisible();
@@ -181,14 +181,12 @@ test.describe('Packing list', () => {
     await lineButton(page, 'items/q2.xml').click();
     await expect(line(page, 'items/q2.xml')).toContainText('another version of');
     await expect(page.locator('[data-afa]').first()).toContainText('QTI 3.0.1 cannot store that');
+    const foreign = attn(page, 'FILE-METADATA');
+    await expect(foreign).toContainText('Export is blocked until you delete it');
+    await foreign.getByRole('button', { name: 'Delete' }).click();
+    await expect(foreign).toHaveCount(0);
   });
-
-  test('Not right yet: every report with its solution; the list of files waits for Enter; F8 reads one report', async ({
-    page,
-  }) => {
-    test.setTimeout(40_000);
-    await openPackage(page, packageBytes());
-    await showList(page);
+  await test.step('every report has its solution; F8 reads one', async () => {
     // The stray file (PKG-01): Remove it, or Keep it in the package.
     const stray = page.locator('[data-attn][data-rule="PKG-01"]', { hasText: 'notes.txt' });
     await expect(stray.getByRole('button', { name: 'Delete it' })).toBeVisible();
@@ -226,30 +224,40 @@ test.describe('Packing list', () => {
       page.locator('[data-attn][data-rule="PKG-01"]', { hasText: /Moon\.png/ }),
     ).toHaveCount(1);
   });
-
-  test('a foreign note in file/metadata: kept, an error with Remove, never thrown away silently', async ({
-    page,
-  }) => {
-    test.setTimeout(40_000);
-    await openPackage(page, packageBytes({ foreign: true }));
-    await showList(page);
-    await expect(page.locator('[data-arrival] [data-report-part="kept"]')).toBeVisible();
-    await page.locator('[data-arrival] [data-report-part="kept"] button').click();
-    await expect(page.locator('[data-arrival] [data-report-part="kept"]')).toContainText(
-      'a note from another program',
-    );
-    const foreign = attn(page, 'FILE-METADATA');
-    await expect(foreign).toContainText('Export is blocked until you delete it');
-    await foreign.getByRole('button', { name: 'Delete' }).click();
-    await expect(foreign).toHaveCount(0);
+  await test.step('copy and paste questions, one step to undo, saved valid', async () => {
+    await lineButton(page, 'items/q1.xml').focus();
+    await press(page, 'Control+v');
+    await expect(
+      page.locator('[data-live], [aria-live]').filter({ hasText: 'Nothing to paste' }).first(),
+    ).toBeAttached();
+    await press(page, 'Shift+ArrowDown');
+    await press(page, 'Control+c');
+    await expect(
+      page.locator('[aria-live]').filter({ hasText: '2 items copied' }).first(),
+    ).toBeAttached();
+    await press(page, 'Control+v');
+    await expect(line(page, 'items/q1-copy.xml')).toBeVisible();
+    await expect(line(page, 'items/q2-copy.xml')).toBeVisible();
+    await expect(lineButton(page, 'items/q1-copy.xml')).toBeFocused();
+    await press(page, 'Control+z');
+    await expect(line(page, 'items/q1-copy.xml')).toHaveCount(0);
+    await expect(line(page, 'items/q2-copy.xml')).toHaveCount(0);
+    await press(page, 'Control+Shift+z');
+    await expect(line(page, 'items/q2-copy.xml')).toBeVisible();
+    const files = await saveAndCheck(page);
+    expectXsdValid(files.get('items/q1-copy.xml') ?? '', 'q1-copy.xml');
+    expect(files.get('items/q2-copy.xml')).toContain('title="Question 2 copy"');
+    expect(files.get('imsmanifest.xml')).toContain('items/q2-copy.xml');
   });
+});
 
-  test('Contents: five groups, Find, Show…, a line opens to its actions, rename (F2), move, remove and Ctrl+Z', async ({
-    page,
-  }) => {
-    test.setTimeout(60_000);
-    await openPackage(page, packageBytes());
-    await showList(page);
+test('Contents by keyboard: groups, Find, F2, move, delete with Ctrl+Z, Add files…, and a bank of 200 questions', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await openPackage(page, packageBytes());
+  await showList(page);
+  await test.step('find, rename, move, delete and undo', async () => {
     for (const g of ['questions', 'shared', 'media', 'other'])
       await expect(page.locator(`[data-group="${g}"]`)).toBeVisible();
     await expect(page.locator('[data-group="questions"] [data-line-item]')).toHaveCount(3);
@@ -301,75 +309,23 @@ test.describe('Packing list', () => {
     await press(page, 'Control+z');
     await expect(line(page, 'pictures/spring-tide.png')).toBeVisible();
     // Saved: the package list and the questions are valid (CP 3.0.1, ASI 3.0.1).
-    const files = await saveAndCheck(page);
-    expect(files.get('items/q1.xml')).toContain('../pictures/spring-tide.png');
-    expect(files.has('pictures/spring-tide.png')).toBe(true);
+    const saved = await saveAndCheck(page);
+    expect(saved.get('items/q1.xml')).toContain('../pictures/spring-tide.png');
+    expect(saved.has('pictures/spring-tide.png')).toBe(true);
+    await expectNoAxeViolations(page, 'packing list');
   });
-
-  test('Add files…: not used yet, added just now, saved with the package', async ({ page }) => {
-    test.setTimeout(40_000);
-    await openPackage(page, packageBytes());
-    await showList(page);
+  await test.step('Add files…', async () => {
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Add files…' }).click();
     await (
       await chooser
     ).setFiles([{ name: 'extra.png', mimeType: 'image/png', buffer: Buffer.from(PNG) }]);
     await expect(line(page, 'extra.png')).toContainText('Not used yet · added just now');
-    const files = await saveAndCheck(page);
-    expect(files.has('extra.png')).toBe(true);
-    expect(files.get('imsmanifest.xml')).toContain('extra.png');
+    const saved = await saveAndCheck(page);
+    expect(saved.has('extra.png')).toBe(true);
+    expect(saved.get('imsmanifest.xml')).toContain('extra.png');
   });
-
-  test('ticks and ranges for Label for these n…', async ({ page }) => {
-    test.setTimeout(40_000);
-    await openPackage(page, packageBytes());
-    await showList(page);
-    await lineButton(page, 'items/q1.xml').focus();
-    await press(page, 'Shift+ArrowDown', 'Shift+ArrowDown');
-    await expect(page.locator('[data-bulk]')).toContainText('3 items ticked');
-    await expect(page.getByRole('button', { name: 'Label for these 3…' })).toBeVisible();
-    await page.getByRole('button', { name: 'Untick' }).click();
-    await lineButton(page, 'items/q2.xml').focus();
-    await press(page, 'Control+a');
-    await expect(page.locator('[data-bulk]')).toContainText('3 items ticked');
-  });
-
-  test('Ctrl+C and Ctrl+V on questions: copies next to the originals, one step to undo, saved valid', async ({
-    page,
-  }) => {
-    test.setTimeout(60_000);
-    await openPackage(page, packageBytes());
-    await showList(page);
-    await lineButton(page, 'items/q1.xml').focus();
-    await press(page, 'Control+v');
-    await expect(
-      page.locator('[data-live], [aria-live]').filter({ hasText: 'Nothing to paste' }).first(),
-    ).toBeAttached();
-    await press(page, 'Shift+ArrowDown');
-    await press(page, 'Control+c');
-    await expect(
-      page.locator('[aria-live]').filter({ hasText: '2 items copied' }).first(),
-    ).toBeAttached();
-    await press(page, 'Control+v');
-    await expect(line(page, 'items/q1-copy.xml')).toBeVisible();
-    await expect(line(page, 'items/q2-copy.xml')).toBeVisible();
-    await expect(lineButton(page, 'items/q1-copy.xml')).toBeFocused();
-    await press(page, 'Control+z');
-    await expect(line(page, 'items/q1-copy.xml')).toHaveCount(0);
-    await expect(line(page, 'items/q2-copy.xml')).toHaveCount(0);
-    await press(page, 'Control+Shift+z');
-    await expect(line(page, 'items/q2-copy.xml')).toBeVisible();
-    const files = await saveAndCheck(page);
-    expectXsdValid(files.get('items/q1-copy.xml') ?? '', 'q1-copy.xml');
-    expect(files.get('items/q2-copy.xml')).toContain('title="Question 2 copy"');
-    expect(files.get('imsmanifest.xml')).toContain('items/q2-copy.xml');
-  });
-
-  test('a year bank of 200 questions: groups fold above 40 lines, 60 at a time, Find narrows', async ({
-    page,
-  }) => {
-    test.setTimeout(60_000);
+  await test.step('200 questions fold and Find narrows', async () => {
     await openPackage(page, bigBytes());
     await showList(page);
     const questions = page.locator('[data-group="questions"]');
@@ -385,22 +341,4 @@ test.describe('Packing list', () => {
     await expect(page.locator('[data-line-item]')).toHaveCount(11); // Question 17 and 170 to 179
     await page.getByLabel('Find in the package').fill('');
   });
-
-  for (const mode of [
-    { name: 'light', media: { colorScheme: 'light', forcedColors: 'none' } },
-    { name: 'dark', media: { colorScheme: 'dark', forcedColors: 'none' } },
-    { name: 'forced colors', media: { forcedColors: 'active' } },
-  ] as const) {
-    test(`axe finds nothing on the packing list in ${mode.name}`, async ({ page }) => {
-      test.setTimeout(40_000);
-      await openPackage(page, packageBytes({ old: true }));
-      await page.emulateMedia(mode.media);
-      await showList(page);
-      await expectNoAxeViolations(page, `${mode.name}: report and reports`);
-      await lineButton(page, 'images/tide.png').click();
-      await expectNoAxeViolations(page, `${mode.name}: an opened line`);
-      await press(page, 'F2');
-      await expectNoAxeViolations(page, `${mode.name}: a rename`);
-    });
-  }
 });

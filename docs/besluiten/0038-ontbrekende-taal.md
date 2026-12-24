@@ -83,3 +83,15 @@ Dat sluit het open punt hierboven.
    meldt PKG-06 dat, met de snelle oplossing "Add the languages the package uses".
 6. Een pakket zonder items, met alleen de inhoudstaal in `general/language`, is toegestaan (zie
    het open punt hierboven). Geen melding.
+
+## Aanvulling 2026-12-24: tip in plaats van waarschuwing, en één knop voor het pakket
+
+Na het omzetten van QTI 2.x had bijna elk bestand deze melding (88 van de 108 in het corpus), en
+ze overstemde de rest (doorloop `walkthrough-qti2-corpus-2026-12-24`, H4). Besluit lead:
+
+- `no-language` is een **note** (tip). `translation-without-language` blijft een waarschuwing.
+- Hebben twee of meer bestanden van een pakket geen taal, dan toont *Not right yet* één melding met
+  *Set the language of all of them*, in plaats van één per bestand. Voorgesteld, en te wijzigen: de
+  taal van de pakketbeschrijving, anders die van de bestanden, anders die van de computer. Eén stap
+  voor undo.
+- Er wordt nog steeds niets stil ingevuld.
