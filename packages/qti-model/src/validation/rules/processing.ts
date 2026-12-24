@@ -12,6 +12,7 @@ import {
 import { resolveRefElement } from '../refs';
 import type { RuleContext } from '../types';
 import { defineRule } from './define';
+import { parseXsBoolean } from '../../model';
 
 const PROCESSING_ROOTS = ['item', 'test', 'other'] as const;
 
@@ -600,7 +601,7 @@ export const ADAPT_01 = defineRule({
   scopes: ['item'],
   messages: ['no-completed'],
   check(ctx, report) {
-    if (attr(ctx.root, 'adaptive') !== 'true') return;
+    if (parseXsBoolean(attr(ctx.root, 'adaptive')) !== true) return;
     const completes = setters(ctx, 'completionStatus').some((s) =>
       qDescendants(s, 'qti-base-value').some((b) => textOf(b).trim() === 'completed'),
     );

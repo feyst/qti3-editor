@@ -7,12 +7,16 @@
 use tauri::{Runtime, Url, plugin::TauriPlugin};
 
 /// The pages of the app itself: `tauri://localhost` (macOS, Linux), `http(s)://tauri.localhost` (Windows), blank
-/// documents and `blob:` pages made by the app, and the dev server in a debug build.
+/// documents and `blob:` pages made by the app, and the dev server in a debug build. Also the frame page of a custom
+/// question (PCI, ADR 0071): `qti-pci://localhost/`, on Windows `http://qti-pci.localhost/`. WKWebView and WebKitGTK
+/// ask this for the navigation of a frame too, not only of the window; that page has no IPC.
 pub(crate) fn allowed(url: &Url, dev: bool) -> bool {
     match url.scheme() {
         "tauri" | "about" | "blob" => true,
+        "qti-pci" => url.host_str() == Some("localhost"),
         "http" | "https" => {
             url.host_str() == Some("tauri.localhost")
+                || url.host_str() == Some("qti-pci.localhost")
                 || (dev && url.host_str() == Some("localhost"))
         }
         _ => false,
@@ -42,6 +46,8 @@ mod tests {
             "https://tauri.localhost/index.html",
             "about:blank",
             "blob:tauri://localhost/5b1f",
+            "qti-pci://localhost/",
+            "http://qti-pci.localhost/",
         ] {
             assert!(allowed(&url(ok), false), "{ok}");
         }
@@ -60,6 +66,8 @@ mod tests {
             "ftp://tauri.localhost/",
             "data:text/html,<script>1</script>",
             "javascript:alert(1)",
+            "qti-pci://evil.example/",
+            "http://qti-pci.localhost.evil.example/",
         ] {
             assert!(!allowed(&url(bad), false), "{bad}");
         }

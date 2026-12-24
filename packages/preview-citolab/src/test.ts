@@ -14,7 +14,12 @@
  * made, and shared texts are placed here (as in the item preview), not loaded by the player.
  */
 
-import { adaptForPlayer, type ContextValues, type PreviewAdjustment } from './adapt';
+import {
+  adaptForPlayer,
+  dropRulesOfNonlinearParts,
+  type ContextValues,
+  type PreviewAdjustment,
+} from './adapt';
 import {
   endAttemptOn,
   guardOutcomeProcessing,
@@ -306,10 +311,12 @@ export async function mountPreviewTest(
   });
   // The test's own blocks get the same narrowing as the items' (citolab-issues issue 22); a test
   // without `view` goes to the player as it is.
-  const testDoc = /\sview="/.test(testXml)
-    ? new DOMParser().parseFromString(testXml, 'application/xml')
-    : null;
+  const testDoc =
+    /\sview="/.test(testXml) || /navigation-mode="nonlinear"/.test(testXml)
+      ? new DOMParser().parseFromString(testXml, 'application/xml')
+      : null;
   const testHidden = testDoc ? narrowViews(testDoc.documentElement) : [];
+  if (testDoc) dropRulesOfNonlinearParts(testDoc.documentElement);
   // Before it connects: `test-container` reads `testXML` in its connectedCallback, and its watcher
   // ignores a change before the first update.
   container.testXML = testDoc ? new XMLSerializer().serializeToString(testDoc) : testXml;

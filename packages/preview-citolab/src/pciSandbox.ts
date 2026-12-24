@@ -5,7 +5,8 @@
  * two public methods are wrapped once per page:
  * - `createIframe`: the frame gets `sandbox="allow-scripts"` before it is put in the document;
  * - `generateIframeContent`: the document of the frame starts with a CSP that loads nothing.
- * Player and frame only talk through `postMessage`, which works across origins.
+ * Player and frame only talk through `postMessage`, which works across origins. On desktop the frame
+ * loads a page of its own scheme instead of `srcdoc` (`setPciFramePage`).
  * When Citolab no longer has these methods, modules do not run at all (`pciForPlayer`).
  */
 import type { PciOptions } from './adapt';
@@ -69,7 +70,10 @@ function wrap(proto: FramePrototype): boolean {
       const previous: unknown = had ? Reflect.get(this, 'appendChild') : undefined;
       const append = this.appendChild.bind(this);
       this.appendChild = <T extends Node>(node: T): T => {
-        if (node instanceof HTMLIFrameElement) node.setAttribute('sandbox', PCI_FRAME_SANDBOX);
+        if (node instanceof HTMLIFrameElement) {
+          node.setAttribute('sandbox', PCI_FRAME_SANDBOX);
+          if (frameAddress !== null) loadFromFramePage(node, frameAddress);
+        }
         return append(node);
       };
       try {
@@ -81,6 +85,48 @@ function wrap(proto: FramePrototype): boolean {
     };
   Object.defineProperty(proto, MARK, { value: true });
   return true;
+}
+
+/** Where the frame loads from instead of `srcdoc` (desktop), or null (web: `srcdoc`). */
+let frameAddress: string | null = null;
+
+/**
+ * On desktop a `srcdoc` frame takes over the CSP of the app window, which blocks the inline scripts
+ * of the player. There the frame loads a page of its own scheme (`apps/desktop/src-tauri/src/pci_frame.rs`,
+ * with this CSP as a header and no IPC) and gets the document of the player as a message.
+ */
+export function setPciFramePage(address: string | null): void {
+  frameAddress = address;
+}
+
+/** The address of the frame page on desktop: Windows serves a custom scheme over http. */
+export const pciFramePage = (windows: boolean): string =>
+  windows ? 'http://qti-pci.localhost/' : 'qti-pci://localhost/';
+
+/**
+ * Moves the `srcdoc` of the player to the frame page: the page asks for the document, writes it and
+ * says so, and only then does the player hear that its frame has loaded (it posts the markup and
+ * the module on `load`).
+ */
+function loadFromFramePage(frame: HTMLIFrameElement, address: string): void {
+  const html = frame.srcdoc;
+  const loaded = frame.onload;
+  frame.removeAttribute('srcdoc');
+  frame.onload = null;
+  const listen = (event: MessageEvent): void => {
+    if (event.source === null || event.source !== frame.contentWindow) return;
+    const data = event.data as { source?: unknown; ready?: unknown; written?: unknown } | null;
+    if (!data || data.source !== 'qti-pci-frame') return;
+    if (data.ready === true)
+      // The frame has an opaque origin: it cannot be named as the target.
+      frame.contentWindow.postMessage({ source: 'qti-pci-host', html }, '*');
+    else if (data.written === true) {
+      window.removeEventListener('message', listen);
+      loaded?.call(frame, new Event('load'));
+    }
+  };
+  window.addEventListener('message', listen);
+  frame.src = address;
 }
 
 let ready = false;
@@ -123,13 +169,17 @@ export function pciForPlayer(
 ): PciOptions | undefined {
   if (!pci?.file) return pci;
   if (!sandboxed) return { notice: pci.notice };
-  const file = pci.file;
+  const { file, scripts } = pci;
+  const inFrame = (url: string | undefined) => url?.startsWith('data:') === true;
   return {
     ...pci,
     file: (href) => {
       const url = file(href);
-      return url?.startsWith('data:') ? url : undefined;
+      return inFrame(url) ? url : undefined;
     },
+    ...(scripts
+      ? { scripts: (href: string) => scripts(href).filter((script) => inFrame(script.url)) }
+      : {}),
   };
 }
 

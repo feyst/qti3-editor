@@ -1,14 +1,19 @@
 // ADR 0071: a PCI module runs in a sandboxed frame with a CSP that loads nothing. Spec: info§5.77
 // (qti-portable-custom-interaction: the module is code of the package); impl§3.7.12 (modules).
-import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadPreviewRenderer } from './renderer';
 import {
   moduleDataUrl,
   PCI_ELEMENTS,
   PCI_FRAME_CSP,
   pciForPlayer,
+  pciFramePage,
   pciSandboxReady,
   sandboxPciFrames,
+  setPciFramePage,
   withFrameCsp,
 } from './pciSandbox';
 
@@ -82,6 +87,94 @@ describe('a player without the methods runs no module (fail closed)', () => {
   });
 });
 
+describe('desktop: the frame loads the page of its own scheme (ADR 0071, step 2)', () => {
+  afterEach(() => {
+    setPciFramePage(null);
+  });
+
+  it('the address of the page per system', () => {
+    expect(pciFramePage(false)).toBe('qti-pci://localhost/');
+    expect(pciFramePage(true)).toBe('http://qti-pci.localhost/');
+  });
+
+  it('the CSP of the page (Rust) is the CSP of the frame', () => {
+    const rust = readFileSync(
+      join(
+        dirname(fileURLToPath(import.meta.url)),
+        '../../../apps/desktop/src-tauri/src/pci_frame.rs',
+      ),
+      'utf8',
+    );
+    expect(rust).toContain(`pub const CSP: &str = "${PCI_FRAME_CSP}";`);
+    expect(rust).toContain("data.source !== 'qti-pci-host'");
+    expect(rust).toContain("source: 'qti-pci-frame', written: true");
+  });
+
+  it('the document goes to the page as a message; the player hears load only once it is written', () => {
+    let loads = 0;
+    class Player extends HTMLElement {
+      createIframe(): void {
+        const frame = document.createElement('iframe');
+        frame.onload = () => {
+          loads += 1;
+        };
+        frame.srcdoc = this.generateIframeContent();
+        this.appendChild(frame);
+      }
+      generateIframeContent(): string {
+        return '<html><head></head><body>player</body></html>';
+      }
+    }
+    customElements.define('qe-test-pci-desktop', Player);
+    const registry = {
+      get: (name: string) => (name === 'qti-portable-custom-interaction' ? Player : undefined),
+    } as unknown as CustomElementRegistry;
+    expect(sandboxPciFrames(registry)).toBe(true);
+    setPciFramePage('qti-pci://localhost/');
+    const host = new Player();
+    document.body.appendChild(host);
+    host.createIframe();
+    const frame = host.querySelector('iframe');
+    if (!frame?.contentWindow) throw new Error('no frame');
+    expect(frame.getAttribute('sandbox')).toBe('allow-scripts');
+    expect(frame.hasAttribute('srcdoc')).toBe(false);
+    expect(frame.getAttribute('src')).toBe('qti-pci://localhost/');
+    const sent = vi.spyOn(frame.contentWindow, 'postMessage').mockImplementation(() => undefined);
+    const from = (source: MessageEventSource | null, data: unknown) => {
+      window.dispatchEvent(new MessageEvent('message', { data, source }));
+    };
+    // Someone else, or a message of another kind: nothing happens.
+    from(window, { source: 'qti-pci-frame', ready: true });
+    from(frame.contentWindow, { source: 'other', ready: true });
+    expect(sent).not.toHaveBeenCalled();
+    from(frame.contentWindow, { source: 'qti-pci-frame', ready: true });
+    expect(sent).toHaveBeenCalledTimes(1);
+    const [message] = sent.mock.calls[0] as [{ source: string; html: string }];
+    expect(message.source).toBe('qti-pci-host');
+    expect(message.html).toContain('player');
+    expect(message.html).toContain('Content-Security-Policy');
+    expect(loads).toBe(0);
+    from(frame.contentWindow, { source: 'qti-pci-frame', written: true });
+    expect(loads).toBe(1);
+    // Once: a second "written" does not start the player again.
+    from(frame.contentWindow, { source: 'qti-pci-frame', written: true });
+    expect(loads).toBe(1);
+    host.remove();
+  });
+
+  it('on the web nothing moves: the frame keeps its srcdoc', async () => {
+    await loadPreviewRenderer();
+    expect(sandboxPciFrames()).toBe(true);
+    setPciFramePage(null);
+    const host = document.createElement(PCI_ELEMENTS[0]) as unknown as FrameElement;
+    host.responseIdentifier = 'RESPONSE';
+    host.createIframe();
+    const frame = host.querySelector('iframe');
+    expect(frame?.hasAttribute('srcdoc')).toBe(true);
+    expect(frame?.hasAttribute('src')).toBe(false);
+  });
+});
+
 describe('what the player gets', () => {
   const file = (href: string) =>
     ({
@@ -99,6 +192,17 @@ describe('what the player gets', () => {
     expect(pci?.file?.('a.js')).toBe('data:text/javascript,1');
     expect(pci?.file?.('b.js')).toBeUndefined();
     expect(pci?.file?.('c.js')).toBeUndefined();
+  });
+
+  it('the files next to a module too: only data: addresses', () => {
+    const scripts = () => [
+      { path: 'a', url: 'data:text/javascript,1' },
+      { path: 'b', url: 'blob:http://app/1' },
+      { path: 'c', url: 'https://example.org/c.js' },
+    ];
+    const pci = pciForPlayer({ notice: 'n', file, scripts }, true);
+    expect(pci?.scripts?.('a.js')).toEqual([{ path: 'a', url: 'data:text/javascript,1' }]);
+    expect(pciForPlayer({ notice: 'n', file, scripts }, false)).toEqual({ notice: 'n' });
   });
 
   it('nothing asked, nothing changed', () => {

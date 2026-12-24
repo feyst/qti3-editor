@@ -3,6 +3,8 @@
  * the official plugins; tests pass an in-memory implementation.
  */
 
+import type { MenuItemModel } from '../types';
+
 export interface TauriFsEntry {
   readonly name: string;
   readonly isDirectory: boolean;
@@ -74,6 +76,10 @@ export interface TauriWindowApi {
    * unsaved work. Resolves with its answer; a window that is gone in the meantime counts as yes.
    */
   askWindowToClose(label: string): Promise<boolean>;
+  /** Replaces the app menu (macOS). */
+  setAppMenu(model: readonly MenuItemModel[]): Promise<void>;
+  /** The system asked the app to quit (the macOS Quit item): this window is the one to run Exit. */
+  onExitRequest(handler: () => void): Promise<() => void>;
   /**
    * Answers the exit questions other windows send to this one. With `close` this window closes
    * itself after the answer is sent. Returns the unlisten function.

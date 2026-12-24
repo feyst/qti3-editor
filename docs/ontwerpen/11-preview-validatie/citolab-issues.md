@@ -41,6 +41,7 @@ De items hebben alle dezelfde kop; die staat één keer onderaan.
 | 21 | `qti-not` van de boolean `false` geeft `false` (ook `qti-not(qti-base-value false)`) | zeker, 9.6.2 en next.97 in jsdom (model-dev, 2026-12-19) | **spec**: logische negatie (`info§2.11.3.35`) | **open** (minimaal item, `repro/not-boolean-false.json`) |
 | 22 | Een blok met `view="candidate tutor"` blijft verborgen voor een kandidaat; `view` wordt als geheel vergeleken | zeker, 9.6.2 en next.99, Chromium en WebKit, in een kale pagina (ontwerper-a, 2026-12-22) | **spec**: `view` is een lijst (`info§5.120.2`, `§5.160.1`) | **open** in next.99 (minimaal item, `repro/view-list.json`) |
 | 23 | Een grafische interactie met de afbeelding als `object` gooit een fout; de gebieden of het te slepen object verschijnen niet | zeker, 9.6.2 en next.106, Chromium en WebKit, in een kale pagina (ontwerper-a, 2026-12-24) | **spec**: de afbeelding is `object`, `img` of `picture` (XSD `HotspotInteractionDType`; info 3.0.1 §5.68.5, `object` deprecated) | **open**: geen fout meer, maar de gebieden staan nog niet op hun plek (kale pagina) |
+| 24 | Een `qti-pre-condition` in een nonlineair testdeel wordt toegepast als de leerling dat deel binnenkomt vanuit het deel ervoor: de sectie wordt overgeslagen, of de toets eindigt | zeker in 9.6.2, Chromium en WebKit, in een kale pagina (ontwerper-a, 2026-12-24); **opgelost in next.106** | **spec**: in nonlinear mode worden pre-conditions en branch rules genegeerd (`info§2.8.3`; sectie `§4.2.9`, item-ref `§5.6.8`) | **omweg**: `dropRulesOfNonlinearParts` haalt ze uit de playerkopie |
 
 Eerder stond in de spike-notitie dat `qti-custom-operator` de crash van punt 1 veroorzaakte. Dat was
 fout: een custom operator zonder geregistreerde implementatie geeft een lege waarde en een
@@ -1044,6 +1045,44 @@ bad behaviour (9.6.2). Concept C6 asks for this softer reading.
 - Wij werken eromheen: `adaptForPlayer` geeft de player in de kopie een `img` met hetzelfde bestand,
   dezelfde maat en de tekst als `alt` (`packages/preview-citolab/src/adapt.ts`, stap 4). De preview
   zegt dat in de notitie boven de vraag. E2e `preview-graphic-object.spec.ts`.
+
+### 24. A pre-condition inside a nonlinear part is applied when the part is entered from the one before
+
+Found by ontwerper-a (2026-12-24) in the walkthrough of Try the test with branch rules (H3): a test
+whose third part is nonlinear, with a section whose pre-condition is false. The editor shows the
+section, the player skipped it and, with nothing after it, ended the test. Run in a bare page with
+only the player (`cdn/index.js` and `dist/item.css`), Chromium and WebKit
+(`/home/mark/qti3-work/ontwerper-a/repro24/`, XSD-valid): a linear part with one item, then a part
+with section S1 (pre-condition `false`, item a) and S2 (item b). From the first item the host calls
+`navigateTo('item', 'a')`:
+
+| | nonlinear part | linear part (control) |
+| --- | --- | --- |
+| 9.6.2 | skips a, shows b | skips a, shows b |
+| 10.0.0-next.106 | shows a | skips a, shows b |
+
+Inside one nonlinear part (no part before it) both versions show a. So 9.6.2 applies the rule on
+the way into the part; next.106 no longer does.
+
+**What we expected:** a shown, as next.106 does: "Pre-conditions and branch rules are only
+applicable to parts of the test that are navigated in linear mode. In nonlinear mode they are
+ignored." (Information Model 3.0.1 §2.8.3; for a section also §4.2.9, for an item ref §5.6.8.) A
+pre-condition of the part itself (§5.159.7) still counts.
+
+**Spec-toets** (niet indienen):
+- Spec-analist (2026-12-24): citaten en paragrafen kloppen met Information Model 3.0.1: §2.8.3
+  letterlijk, sectie §4.2.9 en item-ref §5.6.8 ("in nonlinear mode, pre-conditions are ignored"),
+  het deel zelf §5.159.7 zonder die uitzondering. De controlekolom klopt: in een lineair deel hoort
+  a overgeslagen te worden (§2.8.3.1). 9.6.2 wijkt af, next.106 volgt de spec.
+- Een melding is niet nodig, omdat next.106 het oplost; concept C7 in `externe-meldingen.md` alleen
+  voor als 9.x nog onderhoud krijgt (`gh search issues`: geen dubbele melding).
+- De omweg mag weg zodra we op 10.0 staan; `test-preview-rules.spec.ts` moet dan zonder de omweg
+  blijven slagen.
+- Niet getest: of 9.6.2 hetzelfde doet bij gewoon Next op het laatste item van het deel ervoor (de
+  repro gaat via `navigateTo`, zoals onze adapter); voor de conclusie maakt het niet uit.
+- Wij werken eromheen: `dropRulesOfNonlinearParts` (`packages/preview-citolab/src/adapt.ts`) haalt
+  de pre-conditions en branch rules binnen een nonlineair deel uit de playerkopie. De preview zegt
+  dat in de kaart *Players can differ*. E2e `test-preview-rules.spec.ts`.
 
 ---
 

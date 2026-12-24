@@ -349,6 +349,65 @@ function convertTemplateUri(value: string): { uri: string; known: boolean } {
 // ---- the tree --------------------------------------------------------------------------------
 
 /**
+ * Where QTI 3.0.1 deprecates `object` in favour of `img` (info§5.68.5, §5.60.7, §5.61.4, §5.128.3,
+ * §5.108.3, §5.107.4, §5.56.10; graphic associate: impl§3.2). Elsewhere an object stays an object.
+ */
+const PICTURE_HOLDERS: ReadonlySet<string> = new Set([
+  'qti-hotspot-interaction',
+  'qti-select-point-interaction',
+  'qti-graphic-order-interaction',
+  'qti-graphic-associate-interaction',
+  'qti-graphic-gap-match-interaction',
+  'qti-position-object-interaction',
+  'qti-position-object-stage',
+  'qti-gap-img',
+]);
+
+/**
+ * The picture of a graphic interaction as `img` (XSD ImgDType: `src` and `alt` required): the same
+ * file and size, the fallback text as `alt`. An object that is no picture, or whose fallback is more
+ * than text, stays as it is: nothing is thrown away (3.0 still allows it).
+ */
+function pictureObject(
+  converted: XmlNode,
+  ctx: Ctx,
+  at: { el: XmlElement; path: string },
+  source: XmlElement,
+): XmlNode {
+  if (converted.kind !== 'element' || converted.name !== 'object') return converted;
+  const { data, type, ...rest } = converted.attributes;
+  const note = (level: ImportLevel, text: string, variant?: 'no-description' | 'kept') => {
+    const m = say(ctx, level, 'import.picture-object', text, at);
+    if (variant) ctx.messages[ctx.messages.indexOf(m)] = { ...m, variant };
+  };
+  if (
+    data === undefined ||
+    !/^image\//i.test(type ?? '') ||
+    source.children.some((c) => c.kind === 'element')
+  ) {
+    note(
+      'warning',
+      'This <object> stays an object: only an object of an image type with plain fallback text becomes an <img>. QTI 3.0.1 deprecates <object> here.',
+      'kept',
+    );
+    return converted;
+  }
+  const alt = source.children
+    .map((c) => (c.kind === 'text' ? c.value : ''))
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (alt === '')
+    note(
+      'warning',
+      'This <object> is written as <img> with an empty alt, because it has no fallback text.',
+      'no-description',
+    );
+  else note('info', 'This <object> is written as <img>, its fallback text as alt.');
+  return newElement('img', { src: data, alt, ...rest }, []);
+}
+
+/**
  * Converts one node. `trail` is the path of 3.0 element names of the ancestors (what
  * `allowsChild` takes). Returns the replacement nodes (a marker, a wrapper, nothing).
  */
@@ -432,7 +491,9 @@ function convertElement(
     }
     const n = (seen.get(child.name) ?? 0) + 1;
     seen.set(child.name, n);
-    const r = convertElement(child, ctx, childTrail, path, n);
+    let r = convertElement(child, ctx, childTrail, path, n);
+    if (child.name === 'object' && PICTURE_HOLDERS.has(target) && !Array.isArray(r))
+      r = pictureObject(r, ctx, { el, path: pathOf(path, child, n) }, child);
     if (Array.isArray(r)) children.push(...r);
     else children.push(r);
   }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i3-slider" title="i3-slider" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="S" cardinality="single" base-type="integer"/>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+  <qti-item-body>
+    <qti-slider-interaction response-identifier="S" lower-bound="0" upper-bound="10" step="1">
+      <qti-prompt>How sure?</qti-prompt>
+    </qti-slider-interaction>
+  </qti-item-body>
+</qti-assessment-item>

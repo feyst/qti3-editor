@@ -19,8 +19,9 @@ const ITEM = `<?xml version="1.0" encoding="UTF-8"?>
   <qti-item-body>
     <p>Look at <img src="media/leaf.png" alt="A leaf"/> and the table.</p>
     <ul><li><p>first point</p></li></ul>
-    <table><tbody><tr><th><p>head cell</p></th><td><p>body cell</p></td></tr></tbody></table>
+    <table><caption>table caption</caption><tbody><tr><th><p>head cell</p></th><td><p>body cell</p></td></tr></tbody></table>
     <video controls="controls"><source src="media/clip.mp4" type="video/mp4"/></video>
+    <figure><p>stem</p><figcaption>figure caption</figcaption></figure>
     <qti-choice-interaction response-identifier="RESPONSE" max-choices="1">
       <qti-prompt>Pick one</qti-prompt>
       <qti-simple-choice identifier="A">one</qti-simple-choice>
@@ -117,6 +118,9 @@ test.describe('shared attributes in Properties (asi-3.0.1)', () => {
     ['table cell', 'body cell', 'Table cell', 'td'],
     ['table header cell', 'head cell', 'Table header cell', 'th'],
     ['list item', 'first point', 'List item', 'li'],
+    // ADR 0068: a caption holds paragraphs now, so the caret is in a paragraph and the caption is reached from there
+    ['table caption', 'table caption', 'Caption', 'caption'],
+    ['figure caption', 'figure caption', 'Caption', 'figcaption'],
   ] as const) {
     test(`${name}: the caret is in its text; "Set attributes of" reaches the ${tag}`, async ({
       page,

@@ -38,7 +38,8 @@ export function ShowWhenDialog({ doc, request }: { doc: Doc; request: Request })
   const close = (inserted: boolean) => {
     controller.page.closeDialog(doc.id);
     afterDialogFrame(() => {
-      if (inserted) editor?.focus();
+      // The editor of now: the page may have been mounted again since the dialog opened.
+      if (inserted) controller.page.editor(doc.id)?.focus();
       else controller.focusDocument();
     });
   };

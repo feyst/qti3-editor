@@ -7,6 +7,7 @@ import {
   type ModelMessage,
   type ItemDocument,
   type XmlElement,
+  parseXsBoolean,
 } from '@qti3-editor/qti-model';
 import type { Expr } from './expr';
 import { exprToXml } from './exprXml';
@@ -216,7 +217,7 @@ export function runScoring(
   const outcomes: Record<string, Value> = {};
   for (const d of decls.filter((x) => x.kind === 'outcome'))
     outcomes[d.id] = result.outcomes[d.id] ?? null;
-  if (root.attributes['adaptive'] === 'true')
+  if (parseXsBoolean(root.attributes['adaptive']) === true)
     outcomes['completionStatus'] = result.values.get('completionStatus') ?? null;
   const errors = result.messages
     .filter((m) => /^rp\./.test(m.code))

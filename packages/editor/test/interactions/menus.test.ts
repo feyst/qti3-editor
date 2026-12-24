@@ -88,6 +88,7 @@ describe('the answer menu of multiple choice', () => {
     // The row's accessibility entries (glossary in an answer, ADR 0043) come after the others.
     expect(ids(entries).filter((id) => !id.startsWith('a11y.'))).toEqual([
       'markCorrect',
+      'addAnswer',
       'moveUp',
       'moveDown',
       'keepInPlace',

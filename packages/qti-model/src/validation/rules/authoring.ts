@@ -13,6 +13,7 @@ import { readPathRule, unreachableScore } from '../../rp/section-score';
 import { resolveDocument } from '../refs';
 import { CONTENT_DOCS, defineRule } from './define';
 import { CHOICE_ELEMENTS, interactionsOf, responseOf } from './interactions';
+import { parseXsBoolean } from '../../model';
 
 const ITEM = ['item'] as const;
 const MEDIA = ['img', 'picture', 'object', 'math', 'audio', 'video', 'svg'];
@@ -278,8 +279,8 @@ export const AUTH_10 = defineRule({
       // Shuffle with every choice fixed shuffles nothing (info 5.132.2).
       if (
         el.name === 'qti-order-interaction' &&
-        attr(el, 'shuffle') === 'true' &&
-        qDescendants(el, 'qti-simple-choice').some((c) => attr(c, 'fixed') !== 'true')
+        parseXsBoolean(attr(el, 'shuffle')) === true &&
+        qDescendants(el, 'qti-simple-choice').some((c) => parseXsBoolean(attr(c, 'fixed')) !== true)
       )
         continue;
       const decl = responseOf(ctx, el);
@@ -455,7 +456,10 @@ export const AUTH_11 = defineRule({
         pairs.reduce((n, pair) => n + pair.filter((t) => t === id).length, 0);
       for (const gap of qDescendants(el, 'qti-gap')) {
         const id = attr(gap, 'identifier');
-        if (attr(gap, 'required') === 'true' && !pairs.some((pair) => pair[1] === id)) {
+        if (
+          parseXsBoolean(attr(gap, 'required')) === true &&
+          !pairs.some((pair) => pair[1] === id)
+        ) {
           report(gap, 'required-not-in-key', { element: gap.name, identifier: id ?? '' });
         }
       }
@@ -585,7 +589,7 @@ export const AUTH_15 = defineRule({
       }
       for (const gap of qDescendants(el, 'qti-gap')) {
         const id = attr(gap, 'identifier') ?? '';
-        if (!targets.has(id) && attr(gap, 'required') !== 'true') {
+        if (!targets.has(id) && parseXsBoolean(attr(gap, 'required')) !== true) {
           report(gap, 'gap-without-word', { gap: id, interaction: el.name });
         }
       }
@@ -638,7 +642,9 @@ export const AUTH_17 = defineRule({
         templateIds.has(attr(p, 'identifier') ?? ''),
       ) ||
       templates.some(
-        (t) => attr(t.el, 'math-variable') === 'true' || attr(t.el, 'param-variable') === 'true',
+        (t) =>
+          parseXsBoolean(attr(t.el, 'math-variable')) === true ||
+          parseXsBoolean(attr(t.el, 'param-variable')) === true,
       ) ||
       qDescendants(ctx.root, 'qti-template-block', 'qti-template-inline').length > 0;
     if (!shown) return;
@@ -716,8 +722,7 @@ export const AUTH_19 = defineRule({
   messages: ['media-loops'],
   check(ctx, report) {
     for (const inter of interactionsOf(ctx, 'qti-media-interaction')) {
-      const v = attr(inter, 'loop')?.trim();
-      if (v === 'true' || v === '1') continue;
+      if (parseXsBoolean(attr(inter, 'loop')) === true) continue;
       for (const el of qDescendants(inter, 'audio', 'video')) {
         const l = attr(el, 'loop')?.trim();
         if (l === 'true' || l === 'loop')

@@ -1,7 +1,7 @@
 import type { XmlElement } from '@qti3-editor/qti-model';
 import type { Translate } from '../../types';
 import { setPrompt } from '../choice';
-import { h, setAttr, setText, setValue, syncList } from '../dom';
+import { h, setAttr, setText, setValue, syncList, setReadOnly } from '../dom';
 import type { EditChange, RenderContext } from '../kind';
 import { elementsOf, isPlainText, textOf } from '../model';
 import {
@@ -153,6 +153,8 @@ export interface GraphicSpec {
   nameless?: boolean;
   /** The description shown in a nameless row ("Circle around 520, 60 · radius 30 · correct point 520, 60"). */
   describe?(api: PanelApi, row: AreaRow, index: number): string;
+  /** The words of a row that is not on the picture yet (position object: "not placed yet"). */
+  notDrawnKey?: string;
   /**
    * Where the rows live when they are not children of the interaction (select point: the area map of
    * the declaration, kept in the editor state). `read` makes the model, `write` the change for it.
@@ -810,7 +812,7 @@ export function renderGraphic(spec: GraphicSpec, host: HTMLElement, ctx: RenderC
   setValue(prompt, promptOf(ctx.xml));
   setAttr(prompt, 'aria-label', t('editor.interaction.promptLabel'));
   setAttr(prompt, 'placeholder', t('editor.interaction.promptPlaceholder'));
-  prompt.readOnly = promptEl !== undefined && !isPlainText(promptEl);
+  setReadOnly(prompt, promptEl !== undefined && !isPlainText(promptEl), t);
 
   if (state.selected && !model.rows.some((r) => r.id === state.selected)) state.selected = null;
 
@@ -914,7 +916,7 @@ export function renderGraphic(spec: GraphicSpec, host: HTMLElement, ctx: RenderC
           note = h('span', 'qe-gx-notdrawn-text', { 'data-gx': 'notdrawn' });
           name.insertAdjacentElement('afterend', note);
         }
-        setText(note, t('editor.graphic.row.notDrawn'));
+        setText(note, t(spec.notDrawnKey ?? 'editor.graphic.row.notDrawn'));
         li.classList.remove('qe-gx-correct');
       } else {
         note?.remove();

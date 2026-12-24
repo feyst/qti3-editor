@@ -114,6 +114,38 @@ describe('the player of 9.x and of 10.0 behind one adapter', () => {
     host.remove();
   });
 
+  it.each([
+    ['0', false],
+    [' false ', false],
+    ['1', true],
+    ['true', true],
+  ])('[info§5.45.3] count-attempt="%s" is read as xs:boolean', (value, countAttempt) => {
+    const host = document.createElement('div');
+    host.innerHTML = `<qti-end-attempt-interaction response-identifier="HINT_1" count-attempt="${value}"></qti-end-attempt-interaction>`;
+    document.body.append(host);
+    const heard = vi.fn();
+    host.addEventListener('end-attempt', (e) => {
+      heard((e as CustomEvent<unknown>).detail);
+    });
+    pressEndAttempt(host, 'HINT_1');
+    expect(heard).toHaveBeenCalledWith({ responseIdentifier: 'HINT_1', countAttempt });
+    host.remove();
+  });
+
+  it('[info§5.45.3] a button with count-attempt="false" ends an attempt that does not count', () => {
+    const host = document.createElement('div');
+    host.innerHTML =
+      '<qti-end-attempt-interaction response-identifier="HINT_1" count-attempt="false"></qti-end-attempt-interaction>';
+    document.body.append(host);
+    const heard = vi.fn();
+    host.addEventListener('end-attempt', (e) => {
+      heard((e as CustomEvent<unknown>).detail);
+    });
+    pressEndAttempt(host, 'HINT_1');
+    expect(heard).toHaveBeenCalledWith({ responseIdentifier: 'HINT_1', countAttempt: false });
+    host.remove();
+  });
+
   it('reports an error of response processing that runs inside the press', () => {
     const host = document.createElement('div');
     host.innerHTML =

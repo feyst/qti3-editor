@@ -19,6 +19,7 @@ import {
   SUPPRESS_ATTR,
   type SuppressChoice,
 } from './speechSuppress';
+import { parseXsBoolean } from '@qti3-editor/qti-model';
 
 /**
  * What a voice says, per part of the item (ADR 0043): the Read aloud bar and Read aloud in the
@@ -86,7 +87,8 @@ export function spokenCardText(
   const entries = card.children.filter(
     (c): c is XmlElement => c.kind === 'element' && c.name === 'qti-card-entry',
   );
-  const source = entries.find((e) => e.attributes['default'] === 'true') ?? entries[0] ?? card;
+  const source =
+    entries.find((e) => parseXsBoolean(e.attributes['default']) === true) ?? entries[0] ?? card;
   const html = source.children.find(
     (c): c is XmlElement => c.kind === 'element' && c.name === 'qti-html-content',
   );

@@ -153,14 +153,25 @@ describe('Format › More formatting: ruby annotation (info§5.125)', () => {
 });
 
 describe('Format › More formatting: collapsible text next to a figure (info§5.42, info§5.54)', () => {
-  it('with the caret in a figcaption it goes after the figure, in a div (details is invalid directly in the item body); XSD-valid', async () => {
+  it('with the caret in a figcaption it goes into the caption (ADR 0068; the XSD gives a figcaption flow content); XSD-valid', async () => {
     const h = harness(
       itemWith('<figure><img src="a.png" alt="a"/><figcaption>Before</figcaption></figure>'),
     );
     selectAll(h, 'Before');
     expect(runCommand(h.view, 'insert.collapsible', h.env, { title: 'T' })).toEqual({ ok: true });
     const xml = xmlOf(h);
-    expect(xml).toMatch(/<\/figure>\s*<div>\s*<details>/);
+    expect(xml).toMatch(/<figcaption>Before\s*<details>[\s\S]*<\/details>\s*<\/figcaption>/);
+    expect(await valid(xml)).toEqual([]);
+  });
+
+  it('with the caret in the caption of a table it goes into the caption, next to the bare text (ADR 0068); XSD-valid', async () => {
+    const h = harness(
+      itemWith('<table><caption>Cap</caption><tbody><tr><td>1</td></tr></tbody></table>'),
+    );
+    selectAll(h, 'Cap');
+    expect(runCommand(h.view, 'insert.collapsible', h.env, { title: 'T' })).toEqual({ ok: true });
+    const xml = xmlOf(h);
+    expect(xml).toMatch(/<caption>Cap\s*<details>[\s\S]*<\/details>\s*<\/caption>/);
     expect(await valid(xml)).toEqual([]);
   });
 });

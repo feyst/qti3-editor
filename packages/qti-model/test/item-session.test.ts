@@ -202,6 +202,23 @@ describe('item session: built-in variables (info§2.2.2)', () => {
     expect(s.numAttempts).toBe(2);
   });
 
+  it.each([
+    ['0', false],
+    ['false', false],
+    [' 0 ', false],
+    ['1', true],
+    ['true', true],
+  ])(
+    '[info§5.45.3#DataCharacteristic_EndAttemptInteraction.Attr_count-attempt] count-attempt="%s" is read as xs:boolean',
+    (value, counted) => {
+      const s = session(xml.replace('title="Hint"', `title="Hint" count-attempt="${value}"`));
+      expect(s.submit({ HINT: yes }).counted).toBe(counted);
+      // The next submission starts a new attempt only when this one counted.
+      s.submit({});
+      expect(s.numAttempts).toBe(counted ? 2 : 1);
+    },
+  );
+
   it('[info§5.45#Data_EndAttemptInteraction | ADR 0033 nr. 2] an end-attempt response is absent before the first attempt, then true or false', () => {
     const s = session(xml);
     expect(s.responses['HINT']).toBeUndefined();

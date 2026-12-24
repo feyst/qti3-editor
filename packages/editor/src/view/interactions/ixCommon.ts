@@ -1,6 +1,6 @@
 import type { ItemDocument, XmlElement } from '@qti3-editor/qti-model';
 import { setPrompt } from './choice';
-import { h, setAttr, setText, setValue } from './dom';
+import { h, setAttr, setText, setValue, setReadOnly } from './dom';
 import type { RenderContext } from './kind';
 import { elementsOf, isPlainText, textOf } from './model';
 import { makeInput, makeSelect, sentenceField, setOptions } from './sentence';
@@ -86,7 +86,7 @@ export function paintFrame(frame: Frame, ctx: RenderContext, summary: string): v
   const { t, xml } = ctx;
   const promptEl = elementsOf(xml, 'qti-prompt')[0];
   setValue(frame.prompt, promptEl ? textOf(promptEl) : '');
-  frame.prompt.readOnly = promptEl !== undefined && !isPlainText(promptEl);
+  setReadOnly(frame.prompt, promptEl !== undefined && !isPlainText(promptEl), t);
   setAttr(frame.prompt, 'aria-label', t('editor.interaction.promptLabel'));
   setAttr(frame.prompt, 'placeholder', t('editor.interaction.promptPlaceholder'));
   setText(frame.summary, summary);

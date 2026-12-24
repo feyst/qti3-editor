@@ -6,6 +6,7 @@ import {
   expectNoAxeViolations,
   newItem,
   openApp,
+  openItemXml,
   press,
   runCommand,
   sheet,
@@ -109,6 +110,26 @@ test.describe('Format › More formatting', () => {
     const text = await xml(page);
     expect(text).toMatch(/<div>\s*<details>\s*<summary>Hint<\/summary>/);
     expectXsdValid(text, 'collapsible');
+  });
+
+  test('[info§5.42] Collapsible text goes into a figcaption next to its text (ADR 0068); XSD-valid', async ({
+    page,
+  }) => {
+    await openApp(page);
+    await openItemXml(
+      page,
+      `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="c1" title="Captions" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-item-body><figure><img src="a.png" alt="A"/><figcaption>Cap</figcaption></figure></qti-item-body>
+</qti-assessment-item>`,
+    );
+    await sheet(page).locator('figcaption').click();
+    await runCommand(page, 'Collapsible text');
+    await sheet(page).locator('figcaption summary').click();
+    await page.keyboard.type('Hint');
+    const text = await xml(page);
+    expect(text).toMatch(/<figcaption>Cap\s*<details>\s*<summary>Hint<\/summary>/);
+    expectXsdValid(text, 'collapsible-figcaption');
   });
 
   test('Ruby annotation: base, reading and brackets; opens again from Properties', async ({

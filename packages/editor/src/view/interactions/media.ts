@@ -1,4 +1,9 @@
-import { createElement, type XmlElement, type XmlNode } from '@qti3-editor/qti-model';
+import {
+  createElement,
+  type XmlElement,
+  type XmlNode,
+  parseXsBoolean,
+} from '@qti3-editor/qti-model';
 import type { Translate } from '../types';
 import { h, setAttr, setText, setValue, syncList } from './dom';
 import { frameIn, paintFrame, ctxOf, type Frame } from './ixCommon';
@@ -63,8 +68,9 @@ export const tracksOf = (xml: XmlElement): XmlElement[] => {
 const int = (v: string | undefined): number => Number.parseInt(v ?? '', 10) || 0;
 export const maxPlays = (xml: XmlElement): number => int(xml.attributes['max-plays']);
 export const minPlays = (xml: XmlElement): number => int(xml.attributes['min-plays']);
-export const autostart = (xml: XmlElement): boolean => xml.attributes['autostart'] === 'true';
-export const loops = (xml: XmlElement): boolean => xml.attributes['loop'] === 'true';
+export const autostart = (xml: XmlElement): boolean =>
+  parseXsBoolean(xml.attributes['autostart']) === true;
+export const loops = (xml: XmlElement): boolean => parseXsBoolean(xml.attributes['loop']) === true;
 
 const MIME: Record<string, string> = {
   mp4: 'video/mp4',

@@ -14,6 +14,7 @@ import {
   type Scenario,
 } from './sitting';
 import { pt } from './texts';
+import { parseXsBoolean } from '@qti3-editor/qti-model';
 
 const ATTEMPTS = [1, 2, 3, 5, 0] as const;
 
@@ -26,7 +27,7 @@ export function SittingProperties({ doc }: { doc: Doc }) {
   const showQti = useShellState((s) => s.showQtiNames);
   const scenario = doc.preview.scenario;
   const item = useMemo(() => controller.page.currentItem(doc.id), [controller, doc.id]);
-  const adaptive = item?.root.attributes['adaptive'] === 'true';
+  const adaptive = parseXsBoolean(item?.root.attributes['adaptive']) === true;
   const outside = item ? contextVariables(item) : [];
   const preset = presetOf(scenario.supports);
   // Open when a setting under it is not the usual one, or the question reads values from outside:

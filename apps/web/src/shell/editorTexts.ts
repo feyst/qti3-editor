@@ -155,6 +155,8 @@ export const APP_TEXTS = {
     'The browser did not allow reading the clipboard. Press Ctrl+V on the page instead.',
   'menu.reason.selectWord': 'Put the cursor in a word on the page first.',
   'menu.reason.selectText': 'Select some text on the page first.',
+  'menu.reason.inAnswer': 'Put the cursor in an answer first.',
+  'menu.reason.inQuestion': 'Put the cursor in a question with answers first.',
   'page.props.role': 'Role',
   'page.props.noRole': 'None',
   'page.props.describedBy': 'Described by (id)',

@@ -52,6 +52,15 @@ export {
   type ScoringForm,
   type ScoringInfo,
 } from './scoring';
+// ---- try again (ADR 0029 section 2c) ----
+export {
+  answerFeedbackOutcome,
+  isAnswerFeedbackOutcome,
+  isAnswerMark,
+  retrySetting,
+  setRetry,
+} from './retry';
+export { ATTEMPT_FEEDBACK } from './scoringHints';
 export * from './flowItem';
 export { filterForFlow } from './pastePlugin';
 export { flowUseOf } from './flowPlugin';

@@ -6,6 +6,7 @@ import {
   type validation,
   type XmlElement,
   type XmlNode,
+  parseXsBoolean,
 } from '@qti3-editor/qti-model';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { Transform } from '@tiptap/pm/transform';
@@ -67,7 +68,7 @@ function withReadState(
     // ---- 3c scoring ---- who scores this question, from `external-scored` of the opened item
     const read = xml ? readScoringState(root, xml, questions) : null;
     if (read) state = { ...state, ...read };
-    const auto = xml && !read ? readAutoState(root, xml) : null;
+    const auto = xml && !read ? readAutoState(root, scoredPart(xml)) : null;
     if (auto) state = { ...state, ...auto };
     // ---- 3c pci ----
     if (state && xml?.name === 'qti-portable-custom-interaction' && extra.pciCheck)
@@ -82,6 +83,19 @@ function withReadState(
   return tr.doc;
 }
 
+/**
+ * The interaction whose rule tells the points of an object: a stage of position object is scored
+ * per object with the points of the stage, so its first object says them (walkthrough graphic H3).
+ */
+function scoredPart(xml: XmlElement): XmlElement {
+  if (xml.name !== 'qti-position-object-stage') return xml;
+  return (
+    xml.children.find(
+      (c): c is XmlElement => c.kind === 'element' && c.name === 'qti-position-object-interaction',
+    ) ?? xml
+  );
+}
+
 /** The scoring choice, its points or a slider range differ from what the opened item says (3c). */
 function scoringStateChanged(
   root: XmlElement,
@@ -94,7 +108,7 @@ function scoringStateChanged(
   const chosen = state['scoring'];
   if (typeof chosen === 'string' && chosen !== (read?.scoring ?? defaultScoring(old.name)))
     return true;
-  const auto = read ? null : readAutoState(root, old);
+  const auto = read ? null : readAutoState(root, scoredPart(old));
   if (JSON.stringify(state['margin'] ?? null) !== JSON.stringify(auto?.margin ?? null)) return true;
   const points = state['points'];
   return typeof points === 'number' && points !== (read?.points ?? auto?.points);
@@ -429,8 +443,9 @@ function syncDeclarations(
       ? { hint: feedbackNow.has(hintBlockId(id)), end: feedbackNow.has(endBlockId(id)) }
       : {}),
   }));
-  const adaptiveBefore = original.root.attributes['adaptive'] === 'true';
-  const adaptive = hintAdaptive(doc) ?? written.root.attributes['adaptive'] === 'true';
+  const adaptiveBefore = parseXsBoolean(original.root.attributes['adaptive']) === true;
+  const adaptive =
+    hintAdaptive(doc) ?? parseXsBoolean(written.root.attributes['adaptive']) === true;
   const hintsChanged =
     hintSignature(ordered.map((i) => [i.id, i.xml, i.hint === true, i.end === true])) !==
       hintSignature(
@@ -443,7 +458,10 @@ function syncDeclarations(
       ) ||
     (adaptive !== adaptiveBefore &&
       (ordered.some((i) => i.xml.name === END_ATTEMPT) || hasHintRules(children)));
-  if (adaptive !== (written.root.attributes['adaptive'] === 'true') && inDoc.size > 0) {
+  if (
+    adaptive !== (parseXsBoolean(written.root.attributes['adaptive']) === true) &&
+    inDoc.size > 0
+  ) {
     written = {
       ...written,
       root: {
@@ -567,7 +585,7 @@ export function pageProblemsFor(
  * outcomes stay. Adaptive items keep their rules (ADR 0029 section 1).
  */
 export function standardScoringOf(item: ItemDocument, doc: PMNode): ItemDocument {
-  if (item.root.attributes['adaptive'] === 'true') return item;
+  if (parseXsBoolean(item.root.attributes['adaptive']) === true) return item;
   const without = (c: XmlNode): XmlNode => (isEl(c, 'qti-item-body') ? { ...c, children: [] } : c);
   const stripped: ItemDocument = {
     ...item,

@@ -1,5 +1,11 @@
 import { exprFromXml, printFormula, sayExpr, testOutline, trEn } from '@qti3-editor/editor';
-import { getAttribute, isElement, type rp, type XmlElement } from '@qti3-editor/qti-model';
+import {
+  getAttribute,
+  isElement,
+  type rp,
+  type XmlElement,
+  parseXsBoolean,
+} from '@qti3-editor/qti-model';
 import { tt, type TestTextKey } from './texts';
 
 type Row = testOutline.OutlineRow;
@@ -19,7 +25,7 @@ export function sourceText(setting: testOutline.EffectiveSetting): string {
 
 export function valueText(attr: testOutline.SessionAttr, value: string): string {
   if (attr === 'max-attempts') return value === '0' ? tt('attempts.unlimited') : value;
-  return value === 'true' ? tt('value.true') : tt('value.false');
+  return parseXsBoolean(value) === true ? tt('value.true') : tt('value.false');
 }
 
 /** Seconds as minutes, without trailing zeros. */
@@ -66,7 +72,7 @@ export function timeText(time: Row['time']): string {
   return [
     time['max-time'] !== undefined ? tt('time.max', { minutes: minutes(time['max-time']) }) : '',
     time['min-time'] !== undefined ? tt('time.min', { minutes: minutes(time['min-time']) }) : '',
-    time['allow-late-submission'] === 'true' ? tt('time.late') : '',
+    parseXsBoolean(time['allow-late-submission']) === true ? tt('time.late') : '',
   ]
     .filter(Boolean)
     .join(', ');
@@ -144,16 +150,33 @@ export function ruleSentence(
 export const ruleFormula = (rule: testOutline.RuleInfo): string =>
   rule.expr ? printFormula(exprFromXml(rule.expr)) : '';
 
-/** "Skips: Section B (5 items)". */
+/** Above this many items that are skipped on their own, the rest is counted, not named. */
+const SKIPS_NAMED = 3;
+
+/**
+ * "Skips: Extra (2 items), Red planet": each part or section that is skipped as a whole with the
+ * items in it, and each item that is skipped on its own by its name (walkthrough branch rules 24
+ * Dec, K5: the items of another section were counted with the one section that was named).
+ */
 export function skipsText(skips: testOutline.Skips): string {
-  const names = [...skips.parts, ...skips.sections].map((n) =>
-    n.kind === 'sectionRef' ? `${kindText('sectionRef')} ${n.title}` : n.title,
-  );
-  if (names.length === 0 && skips.items === 0) return tt('rule.skipsNothing');
-  const items = tt('rule.skipsItems', { count: skips.items });
-  return tt('rule.skips', {
-    what: names.length ? tt('rule.skipsList', { names: names.join(', '), items }) : items,
-  });
+  if (skips.groups.length === 0) return tt('rule.skipsNothing');
+  const loose = skips.groups.filter((g) => g.node.kind === 'itemRef');
+  const named = loose.length > SKIPS_NAMED ? loose.slice(0, SKIPS_NAMED - 1) : loose;
+  const names: string[] = [];
+  for (const g of skips.groups) {
+    const title =
+      g.node.kind === 'sectionRef' ? `${kindText('sectionRef')} ${g.node.title}` : g.node.title;
+    if (g.node.kind === 'itemRef') {
+      if (named.includes(g)) names.push(title);
+    } else if (g.items === null) names.push(title);
+    else
+      names.push(
+        tt('rule.skipsList', { names: title, items: tt('rule.skipsItems', { count: g.items }) }),
+      );
+  }
+  if (loose.length > named.length)
+    names.push(tt('rule.skipsMore', { count: loose.length - named.length }));
+  return tt('rule.skips', { what: names.join(', ') });
 }
 
 /** What a rule did in the last try: "jumped", "skipped", "not reached". */

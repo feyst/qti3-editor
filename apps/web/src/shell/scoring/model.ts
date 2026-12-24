@@ -19,6 +19,7 @@ import {
   type Tr,
 } from '@qti3-editor/editor';
 import type { ItemDocument, XmlElement, XmlNode } from '@qti3-editor/qti-model';
+import { parseXsBoolean } from '@qti3-editor/qti-model';
 
 /** One question of the item (an interaction with a response declaration), in document order. */
 export interface Question {
@@ -130,7 +131,7 @@ export function buildModel(item: ItemDocument, tr: Tr): ScoringModel {
       root.children,
       questions.map((q) => q.id),
     ),
-    adaptive: root.attributes['adaptive'] === 'true',
+    adaptive: parseXsBoolean(root.attributes['adaptive']) === true,
     rp,
     template: rp?.attributes['template'],
     templateLocation: rp?.attributes['template-location'],

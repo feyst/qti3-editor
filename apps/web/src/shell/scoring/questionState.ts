@@ -16,12 +16,29 @@ function ridOf(node: PMNode): string | undefined {
   return attrs?.['response-identifier'];
 }
 
+/**
+ * A stage of position object holds a question per object (`expand` in positionObject.ts); their
+ * points and way of scoring are those of the stage (walkthrough graphic 2026-12-24, H3).
+ */
+function holdsObject(node: PMNode, rid: string): boolean {
+  const xml = node.attrs['xml'] as XmlElement | null | undefined;
+  return (
+    xml?.name === 'qti-position-object-stage' &&
+    xml.children.some(
+      (c) =>
+        c.kind === 'element' &&
+        c.name === 'qti-position-object-interaction' &&
+        c.attributes['response-identifier'] === rid,
+    )
+  );
+}
+
 /** The interaction of the page that answers into `rid`, with its position. */
 export function findQuestion(doc: PMNode, rid: string): { pos: number; node: PMNode } | null {
   let found: { pos: number; node: PMNode } | null = null;
   doc.descendants((node, pos) => {
     if (found) return false;
-    if (ridOf(node) === rid) {
+    if (ridOf(node) === rid || holdsObject(node, rid)) {
       found = { pos, node };
       return false;
     }

@@ -282,6 +282,8 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
       return true;
     },
     focus() {
+      // A late focus (after a dialog) can reach an editor that was replaced meanwhile.
+      if (view.isDestroyed) return;
       focusSelection(view);
     },
     dismissPasteReport: () => {

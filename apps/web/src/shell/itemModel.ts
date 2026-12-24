@@ -5,6 +5,7 @@ import {
   type ItemDocument,
   type XmlElement,
   type XmlNode,
+  parseXsBoolean,
 } from '@qti3-editor/qti-model';
 import type { ChoiceQuestion, ItemAttributes } from './store';
 
@@ -16,7 +17,7 @@ import type { ChoiceQuestion, ItemAttributes } from './store';
 
 export const ITEM_FILE = 'qe-item.xml';
 
-const flag = (v: string | undefined): boolean => v === 'true';
+const flag = (v: string | undefined): boolean => parseXsBoolean(v) === true;
 
 /** Attributes of the item element, as the Item tab shows them. */
 export function attrsFromItem(item: ItemDocument): Partial<ItemAttributes> {

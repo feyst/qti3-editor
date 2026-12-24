@@ -12,6 +12,7 @@ import {
 } from './functions';
 import { isNCName } from './formula';
 import { trEn, type Params, type Tr } from './texts';
+import { parseXsBoolean } from '@qti3-editor/qti-model';
 
 /*
  * Type checking of an expression tree (scoring.md section 6, "Typen"): EXPR-01 (operand type),
@@ -68,7 +69,7 @@ export function checkExpr(n: Expr, env: ExprEnv, errs: ExprProblem[], tr: Tr = t
     }
     if (kind === 'enum' && !(x.v ?? []).includes(v))
       err('enumOneOf', { name, values: (x.v ?? []).join(', ') });
-    if (kind === 'bool' && v !== 'true' && v !== 'false') err('mustBool', { name });
+    if (kind === 'bool' && parseXsBoolean(v) === undefined) err('mustBool', { name });
     if (kind === 'varint' || kind === 'varnum') {
       if (/^[A-Za-z_]/.test(v)) {
         const d = env.decl(v);
@@ -79,7 +80,8 @@ export function checkExpr(n: Expr, env: ExprEnv, errs: ExprProblem[], tr: Tr = t
       } else if (kind === 'varint' && !/^-?\d+$/.test(v)) err('mustIntOrVar', { name });
       else if (kind === 'varnum' && isNaN(+v)) err('mustNumOrVar', { name });
     }
-    if (x.deprecated && v === 'true') err('deprecated', { name }, 'EXPR-01', 'warning');
+    if (x.deprecated && parseXsBoolean(v) === true)
+      err('deprecated', { name }, 'EXPR-01', 'warning');
   }
   const tolerance = n.a.tolerance;
   if (

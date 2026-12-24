@@ -4,6 +4,7 @@ import { MessageRows, Row } from '../propsParts';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 import { AnswerName } from './AnswerName';
+import { parseXsBoolean } from '@qti3-editor/qti-model';
 
 const identifier = (el: { attributes: Record<string, string | undefined> }) =>
   el.attributes['identifier'] ?? '';
@@ -15,7 +16,7 @@ export function choiceSections(ctx: InteractionPropsContext): PanelSections {
   const max = Number.parseInt(xml.attributes['max-choices'] ?? (order ? '0' : '1'), 10) || 0;
   const min = Number.parseInt(xml.attributes['min-choices'] ?? '0', 10) || 0;
   const rows = choicesOf(xml);
-  const shuffle = xml.attributes['shuffle'] === 'true';
+  const shuffle = parseXsBoolean(xml.attributes['shuffle']) === true;
   const pick = order
     ? max === 0
       ? 'all'

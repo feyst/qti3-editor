@@ -41,7 +41,9 @@ export const INSERT_REASONS = {
     'An included file cannot go here: the standard allows it in the text itself, in lists, tables, sections and answers, but not inside a quote, figure or details block.',
   'editor.page.insert.reason.includeInlineNotHere':
     'An included file cannot go here: the standard does not allow it inside a summary, inside text with a direction or inside ruby text.',
-  'editor.page.insert.reason.inCaption': 'A caption or summary can only hold text.',
+  'editor.page.insert.reason.inCaption': 'A summary can only hold text.',
+  'editor.page.insert.reason.questionInCaption':
+    'A question cannot go inside a caption: players show it in unpredictable ways. It can go after the table or figure.',
   'editor.page.insert.reason.formulaNotHere':
     'An equation cannot go inside a summary or inside text with a direction.',
   'editor.page.insert.reason.flowTestRubric':
@@ -225,7 +227,7 @@ type Walk =
  * gap match question is passed: a block goes after the question.
  */
 function blockWalk($pos: ResolvedPos, child: string | typeof INCLUDE, direction: boolean): Walk {
-  const atText = ['table_caption', 'figcaption', 'summary'].includes($pos.parent.type.name);
+  const atText = $pos.parent.type.name === 'summary';
   if (direction) return { ok: false, blocker: undefined, atText };
   const containers: number[] = [];
   for (let d = $pos.depth; d >= 0; d -= 1) {
@@ -303,6 +305,13 @@ export function canInsert(
   };
 
   if (kind === 'image') return { ok: true };
+  // ADR 0068: the XSD lets a caption hold a question, but players show it unpredictably and a teacher never means it.
+  if (
+    (kind === 'blockInteraction' || kind === 'inlineInteraction') &&
+    (has('table_caption') || has('figcaption'))
+  ) {
+    return refuse('NEST-01', 'editor.page.insert.reason.questionInCaption');
+  }
   if (kind === 'include' || kind === 'includeBlock' || kind === 'includeInline') {
     const block = (): InsertCheck =>
       blockCheck(INCLUDE, 'NEST-01', 'editor.page.insert.reason.includeNotHere');

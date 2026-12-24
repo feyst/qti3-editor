@@ -2,6 +2,7 @@ import type { DeclTable, TableEntry } from '@qti3-editor/editor';
 import { useId } from 'react';
 import { CommitInput } from './CommitInput';
 import { s } from './useScoring';
+import { parseXsBoolean } from '@qti3-editor/qti-model';
 
 const isNumber = (t: string): boolean => t.trim() !== '' && Number.isFinite(Number(t.trim()));
 
@@ -85,7 +86,7 @@ export function ConversionTable({
       table.entries.map((e, j) => {
         if (j !== i) return e;
         const next: TableEntry = { ...e, ...patch };
-        if (next.includeBoundary !== 'false') delete next.includeBoundary;
+        if (parseXsBoolean(next.includeBoundary) !== false) delete next.includeBoundary;
         return next;
       }),
     );
@@ -140,7 +141,7 @@ export function ConversionTable({
                     className="qe-checkbox"
                     data-control-id="scoringview.variable.table.boundary"
                     aria-label={s('vars.table.inclOf', { n })}
-                    checked={e.includeBoundary !== 'false'}
+                    checked={parseXsBoolean(e.includeBoundary) !== false}
                     onChange={(ev) => {
                       rowChange(i, { includeBoundary: ev.target.checked ? 'true' : 'false' });
                     }}

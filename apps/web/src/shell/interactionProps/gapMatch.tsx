@@ -7,6 +7,7 @@ import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 import { AnswerName } from './AnswerName';
+import { parseXsBoolean } from '@qti3-editor/qti-model';
 
 /** Properties of Drag words into gaps (interacties.md 2.5): the answer, the gaps, the words. */
 export function GapMatchProperties({ ctx }: { ctx: InteractionPropsContext }) {
@@ -95,7 +96,7 @@ export function GapMatchProperties({ ctx }: { ctx: InteractionPropsContext }) {
               {...f}
               type="checkbox"
               className="qe-checkbox"
-              checked={attrs['shuffle'] === 'true'}
+              checked={parseXsBoolean(attrs['shuffle']) === true}
               onChange={(e) => {
                 set('shuffle', e.target.checked ? 'true' : 'false');
               }}

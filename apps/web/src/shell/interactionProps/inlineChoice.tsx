@@ -18,6 +18,7 @@ import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 import { AnswerName } from './AnswerName';
+import { parseXsBoolean } from '@qti3-editor/qti-model';
 
 /** `qti-input-width-*` classes (interacties.md: Box width). */
 export const WIDTH_SIZES = INPUT_WIDTH_SIZES;
@@ -123,7 +124,7 @@ export function InlineChoiceProperties({ ctx }: { ctx: InteractionPropsContext }
               {...f}
               type="checkbox"
               className="qe-checkbox"
-              checked={xml.attributes['shuffle'] === 'true'}
+              checked={parseXsBoolean(xml.attributes['shuffle']) === true}
               onChange={(e) => {
                 apply({
                   xml: withAttr(xml, 'shuffle', e.target.checked ? 'true' : null),
@@ -133,7 +134,7 @@ export function InlineChoiceProperties({ ctx }: { ctx: InteractionPropsContext }
             />
           )}
         </Row>
-        {xml.attributes['shuffle'] === 'true' ? (
+        {parseXsBoolean(xml.attributes['shuffle']) === true ? (
           <Row id="inlineChoice.keepInPlace" label={editorT('page.props.inline.keepInPlace')}>
             {() => (
               <ul className="qe-checklist">
@@ -146,7 +147,7 @@ export function InlineChoiceProperties({ ctx }: { ctx: InteractionPropsContext }
                           type="checkbox"
                           className="qe-checkbox"
                           data-control-id="inlineChoice.keepInPlace"
-                          checked={c.attributes['fixed'] === 'true'}
+                          checked={parseXsBoolean(c.attributes['fixed']) === true}
                           onChange={(e) => {
                             apply({
                               xml: mapChildren(

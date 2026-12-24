@@ -214,7 +214,7 @@ describe('feedback, template and rubric content', () => {
 describe('caption, figcaption, summary', () => {
   const table = doc(
     nodeType('table').create(null, [
-      nodeType('table_caption').create(null, schema.text('cap')),
+      nodeType('table_caption').create(null, para('cap')),
       nodeType('table_body').create(
         null,
         nodeType('table_row').create(null, nodeType('table_cell').create(null, para('c'))),
@@ -228,18 +228,19 @@ describe('caption, figcaption, summary', () => {
     ]),
   );
   const figure = doc(
-    nodeType('figure').create(null, [
-      para('f'),
-      nodeType('figcaption').create(null, schema.text('fc')),
-    ]),
+    nodeType('figure').create(null, [para('f'), nodeType('figcaption').create(null, para('fc'))]),
   );
-  it('allows only text, a picture and (not in summary) a formula', () => {
+  // ADR 0068: caption and figcaption hold flow content (the XSD gives them what a `td` has); only a summary is text.
+  it('a summary allows only text, a picture and no formula; a caption and a figcaption take blocks', () => {
     expect(check('blockInteraction', table)).toMatchObject({
       ok: false,
-      ruleId: 'NEST-01',
-      reasonKey: 'editor.page.insert.reason.inCaption',
+      reasonKey: 'editor.page.insert.reason.questionInCaption',
     });
-    expect(check('feedbackBlock', figure, 1)).toMatchObject({ ok: false });
+    expect(check('inlineInteraction', figure, 1)).toMatchObject({
+      ok: false,
+      reasonKey: 'editor.page.insert.reason.questionInCaption',
+    });
+    expect(check('feedbackBlock', figure, 1)).toEqual(ok);
     expect(check('rubricBlock', details)).toMatchObject({ ok: false });
     expect(check('formula', table)).toEqual(ok);
     expect(check('formula', figure, 1)).toEqual(ok);

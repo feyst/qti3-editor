@@ -152,15 +152,26 @@ const xmlAtom = { default: null }; // the stored XML subtree of an atom (plain J
  */
 export interface SentenceWrap {
   group: string;
-  name: 'blockquote' | 'div';
+  name: 'blockquote' | 'div' | 'ul' | 'ol' | 'li';
   attributes: Record<string, string>;
 }
 const sentenceLayout = { tag: { default: 'p' }, wrap: { default: null } };
 
+/**
+ * A sentence in the page. An item of a list (ADR 0070) shows a bullet or its number: a sentence
+ * written as `li` in a `ul`/`ol`, or the first sentence of an `li` (a second one in the same item
+ * is indented only). Where a list starts is a decoration (`qe-li-start`): a node does not see its
+ * neighbours.
+ */
 function sentenceDom(n: PMNode, cls: string): DOMOutputSpec {
   const wrap = (n.attrs['wrap'] as SentenceWrap[] | null) ?? [];
-  const quoted = wrap.some((w) => w.name === 'blockquote');
-  return ['p', { class: quoted ? `${cls} qe-in-quote` : cls }, 0];
+  const classes = [cls];
+  if (wrap.some((w) => w.name === 'blockquote')) classes.push('qe-in-quote');
+  const listAt = n.attrs['tag'] === 'li' ? wrap.length - 1 : wrap.length - 2;
+  const list = wrap[listAt]?.name;
+  if ((list === 'ul' || list === 'ol') && (n.attrs['tag'] === 'li' || wrap.at(-1)?.name === 'li'))
+    classes.push('qe-li', list === 'ul' ? 'qe-li-bullet' : 'qe-li-number');
+  return ['p', { class: classes.join(' ') }, 0];
 }
 
 /**
@@ -243,7 +254,7 @@ export const nodeSpecs: Record<string, NodeSpec> = {
     toDOM: (n) => ['table', displayAttrs(n.attrs), 0],
   },
   table_caption: {
-    content: 'inline*',
+    content: 'flow+',
     attrs: { ...common() },
     parseDOM: [{ tag: 'caption', getAttrs: (d) => domCommon(d) }],
     toDOM: (n) => ['caption', displayAttrs(n.attrs), 0],
@@ -319,7 +330,7 @@ export const nodeSpecs: Record<string, NodeSpec> = {
     isolating: true,
   }),
   figcaption: {
-    content: 'inline*',
+    content: 'flow+',
     attrs: { ...common() },
     parseDOM: [{ tag: 'figcaption', getAttrs: (d) => domCommon(d) }],
     toDOM: (n) => ['figcaption', displayAttrs(n.attrs), 0],

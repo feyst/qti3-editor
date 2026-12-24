@@ -612,3 +612,44 @@ describe('feedback rules and the hint button (ADR 0029 section 2b)', () => {
     ]);
   });
 });
+
+describe('hint button without count-attempt (ADR 0033: the attempt counts)', () => {
+  const BARE = ITEM.replace(
+    '<qti-outcome-declaration',
+    '<qti-response-declaration identifier="DONE" cardinality="single" base-type="boolean"/>\n<qti-outcome-declaration',
+  ).replace(
+    '<p>Stuck on this one?</p>',
+    '<p>Stuck on this one? <qti-end-attempt-interaction response-identifier="DONE" title="Done"/></p>',
+  );
+
+  function opened() {
+    const { page } = editor(BARE);
+    const chip = page.view.dom.querySelector<HTMLElement>('.qe-interaction-inline');
+    if (!chip) throw new Error('no chip');
+    chip.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    const counts = document.querySelector<HTMLSelectElement>('[data-ix="countsAsAttempt"]');
+    const purpose = document.querySelector<HTMLSelectElement>('[data-ix="purpose"]');
+    if (!counts || !purpose) throw new Error('fields');
+    return { page, chip, counts, purpose };
+  }
+
+  it('[ADR 0033] is shown as counting and opening or saving adds nothing', () => {
+    const { page, chip, counts } = opened();
+    expect(counts.value).toBe('yes');
+    expect(chip.outerHTML).toContain('editor.ix.endAttempt.chipCounts.yes');
+    expect(serializeItem(page.currentItem())).not.toContain('count-attempt');
+    expect(serializeItem(writeItem(parseItem(BARE), page.view.state.doc))).not.toContain(
+      'count-attempt',
+    );
+  });
+
+  it('[ADR 0033] writes count-attempt="false" only when the author turns it off', () => {
+    const { page, counts, purpose } = opened();
+    purpose.value = 'finish';
+    purpose.dispatchEvent(new Event('change'));
+    expect(serializeItem(page.currentItem())).not.toContain('count-attempt');
+    counts.value = 'no';
+    counts.dispatchEvent(new Event('change'));
+    expect(serializeItem(page.currentItem())).toContain('count-attempt="false"');
+  });
+});

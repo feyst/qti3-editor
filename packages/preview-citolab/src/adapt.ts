@@ -66,6 +66,13 @@ export interface PciOptions {
   file?: (href: string) => string | undefined;
   /** The text of a package file, for the module configuration files. */
   text?: (href: string) => string | undefined;
+  /**
+   * The other scripts of the package, for the module file `href`: each by its path relative to the
+   * folder of that file, without `.js` (`helper`, `lib/chart`, `../shared/util`), with its address.
+   * A module names its neighbours that way (`define(['./helper'], …)`); the player loads every
+   * module it is given by its own address, so each neighbour gets one too (ADR 0071).
+   */
+  scripts?: (href: string) => ReadonlyArray<{ path: string; url: string }>;
 }
 
 /** What `primary-` and `secondary-configuration` are when they are not written (XSD). */
@@ -109,6 +116,22 @@ const notice = (doc: XMLDocument, pci: Element, message: string): void => {
 };
 
 /**
+ * The id under which RequireJS asks for `path` (relative to the folder of the module file, without
+ * `.js`) from the module `id`: relative to the folder of the id, `.` and `..` resolved as RequireJS
+ * does (a `..` that leaves the top stays).
+ */
+export function moduleId(id: string, path: string): string {
+  const parts = [...id.split('/').slice(0, -1), ...path.split('/')];
+  const out: string[] = [];
+  for (const part of parts) {
+    if (part === '.' || part === '') continue;
+    if (part === '..' && out.length > 0 && out[out.length - 1] !== '..') out.pop();
+    else out.push(part);
+  }
+  return out.join('/');
+}
+
+/**
  * Writes into the copy one list of modules with the addresses of the package files to load: from
  * the configuration files (info§5.77), a path on a module overriding them (info§7.17.2). Returns
  * the module that starts the interaction, or nothing when the package has no file for it.
@@ -118,6 +141,7 @@ function resolveModules(
   pci: Element,
   file: (href: string) => string | undefined,
   read: PciOptions['text'],
+  scripts: PciOptions['scripts'],
 ): string | undefined {
   const list = childElements(pci).find((el) => el.localName === 'qti-interaction-modules');
   const [primary, secondary] = CONFIGURATIONS.map(([attribute, fallback]) =>
@@ -136,19 +160,31 @@ function resolveModules(
   const resolved = doc.createElementNS(ns, 'qti-interaction-modules');
   const ids = new Set([...own.keys(), ...(primary?.keys() ?? []), ...(secondary?.keys() ?? [])]);
   const loaded: string[] = [];
-  for (const id of ids) {
-    const [first, second] = [
-      ...written(id, 'primary-path', primary),
-      ...written(id, 'fallback-path', secondary),
-    ].flatMap((href) => file(href) ?? []);
-    if (first === undefined) continue;
+  const add = (id: string, first: string, second?: string) => {
     const module = doc.createElementNS(ns, 'qti-interaction-module');
     module.setAttribute('id', id);
     module.setAttribute('primary-path', first);
     if (second !== undefined) module.setAttribute('fallback-path', second);
     resolved.appendChild(module);
     loaded.push(id);
+  };
+  const neighbours: Array<[string, string]> = [];
+  for (const id of ids) {
+    const found = [
+      ...written(id, 'primary-path', primary),
+      ...written(id, 'fallback-path', secondary),
+    ].flatMap((href) => {
+      const url = file(href);
+      return url === undefined ? [] : [{ href, url }];
+    });
+    const [first, second] = found;
+    if (first === undefined) continue;
+    add(id, first.url, second?.url);
+    for (const script of scripts?.(first.href) ?? [])
+      neighbours.push([moduleId(id, script.path), script.url]);
   }
+  // A neighbour is named by the module relative to its own id, as RequireJS resolves it.
+  for (const [id, url] of neighbours) if (!loaded.includes(id) && !ids.has(id)) add(id, url);
   list?.remove();
   if (loaded.length > 0) pci.appendChild(resolved);
   const wanted = pci.getAttribute('module') ?? own.keys().next().value;
@@ -169,7 +205,7 @@ function adaptPci(doc: XMLDocument, options: PciOptions): void {
       notice(doc, pci, options.notice);
       continue;
     }
-    const wanted = resolveModules(doc, pci, file, options.text);
+    const wanted = resolveModules(doc, pci, file, options.text, options.scripts);
     const found = wanted !== undefined;
     if (!found) {
       notice(doc, pci, options.notice);
@@ -301,4 +337,27 @@ export function adaptForPlayer(
     }
   }
   return out;
+}
+
+/**
+ * Removes from the player's copy of a test the pre-conditions and branch rules inside a nonlinear
+ * test part: the standard ignores them there (info§2.8.3; for a section §4.2.9, for an item ref
+ * §5.6.8), but the player applies them and skips a section, or ends the test where the editor goes
+ * on (citolab-issues.md, issue 24; walkthrough branch rules, H3). A pre-condition of the part
+ * itself still counts (§5.159.7) and stays. Returns how many rules went.
+ */
+export function dropRulesOfNonlinearParts(root: Element): number {
+  let dropped = 0;
+  for (const part of elementsNamed(root, 'qti-test-part')) {
+    if (part.getAttribute('navigation-mode') !== 'nonlinear') continue;
+    for (const rule of [
+      ...elementsNamed(part, 'qti-pre-condition'),
+      ...elementsNamed(part, 'qti-branch-rule'),
+    ]) {
+      if (rule.parentElement === part) continue;
+      rule.remove();
+      dropped++;
+    }
+  }
+  return dropped;
 }

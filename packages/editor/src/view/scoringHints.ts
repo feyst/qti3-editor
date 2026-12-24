@@ -29,6 +29,28 @@ export interface HintButton {
   end?: boolean;
 }
 
+/**
+ * The outcome of the answer feedback in the form "try again" (ADR 0029 section 2c): built again at
+ * every submission, next to FEEDBACK, which keeps the hints.
+ */
+export const ATTEMPT_FEEDBACK = 'ATTEMPT_FEEDBACK';
+
+/** `ATTEMPT_FEEDBACK := NULL`: the start of the answer feedback of a submission (section 2c). */
+export function isAttemptReset(part: XmlNode): boolean {
+  if (!isEl(part, 'qti-set-outcome-value')) return false;
+  const kids = meaningful(part);
+  const only = kids[0];
+  return (
+    part.attributes['identifier'] === ATTEMPT_FEEDBACK &&
+    kids.length === 1 &&
+    only !== undefined &&
+    isEl(only, 'qti-null')
+  );
+}
+
+const attemptReset = (): XmlElement =>
+  q('qti-set-outcome-value', { identifier: ATTEMPT_FEEDBACK }, [q('qti-null')]);
+
 /** The identifier of the feedback block of a hint button. */
 export const hintBlockId = (id: string): string => `HINT_${id}`;
 
@@ -96,10 +118,12 @@ export function isGuardGroup(part: XmlNode): boolean {
   const branch = branches[0];
   if (branches.length !== 1 || !branch || !isEl(branch, 'qti-response-if')) return false;
   const [test, ...body] = meaningful(branch);
+  // In the form "try again" the answer feedback starts with its reset (section 2c).
+  const rules = body.filter((b, i) => !(i === 0 && isAttemptReset(b)));
   return (
     unpressedIds(test) !== null &&
-    body.length > 0 &&
-    body.every((b) => isEl(b, 'qti-response-condition'))
+    rules.length > 0 &&
+    rules.every((b) => isEl(b, 'qti-response-condition'))
   );
 }
 
@@ -120,7 +144,7 @@ export function stripHintRules(children: XmlNode[]): boolean {
   const rpEl = children[at];
   if (!rpEl || !isEl(rpEl) || rpEl.attributes['template'] !== undefined) return false;
   const parts = meaningful(rpEl);
-  const rest = parts.flatMap(unwrapGuard).filter((p) => !isHintRule(p));
+  const rest = parts.flatMap(unwrapGuard).filter((p) => !isHintRule(p) && !isAttemptReset(p));
   if (rest.length === parts.length && !parts.some(isGuardGroup)) return false;
   const first = rest[0];
   const zeroing =
@@ -136,7 +160,10 @@ export function stripHintRules(children: XmlNode[]): boolean {
 /** Is there a hint or completion rule in the response processing? */
 export function hasHintRules(children: readonly XmlNode[]): boolean {
   const rpEl = children.find((c): c is XmlElement => isEl(c, 'qti-response-processing'));
-  return rpEl !== undefined && meaningful(rpEl).some((p) => isHintRule(p) || isGuardGroup(p));
+  return (
+    rpEl !== undefined &&
+    meaningful(rpEl).some((p) => isHintRule(p) || isGuardGroup(p) || isAttemptReset(p))
+  );
 }
 
 /**
@@ -189,6 +216,44 @@ function completionRule(ids: readonly string[]): XmlElement {
   ]);
 }
 
+/** The form "try again" (section 2c): how the item ends, and what "all right" is. */
+export interface RetryRules {
+  /** "Stop after n attempts"; null: the item ends only when all is right. */
+  limit: number | null;
+  /** The right test of every scored question (section 2b). */
+  rights: XmlElement[];
+}
+
+/**
+ * Point 4 of section 2c: no hint button used, and all right or the limit of attempts reached.
+ * Null when nothing can end the item (no question with a right answer, no limit).
+ */
+function retryCompletion(ids: readonly string[], retry: RetryRules): XmlElement | null {
+  const right =
+    retry.rights.length === 0
+      ? null
+      : retry.rights.length === 1
+        ? (retry.rights[0] as XmlElement)
+        : q('qti-and', {}, retry.rights);
+  const limit =
+    retry.limit === null
+      ? null
+      : q('qti-gte', {}, [
+          variable('numAttempts'),
+          q('qti-base-value', { 'base-type': 'integer' }, [text(String(retry.limit))]),
+        ]);
+  const done = right && limit ? q('qti-or', {}, [right, limit]) : (right ?? limit);
+  if (!done) return null;
+  return q('qti-response-condition', {}, [
+    q('qti-response-if', {}, [
+      ids.length > 0 ? q('qti-and', {}, [unpressedTest(ids), done]) : done,
+      q('qti-set-outcome-value', { identifier: 'completionStatus' }, [
+        identifierValue('completed'),
+      ]),
+    ]),
+  ]);
+}
+
 /**
  * Writes the hint rules (section 2a, blocks 2 and 3) at the end of the response processing and
  * makes sure `FEEDBACK` is declared (multiple identifier, no default). Without a response
@@ -199,31 +264,56 @@ export function appendHintRules(
   buttons: readonly HintButton[],
   /** How many rules at the end of the response processing are feedback rules (section 2b). */
   feedbackRules = 0,
+  /** The form "try again" (section 2c): the answer feedback is built again at every submission. */
+  retry?: RetryRules,
 ): void {
-  if (buttons.length === 0) return;
+  if (buttons.length === 0 && !retry) return;
   // Only the hint buttons hold the item open and keep the answer feedback back (B3, spec-analist).
   const hintIds = buttons.filter((b) => b.hint).map((b) => b.id);
+  const completion = retry ? retryCompletion(hintIds, retry) : completionRule(hintIds);
   const rules: XmlNode[] = [
     ...buttons.filter((b) => b.hint).map((b) => hintRule(b.id)),
     ...buttons.filter((b) => b.end === true).map((b) => hintRule(b.id, endBlockId(b.id))),
-    completionRule(hintIds),
+    ...(completion ? [completion] : []),
   ];
   const at = children.findIndex((c) => isEl(c, 'qti-response-processing'));
   const rpEl = children[at];
   if (rpEl && isEl(rpEl)) {
     let parts = meaningful(rpEl);
-    if (feedbackRules > 0 && parts.length >= feedbackRules && hintIds.length > 0) {
+    const count = Math.min(feedbackRules, parts.length);
+    const feedback = count > 0 ? parts.slice(-count) : [];
+    const before = parts.slice(0, parts.length - count);
+    // Try again: the answer feedback of the last submission only (section 2c, point 2).
+    const answer = retry ? [attemptReset(), ...feedback] : feedback;
+    if (hintIds.length > 0 && answer.length > 0) {
       // The feedback rules only run for a submission, not for a hint request (section 2b).
-      const feedback = parts.slice(-feedbackRules);
       parts = [
-        ...parts.slice(0, -feedbackRules),
+        ...before,
         q('qti-response-condition', {}, [
-          q('qti-response-if', {}, [unpressedTest(hintIds), ...feedback]),
+          q('qti-response-if', {}, [unpressedTest(hintIds), ...answer]),
         ]),
       ];
-    }
+    } else parts = [...before, ...answer];
     children[at] = { ...rpEl, children: [...parts, ...rules] };
-  } else insertInItemOrder(children, q('qti-response-processing', {}, rules));
+  } else
+    insertInItemOrder(
+      children,
+      q('qti-response-processing', {}, [...(retry ? [attemptReset()] : []), ...rules]),
+    );
+  if (
+    retry &&
+    !children.some(
+      (c) => isEl(c, 'qti-outcome-declaration') && c.attributes['identifier'] === ATTEMPT_FEEDBACK,
+    )
+  )
+    insertInItemOrder(
+      children,
+      q('qti-outcome-declaration', {
+        identifier: ATTEMPT_FEEDBACK,
+        cardinality: 'multiple',
+        'base-type': 'identifier',
+      }),
+    );
   if (
     buttons.some((b) => b.hint || b.end === true) &&
     !children.some(
@@ -238,4 +328,37 @@ export function appendHintRules(
         'base-type': 'identifier',
       }),
     );
+}
+
+const OUTCOME_FEEDBACK = new Set([
+  'qti-feedback-block',
+  'qti-feedback-inline',
+  'qti-modal-feedback',
+]);
+
+/** Whether a feedback element or a rule of the item uses the outcome `id`. */
+export function usesOutcome(children: readonly XmlNode[], id: string): boolean {
+  const walk = (el: XmlElement): boolean =>
+    (OUTCOME_FEEDBACK.has(el.name) && el.attributes['outcome-identifier'] === id) ||
+    ((el.name === 'qti-variable' || el.name === 'qti-set-outcome-value') &&
+      el.attributes['identifier'] === id) ||
+    el.children.some((c) => isEl(c) && walk(c));
+  return children.some(
+    (c) =>
+      (isEl(c, 'qti-item-body') ||
+        isEl(c, 'qti-modal-feedback') ||
+        isEl(c, 'qti-response-processing')) &&
+      walk(c),
+  );
+}
+
+/**
+ * An ATTEMPT_FEEDBACK that nothing uses any more, in an item that is not adaptive: what is left
+ * after "try again" was turned off (ADR 0029 section 2c). It goes.
+ */
+export function dropUnusedAttemptFeedback(children: XmlNode[]): void {
+  const at = children.findIndex(
+    (c) => isEl(c, 'qti-outcome-declaration') && c.attributes['identifier'] === ATTEMPT_FEEDBACK,
+  );
+  if (at >= 0 && !usesOutcome(children, ATTEMPT_FEEDBACK)) children.splice(at, 1);
 }

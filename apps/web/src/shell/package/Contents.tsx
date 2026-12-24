@@ -254,7 +254,7 @@ function LineRow({
   const isQuestion = line.kind === 'item';
   const toggle = () => {
     const s = usePackageStore.getState().list;
-    patch({ open: { ...s.open, [line.path]: !open }, row: line.path, col: 'name' });
+    patch({ open: { ...s.open, [line.path]: !open }, row: line.path, col: 'name', picked: true });
   };
   return (
     <li
@@ -276,7 +276,7 @@ function LineRow({
               const ticks = { ...s.ticks };
               if (e.target.checked) ticks[line.path] = true;
               else Reflect.deleteProperty(ticks, line.path);
-              patch({ ticks, row: line.path, col: 'tick', anchor: null });
+              patch({ ticks, row: line.path, col: 'tick', anchor: null, picked: true });
             }}
           />
         ) : (
@@ -297,7 +297,8 @@ function LineRow({
             onClick={toggle}
             onFocus={() => {
               const s = usePackageStore.getState().list;
-              if (s.row !== line.path) patch({ row: line.path, col: 'name' });
+              if (s.row !== line.path)
+                patch({ row: line.path, col: 'name', picked: s.picked || s.row !== null });
             }}
           >
             <IconChevronRight />
@@ -403,7 +404,7 @@ export function Contents({
   const shownTotal = byGroup.reduce((n, x) => n + x.shown.length, 0);
 
   const focusLine = (path: string, c: 'name' | 'tick' = 'name') => {
-    patch({ row: path, col: c });
+    patch({ row: path, col: c, picked: true });
     focusSoon(() => {
       const li = root.current?.querySelector(`[data-line-item="${CSS.escape(path)}"]`);
       return li?.querySelector<HTMLElement>(c === 'tick' ? '[data-tick]' : '[data-line]') ?? null;
@@ -430,7 +431,7 @@ export function Contents({
   const [menu, setMenu] = useState<{ path: string; x: number; y: number } | null>(null);
   const openMenuAt = (path: string, anchor: HTMLElement | null, at?: { x: number; y: number }) => {
     const box = anchor?.getBoundingClientRect();
-    patch({ row: path });
+    patch({ row: path, picked: true });
     setMenu({ path, x: at?.x ?? (box?.left ?? 0) + 24, y: at?.y ?? (box?.top ?? 0) + 16 });
   };
   const menuItems = (path: string): PointMenuItem[] => {

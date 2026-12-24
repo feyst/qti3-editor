@@ -3,6 +3,7 @@ import {
   type QtiChild,
   type XmlElement,
   type XmlNode,
+  parseXsBoolean,
 } from '@qti3-editor/qti-model';
 import type { Translate } from '../types';
 import { tryLine } from './tryScore';
@@ -64,7 +65,8 @@ export function readEntryState(decl: XmlElement): EntryState | null {
   return {
     answers,
     ignoreCase:
-      entries.length > 0 && entries.every((e) => e.attributes['case-sensitive'] === 'false'),
+      entries.length > 0 &&
+      entries.every((e) => parseXsBoolean(e.attributes['case-sensitive']) === false),
     baseType: base as BaseType,
     custom,
   };

@@ -146,10 +146,17 @@ export function setAttribute(el: XmlElement, name: string, value: string | undef
   else el.attributes[name] = value;
 }
 
-/** XSD boolean: `true`/`1` and `false`/`0`; anything else (or absent) is `undefined`. */
-export function getBooleanAttribute(el: XmlElement, name: string): boolean | undefined {
-  const v = getAttribute(el, name)?.trim();
+/**
+ * The lexical forms of xs:boolean: `true`/`1` and `false`/`0`, with whitespace collapsed; anything
+ * else (or absent) is `undefined`. Every boolean attribute of QTI is read with this.
+ */
+export function parseXsBoolean(value: string | null | undefined): boolean | undefined {
+  const v = value?.trim();
   return v === 'true' || v === '1' ? true : v === 'false' || v === '0' ? false : undefined;
+}
+
+export function getBooleanAttribute(el: XmlElement, name: string): boolean | undefined {
+  return parseXsBoolean(getAttribute(el, name));
 }
 
 /** Numeric attribute; `undefined` when absent or not a number. */

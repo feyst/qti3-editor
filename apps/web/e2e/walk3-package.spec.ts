@@ -1,3 +1,4 @@
+import { zipPackage } from '@qti3-editor/platform';
 import { expect, test } from './fixtures';
 import { openApp, press } from './helpers';
 import type { Page } from '@playwright/test';
@@ -156,4 +157,43 @@ test('[ADR 0063] a converted item is saved as the single file that Save offers, 
   await press(page, 'Control+s');
   await expect.poll(written).toContain('Any river.');
   expect(await page.evaluate(() => window.__qti3?.controller.messages)).toEqual([]);
+});
+
+test('[ADR 0063] opening a 2.x package again while its conversion is unsaved goes to it: one packing list', async ({
+  page,
+}) => {
+  const enc = new TextEncoder();
+  const item = (id: string) =>
+    `<assessmentItem xmlns="http://www.imsglobal.org/xsd/imsqti_v2p2" identifier="${id}" title="Old ${id}" adaptive="false" timeDependent="false"><itemBody><p>Words ${id}</p></itemBody></assessmentItem>`;
+  const zip = zipPackage({
+    files: [
+      {
+        path: 'imsmanifest.xml',
+        bytes: enc.encode(
+          `<manifest xmlns="http://www.imsglobal.org/xsd/imscp_v1p1" identifier="M1"><metadata><schema>QTIv2.2 Package</schema><schemaversion>1.0.0</schemaversion></metadata><organizations/><resources>${['a', 'b'].map((n) => `<resource identifier="${n}" type="imsqti_item_xmlv2p2" href="${n}.xml"><file href="${n}.xml"/></resource>`).join('')}</resources></manifest>`,
+        ),
+      },
+      { path: 'a.xml', bytes: enc.encode(item('a')) },
+      { path: 'b.xml', bytes: enc.encode(item('b')) },
+    ],
+  });
+  await openApp(page);
+  await page.evaluate(
+    ([data]) => {
+      window.__qti3?.controller.disk.set('/Documents/old.zip', new Uint8Array(data as number[]));
+    },
+    [[...zip]],
+  );
+  const open = async () => {
+    await openTabs(page).filter({ hasText: 'Start' }).click();
+    await pick(page, '/Documents/old.zip');
+    await page.getByRole('button', { name: /Open a file or package/ }).click();
+  };
+  await open();
+  await expect(openTabs(page).filter({ hasText: 'Packing list' })).toHaveCount(1);
+  const before = await openTabs(page).allInnerTexts();
+
+  await open();
+  await expect(page.getByRole('status').filter({ hasText: /is already open\./ })).toBeAttached();
+  expect(await openTabs(page).allInnerTexts()).toEqual(before);
 });

@@ -104,6 +104,7 @@ import type { TestEnvironment } from './context';
 import type { TraceEvent, TraceSink } from './trace';
 import { readDeclarations, type Declaration } from './declarations';
 import { float, valueEquals, type Value } from './value';
+import { parseXsBoolean } from '../model';
 
 // ---- public types ---------------------------------------------------------------------------
 
@@ -371,7 +372,7 @@ const kids = (el: XmlElement, ...names: string[]): XmlElement[] =>
       isQti(c) && c.ns === QTI_ASI_NAMESPACE && (names.length === 0 || names.includes(c.name)),
   );
 const first = (el: XmlElement, name: string): XmlElement | undefined => kids(el, name)[0];
-const truthy = (v: string | undefined): boolean => v?.trim() === 'true' || v?.trim() === '1';
+const truthy = (v: string | undefined): boolean => parseXsBoolean(v) === true;
 const intAttr = (v: string | undefined): number | undefined =>
   v !== undefined && /^\s*[+-]?\d+\s*$/.test(v) ? Number(v) : undefined;
 

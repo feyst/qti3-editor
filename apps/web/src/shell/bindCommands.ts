@@ -16,7 +16,7 @@ import {
   focusListLine,
   pasteIntoList,
 } from './package/listClipboard';
-import { PAGE_ENTRIES, pageEntryFor } from './menuOpens';
+import { PAGE_ENTRIES, pageEntryFor, watchSearchOrigin } from './menuOpens';
 import type { ShellController } from './controller';
 import type { ControllerDeps } from './controller';
 import { activeDoc, START_ID } from './store';
@@ -939,6 +939,7 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
       c.setInterfaceScale(1);
     });
   }
+  unbinds.push(watchSearchOrigin());
   bind('search.open', () => searchBox.current?.focusSearch());
   bind('help.shortcuts', () => {
     state().setDialog({ kind: 'shortcuts' });

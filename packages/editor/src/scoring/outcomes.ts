@@ -4,6 +4,7 @@ import {
   textContent,
   type XmlElement,
   type XmlNode,
+  parseXsBoolean,
 } from '@qti3-editor/qti-model';
 import { checkCondition, checkExpr, fits, plainTypeA } from './check';
 import type { ExprDecl, ExprEnv, ExprProblem } from './expr';
@@ -154,8 +155,10 @@ function readOne(el: XmlElement, kind: DeclKind): Declaration {
   set('view', view?.length ? view : undefined);
   set('externalScored', at['external-scored']);
   set('variableIdentifierRef', at['variable-identifier-ref']);
-  if (at['param-variable'] !== undefined) d.paramVariable = at['param-variable'] === 'true';
-  if (at['math-variable'] !== undefined) d.mathVariable = at['math-variable'] === 'true';
+  if (at['param-variable'] !== undefined)
+    d.paramVariable = parseXsBoolean(at['param-variable']) === true;
+  if (at['math-variable'] !== undefined)
+    d.mathVariable = parseXsBoolean(at['math-variable']) === true;
   const table = readTable(named(el, 'qti-interpolation-table') ?? named(el, 'qti-match-table'));
   if (table) d.table = table;
   if (kind === 'response') {
@@ -494,7 +497,10 @@ export function declProblems(decls: readonly Declaration[], d: Declaration, tr: 
       if (
         sources
           .slice(0, i)
-          .some((x) => x <= s && !(x === s && entries[i - 1]?.includeBoundary === 'false'))
+          .some(
+            (x) =>
+              x <= s && !(x === s && parseXsBoolean(entries[i - 1]?.includeBoundary) === false),
+          )
       )
         add('TABLE', 'unusedRow', { row: i + 1, from: s }, 'warning');
     });

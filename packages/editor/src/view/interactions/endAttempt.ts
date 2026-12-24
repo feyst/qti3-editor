@@ -1,4 +1,4 @@
-import { createElement, rp, type XmlElement } from '@qti3-editor/qti-model';
+import { createElement, rp, type XmlElement, parseXsBoolean } from '@qti3-editor/qti-model';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { NodeSelection, TextSelection, type Transaction } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
@@ -151,8 +151,9 @@ export function createHintButton(
   };
 }
 
+/** The schema gives no default: without the attribute the attempt counts (ADR 0033). */
 const counts = (xml: XmlElement): boolean =>
-  xml.attributes['count-attempt'] === 'true' || xml.attributes['count-attempt'] === '1';
+  parseXsBoolean(xml.attributes['count-attempt']) !== false;
 const titleOf = (xml: XmlElement): string => xml.attributes['title'] ?? '';
 const idOf = (xml: XmlElement): string => xml.attributes['response-identifier'] ?? '';
 const adaptiveOf = (state: Readonly<Record<string, unknown>>): boolean =>
@@ -243,11 +244,10 @@ export function applyPurpose(tr: Transaction, pos: number, id: string, hint: boo
   // A hint costs no attempt; finishing the question is an attempt that counts (info§5.45.3).
   const button = tr.doc.nodeAt(pos);
   const xml = button?.attrs['xml'] as XmlElement | undefined;
-  const counts = hint ? 'false' : 'true';
-  if (button && xml?.name === END_ATTEMPT && xml.attributes['count-attempt'] !== counts)
+  if (button && xml?.name === END_ATTEMPT && counts(xml) === hint)
     tr.setNodeMarkup(pos, undefined, {
       ...button.attrs,
-      xml: withAttr(xml, 'count-attempt', counts),
+      xml: withAttr(xml, 'count-attempt', String(!hint)),
     });
   const block = findBlock(tr.doc, id);
   if (!hint && block) tr.delete(block.pos, block.pos + block.node.nodeSize);
@@ -435,7 +435,7 @@ function build(host: HTMLElement): HTMLElement {
     const item = c?.item?.();
     if (!c || !item) return;
     const response = idOf(c.xml);
-    const adaptiveItem = item.root.attributes['adaptive'] === 'true';
+    const adaptiveItem = parseXsBoolean(item.root.attributes['adaptive']) === true;
     let text: string;
     if (elementsOf(item.root, 'qti-response-processing').length === 0) {
       text = c.t('editor.ix.endAttempt.tryNoProcessing');
@@ -620,7 +620,7 @@ export const endAttemptKind: InteractionKind = {
     return { xml, key };
   },
   declare,
-  readState: (root) => ({ adaptive: root.attributes['adaptive'] === 'true' }),
+  readState: (root) => ({ adaptive: parseXsBoolean(root.attributes['adaptive']) === true }),
   summary: (t, xml) => summary(t, xml),
   chip,
   popoverLabel: (t) => t('editor.interaction.end-attempt.popoverLabel'),

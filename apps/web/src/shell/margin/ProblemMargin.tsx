@@ -116,6 +116,7 @@ export function Card({
   fixes,
   onFix,
   onShow,
+  onShowXml,
   failed,
 }: {
   /** The document of the page; a test's notes have none, so they show no import-marker actions. */
@@ -124,6 +125,8 @@ export function Card({
   fixes: Fixes | undefined;
   onFix: (fix: validation.Fix, input?: string) => void;
   onShow: () => void;
+  /** The XML view at the problem; a test's notes have none. */
+  onShowXml?: () => void;
   failed: string | null;
 }) {
   const { t } = useTranslation();
@@ -234,6 +237,11 @@ export function Card({
         {problem.pos !== null || problem.controlId ? (
           <button type="button" className="qe-linkbtn" data-note-show onClick={onShow}>
             {mt('showWhere')}
+          </button>
+        ) : null}
+        {onShowXml && fixes?.length === 0 && problem.severity === 'error' ? (
+          <button type="button" className="qe-linkbtn" data-note-xml onClick={onShowXml}>
+            {mt('showInXml')}
           </button>
         ) : null}
       </div>
@@ -367,6 +375,13 @@ export function ProblemMargin({ doc }: { doc: Doc }) {
             onFix={(chosen, input) => {
               fix(problem, index, chosen, input);
             }}
+            {...(problem.category === 'spec' && problem.source
+              ? {
+                  onShowXml: () => {
+                    if (problem.source) controller.showInXml(problem.source);
+                  },
+                }
+              : {})}
           />
         ))}
       </ol>

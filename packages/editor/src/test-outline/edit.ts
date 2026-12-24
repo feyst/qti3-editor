@@ -5,6 +5,7 @@ import {
   isElement,
   setAttribute,
   type XmlElement,
+  parseXsBoolean,
 } from '@qti3-editor/qti-model';
 import {
   elementAt,
@@ -513,7 +514,7 @@ export function setShuffle(doc: TestDocument, at: NodePath, shuffle: boolean): E
   const el = elementAt(doc, at);
   if (!el || kindOf(el) !== 'section') return same(doc, at, 'changed');
   const existing = qtiChild(el, 'qti-ordering');
-  if ((existing ? getAttribute(existing, 'shuffle') === 'true' : false) === shuffle) {
+  if ((existing ? parseXsBoolean(getAttribute(existing, 'shuffle')) === true : false) === shuffle) {
     return same(doc, at, 'changed');
   }
   const next = clone(doc);

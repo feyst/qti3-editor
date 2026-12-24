@@ -6,7 +6,13 @@
  */
 import { INTERACTION_ELEMENTS } from '../generated/schema';
 import { QTI_ASI_NAMESPACE } from '../namespaces';
-import { childElements, descendants, getBooleanAttribute, type ItemElement } from '../model';
+import {
+  childElements,
+  descendants,
+  getBooleanAttribute,
+  type ItemElement,
+  parseXsBoolean,
+} from '../model';
 import type { XmlElement, XmlNode } from '../xml/nodes';
 import type { PackageMessage } from './manifest';
 import { LOM_NAMESPACE, QTI_METADATA_NAMESPACE } from './namespaces';
@@ -169,7 +175,7 @@ export function readQtiMetadata(el: XmlElement): QtiMetadata {
       case 'timeDependent':
       case 'composite':
       case 'solutionAvailable':
-        md[c.name] = v === 'true' || v === '1';
+        md[c.name] = parseXsBoolean(v) === true;
         break;
       case 'interactionType':
         md.interactionType.push(v);

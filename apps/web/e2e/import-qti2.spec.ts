@@ -354,7 +354,7 @@ test.describe('QTI 2.x import', () => {
       'Richard III (Take 3)',
     );
     await expect(pkgBar.locator('[data-import-item="marked.xml"]')).toContainText(
-      'Marked item: 3 need attention',
+      'Marked item: 1 error, 2 warnings',
     );
     // The same button on every line, whatever is in the item.
     await expect(pkgBar.getByRole('button', { name: 'Open item' })).toHaveCount(2);
@@ -402,7 +402,15 @@ test.describe('QTI 2.x import', () => {
   });
 });
 
-for (const name of ['match.xml', 'hotspot.xml', 'likert.xml', 'extended_text_rubric.xml']) {
+for (const name of [
+  'match.xml',
+  'hotspot.xml',
+  'likert.xml',
+  'extended_text_rubric.xml',
+  // Their pictures arrive as `object` and are written as `img` (info§5.68.5).
+  'position_object.xml',
+  'graphic_gap_match.xml',
+]) {
   test(`[ADR 0063] the official item ${name} opens with its bar and saves as valid QTI 3.0`, async ({
     page,
   }) => {
@@ -427,6 +435,10 @@ for (const name of ['match.xml', 'hotspot.xml', 'likert.xml', 'extended_text_rub
       saved.files.find((f) => f.path === 'official.xml')?.bytes ?? new Uint8Array(),
     );
     expect(xml).toContain('imsqtiasi_v3p0');
+    if (/position_object|graphic_gap_match/.test(name)) {
+      expect(xml).toContain('<img ');
+      expect(xml).not.toContain('<object ');
+    }
     expectXsdValid(xml, 'official.xml');
   });
 }
@@ -613,7 +625,9 @@ ${ids.map((id) => `<resource identifier="${id}" type="imsqti_item_xmlv2p2" href=
     await pkgBar.getByRole('button', { name: 'Show details' }).click();
     const sumOfLines = async (): Promise<number> => {
       const lines = await pkgBar.locator('[data-import-item]').allInnerTexts();
-      return lines.reduce((n, t) => n + Number(/(\d+) needs? attention/.exec(t)?.[1] ?? 0), 0);
+      return lines
+        .flatMap((t) => [...t.matchAll(/(\d+) (?:errors?|warnings?)\b/g)])
+        .reduce((n, m) => n + Number(m[1]), 0);
     };
     expect(await sumOfLines()).toBe(statusTotal);
     // An open new item is a draft: what it lacks is a to-do note, in the status bar and in its line.

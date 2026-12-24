@@ -82,6 +82,7 @@ export type {
   RuleKind,
   RuleOp,
   RuleSpec,
+  SkippedGroup,
   Skips,
 } from './rules';
 export { outcomeVariables, processingRows } from './processing';

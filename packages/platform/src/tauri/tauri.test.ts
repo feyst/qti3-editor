@@ -40,6 +40,8 @@ class Disk {
   askedWindows: string[] = [];
   exitAskHandlers: (() => Promise<{ ok: boolean; close: boolean }>)[] = [];
   focused = 0;
+  exitRequestHandlers: (() => void)[] = [];
+  appMenus: unknown[] = [];
   exited = 0;
   titles: string[] = [];
   asks: boolean[] = [];
@@ -186,6 +188,14 @@ class Disk {
         askWindowToClose: (label) => {
           this.askedWindows.push(label);
           return Promise.resolve(this.otherWindows.find((w) => w.label === label)?.answer ?? true);
+        },
+        setAppMenu: (model) => {
+          this.appMenus.push(model);
+          return Promise.resolve();
+        },
+        onExitRequest: (handler) => {
+          this.exitRequestHandlers.push(handler);
+          return Promise.resolve(() => undefined);
         },
         onExitAsk: (handler) => {
           this.exitAskHandlers.push(handler);
@@ -1023,6 +1033,22 @@ describe('Tauri lifecycle', () => {
       confirmClose: () => Promise.resolve(answer()),
     });
 
+    it('[W-exit] a quit from the system menu runs the same Exit, with its question', async () => {
+      const disk = new Disk();
+      const platform = launch(disk);
+      let asked = 0;
+      platform.lifecycle.setCloseGuard(
+        guardOf(true, () => {
+          asked += 1;
+          return false;
+        }),
+      );
+      disk.exitRequestHandlers[0]!();
+      await settle();
+      expect(asked).toBe(1);
+      expect(disk.exited).toBe(0);
+    });
+
     it('[W-exit] ends the app at once when no window has unsaved work', async () => {
       const disk = new Disk();
       disk.otherWindows = [{ label: 'window-2', answer: true }];
@@ -1161,14 +1187,20 @@ describe('Tauri lifecycle', () => {
     expect(disk.opened).toEqual(['https://www.imsglobal.org/spec/qti/v3p0/info']);
   });
 
-  it('macOS: native menu hook is flagged and install is honestly not built yet', async () => {
+  it('macOS: native menu hook is flagged and only there a menu is installed', async () => {
     const mac = launch(new Disk(), 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)');
     expect(mac.info).toMatchObject({ os: 'macos', primaryModifier: 'meta', storageMode: 'native' });
     expect(mac.menu.native).toBe(true);
-    await expect(mac.menu.install([])).rejects.toMatchObject({
+    const disk = new Disk();
+    const model = [{ id: 'app', label: 'App', items: [{ id: 'quit', label: 'Quit' }] }];
+    await launch(disk, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)').menu.install(model);
+    expect(disk.appMenus).toEqual([model]);
+    const other = launch(disk);
+    expect(other.menu.native).toBe(false);
+    await expect(other.menu.install(model)).rejects.toMatchObject({
       name: 'PlatformNotImplementedError',
     });
-    expect(launch(new Disk()).menu.native).toBe(false);
+    expect(disk.appMenus).toHaveLength(1);
   });
 });
 

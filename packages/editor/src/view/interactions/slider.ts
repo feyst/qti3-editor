@@ -1,7 +1,12 @@
-import { createElement, type QtiChild, type XmlElement } from '@qti3-editor/qti-model';
+import {
+  createElement,
+  type QtiChild,
+  type XmlElement,
+  parseXsBoolean,
+} from '@qti3-editor/qti-model';
 import type { Translate } from '../types';
 import { setPrompt } from './choice';
-import { h, setAttr, setText, setValue } from './dom';
+import { h, setAttr, setText, setValue, setReadOnly } from './dom';
 import type { Binding, InteractionKind, RenderContext, TryCtx, TryHandle } from './kind';
 import { elementsOf, isPlainText, textOf } from './model';
 import { scoringOf } from './scoringModel';
@@ -263,7 +268,7 @@ function render(host: HTMLElement, ctx: RenderContext): void {
   const { t, xml, key, state } = ctx;
   const m = modelOf(xml, key, state);
   const vertical = xml.attributes['orientation'] === 'vertical';
-  const reverse = xml.attributes['reverse'] === 'true';
+  const reverse = parseXsBoolean(xml.attributes['reverse']) === true;
 
   const prompt = root.querySelector<HTMLInputElement>('.qe-ix-prompt');
   const track = root.querySelector<HTMLElement>('.qe-slider-track');
@@ -272,7 +277,7 @@ function render(host: HTMLElement, ctx: RenderContext): void {
   if (!prompt || !track || !wrap || !sentence) return;
   const promptEl = elementsOf(xml, 'qti-prompt')[0];
   setValue(prompt, promptEl ? textOf(promptEl) : '');
-  prompt.readOnly = promptEl !== undefined && !isPlainText(promptEl);
+  setReadOnly(prompt, promptEl !== undefined && !isPlainText(promptEl), t);
   setAttr(prompt, 'aria-label', t('editor.interaction.promptLabel'));
   setAttr(prompt, 'placeholder', t('editor.interaction.promptPlaceholder'));
 
@@ -300,7 +305,7 @@ function render(host: HTMLElement, ctx: RenderContext): void {
   const ticks = track.querySelector<HTMLElement>('.qe-slider-ticks');
   if (ticks) {
     const count = Math.floor((m.hi - m.lo) / m.step + 1e-9) + 1;
-    const labels = xml.attributes['step-label'] === 'true' && count <= 21;
+    const labels = parseXsBoolean(xml.attributes['step-label']) === true && count <= 21;
     const want = labels ? count : 0;
     while (ticks.children.length > want) ticks.lastElementChild?.remove();
     while (ticks.children.length < want) ticks.append(h('span', 'qe-slider-tick'));
@@ -425,7 +430,7 @@ function buildTry(host: HTMLElement, ctx: TryCtx): TryHandle {
   const m = modelOf(ctx.xml, ctx.key, ctx.state);
   const { t } = ctx;
   const vertical = ctx.xml.attributes['orientation'] === 'vertical';
-  const reverse = ctx.xml.attributes['reverse'] === 'true';
+  const reverse = parseXsBoolean(ctx.xml.attributes['reverse']) === true;
   const prompt = elementsOf(ctx.xml, 'qti-prompt')[0];
   const wrap = h('div', 'qe-ix-try-slider', {
     'data-orientation': vertical ? 'vertical' : 'horizontal',

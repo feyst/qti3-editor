@@ -27,6 +27,7 @@ export const MARGIN_VIEW_TEXTS = {
   'marginView.count_other': '{{count}} problems',
   'marginView.card': '{{severity}}: {{message}}',
   'marginView.showWhere': 'Show where',
+  'marginView.showInXml': 'Show in XML view',
   'marginView.why': 'Why',
   'marginView.whyRule': 'Rule {{rule}}.',
   'marginView.whySpec': 'The specification asks for this: {{refs}}.',

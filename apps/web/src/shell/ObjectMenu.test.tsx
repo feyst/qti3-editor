@@ -61,7 +61,7 @@ describe('the object menu in the app', () => {
     // First item has the focus; arrows move; Enter runs.
     expect((document.activeElement as HTMLElement).dataset['itemId']).toBe('markCorrect');
     fireEvent.keyDown(menu, { key: 'ArrowDown' });
-    expect((document.activeElement as HTMLElement).dataset['itemId']).toBe('moveUp');
+    expect((document.activeElement as HTMLElement).dataset['itemId']).toBe('addAnswer');
     fireEvent.keyDown(menu, { key: 'ArrowUp' });
     fireEvent.keyDown(menu, { key: 'Enter' });
     expect(screen.queryByRole('menu')).toBeNull();

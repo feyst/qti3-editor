@@ -4,6 +4,7 @@ import { attr, isQ, kids, num, qDescendants } from '../context';
 import { resolvePackagePath, resolveRefElement, resourceBase } from '../refs';
 import type { RuleContext } from '../types';
 import { defineRule } from './define';
+import { parseXsBoolean } from '../../model';
 
 const TEST_DOCS = ['test', 'section'] as const;
 const STRUCTURE = [
@@ -151,10 +152,10 @@ export const TEST_03 = defineRule({
       const select = num(attr(el, 'select'));
       if (!section || select === undefined) continue;
       const children = kids(section, ...CHILDREN_OF_SECTION).filter((c) => isQ(c));
-      const required = children.filter((c) => attr(c, 'required') === 'true').length;
+      const required = children.filter((c) => parseXsBoolean(attr(c, 'required')) === true).length;
       if (required > select)
         report(el, 'required-exceeds-select', { select, required }, { attribute: 'select' });
-      if (attr(el, 'with-replacement') !== 'true' && select > children.length) {
+      if (parseXsBoolean(attr(el, 'with-replacement')) !== true && select > children.length) {
         report(
           el,
           'select-exceeds-children',
@@ -206,7 +207,7 @@ export const TEST_05 = defineRule({
       const part = testPartOf(ctx, el);
       if (part && attr(part, 'submission-mode') === 'simultaneous') {
         const item = resolveRefElement(ctx, el);
-        if (item && attr(item.root, 'adaptive') === 'true') {
+        if (item && parseXsBoolean(attr(item.root, 'adaptive')) === true) {
           report(
             el,
             'adaptive-in-simultaneous',

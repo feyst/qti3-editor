@@ -74,7 +74,12 @@ export function buildTable(
   const parts: PMNode[] = [];
   const text = caption.trim();
   if (text !== '')
-    parts.push(nodeType('table_caption').create(null, nodeType('paragraph').schema.text(text)));
+    parts.push(
+      nodeType('table_caption').create(
+        null,
+        nodeType('paragraph').create({ implicit: true }, nodeType('paragraph').schema.text(text)),
+      ),
+    );
   const bodyRows = header ? rows - 1 : rows;
   if (header) parts.push(nodeType('table_head').create(null, [row('table_header')]));
   parts.push(

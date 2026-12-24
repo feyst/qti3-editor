@@ -1126,6 +1126,48 @@ input[data-invalid='true'] {
   white-space: normal;
 }
 
+/* a sentence that is an item of a list (ADR 0070): a bullet or its number, like a list on the sheet */
+.qe-sheet .qe-li {
+  position: relative;
+  margin-block: 0;
+  padding-inline-start: 1.75em;
+}
+
+.qe-sheet .qe-li:has(+ :not(.qe-li)),
+.qe-sheet .qe-li:last-child {
+  margin-block-end: var(--qe-space-4);
+}
+
+.qe-sheet .qe-li::before {
+  position: absolute;
+  inset-inline-start: 0.25em;
+}
+
+.qe-sheet .qe-li-bullet::before {
+  content: '\2022';
+}
+
+.qe-sheet .qe-li-start {
+  counter-reset: qe-li;
+}
+
+.qe-sheet .qe-li-number {
+  counter-increment: qe-li;
+}
+
+.qe-sheet .qe-li-number::before {
+  content: counter(qe-li) '.';
+}
+
+/* the second sentence of the same item: no bullet or number of its own */
+.qe-sheet .qe-li-more {
+  counter-increment: none;
+}
+
+.qe-sheet .qe-li-more::before {
+  content: none;
+}
+
 .qe-gapmatch .qe-gap-text-chip {
   display: inline-flex;
   align-items: center;

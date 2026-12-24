@@ -5,6 +5,7 @@ import type { XmlElement, XmlNode } from '../xml/nodes';
 import { resolveItemIncludes, type IncludeOptions } from '../xinclude';
 import { formatPrintedVariable } from './printed-variable';
 import { single, type Scalar, type SingleValue, type Value } from './value';
+import { parseXsBoolean } from '../model';
 
 /**
  * Template variables that are expanded into the content of an item (info§2.3.3 and info§7.29.2).
@@ -46,7 +47,7 @@ export interface TemplateSubstitutionResult {
   readonly messages: readonly ModelMessage[];
 }
 
-const isTrue = (s: string | undefined): boolean => s === 'true' || s === '1';
+const isTrue = (s: string | undefined): boolean => parseXsBoolean(s) === true;
 
 /** The text a template value becomes in a parameter value (info§7.29.2) and in `mn`/`cn`. */
 export function templateValueText(value: Value): string | null {

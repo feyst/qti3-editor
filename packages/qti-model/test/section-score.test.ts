@@ -242,4 +242,26 @@ describe('path rules and jumps (info§2.8.3.2)', () => {
     });
     expect(rp.jumpSkips(test, 'S_A', 'EXIT_TESTPART').items).toEqual(['q3', 'q4', 'q5', 'q6']);
   });
+
+  it('[info§2.8.3.2] what a jump skips, per section: an item counts with its own section only', () => {
+    // From an item of S_A to the item of S_C: the rest of S_A on its own, S_B as a whole.
+    expect(rp.jumpSkipGroups(test, 'q1', 'q6')).toEqual([
+      { id: 'q2', kind: 'item', items: null },
+      { id: 'S_B', kind: 'section', items: 3 },
+    ]);
+    // Into the middle of S_B: S_B is not skipped, two of its items are (walkthrough branch rules, K5).
+    expect(rp.jumpSkipGroups(test, 'S_A', 'q5')).toEqual([
+      { id: 'q3', kind: 'item', items: null },
+      { id: 'q4', kind: 'item', items: null },
+    ]);
+    expect(rp.jumpSkipGroups(test, 'S_A', 'S_C')).toEqual([
+      { id: 'S_B', kind: 'section', items: 3 },
+    ]);
+    // A part skipped as a whole is one group; its sections are not named again.
+    expect(rp.jumpSkipGroups(test, 'S_B', 'EXIT_TEST')).toEqual([
+      { id: 'S_C', kind: 'section', items: 1 },
+      { id: 'P2', kind: 'part', items: 1 },
+    ]);
+    expect(rp.jumpSkipGroups(test, 'S_A', 'nowhere')).toEqual([]);
+  });
 });

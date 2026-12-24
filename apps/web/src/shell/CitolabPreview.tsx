@@ -4,12 +4,19 @@ import { hasPci } from '@qti3-editor/editor';
 import {
   moduleDataUrl,
   mountPreviewItem,
+  pciFramePage,
+  setPciFramePage,
   type PlayerResult,
   type NotShownForView,
   type PreviewAdjustment,
   type PreviewItem,
 } from '@qti3-editor/preview-citolab';
-import { serializeItem, validation, type ItemDocument } from '@qti3-editor/qti-model';
+import {
+  serializeItem,
+  validation,
+  type ItemDocument,
+  parseXsBoolean,
+} from '@qti3-editor/qti-model';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ReadAloudButton } from './a11y/ReadAloud';
@@ -156,7 +163,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
   );
   const { scenario, run, changed } = doc.preview;
   const scenarioKey = JSON.stringify(scenario);
-  const adaptive = item?.root.attributes['adaptive'] === 'true';
+  const adaptive = parseXsBoolean(item?.root.attributes['adaptive']) === true;
   const outside = item
     ? contextVariables(item)
         .map((v) => `${v.identifier} = ${contextValue(scenario, v) || pt('happened.noValue')}`)
@@ -184,6 +191,8 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
     attemptStart.current = performance.now();
     setEnded(false);
     setStartError(started.error);
+    // On desktop the module frame loads the page of its own scheme, not srcdoc (ADR 0071).
+    setPciFramePage(env.runtime === 'tauri' ? pciFramePage(env.os === 'win') : null);
     mountPreviewItem(el, xml, {
       contextValues: playerContext(item, current),
       stimuli: stimuli.shown,
@@ -198,6 +207,10 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
                 return found ? moduleDataUrl(found.text()) : undefined;
               },
               text: (href: string) => controller.moduleFile(href)?.text(),
+              scripts: (href: string) =>
+                controller
+                  .moduleScripts(href)
+                  .map((script) => ({ path: script.path, url: moduleDataUrl(script.text()) })),
             }
           : {}),
       },
@@ -247,7 +260,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
       player.current = null;
       sitting.current = null;
     };
-  }, [item, xml, stimuli, run, scenarioKey, runModules, controller]);
+  }, [item, xml, stimuli, run, scenarioKey, runModules, controller, env.runtime, env.os]);
 
   const handIn = (pressed?: string) => {
     const handle = player.current;
@@ -312,7 +325,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
         differs,
         doneDiffers,
         notCompared: hasRules && drawsValues,
-        timed: item.root.attributes['time-dependent'] === 'true',
+        timed: parseXsBoolean(item.root.attributes['time-dependent']) === true,
         ...(emptyFix ? { emptyFix } : {}),
       },
     ]);
@@ -471,9 +484,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
           <DrawNote doc={doc} />
           {item && hasPci(item) ? (
             <div role="note" data-pci-modules={runModules ? 'on' : 'off'}>
-              {env.runtime === 'tauri' ? (
-                <p className="qe-muted">{pt('pci.desktop')}</p>
-              ) : runModules ? (
+              {runModules ? (
                 <p className="qe-muted">{pt('pci.running')}</p>
               ) : (
                 <>

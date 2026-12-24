@@ -25,7 +25,7 @@ describe('citolab watch', () => {
     }
     const used = new Set(cases.map((c) => c.file));
     for (const f of readdirSync(join(dir, 'items')))
-      expect(used.has(f) || /^(C1-control|i12-item)/.test(f), f).toBe(true);
+      expect(used.has(f) || /^(C1-control|i12-item|item-|stimulus)/.test(f), f).toBe(true);
     for (const v of Object.values(status.issues)) expect(['open', 'fixed']).toContain(v);
   });
 });

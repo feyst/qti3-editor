@@ -91,6 +91,7 @@ import { i18n } from '../i18n';
 import { editorT } from './editorTexts';
 import { useXmlDrafts } from './xml/draft';
 import { applyXmlDraft, discardXmlDraft, hasXmlDraft } from './xml/draftApply';
+import { revealInXml } from './xml/active';
 import { flags } from './flags';
 import { computeProblems, countBySeverity, severityKey, type Problem } from './problems';
 import { indexPackage, type LineKind } from './package/lines';
@@ -1064,6 +1065,26 @@ export function createController(deps: ControllerDeps) {
     const url = resolveMedia(address);
     return url === address ? undefined : { url, text: () => cp.bytesToText(bytes) };
   }
+  /**
+   * The other scripts of the package, for the module file `href`: by their path relative to the
+   * folder of that file, without `.js`, as a module names its neighbours (ADR 0071).
+   */
+  function moduleScripts(href: string): Array<{ path: string; text: () => string }> {
+    const id = state().activeId;
+    if (!id) return [];
+    const itemPath = itemPathOf(id);
+    const chosen = media.files(id);
+    const files = new Map<string, Uint8Array>((pkgData?.files ?? []).map((f) => [f.path, f.bytes]));
+    for (const [path, bytes] of chosen) files.set(path, bytes);
+    const found = cp.resolveModulePath(itemPath, href, (p) => files.has(p));
+    if (!found || !files.has(found.path)) return [];
+    return [...files]
+      .filter(([path]) => path !== found.path && /\.js$/i.test(path))
+      .map(([path, bytes]) => ({
+        path: decodeURIComponent(cp.relativeReference(found.path, path)).replace(/\.js$/i, ''),
+        text: () => cp.bytesToText(bytes),
+      }));
+  }
   /** The files to save for a document, with the pictures that were chosen (manifest by qti-model). */
   const dataOf = (docId: string): PackageData => {
     ensurePackageOf(docId);
@@ -1100,6 +1121,8 @@ export function createController(deps: ControllerDeps) {
   const savedEdits = new Map<string, number>();
   /** The packages made from a QTI 2.x file that have not been saved yet: every tab of one is unsaved. */
   const convertedStorages = new WeakSet<StorageDocument>();
+  /** The opened 2.x files behind the conversions that are not saved yet, by their storage id. */
+  const conversions = new Map<string, { original: StorageDocument; made: StorageDocument }>();
   /**
    * What the dot of a tab and the close question count. A tab of a package counts its own steps
    * since the last save: the save of another tab writes the whole package, but until then a tab
@@ -1119,6 +1142,11 @@ export function createController(deps: ControllerDeps) {
   const titleAsked = new Set<string>();
   function markPackageSaved(storage: StorageDocument): void {
     convertedStorages.delete(storage);
+    for (const [id, { original, made }] of conversions)
+      if (made === storage) {
+        conversions.delete(id);
+        void original.close();
+      }
     for (const id of tabsOf(storage)) {
       titleAsked.add(id);
       savedEdits.set(id, state().docs.find((d) => d.id === id)?.edits ?? 0);
@@ -1311,7 +1339,12 @@ export function createController(deps: ControllerDeps) {
       announce(message);
     }
     // A package that is open already is not opened again: two tabs of one file would overwrite each other.
-    if (opened.alreadyOpen && showOpenPackage(opened.alreadyOpen)) {
+    // A 2.x file that was converted and not saved yet is open too: as the package made from it.
+    const same = opened.alreadyOpen?.flatMap((id) => {
+      const made = conversions.get(id)?.made;
+      return made && convertedStorages.has(made) ? [id, made.id] : [id];
+    });
+    if (same && showOpenPackage(same)) {
       void opened.document.close();
       return;
     }
@@ -1322,8 +1355,9 @@ export function createController(deps: ControllerDeps) {
     }
     const source = opened.document.name;
     const sourceLocation = opened.document.location;
-    void opened.document.close(); // the original is not a place to save to
+    // The original is not a place to save to.
     if (prepared.kind === 'refused') {
+      void opened.document.close();
       void platform.dialogs.message({
         title: 'QTI 3 Editor',
         message: ir('refused', {
@@ -1340,6 +1374,10 @@ export function createController(deps: ControllerDeps) {
     });
     document.recordChange();
     convertedStorages.add(document);
+    // The original stays open, never written to, until the conversion is saved: so that opening the
+    // same file again is known for what it is. Without a file to know it by, it is closed at once.
+    if (opened.document.targetRef === null) void opened.document.close();
+    else conversions.set(opened.document.id, { original: opened.document, made: document });
     useImports.getState().set(pkgKeyOf(document), {
       source,
       sourceLocation,
@@ -2889,6 +2927,18 @@ export function createController(deps: ControllerDeps) {
   }
 
   /**
+   * The XML view with the caret on the element of a problem (ADR 0059), for a problem that no
+   * button of the margin solves.
+   */
+  function showInXml(problem: validation.Problem): void {
+    const current = doc();
+    if (!current) return;
+    // The editor of the view takes it from here when it is there.
+    revealInXml(current.id, problem);
+    setView('xml');
+  }
+
+  /**
    * The page shows the first place where the value of a template variable is filled in (ADR 0054
    * section 1): the first formula with its name or the first object setting with it as value.
    */
@@ -3215,6 +3265,7 @@ export function createController(deps: ControllerDeps) {
     mediaFiles: (docId: string) => media.files(docId), // ---- media ----
     resolveMedia, // ---- media ----
     moduleFile,
+    moduleScripts,
     /** The media files of the opened package (the Media group counts these and the chosen ones). */
     packageMedia: (): string[] => (pkgData?.files ?? []).map((f) => f.path).filter(isMediaPath),
     attach,
@@ -3246,6 +3297,7 @@ export function createController(deps: ControllerDeps) {
     suggestedName,
     problemsOf,
     goToProblem,
+    showInXml,
     check,
     stepProblem,
     afterProblemSolved,

@@ -1,7 +1,7 @@
 import type { XmlElement } from '@qti3-editor/qti-model';
 import type { Translate } from '../types';
 import { setPrompt } from './choice';
-import { h, setAttr, setText, setValue, syncList } from './dom';
+import { h, setAttr, setText, setValue, syncList, setReadOnly } from './dom';
 import type { Binding, InteractionKind, RenderContext, TryCtx } from './kind';
 import { elementsOf, isPlainText, textOf } from './model';
 import { fileStatus, packageContext, type FileStatus } from './pciEnv';
@@ -425,7 +425,7 @@ function render(host: HTMLElement, ctx: RenderContext): void {
   const info = pciInfo(xml);
   const promptEl = elementsOf(xml, 'qti-prompt')[0];
   setValue(p.prompt, promptEl ? textOf(promptEl) : '');
-  p.prompt.readOnly = promptEl !== undefined && !isPlainText(promptEl);
+  setReadOnly(p.prompt, promptEl !== undefined && !isPlainText(promptEl), t);
   setAttr(p.prompt, 'aria-label', t('editor.interaction.promptLabel'));
   setAttr(p.prompt, 'placeholder', t('editor.interaction.promptPlaceholder'));
   const type = typeName(info.type, t('editor.ix.pci.unknownType'));

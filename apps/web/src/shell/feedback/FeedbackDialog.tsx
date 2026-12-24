@@ -1,5 +1,6 @@
 import {
   answerFeedback,
+  answerFeedbackOutcome,
   choicesOf,
   feedbackPlace,
   feedbackQuestions,
@@ -111,7 +112,11 @@ export function FeedbackDialog({
         doc.id,
         (it) =>
           writeItem(
-            modalFeedback.addModalFeedback(it, { outcome: 'FEEDBACK', identifier: chosen.value }),
+            modalFeedback.addModalFeedback(it, {
+              // Try again: the answer feedback of the last submission (ADR 0029 section 2c).
+              outcome: answerFeedbackOutcome(it.root),
+              identifier: chosen.value,
+            }),
             pm,
           ),
         'modal-add',
@@ -129,7 +134,7 @@ export function FeedbackDialog({
     afterDialogFrame(() => {
       controller.focusDocument();
       controller.page.run(doc.id, 'insert.feedbackBlock', {
-        outcomeIdentifier: 'FEEDBACK',
+        outcomeIdentifier: answerFeedbackOutcome(item?.root),
         identifier: chosen.value,
         ...(at === undefined ? {} : { at }),
       });

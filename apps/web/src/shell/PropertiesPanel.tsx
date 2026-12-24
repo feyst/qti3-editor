@@ -1,5 +1,11 @@
 import { PanelHeader, PanelTabs, PropertyRow, type FieldA11y } from '@qti3-editor/ui';
-import { hasHintButton, headingShift, setAdaptiveOnButtons } from '@qti3-editor/editor';
+import {
+  hasHintButton,
+  headingShift,
+  retrySetting,
+  setAdaptiveOnButtons,
+  setRetry,
+} from '@qti3-editor/editor';
 import { useTranslation } from 'react-i18next';
 import { CONTROLS, qtiName, type ControlId } from './controls';
 import { editorT } from './editorTexts';
@@ -22,6 +28,7 @@ import { PartsOverview } from './a11y/PartsOverview';
 import { ItemAttributeSections } from './attributes/ItemAttributes';
 import { HeadProperties } from './shared/HeadProperties'; // ---- 9 shared ----
 import { useHeadStore } from './shared/headState';
+import { TryAgainSetting } from './TryAgainSetting';
 
 export const LANGUAGES = ['en-GB', 'en-US', 'nl', 'de', 'fr'] as const;
 export const LANGUAGE_KEY = {
@@ -216,6 +223,7 @@ export function ItemProperties({ doc }: { doc: Doc }) {
           ))}
         </select>
       ))}
+      <TryAgainSetting doc={doc} />
     </>
   );
   const sheets = item ? readStylesheets(item.root) : [];
@@ -277,7 +285,11 @@ export function ItemProperties({ doc }: { doc: Doc }) {
           onChange={(e) => {
             // ---- 3c endattempt ---- hint buttons decide it; they say it for the whole item
             const view = controller.page.editor(doc.id)?.view;
-            if (view && hasHintButton(view.state.doc)) setAdaptiveOnButtons(view, e.target.checked);
+            // Try again needs an adaptive item: turning adaptive off turns it off (section 2c).
+            if (!e.target.checked && item && retrySetting(item.root))
+              controller.page.replaceItem(doc.id, (it) => setRetry(it, null), 'try-again');
+            else if (view && hasHintButton(view.state.doc))
+              setAdaptiveOnButtons(view, e.target.checked);
             else set('adaptive', e.target.checked);
           }}
         />

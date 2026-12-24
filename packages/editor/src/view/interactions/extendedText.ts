@@ -1,7 +1,7 @@
 import { createElement, type QtiChild, type XmlElement } from '@qti3-editor/qti-model';
 import type { Translate } from '../types';
 import { setPrompt } from './choice';
-import { h, setAttr, setText, setValue } from './dom';
+import { h, setAttr, setText, setValue, setReadOnly } from './dom';
 import type { Binding, InteractionKind, RenderContext } from './kind';
 import { elementsOf, isPlainText, textOf, withAttr } from './model';
 
@@ -113,7 +113,7 @@ function render(host: HTMLElement, ctx: RenderContext): void {
   if (!prompt || !box || !sum) return;
   const promptEl = elementsOf(xml, 'qti-prompt')[0];
   setValue(prompt, promptEl ? textOf(promptEl) : '');
-  prompt.readOnly = promptEl !== undefined && !isPlainText(promptEl);
+  setReadOnly(prompt, promptEl !== undefined && !isPlainText(promptEl), t);
   setAttr(prompt, 'aria-label', t('editor.interaction.promptLabel'));
   setAttr(prompt, 'placeholder', t('editor.interaction.promptPlaceholder'));
   box.style.minHeight = `${String(expectedLines(xml) * 1.5)}em`;

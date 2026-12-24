@@ -100,6 +100,9 @@ export const PLAIN_TEXTS = {
   'plain.type.file': 'a file',
   'plain.type.uri': 'a web address',
   'plain.type.intOrIdentifier': 'whole numbers or answer codes',
+  // a kind of value with how many there are ("numbers (one value)")
+  'plain.holds': '{{type}} ({{count}})',
+  'plain.or': ' or ',
   // the rule code, only with Show QTI names
   'plain.ruleCode': '{{text}} ({{code}})',
 } as const;

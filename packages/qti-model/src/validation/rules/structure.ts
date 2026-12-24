@@ -7,6 +7,7 @@ import type { Problem, ValidateOptions } from '../types';
 import { attr, isQ, kids, qDescendants, textOf } from '../context';
 import { validate } from '../engine';
 import { ALL_QTI_DOCS, CONTENT_DOCS, defineRule } from './define';
+import { parseXsBoolean } from '../../model';
 
 // ---- EXT-01 ------------------------------------------------------------------------------------
 
@@ -375,7 +376,9 @@ export const CAT_02 = defineRule({
             report(card, 'duplicate-support', { support }, { attribute: 'support' });
           seen.add(support);
         }
-        const defaults = kids(card, 'qti-card-entry').filter((e) => attr(e, 'default') === 'true');
+        const defaults = kids(card, 'qti-card-entry').filter(
+          (e) => parseXsBoolean(attr(e, 'default')) === true,
+        );
         defaults.slice(1).forEach((e) => {
           report(e, 'multiple-defaults', {}, { attribute: 'default' });
         });

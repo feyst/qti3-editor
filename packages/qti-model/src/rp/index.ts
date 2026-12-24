@@ -48,6 +48,8 @@ export {
   setPathRule,
   jumpTargets,
   jumpSkips,
+  jumpSkipGroups,
+  type SkippedGroup,
   unreachableScore,
   type UnreachableScore,
   type SectionScore,

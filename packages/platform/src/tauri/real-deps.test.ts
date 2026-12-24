@@ -47,6 +47,22 @@ const bus = vi.hoisted(() => {
 });
 
 vi.mock('@tauri-apps/api/event', () => ({ listen: bus.listen, emitTo: bus.emitTo }));
+const menus = vi.hoisted(() => {
+  const created: string[] = [];
+  const item = (kind: string) => ({
+    new: (options: Record<string, unknown>) => {
+      created.push(`${kind} ${JSON.stringify({ ...options, items: undefined })}`);
+      return Promise.resolve({ kind, options });
+    },
+  });
+  return { created, item, setAsAppMenu: vi.fn() };
+});
+vi.mock('@tauri-apps/api/menu', () => ({
+  Menu: { new: () => Promise.resolve({ setAsAppMenu: menus.setAsAppMenu }) },
+  Submenu: menus.item('submenu'),
+  MenuItem: menus.item('item'),
+  PredefinedMenuItem: menus.item('predefined'),
+}));
 vi.mock('@tauri-apps/api/window', () => ({
   getCurrentWindow: bus.currentWindow,
   getAllWindows: () => Promise.resolve(bus.state.windows.map((label) => ({ label }))),
@@ -152,5 +168,36 @@ describe('exit events between windows', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  it('[W-exit] hears a quit of the system on this window only', async () => {
+    const heard = vi.fn();
+    bus.state.current = 'window-2';
+    await realDeps().window.onExitRequest(heard);
+    await bus.emitTo('main', 'qti3-exit-request', null);
+    expect(heard).not.toHaveBeenCalled();
+    await bus.emitTo('window-2', 'qti3-exit-request', null);
+    expect(heard).toHaveBeenCalledOnce();
+  });
+
+  it('[W-exit] builds the app menu natively, our own items without a handler in the page', async () => {
+    await realDeps().window.setAppMenu([
+      {
+        id: 'app',
+        label: 'App',
+        items: [
+          { id: 'about', label: 'About', role: 'about' },
+          { id: 'separator-1', label: '', role: 'separator' },
+          { id: 'quit', label: 'Quit', accelerator: 'CmdOrCtrl+Q' },
+        ],
+      },
+    ]);
+    expect(menus.created.sort()).toEqual([
+      'item {"id":"quit","text":"Quit","accelerator":"CmdOrCtrl+Q"}',
+      'predefined {"item":"Separator"}',
+      'predefined {"item":{"About":null},"text":"About"}',
+      'submenu {"id":"app","text":"App"}',
+    ]);
+    expect(menus.setAsAppMenu).toHaveBeenCalledOnce();
   });
 });

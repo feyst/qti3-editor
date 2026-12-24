@@ -1,5 +1,6 @@
 import {
   buttonShowsHint,
+  retrySetting,
   setAdaptiveOnButtons,
   setHintPurpose,
   setAttribute,
@@ -11,6 +12,7 @@ import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 import { AnswerName } from './AnswerName';
+import { parseXsBoolean } from '@qti3-editor/qti-model';
 
 /** Properties of the hint button (overige.md 2.5): the button, what it gives, what follows. */
 export function EndAttemptProperties({ ctx }: { ctx: InteractionPropsContext }) {
@@ -18,9 +20,10 @@ export function EndAttemptProperties({ ctx }: { ctx: InteractionPropsContext }) 
   const { xml, state, apply, sel } = ctx;
   const id = xml.attributes['response-identifier'] ?? '';
   const hint = buttonShowsHint(sel.editor.view.state.doc, id);
-  const counts =
-    xml.attributes['count-attempt'] === 'true' || xml.attributes['count-attempt'] === '1';
+  // Without the attribute the attempt counts (ADR 0033).
+  const counts = parseXsBoolean(xml.attributes['count-attempt']) !== false;
   const adaptive = state['adaptive'] === true;
+  const retry = retrySetting(sel.editor.currentItem().root) !== null;
   return (
     <>
       <Slot id="answer">
@@ -88,7 +91,9 @@ export function EndAttemptProperties({ ctx }: { ctx: InteractionPropsContext }) 
             !adaptive
               ? 'page.props.endAttempt.afterNotAdaptive'
               : hint
-                ? 'page.props.endAttempt.afterHint'
+                ? retry
+                  ? 'page.props.endAttempt.afterHintRetry'
+                  : 'page.props.endAttempt.afterHint'
                 : 'page.props.endAttempt.afterFinish',
           )}
         </p>

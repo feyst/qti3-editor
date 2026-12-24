@@ -32,6 +32,7 @@ import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 import { AnswerName } from './AnswerName';
+import { parseXsBoolean } from '@qti3-editor/qti-model';
 
 const PLAYER_CONTROL: Record<PlayerAttr, ControlId> = {
   'data-qti-media-player-controls': 'media.playerControls',
@@ -120,7 +121,7 @@ export function MediaProperties({ ctx }: { ctx: InteractionPropsContext }) {
             <input
               {...f}
               type="checkbox"
-              checked={xml.attributes['autostart'] === 'true'}
+              checked={parseXsBoolean(xml.attributes['autostart']) === true}
               onChange={(e) => {
                 apply({
                   xml: setMediaAttr(xml, 'autostart', e.target.checked ? 'true' : 'false'),
@@ -135,7 +136,7 @@ export function MediaProperties({ ctx }: { ctx: InteractionPropsContext }) {
             <input
               {...f}
               type="checkbox"
-              checked={xml.attributes['loop'] === 'true'}
+              checked={parseXsBoolean(xml.attributes['loop']) === true}
               onChange={(e) => {
                 apply({
                   xml: setMediaAttr(xml, 'loop', e.target.checked ? 'true' : ''),

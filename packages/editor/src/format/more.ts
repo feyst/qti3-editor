@@ -120,9 +120,6 @@ export function collapsiblePlace(state: EditorState): CollapsiblePlace | null {
   for (let d = $from.depth - 1; d >= 0; d -= 1) {
     const container = elementOf($from.node(d), d === 0);
     if (container === undefined) continue;
-    // The XSD lets a caption hold `details`, but the caption of this editor holds text only: the block
-    // goes after the figure, not between its parts.
-    if ($from.node(d + 1).type.name === 'figcaption') continue;
     const at = $from.after(d + 1);
     // The page has to take it there too: inside a gap match question the XSD allows blocks after
     // the gaps, but on the page a block there would split the question in two (see `tablePlace`).

@@ -30,6 +30,7 @@ const CODES: Record<ImportCode, true> = {
   'import.attribute-renamed': true,
   'import.template-uri': true,
   'import.match-table-converted': true,
+  'import.picture-object': true,
   'import.element-replaced': true,
   'import.value-replaced': true,
   'import.value-undefined': true,

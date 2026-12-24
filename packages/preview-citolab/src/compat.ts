@@ -13,6 +13,7 @@
  *   error there (issue 12: `qti-outcome-maximum` is not implemented) no longer comes from our own
  *   call but from inside the player.
  */
+import { parseXsBoolean } from '@qti3-editor/qti-model';
 
 /** The four test notifications the adapter listens to, under both names. */
 export const TEST_NOTIFICATIONS = {
@@ -154,7 +155,12 @@ export function pressEndAttempt(host: Element, responseIdentifier: string): bool
       new CustomEvent('end-attempt', {
         bubbles: true,
         composed: true,
-        detail: { responseIdentifier, countAttempt: true },
+        // info§5.45.3: a button with count-attempt="false" ends an attempt that does not count, as
+        // in the editor's engine (item-session.ts); the player reads this from the event.
+        detail: {
+          responseIdentifier,
+          countAttempt: parseXsBoolean(button.getAttribute('count-attempt')) !== false,
+        },
       }),
     );
   } finally {

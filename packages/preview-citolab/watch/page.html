@@ -1,8 +1,8 @@
 <!doctype html>
-<meta charset="utf-8">
+<meta charset="utf-8" />
 <title>Citolab qti-components watch</title>
 <!-- A bare page: only the player (the npm build, cdn/index.js) and a host element. -->
-<link rel="stylesheet" href="/lib/dist/item.css">
+<link rel="stylesheet" href="/lib/dist/item.css" />
 <div id="host"></div>
 <script type="module">
   import { qtiTransformItem } from '/lib/cdn/index.js';
@@ -17,8 +17,14 @@
     const logs = [];
     const warn = console.warn;
     const error = console.error;
-    console.warn = (...a) => { logs.push('warn: ' + a.map(String).join(' ')); warn(...a); };
-    console.error = (...a) => { logs.push('error: ' + a.map(String).join(' ')); error(...a); };
+    console.warn = (...a) => {
+      logs.push('warn: ' + a.map(String).join(' '));
+      warn(...a);
+    };
+    console.error = (...a) => {
+      logs.push('error: ' + a.map(String).join(' '));
+      error(...a);
+    };
     const templated = new Promise((resolve) => {
       host.addEventListener('qti-template-processing-complete', () => resolve());
       setTimeout(resolve, 3000);
@@ -38,7 +44,11 @@
     for (const [id, value] of Object.entries(answers)) item.updateResponseVariable(id, value);
     let thrown = null;
     if (score) {
-      try { item.processResponse(); } catch (e) { thrown = String(e); }
+      try {
+        item.processResponse();
+      } catch (e) {
+        thrown = String(e);
+      }
     }
     console.warn = warn;
     console.error = error;
@@ -46,10 +56,17 @@
     return {
       thrown,
       variables: Object.fromEntries(item.variables.map((v) => [v.identifier, v.value])),
-      mi: q('mi').map((e) => e.textContent), mn: q('mn').map((e) => e.textContent),
-      ci: q('ci').map((e) => e.textContent), cn: q('cn').map((e) => e.textContent),
+      mi: q('mi').map((e) => e.textContent),
+      mn: q('mn').map((e) => e.textContent),
+      ci: q('ci').map((e) => e.textContent),
+      cn: q('cn').map((e) => e.textContent),
       param: q('param').map((e) => e.getAttribute('value')),
-      shown: Object.fromEntries(q('qti-rubric-block').map((e) => [e.getAttribute('view') ?? '', e.classList.contains('show')])),
+      shown: Object.fromEntries(
+        q('qti-rubric-block').map((e) => [
+          e.getAttribute('view') ?? '',
+          e.classList.contains('show'),
+        ]),
+      ),
       logs,
     };
   };
@@ -79,17 +96,94 @@
     const errors = [];
     window.addEventListener('error', (e) => errors.push(String(e.message)));
     let thrown = null;
-    try { test.outcomeProcessing(); } catch (e) { thrown = String(e); }
+    try {
+      test.outcomeProcessing();
+    } catch (e) {
+      thrown = String(e);
+    }
     const variables = {};
     if (test.testContext) {
-      for (const v of test.testContext.testOutcomeVariables ?? []) variables[v.identifier] = v.value;
+      for (const v of test.testContext.testOutcomeVariables ?? [])
+        variables[v.identifier] = v.value;
     } else if (typeof test.getOutcome === 'function') {
       for (const d of test._testElement?.querySelectorAll('qti-outcome-declaration') ?? []) {
         const id = d.getAttribute('identifier');
         variables[id] = test.getOutcome(id)?.value ?? null;
       }
     }
-    return { thrown, variables, errors, items: test._testElement?.querySelectorAll('qti-assessment-item-ref').length ?? 0 };
+    return {
+      thrown,
+      variables,
+      errors,
+      items: test._testElement?.querySelectorAll('qti-assessment-item-ref').length ?? 0,
+    };
+  };
+  /**
+   * Renders a test with a Next button and opens item `x`; returns the item shown then, the one shown
+   * after pressing Next (`next`), or after `wait` milliseconds.
+   */
+  window.walkTest = async (xml, { next = false, wait = 0 } = {}) => {
+    let timeUp = false;
+    const host = document.getElementById('host');
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const test = document.createElement('qti-test');
+    test.setAttribute('navigate', 'item');
+    const navigation = document.createElement('test-navigation');
+    const container = document.createElement('test-container');
+    const button = document.createElement('test-next');
+    navigation.append(container, button);
+    test.append(navigation);
+    let shown = null;
+    for (const n of ['cito-test-navigated', 'qc-test-navigated'])
+      test.addEventListener(n, (e) => {
+        if (e.detail?.type === 'item') shown = e.detail.id;
+      });
+    for (const n of ['cito-test-end-reached', 'qc-test-end-reached'])
+      test.addEventListener(n, () => {
+        shown = 'END';
+      });
+    for (const n of ['cito-test-time-up', 'qc-test-time-up'])
+      test.addEventListener(n, () => {
+        timeUp = true;
+      });
+    container.testXML = xml;
+    host.replaceChildren(test);
+    await sleep(2000);
+    try {
+      test.navigateTo('item', 'x');
+    } catch {
+      /* seen in `first` */
+    }
+    await sleep(500);
+    const first = shown;
+    if (next) (button.shadowRoot?.querySelector('button') ?? button).click();
+    await sleep(next ? 1500 : wait);
+    return { first, then: shown, timeUp };
+  };
+  /** How often the player fetches the stimulus: on its own, and with the event prevented. */
+  window.runStimulus = async (xml) => {
+    const host = document.getElementById('host');
+    const fetched = [];
+    const real = window.fetch;
+    window.fetch = (url, ...rest) => {
+      fetched.push(String(url));
+      return real(url, ...rest);
+    };
+    const count = async (prevent) => {
+      fetched.length = 0;
+      const container = document.createElement('div');
+      if (prevent)
+        container.addEventListener('qti-assessment-stimulus-ref-connected', (e) =>
+          e.preventDefault(),
+        );
+      host.replaceChildren(container);
+      container.append(qtiTransformItem().parse(xml).htmlDoc());
+      await new Promise((r) => setTimeout(r, 1500));
+      return fetched.filter((u) => u.includes('stimulus.xml')).length;
+    };
+    const result = { without: await count(false), prevented: await count(true) };
+    window.fetch = real;
+    return result;
   };
   window.ready = true;
 </script>

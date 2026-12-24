@@ -5,7 +5,7 @@
  */
 import type { ModelMessage } from '../messages';
 import { QTI_ASI_NAMESPACE } from '../namespaces';
-import { textContent } from '../model';
+import { textContent, parseXsBoolean } from '../model';
 import type { XmlElement } from '../xml/nodes';
 import {
   container,
@@ -136,9 +136,7 @@ function readMapping(el: XmlElement | undefined): Mapping | undefined {
     entries: q(el, 'qti-map-entry').map((e) => ({
       key: e.attributes['map-key'] ?? '',
       mappedValue: numAttr(e, 'mapped-value') ?? 0,
-      caseSensitive:
-        e.attributes['case-sensitive']?.trim() === 'true' ||
-        e.attributes['case-sensitive']?.trim() === '1',
+      caseSensitive: parseXsBoolean(e.attributes['case-sensitive']) === true,
     })),
   };
 }

@@ -311,6 +311,25 @@ Gevraagd voor de QTI 2.x-import (ADR 0063).
 - Kies je het filter JSON en houd je de naam `rapport.txt`, dan wordt het tekst. De extensie in de
   naam beslist, en de dialoog zegt niet welk filter gekozen is.
 
+## Aanvulling 2026-12-24: Quit en onopgeslagen werk
+
+Sluiten van een venster en File > Exit vragen per venster naar onopgeslagen werk. Tauri's standaardmenu op macOS
+beëindigt de app met het systeemeigen Quit, zonder die vraag. Daarom:
+
+- Op macOS installeert de frontend een eigen menu (`appMenu.ts`, via de Menu-API van `@tauri-apps/api`, teksten uit
+  i18n): het standaardmenu met een eigen Quit (Cmd+Q). Dat item heeft geen handler in de pagina; Rust (`app_menu.rs`)
+  vangt het event en laat een venster de Exit van de app uitvoeren, ook als het venster dat het menu maakte al dicht is.
+  De commando's van de app zelf (Insert, Format, Item, Help) staan nog niet in dit menu.
+- Op alle platforms wordt een `ExitRequested` zonder code tegengehouden zolang er een venster is, en naar dezelfde Exit
+  geleid. Zonder venster (het laatste is gesloten) en met een code (`exit_app`) gaat de exit door.
+
+**Beperking van tao 0.37.3:** de macOS-delegate kent alleen `applicationWillTerminate:`, niet
+`applicationShouldTerminate:`. Quit in het Dock, afmelden en afsluiten van de Mac komen daarom niet bij
+`ExitRequested` en vragen niets. Dat accepteren we: de herstelkopie wordt bij de volgende
+start als "Recovered" aangeboden. Die kopie wordt 0,5 s na de eerste wijziging sinds het opslaan geschreven, daarna
+uiterlijk 5 s na een wijziging; alleen wat daarbinnen valt kan verloren gaan. Open bij Tauri: [tauri#9198](https://github.com/tauri-apps/tauri/issues/9198);
+in de tao-repository is geen issue gevonden. Zelf melden we niets.
+
 ## Bronnen
 
 - Tauri 2-prerequisites (Linux, rustup):

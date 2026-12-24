@@ -105,15 +105,32 @@ export function useDecisionLine(doc: Doc): (d: rp.Decision) => string {
   const titleOf = useTitleOf(doc);
   const names = usePlainNames(doc);
   const showQtiNames = useShellState((st) => st.showQtiNames);
-  /** A value the rule read, by its name in words ("Score of Section A"); the QTI name on request (H4). */
-  const valueName = (id: string): string =>
-    showQtiNames ? id : (plainValue('identifier', id, names) ?? id);
+  /**
+   * A value the rule read, by its name in words ("Score of Section A"); the QTI name on request (H4).
+   * A value of an item (`b.SCORE`) is named by the item's title: "Score of Hot planet"
+   * (walkthrough branch rules, K1).
+   */
+  const valueName = (id: string): string => {
+    if (showQtiNames) return id;
+    const dot = id.indexOf('.');
+    if (dot > 0) {
+      const variable = id.slice(dot + 1);
+      return tt('try.itemValue', {
+        name: plainValue('identifier', variable, names) ?? variable,
+        item: titleOf(id.slice(0, dot)).title,
+      });
+    }
+    return plainValue('identifier', id, names) ?? id;
+  };
   return (d) => {
     const state = test.state;
     if (!state) return d.kind;
     const path = testOutline.pathOfIdentifier(state.doc, d.owner);
     const rule = path ? testOutline.rulesOf(state.doc, path)[d.index] : undefined;
     const owner = titleOf(d.owner);
+    const skipped = d.skipped.map((s) => withOccurrence(titleOf(s.identifier).title, s.occurrence));
+    // A pre-condition that skipped says what it skipped once: "→ skipped A, B" (K2).
+    const skippedHere = d.kind !== 'branch-rule' && !d.result && skipped.length > 0;
     const line = tt('try.decision', {
       owner: `${kindText((owner.kind === 'exit' ? 'section' : owner.kind) as testOutline.OutlineRowKind)} ${withOccurrence(owner.title, d.occurrence)}`,
       sentence: rule ? ruleSentence(state.doc, rule, test.itemTitle) : d.kind,
@@ -121,10 +138,25 @@ export function useDecisionLine(doc: Doc): (d: rp.Decision) => string {
         Object.entries(d.values)
           .map(([k, v]) => `${valueName(k)} = ${valueOf(v)}`)
           .join(', ') || tt('try.empty'),
-      result: decisionText(d.kind, d),
+      result: skippedHere
+        ? tt('try.skippedItems', { items: skipped.join(', ') })
+        : decisionText(d.kind, d),
     });
-    const skipped = d.skipped.map((s) => withOccurrence(titleOf(s.identifier).title, s.occurrence));
-    return skipped.length ? tt('try.decisionSkips', { line, items: skipped.join(', ') }) : line;
+    return skipped.length && !skippedHere
+      ? tt('try.decisionSkips', { line, items: skipped.join(', ') })
+      : line;
+  };
+}
+
+/** The sentence of the rule that skipped a question, for the end of the preview (K3). */
+export function useRuleSentence(doc: Doc): (owner: string, index: number) => string | null {
+  const test = useTest(doc);
+  return (owner, index) => {
+    const state = test.state;
+    if (!state) return null;
+    const path = testOutline.pathOfIdentifier(state.doc, owner);
+    const rule = path ? testOutline.rulesOf(state.doc, path)[index] : undefined;
+    return rule ? ruleSentence(state.doc, rule, test.itemTitle) : null;
   };
 }
 

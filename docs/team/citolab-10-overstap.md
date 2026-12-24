@@ -1,0 +1,138 @@
+# Overstap naar Citolab 10: onze omwegen voor de player
+
+Stand 24 december 2026, basis c570300 (9.6.2 vastgepind), vergeleken met `@citolab/qti-components`
+10.0.0-next.106 (`next`; `latest` is nog 9.6.2). Opgesteld door ontwerper-a, afgestemd met model-dev.
+Dit is het ene document voor de overstap. Het vervangt `docs/team/citolab-overstap.md` uit
+`model-dev-citolab-10-ready-on-c23317e.patch` (op verzoek van model-dev): zijn checklist staat
+hieronder, zijn bewijs per omweg zit in de tabellen. Zijn patch (de code) landt pas met 10.0.0; haal
+het oude document dan uit die patch.
+
+## Checklist op de dag van 10.0.0 (model-dev)
+1. `node packages/preview-citolab/watch/watch.mjs --check-release` meldt een nieuwe `latest` 10.0.0.
+2. Zet in `packages/preview-citolab/package.json` de versie van next.106 op `10.0.0`, haal `minimumReleaseAgeExclude` uit `pnpm-workspace.yaml` (of zet 10.0.0 erin als hij nog te jong is), `pnpm install` en werk `pnpm-lock.yaml` bij.
+3. `node packages/preview-citolab/watch/watch.mjs --show` (Chromium en WebKit), lees de lijst, werk `docs/ontwerpen/11-preview-validatie/citolab-issues.md` bij en draai met `--update` (schrijft `status.json`, ook `release`). Stand op next.106: 17-21 opgelost; 12, 13, 22, C1, C2 en C3 open. Een issue dat nu opgelost is: de bijbehorende omweg in `adapt.ts` of `template-values.ts` uitzetten (tabel hieronder), met een test.
+4. Tests (aangevuld: ook `citolab-preview-workarounds`): `pnpm --filter @qti3-editor/preview-citolab test` (83, met `native.test.ts` en de engine-diff; nieuwe verschillen in `known-differences*.json` beoordelen), tsc en eslint voor het package, `packages/conformance` `citolab-watch.test.ts`, en e2e in Chromium en WebKit: `citolab-preview`, `citolab-preview-shared`, `test-preview`, `preview-rubric-view`.
+5. Wat de gebruiker merkt: bijna niets. In Try the test blijven de kolommen van Citolab en de onze gelijk; de kolom Citolab geeft geen foutmelding meer bij een NULL-operand of `qti-not` (de verschillen van 17-21 verdwijnen). Nog steeds "This player does not show it" bij feedback na `qti-outcome-maximum` (issue 12), CC2-templates (13) en een rubric met meerdere weergaven (22), tot Citolab ze oplost. Controleer die teksten.
+6. Ook: haal de omwegen uit "Wat er bij de overstap weg kan" hieronder weg, elk met een test. De concepten C1-C4, C6 en C8 staan in `externe-meldingen.md`; de gebruiker beslist over indienen.
+
+## Hoe getest
+
+Getest is met de player alleen in een kale pagina (`cdn/index.js` en `dist/item.css`), Playwright
+1.65.1, in Chromium en WebKit, met 9.6.2 en next.106. Het item gaat door `qtiTransformItem()`, net als
+in de adapter. Beide engines gaven in elk geval dezelfde uitkomst.
+
+- `/home/mark/qti3-work/ontwerper-a/repro25/` (`run.mjs`, `out-items.json`, `out-tests.json`):
+  issues 3, 4, 5, 8, 9 en 12, de stimulus-ref, de end-attempt-knop, de PCI-frame en de
+  template-waarden. `pci-dbg.mjs` gaat over de nieuwe optie `pci-sandbox`.
+- `/home/mark/qti3-work/ontwerper-a/repro26/` (`run.mjs`, `ax.mjs`): namen, rollen en waarden van
+  interacties; `ax.mjs` leest de boom van Chromium via CDP. Let op: Playwright `getByRole` ziet rollen uit
+  `ElementInternals` niet; de rollenmeting van `repro25` was daardoor fout en is hier vervangen.
+  Ook `test-next` aan het eind van een part. Items XSD-geldig (asi-3.0.1).
+- `repro23/` (issue 23, `object`) en `repro24/` (issue 24, pre-condition in een niet-lineair deel).
+- `repro-next106` (17–22), zie `citolab-issues.md`, "Stand in 10.0.0-next.106".
+- model-dev: `native.test.ts` (jsdom, next.106) en `packages/preview-citolab/watch/` (12, 13,
+  17–22, C1–C3).
+
+"Overbodig" betekent hier: de kale player van next.106 doet het zelf goed. "Blijft": hij doet het
+nog fout, of de omweg is een keuze van ons (bijvoorbeeld offline werken) en geen fout van Citolab.
+
+## Omwegen
+
+De nummers in de eerste kolom zijn de nummers van deze lijst. Een citolab-issue heet hier altijd
+"issue N" (`docs/ontwerpen/11-preview-validatie/citolab-issues.md`).
+
+### Het item (`packages/preview-citolab/src/`)
+
+| # | Omweg (waar) | Wat hij doet | next.106 | Bewaakt door (e2e; unit) |
+|---|---|---|---|---|
+| 1 | `adapt.ts` stap 1, `context-variable` | Maakt van een `qti-context-declaration` een outcome met de waarde uit Preview settings (issue 1). | **Blijft.** Een kale `qti-variable` naar een context-variabele geeft NULL (model-dev, C1). | `citolab-preview` "values from outside" (`data-player-adjusted` = 2); `adapt.test.ts` |
+| 2 | `adapt.ts` stap 2, `context-field` | Maakt van `qti-field-value` op `QTI_CONTEXT` een eigen variabele. | **Blijft.** De speler meldt "reading QTI_CONTEXT" en geeft NULL in een los item (model-dev, C2). | idem; `adapt.test.ts` |
+| 3 | `adapt.ts` stap 3, `undeclared-variable` | Declareert een variabele die nergens gedeclareerd is (NULL). | **Voor de speler overbodig**: next.106 gooit geen fout meer (model-dev). Blijft voor de melding aan de auteur (`preview.player.adjustedUndeclared`). Opruimen is een aparte klus. | `citolab-preview` "values from outside" ("does not declare: GHOST", `data-player-adjusted` = 2; rood zonder stap 3); `adapt.test.ts` |
+| 4 | `adapt.ts` stap 4, `picture` | Maakt van een `object` als afbeelding van een grafische interactie een `img` (issue 23). | **Blijft.** Geen fout meer, maar de hotspots staan nog niet op hun plek (`repro23`). | `preview-graphic-object` "a hotspot picture written as object"; `adapt.test.ts` |
+| 5 | `adapt.ts` `adaptPci`, `resolveModules` | Wijst de module naar het bestand in het pakket als `data:`-adres en laadt nooit iets van buiten (ADR 0071). | **Blijft**: dit is ons beleid. De speler laadt zelf vanaf `data-base-url`. | `interaction-pci` "a module file is added …", `pci-sandbox`; `adapt.test.ts` |
+| 6 | `pciSandbox.ts` `createIframe` | Zet `sandbox="allow-scripts"` op de PCI-frame voordat die in het document komt. | **Kan anders.** next.106 heeft de optie `pci-sandbox` op `qti-item` en `qti-test`. Die werkt alleen als de optie er al is wanneer het item verbindt; achteraf zetten doet niets (`pci-dbg.mjs`). De itempreview zet het item **zonder** `qti-item` neer, dus de optie werkt alleen met een `qti-item` eromheen. | `pci-sandbox` "a module runs, but cannot reach …"; `pciSandbox.test.ts` |
+| 7 | `pciSandbox.ts` `generateIframeContent` | Zet een CSP die niets laadt vooraan in het document van de frame. | **Blijft.** next.106 heeft daar geen optie voor; de frame krijgt geen CSP (`repro25`, `cspInSrcdoc: false`). | idem |
+| 8 | `index.ts`, `test.ts`: `qti-catalog-info` weghalen | Haalt catalogkaarten weg, omdat de player ze als gewone tekst toont (issue 5). | **Overbodig.** 9.6.2 toont de tekst, next.106 niet, ook zonder `qti-item` (`repro25`). Het weghalen schaadt niet; haal het pas weg met de overstap. | `citolab-preview-workarounds` "does not show a glossary entry" (itempreview; rood zonder de omweg). De toetspreview (`test.ts`) heeft geen e2e. |
+| 9 | `index.ts` `keepOffline` (`qti-assessment-stimulus-ref-connected`, `preventDefault`) | Houdt de player van het netwerk: hij zou de `href` van de stimulus-ref ophalen. | **Blijft** (offline is onze keuze). In next.106 haalt de player nog steeds op, en `preventDefault` houdt het nog steeds tegen (`repro25`). Nieuw in next.106: het event `qc-item-stimulus-place`. | `citolab-preview-shared` (3 tests) |
+| 10 | `stimulus.ts` `placeStimuli` | Zet de gedeelde teksten van het pakket in `data-stimulus-idref`, of boven de vraag. | **Blijft** (zie 9). | `citolab-preview-shared`; `stimulus.test.ts` |
+| 11 | `template-values.ts` `expandTemplateValues` | Vult `mi`/`ci` (`math-variable`) en `param` (`param-variable`) met de getrokken waarde. | **Blijft.** next.106 vervangt niets, ook `mi` niet (`repro25`; model-dev, C3). | `citolab-preview` "a template value with math-variable or param-variable"; `template-values.test.ts` |
+| 12 | `names.ts` `nameInputs` | Geeft het invoerveld in de shadow-root een `aria-label` (de `aria-label` van de auteur of de prompt), en de slider een `aria-label` (issue 3). | **Blijft.** In de toegankelijkheidsboom van Chromium (CDP) hebben de tekstvakken en de slider geen naam, ook niet met `aria-label` of een prompt; in WebKit is geen tekstvak met die naam te vinden (`repro26`). Concept C8. | `citolab-preview-workarounds` "gives every field and the slider a name" (rood zonder de omweg); `names.test.ts` |
+| 13 | `names.ts` `syncSliders` | Schrijft `aria-valuemin/max/now` en, zolang er geen waarde is, `aria-valuetext` "No value" op de slider. | **Blijft.** Chromium geeft de lege slider de waarde 5 (het midden) en een lege `valuetext`, dus "geen waarde" komt niet over (`repro26`, CDP). | idem (rood zonder de omweg); `names.test.ts` |
+| 14 | `choice-roles.ts` `exposeChoices` | Zet rol (radio of checkbox), `aria-checked` en de groep met de prompt als naam als attributen. | **Deels nodig.** De player geeft de keuzes al een rol en checked via `ElementInternals` (CDP, beide versies; Playwright-rolqueries zien dat niet, daardoor meldde `repro25` eerst ten onrechte geen rollen). Wat ontbreekt: de naam van de radiogroep, en een groep voor meerdere keuzes (C8). Pijltjes verplaatsen de focus niet (issue 4; geen omweg, geen melding). | `screen-reader-first-use` "the preview offers the choices as radios …" |
+| 15 | `index.ts` `onPress` (`end-attempt` in de capture-fase) | Vangt een druk op de end-attempt-knop op, zodat de editor de poging beëindigt (info§5.45). | **Blijft werken**: next.106 stuurt `end-attempt` nog. Nieuw: `qc-item-attempt-ended`. | `walkthrough-adaptive-hints`, `test-preview-rules` (hint en nog een poging); `compat.test.ts` |
+| 16 | `compat.ts` `endAttemptOn`, `pressEndAttempt` | Beëindigt een poging via `qti-item.endAttempt()` (10) of `processResponse()` (9.x en een los item). | **Blijft voor het losse item**; de 9.x-tak kan weg (model-dev). | `citolab-preview` (pogingen), `interaction-endattempt`; `compat.test.ts` |
+| 17 | `index.ts` `listenForTemplateProcessing` | Wacht op `qti-template-processing-complete` voordat de waarden gelezen worden. | **Blijft werken**: het event komt nog, in beide versies (`repro25`). | `citolab-preview` "a question that draws its values …" |
+| 18 | `index.ts`: `updateComplete` van elke interactie | Meldt een interactie die bij het renderen een fout gooit, in plaats van een lege vraag te tonen. | **Blijft** als vangnet. Voor issue 23 gooit next.106 geen fout meer, maar dit vangt ook andere fouten. | `citolab-preview` "a player that breaks while it renders" |
+| 19 | `view.ts` `applyView` | Markeert blokken voor `candidate` met `show`, omdat de itempreview geen `qti-item` heeft. | **Blijft**: dit is ons ontwerp (geen `qti-item`) en geen fout van Citolab. Met een `qti-item` eromheen (zie 6) kan het opnieuw bekeken worden. | `preview-rubric-view` (item); `view.test.ts` |
+| 20 | `view.ts` `narrowViews` | Laat in de kopie `view="candidate tutor"` alleen `candidate` noemen (issue 22). | **Blijft.** next.106 vergelijkt het hele attribuut nog. | `preview-rubric-view` (toets); `view.test.ts`, watch 22 |
+
+### De toets (`test.ts`, `compat.ts`, `apps/web/src/shell/test/`, `qti-model` `rp/player-test.ts`)
+
+| # | Omweg (waar) | Wat hij doet | next.106 | Bewaakt door (e2e; unit) |
+|---|---|---|---|---|
+| 21 | `test.ts` `postLoadTransformCallback` | Bewerkt elke itemkopie in de toets (omwegen 1–4, 8, 20 en het weghalen van stimulus-refs). | **API weg** in 10: wordt `qc-item-transform` (model-dev; zijn patch luistert naar beide). Zonder die fix valt `preview-rubric-view` (toets) om. | `preview-rubric-view` (toets), `test-preview` |
+| 22 | `compat.ts` `listenToTest` (`cito-test-*` en `qc-test-*`) | Luistert naar beide eventfamilies. | **De 9.x-familie kan weg**: next.106 stuurt alleen `qc-test-*` (`repro25`; model-dev). | alle `test-preview*`; `compat.test.ts` |
+| 23 | `compat.ts` `readTestOutcomes` (`testContext` en `getOutcome`) | Leest de uitkomsten van de toets. | **De `testContext`-tak kan weg** (model-dev). | `test-preview-calm`, `test-default-score`; `compat.test.ts` |
+| 24 | `compat.ts` `guardOutcomeProcessing`, `unknownInOutcomeProcessing` | Vangt de fout in de outcome processing van de player op en noemt het element dat hij niet kent (issue 12). | **Blijft.** next.106 gooit nog "i.calculate is not a function" bij `qti-outcome-maximum` en kent het element niet; `MAX` blijft NULL (`repro25`). 10 draait de outcome processing na elk item zelf, dus het vangnet is daar nog nodiger. | `test-default-score` "a new test sums the item scores"; `compat.test.ts`, watch 12 |
+| 25 | `test.ts` `next()` via `navigateTo` | Gaat met `navigateTo` naar het volgende item, ook over de grens van een test part (issue 9). | **Blijft.** In next.106 staat `test-next` nog uit op het laatste item van een part en klikken doet niets (`repro25`). | `test-preview-leave-part` "Next out of a part …", `test-preview-time-up` |
+| 26 | `adapt.ts` `dropRulesOfNonlinearParts` | Haalt pre-conditions en branch rules binnen een niet-lineair part uit de kopie, behalve die van het part zelf (issue 24, info§2.8.3). | **Overbodig.** next.106 negeert ze zelf (`repro24`). Ook de kaart `preview.differFreeRules` ("this player would follow them") kan dan weg. | `test-preview-rules` "… a free part without its condition"; `adapt.test.ts` |
+| 27 | `rp.resolvedTestForPlayer` + `playerTestXml` | Schrijft het plan van onze sessie uit: `qti-selection` en `qti-ordering` opgelost, section-refs ingevoegd, herhalingen hernoemd, `href` als `blob:`. | **Blijft.** Volgens de release-notes kent 10 `qti-selection` (issue 7), maar dan trekt de player zijn eigen plan en lopen marge en player uit elkaar. Section-refs en `href` uit het pakket kan de player niet laden. | `test-preview` "a question drawn twice …"; `player-test` unit |
+| 28 | Klok van de editor (`TestPreview`, `preview.differTimeLimits`) | De editor houdt de tijd bij, sluit vragen en gaat verder; de player volgt (issue 8). | **Blijft.** next.106 stuurt na afloop `qc-test-time-up` en sluit volgens zijn documentatie de itemsessies (`test-time-up`: "those close their items, and the candidate goes on"); verdergaan laat hij aan de host. In de kale pagina stond x er na 3,5 s nog, zonder `disabled` (`repro25`). De tekst "The player does not keep time limits" klopt dan niet meer: pas hem aan bij de overstap, en gebruik het event als controle op onze klok. | `test-preview-time-up` (2 tests), `test-preview-leave-part`, `preview-graphic-object` "time limits without max-time" |
+| 29 | Outcome processing op verzoek (`outcomes()`) | Roept de outcome processing van de player zelf aan voor de kolom Citolab (issue 11). | **Kan blijven**: in 10 draait de player hem na elk item zelf; een extra aanroep op het eind is onschadelijk. Niet apart getest in een kale pagina; met next.106 waren de e2e van model-dev groen. | `test-preview-calm`, `test-default-score` |
+| 30 | `test.ts`: `narrowViews` op de toets zelf | Zie 20, nu voor de blokken van de toets. | **Blijft** (issue 22). | `preview-rubric-view` (toets) |
+
+### De app (`apps/web`)
+
+| # | Omweg | next.106 | Bewaakt door |
+|---|---|---|---|
+| 31 | Sneltoetsen in de capture-fase van `window` (adapter note 4: het tekstveld slikt alle toetsen) | **Niet nagegaan** in next.106. | `citolab-preview` "desktop: F5 …", `keyboard-first-use` |
+| 32 | `::part(button)` van de end-attempt-knop in de kleuren van de app (adapter note 2) | Geen fout van Citolab, alleen onze stijl; **niet nagegaan**. | `a11y-sweep` (axe) |
+
+## Wat er bij de overstap weg kan
+
+Haal elke omweg weg met een test die zonder de omweg groen blijft, en draai de e2e uit de laatste
+kolom in Chromium en WebKit.
+
+1. `dropRulesOfNonlinearParts` en de parse in `test.ts` voor `navigation-mode="nonlinear"` (26),
+   met de kaart `preview.differFreeRules`. `test-preview-rules` moet groen blijven: de route in de
+   player klopt dan zonder de omweg.
+2. Het weghalen van `qti-catalog-info` (8), op drie plaatsen. Voeg eerst een e2e toe die laat zien
+   dat de kaarttekst niet in Try it staat; die ontbreekt nu.
+3. De 9.x-takken van `compat.ts` (22, 23, en de terugval in 16 voor zover die alleen voor 9.x is)
+   en `postLoadTransformCallback` (21). Model-dev heeft dat al in zijn patch.
+4. Stap 3 van `adapt.ts` (3) voor de speler. De melding aan de auteur blijft; dat is een keuze
+   over UI-tekst.
+
+## Wat blijft, en wat 10 beter maakt
+
+- Blijft door open issues (nummers van de tabellen): 1, 2, 4, 11, 12, 13, 14, 20, 24, 25, 28 en
+  30, plus de CC2-omweg in de verschiltest (citolab-issue 13).
+- Blijft door onze eigen keuzes: 5, 7, 9, 10, 15, 17, 18, 19 en 27.
+- Nieuw in 10 en bruikbaar:
+  - `pci-sandbox` op `qti-item`/`qti-test` in plaats van het wrappen van `createIframe` (6). Daarvoor
+    moet de itempreview een `qti-item` om het item zetten, en de optie moet er zijn voordat het item
+    verbindt. Dan kan ook `applyView` (19) waarschijnlijk weg.
+  - `qc-test-time-up` (28), om onze klok te controleren.
+  - `qc-item-stimulus-place` (9) en `qc-item-attempt-ended` (15) als nettere haken.
+
+## Bewaking van de gaten
+
+In de eerste versie van deze lijst hadden drie omwegen geen e2e. Nu wel:
+
+- 8 (catalog), 12 en 13 (namen, slider): `apps/web/e2e/citolab-preview-workarounds.spec.ts`. Elke test
+  is rood zonder zijn omweg (mutant in `index.ts`, `nameInputs` en `syncSliders`, Chromium).
+- 3 (melding niet-gedeclareerde variabele) had al een e2e: `citolab-preview` "values from outside" is
+  rood zonder stap 3 (`data-player-adjusted` 1 in plaats van 2).
+
+De gevallen voor 3, 5, 8, 9 en de stimulus-ref (`repro25`, `repro26`) zijn als voorstel naar
+model-dev gestuurd voor `packages/preview-citolab/watch/cases.mjs`.
+
+## Niet nagegaan
+
+- 31 en 32 in next.106.
+- De verschiltest en de e2e zelf met next.106. Model-dev heeft die gedraaid: `citolab-preview`,
+  `test-preview` en `preview-rubric-view` waren groen in Chromium en WebKit.
+- `max-choices` (issue 2): we hebben daar geen omweg voor. next.106 heeft een nieuwe optie
+  `disable-at-max-choices` op `qti-item`/`qti-test`. Die heb ik niet getest.
+- De ArrowDown-meting van issue 4 kijkt alleen of `document.activeElement` verandert. De focus in
+  de shadow-root is niet bekeken.

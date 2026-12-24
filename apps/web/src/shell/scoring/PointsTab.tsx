@@ -199,7 +199,9 @@ export function PointsTab({ sc }: { sc: Scoring }) {
                   : editorT(`editor.ix.scoring.p.${how}`);
             const said = howWords(row);
             const words = said === chosen ? null : said;
-            const byKey = mode === 'auto' && !q.decl.hasMapping && !q.decl.hasAreaMapping;
+            // An area mapping (select point, position object) is worth "Points for a right answer"
+            // too: the rule multiplies it (ADR 0029 section 2, doorloop grafisch H1).
+            const byKey = mode === 'auto' && !q.decl.hasMapping;
             return (
               <tbody key={q.id} data-scoring-question={q.id}>
                 <tr>

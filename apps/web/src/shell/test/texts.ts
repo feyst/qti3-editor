@@ -190,6 +190,8 @@ export const TEST_VIEW_TEXTS = {
   'testView.rule.skipsItems': '{{count}} items',
   'testView.rule.skipsItems_one': '{{count}} item',
   'testView.rule.skipsList': '{{names}} ({{items}})',
+  'testView.rule.skipsMore': '{{count}} more items',
+  'testView.rule.skipsMore_one': '{{count}} more item',
   'testView.rule.formula': 'Formula: {{formula}}',
   'testView.rule.lastTry': 'Last try: {{result}}',
   'testView.rule.result.jumped': 'jumped',
@@ -280,6 +282,9 @@ export const TEST_VIEW_TEXTS = {
   'testView.preview.feedback': 'Test feedback',
   'testView.preview.noFeedback': 'No test feedback shows.',
   'testView.preview.showRule': 'Show the rule',
+  'testView.preview.hideRule': 'Hide the rule',
+  'testView.preview.editRule': 'Edit in Structure',
+  'testView.preview.editRuleNote': 'The preview starts again when you come back.',
   'testView.preview.questions': 'Questions in this part',
   'testView.preview.questionN': 'Question {{n}}',
   'testView.preview.differRenamed':
@@ -303,12 +308,15 @@ export const TEST_VIEW_TEXTS = {
   'testView.preview.pointsOf': '{{score}} of {{count}} points',
   'testView.preview.noScore': 'no score',
   'testView.preview.handedIn': 'handed in',
+  'testView.preview.attemptN': 'attempt {{n}}',
+  'testView.preview.mayTryAgain': 'another attempt is allowed',
   'testView.preview.questionTimeUp': 'time is up',
   'testView.preview.handedInLater': 'handed in; this part scores at the end',
   'testView.preview.timedOut': 'The time ran out, not handed in: {{items}}.',
   'testView.preview.end.notAnswered': 'not handed in',
   'testView.preview.end.timedOut': 'not handed in, the time ran out',
   'testView.preview.end.skippedByRule': 'skipped by a rule',
+  'testView.preview.end.skippedByThisRule': 'skipped: {{rule}}',
   'testView.preview.handedInAlready':
     'You handed this question in. In this part each question is handed in on its own, so the answer cannot change any more.',
   'testView.preview.timeUp':
@@ -321,6 +329,8 @@ export const TEST_VIEW_TEXTS = {
   'testView.preview.notDrawn': 'Not drawn: {{items}}.',
   'testView.preview.differTemplates':
     'The player draws its own values in questions with drawn values or shuffled answers, so the points here can differ from what the student sees.',
+  'testView.preview.differFreeRules':
+    'A part where the student picks the order ignores its conditions and jumps; this player would follow them, so it got the test without them.',
   'testView.preview.differTimeLimits':
     'The player does not keep time limits; the clock above the question is the one that counts.',
   'testView.preview.stopped': 'The player stopped: {{error}}',
@@ -366,6 +376,8 @@ export const TEST_VIEW_TEXTS = {
   'testView.try.skippedBy': 'skipped by the rule of {{title}}',
   'testView.try.decision': '{{owner}}: {{sentence}} — {{values}} → {{result}}',
   'testView.try.decisionSkips': '{{line}}; skipped {{items}}',
+  'testView.try.skippedItems': 'skipped {{items}}',
+  'testView.try.itemValue': '{{name}} of {{item}}',
   'testView.try.messages': 'Notes',
   'testView.try.ran_one': 'Test run: {{count}} item answered. {{route}}',
   'testView.try.ran': 'Test run: {{count}} items answered. {{route}}',

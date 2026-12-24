@@ -1,4 +1,9 @@
-import { MATHML_NAMESPACE, isElement, type XmlElement } from '@qti3-editor/qti-model';
+import {
+  MATHML_NAMESPACE,
+  isElement,
+  type XmlElement,
+  parseXsBoolean,
+} from '@qti3-editor/qti-model';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { elementsOf } from './xmlUtil';
 
@@ -53,7 +58,7 @@ export function mathVariableNames(root: XmlElement): ReadonlySet<string> {
     if (d.name !== 'qti-template-declaration') continue;
     const id = d.attributes['identifier'];
     const on = d.attributes['math-variable'];
-    if (id !== undefined && (on === 'true' || on === '1')) names.add(id);
+    if (id !== undefined && parseXsBoolean(on) === true) names.add(id);
   }
   return names;
 }

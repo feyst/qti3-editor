@@ -8,6 +8,7 @@
  * below normalise).
  */
 import { QtiProcessingError } from './errors';
+import { parseXsBoolean } from '../model';
 
 export type BaseType =
   | 'identifier'
@@ -170,7 +171,7 @@ export function parseScalar(baseType: BaseType, text: string): Scalar {
       if (t === 'NaN') return NaN;
       return /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(t) ? Number(t) : bad();
     case 'boolean':
-      return t === 'true' || t === '1' ? true : t === 'false' || t === '0' ? false : bad();
+      return parseXsBoolean(t) ?? bad();
     case 'point': {
       const m = /^([+-]?\d+)\s+([+-]?\d+)$/.exec(t);
       return m ? [Number(m[1]), Number(m[2])] : bad();

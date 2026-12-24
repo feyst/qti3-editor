@@ -3,6 +3,7 @@ import { attr, isQ, kids, num, textOf } from '../context';
 import { resolveRefElement } from '../refs';
 import type { VariableDecl } from '../types';
 import { defineRule } from './define';
+import { parseXsBoolean } from '../../model';
 
 const RESERVED = ['completionStatus', 'numAttempts', 'duration', 'QTI_CONTEXT'];
 
@@ -61,7 +62,7 @@ export function validLexical(baseType: string, value: string): boolean {
     case 'identifier':
       return NCNAME.test(v);
     case 'boolean':
-      return v === 'true' || v === 'false';
+      return parseXsBoolean(v) !== undefined;
     case 'integer':
       return /^[+-]?\d+$/.test(v);
     case 'float':
@@ -158,7 +159,7 @@ export const MAP_01 = defineRule({
         if (d.baseType !== undefined && !validLexical(d.baseType, key)) {
           report(e, 'invalid-map-key', { key, baseType: d.baseType }, { attribute: 'map-key' });
         }
-        const sensitive = attr(e, 'case-sensitive') === 'true';
+        const sensitive = parseXsBoolean(attr(e, 'case-sensitive')) === true;
         // Keys clash when equal; two case-insensitive keys also clash when they differ only in case.
         const dup = seen.some((s) =>
           !sensitive && !s.sensitive ? s.key.toLowerCase() === key.toLowerCase() : s.key === key,
@@ -240,7 +241,7 @@ export const TIME_01 = defineRule({
   messages: ['duration-needs-time-dependent'],
   check(ctx, report) {
     if (ctx.kind === 'item') {
-      if (attr(ctx.root, 'time-dependent') === 'true') return;
+      if (parseXsBoolean(attr(ctx.root, 'time-dependent')) === true) return;
       for (const el of ctx.elements) {
         if (isQ(el, 'qti-variable') && attr(el, 'identifier') === 'duration') {
           report(el, 'duration-needs-time-dependent', {}, { attribute: 'identifier' });
@@ -259,7 +260,7 @@ export const TIME_01 = defineRule({
           attr(r, 'identifier') === id.slice(0, -'.duration'.length),
       );
       const item = ref ? resolveRefElement(ctx, ref) : undefined;
-      if (item && attr(item.root, 'time-dependent') !== 'true') {
+      if (item && parseXsBoolean(attr(item.root, 'time-dependent')) !== true) {
         report(
           el,
           'duration-needs-time-dependent',

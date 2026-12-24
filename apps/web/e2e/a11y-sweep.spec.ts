@@ -15,15 +15,30 @@ const MODES = [
   { name: 'forced colors', media: { forcedColors: 'active' } },
 ] as const;
 
-async function axeIssues(page: Page, step: string): Promise<string[]> {
+/** Rules whose result depends on the colors: the only ones that can differ between the modes. */
+const COLOR_RULES = ['color-contrast', 'link-in-text-block'] as const;
+
+/**
+ * Axe in light, dark and forced colors. No stylesheet of the app shows, hides or adds content per
+ * mode (only colors change), so the rules on structure, names and roles give the same result in
+ * every mode: they run once, in light. Dark and forced colors run the color rules only. In forced
+ * colors the user's palette decides; axe reads the author colors (#212327 on a forced black
+ * background, while the screenshot shows light text), so color-contrast is not meaningful there.
+ * `within` limits the color rules in dark and forced colors to that part (a dialog over a page
+ * whose views are checked in every mode by the tests above).
+ */
+async function axeIssues(page: Page, step: string, within?: string): Promise<string[]> {
   const out: string[] = [];
   for (const mode of MODES) {
     await page.emulateMedia(mode.media);
-    // In forced colors the user's palette decides; axe reads the author colors (#212327 on a forced black
-    // background, while the screenshot shows light text), so color-contrast is not run there.
-    const axe = axeOn(page);
-    if (mode.name === 'forced colors') axe.disableRules(['color-contrast']);
-    const r = await axe.analyze();
+    let builder = axeOn(page);
+    if (mode.name !== 'light') {
+      builder = builder.withRules(
+        COLOR_RULES.filter((id) => !(mode.name === 'forced colors' && id === 'color-contrast')),
+      );
+      if (within) builder = builder.include(within);
+    }
+    const r = await builder.analyze();
     if (r.violations.length > 0 && process.env.SWEEP_SHOTS)
       await page.screenshot({
         path: `${process.env.SWEEP_SHOTS}/${step.replace(/[^a-z0-9]+/gi, '-')}-${mode.name.replace(' ', '')}.png`,
@@ -232,15 +247,17 @@ async function sweep(
           await page.keyboard.press('Escape');
           continue;
         }
-        console.log(
-          `STEP ${context} › ${menu} › ${label} (outline: ${String(await grid(page).isVisible())}, tab: ${
-            (await page
-              .getByRole('tab', { selected: true })
-              .first()
-              .textContent()
-              .catch(() => '?')) ?? '?'
-          })`,
-        );
+        // Where the sweep is, for a long run that has to be followed (SWEEP_LOG=1); it costs two round trips.
+        if (process.env.SWEEP_LOG)
+          console.log(
+            `STEP ${context} › ${menu} › ${label} (outline: ${String(await grid(page).isVisible())}, tab: ${
+              (await page
+                .getByRole('tab', { selected: true })
+                .first()
+                .textContent()
+                .catch(() => '?')) ?? '?'
+            })`,
+          );
         await item.click();
         const dialog = page.locator('[data-dialog-id]').first();
         // Not every command opens a dialog: once the app is at rest it is there or it is not (no fixed wait).
@@ -256,7 +273,7 @@ async function sweep(
         const state = await dialog.evaluate(dialogState);
         if (!scanned.has(state)) {
           scanned.add(state);
-          found.push(...(await axeIssues(page, step)));
+          found.push(...(await axeIssues(page, step, '[data-dialog-id]')));
         }
         await page.keyboard.press('Escape');
         const closed = await page

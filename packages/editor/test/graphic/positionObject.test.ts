@@ -101,4 +101,48 @@ describe('position object: a stage with two objects (info§5.107, info§5.108)',
     expect(one.score).toBeGreaterThan(0);
     expect(one.score).toBeLessThan(both.score);
   });
+
+  it('[info§2.11.3.16] the points of the stage count for each object and stay when opened again (walkthrough graphic H3)', async () => {
+    const page = editor();
+    place(page, [{ x: 450, y: 230 }]);
+    const { attrs, pos } = stage(page);
+    page.view.dispatch(
+      page.view.state.tr.setNodeMarkup(pos, undefined, {
+        ...attrs,
+        editor: { ...(attrs['editor'] as Record<string, unknown>), points: 2 },
+      }),
+    );
+    const item = page.currentItem();
+    const xml = serializeItem(item);
+    expect(xml).toMatch(
+      /<qti-product>\s*<qti-base-value base-type="float">2<\/qti-base-value>\s*<qti-map-response-point identifier="RESPONSE"\/>/,
+    );
+    const result = await validateXsd({ item: xml });
+    expect(result['item']?.valid, result['item']?.errors.join('\n')).toBe(true);
+    expect(scoreItem(item, { RESPONSE: ['455 228'] })).toMatchObject({ score: 2, max: 2 });
+    expect(scoreItem(item, { RESPONSE: ['10 10'] }).score).toBe(0);
+
+    // Opened again: the stage has its 2 points, and writing it once more changes nothing.
+    const mount = document.createElement('div');
+    document.body.appendChild(mount);
+    const again = createPageEditor(mount, {
+      item,
+      t,
+      itemLanguage: 'en',
+      callbacks: {
+        announce: () => undefined,
+        status: () => undefined,
+        onChange: () => undefined,
+        onSelection: () => undefined,
+        onPasteReport: () => undefined,
+        requestDialog: () => undefined,
+        requestBlockMenu: () => undefined,
+        requestLeave: () => undefined,
+      },
+      label: 'Item text',
+      describedBy: 'help',
+    });
+    expect((stage(again).attrs['editor'] as Record<string, unknown>)['points']).toBe(2);
+    expect(serializeItem(again.currentItem())).toBe(xml);
+  });
 });

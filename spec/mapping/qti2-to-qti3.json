@@ -36,9 +36,9 @@
    "review": 0
   },
   "constructs": {
-   "total": 15,
+   "total": 16,
    "A": 12,
-   "B": 2,
+   "B": 3,
    "C": 1,
    "review": 4
   },
@@ -60908,6 +60908,27 @@
    "status": "getest",
    "tests": [
     "packages/qti-import/test/convert.test.ts::class B: converted with a rule, reported as info > [import:rp-template-score-type | info§2.5.1] declares an integer SCORE as a float when a standard template sets it"
+   ]
+  },
+  {
+   "id": "picture-object",
+   "versions": [
+    "2.1",
+    "2.2"
+   ],
+   "from": "object of an image type as the picture of a graphic interaction, a position object stage or a gapImg",
+   "to": "img (data as src, the fallback text as alt)",
+   "class": "B",
+   "rule": "object-to-img",
+   "message": "import.picture-object",
+   "specRef": "info§5.68.5",
+   "note": "QTI 3.0.1 deprecates object there (info§5.68.5, §5.60.7, §5.61.4, §5.128.3, §5.108.3, §5.107.4, §5.56.10, impl§3.2). An object of another type or with elements as fallback stays an object and is reported; an empty fallback gives alt=\"\" and a warning. An object elsewhere is not changed.",
+   "review": false,
+   "status": "getest",
+   "tests": [
+    "packages/qti-import/test/picture-object.test.ts::[info§5.68.5] the picture of a graphic interaction > [import:picture-object] is written as img with the same file and size, the fallback text as alt",
+    "packages/qti-import/test/picture-object.test.ts::[info§5.68.5] the picture of a graphic interaction > without fallback text gets an empty alt and asks for a description",
+    "packages/qti-import/test/picture-object.test.ts::[info§5.68.5] the picture of a graphic interaction > [info§5.70] leaves an object elsewhere in the text alone"
    ]
   },
   {

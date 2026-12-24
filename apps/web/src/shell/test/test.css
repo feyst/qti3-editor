@@ -343,10 +343,14 @@ h3.qe-to-h {
   width: auto;
 }
 .qe-to-feedback input.qe-input:not(.qe-to-value) {
-  min-width: 10rem;
+  min-width: 8rem;
 }
+/* Text… and Delete stay in view when the table scrolls sideways (walkthrough 23 Dec, K10). */
 .qe-to-feedback .qe-to-actions {
+  position: sticky;
+  right: 0;
   white-space: nowrap;
+  background: var(--qe-surface);
 }
 .qe-to-table .qe-to-num {
   text-align: end;

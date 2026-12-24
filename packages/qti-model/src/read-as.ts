@@ -3,6 +3,7 @@ import { MATHML_NAMESPACE, QTI_ASI_NAMESPACE } from './namespaces';
 import { buildPaths, pathToString } from './validation/path';
 import type { XmlElement, XmlNode } from './xml/nodes';
 import { resolveItemIncludes, type IncludeOptions } from './xinclude';
+import { parseXsBoolean } from './model';
 
 /**
  * `readAs`: what one student gets from an item, given the supports that student uses, and what
@@ -163,7 +164,7 @@ function readCatalogs(
               : all.filter((e) => e.attributes['data-reading-type'] === undefined);
           const pick =
             entries.find((e) => lang !== '' && e.attributes['xml:lang'] === lang) ??
-            entries.find((e) => e.attributes['default'] === 'true') ??
+            entries.find((e) => parseXsBoolean(e.attributes['default']) === true) ??
             entries[0];
           // Entries that are all for another reader: this card gives this reader nothing.
           if (all.length > 0 && !pick) return [];

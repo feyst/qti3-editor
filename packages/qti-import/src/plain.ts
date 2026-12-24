@@ -35,6 +35,7 @@ const NOUN: Readonly<Record<string, string>> = {
   graphicAssociateInteraction: 'the "Connect areas of a picture" question',
   graphicGapMatchInteraction: 'the "Drag pictures onto a picture" question',
   positionObjectInteraction: 'the "Place an object on a picture" question',
+  positionObjectStage: 'the "Place an object on a picture" question',
   sliderInteraction: 'the "Slider" question',
   mediaInteraction: 'the "Media" question',
   uploadInteraction: 'the "File upload" question',
@@ -162,6 +163,12 @@ export function plainText(m: ImportMessage): string {
   if (fixed !== undefined) return fixed;
   const what = noun(m.element, m.path);
   switch (m.code) {
+    case 'import.picture-object':
+      if (m.variant === 'no-description')
+        return `A picture of ${what} has no description. Describe it for people who cannot see it.`;
+      if (m.variant === 'kept')
+        return `A file of ${what} is not stored as an ordinary picture, so it may not show in Preview. Replace it with a picture.`;
+      return `A picture of ${what} is written the way QTI 3.0 writes pictures. Nothing changes for the student.`;
     case 'import.default-written':
       return `${cap(what)} did not say how many a student may choose. QTI 2.1 then allows any number, and that is now written out. Check how many a student may pick in Properties.`;
     case 'import.required-attribute-written':

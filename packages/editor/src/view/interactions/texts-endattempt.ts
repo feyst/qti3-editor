@@ -26,7 +26,7 @@ export const ENDATTEMPT_TEXTS = {
   'editor.ix.endAttempt.adaptiveFinish':
     'Students can answer again until they press this button (makes the whole item adaptive)',
   'editor.ix.endAttempt.hintNote':
-    'The hint itself is the feedback block under this paragraph. Handing in an answer finishes the question, also a wrong one.',
+    'The hint itself is the feedback block under this paragraph. Handing in an answer finishes the question, also a wrong one, unless students can try again (Item properties).',
   'editor.ix.endAttempt.finishNote':
     'No hint is shown. The item stays adaptive until you turn it off.',
   'editor.ix.endAttempt.goToHint': 'Go to the hint',

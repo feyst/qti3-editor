@@ -14,7 +14,6 @@ export const TRY_VIEW_TEXTS = {
   'tryView.pci.run': 'Run the module',
   'tryView.pci.running':
     'The modules of this package run. A question stays hidden when its module file is not in the package.',
-  'tryView.pci.desktop': 'The desktop app does not run modules. The web version can.',
   'tryView.input.textEntry': 'Answer',
   'tryView.input.extendedText': 'Answer',
   'tryView.input.slider': 'Slider',

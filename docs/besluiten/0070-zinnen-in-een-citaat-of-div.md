@@ -68,7 +68,34 @@ deze items nu via de tekstvorm in plaats van via het opgeslagen XML-object.
   (interacties.md 2.5); de `blockquote` gaat dan verloren. Bewust: de vraag bestaat dan niet meer.
 - Plakken of slepen van een zin naar een andere wrapper neemt `wrap` mee; de groeps-id kan dan
   samenvallen met een groep die er al staat, en dan delen ze één wrapper. Dat is wat de docent ziet.
-- Tabellen, lijsten en plaatjes als woorden blijven generiek tot er een item is dat ze gebruikt.
+- Tabellen en plaatjes als woorden blijven generiek tot ze gebouwd zijn (lead, 24-12: tabel en
+  `qti-gap-img` volgen). Lijsten: zie hieronder.
+
+## Aanvulling: lijsten (24-12)
+
+Op verzoek van de lead (tabellen, lijsten en plaatjes in gap match en hottext) zijn lijsten de
+eerste. Het corpus heeft er geen; het gaat om wat docenten zelf maken of importeren.
+
+- **Lezen.** Eén niveau `ul`/`ol` als wrapper. Een `li` met tekst is zelf een zin (`tag: 'li'`);
+  een `li` met blokken is een wrapper rond zijn zinnen (`<li><p>…</p></li>`). Een lijst in een
+  lijst, iets anders dan `li` in een lijst, of een `li` buiten een lijst houdt de interactie
+  generiek.
+- **Wat de editor maakt: `<li><p>…</p></li>`.** De XSD laat `qti-gap` toe in een `p`
+  (HTMLTextDType), niet direct in een `li` (LIDType). Bij hottext mag het allebei; een `li` met
+  tekst die we lezen, blijft zo.
+- **Commando's.** Bulleted list en Numbered list (knop, Format › Style) werken ook in de zinnen:
+  - zinnen worden elk een item, en sluiten aan bij een lijst van dezelfde soort ervoor of erna;
+  - een lijst van de andere soort wisselt in zijn geheel;
+  - alles al een item van die soort: de zinnen gaan uit de lijst.
+  Eén undo-stap, met de aankondigingen van de gewone lijsten.
+- **Enter.** In een item maakt Enter het volgende item, zonder de attributen van dit item. In een
+  leeg item gaat de zin uit de lijst, zoals in Word.
+- **Weergave.** Een item toont een opsommingsteken of zijn nummer (CSS-teller). Waar een lijst
+  begint en welke zin de tweede van een item is, zijn decoraties: een node ziet zijn buren niet.
+  Een tweede zin in hetzelfde item krijgt geen eigen teken.
+- **Bewust niet:** geneste lijsten, Tab/Ctrl+] om in te springen, en het attribuut `start`
+  zetten (we schrijven het wel terug als het er stond; de nummering in de pagina begint dan
+  toch bij 1).
 
 ## Tests
 
@@ -78,3 +105,15 @@ deze items nu via de tekstvorm in plaats van via het opgeslagen XML-object.
 - `packages/editor/test/roundtrip.test.ts` (corpus) blijft groen.
 - e2e `apps/web/e2e/sentence-layout.spec.ts`: het corpusitem gap_match.xml openen, een woord aan een
   gat geven, opslaan; de XML houdt het citaat en is XSD-geldig.
+- Lijsten: `packages/editor/test/interactions/sentenceList.test.ts`:
+  - lezen en schrijven van `ol`/`ul` met `li` en `li>p`, in een citaat, twee lijsten na elkaar
+    (zelfde betekenis, stabiel, XSD-geldig);
+  - wat generiek blijft;
+  - de decoraties;
+  - Bulleted en Numbered aan, wisselen en uit;
+  - aansluiten bij een lijst ernaast;
+  - Enter en Enter in een leeg item.
+
+  e2e `apps/web/e2e/sentence-list.spec.ts` (Chromium en WebKit): zinnen van een gap match worden
+  een lijst, genummerd, het volgende item en weer uit de lijst; een hottext met een lijst opent
+  als tekst. Axe en XSD.

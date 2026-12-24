@@ -1,5 +1,7 @@
 /** English source texts of the interaction editors (i18n keys `editor.interaction.*`). */
 export const INTERACTION_TEXTS = {
+  'editor.interaction.richReadOnly':
+    'This text has more than plain text (formatting, a picture or collapsible text), so it cannot be changed in this field. Change it in the XML view.',
   'editor.interaction.promptLabel': 'Question or instruction (optional prompt)',
   'editor.interaction.promptPlaceholder': 'Question or instruction (optional prompt)',
   'editor.interaction.choice.summary':

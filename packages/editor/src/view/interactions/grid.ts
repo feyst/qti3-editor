@@ -2,7 +2,7 @@ import { createElement, type QtiChild, type XmlElement } from '@qti3-editor/qti-
 import type { Translate } from '../types';
 import { isRowEditable, rowPicture, withRowText } from './answerPicture';
 import { patchPictureControls, pictureClick, pictureControls } from './answerPictureRow';
-import { h, setAttr, setText, setValue, syncList } from './dom';
+import { h, setAttr, setText, setValue, syncList, setReadOnly } from './dom';
 import type { EditChange, RenderContext } from './kind';
 import {
   elementsOf,
@@ -741,7 +741,7 @@ export function render(host: HTMLElement, ctx: RenderContext): void {
   setValue(prompt, promptEl ? textOf(promptEl) : '');
   setAttr(prompt, 'aria-label', t('editor.interaction.promptLabel'));
   setAttr(prompt, 'placeholder', t('editor.interaction.promptPlaceholder'));
-  prompt.readOnly = promptEl !== undefined && !isPlainText(promptEl);
+  setReadOnly(prompt, promptEl !== undefined && !isPlainText(promptEl), t);
 
   const wanted = match ? [0, 1] : [0];
   syncList(
@@ -804,7 +804,7 @@ export function render(host: HTMLElement, ctx: RenderContext): void {
           const letterLabel = match && s === 1;
           setText(gutter, letterLabel ? letter(i) : String(i + 1));
           setValue(input, textOf(c));
-          input.readOnly = !isRowEditable(c);
+          setReadOnly(input, !isRowEditable(c), t);
           patchPictureControls(li, t, c, input.getAttribute('aria-label') ?? '', 'option.picture');
           setAttr(
             input,

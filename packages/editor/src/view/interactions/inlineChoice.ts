@@ -1,7 +1,12 @@
-import { createElement, type QtiChild, type XmlElement } from '@qti3-editor/qti-model';
+import {
+  createElement,
+  type QtiChild,
+  type XmlElement,
+  parseXsBoolean,
+} from '@qti3-editor/qti-model';
 import type { Translate } from '../types';
 import { tryLine } from './tryScore';
-import { h, setAttr, setText, setValue, syncList } from './dom';
+import { h, setAttr, setText, setValue, syncList, setReadOnly } from './dom';
 import type { Binding, EditChange, InteractionKind, RenderContext } from './kind';
 import {
   elementsOf,
@@ -117,7 +122,7 @@ export function setRequired(xml: XmlElement, on: boolean): XmlElement {
 
 /** Whether a student has to choose: either attribute asks for it (read as in INLINE-01). */
 export const isRequired = (xml: XmlElement): boolean =>
-  xml.attributes['required'] === 'true' ||
+  parseXsBoolean(xml.attributes['required']) === true ||
   Number.parseInt(xml.attributes['min-choices'] ?? '0', 10) > 0;
 
 export const optionName = (t: Translate, xml: XmlElement, c: XmlElement): string => {
@@ -301,7 +306,7 @@ function render(host: HTMLElement, ctx: RenderContext): void {
       );
       radio.checked = ctx.key.includes(idOf(c));
       setValue(input, textOf(c));
-      input.readOnly = !isPlainText(c);
+      setReadOnly(input, !isPlainText(c), t);
       setAttr(input, 'aria-label', t('editor.interaction.inline-choice.optionName', { n: i + 1 }));
       setAttr(input, 'placeholder', t('editor.interaction.inline-choice.optionPlaceholder'));
     },

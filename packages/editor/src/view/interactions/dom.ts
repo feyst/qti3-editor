@@ -1,3 +1,5 @@
+import type { Translate } from '../types';
+
 /** DOM helpers for interaction objects: small, no framework, elements are reused between draws. */
 
 export function h<K extends keyof HTMLElementTagNameMap>(
@@ -58,4 +60,14 @@ export function syncList<T>(
   wanted.forEach((el, i) => {
     if (parent.children[i] !== el) parent.insertBefore(el, parent.children[i] ?? null);
   });
+}
+
+/**
+ * Read-only field with its reason: a text that holds more than plain text (a mark, a picture, `details`) is not
+ * shown in a one-line field, so the field says why it cannot be changed here and where it can (ADR 0068).
+ */
+export function setReadOnly(input: HTMLInputElement, readOnly: boolean, t: Translate): void {
+  input.readOnly = readOnly;
+  if (readOnly) input.title = t('editor.interaction.richReadOnly');
+  else input.removeAttribute('title');
 }

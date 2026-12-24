@@ -82,6 +82,7 @@ export {
   getListAttribute,
   getNumberAttribute,
   isElement,
+  parseXsBoolean,
   isQtiElement,
   setAttribute,
   textContent,

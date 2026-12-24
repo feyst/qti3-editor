@@ -611,15 +611,39 @@ footer:focus-visible {
 
 /* ---------- Document tabs ---------- */
 
-.qe-doctabs {
+/* One line, however many tabs: the strip scrolls and a button lists them all (walkthrough 24 Dec, H7). */
+.qe-doctabs-bar {
   display: flex;
-  flex-wrap: wrap;
   align-items: flex-end;
   min-height: var(--qe-h-bar);
   padding: 0 var(--qe-space-2);
   background: var(--qe-chrome);
   border-bottom: 1px solid var(--qe-rule-strong);
+}
+
+.qe-doctabs {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  min-width: 0;
   overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.qe-doctabs::-webkit-scrollbar {
+  display: none;
+}
+
+.qe-doctabs-more {
+  flex: 0 0 auto;
+  align-self: center;
+  margin-left: var(--qe-space-2);
+  padding: 0 0.4615rem;
+}
+
+.qe-doctabs-bar[data-overflow='true'] .qe-doctabs {
+  border-right: 1px solid var(--qe-rule);
 }
 
 .qe-doctab {
@@ -650,6 +674,7 @@ footer:focus-visible {
 
 .qe-doctab-wrap {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   border-bottom: var(--qe-bar) solid transparent;
   border-radius: var(--qe-radius) var(--qe-radius) 0 0;
@@ -669,6 +694,12 @@ footer:focus-visible {
 
 .qe-doctab-close:hover {
   background: var(--qe-pressed);
+}
+
+.qe-doctab-title {
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .qe-doctab-dirty {

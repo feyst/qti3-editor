@@ -36,6 +36,7 @@ import { headingShift } from '@qti3-editor/editor';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { appMenuModel } from './appMenu';
 import { lookAgainForRecovery } from './lateRecovery';
 import { bindShellCommands } from './bindCommands';
 import { useShell, useShellState } from './context';
@@ -318,6 +319,15 @@ export function Shell() {
     if (state.theme === 'system') root.removeAttribute('data-theme');
     else root.setAttribute('data-theme', state.theme);
   }, [state.theme]);
+
+  // ---- macOS app menu: our own Quit asks about unsaved work (ADR 0004); the texts follow i18n
+  useEffect(() => {
+    if (!platform.menu.native) return;
+    // On failure the system's menu stays; recovery still keeps the work.
+    platform.menu.install(appMenuModel(t)).catch((error: unknown) => {
+      console.warn('app menu', error);
+    });
+  }, [platform, t]);
 
   // ---- window title and close guard (the platform writes the recovery copy itself) ----
   // ---- 10 package ---- a CP 3.0.0 package says so in the title bar
@@ -736,6 +746,7 @@ export function Shell() {
           }}
           unsavedLabel={t('common.unsavedChanges')}
           closeLabel={(title) => t('common.closeTab', { title })}
+          moreLabel={t('common.moreTabs')}
         />
       </div>
       {showInfobar ? (

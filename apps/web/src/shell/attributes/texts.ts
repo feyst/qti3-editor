@@ -20,6 +20,8 @@ export const SHARED_ATTRIBUTE_TEXTS = {
   'page.attr.scope.table_body': 'Table body',
   'page.attr.scope.table_foot': 'Table foot',
   'page.attr.scope.table': 'Table',
+  'page.attr.scope.table_caption': 'Caption',
+  'page.attr.scope.figcaption': 'Caption',
   'page.attr.seeProperties': 'The ARIA attributes of this object are in Properties › Attributes.',
   'page.attr.notSet': 'Not set',
   'page.attr.yes': 'Yes',

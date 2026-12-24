@@ -1,6 +1,7 @@
 import '../editorTexts'; // the texts of the editor namespace load first
 import { describe, expect, it } from 'vitest';
 import { cp } from '@qti3-editor/qti-model';
+import type { ImportMessage } from '@qti3-editor/qti-import';
 import { createPackageData } from '@qti3-editor/platform';
 import { openOf } from './live';
 import { appTool } from '../appTool';
@@ -10,7 +11,9 @@ import { isQti2, prepareImport } from './prepare';
 import {
   barSummary,
   countsOf,
-  groupImported,
+  groupRepeated,
+  itemLabels,
+  orderItemLines,
   groupMessages,
   type MessageGroup,
   reportAsText,
@@ -157,25 +160,34 @@ describe('QTI 2.x import: the report in words', () => {
     expect(summaryOf({ changed: 0, attention: 0 })).toBe('Nothing had to be changed.');
   });
 
+  it('[walkthrough H2] a finding of the package is named, and then not "nothing is left"', () => {
+    expect(barSummary(1, { errors: 0, warnings: 0 }, { errors: 0, warnings: 1 })).toBe(
+      '1 thing was changed. 1 warning about this document is under “Not right yet” of the package.',
+    );
+  });
+
   it('[ADR 0063] before the count is in the bar says what was changed and nothing about what is left', () => {
     expect(barSummary(3, null)).toBe('3 things were changed.');
     expect(barSummary(0, null)).toBe('');
   });
 
   it('[ADR 0063] one check gives the total and the lines per document, drafts as the status bar counts them', () => {
-    const entry = (path: string, severity: 'error' | 'warning' | 'note') =>
-      ({ path, severity }) as never;
+    const entry = (path: string, severity: 'error' | 'warning' | 'note', rule = 'AUTH-01') =>
+      ({ path, severity, rule }) as never;
     const list = {
       groups: [
         { entries: [entry('a.xml', 'error'), entry('a.xml', 'warning'), entry('b.xml', 'note')] },
-        { entries: [entry('b.xml', 'warning'), entry('x', 'error')] },
+        { entries: [entry('b.xml', 'warning', 'PKG-08'), entry('x', 'error')] },
       ],
     } as never;
-    const { now, byPath } = openOf(list);
+    const { now, byPath, ofPackage } = openOf(list);
     expect(now).toEqual({ errors: 2, warnings: 2 });
-    expect([...byPath.values()].reduce((n, c) => n + c, 0)).toBe(now.errors + now.warnings);
-    expect(byPath.get('a.xml')).toBe(2);
-    expect(byPath.get('b.xml')).toBe(1);
+    const all = [...byPath.values()].reduce((n, c) => n + c.errors + c.warnings, 0);
+    expect(all).toBe(now.errors + now.warnings);
+    expect(byPath.get('a.xml')).toEqual({ errors: 1, warnings: 1 });
+    expect(byPath.get('b.xml')).toEqual({ errors: 0, warnings: 1 });
+    // [H2] what only the package check sees: the question itself cannot count it.
+    expect([...ofPackage]).toEqual([['b.xml', { errors: 0, warnings: 1 }]]);
   });
 
   it('[ADR 0063] the bar counts what is open as the status bar does, and says when nothing is left', () => {
@@ -272,7 +284,7 @@ describe('QTI 2.x import: the report in words', () => {
     expect(out).toContain('(3 times, lines 1, 2, 3)');
   });
 
-  it('Problems shows equal import problems once with a count', () => {
+  it('[H5] Problems shows equal problems once with a count and keeps every place', () => {
     const p = (id: string, message: string, severity: Problem['severity'] = 'error'): Problem => ({
       id,
       severity,
@@ -283,11 +295,76 @@ describe('QTI 2.x import: the report in words', () => {
       pos: null,
       controlId: null,
     });
-    const out = groupImported([p('1', 'A'), p('2', 'B'), p('3', 'A'), p('4', 'A', 'warning')]);
-    expect(out.map((g) => [g.problem.id, g.count])).toEqual([
-      ['1', 2],
-      ['2', 1],
-      ['4', 1],
+    const out = groupRepeated([p('1', 'A'), p('2', 'B'), p('3', 'A'), p('4', 'A', 'warning')]);
+    expect(out.map((g) => [g.problem.id, g.all.map((x) => x.id)])).toEqual([
+      ['1', ['1', '3']],
+      ['2', ['2']],
+      ['4', ['4']],
     ]);
+  });
+
+  it('[H6] the list of items: errors first, then warnings, then the rest, each by name', () => {
+    const l = (name: string, errors: number, warnings: number) => ({ name, errors, warnings });
+    const out = orderItemLines([
+      l('Zebra', 0, 0),
+      l('Question 10', 0, 1),
+      l('Question 9', 0, 2),
+      l('Beta', 1, 0),
+      l('Alpha', 0, 0),
+    ]);
+    expect(out.map((x) => x.name)).toEqual(['Beta', 'Question 9', 'Question 10', 'Alpha', 'Zebra']);
+  });
+
+  it('[H6] two items with one title are told apart by their file', () => {
+    const labels = itemLabels([
+      ['items/a.xml', 'Postcard'],
+      ['items/b.xml', 'Postcard'],
+      ['x/qti.xml', 'Water'],
+      ['y/qti.xml', 'Water'],
+      ['z.xml', 'Milk'],
+    ]);
+    expect([...labels.values()]).toEqual([
+      'Postcard (a.xml)',
+      'Postcard (b.xml)',
+      'Water (x/qti.xml)',
+      'Water (y/qti.xml)',
+      'Milk',
+    ]);
+  });
+
+  it('[H6] the report as text says a change made in several documents once', () => {
+    const report = (messages: ImportMessage[]) => ({
+      version: '2.2' as const,
+      messages,
+      counts: { info: messages.length, warning: 0, error: 0 },
+      draft: false,
+    });
+    const same: ImportMessage = {
+      level: 'info',
+      code: 'import.template-uri',
+      path: '/a',
+      text: 'Scoring renamed.',
+      plain: 'Scoring renamed.',
+    };
+    const own: ImportMessage = {
+      level: 'info',
+      code: 'import.foreign-kept',
+      path: '/a',
+      text: 'Only here.',
+      plain: 'Only here.',
+    };
+    const out = reportAsText({
+      source: 'p.zip',
+      version: '2.2',
+      kind: 'package',
+      reports: { 'a.xml': report([same, own]), 'b.xml': report([same]) },
+      manifest: null,
+      omitted: [],
+      drafts: [],
+    } as unknown as Parameters<typeof reportAsText>[0]);
+    expect(out.match(/Scoring renamed\./g)).toHaveLength(1);
+    expect(out).toContain('In 2 documents');
+    expect(out).toContain('Only here.');
+    expect(out).not.toContain('b.xml');
   });
 });

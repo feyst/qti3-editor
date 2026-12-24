@@ -11,6 +11,7 @@ import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 import { AnswerName } from './AnswerName';
+import { parseXsBoolean } from '@qti3-editor/qti-model';
 
 const num = (v: string | undefined, fallback: number) => {
   const n = Number.parseInt(v ?? '', 10);
@@ -199,7 +200,7 @@ export function PairsProperties({
               {...f}
               type="checkbox"
               className="qe-checkbox"
-              checked={xml.attributes['shuffle'] === 'true'}
+              checked={parseXsBoolean(xml.attributes['shuffle']) === true}
               onChange={(e) => {
                 apply({ xml: pairs.setShuffle(xml, e.target.checked), step: true });
               }}
@@ -283,7 +284,7 @@ export function PairsProperties({
                       className="qe-checkbox"
                       data-control-id={id('itemFixed')}
                       aria-label={`${editorT('page.props.pairs.itemFixed')}, ${name}`}
-                      checked={c.attributes['fixed'] === 'true'}
+                      checked={parseXsBoolean(c.attributes['fixed']) === true}
                       onChange={(e) => {
                         apply({
                           xml: pairs.setItemAttr(

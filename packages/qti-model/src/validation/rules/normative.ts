@@ -8,6 +8,7 @@ import { attr, isQ, kids, num } from '../context';
 import type { XmlText } from '../../xml/nodes';
 import { itemRefElements, resolvePackagePath, resourceBase } from '../refs';
 import { defineRule } from './define';
+import { parseXsBoolean } from '../../model';
 
 // ---- MEDIA-02 -----------------------------------------------------------------------------------
 
@@ -59,8 +60,11 @@ export const TEST_10 = defineRule({
       ctx.options.documentPath,
       ctx.options.package?.documents,
     );
-    for (const { ref, id, item } of found)
-      report(ref, 'ref-identifier-differs', { ref: id, item }, { attribute: 'identifier' });
+    for (const { ref, id, item, path } of found) {
+      const target = ctx.options.package?.documents?.get(path);
+      const title = (target && attr(target.root, 'title')) || item;
+      report(ref, 'ref-identifier-differs', { ref: id, item, title }, { attribute: 'identifier' });
+    }
   },
 });
 
@@ -172,7 +176,7 @@ export const TPL_05 = defineRule({
       const value = attr(el, 'value');
       if (value === undefined) continue;
       const decl = ctx.variables.find(value.trim(), 'template');
-      if (!decl || attr(decl.el, 'param-variable') !== 'true') continue;
+      if (!decl || parseXsBoolean(attr(decl.el, 'param-variable')) !== true) continue;
       if (decl.baseType === 'file') {
         report(el, 'file-in-param', { identifier: decl.identifier }, { attribute: 'value' });
       } else if (

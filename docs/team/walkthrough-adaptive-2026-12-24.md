@@ -104,8 +104,9 @@ hintknoppen (ADR 0029 §2e). De regressietest controleert dit elke keer
   529 px. De regressietest controleert het met `toBeInViewport({ ratio: 1 })`.
 - **K7. Een fout antwoord rondt het item af.** De popover en Properties van een hintknop zeggen het
   nu: "Handing in an answer finishes the question, also a wrong one." De vorm "opnieuw proberen"
-  (ADR 0029 §2c, ADR 0042 herstelpunt 1) staat wel in het ADR, maar zit nog niet in de code (geen
-  `ATTEMPT_FEEDBACK`). Een verwijzing ernaar kan dus pas als die er is. Gemeld aan de lead.
+  (ADR 0029 §2c, ADR 0042 herstelpunt 1) is daarna gebouwd (derde patch): Item properties ›
+  *After a wrong answer, the student can try again*. De popover en Properties van een hintknop
+  verwijzen er nu naar.
 
 ## Getest
 

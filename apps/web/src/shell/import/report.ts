@@ -51,18 +51,29 @@ const kinds = (what: OpenCounts): string => {
  * The bar's own sentence: "1 thing was changed, 3 errors and 6 warnings need your attention." The open
  * part is the count of the status bar (one number everywhere); once it is 0 the bar says so.
  */
-export function barSummary(changed: number, open: OpenCounts | null): string {
+export function barSummary(
+  changed: number,
+  open: OpenCounts | null,
+  /** What only the check of the whole package sees about this document (H2). */
+  elsewhere: OpenCounts = { errors: 0, warnings: 0 },
+): string {
   // `null`: not counted yet. The bar says what was changed and nothing about what is left.
   if (open === null) return changed > 0 ? `${ir('bar.changed', { count: changed })}.` : '';
   const total = open.errors + open.warnings;
+  const more = elsewhere.errors + elsewhere.warnings;
   const parts = [
     ...(changed > 0 ? [ir('bar.changed', { count: changed })] : []),
-    total > 0
-      ? ir('bar.open', { count: total, what: kinds(open) })
-      : ir(changed > 0 ? 'bar.doneAfter' : 'bar.done'),
+    ...(total > 0
+      ? [ir('bar.open', { count: total, what: kinds(open) })]
+      : more > 0
+        ? []
+        : [ir(changed > 0 ? 'bar.doneAfter' : 'bar.done')]),
   ];
-  const text = parts.join(', ');
-  return text.endsWith('.') ? text : `${text}.`;
+  const joined = parts.join(', ');
+  const text = joined === '' || joined.endsWith('.') ? joined : `${joined}.`;
+  if (more === 0) return text;
+  const rest = ir('bar.elsewhere', { count: more, what: kinds(elsewhere) });
+  return text === '' ? rest : `${text} ${rest}`;
 }
 
 export const levelLabel = (level: ImportLevel): string => ir(`level.${level}`);
@@ -140,10 +151,32 @@ export function reportAsText(entry: ImportedPackage, only?: string, names = fals
       '',
     );
   }
+  // A change that was made in several documents is said once, with how many (H6).
+  const shared = new Map<string, { group: MessageGroup; documents: number }>();
+  const keyOf = (m: ImportMessage): string => `${m.code}\u0000${sentenceOf(m, names)}`;
+  for (const path of only === undefined ? paths : []) {
+    for (const g of groupMessages(entry.reports[path]?.messages ?? [])) {
+      if (g.message.level !== 'info') continue;
+      const seen = shared.get(keyOf(g.message));
+      if (seen) seen.documents += 1;
+      else shared.set(keyOf(g.message), { group: g, documents: 1 });
+    }
+  }
+  const several = [...shared.values()].filter((x) => x.documents > 1);
+  if (several.length > 0)
+    out.push(
+      ...several.map(
+        ({ group, documents }) =>
+          `- ${levelLabel('info')}: ${sentenceOf(group.message, names)} (${ir('group.documents', { count: documents })})`,
+      ),
+      '',
+    );
+  const saidOnce = (m: ImportMessage): boolean =>
+    m.level === 'info' && (shared.get(keyOf(m))?.documents ?? 0) > 1;
   for (const path of paths) {
-    const report = entry.reports[path];
-    if (!report || report.messages.length === 0) continue;
-    out.push(path, ...groupMessages(report.messages).map((g) => line(g, names)), '');
+    const own = (entry.reports[path]?.messages ?? []).filter((m) => !saidOnce(m));
+    if (own.length === 0) continue;
+    out.push(path, ...groupMessages(own).map((g) => line(g, names)), '');
   }
   if (only === undefined && entry.omitted.length > 0)
     out.push(ir('package.left'), ...entry.omitted.map((id) => `- ${id}`), '');
@@ -175,14 +208,50 @@ export function reportAsJson(entry: ImportedPackage, only?: string): string {
   )}\n`;
 }
 
-/** The same sentence of the same severity once in Problems, with how many there are (walkthrough point 5). */
-export function groupImported(problems: readonly Problem[]): { problem: Problem; count: number }[] {
-  const groups = new Map<string, { problem: Problem; count: number }>();
+/** The same sentence of the same severity once in Problems, with every place it stands (walkthrough point 5, H5). */
+export function groupRepeated(
+  problems: readonly Problem[],
+  /** `place`: only rows that also name the same place are one. */
+  apart?: 'place',
+): { problem: Problem; all: readonly Problem[] }[] {
+  const groups = new Map<string, { problem: Problem; all: Problem[] }>();
   for (const problem of problems) {
-    const key = `${problem.severity}\u0000${problem.message}`;
+    const key = `${problem.severity}\u0000${String(problem.todo === true)}\u0000${problem.message}\u0000${apart ? problem.place : ''}`;
     const group = groups.get(key);
-    if (group) group.count += 1;
-    else groups.set(key, { problem, count: 1 });
+    if (group) group.all.push(problem);
+    else groups.set(key, { problem, all: [problem] });
   }
   return [...groups.values()];
+}
+
+/** The list of items of a package report: what stops Export first, then what to check, each by name (H6). */
+export function orderItemLines<
+  T extends { readonly name: string; readonly errors: number; readonly warnings: number },
+>(lines: readonly T[]): T[] {
+  const rank = (l: T): number => (l.errors > 0 ? 0 : l.warnings > 0 ? 1 : 2);
+  return [...lines].sort(
+    (a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, undefined, { numeric: true }),
+  );
+}
+
+/** Path to name; items with the same title get their file, or the whole path when the files are equal too (H6). */
+export function itemLabels(
+  items: ReadonlyArray<readonly [path: string, title: string]>,
+): Map<string, string> {
+  const fileName = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
+  const count = (keys: readonly string[]) => {
+    const n = new Map<string, number>();
+    for (const k of keys) n.set(k, (n.get(k) ?? 0) + 1);
+    return n;
+  };
+  const titles = count(items.map(([, title]) => title));
+  const files = count(items.map(([path, title]) => `${title}\u0000${fileName(path)}`));
+  return new Map(
+    items.map(([path, title]) => {
+      if ((titles.get(title) ?? 0) < 2) return [path, title];
+      const file = fileName(path);
+      const which = (files.get(`${title}\u0000${file}`) ?? 0) < 2 ? file : path;
+      return [path, `${title} (${which})`];
+    }),
+  );
 }

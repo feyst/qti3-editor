@@ -138,8 +138,10 @@ test('a question drawn twice, a jump to its second time, the questions of a free
   await expect(margin.locator('[data-happened-route]')).toHaveCount(0);
   await expectNoAxeViolations(page, 'test preview with a question list');
 
-  // Show the rule: back to editing, on the jump in the outline.
+  // Show the rule opens it in the margin; Edit in Structure goes back to editing, on the jump in
+  // the outline (walkthrough branch rules, K4).
   await margin.locator('[data-show-rule]').first().click();
+  await margin.locator('[data-edit-rule]').first().click();
   await expect(page.locator('[data-test-preview]')).toHaveCount(0);
   const rule = page.locator('tr[data-kind="rule"]');
   await expect(rule).toBeFocused();

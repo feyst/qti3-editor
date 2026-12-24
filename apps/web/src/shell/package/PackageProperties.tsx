@@ -22,7 +22,7 @@ const SECTIONS: NamedSections<PackageSectionId> = {
  */
 export function PackageProperties() {
   const loaded = usePackage();
-  const row = usePackageStore((s) => s.list.row);
+  const row = usePackageStore((s) => (s.list.picked ? s.list.row : null));
   const qn = useShellState((s) => s.showQtiNames);
   const hasPkg = useShellState((s) => s.pkg !== null);
   // Before the first save the packing list shows what goes in; its lines come after (ux P1-2).

@@ -5,6 +5,7 @@ import {
   type XmlNode,
 } from '@qti3-editor/qti-model';
 import { defaultScenario, startSitting } from '../preview/sitting';
+import { isAnswerFeedbackOutcome } from '@qti3-editor/editor';
 
 /**
  * Who sees what (ADR 0042, variant D): every feedback of the item as a row, a handful of example
@@ -173,7 +174,7 @@ const whenOf = (
   if (answer !== undefined) return { kind: 'chosen', answer };
   const m = /^(.+)_(RIGHT|WRONG|EMPTY)$/.exec(identifier);
   const q = m ? qs.find((x) => x.response === m[1]) : undefined;
-  if (m && q && outcome === 'FEEDBACK')
+  if (m && q && isAnswerFeedbackOutcome(outcome))
     return { kind: (m[2] ?? '').toLowerCase() as 'right' | 'wrong' | 'empty', question: q.number };
   return { kind: 'other' };
 };

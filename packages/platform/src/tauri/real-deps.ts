@@ -1,5 +1,6 @@
 import { getCurrentWebviewWindow, WebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { emitTo } from '@tauri-apps/api/event';
+import { Menu, MenuItem, PredefinedMenuItem, Submenu } from '@tauri-apps/api/menu';
 import { getAllWindows, getCurrentWindow } from '@tauri-apps/api/window';
 import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { invoke } from '@tauri-apps/api/core';
@@ -7,8 +8,48 @@ import { join } from '@tauri-apps/api/path';
 import * as dialog from '@tauri-apps/plugin-dialog';
 import * as fs from '@tauri-apps/plugin-fs';
 import type { TauriDeps } from './deps';
+import type { MenuItemModel } from '../types';
+
+const PREDEFINED = {
+  about: { About: null },
+  services: 'Services',
+  hide: 'Hide',
+  'hide-others': 'HideOthers',
+  'show-all': 'ShowAll',
+  undo: 'Undo',
+  redo: 'Redo',
+  cut: 'Cut',
+  copy: 'Copy',
+  paste: 'Paste',
+  'select-all': 'SelectAll',
+  'close-window': 'CloseWindow',
+  minimize: 'Minimize',
+  maximize: 'Maximize',
+  fullscreen: 'Fullscreen',
+} as const;
+
+/** No `action` on our own items: Rust handles their events, also after this window has closed. */
+async function nativeMenuItem(
+  model: MenuItemModel,
+): Promise<Submenu | MenuItem | PredefinedMenuItem> {
+  const { id, label: text, role } = model;
+  if (model.items) {
+    const items = await Promise.all(model.items.map(nativeMenuItem));
+    return Submenu.new({ id, text, items });
+  }
+  if (role === 'separator') return PredefinedMenuItem.new({ item: 'Separator' });
+  if (role) return PredefinedMenuItem.new({ item: PREDEFINED[role], text });
+  return MenuItem.new({
+    id,
+    text,
+    ...(model.accelerator === undefined ? {} : { accelerator: model.accelerator }),
+    ...(model.enabled === undefined ? {} : { enabled: model.enabled }),
+  });
+}
 
 const EXIT_ASK = 'qti3-exit-ask';
+/** Sent by the Rust side (`app_menu::EXIT_REQUEST`). */
+const EXIT_REQUEST = 'qti3-exit-request';
 const EXIT_ANSWER = 'qti3-exit-answer';
 const EXIT_HEARD = 'qti3-exit-heard';
 /**
@@ -140,6 +181,14 @@ export function realDeps(): TauriDeps {
             }, 1000);
             await emitTo(label, EXIT_ASK, { reply: mine });
           });
+        }),
+      async setAppMenu(model) {
+        const menu = await Menu.new({ items: await Promise.all(model.map(nativeMenuItem)) });
+        await menu.setAsAppMenu();
+      },
+      onExitRequest: (handler) =>
+        getCurrentWebviewWindow().listen(EXIT_REQUEST, () => {
+          handler();
         }),
       onExitAsk: (handler) => {
         const self = getCurrentWindow();

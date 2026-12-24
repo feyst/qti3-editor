@@ -3,6 +3,7 @@ import type { XmlElement, XmlNode } from '../xml/nodes';
 import { feedbackVisibility, type FeedbackVisibility } from './feedback-visibility';
 import { allElements, clone, findOwner, isQ, kids, mk } from './section-score';
 import type { Value } from './value';
+import { parseXsBoolean } from '../model';
 
 /**
  * Edits of the structure of a test that the test composer needs (ADR 0046, plate 3, addition of
@@ -286,7 +287,7 @@ function readPrinted(el: XmlElement): PrintedVariableSettings | undefined {
     if (v !== undefined) out[key] = v;
   }
   const power = attr(pv, 'power-form');
-  if (power !== undefined) out.powerForm = power === 'true';
+  if (power !== undefined) out.powerForm = parseXsBoolean(power) === true;
   return out;
 }
 

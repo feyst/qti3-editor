@@ -27,6 +27,7 @@ export type ImportCode =
   | 'import.attribute-renamed'
   | 'import.template-uri'
   | 'import.match-table-converted'
+  | 'import.picture-object'
   // Class C: not (fully) converted
   | 'import.element-replaced'
   | 'import.value-replaced'
@@ -81,7 +82,8 @@ export interface ImportMessage {
    * Which situation of a code this is, where the sentence of a teacher differs per situation:
    * `not-xml` of the packing list (`manifest`) or of the usage data (`usage-data`);
    * `usagedata` that was converted, empty or in a format that is not known; `unsupported-root`
-   * where the item itself could not be converted (`failed`).
+   * where the item itself could not be converted (`failed`);
+   * `picture-object` without a description (`no-description`) or left as it was (`kept`).
    */
   readonly variant?: ImportVariant;
   /** For `import.wrong-root`: what the packing list said the file is; for `import.unsupported-root`: what it is. */
@@ -89,7 +91,14 @@ export interface ImportMessage {
 }
 
 export type ImportVariant =
-  'manifest' | 'usage-data' | 'converted' | 'empty' | 'unknown' | 'failed';
+  | 'manifest'
+  | 'usage-data'
+  | 'converted'
+  | 'empty'
+  | 'unknown'
+  | 'failed'
+  | 'no-description'
+  | 'kept';
 
 export interface ImportReport {
   /** The QTI version of the input; `null` when it is not a QTI 2.1 or 2.2 document. */

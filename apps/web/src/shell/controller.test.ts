@@ -1,3 +1,4 @@
+import { setRetry } from '@qti3-editor/editor';
 import { cp, parseItem, parseStimulus } from '@qti3-editor/qti-model';
 import { zipPackage } from '@qti3-editor/platform';
 import { redo, undo } from '@tiptap/pm/history';
@@ -496,5 +497,63 @@ describe('replaceItem is one step of the page', () => {
     redo(view.state, view.dispatch);
     expect(xml()).toContain('identifier="EXTRA"');
     expect(xml()).toContain('identifier="OTHER"');
+  });
+});
+
+describe('replaceItem patches the parts against the page they were made with', () => {
+  const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
+  const PLAIN = `<qti-assessment-item xmlns="${NS}" identifier="planets" title="Planets" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE_1" cardinality="single" base-type="identifier"><qti-correct-response><qti-value>MARS</qti-value></qti-correct-response></qti-response-declaration>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration>
+  <qti-outcome-declaration identifier="FEEDBACK" cardinality="multiple" base-type="identifier"/>
+  <qti-item-body><qti-choice-interaction response-identifier="RESPONSE_1" max-choices="1"><qti-simple-choice identifier="VENUS">Venus</qti-simple-choice><qti-simple-choice identifier="MARS">Mars</qti-simple-choice></qti-choice-interaction>
+  <qti-feedback-block outcome-identifier="FEEDBACK" identifier="RESPONSE_1_RIGHT" show-hide="show"><qti-content-body><p>Right.</p></qti-content-body></qti-feedback-block></qti-item-body>
+</qti-assessment-item>`;
+  /** How often each declaration stands in the item, by identifier. */
+  const declared = (xml: string): Record<string, number> => {
+    const out: Record<string, number> = {};
+    for (const m of xml.matchAll(/<qti-(?:outcome|response)-declaration\b[^>]*>/g)) {
+      const id = /identifier="([^"]+)"/.exec(m[0])?.[1] ?? '';
+      out[id] = (out[id] ?? 0) + 1;
+    }
+    return out;
+  };
+
+  it('a whole other item: every declaration once', () => {
+    const { runtime } = createTestRuntime();
+    const id = runtime.controller.newItem();
+    const editor = mountPage(runtime, id);
+    expect(runtime.controller.page.replaceItem(id, () => tryParseItem(PLAIN), 'load')).toBe(true);
+    for (const [name, n] of Object.entries(declared(itemToXml(editor.currentItem()))))
+      expect(n, name).toBe(1);
+  });
+
+  it('[ADR 0029 §2c] try again on and off: ATTEMPT_FEEDBACK declared once, gone right after off, one undo step each', () => {
+    const { runtime } = createTestRuntime();
+    const id = runtime.controller.newItem();
+    const editor = mountPage(runtime, id);
+    const xml = () => itemToXml(editor.currentItem());
+    runtime.controller.page.replaceItem(id, () => tryParseItem(PLAIN), 'load');
+    const plain = xml();
+    expect(runtime.controller.page.replaceItem(id, (it) => setRetry(it, { limit: 3 }), 'on')).toBe(
+      true,
+    );
+    const on = xml();
+    expect(declared(on)['ATTEMPT_FEEDBACK']).toBe(1);
+    expect(on).toContain('adaptive="true"');
+    expect(runtime.controller.page.replaceItem(id, (it) => setRetry(it, null), 'off')).toBe(true);
+    // Right after turning it off, before any save.
+    const off = xml();
+    expect(declared(off)['ATTEMPT_FEEDBACK']).toBeUndefined();
+    expect(off).not.toContain('ATTEMPT_FEEDBACK');
+    expect(off).toContain('adaptive="false"');
+    const { view } = editor;
+    undo(view.state, view.dispatch);
+    expect(xml()).toBe(on);
+    undo(view.state, view.dispatch);
+    expect(xml()).toBe(plain);
+    redo(view.state, view.dispatch);
+    redo(view.state, view.dispatch);
+    expect(xml()).toBe(off);
   });
 });

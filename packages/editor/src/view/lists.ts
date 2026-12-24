@@ -1,3 +1,4 @@
+import { chainCommands } from '@tiptap/pm/commands';
 import { closeHistory } from '@tiptap/pm/history';
 import { keymap } from '@tiptap/pm/keymap';
 import type { Node as PMNode, NodeType } from '@tiptap/pm/model';
@@ -7,6 +8,13 @@ import type { EditorView } from '@tiptap/pm/view';
 import { nodeType } from '../page/schemaAccess';
 import type { CommandEnv } from './commands';
 import { registerCommand, registerPlugin } from './interactions/registry';
+import {
+  enterInItem,
+  inSentences,
+  placeOf,
+  sentenceListPlugin,
+  toggleSentenceList,
+} from './interactions/sentenceList';
 import type { CommandResult } from './types';
 
 /**
@@ -14,6 +22,8 @@ import type { CommandResult } from './types';
  * Style items and the toolbar button turn the paragraphs of the selection into a list, switch a
  * list to the other kind, or turn it back into paragraphs. Enter makes a new item (on an empty item
  * it leaves the list), Ctrl+] makes an item a sub-item and Ctrl+[ takes it out a level. One undo step each.
+ * In the text of a gap match or hottext the same commands make list items of the sentences, one level
+ * (`sentenceList.ts`, ADR 0070).
  */
 
 export type ListKind = 'bullet_list' | 'ordered_list';
@@ -51,6 +61,10 @@ export function listCheck(
   if (id === 'list.outdent')
     return liftListItem(item())(state) ? OK : refused('editor.page.cmd.list.noOutdent');
   const kind: ListKind = id === 'list.bulleted' ? 'bullet_list' : 'ordered_list';
+  if (inSentences(state))
+    return toggleSentenceList(state, kind === 'bullet_list' ? 'ul' : 'ol')
+      ? OK
+      : refused('editor.page.cmd.list.notHere');
   if (listDepth(state) !== null) return OK;
   return wrapInList(nodeType(kind))(state) ? OK : refused('editor.page.cmd.list.notHere');
 }
@@ -62,6 +76,20 @@ export function toggleList(view: EditorView, env: CommandEnv, kind: ListKind): C
   const say = (key: string) => {
     env.callbacks.announce(env.t(key));
   };
+  if (inSentences(state)) {
+    const before = placeOf(state.selection.$from.parent);
+    const tr = toggleSentenceList(state, kind === 'bullet_list' ? 'ul' : 'ol');
+    if (!tr) return refused('editor.page.cmd.list.notHere');
+    view.dispatch(closeHistory(tr).scrollIntoView());
+    say(
+      before && !placeOf(view.state.selection.$from.parent)
+        ? 'editor.page.cmd.list.off'
+        : kind === 'bullet_list'
+          ? 'editor.page.cmd.list.bulleted'
+          : 'editor.page.cmd.list.numbered',
+    );
+    return OK;
+  }
   if (depth !== null) {
     const { $from } = state.selection;
     const list = $from.node(depth);
@@ -120,7 +148,7 @@ registerCommand('list.outdent', (view, env) => indent(view, env, false));
 
 registerPlugin((env) =>
   keymap({
-    Enter: splitListItem(item()),
+    Enter: chainCommands(enterInItem, splitListItem(item())),
     'Mod-]': (_state, _dispatch, view) => (view ? indent(view, env, true).ok : false),
     'Mod-[': (_state, _dispatch, view) => (view ? indent(view, env, false).ok : false),
     // Backspace at the start of an item takes it out a level (back to a paragraph at the top).
@@ -132,3 +160,5 @@ registerPlugin((env) =>
     },
   }),
 );
+
+registerPlugin(() => sentenceListPlugin());

@@ -7,7 +7,7 @@ import {
 } from '@qti3-editor/qti-model';
 import type { Translate } from '../../types';
 import { splitPair } from '../grid';
-import { h, setAttr, setText, setValue } from '../dom';
+import { h, setAttr, setText, setValue, setReadOnly } from '../dom';
 import type {
   Binding,
   EditChange,
@@ -880,7 +880,7 @@ function renderSection(host: HTMLElement, api: PanelApi): void {
         t(piece.form === 'img' ? 'editor.graphic.gap.kindPicture' : 'editor.graphic.gap.kindLabel'),
       );
       setValue(input, piece.text);
-      input.readOnly = piece.form === 'text' && !isPlainText(piece.el);
+      setReadOnly(input, piece.form === 'text' && !isPlainText(piece.el), t);
       setAttr(
         input,
         'aria-label',

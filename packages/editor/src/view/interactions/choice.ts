@@ -2,7 +2,7 @@ import { createElement, type QtiChild, type XmlElement } from '@qti3-editor/qti-
 import type { Translate } from '../types';
 import { rowPicture } from './answerPicture';
 import { patchPictureControls, pictureClick, pictureControls } from './answerPictureRow';
-import { h, setAttr, setText, setValue, syncList } from './dom';
+import { h, setAttr, setText, setValue, syncList, setReadOnly } from './dom';
 import type { Binding, EditChange, InteractionKind, RenderContext } from './kind';
 import {
   feedbackOf,
@@ -558,7 +558,7 @@ function render(host: HTMLElement, ctx: RenderContext): void {
   setValue(prompt, promptEl ? textOf(promptEl) : '');
   setAttr(prompt, 'aria-label', t('editor.interaction.promptLabel'));
   setAttr(prompt, 'placeholder', t('editor.interaction.promptPlaceholder'));
-  prompt.readOnly = promptEl !== undefined && !isPlainText(promptEl);
+  setReadOnly(prompt, promptEl !== undefined && !isPlainText(promptEl), t);
 
   syncList(
     list,
@@ -577,7 +577,7 @@ function render(host: HTMLElement, ctx: RenderContext): void {
       if (!gutter || !input) return;
       setText(gutter, order ? String(i + 1) : letter(i));
       setValue(input, ownText(c));
-      input.readOnly = !isEditableAnswer(c);
+      setReadOnly(input, !isEditableAnswer(c), t);
       setAttr(input, 'aria-label', rowLabel(t, xml, i));
       patchPictureControls(li, t, c, rowLabel(t, xml, i), 'answer.picture');
       setAttr(input, 'placeholder', t('editor.interaction.choice.answerPlaceholder'));
@@ -593,7 +593,7 @@ function render(host: HTMLElement, ctx: RenderContext): void {
       }
       if (fb) {
         setValue(fb, feedbackText(c));
-        fb.readOnly = !isEditableAnswer(c);
+        setReadOnly(fb, !isEditableAnswer(c), t);
         setAttr(
           fb,
           'aria-label',

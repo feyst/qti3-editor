@@ -38,6 +38,7 @@ import {
 } from './processing';
 import type { TraceSink } from './trace';
 import { bool, float, single, type Value } from './value';
+import { parseXsBoolean } from '../model';
 
 export type SessionState = 'initial' | 'interacting' | 'closed';
 
@@ -144,7 +145,7 @@ function endAttemptInteractions(root: XmlElement): XmlElement[] {
   return found;
 }
 
-const asBool = (v: string | undefined): boolean => v?.trim() === 'true' || v?.trim() === '1';
+const asBool = (v: string | undefined): boolean => parseXsBoolean(v) === true;
 
 /** Starts the item session of `item` (the `qti-assessment-item` element). */
 export function createItemSession(
@@ -283,7 +284,7 @@ export function createItemSession(
       );
       const counted = !(
         pressed.length > 0 &&
-        pressed.every((e) => e.attributes['count-attempt']?.trim() === 'false')
+        pressed.every((e) => parseXsBoolean(e.attributes['count-attempt']) === false)
       );
       if (state === 'initial') {
         state = 'interacting';

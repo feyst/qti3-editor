@@ -22,6 +22,7 @@ import { AddButton, DeleteButton, List, ListRow } from '../panel/lists';
 import { CONTROLS } from '../controls';
 import { attributeControlId } from './names';
 import { ownControlId, ownLabelKey, ownValueLabel } from './own';
+import { parseXsBoolean } from '@qti3-editor/qti-model';
 
 /**
  * The shared attributes of the selected object (`id`, `class`, `lang`, `dir`, `role`, `aria-*`,
@@ -298,7 +299,7 @@ function AttributeRow({
               {...f}
               type="checkbox"
               className="qe-checkbox"
-              checked={row.value !== '' && row.value !== 'false'}
+              checked={row.value !== '' && parseXsBoolean(row.value) !== false}
               onChange={(e) => {
                 commit(row.name, e.target.checked ? 'true' : '');
               }}
@@ -465,6 +466,8 @@ const CONTAINER_LABELS: ReadonlySet<string> = new Set([
   'table_body',
   'table_foot',
   'table',
+  'table_caption',
+  'figcaption',
 ]);
 
 const labelOfNode = (node: PMNode): string => {

@@ -3,6 +3,7 @@ import { buildPaths, pathToString } from '../validation/path';
 import type { XmlElement } from '../xml/nodes';
 import { resolveItemIncludes, type IncludeOptions } from '../xinclude';
 import type { Value } from './value';
+import { parseXsBoolean } from '../model';
 
 /**
  * Whether a piece of feedback is visible (ADR 0033 §1-5 and its addition of 2026-12-04, ADR 0052
@@ -220,7 +221,7 @@ export function itemFeedbackVisibility(
         const showHide = c.attributes['show-hide'] === 'hide' ? 'hide' : 'show';
         const r = feedbackVisibility({
           ...state,
-          adaptive: state.adaptive ?? item.attributes['adaptive'] === 'true',
+          adaptive: state.adaptive ?? parseXsBoolean(item.attributes['adaptive']) === true,
           kind: FEEDBACK_KIND[element],
           identifier,
           outcomeIdentifier,

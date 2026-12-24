@@ -338,7 +338,15 @@ export function createPageHost(deps: PageHostDeps) {
   function applyItemSteps(docId: string, tr: Transaction): void {
     for (const step of tr.steps) {
       if (!isItemStep(step)) continue;
-      const base = currentItem(docId);
+      // A patch of the parts was made against the item with the page before this transaction
+      // (`replaceItem`, and its undo and redo). Written with the new page and the old parts, the
+      // item would already hold what the new body asks for (a declaration of its outcome), and the
+      // patch would add it a second time.
+      const session = sessions.get(docId);
+      const base =
+        step instanceof ItemPartsStep && session
+          ? writeItem(session.item, tr.before)
+          : currentItem(docId);
       const next = base ? applyItemStep(base, step) : null;
       if (!next) continue;
       setBase(docId, next);
@@ -699,8 +707,11 @@ export function createPageHost(deps: PageHostDeps) {
       return true;
     }
     const pmNext = initialDoc(next);
-    const bodyChanged = itemToXml(writeItem(next, base.doc)) !== itemToXml(writeItem(next, pmNext));
-    const hunks = partsPatch(before, next);
+    // What the item is after the step: `next` as the page writes it. The patch is made against
+    // that, so its undo finds again what it put in (the writing orders declarations and rules).
+    const written = writeItem(next, pmNext);
+    const bodyChanged = itemToXml(writeItem(next, base.doc)) !== itemToXml(written);
+    const hunks = partsPatch(before, written);
     if (!bodyChanged && hunks.length === 0) return editItem(docId, () => next, changeKey, options);
     // The base keeps the old parts and attributes: the step in the transaction brings the new ones,
     // and takes them away again on undo. It is one step, in the one history of the item, whether or

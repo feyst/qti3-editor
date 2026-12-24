@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="i3-text-names" title="i3-text-names" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="T" cardinality="single" base-type="string"/>
+  <qti-response-declaration identifier="E" cardinality="single" base-type="string"/>
+  <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"/>
+  <qti-item-body>
+    <p>Capital: <qti-text-entry-interaction response-identifier="T" aria-label="Capital of France"/></p>
+    <qti-extended-text-interaction response-identifier="E">
+      <qti-prompt>Explain why.</qti-prompt>
+    </qti-extended-text-interaction>
+  </qti-item-body>
+</qti-assessment-item>

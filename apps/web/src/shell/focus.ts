@@ -84,12 +84,16 @@ export function focusField(fieldId: string, fallback?: () => boolean): void {
 export { readCursor };
 
 /**
- * A dialog gives the focus back in the next animation frame. When the author has meanwhile gone on
- * to the search (Alt+Q) or a menu, that late return must not pull the focus away: it emptied the
- * search field and closed its list (WCAG 2.4.3).
+ * A dialog gives the focus back once it is gone: right after React has taken it out of the page
+ * (a microtask; React commits a closed dialog, and runs its effects, before that), not a frame
+ * later. In a frame a busy machine (or a slow WebKit) leaves the focus on the body for a while,
+ * and the keys the author types in that time are lost; the focus that then comes back moves the
+ * caret away from where they went on typing (template.spec, WebKit). When the author has meanwhile
+ * gone on to the search (Alt+Q) or a menu, the return must not pull the focus away: it emptied
+ * the search field and closed its list (WCAG 2.4.3).
  */
 export function afterDialogFrame(run: () => void): void {
-  window.requestAnimationFrame(() => {
+  queueMicrotask(() => {
     const active = document.activeElement;
     if (
       active instanceof HTMLElement &&

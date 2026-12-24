@@ -306,6 +306,17 @@ export interface Skips {
   readonly sections: readonly NamedNode[];
   /** Every item ref in the range, also those inside skipped sections. */
   readonly items: number;
+  /**
+   * The same, as the outline shows it, in document order: each part or section skipped as a whole
+   * with the number of items in it, and each item skipped on its own (its section is not skipped).
+   */
+  readonly groups: readonly SkippedGroup[];
+}
+
+export interface SkippedGroup {
+  readonly node: NamedNode;
+  /** Item refs inside a skipped part or section; `null` for one item and for a section file. */
+  readonly items: number | null;
 }
 
 /** What a jump from the owner to the target skips, before it runs (ADR 0046 §5). */
@@ -317,12 +328,15 @@ export function ruleSkips(
 ): Skips {
   const el = elementAt(doc, owner);
   const id = el ? getAttribute(el, 'identifier') : undefined;
-  if (!id) return { parts: [], sections: [], items: 0 };
+  if (!id) return { parts: [], sections: [], items: 0, groups: [] };
   const s = rp.jumpSkips(doc.root, id, target);
   return {
     parts: s.parts.map((p) => namedNode(doc, p, itemTitle)),
     sections: s.sections.map((p) => namedNode(doc, p, itemTitle)),
     items: s.items.length,
+    groups: rp
+      .jumpSkipGroups(doc.root, id, target)
+      .map((g) => ({ node: namedNode(doc, g.id, itemTitle), items: g.items })),
   };
 }
 

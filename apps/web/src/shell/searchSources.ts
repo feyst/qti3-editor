@@ -10,6 +10,7 @@ import {
   type MenuContext,
   type Spec,
 } from './menus';
+import { ON_OBJECT, pageEntryReason } from './menuOpens';
 import { tt } from './test/texts';
 import { CONTROLS, controlLabel, qtiName, type ControlId } from './controls';
 import { controlEl } from './focus';
@@ -52,16 +53,20 @@ export function createSearchSources(
       const paths = menuPaths(t, menuContextsOf(activeDoc(store.getState())?.view));
       return commands
         .list()
-        .filter((def) => paths.has(def.id) || bindings.has(def.id))
+        .filter((def) => paths.has(def.id) || bindings.has(def.id) || ON_OBJECT.has(def.id))
         .map((def): SearchHit => {
           const state = commands.state(def.id);
           const binding = bindings.get(def.id);
           const entry = paths.get(def.id);
           const kind = QUESTION_KINDS.find((k) => def.id === `insert.${k}`);
           // A kind of question says its group and what it is for, next to the menu path.
+          // In no menu: says why it cannot be used, where the others say their menu.
+          const reason = ON_OBJECT.has(def.id)
+            ? pageEntryReason(controller, activeDoc(store.getState()), def.id)
+            : null;
           const path = kind
             ? `${entry?.path ?? ''} · ${t(`menu.insert.question.group.${groupOfQuestion(kind)}`)} · ${t(`menu.insert.question.hint.${kind}`)}`
-            : entry?.path;
+            : (reason ?? entry?.path);
           return {
             id: def.id,
             kind: 'command',

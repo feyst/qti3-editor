@@ -1,4 +1,11 @@
-import { answerFeedback, choicesOf, feedbackQuestions, kindOf } from '@qti3-editor/editor';
+import {
+  answerFeedback,
+  answerFeedbackOutcome,
+  choicesOf,
+  feedbackQuestions,
+  isAnswerFeedbackOutcome,
+  kindOf,
+} from '@qti3-editor/editor';
 import type { PageEditor } from '@qti3-editor/editor';
 import type { XmlElement } from '@qti3-editor/qti-model';
 import type { Node as PMNode } from '@tiptap/pm/model';
@@ -7,6 +14,7 @@ import { useShellState } from '../context';
 import { editorT, type AppTextKey } from '../editorTexts';
 import { Row } from '../propsParts';
 import { hasRightAnswer } from './keyed';
+import { parseXsBoolean } from '@qti3-editor/qti-model';
 
 type Kind = 'right' | 'wrong' | 'empty' | 'chosen' | 'own';
 
@@ -24,7 +32,7 @@ export function readShownWhen(
   questions: readonly { id: string; answers: readonly string[] }[],
 ): { kind: Kind; question: string; answer: string } {
   for (const q of questions) {
-    if (attrs.outcome === 'FEEDBACK') {
+    if (isAnswerFeedbackOutcome(attrs.outcome)) {
       for (const kind of ['right', 'wrong', 'empty'] as const)
         if (attrs.identifier === `${q.id}_${MARK[kind]}`)
           return { kind, question: q.id, answer: '' };
@@ -66,10 +74,12 @@ export function writeShownWhen(
   kind: Exclude<Kind, 'own'>,
   question: string,
   answer: string,
+  /** FEEDBACK, or ATTEMPT_FEEDBACK when students try again (ADR 0029 section 2c). */
+  outcome = 'FEEDBACK',
 ): FeedbackAttrs {
   return kind === 'chosen'
     ? { outcome: `FEEDBACK_${question}`, identifier: answer }
-    : { outcome: 'FEEDBACK', identifier: `${question}_${MARK[kind]}` };
+    : { outcome, identifier: `${question}_${MARK[kind]}` };
 }
 
 /**
@@ -117,7 +127,7 @@ export function ShownWhen({
           extra={{
             hint: editorT(
               // An adaptive item keeps FEEDBACK over attempts (info§2.2.2.3).
-              editor.currentItem().root.attributes['adaptive'] === 'true'
+              parseXsBoolean(editor.currentItem().root.attributes['adaptive']) === true
                 ? 'feedback.props.pressed.stays'
                 : 'feedback.props.pressed.once',
               { button: button.title },
@@ -148,7 +158,7 @@ export function ShownWhen({
   };
   const choose = (kind: Kind, q: string, answer: string): void => {
     if (kind === 'own') return;
-    onChange(writeShownWhen(kind, q, answer));
+    onChange(writeShownWhen(kind, q, answer, answerFeedbackOutcome(editor.currentItem().root)));
   };
   // No question to be about: nothing to choose, so no mark is written; the free fields stay.
   if (questions.length === 0) return <>{children}</>;

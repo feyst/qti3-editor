@@ -169,6 +169,8 @@ const declare = (xml: XmlElement): Binding => ({
 // ---- the declaration of each object --------------------------------------------------------------------
 
 interface ObjectState {
+  scoring?: unknown;
+  points?: unknown;
   point: Pt | null;
   tol: number;
   base: string | null;
@@ -245,6 +247,9 @@ function expand(
       : null;
     const tol = area?.shape === 'circle' ? (area.r ?? DEFAULT_TOLERANCE) : DEFAULT_TOLERANCE;
     const own: ObjectState = {
+      // How the objects are scored and their points are those of the stage (Properties, Scoring).
+      ...(state['scoring'] !== undefined ? { scoring: state['scoring'] } : {}),
+      ...(state['points'] !== undefined ? { points: state['points'] } : {}),
       point,
       tol,
       base: bases[rid] ?? null,
@@ -308,6 +313,8 @@ export const positionSpec: GraphicSpec = {
   defaultOrder: 'listed',
   nameless: true,
   addLabel: 'editor.graphic.position.addObject',
+  // The row says it once, in the object's own word (doorloop grafisch 2026-12-24, K2).
+  notDrawnKey: 'editor.graphic.position.notPlaced',
   store,
   add(api) {
     // The picture of the new object comes first (a description is needed, ALT-01).
@@ -324,7 +331,7 @@ export const positionSpec: GraphicSpec = {
           y: c.points[0]?.y ?? 0,
           tol: c.r ?? DEFAULT_TOLERANCE,
         })}`
-      : `${label} · ${api.ctx.t('editor.graphic.position.notPlaced')}`;
+      : label;
   },
   canvasArea: (_api, row) => ({
     scoring: true,

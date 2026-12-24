@@ -31,6 +31,7 @@ import { gapMatchKind } from './gapMatch';
 import { hottextKind } from './hottext';
 import { pairOf } from './gapMatch';
 import { maxChoices } from './choice';
+import { parseXsBoolean } from '@qti3-editor/qti-model';
 
 /**
  * Node views of the gap match and hottext objects (vlak.md section 5, interacties.md 1.2, 2.5,
@@ -177,7 +178,7 @@ function gapMatchView(env: NodeViewEnv): NodeViewConstructor {
         },
       );
       const box = panel.querySelector<HTMLInputElement>('input[data-ix="required"]');
-      if (box) box.checked = xmlAttrsOf(gap.node)['required'] === 'true';
+      if (box) box.checked = parseXsBoolean(xmlAttrsOf(gap.node)['required']) === true;
       const label = panel.querySelector('.qe-gap-panel-foot label span');
       if (label) setText(label, t('editor.interaction.gap.required'));
       const remove = panel.querySelector('[data-ix="remove-gap"]');
@@ -202,7 +203,11 @@ function gapMatchView(env: NodeViewEnv): NodeViewConstructor {
           : t('editor.interaction.gap.nameEmpty', { n: i + 1 });
         setAttr(el, 'aria-label', label);
         setAttr(el, 'data-gap-id', gap.id);
-        setAttr(el, 'data-required', xmlAttrsOf(gap.node)['required'] === 'true' ? 'true' : null);
+        setAttr(
+          el,
+          'data-required',
+          parseXsBoolean(xmlAttrsOf(gap.node)['required']) === true ? 'true' : null,
+        );
         const visible =
           el.querySelector('.qe-gap-text-visible') ??
           el.appendChild(h('span', 'qe-gap-text-visible', { 'aria-hidden': 'true' }));

@@ -7,9 +7,16 @@ import {
   type TestPlayerOutcomes,
   type TestPlayerPosition,
 } from '@qti3-editor/preview-citolab';
-import { cp, parseItem, rp, type ModelMessage, type XmlElement } from '@qti3-editor/qti-model';
+import {
+  cp,
+  parseItem,
+  rp,
+  type ModelMessage,
+  type XmlElement,
+  parseXsBoolean,
+} from '@qti3-editor/qti-model';
 import { ShellDialog } from '@qti3-editor/ui';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { presetOf } from '../a11y/simulate';
 import { SimulatedBlocks } from '../a11y/SimulatedBlocks';
 import { VoiceReads } from '../a11y/VoiceReads';
@@ -25,12 +32,13 @@ import { pt } from '../preview/texts';
 import { notShownLine } from '../preview/notShown';
 import { useShell, useShellState } from '../context';
 import type { Doc } from '../store';
-import { valueOf } from './format';
+import { ruleFormula, ruleSentence, valueOf } from './format';
 import { closeTestPreview, showRuleFromPreview, startTestPreviewAgain } from './previewState';
 import {
   OutcomesTable,
   RunResult,
   useDecisionLine,
+  useRuleSentence,
   usePlainNames,
   useTitleOf,
   withOccurrence,
@@ -57,6 +65,13 @@ type Happened =
       differs: boolean;
       /** Test feedback `access="during"` shown after this answer, by either engine. */
       feedback: string[];
+      /** Which attempt at this question this was, from 1. */
+      attempt: number;
+      /**
+       * The student may try again: an adaptive item until it is completed (info§7.19.1), or
+       * attempts left under `max-attempts` (info§5.159.5) (walkthrough branch rules, H2).
+       */
+      again: boolean;
     }
   | { kind: 'decision'; decision: rp.Decision }
   | { kind: 'timedOut'; items: Array<{ identifier: string; occurrence: number }> }
@@ -348,7 +363,7 @@ function fixedDiffers(test: XmlElement, files: ReturnType<typeof testFiles>): st
   const drawsOwn = Object.values(files.items).some(
     (item) =>
       elements(item, 'qti-template-declaration').length > 0 ||
-      allElements(item).some((el) => el.attributes['shuffle'] === 'true'),
+      allElements(item).some((el) => parseXsBoolean(el.attributes['shuffle']) === true),
   );
   if (drawsOwn) out.push(tt('preview.differTemplates'));
   // Only a limit counts: time limits without max-time limit nothing (walkthrough QTI 2.x corpus, K2).
@@ -356,6 +371,18 @@ function fixedDiffers(test: XmlElement, files: ReturnType<typeof testFiles>): st
     elements(el, 'qti-time-limits').some((l) => l.attributes['max-time'] !== undefined),
   );
   if (timed) out.push(tt('preview.differTimeLimits'));
+  // Rules inside a nonlinear part: the standard ignores them (info§2.8.3), the player does not;
+  // its copy goes without them (citolab-issues.md, 24; walkthrough branch rules, H3).
+  const freeRules = elements(test, 'qti-test-part')
+    .filter((p) => p.attributes['navigation-mode'] === 'nonlinear')
+    .some((p) =>
+      allElements(p).some(
+        (el) =>
+          (el.name === 'qti-pre-condition' || el.name === 'qti-branch-rule') &&
+          !p.children.includes(el),
+      ),
+    );
+  if (freeRules) out.push(tt('preview.differFreeRules'));
   return out;
 }
 
@@ -461,6 +488,68 @@ function engineView(session: rp.TestSession | null): EngineView {
       ? { ...report.locked, lateAllowed: expired.every((l) => l.allowLateSubmission) }
       : null,
   };
+}
+
+/**
+ * *Show the rule* in the margin: the rule opens in place, in teacher words, with its formula only
+ * under Show QTI names (walkthrough branch rules, K4). Edit in Structure goes to its row; the
+ * preview starts again when the author comes back, so it says so.
+ */
+function RuleShown({
+  state,
+  decision,
+  showQtiNames,
+  itemTitle,
+  onEdit,
+}: {
+  state: TestDocState;
+  decision: rp.Decision;
+  showQtiNames: boolean;
+  itemTitle: Parameters<typeof ruleSentence>[2];
+  onEdit: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const panel = useId();
+  const path = testOutline.pathOfIdentifier(state.doc, decision.owner);
+  const rule = path ? testOutline.rulesOf(state.doc, path)[decision.index] : undefined;
+  if (!rule) return null;
+  const formula = ruleFormula(rule);
+  return (
+    <>
+      <button
+        type="button"
+        className="qe-btn"
+        data-show-rule
+        aria-expanded={open}
+        aria-controls={panel}
+        onClick={() => {
+          setOpen((o) => !o);
+        }}
+      >
+        {tt(open ? 'preview.hideRule' : 'preview.showRule')}
+      </button>
+      {open ? (
+        <div id={panel} className="qe-margin-sub" data-rule-shown>
+          <p>
+            {tt(rule.kind === 'branch-rule' ? 'rule.jump' : 'rule.condition')}:{' '}
+            {ruleSentence(state.doc, rule, itemTitle)}
+          </p>
+          {showQtiNames && formula ? (
+            <p>
+              {tt('rule.formula', { formula: '' })}
+              <code>{formula}</code>
+            </p>
+          ) : null}
+          <p>
+            <button type="button" className="qe-btn" data-edit-rule onClick={onEdit}>
+              {tt('preview.editRule')}
+            </button>{' '}
+            <span className="qe-muted">{tt('preview.editRuleNote')}</span>
+          </p>
+        </div>
+      ) : null}
+    </>
+  );
 }
 
 /** The author answers in the player; the editor's session follows step by step. */
@@ -719,6 +808,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
     let max: number | null = null;
     let simultaneous = false;
     let byPerson = false;
+    let again = false;
     let shownNow: { editor: string[]; player: string[] | null } | null = null;
     const current = session?.position;
     if (session && current && idOf(current) === pos.item) {
@@ -727,6 +817,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
       const res = session.submit(root ? responseValuesOf(root, answered) : {});
       simultaneous = res.attempt === null;
       if (!simultaneous && !res.canRetry) handedInForGood.current.add(pos.item);
+      again = !simultaneous && res.canRetry;
       byPerson =
         root !== undefined &&
         elements(root, 'qti-outcome-declaration').some(
@@ -757,10 +848,19 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
       byPerson,
       differs: !simultaneous && !byPerson && (!result.ok || playerScore !== score),
       feedback: shownNow ? [...new Set([...shownNow.editor, ...(shownNow.player ?? [])])] : [],
+      attempt:
+        entries.filter(
+          (e) =>
+            e.kind === 'question' &&
+            e.item === (index.planOf(pos.item)?.planIdentifier ?? pos.item) &&
+            e.occurrence === (index.planOf(pos.item)?.occurrence ?? 1),
+        ).length + 1,
+      again,
     });
     setDuring(shownNow);
     if (!result.ok) add({ kind: 'stopped', error: result.error ?? '' });
-    setHandedIn(true);
+    // Another attempt keeps the question open; the student may also go on (info§2.2.2.3).
+    setHandedIn(!again);
   };
   /**
    * The questions the time took by a step: every one whose record got a time reason, opened ones
@@ -874,8 +974,24 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
               : tt('preview.pointsOf', { score: e.engine, count: e.max })
           : tt('preview.handedIn');
 
+  const ruleSentenceOf = useRuleSentence(doc);
+  /** Why a question was not handed in; a rule that skipped it is named by its sentence (K3). */
+  const endReason = (r: rp.ItemRecord): string => {
+    if (r.timedOutBy) return tt('preview.end.timedOut');
+    // Ending the test early marks the rest as skipped by `finish` (rp endTest).
+    if (r.skippedBy && r.skippedBy.owner !== 'finish') {
+      const rule = ruleSentenceOf(r.skippedBy.owner, r.skippedBy.index);
+      return rule ? tt('preview.end.skippedByThisRule', { rule }) : tt('preview.end.skippedByRule');
+    }
+    return tt('preview.end.notAnswered');
+  };
+  // The last attempt at each question counts: the end lists each question once.
   const handedInList = entries.filter(
-    (e): e is Extract<Happened, { kind: 'question' }> => e.kind === 'question',
+    (e, i): e is Extract<Happened, { kind: 'question' }> =>
+      e.kind === 'question' &&
+      !entries
+        .slice(i + 1)
+        .some((l) => l.kind === 'question' && l.item === e.item && l.occurrence === e.occurrence),
   );
   /**
    * At the end: the questions of the run the student did not hand in, and why, so the teacher sees
@@ -1165,15 +1281,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
                     key={`${r.identifier}-${String(r.occurrence)}`}
                     data-test-end-not-handed-in={r.identifier}
                   >
-                    {withOccurrence(titleOf(r.identifier).title, r.occurrence)}:{' '}
-                    {tt(
-                      r.timedOutBy
-                        ? 'preview.end.timedOut'
-                        : // Ending the test early marks the rest as skipped by `finish` (rp endTest).
-                          r.skippedBy && r.skippedBy.owner !== 'finish'
-                          ? 'preview.end.skippedByRule'
-                          : 'preview.end.notAnswered',
-                    )}
+                    {withOccurrence(titleOf(r.identifier).title, r.occurrence)}: {endReason(r)}
                   </li>
                 ))}
               </ul>
@@ -1240,6 +1348,11 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
                 <>
                   <p data-happened-item={e.item} data-happened-occurrence={e.occurrence}>
                     {withOccurrence(titleOf(e.item).title, e.occurrence)}: {questionResult(e)}
+                    {e.attempt > 1 || e.again
+                      ? ` · ${tt('preview.attemptN', { n: e.attempt })}${
+                          e.again ? `, ${tt('preview.mayTryAgain')}` : ''
+                        }`
+                      : ''}
                     {e.differs ? (
                       <span className="qe-to-src">
                         {' '}
@@ -1261,17 +1374,16 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
                 <>
                   <p data-try-decision={e.decision.owner}>{line(e.decision)}</p>
                   {ruleRowOf(e.decision) ? (
-                    <button
-                      type="button"
-                      className="qe-btn"
-                      data-show-rule
-                      onClick={() => {
+                    <RuleShown
+                      state={state}
+                      decision={e.decision}
+                      showQtiNames={showQtiNames}
+                      itemTitle={test.itemTitle}
+                      onEdit={() => {
                         const key = ruleRowOf(e.decision);
                         if (key) showRuleFromPreview(doc.id, key);
                       }}
-                    >
-                      {tt('preview.showRule')}
-                    </button>
+                    />
                   ) : null}
                 </>
               ) : e.kind === 'timedOut' ? (

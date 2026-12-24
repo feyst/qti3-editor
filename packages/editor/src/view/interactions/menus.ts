@@ -7,16 +7,17 @@ import { runCommand, type CommandEnv } from '../commands';
 import { tableHere, type TableEditId } from '../tableEdit';
 import { tableSpanOrEditCheck, type TableSpanId } from '../tableSpan';
 import type { MenuEntry, RenderContext, EditChange } from './kind';
-import { moveChoice, removeChoice, rowName } from './choice';
+import { addChoice, moveChoice, removeChoice, rowName } from './choice';
 import { moveItem, removeItem, quotedName } from './grid';
 import { openChipAt } from './inlineView';
 import { choicesOf } from './choice';
-import { withAttr } from './model';
+import { letter, withAttr } from './model';
 import { attachMenu, commandOf, kindOf } from './registry';
 import { removeGap } from './gapMatch';
 import { HOTTEXT, makePlain, requestWordPicture, setWordPicture, wordPicture } from './hottext';
 import { ancestor, applyOp } from './textShared';
 import { a11yMenuEntries } from '../../a11y';
+import { parseXsBoolean } from '@qti3-editor/qti-model';
 import { catalogRowEntries } from '../../a11y/catalogMenu'; // ---- a11y catalog ----
 
 /**
@@ -56,6 +57,10 @@ function contextFor(view: EditorView, env: CommandEnv, pos: number, node: PMNode
         };
         const tr = view.state.tr.setNodeMarkup(pos, undefined, attrs);
         view.dispatch(change.step ? closeHistory(tr) : tr);
+      }
+      if (change.focus) {
+        const shown = view.nodeDOM(pos);
+        if (shown instanceof HTMLElement) shown.querySelector<HTMLElement>(change.focus)?.focus();
       }
       if (change.announce) env.callbacks.announce(change.announce);
     },
@@ -307,7 +312,9 @@ export function menuEntries(
   if (node && kind?.menu && type === 'interaction') {
     const own = kind.menu(contextFor(view, env, pos, node), anchor);
     // A row has its own menu; the object itself (and any other control) gets the block items too.
-    if (own.length > 0 && anchor && !anchor.matches('[data-qe-object]'))
+    // Add answer alone (the cursor in the question, not on an answer) is not a row menu.
+    const rowMenu = own.some((e) => e.id !== 'addAnswer');
+    if (rowMenu && anchor && !anchor.matches('[data-qe-object]'))
       return [...own, ...catalogRowEntries(view, env, pos, anchor)]; // ---- a11y catalog ----
     return [
       ...blockEntries(view, env, pos, node, kind.firstControl),
@@ -339,8 +346,20 @@ const idOf = (c: XmlElement): string => c.attributes['identifier'] ?? '';
 function choiceMenu(ctx: RenderContext, anchor: Element | null): MenuEntry[] {
   const row = anchor?.closest<HTMLElement>('.qe-ix-row');
   const id = row?.dataset['id'];
-  if (!row || !id) return [];
   const { xml, key, t } = ctx;
+  // Add answer: after the answer the cursor is in, or at the end when it is in the question.
+  const addAnswer = (after: string | null) =>
+    entry('addAnswer', 'editor.menu.addAnswer', () => {
+      const { change, id: made } = addChoice(xml, key, after);
+      ctx.edit({
+        ...change,
+        focus: `[data-id="${CSS.escape(made)}"] input`,
+        announce: t('editor.interaction.choice.newAnswer', {
+          letter: letter(choicesOf(xml).length),
+        }),
+      });
+    });
+  if (!row || !id) return [addAnswer(null)];
   const order = xml.name === 'qti-order-interaction';
   const rows = choicesOf(xml);
   const own = rows.find((c) => idOf(c) === id);
@@ -348,7 +367,7 @@ function choiceMenu(ctx: RenderContext, anchor: Element | null): MenuEntry[] {
   const up = moveChoice(xml, key, id, -1);
   const down = moveChoice(xml, key, id, 1);
   const remove = removeChoice(xml, key, id);
-  const fixed = own.attributes['fixed'] === 'true';
+  const fixed = parseXsBoolean(own.attributes['fixed']) === true;
   const toggleFixed = (): void => {
     const next = {
       ...xml,
@@ -374,6 +393,7 @@ function choiceMenu(ctx: RenderContext, anchor: Element | null): MenuEntry[] {
             row.querySelector<HTMLButtonElement>('button[data-ix="mark"]')?.click();
           }),
         ]),
+    addAnswer(id),
     entry(
       'moveUp',
       'editor.menu.moveUp',

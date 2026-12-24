@@ -3,6 +3,7 @@ import { QTI_ASI_NAMESPACE } from '../namespaces';
 import type { XmlElement } from '../xml/nodes';
 import { resolveItemIncludes, type IncludeOptions } from '../xinclude';
 import type { Value } from './value';
+import { parseXsBoolean } from '../model';
 
 /**
  * Is a response valid? (info§4.4.2.7 validate-responses in impl: "An invalid response is defined to
@@ -79,7 +80,7 @@ const num = (e: XmlElement, name: string): number | undefined => {
   const n = Number(v);
   return Number.isInteger(n) && n >= 0 ? n : undefined;
 };
-const isTrue = (v: string | undefined): boolean => v === 'true' || v === '1';
+const isTrue = (v: string | undefined): boolean => parseXsBoolean(v) === true;
 
 const items = (v: Value): readonly (string | number | boolean | readonly [unknown, unknown])[] =>
   v === null

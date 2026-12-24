@@ -1,5 +1,5 @@
 import { templateVariables, withAttr } from '@qti3-editor/editor';
-import { rp, type XmlElement } from '@qti3-editor/qti-model';
+import { rp, type XmlElement, parseXsBoolean } from '@qti3-editor/qti-model';
 import { PropertySection } from '@qti3-editor/ui';
 import { useShell, useShellState } from '../context';
 import { focusSoon } from '../focus';
@@ -127,7 +127,7 @@ export function FieldMore({ sel }: { sel: Selected }) {
             {...f}
             type="checkbox"
             className="qe-checkbox"
-            checked={attr('power-form') === 'true'}
+            checked={parseXsBoolean(attr('power-form')) === true}
             onChange={(e) => {
               set('power-form', e.target.checked ? 'true' : '');
             }}

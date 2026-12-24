@@ -84,7 +84,12 @@ const playwright = await import(
 );
 const { chromium, webkit } = playwright.default ?? playwright;
 
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+const types = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.xml': 'application/xml',
+};
 const server = createServer((req, res) => {
   const url = new URL(req.url ?? '/', 'http://x').pathname;
   const file =
@@ -92,7 +97,9 @@ const server = createServer((req, res) => {
       ? join(here, 'page.html')
       : url.startsWith('/lib/')
         ? join(lib, url.slice(5))
-        : null;
+        : url.startsWith('/items/')
+          ? join(here, 'items', url.slice(7))
+          : null;
   if (!file || !existsSync(file) || !statSync(file).isFile()) {
     res.writeHead(404).end();
     return;
@@ -111,17 +118,24 @@ for (const [name, type] of [
   const browser = await type.launch();
   for (const c of cases) {
     if (only && c.id !== only) continue;
+    if (c.chromium && name !== 'chromium') continue;
     const page = await browser.newPage();
     try {
       await page.goto(`http://localhost:${port}/`);
       await page.waitForFunction(() => window.ready === true);
       const xml = readFileSync(join(here, 'items', c.file), 'utf8');
-      const result = c.test
-        ? await page.evaluate((x) => window.runTest(x), xml)
-        : await page.evaluate(
-            ([x, o]) => window.run(x, o),
-            [xml, { answers: c.answers ?? {}, score: c.score ?? true, view: c.view ?? null }],
-          );
+      let result = c.stimulus
+        ? await page.evaluate((x) => window.runStimulus(x), xml)
+        : c.walk
+          ? await page.evaluate(([x, o]) => window.walkTest(x, o), [xml, c.walk])
+          : c.test
+            ? await page.evaluate((x) => window.runTest(x), xml)
+            : await page.evaluate(
+                ([x, o]) => window.run(x, o),
+                [xml, { answers: c.answers ?? {}, score: c.score ?? true, view: c.view ?? null }],
+              );
+      // What only the accessibility tree or the keyboard can tell.
+      if (c.probe) result = { ...result, ...(await c.probe(page)) };
       if (flag('--show')) console.log(`${name} ${c.id}: ${JSON.stringify(result)}`);
       (outcome[c.id] ??= {})[name] = c.fixed(result) ? 'fixed' : 'open';
     } catch (e) {
@@ -142,7 +156,9 @@ const now = {};
 for (const c of cases.filter((x) => !only || x.id === only)) {
   const o = outcome[c.id];
   now[c.id] =
-    o.chromium === o.webkit ? o.chromium : `differs (chromium ${o.chromium}, webkit ${o.webkit})`;
+    c.chromium || o.chromium === o.webkit
+      ? o.chromium
+      : `differs (chromium ${o.chromium}, webkit ${o.webkit})`;
 }
 console.log(`@citolab/qti-components ${version} (status.json: ${before.version ?? 'none'})\n`);
 let changed = 0;

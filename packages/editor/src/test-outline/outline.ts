@@ -4,6 +4,7 @@ import {
   isElement,
   type XmlElement,
   type XmlNode,
+  parseXsBoolean,
 } from '@qti3-editor/qti-model';
 import { rulesOf, type RuleInfo } from './rules';
 import { feedbackOf, instructionsOf, type InstructionsInfo } from './rubric';
@@ -322,18 +323,20 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
               children: outlineChildren(el).length,
               select: Number.isFinite(select) ? select : null,
               withReplacement: selection
-                ? getAttribute(selection, 'with-replacement') === 'true'
+                ? parseXsBoolean(getAttribute(selection, 'with-replacement')) === true
                 : false,
-              shuffle: ordering ? getAttribute(ordering, 'shuffle') === 'true' : false,
-              visible: getAttribute(el, 'visible') !== 'false',
+              shuffle: ordering
+                ? parseXsBoolean(getAttribute(ordering, 'shuffle')) === true
+                : false,
+              visible: parseXsBoolean(getAttribute(el, 'visible')) !== false,
               adaptive: qtiChild(el, 'qti-adaptive-selection') !== undefined,
             }
           : null,
       itemRef:
         kind === 'itemRef'
           ? {
-              required: getAttribute(el, 'required') === 'true',
-              fixed: getAttribute(el, 'fixed') === 'true',
+              required: parseXsBoolean(getAttribute(el, 'required')) === true,
+              fixed: parseXsBoolean(getAttribute(el, 'fixed')) === true,
               category: getAttribute(el, 'category') ?? '',
             }
           : null,
@@ -426,18 +429,20 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
               children: outlineChildren(el).length,
               select: Number.isFinite(select) ? select : null,
               withReplacement: selection
-                ? getAttribute(selection, 'with-replacement') === 'true'
+                ? parseXsBoolean(getAttribute(selection, 'with-replacement')) === true
                 : false,
-              shuffle: ordering ? getAttribute(ordering, 'shuffle') === 'true' : false,
-              visible: getAttribute(el, 'visible') !== 'false',
+              shuffle: ordering
+                ? parseXsBoolean(getAttribute(ordering, 'shuffle')) === true
+                : false,
+              visible: parseXsBoolean(getAttribute(el, 'visible')) !== false,
               adaptive: qtiChild(el, 'qti-adaptive-selection') !== undefined,
             }
           : null,
       itemRef:
         kind === 'itemRef'
           ? {
-              required: getAttribute(el, 'required') === 'true',
-              fixed: getAttribute(el, 'fixed') === 'true',
+              required: parseXsBoolean(getAttribute(el, 'required')) === true,
+              fixed: parseXsBoolean(getAttribute(el, 'fixed')) === true,
               category: getAttribute(el, 'category') ?? '',
             }
           : null,

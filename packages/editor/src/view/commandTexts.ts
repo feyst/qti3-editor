@@ -167,7 +167,7 @@ export const COMMAND_TEXTS = {
     'This formatting cannot go here: the standard does not allow it in this text.',
   'editor.page.more.reason.notText': 'Select words to give them this formatting.',
   'editor.page.more.reason.collapsibleNotHere':
-    'Collapsible text cannot go here: there is no place for it around this text. Put the cursor in the text of the page, a section, a list item, a table cell or a quote.',
+    'Collapsible text cannot go here in the editor yet. Put the cursor in the text of the page, a section, a list item, a table cell, a caption or a quote.',
   'editor.page.more.reason.rubyNotHere': 'A ruby annotation goes in running text.',
   'editor.page.cmd.mark.link.on': 'Link added',
   'editor.page.cmd.mark.link.off': 'Link removed',

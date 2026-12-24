@@ -210,6 +210,11 @@ describe('jumps and conditions', () => {
     const skips = T.ruleSkips(doc, at(doc, 'A'), 'C');
     expect(skips.sections.map((s) => s.identifier)).toEqual(['B', 'R']);
     expect(skips.items).toBe(2);
+    // Per section, as the outline shows it: B with its two items, the section file as one.
+    expect(skips.groups.map((g) => [g.node.identifier, g.node.kind, g.items])).toEqual([
+      ['B', 'section', 2],
+      ['R', 'sectionRef', null],
+    ]);
   });
 
   it('a try run reports each decision by owner and index', () => {

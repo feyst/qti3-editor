@@ -4,6 +4,7 @@ import { attr, isQ, kids, num, numAttr, qDescendants } from '../context';
 import { INTERACTION_BINDINGS } from '../generated/rules';
 import type { RuleContext, VariableDecl } from '../types';
 import { defineRule } from './define';
+import { parseXsBoolean } from '../../model';
 
 const INTERACTIONS: ReadonlySet<string> = new Set(INTERACTION_ELEMENTS);
 
@@ -639,7 +640,7 @@ export const SHOW_02 = defineRule({
     'interaction-in-test-feedback',
   ],
   check(ctx, report) {
-    const adaptive = attr(ctx.root, 'adaptive') === 'true';
+    const adaptive = parseXsBoolean(attr(ctx.root, 'adaptive')) === true;
     for (const el of ctx.elements) {
       // info§5.49, §5.145 (feedback and template content), §5.120 and §2.8.6 (rubric block),
       // §5.93 (modal feedback), §5.157 (test feedback): none may contain an interaction.
@@ -703,7 +704,11 @@ export const INLINE_01 = defineRule({
         report(el, 'min-above-one', { min }, { attribute: 'min-choices' });
       }
       // Both set and contradictory (ADR 0020): a warning; the stricter one applies.
-      if (min !== undefined && required !== undefined && (required === 'true') !== min >= 1) {
+      if (
+        min !== undefined &&
+        required !== undefined &&
+        (parseXsBoolean(required) === true) !== min >= 1
+      ) {
         report(
           el,
           'required-min-mismatch',

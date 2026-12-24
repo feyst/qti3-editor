@@ -62,6 +62,22 @@ describe('message parameters in teacher words (walkthrough H4, woordenlijst rule
     expect(plainValue('text', 'multiple')).toBeUndefined();
   });
 
+  it('puts a kind of value and how many there are into words (qti2 corpus H3)', () => {
+    expect(plainValue('expected', 'single float')).toBe('numbers (one value)');
+    expect(plainValue('found', 'multiple identifier')).toBe('answer codes (several values)');
+    expect(plainValue('expected', 'single any type')).toBe('one value');
+    expect(plainValue('expected', 'multiple/ordered any type')).toBe(
+      'several values or an ordered list',
+    );
+    expect(plainValue('expected', 'any cardinality integer/float')).toBe(
+      'whole numbers or numbers',
+    );
+    expect(plainValue('found', '? integer')).toBe('whole numbers');
+    // A value of the author that only looks like it is left alone.
+    expect(plainValue('expected', 'single sign')).toBeUndefined();
+    expect(plainValue('text', 'single float')).toBeUndefined();
+  });
+
   it('adds the rule code and the message code only with Show QTI names', () => {
     expect(withRuleCode('Text.', 'TEST-04', false)).toBe('Text.');
     expect(withRuleCode('Text.', 'TEST-04', true)).toBe('Text. (TEST-04)');

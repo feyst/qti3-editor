@@ -8,6 +8,7 @@ import { Slot, slotted } from '../panel/slots';
 import type { PanelSections } from '../panel/sections';
 import type { InteractionPropsContext } from '.';
 import { AnswerName } from './AnswerName';
+import { parseXsBoolean } from '@qti3-editor/qti-model';
 
 /**
  * A number that is applied when the author leaves the field or presses Enter (typing "100" must
@@ -204,7 +205,7 @@ export function SliderProperties({ ctx }: { ctx: InteractionPropsContext }) {
               {...f}
               type="checkbox"
               className="qe-checkbox"
-              checked={xml.attributes['reverse'] === 'true'}
+              checked={parseXsBoolean(xml.attributes['reverse']) === true}
               onChange={(e) => {
                 apply({
                   xml: withAttr(xml, 'reverse', e.target.checked ? 'true' : null),
@@ -220,7 +221,7 @@ export function SliderProperties({ ctx }: { ctx: InteractionPropsContext }) {
               {...f}
               type="checkbox"
               className="qe-checkbox"
-              checked={xml.attributes['step-label'] === 'true'}
+              checked={parseXsBoolean(xml.attributes['step-label']) === true}
               onChange={(e) => {
                 apply({
                   xml: withAttr(xml, 'step-label', e.target.checked ? 'true' : null),

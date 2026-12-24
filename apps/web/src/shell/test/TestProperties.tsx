@@ -1,5 +1,5 @@
 import { testOutline } from '@qti3-editor/editor';
-import { getAttribute } from '@qti3-editor/qti-model';
+import { getAttribute, parseXsBoolean } from '@qti3-editor/qti-model';
 import { DeleteButton } from '../panel/lists';
 import { PropertyRow, PropertySection, type FieldA11y } from '@qti3-editor/ui';
 import { KindHeader } from '../panel/PanelSections';
@@ -396,8 +396,10 @@ function NodeProperties({ doc, selected }: { doc: Doc; selected?: string }) {
     const ordering = testOutline.qtiChild(el, 'qti-ordering');
     const count = testOutline.outlineChildren(el).length;
     const select = selection ? (getAttribute(selection, 'select') ?? '') : '';
-    const repeat = selection ? getAttribute(selection, 'with-replacement') === 'true' : false;
-    const visible = getAttribute(el, 'visible') !== 'false';
+    const repeat = selection
+      ? parseXsBoolean(getAttribute(selection, 'with-replacement')) === true
+      : false;
+    const visible = parseXsBoolean(getAttribute(el, 'visible')) !== false;
     const written = testOutline.selectionMode(el);
     const mode = state.adaptivePending === pathKey && written !== 'adaptive' ? 'adaptive' : written;
     const setMode = (next: testOutline.SelectionMode) => {
@@ -550,7 +552,7 @@ function NodeProperties({ doc, selected }: { doc: Doc; selected?: string }) {
             'test.shuffle',
             tt('props.shuffle'),
             'qti-ordering/@shuffle',
-            ordering ? getAttribute(ordering, 'shuffle') === 'true' : false,
+            ordering ? parseXsBoolean(getAttribute(ordering, 'shuffle')) === true : false,
             (v) => test.apply(testOutline.setShuffle(state.doc, at, v)),
           )
         )}
@@ -563,7 +565,7 @@ function NodeProperties({ doc, selected }: { doc: Doc; selected?: string }) {
               'test.keepTogether',
               tt('props.keepTogether'),
               'keep-together',
-              getAttribute(el, 'keep-together') !== 'false',
+              parseXsBoolean(getAttribute(el, 'keep-together')) !== false,
               (v) => setAttr('keep-together', v ? 'true' : 'false'),
             )}
       </>,
@@ -579,14 +581,14 @@ function NodeProperties({ doc, selected }: { doc: Doc; selected?: string }) {
           'test.required',
           tt('props.required'),
           'required',
-          getAttribute(el, 'required') === 'true',
+          parseXsBoolean(getAttribute(el, 'required')) === true,
           (v) => setAttr('required', v ? 'true' : undefined),
         )}
         {check(
           'test.fixed',
           tt('props.fixed'),
           'fixed',
-          getAttribute(el, 'fixed') === 'true',
+          parseXsBoolean(getAttribute(el, 'fixed')) === true,
           (v) => setAttr('fixed', v ? 'true' : undefined),
         )}
       </>,
@@ -635,7 +637,7 @@ function NodeProperties({ doc, selected }: { doc: Doc; selected?: string }) {
           'test.late',
           tt('props.late'),
           'allow-late-submission',
-          limits['allow-late-submission'] === 'true',
+          parseXsBoolean(limits['allow-late-submission']) === true,
           (v) =>
             test.apply(
               testOutline.setTimeLimit(

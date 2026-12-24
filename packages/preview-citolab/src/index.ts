@@ -39,7 +39,14 @@ export {
 export { DEFAULT_INPUT_NAMES, type InputNames } from './names';
 export { type PlacedStimulus } from './stimulus';
 export { loadPreviewRenderer } from './renderer';
-export { moduleDataUrl, PCI_FRAME_CSP, PCI_FRAME_SANDBOX, pciSandboxReady } from './pciSandbox';
+export {
+  moduleDataUrl,
+  PCI_FRAME_CSP,
+  PCI_FRAME_SANDBOX,
+  pciFramePage,
+  pciSandboxReady,
+  setPciFramePage,
+} from './pciSandbox';
 export { applyView, CANDIDATE_VIEW, narrowViews, type NotShownForView } from './view';
 export {
   mountPreviewTest,

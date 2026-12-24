@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adaptForPlayer } from './adapt';
+import { adaptForPlayer, dropRulesOfNonlinearParts, moduleId } from './adapt';
 
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
 
@@ -284,5 +284,83 @@ describe('adaptForPlayer: module configuration files (info§5.77, impl§3.7.12.2
   it('[info§5.106.2] without @module the first module of the list is loaded', () => {
     const doc = run(PCI('', MODULES('primary-path="modules/likert"')));
     expect(named(doc, 'qti-portable-custom-interaction')[0]?.getAttribute('module')).toBe('likert');
+  });
+});
+
+describe('adaptForPlayer: files next to a module (ADR 0071)', () => {
+  it('names a neighbour as RequireJS asks for it from the module', () => {
+    expect(moduleId('main', 'helper')).toBe('helper');
+    expect(moduleId('main', 'lib/words')).toBe('lib/words');
+    expect(moduleId('pci/main', 'lib/words')).toBe('pci/lib/words');
+    expect(moduleId('pci/main', '../shared/util')).toBe('shared/util');
+    expect(moduleId('main', '../shared/util')).toBe('../shared/util');
+    expect(moduleId('lib/words', '../shout')).toBe('shout');
+  });
+
+  it('[info§5.77] gives every other script of the package its own module, next to the one that starts', () => {
+    const doc = parse(PCI('module="likert"', MODULES('primary-path="modules/likert.js"')));
+    adaptForPlayer(
+      doc,
+      {},
+      {
+        notice: 'Not run.',
+        file: inPackage,
+        scripts: (href) =>
+          href === 'modules/likert.js'
+            ? [
+                { path: 'lib/scale', url: 'blob:app/scale' },
+                { path: 'likert', url: 'blob:app/again' },
+              ]
+            : [],
+      },
+    );
+    expect(
+      named(doc, 'qti-interaction-module').map((m) => [
+        m.getAttribute('id'),
+        m.getAttribute('primary-path'),
+      ]),
+    ).toEqual([
+      ['likert', 'blob:app/1'],
+      ['lib/scale', 'blob:app/scale'],
+    ]);
+    expect(named(doc, 'qti-portable-custom-interaction')[0]?.getAttribute('module')).toBe('likert');
+  });
+});
+
+describe('dropRulesOfNonlinearParts (info§2.8.3; citolab-issues.md, issue 24)', () => {
+  const T = `<qti-assessment-test xmlns="${NS}" identifier="t" title="t">
+  <qti-test-part identifier="lin" navigation-mode="linear" submission-mode="individual">
+    <qti-assessment-section identifier="A" title="A" visible="true">
+      <qti-pre-condition><qti-base-value base-type="boolean">false</qti-base-value></qti-pre-condition>
+      <qti-assessment-item-ref identifier="a" href="a.xml"><qti-branch-rule target="EXIT_TEST"><qti-base-value base-type="boolean">true</qti-base-value></qti-branch-rule></qti-assessment-item-ref>
+    </qti-assessment-section>
+  </qti-test-part>
+  <qti-test-part identifier="free" navigation-mode="nonlinear" submission-mode="individual">
+    <qti-pre-condition><qti-base-value base-type="boolean">true</qti-base-value></qti-pre-condition>
+    <qti-assessment-section identifier="B" title="B" visible="true">
+      <qti-pre-condition><qti-base-value base-type="boolean">false</qti-base-value></qti-pre-condition>
+      <qti-assessment-item-ref identifier="b" href="b.xml"><qti-pre-condition><qti-base-value base-type="boolean">false</qti-base-value></qti-pre-condition></qti-assessment-item-ref>
+      <qti-assessment-item-ref identifier="c" href="c.xml"><qti-branch-rule target="EXIT_TEST"><qti-base-value base-type="boolean">true</qti-base-value></qti-branch-rule></qti-assessment-item-ref>
+    </qti-assessment-section>
+  </qti-test-part>
+</qti-assessment-test>`;
+  const parse = () => new DOMParser().parseFromString(T, 'application/xml').documentElement;
+  const count = (el: Element, part: string, name: string) =>
+    Array.from(el.getElementsByTagName('*'))
+      .filter((p) => p.localName === 'qti-test-part' && p.getAttribute('identifier') === part)
+      .flatMap((p) => Array.from(p.getElementsByTagName('*')))
+      .filter((x) => x.localName === name).length;
+
+  it('removes the rules inside a nonlinear part and keeps those of a linear part', () => {
+    const root = parse();
+    expect(dropRulesOfNonlinearParts(root)).toBe(3);
+    expect(count(root, 'free', 'qti-branch-rule')).toBe(0);
+    expect(count(root, 'lin', 'qti-pre-condition')).toBe(1);
+    expect(count(root, 'lin', 'qti-branch-rule')).toBe(1);
+  });
+  it('keeps the pre-condition of the nonlinear part itself (info§5.159.7)', () => {
+    const root = parse();
+    dropRulesOfNonlinearParts(root);
+    expect(count(root, 'free', 'qti-pre-condition')).toBe(1);
   });
 });

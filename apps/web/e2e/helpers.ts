@@ -75,8 +75,10 @@ export async function runCommand(
 ): Promise<void> {
   await press(page, 'Alt+q');
   await page.keyboard.type(query);
+  // The hits of the search only: a <select> on the page has options too, which WebKit never shows.
+  const found = page.getByRole('listbox', { name: 'Search commands and settings' });
   if (option && byKeyboard) {
-    const options = page.getByRole('option');
+    const options = found.getByRole('option');
     await expect(options.first()).toBeVisible();
     const pattern = typeof option === 'string' ? option : option.source;
     const at = await options.evaluateAll(
@@ -89,14 +91,14 @@ export async function runCommand(
     return;
   }
   if (option) {
-    const hit = page.getByRole('option', { name: option }).first();
+    const hit = found.getByRole('option', { name: option }).first();
     await expect(hit).toBeVisible();
     await hit.click();
     return;
   }
   // Without `option` the first command wins, by keyboard (a click would move the focus): settings
   // whose QTI name contains the query (aria-checked for "Check") rank above commands.
-  const options = page.getByRole('option');
+  const options = found.getByRole('option');
   await expect(options.first()).toBeVisible();
   const at = await options.evaluateAll((els) =>
     els.findIndex((el) => el.textContent.includes('Command ·')),

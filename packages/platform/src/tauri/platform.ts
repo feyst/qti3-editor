@@ -139,11 +139,16 @@ export function createTauriPlatformWith(
     showInFolder: (path) => deps.showInFolder(path),
     onBackground: (listener) => watchBackground(win, listener),
   };
+  // Quit from outside the page (the macOS menu) is this app's own Exit, with its questions.
+  void deps.window.onExitRequest(() => void lifecycle.requestExit());
 
   const menu: PlatformMenu = {
     native: os === 'macos',
-    // The macOS app menu is built from `@tauri-apps/api/menu` later; only the hook exists now.
-    install: () => Promise.reject(new PlatformNotImplementedError('menu.install')),
+    // Windows and Linux keep the menu bar in the page: a native one would come next to it.
+    install: (model) =>
+      os === 'macos'
+        ? deps.window.setAppMenu(model)
+        : Promise.reject(new PlatformNotImplementedError('menu.install')),
     onCommand: () => () => undefined,
   };
 

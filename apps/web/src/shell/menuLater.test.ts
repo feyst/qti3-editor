@@ -180,7 +180,7 @@ describe('menu items without "later"', () => {
  * search. This list holds what is still open; it only gets shorter. An entry that gets a handler must leave it
  * (the second test says so), and a new command without a handler fails the first.
  */
-const OPEN: readonly string[] = ['context.markCorrect', 'context.addAnswer'];
+const OPEN: readonly string[] = [];
 
 describe('no command is marked "later" outside the list of open items', () => {
   for (const os of ['windows', 'linux', 'macos'] as const) {

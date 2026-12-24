@@ -1,6 +1,7 @@
 // ADR 0071: the module of a custom question (PCI, info§5.77) runs in a sandboxed frame of its own
 // origin. It does run, but it cannot reach the storage of the app (localStorage, IndexedDB,
 // cookies), the document of the editor or the network.
+import { createPackageData, textFile, zipPackage } from '@qti3-editor/platform';
 import { expect, test } from './fixtures';
 import { openApp, press } from './helpers';
 
@@ -97,4 +98,77 @@ test('a module runs, but cannot reach the storage of the app, its document or th
     (await indexedDB.databases()).map((d) => d.name ?? ''),
   );
   expect(databases).not.toContain('qe-probe-from-module');
+});
+
+// A module names other files of the package relative to itself (`define(['./lib/words'], …)`, as
+// RequireJS resolves a relative id). In the sandbox every file comes as a data: address, so each
+// neighbour gets one too: the module and its neighbours run as they would from the package.
+const NEIGHBOURS_ITEM = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="pci2" title="Neighbours" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="string"/>
+  <qti-item-body>
+    <qti-portable-custom-interaction response-identifier="RESPONSE" module="main" custom-interaction-type-identifier="urn:example.com:pci:neighbours">
+      <qti-interaction-modules>
+        <qti-interaction-module id="main" primary-path="modules/main.js"/>
+      </qti-interaction-modules>
+      <qti-interaction-markup><div class="root"/></qti-interaction-markup>
+    </qti-portable-custom-interaction>
+  </qti-item-body>
+</qti-assessment-item>
+`;
+const MAIN = `define(['qtiCustomInteractionContext', './lib/words', './shout'], function (context, words, shout) {
+  context.register({
+    typeIdentifier: 'urn:example.com:pci:neighbours',
+    getInstance: function (dom, config) {
+      var p = document.createElement('p');
+      p.setAttribute('data-neighbours', '');
+      p.textContent = shout(words.greeting);
+      dom.appendChild(p);
+      config.onready(this);
+    },
+    getResponse: function () { return { base: null }; },
+    getState: function () { return ''; }
+  });
+});`;
+// A neighbour of a neighbour: `../shout` from `lib/words` is `shout` again.
+const WORDS = `define(['../shout'], function (shout) { return { greeting: 'hello from a neighbour', shout: shout }; });`;
+const SHOUT = `define([], function () { return function (s) { return s.toUpperCase(); }; });`;
+
+test('a module that loads files next to it runs in the sandbox', async ({ page }) => {
+  const bytes = zipPackage(
+    createPackageData([
+      textFile('imsmanifest.xml', '<manifest/>'),
+      textFile('items/neighbours.xml', NEIGHBOURS_ITEM),
+      textFile('items/modules/main.js', MAIN),
+      textFile('items/modules/lib/words.js', WORDS),
+      textFile('items/modules/shout.js', SHOUT),
+    ]),
+  );
+  await openApp(page);
+  await page.evaluate(
+    ([path, data]) => {
+      const hooks = window.__qti3;
+      if (!hooks) throw new Error('no hooks');
+      hooks.controller.disk.set(path, new Uint8Array(data as number[]));
+      hooks.controller.nextPick(path);
+    },
+    ['/Documents/neighbours.zip', [...bytes]] as const,
+  );
+  await page.getByRole('button', { name: /^Open/ }).click();
+  const item = page
+    .getByRole('treeitem')
+    .filter({ hasText: /neighbours/i })
+    .first();
+  await item.focus();
+  await press(page, 'Enter');
+  await expect(page.locator('#qe-doc-panel [data-qe-object="interaction"]')).toHaveCount(1);
+
+  await press(page, 'Control+F2');
+  const preview = page.locator('[data-citolab-preview]');
+  await expect(preview.locator('[data-player-state="ready"]')).toBeVisible();
+  await preview.getByRole('button', { name: 'Run the module' }).click();
+  await expect(preview.locator('iframe')).toHaveAttribute('sandbox', 'allow-scripts');
+  await expect(preview.frameLocator('iframe').locator('[data-neighbours]')).toHaveText(
+    'HELLO FROM A NEIGHBOUR',
+  );
 });

@@ -531,34 +531,80 @@ export function jumpSkips(
   ownerId: string,
   target: string,
 ): { sections: string[]; items: string[]; parts: string[] } {
-  const none = { sections: [], items: [], parts: [] };
   const flat = flatten(test);
-  const at = flat.findIndex((e) => e.id === ownerId);
-  const owner = flat[at];
-  if (!owner) return none;
-  const from = owner.end;
-  let to: number;
-  if (target === 'EXIT_SECTION') {
-    let s = owner.parent;
-    while (flat[s] && flat[s]?.kind === 'item') s = flat[s]?.parent ?? -1;
-    to = flat[s]?.end ?? from;
-  } else if (target === 'EXIT_TEST') {
-    to = flat.length;
-  } else if (target === 'EXIT_TESTPART') {
-    const part = flat[partOf(flat, at)];
-    to = owner.kind === 'part' ? owner.end : (part?.end ?? from);
-  } else {
-    const t = flat.findIndex((e, i) => e.id === target && i >= owner.end);
-    if (t < 0) return none;
-    to = t;
-  }
+  const range = skipRange(flat, ownerId, target);
   const out = { sections: [] as string[], items: [] as string[], parts: [] as string[] };
+  if (!range) return out;
+  const [from, to] = range;
   flat.slice(from, to).forEach((e) => {
     // A section that holds the target (or ends after the range) is only partly skipped.
     if (isQ(e.el, 'assessment-section-ref')) out.sections.push(e.id);
     else if (e.kind === 'item') out.items.push(e.id);
     else if (e.end <= to) (e.kind === 'part' ? out.parts : out.sections).push(e.id);
   });
+  return out;
+}
+
+/** The entries a jump passes over: from after the owner up to the target (`null`: no such jump). */
+function skipRange(flat: Entry[], ownerId: string, target: string): [number, number] | null {
+  const at = flat.findIndex((e) => e.id === ownerId);
+  const owner = flat[at];
+  if (!owner) return null;
+  const from = owner.end;
+  if (target === 'EXIT_SECTION') {
+    let s = owner.parent;
+    while (flat[s] && flat[s]?.kind === 'item') s = flat[s]?.parent ?? -1;
+    return [from, flat[s]?.end ?? from];
+  }
+  if (target === 'EXIT_TEST') return [from, flat.length];
+  if (target === 'EXIT_TESTPART') {
+    const part = flat[partOf(flat, at)];
+    return [from, owner.kind === 'part' ? owner.end : (part?.end ?? from)];
+  }
+  const t = flat.findIndex((e, i) => e.id === target && i >= owner.end);
+  return t < 0 ? null : [from, t];
+}
+
+/** One thing a jump skips: a whole part or section with its items, or one item on its own. */
+export interface SkippedGroup {
+  readonly id: string;
+  readonly kind: 'part' | 'section' | 'sectionRef' | 'item';
+  /** The item refs inside a part or a section; `null` for an item and for a section file. */
+  readonly items: number | null;
+}
+
+/**
+ * What a jump skips, as the author sees it in the outline, in document order: each part or section
+ * that is skipped as a whole, once, with the number of item refs in it (also those in its
+ * subsections), and each item that is skipped while its section is not (the section holds the
+ * owner or the target). So an item is counted with the section it is in, never with another one.
+ */
+export function jumpSkipGroups(test: XmlElement, ownerId: string, target: string): SkippedGroup[] {
+  const flat = flatten(test);
+  const range = skipRange(flat, ownerId, target);
+  if (!range) return [];
+  const [from, to] = range;
+  const out: SkippedGroup[] = [];
+  for (let i = from; i < to;) {
+    const e = flat[i];
+    if (!e) break;
+    if (isQ(e.el, 'assessment-section-ref')) {
+      out.push({ id: e.id, kind: 'sectionRef', items: null });
+      i += 1;
+    } else if (e.kind === 'item') {
+      out.push({ id: e.id, kind: 'item', items: null });
+      i += 1;
+    } else if (e.end <= to) {
+      const inside = flat
+        .slice(i + 1, e.end)
+        .filter((x) => x.kind === 'item' && !isQ(x.el, 'assessment-section-ref'));
+      out.push({ id: e.id, kind: e.kind, items: inside.length });
+      i = e.end;
+    } else {
+      // Partly skipped (it holds the target): its skipped content stands on its own.
+      i += 1;
+    }
+  }
   return out;
 }
 

@@ -1,13 +1,17 @@
 // Prevents an extra console window on Windows in release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod app_menu;
 mod atomic_write;
 mod exit_app;
 mod granted_paths;
 mod navigation;
 mod open_external;
+mod pci_frame;
 mod save_extension;
 mod show_in_folder;
+
+use tauri::Manager;
 
 fn main() {
     tauri::Builder::default()
@@ -16,10 +20,19 @@ fn main() {
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(navigation::guard())
+        // The frame of a custom question (PCI): a page of its own, without IPC (ADR 0071).
+        .register_uri_scheme_protocol(pci_frame::SCHEME, |_ctx, request| {
+            pci_frame::respond(&request)
+        })
         .setup(|app| {
             // Temporary files of an atomic write that a crash cut off, in the app-data folder.
             atomic_write::sweep_app_data(app.handle());
             granted_paths::init(app.handle())
+        })
+        .on_menu_event(|app, event| {
+            if event.id() == app_menu::QUIT_ID {
+                app_menu::ask_to_exit(app);
+            }
         })
         .invoke_handler(tauri::generate_handler![
             granted_paths::release_granted_path,
@@ -29,8 +42,17 @@ fn main() {
             save_extension::allow_with_extension,
             exit_app::exit_app
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running QTI 3 Editor");
+        .build(tauri::generate_context!())
+        .expect("error while running QTI 3 Editor")
+        // The second net, on every platform: an exit the system asks for goes through the windows too.
+        .run(|app, event| {
+            if let tauri::RunEvent::ExitRequested { code, api, .. } = event {
+                if app_menu::holds_exit(code, app.webview_windows().len()) {
+                    api.prevent_exit();
+                    app_menu::ask_to_exit(app);
+                }
+            }
+        });
 }
 
 #[cfg(test)]

@@ -76,6 +76,17 @@ const BASE_CONTROLS = {
     labelKey: 'props.item.adaptive',
     where: 'item',
   },
+  // ADR 0029 section 2c: try again after a wrong answer (adaptive, ATTEMPT_FEEDBACK, numAttempts)
+  'item.tryAgain': {
+    xsdPath: 'qti-assessment-item/@adaptive',
+    labelKey: 'props.item.tryAgain',
+    where: 'item',
+  },
+  'item.tryAgainLimit': {
+    xsdPath: 'qti-response-processing',
+    labelKey: 'props.item.tryAgainLimit',
+    where: 'item',
+  },
   'item.timeDependent': {
     xsdPath: 'qti-assessment-item/@time-dependent',
     labelKey: 'props.item.timeDependent',
@@ -1811,6 +1822,11 @@ const BASE_CONTROLS = {
   'graphic.position.objectSrc': {
     xsdPath: 'img/@src',
     labelKey: 'editor.graphic.pprops.objectSrc',
+    where: 'properties',
+  },
+  'graphic.position.objectFile': {
+    xsdPath: 'img/@src',
+    labelKey: 'editor.graphic.dialog.chooseFile',
     where: 'properties',
   },
   // ---- 3b graphic ----

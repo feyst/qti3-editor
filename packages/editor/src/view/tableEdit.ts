@@ -108,8 +108,10 @@ export const captionOf = (table: PMNode): string => {
 export const captionIsPlain = (table: PMNode): boolean => {
   const first = table.firstChild;
   if (first?.type.name !== 'table_caption') return true;
-  let plain = true;
-  first.forEach((n) => {
+  // One paragraph of unmarked text (also none): what Properties can write back without losing anything.
+  if (first.childCount !== 1) return false;
+  let plain = first.firstChild?.type.name === 'paragraph';
+  first.firstChild?.forEach((n) => {
     if (!n.isText || n.marks.length > 0) plain = false;
   });
   return plain;
@@ -192,9 +194,13 @@ registerCommand('table.setCaption', (view, env, args) => {
     if (!caption0) return OK;
     tr.delete(start, start + caption0.nodeSize);
   } else {
+    // The paragraph keeps its form: a caption read as bare text stays bare, a new one is bare (ADR 0068).
     const caption = nodeType('table_caption').create(
       caption0?.attrs ?? null,
-      view.state.schema.text(words),
+      nodeType('paragraph').create(
+        caption0?.firstChild ? caption0.firstChild.attrs : { implicit: true },
+        view.state.schema.text(words),
+      ),
     );
     if (caption0) tr.replaceWith(start, start + caption0.nodeSize, caption);
     else tr.insert(start, caption);

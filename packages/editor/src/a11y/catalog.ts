@@ -3,6 +3,7 @@ import {
   type ItemDocument,
   type XmlElement,
   type XmlNode,
+  parseXsBoolean,
 } from '@qti3-editor/qti-model';
 import { insertInItemOrder } from '../view/itemChildren';
 import { qel, textNode } from '../scoring/xmlUtil';
@@ -169,7 +170,7 @@ export function cardData(card: XmlElement): CardData {
     contentLang: contentLangOf(card),
     entries: elementsOf(card, 'qti-card-entry').map((e) => ({
       lang: e.attributes['xml:lang'] ?? '',
-      isDefault: e.attributes['default'] === 'true',
+      isDefault: parseXsBoolean(e.attributes['default']) === true,
       readingType: e.attributes['data-reading-type'] ?? '',
       ...contentOf(e),
       data: dataOf(e),

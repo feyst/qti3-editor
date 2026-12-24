@@ -2,14 +2,122 @@
  * One case per Citolab issue (numbers as in docs/ontwerpen/11-preview-validatie/citolab-issues.md;
  * C1-C3 are the reports drafted after them). `fixed(result)` says what the right behaviour looks
  * like in what `page.html` returns; every other outcome counts as `open`. The right answers come
- * from the Information Model (section in `spec`), not from our engine.
+ * from the Information Model (section in `spec`), not from our engine. Cases 3, 4 and 5 look at
+ * what a candidate or a screen reader gets (`probe`; with `chromium` only there, because the tree
+ * is read through the DevTools protocol), 8 and 9 walk a test (`walk`).
  *
  * Issues 14, 15 and 16 are not here on purpose: they were already fixed in the first `next` we tried
  * (10.0.0-next.97) and are open only in 9.6.2, which we no longer ship. Their minimal items live in
  * `src/engine-diff/repro/` (jsdom, through `mountPreviewItem`) and keep pinning the player's behaviour
  * there. Issue 12 (`qti-outcome-maximum`) runs a whole `qti-test` (`runTest` in the page).
  */
+/**
+ * The accessibility tree of Chromium. Playwright's role queries do not see a role or state an
+ * element sets through `ElementInternals`, as the player does; this tree does.
+ */
+const axNodes = async (page) => {
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  return nodes
+    .filter((n) => !n.ignored)
+    .map((n) => ({
+      role: n.role?.value,
+      name: n.name?.value ?? '',
+      properties: (n.properties ?? []).map((p) => p.name),
+      value: n.value?.value,
+    }));
+};
+
 export const cases = [
+  {
+    id: '3-text',
+    title: 'the input of a text interaction has no accessible name',
+    spec: 'WCAG 2.2 SC 4.1.2',
+    file: 'i3-text-names.xml',
+    score: false,
+    probe: async (page) => ({
+      short: await page.getByRole('textbox', { name: 'Capital of France' }).count(),
+      long: await page.getByRole('textbox', { name: 'Explain why.' }).count(),
+    }),
+    fixed: (r) => r.short === 1 && r.long === 1,
+  },
+  {
+    id: '3-slider',
+    title: 'the slider has no name',
+    spec: 'WCAG 2.2 SC 4.1.2',
+    file: 'i3-slider.xml',
+    score: false,
+    chromium: true,
+    probe: async (page) => ({
+      sliders: (await axNodes(page)).filter((n) => n.role === 'slider').map((n) => n.name),
+    }),
+    fixed: (r) => r.sliders.length === 1 && r.sliders[0] === 'How sure?',
+  },
+  {
+    id: '4-roles',
+    title: 'the radio group of a single choice has no name',
+    spec: 'WCAG 2.2 SC 4.1.2',
+    file: 'i4-choice.xml',
+    score: false,
+    chromium: true,
+    probe: async (page) => {
+      const nodes = await axNodes(page);
+      return {
+        radios: nodes.filter((n) => n.role === 'radio').length,
+        groups: nodes.filter((n) => n.role === 'radiogroup').map((n) => n.name),
+      };
+    },
+    fixed: (r) => r.radios === 2 && r.groups.includes('Which river?'),
+  },
+  {
+    id: '4-arrows',
+    title: 'arrow keys do nothing in a single choice',
+    spec: 'WAI-ARIA APG, radio group',
+    file: 'i4-choice.xml',
+    score: false,
+    probe: async (page) => {
+      await page.locator('qti-simple-choice[identifier="A"]').click();
+      await page.keyboard.press('ArrowDown');
+      return {
+        focus: await page.evaluate(() => document.activeElement?.getAttribute('identifier')),
+      };
+    },
+    fixed: (r) => r.focus === 'B',
+  },
+  {
+    id: '5',
+    title: 'the catalog cards are shown as text to every candidate',
+    spec: 'impl§3.1.1.9',
+    file: 'i5-catalog.xml',
+    score: false,
+    probe: async (page) => ({ text: await page.locator('#host').innerText() }),
+    fixed: (r) => r.text.includes('is hot') && !r.text.includes('CATALOGTEXT'),
+  },
+  {
+    id: '8',
+    title: 'the time limit of a section does not end it',
+    spec: 'info§7.40',
+    file: 'i8-time-limit.xml',
+    walk: { wait: 3500 },
+    fixed: (r) => r.first === 'x' && (r.then === 'b' || r.then === 'END'),
+  },
+  {
+    id: '8-notices',
+    title: 'no event says that the time is up',
+    spec: 'info§7.40',
+    file: 'i8-time-limit.xml',
+    walk: { wait: 3500 },
+    fixed: (r) => r.first === 'x' && r.timeUp,
+  },
+  {
+    id: '9',
+    title: 'Next does nothing on the last item of a test part',
+    spec: 'info§5.159',
+    // Nonlinear: in a linear part with individual submission Next waits for the attempt anyway.
+    file: 'i9-part-end.xml',
+    walk: { next: true },
+    fixed: (r) => r.first === 'x' && r.then === 'a',
+  },
   {
     id: '12',
     title: 'qti-outcome-maximum in the outcome processing of a test throws',
@@ -105,5 +213,14 @@ export const cases = [
     file: 'C3.xml',
     score: false,
     fixed: (r) => r.param.includes('12') && !r.param.includes('N'),
+  },
+  // A guard of a workaround, not an issue: `fixed` means it still works.
+  {
+    id: 'G-stimulus',
+    title: 'preventDefault keeps the player from fetching a stimulus (we place it ourselves)',
+    spec: 'info§7.6',
+    file: 'stimulus-ref.xml',
+    stimulus: true,
+    fixed: (r) => r.without > 0 && r.prevented === 0,
   },
 ];

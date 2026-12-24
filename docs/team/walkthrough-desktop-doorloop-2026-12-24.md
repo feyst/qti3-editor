@@ -40,7 +40,30 @@ Nagebootst met `WM_DELETE_WINDOW`, het bericht dat een windowmanager bij een kli
 
 ## Nog met de hand op Windows en macOS
 
-De CI-build controleert alleen dat de app daar bouwt. Met de hand, op elk platform:
+De CI-build controleert alleen dat de app daar bouwt.
+
+**macOS, eerst (H3).** Telkens met onopgeslagen werk in twee vensters:
+
+- Cmd+Q: het venster vraagt "Save changes?", daarna het andere; Cancel stopt; na "Don't save" in beide is het proces weg.
+- "Quit QTI 3 Editor" in het appmenu: hetzelfde.
+- "Quit" in het Dock, en afmelden of de computer uitzetten: deze vragen **niet** (bekende beperking, zie H3).
+- Na "Quit" vanuit het Dock biedt de volgende start het werk aan onder "Recovered" (binnen ongeveer een halve minuut).
+- Het menu zelf: About, Services, Hide, Cmd+W (vraagt), Cmd+C, Cmd+V, Cmd+X, Cmd+A, Cmd+Z en Shift+Cmd+Z in de tekst,
+  volledig scherm, en de open vensters in het Window-menu.
+
+**Windows en macOS: PCI-preview (batch 31, ADR 0071).** Op Linux automatisch getest; WebView2 en WKWebView alleen met
+de hand.
+
+- Open een pakket met een PCI-vraag, bij voorkeur met een module die een buurbestand (`./lib/…`) laadt.
+- Kies in Preview of "Try the test" "Run the module": de module draait zichtbaar, neemt antwoorden aan en het buurbestand
+  laadt.
+- Het frame is een vaste pagina op `qti-pci://localhost/` (Windows: `http://qti-pci.localhost/`) die zichzelf met
+  `document.write` vult. Blijft het leeg, kijk dan in de console op CSP- of sandboxfouten (Windows: F12; macOS: Develop >
+  Web Inspector, als die aan staat).
+- Wissel naar een andere vraag en terug: de module draait telkens opnieuw, zonder fout.
+- Lukt dit niet, dan blokkeert dat "Run the module" op dat platform: melden aan de lead en de architect.
+
+Daarna met de hand, op elk platform:
 
 1. Save, Save as en Open: titels ("Save as", "Open"), voorgestelde naam, bestandsfilter, vervangvraag, Cancel; een pad
    met spaties en accenten; "Folder of files".
@@ -51,11 +74,12 @@ De CI-build controleert alleen dat de app daar bouwt. Met de hand, op elk platfo
 6. Proces geforceerd beëindigen (Taakbeheer, Geforceerd stoppen), meteen opnieuw starten: binnen ongeveer een halve
    minuut staat het werk onder "Recovered".
 7. Windows: Alt+F4, en afmelden of afsluiten van de computer met onopgeslagen werk.
-8. macOS: Cmd+Q, "Quit" in het appmenu en in het Dock (zie H3); Cmd+C, Cmd+V, Cmd+Z in de tekst; rode sluitknop.
+8. macOS: rode sluitknop.
 
 | # | Punt | Eigenaar | Stand |
 |---|---|---|---|
-| H3 | macOS (niet getest, afgeleid uit de broncode van Tauri 2.12.7): de app houdt Tauri's standaardmenu, met het systeemeigen Quit. Dat stuurt geen sluitverzoek naar de vensters, dus Cmd+Q sluit waarschijnlijk zonder "Save changes?". De herstelkopie blijft wel bestaan. | ontwerper-d | Open. Voorstel: op macOS een eigen menu (standaardmenu met een eigen Quit-item dat de Exit van de app aanroept); vraagt een Mac om te testen. |
+| H3 | macOS (niet getest, afgeleid uit de broncode van Tauri 2.12.7): Tauri's standaardmenu heeft het systeemeigen Quit, dat geen sluitverzoek naar de vensters stuurt, dus Cmd+Q sloot zonder "Save changes?". De herstelkopie bleef bestaan. | ontwerper-d | Gebouwd: op macOS een eigen menu met een eigen Quit (Cmd+Q) dat de Exit van de app aanroept, en een exit zonder code wordt tegengehouden zolang er een venster is. Nog op een Mac te controleren. Gat: Quit in het Dock en afmelden lopen via `terminate:`, en tao 0.37.3 heeft geen `applicationShouldTerminate`, dus de app kan dat niet tegenhouden. Geaccepteerd (lead, 24-12): de herstelkopie wordt 0,5 s na de eerste wijziging sinds het opslaan geschreven (daarna uiterlijk na 5 s) en de volgende start biedt "Recovered" aan. Bekend bij Tauri: [tauri#9198](https://github.com/tauri-apps/tauri/issues/9198). |
+| H4 | macOS (uit de code, niet op een Mac gezien): de app verbergt de eigen menubalk op macOS, maar de commando's staan niet in het systeemmenu. Insert, Format, Item, Help en het eigen File-menu zijn daar alleen via werkbalk, commandozoeker en sneltoetsen te bereiken (ADR 0012 wil het systeemmenu). | lead | Open. |
 
 ## Niet beoordeeld
 

@@ -11,6 +11,7 @@ import type { Doc } from '../store';
 import { valueOf } from './format';
 import { tt, type TestTextKey } from './texts';
 import { useTest } from './useTest';
+import { parseXsBoolean } from '@qti3-editor/qti-model';
 
 const CARDINALITIES = ['single', 'multiple', 'ordered', 'record'] as const;
 const EXTERNAL = ['', 'human', 'externalMachine'] as const;
@@ -346,7 +347,7 @@ export function VariablesPanel({ doc }: { doc: Doc }) {
                               type="checkbox"
                               aria-label={tt('vars.tableInclOf', { n })}
                               data-control-id="test.var.tableBoundary"
-                              checked={entry.includeBoundary !== 'false'}
+                              checked={parseXsBoolean(entry.includeBoundary) !== false}
                               onChange={(e) => {
                                 change({ includeBoundary: e.target.checked ? 'true' : 'false' });
                               }}

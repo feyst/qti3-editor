@@ -4,6 +4,7 @@ import {
   type ItemDocument,
   type ModelMessage,
   type XmlElement,
+  parseXsBoolean,
 } from '@qti3-editor/qti-model';
 import { PRESETS, type SimProfile } from '../a11y/simulate';
 
@@ -420,7 +421,7 @@ function traceLines(events: readonly rp.TraceEvent[]): TraceLine[] {
 
 /** Starts a sitting of this item with this scenario. Never throws on an author's error. */
 export function startSitting(item: ItemDocument, scenario: Scenario): Sitting {
-  const adaptive = item.root.attributes['adaptive'] === 'true';
+  const adaptive = parseXsBoolean(item.root.attributes['adaptive']) === true;
   let events: rp.TraceEvent[] = [];
   let session: rp.ItemAttemptSession | null = null;
   let error: string | null = null;

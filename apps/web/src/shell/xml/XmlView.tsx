@@ -9,7 +9,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import type { Doc } from '../store';
-import { setActiveXmlEditor } from './active';
+import { setActiveXmlEditor, takeReveal } from './active';
 import { useXmlDrafts } from './draft';
 import './xml.css';
 
@@ -194,6 +194,14 @@ export function XmlView({ doc }: { doc: Doc }) {
     editor.current = handle;
     setActiveXmlEditor(handle);
     schedule(start, 0);
+    const target = takeReveal(docId);
+    if (target) {
+      const hit = check(start)?.problems.find(
+        (p) => p.messageKey === target.messageKey && p.problem?.path === target.path,
+      );
+      if (hit?.from !== undefined) handle.goTo(hit.from);
+      handle.focus();
+    }
     const leave = () => {
       window.clearTimeout(timer.current);
       const text = handle.text();

@@ -78,6 +78,16 @@ editorkeuze binnen de spec.
    de editor schrijft altijd float. n ≤ 0 is geen herkende vorm. Bij mapping en area mapping
    bestaat geen n: de punten zitten in de `mapped-value`'s, en "2 punten" schaalt die.
 
+   **Aanvulling (2026-12-24, doorloop grafische vragen, H1): n bij area mapping.** "Points for a
+   right answer" deed niets bij select point en position object. De `mapped-value`'s schalen kan
+   niet: dan is de area map niet meer de standaardvorm van ADR 0030 (`upper-bound` 1), en houdt de
+   editor hem niet meer bij als de auteur een gebied verschuift. Daarom krijgt area mapping wél een n,
+   in de regel: bij n ≠ 1 is de term `qti-product(float n, qti-map-response-point R)`
+   (info§2.11.3.16, info§2.11.1.6); bij n = 1 blijft het de gewone term. De herkenning (§4) leest
+   beide vormen. Het maximum (§3) is n × het maximum van de area mapping. Met n ≠ 1 is er geen
+   template meer (zoals bij match). Bij position object gelden de punten van de stage voor elk
+   object op die stage. Mapping (`qti-map-response`) blijft zonder n.
+
    **De regelvorm "marge"**, exact:
    `qti-response-if` → `qti-equal` met `tolerance-mode` `absolute` of `relative` en een
    `tolerance`. Zijn operanden zijn, in deze volgorde, `qti-correct R` en `qti-variable R`.
@@ -309,6 +319,24 @@ Xerces, en de regelcatalogus meldt niets. Met de item-sessie van `packages/qti-m
 | C | 1–3. VENUS, JUPITER, VENUS | elke poging één keer [RESPONSE_1_WRONG], na poging 3 completed (grens 3) |
 | D | 1–2. hint, hint; 3. leeg | [HINT_HINT_1] één keer; bij de lege inzending [RESPONSE_1_WRONG], niet af |
 
+**Gebouwd (2026-12-24, ontwerper-b).**
+- **Instelling.** Item properties › General › *After a wrong answer, the student can try again*,
+  met *Stop after* (geen grens, of 2 tot 10 pogingen; standaard 3). Zonder grens toont de rij de
+  waarschuwing van punt 4. Bij eigen regels staat de rij uit, met de reden erbij.
+- **Herkenning.** De instelling staat aan als het item adaptief is en `ATTEMPT_FEEDBACK` declareert.
+  De grens is de `qti-gte(numAttempts, n)` in de afrondingsregel. Bij elke keer schrijven bouwt de
+  editor de vorm opnieuw op uit de standaardvorm (`syncRetry` in `view/scoring.ts`); dat
+  verandert niets als er niets veranderd is.
+- **Aanzetten** (`setRetry` in `view/retry.ts`). Het item wordt adaptief. Antwoordfeedback
+  (`<R>_RIGHT|WRONG|EMPTY`, `SCORE_AT_LEAST_`, `SCORE_BELOW_`) en de regels ervan gaan van FEEDBACK
+  naar ATTEMPT_FEEDBACK, ook bij pop-ups. Nieuwe antwoordfeedback (dialoog, *Shown when*) komt
+  daarna in ATTEMPT_FEEDBACK.
+- **Uitzetten.** Alles gaat terug naar FEEDBACK en de vorm-regels verdwijnen. Met hintknoppen blijft
+  het item adaptief en volgt de hintvorm van §2a; zonder hintknoppen wordt het item weer niet
+  adaptief.
+- **Getest.** `packages/editor/test/retry.test.ts` speelt sessies A, B en C van de tabel hierboven
+  na en controleert XSD-geldigheid, aan en uit.
+
 ### 2d. Float-responsen: regelvorm "afgerond" (2026-12-04, stap 6)
 **Probleem.** Een sleutel die template processing uitrekent, heeft vaak een afrondingsstaart:
 prijs 1,05 × 3 is als float `3.1500000000000004`. De kandidaat typt `3.15`. De vorm "match" uit
@@ -431,7 +459,7 @@ knop is die de voorwaarde test (`qti-variable H`, of de guardvorm `qti-and(qti-v
   printed variable.
 - **Maximum per responsvariabele**:
   - match, bereik, marge en afgerond: n (de punten in de regel; standaard 1);
-  - mapping of area mapping met `upper-bound`: die `upper-bound`;
+  - mapping of area mapping met `upper-bound`: die `upper-bound` (area mapping: × n, §2);
   - mapping of area mapping zonder `upper-bound`, single: het grootste van de `mapped-value`'s en
     `default-value`, minstens 0;
   - mapping of area mapping zonder `upper-bound`, multiple/ordered: de som van de k grootste

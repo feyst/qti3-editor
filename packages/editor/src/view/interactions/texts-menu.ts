@@ -25,6 +25,7 @@ export const MENU_TEXTS = {
   'editor.menu.properties': 'Properties',
   'editor.menu.accessibility': 'Accessibility',
   'editor.menu.markCorrect': 'Mark correct',
+  'editor.menu.addAnswer': 'Add answer',
   'editor.menu.keepInPlace': 'Keep in place when shuffling',
   'editor.menu.answerProperties': 'Answer properties',
   'editor.menu.deleteAnswer': 'Delete answer',

@@ -21,6 +21,7 @@ import {
   type FixDef,
   type Maker,
 } from './fix-kit';
+import { parseXsBoolean } from '../model';
 
 const number = (value: string | undefined): number | undefined => {
   if (value === undefined || value.trim() === '') return undefined;
@@ -156,7 +157,7 @@ export const MORE_MAKERS: Readonly<Record<string, Maker>> = {
     if (variantOf(problem.messageKey) === 'min-above-one')
       return [setTo('min-one', 'INLINE-01', 'min-choices', '1')];
     const min = number(attr(el, 'min-choices')) ?? 0;
-    const required = attr(el, 'required') === 'true';
+    const required = parseXsBoolean(attr(el, 'required')) === true;
     return [
       setTo('follow-min', 'INLINE-01', 'required', min >= 1 ? 'true' : 'false'),
       setTo('follow-required', 'INLINE-01', 'min-choices', required ? '1' : '0'),

@@ -519,15 +519,37 @@ export interface PlatformDialogs {
   }): Promise<boolean>;
 }
 
-/** Hook for the native menu on macOS (schil.md §4). Not built yet: see `native`. */
+/**
+ * The native menu on macOS (schil.md §4). Installed so far: the system's usual menu with the app's own
+ * Quit (ADR 0004); the app's commands are not in it yet.
+ */
 export interface PlatformMenu {
   /** True when the OS shows the app's menu (macOS desktop); the in-app menubar is hidden. */
   readonly native: boolean;
-  /** Installs a menu model. Rejects with `PlatformNotImplementedError` until it is built. */
+  /** Installs a menu model as the app menu (macOS desktop). Rejects elsewhere. */
   install(model: readonly MenuItemModel[]): Promise<void>;
   /** Native menu item activated: gets the command id. */
   onCommand(listener: (commandId: string) => void): Unsubscribe;
 }
+
+/** An item the system carries out itself; its text still comes from the model. */
+export type MenuRole =
+  | 'separator'
+  | 'about'
+  | 'services'
+  | 'hide'
+  | 'hide-others'
+  | 'show-all'
+  | 'undo'
+  | 'redo'
+  | 'cut'
+  | 'copy'
+  | 'paste'
+  | 'select-all'
+  | 'close-window'
+  | 'minimize'
+  | 'maximize'
+  | 'fullscreen';
 
 export interface MenuItemModel {
   readonly id: string;
@@ -535,6 +557,7 @@ export interface MenuItemModel {
   readonly accelerator?: string;
   readonly enabled?: boolean;
   readonly items?: readonly MenuItemModel[];
+  readonly role?: MenuRole;
 }
 
 export interface PlatformInfo {

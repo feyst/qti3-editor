@@ -11,6 +11,7 @@ import type {
   VariableKind,
   VariableTable,
 } from './types';
+import { parseXsBoolean } from '../model';
 
 export const CP_NAMESPACE = 'http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1';
 
@@ -100,7 +101,7 @@ export function numAttr(el: XmlElement, name: string): number | undefined {
 }
 
 export function isTrue(value: string | undefined): boolean {
-  return value === 'true' || value === '1';
+  return parseXsBoolean(value) === true;
 }
 
 export function textOf(el: XmlElement): string {

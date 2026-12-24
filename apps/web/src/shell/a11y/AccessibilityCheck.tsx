@@ -19,7 +19,7 @@ import { useShell } from '../context';
 import { editorT, type AppTextKey } from '../editorTexts';
 import { severityKey, type Problem } from '../problems';
 import type { Doc } from '../store';
-import { groupImported } from '../import/report';
+import { groupRepeated } from '../import/report';
 import { ir } from '../import/texts';
 import './check.css';
 
@@ -111,6 +111,7 @@ export function AccessibilityCheck({
   const [language, setLanguage] = useState('');
   // Index of the finding that was fixed: after the list has changed, the focus goes to the one now at that place.
   const pending = useRef<number | null>(null);
+  const visited = useRef(new Map<string, number>());
   const signature = findings.map((f) => f.id).join('|');
 
   useEffect(() => {
@@ -200,6 +201,32 @@ export function AccessibilityCheck({
       }
     }
   };
+
+  // One row per sentence; each press goes to the next place it stands (H5).
+  const repeated = ({ problem: p, all }: ReturnType<typeof groupRepeated>[number]) => (
+    <li key={p.id} data-count={all.length}>
+      <button
+        type="button"
+        className={`qe-problem qe-sev-${p.severity}`}
+        data-problem-id={p.id}
+        onClick={() => {
+          const at = visited.current.get(p.id) ?? 0;
+          visited.current.set(p.id, at + 1);
+          controller.goToProblem(all[at % all.length] ?? p);
+        }}
+      >
+        <span className="qe-problem-sev">
+          <SeverityIcon severity={p.severity === 'note' ? 'tip' : p.severity} />
+          <span>{t(severityKey(p))}</span>
+        </span>
+        <span className="qe-problem-msg">
+          {p.message}
+          {all.length > 1 ? ` (${ir('group.count', { count: all.length })})` : ''}
+        </span>
+        <span className="qe-problem-place">{p.place}</span>
+      </button>
+    </li>
+  );
 
   // What could not be converted from QTI 2.x is no accessibility problem: it has its own heading.
   const imported = problems.filter((p) => p.ruleId === IMPORT_RULE);
@@ -332,25 +359,7 @@ export function AccessibilityCheck({
                 </li>
               );
             })}
-            {others.map((p) => (
-              <li key={p.id}>
-                <button
-                  type="button"
-                  className={`qe-problem qe-sev-${p.severity}`}
-                  data-problem-id={p.id}
-                  onClick={() => {
-                    controller.goToProblem(p);
-                  }}
-                >
-                  <span className="qe-problem-sev">
-                    <SeverityIcon severity={p.severity === 'note' ? 'tip' : p.severity} />
-                    <span>{t(severityKey(p))}</span>
-                  </span>
-                  <span className="qe-problem-msg">{p.message}</span>
-                  <span className="qe-problem-place">{p.place}</span>
-                </button>
-              </li>
-            ))}
+            {groupRepeated(others, 'place').map(repeated)}
           </ul>
         </section>
       ) : null}
@@ -363,30 +372,7 @@ export function AccessibilityCheck({
           <h3 id={`${headId}-import`} className="qe-a11y-check-head">
             {ir('problems.title')}
           </h3>
-          <ul className="qe-problems">
-            {groupImported(imported).map(({ problem: p, count }) => (
-              <li key={p.id} data-count={count}>
-                <button
-                  type="button"
-                  className={`qe-problem qe-sev-${p.severity}`}
-                  data-problem-id={p.id}
-                  onClick={() => {
-                    controller.goToProblem(p);
-                  }}
-                >
-                  <span className="qe-problem-sev">
-                    <SeverityIcon severity={p.severity === 'note' ? 'tip' : p.severity} />
-                    <span>{t(severityKey(p))}</span>
-                  </span>
-                  <span className="qe-problem-msg">
-                    {p.message}
-                    {count > 1 ? ` (${ir('group.count', { count })})` : ''}
-                  </span>
-                  <span className="qe-problem-place">{p.place}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <ul className="qe-problems">{groupRepeated(imported).map(repeated)}</ul>
         </section>
       ) : null}
     </>

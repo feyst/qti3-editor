@@ -83,7 +83,7 @@ test.describe('answer menu of multiple choice', () => {
 
     // Keep in place when shuffling: `fixed` in the XML.
     await answer.focus();
-    await press(page, 'Shift+F10', 'ArrowDown', 'ArrowDown', 'ArrowDown');
+    await press(page, 'Shift+F10', 'ArrowDown', 'ArrowDown', 'ArrowDown', 'ArrowDown');
     await expect(page.getByRole('menuitemcheckbox', { name: /Keep in place/ })).toBeFocused();
     await press(page, 'Enter');
     await expectFocusNotBody(page, 'after Keep in place');

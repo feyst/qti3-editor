@@ -15,9 +15,15 @@ export function openOfDoc(doc: Doc): OpenCounts {
 /** One check of the package says both: what is open in all (the status bar) and per document. */
 export function openOf(list: AttentionList): {
   now: OpenCounts;
-  byPath: ReadonlyMap<string, number>;
+  byPath: ReadonlyMap<string, OpenCounts>;
+  /** What belongs to no file: the package and its packing list. */
+  general: OpenCounts;
+  /** Of `byPath`, what only the check of the package sees (the PKG rules). */
+  ofPackage: ReadonlyMap<string, OpenCounts>;
 } {
-  const byPath = new Map<string, number>();
+  const ofPackage = new Map<string, { errors: number; warnings: number }>();
+  const byPath = new Map<string, { errors: number; warnings: number }>();
+  const general = { errors: 0, warnings: 0 };
   let errors = 0;
   let warnings = 0;
   for (const group of list.groups)
@@ -25,26 +31,43 @@ export function openOf(list: AttentionList): {
       if (entry.severity === 'error') errors += 1;
       else if (entry.severity === 'warning') warnings += 1;
       else continue;
-      if (entry.path !== null) byPath.set(entry.path, (byPath.get(entry.path) ?? 0) + 1);
+      let at = general;
+      if (entry.path !== null) {
+        at = byPath.get(entry.path) ?? { errors: 0, warnings: 0 };
+        byPath.set(entry.path, at);
+      }
+      if (entry.severity === 'error') at.errors += 1;
+      else at.warnings += 1;
+      if (entry.path === null || !entry.rule.startsWith('PKG-')) continue;
+      const only = ofPackage.get(entry.path) ?? { errors: 0, warnings: 0 };
+      ofPackage.set(entry.path, only);
+      if (entry.severity === 'error') only.errors += 1;
+      else only.warnings += 1;
     }
-  return { now: { errors, warnings }, byPath };
+  return { now: { errors, warnings }, byPath, general, ofPackage };
 }
 
-const NOTHING: ReadonlyMap<string, number> = new Map();
+const NOTHING: ReadonlyMap<string, OpenCounts> = new Map();
 
 /**
  * What is open in the whole package (the count of the status bar on the packing list) and per
  * document, from one check that counts the drafts as the status bar does. `ready` is false until
  * that check has run: the bar must not say "nothing is left" before it was counted.
  */
-export function useOpenInPackage(doc: Doc): {
+export function useOpenInPackage(
+  doc: Doc,
+  /** Also on a document page, for what only the package check knows about it. */
+  always = false,
+): {
   now: OpenCounts;
-  byPath: ReadonlyMap<string, number>;
+  byPath: ReadonlyMap<string, OpenCounts>;
+  general: OpenCounts;
+  ofPackage: ReadonlyMap<string, OpenCounts>;
   ready: boolean;
 } {
   const loaded = usePackage();
   const drafts = useDraftPaths();
-  const scope = packagePageScope(doc.view);
+  const scope = always || packagePageScope(doc.view) !== null;
   const [done, setDone] = useState<ReturnType<typeof openOf> | null>(null);
   useEffect(() => {
     if (!scope || !loaded) return undefined;
@@ -57,6 +80,12 @@ export function useOpenInPackage(doc: Doc): {
     };
   }, [loaded, scope, drafts]);
   return done
-    ? { now: done.now, byPath: done.byPath, ready: true }
-    : { now: { errors: 0, warnings: 0 }, byPath: NOTHING, ready: false };
+    ? { ...done, ready: true }
+    : {
+        ofPackage: NOTHING,
+        now: { errors: 0, warnings: 0 },
+        byPath: NOTHING,
+        general: { errors: 0, warnings: 0 },
+        ready: false,
+      };
 }

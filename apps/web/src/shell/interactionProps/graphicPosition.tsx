@@ -1,6 +1,8 @@
 import { graphic, maxChoices, withAttr } from '@qti3-editor/editor';
 import type { XmlElement } from '@qti3-editor/qti-model';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
 import { XmlAttributes } from '../attributes/SharedAttributes';
 import { Row, TextRow } from '../propsParts';
@@ -42,6 +44,36 @@ const withObject = (
   ),
 });
 
+const OBJECT_SIDE = 120;
+
+/** The size of a chosen picture, scaled down to at most OBJECT_SIDE; null when it cannot be read. */
+async function naturalSize(file: File): Promise<{ width: string; height: string } | null> {
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => {
+        resolve();
+      };
+      image.onerror = () => {
+        reject(new Error('picture'));
+      };
+      image.src = url;
+    });
+    const { naturalWidth: w, naturalHeight: h } = image;
+    if (w < 1 || h < 1) return null;
+    const k = Math.min(1, OBJECT_SIDE / Math.max(w, h));
+    return {
+      width: String(Math.max(1, Math.round(w * k))),
+      height: String(Math.max(1, Math.round(h * k))),
+    };
+  } catch {
+    return null;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 /** Properties of Position object (grafisch.md 4.3, 7.7): the chosen object, its place and tolerance, the picture. */
 export function PositionProperties({ ctx }: { ctx: InteractionPropsContext }) {
   useTranslation();
@@ -73,22 +105,34 @@ export function PositionProperties({ ctx }: { ctx: InteractionPropsContext }) {
   const img = object?.children.find(
     (c): c is XmlElement => c.kind === 'element' && c.name === 'img',
   );
-  const setImg = (name: string, value: string) => {
+  const setImg = (name: string, value: string, extra: Record<string, string> = {}) => {
     if (!row) return;
     apply(
       withObject(xml, row.id, (o) => ({
         ...o,
-        children: o.children.map((c) =>
-          c.kind === 'element' && c.name === 'img'
-            ? withAttr(
-                withAttr(c, name, value),
-                'data-qte-needs-description',
-                name === 'alt' && value.trim() === '' ? 'true' : null,
-              )
-            : c,
-        ),
+        children: o.children.map((c) => {
+          if (c.kind !== 'element' || c.name !== 'img') return c;
+          let next = withAttr(
+            withAttr(c, name, value),
+            'data-qte-needs-description',
+            name === 'alt' && value.trim() === '' ? 'true' : null,
+          );
+          for (const [k, v] of Object.entries(extra)) next = withAttr(next, k, v);
+          return next;
+        }),
       })),
     );
+  };
+  // "Choose file…" for the object's picture, like Add object… (doorloop grafisch 2026-12-24, H2):
+  // the file goes into the package and the object takes its proportions, at most OBJECT_SIDE wide or high.
+  const { controller } = useShell();
+  const docId = useShellState((st) => st.activeId);
+  const picker = useRef<HTMLInputElement>(null);
+  const choose = async (file: File | undefined) => {
+    if (!file || !docId) return;
+    const size = await naturalSize(file);
+    const href = await controller.addMedia(docId, file);
+    setImg('src', href, size ?? {});
   };
   return (
     <>
@@ -261,6 +305,29 @@ export function PositionProperties({ ctx }: { ctx: InteractionPropsContext }) {
                 setImg('src', v);
               }}
             />
+            <p>
+              <button
+                type="button"
+                className="qe-btn"
+                data-control-id="graphic.position.objectFile"
+                onClick={() => picker.current?.click()}
+              >
+                {editorT('editor.graphic.dialog.chooseFile')}
+              </button>
+              <input
+                ref={picker}
+                type="file"
+                accept="image/*"
+                hidden
+                tabIndex={-1}
+                aria-hidden="true"
+                data-ix="position-object-file"
+                onChange={(e) => {
+                  void choose(e.target.files?.[0]);
+                  e.target.value = '';
+                }}
+              />
+            </p>
             <TextRow
               id="graphic.position.objectAlt"
               label={editorT('editor.graphic.pprops.objectAlt')}

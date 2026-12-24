@@ -85,6 +85,26 @@ function scoringWord(value: string): string | undefined {
   return SCORINGS.has(base) ? editorT(`plain.scoring.${base}`) : undefined;
 }
 
+/**
+ * "single float", "multiple/ordered any type", "any cardinality integer/float", as the rules of
+ * formulas name what a variable holds or an input needs; `undefined` for any other text.
+ */
+function holdsWord(value: string): string | undefined {
+  const match = /^(any cardinality|\?|[a-z/]+) (any type|\?|[A-Za-z/]+)$/.exec(value);
+  if (!match) return undefined;
+  const words = (part: string, set: ReadonlySet<string>, prefix: string): string | undefined => {
+    if (part === '?' || part.startsWith('any ')) return '';
+    const names = part.split('/');
+    if (!names.every((n) => set.has(n))) return undefined;
+    return names.map((n) => editorT(`${prefix}${n}`)).join(editorT('plain.or'));
+  };
+  const count = words(match[1] ?? '', CARDINALITIES, 'plain.card.');
+  const type = words(match[2] ?? '', BASE_TYPES, 'plain.type.');
+  if (count === undefined || type === undefined) return undefined;
+  if (count && type) return editorT('plain.holds', { type, count });
+  return count || type || undefined;
+}
+
 /** One parameter value in words, or `undefined` when it stays as it is. */
 export function plainValue(key: string, value: string, names: PlainNames = {}): string | undefined {
   // A section by its title (walkthrough QTI 2.x corpus, K1).
@@ -94,6 +114,8 @@ export function plainValue(key: string, value: string, names: PlainNames = {}): 
   }
   if (TYPE_KEYS.has(key) && CARDINALITIES.has(value)) return editorT(`plain.card.${value}`);
   if (TYPE_KEYS.has(key) && BASE_TYPES.has(value)) return editorT(`plain.type.${value}`);
+  const holds = TYPE_KEYS.has(key) ? holdsWord(value) : undefined;
+  if (holds !== undefined) return holds;
   if (KIND_KEYS.has(key) && VARIABLE_KINDS.has(value)) return editorT(`plain.var.${value}`);
   return elementWord(value) ?? variableWord(value, names) ?? scoringWord(value);
 }

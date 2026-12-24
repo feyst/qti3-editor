@@ -45,14 +45,37 @@ describe('the official QTI 2.2 examples', () => {
       [
         'info import.base-type-changed',
         'info import.content-wrapped',
+        'info import.picture-object',
         'info import.template-uri',
         'warning import.required-attribute-written',
+        // A picture whose object has no fallback text: the teacher describes it.
+        'warning import.picture-object',
       ].sort(),
     );
   });
 });
 
 // ---- golden: the official 3.0 version of the same item ---------------------------------------
+
+/**
+ * The official 3.0 files keep the deprecated `object` for the picture of a graphic interaction; the
+ * converter writes `img` (info§5.68.5). Read theirs the same way before comparing.
+ */
+function asImg(el: XmlElement): XmlElement {
+  const children = el.children.map((c) => (c.kind === 'element' ? asImg(c) : c));
+  if (el.name !== 'object' || !/^image\//.test(el.attributes['type'] ?? ''))
+    return { ...el, children };
+  const rest = { ...el.attributes };
+  const data = rest['data'];
+  delete rest['data'];
+  delete rest['type'];
+  const alt = el.children
+    .map((c) => (c.kind === 'text' ? c.value : ''))
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return { ...el, name: 'img', attributes: { ...rest, src: data ?? '', alt }, children: [] };
+}
 
 /** One line per element: its path, attributes and own text, without whitespace and comments. */
 function skeleton(el: XmlElement, path: string, out: string[], isRoot: boolean): void {
@@ -85,7 +108,7 @@ function skeleton(el: XmlElement, path: string, out: string[], isRoot: boolean):
 }
 const skeletonOf = (xml: string): string[] => {
   const out: string[] = [];
-  skeleton(parseXml(xml).root, '', out, true);
+  skeleton(asImg(parseXml(xml).root), '', out, true);
   return out;
 };
 

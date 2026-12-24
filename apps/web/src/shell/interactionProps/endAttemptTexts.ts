@@ -8,7 +8,9 @@ export const ENDATTEMPT_PROPS_TEXTS = {
     'A button gives no points: pressing it ends the attempt. The points are in the questions.',
   'page.props.endAttempt.after': 'After it',
   'page.props.endAttempt.afterHint':
-    'The hint is shown and the student can answer again. Handing in an answer finishes the question, also a wrong one.',
+    'The hint is shown and the student can answer again. Handing in an answer finishes the question, also a wrong one. To let students try again after a wrong answer, turn that on in Item properties.',
+  'page.props.endAttempt.afterHintRetry':
+    'The hint is shown and stays. After a wrong answer the student can try again (Item properties).',
   'page.props.endAttempt.afterFinish': 'The question is finished.',
   'page.props.endAttempt.afterNotAdaptive':
     'Students get only one attempt: the hint cannot be followed by a new answer.',

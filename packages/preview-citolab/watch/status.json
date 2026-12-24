@@ -1,6 +1,9 @@
 {
   "version": "9.6.2",
   "issues": {
+    "5": "open",
+    "8": "open",
+    "9": "open",
     "12": "open",
     "13": "open",
     "17": "open",
@@ -9,10 +12,16 @@
     "20": "open",
     "21": "open",
     "22": "open",
+    "3-text": "open",
+    "3-slider": "open",
+    "4-roles": "open",
+    "4-arrows": "open",
+    "8-notices": "open",
     "C1": "open",
     "C2": "open",
     "C3-math": "open",
-    "C3-param": "open"
+    "C3-param": "open",
+    "G-stimulus": "fixed"
   },
   "release": {
     "latest": "9.6.2",

@@ -7,6 +7,8 @@ import {
   barSummary,
   countsOf,
   groupMessages,
+  itemLabels,
+  orderItemLines,
   levelLabel,
   plainOf,
   reportAsJson,
@@ -17,6 +19,7 @@ import {
 import { openOfDoc, useOpenInPackage } from './live';
 import { barKey, useImports, type ImportedPackage } from './state';
 import { ir } from './texts';
+import { i18n } from '../../i18n';
 import './import.css';
 
 const ITEM_VIEWS = new Set(['page', 'xml', 'structure', 'preview', 'scoring']);
@@ -233,13 +236,15 @@ function ItemBar({
   const counts = report ? countsOf(report) : { changed: 0, attention: 0 };
   const now = openOfDoc(doc);
   const draft = entry.drafts.includes(path);
+  const elsewhere = useOpenInPackage(doc, true).ofPackage.get(path);
+  const summary = barSummary(counts.changed, now, elsewhere);
   // A part that is not converted is taken away from the page: its message goes with it.
   const messages = useMemo(
     () => (report?.messages ?? []).filter((m) => m.level !== 'error' || now.errors > 0),
     [report, now.errors],
   );
   const ref = useRef<HTMLElement>(null);
-  useBar(ref, `${String(keyOf)}:${path}`, `${barTitle(entry)} ${barSummary(counts.changed, now)}`);
+  useBar(ref, `${String(keyOf)}:${path}`, `${barTitle(entry)} ${summary}`);
   if (!report) return null;
   return (
     <section
@@ -251,8 +256,23 @@ function ItemBar({
       data-attention={now.errors + now.warnings > 0 ? 'true' : 'false'}
     >
       <p className="qe-import-line">
-        <Title entry={entry} /> {barSummary(counts.changed, now)} {draft ? ir('bar.draft') : ''}{' '}
+        <Title entry={entry} /> {summary} {draft ? ir('bar.draft') : ''}{' '}
         {ir(saved ? 'bar.savedHint' : 'bar.saveHint')}
+        {elsewhere ? (
+          <>
+            {' '}
+            <button
+              type="button"
+              className="qe-linkbtn"
+              data-import-not-right
+              onClick={() => {
+                controller.openPackageList();
+              }}
+            >
+              {ir('showNotRight')}
+            </button>
+          </>
+        ) : null}
       </p>
       <Actions
         area={docId}
@@ -271,6 +291,20 @@ function ItemBar({
       />
       {open ? (
         <div id={`qe-import-details-${docId}`} className="qe-import-details">
+          {now.errors + now.warnings > 0 ? (
+            <p data-import-where-open>
+              {ir('whereOpen')}{' '}
+              <button
+                type="button"
+                className="qe-linkbtn"
+                onClick={() => {
+                  controller.setPanel('problems', true);
+                }}
+              >
+                {ir('showProblems')}
+              </button>
+            </p>
+          ) : null}
           <MessageList
             names={names}
             label={ir('messages')}
@@ -285,6 +319,20 @@ function ItemBar({
   );
 }
 
+/** "2 errors, 1 warning"; '' when nothing is open. */
+const openCounts = ({ errors, warnings }: { errors: number; warnings: number }): string =>
+  [
+    errors > 0 ? i18n.t('status.errors', { count: errors }) : '',
+    warnings > 0 ? i18n.t('status.warnings', { count: warnings }) : '',
+  ]
+    .filter((part) => part !== '')
+    .join(', ');
+
+const sumOpen = (list: readonly { errors: number; warnings: number }[]) => ({
+  errors: list.reduce((n, c) => n + c.errors, 0),
+  warnings: list.reduce((n, c) => n + c.warnings, 0),
+});
+
 function PackageBar({ doc, entry, keyOf }: { doc: Doc; entry: ImportedPackage; keyOf: number }) {
   const { controller } = useShell();
   const saved = hasBeenSaved(doc);
@@ -297,7 +345,7 @@ function PackageBar({ doc, entry, keyOf }: { doc: Doc; entry: ImportedPackage; k
     const r = entry.reports[p];
     return r ? countsOf(r) : none;
   };
-  const { now, byPath: openByPath, ready } = useOpenInPackage(doc);
+  const { now, byPath: openByPath, general: ofNoFile, ready } = useOpenInPackage(doc);
   const total = sumCounts([
     ...paths.map(countsAt),
     ...(entry.manifest ? [countsOf(entry.manifest)] : []),
@@ -312,6 +360,23 @@ function PackageBar({ doc, entry, keyOf }: { doc: Doc; entry: ImportedPackage; k
   );
   const titles = new Map(pkg?.items.map((i) => [i.id, i.title]));
   const isTest = (p: string) => pkg?.items.find((i) => i.id === p)?.kind === 'test';
+  // What is open in the package itself and in files that have no line in the list (H2).
+  const general = sumOpen([
+    ofNoFile,
+    ...[...openByPath].filter(([p]) => !paths.includes(p)).map(([, c]) => c),
+  ]);
+  // A document is called by its title, not by the file it is in (woordenlijst, regel 4).
+  const labels = itemLabels(paths.map((p) => [p, titles.get(p) ?? p] as const));
+  // What is open is the count of the status bar and "Not right yet", not the converter's own.
+  const lines = orderItemLines(
+    paths.map((path) => ({
+      path,
+      name: labels.get(path) ?? path,
+      changed: countsAt(path).changed,
+      errors: openByPath.get(path)?.errors ?? 0,
+      warnings: openByPath.get(path)?.warnings ?? 0,
+    })),
+  );
   return (
     <section
       ref={ref}
@@ -344,11 +409,7 @@ function PackageBar({ doc, entry, keyOf }: { doc: Doc; entry: ImportedPackage; k
         <div id="qe-import-details-package" className="qe-import-details">
           <h3>{ir('package.items')}</h3>
           <ul className="qe-import-list" aria-label={ir('package.items')}>
-            {paths.map((path) => {
-              // What is open is the count of the status bar and "Not right yet", not the converter's own.
-              const c = { changed: countsAt(path).changed, attention: openByPath.get(path) ?? 0 };
-              // A document is called by its title, not by the file it is in (woordenlijst, regel 4).
-              const name = titles.get(path) ?? path;
+            {lines.map(({ path, name, changed, errors, warnings }) => {
               // A file that is no document (data of the adaptive engine, say) says what was done with
               // it instead of a count: "1 changed" tells a teacher nothing about a file like that.
               const said = known.has(path)
@@ -357,8 +418,8 @@ function PackageBar({ doc, entry, keyOf }: { doc: Doc; entry: ImportedPackage; k
                     .map((g) => plainOf(g.message))
                     .join(' ');
               const counts = [
-                c.changed > 0 ? ir('package.itemChanged', { count: c.changed }) : '',
-                c.attention > 0 ? ir('package.itemAttention', { count: c.attention }) : '',
+                changed > 0 ? ir('package.itemChanged', { count: changed }) : '',
+                openCounts({ errors, warnings }),
               ]
                 .filter((part) => part !== '')
                 .join(', ');
@@ -389,6 +450,9 @@ function PackageBar({ doc, entry, keyOf }: { doc: Doc; entry: ImportedPackage; k
               );
             })}
           </ul>
+          {general.errors + general.warnings > 0 ? (
+            <p data-import-general>{ir('package.manifestOpen', { counts: openCounts(general) })}</p>
+          ) : null}
           {entry.manifest && entry.manifest.messages.length > 0 ? (
             <>
               <h3>{ir('package.manifest')}</h3>

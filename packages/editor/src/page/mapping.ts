@@ -216,6 +216,17 @@ function attrsOf(el: XmlElement, node: string): Record<string, unknown> {
   return { ...common, ...specific };
 }
 
+/**
+ * The content of a `caption` or `figcaption`: blocks (ADR 0068; the XSD gives both flow content, e.g. `details`).
+ * Text that stands directly in the element is read as an implicit paragraph and written back as bare text, so a
+ * caption that was `<figcaption>text</figcaption>` stays that and one that was `<figcaption><p>text</p></figcaption>`
+ * stays that too (the same implicit-paragraph rule as in a table cell or `dd`).
+ */
+function captionBlocks(el: XmlElement): PMNode[] {
+  const content = blocksFrom(el.children, 'flow');
+  return content.length ? content : [emptyImplicit()];
+}
+
 function inlineChildren(el: XmlElement): PMNode[] {
   return el.children.flatMap((c) => inlineFrom(c, []));
 }
@@ -355,17 +366,24 @@ function promptFrom(el: XmlElement): PMNode | null {
   }
 }
 
-/** Blocks that can hold the sentences of a gap match or hottext (ADR 0070). */
-const SENTENCE_WRAPPERS = new Set(['blockquote', 'div']);
+/**
+ * Blocks that can hold the sentences of a gap match or hottext (ADR 0070): `blockquote`, `div`,
+ * and one level of list: `ul`/`ol` with items, an item holding its sentence (`li` with text) or
+ * sentences (`li` with `p`'s; the only form in which a gap match may have a gap in a list item).
+ */
+const SENTENCE_WRAPPERS = new Set(['blockquote', 'div', 'ul', 'ol', 'li']);
+const LISTS = new Set(['ul', 'ol']);
 const isSentenceBlock = (c: XmlNode): c is XmlElement =>
-  c.kind === 'element' && isQti(c) && (c.name === 'p' || SENTENCE_WRAPPERS.has(c.name));
+  c.kind === 'element' &&
+  isQti(c) &&
+  (c.name === 'p' || (c.name !== 'li' && SENTENCE_WRAPPERS.has(c.name)));
 
-/** A `div` holding text is a sentence of its own; a `div` holding blocks wraps sentences. */
+/** A `div` or `li` holding text is a sentence of its own; holding blocks, it wraps sentences. */
 const holdsBlocks = (el: XmlElement): boolean => el.children.some(isSentenceBlock);
 
 /**
- * The sentences in a `p`, or in a `blockquote`/`div` around sentences (at any depth), with the
- * wrappers kept as the `wrap` of each sentence; `null` when anything else is in between.
+ * The sentences in a `p`, or in a `blockquote`/`div`/list around sentences (at any depth), with
+ * the wrappers kept as the `wrap` of each sentence; `null` when anything else is in between.
  */
 function sentencesFrom(
   el: XmlElement,
@@ -374,7 +392,11 @@ function sentencesFrom(
   wrap: readonly SentenceWrap[],
   groups: { next: number },
 ): PMNode[] | null {
-  if (el.name === 'p' || (el.name === 'div' && !holdsBlocks(el))) {
+  // A list holds items only, an item is only in a list, and a list is not in a list (one level).
+  if (LISTS.has(wrap.at(-1)?.name ?? '') !== (el.name === 'li')) return null;
+  if (LISTS.has(el.name) && wrap.some((w) => LISTS.has(w.name))) return null;
+  const textOnly = (el.name === 'div' || el.name === 'li') && !holdsBlocks(el);
+  if (el.name === 'p' || textOnly) {
     const content = textContent(el, special);
     if (!content) return null;
     try {
@@ -400,7 +422,8 @@ function sentencesFrom(
   const out: PMNode[] = [];
   for (const c of el.children) {
     if (isBlank(c)) continue;
-    if (!isSentenceBlock(c)) return null;
+    const item = LISTS.has(el.name) && c.kind === 'element' && isQti(c) && c.name === 'li';
+    if (!item && !isSentenceBlock(c)) return null;
     const sentences = sentencesFrom(c, special, type, inner, groups);
     if (!sentences) return null;
     out.push(...sentences);
@@ -558,7 +581,7 @@ function tableFrom(el: XmlElement): PMNode {
     if (c.ns !== QTI_ASI_NAMESPACE) return opaque(el, false);
     switch (c.name) {
       case 'caption':
-        parts.push(container('table_caption', attrsOf(c, 'table_caption'), inlineChildren(c), c));
+        parts.push(container('table_caption', attrsOf(c, 'table_caption'), captionBlocks(c), c));
         break;
       case 'colgroup': {
         const cols = c.children.filter((x) => !isBlank(x));
@@ -608,7 +631,7 @@ function figureFrom(el: XmlElement): PMNode {
   for (const c of el.children) {
     if (c.kind === 'element' && isQti(c, 'figcaption')) {
       flush();
-      out.push(container('figcaption', attrsOf(c, 'figcaption'), inlineChildren(c), c));
+      out.push(container('figcaption', attrsOf(c, 'figcaption'), captionBlocks(c), c));
     } else rest.push(c);
   }
   flush();
@@ -923,7 +946,7 @@ function blockToXml(node: PMNode, pos: number, options: WriteOptions): XmlNode {
       return make('table', attributesOf(node, 'table'), parts);
     }
     case 'table_caption':
-      return make('caption', attributesOf(node), inlineToXml(node.content, pos + 1, options));
+      return make('caption', attributesOf(node), kids());
     case 'table_colgroup':
       return make('colgroup', attributesOf(node, 'colgroup'), kids());
     case 'table_col':
@@ -943,7 +966,7 @@ function blockToXml(node: PMNode, pos: number, options: WriteOptions): XmlNode {
     case 'figure':
       return make('figure', attributesOf(node), kids());
     case 'figcaption':
-      return make('figcaption', attributesOf(node), inlineToXml(node.content, pos + 1, options));
+      return make('figcaption', attributesOf(node), kids());
     case 'section_block':
       return make(node.attrs['tag'] as string, attributesOf(node), kids());
     case 'details':

@@ -15,7 +15,13 @@ test.describe('Problems panel counts', () => {
     const panel = page.locator('[data-region="problems"]');
     const head = panel.locator('.qe-a11y-check-counts');
     await expect(head).toBeVisible();
-    const rows = (sev: string) => panel.locator(`.qe-problem.qe-sev-${sev}`).count();
+    // A sentence that stands more than once is one row with its number of times.
+    const rows = (sev: string) =>
+      panel
+        .locator(`.qe-problem.qe-sev-${sev}`)
+        .evaluateAll((all) =>
+          all.reduce((n, el) => n + Number(el.closest('li')?.getAttribute('data-count') ?? 1), 0),
+        );
     const errors = await rows('error');
     const warnings = await rows('warning');
     expect(errors + warnings).toBeGreaterThan(0);

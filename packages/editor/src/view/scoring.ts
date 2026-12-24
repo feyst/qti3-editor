@@ -1,12 +1,22 @@
-import { createElement, rp, text, type XmlElement, type XmlNode } from '@qti3-editor/qti-model';
+import {
+  createElement,
+  rp,
+  text,
+  type XmlElement,
+  type XmlNode,
+  parseXsBoolean,
+} from '@qti3-editor/qti-model';
 import { elementsOf } from './interactions/model';
 import { defaultScoring, SCORING_MODES, type ScoringMode } from './interactions/scoringModel';
 import {
   appendHintRules,
+  ATTEMPT_FEEDBACK,
+  dropUnusedAttemptFeedback,
   endBlockId,
   hasHintRules,
   hintRule,
   isGuardGroup,
+  isAttemptReset,
   isHintRule,
   stripHintRules,
   type HintButton,
@@ -139,9 +149,12 @@ function rule(kind: RuleKind, id: string, n = 1, digits = 2): XmlElement {
     );
   }
   const map = kind === 'area' ? 'qti-map-response-point' : 'qti-map-response';
+  const mapped = q(map, { identifier: id });
+  // Points for a right answer on a picture (select point, position object): the area mapping
+  // gives at most its upper bound (1 in the standard form of ADR 0030), times n (info§2.11.3.16).
   return condition(
     q('qti-not', {}, [q('qti-is-null', {}, [variable(id)])]),
-    sumScore(q(map, { identifier: id })),
+    sumScore(kind === 'area' && n !== 1 ? q('qti-product', {}, [float(fmt(n)), mapped]) : mapped),
   );
 }
 
@@ -285,7 +298,7 @@ export function readAutoState(
   const known = recognise(root.children, [id]);
   if (known.form !== 'standard') return null;
   const found = known.rules.find((r) => r.id === id);
-  if (!found || found.kind === 'mapping' || found.kind === 'area') return null;
+  if (!found || found.kind === 'mapping') return null;
   const out: { points?: number; margin?: MarginChoice } = {};
   if (found.n !== 1) out.points = found.n;
   if (found.kind === 'margin') {
@@ -294,8 +307,8 @@ export function readAutoState(
     out.margin = {
       mode: a['tolerance-mode'] === 'relative' ? 'relative' : 'absolute',
       tolerance: (a['tolerance'] ?? '').trim(),
-      ...(a['include-lower-bound'] === 'false' ? { includeLower: false } : {}),
-      ...(a['include-upper-bound'] === 'false' ? { includeUpper: false } : {}),
+      ...(parseXsBoolean(a['include-lower-bound']) === false ? { includeLower: false } : {}),
+      ...(parseXsBoolean(a['include-upper-bound']) === false ? { includeUpper: false } : {}),
     };
   }
   return Object.keys(out).length > 0 ? out : null;
@@ -376,17 +389,18 @@ export function maxOf(
   );
   const defaultValue = num(mapping.attributes['default-value']);
   const upper = mapping.attributes['upper-bound'];
-  if (upper !== undefined && Number.isFinite(Number(upper))) return Number(upper);
+  const times = kind === 'area' ? points : 1;
+  if (upper !== undefined && Number.isFinite(Number(upper))) return Number(upper) * times;
   if (defaultValue > 0) return null;
   const cardinality = decl?.attributes['cardinality'];
   if (cardinality !== 'multiple' && cardinality !== 'ordered')
-    return Math.max(0, defaultValue, ...entries);
+    return Math.max(0, defaultValue, ...entries) * times;
   const limit = num(
     interaction.attributes['max-choices'] ?? interaction.attributes['max-associations'],
     0,
   );
   const positive = entries.filter((v) => v > 0).sort((a, b) => b - a);
-  return (limit > 0 ? positive.slice(0, limit) : positive).reduce((a, b) => a + b, 0);
+  return (limit > 0 ? positive.slice(0, limit) : positive).reduce((a, b) => a + b, 0) * times;
 }
 
 // ---- recognising the response processing --------------------------------------------------------
@@ -486,6 +500,18 @@ function knownRule(el: XmlElement, ids: readonly string[]): Known | null {
       if (id !== undefined && term.name === mapName && term.attributes['identifier'] === id)
         return known(kind, id);
     }
+    // `qti-product(n, map-response-point(R))`: the area mapping times the points for a right answer.
+    const [factor, inner2] = term.name === 'qti-product' ? meaningful(term) : [];
+    const n = pointsOf(factor && isEl(factor) ? factor : undefined);
+    if (
+      id !== undefined &&
+      n !== null &&
+      meaningful(term).length === 2 &&
+      inner2 &&
+      isEl(inner2, 'qti-map-response-point') &&
+      inner2.attributes['identifier'] === id
+    )
+      return known('area', id, n);
   }
   if (test.name === 'qti-and') {
     const [gte, lte] = operands;
@@ -597,6 +623,8 @@ export function recognise(children: readonly XmlNode[], ids: readonly string[]):
     } else if (tail.length === 0 && isLookup(part, children)) lookups.push(part);
     else if (part.name === 'qti-response-condition' && !mentionsScore(part)) tail.push(part);
     else if (isAnswerFeedbackCopy(part, ids)) tail.push(part);
+    // Try again (ADR 0029 section 2c): the answer feedback starts empty at every submission.
+    else if (isAttemptReset(part)) tail.push(part);
     else return custom;
   }
   return { form: 'standard', rules, lookups, tail };
@@ -912,11 +940,24 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
     return info;
   };
 
+  // Not adaptive: a try again that was turned off leaves no unused declaration (section 2c).
+  if (!options.adaptive) dropUnusedAttemptFeedback(children);
   if (options.adaptive) {
+    // Try again after a wrong answer (ADR 0029 section 2c): a standard form of its own.
+    const retry = retryOf(children);
+    if (retry) {
+      syncRetry(children, options, info, retry);
+      return finish();
+    }
     // Adaptive items keep their response processing; only a hint rule without its guard is mended.
     if (options.changed) upgradeHints(children, info);
     // ---- 3c endattempt ---- hint buttons added, removed or changed: the hint rules follow (2a).
-    if (options.hintsChanged) syncHintRules(children, options, info);
+    // Also when the rules are missing, as after "try again" is turned off.
+    if (
+      options.hintsChanged ||
+      (options.interactions.some(isHintButton) && !hasHintRules(children))
+    )
+      syncHintRules(children, options, info);
     // ADR 0029 section 1: an adaptive item without hint buttons has rules of its own.
     if (!interactions.some((i) => i.xml.name === 'qti-end-attempt-interaction')) {
       if (options.adaptiveBefore === false)
@@ -965,8 +1006,7 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
       const chosenRange = rangeOfState(i);
       const keyed = kind === 'correct' || kind === 'rounded';
       // Points the author set, else those of the rule as read, else 1 (ADR 0029 section 2).
-      const n =
-        autoPoints(i) ?? (kept && kept.kind !== 'mapping' && kept.kind !== 'area' ? kept.n : 1);
+      const n = autoPoints(i) ?? (kept && kept.kind !== 'mapping' ? kept.n : 1);
       if (marginOfState(i) && keyed) return [{ i, kind: 'margin', n }];
       if (chosenRange && keyed) return [{ i, kind: 'range', n }];
       if (kept?.kind === 'range' && i.state?.['range'] !== null && !chosenRange)
@@ -1139,7 +1179,7 @@ export function syncScoring(children: XmlNode[], inputOptions: SyncOptions): Sco
     before.lookups.length === 0 &&
     // A template does exactly what one rule says: match with 1 point, mapping, area mapping.
     planned.every(
-      (p) => p.kind === 'mapping' || p.kind === 'area' || (p.kind === 'correct' && p.n === 1),
+      (p) => p.kind === 'mapping' || ((p.kind === 'area' || p.kind === 'correct') && p.n === 1),
     );
 
   if (interactions.length === 0) {
@@ -1329,6 +1369,73 @@ function syncHintRules(children: XmlNode[], options: SyncOptions, info: ScoringI
     options.interactions.map((i) => i.id),
   );
   appendHintRules(children, list, known.form === 'standard' ? known.tail.length : 0);
+}
+
+// ---- try again after a wrong answer (ADR 0029 section 2c) -------------------------------------
+
+/** "Try again" is on: the outcome ATTEMPT_FEEDBACK is declared. Its limit: `numAttempts >= n`. */
+export function retryOf(children: readonly XmlNode[]): { limit: number | null } | null {
+  if (!outcomeDecl(children, ATTEMPT_FEEDBACK)) return null;
+  const rpEl = children.find((c): c is XmlElement => isEl(c, 'qti-response-processing'));
+  let limit: number | null = null;
+  const walk = (el: XmlElement) => {
+    if (el.name === 'qti-gte') {
+      const [a, b] = meaningful(el);
+      if (idOfVariable(a) === 'numAttempts' && b && isEl(b, 'qti-base-value')) {
+        const n = Number(textOfEl(b));
+        if (Number.isInteger(n) && n > 0) limit = n;
+      }
+    }
+    for (const c of el.children) if (isEl(c)) walk(c);
+  };
+  if (rpEl) walk(rpEl);
+  return { limit };
+}
+
+/**
+ * The form "try again" (section 2c): the standard form of the questions, their answer feedback in
+ * ATTEMPT_FEEDBACK made empty at every submission, the hint rules of the buttons, and the item ends
+ * when all is right or after the limit of attempts. A response processing of the author's own is
+ * left alone.
+ */
+function syncRetry(
+  children: XmlNode[],
+  options: SyncOptions,
+  info: ScoringInfo,
+  retry: { limit: number | null },
+): void {
+  const ids = options.interactions.map((i) => i.id);
+  const stripped = children.slice();
+  if (stripHintRules(stripped)) children.splice(0, children.length, ...stripped);
+  else if (recognise(children, ids).form === 'custom') return;
+  const buttons = options.interactions.filter(isHintButton);
+  const questions = options.interactions.filter((i) => !isHintButton(i));
+  const inner = syncScoring(children, {
+    ...options,
+    adaptive: false,
+    hintsChanged: false,
+    changed: true,
+    noTemplate: true,
+    interactions: questions,
+  });
+  info.notices.push(...inner.notices);
+  info.split = info.split ?? inner.split;
+  syncFeedbackRules(
+    children,
+    questions.map((i) => i.id),
+  );
+  const known = recognise(children, ids);
+  if (known.form !== 'standard' && known.form !== 'none') return;
+  const rights = questions.flatMap((i) => {
+    const test = rightTest(children, i.id, known);
+    return test ? [structuredClone(test)] : [];
+  });
+  appendHintRules(
+    children,
+    buttons.map((b) => ({ id: b.id, hint: b.hint === true, end: b.end === true })),
+    known.tail.length,
+    { limit: retry.limit, rights },
+  );
 }
 
 // ---- feedback in an answer (ADR 0029 section 2b, "Per gekozen antwoord") ----------------------

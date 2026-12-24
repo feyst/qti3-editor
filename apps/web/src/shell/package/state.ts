@@ -69,6 +69,11 @@ export interface PackageListState {
   ticks: Readonly<Record<string, true>>;
   /** The other end of a range selected with Shift+arrow. */
   anchor: string | null;
+  /**
+   * The user went to a line. Opening the list puts the focus on its first line, which is no choice:
+   * until then Properties shows no file (walkthrough K4).
+   */
+  picked: boolean;
   /** The line being renamed, with the refusal or warning for the text typed so far. */
   rename: string | null;
   moving: string | null;
@@ -104,6 +109,7 @@ const initial = (): PackageListState => ({
   show: 'all',
   ticks: {},
   anchor: null,
+  picked: false,
   rename: null,
   moving: null,
   confirm: null,
