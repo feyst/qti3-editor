@@ -404,6 +404,7 @@ mod tests {
         }
     }
 
+    #[cfg(unix)]
     fn picked(
         dir: &Path,
     ) -> (
