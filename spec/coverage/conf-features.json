@@ -1,0 +1,1755 @@
+{
+  "$comment": "Hand-maintained (spec-analist). Maps every feature of the QTI 3.0 Conformance and Certification document, appendix A (conf§A.1-A.7), to the matrix rows that cover it for an authoring tool (conf§2.2: Authoring - Items, Authoring - Tests). Levels from conf§3.1 (Basic/Advanced) and conf§3.3 (Elevated Accessibility). status: gedekt (every row has a uiLocation and tests), deels (note says what is missing), levering (delivery or PNP only, nothing to author), niet-in-xsd (the feature has no element or attribute in the 3.0.1 XSDs). Checked by packages/conformance/src/conf-features.test.ts.",
+  "source": "conf, document 2.0, 15 March 2022",
+  "features": [
+    {
+      "id": "T-1",
+      "name": "Outcome Declaration",
+      "section": "conf§A.1",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-outcome-declaration"
+      ]
+    },
+    {
+      "id": "T-2",
+      "name": "Assessment Time Limits",
+      "section": "conf§A.1",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-time-limits"
+      ]
+    },
+    {
+      "id": "T-3",
+      "name": "Stylesheet",
+      "section": "conf§A.1",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-stylesheet"
+      ]
+    },
+    {
+      "id": "T-4",
+      "name": "Test Part",
+      "section": "conf§A.1",
+      "levels": [
+        "basic",
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-test-part"
+      ]
+    },
+    {
+      "id": "T-5",
+      "name": "Item Session Control (ISC) in Test Part",
+      "section": "conf§A.1",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-item-session-control"
+      ]
+    },
+    {
+      "id": "T-6",
+      "name": "ISC Time Limits in Test Part",
+      "section": "conf§A.1",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-time-limits"
+      ]
+    },
+    {
+      "id": "T-7",
+      "name": "Sections in TestPart",
+      "section": "conf§A.1",
+      "levels": [
+        "basic",
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-assessment-section"
+      ]
+    },
+    {
+      "id": "T-8",
+      "name": "Test Feedback in TestPart",
+      "section": "conf§A.1",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-test-feedback"
+      ]
+    },
+    {
+      "id": "T-9",
+      "name": "Outcomes Processing for Test",
+      "section": "conf§A.1",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-outcome-processing"
+      ]
+    },
+    {
+      "id": "T-10",
+      "name": "Test Feedback (test-level)",
+      "section": "conf§A.1",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-test-feedback"
+      ]
+    },
+    {
+      "id": "T-11",
+      "name": "Multiple Test Parts",
+      "section": "conf§A.1",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-test-part"
+      ]
+    },
+    {
+      "id": "T-12",
+      "name": "Multiple Sections in TestPart",
+      "section": "conf§A.1",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-assessment-section"
+      ]
+    },
+    {
+      "id": "T-13",
+      "name": "Rubric Block for AssessmentTest",
+      "section": "conf§A.1",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]"
+      ]
+    },
+    {
+      "id": "T-14",
+      "name": "Record and Restore Responses",
+      "section": "conf§A.1",
+      "levels": [
+        "basic",
+        "advanced"
+      ],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "S-0",
+      "name": "Section Root",
+      "section": "conf§A.2",
+      "levels": [
+        "basic",
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-assessment-section"
+      ]
+    },
+    {
+      "id": "S-1",
+      "name": "Item Session Control",
+      "section": "conf§A.2",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-item-session-control"
+      ]
+    },
+    {
+      "id": "S-2",
+      "name": "Time Limits Section Level",
+      "section": "conf§A.2",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-time-limits"
+      ]
+    },
+    {
+      "id": "S-3",
+      "name": "Selection",
+      "section": "conf§A.2",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-selection"
+      ]
+    },
+    {
+      "id": "S-4",
+      "name": "Ordering",
+      "section": "conf§A.2",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-ordering"
+      ]
+    },
+    {
+      "id": "S-5",
+      "name": "Rubric Block",
+      "section": "conf§A.2",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-rubric-block[TestRubricBlockDType]"
+      ]
+    },
+    {
+      "id": "S-6",
+      "name": "Section Include",
+      "section": "conf§A.2",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "external:xi:include"
+      ]
+    },
+    {
+      "id": "S-7",
+      "name": "Items",
+      "section": "conf§A.2",
+      "levels": [
+        "basic",
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-assessment-item-ref"
+      ]
+    },
+    {
+      "id": "S-8",
+      "name": "Nested Sections",
+      "section": "conf§A.2",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-assessment-section"
+      ]
+    },
+    {
+      "id": "S-9",
+      "name": "Section References",
+      "section": "conf§A.2",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-assessment-section-ref"
+      ]
+    },
+    {
+      "id": "I-0",
+      "name": "Assessment Item Root",
+      "section": "conf§A.3",
+      "levels": [
+        "basic",
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-assessment-item"
+      ]
+    },
+    {
+      "id": "I-1",
+      "name": "Response Declaration",
+      "section": "conf§A.3",
+      "levels": [
+        "basic",
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-response-declaration"
+      ]
+    },
+    {
+      "id": "I-2",
+      "name": "Outcome Declaration",
+      "section": "conf§A.3",
+      "levels": [
+        "basic",
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-outcome-declaration"
+      ]
+    },
+    {
+      "id": "I-3",
+      "name": "Template Declaration",
+      "section": "conf§A.3",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-template-declaration"
+      ]
+    },
+    {
+      "id": "I-4",
+      "name": "Shared Stimulus reference",
+      "section": "conf§A.3",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-assessment-stimulus-ref"
+      ]
+    },
+    {
+      "id": "I-5",
+      "name": "Template Processing",
+      "section": "conf§A.3",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-template-processing"
+      ]
+    },
+    {
+      "id": "I-6",
+      "name": "stylesheet",
+      "section": "conf§A.3",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-stylesheet"
+      ]
+    },
+    {
+      "id": "I-7",
+      "name": "Item Body",
+      "section": "conf§A.3",
+      "levels": [
+        "basic",
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-item-body"
+      ]
+    },
+    {
+      "id": "I-8",
+      "name": "HTML5 (QTI Subset)",
+      "section": "conf§A.3",
+      "levels": [
+        "basic",
+        "advanced"
+      ],
+      "status": "deels",
+      "rows": [
+        "asi-3.0.1:p",
+        "asi-3.0.1:table",
+        "asi-3.0.1:ul",
+        "asi-3.0.1:ol",
+        "asi-3.0.1:a",
+        "asi-3.0.1:img",
+        "asi-3.0.1:blockquote",
+        "asi-3.0.1:pre",
+        "asi-3.0.1:hr",
+        "asi-3.0.1:br",
+        "asi-3.0.1:dl",
+        "asi-3.0.1:figure"
+      ],
+      "note": "Een aantal HTML-elementen ontstaat alleen door plakken: br, blockquote, pre, hr, dl/dt/dd, figure, address, de sectie-elementen, tfoot en inline code (spec-balans 25-12, top 4 en 5)."
+    },
+    {
+      "id": "I-9a",
+      "name": "Response Processing: Full",
+      "section": "conf§A.3",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-response-processing",
+        "asi-3.0.1:qti-response-condition",
+        "asi-3.0.1:qti-set-outcome-value"
+      ]
+    },
+    {
+      "id": "I-9b",
+      "name": "Response Processing: Fixed-Template",
+      "section": "conf§A.3",
+      "levels": [
+        "basic",
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-response-processing/@template"
+      ]
+    },
+    {
+      "id": "I-10",
+      "name": "Modal Feedback",
+      "section": "conf§A.3",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-modal-feedback"
+      ]
+    },
+    {
+      "id": "I-11",
+      "name": "Rubric Block",
+      "section": "conf§A.3",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-rubric-block[RubricBlockDType]"
+      ]
+    },
+    {
+      "id": "I-12",
+      "name": "Item Include",
+      "section": "conf§A.3",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "external:xi:include"
+      ]
+    },
+    {
+      "id": "I-13",
+      "name": "Companion Materials",
+      "section": "conf§A.3",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-companion-materials-info"
+      ]
+    },
+    {
+      "id": "I-14",
+      "name": "Catalog Resources",
+      "section": "conf§A.3",
+      "levels": [
+        "advanced",
+        "elevated"
+      ],
+      "status": "deels",
+      "rows": [
+        "asi-3.0.1:qti-catalog-info",
+        "asi-3.0.1:qti-catalog",
+        "asi-3.0.1:qti-card",
+        "asi-3.0.1:qti-card/@support",
+        "asi-3.0.1:qti-card-entry",
+        "asi-3.0.1:qti-html-content",
+        "asi-3.0.1:qti-file-href[FileHrefCardDType]"
+      ],
+      "note": "Catalog op qti-prompt, qti-simple-choice, blokken, woorden en afbeeldingen; nog niet op de andere keuzes en op qti-stimulus-body (spec-balans top 3)."
+    },
+    {
+      "id": "I-15",
+      "name": "Context Declarations",
+      "section": "conf§A.3",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-context-declaration"
+      ]
+    },
+    {
+      "id": "I-16",
+      "name": "Time Limits",
+      "section": "conf§A.3",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-time-limits"
+      ],
+      "note": "In QTI 3 staan tijdslimieten in de toets (qti-time-limits); de speler handhaaft ze."
+    },
+    {
+      "id": "I-17",
+      "name": "Composite Items",
+      "section": "conf§A.3",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-item-body"
+      ],
+      "note": "Meer vragen in één item: Insert › Question meer dan eens."
+    },
+    {
+      "id": "I-18",
+      "name": "MathML",
+      "section": "conf§A.3",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "external:m:math"
+      ]
+    },
+    {
+      "id": "I-19",
+      "name": "QTI Shared Interaction Vocabulary Subset",
+      "section": "conf§A.3",
+      "levels": [
+        "basic",
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "vocab:qti-labels-decimal"
+      ],
+      "note": "De interactieklassen van de shared vocabulary (vocab§1.2); alle vocabulaire-rijen zijn gedekt."
+    },
+    {
+      "id": "I-20",
+      "name": "QTI Shared CSS Classes",
+      "section": "conf§A.3",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "vocab:qti-align-center"
+      ],
+      "note": "De CSS-klassen van de shared vocabulary (vocab§1.1, §2); alle vocabulaire-rijen zijn gedekt."
+    },
+    {
+      "id": "Q-1",
+      "name": "Associate Interaction",
+      "section": "conf§A.4",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-associate-interaction"
+      ]
+    },
+    {
+      "id": "Q-2",
+      "name": "Choice Interaction",
+      "section": "conf§A.4",
+      "levels": [
+        "basic",
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-choice-interaction"
+      ]
+    },
+    {
+      "id": "Q-3",
+      "name": "Drawing Interaction",
+      "section": "conf§A.4",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-drawing-interaction"
+      ]
+    },
+    {
+      "id": "Q-4",
+      "name": "End Attempt Interaction",
+      "section": "conf§A.4",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-end-attempt-interaction"
+      ]
+    },
+    {
+      "id": "Q-5",
+      "name": "Extended Text Interaction",
+      "section": "conf§A.4",
+      "levels": [
+        "basic",
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-extended-text-interaction"
+      ]
+    },
+    {
+      "id": "Q-6",
+      "name": "Gap Match Interaction",
+      "section": "conf§A.4",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-gap-match-interaction"
+      ]
+    },
+    {
+      "id": "Q-7",
+      "name": "Graphic Associate Interaction",
+      "section": "conf§A.4",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-graphic-associate-interaction"
+      ]
+    },
+    {
+      "id": "Q-8",
+      "name": "Graphic Gap Match Interaction",
+      "section": "conf§A.4",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-graphic-gap-match-interaction"
+      ]
+    },
+    {
+      "id": "Q-9",
+      "name": "Graphic Order Interaction",
+      "section": "conf§A.4",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-graphic-order-interaction"
+      ]
+    },
+    {
+      "id": "Q-10",
+      "name": "Hot-spot Interaction",
+      "section": "conf§A.4",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-hotspot-interaction"
+      ]
+    },
+    {
+      "id": "Q-11",
+      "name": "Hot-text Interaction",
+      "section": "conf§A.4",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-hottext-interaction"
+      ]
+    },
+    {
+      "id": "Q-12",
+      "name": "Inline Choice Interaction",
+      "section": "conf§A.4",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-inline-choice-interaction"
+      ]
+    },
+    {
+      "id": "Q-13",
+      "name": "Match Interaction",
+      "section": "conf§A.4",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-match-interaction"
+      ]
+    },
+    {
+      "id": "Q-14",
+      "name": "Media Interaction",
+      "section": "conf§A.4",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-media-interaction"
+      ]
+    },
+    {
+      "id": "Q-15",
+      "name": "Order Interaction",
+      "section": "conf§A.4",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-order-interaction"
+      ]
+    },
+    {
+      "id": "Q-16",
+      "name": "Portable Custom Interaction (PCI)",
+      "section": "conf§A.4",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-portable-custom-interaction"
+      ]
+    },
+    {
+      "id": "Q-17",
+      "name": "Position Object Interaction",
+      "section": "conf§A.4",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-position-object-interaction"
+      ]
+    },
+    {
+      "id": "Q-18",
+      "name": "Selection Point Interaction",
+      "section": "conf§A.4",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-select-point-interaction"
+      ]
+    },
+    {
+      "id": "Q-19",
+      "name": "Slider Interaction",
+      "section": "conf§A.4",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-slider-interaction"
+      ]
+    },
+    {
+      "id": "Q-20",
+      "name": "Text Entry Interaction",
+      "section": "conf§A.4",
+      "levels": [
+        "basic",
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-text-entry-interaction"
+      ]
+    },
+    {
+      "id": "Q-21",
+      "name": "Upload Interaction",
+      "section": "conf§A.4",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-upload-interaction"
+      ]
+    },
+    {
+      "id": "Q-31",
+      "name": "Custom Interaction (proprietary)",
+      "section": "conf§A.4",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-custom-interaction"
+      ],
+      "note": "Verouderd; Insert › More › Custom question (deprecated)."
+    },
+    {
+      "id": "Q-32",
+      "name": "Custom Interaction (LTI)",
+      "section": "conf§A.4",
+      "levels": [],
+      "status": "niet-in-xsd",
+      "rows": [],
+      "note": "De ASI 3.0.1-XSD heeft geen LTI-interactie; er is niets om te schrijven."
+    },
+    {
+      "id": "A-1",
+      "name": "Alternate text for graphics",
+      "section": "conf§A.5",
+      "levels": [
+        "basic",
+        "advanced",
+        "elevated"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:img/@alt"
+      ]
+    },
+    {
+      "id": "A-2a",
+      "name": "ARIA Subset",
+      "section": "conf§A.5",
+      "levels": [
+        "elevated"
+      ],
+      "status": "deels",
+      "rows": [
+        "asi-3.0.1:p/@aria-label"
+      ],
+      "note": "De zes attributen zijn in te stellen op blokken, tabellen, media en interacties (gedeelde dekking, ADR 0008); nog niet op keuzes, inline-opmaak en qti-stimulus-body (ADR 0074, (b)). Voor import en levering (conf§3.3) volstaat lezen en bewaren, en dat is getest."
+    },
+    {
+      "id": "A-2b",
+      "name": "ARIA Full",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "deels",
+      "rows": [
+        "asi-3.0.1:p/@aria-label"
+      ],
+      "note": "Alle ARIA-attributen op dezelfde plekken als A-2a; de rest wordt gelezen en bewaard (ADR 0074, (c))."
+    },
+    {
+      "id": "A-3a",
+      "name": "Inline Namespaced SSML",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "external:ssml:phoneme"
+      ],
+      "note": "Gelezen, getoond en te verwijderen; als bewerkvorm biedt de editor data-ssml (ADR 0043)."
+    },
+    {
+      "id": "A-3b",
+      "name": "Inline SSML using JSON markup",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:span/@data-ssml"
+      ]
+    },
+    {
+      "id": "A-4a",
+      "name": "Internationalization (bi-directional text)",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:bdi",
+        "asi-3.0.1:bdo"
+      ],
+      "note": "Ook dir op blokken en rechts-naar-links in de editor."
+    },
+    {
+      "id": "A-4b",
+      "name": "Internationalization (Ruby)",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:ruby"
+      ]
+    },
+    {
+      "id": "A-5",
+      "name": "additional-directions",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-catalog-info",
+        "asi-3.0.1:qti-catalog",
+        "asi-3.0.1:qti-card",
+        "asi-3.0.1:qti-card/@support",
+        "asi-3.0.1:qti-card-entry",
+        "asi-3.0.1:qti-html-content",
+        "asi-3.0.1:qti-file-href[FileHrefCardDType]"
+      ],
+      "note": "Catalog-support additional-directions."
+    },
+    {
+      "id": "A-6",
+      "name": "additional-testing-time",
+      "section": "conf§A.5",
+      "levels": [
+        "elevated"
+      ],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-7",
+      "name": "alternative-text (PNP assignment)",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-8",
+      "name": "answer-masking",
+      "section": "conf§A.5",
+      "levels": [
+        "elevated"
+      ],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-9",
+      "name": "audio-description",
+      "section": "conf§A.5",
+      "levels": [
+        "elevated"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-catalog-info",
+        "asi-3.0.1:qti-catalog",
+        "asi-3.0.1:qti-card",
+        "asi-3.0.1:qti-card/@support",
+        "asi-3.0.1:qti-card-entry",
+        "asi-3.0.1:qti-html-content",
+        "asi-3.0.1:qti-file-href[FileHrefCardDType]"
+      ],
+      "note": "Catalog-support audio-description."
+    },
+    {
+      "id": "A-10a",
+      "name": "braille",
+      "section": "conf§A.5",
+      "levels": [
+        "elevated"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-catalog-info",
+        "asi-3.0.1:qti-catalog",
+        "asi-3.0.1:qti-card",
+        "asi-3.0.1:qti-card/@support",
+        "asi-3.0.1:qti-card-entry",
+        "asi-3.0.1:qti-html-content",
+        "asi-3.0.1:qti-file-href[FileHrefCardDType]"
+      ],
+      "note": "Catalog-support braille."
+    },
+    {
+      "id": "A-10b",
+      "name": "braille preferences (delivery-mode, grade, braille-type, math-type)",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-11",
+      "name": "breaks",
+      "section": "conf§A.5",
+      "levels": [
+        "elevated"
+      ],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-12",
+      "name": "calculator-on-screen",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY). De rekenmachine als hulpmiddel in het item is I-13."
+    },
+    {
+      "id": "A-13a",
+      "name": "Captions: PNP",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-13b",
+      "name": "Captions: track",
+      "section": "conf§A.5",
+      "levels": [
+        "advanced",
+        "elevated"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:track"
+      ]
+    },
+    {
+      "id": "A-15",
+      "name": "Glossary (on-screen)",
+      "section": "conf§A.5",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-catalog-info",
+        "asi-3.0.1:qti-catalog",
+        "asi-3.0.1:qti-card",
+        "asi-3.0.1:qti-card/@support",
+        "asi-3.0.1:qti-card-entry",
+        "asi-3.0.1:qti-html-content",
+        "asi-3.0.1:qti-file-href[FileHrefCardDType]"
+      ],
+      "note": "Catalog-support glossary-on-screen."
+    },
+    {
+      "id": "A-16",
+      "name": "hazard-avoidance",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "deels",
+      "rows": [
+        "cp-3.0.1:afa:hazard"
+      ],
+      "note": "Hazard-metadata (AfA DRD) is in CP 3.0.1 niet te schrijven (ADR 0015); de levering filtert op het PNP."
+    },
+    {
+      "id": "A-17",
+      "name": "high-contrast",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-catalog-info",
+        "asi-3.0.1:qti-catalog",
+        "asi-3.0.1:qti-card",
+        "asi-3.0.1:qti-card/@support",
+        "asi-3.0.1:qti-card-entry",
+        "asi-3.0.1:qti-html-content",
+        "asi-3.0.1:qti-file-href[FileHrefCardDType]"
+      ],
+      "note": "Catalog-support high-contrast."
+    },
+    {
+      "id": "A-18",
+      "name": "Homophone-checker (on-screen)",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-19",
+      "name": "input-requirements",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-20",
+      "name": "invert-display-polarity",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-21",
+      "name": "item-translation",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "deels",
+      "rows": [
+        "cp-3.0.1:cpext:variant"
+      ],
+      "note": "Vertaalde varianten lopen via cpext:variant, en CP 3.0.1 verbiedt varianten (ADR 0009, 0015). Vertalingen per woord: A-24."
+    },
+    {
+      "id": "A-22",
+      "name": "keyboard-directions",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-catalog-info",
+        "asi-3.0.1:qti-catalog",
+        "asi-3.0.1:qti-card",
+        "asi-3.0.1:qti-card/@support",
+        "asi-3.0.1:qti-card-entry",
+        "asi-3.0.1:qti-html-content",
+        "asi-3.0.1:qti-file-href[FileHrefCardDType]"
+      ],
+      "note": "Catalog-support keyboard-directions."
+    },
+    {
+      "id": "A-23",
+      "name": "keyword-emphasis",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "vocab:qti-keyword-emphasis"
+      ]
+    },
+    {
+      "id": "A-24",
+      "name": "keyword-translation",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-catalog-info",
+        "asi-3.0.1:qti-catalog",
+        "asi-3.0.1:qti-card",
+        "asi-3.0.1:qti-card/@support",
+        "asi-3.0.1:qti-card-entry",
+        "asi-3.0.1:qti-html-content",
+        "asi-3.0.1:qti-file-href[FileHrefCardDType]"
+      ],
+      "note": "Catalog-support keyword-translation."
+    },
+    {
+      "id": "A-25",
+      "name": "language-of-interface",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-26",
+      "name": "layout-single-column",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-27",
+      "name": "line-reader",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-28",
+      "name": "linguistic-guidance",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-catalog-info",
+        "asi-3.0.1:qti-catalog",
+        "asi-3.0.1:qti-card",
+        "asi-3.0.1:qti-card/@support",
+        "asi-3.0.1:qti-card-entry",
+        "asi-3.0.1:qti-html-content",
+        "asi-3.0.1:qti-file-href[FileHrefCardDType]"
+      ],
+      "note": "Catalog-support linguistic-guidance."
+    },
+    {
+      "id": "A-29",
+      "name": "long-description",
+      "section": "conf§A.5",
+      "levels": [
+        "elevated"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-catalog-info",
+        "asi-3.0.1:qti-catalog",
+        "asi-3.0.1:qti-card",
+        "asi-3.0.1:qti-card/@support",
+        "asi-3.0.1:qti-card-entry",
+        "asi-3.0.1:qti-html-content",
+        "asi-3.0.1:qti-file-href[FileHrefCardDType]",
+        "asi-3.0.1:img/@longdesc"
+      ],
+      "note": "Catalog-support long-description."
+    },
+    {
+      "id": "A-30a",
+      "name": "Magnification",
+      "section": "conf§A.5",
+      "levels": [
+        "advanced",
+        "elevated"
+      ],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-30b",
+      "name": "Magnification Zoom-amount",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-31",
+      "name": "Note-taking (on-screen)",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-32",
+      "name": "outliner-on-screen",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-33",
+      "name": "Peer-interaction (on-screen)",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-34",
+      "name": "Prohibit set",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-35",
+      "name": "Pronunciation Lexicon Specification (PLS)",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "niet-in-xsd",
+      "rows": [],
+      "note": "qti-external-supplemental-accessibility (PLS) staat niet in de ASI 3.0.1-XSD."
+    },
+    {
+      "id": "A-36",
+      "name": "sign-language",
+      "section": "conf§A.5",
+      "levels": [
+        "elevated"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-catalog-info",
+        "asi-3.0.1:qti-catalog",
+        "asi-3.0.1:qti-card",
+        "asi-3.0.1:qti-card/@support",
+        "asi-3.0.1:qti-card-entry",
+        "asi-3.0.1:qti-html-content",
+        "asi-3.0.1:qti-file-href[FileHrefCardDType]"
+      ],
+      "note": "Catalog-support sign-language."
+    },
+    {
+      "id": "A-37",
+      "name": "simplified-graphics",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-catalog-info",
+        "asi-3.0.1:qti-catalog",
+        "asi-3.0.1:qti-card",
+        "asi-3.0.1:qti-card/@support",
+        "asi-3.0.1:qti-card-entry",
+        "asi-3.0.1:qti-html-content",
+        "asi-3.0.1:qti-file-href[FileHrefCardDType]"
+      ],
+      "note": "Catalog-support simplified-graphics."
+    },
+    {
+      "id": "A-38",
+      "name": "simplified-language-portions",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-catalog-info",
+        "asi-3.0.1:qti-catalog",
+        "asi-3.0.1:qti-card",
+        "asi-3.0.1:qti-card/@support",
+        "asi-3.0.1:qti-card-entry",
+        "asi-3.0.1:qti-html-content",
+        "asi-3.0.1:qti-file-href[FileHrefCardDType]"
+      ],
+      "note": "Catalog-support simplified-language-portions."
+    },
+    {
+      "id": "A-39",
+      "name": "Spell-checker (on-screen)",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-40a",
+      "name": "Spoken (reading-type = screen-reader)",
+      "section": "conf§A.5",
+      "levels": [
+        "elevated"
+      ],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-40b",
+      "name": "Spoken (reading-type = computer-read-aloud)",
+      "section": "conf§A.5",
+      "levels": [
+        "elevated"
+      ],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-40c",
+      "name": "Spoken Restriction Type",
+      "section": "conf§A.5",
+      "levels": [
+        "elevated"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:p/@data-qti-suppress-tts"
+      ],
+      "note": "De auteur markeert inhoud met data-qti-suppress-tts; de levering past de restriction-type uit het PNP toe."
+    },
+    {
+      "id": "A-40d",
+      "name": "Spoken, user preferences for speech-rate, pitch, volume, and link-indication",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-40e",
+      "name": "Spoken (typing-echo)",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-40f",
+      "name": "Text-to-Speech Suppression",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:p/@data-qti-suppress-tts"
+      ]
+    },
+    {
+      "id": "A-41",
+      "name": "Tactile",
+      "section": "conf§A.5",
+      "levels": [
+        "elevated"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-catalog-info",
+        "asi-3.0.1:qti-catalog",
+        "asi-3.0.1:qti-card",
+        "asi-3.0.1:qti-card/@support",
+        "asi-3.0.1:qti-card-entry",
+        "asi-3.0.1:qti-html-content",
+        "asi-3.0.1:qti-file-href[FileHrefCardDType]"
+      ],
+      "note": "Catalog-support tactile."
+    },
+    {
+      "id": "A-42a",
+      "name": "Text-appearance, text and background color",
+      "section": "conf§A.5",
+      "levels": [
+        "advanced",
+        "elevated"
+      ],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-42b",
+      "name": "Text-appearance, other",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-43",
+      "name": "Thesaurus (on-screen)",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-44",
+      "name": "transcript",
+      "section": "conf§A.5",
+      "levels": [
+        "elevated"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "asi-3.0.1:qti-catalog-info",
+        "asi-3.0.1:qti-catalog",
+        "asi-3.0.1:qti-card",
+        "asi-3.0.1:qti-card/@support",
+        "asi-3.0.1:qti-card-entry",
+        "asi-3.0.1:qti-html-content",
+        "asi-3.0.1:qti-file-href[FileHrefCardDType]"
+      ],
+      "note": "Catalog-support transcript."
+    },
+    {
+      "id": "A-45",
+      "name": "Visual-organizer (on-screen)",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-46",
+      "name": "Activate-as-option",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "A-47",
+      "name": "Activate-at-initialization",
+      "section": "conf§A.5",
+      "levels": [],
+      "status": "levering",
+      "rows": [],
+      "note": "Alleen levering: de speler of het PNP regelt dit; een auteurssysteem maakt er geen inhoud voor (conf§2.2, DELIVERY)."
+    },
+    {
+      "id": "M-1",
+      "name": "Item Template",
+      "section": "conf§A.6",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "md-3.0:qtim:itemTemplate"
+      ]
+    },
+    {
+      "id": "M-2",
+      "name": "Time Dependent",
+      "section": "conf§A.6",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "md-3.0:qtim:timeDependent"
+      ]
+    },
+    {
+      "id": "M-3",
+      "name": "Composite",
+      "section": "conf§A.6",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "md-3.0:qtim:composite"
+      ]
+    },
+    {
+      "id": "M-4",
+      "name": "Interaction Type",
+      "section": "conf§A.6",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "md-3.0:qtim:interactionType"
+      ]
+    },
+    {
+      "id": "M-5",
+      "name": "Feedback Type",
+      "section": "conf§A.6",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "md-3.0:qtim:feedbackType"
+      ]
+    },
+    {
+      "id": "M-6",
+      "name": "Solution Available",
+      "section": "conf§A.6",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "md-3.0:qtim:solutionAvailable"
+      ]
+    },
+    {
+      "id": "M-7",
+      "name": "Tool Name",
+      "section": "conf§A.6",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "md-3.0:qtim:toolName"
+      ]
+    },
+    {
+      "id": "M-8",
+      "name": "Tool Version",
+      "section": "conf§A.6",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "md-3.0:qtim:toolVersion"
+      ]
+    },
+    {
+      "id": "M-9",
+      "name": "Tool Vendor",
+      "section": "conf§A.6",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "md-3.0:qtim:toolVendor"
+      ]
+    },
+    {
+      "id": "M-10",
+      "name": "Scoring Mode",
+      "section": "conf§A.6",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "md-3.0:qtim:scoringMode"
+      ]
+    },
+    {
+      "id": "P-1",
+      "name": "Test Instances",
+      "section": "conf§A.7",
+      "levels": [
+        "basic",
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "cp-3.0.1:imscp:resource"
+      ],
+      "note": "Resource van type imsqti_test_xmlv3p0."
+    },
+    {
+      "id": "P-2",
+      "name": "Nested Section Instances",
+      "section": "conf§A.7",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "cp-3.0.1:imscp:resource"
+      ],
+      "note": "Resource van type imsqti_section_xmlv3p0."
+    },
+    {
+      "id": "P-3",
+      "name": "Item Banks",
+      "section": "conf§A.7",
+      "levels": [],
+      "status": "niet-in-xsd",
+      "rows": [],
+      "note": "De CP 3.0.1-XSD kent geen resourcetype voor een itembank."
+    },
+    {
+      "id": "P-4",
+      "name": "Item Instances",
+      "section": "conf§A.7",
+      "levels": [
+        "basic",
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "cp-3.0.1:imscp:resource"
+      ],
+      "note": "Resource van type imsqti_item_xmlv3p0."
+    },
+    {
+      "id": "P-5",
+      "name": "Manifest Metadata (LOM)",
+      "section": "conf§A.7",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "cp-3.0.1:imscp:metadata[ManifestMetadataDType]",
+        "cp-3.0.1:lom:lom"
+      ]
+    },
+    {
+      "id": "P-6",
+      "name": "Resource Metadata (LOM)",
+      "section": "conf§A.7",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "cp-3.0.1:imscp:metadata[ResourceMetadataDType]",
+        "cp-3.0.1:lom:lom"
+      ]
+    },
+    {
+      "id": "P-7",
+      "name": "Resource Metadata (QTI)",
+      "section": "conf§A.7",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "md-3.0:qtim:qtiMetadata"
+      ]
+    },
+    {
+      "id": "P-8",
+      "name": "Curriculum Standards Metadata",
+      "section": "conf§A.7",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "cp-3.0.1:csm:curriculumStandardsMetadataSet"
+      ]
+    },
+    {
+      "id": "P-9",
+      "name": "External Metadata",
+      "section": "conf§A.7",
+      "levels": [],
+      "status": "niet-in-xsd",
+      "rows": [],
+      "note": "De CP 3.0.1-XSD heeft geen element voor een verwijzing naar een externe metadatafile; open vraag, niet gebouwd."
+    },
+    {
+      "id": "P-10",
+      "name": "Learning Tools Interoperability v1.1",
+      "section": "conf§A.7",
+      "levels": [],
+      "status": "niet-in-xsd",
+      "rows": [],
+      "note": "De CP 3.0.1-XSD kent geen LTI-resourcetype."
+    },
+    {
+      "id": "P-11",
+      "name": "Stimulus Instances",
+      "section": "conf§A.7",
+      "levels": [
+        "advanced"
+      ],
+      "status": "gedekt",
+      "rows": [
+        "cp-3.0.1:imscp:resource"
+      ],
+      "note": "Resource van type imsqti_stimulus_xmlv3p0."
+    },
+    {
+      "id": "P-12",
+      "name": "Variant",
+      "section": "conf§A.7",
+      "levels": [],
+      "status": "deels",
+      "rows": [
+        "cp-3.0.1:cpext:variant"
+      ],
+      "note": "CP 3.0.1 verbiedt varianten (ADR 0009); gelezen uit 3.0.0, niet geschreven in 3.0.1 (ADR 0015)."
+    },
+    {
+      "id": "P-13",
+      "name": "CASE",
+      "section": "conf§A.7",
+      "levels": [],
+      "status": "gedekt",
+      "rows": [
+        "cp-3.0.1:csm:caseItemURI"
+      ]
+    }
+  ]
+}

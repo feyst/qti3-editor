@@ -5736,6 +5736,12 @@
       "modelPath": "packages/qti-model/src/attributes.ts#sharedAttributesOf",
       "tests": [],
       "status": "getest",
+      "exception": {
+        "adr": "0074",
+        "scope": "ui",
+        "reason": "(b, gepland) G6: catalog op dit blok, zoals op de andere blokken.",
+        "pending": true
+      },
       "design": {
         "adr": [
           "0042"

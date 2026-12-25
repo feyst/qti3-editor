@@ -16,6 +16,7 @@ export type InsertKind =
   | 'rubricBlock'
   | 'formula'
   | 'image'
+  | 'horizontalLine'
   /** An included file (`xi:include`): the XSD allows it in some places only (info§6.4.23). */
   | 'includeBlock'
   | 'includeInline'
@@ -258,6 +259,11 @@ function blockWalk($pos: ResolvedPos, child: string | typeof INCLUDE, direction:
   };
 }
 
+/** Whether the element at `depth` of the position may hold this block element (info§5). */
+export function canHoldBlock($pos: ResolvedPos, depth: number, child: string): boolean {
+  return accepts(pathTo($pos, depth), child);
+}
+
 export function canInsert(
   kind: InsertKind,
   $pos: ResolvedPos,
@@ -307,6 +313,8 @@ export function canInsert(
   };
 
   if (kind === 'image') return { ok: true };
+  if (kind === 'horizontalLine')
+    return blockCheck('hr', 'NEST-01', 'editor.page.insert.reason.notHere');
   // ADR 0068: the XSD lets a caption hold a question, but players show it unpredictably and a teacher never means it.
   if (
     (kind === 'blockInteraction' || kind === 'inlineInteraction') &&

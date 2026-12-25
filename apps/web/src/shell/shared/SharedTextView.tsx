@@ -5,6 +5,7 @@ import {
   type DialogRequest,
   type PageEditor,
 } from '@qti3-editor/editor';
+import { PlaneDialogs } from '../format/PlaneDialogs';
 import { cp } from '@qti3-editor/qti-model';
 import { closeHistory } from '@tiptap/pm/history';
 import type { EditorState } from '@tiptap/pm/state';
@@ -261,6 +262,14 @@ export function SharedTextView({ doc }: { doc: Doc }) {
       </div>
       {dialog?.kind === 'formula' ? <FormulaForm target={target} request={dialog} /> : null}
       {dialog?.kind === 'image' ? <ImageForm target={target} request={dialog} /> : null}
+      <PlaneDialogs
+        request={dialog}
+        editor={() => editorRef.current}
+        close={() => {
+          setDialog(null);
+          editorRef.current?.focus();
+        }}
+      />
       <ObjectMenu doc={doc} />
       {/* Opened from Shift+F10 or the Accessibility tab. */}
       {doc.page.dialog?.kind === 'catalog' ? (

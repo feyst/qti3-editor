@@ -117,7 +117,7 @@ describe('Match Properties set the XML (info§5.89)', () => {
     expect(heads).toEqual(['Used at most', 'Used at least', 'Group', 'Fixed']);
   });
 
-  it('Attributes of the lists: id goes to the left or the right qti-simple-match-set', () => {
+  it('[asi-3.0.1:qti-simple-match-set] Attributes of the lists: id goes to the left or the right qti-simple-match-set', () => {
     const t = setup('match');
     const lists = '[data-attributes-of="qti-simple-match-set"]';
     t.change('page.attr.id', 'left-list', lists);

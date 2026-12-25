@@ -1,0 +1,774 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "Inget dokument är öppet. Skapa en ny uppgift eller öppna en befintlig för att börja."
+  },
+  "regions": {
+    "menubar": "Huvudmeny",
+    "toolbar": "Redigera och infoga",
+    "tabs": "Öppna dokument",
+    "package": "Paket",
+    "document": "Dokument",
+    "properties": "Egenskaper",
+    "result": "Resultat",
+    "problems": "Problem",
+    "statusBar": "Statusfält"
+  },
+  "common": {
+    "close": "Stäng",
+    "cancel": "Avbryt",
+    "ok": "OK",
+    "none": "— ingen",
+    "unsavedChanges": "Ändringar som inte har sparats",
+    "closeTab": "Stäng {{title}}",
+    "moreTabs": "Fler flikar",
+    "closeDocument": "Stäng {{title}}",
+    "gotIt": "Jag förstår"
+  },
+  "menu": {
+    "collapsed": "Meny",
+    "focusMenubar": "Menyfält",
+    "file": {
+      "title": "Arkiv",
+      "new": "Ny uppgift",
+      "newMenu": {
+        "title": "Nytt",
+        "item": "Uppgift",
+        "multipleChoice": "Flerval",
+        "stimulus": "Gemensam text",
+        "test": "Prov",
+        "emptyPackage": "Tomt paket"
+      },
+      "open": "Öppna…",
+      "openAny": "Öppna fil eller paket…",
+      "openFolder": "Öppna paketmapp…",
+      "openRecent": "Öppna senaste",
+      "noRecent": "Inget har öppnats nyligen",
+      "save": "Spara",
+      "download": "Ladda ned paket (.zip)",
+      "saveAs": "Spara som…",
+      "saveAsFolder": "Spara som mapp…",
+      "saveAsSingle": "Spara som enskild fråga…",
+      "exportDelivery": "Exportera för genomförande…",
+      "exportMenu": {
+        "title": "Exportera",
+        "item": "Den här uppgiften som .xml…"
+      },
+      "packageProperties": "Paketegenskaper…",
+      "checkPackage": "Kontrollera paket",
+      "close": "Stäng dokument",
+      "closePackage": "Stäng paket",
+      "newWindow": "Nytt fönster",
+      "exit": "Avsluta"
+    },
+    "edit": {
+      "title": "Redigera",
+      "undo": "Ångra",
+      "undoTyping": "Ångra skrivning",
+      "redo": "Gör om",
+      "redoTyping": "Gör om skrivning",
+      "cut": "Klipp ut",
+      "copy": "Kopiera",
+      "paste": "Klistra in",
+      "editXml": "Redigera XML för markeringen…",
+      "pastePlain": "Klistra in som oformaterad text",
+      "find": "Sök…",
+      "findNext": "Sök nästa",
+      "findPrevious": "Sök föregående",
+      "replace": "Ersätt…",
+      "findInPackage": "Sök i hela paketet…",
+      "settings": "Inställningar…",
+      "moveUp": "Flytta upp",
+      "moveDown": "Flytta ned"
+    },
+    "view": {
+      "title": "Visa",
+      "page": "Sida",
+      "structure": "Struktur",
+      "xml": "XML",
+      "scoring": "Poängsättning",
+      "preview": "Förhandsgranskning",
+      "sharedSheet": "Gemensamma texter och verktyg",
+      "packageList": "Innehållslista",
+      "panelsMenu": {
+        "title": "Paneler",
+        "package": "Paket",
+        "properties": "Egenskaper",
+        "problems": "Problem"
+      },
+      "nextRegion": "Nästa område",
+      "previousRegion": "Föregående område",
+      "showHidden": "Visa dolda",
+      "showQtiNames": "Visa QTI-namn",
+      "whoSees": "Vem ser vad",
+      "themeMenu": {
+        "title": "Tema",
+        "system": "Samma som systemet",
+        "light": "Ljust",
+        "dark": "Mörkt"
+      },
+      "darkPage": "Mörk sida",
+      "darkPageWhy": "Endast i det mörka temat.",
+      "readAloud": "Läs upp",
+      "outlineMenu": {
+        "title": "Provöversikt",
+        "showAll": "Visa allt",
+        "showHeadings": "Visa endast provdelar och avsnitt",
+        "showSettings": "Visa inställningar"
+      },
+      "interfaceLarger": "Gränssnittets storlek: större",
+      "interfaceSmaller": "Gränssnittets storlek: mindre",
+      "interfaceReset": "Gränssnittets storlek: återställ"
+    },
+    "insert": {
+      "title": "Infoga",
+      "picture": "Bild…",
+      "table": "Tabell…",
+      "equation": "Ekvation",
+      "media": "Ljud eller video…",
+      "link": "Länk…",
+      "glossary": "Ordlisteterm…",
+      "include": "Infoga från fil…",
+      "question": {
+        "title": "Fråga",
+        "multipleChoice": "Flerval",
+        "shortAnswer": "Kort svar",
+        "longAnswer": "Långt svar",
+        "dropdown": "Listruta i text",
+        "order": "Sätt i ordning",
+        "match": "Para ihop",
+        "associate": "Koppla ihop par",
+        "gapMatch": "Dra ord till luckor",
+        "hottext": "Markera ord i en text",
+        "hotspot": "Klicka på ytor i en bild",
+        "selectPoint": "Klicka på en punkt i en bild",
+        "positionObject": "Placera ett objekt på en bild",
+        "graphicOrder": "Sätt ytor i en bild i ordning",
+        "graphicAssociate": "Koppla ihop ytor i en bild",
+        "graphicGapMatch": "Dra bilder till en bild",
+        "pci": "Anpassad fråga",
+        "drawing": "Rita på en bild",
+        "upload": "Filuppladdning",
+        "slider": "Skjutreglage",
+        "hintButton": "Ledtrådsknapp",
+        "group": {
+          "choose": "Välja",
+          "write": "Skriva",
+          "orderMatch": "Ordna och para ihop",
+          "picture": "I en bild",
+          "other": "Övrigt"
+        },
+        "hint": {
+          "multipleChoice": "Eleverna väljer ett eller flera av svaren du anger.",
+          "dropdown": "Ett ord i texten blir en lista att välja från.",
+          "hottext": "Eleverna klickar på de ord i en text som passar frågan.",
+          "slider": "Eleverna drar reglaget till ett tal.",
+          "shortAnswer": "Ett kort svar i en ruta: ett ord eller ett tal.",
+          "longAnswer": "En längre text som du bedömer själv.",
+          "order": "Eleverna sätter svaren i rätt ordning.",
+          "match": "Eleverna parar ihop varje alternativ med ett från en annan lista.",
+          "associate": "Eleverna kopplar ihop de alternativ som hör ihop.",
+          "gapMatch": "Eleverna drar ord till luckorna i en text.",
+          "hotspot": "Eleverna klickar på rätt ytor i en bild.",
+          "selectPoint": "Eleverna klickar på en punkt i en bild.",
+          "positionObject": "Eleverna placerar ett objekt på rätt ställe i en bild.",
+          "graphicOrder": "Eleverna sätter ytor i en bild i ordning.",
+          "graphicAssociate": "Eleverna kopplar ihop ytor i en bild.",
+          "graphicGapMatch": "Eleverna drar bilder till platser i en bild.",
+          "drawing": "Eleverna ritar på en bild.",
+          "upload": "Eleverna lämnar in en fil.",
+          "pci": "En fråga som kör ett eget skript. För experter.",
+          "hintButton": "En knapp som eleverna trycker på för att be om en ledtråd."
+        }
+      },
+      "feedbackMenu": {
+        "title": "Återkoppling",
+        "add": "Lägg till återkoppling…",
+        "inline": "Återkoppling i texten",
+        "block": "Återkopplingsblock",
+        "modal": "Återkoppling i popup-fönster"
+      },
+      "moreMenu": {
+        "title": "Mer",
+        "object": "Inbäddat objekt (gammalt)…",
+        "custom": "Anpassad fråga (föråldrad)…"
+      },
+      "rubric": "Instruktioner för en roll…",
+      "templateMenu": {
+        "title": "Varierar per elev",
+        "block": "Text som bara visas när…",
+        "inline": "Ord som bara visas när… (inuti en mening)",
+        "printed": "Draget värde…",
+        "printedInTest": "Värde från provet…"
+      },
+      "stimulus": "Gemensam text…",
+      "stimulusMake": "Gör till gemensam text…",
+      "toolsMenu": {
+        "title": "Verktyg för elever",
+        "calculator": "Miniräknare",
+        "ruler": "Linjal",
+        "protractor": "Gradskiva",
+        "other": "Annat verktyg…"
+      }
+    },
+    "format": {
+      "title": "Format",
+      "bold": "Fet",
+      "italic": "Kursiv",
+      "underline": "Understruken",
+      "subscript": "Nedsänkt",
+      "superscript": "Upphöjd",
+      "styleMenu": {
+        "title": "Styckeformat",
+        "normal": "Normal text",
+        "heading": "Rubrik",
+        "bulleted": "Punktlista",
+        "numbered": "Numrerad lista",
+        "indent": "Flytta listpunkt en nivå in",
+        "outdent": "Flytta listpunkt en nivå ut"
+      },
+      "language": "Språk för markeringen…",
+      "classes": "Stilklasser…",
+      "speechMenu": {
+        "title": "Tal",
+        "pronounce": "Uttala som…",
+        "pause": "Paus",
+        "emphasis": "Betoning"
+      },
+      "screenReaderLabel": "Benämning för skärmläsare…",
+      "moreMenu": {
+        "title": "Mer formatering",
+        "abbr": "Förkortning",
+        "dfn": "Definition",
+        "cite": "Källhänvisning (en titel)",
+        "q": "Kort citat…",
+        "kbd": "Tangentbordsinmatning",
+        "samp": "Datorutdata",
+        "var": "Variabelnamn",
+        "bdi": "Isolera textriktning",
+        "bdo": "Åsidosätt textriktning…",
+        "small": "Mindre text",
+        "b": "Fet, utan betoning",
+        "i": "Kursiv, utan betoning",
+        "html_label": "Benämning för ett fält",
+        "ruby": "Ruby-annotering…",
+        "collapsible": "Hopfällbar text",
+        "oldMenu": {
+          "title": "Gammal HTML",
+          "big": "Större text",
+          "tt": "Skrivmaskinstext",
+          "acronym": "Akronym"
+        }
+      },
+      "makeGap": "Gör till lucka",
+      "makeDropdown": "Gör till listruta",
+      "makeAnswerBox": "Gör till svarsruta",
+      "makeSelectable": "Gör markerbar",
+      "itemStylesheets": "Uppgiftens stilmallar…",
+      "tableMenu": {
+        "title": "Tabell",
+        "rowAbove": "Infoga rad ovanför",
+        "rowBelow": "Infoga rad nedanför",
+        "columnLeft": "Infoga kolumn till vänster",
+        "columnRight": "Infoga kolumn till höger",
+        "deleteRow": "Ta bort rad",
+        "deleteColumn": "Ta bort kolumn",
+        "selectCell": "Markera cell",
+        "selectRow": "Markera rad",
+        "selectColumn": "Markera kolumn",
+        "selectTable": "Markera tabell",
+        "merge": "Sammanfoga celler",
+        "mergeRight": "Sammanfoga cellen med cellen till höger",
+        "mergeBelow": "Sammanfoga cellen med cellen nedanför",
+        "split": "Dela cell",
+        "headerColumn": "Rubrikkolumn på eller av",
+        "delete": "Ta bort tabell"
+      }
+    },
+    "item": {
+      "title": "Uppgift",
+      "check": "Kontrollera uppgift",
+      "tryIt": "Prova",
+      "nextProblem": "Nästa problem",
+      "previousProblem": "Föregående problem",
+      "scoring": "Poängsättning…",
+      "draws": "Dragningar",
+      "drawAgain": "Dra igen",
+      "showDraw": "Visa värdena för en dragning",
+      "calculateScore": "Beräkna poäng",
+      "wrapRule": "Lägg regeln i Om … annars",
+      "readRule": "Läs upp den här regeln",
+      "insertFunction": "Infoga funktion…",
+      "changeType": "Ändra frågetyp…",
+      "feedback": "Återkoppling…",
+      "accessibility": "Tillgänglighet…",
+      "settings": "Uppgiftsegenskaper…",
+      "metadata": "Metadata…",
+      "markDraft": "Sätt etikettens status till utkast",
+      "advancedMenu": {
+        "title": "Avancerat",
+        "variables": "Variabler",
+        "responseProcessing": "Svarsbearbetning",
+        "templateProcessing": "Regler före frågan",
+        "catalog": "Katalog",
+        "companion": "Verktyg för elever"
+      }
+    },
+    "help": {
+      "title": "Hjälp",
+      "help": "Hjälp för $t(app.name)",
+      "search": "Sök kommandon och inställningar…",
+      "shortcuts": "Kortkommandon",
+      "spec": "QTI 3-specifikationen (öppnar webbplatsen för 1EdTech)",
+      "checkUpdates": "Sök efter uppdateringar…",
+      "about": "Om $t(app.name)"
+    },
+    "contextMenu": "Snabbmeny"
+  },
+  "toolbar": {
+    "save": "Spara",
+    "saveText": "Spara",
+    "download": "Ladda ned paket (.zip)",
+    "downloadText": "Ladda ned",
+    "undo": "Ångra",
+    "undoTyping": "Ångra skrivning",
+    "redo": "Gör om",
+    "redoTyping": "Gör om skrivning",
+    "paragraphStyle": "Styckeformat",
+    "bold": "Fet",
+    "italic": "Kursiv",
+    "underline": "Understruken",
+    "bulletedList": "Punktlista",
+    "picture": "Bild",
+    "table": "Tabell",
+    "equation": "Ekvation",
+    "insertQuestion": "Infoga fråga",
+    "check": "Kontrollera",
+    "preview": "Förhandsgranska"
+  },
+  "context": {
+    "multipleChoice": "Flerval",
+    "markCorrect": "Markera som rätt",
+    "addAnswer": "Lägg till svar",
+    "moveUp": "Flytta upp",
+    "moveDown": "Flytta ned",
+    "fromSelection": "Skapa från markerad text"
+  },
+  "search": {
+    "title": "Sök kommandon och inställningar",
+    "placeholder": "Sök kommandon…",
+    "noResults": "Inget hittades.",
+    "results_one": "{{count}} resultat",
+    "results_other": "{{count}} resultat",
+    "kind": {
+      "command": "Kommando",
+      "property": "Inställning",
+      "structure": "Struktur"
+    }
+  },
+  "start": {
+    "title": "Start",
+    "new": "Nytt",
+    "open": "Öppna",
+    "openButton": "Öppna en fil eller ett paket…",
+    "recent": "Senaste",
+    "noRecent": "Inget har öppnats nyligen.",
+    "recentEntry": "{{name}}, {{location}}",
+    "recentEntryKind": "{{name}}, {{kind}}, {{location}}",
+    "recentKind": {
+      "zip": "Zip-fil",
+      "folder": "Mapp",
+      "xml": "Enskild fråga"
+    },
+    "recoveredIn": "{{name}} (i {{package}})",
+    "recoveredMore": "{{names}} och {{count}} till",
+    "kept": "Lagrat i den här webbläsaren",
+    "keptHelp": "De här kopiorna lagras av webbläsaren, inte i din mapp Hämtade filer.",
+    "keptLastChange": "Senast ändrad {{time}} · nyare än din senaste nedladdning",
+    "keptNotDownloaded": "Senast ändrad {{time}} · inte nedladdad än",
+    "recoveryPending": "Arbete som inte sparades för en stund sedan: {{names}}. Du kan öppna det om några sekunder.",
+    "recoveredTitle": "Återställt: {{title}}",
+    "recoveredText": "Det här arbetet var öppet och inte sparat när redigeraren stängdes senast. Det finns en återställd kopia.",
+    "openRecovered": "Öppna återställd version",
+    "discard": "Ignorera",
+    "goodToKnow": "Bra att veta",
+    "goodToKnowText": "Ditt arbete sparas i filer som andra provsystem kan läsa (QTI 3). Ofärdigt arbete kan alltid sparas; problem visas i listan och hindrar bara export.",
+    "tiles": {
+      "item": "Uppgift",
+      "itemHint": "En tom sida för en eller flera frågor",
+      "multipleChoice": "Flerval",
+      "shortAnswer": "Kort svar",
+      "test": "Prov",
+      "stimulus": "Gemensam text",
+      "emptyPackage": "Tomt paket"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "Namnlös uppgift",
+    "untitledItem": "Namnlös uppgift",
+    "placeholder": "Skriv frågetexten här.",
+    "paragraphLabel": "Uppgiftstext",
+    "howAnswer": "Hur ska eleverna svara?",
+    "answerRow": "Svarstyper",
+    "multipleChoice": "Flerval",
+    "shortAnswer": "Kort svar",
+    "putInOrder": "Sätt i ordning",
+    "matchPairs": "Para ihop",
+    "allTypes": "Alla frågetyper…",
+    "prompt": "Fråga",
+    "promptPlaceholder": "Skriv frågan",
+    "answerLabel": "Svar {{letter}}",
+    "answerPlaceholder": "Skriv ett svar",
+    "correct": "✓ Rätt",
+    "markCorrect": "Markera som rätt",
+    "addAnswer": "Lägg till svar",
+    "structureTitle": "Uppgiftens struktur",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "Markera som rätt, svar {{letter}}"
+  },
+  "preview": {
+    "backToEditing": "Tillbaka till redigeringen",
+    "startAgain": "Börja om",
+    "bar": "Förhandsgranskning",
+    "noQuestion": "Det finns ingen fråga att prova än.",
+    "submit": "Lämna in",
+    "player": {
+      "adjustedContext": "Den här spelaren kan inte läsa värden utifrån. I den här förhandsgranskningen fick den dem som fasta värden: {{list}}.",
+      "adjustedUndeclared": "Frågan använder namn som den inte deklarerar: {{list}}. Spelaren fick dem utan värde, så att den inte stannar.",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} utan värde",
+      "adjustedPicture": "Den här spelaren placerar ytor och objekt bara på en bild i ett eget format. I den här förhandsgranskningen fick den frågans bild i det formatet.",
+      "adjustedObject_one": "{{list}} visas inte i förhandsgranskningen: bara bilder kan visas som objekt.",
+      "adjustedObject_other": "{{list}} visas inte i förhandsgranskningen: bara bilder kan visas som objekt.",
+      "adjustedUnchanged": "Själva frågan ändras inte.",
+      "logged_one": "Under den här sessionen gav förhandsgranskningen {{count}} försök andra poäng än redigeraren. Kontrollera frågans poängsättning.",
+      "logged_other": "Under den här sessionen gav förhandsgranskningen {{count}} försök andra poäng än redigeraren. Kontrollera frågans poängsättning."
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "Markering",
+      "item": "Uppgift",
+      "test": "Prov",
+      "sharedText": "Gemensam text",
+      "package": "Paket",
+      "accessibility": "Tillgänglighet"
+    },
+    "nothing": "Inget markerat.",
+    "itemProperties": "Uppgiftsegenskaper",
+    "breadcrumb": "Markering",
+    "section": {
+      "general": "Allmänt",
+      "scoring": "Poängsättning",
+      "itemAttributes": "Uppgift",
+      "language": "Språk"
+    },
+    "item": {
+      "title": "Titel",
+      "label": "Etikett för eget bruk",
+      "labelHint": "Vissa system visar den i listor. Eleverna ser den inte.",
+      "language": "Språk",
+      "adaptive": "Eleven kan lämna in mer än en gång (adaptiv)",
+      "adaptiveHint": "Poängsättningen avgör när frågan är klar. Ledtrådsknappar och nya försök kräver detta.",
+      "tryAgain": "Efter ett fel svar kan eleven försöka igen",
+      "tryAgainOff": "Av: det första svaret som eleven lämnar in avslutar frågan.",
+      "tryAgainOn": "Återkoppling om svaret visas bara för det sista försöket; en ledtråd ligger kvar. Uppgiften är adaptiv.",
+      "tryAgainEndsRight": "Frågan avslutas när alla svar är rätt.",
+      "tryAgainEndsLimit_one": "Frågan avslutas när alla svar är rätt, eller efter {{count}} försök.",
+      "tryAgainEndsLimit_other": "Frågan avslutas när alla svar är rätt, eller efter {{count}} försök.",
+      "tryAgainOwnRules": "Poängsättningen har egna regler, så det här kan inte ställas in här. Gå först tillbaka till standardpoängsättning i Poängsättning.",
+      "tryAgainTurnedOn": "Eleverna kan försöka igen efter ett fel svar. Uppgiften är nu adaptiv. Ctrl+Z ångrar det.",
+      "tryAgainTurnedOff": "Eleverna lämnar in en gång igen: det första svaret avslutar frågan.",
+      "tryAgainLimit": "Stoppa efter",
+      "tryAgainUntilRight": "Ingen gräns: tills allt är rätt",
+      "tryAgainAttempts_one": "{{count}} försök",
+      "tryAgainAttempts_other": "{{count}} försök",
+      "tryAgainNoLimit": "Utan gräns kan en elev som aldrig får rätt inte avsluta frågan.",
+      "timeDependent": "Tidsberoende",
+      "toolName": "Verktygets namn",
+      "toolVersion": "Verktygsversion",
+      "titleRequired": "Ge uppgiften en titel så att den går att hitta i paketet.",
+      "titleHint": "Visas i paketpanelen och i provöversikter. Om fältet är tomt använder fliken och paketpanelen frågans första rad."
+    },
+    "choice": {
+      "maxChoices": "Högsta antal svar",
+      "maxChoicesHint": "Med 0 kan eleverna välja så många de vill.",
+      "minChoices": "Lägsta antal svar",
+      "shuffle": "Blanda svaren",
+      "correctAnswer": "Rätt svar",
+      "noCorrect": "— inget valt",
+      "points": "Poäng",
+      "answerName": "Svarsnamn"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "XML-vyn visar hela uppgiften. Gå tillbaka till sidan för att se egenskaperna för det du markerar."
+  },
+  "problems": {
+    "title": "Problem",
+    "close": "Stäng panelen Problem",
+    "none": "Inga problem i den här uppgiften.",
+    "severity": {
+      "error": "Fel",
+      "warning": "Varning",
+      "note": "Tips"
+    },
+    "todo": "Att göra",
+    "noCorrect": "Eleverna kan aldrig få den här poängen.",
+    "noCorrectPlace": "Flerval, inget rätt svar",
+    "emptyPrompt": "Eleverna vet inte vad de ska svara.",
+    "emptyPromptPlace": "Flerval, fråga",
+    "emptyAnswer": "Ett tomt svar går inte att skilja från de andra.",
+    "emptyAnswerPlace": "Flerval, svar {{letter}}",
+    "titleMissing": "Utan titel är den här uppgiften svår att hitta i paketet.",
+    "titleMissingPlace": "Uppgift, titel"
+  },
+  "status": {
+    "more": "Status",
+    "region": "Statusfält",
+    "position": "Uppgift {{n}} av {{total}}",
+    "positionStimulus": "Gemensam text {{n}} av {{total}}",
+    "positionTest": "Prov {{n}} av {{total}}",
+    "noDocument": "Inget dokument",
+    "todo": "{{count}} att göra",
+    "problemsHint": "Visar dem i panelen Problem",
+    "errors_one": "{{count}} fel",
+    "errors_other": "{{count}} fel",
+    "warnings_one": "{{count}} varning",
+    "warnings_other": "{{count}} varningar",
+    "tips_one": "{{count}} tips",
+    "tips_other": "{{count}} tips",
+    "noProblems": "Inga problem",
+    "views": "Vy",
+    "zoom": "Zoom {{percent}} %",
+    "language": "Språk",
+    "save": {
+      "never": "Inte sparat än",
+      "saved": "Sparat {{time}}",
+      "dirty": "Ändringar som inte har sparats · bevaras för återställning",
+      "dirtyNotKept": "Ändringar som inte har sparats",
+      "otherTabs": "Sparat · andra flikar har ändringar",
+      "partial_one": "Sparat {{time}} · {{count}} ändring sparades inte: {{reason}}",
+      "partial": "Sparat {{time}} · {{count}} ändringar sparades inte: {{reason}}",
+      "savedNoTime": "Sparat"
+    },
+    "kept": {
+      "never": "Lagrat i den här webbläsaren · inte nedladdat än",
+      "clean": "Lagrat i den här webbläsaren · nedladdat {{time}}, inga ändringar sedan dess",
+      "dirty_one": "Lagrat i den här webbläsaren · {{count}} ändring sedan senaste nedladdningen ({{time}})",
+      "dirty_other": "Lagrat i den här webbläsaren · {{count}} ändringar sedan senaste nedladdningen ({{time}})",
+      "dirtyNever_one": "Lagrat i den här webbläsaren · {{count}} ändring, inte nedladdat än",
+      "dirtyNever_other": "Lagrat i den här webbläsaren · {{count}} ändringar, inte nedladdat än"
+    },
+    "download": "Ladda ned .zip",
+    "view": {
+      "page": "Sida",
+      "structure": "Struktur",
+      "xml": "XML",
+      "scoring": "Poängsättning",
+      "preview": "Förhandsgranskning"
+    },
+    "pageZoom": "Sidzoom {{percent}} %"
+  },
+  "dialog": {
+    "save": {
+      "title": "Spara",
+      "name": "Namn",
+      "saveAs": "Spara som",
+      "package": "En fil (.zip)",
+      "packageHelp": "Allt i en fil som du kan dela eller öppna igen.",
+      "folder": "Mapp med filer",
+      "folderHelp": "En mapp med separata filer. Bäst för versionshantering.",
+      "single": "Endast den här frågan (.xml)",
+      "singleHelp": "Bara den här frågan, utan paket. Finns endast när det är en fråga.",
+      "save": "Spara"
+    },
+    "download": {
+      "title": "Ladda ned ditt paket",
+      "intro": "Den här webbläsaren kan inte spara tillbaka till dina filer.",
+      "point1": "Ditt arbete lagras i den här webbläsaren medan du redigerar.",
+      "point2": "Ladda ned paket sparar en .zip-kopia som du kan behålla, dela eller öppna igen.",
+      "fileName": "Filnamn",
+      "example": "Laddas ned som: {{name}}",
+      "dontExplain": "Förklara inte detta igen på den här datorn",
+      "download": "Ladda ned"
+    },
+    "closeConfirm": {
+      "title": "Vill du spara ändringarna?",
+      "text": "”{{title}}” har ändringar som inte har sparats.",
+      "save": "Spara",
+      "dontSave": "Spara inte",
+      "cancel": "Avbryt",
+      "windowText": "De här har ändringar som inte har sparats:",
+      "andMore_one": "och {{count}} till",
+      "andMore_other": "och {{count}} till"
+    },
+    "closePackage": {
+      "text": "”{{name}}” har ändringar som inte har sparats."
+    },
+    "closeBrowser": {
+      "title": "Ladda ned innan du stänger?",
+      "text_one": "{{count}} ändring sedan din senaste nedladdning. Om du stänger ligger ditt arbete kvar i den här webbläsaren.",
+      "text_other": "{{count}} ändringar sedan din senaste nedladdning. Om du stänger ligger ditt arbete kvar i den här webbläsaren.",
+      "download": "Ladda ned…",
+      "close": "Stäng, behåll i webbläsaren",
+      "cancel": "Avbryt"
+    },
+    "shortcuts": {
+      "title": "Kortkommandon",
+      "command": "Kommando",
+      "shortcut": "Kortkommando",
+      "none": "Endast meny"
+    },
+    "about": {
+      "title": "Om $t(app.name)",
+      "text": "En redigerare i stil med en ordbehandlare för provmaterial i QTI 3.0.1.",
+      "player": "Förhandsgranskningen visar frågor med spelaren Citolab qti-components. En annan spelare kan visa dem annorlunda."
+    },
+    "updates": {
+      "title": "Sök efter uppdateringar",
+      "checking": "Söker efter en nyare version…",
+      "latest": "Du har den senaste versionen.",
+      "found": "Version {{version}} finns tillgänglig.",
+      "notes": "Nyheter:",
+      "restart": "Spara ditt arbete först: $t(app.name) stängs och startar om för att installera uppdateringen.",
+      "failed": "Det gick inte att söka efter uppdateringar. Kontrollera internetanslutningen och försök igen senare.",
+      "installing": "Laddar ned och installerar uppdateringen…",
+      "installFailed": "Uppdateringen kunde inte installeras. Inget har ändrats.",
+      "install": "Installera och starta om",
+      "later": "Senare"
+    }
+  },
+  "infobar": {
+    "label": "Meddelande",
+    "browserCannotSave": "Den här webbläsaren kan inte spara tillbaka till dina filer. Ditt arbete lagras i den här webbläsaren; Ladda ned paket sparar en .zip-kopia."
+  },
+  "package": {
+    "title": "Paket",
+    "untitled": "Namnlöst paket",
+    "notSavedYet": "Inte sparat än",
+    "newInPackage": "Nytt i det här paketet",
+    "filter": "Filtrera uppgifter",
+    "filterPlaceholder": "Filtrera uppgifter",
+    "count": "{{shown}} av {{total}}",
+    "items": "Uppgifter",
+    "stimuli": "Gemensamma texter",
+    "tests": "Prov",
+    "media": "Media",
+    "properties": "Paketegenskaper",
+    "draft": "Utkast",
+    "empty": "Inget öppet.",
+    "noMatches": "Inga uppgifter matchar.",
+    "where": {
+      "browser": "Lagrat i den här webbläsaren",
+      "unsaved": "Inte sparat än"
+    },
+    "sampleName": "Biologiprov"
+  },
+  "structure": {
+    "question": "Fråga {{n}}",
+    "feedbackBlock": "Återkopplingsblock",
+    "feedbackInline": "Återkoppling i texten",
+    "node": {
+      "item": "Uppgift",
+      "variables": "Variabler",
+      "itemText": "Uppgiftstext",
+      "responseProcessing": "Svarsbearbetning",
+      "templateProcessing": "Regler före frågan",
+      "feedback": "Återkoppling i popup-fönster",
+      "stylesheets": "Stilmallar",
+      "catalog": "Katalog",
+      "companion": "Verktyg för elever",
+      "metadata": "Metadata"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "QTI-paket eller uppgift",
+      "zip": "QTI-paket (.zip)",
+      "xml": "QTI-uppgift (.xml)"
+    },
+    "dialog": {
+      "openPackage": "Öppna",
+      "openFolder": "Öppna paketmapp",
+      "savePackage": "Spara som",
+      "saveFolder": "Spara paketmapp",
+      "exportPackage": "Exportera för genomförande",
+      "saveReport": "Spara rapport"
+    },
+    "appMenu": {
+      "about": "Om {{app}}",
+      "services": "Tjänster",
+      "hide": "Göm {{app}}",
+      "hideOthers": "Göm övriga",
+      "showAll": "Visa alla",
+      "quit": "Avsluta {{app}}",
+      "selectAll": "Markera allt",
+      "fullscreen": "Visa i helskärm",
+      "window": "Fönster",
+      "minimize": "Minimera",
+      "maximize": "Zooma"
+    }
+  },
+  "announce": {
+    "checkNone": "Kontrollen är klar: inga problem.",
+    "checkDone": "Kontrollen är klar: {{summary}}.",
+    "problem": "{{severity}} {{n}} av {{total}}: {{message}}",
+    "moved": "Svar {{letter}} flyttat till plats {{n}} av {{total}}."
+  },
+  "documentFailed": {
+    "title": "Det här dokumentet kan inte visas",
+    "what": "Något gick fel i redigeraren när den visade det här dokumentet. Dina andra dokument fungerar fortfarande.",
+    "kept": "Dina ändringar bevaras fortfarande för återställning. Du kan titta på XML-koden för dokumentet eller stänga det.",
+    "openXml": "Öppna i XML-vyn",
+    "close": "Stäng"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "Något gick fel",
+      "what": "Redigeraren stötte på ett problem och kan inte fortsätta. Läs in den igen för att fortsätta."
+    },
+    "packageList": {
+      "title": "Paketets innehåll kan inte visas",
+      "what": "Något gick fel i redigeraren när den visade listan. Ditt öppna dokument fungerar fortfarande."
+    },
+    "kept": "Arbete som inte har sparats erbjuds igen när du har läst in sidan igen.",
+    "reload": "Läs in igen"
+  },
+  "shell": {
+    "commands": "Kommandon",
+    "skipDocument": "Hoppa till dokumentet",
+    "skipPackage": "Hoppa till paketet",
+    "more": "Mer",
+    "package": "Paket",
+    "properties": "Egenskaper",
+    "splitterHint": "Dra för att ändra storlek, eller dubbelklicka för den bredaste eller smalaste panelen",
+    "splitter": "Ändra panelens storlek"
+  },
+  "settings": {
+    "title": "Inställningar",
+    "interfaceSize": "Gränssnittets storlek",
+    "interfaceSizeHelp": "Skalar all text och alla kontroller i redigeraren. Sidan har en egen zoom i statusfältet.",
+    "theme": "Tema",
+    "close": "Stäng",
+    "language": "Appens språk",
+    "languageSystem": "Samma som systemet",
+    "languageSearch": "Sök språk",
+    "languageNone": "Inget språk hittades.",
+    "languageNote": "Gäller nästa gång du startar redigeraren eller läser in sidan igen. Språket i dina frågor ändras inte."
+  },
+  "loadFailed": {
+    "title": "Kunde inte läsas in",
+    "text": "Den här delen av appen kunde inte läsas in. Kontrollera anslutningen, eller läs in sidan igen om en ny version har kommit ut.",
+    "retry": "Försök igen"
+  }
+}

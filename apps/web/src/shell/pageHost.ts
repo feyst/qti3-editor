@@ -78,6 +78,13 @@ export interface PageHostDeps {
   /** The document came as one .xml file, so a missing file is not missing "from a package". */
   isLooseFile?: () => boolean;
   /**
+   * In a loose file: whether the file at the package path `path` was looked for next to it and is
+   * not there. Only then does the note say "not next to this file" (besideFiles.ts, step 28).
+   */
+  besideMissing?: (docId: string, path: string) => boolean;
+  /** "Open folder…" is there: the note about a file that could not be read names it. */
+  canOpenFolder?: boolean;
+  /**
    * What validation needs to know of the package a document is in. Only the rules that compare the
    * document with its label (PKG-04) are checked with it on the page: a picture that is not in the
    * package yet (kept in memory until Save) must not be reported as missing.
@@ -189,6 +196,12 @@ export function createPageHost(deps: PageHostDeps) {
     else exportGate.delete(docId);
   }
 
+  /** The note for a file a loose file names and that is not with it (PKG-01, cp-3.0.1). */
+  function looseFileNote(docId: string, path: string): string {
+    if (deps.besideMissing?.(docId, path)) return 'marginView.fileNotBeside';
+    return deps.canOpenFolder ? 'marginView.fileNotRead' : 'marginView.fileNotReadZip';
+  }
+
   function refresh(docId: string, options: { draft?: boolean } = {}): void {
     const session = sessions.get(docId);
     const editor = session?.editor;
@@ -226,7 +239,7 @@ export function createPageHost(deps: PageHostDeps) {
             )
               problems.push({
                 problem: deps.isLooseFile?.()
-                  ? { ...problem, messageKey: 'marginView.fileNotBeside' }
+                  ? { ...problem, messageKey: looseFileNote(docId, String(problem.params['path'])) }
                   : problem,
                 pos: null,
               });

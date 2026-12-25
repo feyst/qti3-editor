@@ -3,8 +3,7 @@ import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useState } from 'react';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
-import type { Doc } from '../store';
-import { afterDialogFrame } from '../focus';
+import { useFormatTarget, type FormatWhere } from './target';
 
 type LinkRequest = Extract<DialogRequest, { kind: 'link' }>;
 
@@ -12,21 +11,18 @@ type LinkRequest = Extract<DialogRequest, { kind: 'link' }>;
  * Insert › Link… (Ctrl+K; `a/@href`): the address of the selected words or of the link the cursor
  * is in. With nothing selected the words to show are asked too. An empty address takes a link away.
  */
-export function LinkDialog({ doc, request }: { doc: Doc; request: LinkRequest }) {
-  const { env, controller } = useShell();
+export function LinkDialog(props: FormatWhere & { request: LinkRequest }) {
+  const { request } = props;
+  const { env } = useShell();
+  const target = useFormatTarget(props);
   const [href, setHref] = useState(request.href);
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const isNew = request.from === request.to;
-  const close = () => {
-    controller.page.closeDialog(doc.id);
-    afterDialogFrame(() => {
-      controller.focusDocument();
-    });
-  };
+  const close = target.close;
 
   const apply = (address: string) => {
-    const editor = controller.page.editor(doc.id);
+    const editor = target.editor();
     if (!editor) {
       close();
       return;

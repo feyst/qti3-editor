@@ -27,6 +27,11 @@ export interface KeymapEntry {
   /** Second binding of the same command on Windows and on Linux (desktop and web alike). */
   readonly alsoWin?: string;
   readonly alsoLinux?: string;
+  /**
+   * The view that has the focus runs this key itself (Shift+Enter in the text): no global or
+   * native-menu shortcut, the menu only names it.
+   */
+  readonly local?: boolean;
 }
 
 const e = (
@@ -115,6 +120,10 @@ export const KEYMAP: readonly KeymapEntry[] = [
   ),
   e('insert.link', 'menu.insert.link', 'Ctrl+Shift+L', 'Ctrl+Shift+L', '⇧⌘L'),
   e('insert.equation', 'menu.insert.equation', 'Alt+=', 'Alt+=', '⌃='),
+  {
+    ...e('insert.lineBreak', 'menu.insert.lineBreak', 'Shift+Enter', 'Shift+Enter', '⇧↩'),
+    local: true,
+  },
   // ---- 5 feedback ---- Add feedback (ADR 0042)
   e('insert.feedback.add', 'menu.insert.feedbackMenu.add', 'Ctrl+Shift+F', 'Ctrl+Shift+F', '⇧⌘F'),
   e('format.makeGap', 'menu.format.makeGap', 'Ctrl+G', 'Ctrl+G', '⌘G'),
@@ -160,6 +169,8 @@ export interface ResolvedBinding {
   /** Display label in the notation of the visitor's OS, e.g. `Ctrl+S` or `⌘S`. */
   readonly label: string;
   readonly ariaKeyShortcuts: string;
+  /** See `KeymapEntry.local`. */
+  readonly local?: boolean;
 }
 
 /** The binding string that applies in this environment (web build or desktop, per OS). */
@@ -191,6 +202,7 @@ export function resolveBinding(entry: KeymapEntry, env: Environment): ResolvedBi
       .flatMap((b) => parseBinding(b) ?? []),
     label: formatBinding(binding, env.os),
     ariaKeyShortcuts: allBindingsFor(entry, env).map(ariaKeyShortcut).join(' '),
+    ...(entry.local ? { local: true } : {}),
   };
 }
 

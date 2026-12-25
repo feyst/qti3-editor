@@ -1,7 +1,7 @@
 import { allowsChild } from '@qti3-editor/qti-model';
 import { closeHistory } from '@tiptap/pm/history';
 import { Fragment, type Node as PMNode } from '@tiptap/pm/model';
-import { TextSelection, type EditorState } from '@tiptap/pm/state';
+import { NodeSelection, TextSelection, type EditorState } from '@tiptap/pm/state';
 import { elementNameOf } from '../page/sharedAttributes';
 import { nodeType } from '../page/schemaAccess';
 import { counted } from './countText';
@@ -26,6 +26,11 @@ const refused = (reasonKey: string): CommandResult => ({ ok: false, reasonKey })
 /** Where a table can go: after the block the cursor is in, at the nearest level that takes `table`. */
 export function tablePlace(state: EditorState): number | null {
   const { $from } = state.selection;
+  // A whole block of the body selected (a question, feedback): the table goes after it.
+  if (state.selection instanceof NodeSelection && $from.depth === 0) {
+    const index = $from.index(0) + 1;
+    return state.doc.canReplaceWith(index, index, nodeType('table')) ? state.selection.to : null;
+  }
   for (let d = $from.depth - 1; d >= 0; d -= 1) {
     const node = $from.node(d);
     const container =
@@ -110,7 +115,7 @@ const WORD_PARTS = new Set<string>(WORDS);
 registerPlugin(() => sentenceTablePlugin());
 
 registerCommand('insert.table', (view, env, args) => {
-  const at = tablePlace(view.state);
+  let at = tablePlace(view.state);
   if (at === null) {
     env.callbacks.status(env.t('editor.page.cmd.table.notHere'));
     return refused('editor.page.cmd.table.notHere');
@@ -131,7 +136,24 @@ registerCommand('insert.table', (view, env, args) => {
     caption,
     args['bordered'] !== false,
   );
-  const tr = view.state.tr.insert(at, Fragment.from(table));
+  const tr = view.state.tr;
+  // With the cursor inside a paragraph the paragraph splits there and the table goes between, as in
+  // Word. The id stays with the first half.
+  const { selection } = view.state;
+  const { $from } = selection;
+  if (
+    selection instanceof TextSelection &&
+    selection.empty &&
+    $from.parent.type.name === 'paragraph' &&
+    $from.parentOffset > 0 &&
+    $from.parentOffset < $from.parent.content.size &&
+    at === $from.after()
+  ) {
+    tr.split($from.pos);
+    at = $from.pos + 1;
+    tr.setNodeMarkup(at, undefined, { ...$from.parent.attrs, id: null });
+  }
+  tr.insert(at, Fragment.from(table));
   // The cursor goes to the first cell (the caption is typed in the dialog already).
   let first = at + 1;
   table.descendants((node, pos) => {

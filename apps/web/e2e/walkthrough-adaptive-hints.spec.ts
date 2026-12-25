@@ -1,82 +1,30 @@
 // Walkthrough 2026-12-24 (docs/team/walkthrough-adaptive-2026-12-24.md): an adaptive item with two
 // hint buttons, a button that finishes the question with feedback after pressing, and a score.
-// Built as a teacher does, then played in Try it (Citolab player, the engine in the margin).
+// The item (adaptive-hints.xml, as the editor wrote it; building it is in
+// packages/editor/test/interactions/endAttempt.test.ts) is opened and played in Try it (Citolab
+// player, the engine in the margin).
 // info§5.45 (end attempt), info§5.45.3 (count-attempt), info§2.2.2.3 (adaptive), ADR 0029 §2a/§2e.
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from './fixtures';
-import {
-  expectXsdValid,
-  insertChoice,
-  newItem,
-  openApp,
-  press,
-  runCommand,
-  sheet,
-} from './helpers';
+import { openApp, openItemXml, press, runCommand, sheet } from './helpers';
 
-const popover = (page: Page) => page.locator('.qe-popover');
+const ITEM = readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), 'adaptive-hints.xml'),
+  'utf8',
+);
 const margin = (page: Page) => page.getByRole('complementary', { name: 'What happened' });
 const attempt = (page: Page, n: number) => margin(page).locator(`[data-attempt="${String(n)}"]`);
 const player = (page: Page) => page.locator('.qe-player-host');
 const button = (page: Page, n: number) =>
   page.locator('.qe-player-host qti-end-attempt-interaction').nth(n);
 
-async function newParagraph(page: Page, text: string): Promise<void> {
-  await sheet(page).focus();
-  await press(page, 'Control+End');
-  await press(page, 'Enter');
-  await page.keyboard.type(text);
-}
-
-async function hint(page: Page, lead: string, title: string, text: string): Promise<void> {
-  await newParagraph(page, lead);
-  await runCommand(page, 'Hint button');
-  await popover(page).getByRole('textbox', { name: 'Text on the button' }).fill(title);
-  await press(page, 'Tab');
-  // The popover fits in the window, also low on the page (WCAG 1.4.10).
-  // A hint does not make a wrong answer try again: the popover says so (K7).
-  await expect(popover(page)).toContainText('Handing in an answer finishes the question');
-  const go = popover(page).getByRole('button', { name: 'Go to the hint' });
-  await expect(go).toBeInViewport();
-  await go.click();
-  await page.keyboard.type(text);
-}
-
-async function build(page: Page): Promise<string> {
-  await openApp(page);
-  await newItem(page);
-  await page.keyboard.type('Which gas do plants take in?');
-  await press(page, 'Enter');
-  await insertChoice(page);
-  await page.keyboard.type('Oxygen');
-  await press(page, 'Enter');
-  await page.keyboard.type('Carbon dioxide');
-  await press(page, 'Control+Enter');
-  await hint(page, 'Stuck? ', 'Hint 1', 'Think of what you breathe out.');
-  await hint(page, 'Still stuck? ', 'Hint 2', 'Its formula is CO2.');
-  await newParagraph(page, 'Give up? ');
-  await runCommand(page, 'Hint button');
-  await popover(page).getByRole('textbox', { name: 'Text on the button' }).fill('Show the answer');
-  await press(page, 'Tab');
-  await popover(page)
-    .getByRole('combobox', { name: 'What the button does' })
-    .selectOption('finish');
-  // The setting of the item says what it does for this button (K5).
-  await expect(
-    popover(page).getByText('Students can answer again until they press this button'),
-  ).toBeVisible();
-  await popover(page).getByRole('button', { name: 'Add feedback after pressing' }).click();
-  await page.keyboard.type('The answer is carbon dioxide.');
-  await press(page, 'Control+Shift+3');
-  const xml = await page.locator('[data-xml-view]').inputValue();
-  await press(page, 'Control+Shift+1');
-  return xml;
-}
-
-test('[info§4.1#Root_AssessmentItem] an adaptive item with hints: built, exported XSD-valid, played in Try it', async ({
+test('[info§5.45 | info§2.2.2.3] an adaptive item with hints: Scoring names the buttons, the finish button ends it in Try it', async ({
   page,
 }) => {
-  test.slow();
-  const xml = await build(page);
+  await openApp(page);
+  await openItemXml(page, ITEM);
   // The blocks say what shows them, not "its own condition".
   await expect(
     sheet(page).getByText('Hint, shown after the student presses its button'),
@@ -84,11 +32,13 @@ test('[info§4.1#Root_AssessmentItem] an adaptive item with hints: built, export
   await expect(
     sheet(page).getByText('Feedback, shown after the student presses the button'),
   ).toHaveCount(1);
-  expect(xml).toContain('count-attempt="true" response-identifier="HINTREQUEST_3"');
-  expectXsdValid(xml);
 
-  // Properties of a button: one sentence, no scoring choice (K2).
+  // The popover of a button fits in the window (WCAG 1.4.10) and says that a hint does not make a
+  // wrong answer try again (K7). Properties of a button: one sentence, no scoring choice (K2).
   await sheet(page).locator('.qe-chip').first().click();
+  const popover = page.locator('.qe-popover');
+  await expect(popover).toContainText('Handing in an answer finishes the question');
+  await expect(popover.getByRole('button', { name: 'Go to the hint' })).toBeInViewport();
   await press(page, 'Escape');
   await expect(page.locator('[data-end-attempt-no-score]')).toContainText(
     'A button gives no points',

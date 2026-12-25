@@ -212,7 +212,9 @@
         "ruler": "Ruler",
         "protractor": "Protractor",
         "other": "Other tool…"
-      }
+      },
+      "horizontalLine": "Horizontal line",
+      "lineBreak": "Line break"
     },
     "format": {
       "title": "Format",
@@ -228,7 +230,11 @@
         "bulleted": "Bulleted list",
         "numbered": "Numbered list",
         "indent": "Move item in a level",
-        "outdent": "Move item out a level"
+        "outdent": "Move item out a level",
+        "quote": "Quote",
+        "code": "Code",
+        "definitionList": "Definition list",
+        "address": "Address"
       },
       "language": "Language of selection…",
       "classes": "Style classes…",
@@ -261,7 +267,8 @@
           "big": "Bigger text",
           "tt": "Typewriter text",
           "acronym": "Acronym"
-        }
+        },
+        "code": "Computer code"
       },
       "makeGap": "Make gap",
       "makeDropdown": "Make dropdown",

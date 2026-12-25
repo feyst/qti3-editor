@@ -3,7 +3,13 @@ import { interactionName } from './nodeViews';
 import { toggleMark } from '@tiptap/pm/commands';
 import { closeHistory } from '@tiptap/pm/history';
 import { type Fragment, type Node as PMNode, type NodeType } from '@tiptap/pm/model';
-import { type EditorState, NodeSelection, TextSelection, type Transaction } from '@tiptap/pm/state';
+import {
+  type EditorState,
+  NodeSelection,
+  TextSelection,
+  type Transaction,
+  Selection,
+} from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import {
   blockLabel,
@@ -25,7 +31,7 @@ import {
   toggleMoreMark,
   marksAtSelection,
 } from '../format/more';
-import { type InsertCheck, type InsertKind, canInsert } from '../page/insertRules';
+import { type InsertCheck, type InsertKind, canInsert, canHoldBlock } from '../page/insertRules';
 import { flowOutcomesOf, flowUseOf } from './flowPlugin';
 import { printedVariable } from '../template/variables';
 import { createMathNode } from '../page/formula';
@@ -38,6 +44,7 @@ import { tableCheck } from './table';
 import { type TableEditId } from './tableEdit';
 import { tableSpanOrEditCheck, type TableSpanId } from './tableSpan';
 import { listCheck } from './lists';
+import { plainBlock } from './blockStyles';
 import { answerTarget, putPictureInAnswer } from './interactions/answerPictureCommand';
 import { commandOf, kindById } from './interactions/registry';
 import { selectedWord, takenIdentifiers } from './interactions/textShared';
@@ -70,6 +77,8 @@ function insertKindOf(id: PageCommandId, args: Record<string, unknown>): InsertK
     if (args['mode'] === 'inline') return 'includeInline';
     return args['mode'] === 'block' ? 'includeBlock' : 'include';
   }
+  if (id === 'insert.interaction' && INLINE_KINDS.has(str(args['kind'])))
+    return 'inlineInteraction';
   return INSERT_KIND[id];
 }
 
@@ -77,6 +86,7 @@ const INSERT_KIND: Partial<Record<PageCommandId, InsertKind>> = {
   'insert.choice': 'blockInteraction',
   'insert.interaction': 'blockInteraction',
   'insert.formula': 'formula',
+  'insert.horizontalLine': 'horizontalLine',
   'insert.image': 'image',
   'insert.object': 'image',
   'insert.feedbackBlock': 'feedbackBlock',
@@ -124,12 +134,16 @@ export function canRunCommand(
   const sel = state.selection;
   if (id === 'insert.interaction') {
     const which = str(args['kind']);
-    const check = canInsert(
-      INLINE_KINDS.has(which) ? 'inlineInteraction' : 'blockInteraction',
-      sel.$from,
-      { flow: flowUseOf(state) },
-    );
+    const check = canInsert(kind ?? 'blockInteraction', sel.$from, { flow: flowUseOf(state) });
     if (!check.ok) return check;
+    // Where the page itself takes no object in the line (preformatted text).
+    const { $from } = sel;
+    if (
+      INLINE_KINDS.has(which) &&
+      $from.parent.inlineContent &&
+      !$from.parent.canReplaceWith($from.index(), $from.index(), nodeType('interaction_inline'))
+    )
+      return refused('editor.page.insert.reason.inQuestionPart');
     if (FROM_TEXT_KINDS.has(which)) return textKindCheck(state);
     return OK;
   }
@@ -442,6 +456,19 @@ function insertCommand(
       said('editor.page.cmd.printedInserted');
       break;
     }
+    case 'insert.horizontalLine': {
+      const line = nodeType('horizontal_rule').create();
+      const at = placeBlock(tr, line, after);
+      if (at === null) return refused('editor.page.insert.reason.notHere');
+      const next = at + line.nodeSize;
+      // The cursor goes on under the line, in a new paragraph when text cannot follow it directly.
+      if (!tr.doc.resolve(next).nodeAfter?.isTextblock)
+        tr.insert(next, nodeType('paragraph').create());
+      tr.setSelection(Selection.near(tr.doc.resolve(next + 1), 1));
+      view.dispatch(closeHistory(tr).scrollIntoView());
+      said('editor.page.cmd.horizontalLineInserted');
+      return OK;
+    }
     case 'insert.formula': {
       const parsed = parseMathML(str(args['mathml']));
       if (!parsed.ok) {
@@ -556,6 +583,9 @@ function setTextblockType(view: EditorView, type: NodeType, level?: number): boo
   const hits: number[] = [];
   state.doc.nodesBetween(state.selection.from, state.selection.to, (node, pos) => {
     if (!node.isTextblock || node.type.name === 'code_block') return true;
+    const $pos = state.doc.resolve(pos);
+    // A term or a caption keeps its own kind: a paragraph or heading cannot take its place.
+    if (!$pos.parent.canReplaceWith($pos.index(), $pos.index() + 1, type)) return false;
     if (node.type !== type || (level !== undefined && node.attrs['level'] !== level)) {
       tr.setNodeMarkup(pos, type, level === undefined ? node.attrs : { ...node.attrs, level });
       hits.push(pos);
@@ -839,10 +869,26 @@ export function runCommand(
     case 'heading.3':
       headingCommand(view, env, 3);
       break;
-    case 'paragraph':
-      if (setTextblockType(view, nodeType('paragraph')))
+    case 'style.address': {
+      const { $from } = view.state.selection;
+      // Toggles, like a heading.
+      if ($from.parent.type.name === 'address') {
+        setTextblockType(view, nodeType('paragraph'));
+        env.callbacks.announce(env.t('editor.page.cmd.paragraph'));
+        break;
+      }
+      if (!canHoldBlock($from, Math.max(0, $from.depth - 1), 'address'))
+        return refused('editor.page.insert.reason.notHere');
+      if (setTextblockType(view, nodeType('address')))
+        env.callbacks.announce(env.t('editor.page.cmd.address'));
+      break;
+    }
+    case 'paragraph': {
+      const changed = plainBlock(view);
+      if (setTextblockType(view, nodeType('paragraph')) || changed)
         env.callbacks.announce(env.t('editor.page.cmd.paragraph'));
       break;
+    }
     case 'paste.keepTextOnly':
       pasteTextOnlyFromClipboard(view);
       break;

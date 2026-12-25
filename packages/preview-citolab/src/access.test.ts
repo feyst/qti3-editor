@@ -133,7 +133,11 @@ describe('keys and names the player does not give', () => {
   });
 
   it('[info§5.82] media without controls gets them', () => {
-    const host = player('<qti-media-interaction><audio></audio></qti-media-interaction>');
+    const host = player(
+      '<qti-media-interaction><qti-prompt>Listen.</qti-prompt><audio></audio></qti-media-interaction>',
+    );
     expect(one(host, 'audio').hasAttribute('controls')).toBe(true);
+    // WCAG 2.2 SC 4.1.2: named by the prompt.
+    expect(one(host, 'audio').getAttribute('aria-labelledby')).toBe(one(host, 'qti-prompt').id);
   });
 });

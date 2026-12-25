@@ -100,6 +100,10 @@
   flex: 0 0 1rem;
   text-align: center;
 }
+/* The triangle of a closed row points the way it opens. */
+[dir='rtl'] .qe-to-twisty {
+  transform: scaleX(-1);
+}
 .qe-to-kind {
   flex: 0 0 auto;
   font-size: var(--qe-fs-s);

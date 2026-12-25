@@ -86,7 +86,7 @@ describe('generated schema tables (imsqti_asiv3p0p1_v1p0.xsd)', () => {
       xsdType?: string;
     }
     const rows = files.flatMap(
-      (f) => (JSON.parse(readFileSync(join(dir, f), 'utf8')) as { entries: Row[] }).entries,
+      (f) => (JSON.parse(readFileSync(join(dir, f), 'utf8')) as { entries?: Row[] }).entries ?? [],
     );
     const elements = rows.filter(
       (r) => r.kind === 'element' && r.schema === 'asi-3.0.1' && r.namespace === QTI_ASI_NAMESPACE,

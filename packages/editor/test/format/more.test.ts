@@ -38,6 +38,7 @@ describe('Format › More formatting: marks (asi-3.0.1)', () => {
   const plain = [
     'dfn',
     'cite',
+    'code',
     'kbd',
     'samp',
     'var',

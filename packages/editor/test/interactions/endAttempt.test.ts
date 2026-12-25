@@ -373,6 +373,27 @@ describe('a button that finishes the question (spec-analist B3 vraag 4; info§5.
     return e;
   }
 
+  it('[info§4.1#Root_AssessmentItem] two hints and a finishing button with feedback: XSD-valid', async () => {
+    const { page } = editor();
+    for (let i = 0; i < 3; i += 1) {
+      cursorInFirstParagraph(page);
+      page.run('insert.interaction', { kind: 'end-attempt' });
+    }
+    const chips = page.view.dom.querySelectorAll<HTMLElement>('.qe-interaction-inline');
+    chips[2]?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    const purpose = document.querySelector<HTMLSelectElement>('.qe-popover [data-ix="purpose"]');
+    if (!purpose) throw new Error('no purpose');
+    purpose.value = 'finish';
+    purpose.dispatchEvent(new Event('change'));
+    document.querySelector<HTMLElement>('.qe-popover [data-ix="feedback"]')?.click();
+    const xml = serializeItem(page.currentItem());
+    expect(xml.match(/count-attempt="false"/g)).toHaveLength(2);
+    expect(xml.match(/count-attempt="true"/g)).toHaveLength(1);
+    expect(xml).toContain('identifier="END_HINTREQUEST');
+    const result = await validateXsd({ three: xml });
+    expect(result['three']?.valid, result['three']?.errors.join()).toBe(true);
+  });
+
   it('counts as an attempt and completes the adaptive item when pressed; XSD-valid', async () => {
     const { page } = withFinish();
     const item = page.currentItem();

@@ -270,7 +270,23 @@ export interface StorageDocument {
   close(options?: { readonly keepRecovery?: boolean }): Promise<void>;
 }
 
+/**
+ * A file next to a loose `.xml` (a picture its item names), as {@link OpenedPackage.beside} read it:
+ * `missing` only when the platform looked and there is no such file; `unreadable` when it may not
+ * or cannot look (outside the folder of the item, not a media file).
+ */
+export type BesideFile =
+  | { readonly kind: 'found'; readonly bytes: Uint8Array }
+  | { readonly kind: 'missing' }
+  | { readonly kind: 'unreadable' };
+
 export interface OpenedPackage {
+  /**
+   * Only for one `.xml` opened where the platform can look next to it (the desktop): reads a file
+   * by its path relative to the `.xml` (`images/cat.png`). Absent where it cannot (a browser): the
+   * app then cannot know whether the file is there (desktop walkthrough 2026-12-25, step 28).
+   */
+  readonly beside?: (path: string) => Promise<BesideFile>;
   /** The ids of open documents that save to the same file or folder. */
   readonly alreadyOpen?: readonly string[];
   readonly document: StorageDocument;

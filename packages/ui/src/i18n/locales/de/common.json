@@ -212,7 +212,9 @@
         "ruler": "Lineal",
         "protractor": "Winkelmesser",
         "other": "Anderes Hilfsmittel…"
-      }
+      },
+      "horizontalLine": "Horizontale Linie",
+      "lineBreak": "Zeilenumbruch"
     },
     "format": {
       "title": "Format",
@@ -228,7 +230,11 @@
         "bulleted": "Aufzählungsliste",
         "numbered": "Nummerierte Liste",
         "indent": "Element eine Ebene tiefer",
-        "outdent": "Element eine Ebene höher"
+        "outdent": "Element eine Ebene höher",
+        "quote": "Zitat",
+        "code": "Code",
+        "definitionList": "Definitionsliste",
+        "address": "Adresse"
       },
       "language": "Sprache der Auswahl…",
       "classes": "Stilklassen…",
@@ -261,7 +267,8 @@
           "big": "Größerer Text",
           "tt": "Schreibmaschinentext",
           "acronym": "Akronym"
-        }
+        },
+        "code": "Programmcode"
       },
       "makeGap": "Lücke erstellen",
       "makeDropdown": "Auswahlliste erstellen",

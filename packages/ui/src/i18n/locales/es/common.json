@@ -212,7 +212,9 @@
         "ruler": "Regla",
         "protractor": "Transportador",
         "other": "Otra herramienta…"
-      }
+      },
+      "horizontalLine": "Línea horizontal",
+      "lineBreak": "Salto de línea"
     },
     "format": {
       "title": "Formato",
@@ -228,7 +230,11 @@
         "bulleted": "Lista con viñetas",
         "numbered": "Lista numerada",
         "indent": "Bajar un nivel",
-        "outdent": "Subir un nivel"
+        "outdent": "Subir un nivel",
+        "quote": "Cita",
+        "code": "Código",
+        "definitionList": "Lista de definiciones",
+        "address": "Dirección"
       },
       "language": "Idioma de la selección…",
       "classes": "Clases de estilo…",
@@ -261,7 +267,8 @@
           "big": "Texto más grande",
           "tt": "Texto de máquina de escribir",
           "acronym": "Acrónimo"
-        }
+        },
+        "code": "Código informático"
       },
       "makeGap": "Convertir en hueco",
       "makeDropdown": "Convertir en lista desplegable",

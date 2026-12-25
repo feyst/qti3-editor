@@ -1,0 +1,787 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "Niciun document nu este deschis. Creați un item nou sau deschideți unul existent pentru a începe."
+  },
+  "regions": {
+    "menubar": "Meniu principal",
+    "toolbar": "Editare și inserare",
+    "tabs": "Documente deschise",
+    "package": "Pachet",
+    "document": "Document",
+    "properties": "Proprietăți",
+    "result": "Rezultat",
+    "problems": "Probleme",
+    "statusBar": "Bară de stare"
+  },
+  "common": {
+    "close": "Închidere",
+    "cancel": "Revocare",
+    "ok": "OK",
+    "none": "— niciunul",
+    "unsavedChanges": "Modificări nesalvate",
+    "closeTab": "Închidere {{title}}",
+    "moreTabs": "Mai multe file",
+    "closeDocument": "Închidere {{title}}",
+    "gotIt": "Am înțeles"
+  },
+  "menu": {
+    "collapsed": "Meniu",
+    "focusMenubar": "Bară de meniuri",
+    "file": {
+      "title": "Fișier",
+      "new": "Item nou",
+      "newMenu": {
+        "title": "Nou",
+        "item": "Item",
+        "multipleChoice": "Alegere multiplă",
+        "stimulus": "Text comun",
+        "test": "Test",
+        "emptyPackage": "Pachet gol"
+      },
+      "open": "Deschidere…",
+      "openAny": "Deschidere fișier sau pachet…",
+      "openFolder": "Deschidere folder de pachet…",
+      "openRecent": "Deschidere recentă",
+      "noRecent": "Nimic deschis recent",
+      "save": "Salvare",
+      "download": "Descărcare pachet (.zip)",
+      "saveAs": "Salvare ca…",
+      "saveAsFolder": "Salvare ca folder…",
+      "saveAsSingle": "Salvare ca întrebare separată…",
+      "exportDelivery": "Export pentru administrare…",
+      "exportMenu": {
+        "title": "Export",
+        "item": "Acest item ca .xml…"
+      },
+      "packageProperties": "Proprietățile pachetului…",
+      "checkPackage": "Verificare pachet",
+      "close": "Închidere document",
+      "closePackage": "Închidere pachet",
+      "newWindow": "Fereastră nouă",
+      "exit": "Ieșire"
+    },
+    "edit": {
+      "title": "Editare",
+      "undo": "Anulare",
+      "undoTyping": "Anulare tastare",
+      "redo": "Refacere",
+      "redoTyping": "Refacere tastare",
+      "cut": "Decupare",
+      "copy": "Copiere",
+      "paste": "Lipire",
+      "editXml": "Editare XML pentru selecție…",
+      "pastePlain": "Lipire ca text simplu",
+      "find": "Găsire…",
+      "findNext": "Găsire următor",
+      "findPrevious": "Găsire anterior",
+      "replace": "Înlocuire…",
+      "findInPackage": "Găsire în tot pachetul…",
+      "settings": "Setări…",
+      "moveUp": "Mutare în sus",
+      "moveDown": "Mutare în jos"
+    },
+    "view": {
+      "title": "Vizualizare",
+      "page": "Pagină",
+      "structure": "Structură",
+      "xml": "XML",
+      "scoring": "Punctare",
+      "preview": "Previzualizare",
+      "sharedSheet": "Texte comune și instrumente",
+      "packageList": "Lista conținutului",
+      "panelsMenu": {
+        "title": "Panouri",
+        "package": "Pachet",
+        "properties": "Proprietăți",
+        "problems": "Probleme"
+      },
+      "nextRegion": "Regiunea următoare",
+      "previousRegion": "Regiunea anterioară",
+      "showHidden": "Afișare elemente ascunse",
+      "showQtiNames": "Afișare nume QTI",
+      "whoSees": "Cine ce vede",
+      "themeMenu": {
+        "title": "Temă",
+        "system": "La fel ca sistemul",
+        "light": "Luminoasă",
+        "dark": "Întunecată"
+      },
+      "darkPage": "Pagină întunecată",
+      "darkPageWhy": "Doar în tema întunecată.",
+      "readAloud": "Citire cu voce tare",
+      "outlineMenu": {
+        "title": "Structura testului",
+        "showAll": "Afișare totală",
+        "showHeadings": "Afișare doar părți și secțiuni",
+        "showSettings": "Afișare setări"
+      },
+      "interfaceLarger": "Dimensiunea interfeței: mai mare",
+      "interfaceSmaller": "Dimensiunea interfeței: mai mică",
+      "interfaceReset": "Dimensiunea interfeței: resetare"
+    },
+    "insert": {
+      "title": "Inserare",
+      "picture": "Imagine…",
+      "table": "Tabel…",
+      "equation": "Ecuație",
+      "media": "Audio sau video…",
+      "link": "Link…",
+      "glossary": "Termen de glosar…",
+      "include": "Inserare din fișier…",
+      "question": {
+        "title": "Întrebare",
+        "multipleChoice": "Alegere multiplă",
+        "shortAnswer": "Răspuns scurt",
+        "longAnswer": "Răspuns lung",
+        "dropdown": "Listă verticală în text",
+        "order": "Ordonare",
+        "match": "Potrivire perechi",
+        "associate": "Conectare perechi",
+        "gapMatch": "Glisare cuvinte în spații libere",
+        "hottext": "Selectare cuvinte dintr-un text",
+        "hotspot": "Clic pe zone dintr-o imagine",
+        "selectPoint": "Clic pe un punct dintr-o imagine",
+        "positionObject": "Plasare obiect pe o imagine",
+        "graphicOrder": "Ordonare zone dintr-o imagine",
+        "graphicAssociate": "Conectare zone dintr-o imagine",
+        "graphicGapMatch": "Glisare imagini pe o imagine",
+        "pci": "Întrebare personalizată",
+        "drawing": "Desen pe o imagine",
+        "upload": "Încărcare de fișier",
+        "slider": "Glisor",
+        "hintButton": "Buton de indiciu",
+        "group": {
+          "choose": "Alegere",
+          "write": "Scriere",
+          "orderMatch": "Ordonare și potrivire",
+          "picture": "Pe o imagine",
+          "other": "Altele"
+        },
+        "hint": {
+          "multipleChoice": "Elevii aleg unul sau mai multe dintre răspunsurile pe care le dați.",
+          "dropdown": "Un cuvânt din text devine o listă din care se alege.",
+          "hottext": "Elevii fac clic pe cuvintele din text care se potrivesc cu întrebarea.",
+          "slider": "Elevii glisează până la un număr.",
+          "shortAnswer": "Un răspuns scurt într-o casetă: un cuvânt sau un număr.",
+          "longAnswer": "Un text mai lung, pe care îl evaluați dvs.",
+          "order": "Elevii pun răspunsurile în ordinea corectă.",
+          "match": "Elevii potrivesc fiecare element cu unul dintr-o altă listă.",
+          "associate": "Elevii conectează elementele care se potrivesc.",
+          "gapMatch": "Elevii glisează cuvinte în spațiile libere dintr-un text.",
+          "hotspot": "Elevii fac clic pe zonele corecte ale unei imagini.",
+          "selectPoint": "Elevii fac clic pe un punct dintr-o imagine.",
+          "positionObject": "Elevii plasează un obiect în locul corect pe o imagine.",
+          "graphicOrder": "Elevii pun în ordine zone ale unei imagini.",
+          "graphicAssociate": "Elevii conectează zone ale unei imagini.",
+          "graphicGapMatch": "Elevii glisează imagini în anumite locuri pe o imagine.",
+          "drawing": "Elevii desenează pe o imagine.",
+          "upload": "Elevii predau un fișier.",
+          "pci": "O întrebare care rulează propriul script. Pentru experți.",
+          "hintButton": "Un buton pe care elevii îl apasă pentru a cere un indiciu."
+        }
+      },
+      "feedbackMenu": {
+        "title": "Feedback",
+        "add": "Adăugare feedback…",
+        "inline": "Feedback în text",
+        "block": "Bloc de feedback",
+        "modal": "Feedback în fereastră"
+      },
+      "moreMenu": {
+        "title": "Mai multe",
+        "object": "Obiect încorporat (vechi)…",
+        "custom": "Întrebare personalizată (învechită)…"
+      },
+      "rubric": "Instrucțiuni pentru un rol…",
+      "templateMenu": {
+        "title": "Diferă de la un elev la altul",
+        "block": "Text afișat doar când…",
+        "inline": "Cuvinte afișate doar când… (într-o propoziție)",
+        "printed": "Valoare extrasă…",
+        "printedInTest": "Valoare a testului…"
+      },
+      "stimulus": "Text comun…",
+      "stimulusMake": "Creare text comun…",
+      "toolsMenu": {
+        "title": "Instrument pentru elevi",
+        "calculator": "Calculator",
+        "ruler": "Riglă",
+        "protractor": "Raportor",
+        "other": "Alt instrument…"
+      }
+    },
+    "format": {
+      "title": "Formatare",
+      "bold": "Aldin",
+      "italic": "Cursiv",
+      "underline": "Subliniere",
+      "subscript": "Indice",
+      "superscript": "Exponent",
+      "styleMenu": {
+        "title": "Stil de paragraf",
+        "normal": "Text normal",
+        "heading": "Titlu",
+        "bulleted": "Listă cu marcatori",
+        "numbered": "Listă numerotată",
+        "indent": "Mutare element cu un nivel mai jos",
+        "outdent": "Mutare element cu un nivel mai sus"
+      },
+      "language": "Limba selecției…",
+      "classes": "Clase de stil…",
+      "speechMenu": {
+        "title": "Vorbire",
+        "pronounce": "Pronunțare ca…",
+        "pause": "Pauză",
+        "emphasis": "Accentuare"
+      },
+      "screenReaderLabel": "Etichetă pentru cititorul de ecran…",
+      "moreMenu": {
+        "title": "Mai multe formatări",
+        "abbr": "Abreviere",
+        "dfn": "Definiție",
+        "cite": "Citare (un titlu)",
+        "q": "Citat scurt…",
+        "kbd": "Introducere de la tastatură",
+        "samp": "Ieșire de computer",
+        "var": "Nume de variabilă",
+        "bdi": "Izolare direcție text",
+        "bdo": "Forțare direcție text…",
+        "small": "Text mai mic",
+        "b": "Aldin, fără accent",
+        "i": "Cursiv, fără accent",
+        "html_label": "Etichetă a unui câmp",
+        "ruby": "Adnotare ruby…",
+        "collapsible": "Text restrângibil",
+        "oldMenu": {
+          "title": "HTML vechi",
+          "big": "Text mai mare",
+          "tt": "Text de mașină de scris",
+          "acronym": "Acronim"
+        }
+      },
+      "makeGap": "Creare spațiu liber",
+      "makeDropdown": "Creare listă verticală",
+      "makeAnswerBox": "Creare casetă de răspuns",
+      "makeSelectable": "Creare text selectabil",
+      "itemStylesheets": "Foile de stil ale itemului…",
+      "tableMenu": {
+        "title": "Tabel",
+        "rowAbove": "Inserare rând deasupra",
+        "rowBelow": "Inserare rând dedesubt",
+        "columnLeft": "Inserare coloană la stânga",
+        "columnRight": "Inserare coloană la dreapta",
+        "deleteRow": "Ștergere rând",
+        "deleteColumn": "Ștergere coloană",
+        "selectCell": "Selectare celulă",
+        "selectRow": "Selectare rând",
+        "selectColumn": "Selectare coloană",
+        "selectTable": "Selectare tabel",
+        "merge": "Îmbinare celule",
+        "mergeRight": "Îmbinare celulă cu celula din dreapta",
+        "mergeBelow": "Îmbinare celulă cu celula de dedesubt",
+        "split": "Scindare celulă",
+        "headerColumn": "Coloană de antet activată sau dezactivată",
+        "delete": "Ștergere tabel"
+      }
+    },
+    "item": {
+      "title": "Item",
+      "check": "Verificare item",
+      "tryIt": "Încercați",
+      "nextProblem": "Problema următoare",
+      "previousProblem": "Problema anterioară",
+      "scoring": "Punctare…",
+      "draws": "Extrageri",
+      "drawAgain": "Extragere din nou",
+      "showDraw": "Afișare valori ale unei extrageri",
+      "calculateScore": "Calculare scor",
+      "wrapRule": "Plasare regulă în Dacă … altfel",
+      "readRule": "Citire regulă",
+      "insertFunction": "Inserare funcție…",
+      "changeType": "Schimbare tip de întrebare…",
+      "feedback": "Feedback…",
+      "accessibility": "Accesibilitate…",
+      "settings": "Proprietățile itemului…",
+      "metadata": "Metadate…",
+      "markDraft": "Setare stare etichetă la ciornă",
+      "advancedMenu": {
+        "title": "Avansat",
+        "variables": "Variabile",
+        "responseProcessing": "Procesarea răspunsurilor",
+        "templateProcessing": "Reguli înainte de întrebare",
+        "catalog": "Catalog",
+        "companion": "Instrumente pentru elevi"
+      }
+    },
+    "help": {
+      "title": "Ajutor",
+      "help": "Ajutor pentru $t(app.name)",
+      "search": "Căutare comenzi și setări…",
+      "shortcuts": "Comenzi rapide de la tastatură",
+      "spec": "Specificația QTI 3 (deschide site-ul 1EdTech)",
+      "checkUpdates": "Căutare actualizări…",
+      "about": "Despre $t(app.name)"
+    },
+    "contextMenu": "Meniu contextual"
+  },
+  "toolbar": {
+    "save": "Salvare",
+    "saveText": "Salvare",
+    "download": "Descărcare pachet (.zip)",
+    "downloadText": "Descărcare",
+    "undo": "Anulare",
+    "undoTyping": "Anulare tastare",
+    "redo": "Refacere",
+    "redoTyping": "Refacere tastare",
+    "paragraphStyle": "Stil de paragraf",
+    "bold": "Aldin",
+    "italic": "Cursiv",
+    "underline": "Subliniere",
+    "bulletedList": "Listă cu marcatori",
+    "picture": "Imagine",
+    "table": "Tabel",
+    "equation": "Ecuație",
+    "insertQuestion": "Inserare întrebare",
+    "check": "Verificare",
+    "preview": "Previzualizare"
+  },
+  "context": {
+    "multipleChoice": "Alegere multiplă",
+    "markCorrect": "Marcare ca fiind corect",
+    "addAnswer": "Adăugare răspuns",
+    "moveUp": "Mutare în sus",
+    "moveDown": "Mutare în jos",
+    "fromSelection": "Creare din textul selectat"
+  },
+  "search": {
+    "title": "Căutare comenzi și setări",
+    "placeholder": "Căutați comenzi…",
+    "noResults": "Nu s-a găsit nimic.",
+    "results_one": "{{count}} rezultat",
+    "results_few": "{{count}} rezultate",
+    "results_other": "{{count}} de rezultate",
+    "kind": {
+      "command": "Comandă",
+      "property": "Setare",
+      "structure": "Structură"
+    }
+  },
+  "start": {
+    "title": "Start",
+    "new": "Nou",
+    "open": "Deschidere",
+    "openButton": "Deschideți un fișier sau un pachet…",
+    "recent": "Recente",
+    "noRecent": "Nimic deschis recent.",
+    "recentEntry": "{{name}}, {{location}}",
+    "recentEntryKind": "{{name}}, {{kind}}, {{location}}",
+    "recentKind": {
+      "zip": "Fișier zip",
+      "folder": "Folder",
+      "xml": "Întrebare separată"
+    },
+    "recoveredIn": "{{name}} (în {{package}})",
+    "recoveredMore": "{{names}} și încă {{count}}",
+    "kept": "Păstrat în acest browser",
+    "keptHelp": "Aceste copii sunt păstrate de acest browser, nu în folderul Descărcări.",
+    "keptLastChange": "Ultima modificare {{time}} · mai nouă decât ultima descărcare",
+    "keptNotDownloaded": "Ultima modificare {{time}} · nedescărcat încă",
+    "recoveryPending": "Lucru nesalvat de acum câteva clipe: {{names}}. Îl puteți deschide în câteva secunde.",
+    "recoveredTitle": "Recuperat: {{title}}",
+    "recoveredText": "Acest lucru era deschis și nesalvat când editorul a fost închis ultima dată. Este disponibilă o copie recuperată.",
+    "openRecovered": "Deschidere versiune recuperată",
+    "discard": "Renunțare",
+    "goodToKnow": "Bine de știut",
+    "goodToKnowText": "Lucrul dvs. este salvat în fișiere pe care le pot citi și alte sisteme de testare (QTI 3). Lucrul neterminat poate fi salvat oricând; problemele sunt afișate în listă și blochează doar exportul.",
+    "tiles": {
+      "item": "Item",
+      "itemHint": "O pagină goală pentru una sau mai multe întrebări",
+      "multipleChoice": "Alegere multiplă",
+      "shortAnswer": "Răspuns scurt",
+      "test": "Test",
+      "stimulus": "Text comun",
+      "emptyPackage": "Pachet gol"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "Item fără titlu",
+    "untitledItem": "Item fără titlu",
+    "placeholder": "Tastați aici textul întrebării.",
+    "paragraphLabel": "Textul itemului",
+    "howAnswer": "Cum trebuie să răspundă elevii?",
+    "answerRow": "Tipuri de răspuns",
+    "multipleChoice": "Alegere multiplă",
+    "shortAnswer": "Răspuns scurt",
+    "putInOrder": "Ordonare",
+    "matchPairs": "Potrivire perechi",
+    "allTypes": "Toate tipurile de întrebări…",
+    "prompt": "Întrebare",
+    "promptPlaceholder": "Tastați întrebarea",
+    "answerLabel": "Răspunsul {{letter}}",
+    "answerPlaceholder": "Tastați un răspuns",
+    "correct": "✓ Corect",
+    "markCorrect": "Marcare ca fiind corect",
+    "addAnswer": "Adăugare răspuns",
+    "structureTitle": "Structura itemului",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "Marcare ca fiind corect, răspunsul {{letter}}"
+  },
+  "preview": {
+    "backToEditing": "Înapoi la editare",
+    "startAgain": "Începere din nou",
+    "bar": "Previzualizare",
+    "noQuestion": "Nu există încă nicio întrebare de încercat.",
+    "submit": "Trimitere",
+    "player": {
+      "adjustedContext": "Acest player nu poate citi valori din exterior. În această previzualizare le-a primit ca valori fixe: {{list}}.",
+      "adjustedUndeclared": "Întrebarea folosește nume pe care nu le declară: {{list}}. Playerul le-a primit fără valoare, ca să nu se oprească.",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} fără valoare",
+      "adjustedPicture": "Acest player plasează zone și obiecte doar pe o imagine într-o formă proprie. În această previzualizare a primit imaginea întrebării în acea formă.",
+      "adjustedObject_one": "{{list}} nu este afișat în previzualizare: doar imaginile pot fi afișate ca obiect.",
+      "adjustedObject_few": "{{list}} nu sunt afișate în previzualizare: doar imaginile pot fi afișate ca obiect.",
+      "adjustedObject_other": "{{list}} nu sunt afișate în previzualizare: doar imaginile pot fi afișate ca obiect.",
+      "adjustedUnchanged": "Întrebarea în sine nu este modificată.",
+      "logged_one": "În această sesiune, previzualizarea a punctat {{count}} încercare altfel decât editorul. Verificați punctarea întrebării.",
+      "logged_few": "În această sesiune, previzualizarea a punctat {{count}} încercări altfel decât editorul. Verificați punctarea întrebării.",
+      "logged_other": "În această sesiune, previzualizarea a punctat {{count}} de încercări altfel decât editorul. Verificați punctarea întrebării."
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "Selecție",
+      "item": "Item",
+      "test": "Test",
+      "sharedText": "Text comun",
+      "package": "Pachet",
+      "accessibility": "Accesibilitate"
+    },
+    "nothing": "Nimic selectat.",
+    "itemProperties": "Proprietățile itemului",
+    "breadcrumb": "Selecție",
+    "section": {
+      "general": "General",
+      "scoring": "Punctare",
+      "itemAttributes": "Item",
+      "language": "Limbă"
+    },
+    "item": {
+      "title": "Titlu",
+      "label": "Etichetă pentru uz propriu",
+      "labelHint": "Unele sisteme o afișează în liste. Elevii nu o văd.",
+      "language": "Limbă",
+      "adaptive": "Elevul poate preda de mai multe ori (adaptiv)",
+      "adaptiveHint": "Punctarea decide când este terminată întrebarea. Butoanele de indiciu și încercarea din nou au nevoie de aceasta.",
+      "tryAgain": "După un răspuns greșit, elevul poate încerca din nou",
+      "tryAgainOff": "Dezactivat: primul răspuns predat de elev încheie întrebarea.",
+      "tryAgainOn": "Feedbackul despre răspuns apare doar pentru ultima încercare; un indiciu rămâne. Itemul este adaptiv.",
+      "tryAgainEndsRight": "Întrebarea se încheie când toate răspunsurile sunt corecte.",
+      "tryAgainEndsLimit_one": "Întrebarea se încheie când toate răspunsurile sunt corecte sau după {{count}} încercare.",
+      "tryAgainEndsLimit_few": "Întrebarea se încheie când toate răspunsurile sunt corecte sau după {{count}} încercări.",
+      "tryAgainEndsLimit_other": "Întrebarea se încheie când toate răspunsurile sunt corecte sau după {{count}} de încercări.",
+      "tryAgainOwnRules": "Punctarea are reguli proprii, așa că acest lucru nu poate fi setat aici. Reveniți mai întâi la punctarea standard în Punctare.",
+      "tryAgainTurnedOn": "Elevii pot încerca din nou după un răspuns greșit. Itemul este acum adaptiv. Ctrl+Z anulează.",
+      "tryAgainTurnedOff": "Elevii predau acum o singură dată: primul răspuns încheie întrebarea.",
+      "tryAgainLimit": "Oprire după",
+      "tryAgainUntilRight": "Fără limită: până când totul este corect",
+      "tryAgainAttempts_one": "{{count}} încercare",
+      "tryAgainAttempts_few": "{{count}} încercări",
+      "tryAgainAttempts_other": "{{count}} de încercări",
+      "tryAgainNoLimit": "Fără limită, un elev care nu răspunde niciodată corect nu poate termina întrebarea.",
+      "timeDependent": "Dependent de timp",
+      "toolName": "Numele instrumentului",
+      "toolVersion": "Versiunea instrumentului",
+      "titleRequired": "Dați itemului un titlu, ca să poată fi găsit în pachet.",
+      "titleHint": "Afișat în panoul Pachet și în structura testelor. Dacă rămâne gol, fila și panoul Pachet folosesc primul rând al întrebării."
+    },
+    "choice": {
+      "maxChoices": "Număr maxim de răspunsuri",
+      "maxChoicesHint": "Cu 0, elevii pot selecta oricâte doresc.",
+      "minChoices": "Număr minim de răspunsuri",
+      "shuffle": "Amestecare răspunsuri",
+      "correctAnswer": "Răspuns corect",
+      "noCorrect": "— niciunul ales",
+      "points": "Puncte",
+      "answerName": "Numele răspunsului"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "Vizualizarea XML afișează tot itemul. Reveniți la pagină pentru a vedea proprietățile a ceea ce selectați."
+  },
+  "problems": {
+    "title": "Probleme",
+    "close": "Închidere panou Probleme",
+    "none": "Nicio problemă în acest item.",
+    "severity": {
+      "error": "Eroare",
+      "warning": "Avertisment",
+      "note": "Sfat"
+    },
+    "todo": "De făcut",
+    "noCorrect": "Elevii nu pot obține niciodată acest punct.",
+    "noCorrectPlace": "Alegere multiplă, niciun răspuns corect",
+    "emptyPrompt": "Elevii nu vor ști ce să răspundă.",
+    "emptyPromptPlace": "Alegere multiplă, întrebare",
+    "emptyAnswer": "Un răspuns gol nu poate fi deosebit de celelalte.",
+    "emptyAnswerPlace": "Alegere multiplă, răspunsul {{letter}}",
+    "titleMissing": "Fără titlu, acest item este greu de găsit în pachet.",
+    "titleMissingPlace": "Item, titlu"
+  },
+  "status": {
+    "more": "Stare",
+    "region": "Bară de stare",
+    "position": "Itemul {{n}} din {{total}}",
+    "positionStimulus": "Textul comun {{n}} din {{total}}",
+    "positionTest": "Testul {{n}} din {{total}}",
+    "noDocument": "Niciun document",
+    "todo": "{{count}} de făcut",
+    "problemsHint": "Le afișează în panoul Probleme",
+    "errors_one": "{{count}} eroare",
+    "errors_few": "{{count}} erori",
+    "errors_other": "{{count}} de erori",
+    "warnings_one": "{{count}} avertisment",
+    "warnings_few": "{{count}} avertismente",
+    "warnings_other": "{{count}} de avertismente",
+    "tips_one": "{{count}} sfat",
+    "tips_few": "{{count}} sfaturi",
+    "tips_other": "{{count}} de sfaturi",
+    "noProblems": "Nicio problemă",
+    "views": "Vizualizare",
+    "zoom": "Zoom {{percent}}%",
+    "language": "Limbă",
+    "save": {
+      "never": "Nesalvat încă",
+      "saved": "Salvat {{time}}",
+      "dirty": "Modificări nesalvate · păstrate pentru recuperare",
+      "dirtyNotKept": "Modificări nesalvate",
+      "otherTabs": "Salvat · alte file au modificări",
+      "partial_one": "Salvat {{time}} · {{count}} modificare nesalvată: {{reason}}",
+      "partial_few": "Salvat {{time}} · {{count}} modificări nesalvate: {{reason}}",
+      "partial": "Salvat {{time}} · {{count}} de modificări nesalvate: {{reason}}",
+      "savedNoTime": "Salvat"
+    },
+    "kept": {
+      "never": "Păstrat în acest browser · nedescărcat încă",
+      "clean": "Păstrat în acest browser · descărcat {{time}}, fără modificări de atunci",
+      "dirty_one": "Păstrat în acest browser · {{count}} modificare de la ultima descărcare ({{time}})",
+      "dirty_few": "Păstrat în acest browser · {{count}} modificări de la ultima descărcare ({{time}})",
+      "dirty_other": "Păstrat în acest browser · {{count}} de modificări de la ultima descărcare ({{time}})",
+      "dirtyNever_one": "Păstrat în acest browser · {{count}} modificare, nedescărcat încă",
+      "dirtyNever_few": "Păstrat în acest browser · {{count}} modificări, nedescărcat încă",
+      "dirtyNever_other": "Păstrat în acest browser · {{count}} de modificări, nedescărcat încă"
+    },
+    "download": "Descărcare .zip",
+    "view": {
+      "page": "Pagină",
+      "structure": "Structură",
+      "xml": "XML",
+      "scoring": "Punctare",
+      "preview": "Previzualizare"
+    },
+    "pageZoom": "Zoom pagină {{percent}}%"
+  },
+  "dialog": {
+    "save": {
+      "title": "Salvare",
+      "name": "Nume",
+      "saveAs": "Salvare ca",
+      "package": "Un singur fișier (.zip)",
+      "packageHelp": "Totul într-un singur fișier, pe care îl puteți partaja sau redeschide.",
+      "folder": "Folder cu fișiere",
+      "folderHelp": "Un folder cu fișiere separate. Cel mai potrivit pentru controlul versiunilor.",
+      "single": "Doar această întrebare (.xml)",
+      "singleHelp": "Doar această întrebare, fără pachet. Disponibil doar cu o singură întrebare.",
+      "save": "Salvare"
+    },
+    "download": {
+      "title": "Descărcați pachetul",
+      "intro": "Acest browser nu poate salva înapoi în fișierele dvs.",
+      "point1": "Lucrul dvs. este păstrat în acest browser cât timp editați.",
+      "point2": "Descărcare pachet salvează o copie .zip pe care o puteți păstra, partaja sau redeschide.",
+      "fileName": "Nume fișier",
+      "example": "Descărcat ca: {{name}}",
+      "dontExplain": "Nu mai afișa această explicație pe acest computer",
+      "download": "Descărcare"
+    },
+    "closeConfirm": {
+      "title": "Salvați modificările?",
+      "text": "„{{title}}” are modificări nesalvate.",
+      "save": "Salvare",
+      "dontSave": "Nu salvați",
+      "cancel": "Revocare",
+      "windowText": "Acestea au modificări nesalvate:",
+      "andMore_one": "și încă {{count}}",
+      "andMore_few": "și încă {{count}}",
+      "andMore_other": "și încă {{count}}"
+    },
+    "closePackage": {
+      "text": "„{{name}}” are modificări nesalvate."
+    },
+    "closeBrowser": {
+      "title": "Descărcați înainte de închidere?",
+      "text_one": "{{count}} modificare de la ultima descărcare. Dacă închideți, lucrul dvs. rămâne păstrat în acest browser.",
+      "text_few": "{{count}} modificări de la ultima descărcare. Dacă închideți, lucrul dvs. rămâne păstrat în acest browser.",
+      "text_other": "{{count}} de modificări de la ultima descărcare. Dacă închideți, lucrul dvs. rămâne păstrat în acest browser.",
+      "download": "Descărcare…",
+      "close": "Închidere, păstrare în browser",
+      "cancel": "Revocare"
+    },
+    "shortcuts": {
+      "title": "Comenzi rapide de la tastatură",
+      "command": "Comandă",
+      "shortcut": "Comandă rapidă",
+      "none": "Doar din meniu"
+    },
+    "about": {
+      "title": "Despre $t(app.name)",
+      "text": "Un editor asemănător unui procesor de text, pentru conținut de evaluare QTI 3.0.1.",
+      "player": "Previzualizarea afișează întrebările cu playerul Citolab qti-components. Un alt player le poate afișa diferit."
+    },
+    "updates": {
+      "title": "Căutare actualizări",
+      "checking": "Se caută o versiune mai nouă…",
+      "latest": "Aveți cea mai recentă versiune.",
+      "found": "Versiunea {{version}} este disponibilă.",
+      "notes": "Ce este nou:",
+      "restart": "Salvați mai întâi lucrul: $t(app.name) se închide și pornește din nou pentru a instala actualizarea.",
+      "failed": "Nu s-au putut căuta actualizări. Verificați conexiunea la internet și încercați din nou mai târziu.",
+      "installing": "Se descarcă și se instalează actualizarea…",
+      "installFailed": "Actualizarea nu a putut fi instalată. Nu s-a modificat nimic.",
+      "install": "Instalare și repornire",
+      "later": "Mai târziu"
+    }
+  },
+  "infobar": {
+    "label": "Notificare",
+    "browserCannotSave": "Acest browser nu poate salva înapoi în fișierele dvs. Lucrul dvs. este păstrat în acest browser; Descărcare pachet salvează o copie .zip."
+  },
+  "package": {
+    "title": "Pachet",
+    "untitled": "Pachet fără titlu",
+    "notSavedYet": "Nesalvat încă",
+    "newInPackage": "Nou în acest pachet",
+    "filter": "Filtrare itemi",
+    "filterPlaceholder": "Filtrare itemi",
+    "count": "{{shown}} din {{total}}",
+    "items": "Itemi",
+    "stimuli": "Texte comune",
+    "tests": "Teste",
+    "media": "Media",
+    "properties": "Proprietățile pachetului",
+    "draft": "Ciornă",
+    "empty": "Nimic deschis.",
+    "noMatches": "Niciun item nu corespunde.",
+    "where": {
+      "browser": "Păstrat în acest browser",
+      "unsaved": "Nesalvat încă"
+    },
+    "sampleName": "Examen de biologie"
+  },
+  "structure": {
+    "question": "Întrebarea {{n}}",
+    "feedbackBlock": "Bloc de feedback",
+    "feedbackInline": "Feedback în text",
+    "node": {
+      "item": "Item",
+      "variables": "Variabile",
+      "itemText": "Textul itemului",
+      "responseProcessing": "Procesarea răspunsurilor",
+      "templateProcessing": "Reguli înainte de întrebare",
+      "feedback": "Feedback în fereastră",
+      "stylesheets": "Foi de stil",
+      "catalog": "Catalog",
+      "companion": "Instrumente pentru elevi",
+      "metadata": "Metadate"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "Pachet sau item QTI",
+      "zip": "Pachet QTI (.zip)",
+      "xml": "Item QTI (.xml)"
+    },
+    "dialog": {
+      "openPackage": "Deschidere",
+      "openFolder": "Deschidere folder de pachet",
+      "savePackage": "Salvare ca",
+      "saveFolder": "Salvare folder de pachet",
+      "exportPackage": "Export pentru administrare",
+      "saveReport": "Salvare raport"
+    },
+    "appMenu": {
+      "about": "Despre {{app}}",
+      "services": "Servicii",
+      "hide": "Ascundere {{app}}",
+      "hideOthers": "Ascundere celelalte",
+      "showAll": "Afișare totală",
+      "quit": "Ieșire din {{app}}",
+      "selectAll": "Selectare totală",
+      "fullscreen": "Ecran complet",
+      "window": "Fereastră",
+      "minimize": "Minimizare",
+      "maximize": "Zoom"
+    }
+  },
+  "announce": {
+    "checkNone": "Verificare terminată: nicio problemă.",
+    "checkDone": "Verificare terminată: {{summary}}.",
+    "problem": "{{severity}} {{n}} din {{total}}: {{message}}",
+    "moved": "Răspunsul {{letter}} a fost mutat pe poziția {{n}} din {{total}}."
+  },
+  "documentFailed": {
+    "title": "Acest document nu poate fi afișat",
+    "what": "Ceva nu a funcționat în editor în timp ce afișa acest document. Celelalte documente funcționează în continuare.",
+    "kept": "Modificările dvs. sunt păstrate în continuare pentru recuperare. Puteți vedea XML-ul acestui document sau îl puteți închide.",
+    "openXml": "Deschidere în vizualizarea XML",
+    "close": "Închidere"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "Ceva nu a funcționat",
+      "what": "Editorul a întâmpinat o problemă și nu poate continua. Reîncărcați-l pentru a continua."
+    },
+    "packageList": {
+      "title": "Conținutul pachetului nu poate fi afișat",
+      "what": "Ceva nu a funcționat în editor în timp ce afișa lista. Documentul deschis funcționează în continuare."
+    },
+    "kept": "Lucrul nesalvat este oferit din nou după reîncărcare.",
+    "reload": "Reîncărcare"
+  },
+  "shell": {
+    "commands": "Comenzi",
+    "skipDocument": "Salt la document",
+    "skipPackage": "Salt la pachet",
+    "more": "Mai multe",
+    "package": "Pachet",
+    "properties": "Proprietăți",
+    "splitterHint": "Glisați pentru a redimensiona sau faceți dublu clic pentru panoul cel mai lat sau cel mai îngust",
+    "splitter": "Redimensionare panou"
+  },
+  "settings": {
+    "title": "Setări",
+    "interfaceSize": "Dimensiunea interfeței",
+    "interfaceSizeHelp": "Scalează tot textul și toate controalele editorului. Pagina are propriul zoom în bara de stare.",
+    "theme": "Temă",
+    "close": "Închidere",
+    "language": "Limba aplicației",
+    "languageSystem": "La fel ca sistemul",
+    "languageSearch": "Căutați limbi",
+    "languageNone": "Nu s-a găsit nicio limbă.",
+    "languageNote": "Se aplică la următoarea pornire a editorului sau reîncărcare a paginii. Limba întrebărilor dvs. nu se schimbă."
+  },
+  "loadFailed": {
+    "title": "Nu s-a putut încărca",
+    "text": "Această parte a aplicației nu a putut fi încărcată. Verificați conexiunea sau reîncărcați pagina dacă a apărut o versiune nouă.",
+    "retry": "Încercați din nou"
+  }
+}

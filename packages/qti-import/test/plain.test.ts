@@ -25,6 +25,7 @@ const CODES: Record<ImportCode, true> = {
   'import.unsupported-root': true,
   'import.default-written': true,
   'import.base-type-changed': true,
+  'import.source-error': true,
   'import.identifier-renamed': true,
   'import.unusable': true,
   'import.structure-fixed': true,

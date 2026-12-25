@@ -1,0 +1,774 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "Açık belge yok. Başlamak için yeni bir madde oluşturun veya var olan bir maddeyi açın."
+  },
+  "regions": {
+    "menubar": "Ana menü",
+    "toolbar": "Düzenle ve ekle",
+    "tabs": "Açık belgeler",
+    "package": "Paket",
+    "document": "Belge",
+    "properties": "Özellikler",
+    "result": "Sonuç",
+    "problems": "Sorunlar",
+    "statusBar": "Durum çubuğu"
+  },
+  "common": {
+    "close": "Kapat",
+    "cancel": "İptal",
+    "ok": "Tamam",
+    "none": "— yok",
+    "unsavedChanges": "Kaydedilmemiş değişiklikler",
+    "closeTab": "Kapat: {{title}}",
+    "moreTabs": "Diğer sekmeler",
+    "closeDocument": "Kapat: {{title}}",
+    "gotIt": "Anladım"
+  },
+  "menu": {
+    "collapsed": "Menü",
+    "focusMenubar": "Menü çubuğu",
+    "file": {
+      "title": "Dosya",
+      "new": "Yeni madde",
+      "newMenu": {
+        "title": "Yeni",
+        "item": "Madde",
+        "multipleChoice": "Çoktan seçmeli",
+        "stimulus": "Ortak metin",
+        "test": "Test",
+        "emptyPackage": "Boş paket"
+      },
+      "open": "Aç…",
+      "openAny": "Dosya veya paket aç…",
+      "openFolder": "Paket klasörü aç…",
+      "openRecent": "Son kullanılanları aç",
+      "noRecent": "Son zamanlarda açılan bir şey yok",
+      "save": "Kaydet",
+      "download": "Paketi indir (.zip)",
+      "saveAs": "Farklı kaydet…",
+      "saveAsFolder": "Klasör olarak kaydet…",
+      "saveAsSingle": "Tek soru olarak kaydet…",
+      "exportDelivery": "Uygulama için dışa aktar…",
+      "exportMenu": {
+        "title": "Dışa aktar",
+        "item": "Bu madde .xml olarak…"
+      },
+      "packageProperties": "Paket özellikleri…",
+      "checkPackage": "Paketi denetle",
+      "close": "Belgeyi kapat",
+      "closePackage": "Paketi kapat",
+      "newWindow": "Yeni pencere",
+      "exit": "Çıkış"
+    },
+    "edit": {
+      "title": "Düzen",
+      "undo": "Geri al",
+      "undoTyping": "Yazmayı geri al",
+      "redo": "Yinele",
+      "redoTyping": "Yazmayı yinele",
+      "cut": "Kes",
+      "copy": "Kopyala",
+      "paste": "Yapıştır",
+      "editXml": "Seçimin XML'ini düzenle…",
+      "pastePlain": "Düz metin olarak yapıştır",
+      "find": "Bul…",
+      "findNext": "Sonrakini bul",
+      "findPrevious": "Öncekini bul",
+      "replace": "Değiştir…",
+      "findInPackage": "Tüm pakette bul…",
+      "settings": "Ayarlar…",
+      "moveUp": "Yukarı taşı",
+      "moveDown": "Aşağı taşı"
+    },
+    "view": {
+      "title": "Görünüm",
+      "page": "Sayfa",
+      "structure": "Yapı",
+      "xml": "XML",
+      "scoring": "Puanlama",
+      "preview": "Önizleme",
+      "sharedSheet": "Ortak metinler ve araçlar",
+      "packageList": "İçerik listesi",
+      "panelsMenu": {
+        "title": "Paneller",
+        "package": "Paket",
+        "properties": "Özellikler",
+        "problems": "Sorunlar"
+      },
+      "nextRegion": "Sonraki bölge",
+      "previousRegion": "Önceki bölge",
+      "showHidden": "Gizlileri göster",
+      "showQtiNames": "QTI adlarını göster",
+      "whoSees": "Kim neyi görür",
+      "themeMenu": {
+        "title": "Tema",
+        "system": "Sistemle aynı",
+        "light": "Açık",
+        "dark": "Koyu"
+      },
+      "darkPage": "Koyu sayfa",
+      "darkPageWhy": "Yalnızca koyu temada.",
+      "readAloud": "Sesli oku",
+      "outlineMenu": {
+        "title": "Test ana hattı",
+        "showAll": "Her şeyi göster",
+        "showHeadings": "Yalnızca kısımları ve bölümleri göster",
+        "showSettings": "Ayarları göster"
+      },
+      "interfaceLarger": "Arayüz boyutu: daha büyük",
+      "interfaceSmaller": "Arayüz boyutu: daha küçük",
+      "interfaceReset": "Arayüz boyutu: sıfırla"
+    },
+    "insert": {
+      "title": "Ekle",
+      "picture": "Resim…",
+      "table": "Tablo…",
+      "equation": "Denklem",
+      "media": "Ses veya video…",
+      "link": "Bağlantı…",
+      "glossary": "Sözlük terimi…",
+      "include": "Dosyadan ekle…",
+      "question": {
+        "title": "Soru",
+        "multipleChoice": "Çoktan seçmeli",
+        "shortAnswer": "Kısa yanıt",
+        "longAnswer": "Uzun yanıt",
+        "dropdown": "Metin içinde açılır liste",
+        "order": "Sıraya koy",
+        "match": "Çiftleri eşleştir",
+        "associate": "Çiftleri birleştir",
+        "gapMatch": "Sözcükleri boşluklara sürükle",
+        "hottext": "Metinde sözcük seç",
+        "hotspot": "Resimde alanlara tıkla",
+        "selectPoint": "Resimde bir noktaya tıkla",
+        "positionObject": "Resme bir nesne yerleştir",
+        "graphicOrder": "Resmin alanlarını sıraya koy",
+        "graphicAssociate": "Resmin alanlarını birleştir",
+        "graphicGapMatch": "Resimleri bir resmin üzerine sürükle",
+        "pci": "Özel soru",
+        "drawing": "Resim üzerinde çizim",
+        "upload": "Dosya yükleme",
+        "slider": "Kaydırıcı",
+        "hintButton": "İpucu düğmesi",
+        "group": {
+          "choose": "Seç",
+          "write": "Yaz",
+          "orderMatch": "Sırala ve eşleştir",
+          "picture": "Resim üzerinde",
+          "other": "Diğer"
+        },
+        "hint": {
+          "multipleChoice": "Öğrenciler verdiğiniz yanıtlardan birini veya birkaçını seçer.",
+          "dropdown": "Metindeki bir sözcük, içinden seçim yapılan bir listeye dönüşür.",
+          "hottext": "Öğrenciler metinde soruya uyan sözcüklere tıklar.",
+          "slider": "Öğrenciler kaydırarak bir sayı seçer.",
+          "shortAnswer": "Bir kutuya kısa bir yanıt: bir sözcük veya bir sayı.",
+          "longAnswer": "Kendiniz değerlendirdiğiniz daha uzun bir metin.",
+          "order": "Öğrenciler yanıtları doğru sıraya koyar.",
+          "match": "Öğrenciler her öğeyi başka bir listedeki bir öğeyle eşleştirir.",
+          "associate": "Öğrenciler birbirine ait öğeleri birleştirir.",
+          "gapMatch": "Öğrenciler sözcükleri bir metindeki boşluklara sürükler.",
+          "hotspot": "Öğrenciler bir resmin doğru alanlarına tıklar.",
+          "selectPoint": "Öğrenciler bir resimde bir noktaya tıklar.",
+          "positionObject": "Öğrenciler bir nesneyi resimde doğru yere yerleştirir.",
+          "graphicOrder": "Öğrenciler bir resmin alanlarını sıraya koyar.",
+          "graphicAssociate": "Öğrenciler bir resmin alanlarını birleştirir.",
+          "graphicGapMatch": "Öğrenciler resimleri bir resimdeki yerlere sürükler.",
+          "drawing": "Öğrenciler bir resim üzerine çizer.",
+          "upload": "Öğrenciler bir dosya teslim eder.",
+          "pci": "Kendi betiğini çalıştıran bir soru. Uzmanlar için.",
+          "hintButton": "Öğrencilerin ipucu istemek için bastığı bir düğme."
+        }
+      },
+      "feedbackMenu": {
+        "title": "Geri bildirim",
+        "add": "Geri bildirim ekle…",
+        "inline": "Metin içi geri bildirim",
+        "block": "Geri bildirim bloğu",
+        "modal": "Açılır geri bildirim"
+      },
+      "moreMenu": {
+        "title": "Diğer",
+        "object": "Gömülü nesne (eski)…",
+        "custom": "Özel soru (kullanımdan kalkmış)…"
+      },
+      "rubric": "Bir rol için yönergeler…",
+      "templateMenu": {
+        "title": "Öğrenciye göre değişir",
+        "block": "Yalnızca şu durumda gösterilen metin…",
+        "inline": "Yalnızca şu durumda gösterilen sözcükler… (cümle içinde)",
+        "printed": "Çekilen değer…",
+        "printedInTest": "Testin değeri…"
+      },
+      "stimulus": "Ortak metin…",
+      "stimulusMake": "Ortak metin oluştur…",
+      "toolsMenu": {
+        "title": "Öğrenci aracı",
+        "calculator": "Hesap makinesi",
+        "ruler": "Cetvel",
+        "protractor": "İletki",
+        "other": "Başka araç…"
+      }
+    },
+    "format": {
+      "title": "Biçim",
+      "bold": "Kalın",
+      "italic": "İtalik",
+      "underline": "Altı çizili",
+      "subscript": "Alt simge",
+      "superscript": "Üst simge",
+      "styleMenu": {
+        "title": "Paragraf stili",
+        "normal": "Normal metin",
+        "heading": "Başlık",
+        "bulleted": "Madde işaretli liste",
+        "numbered": "Numaralı liste",
+        "indent": "Liste öğesini bir düzey içeri al",
+        "outdent": "Liste öğesini bir düzey dışarı al"
+      },
+      "language": "Seçimin dili…",
+      "classes": "Stil sınıfları…",
+      "speechMenu": {
+        "title": "Konuşma",
+        "pronounce": "Şöyle telaffuz et…",
+        "pause": "Duraklama",
+        "emphasis": "Vurgu"
+      },
+      "screenReaderLabel": "Ekran okuyucu etiketi…",
+      "moreMenu": {
+        "title": "Diğer biçimlendirme",
+        "abbr": "Kısaltma",
+        "dfn": "Tanım",
+        "cite": "Alıntı kaynağı (bir başlık)",
+        "q": "Kısa alıntı…",
+        "kbd": "Klavye girişi",
+        "samp": "Bilgisayar çıktısı",
+        "var": "Değişken adı",
+        "bdi": "Metin yönünü yalıt",
+        "bdo": "Metin yönünü geçersiz kıl…",
+        "small": "Daha küçük metin",
+        "b": "Kalın, vurgusuz",
+        "i": "İtalik, vurgusuz",
+        "html_label": "Alan etiketi",
+        "ruby": "Ruby açıklaması…",
+        "collapsible": "Daraltılabilir metin",
+        "oldMenu": {
+          "title": "Eski HTML",
+          "big": "Daha büyük metin",
+          "tt": "Daktilo metni",
+          "acronym": "Baş harf kısaltması"
+        }
+      },
+      "makeGap": "Boşluk yap",
+      "makeDropdown": "Açılır liste yap",
+      "makeAnswerBox": "Yanıt kutusu yap",
+      "makeSelectable": "Seçilebilir yap",
+      "itemStylesheets": "Madde stil sayfaları…",
+      "tableMenu": {
+        "title": "Tablo",
+        "rowAbove": "Üste satır ekle",
+        "rowBelow": "Alta satır ekle",
+        "columnLeft": "Sola sütun ekle",
+        "columnRight": "Sağa sütun ekle",
+        "deleteRow": "Satırı sil",
+        "deleteColumn": "Sütunu sil",
+        "selectCell": "Hücreyi seç",
+        "selectRow": "Satırı seç",
+        "selectColumn": "Sütunu seç",
+        "selectTable": "Tabloyu seç",
+        "merge": "Hücreleri birleştir",
+        "mergeRight": "Hücreyi sağdaki hücreyle birleştir",
+        "mergeBelow": "Hücreyi alttaki hücreyle birleştir",
+        "split": "Hücreyi böl",
+        "headerColumn": "Başlık sütununu aç veya kapat",
+        "delete": "Tabloyu sil"
+      }
+    },
+    "item": {
+      "title": "Madde",
+      "check": "Maddeyi denetle",
+      "tryIt": "Dene",
+      "nextProblem": "Sonraki sorun",
+      "previousProblem": "Önceki sorun",
+      "scoring": "Puanlama…",
+      "draws": "Çekilişler",
+      "drawAgain": "Yeniden çek",
+      "showDraw": "Bir çekilişin değerlerini göster",
+      "calculateScore": "Puanı hesapla",
+      "wrapRule": "Kuralı Eğer … değilse içine al",
+      "readRule": "Bu kuralı oku",
+      "insertFunction": "İşlev ekle…",
+      "changeType": "Soru türünü değiştir…",
+      "feedback": "Geri bildirim…",
+      "accessibility": "Erişilebilirlik…",
+      "settings": "Madde özellikleri…",
+      "metadata": "Meta veri…",
+      "markDraft": "Etiket durumunu taslak yap",
+      "advancedMenu": {
+        "title": "Gelişmiş",
+        "variables": "Değişkenler",
+        "responseProcessing": "Yanıt işleme",
+        "templateProcessing": "Soru öncesi kurallar",
+        "catalog": "Katalog",
+        "companion": "Öğrenci araçları"
+      }
+    },
+    "help": {
+      "title": "Yardım",
+      "help": "$t(app.name) yardımı",
+      "search": "Komut ve ayar ara…",
+      "shortcuts": "Klavye kısayolları",
+      "spec": "QTI 3 belirtimi (1EdTech sitesini açar)",
+      "checkUpdates": "Güncellemeleri denetle…",
+      "about": "$t(app.name) hakkında"
+    },
+    "contextMenu": "Bağlam menüsü"
+  },
+  "toolbar": {
+    "save": "Kaydet",
+    "saveText": "Kaydet",
+    "download": "Paketi indir (.zip)",
+    "downloadText": "İndir",
+    "undo": "Geri al",
+    "undoTyping": "Yazmayı geri al",
+    "redo": "Yinele",
+    "redoTyping": "Yazmayı yinele",
+    "paragraphStyle": "Paragraf stili",
+    "bold": "Kalın",
+    "italic": "İtalik",
+    "underline": "Altı çizili",
+    "bulletedList": "Madde işaretli liste",
+    "picture": "Resim",
+    "table": "Tablo",
+    "equation": "Denklem",
+    "insertQuestion": "Soru ekle",
+    "check": "Denetle",
+    "preview": "Önizleme"
+  },
+  "context": {
+    "multipleChoice": "Çoktan seçmeli",
+    "markCorrect": "Doğru olarak işaretle",
+    "addAnswer": "Yanıt ekle",
+    "moveUp": "Yukarı taşı",
+    "moveDown": "Aşağı taşı",
+    "fromSelection": "Seçili metinden oluştur"
+  },
+  "search": {
+    "title": "Komut ve ayar ara",
+    "placeholder": "Komut ara…",
+    "noResults": "Hiçbir şey bulunamadı.",
+    "results_one": "{{count}} sonuç",
+    "results_other": "{{count}} sonuç",
+    "kind": {
+      "command": "Komut",
+      "property": "Ayar",
+      "structure": "Yapı"
+    }
+  },
+  "start": {
+    "title": "Başlangıç",
+    "new": "Yeni",
+    "open": "Aç",
+    "openButton": "Dosya veya paket aç…",
+    "recent": "Son kullanılanlar",
+    "noRecent": "Son zamanlarda açılan bir şey yok.",
+    "recentEntry": "{{name}}, {{location}}",
+    "recentEntryKind": "{{name}}, {{kind}}, {{location}}",
+    "recentKind": {
+      "zip": "Zip dosyası",
+      "folder": "Klasör",
+      "xml": "Tek soru"
+    },
+    "recoveredIn": "{{name}} (paket: {{package}})",
+    "recoveredMore": "{{names}} ve {{count}} tane daha",
+    "kept": "Bu tarayıcıda saklanıyor",
+    "keptHelp": "Bu kopyalar İndirilenler klasörünüzde değil, bu tarayıcıda saklanır.",
+    "keptLastChange": "Son değişiklik: {{time}} · son indirmenizden daha yeni",
+    "keptNotDownloaded": "Son değişiklik: {{time}} · henüz indirilmedi",
+    "recoveryPending": "Az önceki kaydedilmemiş çalışma: {{names}}. Birkaç saniye içinde açabilirsiniz.",
+    "recoveredTitle": "Kurtarıldı: {{title}}",
+    "recoveredText": "Düzenleyici son kapatıldığında bu çalışma açıktı ve kaydedilmemişti. Kurtarılmış bir kopya var.",
+    "openRecovered": "Kurtarılan sürümü aç",
+    "discard": "At",
+    "goodToKnow": "Bilmekte yarar var",
+    "goodToKnowText": "Çalışmanız başka test sistemlerinin okuyabildiği dosyalarda (QTI 3) kaydedilir. Bitmemiş çalışma her zaman kaydedilebilir; sorunlar listede gösterilir ve yalnızca dışa aktarmayı engeller.",
+    "tiles": {
+      "item": "Madde",
+      "itemHint": "Bir veya daha fazla soru için boş bir sayfa",
+      "multipleChoice": "Çoktan seçmeli",
+      "shortAnswer": "Kısa yanıt",
+      "test": "Test",
+      "stimulus": "Ortak metin",
+      "emptyPackage": "Boş paket"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "Adsız madde",
+    "untitledItem": "Adsız madde",
+    "placeholder": "Soru metninizi buraya yazın.",
+    "paragraphLabel": "Madde metni",
+    "howAnswer": "Öğrenciler nasıl yanıt vermeli?",
+    "answerRow": "Yanıt türleri",
+    "multipleChoice": "Çoktan seçmeli",
+    "shortAnswer": "Kısa yanıt",
+    "putInOrder": "Sıraya koy",
+    "matchPairs": "Çiftleri eşleştir",
+    "allTypes": "Tüm soru türleri…",
+    "prompt": "Soru",
+    "promptPlaceholder": "Soruyu yazın",
+    "answerLabel": "Yanıt {{letter}}",
+    "answerPlaceholder": "Bir yanıt yazın",
+    "correct": "✓ Doğru",
+    "markCorrect": "Doğru olarak işaretle",
+    "addAnswer": "Yanıt ekle",
+    "structureTitle": "Madde yapısı",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "Doğru olarak işaretle, yanıt {{letter}}"
+  },
+  "preview": {
+    "backToEditing": "Düzenlemeye dön",
+    "startAgain": "Yeniden başla",
+    "bar": "Önizleme",
+    "noQuestion": "Henüz denenecek bir soru yok.",
+    "submit": "Gönder",
+    "player": {
+      "adjustedContext": "Bu oynatıcı dışarıdan değer okuyamaz. Bu önizlemede değerleri sabit olarak aldı: {{list}}.",
+      "adjustedUndeclared": "Soru, bildirmediği adlar kullanıyor: {{list}}. Oynatıcı durmasın diye bunları değersiz olarak aldı.",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} değersiz",
+      "adjustedPicture": "Bu oynatıcı alanları ve nesneleri yalnızca kendine özgü bir biçimdeki resme yerleştirir. Bu önizlemede sorunun resmini o biçimde aldı.",
+      "adjustedObject_one": "Önizlemede gösterilmiyor: {{list}}. Nesne olarak yalnızca resimler gösterilebilir.",
+      "adjustedObject_other": "Önizlemede gösterilmiyor: {{list}}. Nesne olarak yalnızca resimler gösterilebilir.",
+      "adjustedUnchanged": "Sorunun kendisi değiştirilmez.",
+      "logged_one": "Bu oturumda önizleme {{count}} denemeyi düzenleyiciden farklı puanladı. Sorunun puanlamasını denetleyin.",
+      "logged_other": "Bu oturumda önizleme {{count}} denemeyi düzenleyiciden farklı puanladı. Sorunun puanlamasını denetleyin."
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "Seçim",
+      "item": "Madde",
+      "test": "Test",
+      "sharedText": "Ortak metin",
+      "package": "Paket",
+      "accessibility": "Erişilebilirlik"
+    },
+    "nothing": "Hiçbir şey seçilmedi.",
+    "itemProperties": "Madde özellikleri",
+    "breadcrumb": "Seçim",
+    "section": {
+      "general": "Genel",
+      "scoring": "Puanlama",
+      "itemAttributes": "Madde",
+      "language": "Dil"
+    },
+    "item": {
+      "title": "Başlık",
+      "label": "Kendi kullanımınız için etiket",
+      "labelHint": "Bazı sistemler bunu listelerde gösterir. Öğrenciler görmez.",
+      "language": "Dil",
+      "adaptive": "Öğrenci birden fazla kez teslim edebilir (uyarlanabilir)",
+      "adaptiveHint": "Sorunun ne zaman bittiğine puanlama karar verir. İpucu düğmeleri ve yeniden deneme bunu gerektirir.",
+      "tryAgain": "Yanlış bir yanıttan sonra öğrenci yeniden deneyebilir",
+      "tryAgainOff": "Kapalı: öğrencinin teslim ettiği ilk yanıt soruyu bitirir.",
+      "tryAgainOn": "Yanıtla ilgili geri bildirim yalnızca son deneme için gösterilir; ipucu kalır. Madde uyarlanabilirdir.",
+      "tryAgainEndsRight": "Tüm yanıtlar doğru olduğunda soru biter.",
+      "tryAgainEndsLimit_one": "Tüm yanıtlar doğru olduğunda veya {{count}} denemeden sonra soru biter.",
+      "tryAgainEndsLimit_other": "Tüm yanıtlar doğru olduğunda veya {{count}} denemeden sonra soru biter.",
+      "tryAgainOwnRules": "Puanlamanın kendine ait kuralları var, bu yüzden bu ayar burada yapılamaz. Önce Puanlama'da standart puanlamaya geri dönün.",
+      "tryAgainTurnedOn": "Öğrenciler yanlış bir yanıttan sonra yeniden deneyebilir. Madde artık uyarlanabilir. Ctrl+Z ile geri alabilirsiniz.",
+      "tryAgainTurnedOff": "Öğrenciler yine bir kez teslim eder: ilk yanıt soruyu bitirir.",
+      "tryAgainLimit": "Şundan sonra dur",
+      "tryAgainUntilRight": "Sınır yok: hepsi doğru olana kadar",
+      "tryAgainAttempts_one": "{{count}} deneme",
+      "tryAgainAttempts_other": "{{count}} deneme",
+      "tryAgainNoLimit": "Sınır olmadan, hiç doğru yapamayan bir öğrenci soruyu bitiremez.",
+      "timeDependent": "Zamana bağlı",
+      "toolName": "Araç adı",
+      "toolVersion": "Araç sürümü",
+      "titleRequired": "Pakette bulunabilmesi için maddeye bir başlık verin.",
+      "titleHint": "Paket panelinde ve test ana hatlarında gösterilir. Boş bırakılırsa sekme ve paket paneli sorunun ilk satırını kullanır."
+    },
+    "choice": {
+      "maxChoices": "En çok yanıt",
+      "maxChoicesHint": "0 ile öğrenciler istedikleri kadar seçebilir.",
+      "minChoices": "En az yanıt",
+      "shuffle": "Yanıtları karıştır",
+      "correctAnswer": "Doğru yanıt",
+      "noCorrect": "— seçilmedi",
+      "points": "Puan",
+      "answerName": "Yanıt adı"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "XML görünümü maddenin tamamını gösterir. Seçtiğiniz şeyin özelliklerini görmek için sayfaya geri dönün."
+  },
+  "problems": {
+    "title": "Sorunlar",
+    "close": "Sorunlar panelini kapat",
+    "none": "Bu maddede sorun yok.",
+    "severity": {
+      "error": "Hata",
+      "warning": "Uyarı",
+      "note": "Öneri"
+    },
+    "todo": "Yapılacak",
+    "noCorrect": "Öğrenciler bu puanı hiçbir zaman alamaz.",
+    "noCorrectPlace": "Çoktan seçmeli, doğru yanıt yok",
+    "emptyPrompt": "Öğrenciler neyi yanıtlayacaklarını bilemez.",
+    "emptyPromptPlace": "Çoktan seçmeli, soru",
+    "emptyAnswer": "Boş bir yanıt diğerlerinden ayırt edilemez.",
+    "emptyAnswerPlace": "Çoktan seçmeli, yanıt {{letter}}",
+    "titleMissing": "Başlık olmadan bu madde pakette zor bulunur.",
+    "titleMissingPlace": "Madde, başlık"
+  },
+  "status": {
+    "more": "Durum",
+    "region": "Durum çubuğu",
+    "position": "Madde {{n}}/{{total}}",
+    "positionStimulus": "Ortak metin {{n}}/{{total}}",
+    "positionTest": "Test {{n}}/{{total}}",
+    "noDocument": "Belge yok",
+    "todo": "{{count}} yapılacak",
+    "problemsHint": "Bunları Sorunlar panelinde gösterir",
+    "errors_one": "{{count}} hata",
+    "errors_other": "{{count}} hata",
+    "warnings_one": "{{count}} uyarı",
+    "warnings_other": "{{count}} uyarı",
+    "tips_one": "{{count}} öneri",
+    "tips_other": "{{count}} öneri",
+    "noProblems": "Sorun yok",
+    "views": "Görünüm",
+    "zoom": "Yakınlaştırma %{{percent}}",
+    "language": "Dil",
+    "save": {
+      "never": "Henüz kaydedilmedi",
+      "saved": "Kaydedildi: {{time}}",
+      "dirty": "Kaydedilmemiş değişiklikler · kurtarma için saklanıyor",
+      "dirtyNotKept": "Kaydedilmemiş değişiklikler",
+      "otherTabs": "Kaydedildi · diğer sekmelerde değişiklikler var",
+      "partial_one": "Kaydedildi: {{time}} · {{count}} değişiklik kaydedilmedi: {{reason}}",
+      "partial": "Kaydedildi: {{time}} · {{count}} değişiklik kaydedilmedi: {{reason}}",
+      "savedNoTime": "Kaydedildi"
+    },
+    "kept": {
+      "never": "Bu tarayıcıda saklanıyor · henüz indirilmedi",
+      "clean": "Bu tarayıcıda saklanıyor · indirildi: {{time}}, o zamandan beri değişiklik yok",
+      "dirty_one": "Bu tarayıcıda saklanıyor · son indirmeden ({{time}}) bu yana {{count}} değişiklik",
+      "dirty_other": "Bu tarayıcıda saklanıyor · son indirmeden ({{time}}) bu yana {{count}} değişiklik",
+      "dirtyNever_one": "Bu tarayıcıda saklanıyor · {{count}} değişiklik, henüz indirilmedi",
+      "dirtyNever_other": "Bu tarayıcıda saklanıyor · {{count}} değişiklik, henüz indirilmedi"
+    },
+    "download": ".zip indir",
+    "view": {
+      "page": "Sayfa",
+      "structure": "Yapı",
+      "xml": "XML",
+      "scoring": "Puanlama",
+      "preview": "Önizleme"
+    },
+    "pageZoom": "Sayfa yakınlaştırma %{{percent}}"
+  },
+  "dialog": {
+    "save": {
+      "title": "Kaydet",
+      "name": "Ad",
+      "saveAs": "Farklı kaydet",
+      "package": "Tek dosya (.zip)",
+      "packageHelp": "Her şey, paylaşabileceğiniz veya yeniden açabileceğiniz tek bir dosyada.",
+      "folder": "Dosya klasörü",
+      "folderHelp": "Ayrı dosyalar içeren bir klasör. Sürüm denetimi için en uygunu.",
+      "single": "Yalnızca bu soru (.xml)",
+      "singleHelp": "Paket olmadan yalnızca bu soru. Yalnızca tek soru olduğunda kullanılabilir.",
+      "save": "Kaydet"
+    },
+    "download": {
+      "title": "Paketinizi indirin",
+      "intro": "Bu tarayıcı dosyalarınıza geri kaydedemez.",
+      "point1": "Düzenlerken çalışmanız bu tarayıcıda saklanır.",
+      "point2": "Paketi indir, saklayabileceğiniz, paylaşabileceğiniz veya yeniden açabileceğiniz bir .zip kopyası kaydeder.",
+      "fileName": "Dosya adı",
+      "example": "İndirilecek dosya: {{name}}",
+      "dontExplain": "Bunu bu bilgisayarda bir daha açıklama",
+      "download": "İndir"
+    },
+    "closeConfirm": {
+      "title": "Değişiklikler kaydedilsin mi?",
+      "text": "“{{title}}” kaydedilmemiş değişiklikler içeriyor.",
+      "save": "Kaydet",
+      "dontSave": "Kaydetme",
+      "cancel": "İptal",
+      "windowText": "Şunlarda kaydedilmemiş değişiklikler var:",
+      "andMore_one": "ve {{count}} tane daha",
+      "andMore_other": "ve {{count}} tane daha"
+    },
+    "closePackage": {
+      "text": "“{{name}}” kaydedilmemiş değişiklikler içeriyor."
+    },
+    "closeBrowser": {
+      "title": "Kapatmadan önce indirilsin mi?",
+      "text_one": "Son indirmenizden bu yana {{count}} değişiklik var. Kapatırsanız çalışmanız bu tarayıcıda saklanmaya devam eder.",
+      "text_other": "Son indirmenizden bu yana {{count}} değişiklik var. Kapatırsanız çalışmanız bu tarayıcıda saklanmaya devam eder.",
+      "download": "İndir…",
+      "close": "Kapat, tarayıcıda sakla",
+      "cancel": "İptal"
+    },
+    "shortcuts": {
+      "title": "Klavye kısayolları",
+      "command": "Komut",
+      "shortcut": "Kısayol",
+      "none": "Yalnızca menü"
+    },
+    "about": {
+      "title": "$t(app.name) hakkında",
+      "text": "QTI 3.0.1 ölçme içeriği için kelime işlemciye benzer bir düzenleyici.",
+      "player": "Önizleme, soruları Citolab qti-components oynatıcısıyla gösterir. Başka bir oynatıcı onları farklı gösterebilir."
+    },
+    "updates": {
+      "title": "Güncellemeleri denetle",
+      "checking": "Daha yeni bir sürüm denetleniyor…",
+      "latest": "En son sürüme sahipsiniz.",
+      "found": "Yeni sürüm kullanılabilir: {{version}}",
+      "notes": "Yenilikler:",
+      "restart": "Önce çalışmanızı kaydedin: güncellemeyi yüklemek için $t(app.name) kapanıp yeniden başlar.",
+      "failed": "Güncellemeler denetlenemedi. İnternet bağlantısını denetleyip daha sonra yeniden deneyin.",
+      "installing": "Güncelleme indiriliyor ve yükleniyor…",
+      "installFailed": "Güncelleme yüklenemedi. Hiçbir şey değişmedi.",
+      "install": "Yükle ve yeniden başlat",
+      "later": "Daha sonra"
+    }
+  },
+  "infobar": {
+    "label": "Bildirim",
+    "browserCannotSave": "Bu tarayıcı dosyalarınıza geri kaydedemez. Çalışmanız bu tarayıcıda saklanır; Paketi indir bir .zip kopyası kaydeder."
+  },
+  "package": {
+    "title": "Paket",
+    "untitled": "Adsız paket",
+    "notSavedYet": "Henüz kaydedilmedi",
+    "newInPackage": "Bu pakette yeni",
+    "filter": "Maddeleri filtrele",
+    "filterPlaceholder": "Maddeleri filtrele",
+    "count": "{{shown}}/{{total}}",
+    "items": "Maddeler",
+    "stimuli": "Ortak metinler",
+    "tests": "Testler",
+    "media": "Medya",
+    "properties": "Paket özellikleri",
+    "draft": "Taslak",
+    "empty": "Açık bir şey yok.",
+    "noMatches": "Eşleşen madde yok.",
+    "where": {
+      "browser": "Bu tarayıcıda saklanıyor",
+      "unsaved": "Henüz kaydedilmedi"
+    },
+    "sampleName": "Biyoloji sınavı"
+  },
+  "structure": {
+    "question": "Soru {{n}}",
+    "feedbackBlock": "Geri bildirim bloğu",
+    "feedbackInline": "Metin içi geri bildirim",
+    "node": {
+      "item": "Madde",
+      "variables": "Değişkenler",
+      "itemText": "Madde metni",
+      "responseProcessing": "Yanıt işleme",
+      "templateProcessing": "Soru öncesi kurallar",
+      "feedback": "Açılır geri bildirim",
+      "stylesheets": "Stil sayfaları",
+      "catalog": "Katalog",
+      "companion": "Öğrenci araçları",
+      "metadata": "Meta veri"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "QTI paketi veya maddesi",
+      "zip": "QTI paketi (.zip)",
+      "xml": "QTI maddesi (.xml)"
+    },
+    "dialog": {
+      "openPackage": "Aç",
+      "openFolder": "Paket klasörü aç",
+      "savePackage": "Farklı kaydet",
+      "saveFolder": "Paket klasörünü kaydet",
+      "exportPackage": "Uygulama için dışa aktar",
+      "saveReport": "Raporu kaydet"
+    },
+    "appMenu": {
+      "about": "Hakkında: {{app}}",
+      "services": "Servisler",
+      "hide": "Gizle: {{app}}",
+      "hideOthers": "Diğerlerini gizle",
+      "showAll": "Tümünü göster",
+      "quit": "Çık: {{app}}",
+      "selectAll": "Tümünü seç",
+      "fullscreen": "Tam ekrana geç",
+      "window": "Pencere",
+      "minimize": "Simge durumuna küçült",
+      "maximize": "Yakınlaştır"
+    }
+  },
+  "announce": {
+    "checkNone": "Denetim bitti: sorun yok.",
+    "checkDone": "Denetim bitti: {{summary}}.",
+    "problem": "{{severity}} {{n}}/{{total}}: {{message}}",
+    "moved": "Yanıt {{letter}} taşındı: konum {{n}}/{{total}}."
+  },
+  "documentFailed": {
+    "title": "Bu belge gösterilemiyor",
+    "what": "Düzenleyici bu belgeyi gösterirken bir sorun oluştu. Diğer belgeleriniz çalışmaya devam ediyor.",
+    "kept": "Değişiklikleriniz kurtarma için hâlâ saklanıyor. Bu belgenin XML'ine bakabilir veya belgeyi kapatabilirsiniz.",
+    "openXml": "XML görünümünde aç",
+    "close": "Kapat"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "Bir sorun oluştu",
+      "what": "Düzenleyici bir sorunla karşılaştı ve devam edemiyor. Devam etmek için yeniden yükleyin."
+    },
+    "packageList": {
+      "title": "Paketin içeriği gösterilemiyor",
+      "what": "Düzenleyici listeyi gösterirken bir sorun oluştu. Açık belgeniz çalışmaya devam ediyor."
+    },
+    "kept": "Kaydedilmemiş çalışma, yeniden yüklemeden sonra yeniden sunulur.",
+    "reload": "Yeniden yükle"
+  },
+  "shell": {
+    "commands": "Komutlar",
+    "skipDocument": "Belgeye atla",
+    "skipPackage": "Pakete atla",
+    "more": "Diğer",
+    "package": "Paket",
+    "properties": "Özellikler",
+    "splitterHint": "Boyutlandırmak için sürükleyin veya en geniş ya da en dar panel için çift tıklayın",
+    "splitter": "Paneli boyutlandır"
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "interfaceSize": "Arayüz boyutu",
+    "interfaceSizeHelp": "Düzenleyicinin tüm metinlerini ve denetimlerini ölçekler. Sayfanın durum çubuğunda kendi yakınlaştırması vardır.",
+    "theme": "Tema",
+    "close": "Kapat",
+    "language": "Uygulamanın dili",
+    "languageSystem": "Sistemle aynı",
+    "languageSearch": "Dil ara",
+    "languageNone": "Dil bulunamadı.",
+    "languageNote": "Düzenleyiciyi bir sonraki başlatışınızda veya sayfayı yeniden yüklediğinizde uygulanır. Sorularınızın dili değişmez."
+  },
+  "loadFailed": {
+    "title": "Yüklenemedi",
+    "text": "Uygulamanın bu bölümü yüklenemedi. Bağlantıyı denetleyin veya yeni bir sürüm çıktıysa sayfayı yeniden yükleyin.",
+    "retry": "Yeniden dene"
+  }
+}

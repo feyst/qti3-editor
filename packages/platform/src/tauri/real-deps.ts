@@ -304,6 +304,15 @@ export function realDeps(): TauriDeps {
     releaseGrantedPath: (path) => invoke('release_granted_path', { path }),
     allowWithExtension: (path, extension) =>
       invoke<string>('allow_with_extension', { path, extension }),
+    async readBeside(item, path) {
+      try {
+        const bytes = await invoke<ArrayBuffer>('read_beside', { item, path });
+        return { kind: 'found', bytes: new Uint8Array(bytes) };
+      } catch (error) {
+        // `missing` only when Rust looked and found nothing; anything else is not known.
+        return { kind: String(error) === 'missing' ? 'missing' : 'unreadable' };
+      }
+    },
     exitApp: () => invoke('exit_app'),
     openExternal: (url) => invoke('open_external', { url }),
     showInFolder: (path) => invoke('show_in_folder', { path }),

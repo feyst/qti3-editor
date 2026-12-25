@@ -2,7 +2,7 @@
 // Insert › Table… (table, info§5.142): rows, columns, a header row of th scope=col and a caption;
 // the table goes after the block the cursor is in, and it is XSD-valid.
 import { parseItem, serializeItem } from '@qti3-editor/qti-model';
-import { TextSelection } from '@tiptap/pm/state';
+import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import { describe, expect, it } from 'vitest';
 import { createPageEditor } from '../src/view/createPageEditor';
 import type { DialogRequest, PageEditorCallbacks } from '../src/view/types';
@@ -15,7 +15,7 @@ const ITEM = `<?xml version="1.0" encoding="UTF-8"?>
   </qti-item-body>
 </qti-assessment-item>`;
 
-function editor() {
+function editor(source = ITEM) {
   const dialogs: DialogRequest[] = [];
   const noop = () => undefined;
   const callbacks: PageEditorCallbacks = {
@@ -31,7 +31,7 @@ function editor() {
   const mount = document.createElement('div');
   document.body.appendChild(mount);
   const page = createPageEditor(mount, {
-    item: parseItem(ITEM),
+    item: parseItem(source),
     t: (key: string) => key,
     itemLanguage: 'en',
     callbacks,
@@ -55,6 +55,27 @@ const xml = async (page: Page) => {
 };
 
 describe('table', () => {
+  it('[info§5.142] with a whole question selected it asks, and the table goes after the question', async () => {
+    const { page, dialogs } = editor(
+      ITEM.replace(
+        '</p>',
+        '</p>\n    <qti-choice-interaction response-identifier="RESPONSE" max-choices="1"><qti-simple-choice identifier="A">North</qti-simple-choice><qti-simple-choice identifier="B">South</qti-simple-choice></qti-choice-interaction>',
+      ).replace(
+        '<qti-item-body>',
+        '<qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier"/>\n  <qti-item-body>',
+      ),
+    );
+    const { state } = page.view;
+    page.view.dispatch(
+      state.tr.setSelection(NodeSelection.create(state.doc, state.doc.child(0).nodeSize)),
+    );
+    expect(page.run('insert.table')).toEqual({ ok: true });
+    expect(dialogs.at(-1)).toEqual({ kind: 'table' });
+    page.run('insert.table', { rows: 1, columns: 1, caption: '', bordered: false });
+    const text = (await xml(page)).replace(/>\s+</g, '><');
+    expect(text).toMatch(/<\/qti-choice-interaction><table>/);
+  });
+
   it('without a size it asks', () => {
     const { page, dialogs } = editor();
     select(page, 3);

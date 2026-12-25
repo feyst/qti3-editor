@@ -8,6 +8,7 @@ fn main() {
             "open_external",
             "show_in_folder",
             "allow_with_extension",
+            "read_beside",
             "exit_app",
             "update_check",
             "update_install",

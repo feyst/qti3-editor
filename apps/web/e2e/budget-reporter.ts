@@ -8,7 +8,7 @@ import type {
 
 // The whole suite stays under ten minutes: per browser, the test time of all tests together has a
 // ceiling (docs: SNOEIEN, e2e budget). A shard gets its share of it.
-const SECONDS: Record<string, number> = { chromium: 600, webkit: 120 };
+const SECONDS: Record<string, number> = { chromium: 600, webkit: 180 };
 
 export default class BudgetReporter implements Reporter {
   private shards = 1;

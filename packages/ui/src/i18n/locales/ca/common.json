@@ -1,0 +1,787 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "No hi ha cap document obert. Crea un ítem nou o obre'n un d'existent per començar."
+  },
+  "regions": {
+    "menubar": "Menú principal",
+    "toolbar": "Edita i insereix",
+    "tabs": "Documents oberts",
+    "package": "Paquet",
+    "document": "Document",
+    "properties": "Propietats",
+    "result": "Resultat",
+    "problems": "Problemes",
+    "statusBar": "Barra d'estat"
+  },
+  "common": {
+    "close": "Tanca",
+    "cancel": "Cancel·la",
+    "ok": "D'acord",
+    "none": "— cap",
+    "unsavedChanges": "Canvis sense desar",
+    "closeTab": "Tanca {{title}}",
+    "moreTabs": "Més pestanyes",
+    "closeDocument": "Tanca {{title}}",
+    "gotIt": "Entesos"
+  },
+  "menu": {
+    "collapsed": "Menú",
+    "focusMenubar": "Barra de menú",
+    "file": {
+      "title": "Fitxer",
+      "new": "Ítem nou",
+      "newMenu": {
+        "title": "Nou",
+        "item": "Ítem",
+        "multipleChoice": "Opció múltiple",
+        "stimulus": "Text compartit",
+        "test": "Prova",
+        "emptyPackage": "Paquet buit"
+      },
+      "open": "Obre…",
+      "openAny": "Obre un fitxer o un paquet…",
+      "openFolder": "Obre una carpeta de paquet…",
+      "openRecent": "Obre un recent",
+      "noRecent": "No s'ha obert res recentment",
+      "save": "Desa",
+      "download": "Baixa el paquet (.zip)",
+      "saveAs": "Anomena i desa…",
+      "saveAsFolder": "Desa com a carpeta…",
+      "saveAsSingle": "Desa com a pregunta solta…",
+      "exportDelivery": "Exporta per a l'administració…",
+      "exportMenu": {
+        "title": "Exporta",
+        "item": "Aquest ítem com a .xml…"
+      },
+      "packageProperties": "Propietats del paquet…",
+      "checkPackage": "Comprova el paquet",
+      "close": "Tanca el document",
+      "closePackage": "Tanca el paquet",
+      "newWindow": "Finestra nova",
+      "exit": "Surt"
+    },
+    "edit": {
+      "title": "Edita",
+      "undo": "Desfés",
+      "undoTyping": "Desfés l'escriptura",
+      "redo": "Refés",
+      "redoTyping": "Refés l'escriptura",
+      "cut": "Retalla",
+      "copy": "Copia",
+      "paste": "Enganxa",
+      "editXml": "Edita l'XML de la selecció…",
+      "pastePlain": "Enganxa com a text sense format",
+      "find": "Cerca…",
+      "findNext": "Cerca el següent",
+      "findPrevious": "Cerca l'anterior",
+      "replace": "Reemplaça…",
+      "findInPackage": "Cerca en tot el paquet…",
+      "settings": "Paràmetres…",
+      "moveUp": "Mou amunt",
+      "moveDown": "Mou avall"
+    },
+    "view": {
+      "title": "Visualitza",
+      "page": "Pàgina",
+      "structure": "Estructura",
+      "xml": "XML",
+      "scoring": "Puntuació",
+      "preview": "Previsualització",
+      "sharedSheet": "Textos compartits i eines",
+      "packageList": "Llista del contingut",
+      "panelsMenu": {
+        "title": "Subfinestres",
+        "package": "Paquet",
+        "properties": "Propietats",
+        "problems": "Problemes"
+      },
+      "nextRegion": "Zona següent",
+      "previousRegion": "Zona anterior",
+      "showHidden": "Mostra els elements ocults",
+      "showQtiNames": "Mostra els noms QTI",
+      "whoSees": "Qui veu què",
+      "themeMenu": {
+        "title": "Tema",
+        "system": "Com el sistema",
+        "light": "Clar",
+        "dark": "Fosc"
+      },
+      "darkPage": "Pàgina fosca",
+      "darkPageWhy": "Només amb el tema fosc.",
+      "readAloud": "Llegeix en veu alta",
+      "outlineMenu": {
+        "title": "Estructura de la prova",
+        "showAll": "Mostra-ho tot",
+        "showHeadings": "Mostra només les parts i les seccions",
+        "showSettings": "Mostra els paràmetres"
+      },
+      "interfaceLarger": "Mida de la interfície: més gran",
+      "interfaceSmaller": "Mida de la interfície: més petita",
+      "interfaceReset": "Mida de la interfície: restableix"
+    },
+    "insert": {
+      "title": "Insereix",
+      "picture": "Imatge…",
+      "table": "Taula…",
+      "equation": "Equació",
+      "media": "Àudio o vídeo…",
+      "link": "Enllaç…",
+      "glossary": "Terme del glossari…",
+      "include": "Insereix des d'un fitxer…",
+      "question": {
+        "title": "Pregunta",
+        "multipleChoice": "Opció múltiple",
+        "shortAnswer": "Resposta curta",
+        "longAnswer": "Resposta llarga",
+        "dropdown": "Llista desplegable en el text",
+        "order": "Ordena",
+        "match": "Relaciona parelles",
+        "associate": "Connecta parelles",
+        "gapMatch": "Arrossega paraules als buits",
+        "hottext": "Selecciona paraules d'un text",
+        "hotspot": "Fes clic en zones d'una imatge",
+        "selectPoint": "Fes clic en un punt d'una imatge",
+        "positionObject": "Col·loca un objecte en una imatge",
+        "graphicOrder": "Ordena zones d'una imatge",
+        "graphicAssociate": "Connecta zones d'una imatge",
+        "graphicGapMatch": "Arrossega imatges sobre una imatge",
+        "pci": "Pregunta personalitzada",
+        "drawing": "Dibuix sobre una imatge",
+        "upload": "Pujada de fitxers",
+        "slider": "Control lliscant",
+        "hintButton": "Botó de pista",
+        "group": {
+          "choose": "Tria",
+          "write": "Escriu",
+          "orderMatch": "Ordena i relaciona",
+          "picture": "Sobre una imatge",
+          "other": "Altres"
+        },
+        "hint": {
+          "multipleChoice": "Els alumnes trien una o més de les respostes que dones.",
+          "dropdown": "Una paraula del text es converteix en una llista per triar.",
+          "hottext": "Els alumnes fan clic a les paraules d'un text que encaixen amb la pregunta.",
+          "slider": "Els alumnes llisquen fins a un nombre.",
+          "shortAnswer": "Una resposta curta en un quadre: una paraula o un nombre.",
+          "longAnswer": "Un text més llarg que corregeixes tu mateix.",
+          "order": "Els alumnes posen les respostes en l'ordre correcte.",
+          "match": "Els alumnes relacionen cada element amb un d'una altra llista.",
+          "associate": "Els alumnes connecten els elements que van junts.",
+          "gapMatch": "Els alumnes arrosseguen paraules als buits d'un text.",
+          "hotspot": "Els alumnes fan clic a les zones correctes d'una imatge.",
+          "selectPoint": "Els alumnes fan clic en un punt d'una imatge.",
+          "positionObject": "Els alumnes col·loquen un objecte al lloc correcte d'una imatge.",
+          "graphicOrder": "Els alumnes ordenen zones d'una imatge.",
+          "graphicAssociate": "Els alumnes connecten zones d'una imatge.",
+          "graphicGapMatch": "Els alumnes arrosseguen imatges a llocs d'una imatge.",
+          "drawing": "Els alumnes dibuixen sobre una imatge.",
+          "upload": "Els alumnes lliuren un fitxer.",
+          "pci": "Una pregunta que executa el seu propi script. Per a experts.",
+          "hintButton": "Un botó que els alumnes premen per demanar una pista."
+        }
+      },
+      "feedbackMenu": {
+        "title": "Retroacció",
+        "add": "Afegeix retroacció…",
+        "inline": "Retroacció dins del text",
+        "block": "Bloc de retroacció",
+        "modal": "Retroacció en finestra"
+      },
+      "moreMenu": {
+        "title": "Més",
+        "object": "Objecte incrustat (antic)…",
+        "custom": "Pregunta personalitzada (obsoleta)…"
+      },
+      "rubric": "Instruccions per a un rol…",
+      "templateMenu": {
+        "title": "Varia segons l'alumne",
+        "block": "Text que només es mostra si…",
+        "inline": "Paraules que només es mostren si… (dins d'una frase)",
+        "printed": "Valor extret…",
+        "printedInTest": "Valor de la prova…"
+      },
+      "stimulus": "Text compartit…",
+      "stimulusMake": "Converteix en text compartit…",
+      "toolsMenu": {
+        "title": "Eina per als alumnes",
+        "calculator": "Calculadora",
+        "ruler": "Regle",
+        "protractor": "Transportador",
+        "other": "Una altra eina…"
+      }
+    },
+    "format": {
+      "title": "Format",
+      "bold": "Negreta",
+      "italic": "Cursiva",
+      "underline": "Subratllat",
+      "subscript": "Subíndex",
+      "superscript": "Superíndex",
+      "styleMenu": {
+        "title": "Estil de paràgraf",
+        "normal": "Text normal",
+        "heading": "Títol",
+        "bulleted": "Llista de pics",
+        "numbered": "Llista numerada",
+        "indent": "Augmenta el nivell de l'element",
+        "outdent": "Redueix el nivell de l'element"
+      },
+      "language": "Idioma de la selecció…",
+      "classes": "Classes d'estil…",
+      "speechMenu": {
+        "title": "Veu",
+        "pronounce": "Pronuncia com a…",
+        "pause": "Pausa",
+        "emphasis": "Èmfasi"
+      },
+      "screenReaderLabel": "Etiqueta per al lector de pantalla…",
+      "moreMenu": {
+        "title": "Més format",
+        "abbr": "Abreviatura",
+        "dfn": "Definició",
+        "cite": "Citació (un títol)",
+        "q": "Citació curta…",
+        "kbd": "Entrada de teclat",
+        "samp": "Sortida de l'ordinador",
+        "var": "Nom de variable",
+        "bdi": "Aïlla la direcció del text",
+        "bdo": "Força la direcció del text…",
+        "small": "Text més petit",
+        "b": "Negreta, sense èmfasi",
+        "i": "Cursiva, sense èmfasi",
+        "html_label": "Etiqueta d'un camp",
+        "ruby": "Anotació ruby…",
+        "collapsible": "Text plegable",
+        "oldMenu": {
+          "title": "HTML antic",
+          "big": "Text més gran",
+          "tt": "Text de màquina d'escriure",
+          "acronym": "Acrònim"
+        }
+      },
+      "makeGap": "Converteix en buit",
+      "makeDropdown": "Converteix en llista desplegable",
+      "makeAnswerBox": "Converteix en quadre de resposta",
+      "makeSelectable": "Fes-ho seleccionable",
+      "itemStylesheets": "Fulls d'estil de l'ítem…",
+      "tableMenu": {
+        "title": "Taula",
+        "rowAbove": "Insereix una fila a sobre",
+        "rowBelow": "Insereix una fila a sota",
+        "columnLeft": "Insereix una columna a l'esquerra",
+        "columnRight": "Insereix una columna a la dreta",
+        "deleteRow": "Suprimeix la fila",
+        "deleteColumn": "Suprimeix la columna",
+        "selectCell": "Selecciona la cel·la",
+        "selectRow": "Selecciona la fila",
+        "selectColumn": "Selecciona la columna",
+        "selectTable": "Selecciona la taula",
+        "merge": "Combina les cel·les",
+        "mergeRight": "Combina la cel·la amb la de la dreta",
+        "mergeBelow": "Combina la cel·la amb la de sota",
+        "split": "Divideix la cel·la",
+        "headerColumn": "Activa o desactiva la columna de capçalera",
+        "delete": "Suprimeix la taula"
+      }
+    },
+    "item": {
+      "title": "Ítem",
+      "check": "Comprova l'ítem",
+      "tryIt": "Prova-ho",
+      "nextProblem": "Problema següent",
+      "previousProblem": "Problema anterior",
+      "scoring": "Puntuació…",
+      "draws": "Extraccions",
+      "drawAgain": "Nova extracció",
+      "showDraw": "Mostra els valors d'una extracció",
+      "calculateScore": "Calcula la puntuació",
+      "wrapRule": "Posa la regla dins de Si … si no",
+      "readRule": "Llegeix aquesta regla",
+      "insertFunction": "Insereix una funció…",
+      "changeType": "Canvia el tipus de pregunta…",
+      "feedback": "Retroacció…",
+      "accessibility": "Accessibilitat…",
+      "settings": "Propietats de l'ítem…",
+      "metadata": "Metadades…",
+      "markDraft": "Posa l'estat de l'etiqueta a esborrany",
+      "advancedMenu": {
+        "title": "Avançat",
+        "variables": "Variables",
+        "responseProcessing": "Processament de les respostes",
+        "templateProcessing": "Regles abans de la pregunta",
+        "catalog": "Catàleg",
+        "companion": "Eines per als alumnes"
+      }
+    },
+    "help": {
+      "title": "Ajuda",
+      "help": "Ajuda del $t(app.name)",
+      "search": "Cerca ordres i paràmetres…",
+      "shortcuts": "Dreceres de teclat",
+      "spec": "Especificació QTI 3 (obre el lloc web d'1EdTech)",
+      "checkUpdates": "Comprova si hi ha actualitzacions…",
+      "about": "Quant al $t(app.name)"
+    },
+    "contextMenu": "Menú contextual"
+  },
+  "toolbar": {
+    "save": "Desa",
+    "saveText": "Desa",
+    "download": "Baixa el paquet (.zip)",
+    "downloadText": "Baixa",
+    "undo": "Desfés",
+    "undoTyping": "Desfés l'escriptura",
+    "redo": "Refés",
+    "redoTyping": "Refés l'escriptura",
+    "paragraphStyle": "Estil de paràgraf",
+    "bold": "Negreta",
+    "italic": "Cursiva",
+    "underline": "Subratllat",
+    "bulletedList": "Llista de pics",
+    "picture": "Imatge",
+    "table": "Taula",
+    "equation": "Equació",
+    "insertQuestion": "Insereix una pregunta",
+    "check": "Comprova",
+    "preview": "Previsualitza"
+  },
+  "context": {
+    "multipleChoice": "Opció múltiple",
+    "markCorrect": "Marca com a correcta",
+    "addAnswer": "Afegeix una resposta",
+    "moveUp": "Mou amunt",
+    "moveDown": "Mou avall",
+    "fromSelection": "Crea a partir del text seleccionat"
+  },
+  "search": {
+    "title": "Cerca ordres i paràmetres",
+    "placeholder": "Cerca ordres…",
+    "noResults": "No s'ha trobat res.",
+    "results_one": "{{count}} resultat",
+    "results_many": "{{count}} resultats",
+    "results_other": "{{count}} resultats",
+    "kind": {
+      "command": "Ordre",
+      "property": "Paràmetre",
+      "structure": "Estructura"
+    }
+  },
+  "start": {
+    "title": "Inici",
+    "new": "Nou",
+    "open": "Obre",
+    "openButton": "Obre un fitxer o un paquet…",
+    "recent": "Recents",
+    "noRecent": "No s'ha obert res recentment.",
+    "recentEntry": "{{name}}, {{location}}",
+    "recentEntryKind": "{{name}}, {{kind}}, {{location}}",
+    "recentKind": {
+      "zip": "Fitxer zip",
+      "folder": "Carpeta",
+      "xml": "Pregunta solta"
+    },
+    "recoveredIn": "{{name}} (a {{package}})",
+    "recoveredMore": "{{names}} i {{count}} més",
+    "kept": "Desat en aquest navegador",
+    "keptHelp": "Aquest navegador conserva aquestes còpies; no són a la carpeta Baixades.",
+    "keptLastChange": "Darrer canvi {{time}} · més recent que la darrera baixada",
+    "keptNotDownloaded": "Darrer canvi {{time}} · encara no s'ha baixat",
+    "recoveryPending": "Feina sense desar de fa un moment: {{names}}. La podràs obrir d'aquí a uns segons.",
+    "recoveredTitle": "Recuperat: {{title}}",
+    "recoveredText": "Aquesta feina estava oberta i sense desar quan es va tancar l'editor per última vegada. Hi ha una còpia recuperada disponible.",
+    "openRecovered": "Obre la versió recuperada",
+    "discard": "Descarta",
+    "goodToKnow": "És bo de saber",
+    "goodToKnowText": "La feina es desa en fitxers que altres sistemes de proves poden llegir (QTI 3). La feina inacabada sempre es pot desar; els problemes es mostren a la llista i només bloquegen l'exportació.",
+    "tiles": {
+      "item": "Ítem",
+      "itemHint": "Una pàgina en blanc per a una o més preguntes",
+      "multipleChoice": "Opció múltiple",
+      "shortAnswer": "Resposta curta",
+      "test": "Prova",
+      "stimulus": "Text compartit",
+      "emptyPackage": "Paquet buit"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "Ítem sense títol",
+    "untitledItem": "Ítem sense títol",
+    "placeholder": "Escriu aquí el text de la pregunta.",
+    "paragraphLabel": "Text de l'ítem",
+    "howAnswer": "Com han de respondre els alumnes?",
+    "answerRow": "Tipus de resposta",
+    "multipleChoice": "Opció múltiple",
+    "shortAnswer": "Resposta curta",
+    "putInOrder": "Ordena",
+    "matchPairs": "Relaciona parelles",
+    "allTypes": "Tots els tipus de pregunta…",
+    "prompt": "Pregunta",
+    "promptPlaceholder": "Escriu la pregunta",
+    "answerLabel": "Resposta {{letter}}",
+    "answerPlaceholder": "Escriu una resposta",
+    "correct": "✓ Correcta",
+    "markCorrect": "Marca com a correcta",
+    "addAnswer": "Afegeix una resposta",
+    "structureTitle": "Estructura de l'ítem",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "Marca com a correcta la resposta {{letter}}"
+  },
+  "preview": {
+    "backToEditing": "Torna a l'edició",
+    "startAgain": "Torna a començar",
+    "bar": "Previsualització",
+    "noQuestion": "Encara no hi ha cap pregunta per provar.",
+    "submit": "Envia",
+    "player": {
+      "adjustedContext": "Aquest reproductor no pot llegir valors externs. En aquesta previsualització els ha rebut com a valors fixos: {{list}}.",
+      "adjustedUndeclared": "La pregunta fa servir noms que no declara: {{list}}. El reproductor els ha rebut sense valor perquè no s'aturi.",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} sense valor",
+      "adjustedPicture": "Aquest reproductor només col·loca zones i objectes sobre una imatge en un format propi. En aquesta previsualització ha rebut la imatge de la pregunta en aquest format.",
+      "adjustedObject_one": "{{list}} no es mostra a la previsualització: només es poden mostrar imatges com a objecte.",
+      "adjustedObject_many": "{{list}} no es mostren a la previsualització: només es poden mostrar imatges com a objecte.",
+      "adjustedObject_other": "{{list}} no es mostren a la previsualització: només es poden mostrar imatges com a objecte.",
+      "adjustedUnchanged": "La pregunta en si no canvia.",
+      "logged_one": "En aquesta sessió la previsualització ha puntuat {{count}} intent de manera diferent de l'editor. Comprova la puntuació de la pregunta.",
+      "logged_many": "En aquesta sessió la previsualització ha puntuat {{count}} intents de manera diferent de l'editor. Comprova la puntuació de la pregunta.",
+      "logged_other": "En aquesta sessió la previsualització ha puntuat {{count}} intents de manera diferent de l'editor. Comprova la puntuació de la pregunta."
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "Selecció",
+      "item": "Ítem",
+      "test": "Prova",
+      "sharedText": "Text compartit",
+      "package": "Paquet",
+      "accessibility": "Accessibilitat"
+    },
+    "nothing": "No hi ha res seleccionat.",
+    "itemProperties": "Propietats de l'ítem",
+    "breadcrumb": "Selecció",
+    "section": {
+      "general": "General",
+      "scoring": "Puntuació",
+      "itemAttributes": "Ítem",
+      "language": "Idioma"
+    },
+    "item": {
+      "title": "Títol",
+      "label": "Etiqueta per a ús propi",
+      "labelHint": "Alguns sistemes la mostren en llistes. Els alumnes no la veuen.",
+      "language": "Idioma",
+      "adaptive": "L'alumne pot lliurar més d'una vegada (adaptatiu)",
+      "adaptiveHint": "La puntuació decideix quan s'acaba la pregunta. Els botons de pista i tornar-ho a provar ho necessiten.",
+      "tryAgain": "Després d'una resposta incorrecta, l'alumne pot tornar-ho a provar",
+      "tryAgainOff": "Desactivat: la primera resposta que lliura l'alumne acaba la pregunta.",
+      "tryAgainOn": "La retroacció sobre la resposta només es mostra per a l'últim intent; una pista es manté. L'ítem és adaptatiu.",
+      "tryAgainEndsRight": "La pregunta acaba quan totes les respostes són correctes.",
+      "tryAgainEndsLimit_one": "La pregunta acaba quan totes les respostes són correctes, o després de {{count}} intent.",
+      "tryAgainEndsLimit_many": "La pregunta acaba quan totes les respostes són correctes, o després de {{count}} intents.",
+      "tryAgainEndsLimit_other": "La pregunta acaba quan totes les respostes són correctes, o després de {{count}} intents.",
+      "tryAgainOwnRules": "La puntuació té regles pròpies, de manera que això no es pot definir aquí. Primer torna a la puntuació estàndard a Puntuació.",
+      "tryAgainTurnedOn": "Els alumnes poden tornar-ho a provar després d'una resposta incorrecta. Ara l'ítem és adaptatiu. Ctrl+Z ho desfà.",
+      "tryAgainTurnedOff": "Els alumnes tornen a lliurar una sola vegada: la primera resposta acaba la pregunta.",
+      "tryAgainLimit": "Atura després de",
+      "tryAgainUntilRight": "Sense límit: fins que tot sigui correcte",
+      "tryAgainAttempts_one": "{{count}} intent",
+      "tryAgainAttempts_many": "{{count}} intents",
+      "tryAgainAttempts_other": "{{count}} intents",
+      "tryAgainNoLimit": "Sense límit, un alumne que no ho encerta mai no pot acabar la pregunta.",
+      "timeDependent": "Depèn del temps",
+      "toolName": "Nom de l'eina",
+      "toolVersion": "Versió de l'eina",
+      "titleRequired": "Posa un títol a l'ítem perquè es pugui trobar al paquet.",
+      "titleHint": "Es mostra a la subfinestra Paquet i a les estructures de prova. Si es deixa buit, la pestanya i la subfinestra Paquet fan servir la primera línia de la pregunta."
+    },
+    "choice": {
+      "maxChoices": "Màxim de respostes",
+      "maxChoicesHint": "Amb 0, els alumnes poden seleccionar-ne tantes com vulguin.",
+      "minChoices": "Mínim de respostes",
+      "shuffle": "Barreja les respostes",
+      "correctAnswer": "Resposta correcta",
+      "noCorrect": "— no se n'ha triat cap",
+      "points": "Punts",
+      "answerName": "Nom de la resposta"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "La visualització XML mostra tot l'ítem. Torna a la pàgina per veure les propietats del que selecciones."
+  },
+  "problems": {
+    "title": "Problemes",
+    "close": "Tanca la subfinestra Problemes",
+    "none": "No hi ha cap problema en aquest ítem.",
+    "severity": {
+      "error": "Error",
+      "warning": "Avís",
+      "note": "Consell"
+    },
+    "todo": "Pendent",
+    "noCorrect": "Els alumnes no podran obtenir mai aquest punt.",
+    "noCorrectPlace": "Opció múltiple, sense resposta correcta",
+    "emptyPrompt": "Els alumnes no sabran què han de respondre.",
+    "emptyPromptPlace": "Opció múltiple, pregunta",
+    "emptyAnswer": "Una resposta buida no es pot distingir de les altres.",
+    "emptyAnswerPlace": "Opció múltiple, resposta {{letter}}",
+    "titleMissing": "Sense títol, aquest ítem és difícil de trobar al paquet.",
+    "titleMissingPlace": "Ítem, títol"
+  },
+  "status": {
+    "more": "Estat",
+    "region": "Barra d'estat",
+    "position": "Ítem {{n}} de {{total}}",
+    "positionStimulus": "Text compartit {{n}} de {{total}}",
+    "positionTest": "Prova {{n}} de {{total}}",
+    "noDocument": "Cap document",
+    "todo": "Pendents: {{count}}",
+    "problemsHint": "Els mostra a la subfinestra Problemes",
+    "errors_one": "{{count}} error",
+    "errors_many": "{{count}} errors",
+    "errors_other": "{{count}} errors",
+    "warnings_one": "{{count}} avís",
+    "warnings_many": "{{count}} avisos",
+    "warnings_other": "{{count}} avisos",
+    "tips_one": "{{count}} consell",
+    "tips_many": "{{count}} consells",
+    "tips_other": "{{count}} consells",
+    "noProblems": "Cap problema",
+    "views": "Visualització",
+    "zoom": "Zoom {{percent}} %",
+    "language": "Idioma",
+    "save": {
+      "never": "Encara no s'ha desat",
+      "saved": "Desat {{time}}",
+      "dirty": "Canvis sense desar · conservats per a la recuperació",
+      "dirtyNotKept": "Canvis sense desar",
+      "otherTabs": "Desat · altres pestanyes tenen canvis",
+      "partial_one": "Desat {{time}} · {{count}} canvi no desat: {{reason}}",
+      "partial_many": "Desat {{time}} · {{count}} canvis no desats: {{reason}}",
+      "partial": "Desat {{time}} · {{count}} canvis no desats: {{reason}}",
+      "savedNoTime": "Desat"
+    },
+    "kept": {
+      "never": "Desat en aquest navegador · encara no s'ha baixat",
+      "clean": "Desat en aquest navegador · baixat {{time}}, sense canvis des de llavors",
+      "dirty_one": "Desat en aquest navegador · {{count}} canvi des de la darrera baixada ({{time}})",
+      "dirty_many": "Desat en aquest navegador · {{count}} canvis des de la darrera baixada ({{time}})",
+      "dirty_other": "Desat en aquest navegador · {{count}} canvis des de la darrera baixada ({{time}})",
+      "dirtyNever_one": "Desat en aquest navegador · {{count}} canvi, encara no s'ha baixat",
+      "dirtyNever_many": "Desat en aquest navegador · {{count}} canvis, encara no s'han baixat",
+      "dirtyNever_other": "Desat en aquest navegador · {{count}} canvis, encara no s'han baixat"
+    },
+    "download": "Baixa el .zip",
+    "view": {
+      "page": "Pàgina",
+      "structure": "Estructura",
+      "xml": "XML",
+      "scoring": "Puntuació",
+      "preview": "Previsualització"
+    },
+    "pageZoom": "Zoom de la pàgina {{percent}} %"
+  },
+  "dialog": {
+    "save": {
+      "title": "Desa",
+      "name": "Nom",
+      "saveAs": "Desa com a",
+      "package": "Un sol fitxer (.zip)",
+      "packageHelp": "Tot en un sol fitxer que pots compartir o tornar a obrir.",
+      "folder": "Carpeta de fitxers",
+      "folderHelp": "Una carpeta amb fitxers separats. Ideal per al control de versions.",
+      "single": "Només aquesta pregunta (.xml)",
+      "singleHelp": "Només aquesta pregunta, sense paquet. Només disponible amb una sola pregunta.",
+      "save": "Desa"
+    },
+    "download": {
+      "title": "Baixa el paquet",
+      "intro": "Aquest navegador no pot desar els canvis als teus fitxers.",
+      "point1": "Mentre edites, la feina es conserva en aquest navegador.",
+      "point2": "Baixa el paquet desa una còpia .zip que pots conservar, compartir o tornar a obrir.",
+      "fileName": "Nom del fitxer",
+      "example": "Es baixa com a: {{name}}",
+      "dontExplain": "No ho tornis a explicar en aquest ordinador",
+      "download": "Baixa"
+    },
+    "closeConfirm": {
+      "title": "Vols desar els canvis?",
+      "text": "«{{title}}» té canvis que no s'han desat.",
+      "save": "Desa",
+      "dontSave": "No desis",
+      "cancel": "Cancel·la",
+      "windowText": "Aquests documents tenen canvis que no s'han desat:",
+      "andMore_one": "i {{count}} més",
+      "andMore_many": "i {{count}} més",
+      "andMore_other": "i {{count}} més"
+    },
+    "closePackage": {
+      "text": "«{{name}}» té canvis que no s'han desat."
+    },
+    "closeBrowser": {
+      "title": "Vols baixar-lo abans de tancar?",
+      "text_one": "{{count}} canvi des de la darrera baixada. Si tanques, la feina es conserva en aquest navegador.",
+      "text_many": "{{count}} canvis des de la darrera baixada. Si tanques, la feina es conserva en aquest navegador.",
+      "text_other": "{{count}} canvis des de la darrera baixada. Si tanques, la feina es conserva en aquest navegador.",
+      "download": "Baixa…",
+      "close": "Tanca i conserva al navegador",
+      "cancel": "Cancel·la"
+    },
+    "shortcuts": {
+      "title": "Dreceres de teclat",
+      "command": "Ordre",
+      "shortcut": "Drecera",
+      "none": "Només al menú"
+    },
+    "about": {
+      "title": "Quant al $t(app.name)",
+      "text": "Un editor semblant a un processador de textos per a contingut d'avaluació QTI 3.0.1.",
+      "player": "La previsualització mostra les preguntes amb el reproductor Citolab qti-components. Un altre reproductor les pot mostrar de manera diferent."
+    },
+    "updates": {
+      "title": "Comprova si hi ha actualitzacions",
+      "checking": "S'està comprovant si hi ha una versió més nova…",
+      "latest": "Tens la versió més recent.",
+      "found": "Hi ha disponible la versió {{version}}.",
+      "notes": "Novetats:",
+      "restart": "Primer desa la feina: el $t(app.name) es tanca i es torna a iniciar per instal·lar l'actualització.",
+      "failed": "No s'ha pogut comprovar si hi ha actualitzacions. Comprova la connexió a internet i torna-ho a provar més tard.",
+      "installing": "S'està baixant i instal·lant l'actualització…",
+      "installFailed": "No s'ha pogut instal·lar l'actualització. No ha canviat res.",
+      "install": "Instal·la i reinicia",
+      "later": "Més tard"
+    }
+  },
+  "infobar": {
+    "label": "Avís",
+    "browserCannotSave": "Aquest navegador no pot desar els canvis als teus fitxers. La feina es conserva en aquest navegador; Baixa el paquet desa una còpia .zip."
+  },
+  "package": {
+    "title": "Paquet",
+    "untitled": "Paquet sense títol",
+    "notSavedYet": "Encara no s'ha desat",
+    "newInPackage": "Nou en aquest paquet",
+    "filter": "Filtra els ítems",
+    "filterPlaceholder": "Filtra els ítems",
+    "count": "{{shown}} de {{total}}",
+    "items": "Ítems",
+    "stimuli": "Textos compartits",
+    "tests": "Proves",
+    "media": "Multimèdia",
+    "properties": "Propietats del paquet",
+    "draft": "Esborrany",
+    "empty": "No hi ha res obert.",
+    "noMatches": "Cap ítem coincideix.",
+    "where": {
+      "browser": "Desat en aquest navegador",
+      "unsaved": "Encara no s'ha desat"
+    },
+    "sampleName": "Examen de biologia"
+  },
+  "structure": {
+    "question": "Pregunta {{n}}",
+    "feedbackBlock": "Bloc de retroacció",
+    "feedbackInline": "Retroacció dins del text",
+    "node": {
+      "item": "Ítem",
+      "variables": "Variables",
+      "itemText": "Text de l'ítem",
+      "responseProcessing": "Processament de les respostes",
+      "templateProcessing": "Regles abans de la pregunta",
+      "feedback": "Retroacció en finestra",
+      "stylesheets": "Fulls d'estil",
+      "catalog": "Catàleg",
+      "companion": "Eines per als alumnes",
+      "metadata": "Metadades"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "Paquet o ítem QTI",
+      "zip": "Paquet QTI (.zip)",
+      "xml": "Ítem QTI (.xml)"
+    },
+    "dialog": {
+      "openPackage": "Obre",
+      "openFolder": "Obre una carpeta de paquet",
+      "savePackage": "Anomena i desa",
+      "saveFolder": "Desa la carpeta del paquet",
+      "exportPackage": "Exporta per a l'administració",
+      "saveReport": "Desa l'informe"
+    },
+    "appMenu": {
+      "about": "Quant a {{app}}",
+      "services": "Serveis",
+      "hide": "Amaga {{app}}",
+      "hideOthers": "Amaga els altres",
+      "showAll": "Mostra-ho tot",
+      "quit": "Surt de {{app}}",
+      "selectAll": "Selecciona-ho tot",
+      "fullscreen": "Entra a pantalla completa",
+      "window": "Finestra",
+      "minimize": "Minimitza",
+      "maximize": "Zoom"
+    }
+  },
+  "announce": {
+    "checkNone": "Comprovació acabada: cap problema.",
+    "checkDone": "Comprovació acabada: {{summary}}.",
+    "problem": "{{severity}} {{n}} de {{total}}: {{message}}",
+    "moved": "La resposta {{letter}} s'ha mogut a la posició {{n}} de {{total}}."
+  },
+  "documentFailed": {
+    "title": "Aquest document no es pot mostrar",
+    "what": "Alguna cosa ha fallat a l'editor mentre mostrava aquest document. Els altres documents continuen funcionant.",
+    "kept": "Els canvis es continuen conservant per a la recuperació. Pots consultar l'XML d'aquest document o tancar-lo.",
+    "openXml": "Obre a la visualització XML",
+    "close": "Tanca"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "Alguna cosa ha fallat",
+      "what": "L'editor ha trobat un problema i no pot continuar. Torna'l a carregar per continuar."
+    },
+    "packageList": {
+      "title": "El contingut del paquet no es pot mostrar",
+      "what": "Alguna cosa ha fallat a l'editor mentre mostrava la llista. El document obert continua funcionant."
+    },
+    "kept": "La feina que no s'havia desat es torna a oferir després de tornar a carregar.",
+    "reload": "Torna a carregar"
+  },
+  "shell": {
+    "commands": "Ordres",
+    "skipDocument": "Salta al document",
+    "skipPackage": "Salta al paquet",
+    "more": "Més",
+    "package": "Paquet",
+    "properties": "Propietats",
+    "splitterHint": "Arrossega per canviar la mida, o fes doble clic per a la subfinestra més ampla o més estreta",
+    "splitter": "Canvia la mida de la subfinestra"
+  },
+  "settings": {
+    "title": "Paràmetres",
+    "interfaceSize": "Mida de la interfície",
+    "interfaceSizeHelp": "Canvia l'escala de tot el text i els controls de l'editor. La pàgina té el seu propi zoom a la barra d'estat.",
+    "theme": "Tema",
+    "close": "Tanca",
+    "language": "Idioma de l'aplicació",
+    "languageSystem": "Com el sistema",
+    "languageSearch": "Cerca idiomes",
+    "languageNone": "No s'ha trobat cap idioma.",
+    "languageNote": "S'aplica la propera vegada que iniciïs l'editor o tornis a carregar la pàgina. L'idioma de les preguntes no canvia."
+  },
+  "loadFailed": {
+    "title": "No s'ha pogut carregar",
+    "text": "Aquesta part de l'aplicació no s'ha pogut carregar. Comprova la connexió, o torna a carregar la pàgina si ha sortit una versió nova.",
+    "retry": "Torna-ho a provar"
+  }
+}

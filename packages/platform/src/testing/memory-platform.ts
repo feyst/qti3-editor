@@ -231,7 +231,21 @@ export function createMemoryPlatform(options: MemoryPlatformOptions = {}): {
       format === 'folder'
         ? await readFromDir(basename(path), dirIO(path))
         : await readFromFile(basename(path), format, fileIO(path));
-    return { loaded, target: targetFor(path, format, loaded.knownPaths) };
+    // Like the desktop (read_beside): a loose .xml can have the files next to it read.
+    const beside =
+      format === 'xml' && mode === 'native'
+        ? {
+            beside: (file: string) => {
+              if (file.split('/').some((part) => part === '..' || part.startsWith('.')))
+                return Promise.resolve({ kind: 'unreadable' as const });
+              const bytes = world.disk.get(`${path.slice(0, path.lastIndexOf('/'))}/${file}`);
+              return Promise.resolve(
+                bytes ? { kind: 'found' as const, bytes } : { kind: 'missing' as const },
+              );
+            },
+          }
+        : {};
+    return { loaded, target: targetFor(path, format, loaded.knownPaths), ...beside };
   };
 
   const backend: StorageBackend = {

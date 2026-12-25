@@ -50,6 +50,7 @@ export function createStorage(deps: SessionDeps): PlatformStorage & {
     return {
       document: session,
       data: loaded.data,
+      ...(picked.beside ? { beside: picked.beside } : {}),
       ...(alreadyOpen.length > 0 ? { alreadyOpen } : {}),
       ...(loaded.recoveredSave ? { recoveredSave: true as const } : {}),
       ...(loaded.recoveryFailed ? { recoveryFailed: true as const } : {}),

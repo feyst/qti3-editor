@@ -162,11 +162,12 @@ describe('the adapter around the player', () => {
 
   it('[info§7.1.5 | impl§5.1.1] every field and the slider have a name: the label or the prompt', () =>
     mounted(INPUTS, async (host) => {
+      // The field itself, in the shadow root: the element already has the author's aria-label.
       const names = (selector: string) =>
         [...host.querySelectorAll(selector)].flatMap((el) =>
-          [el, ...(el.shadowRoot?.querySelectorAll('input, textarea') ?? [])]
-            .map((e) => e.getAttribute('aria-label'))
-            .filter((n) => n !== null),
+          [...(el.shadowRoot?.querySelectorAll('input, textarea') ?? [])].map((e) =>
+            e.getAttribute('aria-label'),
+          ),
         );
       await vi.waitFor(() => {
         expect(names('qti-text-entry-interaction')).toContain('Capital of France');

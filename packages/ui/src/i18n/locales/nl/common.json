@@ -212,7 +212,9 @@
         "ruler": "Liniaal",
         "protractor": "Gradenboog",
         "other": "Ander hulpmiddel…"
-      }
+      },
+      "horizontalLine": "Horizontale lijn",
+      "lineBreak": "Regeleinde"
     },
     "format": {
       "title": "Opmaak",
@@ -228,7 +230,11 @@
         "bulleted": "Lijst met opsommingstekens",
         "numbered": "Genummerde lijst",
         "indent": "Onderdeel een niveau dieper",
-        "outdent": "Onderdeel een niveau terug"
+        "outdent": "Onderdeel een niveau terug",
+        "quote": "Citaat",
+        "code": "Code",
+        "definitionList": "Definitielijst",
+        "address": "Adres"
       },
       "language": "Taal van de selectie…",
       "classes": "Stijlklassen…",
@@ -261,7 +267,8 @@
           "big": "Grotere tekst",
           "tt": "Typemachinetekst",
           "acronym": "Acroniem"
-        }
+        },
+        "code": "Programmacode"
       },
       "makeGap": "Gat maken",
       "makeDropdown": "Keuzelijst maken",

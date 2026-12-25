@@ -86,6 +86,7 @@ import { ITEM_FILE, attrsFromItem, itemToXml, newItemDocument, tryParseItem } fr
 import { itemName } from './documentTitle';
 import { identifierOf, slugOf } from './documentNames';
 import { createPageHost } from './pageHost';
+import { readBesideFiles, type BesideFiles } from './besideFiles';
 import { i18n } from '../i18n';
 import { editorT } from './editorTexts';
 import { useXmlDrafts } from './xml/draft';
@@ -287,6 +288,11 @@ export function createController(deps: ControllerDeps) {
     },
     // Opened from, or saved as, one .xml file: there is no package the author knows of.
     isLooseFile: () => state().pkg?.where.toLowerCase().endsWith('.xml') ?? false,
+    besideMissing: (docId, path) => {
+      const storage = storages.get(docId);
+      return (storage && besides.get(storage)?.missing.has(path)) ?? false;
+    },
+    canOpenFolder: platform.storage.capabilities.openFolder,
     packageContext: (docId) => {
       if (!pkgData) return undefined;
       // The label of an item follows its title as Save writes it (ADR 0013): a title the author
@@ -303,7 +309,7 @@ export function createController(deps: ControllerDeps) {
         ? {
             package: packageInfoOf.info,
             documentPath: docId,
-            pending: new Set(media.files(docId).keys()),
+            pending: new Set([...media.files(docId).keys(), ...besideOf(docId).keys()]),
           }
         : undefined;
     },
@@ -1081,6 +1087,12 @@ export function createController(deps: ControllerDeps) {
 
   // ---- media ---- pictures chosen as files (user test #6): kept per document until it is closed.
   const media = createMediaShelf();
+  // ---- beside ---- the files next to a loose .xml, read when it opened (besideFiles.ts, step 28).
+  const besides = new WeakMap<StorageDocument, BesideFiles>();
+  const besideOf = (docId: string): ReadonlyMap<string, Uint8Array> => {
+    const storage = storages.get(docId);
+    return (storage && besides.get(storage)?.found) ?? new Map<string, Uint8Array>();
+  };
   // ---- tabs per package ---- every package has a key; a file with the same path in two packages is
   // two tabs: the second gets the id `<path>@<key>`, and `pathOfDoc` gives the path again.
   const pkgKeys = new WeakMap<StorageDocument, number>();
@@ -1147,9 +1159,11 @@ export function createController(deps: ControllerDeps) {
     const id = state().activeId;
     if (!id) return null;
     const chosen = media.files(id);
+    const beside = besideOf(id);
     return {
       itemPath: itemPathOf(id),
-      file: (path) => chosen.get(path) ?? pkgData?.files.find((f) => f.path === path)?.bytes,
+      file: (path) =>
+        chosen.get(path) ?? pkgData?.files.find((f) => f.path === path)?.bytes ?? beside.get(path),
     };
   });
   setMediaResolver(resolveMedia);
@@ -1159,8 +1173,9 @@ export function createController(deps: ControllerDeps) {
     if (!id) return undefined;
     const itemPath = itemPathOf(id);
     const chosen = media.files(id);
+    const beside = besideOf(id);
     const bytesOf = (path: string) =>
-      chosen.get(path) ?? pkgData?.files.find((f) => f.path === path)?.bytes;
+      chosen.get(path) ?? pkgData?.files.find((f) => f.path === path)?.bytes ?? beside.get(path);
     const found = cp.resolveModulePath(itemPath, href, (p) => bytesOf(p) !== undefined);
     const bytes = found && bytesOf(found.path);
     if (!found || !bytes) return undefined;
@@ -1177,7 +1192,8 @@ export function createController(deps: ControllerDeps) {
     if (!id) return [];
     const itemPath = itemPathOf(id);
     const chosen = media.files(id);
-    const files = new Map<string, Uint8Array>((pkgData?.files ?? []).map((f) => [f.path, f.bytes]));
+    const files = new Map<string, Uint8Array>(besideOf(id));
+    for (const f of pkgData?.files ?? []) files.set(f.path, f.bytes);
     for (const [path, bytes] of chosen) files.set(path, bytes);
     const found = cp.resolveModulePath(itemPath, href, (p) => files.has(p));
     if (!found || !files.has(found.path)) return [];
@@ -1191,7 +1207,9 @@ export function createController(deps: ControllerDeps) {
   /** The files to save for a document, with the pictures that were chosen (manifest by qti-model). */
   const dataOf = (docId: string): PackageData => {
     ensurePackageOf(docId);
-    return packageDataWithMedia(itemDataOf(docId), itemPathOf(docId), media.files(docId)).data;
+    // The files next to a loose .xml go along too; Save to the .xml leaves them out again (singleXmlOf).
+    const files = new Map([...besideOf(docId), ...media.files(docId)]);
+    return packageDataWithMedia(itemDataOf(docId), itemPathOf(docId), files).data;
   };
 
   const followTitle = (data: PackageData, path: string, title: string | undefined): PackageData =>
@@ -1402,7 +1420,7 @@ export function createController(deps: ControllerDeps) {
         focusDocument();
         return;
       }
-      takeIn(opened);
+      await takeIn(opened);
     } catch (error) {
       refuseFile(error);
     }
@@ -1413,7 +1431,20 @@ export function createController(deps: ControllerDeps) {
    * that has never been saved, so the first save asks where to put it and the 2.x original is never
    * written to (ADR 0063). Everything else opens as it did.
    */
-  function takeIn(opened: OpenedPackage): void {
+  function takeIn(opened: OpenedPackage): Promise<void> | undefined {
+    // One .xml: what is next to it is read first, so its page shows the pictures at once.
+    const [only, ...rest] = opened.data.files;
+    if (!only || rest.length > 0 || !only.path.toLowerCase().endsWith('.xml')) {
+      takeInNow(opened);
+      return undefined;
+    }
+    return readBesideFiles(opened).then((beside) => {
+      if (beside) besides.set(opened.document, beside);
+      takeInNow(opened);
+    });
+  }
+
+  function takeInNow(opened: OpenedPackage): void {
     // A folder whose last save was cut off was put back as it was: say so, in words (ADR 0013).
     if (opened.recoveryFailed) {
       state().setDialog({ kind: 'saveNotUndone' });
@@ -1509,7 +1540,7 @@ export function createController(deps: ControllerDeps) {
   async function openDropped(files: readonly File[]): Promise<void> {
     try {
       const opened = await platform.storage.openFiles(files);
-      if (opened) takeIn(opened);
+      if (opened) await takeIn(opened);
       else focusDocument();
     } catch (error) {
       refuseFile(error);
@@ -1545,7 +1576,7 @@ export function createController(deps: ControllerDeps) {
     const context = importContextOf(docId);
     const item = context && useImports.getState().byKey[context.key]?.kind === 'item';
     // With a picture or another file beside it the question does not fit in one .xml.
-    return item && singleXmlOf(packageDataOf(docId)) ? 'xml' : 'zip';
+    return item && singleXmlOf(packageDataOf(docId), docId) ? 'xml' : 'zip';
   }
 
   /** "Show on the page" of an import report: the item opens on its page and the marker is selected. */
@@ -1721,7 +1752,7 @@ export function createController(deps: ControllerDeps) {
   }
   async function openRecent(id: string): Promise<void> {
     try {
-      takeIn(await platform.storage.openRecent(id));
+      await takeIn(await platform.storage.openRecent(id));
     } catch (error) {
       // The file is gone or may not be read now: the entry leaves the list and the author is told.
       void platform.storage.forgetRecent(id).then(refreshRecent);
@@ -1883,7 +1914,10 @@ export function createController(deps: ControllerDeps) {
   let journalWrites = 0;
   journal.connect({
     read: (path, docId) =>
-      media.files(docId).get(path) ?? pkgData?.files.find((f) => f.path === path)?.bytes ?? null,
+      media.files(docId).get(path) ??
+      pkgData?.files.find((f) => f.path === path)?.bytes ??
+      besideOf(docId).get(path) ??
+      null,
     write: (files, docId) => {
       // A picture chosen for this question lives on the media shelf until Save, not in the package.
       const own = new Map<string, Uint8Array | null>();
@@ -2485,14 +2519,16 @@ export function createController(deps: ControllerDeps) {
    * The one file of a package that holds one question and nothing besides its packing list: what
    * "This question only (.xml)" writes (a converted item has a packing list, the .xml has not).
    */
-  function singleXmlOf(data: PackageData): PackageData | null {
-    const rest = data.files.filter((f) => f.path !== 'imsmanifest.xml');
+  function singleXmlOf(data: PackageData, docId?: string): PackageData | null {
+    // The files next to a loose .xml are there already: the .xml is written alone (besideFiles.ts).
+    const beside = docId === undefined ? new Map<string, Uint8Array>() : besideOf(docId);
+    const rest = data.files.filter((f) => f.path !== 'imsmanifest.xml' && !beside.has(f.path));
     return rest.length === 1 && rest[0]?.path.toLowerCase().endsWith('.xml')
       ? createPackageData(rest)
       : null;
   }
-  const dataFor = (format: PackageFormat | null, data: PackageData): PackageData =>
-    format === 'xml' ? (singleXmlOf(data) ?? data) : data;
+  const dataFor = (format: PackageFormat | null, data: PackageData, docId: string): PackageData =>
+    format === 'xml' ? (singleXmlOf(data, docId) ?? data) : data;
 
   async function runSave(docId: string): Promise<boolean> {
     const storage = storages.get(docId);
@@ -2500,7 +2536,9 @@ export function createController(deps: ControllerDeps) {
     try {
       const fresh = storage.status.kind === 'never' || storage.status.kind === 'kept-never';
       const group = fresh ? newPackageOf(docId, null) : null;
-      const data = group ? newPackageData(group) : dataFor(storage.format, packageDataOf(docId));
+      const data = group
+        ? newPackageData(group)
+        : dataFor(storage.format, packageDataOf(docId), docId);
       const ok = afterSave(await storage.save(data));
       if (ok && group) adoptPackage(group, storage, data);
       else if (ok) savedInPackage(storage, data);
@@ -2528,7 +2566,9 @@ export function createController(deps: ControllerDeps) {
     if (!storage) return false;
     try {
       const group = newPackageOf(docId, format);
-      const data = group ? newPackageData(group, name) : dataFor(format, packageDataOf(docId));
+      const data = group
+        ? newPackageData(group, name)
+        : dataFor(format, packageDataOf(docId), docId);
       const outcome = await storage.saveAs({ name, format }, data);
       const ok = outcome.kind === 'saved' || outcome.kind === 'downloaded';
       if (ok) void refreshRecent(); // Save as does not go through `afterSave`

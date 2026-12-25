@@ -52,7 +52,7 @@ test('a template question: variables, a formula as the key, draws, a draw on the
   });
 
   await test.step('Ctrl+F9 turns the numbers into the fields «a» and «b»', async () => {
-    await openApp(page);
+    await page.getByRole('tab', { name: 'Start' }).click();
     await newItem(page);
     await page.keyboard.type('What is 7 times 8?');
     await press(page, 'Home');

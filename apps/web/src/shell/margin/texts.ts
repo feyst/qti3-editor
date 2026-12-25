@@ -34,6 +34,11 @@ export const MARGIN_VIEW_TEXTS = {
   // PKG-01 in a loose file: there is no package to speak of (qti2-corpus walkthrough K3).
   'marginView.fileNotBeside':
     'This refers to the file "{{href}}", which is not next to this file. Put it there, or choose another one.',
+  // PKG-01 in a loose file whose neighbours could not be looked at (a browser): never "not next to it".
+  'marginView.fileNotRead':
+    'This refers to the file "{{href}}". The editor cannot look next to a file that was opened on its own. Open the folder with this file and its pictures (File › Open package folder…) or the package (.zip), or choose the picture again.',
+  'marginView.fileNotReadZip':
+    'This refers to the file "{{href}}". The editor cannot look next to a file that was opened on its own. Open the package (.zip) with this file and its pictures, or choose the picture again.',
   'marginView.showWhere': 'Show where',
   'marginView.showInXml': 'Show in XML view',
   'marginView.addModule': 'Add module…',

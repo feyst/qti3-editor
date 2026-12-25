@@ -3,7 +3,7 @@
  * the official plugins; tests pass an in-memory implementation.
  */
 
-import type { MenuItemModel, UpdateInfo } from '../types';
+import type { BesideFile, MenuItemModel, UpdateInfo } from '../types';
 
 export interface TauriFsEntry {
   readonly name: string;
@@ -115,6 +115,11 @@ export interface TauriDeps {
    * `allow_with_extension`): for a name typed in the save dialog without its extension.
    */
   allowWithExtension(path: string, extension: string): Promise<string>;
+  /**
+   * Reads the file `path` (relative, as an item names it) next to the chosen `.xml` `item` (Rust
+   * command `read_beside`, which checks the scope, the folder and the kind of file itself).
+   */
+  readBeside(item: string, path: string): Promise<BesideFile>;
   /** Opens an `https:` address in the system browser (Rust command `open_external`, which checks the address itself). */
   openExternal(url: string): Promise<void>;
   /** Ends the whole app, all windows (Rust command `exit_app`). */

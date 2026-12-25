@@ -189,6 +189,8 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     item('insert.media', 'menu.insert.media'),
     item('insert.link', 'menu.insert.link'),
     item('insert.glossary', 'menu.insert.glossary'),
+    item('insert.horizontalLine', 'menu.insert.horizontalLine'),
+    item('insert.lineBreak', 'menu.insert.lineBreak'),
     item('insert.include', 'menu.insert.include'), // ---- 5 include (ADR 0019) ----
     sep(),
     sub('insert.questionMenu', 'menu.insert.question.title', [
@@ -237,8 +239,12 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     sub('format.styleMenu', 'menu.format.styleMenu.title', [
       item('format.style.normal', 'menu.format.styleMenu.normal'),
       item('format.style.heading', 'menu.format.styleMenu.heading'),
+      item('format.style.quote', 'menu.format.styleMenu.quote'),
+      item('format.style.code', 'menu.format.styleMenu.code'),
+      item('format.style.address', 'menu.format.styleMenu.address'),
       item('format.style.bulleted', 'menu.format.styleMenu.bulleted'),
       item('format.style.numbered', 'menu.format.styleMenu.numbered'),
+      item('format.style.definitionList', 'menu.format.styleMenu.definitionList'),
       item('format.style.indent', 'menu.format.styleMenu.indent'),
       item('format.style.outdent', 'menu.format.styleMenu.outdent'),
     ]),
@@ -279,6 +285,7 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
       item('format.more.dfn', 'menu.format.moreMenu.dfn', 'checkbox'),
       item('format.more.cite', 'menu.format.moreMenu.cite', 'checkbox'),
       item('format.more.q', 'menu.format.moreMenu.q', 'checkbox'),
+      item('format.more.code', 'menu.format.moreMenu.code', 'checkbox'),
       item('format.more.kbd', 'menu.format.moreMenu.kbd', 'checkbox'),
       item('format.more.samp', 'menu.format.moreMenu.samp', 'checkbox'),
       item('format.more.var', 'menu.format.moreMenu.var', 'checkbox'),
@@ -392,6 +399,7 @@ export const COMMAND_QTI_NAMES: Readonly<Record<string, readonly string[]>> = {
   'format.more.dfn': ['dfn'],
   'format.more.cite': ['cite'],
   'format.more.q': ['q'],
+  'format.more.code': ['code'],
   'format.more.kbd': ['kbd'],
   'format.more.samp': ['samp'],
   'format.more.var': ['var'],

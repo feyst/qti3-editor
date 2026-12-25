@@ -1,0 +1,774 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "Der is gjin dokumint iepen. Meitsje in nij item of iepenje in besteand item om te begjinnen."
+  },
+  "regions": {
+    "menubar": "Haadmenu",
+    "toolbar": "Bewurkje en ynfoegje",
+    "tabs": "Iepen dokuminten",
+    "package": "Pakket",
+    "document": "Dokumint",
+    "properties": "Eigenskippen",
+    "result": "Resultaat",
+    "problems": "Problemen",
+    "statusBar": "Statusbalke"
+  },
+  "common": {
+    "close": "Slute",
+    "cancel": "Annulearje",
+    "ok": "OK",
+    "none": "— gjin",
+    "unsavedChanges": "Net-bewarre feroaringen",
+    "closeTab": "{{title}} slute",
+    "moreTabs": "Mear ljepblêden",
+    "closeDocument": "{{title}} slute",
+    "gotIt": "Begrepen"
+  },
+  "menu": {
+    "collapsed": "Menu",
+    "focusMenubar": "Menubalke",
+    "file": {
+      "title": "Bestân",
+      "new": "Nij item",
+      "newMenu": {
+        "title": "Nij",
+        "item": "Item",
+        "multipleChoice": "Mearkar",
+        "stimulus": "Dielde tekst",
+        "test": "Toets",
+        "emptyPackage": "Leech pakket"
+      },
+      "open": "Iepenje…",
+      "openAny": "Bestân of pakket iepenje…",
+      "openFolder": "Pakketmap iepenje…",
+      "openRecent": "Resint iepenje",
+      "noRecent": "Noch neat resint iepene",
+      "save": "Bewarje",
+      "download": "Pakket downloade (.zip)",
+      "saveAs": "Bewarje as…",
+      "saveAsFolder": "Bewarje as map…",
+      "saveAsSingle": "Bewarje as losse fraach…",
+      "exportDelivery": "Eksportearje foar ôfname…",
+      "exportMenu": {
+        "title": "Eksportearje",
+        "item": "Dit item as .xml…"
+      },
+      "packageProperties": "Pakketeigenskippen…",
+      "checkPackage": "Pakket kontrolearje",
+      "close": "Dokumint slute",
+      "closePackage": "Pakket slute",
+      "newWindow": "Nij finster",
+      "exit": "Ôfslute"
+    },
+    "edit": {
+      "title": "Bewurkje",
+      "undo": "Ûngedien meitsje",
+      "undoTyping": "Typen ûngedien meitsje",
+      "redo": "Opnij dwaan",
+      "redoTyping": "Typen opnij dwaan",
+      "cut": "Knippe",
+      "copy": "Kopiearje",
+      "paste": "Plakke",
+      "editXml": "XML fan de seleksje bewurkje…",
+      "pastePlain": "Plakke as platte tekst",
+      "find": "Sykje…",
+      "findNext": "Folgjende sykje",
+      "findPrevious": "Foarige sykje",
+      "replace": "Ferfange…",
+      "findInPackage": "Sykje yn it hiele pakket…",
+      "settings": "Ynstellingen…",
+      "moveUp": "Omheech",
+      "moveDown": "Omleech"
+    },
+    "view": {
+      "title": "Byld",
+      "page": "Side",
+      "structure": "Struktuer",
+      "xml": "XML",
+      "scoring": "Skoaring",
+      "preview": "Foarbyld",
+      "sharedSheet": "Dielde teksten en helpmiddels",
+      "packageList": "Paklist",
+      "panelsMenu": {
+        "title": "Dielfinsters",
+        "package": "Pakket",
+        "properties": "Eigenskippen",
+        "problems": "Problemen"
+      },
+      "nextRegion": "Folgjend gebiet",
+      "previousRegion": "Foarich gebiet",
+      "showHidden": "Ferburgen toane",
+      "showQtiNames": "QTI-nammen toane",
+      "whoSees": "Wa sjocht wat",
+      "themeMenu": {
+        "title": "Tema",
+        "system": "Lyk as it systeem",
+        "light": "Ljocht",
+        "dark": "Tsjuster"
+      },
+      "darkPage": "Tsjustere side",
+      "darkPageWhy": "Allinne yn it tsjustere tema.",
+      "readAloud": "Foarlêze",
+      "outlineMenu": {
+        "title": "Toetsoersjoch",
+        "showAll": "Alles toane",
+        "showHeadings": "Allinne dielen en seksjes toane",
+        "showSettings": "Ynstellingen toane"
+      },
+      "interfaceLarger": "Grutte fan de ynterface: grutter",
+      "interfaceSmaller": "Grutte fan de ynterface: lytser",
+      "interfaceReset": "Grutte fan de ynterface: standert"
+    },
+    "insert": {
+      "title": "Ynfoegje",
+      "picture": "Ôfbylding…",
+      "table": "Tabel…",
+      "equation": "Formule",
+      "media": "Audio of fideo…",
+      "link": "Keppeling…",
+      "glossary": "Begryp mei útlis…",
+      "include": "Ynfoegje út bestân…",
+      "question": {
+        "title": "Fraach",
+        "multipleChoice": "Mearkar",
+        "shortAnswer": "Koart antwurd",
+        "longAnswer": "Lang antwurd",
+        "dropdown": "Karlist yn de tekst",
+        "order": "Op folchoarder sette",
+        "match": "Pearen meitsje",
+        "associate": "Pearen ferbine",
+        "gapMatch": "Wurden nei gatten slepe",
+        "hottext": "Wurden yn in tekst kieze",
+        "hotspot": "Gebieten op in ôfbylding oanklikke",
+        "selectPoint": "In punt op in ôfbylding oanklikke",
+        "positionObject": "In objekt op in ôfbylding pleatse",
+        "graphicOrder": "Gebieten fan in ôfbylding op folchoarder sette",
+        "graphicAssociate": "Gebieten fan in ôfbylding ferbine",
+        "graphicGapMatch": "Plaatsjes op in ôfbylding slepe",
+        "pci": "Eigen fraachtype",
+        "drawing": "Tekenje op in ôfbylding",
+        "upload": "Bestân oplade",
+        "slider": "Skuifbalke",
+        "hintButton": "Hintknop",
+        "group": {
+          "choose": "Kieze",
+          "write": "Skriuwe",
+          "orderMatch": "Oarderje en keppelje",
+          "picture": "Op in ôfbylding",
+          "other": "Oerige"
+        },
+        "hint": {
+          "multipleChoice": "Learlingen kieze ien of mear fan de antwurden dy't jo jouwe.",
+          "dropdown": "In wurd yn de tekst wurdt in list om út te kiezen.",
+          "hottext": "Learlingen klikke yn in tekst de wurden oan dy't by de fraach passe.",
+          "slider": "Learlingen skowe nei in getal.",
+          "shortAnswer": "In koart antwurd yn in fakje: in wurd of in getal.",
+          "longAnswer": "In langere tekst dy't jo sels neisjogge.",
+          "order": "Learlingen sette de antwurden yn de goede folchoarder.",
+          "match": "Learlingen keppelje elk ûnderdiel oan ien út in oare list.",
+          "associate": "Learlingen ferbine wat by elkoar heart.",
+          "gapMatch": "Learlingen slepe wurden yn de gatten fan in tekst.",
+          "hotspot": "Learlingen klikke de goede gebieten fan in ôfbylding oan.",
+          "selectPoint": "Learlingen klikke ien punt op in ôfbylding oan.",
+          "positionObject": "Learlingen sette in objekt op it goede plak op in ôfbylding.",
+          "graphicOrder": "Learlingen sette gebieten fan in ôfbylding op folchoarder.",
+          "graphicAssociate": "Learlingen ferbine gebieten fan in ôfbylding.",
+          "graphicGapMatch": "Learlingen slepe plaatsjes nei plakken op in ôfbylding.",
+          "drawing": "Learlingen tekenje op in ôfbylding.",
+          "upload": "Learlingen leverje in bestân yn.",
+          "pci": "In fraach mei in eigen skript. Foar saakkundigen.",
+          "hintButton": "In knop dêr't learlingen op drukke om in hint te freegjen."
+        }
+      },
+      "feedbackMenu": {
+        "title": "Feedback",
+        "add": "Feedback tafoegje…",
+        "inline": "Feedback yn de tekst",
+        "block": "Feedbackblok",
+        "modal": "Feedback yn in finster"
+      },
+      "moreMenu": {
+        "title": "Mear",
+        "object": "Ynsletten objekt (âld)…",
+        "custom": "Eigen fraachtype (ferâldere)…"
+      },
+      "rubric": "Ynstruksjes foar in rol…",
+      "templateMenu": {
+        "title": "Ferskilt per learling",
+        "block": "Tekst allinne toane as…",
+        "inline": "Wurden allinne toane as… (yn in sin)",
+        "printed": "Lutsen wearde…",
+        "printedInTest": "Wearde út de toets…"
+      },
+      "stimulus": "Dielde tekst…",
+      "stimulusMake": "Dielde tekst meitsje…",
+      "toolsMenu": {
+        "title": "Helpmiddel foar learlingen",
+        "calculator": "Rekkenmasine",
+        "ruler": "Liniaal",
+        "protractor": "Gradenbôge",
+        "other": "Oar helpmiddel…"
+      }
+    },
+    "format": {
+      "title": "Opmaak",
+      "bold": "Fet",
+      "italic": "Kursyf",
+      "underline": "Ûnderstreekje",
+      "subscript": "Subskript",
+      "superscript": "Superskript",
+      "styleMenu": {
+        "title": "Alineastyl",
+        "normal": "Gewoane tekst",
+        "heading": "Kop",
+        "bulleted": "List mei opsommingstekens",
+        "numbered": "Nûmere list",
+        "indent": "Ûnderdiel in nivo djipper",
+        "outdent": "Ûnderdiel in nivo werom"
+      },
+      "language": "Taal fan de seleksje…",
+      "classes": "Stylklassen…",
+      "speechMenu": {
+        "title": "Spraak",
+        "pronounce": "Útsprekke as…",
+        "pause": "Skoft",
+        "emphasis": "Klam"
+      },
+      "screenReaderLabel": "Label foar skermlêzers…",
+      "moreMenu": {
+        "title": "Mear opmaak",
+        "abbr": "Ôfkoarting",
+        "dfn": "Definysje",
+        "cite": "Sitaat (in titel)",
+        "q": "Koart sitaat…",
+        "kbd": "Toetseboerdynfier",
+        "samp": "Útfier fan de kompjûter",
+        "var": "Namme fan in fariabele",
+        "bdi": "Tekstrjochting ôfsûnderje",
+        "bdo": "Tekstrjochting twinge…",
+        "small": "Lytsere tekst",
+        "b": "Fet, sûnder klam",
+        "i": "Kursyf, sûnder klam",
+        "html_label": "Label fan in fjild",
+        "ruby": "Ruby-annotaasje…",
+        "collapsible": "Útklapbere tekst",
+        "oldMenu": {
+          "title": "Âlde HTML",
+          "big": "Gruttere tekst",
+          "tt": "Typmasinetekst",
+          "acronym": "Akronym"
+        }
+      },
+      "makeGap": "Gat meitsje",
+      "makeDropdown": "Karlist meitsje",
+      "makeAnswerBox": "Antwurdfak meitsje",
+      "makeSelectable": "Kiesber meitsje",
+      "itemStylesheets": "Stylesheets fan it item…",
+      "tableMenu": {
+        "title": "Tabel",
+        "rowAbove": "Rige derboppe ynfoegje",
+        "rowBelow": "Rige derûnder ynfoegje",
+        "columnLeft": "Kolom lofts ynfoegje",
+        "columnRight": "Kolom rjochts ynfoegje",
+        "deleteRow": "Rige fuortsmite",
+        "deleteColumn": "Kolom fuortsmite",
+        "selectCell": "Sel selektearje",
+        "selectRow": "Rige selektearje",
+        "selectColumn": "Kolom selektearje",
+        "selectTable": "Tabel selektearje",
+        "merge": "Sellen gearfoegje",
+        "mergeRight": "Sel gearfoegje mei de sel rjochts",
+        "mergeBelow": "Sel gearfoegje mei de sel derûnder",
+        "split": "Sel splitse",
+        "headerColumn": "Koptekstkolom oan of út",
+        "delete": "Tabel fuortsmite"
+      }
+    },
+    "item": {
+      "title": "Item",
+      "check": "Item kontrolearje",
+      "tryIt": "Útprobearje",
+      "nextProblem": "Folgjend probleem",
+      "previousProblem": "Foarich probleem",
+      "scoring": "Skoaring…",
+      "draws": "Lûkingen",
+      "drawAgain": "Opnij lûke",
+      "showDraw": "Wearden fan in lûking toane",
+      "calculateScore": "Skoare berekkenje",
+      "wrapRule": "De regel yn As … oars sette",
+      "readRule": "Dizze regel foarlêze",
+      "insertFunction": "Funksje ynfoegje…",
+      "changeType": "Fraachtype feroarje…",
+      "feedback": "Feedback…",
+      "accessibility": "Tagonklikens…",
+      "settings": "Itemeigenskippen…",
+      "metadata": "Metadata…",
+      "markDraft": "Status fan it label op konsept sette",
+      "advancedMenu": {
+        "title": "Avansearre",
+        "variables": "Fariabelen",
+        "responseProcessing": "Antwurdferwurking",
+        "templateProcessing": "Regels foar de fraach",
+        "catalog": "Katalogus",
+        "companion": "Helpmiddels foar learlingen"
+      }
+    },
+    "help": {
+      "title": "Help",
+      "help": "Help foar $t(app.name)",
+      "search": "Kommando's en ynstellingen sykje…",
+      "shortcuts": "Fluchtoetsen",
+      "spec": "QTI 3-spesifikaasje (iepenet de side fan 1EdTech)",
+      "checkUpdates": "Kontrolearje op fernijingen…",
+      "about": "Oer $t(app.name)"
+    },
+    "contextMenu": "Kontekstmenu"
+  },
+  "toolbar": {
+    "save": "Bewarje",
+    "saveText": "Bewarje",
+    "download": "Pakket downloade (.zip)",
+    "downloadText": "Downloade",
+    "undo": "Ûngedien meitsje",
+    "undoTyping": "Typen ûngedien meitsje",
+    "redo": "Opnij dwaan",
+    "redoTyping": "Typen opnij dwaan",
+    "paragraphStyle": "Alineastyl",
+    "bold": "Fet",
+    "italic": "Kursyf",
+    "underline": "Ûnderstreekje",
+    "bulletedList": "List mei opsommingstekens",
+    "picture": "Ôfbylding",
+    "table": "Tabel",
+    "equation": "Formule",
+    "insertQuestion": "Fraach ynfoegje",
+    "check": "Kontrolearje",
+    "preview": "Foarbyld"
+  },
+  "context": {
+    "multipleChoice": "Mearkar",
+    "markCorrect": "As goed markearje",
+    "addAnswer": "Antwurd tafoegje",
+    "moveUp": "Omheech",
+    "moveDown": "Omleech",
+    "fromSelection": "Meitsje fan selektearre tekst"
+  },
+  "search": {
+    "title": "Kommando's en ynstellingen sykje",
+    "placeholder": "Kommando's sykje…",
+    "noResults": "Neat fûn.",
+    "results_one": "{{count}} resultaat",
+    "results_other": "{{count}} resultaten",
+    "kind": {
+      "command": "Kommando",
+      "property": "Ynstelling",
+      "structure": "Struktuer"
+    }
+  },
+  "start": {
+    "title": "Start",
+    "new": "Nij",
+    "open": "Iepenje",
+    "openButton": "In bestân of pakket iepenje…",
+    "recent": "Resint",
+    "noRecent": "Noch neat resint iepene.",
+    "recentEntry": "{{name}}, {{location}}",
+    "recentEntryKind": "{{name}}, {{kind}}, {{location}}",
+    "recentKind": {
+      "zip": "Zip-bestân",
+      "folder": "Map",
+      "xml": "Losse fraach"
+    },
+    "recoveredIn": "{{name}} (yn {{package}})",
+    "recoveredMore": "{{names}} en noch {{count}}",
+    "kept": "Fêsthâlden yn dizze browser",
+    "keptHelp": "Dizze kopyen hâldt de browser fêst; se steane net yn jo map Downloads.",
+    "keptLastChange": "Lêst feroare {{time}} · nijer as jo lêste download",
+    "keptNotDownloaded": "Lêst feroare {{time}} · noch net downloade",
+    "recoveryPending": "Net-bewarre wurk fan krekt: {{names}}. Oer in pear sekonden kinne jo it iepenje.",
+    "recoveredTitle": "Hersteld: {{title}}",
+    "recoveredText": "Dit wurk wie iepen en net bewarre doe't de editor de lêste kear sluten waard. Der is in herstelde kopy.",
+    "openRecovered": "Herstelde ferzje iepenje",
+    "discard": "Fuortgoaie",
+    "goodToKnow": "Goed om te witten",
+    "goodToKnowText": "Jo wurk wurdt bewarre yn bestannen dy't oare toetssystemen lêze kinne (QTI 3). Net-ôfmakke wurk kinne jo altyd bewarje; problemen steane yn de list en hâlde allinne it eksportearjen tsjin.",
+    "tiles": {
+      "item": "Item",
+      "itemHint": "In lege side foar ien of mear fragen",
+      "multipleChoice": "Mearkar",
+      "shortAnswer": "Koart antwurd",
+      "test": "Toets",
+      "stimulus": "Dielde tekst",
+      "emptyPackage": "Leech pakket"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "Item sûnder titel",
+    "untitledItem": "Item sûnder titel",
+    "placeholder": "Typ hjir de tekst fan jo fraach.",
+    "paragraphLabel": "Itemtekst",
+    "howAnswer": "Hoe moatte learlingen antwurdzje?",
+    "answerRow": "Antwurdsoarten",
+    "multipleChoice": "Mearkar",
+    "shortAnswer": "Koart antwurd",
+    "putInOrder": "Op folchoarder sette",
+    "matchPairs": "Pearen meitsje",
+    "allTypes": "Alle fraachtypen…",
+    "prompt": "Fraach",
+    "promptPlaceholder": "Typ de fraach",
+    "answerLabel": "Antwurd {{letter}}",
+    "answerPlaceholder": "Typ in antwurd",
+    "correct": "✓ Goed",
+    "markCorrect": "As goed markearje",
+    "addAnswer": "Antwurd tafoegje",
+    "structureTitle": "Struktuer fan it item",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "Antwurd {{letter}} as goed markearje"
+  },
+  "preview": {
+    "backToEditing": "Werom nei it bewurkjen",
+    "startAgain": "Opnij begjinne",
+    "bar": "Foarbyld",
+    "noQuestion": "Der is noch gjin fraach om út te probearjen.",
+    "submit": "Ynleverje",
+    "player": {
+      "adjustedContext": "Dizze spiler kin gjin wearden fan bûten lêze. Yn dit foarbyld hat er se as fêste wearden krigen: {{list}}.",
+      "adjustedUndeclared": "De fraach brûkt nammen dy't er net deklarearret: {{list}}. De spiler hat se sûnder wearde krigen, sadat er net stoppet.",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} sûnder wearde",
+      "adjustedPicture": "Dizze spiler pleatst gebieten en objekten allinne op in ôfbylding yn in eigen foarm. Yn dit foarbyld hat er de ôfbylding fan de fraach yn dy foarm krigen.",
+      "adjustedObject_one": "{{list}} wurdt net toand yn it foarbyld: allinne ôfbyldingen kinne as objekt toand wurde.",
+      "adjustedObject_other": "{{list}} wurde net toand yn it foarbyld: allinne ôfbyldingen kinne as objekt toand wurde.",
+      "adjustedUnchanged": "De fraach sels is net feroare.",
+      "logged_one": "Yn dizze sesje joech it foarbyld by {{count}} besykjen in oare skoare as de editor. Kontrolearje de skoaring fan de fraach.",
+      "logged_other": "Yn dizze sesje joech it foarbyld by {{count}} besykjen in oare skoare as de editor. Kontrolearje de skoaring fan de fraach."
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "Seleksje",
+      "item": "Item",
+      "test": "Toets",
+      "sharedText": "Dielde tekst",
+      "package": "Pakket",
+      "accessibility": "Tagonklikens"
+    },
+    "nothing": "Neat selektearre.",
+    "itemProperties": "Itemeigenskippen",
+    "breadcrumb": "Seleksje",
+    "section": {
+      "general": "Algemien",
+      "scoring": "Skoaring",
+      "itemAttributes": "Item",
+      "language": "Taal"
+    },
+    "item": {
+      "title": "Titel",
+      "label": "Label foar eigen gebrûk",
+      "labelHint": "Guon systemen litte it sjen yn listen. Learlingen sjogge it net.",
+      "language": "Taal",
+      "adaptive": "De learling kin faker as ien kear ynleverje (adaptyf)",
+      "adaptiveHint": "De skoaring bepaalt wannear't de fraach klear is. Hintknoppen en opnij besykje hawwe dit nedich.",
+      "tryAgain": "Nei in ferkeard antwurd kin de learling it opnij besykje",
+      "tryAgainOff": "Út: it earste antwurd dat de learling ynleveret, slút de fraach ôf.",
+      "tryAgainOn": "Feedback oer it antwurd ferskynt allinne by it lêste besykjen; in hint bliuwt stean. It item is adaptyf.",
+      "tryAgainEndsRight": "De fraach is klear as elk antwurd goed is.",
+      "tryAgainEndsLimit_one": "De fraach is klear as elk antwurd goed is, of nei {{count}} besykjen.",
+      "tryAgainEndsLimit_other": "De fraach is klear as elk antwurd goed is, of nei {{count}} besykjen.",
+      "tryAgainOwnRules": "De skoaring hat eigen regels, dus dit kinne jo hjir net ynstelle. Gean earst yn Skoaring werom nei de standertskoaring.",
+      "tryAgainTurnedOn": "Learlingen kinne it nei in ferkeard antwurd opnij besykje. It item is no adaptyf. Mei Ctrl+Z meitsje jo dit ûngedien.",
+      "tryAgainTurnedOff": "Learlingen leverje wer ien kear yn: it earste antwurd slút de fraach ôf.",
+      "tryAgainLimit": "Stopje nei",
+      "tryAgainUntilRight": "Gjin limyt: oant alles goed is",
+      "tryAgainAttempts_one": "{{count}} besykjen",
+      "tryAgainAttempts_other": "{{count}} besykjen",
+      "tryAgainNoLimit": "Sûnder limyt kin in learling dy't it nea goed hat, de fraach net ôfmeitsje.",
+      "timeDependent": "Tiidôfhinklik",
+      "toolName": "Namme fan it ark",
+      "toolVersion": "Ferzje fan it ark",
+      "titleRequired": "Jou it item in titel, sadat it yn it pakket te finen is.",
+      "titleHint": "Te sjen yn it pakketdielfinster en yn toetsoersjoggen. Bliuwt it leech, dan brûke it ljepblêd en it pakketdielfinster de earste rigel fan de fraach."
+    },
+    "choice": {
+      "maxChoices": "Maksimum oantal antwurden",
+      "maxChoicesHint": "Mei 0 kinne learlingen safolle kieze as se wolle.",
+      "minChoices": "Minimum oantal antwurden",
+      "shuffle": "Antwurden husselje",
+      "correctAnswer": "Goed antwurd",
+      "noCorrect": "— gjin keazen",
+      "points": "Punten",
+      "answerName": "Namme fan it antwurd"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "De XML-werjefte lit it hiele item sjen. Gean werom nei de side om de eigenskippen te sjen fan wat jo selektearje."
+  },
+  "problems": {
+    "title": "Problemen",
+    "close": "Dielfinster Problemen slute",
+    "none": "Gjin problemen yn dit item.",
+    "severity": {
+      "error": "Flater",
+      "warning": "Warskôging",
+      "note": "Tip"
+    },
+    "todo": "Noch te dwaan",
+    "noCorrect": "Learlingen kinne dit punt nea helje.",
+    "noCorrectPlace": "Mearkar, gjin goed antwurd",
+    "emptyPrompt": "Learlingen witte net wat se antwurdzje moatte.",
+    "emptyPromptPlace": "Mearkar, fraach",
+    "emptyAnswer": "In leech antwurd is net te ûnderskieden fan de oaren.",
+    "emptyAnswerPlace": "Mearkar, antwurd {{letter}}",
+    "titleMissing": "Sûnder titel is dit item dreech te finen yn it pakket.",
+    "titleMissingPlace": "Item, titel"
+  },
+  "status": {
+    "more": "Status",
+    "region": "Statusbalke",
+    "position": "Item {{n}} fan {{total}}",
+    "positionStimulus": "Dielde tekst {{n}} fan {{total}}",
+    "positionTest": "Toets {{n}} fan {{total}}",
+    "noDocument": "Gjin dokumint",
+    "todo": "{{count}} noch te dwaan",
+    "problemsHint": "Lit se sjen yn it dielfinster Problemen",
+    "errors_one": "{{count}} flater",
+    "errors_other": "{{count}} flaters",
+    "warnings_one": "{{count}} warskôging",
+    "warnings_other": "{{count}} warskôgingen",
+    "tips_one": "{{count}} tip",
+    "tips_other": "{{count}} tips",
+    "noProblems": "Gjin problemen",
+    "views": "Werjefte",
+    "zoom": "Zoom {{percent}}%",
+    "language": "Taal",
+    "save": {
+      "never": "Noch net bewarre",
+      "saved": "Bewarre {{time}}",
+      "dirty": "Net-bewarre feroaringen · fêsthâlden foar herstel",
+      "dirtyNotKept": "Net-bewarre feroaringen",
+      "otherTabs": "Bewarre · oare ljepblêden hawwe feroaringen",
+      "partial_one": "Bewarre {{time}} · {{count}} feroaring net bewarre: {{reason}}",
+      "partial": "Bewarre {{time}} · {{count}} feroaringen net bewarre: {{reason}}",
+      "savedNoTime": "Bewarre"
+    },
+    "kept": {
+      "never": "Fêsthâlden yn dizze browser · noch net downloade",
+      "clean": "Fêsthâlden yn dizze browser · downloade {{time}}, sûnt dy tiid gjin feroaringen",
+      "dirty_one": "Fêsthâlden yn dizze browser · {{count}} feroaring sûnt de lêste download ({{time}})",
+      "dirty_other": "Fêsthâlden yn dizze browser · {{count}} feroaringen sûnt de lêste download ({{time}})",
+      "dirtyNever_one": "Fêsthâlden yn dizze browser · {{count}} feroaring, noch net downloade",
+      "dirtyNever_other": "Fêsthâlden yn dizze browser · {{count}} feroaringen, noch net downloade"
+    },
+    "download": ".zip downloade",
+    "view": {
+      "page": "Side",
+      "structure": "Struktuer",
+      "xml": "XML",
+      "scoring": "Skoaring",
+      "preview": "Foarbyld"
+    },
+    "pageZoom": "Sidezoom {{percent}}%"
+  },
+  "dialog": {
+    "save": {
+      "title": "Bewarje",
+      "name": "Namme",
+      "saveAs": "Bewarje as",
+      "package": "Ien bestân (.zip)",
+      "packageHelp": "Alles yn ien bestân dat jo diele of opnij iepenje kinne.",
+      "folder": "Map mei bestannen",
+      "folderHelp": "In map mei losse bestannen. It bêste foar ferzjebehear.",
+      "single": "Allinne dizze fraach (.xml)",
+      "singleHelp": "Allinne dizze fraach, sûnder pakket. Allinne beskikber by ien fraach.",
+      "save": "Bewarje"
+    },
+    "download": {
+      "title": "Jo pakket downloade",
+      "intro": "Dizze browser kin net werom bewarje yn jo bestannen.",
+      "point1": "Jo wurk wurdt yn dizze browser fêsthâlden wylst jo bewurkje.",
+      "point2": "Pakket downloade bewarret in .zip-kopy dy't jo hâlde, diele of opnij iepenje kinne.",
+      "fileName": "Bestânsnamme",
+      "example": "Downloade as: {{name}}",
+      "dontExplain": "Dit net wer útlizze op dizze kompjûter",
+      "download": "Downloade"
+    },
+    "closeConfirm": {
+      "title": "Feroaringen bewarje?",
+      "text": "“{{title}}” hat feroaringen dy't net bewarre binne.",
+      "save": "Bewarje",
+      "dontSave": "Net bewarje",
+      "cancel": "Annulearje",
+      "windowText": "Dizze hawwe feroaringen dy't net bewarre binne:",
+      "andMore_one": "en noch {{count}}",
+      "andMore_other": "en noch {{count}}"
+    },
+    "closePackage": {
+      "text": "“{{name}}” hat feroaringen dy't net bewarre binne."
+    },
+    "closeBrowser": {
+      "title": "Downloade foardat jo slute?",
+      "text_one": "{{count}} feroaring sûnt jo lêste download. As jo slute, bliuwt jo wurk fêsthâlden yn dizze browser.",
+      "text_other": "{{count}} feroaringen sûnt jo lêste download. As jo slute, bliuwt jo wurk fêsthâlden yn dizze browser.",
+      "download": "Downloade…",
+      "close": "Slute, fêsthâlde yn browser",
+      "cancel": "Annulearje"
+    },
+    "shortcuts": {
+      "title": "Fluchtoetsen",
+      "command": "Kommando",
+      "shortcut": "Fluchtoets",
+      "none": "Allinne menu"
+    },
+    "about": {
+      "title": "Oer $t(app.name)",
+      "text": "In editor foar toetsmateriaal yn QTI 3.0.1 dy't wurket as in tekstferwurker.",
+      "player": "Foarbyld lit fragen sjen mei de Citolab-spiler qti-components. In oare spiler kin se oars sjen litte."
+    },
+    "updates": {
+      "title": "Kontrolearje op fernijingen",
+      "checking": "Sykje nei in nijere ferzje…",
+      "latest": "Jo hawwe de nijste ferzje.",
+      "found": "Ferzje {{version}} is beskikber.",
+      "notes": "Wat is der nij:",
+      "restart": "Bewarje earst jo wurk: $t(app.name) slút en start opnij om de fernijing te ynstallearjen.",
+      "failed": "Kontrolearjen op fernijingen is net slagge. Kontrolearje de ynternetferbining en besykje it letter opnij.",
+      "installing": "De fernijing wurdt downloade en ynstallearre…",
+      "installFailed": "De fernijing koe net ynstallearre wurde. Der is neat feroare.",
+      "install": "Ynstallearje en opnij starte",
+      "later": "Letter"
+    }
+  },
+  "infobar": {
+    "label": "Melding",
+    "browserCannotSave": "Dizze browser kin net werom bewarje yn jo bestannen. Jo wurk wurdt fêsthâlden yn dizze browser; Pakket downloade bewarret in .zip-kopy."
+  },
+  "package": {
+    "title": "Pakket",
+    "untitled": "Pakket sûnder titel",
+    "notSavedYet": "Noch net bewarre",
+    "newInPackage": "Nij yn dit pakket",
+    "filter": "Items filterje",
+    "filterPlaceholder": "Items filterje",
+    "count": "{{shown}} fan {{total}}",
+    "items": "Items",
+    "stimuli": "Dielde teksten",
+    "tests": "Toetsen",
+    "media": "Media",
+    "properties": "Pakketeigenskippen",
+    "draft": "Konsept",
+    "empty": "Neat iepen.",
+    "noMatches": "Gjin items dy't oerienkomme.",
+    "where": {
+      "browser": "Fêsthâlden yn dizze browser",
+      "unsaved": "Noch net bewarre"
+    },
+    "sampleName": "Biologytoets"
+  },
+  "structure": {
+    "question": "Fraach {{n}}",
+    "feedbackBlock": "Feedbackblok",
+    "feedbackInline": "Feedback yn de tekst",
+    "node": {
+      "item": "Item",
+      "variables": "Fariabelen",
+      "itemText": "Itemtekst",
+      "responseProcessing": "Antwurdferwurking",
+      "templateProcessing": "Regels foar de fraach",
+      "feedback": "Feedback yn in finster",
+      "stylesheets": "Stylesheets",
+      "catalog": "Katalogus",
+      "companion": "Helpmiddels foar learlingen",
+      "metadata": "Metadata"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "QTI-pakket of -item",
+      "zip": "QTI-pakket (.zip)",
+      "xml": "QTI-item (.xml)"
+    },
+    "dialog": {
+      "openPackage": "Iepenje",
+      "openFolder": "Pakketmap iepenje",
+      "savePackage": "Bewarje as",
+      "saveFolder": "Pakketmap bewarje",
+      "exportPackage": "Eksportearje foar ôfname",
+      "saveReport": "Rapport bewarje"
+    },
+    "appMenu": {
+      "about": "Oer {{app}}",
+      "services": "Tsjinsten",
+      "hide": "{{app}} ferbergje",
+      "hideOthers": "Oaren ferbergje",
+      "showAll": "Alles toane",
+      "quit": "{{app}} ôfslute",
+      "selectAll": "Alles selektearje",
+      "fullscreen": "Folslein skerm",
+      "window": "Finster",
+      "minimize": "Minimalisearje",
+      "maximize": "Zoom"
+    }
+  },
+  "announce": {
+    "checkNone": "Kontrôle klear: gjin problemen.",
+    "checkDone": "Kontrôle klear: {{summary}}.",
+    "problem": "{{severity}} {{n}} fan {{total}}: {{message}}",
+    "moved": "Antwurd {{letter}} ferpleatst nei posysje {{n}} fan {{total}}."
+  },
+  "documentFailed": {
+    "title": "Dit dokumint kin net toand wurde",
+    "what": "Der gie wat mis yn de editor by it toanen fan dit dokumint. Jo oare dokuminten wurkje noch.",
+    "kept": "Jo feroaringen wurde noch fêsthâlden foar herstel. Jo kinne de XML fan dit dokumint besjen, of it slute.",
+    "openXml": "Iepenje yn XML-werjefte",
+    "close": "Slute"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "Der is wat misgien",
+      "what": "De editor rûn tsjin in probleem oan en kin net fierder. Laad him opnij om troch te gean."
+    },
+    "packageList": {
+      "title": "De ynhâld fan it pakket kin net toand wurde",
+      "what": "Der gie wat mis yn de editor by it toanen fan de list. Jo iepen dokumint wurket noch."
+    },
+    "kept": "Wurk dat net bewarre wie, wurdt nei it opnij laden wer oanbean.",
+    "reload": "Opnij lade"
+  },
+  "shell": {
+    "commands": "Kommando's",
+    "skipDocument": "Nei it dokumint springe",
+    "skipPackage": "Nei it pakket springe",
+    "more": "Mear",
+    "package": "Pakket",
+    "properties": "Eigenskippen",
+    "splitterHint": "Slepe om de grutte te feroarjen, of dûbelklikke foar it breedste of smelste dielfinster",
+    "splitter": "Grutte fan it dielfinster feroarje"
+  },
+  "settings": {
+    "title": "Ynstellingen",
+    "interfaceSize": "Grutte fan de ynterface",
+    "interfaceSizeHelp": "Makket alle tekst en knoppen fan de editor grutter of lytser. De side hat in eigen zoom yn de statusbalke.",
+    "theme": "Tema",
+    "close": "Slute",
+    "language": "Taal fan de app",
+    "languageSystem": "Lyk as it systeem",
+    "languageSearch": "Talen sykje",
+    "languageNone": "Gjin taal fûn.",
+    "languageNote": "Jildt de folgjende kear dat jo de editor starte of de side opnij lade. De taal fan jo fragen feroaret net."
+  },
+  "loadFailed": {
+    "title": "Koe net lade",
+    "text": "Dit diel fan de app koe net laden wurde. Kontrolearje de ferbining, of laad de side opnij as der in nije ferzje útkommen is.",
+    "retry": "Opnij besykje"
+  }
+}

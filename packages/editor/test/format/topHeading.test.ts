@@ -19,7 +19,7 @@ describe('Top heading level (asi-3.0.1)', () => {
     [2, ['h2', 'h3', 'h4']],
     [1, ['h1', 'h2', 'h3']],
   ] as const) {
-    it(`with h${String(top)} as the top, Heading 1 to 3 are written as ${written.join(', ')}; XSD-valid`, async () => {
+    it(`[asi-3.0.1:h1 | asi-3.0.1:h2 | asi-3.0.1:h3 | asi-3.0.1:h4] with h${String(top)} as the top, Heading 1 to 3 are written as ${written.join(', ')}; XSD-valid`, async () => {
       headingShift.value = top - 1;
       const h = harness();
       for (const ui of [1, 2, 3] as const) {

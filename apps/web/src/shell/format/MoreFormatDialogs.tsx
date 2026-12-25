@@ -3,21 +3,10 @@ import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useState } from 'react';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
-import type { Doc } from '../store';
-import { afterDialogFrame } from '../focus';
+import { useFormatTarget, type FormatWhere } from './target';
 
 type MarkRequest = Extract<DialogRequest, { kind: 'markDetail' }>;
 type RubyRequest = Extract<DialogRequest, { kind: 'ruby' }>;
-
-function useClose(doc: Doc) {
-  const { controller } = useShell();
-  return () => {
-    controller.page.closeDialog(doc.id);
-    afterDialogFrame(() => {
-      controller.focusDocument();
-    });
-  };
-}
 
 const DIRECTIONS = ['ltr', 'rtl'] as const;
 
@@ -26,15 +15,17 @@ const DIRECTIONS = ['ltr', 'rtl'] as const;
  * the value the element asks for, then the mark. Empty is allowed for the source of a quotation and for
  * the long form of an abbreviation; a direction is always chosen (the XSD requires `dir` on `bdo`).
  */
-export function MarkDetailDialog({ doc, request }: { doc: Doc; request: MarkRequest }) {
-  const { env, controller } = useShell();
-  const close = useClose(doc);
+export function MarkDetailDialog(props: FormatWhere & { request: MarkRequest }) {
+  const { request } = props;
+  const { env } = useShell();
+  const target = useFormatTarget(props);
+  const close = target.close;
   const [value, setValue] = useState(request.mark === 'bdo' ? 'rtl' : '');
   const [title, setTitle] = useState('');
   const mark = request.mark;
 
   const apply = () => {
-    const editor = controller.page.editor(doc.id);
+    const editor = target.editor();
     close();
     if (!editor) return;
     const args = mark === 'q' ? { cite: value.trim() } : { dir: value, title: title.trim() };
@@ -128,10 +119,12 @@ export function MarkDetailDialog({ doc, request }: { doc: Doc; request: MarkRequ
  * Format › More formatting › Ruby annotation… (ADR 0055 part 4): the base text, its reading and, if wanted,
  * the brackets for browsers that cannot show ruby and a second row. Opens again from Properties.
  */
-export function RubyDialog({ doc, request }: { doc: Doc; request: RubyRequest }) {
-  const { env, controller } = useShell();
-  const close = useClose(doc);
-  const editor = controller.page.editor(doc.id);
+export function RubyDialog(props: FormatWhere & { request: RubyRequest }) {
+  const { request } = props;
+  const { env } = useShell();
+  const target = useFormatTarget(props);
+  const close = target.close;
+  const editor = target.editor();
   const existing = (() => {
     if (request.pos === null || !editor) return null;
     const node = editor.view.state.doc.nodeAt(request.pos);

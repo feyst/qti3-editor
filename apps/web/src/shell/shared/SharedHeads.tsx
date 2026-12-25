@@ -6,6 +6,7 @@ import {
   type DialogRequest,
   type PageEditor,
 } from '@qti3-editor/editor';
+import { PlaneDialogs } from '../format/PlaneDialogs';
 import { cp, type ItemDocument } from '@qti3-editor/qti-model';
 import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { NodeSelection } from '@tiptap/pm/state';
@@ -422,6 +423,14 @@ function SharedHead({
       {head.missing ? null : <div ref={hostRef} className="qe-shared-head-text" />}
       {dialog?.kind === 'formula' ? <FormulaForm target={target} request={dialog} /> : null}
       {dialog?.kind === 'image' ? <ImageForm target={target} request={dialog} /> : null}
+      <PlaneDialogs
+        request={dialog}
+        editor={() => editorRef.current}
+        close={() => {
+          setDialog(null);
+          editorRef.current?.focus();
+        }}
+      />
       {warn ? (
         <ShellDialog
           isOpen

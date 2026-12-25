@@ -1,0 +1,774 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "Yhtään asiakirjaa ei ole auki. Aloita luomalla uusi tehtävä tai avaamalla aiemmin tehty."
+  },
+  "regions": {
+    "menubar": "Päävalikko",
+    "toolbar": "Muokkaus ja lisäys",
+    "tabs": "Avoimet asiakirjat",
+    "package": "Paketti",
+    "document": "Asiakirja",
+    "properties": "Ominaisuudet",
+    "result": "Tulos",
+    "problems": "Ongelmat",
+    "statusBar": "Tilarivi"
+  },
+  "common": {
+    "close": "Sulje",
+    "cancel": "Peruuta",
+    "ok": "OK",
+    "none": "— ei mitään",
+    "unsavedChanges": "Tallentamattomia muutoksia",
+    "closeTab": "Sulje {{title}}",
+    "moreTabs": "Lisää välilehtiä",
+    "closeDocument": "Sulje {{title}}",
+    "gotIt": "Selvä"
+  },
+  "menu": {
+    "collapsed": "Valikko",
+    "focusMenubar": "Valikkorivi",
+    "file": {
+      "title": "Tiedosto",
+      "new": "Uusi tehtävä",
+      "newMenu": {
+        "title": "Uusi",
+        "item": "Tehtävä",
+        "multipleChoice": "Monivalinta",
+        "stimulus": "Yhteinen teksti",
+        "test": "Koe",
+        "emptyPackage": "Tyhjä paketti"
+      },
+      "open": "Avaa…",
+      "openAny": "Avaa tiedosto tai paketti…",
+      "openFolder": "Avaa pakettikansio…",
+      "openRecent": "Avaa viimeisin",
+      "noRecent": "Ei äskettäin avattuja",
+      "save": "Tallenna",
+      "download": "Lataa paketti (.zip)",
+      "saveAs": "Tallenna nimellä…",
+      "saveAsFolder": "Tallenna kansiona…",
+      "saveAsSingle": "Tallenna yksittäisenä kysymyksenä…",
+      "exportDelivery": "Vie toteutusta varten…",
+      "exportMenu": {
+        "title": "Vie",
+        "item": "Tämä tehtävä .xml-tiedostona…"
+      },
+      "packageProperties": "Paketin ominaisuudet…",
+      "checkPackage": "Tarkista paketti",
+      "close": "Sulje asiakirja",
+      "closePackage": "Sulje paketti",
+      "newWindow": "Uusi ikkuna",
+      "exit": "Lopeta"
+    },
+    "edit": {
+      "title": "Muokkaa",
+      "undo": "Kumoa",
+      "undoTyping": "Kumoa kirjoittaminen",
+      "redo": "Tee uudelleen",
+      "redoTyping": "Tee kirjoittaminen uudelleen",
+      "cut": "Leikkaa",
+      "copy": "Kopioi",
+      "paste": "Liitä",
+      "editXml": "Muokkaa valinnan XML:ää…",
+      "pastePlain": "Liitä pelkkänä tekstinä",
+      "find": "Etsi…",
+      "findNext": "Etsi seuraava",
+      "findPrevious": "Etsi edellinen",
+      "replace": "Korvaa…",
+      "findInPackage": "Etsi koko paketista…",
+      "settings": "Asetukset…",
+      "moveUp": "Siirrä ylös",
+      "moveDown": "Siirrä alas"
+    },
+    "view": {
+      "title": "Näytä",
+      "page": "Sivu",
+      "structure": "Rakenne",
+      "xml": "XML",
+      "scoring": "Pisteytys",
+      "preview": "Esikatselu",
+      "sharedSheet": "Yhteiset tekstit ja työkalut",
+      "packageList": "Sisältöluettelo",
+      "panelsMenu": {
+        "title": "Ruudut",
+        "package": "Paketti",
+        "properties": "Ominaisuudet",
+        "problems": "Ongelmat"
+      },
+      "nextRegion": "Seuraava ikkunan osa",
+      "previousRegion": "Edellinen ikkunan osa",
+      "showHidden": "Näytä piilotetut",
+      "showQtiNames": "Näytä QTI-nimet",
+      "whoSees": "Kuka näkee mitä",
+      "themeMenu": {
+        "title": "Teema",
+        "system": "Sama kuin järjestelmässä",
+        "light": "Vaalea",
+        "dark": "Tumma"
+      },
+      "darkPage": "Tumma sivu",
+      "darkPageWhy": "Vain tummassa teemassa.",
+      "readAloud": "Lue ääneen",
+      "outlineMenu": {
+        "title": "Kokeen jäsennys",
+        "showAll": "Näytä kaikki",
+        "showHeadings": "Näytä vain osat ja osiot",
+        "showSettings": "Näytä asetukset"
+      },
+      "interfaceLarger": "Käyttöliittymän koko: suurempi",
+      "interfaceSmaller": "Käyttöliittymän koko: pienempi",
+      "interfaceReset": "Käyttöliittymän koko: palauta"
+    },
+    "insert": {
+      "title": "Lisää",
+      "picture": "Kuva…",
+      "table": "Taulukko…",
+      "equation": "Yhtälö",
+      "media": "Ääni tai video…",
+      "link": "Linkki…",
+      "glossary": "Sanaston termi…",
+      "include": "Lisää tiedostosta…",
+      "question": {
+        "title": "Kysymys",
+        "multipleChoice": "Monivalinta",
+        "shortAnswer": "Lyhyt vastaus",
+        "longAnswer": "Pitkä vastaus",
+        "dropdown": "Avattava luettelo tekstissä",
+        "order": "Järjestä",
+        "match": "Yhdistä parit",
+        "associate": "Muodosta parit",
+        "gapMatch": "Vedä sanat aukkoihin",
+        "hottext": "Valitse sanoja tekstistä",
+        "hotspot": "Napsauta kuvan alueita",
+        "selectPoint": "Napsauta kuvasta pistettä",
+        "positionObject": "Sijoita kohde kuvaan",
+        "graphicOrder": "Järjestä kuvan alueet",
+        "graphicAssociate": "Yhdistä kuvan alueita",
+        "graphicGapMatch": "Vedä kuvia kuvaan",
+        "pci": "Mukautettu kysymys",
+        "drawing": "Piirtäminen kuvaan",
+        "upload": "Tiedoston lähetys",
+        "slider": "Liukusäädin",
+        "hintButton": "Vihjepainike",
+        "group": {
+          "choose": "Valitse",
+          "write": "Kirjoita",
+          "orderMatch": "Järjestä ja yhdistä",
+          "picture": "Kuvassa",
+          "other": "Muut"
+        },
+        "hint": {
+          "multipleChoice": "Oppilaat valitsevat yhden tai useamman antamistasi vastauksista.",
+          "dropdown": "Tekstin sanasta tulee luettelo, josta valitaan.",
+          "hottext": "Oppilaat napsauttavat tekstistä kysymykseen sopivat sanat.",
+          "slider": "Oppilaat valitsevat luvun liukusäätimellä.",
+          "shortAnswer": "Lyhyt vastaus kenttään: sana tai luku.",
+          "longAnswer": "Pidempi teksti, jonka arvioit itse.",
+          "order": "Oppilaat järjestävät vastaukset oikeaan järjestykseen.",
+          "match": "Oppilaat yhdistävät jokaisen kohdan toisen luettelon kohtaan.",
+          "associate": "Oppilaat yhdistävät yhteen kuuluvat kohdat.",
+          "gapMatch": "Oppilaat vetävät sanat tekstin aukkoihin.",
+          "hotspot": "Oppilaat napsauttavat kuvan oikeita alueita.",
+          "selectPoint": "Oppilaat napsauttavat yhtä kuvan pistettä.",
+          "positionObject": "Oppilaat sijoittavat kohteen oikeaan paikkaan kuvassa.",
+          "graphicOrder": "Oppilaat järjestävät kuvan alueet.",
+          "graphicAssociate": "Oppilaat yhdistävät kuvan alueita.",
+          "graphicGapMatch": "Oppilaat vetävät kuvia paikoilleen kuvaan.",
+          "drawing": "Oppilaat piirtävät kuvaan.",
+          "upload": "Oppilaat lähettävät tiedoston.",
+          "pci": "Kysymys, joka suorittaa omaa skriptiään. Asiantuntijoille.",
+          "hintButton": "Painike, jota painamalla oppilaat voivat pyytää vihjettä."
+        }
+      },
+      "feedbackMenu": {
+        "title": "Palaute",
+        "add": "Lisää palaute…",
+        "inline": "Palaute tekstissä",
+        "block": "Palautelohko",
+        "modal": "Ponnahduspalaute"
+      },
+      "moreMenu": {
+        "title": "Muut",
+        "object": "Upotettu objekti (vanha)…",
+        "custom": "Mukautettu kysymys (vanhentunut)…"
+      },
+      "rubric": "Ohjeet roolille…",
+      "templateMenu": {
+        "title": "Vaihtelee oppilaittain",
+        "block": "Teksti, joka näytetään vain, kun…",
+        "inline": "Sanat, jotka näytetään vain, kun… (virkkeen sisällä)",
+        "printed": "Arvottu arvo…",
+        "printedInTest": "Kokeen arvo…"
+      },
+      "stimulus": "Yhteinen teksti…",
+      "stimulusMake": "Tee yhteinen teksti…",
+      "toolsMenu": {
+        "title": "Työkalu oppilaille",
+        "calculator": "Laskin",
+        "ruler": "Viivain",
+        "protractor": "Kulmaviivain",
+        "other": "Muu työkalu…"
+      }
+    },
+    "format": {
+      "title": "Muotoile",
+      "bold": "Lihavointi",
+      "italic": "Kursivointi",
+      "underline": "Alleviivaus",
+      "subscript": "Alaindeksi",
+      "superscript": "Yläindeksi",
+      "styleMenu": {
+        "title": "Kappaletyyli",
+        "normal": "Normaali teksti",
+        "heading": "Otsikko",
+        "bulleted": "Luettelomerkit",
+        "numbered": "Numerointi",
+        "indent": "Siirrä kohta tason alemmas",
+        "outdent": "Siirrä kohta tason ylemmäs"
+      },
+      "language": "Valinnan kieli…",
+      "classes": "Tyyliluokat…",
+      "speechMenu": {
+        "title": "Puhe",
+        "pronounce": "Ääntäminen…",
+        "pause": "Tauko",
+        "emphasis": "Painotus"
+      },
+      "screenReaderLabel": "Näytönlukuohjelman selite…",
+      "moreMenu": {
+        "title": "Lisää muotoiluja",
+        "abbr": "Lyhenne",
+        "dfn": "Määritelmä",
+        "cite": "Lähde (teoksen nimi)",
+        "q": "Lyhyt lainaus…",
+        "kbd": "Näppäimistösyöte",
+        "samp": "Tietokoneen tuloste",
+        "var": "Muuttujan nimi",
+        "bdi": "Eristä tekstin suunta",
+        "bdo": "Ohita tekstin suunta…",
+        "small": "Pienempi teksti",
+        "b": "Lihavointi ilman korostusta",
+        "i": "Kursivointi ilman korostusta",
+        "html_label": "Kentän selite",
+        "ruby": "Ruby-merkintä…",
+        "collapsible": "Kutistettava teksti",
+        "oldMenu": {
+          "title": "Vanha HTML",
+          "big": "Suurempi teksti",
+          "tt": "Konekirjoitusteksti",
+          "acronym": "Kirjainlyhenne"
+        }
+      },
+      "makeGap": "Tee aukko",
+      "makeDropdown": "Tee avattava luettelo",
+      "makeAnswerBox": "Tee vastauskenttä",
+      "makeSelectable": "Tee valittavaksi",
+      "itemStylesheets": "Tehtävän tyylitiedostot…",
+      "tableMenu": {
+        "title": "Taulukko",
+        "rowAbove": "Lisää rivi yläpuolelle",
+        "rowBelow": "Lisää rivi alapuolelle",
+        "columnLeft": "Lisää sarake vasemmalle",
+        "columnRight": "Lisää sarake oikealle",
+        "deleteRow": "Poista rivi",
+        "deleteColumn": "Poista sarake",
+        "selectCell": "Valitse solu",
+        "selectRow": "Valitse rivi",
+        "selectColumn": "Valitse sarake",
+        "selectTable": "Valitse taulukko",
+        "merge": "Yhdistä solut",
+        "mergeRight": "Yhdistä solu oikeanpuoleiseen soluun",
+        "mergeBelow": "Yhdistä solu alapuoliseen soluun",
+        "split": "Jaa solu",
+        "headerColumn": "Otsikkosarake käyttöön tai pois",
+        "delete": "Poista taulukko"
+      }
+    },
+    "item": {
+      "title": "Tehtävä",
+      "check": "Tarkista tehtävä",
+      "tryIt": "Kokeile",
+      "nextProblem": "Seuraava ongelma",
+      "previousProblem": "Edellinen ongelma",
+      "scoring": "Pisteytys…",
+      "draws": "Arvonnat",
+      "drawAgain": "Arvo uudelleen",
+      "showDraw": "Näytä arvonnan arvot",
+      "calculateScore": "Laske pistemäärä",
+      "wrapRule": "Sijoita sääntö rakenteeseen Jos … muuten",
+      "readRule": "Lue tämä sääntö",
+      "insertFunction": "Lisää funktio…",
+      "changeType": "Vaihda kysymystyyppi…",
+      "feedback": "Palaute…",
+      "accessibility": "Saavutettavuus…",
+      "settings": "Tehtävän ominaisuudet…",
+      "metadata": "Metatiedot…",
+      "markDraft": "Aseta nimiön tilaksi luonnos",
+      "advancedMenu": {
+        "title": "Lisäasetukset",
+        "variables": "Muuttujat",
+        "responseProcessing": "Vastausten käsittely",
+        "templateProcessing": "Säännöt ennen kysymystä",
+        "catalog": "Katalogi",
+        "companion": "Oppilaiden työkalut"
+      }
+    },
+    "help": {
+      "title": "Ohje",
+      "help": "Ohje: $t(app.name)",
+      "search": "Hae komentoja ja asetuksia…",
+      "shortcuts": "Pikanäppäimet",
+      "spec": "QTI 3 -määritys (avaa 1EdTechin sivuston)",
+      "checkUpdates": "Tarkista päivitykset…",
+      "about": "Tietoja ohjelmasta $t(app.name)"
+    },
+    "contextMenu": "Pikavalikko"
+  },
+  "toolbar": {
+    "save": "Tallenna",
+    "saveText": "Tallenna",
+    "download": "Lataa paketti (.zip)",
+    "downloadText": "Lataa",
+    "undo": "Kumoa",
+    "undoTyping": "Kumoa kirjoittaminen",
+    "redo": "Tee uudelleen",
+    "redoTyping": "Tee kirjoittaminen uudelleen",
+    "paragraphStyle": "Kappaletyyli",
+    "bold": "Lihavointi",
+    "italic": "Kursivointi",
+    "underline": "Alleviivaus",
+    "bulletedList": "Luettelomerkit",
+    "picture": "Kuva",
+    "table": "Taulukko",
+    "equation": "Yhtälö",
+    "insertQuestion": "Lisää kysymys",
+    "check": "Tarkista",
+    "preview": "Esikatselu"
+  },
+  "context": {
+    "multipleChoice": "Monivalinta",
+    "markCorrect": "Merkitse oikeaksi",
+    "addAnswer": "Lisää vastaus",
+    "moveUp": "Siirrä ylös",
+    "moveDown": "Siirrä alas",
+    "fromSelection": "Tee valitusta tekstistä"
+  },
+  "search": {
+    "title": "Hae komentoja ja asetuksia",
+    "placeholder": "Hae komentoja…",
+    "noResults": "Mitään ei löytynyt.",
+    "results_one": "{{count}} tulos",
+    "results_other": "{{count}} tulosta",
+    "kind": {
+      "command": "Komento",
+      "property": "Asetus",
+      "structure": "Rakenne"
+    }
+  },
+  "start": {
+    "title": "Aloitus",
+    "new": "Uusi",
+    "open": "Avaa",
+    "openButton": "Avaa tiedosto tai paketti…",
+    "recent": "Viimeisimmät",
+    "noRecent": "Ei äskettäin avattuja.",
+    "recentEntry": "{{name}}, {{location}}",
+    "recentEntryKind": "{{name}}, {{kind}}, {{location}}",
+    "recentKind": {
+      "zip": "Zip-tiedosto",
+      "folder": "Kansio",
+      "xml": "Yksittäinen kysymys"
+    },
+    "recoveredIn": "{{name}} (paketti: {{package}})",
+    "recoveredMore": "{{names}} ja {{count}} muuta",
+    "kept": "Tallessa tässä selaimessa",
+    "keptHelp": "Tämä selain säilyttää nämä kopiot; ne eivät ole Lataukset-kansiossasi.",
+    "keptLastChange": "Viimeisin muutos: {{time}} · uudempi kuin viimeisin latauksesi",
+    "keptNotDownloaded": "Viimeisin muutos: {{time}} · ei vielä ladattu",
+    "recoveryPending": "Hetki sitten tallentamatta jäänyt työ: {{names}}. Voit avata sen muutaman sekunnin kuluttua.",
+    "recoveredTitle": "Palautettu: {{title}}",
+    "recoveredText": "Tämä työ oli auki ja tallentamatta, kun editori viimeksi suljettiin. Palautettu kopio on saatavilla.",
+    "openRecovered": "Avaa palautettu versio",
+    "discard": "Hylkää",
+    "goodToKnow": "Hyvä tietää",
+    "goodToKnowText": "Työsi tallennetaan tiedostoihin, joita muutkin koejärjestelmät pystyvät lukemaan (QTI 3). Keskeneräisen työn voi aina tallentaa; ongelmat näytetään luettelossa ja estävät vain viennin.",
+    "tiles": {
+      "item": "Tehtävä",
+      "itemHint": "Tyhjä sivu yhdelle tai useammalle kysymykselle",
+      "multipleChoice": "Monivalinta",
+      "shortAnswer": "Lyhyt vastaus",
+      "test": "Koe",
+      "stimulus": "Yhteinen teksti",
+      "emptyPackage": "Tyhjä paketti"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "Nimetön tehtävä",
+    "untitledItem": "Nimetön tehtävä",
+    "placeholder": "Kirjoita kysymyksen teksti tähän.",
+    "paragraphLabel": "Tehtävän teksti",
+    "howAnswer": "Miten oppilaiden pitää vastata?",
+    "answerRow": "Vastaustyypit",
+    "multipleChoice": "Monivalinta",
+    "shortAnswer": "Lyhyt vastaus",
+    "putInOrder": "Järjestä",
+    "matchPairs": "Yhdistä parit",
+    "allTypes": "Kaikki kysymystyypit…",
+    "prompt": "Kysymys",
+    "promptPlaceholder": "Kirjoita kysymys",
+    "answerLabel": "Vastaus {{letter}}",
+    "answerPlaceholder": "Kirjoita vastaus",
+    "correct": "✓ Oikein",
+    "markCorrect": "Merkitse oikeaksi",
+    "addAnswer": "Lisää vastaus",
+    "structureTitle": "Tehtävän rakenne",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "Merkitse oikeaksi, vastaus {{letter}}"
+  },
+  "preview": {
+    "backToEditing": "Takaisin muokkaamaan",
+    "startAgain": "Aloita alusta",
+    "bar": "Esikatselu",
+    "noQuestion": "Kokeiltavaa kysymystä ei vielä ole.",
+    "submit": "Lähetä",
+    "player": {
+      "adjustedContext": "Tämä toistin ei pysty lukemaan ulkoisia arvoja. Tässä esikatselussa se sai ne kiinteinä arvoina: {{list}}.",
+      "adjustedUndeclared": "Kysymys käyttää nimiä, joita se ei määrittele: {{list}}. Toistin sai ne ilman arvoa, jotta se ei pysähdy.",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} ilman arvoa",
+      "adjustedPicture": "Tämä toistin sijoittaa alueita ja kohteita vain omassa muodossaan olevaan kuvaan. Tässä esikatselussa se sai kysymyksen kuvan siinä muodossa.",
+      "adjustedObject_one": "Kohdetta ei näytetä esikatselussa: {{list}}. Vain kuvia voi näyttää objekteina.",
+      "adjustedObject_other": "Kohteita ei näytetä esikatselussa: {{list}}. Vain kuvia voi näyttää objekteina.",
+      "adjustedUnchanged": "Itse kysymystä ei muuteta.",
+      "logged_one": "Tämän istunnon aikana esikatselu pisteytti {{count}} yrityksen eri tavalla kuin editori. Tarkista kysymyksen pisteytys.",
+      "logged_other": "Tämän istunnon aikana esikatselu pisteytti {{count}} yritystä eri tavalla kuin editori. Tarkista kysymyksen pisteytys."
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "Valinta",
+      "item": "Tehtävä",
+      "test": "Koe",
+      "sharedText": "Yhteinen teksti",
+      "package": "Paketti",
+      "accessibility": "Saavutettavuus"
+    },
+    "nothing": "Mitään ei ole valittu.",
+    "itemProperties": "Tehtävän ominaisuudet",
+    "breadcrumb": "Valinta",
+    "section": {
+      "general": "Yleiset",
+      "scoring": "Pisteytys",
+      "itemAttributes": "Tehtävä",
+      "language": "Kieli"
+    },
+    "item": {
+      "title": "Otsikko",
+      "label": "Merkintä omaan käyttöön",
+      "labelHint": "Jotkin järjestelmät näyttävät sen luetteloissa. Oppilaat eivät näe sitä.",
+      "language": "Kieli",
+      "adaptive": "Oppilas voi lähettää vastauksen useammin kuin kerran (mukautuva)",
+      "adaptiveHint": "Pisteytys ratkaisee, milloin kysymys on valmis. Vihjepainikkeet ja uudelleenyrittäminen edellyttävät tätä.",
+      "tryAgain": "Väärän vastauksen jälkeen oppilas voi yrittää uudelleen",
+      "tryAgainOff": "Pois: ensimmäinen oppilaan lähettämä vastaus päättää kysymyksen.",
+      "tryAgainOn": "Vastauksen palaute näytetään vain viimeisestä yrityksestä; vihje säilyy. Tehtävä on mukautuva.",
+      "tryAgainEndsRight": "Kysymys päättyy, kun kaikki vastaukset ovat oikein.",
+      "tryAgainEndsLimit_one": "Kysymys päättyy, kun kaikki vastaukset ovat oikein, tai {{count}} yrityksen jälkeen.",
+      "tryAgainEndsLimit_other": "Kysymys päättyy, kun kaikki vastaukset ovat oikein, tai {{count}} yrityksen jälkeen.",
+      "tryAgainOwnRules": "Pisteytyksellä on omat sääntönsä, joten tätä ei voi asettaa tässä. Palaa ensin Pisteytys-näkymässä vakiopisteytykseen.",
+      "tryAgainTurnedOn": "Oppilaat voivat yrittää uudelleen väärän vastauksen jälkeen. Tehtävä on nyt mukautuva. Ctrl+Z kumoaa tämän.",
+      "tryAgainTurnedOff": "Oppilaat lähettävät taas vain kerran: ensimmäinen vastaus päättää kysymyksen.",
+      "tryAgainLimit": "Lopeta, kun yrityksiä on",
+      "tryAgainUntilRight": "Ei rajaa: kunnes kaikki on oikein",
+      "tryAgainAttempts_one": "{{count}} yritys",
+      "tryAgainAttempts_other": "{{count}} yritystä",
+      "tryAgainNoLimit": "Ilman rajaa oppilas, joka ei koskaan vastaa oikein, ei pysty päättämään kysymystä.",
+      "timeDependent": "Aikariippuvainen",
+      "toolName": "Työkalun nimi",
+      "toolVersion": "Työkalun versio",
+      "titleRequired": "Anna tehtävälle otsikko, jotta sen löytää paketista.",
+      "titleHint": "Näytetään Paketti-ruudussa ja kokeiden jäsennyksissä. Jos kenttä jätetään tyhjäksi, välilehti ja Paketti-ruutu käyttävät kysymyksen ensimmäistä riviä."
+    },
+    "choice": {
+      "maxChoices": "Vastauksia enintään",
+      "maxChoicesHint": "0: oppilaat voivat valita niin monta kuin haluavat.",
+      "minChoices": "Vastauksia vähintään",
+      "shuffle": "Sekoita vastaukset",
+      "correctAnswer": "Oikea vastaus",
+      "noCorrect": "— ei valittu",
+      "points": "Pisteet",
+      "answerName": "Vastauksen nimi"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "XML-näkymä näyttää koko tehtävän. Palaa sivulle nähdäksesi valitsemasi kohdan ominaisuudet."
+  },
+  "problems": {
+    "title": "Ongelmat",
+    "close": "Sulje Ongelmat-ruutu",
+    "none": "Tässä tehtävässä ei ole ongelmia.",
+    "severity": {
+      "error": "Virhe",
+      "warning": "Varoitus",
+      "note": "Vinkki"
+    },
+    "todo": "Kesken",
+    "noCorrect": "Oppilaat eivät voi koskaan saada tätä pistettä.",
+    "noCorrectPlace": "Monivalinta, ei oikeaa vastausta",
+    "emptyPrompt": "Oppilaat eivät tiedä, mihin vastata.",
+    "emptyPromptPlace": "Monivalinta, kysymys",
+    "emptyAnswer": "Tyhjää vastausta ei voi erottaa muista.",
+    "emptyAnswerPlace": "Monivalinta, vastaus {{letter}}",
+    "titleMissing": "Ilman otsikkoa tätä tehtävää on vaikea löytää paketista.",
+    "titleMissingPlace": "Tehtävä, otsikko"
+  },
+  "status": {
+    "more": "Tila",
+    "region": "Tilarivi",
+    "position": "Tehtävä {{n}}/{{total}}",
+    "positionStimulus": "Yhteinen teksti {{n}}/{{total}}",
+    "positionTest": "Koe {{n}}/{{total}}",
+    "noDocument": "Ei asiakirjaa",
+    "todo": "Kesken: {{count}}",
+    "problemsHint": "Näyttää ne Ongelmat-ruudussa",
+    "errors_one": "{{count}} virhe",
+    "errors_other": "{{count}} virhettä",
+    "warnings_one": "{{count}} varoitus",
+    "warnings_other": "{{count}} varoitusta",
+    "tips_one": "{{count}} vinkki",
+    "tips_other": "{{count}} vinkkiä",
+    "noProblems": "Ei ongelmia",
+    "views": "Näkymä",
+    "zoom": "Zoomaus {{percent}} %",
+    "language": "Kieli",
+    "save": {
+      "never": "Ei vielä tallennettu",
+      "saved": "Tallennettu: {{time}}",
+      "dirty": "Tallentamattomia muutoksia · säilytetään palautusta varten",
+      "dirtyNotKept": "Tallentamattomia muutoksia",
+      "otherTabs": "Tallennettu · muissa välilehdissä on muutoksia",
+      "partial_one": "Tallennettu: {{time}} · {{count}} muutos jäi tallentamatta: {{reason}}",
+      "partial": "Tallennettu: {{time}} · {{count}} muutosta jäi tallentamatta: {{reason}}",
+      "savedNoTime": "Tallennettu"
+    },
+    "kept": {
+      "never": "Tallessa tässä selaimessa · ei vielä ladattu",
+      "clean": "Tallessa tässä selaimessa · ladattu: {{time}}, ei muutoksia sen jälkeen",
+      "dirty_one": "Tallessa tässä selaimessa · {{count}} muutos viimeisimmän latauksen jälkeen ({{time}})",
+      "dirty_other": "Tallessa tässä selaimessa · {{count}} muutosta viimeisimmän latauksen jälkeen ({{time}})",
+      "dirtyNever_one": "Tallessa tässä selaimessa · {{count}} muutos, ei vielä ladattu",
+      "dirtyNever_other": "Tallessa tässä selaimessa · {{count}} muutosta, ei vielä ladattu"
+    },
+    "download": "Lataa .zip",
+    "view": {
+      "page": "Sivu",
+      "structure": "Rakenne",
+      "xml": "XML",
+      "scoring": "Pisteytys",
+      "preview": "Esikatselu"
+    },
+    "pageZoom": "Sivun zoomaus {{percent}} %"
+  },
+  "dialog": {
+    "save": {
+      "title": "Tallenna",
+      "name": "Nimi",
+      "saveAs": "Tallenna muodossa",
+      "package": "Yksi tiedosto (.zip)",
+      "packageHelp": "Kaikki yhdessä tiedostossa, jonka voit jakaa tai avata uudelleen.",
+      "folder": "Kansio, jossa on tiedostoja",
+      "folderHelp": "Kansio, jossa on erilliset tiedostot. Sopii parhaiten versionhallintaan.",
+      "single": "Vain tämä kysymys (.xml)",
+      "singleHelp": "Pelkkä tämä kysymys ilman pakettia. Käytettävissä vain, kun kysymyksiä on yksi.",
+      "save": "Tallenna"
+    },
+    "download": {
+      "title": "Lataa pakettisi",
+      "intro": "Tämä selain ei voi tallentaa takaisin tiedostoihisi.",
+      "point1": "Työsi säilyy tässä selaimessa muokkauksen ajan.",
+      "point2": "Lataa paketti tallentaa .zip-kopion, jonka voit säilyttää, jakaa tai avata uudelleen.",
+      "fileName": "Tiedostonimi",
+      "example": "Ladataan nimellä: {{name}}",
+      "dontExplain": "Älä selitä tätä enää tällä tietokoneella",
+      "download": "Lataa"
+    },
+    "closeConfirm": {
+      "title": "Tallennetaanko muutokset?",
+      "text": "Kohteessa ”{{title}}” on tallentamattomia muutoksia.",
+      "save": "Tallenna",
+      "dontSave": "Älä tallenna",
+      "cancel": "Peruuta",
+      "windowText": "Näissä on tallentamattomia muutoksia:",
+      "andMore_one": "ja {{count}} muu",
+      "andMore_other": "ja {{count}} muuta"
+    },
+    "closePackage": {
+      "text": "Kohteessa ”{{name}}” on tallentamattomia muutoksia."
+    },
+    "closeBrowser": {
+      "title": "Ladataanko ennen sulkemista?",
+      "text_one": "{{count}} muutos viimeisimmän latauksesi jälkeen. Jos suljet, työsi säilyy tässä selaimessa.",
+      "text_other": "{{count}} muutosta viimeisimmän latauksesi jälkeen. Jos suljet, työsi säilyy tässä selaimessa.",
+      "download": "Lataa…",
+      "close": "Sulje, säilytä selaimessa",
+      "cancel": "Peruuta"
+    },
+    "shortcuts": {
+      "title": "Pikanäppäimet",
+      "command": "Komento",
+      "shortcut": "Pikanäppäin",
+      "none": "Vain valikossa"
+    },
+    "about": {
+      "title": "Tietoja ohjelmasta $t(app.name)",
+      "text": "Tekstinkäsittelyohjelman kaltainen editori QTI 3.0.1 -koemateriaalille.",
+      "player": "Esikatselu näyttää kysymykset Citolabin qti-components-toistimella. Jokin muu toistin voi näyttää ne eri tavalla."
+    },
+    "updates": {
+      "title": "Tarkista päivitykset",
+      "checking": "Etsitään uudempaa versiota…",
+      "latest": "Sinulla on uusin versio.",
+      "found": "Versio {{version}} on saatavilla.",
+      "notes": "Uutta:",
+      "restart": "Tallenna ensin työsi: $t(app.name) sulkeutuu ja käynnistyy uudelleen päivityksen asentamiseksi.",
+      "failed": "Päivityksiä ei voitu tarkistaa. Tarkista internetyhteys ja yritä myöhemmin uudelleen.",
+      "installing": "Ladataan ja asennetaan päivitystä…",
+      "installFailed": "Päivitystä ei voitu asentaa. Mikään ei muuttunut.",
+      "install": "Asenna ja käynnistä uudelleen",
+      "later": "Myöhemmin"
+    }
+  },
+  "infobar": {
+    "label": "Ilmoitus",
+    "browserCannotSave": "Tämä selain ei voi tallentaa takaisin tiedostoihisi. Työsi säilyy tässä selaimessa; Lataa paketti tallentaa .zip-kopion."
+  },
+  "package": {
+    "title": "Paketti",
+    "untitled": "Nimetön paketti",
+    "notSavedYet": "Ei vielä tallennettu",
+    "newInPackage": "Uusi tähän pakettiin",
+    "filter": "Suodata tehtäviä",
+    "filterPlaceholder": "Suodata tehtäviä",
+    "count": "{{shown}}/{{total}}",
+    "items": "Tehtävät",
+    "stimuli": "Yhteiset tekstit",
+    "tests": "Kokeet",
+    "media": "Media",
+    "properties": "Paketin ominaisuudet",
+    "draft": "Luonnos",
+    "empty": "Mitään ei ole auki.",
+    "noMatches": "Yksikään tehtävä ei vastaa hakua.",
+    "where": {
+      "browser": "Tallessa tässä selaimessa",
+      "unsaved": "Ei vielä tallennettu"
+    },
+    "sampleName": "Biologian koe"
+  },
+  "structure": {
+    "question": "Kysymys {{n}}",
+    "feedbackBlock": "Palautelohko",
+    "feedbackInline": "Palaute tekstissä",
+    "node": {
+      "item": "Tehtävä",
+      "variables": "Muuttujat",
+      "itemText": "Tehtävän teksti",
+      "responseProcessing": "Vastausten käsittely",
+      "templateProcessing": "Säännöt ennen kysymystä",
+      "feedback": "Ponnahduspalaute",
+      "stylesheets": "Tyylitiedostot",
+      "catalog": "Katalogi",
+      "companion": "Oppilaiden työkalut",
+      "metadata": "Metatiedot"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "QTI-paketti tai -tehtävä",
+      "zip": "QTI-paketti (.zip)",
+      "xml": "QTI-tehtävä (.xml)"
+    },
+    "dialog": {
+      "openPackage": "Avaa",
+      "openFolder": "Avaa pakettikansio",
+      "savePackage": "Tallenna nimellä",
+      "saveFolder": "Tallenna pakettikansio",
+      "exportPackage": "Vie toteutusta varten",
+      "saveReport": "Tallenna raportti"
+    },
+    "appMenu": {
+      "about": "Tietoja ohjelmasta {{app}}",
+      "services": "Palvelut",
+      "hide": "Kätke {{app}}",
+      "hideOthers": "Kätke muut",
+      "showAll": "Näytä kaikki",
+      "quit": "Lopeta {{app}}",
+      "selectAll": "Valitse kaikki",
+      "fullscreen": "Siirry koko näytön tilaan",
+      "window": "Ikkuna",
+      "minimize": "Pienennä",
+      "maximize": "Zoomaa"
+    }
+  },
+  "announce": {
+    "checkNone": "Tarkistus valmis: ei ongelmia.",
+    "checkDone": "Tarkistus valmis: {{summary}}.",
+    "problem": "{{severity}} {{n}}/{{total}}: {{message}}",
+    "moved": "Vastaus {{letter}} siirretty kohtaan {{n}}/{{total}}."
+  },
+  "documentFailed": {
+    "title": "Tätä asiakirjaa ei voi näyttää",
+    "what": "Editorissa tapahtui virhe tämän asiakirjan näyttämisen aikana. Muut asiakirjasi toimivat edelleen.",
+    "kept": "Muutoksesi säilyvät edelleen palautusta varten. Voit katsoa tämän asiakirjan XML:ää tai sulkea sen.",
+    "openXml": "Avaa XML-näkymässä",
+    "close": "Sulje"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "Jokin meni vikaan",
+      "what": "Editori kohtasi ongelman eikä voi jatkaa. Lataa se uudelleen jatkaaksesi."
+    },
+    "packageList": {
+      "title": "Paketin sisältöä ei voi näyttää",
+      "what": "Editorissa tapahtui virhe luettelon näyttämisen aikana. Avoin asiakirjasi toimii edelleen."
+    },
+    "kept": "Tallentamaton työ tarjotaan uudelleen, kun sivu on ladattu uudelleen.",
+    "reload": "Lataa uudelleen"
+  },
+  "shell": {
+    "commands": "Komennot",
+    "skipDocument": "Siirry asiakirjaan",
+    "skipPackage": "Siirry pakettiin",
+    "more": "Lisää",
+    "package": "Paketti",
+    "properties": "Ominaisuudet",
+    "splitterHint": "Muuta kokoa vetämällä tai kaksoisnapsauta, niin ruutu on levein tai kapein",
+    "splitter": "Muuta ruudun kokoa"
+  },
+  "settings": {
+    "title": "Asetukset",
+    "interfaceSize": "Käyttöliittymän koko",
+    "interfaceSizeHelp": "Skaalaa editorin kaikki tekstit ja säätimet. Sivulla on oma zoomauksensa tilarivillä.",
+    "theme": "Teema",
+    "close": "Sulje",
+    "language": "Sovelluksen kieli",
+    "languageSystem": "Sama kuin järjestelmässä",
+    "languageSearch": "Hae kieliä",
+    "languageNone": "Kieltä ei löytynyt.",
+    "languageNote": "Tulee voimaan, kun seuraavan kerran käynnistät editorin tai lataat sivun uudelleen. Kysymystesi kieli ei muutu."
+  },
+  "loadFailed": {
+    "title": "Lataus epäonnistui",
+    "text": "Tätä sovelluksen osaa ei voitu ladata. Tarkista yhteys tai lataa sivu uudelleen, jos uusi versio on julkaistu.",
+    "retry": "Yritä uudelleen"
+  }
+}

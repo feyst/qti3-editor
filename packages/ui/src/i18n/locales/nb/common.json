@@ -1,0 +1,774 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "Ingen dokumenter er åpne. Opprett en ny oppgave eller åpne en eksisterende for å begynne."
+  },
+  "regions": {
+    "menubar": "Hovedmeny",
+    "toolbar": "Rediger og sett inn",
+    "tabs": "Åpne dokumenter",
+    "package": "Pakke",
+    "document": "Dokument",
+    "properties": "Egenskaper",
+    "result": "Resultat",
+    "problems": "Problemer",
+    "statusBar": "Statuslinje"
+  },
+  "common": {
+    "close": "Lukk",
+    "cancel": "Avbryt",
+    "ok": "OK",
+    "none": "— ingen",
+    "unsavedChanges": "Endringer som ikke er lagret",
+    "closeTab": "Lukk {{title}}",
+    "moreTabs": "Flere faner",
+    "closeDocument": "Lukk {{title}}",
+    "gotIt": "Skjønner"
+  },
+  "menu": {
+    "collapsed": "Meny",
+    "focusMenubar": "Menylinje",
+    "file": {
+      "title": "Fil",
+      "new": "Ny oppgave",
+      "newMenu": {
+        "title": "Ny",
+        "item": "Oppgave",
+        "multipleChoice": "Flervalg",
+        "stimulus": "Felles tekst",
+        "test": "Prøve",
+        "emptyPackage": "Tom pakke"
+      },
+      "open": "Åpne…",
+      "openAny": "Åpne fil eller pakke…",
+      "openFolder": "Åpne pakkemappe…",
+      "openRecent": "Åpne nylig brukte",
+      "noRecent": "Ingenting åpnet nylig",
+      "save": "Lagre",
+      "download": "Last ned pakke (.zip)",
+      "saveAs": "Lagre som…",
+      "saveAsFolder": "Lagre som mappe…",
+      "saveAsSingle": "Lagre som enkeltspørsmål…",
+      "exportDelivery": "Eksporter for gjennomføring…",
+      "exportMenu": {
+        "title": "Eksporter",
+        "item": "Denne oppgaven som .xml…"
+      },
+      "packageProperties": "Pakkeegenskaper…",
+      "checkPackage": "Kontroller pakke",
+      "close": "Lukk dokument",
+      "closePackage": "Lukk pakke",
+      "newWindow": "Nytt vindu",
+      "exit": "Avslutt"
+    },
+    "edit": {
+      "title": "Rediger",
+      "undo": "Angre",
+      "undoTyping": "Angre skriving",
+      "redo": "Gjør om",
+      "redoTyping": "Gjør om skriving",
+      "cut": "Klipp ut",
+      "copy": "Kopier",
+      "paste": "Lim inn",
+      "editXml": "Rediger XML for utvalget…",
+      "pastePlain": "Lim inn som ren tekst",
+      "find": "Søk…",
+      "findNext": "Søk etter neste",
+      "findPrevious": "Søk etter forrige",
+      "replace": "Erstatt…",
+      "findInPackage": "Søk i hele pakken…",
+      "settings": "Innstillinger…",
+      "moveUp": "Flytt opp",
+      "moveDown": "Flytt ned"
+    },
+    "view": {
+      "title": "Vis",
+      "page": "Side",
+      "structure": "Struktur",
+      "xml": "XML",
+      "scoring": "Poengsetting",
+      "preview": "Forhåndsvisning",
+      "sharedSheet": "Felles tekster og verktøy",
+      "packageList": "Innholdsliste",
+      "panelsMenu": {
+        "title": "Ruter",
+        "package": "Pakke",
+        "properties": "Egenskaper",
+        "problems": "Problemer"
+      },
+      "nextRegion": "Neste rute",
+      "previousRegion": "Forrige rute",
+      "showHidden": "Vis skjult",
+      "showQtiNames": "Vis QTI-navn",
+      "whoSees": "Hvem ser hva",
+      "themeMenu": {
+        "title": "Tema",
+        "system": "Samme som systemet",
+        "light": "Lyst",
+        "dark": "Mørkt"
+      },
+      "darkPage": "Mørk side",
+      "darkPageWhy": "Bare i det mørke temaet.",
+      "readAloud": "Les høyt",
+      "outlineMenu": {
+        "title": "Prøveoversikt",
+        "showAll": "Vis alt",
+        "showHeadings": "Vis bare deler og seksjoner",
+        "showSettings": "Vis innstillinger"
+      },
+      "interfaceLarger": "Størrelse på grensesnittet: større",
+      "interfaceSmaller": "Størrelse på grensesnittet: mindre",
+      "interfaceReset": "Størrelse på grensesnittet: tilbakestill"
+    },
+    "insert": {
+      "title": "Sett inn",
+      "picture": "Bilde…",
+      "table": "Tabell…",
+      "equation": "Formel",
+      "media": "Lyd eller video…",
+      "link": "Kobling…",
+      "glossary": "Ordlisteterm…",
+      "include": "Sett inn fra fil…",
+      "question": {
+        "title": "Spørsmål",
+        "multipleChoice": "Flervalg",
+        "shortAnswer": "Kort svar",
+        "longAnswer": "Langt svar",
+        "dropdown": "Nedtrekksliste i tekst",
+        "order": "Sett i rekkefølge",
+        "match": "Koble par",
+        "associate": "Forbind par",
+        "gapMatch": "Dra ord til luker",
+        "hottext": "Velg ord i en tekst",
+        "hotspot": "Klikk på områder i et bilde",
+        "selectPoint": "Klikk på et punkt i et bilde",
+        "positionObject": "Plasser et objekt på et bilde",
+        "graphicOrder": "Sett områder i et bilde i rekkefølge",
+        "graphicAssociate": "Forbind områder i et bilde",
+        "graphicGapMatch": "Dra bilder til et bilde",
+        "pci": "Egendefinert spørsmål",
+        "drawing": "Tegning på et bilde",
+        "upload": "Filopplasting",
+        "slider": "Glidebryter",
+        "hintButton": "Hintknapp",
+        "group": {
+          "choose": "Velge",
+          "write": "Skrive",
+          "orderMatch": "Rekkefølge og koble",
+          "picture": "På et bilde",
+          "other": "Annet"
+        },
+        "hint": {
+          "multipleChoice": "Elevene velger ett eller flere av svarene du gir.",
+          "dropdown": "Et ord i teksten blir en liste å velge fra.",
+          "hottext": "Elevene klikker på ordene i en tekst som passer til spørsmålet.",
+          "slider": "Elevene drar til et tall.",
+          "shortAnswer": "Et kort svar i et felt: et ord eller et tall.",
+          "longAnswer": "En lengre tekst som du vurderer selv.",
+          "order": "Elevene setter svarene i riktig rekkefølge.",
+          "match": "Elevene kobler hvert element med ett fra en annen liste.",
+          "associate": "Elevene forbinder elementene som hører sammen.",
+          "gapMatch": "Elevene drar ord til lukene i en tekst.",
+          "hotspot": "Elevene klikker på de riktige områdene i et bilde.",
+          "selectPoint": "Elevene klikker på ett punkt i et bilde.",
+          "positionObject": "Elevene plasserer et objekt på riktig sted i et bilde.",
+          "graphicOrder": "Elevene setter områder i et bilde i rekkefølge.",
+          "graphicAssociate": "Elevene forbinder områder i et bilde.",
+          "graphicGapMatch": "Elevene drar bilder til steder i et bilde.",
+          "drawing": "Elevene tegner på et bilde.",
+          "upload": "Elevene leverer en fil.",
+          "pci": "Et spørsmål som kjører sitt eget skript. For eksperter.",
+          "hintButton": "En knapp elevene trykker på for å be om et hint."
+        }
+      },
+      "feedbackMenu": {
+        "title": "Tilbakemelding",
+        "add": "Legg til tilbakemelding…",
+        "inline": "Tilbakemelding i teksten",
+        "block": "Tilbakemeldingsblokk",
+        "modal": "Tilbakemelding i popup-vindu"
+      },
+      "moreMenu": {
+        "title": "Mer",
+        "object": "Innebygd objekt (gammelt)…",
+        "custom": "Egendefinert spørsmål (foreldet)…"
+      },
+      "rubric": "Instruksjoner for en rolle…",
+      "templateMenu": {
+        "title": "Varierer per elev",
+        "block": "Tekst som bare vises når…",
+        "inline": "Ord som bare vises når… (inne i en setning)",
+        "printed": "Trukket verdi…",
+        "printedInTest": "Verdi fra prøven…"
+      },
+      "stimulus": "Felles tekst…",
+      "stimulusMake": "Gjør til felles tekst…",
+      "toolsMenu": {
+        "title": "Verktøy for elever",
+        "calculator": "Kalkulator",
+        "ruler": "Linjal",
+        "protractor": "Gradskive",
+        "other": "Annet verktøy…"
+      }
+    },
+    "format": {
+      "title": "Format",
+      "bold": "Fet",
+      "italic": "Kursiv",
+      "underline": "Understreking",
+      "subscript": "Senket skrift",
+      "superscript": "Hevet skrift",
+      "styleMenu": {
+        "title": "Avsnittsstil",
+        "normal": "Normal tekst",
+        "heading": "Overskrift",
+        "bulleted": "Punktliste",
+        "numbered": "Nummerert liste",
+        "indent": "Flytt listepunkt ett nivå inn",
+        "outdent": "Flytt listepunkt ett nivå ut"
+      },
+      "language": "Språk for utvalget…",
+      "classes": "Stilklasser…",
+      "speechMenu": {
+        "title": "Tale",
+        "pronounce": "Uttal som…",
+        "pause": "Pause",
+        "emphasis": "Trykk"
+      },
+      "screenReaderLabel": "Betegnelse for skjermleser…",
+      "moreMenu": {
+        "title": "Mer formatering",
+        "abbr": "Forkortelse",
+        "dfn": "Definisjon",
+        "cite": "Henvisning (en tittel)",
+        "q": "Kort sitat…",
+        "kbd": "Tastaturinndata",
+        "samp": "Datamaskinutdata",
+        "var": "Variabelnavn",
+        "bdi": "Isoler tekstretning",
+        "bdo": "Overstyr tekstretning…",
+        "small": "Mindre tekst",
+        "b": "Fet, uten trykk",
+        "i": "Kursiv, uten trykk",
+        "html_label": "Betegnelse for et felt",
+        "ruby": "Ruby-merknad…",
+        "collapsible": "Sammenleggbar tekst",
+        "oldMenu": {
+          "title": "Gammel HTML",
+          "big": "Større tekst",
+          "tt": "Skrivemaskintekst",
+          "acronym": "Akronym"
+        }
+      },
+      "makeGap": "Gjør til luke",
+      "makeDropdown": "Gjør til nedtrekksliste",
+      "makeAnswerBox": "Gjør til svarfelt",
+      "makeSelectable": "Gjør valgbar",
+      "itemStylesheets": "Stilark for oppgaven…",
+      "tableMenu": {
+        "title": "Tabell",
+        "rowAbove": "Sett inn rad over",
+        "rowBelow": "Sett inn rad under",
+        "columnLeft": "Sett inn kolonne til venstre",
+        "columnRight": "Sett inn kolonne til høyre",
+        "deleteRow": "Slett rad",
+        "deleteColumn": "Slett kolonne",
+        "selectCell": "Merk celle",
+        "selectRow": "Merk rad",
+        "selectColumn": "Merk kolonne",
+        "selectTable": "Merk tabell",
+        "merge": "Slå sammen celler",
+        "mergeRight": "Slå sammen cellen med cellen til høyre",
+        "mergeBelow": "Slå sammen cellen med cellen under",
+        "split": "Del celle",
+        "headerColumn": "Overskriftskolonne av eller på",
+        "delete": "Slett tabell"
+      }
+    },
+    "item": {
+      "title": "Oppgave",
+      "check": "Kontroller oppgave",
+      "tryIt": "Prøv ut",
+      "nextProblem": "Neste problem",
+      "previousProblem": "Forrige problem",
+      "scoring": "Poengsetting…",
+      "draws": "Trekninger",
+      "drawAgain": "Trekk på nytt",
+      "showDraw": "Vis verdiene i en trekning",
+      "calculateScore": "Beregn poengsum",
+      "wrapRule": "Legg regelen i Hvis … ellers",
+      "readRule": "Les denne regelen",
+      "insertFunction": "Sett inn funksjon…",
+      "changeType": "Endre spørsmålstype…",
+      "feedback": "Tilbakemelding…",
+      "accessibility": "Tilgjengelighet…",
+      "settings": "Oppgaveegenskaper…",
+      "metadata": "Metadata…",
+      "markDraft": "Sett etikettstatus til utkast",
+      "advancedMenu": {
+        "title": "Avansert",
+        "variables": "Variabler",
+        "responseProcessing": "Svarbehandling",
+        "templateProcessing": "Regler før spørsmålet",
+        "catalog": "Katalog",
+        "companion": "Verktøy for elever"
+      }
+    },
+    "help": {
+      "title": "Hjelp",
+      "help": "Hjelp for $t(app.name)",
+      "search": "Søk etter kommandoer og innstillinger…",
+      "shortcuts": "Hurtigtaster",
+      "spec": "QTI 3-spesifikasjonen (åpner nettstedet til 1EdTech)",
+      "checkUpdates": "Se etter oppdateringer…",
+      "about": "Om $t(app.name)"
+    },
+    "contextMenu": "Hurtigmeny"
+  },
+  "toolbar": {
+    "save": "Lagre",
+    "saveText": "Lagre",
+    "download": "Last ned pakke (.zip)",
+    "downloadText": "Last ned",
+    "undo": "Angre",
+    "undoTyping": "Angre skriving",
+    "redo": "Gjør om",
+    "redoTyping": "Gjør om skriving",
+    "paragraphStyle": "Avsnittsstil",
+    "bold": "Fet",
+    "italic": "Kursiv",
+    "underline": "Understreking",
+    "bulletedList": "Punktliste",
+    "picture": "Bilde",
+    "table": "Tabell",
+    "equation": "Formel",
+    "insertQuestion": "Sett inn spørsmål",
+    "check": "Kontroller",
+    "preview": "Forhåndsvis"
+  },
+  "context": {
+    "multipleChoice": "Flervalg",
+    "markCorrect": "Merk som riktig",
+    "addAnswer": "Legg til svar",
+    "moveUp": "Flytt opp",
+    "moveDown": "Flytt ned",
+    "fromSelection": "Lag av merket tekst"
+  },
+  "search": {
+    "title": "Søk etter kommandoer og innstillinger",
+    "placeholder": "Søk etter kommandoer…",
+    "noResults": "Fant ingenting.",
+    "results_one": "{{count}} resultat",
+    "results_other": "{{count}} resultater",
+    "kind": {
+      "command": "Kommando",
+      "property": "Innstilling",
+      "structure": "Struktur"
+    }
+  },
+  "start": {
+    "title": "Start",
+    "new": "Ny",
+    "open": "Åpne",
+    "openButton": "Åpne en fil eller pakke…",
+    "recent": "Nylig brukt",
+    "noRecent": "Ingenting åpnet nylig.",
+    "recentEntry": "{{name}}, {{location}}",
+    "recentEntryKind": "{{name}}, {{kind}}, {{location}}",
+    "recentKind": {
+      "zip": "Zip-fil",
+      "folder": "Mappe",
+      "xml": "Enkeltspørsmål"
+    },
+    "recoveredIn": "{{name}} (i {{package}})",
+    "recoveredMore": "{{names}} og {{count}} til",
+    "kept": "Oppbevart i denne nettleseren",
+    "keptHelp": "Disse kopiene oppbevares av denne nettleseren, ikke i Nedlastinger-mappen din.",
+    "keptLastChange": "Sist endret {{time}} · nyere enn den siste nedlastingen din",
+    "keptNotDownloaded": "Sist endret {{time}} · ikke lastet ned ennå",
+    "recoveryPending": "Arbeid som ikke er lagret, fra et øyeblikk siden: {{names}}. Du kan åpne det om noen sekunder.",
+    "recoveredTitle": "Gjenopprettet: {{title}}",
+    "recoveredText": "Dette arbeidet var åpent og ikke lagret da redigeringsprogrammet sist ble lukket. En gjenopprettet kopi er tilgjengelig.",
+    "openRecovered": "Åpne gjenopprettet versjon",
+    "discard": "Forkast",
+    "goodToKnow": "Greit å vite",
+    "goodToKnowText": "Arbeidet ditt lagres i filer som andre prøvesystemer kan lese (QTI 3). Uferdig arbeid kan alltid lagres; problemer vises i listen og hindrer bare eksport.",
+    "tiles": {
+      "item": "Oppgave",
+      "itemHint": "En tom side for ett eller flere spørsmål",
+      "multipleChoice": "Flervalg",
+      "shortAnswer": "Kort svar",
+      "test": "Prøve",
+      "stimulus": "Felles tekst",
+      "emptyPackage": "Tom pakke"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "Oppgave uten tittel",
+    "untitledItem": "Oppgave uten tittel",
+    "placeholder": "Skriv spørsmålsteksten her.",
+    "paragraphLabel": "Oppgavetekst",
+    "howAnswer": "Hvordan skal elevene svare?",
+    "answerRow": "Svartyper",
+    "multipleChoice": "Flervalg",
+    "shortAnswer": "Kort svar",
+    "putInOrder": "Sett i rekkefølge",
+    "matchPairs": "Koble par",
+    "allTypes": "Alle spørsmålstyper…",
+    "prompt": "Spørsmål",
+    "promptPlaceholder": "Skriv spørsmålet",
+    "answerLabel": "Svar {{letter}}",
+    "answerPlaceholder": "Skriv et svar",
+    "correct": "✓ Riktig",
+    "markCorrect": "Merk som riktig",
+    "addAnswer": "Legg til svar",
+    "structureTitle": "Oppgavestruktur",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "Merk som riktig, svar {{letter}}"
+  },
+  "preview": {
+    "backToEditing": "Tilbake til redigering",
+    "startAgain": "Start på nytt",
+    "bar": "Forhåndsvisning",
+    "noQuestion": "Det er ingen spørsmål å prøve ut ennå.",
+    "submit": "Lever",
+    "player": {
+      "adjustedContext": "Denne avspilleren kan ikke lese verdier utenfra. I denne forhåndsvisningen fikk den dem som faste verdier: {{list}}.",
+      "adjustedUndeclared": "Spørsmålet bruker navn som det ikke deklarerer: {{list}}. Avspilleren fikk dem uten verdi, slik at den ikke stopper.",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} uten verdi",
+      "adjustedPicture": "Denne avspilleren plasserer områder og objekter bare på et bilde i et eget format. I denne forhåndsvisningen fikk den bildet i spørsmålet i det formatet.",
+      "adjustedObject_one": "{{list}} vises ikke i forhåndsvisningen: bare bilder kan vises som objekt.",
+      "adjustedObject_other": "{{list}} vises ikke i forhåndsvisningen: bare bilder kan vises som objekt.",
+      "adjustedUnchanged": "Selve spørsmålet er ikke endret.",
+      "logged_one": "I denne økten ga forhåndsvisningen {{count}} forsøk en annen poengsum enn redigeringsprogrammet. Kontroller poengsettingen for spørsmålet.",
+      "logged_other": "I denne økten ga forhåndsvisningen {{count}} forsøk en annen poengsum enn redigeringsprogrammet. Kontroller poengsettingen for spørsmålet."
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "Utvalg",
+      "item": "Oppgave",
+      "test": "Prøve",
+      "sharedText": "Felles tekst",
+      "package": "Pakke",
+      "accessibility": "Tilgjengelighet"
+    },
+    "nothing": "Ingenting er merket.",
+    "itemProperties": "Oppgaveegenskaper",
+    "breadcrumb": "Utvalg",
+    "section": {
+      "general": "Generelt",
+      "scoring": "Poengsetting",
+      "itemAttributes": "Oppgave",
+      "language": "Språk"
+    },
+    "item": {
+      "title": "Tittel",
+      "label": "Etikett til eget bruk",
+      "labelHint": "Noen systemer viser den i lister. Elevene ser den ikke.",
+      "language": "Språk",
+      "adaptive": "Eleven kan levere mer enn én gang (adaptiv)",
+      "adaptiveHint": "Poengsettingen avgjør når spørsmålet er ferdig. Hintknapper og å prøve igjen krever dette.",
+      "tryAgain": "Etter et feil svar kan eleven prøve igjen",
+      "tryAgainOff": "Av: det første svaret eleven leverer, avslutter spørsmålet.",
+      "tryAgainOn": "Tilbakemelding om svaret vises bare for det siste forsøket; et hint blir stående. Oppgaven er adaptiv.",
+      "tryAgainEndsRight": "Spørsmålet avsluttes når alle svar er riktige.",
+      "tryAgainEndsLimit_one": "Spørsmålet avsluttes når alle svar er riktige, eller etter {{count}} forsøk.",
+      "tryAgainEndsLimit_other": "Spørsmålet avsluttes når alle svar er riktige, eller etter {{count}} forsøk.",
+      "tryAgainOwnRules": "Poengsettingen har egne regler, så dette kan ikke stilles inn her. Gå først tilbake til standard poengsetting i Poengsetting.",
+      "tryAgainTurnedOn": "Elevene kan prøve igjen etter et feil svar. Oppgaven er nå adaptiv. Ctrl+Z angrer det.",
+      "tryAgainTurnedOff": "Elevene leverer igjen bare én gang: det første svaret avslutter spørsmålet.",
+      "tryAgainLimit": "Stopp etter",
+      "tryAgainUntilRight": "Ingen grense: til alt er riktig",
+      "tryAgainAttempts_one": "{{count}} forsøk",
+      "tryAgainAttempts_other": "{{count}} forsøk",
+      "tryAgainNoLimit": "Uten grense kan en elev som aldri får det riktig, ikke avslutte spørsmålet.",
+      "timeDependent": "Tidsavhengig",
+      "toolName": "Verktøynavn",
+      "toolVersion": "Verktøyversjon",
+      "titleRequired": "Gi oppgaven en tittel så den kan finnes i pakken.",
+      "titleHint": "Vises i ruten Pakke og i prøveoversikter. Står den tom, bruker fanen og ruten Pakke den første linjen i spørsmålet."
+    },
+    "choice": {
+      "maxChoices": "Maksimalt antall svar",
+      "maxChoicesHint": "0 lar elevene velge så mange de vil.",
+      "minChoices": "Minste antall svar",
+      "shuffle": "Stokk svarene",
+      "correctAnswer": "Riktig svar",
+      "noCorrect": "— ingen valgt",
+      "points": "Poeng",
+      "answerName": "Svarnavn"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "XML-visningen viser hele oppgaven. Gå tilbake til siden for å se egenskapene til det du merker."
+  },
+  "problems": {
+    "title": "Problemer",
+    "close": "Lukk ruten Problemer",
+    "none": "Ingen problemer i denne oppgaven.",
+    "severity": {
+      "error": "Feil",
+      "warning": "Advarsel",
+      "note": "Tips"
+    },
+    "todo": "Å gjøre",
+    "noCorrect": "Elevene kan aldri få dette poenget.",
+    "noCorrectPlace": "Flervalg, ingen riktige svar",
+    "emptyPrompt": "Elevene vet ikke hva de skal svare.",
+    "emptyPromptPlace": "Flervalg, spørsmål",
+    "emptyAnswer": "Et tomt svar kan ikke skilles fra de andre.",
+    "emptyAnswerPlace": "Flervalg, svar {{letter}}",
+    "titleMissing": "Uten tittel er denne oppgaven vanskelig å finne i pakken.",
+    "titleMissingPlace": "Oppgave, tittel"
+  },
+  "status": {
+    "more": "Status",
+    "region": "Statuslinje",
+    "position": "Oppgave {{n}} av {{total}}",
+    "positionStimulus": "Felles tekst {{n}} av {{total}}",
+    "positionTest": "Prøve {{n}} av {{total}}",
+    "noDocument": "Ingen dokumenter",
+    "todo": "{{count}} å gjøre",
+    "problemsHint": "Viser dem i ruten Problemer",
+    "errors_one": "{{count}} feil",
+    "errors_other": "{{count}} feil",
+    "warnings_one": "{{count}} advarsel",
+    "warnings_other": "{{count}} advarsler",
+    "tips_one": "{{count}} tips",
+    "tips_other": "{{count}} tips",
+    "noProblems": "Ingen problemer",
+    "views": "Visning",
+    "zoom": "Zoom {{percent}} %",
+    "language": "Språk",
+    "save": {
+      "never": "Ikke lagret ennå",
+      "saved": "Lagret {{time}}",
+      "dirty": "Endringer som ikke er lagret · oppbevares for gjenoppretting",
+      "dirtyNotKept": "Endringer som ikke er lagret",
+      "otherTabs": "Lagret · andre faner har endringer",
+      "partial_one": "Lagret {{time}} · {{count}} endring ikke lagret: {{reason}}",
+      "partial": "Lagret {{time}} · {{count}} endringer ikke lagret: {{reason}}",
+      "savedNoTime": "Lagret"
+    },
+    "kept": {
+      "never": "Oppbevart i denne nettleseren · ikke lastet ned ennå",
+      "clean": "Oppbevart i denne nettleseren · lastet ned {{time}}, ingen endringer siden",
+      "dirty_one": "Oppbevart i denne nettleseren · {{count}} endring siden siste nedlasting ({{time}})",
+      "dirty_other": "Oppbevart i denne nettleseren · {{count}} endringer siden siste nedlasting ({{time}})",
+      "dirtyNever_one": "Oppbevart i denne nettleseren · {{count}} endring, ikke lastet ned ennå",
+      "dirtyNever_other": "Oppbevart i denne nettleseren · {{count}} endringer, ikke lastet ned ennå"
+    },
+    "download": "Last ned .zip",
+    "view": {
+      "page": "Side",
+      "structure": "Struktur",
+      "xml": "XML",
+      "scoring": "Poengsetting",
+      "preview": "Forhåndsvisning"
+    },
+    "pageZoom": "Sidezoom {{percent}} %"
+  },
+  "dialog": {
+    "save": {
+      "title": "Lagre",
+      "name": "Navn",
+      "saveAs": "Lagre som",
+      "package": "Én fil (.zip)",
+      "packageHelp": "Alt i én fil som du kan dele eller åpne igjen.",
+      "folder": "Mappe med filer",
+      "folderHelp": "En mappe med separate filer. Best for versjonskontroll.",
+      "single": "Bare dette spørsmålet (.xml)",
+      "singleHelp": "Bare dette spørsmålet, uten pakke. Bare tilgjengelig med ett spørsmål.",
+      "save": "Lagre"
+    },
+    "download": {
+      "title": "Last ned pakken din",
+      "intro": "Denne nettleseren kan ikke lagre tilbake til filene dine.",
+      "point1": "Arbeidet ditt oppbevares i denne nettleseren mens du redigerer.",
+      "point2": "Last ned pakke lagrer en .zip-kopi som du kan beholde, dele eller åpne igjen.",
+      "fileName": "Filnavn",
+      "example": "Lastes ned som: {{name}}",
+      "dontExplain": "Ikke forklar dette igjen på denne datamaskinen",
+      "download": "Last ned"
+    },
+    "closeConfirm": {
+      "title": "Vil du lagre endringene?",
+      "text": "«{{title}}» har endringer som ikke er lagret.",
+      "save": "Lagre",
+      "dontSave": "Ikke lagre",
+      "cancel": "Avbryt",
+      "windowText": "Disse har endringer som ikke er lagret:",
+      "andMore_one": "og {{count}} til",
+      "andMore_other": "og {{count}} til"
+    },
+    "closePackage": {
+      "text": "«{{name}}» har endringer som ikke er lagret."
+    },
+    "closeBrowser": {
+      "title": "Vil du laste ned før du lukker?",
+      "text_one": "{{count}} endring siden siste nedlasting. Hvis du lukker, blir arbeidet ditt oppbevart i denne nettleseren.",
+      "text_other": "{{count}} endringer siden siste nedlasting. Hvis du lukker, blir arbeidet ditt oppbevart i denne nettleseren.",
+      "download": "Last ned…",
+      "close": "Lukk, oppbevar i nettleseren",
+      "cancel": "Avbryt"
+    },
+    "shortcuts": {
+      "title": "Hurtigtaster",
+      "command": "Kommando",
+      "shortcut": "Hurtigtast",
+      "none": "Bare meny"
+    },
+    "about": {
+      "title": "Om $t(app.name)",
+      "text": "Et redigeringsprogram som ligner en tekstbehandler, for QTI 3.0.1-prøveinnhold.",
+      "player": "Forhåndsvisningen viser spørsmål med avspilleren Citolab qti-components. En annen avspiller kan vise dem annerledes."
+    },
+    "updates": {
+      "title": "Se etter oppdateringer",
+      "checking": "Ser etter en nyere versjon…",
+      "latest": "Du har den nyeste versjonen.",
+      "found": "Versjon {{version}} er tilgjengelig.",
+      "notes": "Dette er nytt:",
+      "restart": "Lagre arbeidet ditt først: $t(app.name) lukkes og starter på nytt for å installere oppdateringen.",
+      "failed": "Kunne ikke se etter oppdateringer. Kontroller internettforbindelsen og prøv igjen senere.",
+      "installing": "Laster ned og installerer oppdateringen…",
+      "installFailed": "Oppdateringen kunne ikke installeres. Ingenting er endret.",
+      "install": "Installer og start på nytt",
+      "later": "Senere"
+    }
+  },
+  "infobar": {
+    "label": "Merknad",
+    "browserCannotSave": "Denne nettleseren kan ikke lagre tilbake til filene dine. Arbeidet ditt oppbevares i denne nettleseren; Last ned pakke lagrer en .zip-kopi."
+  },
+  "package": {
+    "title": "Pakke",
+    "untitled": "Pakke uten tittel",
+    "notSavedYet": "Ikke lagret ennå",
+    "newInPackage": "Nytt i denne pakken",
+    "filter": "Filtrer oppgaver",
+    "filterPlaceholder": "Filtrer oppgaver",
+    "count": "{{shown}} av {{total}}",
+    "items": "Oppgaver",
+    "stimuli": "Felles tekster",
+    "tests": "Prøver",
+    "media": "Medier",
+    "properties": "Pakkeegenskaper",
+    "draft": "Utkast",
+    "empty": "Ingenting er åpent.",
+    "noMatches": "Ingen oppgaver samsvarer.",
+    "where": {
+      "browser": "Oppbevart i denne nettleseren",
+      "unsaved": "Ikke lagret ennå"
+    },
+    "sampleName": "Biologieksamen"
+  },
+  "structure": {
+    "question": "Spørsmål {{n}}",
+    "feedbackBlock": "Tilbakemeldingsblokk",
+    "feedbackInline": "Tilbakemelding i teksten",
+    "node": {
+      "item": "Oppgave",
+      "variables": "Variabler",
+      "itemText": "Oppgavetekst",
+      "responseProcessing": "Svarbehandling",
+      "templateProcessing": "Regler før spørsmålet",
+      "feedback": "Tilbakemelding i popup-vindu",
+      "stylesheets": "Stilark",
+      "catalog": "Katalog",
+      "companion": "Verktøy for elever",
+      "metadata": "Metadata"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "QTI-pakke eller -oppgave",
+      "zip": "QTI-pakke (.zip)",
+      "xml": "QTI-oppgave (.xml)"
+    },
+    "dialog": {
+      "openPackage": "Åpne",
+      "openFolder": "Åpne pakkemappe",
+      "savePackage": "Lagre som",
+      "saveFolder": "Lagre pakkemappe",
+      "exportPackage": "Eksporter for gjennomføring",
+      "saveReport": "Lagre rapport"
+    },
+    "appMenu": {
+      "about": "Om {{app}}",
+      "services": "Tjenester",
+      "hide": "Skjul {{app}}",
+      "hideOthers": "Skjul andre",
+      "showAll": "Vis alle",
+      "quit": "Avslutt {{app}}",
+      "selectAll": "Merk alt",
+      "fullscreen": "Bruk fullskjerm",
+      "window": "Vindu",
+      "minimize": "Minimer",
+      "maximize": "Zoom"
+    }
+  },
+  "announce": {
+    "checkNone": "Kontrollen er ferdig: ingen problemer.",
+    "checkDone": "Kontrollen er ferdig: {{summary}}.",
+    "problem": "{{severity}} {{n}} av {{total}}: {{message}}",
+    "moved": "Svar {{letter}} flyttet til plass {{n}} av {{total}}."
+  },
+  "documentFailed": {
+    "title": "Dette dokumentet kan ikke vises",
+    "what": "Noe gikk galt i redigeringsprogrammet mens det viste dette dokumentet. De andre dokumentene dine fungerer fortsatt.",
+    "kept": "Endringene dine oppbevares fortsatt for gjenoppretting. Du kan se på XML-en til dette dokumentet, eller lukke det.",
+    "openXml": "Åpne i XML-visning",
+    "close": "Lukk"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "Noe gikk galt",
+      "what": "Redigeringsprogrammet støtte på et problem og kan ikke fortsette. Last det inn på nytt for å fortsette."
+    },
+    "packageList": {
+      "title": "Innholdet i pakken kan ikke vises",
+      "what": "Noe gikk galt i redigeringsprogrammet mens det viste listen. Det åpne dokumentet ditt fungerer fortsatt."
+    },
+    "kept": "Arbeid som ikke var lagret, tilbys igjen etter at du har lastet inn på nytt.",
+    "reload": "Last inn på nytt"
+  },
+  "shell": {
+    "commands": "Kommandoer",
+    "skipDocument": "Gå til dokumentet",
+    "skipPackage": "Gå til pakken",
+    "more": "Mer",
+    "package": "Pakke",
+    "properties": "Egenskaper",
+    "splitterHint": "Dra for å endre størrelse, eller dobbeltklikk for bredest eller smalest rute",
+    "splitter": "Endre størrelse på rute"
+  },
+  "settings": {
+    "title": "Innstillinger",
+    "interfaceSize": "Størrelse på grensesnittet",
+    "interfaceSizeHelp": "Skalerer all tekst og alle kontroller i redigeringsprogrammet. Siden har sin egen zoom i statuslinjen.",
+    "theme": "Tema",
+    "close": "Lukk",
+    "language": "Språk i appen",
+    "languageSystem": "Samme som systemet",
+    "languageSearch": "Søk etter språk",
+    "languageNone": "Fant ingen språk.",
+    "languageNote": "Brukes neste gang du starter redigeringsprogrammet eller laster inn siden på nytt. Språket i spørsmålene dine endres ikke."
+  },
+  "loadFailed": {
+    "title": "Kunne ikke laste inn",
+    "text": "Denne delen av appen kunne ikke lastes inn. Kontroller tilkoblingen, eller last inn siden på nytt hvis en ny versjon har kommet ut.",
+    "retry": "Prøv igjen"
+  }
+}

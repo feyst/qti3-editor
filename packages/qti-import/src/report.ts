@@ -23,6 +23,8 @@ export type ImportCode =
   // Class B: converted with a rule
   | 'import.default-written'
   | 'import.base-type-changed'
+  /** A scoring mistake of the source that the conversion cannot put right (OUT-01, RP-02). */
+  | 'import.source-error'
   | 'import.required-attribute-written'
   | 'import.content-wrapped'
   | 'import.attribute-renamed'
@@ -137,7 +139,15 @@ export type ImportVariant =
   | 'inline'
   | Unusable
   | 'kept'
-  | 'rules';
+  | 'rules'
+  | 'result'
+  | 'values'
+  | 'score-type'
+  | 'passed-type'
+  | 'rule-number'
+  | 'rule-type'
+  | 'rule-target'
+  | 'rule-table';
 
 export interface ImportReport {
   /** The QTI version of the input; `null` when it is not a QTI 2.1 or 2.2 document. */

@@ -1,17 +1,16 @@
 // Walkthrough 23 Dec: a test with a shared reading text for three questions, feedback per score
-// band and instructions for the scorer (ADR 0046, 0050). Tries the test, exports it for delivery and
-// opens the export again. With WALK_SHOTS=<dir> every step leaves a screenshot there.
+// band and instructions for the scorer (ADR 0046, 0050), and tries the test. Export for delivery and
+// opening the export are in apps/web/src/shell/package/deliveryFlow.test.tsx. With WALK_SHOTS=<dir> every step leaves a screenshot there.
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { cp, parseItem, parseStimulus } from '@qti3-editor/qti-model';
-import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
+import { createPackageData, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { expectXsdValid, openApp, press, runCommand } from './helpers';
+import { openApp, press, runCommand } from './helpers';
 
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
 const SHOTS = process.env['WALK_SHOTS'];
 const BEES = '/Documents/Bees.zip';
-const DELIVERY = '/Documents/Bees-delivery.zip';
 
 test.describe.configure({ timeout: 240_000 });
 
@@ -54,7 +53,7 @@ async function shot(page: Page, name: string): Promise<void> {
   await page.screenshot({ path: join(SHOTS, `${String(n).padStart(2, '0')}-${name}.png`) });
 }
 
-test('a teacher makes a test with a shared text, feedback per score band and a scorer rubric, tries it, exports it and opens the export', async ({
+test('a teacher makes a test with a shared text, feedback per score band and a scorer rubric, and tries it', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
@@ -119,6 +118,7 @@ test('a teacher makes a test with a shared text, feedback per score band and a s
   const panel = page.locator('[data-instructions-props]');
   await panel.getByRole('checkbox', { name: 'Scorers' }).check();
   await panel.getByRole('checkbox', { name: 'Students' }).uncheck();
+  await expect(outline('instructions', 'For: scorers')).toBeVisible();
   await shot(page, 'rubric-for-scorers');
 
   // Feedback per score band, at the end of the test
@@ -180,42 +180,4 @@ test('a teacher makes a test with a shared text, feedback per score band and a s
   await expect(page.locator('[data-try-outcomes]')).toContainText('66.67');
   await expect(page.getByText('Read the text about the hive again.').first()).toBeVisible();
   await page.getByRole('button', { name: 'Back to editing' }).click();
-
-  // Export for delivery and open the export again
-  await page.evaluate((p) => {
-    window.__qti3?.controller.nextPick(p);
-  }, DELIVERY);
-  await page.getByRole('menuitem', { name: 'File', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Export for delivery…' }).click();
-  await expect
-    .poll(() => page.evaluate((p) => window.__qti3?.controller.disk.has(p), DELIVERY), {
-      timeout: 30_000,
-    })
-    .toBe(true);
-  await shot(page, 'exported');
-  const bytes = await page.evaluate(
-    (p) => [...(window.__qti3?.controller.disk.get(p) ?? [])],
-    DELIVERY,
-  );
-  const files = new Map(
-    unzipPackage(new Uint8Array(bytes)).files.map((f) => [
-      f.path,
-      new TextDecoder().decode(f.bytes),
-    ]),
-  );
-  const t = [...files].find(([k]) => /(^|\/)new-test[^/]*\.xml$/.test(k))?.[1] ?? '';
-  expect(t).toContain('view="scorer"');
-  expect(t).not.toMatch(/view="[^"]*candidate[^"]*"/);
-  expect((t.match(/<qti-test-feedback/g) ?? []).length).toBe(2);
-  expect(files.has('stimuli/bees.xml')).toBe(true);
-  expectXsdValid(files.get('imsmanifest.xml') ?? '', 'imsmanifest.xml');
-  expectXsdValid(t, 'test.xml');
-
-  await open(page, '/Documents/Bees-again.zip', bytes);
-  await expect(tree('Bees test')).toBeVisible();
-  await tree('Bees test').dblclick();
-  await expect(outline('instructions', 'For: scorers')).toBeVisible();
-  await page.getByRole('tab', { name: 'Test score' }).click();
-  await expect(page.locator('[data-test-sheet="score"] [data-feedback]')).toHaveCount(2);
-  await shot(page, 'export-reopened');
 });

@@ -26,6 +26,7 @@ import { endAttemptKind } from './endAttempt';
 import './textNodeViews';
 import './answerPictureCommand';
 import '../lists';
+import '../blockStyles';
 import '../link';
 import '../table';
 import '../tableEdit';

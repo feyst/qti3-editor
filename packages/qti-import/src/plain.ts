@@ -95,6 +95,24 @@ export const PLAIN_TEXTS = {
     'Only QTI 2.1 and 2.2 can be converted, and this file is of another version.',
   'import.base-type-changed':
     'The score is now kept as a number that may have decimals, as QTI 3.0.1 requires. The points stay the same.',
+  'import.base-type-changed.result':
+    'A result of {{what}} is now kept as a number that may have decimals, because a scoring rule gives it one. QTI 3.0.1 requires the two to match. The points stay the same.',
+  'import.base-type-changed.values':
+    'A scoring rule of {{what}} put a whole number where a number with decimals belongs. It is now written as a decimal number, as QTI 3.0.1 requires. The points stay the same.',
+  'import.source-error.score-type':
+    'The score of {{what}} is not stored as a number, so it cannot be counted. This was already so in the original: set up the score again in Scoring.',
+  'import.source-error.passed-type':
+    'Whether the student passed is not stored as yes or no. This was already so in the original: set it up again in Scoring.',
+  'import.source-error.rule-number':
+    'A scoring rule of {{what}} mixes whole numbers and decimal numbers, which QTI 3.0.1 does not allow. This was already so in the original: check the score in Scoring and choose the scoring again.',
+  'import.source-error.rule-type':
+    'A scoring rule of {{what}} puts a value of the wrong kind into a result, so the result can be wrong or stay empty. This was already so in the original: check the score in Scoring and choose the scoring again.',
+  'import.source-error.rule-target':
+    'A scoring rule of {{what}} writes to a result that does not exist, so it has no effect. This was already so in the original: check the score in Scoring and choose the scoring again.',
+  'import.source-error.rule-table':
+    'A scoring rule of {{what}} looks something up in a table that is not there. This was already so in the original: check the score in Scoring and choose the scoring again.',
+  'import.source-error':
+    'The scoring of {{what}} has a mistake that was already in the original. Check the score in Scoring.',
   'import.template-uri':
     'The standard scoring is now named the way QTI 3.0.1 names it. Nothing changes for the student.',
   'import.template-unknown':

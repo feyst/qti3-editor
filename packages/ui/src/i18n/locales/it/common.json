@@ -1,0 +1,787 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "Nessun documento aperto. Crea un nuovo item o aprine uno esistente per iniziare."
+  },
+  "regions": {
+    "menubar": "Menu principale",
+    "toolbar": "Modifica e inserisci",
+    "tabs": "Documenti aperti",
+    "package": "Pacchetto",
+    "document": "Documento",
+    "properties": "Proprietà",
+    "result": "Risultato",
+    "problems": "Problemi",
+    "statusBar": "Barra di stato"
+  },
+  "common": {
+    "close": "Chiudi",
+    "cancel": "Annulla",
+    "ok": "OK",
+    "none": "— nessuno",
+    "unsavedChanges": "Modifiche non salvate",
+    "closeTab": "Chiudi {{title}}",
+    "moreTabs": "Altre schede",
+    "closeDocument": "Chiudi {{title}}",
+    "gotIt": "Ho capito"
+  },
+  "menu": {
+    "collapsed": "Menu",
+    "focusMenubar": "Barra dei menu",
+    "file": {
+      "title": "File",
+      "new": "Nuovo item",
+      "newMenu": {
+        "title": "Nuovo",
+        "item": "Item",
+        "multipleChoice": "Scelta multipla",
+        "stimulus": "Testo condiviso",
+        "test": "Test",
+        "emptyPackage": "Pacchetto vuoto"
+      },
+      "open": "Apri…",
+      "openAny": "Apri file o pacchetto…",
+      "openFolder": "Apri cartella del pacchetto…",
+      "openRecent": "Apri recenti",
+      "noRecent": "Nessun file aperto di recente",
+      "save": "Salva",
+      "download": "Scarica pacchetto (.zip)",
+      "saveAs": "Salva con nome…",
+      "saveAsFolder": "Salva come cartella…",
+      "saveAsSingle": "Salva come domanda singola…",
+      "exportDelivery": "Esporta per la somministrazione…",
+      "exportMenu": {
+        "title": "Esporta",
+        "item": "Questo item come .xml…"
+      },
+      "packageProperties": "Proprietà del pacchetto…",
+      "checkPackage": "Controlla pacchetto",
+      "close": "Chiudi documento",
+      "closePackage": "Chiudi pacchetto",
+      "newWindow": "Nuova finestra",
+      "exit": "Esci"
+    },
+    "edit": {
+      "title": "Modifica",
+      "undo": "Annulla",
+      "undoTyping": "Annulla digitazione",
+      "redo": "Ripeti",
+      "redoTyping": "Ripeti digitazione",
+      "cut": "Taglia",
+      "copy": "Copia",
+      "paste": "Incolla",
+      "editXml": "Modifica XML della selezione…",
+      "pastePlain": "Incolla come testo semplice",
+      "find": "Trova…",
+      "findNext": "Trova successivo",
+      "findPrevious": "Trova precedente",
+      "replace": "Sostituisci…",
+      "findInPackage": "Trova in tutto il pacchetto…",
+      "settings": "Impostazioni…",
+      "moveUp": "Sposta su",
+      "moveDown": "Sposta giù"
+    },
+    "view": {
+      "title": "Visualizza",
+      "page": "Pagina",
+      "structure": "Struttura",
+      "xml": "XML",
+      "scoring": "Valutazione",
+      "preview": "Anteprima",
+      "sharedSheet": "Testi condivisi e strumenti",
+      "packageList": "Elenco del contenuto",
+      "panelsMenu": {
+        "title": "Pannelli",
+        "package": "Pacchetto",
+        "properties": "Proprietà",
+        "problems": "Problemi"
+      },
+      "nextRegion": "Zona successiva",
+      "previousRegion": "Zona precedente",
+      "showHidden": "Mostra elementi nascosti",
+      "showQtiNames": "Mostra nomi QTI",
+      "whoSees": "Chi vede cosa",
+      "themeMenu": {
+        "title": "Tema",
+        "system": "Come il sistema",
+        "light": "Chiaro",
+        "dark": "Scuro"
+      },
+      "darkPage": "Pagina scura",
+      "darkPageWhy": "Solo con il tema scuro.",
+      "readAloud": "Leggi ad alta voce",
+      "outlineMenu": {
+        "title": "Struttura del test",
+        "showAll": "Mostra tutto",
+        "showHeadings": "Mostra solo parti e sezioni",
+        "showSettings": "Mostra impostazioni"
+      },
+      "interfaceLarger": "Dimensione dell'interfaccia: più grande",
+      "interfaceSmaller": "Dimensione dell'interfaccia: più piccola",
+      "interfaceReset": "Dimensione dell'interfaccia: ripristina"
+    },
+    "insert": {
+      "title": "Inserisci",
+      "picture": "Immagine…",
+      "table": "Tabella…",
+      "equation": "Equazione",
+      "media": "Audio o video…",
+      "link": "Collegamento…",
+      "glossary": "Termine del glossario…",
+      "include": "Inserisci da file…",
+      "question": {
+        "title": "Domanda",
+        "multipleChoice": "Scelta multipla",
+        "shortAnswer": "Risposta breve",
+        "longAnswer": "Risposta lunga",
+        "dropdown": "Elenco a discesa nel testo",
+        "order": "Metti in ordine",
+        "match": "Abbina le coppie",
+        "associate": "Collega le coppie",
+        "gapMatch": "Trascina parole negli spazi",
+        "hottext": "Seleziona parole in un testo",
+        "hotspot": "Fai clic su aree di un'immagine",
+        "selectPoint": "Fai clic su un punto di un'immagine",
+        "positionObject": "Posiziona un oggetto su un'immagine",
+        "graphicOrder": "Metti in ordine aree di un'immagine",
+        "graphicAssociate": "Collega aree di un'immagine",
+        "graphicGapMatch": "Trascina immagini su un'immagine",
+        "pci": "Domanda personalizzata",
+        "drawing": "Disegno su un'immagine",
+        "upload": "Caricamento di file",
+        "slider": "Cursore",
+        "hintButton": "Pulsante di suggerimento",
+        "group": {
+          "choose": "Scegliere",
+          "write": "Scrivere",
+          "orderMatch": "Ordinare e abbinare",
+          "picture": "Su un'immagine",
+          "other": "Altro"
+        },
+        "hint": {
+          "multipleChoice": "Gli studenti scelgono una o più delle risposte che proponi.",
+          "dropdown": "Una parola nel testo diventa un elenco da cui scegliere.",
+          "hottext": "Gli studenti fanno clic sulle parole di un testo che rispondono alla domanda.",
+          "slider": "Gli studenti spostano il cursore su un numero.",
+          "shortAnswer": "Una risposta breve in una casella: una parola o un numero.",
+          "longAnswer": "Un testo più lungo che valuti tu.",
+          "order": "Gli studenti mettono le risposte nell'ordine corretto.",
+          "match": "Gli studenti abbinano ogni elemento a uno di un altro elenco.",
+          "associate": "Gli studenti collegano gli elementi che vanno insieme.",
+          "gapMatch": "Gli studenti trascinano parole negli spazi vuoti di un testo.",
+          "hotspot": "Gli studenti fanno clic sulle aree corrette di un'immagine.",
+          "selectPoint": "Gli studenti fanno clic su un punto di un'immagine.",
+          "positionObject": "Gli studenti posizionano un oggetto nel punto giusto di un'immagine.",
+          "graphicOrder": "Gli studenti mettono in ordine aree di un'immagine.",
+          "graphicAssociate": "Gli studenti collegano aree di un'immagine.",
+          "graphicGapMatch": "Gli studenti trascinano immagini in punti di un'immagine.",
+          "drawing": "Gli studenti disegnano su un'immagine.",
+          "upload": "Gli studenti consegnano un file.",
+          "pci": "Una domanda che esegue un proprio script. Per esperti.",
+          "hintButton": "Un pulsante che gli studenti premono per chiedere un suggerimento."
+        }
+      },
+      "feedbackMenu": {
+        "title": "Feedback",
+        "add": "Aggiungi feedback…",
+        "inline": "Feedback nel testo",
+        "block": "Blocco di feedback",
+        "modal": "Feedback in finestra"
+      },
+      "moreMenu": {
+        "title": "Altro",
+        "object": "Oggetto incorporato (obsoleto)…",
+        "custom": "Domanda personalizzata (deprecata)…"
+      },
+      "rubric": "Istruzioni per un ruolo…",
+      "templateMenu": {
+        "title": "Varia per studente",
+        "block": "Testo mostrato solo se…",
+        "inline": "Parole mostrate solo se… (dentro una frase)",
+        "printed": "Valore estratto…",
+        "printedInTest": "Valore del test…"
+      },
+      "stimulus": "Testo condiviso…",
+      "stimulusMake": "Crea testo condiviso…",
+      "toolsMenu": {
+        "title": "Strumento per gli studenti",
+        "calculator": "Calcolatrice",
+        "ruler": "Righello",
+        "protractor": "Goniometro",
+        "other": "Altro strumento…"
+      }
+    },
+    "format": {
+      "title": "Formato",
+      "bold": "Grassetto",
+      "italic": "Corsivo",
+      "underline": "Sottolineato",
+      "subscript": "Pedice",
+      "superscript": "Apice",
+      "styleMenu": {
+        "title": "Stile paragrafo",
+        "normal": "Testo normale",
+        "heading": "Titolo",
+        "bulleted": "Elenco puntato",
+        "numbered": "Elenco numerato",
+        "indent": "Sposta elemento di un livello in dentro",
+        "outdent": "Sposta elemento di un livello in fuori"
+      },
+      "language": "Lingua della selezione…",
+      "classes": "Classi di stile…",
+      "speechMenu": {
+        "title": "Sintesi vocale",
+        "pronounce": "Pronuncia come…",
+        "pause": "Pausa",
+        "emphasis": "Enfasi"
+      },
+      "screenReaderLabel": "Etichetta per lettore di schermo…",
+      "moreMenu": {
+        "title": "Altra formattazione",
+        "abbr": "Abbreviazione",
+        "dfn": "Definizione",
+        "cite": "Citazione (un titolo)",
+        "q": "Citazione breve…",
+        "kbd": "Input da tastiera",
+        "samp": "Output del computer",
+        "var": "Nome di variabile",
+        "bdi": "Isola direzione del testo",
+        "bdo": "Forza direzione del testo…",
+        "small": "Testo più piccolo",
+        "b": "Grassetto, senza enfasi",
+        "i": "Corsivo, senza enfasi",
+        "html_label": "Etichetta di un campo",
+        "ruby": "Annotazione ruby…",
+        "collapsible": "Testo comprimibile",
+        "oldMenu": {
+          "title": "HTML obsoleto",
+          "big": "Testo più grande",
+          "tt": "Testo a macchina da scrivere",
+          "acronym": "Acronimo"
+        }
+      },
+      "makeGap": "Crea spazio vuoto",
+      "makeDropdown": "Crea elenco a discesa",
+      "makeAnswerBox": "Crea casella di risposta",
+      "makeSelectable": "Rendi selezionabile",
+      "itemStylesheets": "Fogli di stile dell'item…",
+      "tableMenu": {
+        "title": "Tabella",
+        "rowAbove": "Inserisci riga sopra",
+        "rowBelow": "Inserisci riga sotto",
+        "columnLeft": "Inserisci colonna a sinistra",
+        "columnRight": "Inserisci colonna a destra",
+        "deleteRow": "Elimina riga",
+        "deleteColumn": "Elimina colonna",
+        "selectCell": "Seleziona cella",
+        "selectRow": "Seleziona riga",
+        "selectColumn": "Seleziona colonna",
+        "selectTable": "Seleziona tabella",
+        "merge": "Unisci celle",
+        "mergeRight": "Unisci la cella con quella a destra",
+        "mergeBelow": "Unisci la cella con quella sotto",
+        "split": "Dividi cella",
+        "headerColumn": "Colonna di intestazione sì/no",
+        "delete": "Elimina tabella"
+      }
+    },
+    "item": {
+      "title": "Item",
+      "check": "Controlla item",
+      "tryIt": "Prova",
+      "nextProblem": "Problema successivo",
+      "previousProblem": "Problema precedente",
+      "scoring": "Valutazione…",
+      "draws": "Estrazioni",
+      "drawAgain": "Nuova estrazione",
+      "showDraw": "Mostra i valori di un'estrazione",
+      "calculateScore": "Calcola punteggio",
+      "wrapRule": "Metti la regola in Se … altrimenti",
+      "readRule": "Leggi questa regola",
+      "insertFunction": "Inserisci funzione…",
+      "changeType": "Cambia tipo di domanda…",
+      "feedback": "Feedback…",
+      "accessibility": "Accessibilità…",
+      "settings": "Proprietà dell'item…",
+      "metadata": "Metadati…",
+      "markDraft": "Imposta lo stato dell'etichetta su bozza",
+      "advancedMenu": {
+        "title": "Avanzate",
+        "variables": "Variabili",
+        "responseProcessing": "Elaborazione delle risposte",
+        "templateProcessing": "Regole prima della domanda",
+        "catalog": "Catalogo",
+        "companion": "Strumenti per gli studenti"
+      }
+    },
+    "help": {
+      "title": "Aiuto",
+      "help": "Guida di $t(app.name)",
+      "search": "Cerca comandi e impostazioni…",
+      "shortcuts": "Scorciatoie da tastiera",
+      "spec": "Specifica QTI 3 (apre il sito di 1EdTech)",
+      "checkUpdates": "Controlla aggiornamenti…",
+      "about": "Informazioni su $t(app.name)"
+    },
+    "contextMenu": "Menu contestuale"
+  },
+  "toolbar": {
+    "save": "Salva",
+    "saveText": "Salva",
+    "download": "Scarica pacchetto (.zip)",
+    "downloadText": "Scarica",
+    "undo": "Annulla",
+    "undoTyping": "Annulla digitazione",
+    "redo": "Ripeti",
+    "redoTyping": "Ripeti digitazione",
+    "paragraphStyle": "Stile paragrafo",
+    "bold": "Grassetto",
+    "italic": "Corsivo",
+    "underline": "Sottolineato",
+    "bulletedList": "Elenco puntato",
+    "picture": "Immagine",
+    "table": "Tabella",
+    "equation": "Equazione",
+    "insertQuestion": "Inserisci domanda",
+    "check": "Controlla",
+    "preview": "Anteprima"
+  },
+  "context": {
+    "multipleChoice": "Scelta multipla",
+    "markCorrect": "Segna come corretta",
+    "addAnswer": "Aggiungi risposta",
+    "moveUp": "Sposta su",
+    "moveDown": "Sposta giù",
+    "fromSelection": "Crea dal testo selezionato"
+  },
+  "search": {
+    "title": "Cerca comandi e impostazioni",
+    "placeholder": "Cerca comandi…",
+    "noResults": "Nessun risultato.",
+    "results_one": "{{count}} risultato",
+    "results_many": "{{count}} risultati",
+    "results_other": "{{count}} risultati",
+    "kind": {
+      "command": "Comando",
+      "property": "Impostazione",
+      "structure": "Struttura"
+    }
+  },
+  "start": {
+    "title": "Inizio",
+    "new": "Nuovo",
+    "open": "Apri",
+    "openButton": "Apri un file o un pacchetto…",
+    "recent": "Recenti",
+    "noRecent": "Nessun file aperto di recente.",
+    "recentEntry": "{{name}}, {{location}}",
+    "recentEntryKind": "{{name}}, {{kind}}, {{location}}",
+    "recentKind": {
+      "zip": "File zip",
+      "folder": "Cartella",
+      "xml": "Domanda singola"
+    },
+    "recoveredIn": "{{name}} (in {{package}})",
+    "recoveredMore": "{{names}} e altri {{count}}",
+    "kept": "Conservato in questo browser",
+    "keptHelp": "Queste copie sono conservate da questo browser, non nella tua cartella Download.",
+    "keptLastChange": "Ultima modifica {{time}} · più recente del tuo ultimo download",
+    "keptNotDownloaded": "Ultima modifica {{time}} · non ancora scaricato",
+    "recoveryPending": "Lavoro non salvato di poco fa: {{names}}. Potrai aprirlo tra qualche secondo.",
+    "recoveredTitle": "Recuperato: {{title}}",
+    "recoveredText": "Questo lavoro era aperto e non salvato quando l'editor è stato chiuso l'ultima volta. È disponibile una copia recuperata.",
+    "openRecovered": "Apri la versione recuperata",
+    "discard": "Scarta",
+    "goodToKnow": "Buono a sapersi",
+    "goodToKnowText": "Il tuo lavoro viene salvato in file che altri sistemi di test possono leggere (QTI 3). Il lavoro non finito si può sempre salvare; i problemi compaiono nell'elenco e bloccano solo l'esportazione.",
+    "tiles": {
+      "item": "Item",
+      "itemHint": "Una pagina vuota per una o più domande",
+      "multipleChoice": "Scelta multipla",
+      "shortAnswer": "Risposta breve",
+      "test": "Test",
+      "stimulus": "Testo condiviso",
+      "emptyPackage": "Pacchetto vuoto"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "Item senza titolo",
+    "untitledItem": "Item senza titolo",
+    "placeholder": "Scrivi qui il testo della domanda.",
+    "paragraphLabel": "Testo dell'item",
+    "howAnswer": "Come devono rispondere gli studenti?",
+    "answerRow": "Tipi di risposta",
+    "multipleChoice": "Scelta multipla",
+    "shortAnswer": "Risposta breve",
+    "putInOrder": "Metti in ordine",
+    "matchPairs": "Abbina le coppie",
+    "allTypes": "Tutti i tipi di domanda…",
+    "prompt": "Domanda",
+    "promptPlaceholder": "Scrivi la domanda",
+    "answerLabel": "Risposta {{letter}}",
+    "answerPlaceholder": "Scrivi una risposta",
+    "correct": "✓ Corretta",
+    "markCorrect": "Segna come corretta",
+    "addAnswer": "Aggiungi risposta",
+    "structureTitle": "Struttura dell'item",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "Segna come corretta, risposta {{letter}}"
+  },
+  "preview": {
+    "backToEditing": "Torna alla modifica",
+    "startAgain": "Ricomincia",
+    "bar": "Anteprima",
+    "noQuestion": "Non c'è ancora nessuna domanda da provare.",
+    "submit": "Invia",
+    "player": {
+      "adjustedContext": "Questo player non può leggere valori dall'esterno. In questa anteprima li ha ricevuti come valori fissi: {{list}}.",
+      "adjustedUndeclared": "La domanda usa nomi che non dichiara: {{list}}. Il player li ha ricevuti senza valore, così da non bloccarsi.",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} senza valore",
+      "adjustedPicture": "Questo player posiziona aree e oggetti solo su un'immagine in un formato proprio. In questa anteprima ha ricevuto l'immagine della domanda in quel formato.",
+      "adjustedObject_one": "{{list}} non è mostrato nell'anteprima: come oggetto si possono mostrare solo immagini.",
+      "adjustedObject_many": "{{list}} non sono mostrati nell'anteprima: come oggetto si possono mostrare solo immagini.",
+      "adjustedObject_other": "{{list}} non sono mostrati nell'anteprima: come oggetto si possono mostrare solo immagini.",
+      "adjustedUnchanged": "La domanda stessa non viene modificata.",
+      "logged_one": "In questa sessione l'anteprima ha valutato {{count}} tentativo in modo diverso dall'editor. Controlla la valutazione della domanda.",
+      "logged_many": "In questa sessione l'anteprima ha valutato {{count}} tentativi in modo diverso dall'editor. Controlla la valutazione della domanda.",
+      "logged_other": "In questa sessione l'anteprima ha valutato {{count}} tentativi in modo diverso dall'editor. Controlla la valutazione della domanda."
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "Selezione",
+      "item": "Item",
+      "test": "Test",
+      "sharedText": "Testo condiviso",
+      "package": "Pacchetto",
+      "accessibility": "Accessibilità"
+    },
+    "nothing": "Nessuna selezione.",
+    "itemProperties": "Proprietà dell'item",
+    "breadcrumb": "Selezione",
+    "section": {
+      "general": "Generale",
+      "scoring": "Valutazione",
+      "itemAttributes": "Item",
+      "language": "Lingua"
+    },
+    "item": {
+      "title": "Titolo",
+      "label": "Etichetta per uso personale",
+      "labelHint": "Alcuni sistemi la mostrano negli elenchi. Gli studenti non la vedono.",
+      "language": "Lingua",
+      "adaptive": "Lo studente può consegnare più volte (adattivo)",
+      "adaptiveHint": "La valutazione decide quando la domanda è terminata. I pulsanti di suggerimento e la possibilità di riprovare lo richiedono.",
+      "tryAgain": "Dopo una risposta errata, lo studente può riprovare",
+      "tryAgainOff": "Disattivato: la prima risposta consegnata dallo studente termina la domanda.",
+      "tryAgainOn": "Il feedback sulla risposta viene mostrato solo per l'ultimo tentativo; un suggerimento resta visibile. L'item è adattivo.",
+      "tryAgainEndsRight": "La domanda termina quando tutte le risposte sono corrette.",
+      "tryAgainEndsLimit_one": "La domanda termina quando tutte le risposte sono corrette, o dopo {{count}} tentativo.",
+      "tryAgainEndsLimit_many": "La domanda termina quando tutte le risposte sono corrette, o dopo {{count}} tentativi.",
+      "tryAgainEndsLimit_other": "La domanda termina quando tutte le risposte sono corrette, o dopo {{count}} tentativi.",
+      "tryAgainOwnRules": "La valutazione ha regole proprie, quindi questa opzione non si può impostare qui. Torna prima alla valutazione standard in Valutazione.",
+      "tryAgainTurnedOn": "Gli studenti possono riprovare dopo una risposta errata. Ora l'item è adattivo. Ctrl+Z annulla la modifica.",
+      "tryAgainTurnedOff": "Gli studenti consegnano di nuovo una sola volta: la prima risposta termina la domanda.",
+      "tryAgainLimit": "Fermati dopo",
+      "tryAgainUntilRight": "Nessun limite: finché tutto è corretto",
+      "tryAgainAttempts_one": "{{count}} tentativo",
+      "tryAgainAttempts_many": "{{count}} tentativi",
+      "tryAgainAttempts_other": "{{count}} tentativi",
+      "tryAgainNoLimit": "Senza limite, uno studente che non trova mai la risposta corretta non può terminare la domanda.",
+      "timeDependent": "Dipendente dal tempo",
+      "toolName": "Nome dello strumento",
+      "toolVersion": "Versione dello strumento",
+      "titleRequired": "Dai un titolo all'item, così da poterlo trovare nel pacchetto.",
+      "titleHint": "Mostrato nel pannello Pacchetto e nelle strutture dei test. Se resta vuoto, la scheda e il pannello Pacchetto usano la prima riga della domanda."
+    },
+    "choice": {
+      "maxChoices": "Numero massimo di risposte",
+      "maxChoicesHint": "Con 0 gli studenti possono selezionarne quante vogliono.",
+      "minChoices": "Numero minimo di risposte",
+      "shuffle": "Mescola le risposte",
+      "correctAnswer": "Risposta corretta",
+      "noCorrect": "— nessuna scelta",
+      "points": "Punti",
+      "answerName": "Nome della risposta"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "La vista XML mostra l'intero item. Torna alla pagina per vedere le proprietà di ciò che selezioni."
+  },
+  "problems": {
+    "title": "Problemi",
+    "close": "Chiudi il pannello Problemi",
+    "none": "Nessun problema in questo item.",
+    "severity": {
+      "error": "Errore",
+      "warning": "Avviso",
+      "note": "Consiglio"
+    },
+    "todo": "Da fare",
+    "noCorrect": "Gli studenti non potranno mai ottenere questo punto.",
+    "noCorrectPlace": "Scelta multipla, nessuna risposta corretta",
+    "emptyPrompt": "Gli studenti non sapranno cosa rispondere.",
+    "emptyPromptPlace": "Scelta multipla, domanda",
+    "emptyAnswer": "Una risposta vuota non si distingue dalle altre.",
+    "emptyAnswerPlace": "Scelta multipla, risposta {{letter}}",
+    "titleMissing": "Senza titolo questo item è difficile da trovare nel pacchetto.",
+    "titleMissingPlace": "Item, titolo"
+  },
+  "status": {
+    "more": "Stato",
+    "region": "Barra di stato",
+    "position": "Item {{n}} di {{total}}",
+    "positionStimulus": "Testo condiviso {{n}} di {{total}}",
+    "positionTest": "Test {{n}} di {{total}}",
+    "noDocument": "Nessun documento",
+    "todo": "{{count}} da fare",
+    "problemsHint": "Li mostra nel pannello Problemi",
+    "errors_one": "{{count}} errore",
+    "errors_many": "{{count}} errori",
+    "errors_other": "{{count}} errori",
+    "warnings_one": "{{count}} avviso",
+    "warnings_many": "{{count}} avvisi",
+    "warnings_other": "{{count}} avvisi",
+    "tips_one": "{{count}} consiglio",
+    "tips_many": "{{count}} consigli",
+    "tips_other": "{{count}} consigli",
+    "noProblems": "Nessun problema",
+    "views": "Vista",
+    "zoom": "Zoom {{percent}}%",
+    "language": "Lingua",
+    "save": {
+      "never": "Non ancora salvato",
+      "saved": "Salvato {{time}}",
+      "dirty": "Modifiche non salvate · conservate per il recupero",
+      "dirtyNotKept": "Modifiche non salvate",
+      "otherTabs": "Salvato · altre schede hanno modifiche",
+      "partial_one": "Salvato {{time}} · {{count}} modifica non salvata: {{reason}}",
+      "partial_many": "Salvato {{time}} · {{count}} modifiche non salvate: {{reason}}",
+      "partial": "Salvato {{time}} · {{count}} modifiche non salvate: {{reason}}",
+      "savedNoTime": "Salvato"
+    },
+    "kept": {
+      "never": "Conservato in questo browser · non ancora scaricato",
+      "clean": "Conservato in questo browser · scaricato {{time}}, nessuna modifica da allora",
+      "dirty_one": "Conservato in questo browser · {{count}} modifica dall'ultimo download ({{time}})",
+      "dirty_many": "Conservato in questo browser · {{count}} modifiche dall'ultimo download ({{time}})",
+      "dirty_other": "Conservato in questo browser · {{count}} modifiche dall'ultimo download ({{time}})",
+      "dirtyNever_one": "Conservato in questo browser · {{count}} modifica, non ancora scaricato",
+      "dirtyNever_many": "Conservato in questo browser · {{count}} modifiche, non ancora scaricato",
+      "dirtyNever_other": "Conservato in questo browser · {{count}} modifiche, non ancora scaricato"
+    },
+    "download": "Scarica .zip",
+    "view": {
+      "page": "Pagina",
+      "structure": "Struttura",
+      "xml": "XML",
+      "scoring": "Valutazione",
+      "preview": "Anteprima"
+    },
+    "pageZoom": "Zoom pagina {{percent}}%"
+  },
+  "dialog": {
+    "save": {
+      "title": "Salva",
+      "name": "Nome",
+      "saveAs": "Salva come",
+      "package": "Un unico file (.zip)",
+      "packageHelp": "Tutto in un unico file che puoi condividere o riaprire.",
+      "folder": "Cartella di file",
+      "folderHelp": "Una cartella con file separati. Ideale per il controllo delle versioni.",
+      "single": "Solo questa domanda (.xml)",
+      "singleHelp": "Solo questa domanda, senza pacchetto. Disponibile solo con una domanda.",
+      "save": "Salva"
+    },
+    "download": {
+      "title": "Scarica il tuo pacchetto",
+      "intro": "Questo browser non può salvare direttamente nei tuoi file.",
+      "point1": "Mentre lavori, il tuo lavoro viene conservato in questo browser.",
+      "point2": "Scarica pacchetto salva una copia .zip che puoi conservare, condividere o riaprire.",
+      "fileName": "Nome del file",
+      "example": "Scaricato come: {{name}}",
+      "dontExplain": "Non spiegarlo più su questo computer",
+      "download": "Scarica"
+    },
+    "closeConfirm": {
+      "title": "Salvare le modifiche?",
+      "text": "“{{title}}” contiene modifiche non salvate.",
+      "save": "Salva",
+      "dontSave": "Non salvare",
+      "cancel": "Annulla",
+      "windowText": "Questi documenti contengono modifiche non salvate:",
+      "andMore_one": "e altri {{count}}",
+      "andMore_many": "e altri {{count}}",
+      "andMore_other": "e altri {{count}}"
+    },
+    "closePackage": {
+      "text": "“{{name}}” contiene modifiche non salvate."
+    },
+    "closeBrowser": {
+      "title": "Scaricare prima di chiudere?",
+      "text_one": "{{count}} modifica dal tuo ultimo download. Se chiudi, il tuo lavoro resta conservato in questo browser.",
+      "text_many": "{{count}} modifiche dal tuo ultimo download. Se chiudi, il tuo lavoro resta conservato in questo browser.",
+      "text_other": "{{count}} modifiche dal tuo ultimo download. Se chiudi, il tuo lavoro resta conservato in questo browser.",
+      "download": "Scarica…",
+      "close": "Chiudi, conserva nel browser",
+      "cancel": "Annulla"
+    },
+    "shortcuts": {
+      "title": "Scorciatoie da tastiera",
+      "command": "Comando",
+      "shortcut": "Scorciatoia",
+      "none": "Solo dal menu"
+    },
+    "about": {
+      "title": "Informazioni su $t(app.name)",
+      "text": "Un editor in stile elaboratore di testi per contenuti di valutazione QTI 3.0.1.",
+      "player": "L'anteprima mostra le domande con il player Citolab qti-components. Un altro player potrebbe mostrarle in modo diverso."
+    },
+    "updates": {
+      "title": "Controlla aggiornamenti",
+      "checking": "Ricerca di una versione più recente…",
+      "latest": "Hai la versione più recente.",
+      "found": "È disponibile la versione {{version}}.",
+      "notes": "Novità:",
+      "restart": "Salva prima il tuo lavoro: $t(app.name) si chiude e si riavvia per installare l'aggiornamento.",
+      "failed": "Impossibile controllare gli aggiornamenti. Controlla la connessione a internet e riprova più tardi.",
+      "installing": "Download e installazione dell'aggiornamento in corso…",
+      "installFailed": "Impossibile installare l'aggiornamento. Non è cambiato nulla.",
+      "install": "Installa e riavvia",
+      "later": "Più tardi"
+    }
+  },
+  "infobar": {
+    "label": "Avviso",
+    "browserCannotSave": "Questo browser non può salvare direttamente nei tuoi file. Il tuo lavoro viene conservato in questo browser; Scarica pacchetto salva una copia .zip."
+  },
+  "package": {
+    "title": "Pacchetto",
+    "untitled": "Pacchetto senza titolo",
+    "notSavedYet": "Non ancora salvato",
+    "newInPackage": "Nuovo in questo pacchetto",
+    "filter": "Filtra item",
+    "filterPlaceholder": "Filtra item",
+    "count": "{{shown}} di {{total}}",
+    "items": "Item",
+    "stimuli": "Testi condivisi",
+    "tests": "Test",
+    "media": "Contenuti multimediali",
+    "properties": "Proprietà del pacchetto",
+    "draft": "Bozza",
+    "empty": "Nessun elemento aperto.",
+    "noMatches": "Nessun item corrispondente.",
+    "where": {
+      "browser": "Conservato in questo browser",
+      "unsaved": "Non ancora salvato"
+    },
+    "sampleName": "Test di biologia"
+  },
+  "structure": {
+    "question": "Domanda {{n}}",
+    "feedbackBlock": "Blocco di feedback",
+    "feedbackInline": "Feedback nel testo",
+    "node": {
+      "item": "Item",
+      "variables": "Variabili",
+      "itemText": "Testo dell'item",
+      "responseProcessing": "Elaborazione delle risposte",
+      "templateProcessing": "Regole prima della domanda",
+      "feedback": "Feedback in finestra",
+      "stylesheets": "Fogli di stile",
+      "catalog": "Catalogo",
+      "companion": "Strumenti per gli studenti",
+      "metadata": "Metadati"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "Pacchetto o item QTI",
+      "zip": "Pacchetto QTI (.zip)",
+      "xml": "Item QTI (.xml)"
+    },
+    "dialog": {
+      "openPackage": "Apri",
+      "openFolder": "Apri cartella del pacchetto",
+      "savePackage": "Salva con nome",
+      "saveFolder": "Salva cartella del pacchetto",
+      "exportPackage": "Esporta per la somministrazione",
+      "saveReport": "Salva rapporto"
+    },
+    "appMenu": {
+      "about": "Informazioni su {{app}}",
+      "services": "Servizi",
+      "hide": "Nascondi {{app}}",
+      "hideOthers": "Nascondi altre",
+      "showAll": "Mostra tutte",
+      "quit": "Esci da {{app}}",
+      "selectAll": "Seleziona tutto",
+      "fullscreen": "Entra in modalità a tutto schermo",
+      "window": "Finestra",
+      "minimize": "Riduci a icona",
+      "maximize": "Zoom"
+    }
+  },
+  "announce": {
+    "checkNone": "Controllo terminato: nessun problema.",
+    "checkDone": "Controllo terminato: {{summary}}.",
+    "problem": "{{severity}} {{n}} di {{total}}: {{message}}",
+    "moved": "Risposta {{letter}} spostata in posizione {{n}} di {{total}}."
+  },
+  "documentFailed": {
+    "title": "Impossibile mostrare questo documento",
+    "what": "Si è verificato un problema nell'editor durante la visualizzazione di questo documento. Gli altri documenti funzionano ancora.",
+    "kept": "Le tue modifiche sono ancora conservate per il recupero. Puoi guardare l'XML di questo documento oppure chiuderlo.",
+    "openXml": "Apri nella vista XML",
+    "close": "Chiudi"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "Si è verificato un problema",
+      "what": "L'editor ha riscontrato un problema e non può continuare. Ricaricalo per proseguire."
+    },
+    "packageList": {
+      "title": "Impossibile mostrare il contenuto del pacchetto",
+      "what": "Si è verificato un problema nell'editor durante la visualizzazione dell'elenco. Il documento aperto funziona ancora."
+    },
+    "kept": "Il lavoro non salvato viene riproposto dopo il ricaricamento.",
+    "reload": "Ricarica"
+  },
+  "shell": {
+    "commands": "Comandi",
+    "skipDocument": "Vai al documento",
+    "skipPackage": "Vai al pacchetto",
+    "more": "Altro",
+    "package": "Pacchetto",
+    "properties": "Proprietà",
+    "splitterHint": "Trascina per ridimensionare, o fai doppio clic per il pannello più largo o più stretto",
+    "splitter": "Ridimensiona pannello"
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "interfaceSize": "Dimensione dell'interfaccia",
+    "interfaceSizeHelp": "Ridimensiona tutti i testi e i controlli dell'editor. La pagina ha un proprio zoom nella barra di stato.",
+    "theme": "Tema",
+    "close": "Chiudi",
+    "language": "Lingua dell'app",
+    "languageSystem": "Come il sistema",
+    "languageSearch": "Cerca lingue",
+    "languageNone": "Nessuna lingua trovata.",
+    "languageNote": "Si applica al prossimo avvio dell'editor o al ricaricamento della pagina. La lingua delle tue domande non cambia."
+  },
+  "loadFailed": {
+    "title": "Impossibile caricare",
+    "text": "Non è stato possibile caricare questa parte dell'app. Controlla la connessione, o ricarica la pagina se è uscita una nuova versione.",
+    "retry": "Riprova"
+  }
+}

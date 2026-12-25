@@ -80,7 +80,7 @@ async function fileInPlayer(
     .first();
   await item.focus();
   await press(page, 'Enter');
-  await expect(page.locator('#qe-doc-panel [data-qe-object="interaction"]')).toHaveCount(1);
+  await expect(page.locator('#qe-doc-panel [data-qe-object="interaction"]').first()).toBeVisible();
 }
 
 async function inPlayer(page: Page, xml: string, env?: string): Promise<void> {
@@ -456,7 +456,26 @@ test('info§5.48.1: a number in the base of the field, F5 and Shift+F5, and a pl
 const EMPTY_TABLE =
   '<table><tbody><tr><td>River</td><td>Length</td></tr><tr><td/><td/></tr><tr><td><p/></td><td><p/></td></tr></tbody></table>';
 
-test('[info§2.3] the preview opens at the top, a wide picture fits and an empty table row keeps its height', async ({
+/**
+ * In the item as a data address: a picture file of the package the app itself makes an img before
+ * the adapter sees it (ADR 0071), so only this one needs the adapter.
+ */
+const MAP = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#dec"/></svg>')}`;
+
+/** What the player gets wrong without the adapter and only a browser can show. */
+const ADAPTED = `
+    <p>The capital of France is <qti-text-entry-interaction response-identifier="T" aria-label="Capital of France"/>.</p>
+    <qti-extended-text-interaction response-identifier="E"><qti-prompt>Explain why.</qti-prompt></qti-extended-text-interaction>
+    <qti-rubric-block use="instructions" view="candidate tutor"><qti-content-body><p>Take your time.</p></qti-content-body></qti-rubric-block>
+    <qti-rubric-block use="scoring" view="scorer"><qti-content-body><p>Give 1 point for no.</p></qti-content-body></qti-rubric-block>
+    <qti-hotspot-interaction response-identifier="H" max-choices="1">
+      <qti-prompt>Where is Edinburgh?</qti-prompt>
+      <object type="image/svg+xml" data="${MAP}" width="200" height="200">A map</object>
+      <qti-hotspot-choice identifier="P" shape="circle" coords="50,50,10"/>
+      <qti-hotspot-choice identifier="Q" shape="circle" coords="150,150,10"/>
+    </qti-hotspot-interaction>`;
+
+test('[info§2.3 | info§5.120.2 | info§7.1.5 | impl§5.1.1] the preview opens at the top: a wide picture fits, empty rows keep their height, fields are named, views and hotspots are right', async ({
   page,
 }) => {
   // Desktop walkthrough 2026-12-25, M1: the picture stood at its own size and the page opened
@@ -465,7 +484,15 @@ test('[info§2.3] the preview opens at the top, a wide picture fits and an empty
   const xml = FEEDBACK.replace(
     '<qti-item-body>',
     `<qti-item-body><p><img src="images/wide.svg" alt="A wide picture"/></p>${EMPTY_TABLE}`,
-  );
+  )
+    .replace(
+      '<qti-outcome-declaration',
+      `<qti-response-declaration identifier="T" cardinality="single" base-type="string"/>
+  <qti-response-declaration identifier="E" cardinality="single" base-type="string"/>
+  <qti-response-declaration identifier="H" cardinality="single" base-type="identifier"/>
+  <qti-outcome-declaration`,
+    )
+    .replace('</qti-item-body>', `${ADAPTED}</qti-item-body>`);
   await fileInPlayer(page, xml, undefined, [textFile('items/images/wide.svg', picture)]);
   await press(page, 'Control+F2');
   await ready(page);
@@ -503,4 +530,19 @@ test('[info§2.3] the preview opens at the top, a wide picture fits and an empty
   const heights = await rows.evaluateAll((all) => all.map((r) => r.getBoundingClientRect().height));
   expect(heights[1]).toBeGreaterThan((heights[0] ?? 0) - 1);
   expect(heights[2]).toBeGreaterThan((heights[0] ?? 0) - 1);
+  const player = page.locator('.qe-player-host');
+  // info§7.1.5, impl§5.1.1: the name the browser computes for the field itself.
+  await expect.soft(player.getByRole('textbox', { name: 'Capital of France' })).toHaveCount(1);
+  await expect.soft(player.getByRole('textbox', { name: 'Explain why.' })).toHaveCount(1);
+  // info§5.120.2: the preview is a student.
+  await expect.soft(player.getByText('Take your time.')).toBeVisible();
+  await expect.soft(player.getByText('Give 1 point for no.')).toBeHidden();
+  await expect.soft(page.locator('[data-not-shown="scorer"]')).toContainText('it is for scorers');
+  // A picture written as object reaches the player as img, and the hotspots are placed on it.
+  await expect
+    .soft(player.locator('qti-hotspot-choice').first())
+    .toHaveAttribute('style', /left|top/);
+  await expect
+    .soft(page.locator('[data-player-adjusted]'))
+    .toContainText('The question itself is not changed.');
 });

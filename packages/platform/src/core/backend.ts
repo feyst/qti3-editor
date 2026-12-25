@@ -1,4 +1,5 @@
 import type {
+  OpenedPackage,
   PackageFormat,
   SaveTextOutcome,
   SaveTextRequest,
@@ -8,6 +9,8 @@ import type { LoadedPackage, SaveTarget } from './file-io';
 
 export interface PickedPackage {
   readonly loaded: LoadedPackage;
+  /** See `OpenedPackage.beside`: only for one `.xml` whose folder the platform can look in. */
+  readonly beside?: OpenedPackage['beside'];
   /** Where "Save" writes back to. `null` in download mode. */
   readonly target: SaveTarget | null;
 }

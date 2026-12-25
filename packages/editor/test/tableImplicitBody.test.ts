@@ -47,7 +47,7 @@ const valid = async (text: string) => {
 };
 
 describe('table without tbody', () => {
-  it('[asi-3.0.1:table] rows under table stay without a tbody; an explicit tbody stays; XSD-valid', async () => {
+  it('[asi-3.0.1:table | asi-3.0.1:tbody] rows under table stay without a tbody; an explicit tbody stays; XSD-valid', async () => {
     const loose = roundTrip('<table><tr><td><p>a</p></td></tr><tr><td><p>b</p></td></tr></table>');
     expect(loose).toContain('<table><tr><td><p>a</p></td></tr><tr><td><p>b</p></td></tr></table>');
     expect(loose).not.toContain('tbody');

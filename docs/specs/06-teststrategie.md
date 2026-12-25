@@ -29,7 +29,7 @@ scheidsrechter over de verwachte uitkomsten.
    met de tag `@webkit`: de plekken waar WebKit eerder afweek (focus na een dialoog, menu's,
    caret en selectie, scrollen, slepen, de Citolab-speler, downloads, SVG).
 9. **Begroting.** De hele suite blijft onder 10 minuten. E2e: hooguit 250 tests in Chromium
-   (≤ 600 s testtijd) en 25 in WebKit; `pnpm e2e:budget` telt ze en faalt erboven, in CI
+   (≤ 600 s testtijd) en 25 in WebKit (≤ 180 s testtijd; CI draait ze naast de langste job); `pnpm e2e:budget` telt ze en faalt erboven, in CI
    en in de controle van de lead. Een nieuwe e2e zegt wat alleen een echte browser laat
    zien; de rest hoort in Vitest. Geen synchrone child processes in `apps/web/e2e`
    (eslint).

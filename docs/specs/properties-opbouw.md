@@ -140,7 +140,7 @@ Een sectie zonder inhoud zegt in één zin wat erin kan, met de Add-knop. Er sta
 | Pakket (tab Package) | Eigen weergave | `package/PackageProperties.tsx` (`PackageWhole`) | Tabs **Selection** (de regel met de focus in de pakketlijst) · **Package** (General · **Metadata** · More) · **Accessibility** (overzicht, zie hieronder) | Metadata is het label van het manifest (LOM: titel, beschrijving, trefwoorden, status), hetzelfde `Label` als de knop "Edit the label" in de pakketlijst; dezelfde velden en dezelfde undo. |
 
 #### Aanvulling: Accessibility bij een toets en een pakket (stap B)
-Op het niveau van een toets of een pakket valt in QTI weinig toegankelijkheid in te stellen. Een lege staat met "toevoegen" zou misleiden. De tab Accessibility toont daarom een **overzicht van de onderdelen** (`a11y/PartsOverview.tsx`, `a11y/partsOverview.ts`):
+Op het niveau van een toets of een pakket valt in QTI weinig toegankelijkheid in te stellen. Een lege staat met "toevoegen" zou misleiden. De tab Accessibility toont daarom een **overzicht van de onderdelen** (`a11y/PartsOverview.tsx`, `a11y/partRows.ts`):
 - één rij per vraag en gedeelde tekst: naam, soort, het aantal problemen uit Accessibility problems (de regels van `A11Y_RULES`, zoals de pakketcontrole ze vindt) of "No problems";
 - bij een toets de onderdelen die de toets bereikt (via secties en de gedeelde tekst van een vraag), bij een pakket alle;
 - per rij de knop "Open", met de naam van het onderdeel in de toegankelijke naam. Die opent het onderdeel op zijn tab Accessibility (`controller.openProperties('accessibility')`).

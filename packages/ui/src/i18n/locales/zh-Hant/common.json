@@ -1,0 +1,761 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "沒有開啟的文件。新增一道試題或開啟現有試題即可開始。"
+  },
+  "regions": {
+    "menubar": "主選單",
+    "toolbar": "編輯和插入",
+    "tabs": "開啟的文件",
+    "package": "套件",
+    "document": "文件",
+    "properties": "屬性",
+    "result": "結果",
+    "problems": "問題",
+    "statusBar": "狀態列"
+  },
+  "common": {
+    "close": "關閉",
+    "cancel": "取消",
+    "ok": "確定",
+    "none": "— 無",
+    "unsavedChanges": "未儲存的變更",
+    "closeTab": "關閉 {{title}}",
+    "moreTabs": "更多索引標籤",
+    "closeDocument": "關閉 {{title}}",
+    "gotIt": "我知道了"
+  },
+  "menu": {
+    "collapsed": "選單",
+    "focusMenubar": "功能表列",
+    "file": {
+      "title": "檔案",
+      "new": "新增試題",
+      "newMenu": {
+        "title": "新增",
+        "item": "試題",
+        "multipleChoice": "選擇題",
+        "stimulus": "共用文字",
+        "test": "測驗",
+        "emptyPackage": "空白套件"
+      },
+      "open": "開啟…",
+      "openAny": "開啟檔案或套件…",
+      "openFolder": "開啟套件資料夾…",
+      "openRecent": "最近開啟的檔案",
+      "noRecent": "最近沒有開啟任何項目",
+      "save": "儲存",
+      "download": "下載套件（.zip）",
+      "saveAs": "另存新檔…",
+      "saveAsFolder": "儲存為資料夾…",
+      "saveAsSingle": "儲存為單一題目…",
+      "exportDelivery": "匯出以供施測…",
+      "exportMenu": {
+        "title": "匯出",
+        "item": "將此試題匯出為 .xml…"
+      },
+      "packageProperties": "套件屬性…",
+      "checkPackage": "檢查套件",
+      "close": "關閉文件",
+      "closePackage": "關閉套件",
+      "newWindow": "開新視窗",
+      "exit": "結束"
+    },
+    "edit": {
+      "title": "編輯",
+      "undo": "復原",
+      "undoTyping": "復原輸入",
+      "redo": "取消復原",
+      "redoTyping": "取消復原輸入",
+      "cut": "剪下",
+      "copy": "複製",
+      "paste": "貼上",
+      "editXml": "編輯選取範圍的 XML…",
+      "pastePlain": "貼上為純文字",
+      "find": "尋找…",
+      "findNext": "尋找下一個",
+      "findPrevious": "尋找上一個",
+      "replace": "取代…",
+      "findInPackage": "在整個套件中尋找…",
+      "settings": "設定…",
+      "moveUp": "上移",
+      "moveDown": "下移"
+    },
+    "view": {
+      "title": "檢視",
+      "page": "頁面",
+      "structure": "結構",
+      "xml": "XML",
+      "scoring": "計分",
+      "preview": "預覽",
+      "sharedSheet": "共用文字和工具",
+      "packageList": "內容清單",
+      "panelsMenu": {
+        "title": "窗格",
+        "package": "套件",
+        "properties": "屬性",
+        "problems": "問題"
+      },
+      "nextRegion": "下一個區域",
+      "previousRegion": "上一個區域",
+      "showHidden": "顯示隱藏內容",
+      "showQtiNames": "顯示 QTI 名稱",
+      "whoSees": "誰看得到什麼",
+      "themeMenu": {
+        "title": "佈景主題",
+        "system": "與系統相同",
+        "light": "淺色",
+        "dark": "深色"
+      },
+      "darkPage": "深色頁面",
+      "darkPageWhy": "僅適用於深色佈景主題。",
+      "readAloud": "朗讀",
+      "outlineMenu": {
+        "title": "測驗大綱",
+        "showAll": "全部顯示",
+        "showHeadings": "僅顯示部分和小節",
+        "showSettings": "顯示設定"
+      },
+      "interfaceLarger": "介面大小：放大",
+      "interfaceSmaller": "介面大小：縮小",
+      "interfaceReset": "介面大小：重設"
+    },
+    "insert": {
+      "title": "插入",
+      "picture": "圖片…",
+      "table": "表格…",
+      "equation": "方程式",
+      "media": "音訊或影片…",
+      "link": "連結…",
+      "glossary": "詞彙表項目…",
+      "include": "從檔案插入…",
+      "question": {
+        "title": "題目",
+        "multipleChoice": "選擇題",
+        "shortAnswer": "簡答題",
+        "longAnswer": "申論題",
+        "dropdown": "文中的下拉式清單",
+        "order": "排序",
+        "match": "配對",
+        "associate": "連線配對",
+        "gapMatch": "將字詞拖進空格",
+        "hottext": "在文字中選取字詞",
+        "hotspot": "點選圖片上的區域",
+        "selectPoint": "點選圖片上的一個點",
+        "positionObject": "在圖片上放置物件",
+        "graphicOrder": "為圖片上的區域排序",
+        "graphicAssociate": "連接圖片上的區域",
+        "graphicGapMatch": "將圖片拖到圖片上",
+        "pci": "自訂題目",
+        "drawing": "在圖片上繪圖",
+        "upload": "檔案上傳",
+        "slider": "滑桿",
+        "hintButton": "提示按鈕",
+        "group": {
+          "choose": "選擇",
+          "write": "書寫",
+          "orderMatch": "排序和配對",
+          "picture": "在圖片上",
+          "other": "其他"
+        },
+        "hint": {
+          "multipleChoice": "學生從你提供的答案中選出一個或多個。",
+          "dropdown": "文字中的一個字詞會變成可供選擇的清單。",
+          "hottext": "學生點選文字中符合題意的字詞。",
+          "slider": "學生拖曳滑桿選出一個數字。",
+          "shortAnswer": "在方框中填寫簡短答案：一個字詞或一個數字。",
+          "longAnswer": "一段較長的文字，由你自行批改。",
+          "order": "學生把答案排成正確的順序。",
+          "match": "學生把每一項與另一份清單中的一項配對。",
+          "associate": "學生把屬於同一組的項目連起來。",
+          "gapMatch": "學生把字詞拖進文字的空格中。",
+          "hotspot": "學生點選圖片上正確的區域。",
+          "selectPoint": "學生點選圖片上的一個點。",
+          "positionObject": "學生把物件放到圖片上正確的位置。",
+          "graphicOrder": "學生為圖片上的區域排序。",
+          "graphicAssociate": "學生連接圖片上的區域。",
+          "graphicGapMatch": "學生把圖片拖到另一張圖片上的指定位置。",
+          "drawing": "學生在圖片上繪圖。",
+          "upload": "學生繳交一個檔案。",
+          "pci": "執行自身指令碼的題目。適合進階使用者。",
+          "hintButton": "學生按下即可要求提示的按鈕。"
+        }
+      },
+      "feedbackMenu": {
+        "title": "回饋",
+        "add": "新增回饋…",
+        "inline": "行內回饋",
+        "block": "回饋區塊",
+        "modal": "快顯回饋"
+      },
+      "moreMenu": {
+        "title": "更多",
+        "object": "內嵌物件（舊版）…",
+        "custom": "自訂題目（已淘汰）…"
+      },
+      "rubric": "角色說明…",
+      "templateMenu": {
+        "title": "因學生而異",
+        "block": "僅在下列情況顯示的文字…",
+        "inline": "僅在下列情況顯示的字詞…（句子內）",
+        "printed": "抽取值…",
+        "printedInTest": "測驗中的值…"
+      },
+      "stimulus": "共用文字…",
+      "stimulusMake": "轉為共用文字…",
+      "toolsMenu": {
+        "title": "學生工具",
+        "calculator": "計算機",
+        "ruler": "直尺",
+        "protractor": "量角器",
+        "other": "其他工具…"
+      }
+    },
+    "format": {
+      "title": "格式",
+      "bold": "粗體",
+      "italic": "斜體",
+      "underline": "底線",
+      "subscript": "下標",
+      "superscript": "上標",
+      "styleMenu": {
+        "title": "段落樣式",
+        "normal": "內文",
+        "heading": "標題",
+        "bulleted": "項目符號清單",
+        "numbered": "編號清單",
+        "indent": "清單項目降一層",
+        "outdent": "清單項目升一層"
+      },
+      "language": "選取範圍的語言…",
+      "classes": "樣式類別…",
+      "speechMenu": {
+        "title": "語音",
+        "pronounce": "讀作…",
+        "pause": "停頓",
+        "emphasis": "重讀"
+      },
+      "screenReaderLabel": "螢幕閱讀器標籤…",
+      "moreMenu": {
+        "title": "更多格式",
+        "abbr": "縮寫",
+        "dfn": "定義",
+        "cite": "引用來源（標題）",
+        "q": "簡短引文…",
+        "kbd": "鍵盤輸入",
+        "samp": "電腦輸出",
+        "var": "變數名稱",
+        "bdi": "隔離文字方向",
+        "bdo": "覆寫文字方向…",
+        "small": "較小文字",
+        "b": "粗體（不強調）",
+        "i": "斜體（不強調）",
+        "html_label": "欄位標籤",
+        "ruby": "注音標示（Ruby）…",
+        "collapsible": "可摺疊文字",
+        "oldMenu": {
+          "title": "舊版 HTML",
+          "big": "較大文字",
+          "tt": "打字機文字",
+          "acronym": "首字母縮寫"
+        }
+      },
+      "makeGap": "設為空格",
+      "makeDropdown": "設為下拉式清單",
+      "makeAnswerBox": "設為作答框",
+      "makeSelectable": "設為可選取",
+      "itemStylesheets": "試題樣式表…",
+      "tableMenu": {
+        "title": "表格",
+        "rowAbove": "在上方插入列",
+        "rowBelow": "在下方插入列",
+        "columnLeft": "在左側插入欄",
+        "columnRight": "在右側插入欄",
+        "deleteRow": "刪除列",
+        "deleteColumn": "刪除欄",
+        "selectCell": "選取儲存格",
+        "selectRow": "選取列",
+        "selectColumn": "選取欄",
+        "selectTable": "選取表格",
+        "merge": "合併儲存格",
+        "mergeRight": "與右側儲存格合併",
+        "mergeBelow": "與下方儲存格合併",
+        "split": "分割儲存格",
+        "headerColumn": "開啟或關閉標題欄",
+        "delete": "刪除表格"
+      }
+    },
+    "item": {
+      "title": "試題",
+      "check": "檢查試題",
+      "tryIt": "試作",
+      "nextProblem": "下一個問題",
+      "previousProblem": "上一個問題",
+      "scoring": "計分…",
+      "draws": "抽取",
+      "drawAgain": "重新抽取",
+      "showDraw": "顯示某次抽取的值",
+      "calculateScore": "計算分數",
+      "wrapRule": "將規則放入「如果 … 否則」",
+      "readRule": "朗讀此規則",
+      "insertFunction": "插入函式…",
+      "changeType": "變更題型…",
+      "feedback": "回饋…",
+      "accessibility": "無障礙…",
+      "settings": "試題屬性…",
+      "metadata": "中繼資料…",
+      "markDraft": "將標籤狀態設為草稿",
+      "advancedMenu": {
+        "title": "進階",
+        "variables": "變數",
+        "responseProcessing": "作答處理",
+        "templateProcessing": "出題前規則",
+        "catalog": "目錄",
+        "companion": "學生工具"
+      }
+    },
+    "help": {
+      "title": "說明",
+      "help": "$t(app.name) 說明",
+      "search": "搜尋命令和設定…",
+      "shortcuts": "鍵盤快速鍵",
+      "spec": "QTI 3 規格（開啟 1EdTech 網站）",
+      "checkUpdates": "檢查更新…",
+      "about": "關於 $t(app.name)"
+    },
+    "contextMenu": "內容功能表"
+  },
+  "toolbar": {
+    "save": "儲存",
+    "saveText": "儲存",
+    "download": "下載套件（.zip）",
+    "downloadText": "下載",
+    "undo": "復原",
+    "undoTyping": "復原輸入",
+    "redo": "取消復原",
+    "redoTyping": "取消復原輸入",
+    "paragraphStyle": "段落樣式",
+    "bold": "粗體",
+    "italic": "斜體",
+    "underline": "底線",
+    "bulletedList": "項目符號清單",
+    "picture": "圖片",
+    "table": "表格",
+    "equation": "方程式",
+    "insertQuestion": "插入題目",
+    "check": "檢查",
+    "preview": "預覽"
+  },
+  "context": {
+    "multipleChoice": "選擇題",
+    "markCorrect": "標為正確",
+    "addAnswer": "新增答案",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "fromSelection": "以選取的文字建立"
+  },
+  "search": {
+    "title": "搜尋命令和設定",
+    "placeholder": "搜尋命令…",
+    "noResults": "找不到任何項目。",
+    "results_other": "{{count}} 個結果",
+    "kind": {
+      "command": "命令",
+      "property": "設定",
+      "structure": "結構"
+    }
+  },
+  "start": {
+    "title": "開始",
+    "new": "新增",
+    "open": "開啟",
+    "openButton": "開啟檔案或套件…",
+    "recent": "最近使用",
+    "noRecent": "最近沒有開啟任何項目。",
+    "recentEntry": "{{name}}，{{location}}",
+    "recentEntryKind": "{{name}}，{{kind}}，{{location}}",
+    "recentKind": {
+      "zip": "Zip 檔案",
+      "folder": "資料夾",
+      "xml": "單一題目"
+    },
+    "recoveredIn": "{{name}}（在 {{package}} 中）",
+    "recoveredMore": "{{names}} 及另外 {{count}} 項",
+    "kept": "保留在此瀏覽器中",
+    "keptHelp": "這些複本由此瀏覽器保留，不在你的「下載」資料夾中。",
+    "keptLastChange": "上次變更 {{time}} · 比你上次下載的版本新",
+    "keptNotDownloaded": "上次變更 {{time}} · 尚未下載",
+    "recoveryPending": "剛才未儲存的工作：{{names}}。幾秒後即可開啟。",
+    "recoveredTitle": "已回復：{{title}}",
+    "recoveredText": "上次關閉編輯器時，這項工作仍開啟且未儲存。有一份回復的複本可以使用。",
+    "openRecovered": "開啟回復的版本",
+    "discard": "捨棄",
+    "goodToKnow": "小提醒",
+    "goodToKnowText": "你的工作會儲存成其他測驗系統也能讀取的檔案（QTI 3）。未完成的工作隨時都能儲存；問題會顯示在清單中，只會阻擋匯出。",
+    "tiles": {
+      "item": "試題",
+      "itemHint": "可放一道或多道題目的空白頁",
+      "multipleChoice": "選擇題",
+      "shortAnswer": "簡答題",
+      "test": "測驗",
+      "stimulus": "共用文字",
+      "emptyPackage": "空白套件"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "未命名試題",
+    "untitledItem": "未命名試題",
+    "placeholder": "在此輸入題目文字。",
+    "paragraphLabel": "試題文字",
+    "howAnswer": "學生應該如何作答？",
+    "answerRow": "作答類型",
+    "multipleChoice": "選擇題",
+    "shortAnswer": "簡答題",
+    "putInOrder": "排序",
+    "matchPairs": "配對",
+    "allTypes": "所有題型…",
+    "prompt": "題目",
+    "promptPlaceholder": "輸入題目",
+    "answerLabel": "答案 {{letter}}",
+    "answerPlaceholder": "輸入答案",
+    "correct": "✓ 正確",
+    "markCorrect": "標為正確",
+    "addAnswer": "新增答案",
+    "structureTitle": "試題結構",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "標為正確，答案 {{letter}}"
+  },
+  "preview": {
+    "backToEditing": "返回編輯",
+    "startAgain": "重新開始",
+    "bar": "預覽",
+    "noQuestion": "還沒有可以試作的題目。",
+    "submit": "繳交",
+    "player": {
+      "adjustedContext": "此播放器無法讀取來自外部的值。在這次預覽中，這些值以固定值提供給它：{{list}}。",
+      "adjustedUndeclared": "題目使用了未宣告的名稱：{{list}}。這些名稱以無值的方式提供給播放器，以免它停止運作。",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} 無值",
+      "adjustedPicture": "此播放器只能在其自有格式的圖片上放置區域和物件。在這次預覽中，題目的圖片已轉換成該格式提供給它。",
+      "adjustedObject_other": "{{list}} 未在預覽中顯示：只有圖片可以顯示為物件。",
+      "adjustedUnchanged": "題目本身沒有變更。",
+      "logged_other": "在這個工作階段中，預覽對 {{count}} 次嘗試的計分與編輯器不同。請檢查此題目的計分。"
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "選取範圍",
+      "item": "試題",
+      "test": "測驗",
+      "sharedText": "共用文字",
+      "package": "套件",
+      "accessibility": "無障礙"
+    },
+    "nothing": "未選取任何項目。",
+    "itemProperties": "試題屬性",
+    "breadcrumb": "選取範圍",
+    "section": {
+      "general": "一般",
+      "scoring": "計分",
+      "itemAttributes": "試題",
+      "language": "語言"
+    },
+    "item": {
+      "title": "標題",
+      "label": "供自己使用的標籤",
+      "labelHint": "有些系統會在清單中顯示它。學生看不到。",
+      "language": "語言",
+      "adaptive": "學生可以繳交多次（適性）",
+      "adaptiveHint": "由計分決定題目何時結束。提示按鈕和重新作答都需要開啟此項。",
+      "tryAgain": "答錯後，學生可以重新作答",
+      "tryAgainOff": "關閉：學生第一次繳交答案後，題目即結束。",
+      "tryAgainOn": "關於答案的回饋只會顯示最後一次嘗試的；提示會保留。此試題為適性試題。",
+      "tryAgainEndsRight": "所有答案都正確時，題目結束。",
+      "tryAgainEndsLimit_other": "所有答案都正確時，或在 {{count}} 次嘗試後，題目結束。",
+      "tryAgainOwnRules": "計分有自己的規則，因此無法在這裡設定。請先在「計分」中改回標準計分。",
+      "tryAgainTurnedOn": "學生答錯後可以重新作答。此試題現在是適性試題。按 Ctrl+Z 可復原。",
+      "tryAgainTurnedOff": "學生又只能繳交一次：第一次繳交的答案即結束題目。",
+      "tryAgainLimit": "嘗試次數上限",
+      "tryAgainUntilRight": "不限次數：直到全部正確",
+      "tryAgainAttempts_other": "{{count}} 次嘗試",
+      "tryAgainNoLimit": "如果不限次數，一直答不對的學生將無法結束題目。",
+      "timeDependent": "與時間相關",
+      "toolName": "工具名稱",
+      "toolVersion": "工具版本",
+      "titleRequired": "為試題設定標題，以便在套件中找到它。",
+      "titleHint": "顯示在套件窗格和測驗大綱中。留白時，索引標籤和套件窗格會使用題目的第一行。"
+    },
+    "choice": {
+      "maxChoices": "最多答案數",
+      "maxChoicesHint": "設為 0 時，學生可以任意選取多個。",
+      "minChoices": "最少答案數",
+      "shuffle": "隨機排列答案",
+      "correctAnswer": "正確答案",
+      "noCorrect": "— 未選擇",
+      "points": "配分",
+      "answerName": "答案名稱"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "XML 檢視會顯示整個試題。返回頁面即可查看所選項目的屬性。"
+  },
+  "problems": {
+    "title": "問題",
+    "close": "關閉「問題」窗格",
+    "none": "此試題沒有問題。",
+    "severity": {
+      "error": "錯誤",
+      "warning": "警告",
+      "note": "建議"
+    },
+    "todo": "待辦",
+    "noCorrect": "學生永遠得不到這一分。",
+    "noCorrectPlace": "選擇題，沒有正確答案",
+    "emptyPrompt": "學生會不知道該回答什麼。",
+    "emptyPromptPlace": "選擇題，題目",
+    "emptyAnswer": "空白答案無法與其他答案區分。",
+    "emptyAnswerPlace": "選擇題，答案 {{letter}}",
+    "titleMissing": "沒有標題，就很難在套件中找到此試題。",
+    "titleMissingPlace": "試題，標題"
+  },
+  "status": {
+    "more": "狀態",
+    "region": "狀態列",
+    "position": "試題 {{n}} / {{total}}",
+    "positionStimulus": "共用文字 {{n}} / {{total}}",
+    "positionTest": "測驗 {{n}} / {{total}}",
+    "noDocument": "沒有文件",
+    "todo": "{{count}} 項待辦",
+    "problemsHint": "在「問題」窗格中顯示",
+    "errors_other": "{{count}} 個錯誤",
+    "warnings_other": "{{count}} 個警告",
+    "tips_other": "{{count}} 個建議",
+    "noProblems": "沒有問題",
+    "views": "檢視",
+    "zoom": "縮放 {{percent}}%",
+    "language": "語言",
+    "save": {
+      "never": "尚未儲存",
+      "saved": "已儲存 {{time}}",
+      "dirty": "有未儲存的變更 · 已保留以便回復",
+      "dirtyNotKept": "有未儲存的變更",
+      "otherTabs": "已儲存 · 其他索引標籤有變更",
+      "partial": "已儲存 {{time}} · {{count}} 處變更未儲存：{{reason}}",
+      "savedNoTime": "已儲存"
+    },
+    "kept": {
+      "never": "保留在此瀏覽器中 · 尚未下載",
+      "clean": "保留在此瀏覽器中 · 已於 {{time}} 下載，之後沒有變更",
+      "dirty_other": "保留在此瀏覽器中 · 自上次下載（{{time}}）以來有 {{count}} 處變更",
+      "dirtyNever_other": "保留在此瀏覽器中 · {{count}} 處變更，尚未下載"
+    },
+    "download": "下載 .zip",
+    "view": {
+      "page": "頁面",
+      "structure": "結構",
+      "xml": "XML",
+      "scoring": "計分",
+      "preview": "預覽"
+    },
+    "pageZoom": "頁面縮放 {{percent}}%"
+  },
+  "dialog": {
+    "save": {
+      "title": "儲存",
+      "name": "名稱",
+      "saveAs": "另存新檔",
+      "package": "單一檔案（.zip）",
+      "packageHelp": "所有內容都在一個檔案中，可以分享或再次開啟。",
+      "folder": "檔案資料夾",
+      "folderHelp": "包含多個獨立檔案的資料夾。最適合版本控制。",
+      "single": "僅此題目（.xml）",
+      "singleHelp": "只儲存此題目，不含套件。僅在只有一道題目時可用。",
+      "save": "儲存"
+    },
+    "download": {
+      "title": "下載你的套件",
+      "intro": "此瀏覽器無法直接存回你的檔案。",
+      "point1": "編輯期間，你的工作會保留在此瀏覽器中。",
+      "point2": "「下載套件」會儲存一份 .zip 複本，你可以保留、分享或再次開啟。",
+      "fileName": "檔案名稱",
+      "example": "下載為：{{name}}",
+      "dontExplain": "在這部電腦上不再顯示此說明",
+      "download": "下載"
+    },
+    "closeConfirm": {
+      "title": "要儲存變更嗎？",
+      "text": "「{{title}}」有尚未儲存的變更。",
+      "save": "儲存",
+      "dontSave": "不要儲存",
+      "cancel": "取消",
+      "windowText": "以下項目有尚未儲存的變更：",
+      "andMore_other": "及另外 {{count}} 項"
+    },
+    "closePackage": {
+      "text": "「{{name}}」有尚未儲存的變更。"
+    },
+    "closeBrowser": {
+      "title": "關閉前要先下載嗎？",
+      "text_other": "自上次下載以來有 {{count}} 處變更。如果關閉，你的工作仍會保留在此瀏覽器中。",
+      "download": "下載…",
+      "close": "關閉，保留在瀏覽器中",
+      "cancel": "取消"
+    },
+    "shortcuts": {
+      "title": "鍵盤快速鍵",
+      "command": "命令",
+      "shortcut": "快速鍵",
+      "none": "僅限選單"
+    },
+    "about": {
+      "title": "關於 $t(app.name)",
+      "text": "一款類似文書處理軟體的 QTI 3.0.1 評量內容編輯器。",
+      "player": "預覽使用 Citolab qti-components 播放器顯示題目。其他播放器的顯示方式可能不同。"
+    },
+    "updates": {
+      "title": "檢查更新",
+      "checking": "正在檢查是否有新版本…",
+      "latest": "你使用的已是最新版本。",
+      "found": "已推出版本 {{version}}。",
+      "notes": "新功能：",
+      "restart": "請先儲存你的工作：$t(app.name) 會關閉並重新啟動以安裝更新。",
+      "failed": "無法檢查更新。請檢查網路連線，稍後再試一次。",
+      "installing": "正在下載並安裝更新…",
+      "installFailed": "無法安裝更新。沒有任何變更。",
+      "install": "安裝並重新啟動",
+      "later": "稍後"
+    }
+  },
+  "infobar": {
+    "label": "通知",
+    "browserCannotSave": "此瀏覽器無法直接存回你的檔案。你的工作會保留在此瀏覽器中；「下載套件」會儲存一份 .zip 複本。"
+  },
+  "package": {
+    "title": "套件",
+    "untitled": "未命名的套件",
+    "notSavedYet": "尚未儲存",
+    "newInPackage": "在此套件中新增",
+    "filter": "篩選試題",
+    "filterPlaceholder": "篩選試題",
+    "count": "{{shown}} / {{total}}",
+    "items": "試題",
+    "stimuli": "共用文字",
+    "tests": "測驗",
+    "media": "媒體",
+    "properties": "套件屬性",
+    "draft": "草稿",
+    "empty": "沒有開啟任何項目。",
+    "noMatches": "沒有符合的試題。",
+    "where": {
+      "browser": "保留在此瀏覽器中",
+      "unsaved": "尚未儲存"
+    },
+    "sampleName": "生物考試"
+  },
+  "structure": {
+    "question": "第 {{n}} 題",
+    "feedbackBlock": "回饋區塊",
+    "feedbackInline": "文字中的回饋",
+    "node": {
+      "item": "試題",
+      "variables": "變數",
+      "itemText": "試題文字",
+      "responseProcessing": "作答處理",
+      "templateProcessing": "出題前規則",
+      "feedback": "快顯回饋",
+      "stylesheets": "樣式表",
+      "catalog": "目錄",
+      "companion": "學生工具",
+      "metadata": "中繼資料"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "QTI 套件或試題",
+      "zip": "QTI 套件（.zip）",
+      "xml": "QTI 試題（.xml）"
+    },
+    "dialog": {
+      "openPackage": "開啟",
+      "openFolder": "開啟套件資料夾",
+      "savePackage": "另存新檔",
+      "saveFolder": "儲存套件資料夾",
+      "exportPackage": "匯出以供施測",
+      "saveReport": "儲存報告"
+    },
+    "appMenu": {
+      "about": "關於 {{app}}",
+      "services": "服務",
+      "hide": "隱藏 {{app}}",
+      "hideOthers": "隱藏其他",
+      "showAll": "全部顯示",
+      "quit": "結束 {{app}}",
+      "selectAll": "全選",
+      "fullscreen": "進入全螢幕",
+      "window": "視窗",
+      "minimize": "最小化",
+      "maximize": "縮放"
+    }
+  },
+  "announce": {
+    "checkNone": "檢查完成：沒有問題。",
+    "checkDone": "檢查完成：{{summary}}。",
+    "problem": "{{severity}} {{n}} / {{total}}：{{message}}",
+    "moved": "答案 {{letter}} 已移到第 {{n}} 個位置（共 {{total}} 個）。"
+  },
+  "documentFailed": {
+    "title": "無法顯示此文件",
+    "what": "編輯器在顯示此文件時發生錯誤。你的其他文件仍可正常使用。",
+    "kept": "你的變更仍保留著以便回復。你可以查看此文件的 XML，或將它關閉。",
+    "openXml": "在 XML 檢視中開啟",
+    "close": "關閉"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "發生錯誤",
+      "what": "編輯器發生問題，無法繼續執行。請重新載入以繼續。"
+    },
+    "packageList": {
+      "title": "無法顯示套件的內容",
+      "what": "編輯器在顯示清單時發生錯誤。你開啟的文件仍可正常使用。"
+    },
+    "kept": "重新載入後，會再次提供未儲存的工作。",
+    "reload": "重新載入"
+  },
+  "shell": {
+    "commands": "命令",
+    "skipDocument": "跳到文件",
+    "skipPackage": "跳到套件",
+    "more": "更多",
+    "package": "套件",
+    "properties": "屬性",
+    "splitterHint": "拖曳以調整大小，或按兩下讓窗格變成最寬或最窄",
+    "splitter": "調整窗格大小"
+  },
+  "settings": {
+    "title": "設定",
+    "interfaceSize": "介面大小",
+    "interfaceSizeHelp": "縮放編輯器的所有文字和控制項。頁面在狀態列中有自己的縮放。",
+    "theme": "佈景主題",
+    "close": "關閉",
+    "language": "應用程式語言",
+    "languageSystem": "與系統相同",
+    "languageSearch": "搜尋語言",
+    "languageNone": "找不到語言。",
+    "languageNote": "下次啟動編輯器或重新載入頁面時生效。你的題目的語言不會改變。"
+  },
+  "loadFailed": {
+    "title": "無法載入",
+    "text": "無法載入應用程式的這個部分。請檢查網路連線；如果已推出新版本，請重新載入頁面。",
+    "retry": "重試"
+  }
+}

@@ -74,6 +74,8 @@ describe('instructions', () => {
       changed: false,
       message: 'instructionsNeedView',
     });
+    doc = T.setInstructions(doc, path, { views: ['scorer'] }).doc;
+    expect(expectValid(doc)).toContain('view="scorer"');
     doc = T.setInstructions(doc, path, { views: ['candidate', 'proctor'], use: null }).doc;
     expect(T.instructionsAt(doc, path)).toMatchObject({
       views: ['candidate', 'proctor'],

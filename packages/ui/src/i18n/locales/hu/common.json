@@ -1,0 +1,774 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "Nincs megnyitott dokumentum. A kezdéshez hozzon létre egy új itemet, vagy nyisson meg egy meglévőt."
+  },
+  "regions": {
+    "menubar": "Főmenü",
+    "toolbar": "Szerkesztés és beszúrás",
+    "tabs": "Megnyitott dokumentumok",
+    "package": "Csomag",
+    "document": "Dokumentum",
+    "properties": "Tulajdonságok",
+    "result": "Eredmény",
+    "problems": "Problémák",
+    "statusBar": "Állapotsor"
+  },
+  "common": {
+    "close": "Bezárás",
+    "cancel": "Mégse",
+    "ok": "OK",
+    "none": "— nincs",
+    "unsavedChanges": "Nem mentett módosítások",
+    "closeTab": "Bezárás: {{title}}",
+    "moreTabs": "További lapok",
+    "closeDocument": "Bezárás: {{title}}",
+    "gotIt": "Értem"
+  },
+  "menu": {
+    "collapsed": "Menü",
+    "focusMenubar": "Menüsor",
+    "file": {
+      "title": "Fájl",
+      "new": "Új item",
+      "newMenu": {
+        "title": "Új",
+        "item": "Item",
+        "multipleChoice": "Feleletválasztás",
+        "stimulus": "Közös szöveg",
+        "test": "Teszt",
+        "emptyPackage": "Üres csomag"
+      },
+      "open": "Megnyitás…",
+      "openAny": "Fájl vagy csomag megnyitása…",
+      "openFolder": "Csomagmappa megnyitása…",
+      "openRecent": "Legutóbbiak megnyitása",
+      "noRecent": "Nincs legutóbb megnyitott elem",
+      "save": "Mentés",
+      "download": "Csomag letöltése (.zip)",
+      "saveAs": "Mentés másként…",
+      "saveAsFolder": "Mentés mappaként…",
+      "saveAsSingle": "Mentés egyetlen kérdésként…",
+      "exportDelivery": "Exportálás lebonyolításhoz…",
+      "exportMenu": {
+        "title": "Exportálás",
+        "item": "Ez az item .xml-ként…"
+      },
+      "packageProperties": "Csomag tulajdonságai…",
+      "checkPackage": "Csomag ellenőrzése",
+      "close": "Dokumentum bezárása",
+      "closePackage": "Csomag bezárása",
+      "newWindow": "Új ablak",
+      "exit": "Kilépés"
+    },
+    "edit": {
+      "title": "Szerkesztés",
+      "undo": "Visszavonás",
+      "undoTyping": "Gépelés visszavonása",
+      "redo": "Mégis",
+      "redoTyping": "Gépelés ismétlése",
+      "cut": "Kivágás",
+      "copy": "Másolás",
+      "paste": "Beillesztés",
+      "editXml": "A kijelölés XML-jének szerkesztése…",
+      "pastePlain": "Beillesztés egyszerű szövegként",
+      "find": "Keresés…",
+      "findNext": "Következő keresése",
+      "findPrevious": "Előző keresése",
+      "replace": "Csere…",
+      "findInPackage": "Keresés a teljes csomagban…",
+      "settings": "Beállítások…",
+      "moveUp": "Feljebb",
+      "moveDown": "Lejjebb"
+    },
+    "view": {
+      "title": "Nézet",
+      "page": "Oldal",
+      "structure": "Szerkezet",
+      "xml": "XML",
+      "scoring": "Pontozás",
+      "preview": "Előnézet",
+      "sharedSheet": "Közös szövegek és eszközök",
+      "packageList": "Tartalomlista",
+      "panelsMenu": {
+        "title": "Panelek",
+        "package": "Csomag",
+        "properties": "Tulajdonságok",
+        "problems": "Problémák"
+      },
+      "nextRegion": "Következő ablakrész",
+      "previousRegion": "Előző ablakrész",
+      "showHidden": "Rejtett elemek megjelenítése",
+      "showQtiNames": "QTI-nevek megjelenítése",
+      "whoSees": "Ki mit lát",
+      "themeMenu": {
+        "title": "Téma",
+        "system": "A rendszerrel azonos",
+        "light": "Világos",
+        "dark": "Sötét"
+      },
+      "darkPage": "Sötét oldal",
+      "darkPageWhy": "Csak sötét témában.",
+      "readAloud": "Felolvasás",
+      "outlineMenu": {
+        "title": "Teszt vázlata",
+        "showAll": "Minden megjelenítése",
+        "showHeadings": "Csak a részek és szakaszok megjelenítése",
+        "showSettings": "Beállítások megjelenítése"
+      },
+      "interfaceLarger": "Felület mérete: nagyobb",
+      "interfaceSmaller": "Felület mérete: kisebb",
+      "interfaceReset": "Felület mérete: alaphelyzet"
+    },
+    "insert": {
+      "title": "Beszúrás",
+      "picture": "Kép…",
+      "table": "Táblázat…",
+      "equation": "Egyenlet",
+      "media": "Hang vagy videó…",
+      "link": "Hivatkozás…",
+      "glossary": "Szójegyzékbeli kifejezés…",
+      "include": "Beszúrás fájlból…",
+      "question": {
+        "title": "Kérdés",
+        "multipleChoice": "Feleletválasztás",
+        "shortAnswer": "Rövid válasz",
+        "longAnswer": "Hosszú válasz",
+        "dropdown": "Legördülő lista a szövegben",
+        "order": "Sorba rendezés",
+        "match": "Párok egyeztetése",
+        "associate": "Párok összekötése",
+        "gapMatch": "Szavak húzása a hézagokba",
+        "hottext": "Szavak kijelölése a szövegben",
+        "hotspot": "Kattintás a kép területeire",
+        "selectPoint": "Kattintás egy pontra a képen",
+        "positionObject": "Objektum elhelyezése a képen",
+        "graphicOrder": "A kép területeinek sorba rendezése",
+        "graphicAssociate": "A kép területeinek összekötése",
+        "graphicGapMatch": "Képek húzása egy képre",
+        "pci": "Egyéni kérdés",
+        "drawing": "Rajzolás a képre",
+        "upload": "Fájlfeltöltés",
+        "slider": "Csúszka",
+        "hintButton": "Segítségkérő gomb",
+        "group": {
+          "choose": "Választás",
+          "write": "Írás",
+          "orderMatch": "Sorba rendezés és egyeztetés",
+          "picture": "Képen",
+          "other": "Egyéb"
+        },
+        "hint": {
+          "multipleChoice": "A tanulók egy vagy több választ választanak az Ön által megadottak közül.",
+          "dropdown": "A szöveg egyik szavából választható lista lesz.",
+          "hottext": "A tanulók a szöveg azon szavaira kattintanak, amelyek illenek a kérdéshez.",
+          "slider": "A tanulók a csúszkával egy számot állítanak be.",
+          "shortAnswer": "Rövid válasz egy mezőben: egy szó vagy egy szám.",
+          "longAnswer": "Hosszabb szöveg, amelyet Ön értékel.",
+          "order": "A tanulók helyes sorrendbe rendezik a válaszokat.",
+          "match": "A tanulók minden elemhez párt választanak egy másik listából.",
+          "associate": "A tanulók összekötik az összetartozó elemeket.",
+          "gapMatch": "A tanulók szavakat húznak a szöveg hézagaiba.",
+          "hotspot": "A tanulók a kép megfelelő területeire kattintanak.",
+          "selectPoint": "A tanulók egy pontra kattintanak a képen.",
+          "positionObject": "A tanulók egy objektumot a kép megfelelő helyére tesznek.",
+          "graphicOrder": "A tanulók sorba rendezik a kép területeit.",
+          "graphicAssociate": "A tanulók összekötik a kép területeit.",
+          "graphicGapMatch": "A tanulók képeket húznak egy kép adott helyeire.",
+          "drawing": "A tanulók rajzolnak a képre.",
+          "upload": "A tanulók egy fájlt adnak be.",
+          "pci": "Saját szkriptet futtató kérdés. Haladóknak.",
+          "hintButton": "Gomb, amellyel a tanulók segítséget kérhetnek."
+        }
+      },
+      "feedbackMenu": {
+        "title": "Visszajelzés",
+        "add": "Visszajelzés hozzáadása…",
+        "inline": "Szövegbeli visszajelzés",
+        "block": "Visszajelzésblokk",
+        "modal": "Felugró visszajelzés"
+      },
+      "moreMenu": {
+        "title": "Továbbiak",
+        "object": "Beágyazott objektum (régi)…",
+        "custom": "Egyéni kérdés (elavult)…"
+      },
+      "rubric": "Utasítások egy szerepkörnek…",
+      "templateMenu": {
+        "title": "Tanulónként változó",
+        "block": "Csak akkor megjelenő szöveg, ha…",
+        "inline": "Csak akkor megjelenő szavak, ha… (mondaton belül)",
+        "printed": "Kisorsolt érték…",
+        "printedInTest": "A teszt egyik értéke…"
+      },
+      "stimulus": "Közös szöveg…",
+      "stimulusMake": "Közös szöveg létrehozása…",
+      "toolsMenu": {
+        "title": "Eszköz a tanulóknak",
+        "calculator": "Számológép",
+        "ruler": "Vonalzó",
+        "protractor": "Szögmérő",
+        "other": "Egyéb eszköz…"
+      }
+    },
+    "format": {
+      "title": "Formátum",
+      "bold": "Félkövér",
+      "italic": "Dőlt",
+      "underline": "Aláhúzott",
+      "subscript": "Alsó index",
+      "superscript": "Felső index",
+      "styleMenu": {
+        "title": "Bekezdésstílus",
+        "normal": "Normál szöveg",
+        "heading": "Címsor",
+        "bulleted": "Felsorolás",
+        "numbered": "Számozott lista",
+        "indent": "Listaelem egy szinttel lejjebb",
+        "outdent": "Listaelem egy szinttel feljebb"
+      },
+      "language": "A kijelölés nyelve…",
+      "classes": "Stílusosztályok…",
+      "speechMenu": {
+        "title": "Beszéd",
+        "pronounce": "Kiejtés így…",
+        "pause": "Szünet",
+        "emphasis": "Hangsúly"
+      },
+      "screenReaderLabel": "Képernyőolvasó-felirat…",
+      "moreMenu": {
+        "title": "További formázás",
+        "abbr": "Rövidítés",
+        "dfn": "Definíció",
+        "cite": "Mű címe (hivatkozás)",
+        "q": "Rövid idézet…",
+        "kbd": "Billentyűzetbevitel",
+        "samp": "Számítógépes kimenet",
+        "var": "Változónév",
+        "bdi": "Szövegirány elkülönítése",
+        "bdo": "Szövegirány felülbírálása…",
+        "small": "Kisebb szöveg",
+        "b": "Félkövér, hangsúly nélkül",
+        "i": "Dőlt, hangsúly nélkül",
+        "html_label": "Mező felirata",
+        "ruby": "Ruby-jegyzet…",
+        "collapsible": "Összecsukható szöveg",
+        "oldMenu": {
+          "title": "Régi HTML",
+          "big": "Nagyobb szöveg",
+          "tt": "Írógépes szöveg",
+          "acronym": "Betűszó"
+        }
+      },
+      "makeGap": "Hézag létrehozása",
+      "makeDropdown": "Legördülő lista létrehozása",
+      "makeAnswerBox": "Válaszmező létrehozása",
+      "makeSelectable": "Kijelölhetővé tétel",
+      "itemStylesheets": "Az item stíluslapjai…",
+      "tableMenu": {
+        "title": "Táblázat",
+        "rowAbove": "Sor beszúrása fölé",
+        "rowBelow": "Sor beszúrása alá",
+        "columnLeft": "Oszlop beszúrása balra",
+        "columnRight": "Oszlop beszúrása jobbra",
+        "deleteRow": "Sor törlése",
+        "deleteColumn": "Oszlop törlése",
+        "selectCell": "Cella kijelölése",
+        "selectRow": "Sor kijelölése",
+        "selectColumn": "Oszlop kijelölése",
+        "selectTable": "Táblázat kijelölése",
+        "merge": "Cellák egyesítése",
+        "mergeRight": "Cella egyesítése a jobb oldali cellával",
+        "mergeBelow": "Cella egyesítése az alatta lévő cellával",
+        "split": "Cella felosztása",
+        "headerColumn": "Fejlécoszlop be/ki",
+        "delete": "Táblázat törlése"
+      }
+    },
+    "item": {
+      "title": "Item",
+      "check": "Item ellenőrzése",
+      "tryIt": "Kipróbálás",
+      "nextProblem": "Következő probléma",
+      "previousProblem": "Előző probléma",
+      "scoring": "Pontozás…",
+      "draws": "Sorsolások",
+      "drawAgain": "Újrasorsolás",
+      "showDraw": "Egy sorsolás értékeinek megjelenítése",
+      "calculateScore": "Pontszám kiszámítása",
+      "wrapRule": "A szabály elhelyezése Ha … egyébként szerkezetben",
+      "readRule": "A szabály felolvasása",
+      "insertFunction": "Függvény beszúrása…",
+      "changeType": "Kérdéstípus módosítása…",
+      "feedback": "Visszajelzés…",
+      "accessibility": "Akadálymentesség…",
+      "settings": "Item tulajdonságai…",
+      "metadata": "Metaadatok…",
+      "markDraft": "Címke állapotának beállítása: piszkozat",
+      "advancedMenu": {
+        "title": "Speciális",
+        "variables": "Változók",
+        "responseProcessing": "Válaszfeldolgozás",
+        "templateProcessing": "Szabályok a kérdés előtt",
+        "catalog": "Katalógus",
+        "companion": "Eszközök a tanulóknak"
+      }
+    },
+    "help": {
+      "title": "Súgó",
+      "help": "$t(app.name) – súgó",
+      "search": "Parancsok és beállítások keresése…",
+      "shortcuts": "Billentyűparancsok",
+      "spec": "QTI 3-specifikáció (megnyitja az 1EdTech webhelyét)",
+      "checkUpdates": "Frissítések keresése…",
+      "about": "Névjegy – $t(app.name)"
+    },
+    "contextMenu": "Helyi menü"
+  },
+  "toolbar": {
+    "save": "Mentés",
+    "saveText": "Mentés",
+    "download": "Csomag letöltése (.zip)",
+    "downloadText": "Letöltés",
+    "undo": "Visszavonás",
+    "undoTyping": "Gépelés visszavonása",
+    "redo": "Mégis",
+    "redoTyping": "Gépelés ismétlése",
+    "paragraphStyle": "Bekezdésstílus",
+    "bold": "Félkövér",
+    "italic": "Dőlt",
+    "underline": "Aláhúzott",
+    "bulletedList": "Felsorolás",
+    "picture": "Kép",
+    "table": "Táblázat",
+    "equation": "Egyenlet",
+    "insertQuestion": "Kérdés beszúrása",
+    "check": "Ellenőrzés",
+    "preview": "Előnézet"
+  },
+  "context": {
+    "multipleChoice": "Feleletválasztás",
+    "markCorrect": "Megjelölés helyesként",
+    "addAnswer": "Válasz hozzáadása",
+    "moveUp": "Feljebb",
+    "moveDown": "Lejjebb",
+    "fromSelection": "Létrehozás a kijelölt szövegből"
+  },
+  "search": {
+    "title": "Parancsok és beállítások keresése",
+    "placeholder": "Parancsok keresése…",
+    "noResults": "Nincs találat.",
+    "results_one": "{{count}} találat",
+    "results_other": "{{count}} találat",
+    "kind": {
+      "command": "Parancs",
+      "property": "Beállítás",
+      "structure": "Szerkezet"
+    }
+  },
+  "start": {
+    "title": "Kezdőlap",
+    "new": "Új",
+    "open": "Megnyitás",
+    "openButton": "Fájl vagy csomag megnyitása…",
+    "recent": "Legutóbbiak",
+    "noRecent": "Nincs legutóbb megnyitott elem.",
+    "recentEntry": "{{name}}, {{location}}",
+    "recentEntryKind": "{{name}}, {{kind}}, {{location}}",
+    "recentKind": {
+      "zip": "ZIP-fájl",
+      "folder": "Mappa",
+      "xml": "Egyetlen kérdés"
+    },
+    "recoveredIn": "{{name}} (csomag: {{package}})",
+    "recoveredMore": "{{names}} és még {{count}}",
+    "kept": "Ebben a böngészőben tárolva",
+    "keptHelp": "Ezeket a másolatokat ez a böngésző tárolja, nem a Letöltések mappa.",
+    "keptLastChange": "Utolsó módosítás: {{time}} · újabb, mint a legutóbbi letöltés",
+    "keptNotDownloaded": "Utolsó módosítás: {{time}} · még nincs letöltve",
+    "recoveryPending": "Nem mentett munka az imént: {{names}}. Néhány másodperc múlva megnyithatja.",
+    "recoveredTitle": "Helyreállítva: {{title}}",
+    "recoveredText": "Ez a munka meg volt nyitva, és nem volt mentve, amikor a szerkesztőt legutóbb bezárták. Elérhető egy helyreállított másolat.",
+    "openRecovered": "Helyreállított változat megnyitása",
+    "discard": "Elvetés",
+    "goodToKnow": "Jó tudni",
+    "goodToKnowText": "A munkája olyan fájlokba kerül, amelyeket más tesztrendszerek is be tudnak olvasni (QTI 3). A félkész munka mindig menthető; a problémák a listában jelennek meg, és csak az exportálást akadályozzák.",
+    "tiles": {
+      "item": "Item",
+      "itemHint": "Üres oldal egy vagy több kérdéshez",
+      "multipleChoice": "Feleletválasztás",
+      "shortAnswer": "Rövid válasz",
+      "test": "Teszt",
+      "stimulus": "Közös szöveg",
+      "emptyPackage": "Üres csomag"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "Névtelen item",
+    "untitledItem": "Névtelen item",
+    "placeholder": "Írja ide a kérdés szövegét.",
+    "paragraphLabel": "Az item szövege",
+    "howAnswer": "Hogyan válaszoljanak a tanulók?",
+    "answerRow": "Választípusok",
+    "multipleChoice": "Feleletválasztás",
+    "shortAnswer": "Rövid válasz",
+    "putInOrder": "Sorba rendezés",
+    "matchPairs": "Párok egyeztetése",
+    "allTypes": "Összes kérdéstípus…",
+    "prompt": "Kérdés",
+    "promptPlaceholder": "Írja be a kérdést",
+    "answerLabel": "Válasz: {{letter}}",
+    "answerPlaceholder": "Írjon be egy választ",
+    "correct": "✓ Helyes",
+    "markCorrect": "Megjelölés helyesként",
+    "addAnswer": "Válasz hozzáadása",
+    "structureTitle": "Az item szerkezete",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "Megjelölés helyesként, válasz: {{letter}}"
+  },
+  "preview": {
+    "backToEditing": "Vissza a szerkesztéshez",
+    "startAgain": "Újrakezdés",
+    "bar": "Előnézet",
+    "noQuestion": "Még nincs kipróbálható kérdés.",
+    "submit": "Beadás",
+    "player": {
+      "adjustedContext": "Ez a lejátszó nem tud kívülről értékeket beolvasni. Ebben az előnézetben rögzített értékként kapta meg őket: {{list}}.",
+      "adjustedUndeclared": "A kérdés olyan neveket használ, amelyeket nem deklarál: {{list}}. A lejátszó érték nélkül kapta meg őket, hogy ne álljon le.",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}} érték nélkül",
+      "adjustedPicture": "Ez a lejátszó a területeket és objektumokat csak saját formátumú képen helyezi el. Ebben az előnézetben a kérdés képét ebben a formátumban kapta meg.",
+      "adjustedObject_one": "{{list}} nem jelenik meg az előnézetben: objektumként csak képek jeleníthetők meg.",
+      "adjustedObject_other": "{{list}} nem jelennek meg az előnézetben: objektumként csak képek jeleníthetők meg.",
+      "adjustedUnchanged": "Maga a kérdés nem változik.",
+      "logged_one": "Ebben a munkamenetben az előnézet {{count}} próbálkozást a szerkesztőtől eltérően pontozott. Ellenőrizze a kérdés pontozását.",
+      "logged_other": "Ebben a munkamenetben az előnézet {{count}} próbálkozást a szerkesztőtől eltérően pontozott. Ellenőrizze a kérdés pontozását."
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "Kijelölés",
+      "item": "Item",
+      "test": "Teszt",
+      "sharedText": "Közös szöveg",
+      "package": "Csomag",
+      "accessibility": "Akadálymentesség"
+    },
+    "nothing": "Nincs kijelölve semmi.",
+    "itemProperties": "Item tulajdonságai",
+    "breadcrumb": "Kijelölés",
+    "section": {
+      "general": "Általános",
+      "scoring": "Pontozás",
+      "itemAttributes": "Item",
+      "language": "Nyelv"
+    },
+    "item": {
+      "title": "Cím",
+      "label": "Címke saját használatra",
+      "labelHint": "Egyes rendszerek megjelenítik a listákban. A tanulók nem látják.",
+      "language": "Nyelv",
+      "adaptive": "A tanuló többször is beadhatja (adaptív)",
+      "adaptiveHint": "A pontozás dönti el, mikor fejeződik be a kérdés. A segítségkérő gombokhoz és az újrapróbálkozáshoz erre szükség van.",
+      "tryAgain": "Rossz válasz után a tanuló újra próbálkozhat",
+      "tryAgainOff": "Ki: a tanuló első beadott válaszával a kérdés befejeződik.",
+      "tryAgainOn": "A válaszra adott visszajelzés csak az utolsó próbálkozásnál jelenik meg; a segítség megmarad. Az item adaptív.",
+      "tryAgainEndsRight": "A kérdés akkor ér véget, ha minden válasz helyes.",
+      "tryAgainEndsLimit_one": "A kérdés akkor ér véget, ha minden válasz helyes, vagy {{count}} próbálkozás után.",
+      "tryAgainEndsLimit_other": "A kérdés akkor ér véget, ha minden válasz helyes, vagy {{count}} próbálkozás után.",
+      "tryAgainOwnRules": "A pontozásnak saját szabályai vannak, ezért ez itt nem állítható be. Előbb a Pontozás nézetben térjen vissza a szokásos pontozáshoz.",
+      "tryAgainTurnedOn": "A tanulók rossz válasz után újra próbálkozhatnak. Az item mostantól adaptív. A Ctrl+Z visszavonja.",
+      "tryAgainTurnedOff": "A tanulók ismét csak egyszer adhatnak be: az első válasszal a kérdés befejeződik.",
+      "tryAgainLimit": "Leállás ennyi után",
+      "tryAgainUntilRight": "Nincs korlát: amíg minden helyes nem lesz",
+      "tryAgainAttempts_one": "{{count}} próbálkozás",
+      "tryAgainAttempts_other": "{{count}} próbálkozás",
+      "tryAgainNoLimit": "Korlát nélkül az a tanuló, aki sosem válaszol helyesen, nem tudja befejezni a kérdést.",
+      "timeDependent": "Időfüggő",
+      "toolName": "Eszköz neve",
+      "toolVersion": "Eszköz verziója",
+      "titleRequired": "Adjon címet az itemnek, hogy megtalálható legyen a csomagban.",
+      "titleHint": "A Csomag panelen és a tesztvázlatokban jelenik meg. Ha üresen hagyja, a lap és a Csomag panel a kérdés első sorát használja."
+    },
+    "choice": {
+      "maxChoices": "Válaszok legnagyobb száma",
+      "maxChoicesHint": "0 esetén a tanulók tetszőleges számú választ jelölhetnek ki.",
+      "minChoices": "Válaszok legkisebb száma",
+      "shuffle": "Válaszok összekeverése",
+      "correctAnswer": "Helyes válasz",
+      "noCorrect": "— nincs kiválasztva",
+      "points": "Pontok",
+      "answerName": "Válasz neve"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "Az XML nézet a teljes itemet mutatja. A kijelölt elem tulajdonságainak megtekintéséhez térjen vissza az oldalra."
+  },
+  "problems": {
+    "title": "Problémák",
+    "close": "A Problémák panel bezárása",
+    "none": "Ebben az itemben nincs probléma.",
+    "severity": {
+      "error": "Hiba",
+      "warning": "Figyelmeztetés",
+      "note": "Tipp"
+    },
+    "todo": "Teendő",
+    "noCorrect": "A tanulók sosem kaphatják meg ezt a pontot.",
+    "noCorrectPlace": "Feleletválasztás, nincs helyes válasz",
+    "emptyPrompt": "A tanulók nem fogják tudni, mire kell válaszolniuk.",
+    "emptyPromptPlace": "Feleletválasztás, kérdés",
+    "emptyAnswer": "Egy üres válasz nem különböztethető meg a többitől.",
+    "emptyAnswerPlace": "Feleletválasztás, válasz: {{letter}}",
+    "titleMissing": "Cím nélkül ezt az itemet nehéz megtalálni a csomagban.",
+    "titleMissingPlace": "Item, cím"
+  },
+  "status": {
+    "more": "Állapot",
+    "region": "Állapotsor",
+    "position": "Item: {{n}} / {{total}}",
+    "positionStimulus": "Közös szöveg: {{n}} / {{total}}",
+    "positionTest": "Teszt: {{n}} / {{total}}",
+    "noDocument": "Nincs dokumentum",
+    "todo": "{{count}} teendő",
+    "problemsHint": "Megjeleníti őket a Problémák panelen",
+    "errors_one": "{{count}} hiba",
+    "errors_other": "{{count}} hiba",
+    "warnings_one": "{{count}} figyelmeztetés",
+    "warnings_other": "{{count}} figyelmeztetés",
+    "tips_one": "{{count}} tipp",
+    "tips_other": "{{count}} tipp",
+    "noProblems": "Nincs probléma",
+    "views": "Nézet",
+    "zoom": "Nagyítás: {{percent}}%",
+    "language": "Nyelv",
+    "save": {
+      "never": "Még nincs mentve",
+      "saved": "Mentve: {{time}}",
+      "dirty": "Nem mentett módosítások · helyreállításhoz tárolva",
+      "dirtyNotKept": "Nem mentett módosítások",
+      "otherTabs": "Mentve · más lapokon módosítások vannak",
+      "partial_one": "Mentve: {{time}} · {{count}} módosítás nincs mentve: {{reason}}",
+      "partial": "Mentve: {{time}} · {{count}} módosítás nincs mentve: {{reason}}",
+      "savedNoTime": "Mentve"
+    },
+    "kept": {
+      "never": "Ebben a böngészőben tárolva · még nincs letöltve",
+      "clean": "Ebben a böngészőben tárolva · letöltve: {{time}}, azóta nincs módosítás",
+      "dirty_one": "Ebben a böngészőben tárolva · {{count}} módosítás a legutóbbi letöltés ({{time}}) óta",
+      "dirty_other": "Ebben a böngészőben tárolva · {{count}} módosítás a legutóbbi letöltés ({{time}}) óta",
+      "dirtyNever_one": "Ebben a böngészőben tárolva · {{count}} módosítás, még nincs letöltve",
+      "dirtyNever_other": "Ebben a böngészőben tárolva · {{count}} módosítás, még nincs letöltve"
+    },
+    "download": ".zip letöltése",
+    "view": {
+      "page": "Oldal",
+      "structure": "Szerkezet",
+      "xml": "XML",
+      "scoring": "Pontozás",
+      "preview": "Előnézet"
+    },
+    "pageZoom": "Oldal nagyítása: {{percent}}%"
+  },
+  "dialog": {
+    "save": {
+      "title": "Mentés",
+      "name": "Név",
+      "saveAs": "Mentés másként",
+      "package": "Egy fájl (.zip)",
+      "packageHelp": "Minden egy fájlban, amelyet megoszthat vagy újra megnyithat.",
+      "folder": "Fájlokat tartalmazó mappa",
+      "folderHelp": "Mappa külön fájlokkal. Verziókezeléshez a legjobb.",
+      "single": "Csak ez a kérdés (.xml)",
+      "singleHelp": "Csak ez a kérdés, csomag nélkül. Csak egyetlen kérdés esetén érhető el.",
+      "save": "Mentés"
+    },
+    "download": {
+      "title": "A csomag letöltése",
+      "intro": "Ez a böngésző nem tud visszamenteni a fájljaiba.",
+      "point1": "Szerkesztés közben a munkáját ez a böngésző tárolja.",
+      "point2": "A Csomag letöltése egy .zip-másolatot ment, amelyet megtarthat, megoszthat vagy újra megnyithat.",
+      "fileName": "Fájlnév",
+      "example": "Letöltés ezen a néven: {{name}}",
+      "dontExplain": "Ne magyarázza el újra ezen a számítógépen",
+      "download": "Letöltés"
+    },
+    "closeConfirm": {
+      "title": "Menti a módosításokat?",
+      "text": "„{{title}}” nem mentett módosításokat tartalmaz.",
+      "save": "Mentés",
+      "dontSave": "Nincs mentés",
+      "cancel": "Mégse",
+      "windowText": "Ezek nem mentett módosításokat tartalmaznak:",
+      "andMore_one": "és még {{count}}",
+      "andMore_other": "és még {{count}}"
+    },
+    "closePackage": {
+      "text": "„{{name}}” nem mentett módosításokat tartalmaz."
+    },
+    "closeBrowser": {
+      "title": "Letölti bezárás előtt?",
+      "text_one": "{{count}} módosítás a legutóbbi letöltés óta. Ha bezárja, a munkája továbbra is ebben a böngészőben marad tárolva.",
+      "text_other": "{{count}} módosítás a legutóbbi letöltés óta. Ha bezárja, a munkája továbbra is ebben a böngészőben marad tárolva.",
+      "download": "Letöltés…",
+      "close": "Bezárás, tárolás a böngészőben",
+      "cancel": "Mégse"
+    },
+    "shortcuts": {
+      "title": "Billentyűparancsok",
+      "command": "Parancs",
+      "shortcut": "Billentyűparancs",
+      "none": "Csak menüből"
+    },
+    "about": {
+      "title": "Névjegy – $t(app.name)",
+      "text": "Szövegszerkesztőhöz hasonló szerkesztő QTI 3.0.1 tesztanyagokhoz.",
+      "player": "Az előnézet a Citolab qti-components lejátszóval jeleníti meg a kérdéseket. Más lejátszó másként jelenítheti meg őket."
+    },
+    "updates": {
+      "title": "Frissítések keresése",
+      "checking": "Újabb verzió keresése…",
+      "latest": "A legújabb verziót használja.",
+      "found": "Elérhető verzió: {{version}}.",
+      "notes": "Újdonságok:",
+      "restart": "Előbb mentse a munkáját: a frissítés telepítéséhez $t(app.name) bezárul, majd újraindul.",
+      "failed": "Nem sikerült frissítéseket keresni. Ellenőrizze az internetkapcsolatot, és próbálja újra később.",
+      "installing": "A frissítés letöltése és telepítése…",
+      "installFailed": "A frissítést nem sikerült telepíteni. Semmi sem változott.",
+      "install": "Telepítés és újraindítás",
+      "later": "Később"
+    }
+  },
+  "infobar": {
+    "label": "Értesítés",
+    "browserCannotSave": "Ez a böngésző nem tud visszamenteni a fájljaiba. A munkáját ez a böngésző tárolja; a Csomag letöltése egy .zip-másolatot ment."
+  },
+  "package": {
+    "title": "Csomag",
+    "untitled": "Névtelen csomag",
+    "notSavedYet": "Még nincs mentve",
+    "newInPackage": "Új elem ebben a csomagban",
+    "filter": "Itemek szűrése",
+    "filterPlaceholder": "Itemek szűrése",
+    "count": "{{shown}} / {{total}}",
+    "items": "Itemek",
+    "stimuli": "Közös szövegek",
+    "tests": "Tesztek",
+    "media": "Média",
+    "properties": "Csomag tulajdonságai",
+    "draft": "Piszkozat",
+    "empty": "Nincs megnyitva semmi.",
+    "noMatches": "Nincs egyező item.",
+    "where": {
+      "browser": "Ebben a böngészőben tárolva",
+      "unsaved": "Még nincs mentve"
+    },
+    "sampleName": "Biológiavizsga"
+  },
+  "structure": {
+    "question": "{{n}}. kérdés",
+    "feedbackBlock": "Visszajelzésblokk",
+    "feedbackInline": "Szövegbeli visszajelzés",
+    "node": {
+      "item": "Item",
+      "variables": "Változók",
+      "itemText": "Az item szövege",
+      "responseProcessing": "Válaszfeldolgozás",
+      "templateProcessing": "Szabályok a kérdés előtt",
+      "feedback": "Felugró visszajelzés",
+      "stylesheets": "Stíluslapok",
+      "catalog": "Katalógus",
+      "companion": "Eszközök a tanulóknak",
+      "metadata": "Metaadatok"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "QTI-csomag vagy -item",
+      "zip": "QTI-csomag (.zip)",
+      "xml": "QTI-item (.xml)"
+    },
+    "dialog": {
+      "openPackage": "Megnyitás",
+      "openFolder": "Csomagmappa megnyitása",
+      "savePackage": "Mentés másként",
+      "saveFolder": "Csomagmappa mentése",
+      "exportPackage": "Exportálás lebonyolításhoz",
+      "saveReport": "Jelentés mentése"
+    },
+    "appMenu": {
+      "about": "Névjegy – {{app}}",
+      "services": "Szolgáltatások",
+      "hide": "{{app}} elrejtése",
+      "hideOthers": "Többi elrejtése",
+      "showAll": "Az összes megjelenítése",
+      "quit": "Kilépés – {{app}}",
+      "selectAll": "Az összes kijelölése",
+      "fullscreen": "Teljes képernyő",
+      "window": "Ablak",
+      "minimize": "Kis méret",
+      "maximize": "Nagyítás"
+    }
+  },
+  "announce": {
+    "checkNone": "Az ellenőrzés befejeződött: nincs probléma.",
+    "checkDone": "Az ellenőrzés befejeződött: {{summary}}.",
+    "problem": "{{severity}} {{n}} / {{total}}: {{message}}",
+    "moved": "Válasz: {{letter}} – áthelyezve ide: {{n}} / {{total}}."
+  },
+  "documentFailed": {
+    "title": "Ez a dokumentum nem jeleníthető meg",
+    "what": "Hiba történt a szerkesztőben a dokumentum megjelenítése közben. A többi dokumentuma továbbra is működik.",
+    "kept": "A módosításai továbbra is tárolva vannak a helyreállításhoz. Megtekintheti a dokumentum XML-jét, vagy bezárhatja.",
+    "openXml": "Megnyitás XML nézetben",
+    "close": "Bezárás"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "Hiba történt",
+      "what": "A szerkesztő problémába ütközött, és nem tud továbbhaladni. A folytatáshoz töltse be újra."
+    },
+    "packageList": {
+      "title": "A csomag tartalma nem jeleníthető meg",
+      "what": "Hiba történt a szerkesztőben a lista megjelenítése közben. A megnyitott dokumentuma továbbra is működik."
+    },
+    "kept": "A nem mentett munkát az újratöltés után ismét felajánljuk.",
+    "reload": "Újratöltés"
+  },
+  "shell": {
+    "commands": "Parancsok",
+    "skipDocument": "Ugrás a dokumentumra",
+    "skipPackage": "Ugrás a csomagra",
+    "more": "Továbbiak",
+    "package": "Csomag",
+    "properties": "Tulajdonságok",
+    "splitterHint": "Húzza az átméretezéshez, vagy kattintson duplán a legszélesebb vagy legkeskenyebb panelhez",
+    "splitter": "Panel átméretezése"
+  },
+  "settings": {
+    "title": "Beállítások",
+    "interfaceSize": "Felület mérete",
+    "interfaceSizeHelp": "A szerkesztő összes szövegét és vezérlőjét átméretezi. Az oldal saját nagyítása az állapotsorban található.",
+    "theme": "Téma",
+    "close": "Bezárás",
+    "language": "Az alkalmazás nyelve",
+    "languageSystem": "A rendszerrel azonos",
+    "languageSearch": "Nyelvek keresése",
+    "languageNone": "Nincs ilyen nyelv.",
+    "languageNote": "A szerkesztő következő indításakor vagy az oldal újratöltésekor lép érvénybe. A kérdései nyelve nem változik."
+  },
+  "loadFailed": {
+    "title": "Nem sikerült betölteni",
+    "text": "Az alkalmazás ezen részét nem sikerült betölteni. Ellenőrizze a kapcsolatot, vagy töltse be újra az oldalt, ha új verzió jelent meg.",
+    "retry": "Újra"
+  }
+}

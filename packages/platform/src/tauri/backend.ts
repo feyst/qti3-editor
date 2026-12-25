@@ -77,7 +77,10 @@ export function createTauriBackend(options: TauriBackendOptions): StorageBackend
         throw new PlatformError('invalid-package', `Not a .zip or .xml file: ${path}`);
       }
       const loaded = await readFromFile(basename(path), format, tauriFileIO(deps, path));
-      return { loaded, target: targetFor(path, format) };
+      // One question opened on its own: its pictures are next to it (desktop walkthrough step 28).
+      const beside =
+        format === 'xml' ? { beside: (file: string) => deps.readBeside(path, file) } : {};
+      return { loaded, target: targetFor(path, format), ...beside };
     } catch (cause) {
       throw toPlatformError(cause, 'Could not read the package');
     }

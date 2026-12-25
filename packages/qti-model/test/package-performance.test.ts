@@ -96,13 +96,26 @@ describe('a package of 200 items, 10 stimuli and 150 media (brief stap 10, eis 6
 describe('[impl§6.2] the metadata of every resource of a big manifest (the packing list reads it)', () => {
   it('is found without listing all resources again for each one', () => {
     const pkg = cp.createPackage({ identifier: 'BIG' });
-    const count = 2000;
-    for (let i = 0; i < count; i++) cp.addFile(pkg, `media/m${String(i)}.png`, new Uint8Array(1));
+    const count = 50;
     for (let i = 0; i < count; i++)
       cp.addItem(pkg, parseItem(itemXml(i)), { path: `items/q${String(i)}.xml` });
-    const ids = cp.getResources(pkg.manifest.root).map((r) => r.identifier);
-    const [records, ms] = time(() => ids.map((resource) => cp.readLomRecords(pkg, { resource })));
-    expect(records).toHaveLength(ids.length);
-    expect(ms).toBeLessThan(400 * loadFactor());
-  }, 60_000);
+    const resources = cp.getResources(pkg.manifest.root);
+
+    // Counted, not timed: how often the content of a resource is read. Listing all resources for
+    // every lookup reads count × count of them.
+    let reads = 0;
+    for (const { element } of resources) {
+      const { children } = element;
+      Object.defineProperty(element, 'children', {
+        get: () => {
+          reads++;
+          return children;
+        },
+      });
+    }
+    for (const r of resources) cp.readLomRecords(pkg, { resource: r.identifier });
+
+    expect(reads).toBeGreaterThan(0);
+    expect(reads).toBeLessThan(10 * count);
+  });
 });

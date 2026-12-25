@@ -442,6 +442,58 @@ af van sleutels en certificaten van de opdrachtgever.
 7,4 MiB). De start was gemeten niet sneller: mediaan 1,31 s tegen 1,67 s, met veel spreiding. De
 winst in de ingepakte deb en rpm is nog kleiner.
 
+## Aanvulling 2026-12-25 (2): de bestanden naast een los geopend item
+
+**Context.** Doorloop desktop ontwerper-b, stap 28 (H). Een item dat als één `.xml` wordt
+geopend, noemt zijn plaatjes met een pad ernaast (`images/CBG.png`). De open-dialoog zet alleen
+dat ene `.xml` in de fs-scope. De app las daarom alleen het item: de pagina en de preview toonden
+lege plaatjes, en Problems zei zeven keer dat het bestand "not next to this file" stond. Dat was
+onwaar, want de bestanden stonden er wel. In de browser is het hetzelfde: een bestand uit de
+file picker geeft geen toegang tot zijn map.
+
+**Opties.**
+- (a) De map van het gekozen bestand in de scope zetten (`allow_directory`, recursief). Dat is
+  eenvoudig, maar een los item staat vaak in Documenten of Downloads. Een overgenomen webview mag
+  dan die hele map lezen en schrijven, en `granted_paths` bewaart hem over herstarts.
+- (b) Alleen de bestanden waarnaar het item verwijst. Rust moet dan het item zelf ontleden om
+  te weten wat het noemt: dat is dubbel werk en een tweede parser van onbetrouwbare XML.
+- (c) Een smal Rust-commando `read_beside(item, path)` dat één bestand leest, zonder de scope te
+  verruimen. Het commando controleert alles zelf.
+
+**Keuze: (c).** `apps/desktop/src-tauri/src/read_beside.rs` leest een bestand alleen als:
+- het item in de fs-scope staat (de gebruiker koos het) en het doel niet verboden is;
+- het pad relatief is, zonder `..`, zonder verborgen delen (`.git`), zonder `\` en `:`
+  (Windows-schijf of -stream);
+- het ook na het volgen van links onder de map van het item ligt;
+- het een extensie heeft van iets dat een item laadt (plaatjes, geluid, film, ondertitels, stijl,
+  PCI-module) en het een bestand is van hooguit 64 MiB.
+
+Niets wordt geschreven of bewaard. Het antwoord onderscheidt `missing` (gekeken, er is niets) van
+`refused`. Een overgenomen webview kan zo hooguit media lezen onder de map van een item dat de
+gebruiker opende.
+
+**In de app.** `OpenedPackage.beside` is er alleen voor één `.xml` op een platform dat ernaast kan
+kijken. `apps/web/src/shell/besideFiles.ts` leest vóór de eerste weergave de media die het item
+noemt (`cp.documentReferences`):
+- de pagina, Try it en de preview tonen ze;
+- de controle telt ze als aanwezig;
+- Save as .zip of als map neemt ze mee;
+- Save naar het `.xml` zelf schrijft alleen de vraag, want de plaatjes staan er al.
+
+**De melding.** Alleen wat echt gezocht en niet gevonden is, heet "not next to this file". Kan
+het platform niet kijken (de browser), dan zegt de melding dat de editor niet naast een los
+geopend bestand kan kijken. De melding raadt aan de map te openen (Open package folder…, waar de
+browser dat kan) of het pakket (.zip), of het plaatje opnieuw te kiezen.
+
+**Niet gedaan.**
+- Een QTI 2.x-bestand dat bij het openen wordt omgezet, krijgt de plaatjes niet mee. Het wordt
+  een nieuw pakket en de lezer hoort bij het origineel.
+- Een herstelde losse vraag na een crash leest ze ook niet opnieuw.
+- In de browser is er geen knop om alsnog een map te kiezen voor één los item.
+
+**Risico.** Media onder de map van een gekozen item zijn leesbaar voor de webview zolang de app
+draait. Dat is minder dan bij optie (a), maar meer dan alleen de genoemde bestanden.
+
 ## Bronnen
 
 - Tauri 2-prerequisites (Linux, rustup):

@@ -243,3 +243,31 @@ describe('tables with merged cells (info§5.140.5 rowspan, info§5.140.6 colspan
     expect({ errors: result?.errors }).toEqual({ errors: [] });
   });
 });
+
+/** A pasted fragment as it is written in an item. */
+function pastedXml(html: string): string {
+  const { slice } = parseClipboard(html, '', { itemLang: 'en' });
+  const item = createItem({ identifier: 'paste-parts', title: 'Parts', lang: 'en' });
+  return serializeItem(applyDocToItem(item, sliceToDoc(slice)));
+}
+
+describe('pasted headings and table parts (paste parse rule)', () => {
+  it('[asi-3.0.1:h5 | asi-3.0.1:h6] a heading moves one level down, and h6 stays h6; XSD-valid', async () => {
+    const xml = pastedXml('<h4>four</h4><h5>five</h5><h6>six</h6>');
+    expect(xml).toContain('<h5>four</h5>');
+    expect(xml).toContain('<h6>five</h6>');
+    expect(xml).toContain('<h6>six</h6>');
+    const result = (await validateXsd({ x: xml }, 'asi-3.0.1'))['x'];
+    expect(result?.errors).toEqual([]);
+  });
+
+  it('[asi-3.0.1:tbody | asi-3.0.1:tfoot] the body and the foot of a table are kept; XSD-valid', async () => {
+    const xml = pastedXml(
+      '<table><tbody><tr><td>a</td></tr></tbody><tfoot><tr><td>total</td></tr></tfoot></table>',
+    ).replace(/>\s+</g, '><');
+    expect(xml).toMatch(/<tbody><tr><td>.*a.*<\/td><\/tr><\/tbody>/);
+    expect(xml).toMatch(/<tfoot><tr><td>.*total.*<\/td><\/tr><\/tfoot>/);
+    const result = (await validateXsd({ x: xml }, 'asi-3.0.1'))['x'];
+    expect(result?.errors).toEqual([]);
+  });
+});

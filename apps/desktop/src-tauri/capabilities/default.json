@@ -15,6 +15,7 @@
     "allow-open-external",
     "allow-show-in-folder",
     "allow-allow-with-extension",
+    "allow-read-beside",
     "allow-exit-app",
     "allow-update-check",
     "allow-update-install",

@@ -61,8 +61,11 @@ const cell = (mount: HTMLElement, a: string, b: string) =>
   mount.querySelector<HTMLInputElement>(`.qe-ix-grid input[data-a="${a}"][data-b="${b}"]`);
 
 describe('match: defaults and derivation (ADR 0020 section 2)', () => {
-  it('a new match has rows match-max 1, columns 0, max-associations = rows, shuffle written', () => {
+  it('[asi-3.0.1:qti-simple-match-set] a new match has two sets, rows match-max 1, columns 0, max-associations = rows, shuffle written', () => {
     const { xml } = editorXml('match');
+    expect(
+      xml.children.filter((c) => c.kind === 'element' && c.name === 'qti-simple-match-set'),
+    ).toHaveLength(2);
     expect(xml.attributes['max-associations']).toBe('2');
     expect(xml.attributes['shuffle']).toBe('false');
     expect(pairs.itemsOf(xml, 0).map((c) => c.attributes['match-max'])).toEqual(['1', '1']);

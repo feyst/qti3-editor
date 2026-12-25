@@ -1,0 +1,761 @@
+{
+  "app": {
+    "name": "QTI 3 Editor",
+    "windowTitle": "{{document}} — {{app}}"
+  },
+  "welcome": {
+    "noDocument": "開いているドキュメントはありません。新しいアイテムを作成するか、既存のアイテムを開いて始めてください。"
+  },
+  "regions": {
+    "menubar": "メインメニュー",
+    "toolbar": "編集と挿入",
+    "tabs": "開いているドキュメント",
+    "package": "パッケージ",
+    "document": "ドキュメント",
+    "properties": "プロパティ",
+    "result": "結果",
+    "problems": "問題",
+    "statusBar": "ステータスバー"
+  },
+  "common": {
+    "close": "閉じる",
+    "cancel": "キャンセル",
+    "ok": "OK",
+    "none": "— なし",
+    "unsavedChanges": "未保存の変更",
+    "closeTab": "{{title}} を閉じる",
+    "moreTabs": "その他のタブ",
+    "closeDocument": "{{title}} を閉じる",
+    "gotIt": "OK"
+  },
+  "menu": {
+    "collapsed": "メニュー",
+    "focusMenubar": "メニューバー",
+    "file": {
+      "title": "ファイル",
+      "new": "新しいアイテム",
+      "newMenu": {
+        "title": "新規作成",
+        "item": "アイテム",
+        "multipleChoice": "多肢選択",
+        "stimulus": "共有テキスト",
+        "test": "テスト",
+        "emptyPackage": "空のパッケージ"
+      },
+      "open": "開く…",
+      "openAny": "ファイルまたはパッケージを開く…",
+      "openFolder": "パッケージフォルダーを開く…",
+      "openRecent": "最近使ったファイル",
+      "noRecent": "最近開いたものはありません",
+      "save": "保存",
+      "download": "パッケージをダウンロード (.zip)",
+      "saveAs": "名前を付けて保存…",
+      "saveAsFolder": "フォルダーとして保存…",
+      "saveAsSingle": "単一の設問として保存…",
+      "exportDelivery": "実施用にエクスポート…",
+      "exportMenu": {
+        "title": "エクスポート",
+        "item": "このアイテムを .xml で…"
+      },
+      "packageProperties": "パッケージのプロパティ…",
+      "checkPackage": "パッケージをチェック",
+      "close": "ドキュメントを閉じる",
+      "closePackage": "パッケージを閉じる",
+      "newWindow": "新しいウィンドウ",
+      "exit": "終了"
+    },
+    "edit": {
+      "title": "編集",
+      "undo": "元に戻す",
+      "undoTyping": "元に戻す - 入力",
+      "redo": "やり直し",
+      "redoTyping": "やり直し - 入力",
+      "cut": "切り取り",
+      "copy": "コピー",
+      "paste": "貼り付け",
+      "editXml": "選択範囲の XML を編集…",
+      "pastePlain": "テキストのみ貼り付け",
+      "find": "検索…",
+      "findNext": "次を検索",
+      "findPrevious": "前を検索",
+      "replace": "置換…",
+      "findInPackage": "パッケージ全体を検索…",
+      "settings": "設定…",
+      "moveUp": "上へ移動",
+      "moveDown": "下へ移動"
+    },
+    "view": {
+      "title": "表示",
+      "page": "ページ",
+      "structure": "構造",
+      "xml": "XML",
+      "scoring": "採点",
+      "preview": "プレビュー",
+      "sharedSheet": "共有テキストとツール",
+      "packageList": "内容一覧",
+      "panelsMenu": {
+        "title": "パネル",
+        "package": "パッケージ",
+        "properties": "プロパティ",
+        "problems": "問題"
+      },
+      "nextRegion": "次の領域",
+      "previousRegion": "前の領域",
+      "showHidden": "非表示の要素を表示",
+      "showQtiNames": "QTI 名を表示",
+      "whoSees": "誰に何が見えるか",
+      "themeMenu": {
+        "title": "テーマ",
+        "system": "システムと同じ",
+        "light": "ライト",
+        "dark": "ダーク"
+      },
+      "darkPage": "ダークページ",
+      "darkPageWhy": "ダークテーマでのみ使用できます。",
+      "readAloud": "読み上げ",
+      "outlineMenu": {
+        "title": "テストの構成",
+        "showAll": "すべて表示",
+        "showHeadings": "パートとセクションのみ表示",
+        "showSettings": "設定を表示"
+      },
+      "interfaceLarger": "画面表示のサイズ：大きく",
+      "interfaceSmaller": "画面表示のサイズ：小さく",
+      "interfaceReset": "画面表示のサイズ：リセット"
+    },
+    "insert": {
+      "title": "挿入",
+      "picture": "画像…",
+      "table": "表…",
+      "equation": "数式",
+      "media": "音声またはビデオ…",
+      "link": "リンク…",
+      "glossary": "用語集の用語…",
+      "include": "ファイルから挿入…",
+      "question": {
+        "title": "設問",
+        "multipleChoice": "多肢選択",
+        "shortAnswer": "短答",
+        "longAnswer": "記述",
+        "dropdown": "文中のドロップダウン",
+        "order": "並べ替え",
+        "match": "組み合わせ",
+        "associate": "ペアをつなぐ",
+        "gapMatch": "語句を空欄にドラッグ",
+        "hottext": "文中の語句を選ぶ",
+        "hotspot": "画像の領域をクリック",
+        "selectPoint": "画像上の点をクリック",
+        "positionObject": "画像上にオブジェクトを配置",
+        "graphicOrder": "画像の領域を並べ替え",
+        "graphicAssociate": "画像の領域をつなぐ",
+        "graphicGapMatch": "画像を画像上にドラッグ",
+        "pci": "カスタム設問",
+        "drawing": "画像に描画",
+        "upload": "ファイルのアップロード",
+        "slider": "スライダー",
+        "hintButton": "ヒントボタン",
+        "group": {
+          "choose": "選ぶ",
+          "write": "書く",
+          "orderMatch": "並べ替えと組み合わせ",
+          "picture": "画像上",
+          "other": "その他"
+        },
+        "hint": {
+          "multipleChoice": "生徒は、作成者が用意した選択肢から 1つ以上を選びます。",
+          "dropdown": "文中の語句が、選択するためのリストになります。",
+          "hottext": "生徒は、文中で設問に当てはまる語句をクリックします。",
+          "slider": "生徒は、スライダーを動かして数値を選びます。",
+          "shortAnswer": "欄に短い解答（単語または数値）を入力します。",
+          "longAnswer": "長めの文章で解答し、教員が自分で採点します。",
+          "order": "生徒は、選択肢を正しい順に並べ替えます。",
+          "match": "生徒は、各項目を別のリストの項目と組み合わせます。",
+          "associate": "生徒は、関連する項目どうしをつなぎます。",
+          "gapMatch": "生徒は、語句を文章の空欄にドラッグします。",
+          "hotspot": "生徒は、画像の正しい領域をクリックします。",
+          "selectPoint": "生徒は、画像上の 1点をクリックします。",
+          "positionObject": "生徒は、オブジェクトを画像上の正しい位置に置きます。",
+          "graphicOrder": "生徒は、画像の領域を順番に並べます。",
+          "graphicAssociate": "生徒は、画像の領域どうしをつなぎます。",
+          "graphicGapMatch": "生徒は、画像を画像上の所定の位置にドラッグします。",
+          "drawing": "生徒は、画像に描画します。",
+          "upload": "生徒は、ファイルを提出します。",
+          "pci": "独自のスクリプトで動く設問です。上級者向けです。",
+          "hintButton": "生徒がヒントを求めるときに押すボタンです。"
+        }
+      },
+      "feedbackMenu": {
+        "title": "フィードバック",
+        "add": "フィードバックを追加…",
+        "inline": "文中のフィードバック",
+        "block": "フィードバックブロック",
+        "modal": "ポップアップフィードバック"
+      },
+      "moreMenu": {
+        "title": "その他",
+        "object": "埋め込みオブジェクト（旧形式）…",
+        "custom": "カスタム設問（非推奨）…"
+      },
+      "rubric": "役割向けの指示…",
+      "templateMenu": {
+        "title": "生徒ごとに変わる",
+        "block": "条件付きで表示するテキスト…",
+        "inline": "条件付きで表示する語句…（文中）",
+        "printed": "抽選値…",
+        "printedInTest": "テストの値…"
+      },
+      "stimulus": "共有テキスト…",
+      "stimulusMake": "共有テキストを作成…",
+      "toolsMenu": {
+        "title": "生徒用ツール",
+        "calculator": "電卓",
+        "ruler": "定規",
+        "protractor": "分度器",
+        "other": "その他のツール…"
+      }
+    },
+    "format": {
+      "title": "書式",
+      "bold": "太字",
+      "italic": "斜体",
+      "underline": "下線",
+      "subscript": "下付き",
+      "superscript": "上付き",
+      "styleMenu": {
+        "title": "段落スタイル",
+        "normal": "標準",
+        "heading": "見出し",
+        "bulleted": "箇条書き",
+        "numbered": "段落番号",
+        "indent": "項目のレベルを下げる",
+        "outdent": "項目のレベルを上げる"
+      },
+      "language": "選択範囲の言語…",
+      "classes": "スタイルクラス…",
+      "speechMenu": {
+        "title": "音声",
+        "pronounce": "読み方を指定…",
+        "pause": "間を置く",
+        "emphasis": "強調"
+      },
+      "screenReaderLabel": "スクリーンリーダー用ラベル…",
+      "moreMenu": {
+        "title": "その他の書式",
+        "abbr": "略語",
+        "dfn": "定義",
+        "cite": "引用元（作品名）",
+        "q": "短い引用…",
+        "kbd": "キーボード入力",
+        "samp": "コンピューターの出力",
+        "var": "変数名",
+        "bdi": "文字方向を分離",
+        "bdo": "文字方向を上書き…",
+        "small": "小さい文字",
+        "b": "太字（強調なし）",
+        "i": "斜体（強調なし）",
+        "html_label": "フィールドのラベル",
+        "ruby": "ルビ…",
+        "collapsible": "折りたたみ可能なテキスト",
+        "oldMenu": {
+          "title": "旧 HTML",
+          "big": "大きい文字",
+          "tt": "タイプライター体",
+          "acronym": "頭字語"
+        }
+      },
+      "makeGap": "空欄にする",
+      "makeDropdown": "ドロップダウンにする",
+      "makeAnswerBox": "解答欄にする",
+      "makeSelectable": "選択可能にする",
+      "itemStylesheets": "アイテムのスタイルシート…",
+      "tableMenu": {
+        "title": "表",
+        "rowAbove": "上に行を挿入",
+        "rowBelow": "下に行を挿入",
+        "columnLeft": "左に列を挿入",
+        "columnRight": "右に列を挿入",
+        "deleteRow": "行の削除",
+        "deleteColumn": "列の削除",
+        "selectCell": "セルの選択",
+        "selectRow": "行の選択",
+        "selectColumn": "列の選択",
+        "selectTable": "表の選択",
+        "merge": "セルの結合",
+        "mergeRight": "右のセルと結合",
+        "mergeBelow": "下のセルと結合",
+        "split": "セルの分割",
+        "headerColumn": "見出し列のオン/オフ",
+        "delete": "表の削除"
+      }
+    },
+    "item": {
+      "title": "アイテム",
+      "check": "アイテムをチェック",
+      "tryIt": "試してみる",
+      "nextProblem": "次の問題",
+      "previousProblem": "前の問題",
+      "scoring": "採点…",
+      "draws": "抽選",
+      "drawAgain": "再抽選",
+      "showDraw": "抽選の値を表示",
+      "calculateScore": "得点を計算",
+      "wrapRule": "ルールを「もし … それ以外」で囲む",
+      "readRule": "このルールを読み上げる",
+      "insertFunction": "関数の挿入…",
+      "changeType": "設問の種類を変更…",
+      "feedback": "フィードバック…",
+      "accessibility": "アクセシビリティ…",
+      "settings": "アイテムのプロパティ…",
+      "metadata": "メタデータ…",
+      "markDraft": "ラベルの状態を下書きにする",
+      "advancedMenu": {
+        "title": "詳細",
+        "variables": "変数",
+        "responseProcessing": "解答処理",
+        "templateProcessing": "設問前のルール",
+        "catalog": "カタログ",
+        "companion": "生徒用ツール"
+      }
+    },
+    "help": {
+      "title": "ヘルプ",
+      "help": "$t(app.name) ヘルプ",
+      "search": "コマンドと設定を検索…",
+      "shortcuts": "キーボードショートカット",
+      "spec": "QTI 3 仕様（1EdTech のサイトを開きます）",
+      "checkUpdates": "更新プログラムの確認…",
+      "about": "$t(app.name) について"
+    },
+    "contextMenu": "コンテキストメニュー"
+  },
+  "toolbar": {
+    "save": "保存",
+    "saveText": "保存",
+    "download": "パッケージをダウンロード (.zip)",
+    "downloadText": "ダウンロード",
+    "undo": "元に戻す",
+    "undoTyping": "元に戻す - 入力",
+    "redo": "やり直し",
+    "redoTyping": "やり直し - 入力",
+    "paragraphStyle": "段落スタイル",
+    "bold": "太字",
+    "italic": "斜体",
+    "underline": "下線",
+    "bulletedList": "箇条書き",
+    "picture": "画像",
+    "table": "表",
+    "equation": "数式",
+    "insertQuestion": "設問の挿入",
+    "check": "チェック",
+    "preview": "プレビュー"
+  },
+  "context": {
+    "multipleChoice": "多肢選択",
+    "markCorrect": "正解にする",
+    "addAnswer": "選択肢を追加",
+    "moveUp": "上へ移動",
+    "moveDown": "下へ移動",
+    "fromSelection": "選択したテキストから作成"
+  },
+  "search": {
+    "title": "コマンドと設定を検索",
+    "placeholder": "コマンドを検索…",
+    "noResults": "見つかりませんでした。",
+    "results_other": "{{count}}件の結果",
+    "kind": {
+      "command": "コマンド",
+      "property": "設定",
+      "structure": "構造"
+    }
+  },
+  "start": {
+    "title": "スタート",
+    "new": "新規作成",
+    "open": "開く",
+    "openButton": "ファイルまたはパッケージを開く…",
+    "recent": "最近使ったもの",
+    "noRecent": "最近開いたものはありません。",
+    "recentEntry": "{{name}}、{{location}}",
+    "recentEntryKind": "{{name}}、{{kind}}、{{location}}",
+    "recentKind": {
+      "zip": "Zip ファイル",
+      "folder": "フォルダー",
+      "xml": "単一の設問"
+    },
+    "recoveredIn": "{{name}}（{{package}} 内）",
+    "recoveredMore": "{{names}} ほか {{count}}件",
+    "kept": "このブラウザーに保持",
+    "keptHelp": "これらのコピーはこのブラウザーに保持されています。ダウンロードフォルダーにはありません。",
+    "keptLastChange": "最終変更 {{time}} · 前回のダウンロードより新しい",
+    "keptNotDownloaded": "最終変更 {{time}} · 未ダウンロード",
+    "recoveryPending": "少し前の未保存の作業があります：{{names}}。数秒後に開けるようになります。",
+    "recoveredTitle": "復元済み：{{title}}",
+    "recoveredText": "この作業は、前回エディターを閉じたときに開いたまま保存されていませんでした。復元されたコピーを利用できます。",
+    "openRecovered": "復元されたバージョンを開く",
+    "discard": "破棄",
+    "goodToKnow": "知っておくと便利なこと",
+    "goodToKnowText": "作業内容は、他のテストシステムでも読めるファイル（QTI 3）に保存されます。未完成の作業もいつでも保存できます。問題は一覧に表示され、エクスポートのときだけ妨げになります。",
+    "tiles": {
+      "item": "アイテム",
+      "itemHint": "1つ以上の設問を入れる白紙のページ",
+      "multipleChoice": "多肢選択",
+      "shortAnswer": "短答",
+      "test": "テスト",
+      "stimulus": "共有テキスト",
+      "emptyPackage": "空のパッケージ"
+    }
+  },
+  "doc": {
+    "tabOfPackage": "{{title}} · {{name}}",
+    "newItemTitle": "無題のアイテム",
+    "untitledItem": "無題のアイテム",
+    "placeholder": "ここに設問の本文を入力します。",
+    "paragraphLabel": "アイテムの本文",
+    "howAnswer": "生徒はどのように解答しますか？",
+    "answerRow": "解答の種類",
+    "multipleChoice": "多肢選択",
+    "shortAnswer": "短答",
+    "putInOrder": "並べ替え",
+    "matchPairs": "組み合わせ",
+    "allTypes": "すべての設問の種類…",
+    "prompt": "設問",
+    "promptPlaceholder": "設問を入力",
+    "answerLabel": "選択肢 {{letter}}",
+    "answerPlaceholder": "選択肢を入力",
+    "correct": "✓ 正解",
+    "markCorrect": "正解にする",
+    "addAnswer": "選択肢を追加",
+    "structureTitle": "アイテムの構造",
+    "xmlTitle": "XML",
+    "markCorrectAnswer": "正解にする：選択肢 {{letter}}"
+  },
+  "preview": {
+    "backToEditing": "編集に戻る",
+    "startAgain": "最初からやり直す",
+    "bar": "プレビュー",
+    "noQuestion": "試せる設問はまだありません。",
+    "submit": "提出",
+    "player": {
+      "adjustedContext": "このプレーヤーは外部からの値を読み込めません。このプレビューでは、それらを固定値として渡しています：{{list}}。",
+      "adjustedUndeclared": "この設問は、宣言していない名前を使っています：{{list}}。プレーヤーが停止しないよう、値なしで渡しています。",
+      "adjustedValue": "{{name}} = {{value}}",
+      "adjustedNoValue": "{{name}}（値なし）",
+      "adjustedPicture": "このプレーヤーは、領域やオブジェクトを独自の形式の画像上にしか配置できません。このプレビューでは、設問の画像をその形式で渡しています。",
+      "adjustedObject_other": "{{list}} はプレビューに表示されません。オブジェクトとして表示できるのは画像だけです。",
+      "adjustedUnchanged": "設問自体は変更されていません。",
+      "logged_other": "このセッションで、プレビューは {{count}}回の試行をエディターと異なる方法で採点しました。設問の採点を確認してください。"
+    }
+  },
+  "props": {
+    "tabs": {
+      "properties": "選択範囲",
+      "item": "アイテム",
+      "test": "テスト",
+      "sharedText": "共有テキスト",
+      "package": "パッケージ",
+      "accessibility": "アクセシビリティ"
+    },
+    "nothing": "何も選択されていません。",
+    "itemProperties": "アイテムのプロパティ",
+    "breadcrumb": "選択範囲",
+    "section": {
+      "general": "全般",
+      "scoring": "採点",
+      "itemAttributes": "アイテム",
+      "language": "言語"
+    },
+    "item": {
+      "title": "タイトル",
+      "label": "自分用のラベル",
+      "labelHint": "一覧に表示するシステムもあります。生徒には表示されません。",
+      "language": "言語",
+      "adaptive": "生徒が複数回提出できる（アダプティブ）",
+      "adaptiveHint": "設問がいつ終わるかは採点で決まります。ヒントボタンと再挑戦にはこの設定が必要です。",
+      "tryAgain": "不正解のあと、生徒が再挑戦できる",
+      "tryAgainOff": "オフ：生徒が最初に提出した解答で設問が終わります。",
+      "tryAgainOn": "解答へのフィードバックは最後の試行の分だけ表示され、ヒントは残ります。このアイテムはアダプティブです。",
+      "tryAgainEndsRight": "すべての解答が正しくなると設問が終わります。",
+      "tryAgainEndsLimit_other": "すべての解答が正しくなるか、{{count}}回試行すると設問が終わります。",
+      "tryAgainOwnRules": "採点に独自のルールがあるため、ここでは設定できません。先に［採点］で標準の採点に戻してください。",
+      "tryAgainTurnedOn": "不正解のあと、生徒が再挑戦できるようになりました。このアイテムはアダプティブになりました。Ctrl+Z で元に戻せます。",
+      "tryAgainTurnedOff": "生徒の提出は再び 1回だけです。最初の解答で設問が終わります。",
+      "tryAgainLimit": "終了条件",
+      "tryAgainUntilRight": "制限なし：すべて正しくなるまで",
+      "tryAgainAttempts_other": "{{count}}回",
+      "tryAgainNoLimit": "制限がないと、正解できない生徒は設問を終えられません。",
+      "timeDependent": "時間に依存",
+      "toolName": "ツール名",
+      "toolVersion": "ツールのバージョン",
+      "titleRequired": "パッケージ内で見つけられるよう、アイテムにタイトルを付けてください。",
+      "titleHint": "パッケージパネルとテストの構成に表示されます。空欄の場合、タブとパッケージパネルには設問の最初の行が使われます。"
+    },
+    "choice": {
+      "maxChoices": "最大選択数",
+      "maxChoicesHint": "0 にすると、生徒はいくつでも選べます。",
+      "minChoices": "最小選択数",
+      "shuffle": "選択肢をシャッフル",
+      "correctAnswer": "正解",
+      "noCorrect": "— 未選択",
+      "points": "点数",
+      "answerName": "選択肢の名前"
+    },
+    "languageOption": {
+      "enGB": "English (UK)",
+      "enUS": "English (US)",
+      "nl": "Nederlands",
+      "de": "Deutsch",
+      "fr": "Français"
+    },
+    "inXml": "XML ビューにはアイテム全体が表示されます。選択したもののプロパティを見るには、ページに戻ってください。"
+  },
+  "problems": {
+    "title": "問題",
+    "close": "問題パネルを閉じる",
+    "none": "このアイテムに問題はありません。",
+    "severity": {
+      "error": "エラー",
+      "warning": "警告",
+      "note": "アドバイス"
+    },
+    "todo": "未完了",
+    "noCorrect": "生徒はこの点を得ることができません。",
+    "noCorrectPlace": "多肢選択、正解なし",
+    "emptyPrompt": "生徒は何を答えればよいかわかりません。",
+    "emptyPromptPlace": "多肢選択、設問",
+    "emptyAnswer": "空の選択肢はほかの選択肢と区別できません。",
+    "emptyAnswerPlace": "多肢選択、選択肢 {{letter}}",
+    "titleMissing": "タイトルがないと、パッケージ内でこのアイテムを見つけにくくなります。",
+    "titleMissingPlace": "アイテム、タイトル"
+  },
+  "status": {
+    "more": "状態",
+    "region": "ステータスバー",
+    "position": "アイテム {{n}}/{{total}}",
+    "positionStimulus": "共有テキスト {{n}}/{{total}}",
+    "positionTest": "テスト {{n}}/{{total}}",
+    "noDocument": "ドキュメントなし",
+    "todo": "未完了 {{count}}件",
+    "problemsHint": "問題パネルに表示します",
+    "errors_other": "エラー {{count}}件",
+    "warnings_other": "警告 {{count}}件",
+    "tips_other": "アドバイス {{count}}件",
+    "noProblems": "問題なし",
+    "views": "ビュー",
+    "zoom": "ズーム {{percent}}%",
+    "language": "言語",
+    "save": {
+      "never": "未保存",
+      "saved": "保存済み {{time}}",
+      "dirty": "未保存の変更 · 復元用に保持中",
+      "dirtyNotKept": "未保存の変更",
+      "otherTabs": "保存済み · 他のタブに変更あり",
+      "partial": "保存済み {{time}} · {{count}}件の変更が未保存：{{reason}}",
+      "savedNoTime": "保存済み"
+    },
+    "kept": {
+      "never": "このブラウザーに保持 · 未ダウンロード",
+      "clean": "このブラウザーに保持 · {{time}} にダウンロード済み、以降の変更なし",
+      "dirty_other": "このブラウザーに保持 · 前回のダウンロード（{{time}}）以降の変更 {{count}}件",
+      "dirtyNever_other": "このブラウザーに保持 · 変更 {{count}}件、未ダウンロード"
+    },
+    "download": ".zip をダウンロード",
+    "view": {
+      "page": "ページ",
+      "structure": "構造",
+      "xml": "XML",
+      "scoring": "採点",
+      "preview": "プレビュー"
+    },
+    "pageZoom": "ページのズーム {{percent}}%"
+  },
+  "dialog": {
+    "save": {
+      "title": "保存",
+      "name": "名前",
+      "saveAs": "保存形式",
+      "package": "1つのファイル (.zip)",
+      "packageHelp": "すべてを 1つのファイルにまとめます。共有したり、もう一度開いたりできます。",
+      "folder": "ファイルのフォルダー",
+      "folderHelp": "ファイルを個別に収めたフォルダーです。バージョン管理に最適です。",
+      "single": "この設問のみ (.xml)",
+      "singleHelp": "パッケージなしで、この設問だけを保存します。設問が 1つの場合のみ使用できます。",
+      "save": "保存"
+    },
+    "download": {
+      "title": "パッケージのダウンロード",
+      "intro": "このブラウザーでは、元のファイルに上書き保存できません。",
+      "point1": "編集中の作業内容は、このブラウザーに保持されます。",
+      "point2": "［パッケージをダウンロード］で .zip のコピーが保存されます。保管、共有、再度開くことができます。",
+      "fileName": "ファイル名",
+      "example": "ダウンロード時の名前：{{name}}",
+      "dontExplain": "このコンピューターでは今後この説明を表示しない",
+      "download": "ダウンロード"
+    },
+    "closeConfirm": {
+      "title": "変更を保存しますか？",
+      "text": "「{{title}}」には保存されていない変更があります。",
+      "save": "保存",
+      "dontSave": "保存しない",
+      "cancel": "キャンセル",
+      "windowText": "次のドキュメントには保存されていない変更があります：",
+      "andMore_other": "ほか {{count}}件"
+    },
+    "closePackage": {
+      "text": "「{{name}}」には保存されていない変更があります。"
+    },
+    "closeBrowser": {
+      "title": "閉じる前にダウンロードしますか？",
+      "text_other": "前回のダウンロード以降に {{count}}件の変更があります。閉じても、作業内容はこのブラウザーに保持されます。",
+      "download": "ダウンロード…",
+      "close": "閉じる（ブラウザーに保持）",
+      "cancel": "キャンセル"
+    },
+    "shortcuts": {
+      "title": "キーボードショートカット",
+      "command": "コマンド",
+      "shortcut": "ショートカット",
+      "none": "メニューのみ"
+    },
+    "about": {
+      "title": "$t(app.name) について",
+      "text": "QTI 3.0.1 のテスト教材を作成する、ワープロのようなエディターです。",
+      "player": "プレビューでは、Citolab qti-components プレーヤーで設問を表示します。他のプレーヤーでは表示が異なる場合があります。"
+    },
+    "updates": {
+      "title": "更新プログラムの確認",
+      "checking": "新しいバージョンを確認しています…",
+      "latest": "最新バージョンを使用しています。",
+      "found": "バージョン {{version}} を利用できます。",
+      "notes": "新機能：",
+      "restart": "先に作業内容を保存してください。更新をインストールするため、$t(app.name) はいったん終了して再起動します。",
+      "failed": "更新プログラムを確認できませんでした。インターネット接続を確認し、後でもう一度お試しください。",
+      "installing": "更新プログラムをダウンロードしてインストールしています…",
+      "installFailed": "更新プログラムをインストールできませんでした。何も変更されていません。",
+      "install": "インストールして再起動",
+      "later": "後で"
+    }
+  },
+  "infobar": {
+    "label": "お知らせ",
+    "browserCannotSave": "このブラウザーでは、元のファイルに上書き保存できません。作業内容はこのブラウザーに保持されます。［パッケージをダウンロード］で .zip のコピーが保存されます。"
+  },
+  "package": {
+    "title": "パッケージ",
+    "untitled": "無題のパッケージ",
+    "notSavedYet": "未保存",
+    "newInPackage": "このパッケージに新規作成",
+    "filter": "アイテムを絞り込む",
+    "filterPlaceholder": "アイテムを絞り込む",
+    "count": "{{shown}}/{{total}}",
+    "items": "アイテム",
+    "stimuli": "共有テキスト",
+    "tests": "テスト",
+    "media": "メディア",
+    "properties": "パッケージのプロパティ",
+    "draft": "下書き",
+    "empty": "何も開いていません。",
+    "noMatches": "一致するアイテムはありません。",
+    "where": {
+      "browser": "このブラウザーに保持",
+      "unsaved": "未保存"
+    },
+    "sampleName": "生物の試験"
+  },
+  "structure": {
+    "question": "設問 {{n}}",
+    "feedbackBlock": "フィードバックブロック",
+    "feedbackInline": "文中のフィードバック",
+    "node": {
+      "item": "アイテム",
+      "variables": "変数",
+      "itemText": "アイテムの本文",
+      "responseProcessing": "解答処理",
+      "templateProcessing": "設問前のルール",
+      "feedback": "ポップアップフィードバック",
+      "stylesheets": "スタイルシート",
+      "catalog": "カタログ",
+      "companion": "生徒用ツール",
+      "metadata": "メタデータ"
+    }
+  },
+  "platform": {
+    "filter": {
+      "package": "QTI パッケージまたはアイテム",
+      "zip": "QTI パッケージ (.zip)",
+      "xml": "QTI アイテム (.xml)"
+    },
+    "dialog": {
+      "openPackage": "開く",
+      "openFolder": "パッケージフォルダーを開く",
+      "savePackage": "名前を付けて保存",
+      "saveFolder": "パッケージフォルダーを保存",
+      "exportPackage": "実施用にエクスポート",
+      "saveReport": "レポートを保存"
+    },
+    "appMenu": {
+      "about": "{{app}} について",
+      "services": "サービス",
+      "hide": "{{app}} を非表示",
+      "hideOthers": "ほかを非表示",
+      "showAll": "すべてを表示",
+      "quit": "{{app}} を終了",
+      "selectAll": "すべてを選択",
+      "fullscreen": "フルスクリーンにする",
+      "window": "ウインドウ",
+      "minimize": "しまう",
+      "maximize": "拡大/縮小"
+    }
+  },
+  "announce": {
+    "checkNone": "チェック完了：問題はありません。",
+    "checkDone": "チェック完了：{{summary}}。",
+    "problem": "{{severity}} {{n}}/{{total}}：{{message}}",
+    "moved": "選択肢 {{letter}} を {{n}}/{{total}}番目に移動しました。"
+  },
+  "documentFailed": {
+    "title": "このドキュメントは表示できません",
+    "what": "このドキュメントの表示中にエディターで問題が発生しました。ほかのドキュメントは引き続き使用できます。",
+    "kept": "変更内容は復元用に保持されています。このドキュメントの XML を確認するか、ドキュメントを閉じることができます。",
+    "openXml": "XML ビューで開く",
+    "close": "閉じる"
+  },
+  "reloadNeeded": {
+    "app": {
+      "title": "問題が発生しました",
+      "what": "エディターで問題が発生したため、続行できません。続けるには再読み込みしてください。"
+    },
+    "packageList": {
+      "title": "パッケージの内容を表示できません",
+      "what": "一覧の表示中にエディターで問題が発生しました。開いているドキュメントは引き続き使用できます。"
+    },
+    "kept": "保存されていなかった作業は、再読み込み後にもう一度表示されます。",
+    "reload": "再読み込み"
+  },
+  "shell": {
+    "commands": "コマンド",
+    "skipDocument": "ドキュメントへ移動",
+    "skipPackage": "パッケージへ移動",
+    "more": "その他",
+    "package": "パッケージ",
+    "properties": "プロパティ",
+    "splitterHint": "ドラッグしてサイズを変更します。ダブルクリックするとパネルが最大幅または最小幅になります",
+    "splitter": "パネルのサイズ変更"
+  },
+  "settings": {
+    "title": "設定",
+    "interfaceSize": "画面表示のサイズ",
+    "interfaceSizeHelp": "エディターのすべての文字とコントロールを拡大・縮小します。ページのズームはステータスバーで別に設定します。",
+    "theme": "テーマ",
+    "close": "閉じる",
+    "language": "アプリの言語",
+    "languageSystem": "システムと同じ",
+    "languageSearch": "言語を検索",
+    "languageNone": "言語が見つかりません。",
+    "languageNote": "次回エディターを起動するか、ページを再読み込みすると適用されます。設問の言語は変わりません。"
+  },
+  "loadFailed": {
+    "title": "読み込めませんでした",
+    "text": "アプリのこの部分を読み込めませんでした。接続を確認するか、新しいバージョンが公開された場合はページを再読み込みしてください。",
+    "retry": "再試行"
+  }
+}

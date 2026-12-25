@@ -543,6 +543,15 @@ export function Shell() {
     styleItem('style.heading3', editorT('page.style.heading3'), () => {
       controller.runPage('heading.3');
     }),
+    styleItem('style.quote', t('menu.format.styleMenu.quote'), () => {
+      controller.runPage('style.quote');
+    }),
+    styleItem('style.code', t('menu.format.styleMenu.code'), () => {
+      controller.runPage('style.code');
+    }),
+    styleItem('style.address', t('menu.format.styleMenu.address'), () => {
+      controller.runPage('style.address');
+    }),
   ];
   const questionItems = QUESTION_GROUPS.flatMap((group) =>
     group.kinds.map((kind) => ({

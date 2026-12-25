@@ -41,6 +41,7 @@ export interface AppMenuSource {
 
 /** `⇧⌘S` as Tauri writes it. Escape stays with the page: a menu key would take it everywhere. */
 function accelerator(binding: ResolvedBinding | undefined): string | undefined {
+  if (binding?.local) return undefined;
   const parsed = binding?.parsed;
   if (!parsed || parsed.key === 'Escape') return undefined;
   return [

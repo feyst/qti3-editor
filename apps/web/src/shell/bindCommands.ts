@@ -867,6 +867,7 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   bind('format.more.dfn', page('mark.dfn'), onPageUnless('format.more.dfn'));
   bind('format.more.cite', page('mark.cite'), onPageUnless('format.more.cite'));
   bind('format.more.q', page('mark.q'), onPageUnless('format.more.q'));
+  bind('format.more.code', page('mark.code'), onPageUnless('format.more.code'));
   bind('format.more.kbd', page('mark.kbd'), onPageUnless('format.more.kbd'));
   bind('format.more.samp', page('mark.samp'), onPageUnless('format.more.samp'));
   bind('format.more.var', page('mark.var'), onPageUnless('format.more.var'));
@@ -941,6 +942,16 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   bind('format.table.delete', page('table.delete'), onPageUnless('format.table.delete'));
   bind('format.style.normal', page('paragraph'), onPage);
   bind('format.style.heading', page('heading.1'), onPage);
+  bind('format.style.quote', page('style.quote'), onPage);
+  bind('format.style.code', page('style.code'), onPage);
+  bind('format.style.address', page('style.address'), onPage);
+  bind(
+    'insert.horizontalLine',
+    page('insert.horizontalLine'),
+    onPageUnless('insert.horizontalLine'),
+  );
+  bind('insert.lineBreak', page('insert.lineBreak'), onPage);
+  bind('format.style.definitionList', page('style.definitionList'), onPage);
   bind('format.style.bulleted', page('list.bulleted'), onPage);
   bind('format.style.numbered', page('list.numbered'), onPage);
   bind('format.style.indent', page('list.indent'), onPage);

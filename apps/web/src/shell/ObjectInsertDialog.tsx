@@ -3,16 +3,16 @@ import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useState } from 'react';
 import { useShell } from './context';
 import { editorT } from './editorTexts';
-import type { Doc } from './store';
-import { afterDialogFrame } from './focus';
+import { useFormatTarget, type FormatWhere } from './format/target';
 
 /**
  * Insert > More > Embedded object (old)... (ADR 0049 section 1): the file, its type (filled in from
  * the extension), the size and the text to show when the object cannot be shown. The settings
  * (`param`) are changed in Properties once the object is on the page.
  */
-export function ObjectInsertDialog({ doc }: { doc: Doc }) {
-  const { env, controller } = useShell();
+export function ObjectInsertDialog(where: FormatWhere) {
+  const { env } = useShell();
+  const target = useFormatTarget(where);
   const [file, setFile] = useState('');
   const [type, setType] = useState('');
   const [typeTouched, setTypeTouched] = useState(false);
@@ -26,19 +26,12 @@ export function ObjectInsertDialog({ doc }: { doc: Doc }) {
   const sizeOk = (v: string) => v.trim() === '' || isLength(v);
   const ready = fileOk && typeOk && sizeOk(width) && sizeOk(height);
 
-  const close = (inserted: boolean) => {
-    controller.page.closeDialog(doc.id);
-    afterDialogFrame(() => {
-      if (inserted || document.activeElement === document.body || !document.activeElement)
-        controller.focusDocument();
-    });
-  };
   const apply = () => {
     if (!ready) {
       setAttempted(true);
       return;
     }
-    const result = controller.page.run(doc.id, 'insert.object', {
+    const result = target.editor()?.run('insert.object', {
       data: file.trim(),
       type: type.trim(),
       width: width.trim(),
@@ -46,7 +39,7 @@ export function ObjectInsertDialog({ doc }: { doc: Doc }) {
       fallback: fallback.trim(),
     });
     if (result && !result.ok) return;
-    close(true);
+    target.close();
   };
   const buttons: DialogButton[] = [
     {
@@ -99,7 +92,7 @@ export function ObjectInsertDialog({ doc }: { doc: Doc }) {
       os={env.os}
       buttons={buttons}
       onClose={() => {
-        close(false);
+        target.close();
       }}
       dialogId="object-insert"
     >

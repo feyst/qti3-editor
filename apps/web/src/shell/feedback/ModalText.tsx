@@ -9,6 +9,7 @@ import {
   type DialogRequest,
   type PageEditor,
 } from '@qti3-editor/editor';
+import { PlaneDialogs } from '../format/PlaneDialogs';
 import {
   getAttribute,
   isElement,
@@ -391,6 +392,14 @@ export function ModalText({
       ) : null}
       {dialog?.kind === 'formula' ? <FormulaForm target={target} request={dialog} /> : null}
       {dialog?.kind === 'image' ? <ImageForm target={target} request={dialog} /> : null}
+      <PlaneDialogs
+        request={dialog}
+        editor={() => editorRef.current}
+        close={() => {
+          setDialog(null);
+          editorRef.current?.focus();
+        }}
+      />
       {dialog?.kind === 'flowPrinted' ? (
         <PrintedDialog
           os={env.os}

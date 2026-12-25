@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AttentionList } from '../package/attention';
 import type { Line, PackageIndex } from '../package/lines';
-import { accessibilityCounts, partsOf } from './partsOverview';
+import { accessibilityCounts, partsOf } from './partRows';
 
 const line = (path: string, kind: Line['kind'], uses: string[] = []): Line =>
   ({

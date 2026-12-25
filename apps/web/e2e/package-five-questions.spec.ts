@@ -1,8 +1,9 @@
-// The walkthrough of 2026-12-19 (docs/team/walkthrough-toets-2026-12-19): a new package with five
-// questions of different kinds, then one Ctrl+S. All five are in the zip with their text, the tabs
-// are clean, the package panel names the package and the tree names the tests (walkthrough B2,
-// 3, 4 and 11).
-import { unzipPackage } from '@qti3-editor/platform';
+// The walkthrough of 2026-12-19 (docs/team/walkthrough-toets-2026-12-19): changed and new questions of
+// a package, then one Ctrl+S. All five are in the zip, the tabs are clean, the package panel names the
+// package and the tree names the tests (walkthrough B2, 3, 4 and 11). Each kind of question is saved
+// in vitest.
+import { cp, parseItem } from '@qti3-editor/qti-model';
+import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
 import { openApp, press, runCommand } from './helpers';
 
@@ -20,11 +21,21 @@ async function files(page: Page): Promise<{ path: string; text: string }[]> {
   }));
 }
 
-const page0 = (page: Page) => page.locator('[role="document"]').first();
+const item = (id: string, title: string) =>
+  parseItem(`<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="${id}" title="${title}" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier"/>
+  <qti-item-body><p>${title}?</p><qti-choice-interaction response-identifier="RESPONSE" max-choices="1"><qti-simple-choice identifier="A">Yes</qti-simple-choice><qti-simple-choice identifier="B">No</qti-simple-choice></qti-choice-interaction></qti-item-body>
+</qti-assessment-item>`);
 
-async function insert(page: Page, kind: string): Promise<void> {
-  await page.getByRole('button', { name: 'Insert question' }).click();
-  await page.getByRole('menuitem', { name: new RegExp(`^${kind}`) }).click();
+const PREPARED = ['Planet one', 'Planet two', 'Planet three', 'Planet four'];
+
+function prepared(): number[] {
+  const p = cp.createPackage({ identifier: 'PKG-space' });
+  PREPARED.forEach((name, i) => {
+    cp.addItem(p, item(`q${String(i + 1)}`, name), { path: `items/q${String(i + 1)}.xml` });
+  });
+  return [...zipPackage(createPackageData(cp.toPackageData(p).data.files))];
 }
 
 async function title(page: Page, text: string): Promise<void> {
@@ -35,62 +46,29 @@ async function title(page: Page, text: string): Promise<void> {
   await page.getByRole('tab', { name: 'Selection', exact: true }).click();
 }
 
-/** A blank item: File › New › Item, by keyboard (New in this package offers the kinds of question). */
-async function newBlank(page: Page): Promise<void> {
-  await runCommand(page, 'Item', /File › New › Item/, true);
-}
-
-async function newInPackage(page: Page, intro: string): Promise<void> {
-  await newBlank(page);
-  await page.locator('[role="document"]').first().click();
-  await page.keyboard.type(intro);
-  await page.keyboard.press('Enter');
-}
-
-test('a new package with five questions: one Ctrl+S saves them all', async ({ page }) => {
-  test.setTimeout(180_000);
+test('five changed questions of a package, one of them new: one Ctrl+S saves them all', async ({
+  page,
+}) => {
   await openApp(page);
-  await page.getByRole('button', { name: 'Multiple choice' }).click();
-  await page.keyboard.type('Which planet is closest to the sun?');
-  await page.keyboard.press('Enter');
-  await page.keyboard.type('Mercury');
-  await page.keyboard.press('Enter');
-  await page.keyboard.type('Venus');
-  await page.getByRole('button', { name: 'Mark correct, answer A' }).click();
-  await title(page, 'Closest planet');
-  await page.evaluate((p) => {
-    window.__qti3?.controller.nextPick(p);
-  }, ZIP);
-  await press(page, 'Control+s');
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('dialog')).toBeHidden();
-
-  await newBlank(page);
+  await page.evaluate(
+    ([path, data]) => {
+      const hooks = window.__qti3;
+      if (!hooks) throw new Error('no hooks');
+      hooks.controller.disk.set(path, new Uint8Array(data));
+      hooks.controller.nextPick(path);
+    },
+    [ZIP, prepared()] as const,
+  );
+  await page.getByRole('button', { name: /^Open/ }).click();
+  for (const name of PREPARED) {
+    await page.getByRole('treeitem', { name }).click();
+    await title(page, `${name} changed`);
+  }
+  // File › New › Item by keyboard (New in this package offers the kinds of question).
+  await runCommand(page, 'Item', /File › New › Item/, true);
   await page.locator('[role="document"]').first().click();
-  await page.keyboard.type('The capital of France is ');
-  await insert(page, 'Short answer');
-  await page.keyboard.type('Paris');
-  await page.getByRole('button', { name: 'Close' }).click();
-  await title(page, 'Capital of France');
-
-  await newInPackage(page, 'Explain why Mars looks red.');
-  await insert(page, 'Long answer');
+  await page.keyboard.type('Explain why Mars looks red.');
   await title(page, 'Why Mars is red');
-
-  await newInPackage(page, 'Put the planets in order from the sun.');
-  await insert(page, 'Put in order');
-  for (const [i, t] of ['Mercury', 'Venus', 'Earth'].entries()) {
-    await page0(page).getByPlaceholder('Answer').nth(i).fill(t);
-  }
-  await title(page, 'Planets in order');
-
-  await newInPackage(page, 'Match each planet with its moon.');
-  await insert(page, 'Match pairs');
-  for (const [i, t] of ['Earth', 'Mars', 'Moon', 'Phobos', 'Titan'].entries()) {
-    await page0(page).getByPlaceholder('Item').nth(i).fill(t);
-  }
-  await title(page, 'Planets and moons');
 
   await expect(page.getByRole('tab', { name: /Unsaved changes/ }).first()).toBeVisible();
   await press(page, 'Control+s');
@@ -99,23 +77,9 @@ test('a new package with five questions: one Ctrl+S saves them all', async ({ pa
   expect(saved).toHaveLength(5);
   const titles = saved.map((f) => /title="([^"]*)"/.exec(f.text)?.[1]);
   expect(titles.sort()).toEqual(
-    [
-      'Capital of France',
-      'Closest planet',
-      'Planets and moons',
-      'Planets in order',
-      'Why Mars is red',
-    ].sort(),
+    [...PREPARED.map((name) => `${name} changed`), 'Why Mars is red'].sort(),
   );
-  const all = saved.map((f) => f.text).join('\n');
-  for (const tag of [
-    'qti-choice-interaction',
-    'qti-text-entry-interaction',
-    'qti-extended-text-interaction',
-    'qti-order-interaction',
-    'qti-match-interaction',
-  ])
-    expect(all, tag).toContain(tag);
+  expect(saved.map((f) => f.text).join('\n')).toContain('Explain why Mars looks red.');
 
   // The package panel is headed by the name of the package, not of the first item (walkthrough 3).
   await expect(page.getByRole('heading', { name: 'Space test', exact: true })).toBeVisible();
@@ -139,7 +103,7 @@ test('a new package with five questions: one Ctrl+S saves them all', async ({ pa
   }, ZIP);
   await runCommand(page, 'Open…');
   await expect(page.getByRole('treeitem', { name: /Space quiz/ })).toBeVisible();
-  await page.getByRole('treeitem', { name: /Closest planet/ }).click();
-  await expect(page.getByRole('tab', { name: /Closest planet/ }).last()).toBeVisible();
+  await page.getByRole('treeitem', { name: /Planet one/ }).click();
+  await expect(page.getByRole('tab', { name: /Planet one/ }).last()).toBeVisible();
   await expect(page.getByRole('tab', { name: /Unsaved changes/ })).toHaveCount(0);
 });

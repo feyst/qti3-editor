@@ -3,28 +3,23 @@ import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useState } from 'react';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
-import type { Doc } from '../store';
-import { afterDialogFrame } from '../focus';
+import { useFormatTarget, type FormatWhere } from './target';
 
 /**
  * Insert › Table… (`table`, `caption`, `thead`, `th scope="col"`): how many rows and columns, whether
  * the first row names the columns, and an optional caption. A header row is on by default: a table
  * without one cannot be read by a screen reader.
  */
-export function TableDialog({ doc }: { doc: Doc }) {
-  const { env, controller } = useShell();
+export function TableDialog(where: FormatWhere) {
+  const { env } = useShell();
+  const target = useFormatTarget(where);
   const [rows, setRows] = useState('3');
   const [columns, setColumns] = useState('3');
   const [header, setHeader] = useState(false);
   const [bordered, setBordered] = useState(true);
   const [caption, setCaption] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const close = () => {
-    controller.page.closeDialog(doc.id);
-    afterDialogFrame(() => {
-      controller.focusDocument();
-    });
-  };
+  const close = target.close;
   const inRange = (value: string, max: number) => {
     const n = Number(value);
     return Number.isInteger(n) && n >= 1 && n <= max;
@@ -39,7 +34,7 @@ export function TableDialog({ doc }: { doc: Doc }) {
       );
       return;
     }
-    const editor = controller.page.editor(doc.id);
+    const editor = target.editor();
     close();
     editor?.run('insert.table', {
       rows: Number(rows),

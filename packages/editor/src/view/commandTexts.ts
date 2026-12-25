@@ -31,6 +31,11 @@ export const COMMAND_TEXTS = {
   'editor.page.cmd.questionInsertedWithAnswers':
     '{{kind}} inserted. Type the question, Enter goes to the first answer.',
   'editor.page.cmd.formulaInserted': 'Equation inserted.',
+  'editor.page.cmd.horizontalLineInserted': 'Horizontal line inserted.',
+  'editor.page.cmd.definitionList': 'Definition list.',
+  'editor.page.cmd.quote': 'Quote.',
+  'editor.page.cmd.address': 'Address.',
+  'editor.page.cmd.code': 'Code.',
   'editor.page.cmd.printedInserted': 'Value shown in the text inserted.',
   'editor.page.cmd.formulaChanged': 'Equation changed.',
   'editor.page.cmd.formulaCleaned':
@@ -140,6 +145,8 @@ export const COMMAND_TEXTS = {
   'editor.page.cmd.mark.cite.off': 'Citation off',
   'editor.page.cmd.mark.q.on': 'Short quotation on',
   'editor.page.cmd.mark.q.off': 'Short quotation off',
+  'editor.page.cmd.mark.code.on': 'Computer code on',
+  'editor.page.cmd.mark.code.off': 'Computer code off',
   'editor.page.cmd.mark.kbd.on': 'Keyboard input on',
   'editor.page.cmd.mark.kbd.off': 'Keyboard input off',
   'editor.page.cmd.mark.samp.on': 'Computer output on',

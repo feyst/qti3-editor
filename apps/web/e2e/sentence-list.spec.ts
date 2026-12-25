@@ -1,7 +1,9 @@
 // ADR 0070 (lists): the sentences of a gap match or hottext can be the items of a list. The
 // toolbar button and Format › Style make them, Enter makes the next item, Enter in an empty item
 // leaves the list; Tab and Shift+Tab at the start of an item move it a level, and the numbers
-// follow the list's start. Spec: info§5.57#Data_GapMatchInteraction and info§5.66#Data_HotTextInteraction
+// follow the list's start. Here what only a browser shows: the numbers and indents the CSS gives and
+// the Tab key; making a list and reading and writing it are in
+// packages/editor/test/interactions/sentenceList.test.ts. Spec: info§5.57#Data_GapMatchInteraction and info§5.66#Data_HotTextInteraction
 // (block content: ul, ol around the gaps and hottexts); a gap stands in a `p` inside the `li`, the
 // only place the XSD allows it in a list. The item that is written is XSD-valid.
 import { expect, test, type Page } from './fixtures';
@@ -11,7 +13,6 @@ import {
   openApp,
   openItemXml,
   press,
-  runCommand,
   sheet,
 } from './helpers';
 
@@ -79,57 +80,6 @@ const marker = (page: Page, nth: number) =>
   items(page)
     .nth(nth)
     .evaluate((el) => getComputedStyle(el, '::before').content.replace(/"\s+"/g, ''));
-
-test('the sentences of a gap match become a list, bulleted and numbered', async ({ page }) => {
-  await openApp(page);
-  await openItemXml(page, ITEM, '/Documents/water.xml');
-  await expect(page.locator('#qe-doc-panel [data-qe-object="gap_match_interaction"]')).toHaveCount(
-    1,
-  );
-
-  // Both sentences selected; the toolbar button makes a bulleted list of them.
-  await select(page, 'Frozen', 'gives');
-  await page.getByRole('button', { name: 'Bulleted list' }).click();
-  await expect(items(page)).toHaveCount(2);
-  await expect.poll(async () => await marker(page, 0)).toContain('•');
-  const xml = await xmlView(page);
-  expect(xml).toMatch(
-    /<ul><li><p>Frozen water is <qti-gap identifier="G1"\/>\.<\/p><\/li><li><p>Hot water gives <qti-gap identifier="G2"\/>\.<\/p><\/li><\/ul>/,
-  );
-  expectXsdValid(xml);
-
-  // Numbered: the whole list switches, and counts.
-  await select(page, 'Frozen');
-  await runCommand(page, 'Numbered list');
-  await expect(page.locator('#qe-doc-panel .qe-li-number')).toHaveCount(2);
-  // The number is the item's own (data-li-n), as the page shows it.
-  await expect.poll(async () => await marker(page, 0)).toBe('"1."');
-  await expect.poll(async () => await marker(page, 1)).toBe('"2."');
-  await expect(items(page).nth(0)).toHaveAttribute('data-li-n', '1');
-  await expect(items(page).nth(1)).toHaveAttribute('data-li-n', '2');
-  await expect(items(page).nth(0)).toHaveClass(/qe-li-start/);
-  await expect(items(page).nth(1)).not.toHaveClass(/qe-li-start/);
-  await expectNoAxeViolations(page, 'a numbered list in a gap match');
-});
-
-test('a hottext with its sentences in a list opens as text and is axe-clean', async ({ page }) => {
-  await openApp(page);
-  const hottext = ITEM.replace(
-    /<qti-response-declaration[^]*?<\/qti-response-declaration>/,
-    '<qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier"><qti-correct-response><qti-value>H1</qti-value></qti-correct-response></qti-response-declaration>',
-  ).replace(
-    /<qti-gap-match-interaction[^]*<\/qti-gap-match-interaction>/,
-    '<qti-hottext-interaction response-identifier="RESPONSE" max-choices="1"><ul><li>Water <qti-hottext identifier="H1">boils</qti-hottext> at 100 degrees.</li><li>Ice <qti-hottext identifier="H2">melts</qti-hottext> at 0 degrees.</li></ul></qti-hottext-interaction>',
-  );
-  await openItemXml(page, hottext, '/Documents/hot.xml');
-  await expect(page.locator('#qe-doc-panel [data-qe-object="hottext_interaction"]')).toHaveCount(1);
-  await expect(items(page)).toHaveCount(2);
-  await expect(sheet(page)).not.toContainText('kept as it is');
-  await expectNoAxeViolations(page, 'a bulleted list in a hottext');
-  const xml = await xmlView(page);
-  expect(xml).toMatch(/<ul><li>Water <qti-hottext identifier="H1">boils<\/qti-hottext>/);
-  expectXsdValid(xml);
-});
 
 test('Tab at the start of an item indents it a level and Shift+Tab takes it back; the numbers follow start', async ({
   page,

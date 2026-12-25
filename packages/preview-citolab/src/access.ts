@@ -448,8 +448,14 @@ export function exposeInteractions(
     }
     for (const stage of Array.from(host.querySelectorAll<HTMLElement>('qti-position-object-stage')))
       makeRoom(stage);
-    for (const media of Array.from(host.querySelectorAll('audio, video')))
+    for (const media of Array.from(host.querySelectorAll('audio, video'))) {
       set(media, 'controls', '');
+      // The controls take the focus: the question is their name.
+      const prompt = media.closest('qti-media-interaction')?.querySelector(':scope > qti-prompt');
+      if (!prompt || prompt.textContent.trim() === '') continue;
+      prompt.id ||= `qe-player-group-${String(++counter)}`;
+      set(media, 'aria-labelledby', prompt.id);
+    }
   }
 
   const commit = (interaction: Player, value: string | string[]): void => {

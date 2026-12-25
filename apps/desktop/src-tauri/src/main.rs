@@ -8,6 +8,7 @@ mod granted_paths;
 mod navigation;
 mod open_external;
 mod pci_frame;
+mod read_beside;
 mod save_extension;
 mod show_in_folder;
 mod updater;
@@ -44,6 +45,7 @@ fn main() {
             show_in_folder::show_in_folder,
             save_extension::allow_with_extension,
             exit_app::exit_app,
+            read_beside::read_beside,
             updater::update_check,
             updater::update_install
         ])

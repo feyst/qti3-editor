@@ -38,6 +38,8 @@ describe('capabilities (ADR 0004: minimal permissions, user-chosen paths only)',
     'allow-open-external': null,
     'allow-show-in-folder': null,
     'allow-allow-with-extension': null,
+    // Media next to a loose item: checked in Rust, no scope of its own (read_beside.rs, ADR 0004).
+    'allow-read-beside': null,
     'dialog:allow-open': null,
     'dialog:allow-save': null,
     'dialog:allow-message': null,

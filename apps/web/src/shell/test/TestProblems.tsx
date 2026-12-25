@@ -9,7 +9,7 @@ import { usePackageProblemCounts } from '../package/problemCounts';
 import { pk } from '../package/texts';
 import { useCountedPackage } from '../package/usePackageEdit';
 import type { Doc } from '../store';
-import { placeInTest, problemsElsewhere, problemsOfTest, rowKeyOfPlace } from './testProblems';
+import { placeInTest, problemsElsewhere, problemsOfTest, rowKeyOfPlace } from './problemsOfTest';
 import { focusRow } from './TestView';
 import { useTest } from './useTest';
 

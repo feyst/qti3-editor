@@ -223,6 +223,12 @@ export type PageCommandId =
   | 'mark.link'
   | `mark.${MoreMark}`
   | 'insert.collapsible'
+  | 'insert.horizontalLine'
+  | 'insert.lineBreak'
+  | 'style.definitionList'
+  | 'style.quote'
+  | 'style.address'
+  | 'style.code'
   | 'insert.ruby'
   | 'block.moveUp'
   | 'block.moveDown'

@@ -47,6 +47,16 @@ describe('key binding table', () => {
   });
 });
 
+describe('keys the view runs itself', () => {
+  it('Shift+Enter is shown for Insert > Line break but never taken outside the text [info§5]', () => {
+    for (const env of ALL_ENVIRONMENTS) {
+      const binding = resolveKeymap(env).get('insert.lineBreak');
+      expect(binding?.local).toBe(true);
+      expect(binding?.label).toContain(env.os === 'mac' ? '⇧' : 'Shift+');
+    }
+  });
+});
+
 describe('forbidden list', () => {
   const cases: [string, Environment, string][] = [
     ['Ctrl+Alt+N', env('win', 'tauri'), 'AltGr'],

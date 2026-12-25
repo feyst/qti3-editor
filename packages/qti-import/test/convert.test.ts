@@ -546,3 +546,115 @@ describe('an integer SCORE with rules of its own', () => {
     expect(m?.plain).toContain('need a whole number');
   });
 });
+
+describe('a scoring mistake that stands in the source', () => {
+  const decl = (id: string, baseType: string) =>
+    `<outcomeDeclaration identifier="${id}" cardinality="single" baseType="${baseType}"/>\n`;
+  const said = (decls: string, rules: string) =>
+    convertQti2(withRules(decls, rules)).report.messages.filter(
+      (m) => m.code === 'import.source-error',
+    );
+
+  it('[info§4.5] says that a score that is no number has to be set up again', () => {
+    const [m, ...more] = said(decl('SCORE', 'string'), '');
+    expect(more).toEqual([]);
+    expect(m).toMatchObject({ level: 'warning', variant: 'score-type' });
+    expect(m?.line).toBeGreaterThan(1);
+    expect(m?.plain).toContain('set up the score again in Scoring');
+  });
+
+  it('[info§5.130] names a rule that mixes whole and decimal numbers, and where it stands', () => {
+    // HALF cannot become a float: another rule divides it as a whole number.
+    const [m] = said(
+      decl('MARK', 'integer') + decl('HALF', 'integer'),
+      set('MARK', `<integerDivide><variable identifier="HALF"/>${int(2)}</integerDivide>`) +
+        set('HALF', '<baseValue baseType="float">1.5</baseValue>'),
+    );
+    expect(m).toMatchObject({ level: 'warning', variant: 'rule-number' });
+    expect(m?.text).toContain('HALF');
+    expect(m?.line).toBeGreaterThan(1);
+    expect(m?.plain).toContain('whole numbers and decimal numbers');
+  });
+
+  it('[info§5.130] tells apart a result that is missing, a missing table and another kind of value', () => {
+    const variants = said(
+      decl('A', 'identifier') + decl('B', 'integer'),
+      set('A', int(1)) +
+        set('NOPE', int(1)) +
+        `<lookupOutcomeValue identifier="B">${int(1)}</lookupOutcomeValue>`,
+    ).map((m) => m.variant);
+    expect(variants).toEqual(['rule-type', 'rule-target', 'rule-table']);
+  });
+
+  it('[info§4.5] says nothing for a sound item, or twice about a kept integer score', () => {
+    expect(
+      said(decl('SCORE', 'float'), set('SCORE', '<baseValue baseType="float">1</baseValue>')),
+    ).toEqual([]);
+    expect(
+      said(
+        decl('SCORE', 'integer') + decl('HALF', 'integer'),
+        set('HALF', `<integerDivide><variable identifier="SCORE"/>${int(2)}</integerDivide>`),
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe('a rule that mixes whole and decimal numbers', () => {
+  const decl = (id: string, baseType: string) =>
+    `<outcomeDeclaration identifier="${id}" cardinality="single" baseType="${baseType}"/>\n`;
+  const float = (v: number) => `<baseValue baseType="float">${String(v)}</baseValue>`;
+  const changed = (decls: string, rules: string) => {
+    const r = convertQti2(withRules(decls, rules));
+    return {
+      out: r.output,
+      said: r.report.messages
+        .filter((m) => m.code === 'import.base-type-changed')
+        .map((m) => m.variant),
+      problems: problems(r.output),
+    };
+  };
+
+  it('[info§5.130] writes a whole number that goes into a decimal result as a decimal number', () => {
+    const r = changed(decl('MARK', 'float'), set('MARK', int(1)));
+    expect(r.out).toContain('<qti-base-value base-type="float">1</qti-base-value>');
+    expect(r.said).toEqual(['values']);
+    expect(r.problems).toEqual([]);
+  });
+
+  it('[info§5.130] converts a whole-number expression with qti-integer-to-float', () => {
+    const r = changed(
+      decl('MARK', 'float'),
+      set('MARK', `<integerDivide>${int(7)}${int(2)}</integerDivide>`),
+    );
+    expect(r.out).toContain('<qti-integer-to-float>');
+    expect(r.problems).toEqual([]);
+  });
+
+  it('[info§5.130] declares a whole-number result as a float when a rule gives it decimals', () => {
+    const r = changed(
+      decl('N', 'integer') + decl('M', 'integer'),
+      set('N', int(0)) +
+        set('N', float(1.5)) +
+        set('M', '<variable identifier="N"/>') +
+        `<responseCondition><responseIf><match><variable identifier="N"/>${int(1)}</match>${set('N', int(2))}</responseIf></responseCondition>`,
+    );
+    expect(baseType(r.out, 'N')).toBe('float');
+    expect(baseType(r.out, 'M')).toBe('float');
+    expect(r.out).not.toContain('base-type="integer"');
+    expect(r.said).toEqual(['result', 'result']);
+    expect(r.problems).toEqual([]);
+  });
+
+  it('[info§5.130] leaves it when a rule needs the whole number, and still converts the score', () => {
+    const r = changed(
+      decl('SCORE', 'integer') + decl('HALF', 'integer') + decl('N', 'integer'),
+      set('SCORE', int(1)) +
+        set('HALF', float(1.5)) +
+        set('N', `<integerDivide><variable identifier="HALF"/>${int(2)}</integerDivide>`),
+    );
+    expect(baseType(r.out, 'SCORE')).toBe('float');
+    expect(baseType(r.out, 'HALF')).toBe('integer');
+    expect(r.said).toEqual(['rules']);
+    expect(r.problems).toEqual(['validation.RP-02.type-mismatch']);
+  });
+});

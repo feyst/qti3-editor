@@ -59,6 +59,8 @@ class Disk {
   readonly saved = new Set<string>();
   readonly extended: string[] = [];
   refuseExtension = false;
+  /** What `readBeside` was asked: the item file and the path next to it. */
+  readonly besideAsked: [string, string][] = [];
 
   private abs(path: string, base?: 'appData') {
     return base ? `/appdata/${path}` : path;
@@ -241,6 +243,12 @@ class Disk {
         this.saved.add(target);
         return Promise.resolve(target);
       },
+      readBeside: (item, path) => {
+        this.besideAsked.push([item, path]);
+        if (path.includes('..')) return Promise.resolve({ kind: 'unreadable' });
+        const bytes = this.files.get(`${item.slice(0, item.lastIndexOf('/'))}/${path}`);
+        return Promise.resolve(bytes ? { kind: 'found', bytes } : { kind: 'missing' });
+      },
       join: (...parts) => Promise.resolve(parts.join('/')),
     };
   }
@@ -371,6 +379,21 @@ describe('Tauri storage (plugin-dialog + plugin-fs)', () => {
     expect((await platform.storage.openPackage())?.data.files).toHaveLength(2);
     expect((await platform.storage.openPackage())?.data.files[0]?.path).toBe('item.xml');
     expect(await platform.storage.openPackage()).toBeNull();
+  });
+
+  it('[cp-3.0.1] reads the files next to a loose .xml through read_beside; a zip has no such reader (step 28)', async () => {
+    const disk = new Disk();
+    disk.files.set('/a/items/item.xml', enc('<qti-assessment-item/>'));
+    disk.files.set('/a/items/images/cat.png', enc('png'));
+    disk.files.set('/a/Exam.zip', zipPackage(pkg()));
+    const platform = launch(disk);
+    disk.picks.push('/a/items/item.xml', '/a/Exam.zip');
+    const loose = await platform.storage.openPackage();
+    expect(await loose?.beside?.('images/cat.png')).toEqual({ kind: 'found', bytes: enc('png') });
+    expect(await loose?.beside?.('images/gone.png')).toEqual({ kind: 'missing' });
+    expect(await loose?.beside?.('../x.png')).toEqual({ kind: 'unreadable' });
+    expect(disk.besideAsked[0]).toEqual(['/a/items/item.xml', 'images/cat.png']);
+    expect((await platform.storage.openPackage())?.beside).toBeUndefined();
   });
 
   it('writes the recent list through the atomic command', async () => {

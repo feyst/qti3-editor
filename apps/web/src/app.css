@@ -2067,11 +2067,15 @@ span.qe-flagged.qe-flag-error {
 }
 .qe-gg-piece {
   display: grid;
-  grid-template-columns: 1.4rem auto minmax(0, 1fr) auto;
+  /* number, kind, description, Change (pictures only), Delete */
+  grid-template-columns: 1.4rem auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: var(--qe-space-2);
   padding: 0 var(--qe-space-2);
   border-radius: var(--qe-radius);
+}
+.qe-gg-piece .qe-gg-remove {
+  grid-column: 5;
 }
 .qe-gg-num,
 .qe-gg-kind {
@@ -2099,10 +2103,12 @@ span.qe-flagged.qe-flag-error {
 .qe-gg-new-src {
   flex: 1 1 10rem;
 }
+.qe-gg-change,
 .qe-gg-remove,
 .qe-gg-add-text,
 .qe-gg-choose,
 .qe-gg-add-img {
+  white-space: nowrap;
   font: var(--qe-fs-m) var(--qe-font-ui);
   min-height: var(--qe-h-ctrl);
   padding: 0 var(--qe-space-2);

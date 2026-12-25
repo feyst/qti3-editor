@@ -20,6 +20,7 @@ export const MORE_MARKS = [
   'dfn',
   'cite',
   'q',
+  'code',
   'kbd',
   'samp',
   'var',

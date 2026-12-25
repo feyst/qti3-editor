@@ -5,7 +5,7 @@ import { attentionOf } from '../package/attention';
 import { usePackage } from '../package/usePackageEdit';
 import { KindHeader } from '../panel/PanelSections';
 import './a11y.css';
-import { partsOf, type PartRow } from './partsOverview';
+import { partsOf, type PartRow } from './partRows';
 
 const KIND_TEXT = {
   item: 'a11y.parts.question',

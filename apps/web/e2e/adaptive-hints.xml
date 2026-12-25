@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" adaptive="true" identifier="item-1" time-dependent="false" title="Gases" tool-name="QTI 3 Editor" tool-version="0.1.0" xml:lang="en-GB" xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd">
+  <qti-response-declaration base-type="identifier" cardinality="single" identifier="RESPONSE">
+    <qti-correct-response>
+      <qti-value>ChoiceB</qti-value>
+    </qti-correct-response>
+  </qti-response-declaration>
+  <qti-response-declaration base-type="boolean" cardinality="single" identifier="HINTREQUEST"/>
+  <qti-response-declaration base-type="boolean" cardinality="single" identifier="HINTREQUEST_2"/>
+  <qti-response-declaration base-type="boolean" cardinality="single" identifier="HINTREQUEST_3"/>
+  <qti-outcome-declaration base-type="float" cardinality="single" identifier="SCORE" normal-maximum="1">
+    <qti-default-value>
+      <qti-value>0</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-outcome-declaration base-type="float" cardinality="single" identifier="MAXSCORE">
+    <qti-default-value>
+      <qti-value>1</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-outcome-declaration base-type="identifier" cardinality="multiple" identifier="FEEDBACK"/>
+  <qti-item-body>
+    <p>Which gas do plants take in?</p>
+    <qti-choice-interaction max-choices="1" response-identifier="RESPONSE" shuffle="false">
+      <qti-prompt/>
+      <qti-simple-choice identifier="ChoiceA">Oxygen</qti-simple-choice>
+      <qti-simple-choice identifier="ChoiceB">Carbon dioxide</qti-simple-choice>
+      <qti-simple-choice identifier="ChoiceC"/>
+    </qti-choice-interaction>
+    <p/>
+    <p>Stuck? <qti-end-attempt-interaction count-attempt="false" response-identifier="HINTREQUEST" title="Hint 1"/></p>
+    <qti-feedback-block identifier="HINT_HINTREQUEST" outcome-identifier="FEEDBACK" show-hide="show">
+      <qti-content-body><p>Think of what you breathe out.</p></qti-content-body>
+    </qti-feedback-block>
+    <p>Still stuck? <qti-end-attempt-interaction count-attempt="false" response-identifier="HINTREQUEST_2" title="Hint 2"/></p>
+    <qti-feedback-block identifier="HINT_HINTREQUEST_2" outcome-identifier="FEEDBACK" show-hide="show">
+      <qti-content-body><p>Its formula is CO2.</p></qti-content-body>
+    </qti-feedback-block>
+    <p>Give up? <qti-end-attempt-interaction count-attempt="true" response-identifier="HINTREQUEST_3" title="Show the answer"/></p>
+    <qti-feedback-block identifier="END_HINTREQUEST_3" outcome-identifier="FEEDBACK" show-hide="show">
+      <qti-content-body><p>The answer is carbon dioxide.</p></qti-content-body>
+    </qti-feedback-block>
+  </qti-item-body>
+  <qti-response-processing>
+    <qti-set-outcome-value identifier="SCORE">
+      <qti-base-value base-type="float">0</qti-base-value>
+    </qti-set-outcome-value>
+    <qti-response-condition>
+      <qti-response-if>
+        <qti-match>
+          <qti-variable identifier="RESPONSE"/>
+          <qti-correct identifier="RESPONSE"/>
+        </qti-match>
+        <qti-set-outcome-value identifier="SCORE">
+          <qti-sum>
+            <qti-variable identifier="SCORE"/>
+            <qti-base-value base-type="float">1</qti-base-value>
+          </qti-sum>
+        </qti-set-outcome-value>
+      </qti-response-if>
+    </qti-response-condition>
+    <qti-response-condition>
+      <qti-response-if>
+        <qti-and>
+          <qti-variable identifier="HINTREQUEST"/>
+          <qti-or>
+            <qti-is-null>
+              <qti-variable identifier="FEEDBACK"/>
+            </qti-is-null>
+            <qti-not>
+              <qti-member>
+                <qti-base-value base-type="identifier">HINT_HINTREQUEST</qti-base-value>
+                <qti-variable identifier="FEEDBACK"/>
+              </qti-member>
+            </qti-not>
+          </qti-or>
+        </qti-and>
+        <qti-set-outcome-value identifier="FEEDBACK">
+          <qti-multiple>
+            <qti-variable identifier="FEEDBACK"/>
+            <qti-base-value base-type="identifier">HINT_HINTREQUEST</qti-base-value>
+          </qti-multiple>
+        </qti-set-outcome-value>
+      </qti-response-if>
+    </qti-response-condition>
+    <qti-response-condition>
+      <qti-response-if>
+        <qti-and>
+          <qti-variable identifier="HINTREQUEST_2"/>
+          <qti-or>
+            <qti-is-null>
+              <qti-variable identifier="FEEDBACK"/>
+            </qti-is-null>
+            <qti-not>
+              <qti-member>
+                <qti-base-value base-type="identifier">HINT_HINTREQUEST_2</qti-base-value>
+                <qti-variable identifier="FEEDBACK"/>
+              </qti-member>
+            </qti-not>
+          </qti-or>
+        </qti-and>
+        <qti-set-outcome-value identifier="FEEDBACK">
+          <qti-multiple>
+            <qti-variable identifier="FEEDBACK"/>
+            <qti-base-value base-type="identifier">HINT_HINTREQUEST_2</qti-base-value>
+          </qti-multiple>
+        </qti-set-outcome-value>
+      </qti-response-if>
+    </qti-response-condition>
+    <qti-response-condition>
+      <qti-response-if>
+        <qti-and>
+          <qti-variable identifier="HINTREQUEST_3"/>
+          <qti-or>
+            <qti-is-null>
+              <qti-variable identifier="FEEDBACK"/>
+            </qti-is-null>
+            <qti-not>
+              <qti-member>
+                <qti-base-value base-type="identifier">END_HINTREQUEST_3</qti-base-value>
+                <qti-variable identifier="FEEDBACK"/>
+              </qti-member>
+            </qti-not>
+          </qti-or>
+        </qti-and>
+        <qti-set-outcome-value identifier="FEEDBACK">
+          <qti-multiple>
+            <qti-variable identifier="FEEDBACK"/>
+            <qti-base-value base-type="identifier">END_HINTREQUEST_3</qti-base-value>
+          </qti-multiple>
+        </qti-set-outcome-value>
+      </qti-response-if>
+    </qti-response-condition>
+    <qti-response-condition>
+      <qti-response-if>
+        <qti-and>
+          <qti-or>
+            <qti-is-null>
+              <qti-variable identifier="HINTREQUEST"/>
+            </qti-is-null>
+            <qti-not>
+              <qti-variable identifier="HINTREQUEST"/>
+            </qti-not>
+          </qti-or>
+          <qti-or>
+            <qti-is-null>
+              <qti-variable identifier="HINTREQUEST_2"/>
+            </qti-is-null>
+            <qti-not>
+              <qti-variable identifier="HINTREQUEST_2"/>
+            </qti-not>
+          </qti-or>
+        </qti-and>
+        <qti-set-outcome-value identifier="completionStatus">
+          <qti-base-value base-type="identifier">completed</qti-base-value>
+        </qti-set-outcome-value>
+      </qti-response-if>
+    </qti-response-condition>
+  </qti-response-processing>
+</qti-assessment-item>

@@ -22,7 +22,12 @@ import {
   isDataAttributeName,
   parseXml,
   pictureFromObject,
+  formatMessage,
+  parsePath,
   QTI_ASI_NAMESPACE,
+  resolvePath,
+  validate,
+  type Problem,
   rp,
   serializeXml,
   serializeXmlNodes,
@@ -53,7 +58,7 @@ import {
   type Repair,
   type Unusable,
 } from './repair';
-import { floatScores } from './score';
+import { floatOutcomes, type OutcomeChange } from './score';
 import { applyApip, type ApipNote } from './apip';
 import { withoutApipProfile } from './source';
 import { plainText } from './plain';
@@ -252,25 +257,9 @@ export function convertQti2(
     keepRules(ctx, converted, dropped);
   }
 
-  for (const change of floatScores(converted)) {
-    const source = ctx.origin.get(change.el) ?? change.el;
-    const { identifier: id, result } = change;
-    const m = say(
-      ctx,
-      result === 'kept' ? 'warning' : 'info',
-      'import.base-type-changed',
-      result === 'kept'
-        ? `${id} stays an integer, because its rules need a whole number; QTI 3.0.1 says ${id} is a float (info§4.5, §2.2.2.3).`
-        : `${id} was an integer; QTI 3.0.1 says it is a float (info§4.5, §2.2.2.3), so it is declared as a float.${result === 'rules' ? ' The values in its rules are written as floats too.' : ''}`,
-      {
-        el: source,
-        path: `/${root.name}/outcomeDeclaration`,
-        attribute: 'baseType',
-        ...(result === 'kept' ? {} : { was: 'integer' }),
-      },
-    );
-    if (result !== 'declared') ctx.messages[ctx.messages.indexOf(m)] = { ...m, variant: result };
-  }
+  reportOutcomes(ctx, root, floatOutcomes(converted));
+
+  sourceErrors(ctx, root, converted);
 
   if (
     options.tool &&
@@ -412,6 +401,83 @@ function keepRules(ctx: Ctx, root: XmlElement, dropped: readonly Repair[]): void
     const mk = marker(['qti-assessment-item', 'qti-item-body'], kept, ctx);
     if (mk) body.children.push(mk);
   }
+}
+
+/** What a change of the numbers of an outcome is called in the report. */
+const OUTCOME_TEXT: Readonly<Record<OutcomeChange['change'], (id: string) => string>> = {
+  declared: (id) =>
+    `${id} was an integer; QTI 3.0.1 says it is a float (info§4.5, §2.2.2.3), so it is declared as a float.`,
+  rules: (id) =>
+    `${id} was an integer; QTI 3.0.1 says it is a float (info§4.5, §2.2.2.3), so it is declared as a float. The values in its rules are written as floats too.`,
+  kept: (id) =>
+    `${id} stays an integer, because its rules need a whole number; QTI 3.0.1 says ${id} is a float (info§4.5, §2.2.2.3).`,
+  result: (id) =>
+    `${id} was an integer and a rule gives it a float, which QTI 3.0.1 does not allow (info§5.130); it is declared as a float.`,
+  values: (id) =>
+    `${id} is a float and a rule gave it an integer, which QTI 3.0.1 does not allow (info§5.130); the value is written as a float.`,
+};
+
+function reportOutcomes(ctx: Ctx, root: XmlElement, changes: readonly OutcomeChange[]): void {
+  for (const { el, identifier, change } of changes) {
+    const score = change === 'declared' || change === 'rules' || change === 'kept';
+    const m = say(
+      ctx,
+      change === 'kept' ? 'warning' : 'info',
+      'import.base-type-changed',
+      OUTCOME_TEXT[change](identifier),
+      {
+        el: ctx.origin?.get(el) ?? el,
+        path: `/${root.name}/outcomeDeclaration`,
+        attribute: 'baseType',
+        ...(change === 'kept' || change === 'values' ? {} : { was: 'integer' }),
+      },
+    );
+    ctx.messages[ctx.messages.indexOf(m)] = {
+      ...m,
+      // The sentence of another result names the document, not the declaration.
+      ...(score ? {} : { element: root.name }),
+      ...(change === 'declared' ? {} : { variant: change }),
+    };
+  }
+}
+
+/**
+ * The scoring mistakes of the source that the check finds in the output (OUT-01, RP-02): said in
+ * the report too, so that it tells what the teacher has to do.
+ */
+function sourceErrors(ctx: Ctx, root: XmlElement, converted: XmlElement): void {
+  const doc = { declaration: null, prologue: [], root: converted, epilogue: [] };
+  for (const problem of validate(doc, { only: ['OUT-01', 'RP-02'] })) {
+    if (problem.severity !== 'error') continue;
+    // An integer score that had to stay one has its own message (`base-type-changed.kept`).
+    if (problem.params['found'] === 'integer' && problem.ruleId === 'OUT-01') continue;
+    const at = parsePath(problem.path);
+    const el = (at && resolvePath(doc, at)) ?? converted;
+    const name = NAME_IN_2.get(el.name) ?? el.name;
+    const m = say(ctx, 'warning', 'import.source-error', formatMessage(problem), {
+      el: ctx.origin?.get(el) ?? root,
+      path: `/${root.name}/${name}`,
+    });
+    // `element` says what the document is, which is what the sentence of a teacher names.
+    ctx.messages[ctx.messages.indexOf(m)] = {
+      ...m,
+      element: root.name,
+      variant: sourceVariant(problem),
+    };
+  }
+}
+
+function sourceVariant(problem: Problem): ImportVariant {
+  const variant = problem.messageKey.slice(problem.messageKey.lastIndexOf('.') + 1);
+  if (problem.ruleId === 'OUT-01')
+    return variant === 'score-not-float' ? 'score-type' : 'passed-type';
+  if (variant === 'undeclared') return 'rule-target';
+  if (variant === 'no-lookup-table') return 'rule-table';
+  const { expected, found } = problem.params;
+  // "single float" against "single integer": the same cardinality, both numbers.
+  const number = /^(\S+) (?:integer|float)$/;
+  const [one, other] = [number.exec(String(expected)), number.exec(String(found))];
+  return one && other && one[1] === other[1] ? 'rule-number' : 'rule-type';
 }
 
 /** The messages of what `repair.ts` put right, once per element name and kind. */
