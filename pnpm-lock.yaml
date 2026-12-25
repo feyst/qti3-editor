@@ -516,9 +516,6 @@ importers:
 
   packages/xmllint-runner:
     dependencies:
-      libxml2-wasm:
-        specifier: 0.7.2
-        version: 0.7.2
       xmllint-wasm:
         specifier: 5.3.0
         version: 5.3.0(@types/node@24.19.2)
@@ -526,6 +523,9 @@ importers:
       '@types/node':
         specifier: 24.19.2
         version: 24.19.2
+      libxml2-wasm:
+        specifier: 0.7.2
+        version: 0.7.2
       typescript:
         specifier: 6.0.3
         version: 6.0.3

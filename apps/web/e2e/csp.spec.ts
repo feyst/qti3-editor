@@ -99,7 +99,8 @@ for (const [where, csp] of [
 ] as const)
   test(
     `under the ${where} policy Try the test and the preview of a question load without a violation`,
-    { tag: '@webkit' },
+    // WebKit: the desktop policy only; that is the webview the app runs in (ADR 0071).
+    { tag: where === 'desktop' ? ['@webkit'] : [] },
     async ({ page }) => {
       await underPolicy(page, csp);
       const files = [

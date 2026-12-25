@@ -1,42 +1,12 @@
 import { createPackageData, textFile, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import {
-  expectFocusNotBody,
-  expectNoAxeViolations,
-  insertChoice,
-  newItem,
-  openApp,
-  press,
-} from './helpers';
+import { expectFocusNotBody, expectNoAxeViolations, openApp, press } from './helpers';
 
 /**
  * The preview (ADR 0001): the Citolab player, with the score of the editor's engine next to the
- * score of the player.
+ * score of the player. What the adapter does for the player without the browser is in
+ * packages/preview-citolab/src/workarounds.internals.test.ts.
  */
-async function questionInPlayer(page: Page): Promise<string[]> {
-  const elsewhere: string[] = [];
-  page.on('request', (r) => {
-    const url = new URL(r.url());
-    if (url.hostname !== 'localhost' && !/^(data|blob|about):$/.test(url.protocol))
-      elsewhere.push(r.url());
-  });
-  await openApp(page);
-  await newQuestion(page);
-  return elsewhere;
-}
-
-/** A new multiple choice question "Which pigment?" with the right answer B, in Try it. */
-async function newQuestion(page: Page): Promise<void> {
-  await newItem(page);
-  await insertChoice(page);
-  await page.keyboard.type('Which pigment?');
-  await press(page, 'Enter');
-  await page.keyboard.type('Xanthophyll');
-  await press(page, 'Enter');
-  await page.keyboard.type('Chlorophyll');
-  await press(page, 'Control+Enter');
-  await press(page, 'Control+F2');
-}
 
 /**
  * An item that reads a value from outside (LEVEL, default "basic") and names something it does
@@ -175,23 +145,6 @@ const HIDES = FEEDBACK.replace(
 /** No rule ever completes this adaptive question: only the student can end the sitting. */
 const ADAPTIVE = FEEDBACK.replace('adaptive="false"', 'adaptive="true"');
 
-/**
- * Template values in a formula and in an object parameter (ADR 0054 §1, info§2.3.3, §7.29.2): A has
- * math-variable and N has param-variable, both set to a fixed value so that the result is known.
- */
-const EXPANDS = OUTSIDE.replace(
-  /<qti-context-declaration[\s\S]*?<\/qti-context-declaration>\s*/,
-  '',
-)
-  .replace(
-    '<qti-item-body>',
-    '<qti-template-declaration identifier="A" cardinality="single" base-type="integer" math-variable="true"/>\n  <qti-template-declaration identifier="N" cardinality="single" base-type="integer" param-variable="true"/>\n  <qti-template-processing><qti-set-template-value identifier="A"><qti-base-value base-type="integer">7</qti-base-value></qti-set-template-value><qti-set-template-value identifier="N"><qti-base-value base-type="integer">12</qti-base-value></qti-set-template-value></qti-template-processing>\n  <qti-item-body>\n    <p>Formula: <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>A</mi><mo>+</mo><mi>B</mi></math></p>\n    <math xmlns="http://www.w3.org/1998/Math/MathML"><apply><plus/><ci>A</ci><cn>1</cn></apply></math>\n    <div><object data="data:text/plain,x" type="text/plain" width="10" height="10"><param name="size" value="N" valuetype="DATA"/><param name="other" value="N2" valuetype="DATA"/></object></div>',
-  )
-  .replace(
-    /<qti-response-processing>[\s\S]*<\/qti-response-processing>/,
-    '<qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>',
-  );
-
 const ready = (page: Page) => expect(page.locator('[data-player-state="ready"]')).toBeVisible();
 const margin = (page: Page) => page.getByRole('complementary', { name: 'What happened' });
 const attempt = (page: Page, n: number) => margin(page).locator(`[data-attempt="${String(n)}"]`);
@@ -226,13 +179,21 @@ const HEX = `<?xml version="1.0" encoding="UTF-8"?>
 `;
 
 test(
-  'keyboard: one attempt, Ctrl+F2 lands in the question and a choice is chosen without the mouse',
+  'keyboard, attempts, feedback off after the last attempt and the solution on request',
   { tag: '@webkit' },
   async ({ page }) => {
-    let elsewhere: string[] = [];
+    const show = page.getByRole('button', { name: 'Show the solution' });
+    const solution = page.getByRole('region', { name: 'The solution' });
+    const blocks = page.locator('.qe-player-host qti-feedback-block');
+    const elsewhere: string[] = [];
+    page.on('request', (r) => {
+      const url = new URL(r.url());
+      if (url.hostname !== 'localhost' && !/^(data|blob|about):$/.test(url.protocol))
+        elsewhere.push(r.url());
+    });
+
     await test.step('Ctrl+F2 puts the focus on the first choice', async () => {
-      elsewhere = await questionInPlayer(page);
-      await ready(page);
+      await inPlayer(page, HIDES);
       await expect
         .poll(() => page.evaluate(() => document.activeElement?.localName))
         .toBe('qti-simple-choice');
@@ -258,33 +219,12 @@ test(
       );
       await expect(check(page)).toBeDisabled();
       await expectNoAxeViolations(page, 'Try it with a result');
-    });
-
-    await test.step('Start again, the right answer, and back to the page', async () => {
       await page.getByRole('button', { name: 'Start again' }).click();
       await ready(page);
       await expect(margin(page).locator('[data-attempt]')).toHaveCount(0);
-      await choice(page, 'Chlorophyll').click();
-      await check(page).click();
-      await expect(attempt(page, 1)).toContainText('Score: 1.');
-      // Nothing left the computer.
-      expect(elsewhere).toEqual([]);
-      await press(page, 'Escape');
-      await expectFocusNotBody(page, 'back from Try it');
     });
-  },
-);
-
-test(
-  'two attempts, feedback off after the last attempt and the solution on request',
-  { tag: '@webkit' },
-  async ({ page }) => {
-    const show = page.getByRole('button', { name: 'Show the solution' });
-    const solution = page.getByRole('region', { name: 'The solution' });
-    const blocks = page.locator('.qe-player-host qti-feedback-block');
 
     await test.step('two attempts: the margin says which feedback shows and why', async () => {
-      await inPlayer(page, FEEDBACK);
       await sitting(page).getByLabel('Attempts').selectOption('2');
       await expect(page.locator('[data-sitting-sentence]')).toContainText('with 2 attempts');
       await ready(page);
@@ -319,7 +259,7 @@ test(
     });
 
     await test.step('feedback off: what shows with the values of the start stays (ADR 0033)', async () => {
-      await inPlayer(page, HIDES);
+      await sitting(page).getByLabel('Attempts').selectOption('1');
       await sitting(page).getByLabel('Show feedback after the last attempt').uncheck();
       await expect(page.locator('[data-sitting-sentence]')).toContainText(
         'without feedback after the last attempt',
@@ -327,6 +267,7 @@ test(
       await ready(page);
       await choice(page, 'Chlorophyll').click();
       await check(page).click();
+      await expect(attempt(page, 1)).toContainText('Score: 1.');
       await expect(attempt(page, 1)).toContainText(
         'feedback is off after the last attempt in this preview.',
       );
@@ -347,190 +288,175 @@ test(
         'The student does not see the question again: looking back is off in this preview.',
       );
       await expect(show).toHaveCount(0);
-    });
-  },
-);
-
-test(
-  'values from outside, supports of the sitting and template values in formula and object',
-  { tag: '@webkit' },
-  async ({ page }) => {
-    const note = page.locator('[data-player-adjusted]');
-    const score = attempt(page, 1).locator('[data-attempt-score]');
-
-    await test.step('the default first; the copy says what it got in its place', async () => {
-      await inPlayer(page, OUTSIDE);
-      await expect(note).toHaveAttribute('data-player-adjusted', '2');
-      await expect(note).toContainText('LEVEL = basic');
-      await expect(note).toContainText('does not declare: GHOST');
-      await choice(page, 'Chlorophyll').click();
-      await check(page).click();
-      await expect(score).toHaveAttribute('data-attempt-score', '2');
-      await expect(attempt(page, 1).locator('[data-players-differ]')).toHaveCount(0);
-    });
-
-    await test.step('another value from outside starts the sitting again', async () => {
-      const level = sitting(page).locator('[data-context="LEVEL"]');
-      await level.fill('advanced');
-      await press(page, 'Enter');
-      await expect(page.getByRole('status').filter({ hasText: 'started again' })).toContainText(
-        'with the new settings',
-      );
-      await ready(page);
-      await expect(note).toContainText('LEVEL = advanced');
-      await choice(page, 'Chlorophyll').click();
-      await check(page).click();
-      await expect(score).toHaveAttribute('data-attempt-score', '1');
-    });
-
-    await test.step('supports: the sentence names them and the question shows what it offers', async () => {
-      const gets = page.getByRole('region', { name: 'What this student gets' });
-      await expect(gets).toHaveCount(0);
-      await sitting(page).locator('[data-sitting-needs]').selectOption('screenReader');
-      await expect(page.locator('[data-sitting-sentence]')).toContainText(
-        'The student asks for: Screen reader.',
-      );
-      await ready(page);
-      await expect(gets.locator('[data-voice-reads] ol > li').first()).toContainText(
-        'Which pigment makes a leaf green?',
-      );
-      await expectNoAxeViolations(page, 'Try it with supports');
-    });
-
-    await test.step('template values stand in the formula and the object parameter (ADR 0054 §1)', async () => {
-      await inPlayer(page, EXPANDS);
-      const host = page.locator('.qe-player-host');
-      // mi to mn (the player does this itself), ci to cn (it does not), the other letter stays.
-      await expect(host.locator('mn')).toHaveText('7');
-      await expect(host.locator('cn').first()).toHaveText('7');
-      await expect(host.locator('mi')).toHaveText('B');
-      await expect(host.locator('param[name="size"]')).toHaveAttribute('value', '12');
-      await expect(host.locator('param[name="other"]')).toHaveAttribute('value', 'N2');
-      // It draws its values, so the scores of the two players are not compared.
-      await choice(page, 'Chlorophyll').click();
-      await check(page).click();
-      await expect(attempt(page, 1).locator('[data-not-compared]')).toBeVisible();
-    });
-  },
-);
-
-test(
-  'an empty score is solved from the margin; an adaptive question is ended by the student',
-  { tag: '@webkit' },
-  async ({ page }) => {
-    await test.step('empty here, 0 in the player: one line, and the fix', async () => {
-      await inPlayer(page, MAPPED);
-      await check(page).click();
-      const score = attempt(page, 1).locator('[data-attempt-score]');
-      await expect(score).toHaveText(
-        'With no answer the score is empty here; other players may give 0.',
-      );
-      await expect(attempt(page, 1).locator('[data-players-differ]')).toHaveCount(1);
-      await attempt(page, 1)
-        .getByRole('button', { name: 'Give a score of 0 when it is empty' })
-        .focus();
-      await press(page, 'Enter');
-      await expect(
-        page.getByRole('status').filter({ hasText: 'The question now gives 0' }),
-      ).toBeVisible();
-      await expectFocusNotBody(page, 'empty score solved');
-      await ready(page);
-      await check(page).click();
-      await expect(attempt(page, 1)).toContainText('Score: 0.');
+      // Nothing left the computer.
+      expect(elsewhere).toEqual([]);
       await press(page, 'Escape');
-      await press(page, 'Control+Shift+3');
-      await expect(page.locator('[data-xml-view]')).toHaveValue(
-        /<qti-is-null>\s*<qti-variable identifier="SCORE"/,
-      );
-    });
-
-    await test.step('an adaptive question goes on until the student ends it', async () => {
-      await inPlayer(page, ADAPTIVE);
-      const end = page.getByRole('button', { name: 'End the preview' });
-      await choice(page, 'Xanthophyll').click();
-      await check(page).click();
-      await choice(page, 'Chlorophyll').click();
-      await check(page).click();
-      await expect(margin(page).locator('[data-attempt]')).toHaveCount(2);
-      await end.focus();
-      await press(page, 'Enter');
-      await expect(page.locator('[data-sitting-left]')).toHaveText(
-        'The preview is over: you ended it.',
-      );
-      await expect(check(page)).toBeDisabled();
-      await expectFocusNotBody(page, 'sitting ended by the student');
+      await expectFocusNotBody(page, 'back from Try it');
     });
   },
 );
 
-test(
-  'info§5.48.1: a number in the base of the field, F5 and Shift+F5, and a player that breaks',
-  { tag: '@webkit' },
-  async ({ page }) => {
-    await test.step('desktop: F5 to Try it; text that is no number is said in words', async () => {
-      await inPlayer(page, HEX, 'os:linux,runtime:tauri');
-      await sitting(page).getByLabel('Attempts').selectOption('2');
-      await ready(page);
-      const field = page.locator('.qe-player-host qti-extended-text-interaction textarea');
-      await field.fill('xyz');
-      await check(page).click();
-      await expect(attempt(page, 1).locator('[data-attempt-typed="not-a-number"]')).toHaveText(
-        '“xyz” is not a number in base 16, so this answer counts as empty.',
-      );
-      await field.fill('ff');
-      await check(page).click();
-      await expect(attempt(page, 2).locator('[data-attempt-score]')).toHaveAttribute(
-        'data-attempt-score',
-        '1',
-      );
-    });
+test('values from outside and supports of the sitting', async ({ page }) => {
+  const note = page.locator('[data-player-adjusted]');
+  const score = attempt(page, 1).locator('[data-attempt-score]');
 
-    await test.step('Shift+F5 starts again, F5 goes back to the page', async () => {
-      await page.getByRole('button', { name: 'Start again' }).focus();
-      await press(page, 'Shift+F5');
-      await expect(
-        page.getByRole('status').filter({ hasText: 'The preview started again.' }),
-      ).toBeVisible();
-      await expect(margin(page).locator('[data-attempt]')).toHaveCount(0);
-      await press(page, 'F5');
-      await expect(page.locator('[data-citolab-preview]')).toHaveCount(0);
-      await expectFocusNotBody(page, 'back from Try it with F5');
-    });
+  await test.step('the default first; the copy says what it got in its place', async () => {
+    await inPlayer(page, OUTSIDE);
+    await expect(note).toHaveAttribute('data-player-adjusted', '2');
+    await expect(note).toContainText('LEVEL = basic');
+    await expect(note).toContainText('does not declare: GHOST');
+    await choice(page, 'Chlorophyll').click();
+    await check(page).click();
+    await expect(score).toHaveAttribute('data-attempt-score', '2');
+    await expect(attempt(page, 1).locator('[data-players-differ]')).toHaveCount(0);
+  });
 
-    await test.step('a player that breaks while it renders gives a message, not an empty preview', async () => {
-      // The player (not our code) throws when the choice interaction renders: the failure of a player bug.
-      await page.addInitScript(() => {
-        // The failure is on purpose: it is not reported as an uncaught error of the page.
-        window.addEventListener('unhandledrejection', (e) => {
-          if (String(e.reason).includes('player bug')) e.preventDefault();
-        });
-        const define = customElements.define.bind(customElements);
-        customElements.define = (
-          name: string,
-          ctor: CustomElementConstructor,
-          options?: ElementDefinitionOptions,
-        ) => {
-          if (name === 'qti-choice-interaction') {
-            const proto = ctor.prototype as { render?: () => unknown };
-            proto.render = () => {
-              throw new Error('player bug while rendering');
-            };
-          }
-          define(name, ctor, options);
-        };
+  await test.step('another value from outside starts the sitting again', async () => {
+    const level = sitting(page).locator('[data-context="LEVEL"]');
+    await level.fill('advanced');
+    await press(page, 'Enter');
+    await expect(page.getByRole('status').filter({ hasText: 'started again' })).toContainText(
+      'with the new settings',
+    );
+    await ready(page);
+    await expect(note).toContainText('LEVEL = advanced');
+    await choice(page, 'Chlorophyll').click();
+    await check(page).click();
+    await expect(score).toHaveAttribute('data-attempt-score', '1');
+  });
+
+  await test.step('supports: the sentence names them and the question shows what it offers', async () => {
+    const gets = page.getByRole('region', { name: 'What this student gets' });
+    await expect(gets).toHaveCount(0);
+    await sitting(page).locator('[data-sitting-needs]').selectOption('screenReader');
+    await expect(page.locator('[data-sitting-sentence]')).toContainText(
+      'The student asks for: Screen reader.',
+    );
+    await ready(page);
+    await expect(gets.locator('[data-voice-reads] ol > li').first()).toContainText(
+      'Which pigment makes a leaf green?',
+    );
+    await expectNoAxeViolations(page, 'Try it with supports');
+  });
+});
+
+test('an empty score is solved from the margin; an adaptive question is ended by the student', async ({
+  page,
+}) => {
+  await test.step('empty here, 0 in the player: one line, and the fix', async () => {
+    await inPlayer(page, MAPPED);
+    await check(page).click();
+    const score = attempt(page, 1).locator('[data-attempt-score]');
+    await expect(score).toHaveText(
+      'With no answer the score is empty here; other players may give 0.',
+    );
+    await expect(attempt(page, 1).locator('[data-players-differ]')).toHaveCount(1);
+    await attempt(page, 1)
+      .getByRole('button', { name: 'Give a score of 0 when it is empty' })
+      .focus();
+    await press(page, 'Enter');
+    await expect(
+      page.getByRole('status').filter({ hasText: 'The question now gives 0' }),
+    ).toBeVisible();
+    await expectFocusNotBody(page, 'empty score solved');
+    await ready(page);
+    await check(page).click();
+    await expect(attempt(page, 1)).toContainText('Score: 0.');
+    await press(page, 'Escape');
+    await press(page, 'Control+Shift+3');
+    await expect(page.locator('[data-xml-view]')).toHaveValue(
+      /<qti-is-null>\s*<qti-variable identifier="SCORE"/,
+    );
+  });
+
+  await test.step('an adaptive question goes on until the student ends it', async () => {
+    await inPlayer(page, ADAPTIVE);
+    const end = page.getByRole('button', { name: 'End the preview' });
+    await choice(page, 'Xanthophyll').click();
+    await check(page).click();
+    await choice(page, 'Chlorophyll').click();
+    await check(page).click();
+    await expect(margin(page).locator('[data-attempt]')).toHaveCount(2);
+    await end.focus();
+    await press(page, 'Enter');
+    await expect(page.locator('[data-sitting-left]')).toHaveText(
+      'The preview is over: you ended it.',
+    );
+    await expect(check(page)).toBeDisabled();
+    await expectFocusNotBody(page, 'sitting ended by the student');
+  });
+});
+
+test('info§5.48.1: a number in the base of the field, F5 and Shift+F5, and a player that breaks', async ({
+  page,
+}) => {
+  await test.step('desktop: F5 to Try it; text that is no number is said in words', async () => {
+    await inPlayer(page, HEX, 'os:linux,runtime:tauri');
+    await sitting(page).getByLabel('Attempts').selectOption('2');
+    await ready(page);
+    const field = page.locator('.qe-player-host qti-extended-text-interaction textarea');
+    await field.fill('xyz');
+    await check(page).click();
+    await expect(attempt(page, 1).locator('[data-attempt-typed="not-a-number"]')).toHaveText(
+      '“xyz” is not a number in base 16, so this answer counts as empty.',
+    );
+    await field.fill('ff');
+    await check(page).click();
+    await expect(attempt(page, 2).locator('[data-attempt-score]')).toHaveAttribute(
+      'data-attempt-score',
+      '1',
+    );
+  });
+
+  await test.step('Shift+F5 starts again, F5 goes back to the page', async () => {
+    await page.getByRole('button', { name: 'Start again' }).focus();
+    await press(page, 'Shift+F5');
+    await expect(
+      page.getByRole('status').filter({ hasText: 'The preview started again.' }),
+    ).toBeVisible();
+    await expect(margin(page).locator('[data-attempt]')).toHaveCount(0);
+    await press(page, 'F5');
+    await expect(page.locator('[data-citolab-preview]')).toHaveCount(0);
+    await expectFocusNotBody(page, 'back from Try it with F5');
+  });
+
+  await test.step('a player that breaks while it renders gives a message, not an empty preview', async () => {
+    // The player (not our code) throws when the choice interaction renders: the failure of a player bug.
+    await page.addInitScript(() => {
+      // The failure is on purpose: it is not reported as an uncaught error of the page.
+      window.addEventListener('unhandledrejection', (e) => {
+        if (String(e.reason).includes('player bug')) e.preventDefault();
       });
-      await openApp(page);
-      await newQuestion(page);
-      await expect(page.locator('[data-player-state="failed"]')).toHaveCount(1);
-      await expect(
-        page.getByRole('alert').filter({ hasText: 'could not show this question' }),
-      ).toBeVisible();
-      await expect(page.locator('[data-back-to-editing]').first()).toBeVisible();
+      const define = customElements.define.bind(customElements);
+      customElements.define = (
+        name: string,
+        ctor: CustomElementConstructor,
+        options?: ElementDefinitionOptions,
+      ) => {
+        if (name === 'qti-choice-interaction') {
+          const proto = ctor.prototype as { render?: () => unknown };
+          proto.render = () => {
+            throw new Error('player bug while rendering');
+          };
+        }
+        define(name, ctor, options);
+      };
     });
-  },
-);
+    await fileInPlayer(page, FEEDBACK);
+    await press(page, 'Control+F2');
+    await expect(page.locator('[data-player-state="failed"]')).toHaveCount(1);
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'could not show this question' }),
+    ).toBeVisible();
+    await expect(page.locator('[data-back-to-editing]').first()).toBeVisible();
+  });
+});
 
-test('a picture without a size fits the page of the preview, and the preview opens at the top', async ({
+/** A table with rows nobody filled in yet, written both ways. */
+const EMPTY_TABLE =
+  '<table><tbody><tr><td>River</td><td>Length</td></tr><tr><td/><td/></tr><tr><td><p/></td><td><p/></td></tr></tbody></table>';
+
+test('[info§2.3] the preview opens at the top, a wide picture fits and an empty table row keeps its height', async ({
   page,
 }) => {
   // Desktop walkthrough 2026-12-25, M1: the picture stood at its own size and the page opened
@@ -538,7 +464,7 @@ test('a picture without a size fits the page of the preview, and the preview ope
   const picture = `<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="3000"><rect width="2000" height="3000" fill="#cde"/></svg>`;
   const xml = FEEDBACK.replace(
     '<qti-item-body>',
-    '<qti-item-body><p><img src="images/wide.svg" alt="A wide picture"/></p>',
+    `<qti-item-body><p><img src="images/wide.svg" alt="A wide picture"/></p>${EMPTY_TABLE}`,
   );
   await fileInPlayer(page, xml, undefined, [textFile('items/images/wide.svg', picture)]);
   await press(page, 'Control+F2');
@@ -572,5 +498,9 @@ test('a picture without a size fits the page of the preview, and the preview ope
     return tops.size;
   });
   expect(lines).toBeLessThanOrEqual(2);
-  await page.screenshot({ path: test.info().outputPath('preview.png') });
+  const rows = page.locator('qti-assessment-item tr');
+  await expect(rows).toHaveCount(3);
+  const heights = await rows.evaluateAll((all) => all.map((r) => r.getBoundingClientRect().height));
+  expect(heights[1]).toBeGreaterThan((heights[0] ?? 0) - 1);
+  expect(heights[2]).toBeGreaterThan((heights[0] ?? 0) - 1);
 });

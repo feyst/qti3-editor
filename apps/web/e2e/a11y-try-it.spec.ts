@@ -77,98 +77,96 @@ const TRYIT_ITEM = `<?xml version="1.0" encoding="UTF-8"?>
 </qti-assessment-item>
 `;
 
-test(
-  '[asi-3.0.1:qti-slider-interaction | asi-3.0.1:qti-gap-match-interaction] every interaction has a name and is answered by keyboard',
-  { tag: '@webkit' },
-  async ({ page }) => {
-    await openApp(page);
-    await openItemXml(page, TRYIT_ITEM);
-    await press(page, 'Control+F2');
-    const player = page.locator('[data-player-state="ready"]');
-    await player.waitFor();
-    const status = player.locator('.qe-player-status');
+test('[asi-3.0.1:qti-slider-interaction | asi-3.0.1:qti-gap-match-interaction] every interaction has a name and is answered by keyboard', async ({
+  page,
+}) => {
+  await openApp(page);
+  await openItemXml(page, TRYIT_ITEM);
+  await press(page, 'Control+F2');
+  const player = page.locator('[data-player-state="ready"]');
+  await player.waitFor();
+  const status = player.locator('.qe-player-status');
 
-    await test.step('order, match and gap match: named choices and places, dragged by keyboard', async () => {
-      for (const [choice, name, place, held] of [
-        ['qti-order-interaction [identifier="A"]', 'Small', 'Position 1', 'Position 1: Small'],
-        ['qti-match-interaction [identifier="C"]', 'Cat', 'Land', 'Land: Cat'],
-        [
-          'qti-associate-interaction [identifier="E"]',
-          'Sun',
-          'Pair 1, place 1',
-          'Pair 1, place 1: Sun',
-        ],
-        ['qti-gap-match-interaction [identifier="G1"]', 'winter', 'Gap 1', 'Gap 1: winter'],
-        ['qti-graphic-gap-match-interaction [identifier="N"]', 'North', 'Area 1', 'Area 1: North'],
-      ] as const) {
-        const chip = player.getByRole('button', { name, exact: true }).first();
-        await expect(chip).toBeAttached();
-        await player.locator(choice).first().focus();
-        await press(page, 'Space');
-        await expect(status).toHaveText(`Picked up ${name}.`);
-        await page.keyboard.press('Space');
-        await expect(status).toHaveText(`${name} put in ${place}.`);
-        await expect(player.getByRole('group', { name: held, exact: true })).toBeAttached();
-      }
-    });
-
-    await test.step('hotspot and graphic order: every area has a name', async () => {
-      // Their roles are in ElementInternals, which getByRole does not see: the name is checked.
-      const areas = player.locator('qti-hotspot-interaction qti-hotspot-choice');
-      await expect(areas.first()).toHaveAttribute('aria-label', 'Area 1');
-      await expect(areas.last()).toHaveAttribute('aria-label', 'Harbour');
-      const first = player.locator('qti-graphic-order-interaction [identifier="R"]');
-      await first.focus();
+  await test.step('order, match and gap match: named choices and places, dragged by keyboard', async () => {
+    for (const [choice, name, place, held] of [
+      ['qti-order-interaction [identifier="A"]', 'Small', 'Position 1', 'Position 1: Small'],
+      ['qti-match-interaction [identifier="C"]', 'Cat', 'Land', 'Land: Cat'],
+      [
+        'qti-associate-interaction [identifier="E"]',
+        'Sun',
+        'Pair 1, place 1',
+        'Pair 1, place 1: Sun',
+      ],
+      ['qti-gap-match-interaction [identifier="G1"]', 'winter', 'Gap 1', 'Gap 1: winter'],
+      ['qti-graphic-gap-match-interaction [identifier="N"]', 'North', 'Area 1', 'Area 1: North'],
+    ] as const) {
+      const chip = player.getByRole('button', { name, exact: true }).first();
+      await expect(chip).toBeAttached();
+      await player.locator(choice).first().focus();
       await press(page, 'Space');
-      await expect(first).toHaveAccessibleName('Area 1, number 1 in your order');
-    });
+      await expect(status).toHaveText(`Picked up ${name}.`);
+      await page.keyboard.press('Space');
+      await expect(status).toHaveText(`${name} put in ${place}.`);
+      await expect(player.getByRole('group', { name: held, exact: true })).toBeAttached();
+    }
+  });
 
-    await test.step('slider: the keys of the slider pattern', async () => {
-      const slider = player.locator('qti-slider-interaction');
-      await slider.focus();
-      await press(page, 'ArrowRight', 'ArrowRight', 'PageUp');
-      await expect(slider).toHaveAttribute('aria-valuenow', '20');
-      await press(page, 'End');
-      await expect(slider).toHaveAttribute('aria-valuenow', '100');
-      await press(page, 'Home');
-      await expect(slider).toHaveAttribute('aria-valuenow', '0');
-    });
+  await test.step('hotspot and graphic order: every area has a name', async () => {
+    // Their roles are in ElementInternals, which getByRole does not see: the name is checked.
+    const areas = player.locator('qti-hotspot-interaction qti-hotspot-choice');
+    await expect(areas.first()).toHaveAttribute('aria-label', 'Area 1');
+    await expect(areas.last()).toHaveAttribute('aria-label', 'Harbour');
+    const first = player.locator('qti-graphic-order-interaction [identifier="R"]');
+    await first.focus();
+    await press(page, 'Space');
+    await expect(first).toHaveAccessibleName('Area 1, number 1 in your order');
+  });
 
-    await test.step('select point: arrows move the point, Enter places it, Delete removes it', async () => {
-      const point = player.getByRole('application', { name: /^Point on the picture/ });
-      await point.focus();
-      await press(page, 'ArrowRight', 'ArrowDown', 'Shift+ArrowDown', 'Enter');
-      await expect(status).toHaveText('Point placed at 160 across, 111 down.');
-      await expect(player.getByRole('button', { name: /^Remove the point at 160/ })).toBeAttached();
-      await press(page, 'Delete');
-      await expect(status).toHaveText('Point removed.');
-    });
+  await test.step('slider: the keys of the slider pattern', async () => {
+    const slider = player.locator('qti-slider-interaction');
+    await slider.focus();
+    await press(page, 'ArrowRight', 'ArrowRight', 'PageUp');
+    await expect(slider).toHaveAttribute('aria-valuenow', '20');
+    await press(page, 'End');
+    await expect(slider).toHaveAttribute('aria-valuenow', '100');
+    await press(page, 'Home');
+    await expect(slider).toHaveAttribute('aria-valuenow', '0');
+  });
 
-    await test.step('position object and graphic associate', async () => {
-      const chair = player.getByRole('application', { name: /^A chair/ });
-      await chair.focus();
-      const left = await chair.evaluate((e: HTMLElement) => e.offsetLeft);
-      await press(page, 'ArrowRight');
-      expect(await chair.evaluate((e: HTMLElement) => e.offsetLeft)).toBe(left + 10);
-      const u = player.locator('qti-associable-hotspot[identifier="U"]');
-      await u.focus();
-      await press(page, 'Enter');
-      await expect(u).toHaveAttribute('aria-pressed', 'true');
-      await player.locator('qti-associable-hotspot[identifier="V"]').focus();
-      await press(page, 'Enter');
-      await expect(u).toHaveAccessibleName('Area 1, joined to Area 2');
-      await press(page, 'Delete');
-      await expect(u).toHaveAccessibleName('Area 1');
-    });
+  await test.step('select point: arrows move the point, Enter places it, Delete removes it', async () => {
+    const point = player.getByRole('application', { name: /^Point on the picture/ });
+    await point.focus();
+    await press(page, 'ArrowRight', 'ArrowDown', 'Shift+ArrowDown', 'Enter');
+    await expect(status).toHaveText('Point placed at 160 across, 111 down.');
+    await expect(player.getByRole('button', { name: /^Remove the point at 160/ })).toBeAttached();
+    await press(page, 'Delete');
+    await expect(status).toHaveText('Point removed.');
+  });
 
-    await test.step('media can be played; every control is named', async () => {
-      await expect(player.locator('audio')).toHaveAttribute('controls', '');
-      // The player reflects `aria-ordervalue`, which is no ARIA attribute, on a picked area of a
-      // graphic order; the area's name says the number. Everything else is clean.
-      const results = await axeOn(page).disableRules(['aria-valid-attr']).analyze();
-      expect(
-        results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' ')}`),
-      ).toEqual([]);
-    });
-  },
-);
+  await test.step('position object and graphic associate', async () => {
+    const chair = player.getByRole('application', { name: /^A chair/ });
+    await chair.focus();
+    const left = await chair.evaluate((e: HTMLElement) => e.offsetLeft);
+    await press(page, 'ArrowRight');
+    expect(await chair.evaluate((e: HTMLElement) => e.offsetLeft)).toBe(left + 10);
+    const u = player.locator('qti-associable-hotspot[identifier="U"]');
+    await u.focus();
+    await press(page, 'Enter');
+    await expect(u).toHaveAttribute('aria-pressed', 'true');
+    await player.locator('qti-associable-hotspot[identifier="V"]').focus();
+    await press(page, 'Enter');
+    await expect(u).toHaveAccessibleName('Area 1, joined to Area 2');
+    await press(page, 'Delete');
+    await expect(u).toHaveAccessibleName('Area 1');
+  });
+
+  await test.step('media can be played; every control is named', async () => {
+    await expect(player.locator('audio')).toHaveAttribute('controls', '');
+    // The player reflects `aria-ordervalue`, which is no ARIA attribute, on a picked area of a
+    // graphic order; the area's name says the number. Everything else is clean.
+    const results = await axeOn(page).disableRules(['aria-valid-attr']).analyze();
+    expect(
+      results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' ')}`),
+    ).toEqual([]);
+  });
+});

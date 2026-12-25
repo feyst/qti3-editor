@@ -50,9 +50,9 @@ const time = async <T>(label: string, budget: number, f: () => T | Promise<T>): 
 
 // Layer 5 of 06-teststrategie (performance): a package of 200 questions and 20 pictures. Save, Save all (Ctrl+S with
 // several tabs), the check before an export and the export answer within a second on an idle machine (measured
-// in jsdom: 0.15 to 0.45 s; the app in Chromium 0.2 to 0.3 s, in WebKit 0.6 to 0.8 s, e2e/big-package-save.spec.ts);
+// in jsdom: 0.15 to 0.45 s; the app in Chromium 0.2 to 0.3 s, in WebKit 0.6 to 0.8 s);
 // opening within 3 s (it was 28 s before "Open big packages fast").
-describe('a package of 200 questions and 20 pictures', () => {
+describe('[impl§6.2] a package of 200 questions and 20 pictures', () => {
   it('opens, saves, checks and exports within the budgets', async () => {
     const load = loadFactor();
     const second = 1000 * load;
@@ -69,14 +69,18 @@ describe('a package of 200 questions and 20 pictures', () => {
     if (!editor) throw new Error('no editor');
     editor.view.dispatch(editor.view.state.tr.insertText('x', editor.view.state.selection.from));
     await time('save (one edit)', second, () => runtime.controller.save());
-    for (const n of [6, 7, 8, 9, 10])
-      runtime.controller.openItem({
-        id: `items/q${String(n)}.xml`,
-        title: `Q${String(n)}`,
-        folder: '',
-        draft: false,
-      });
+    for (const n of [6, 7, 8, 9, 10]) {
+      const item = `items/q${String(n)}.xml`;
+      runtime.controller.openItem({ id: item, title: `Q${String(n)}`, folder: '', draft: false });
+      const view = runtime.controller.page.mount(item, host)?.view;
+      if (!view) throw new Error('no editor');
+      view.dispatch(view.state.tr.insertText('x', view.state.selection.from));
+    }
+    const unsaved = () =>
+      runtime.store.getState().docs.filter((d) => d.status.kind === 'dirty').length;
+    expect(unsaved()).toBeGreaterThan(1);
     await time('save all (6 tabs)', second, () => runtime.controller.save());
+    expect(unsaved()).toBe(0);
     const data = runtime.controller.deliveryData();
     if (!data) throw new Error('no package');
     await time('check before export', second, () => deliveryBlockers(data));

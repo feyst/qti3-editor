@@ -1,4 +1,5 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { unzipPackage } from '@qti3-editor/platform';
 import { convertPackage, convertQti2, convertTestDocument } from '@qti3-editor/qti-import';
@@ -22,7 +23,12 @@ import { REPO_ROOT } from '../paths';
 const DIR_22 = join(REPO_ROOT, 'spec/examples-qti2/qtiv2p2-examples');
 const DIR_21 = join(REPO_ROOT, 'spec/examples-qti21');
 
-export const qti2CorpusAvailable = (): boolean => existsSync(DIR_22) && existsSync(DIR_21);
+/** Gets the corpus when this checkout lacks it; fails loudly, so that nothing is skipped. */
+export function ensureQti2Corpus(): void {
+  execFileSync(process.execPath, [join(REPO_ROOT, 'spec/tools/ensure-qti2.mjs')], {
+    stdio: 'inherit',
+  });
+}
 
 const walk = (dir: string): string[] =>
   readdirSync(dir)
@@ -44,6 +50,7 @@ export interface ConvertedDocument {
 
 /** Items and tests converted one by one (a loose file opened with File > Open). */
 function looseDocuments(): ConvertedDocument[] {
+  ensureQti2Corpus();
   const out: ConvertedDocument[] = [];
   for (const [dir, prefix] of [
     [DIR_22, 'qti2'],
@@ -70,6 +77,7 @@ function looseDocuments(): ConvertedDocument[] {
 
 /** The three official packages, each converted as one package. */
 function packageDocuments(): ConvertedDocument[] {
+  ensureQti2Corpus();
   const out: ConvertedDocument[] = [];
   for (const zip of walk(DIR_22).filter((f) => f.endsWith('.zip'))) {
     const data = unzipPackage(new Uint8Array(readFileSync(zip)));

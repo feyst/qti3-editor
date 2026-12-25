@@ -3,11 +3,19 @@
  * schema). Which elements may sit in which, whether text may, and how many children an element
  * takes come from that schema (`generated/mathml.ts`). Order is not checked, apart from
  * `semantics` (one expression, then only annotations) and the pairs of `mmultiscripts`.
- * Attributes are left alone, except `display` on `math`.
+ * Each attribute has to be one that the schema declares for the element, with a value of its type;
+ * attributes of another namespace pass where the schema has a wildcard.
  */
-import { MATHML_LISTS, MATHML_RULES } from '../generated/mathml';
-import { MATHML_NAMESPACE } from '../namespaces';
+import {
+  MATHML_ATTRIBUTES,
+  MATHML_LISTS,
+  MATHML_RULES,
+  MATHML_TYPES,
+  type MathRule,
+} from '../generated/mathml';
+import { MATHML_NAMESPACE, XSI_NAMESPACE } from '../namespaces';
 import type { XmlElement } from '../xml/nodes';
+import { isAnyUri, matchesPattern } from './lexical';
 import type { MessageParams } from './types';
 
 export type MathIssue = {
@@ -17,6 +25,8 @@ export type MathIssue = {
   attribute?: string;
 };
 
+const NCNAME = /^[\p{L}_][\p{L}\p{N}_.\-·]*$/u;
+const NMTOKEN = /^[\p{L}\p{N}\p{M}_.\-·:]+$/u;
 const ANNOTATIONS = new Set(['annotation', 'annotation-xml']);
 const LISTS = MATHML_LISTS.map((l) => new Set(l === '' ? [] : l.split(' ')));
 
@@ -26,22 +36,98 @@ const unexpected = (child: XmlElement, parent: XmlElement): MathIssue => ({
   params: { child: child.name, parent: parent.name },
 });
 
+/** The variant of the problem with a value, or `undefined` when its type takes it. */
+function valueProblem(index: number, raw: string): string | undefined {
+  const type = MATHML_TYPES[index];
+  if (!type) return undefined;
+  // Every type collapses white space, but for the patterns on `xs:string` (XSD Part 2 §4.3.6).
+  const v = raw.trim();
+  const tokens = v === '' ? [] : v.split(/\s+/);
+  const must = (ok: boolean, variant: string) => (ok ? undefined : variant);
+  switch (type.kind) {
+    case 'any':
+      return undefined;
+    case 'ncname':
+      return must(NCNAME.test(v), 'invalid-identifier');
+    case 'nmtokens':
+      // An empty value passes, as libxml2 takes it.
+      return must(
+        tokens.every((t) => NMTOKEN.test(t)),
+        'invalid-identifier',
+      );
+    case 'uri':
+      return must(isAnyUri(v), 'invalid-uri');
+    case 'integer':
+      return must(/^[+-]?\d+$/.test(v), 'invalid-integer');
+    case 'nonNegativeInteger':
+      return must(/^(\+?\d+|-0+)$/.test(v), 'invalid-integer');
+    case 'unsignedLong':
+      return must(/^(\+?\d+|-0+)$/.test(v) && BigInt(v) < 2n ** 64n, 'invalid-integer');
+    case 'positiveInteger':
+      return must(/^\+?0*[1-9]\d*$/.test(v), 'invalid-integer');
+    case 'decimal':
+      return must(/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(v), 'invalid-number');
+    case 'enum':
+      return must(type.values.includes(v), 'invalid-enum-value');
+    case 'pattern':
+      return must(matchesPattern(type.patterns, type.collapse ? v : raw), 'invalid-pattern');
+    case 'union':
+      return must(
+        type.members.some((m) => valueProblem(m, raw) === undefined),
+        'invalid-enum-value',
+      );
+    case 'list': {
+      if (tokens.length < (type.min ?? 0) || tokens.length > (type.max ?? Infinity))
+        return 'invalid-enum-value';
+      return tokens.map((t) => valueProblem(type.item, t)).find((p) => p !== undefined);
+    }
+  }
+}
+
+function checkAttributes(el: XmlElement, rule: MathRule, issues: MathIssue[]): void {
+  const declared = MATHML_ATTRIBUTES[rule.attributes] ?? {};
+  for (const [name, value] of Object.entries(el.attributes)) {
+    if (value === undefined) continue;
+    const colon = name.indexOf(':');
+    if (colon > 0) {
+      // A prefix declared further up counts as another namespace.
+      const ns = el.namespaces[name.slice(0, colon)];
+      if (ns === XSI_NAMESPACE || name.startsWith('xsi:')) continue;
+      if (rule.foreign && ns !== MATHML_NAMESPACE) continue;
+    }
+    const info = Object.hasOwn(declared, name) ? declared[name] : undefined;
+    const problem = info ? valueProblem(info.type, value) : 'unknown-attribute';
+    const params =
+      problem === 'unknown-attribute'
+        ? { attribute: name, element: el.name }
+        : { attribute: name, value };
+    if (problem) issues.push({ el, variant: problem, params, attribute: name });
+    else if (info?.fixed !== undefined && value.trim() !== info.fixed)
+      issues.push({
+        el,
+        variant: 'invalid-fixed-value',
+        params: { attribute: name, expected: info.fixed },
+        attribute: name,
+      });
+  }
+  for (const [name, info] of Object.entries(declared))
+    if (info.required && el.attributes[name] === undefined)
+      issues.push({
+        el,
+        variant: 'missing-attribute',
+        params: { attribute: name, element: el.name },
+      });
+}
+
 /** Checks a `math` element and everything in it. */
 export function checkMath(math: XmlElement, issues: MathIssue[]): void {
-  const display = math.attributes['display'];
-  if (display !== undefined && display !== 'block' && display !== 'inline')
-    issues.push({
-      el: math,
-      variant: 'invalid-enum-value',
-      params: { attribute: 'display', value: display },
-      attribute: 'display',
-    });
   walkMath(math, issues);
 }
 
 function walkMath(el: XmlElement, issues: MathIssue[]): void {
   const rule = MATHML_RULES[el.name];
   if (!rule) return;
+  checkAttributes(el, rule, issues);
   const children = el.children.filter((c): c is XmlElement => c.kind === 'element');
   if (!rule.text && el.children.some((c) => c.kind === 'text' && c.value.trim() !== ''))
     issues.push({ el, variant: 'unexpected-text', params: { element: el.name } });

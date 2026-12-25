@@ -17,8 +17,7 @@ import {
 import { validateXsd } from './helpers';
 import { canonicalXml } from '../../conformance/src/canonical';
 
-const haveCorpus = requireCorpus(examples2Dir);
-const suite = describe.skipIf(!haveCorpus);
+requireCorpus(examples2Dir);
 const MARK = '\u00a7';
 const sources = [
   ...loadItems2().map((i) => ({ ...i, name: `2.2/${i.name}` })),
@@ -154,7 +153,7 @@ function declarationChanges(before: string, after: string): Set<string> {
   return out;
 }
 
-suite('converted QTI 2.x corpus through the editor model', () => {
+describe('converted QTI 2.x corpus through the editor model', () => {
   it('has the corpus', () => {
     expect(converted.length).toBeGreaterThanOrEqual(110);
   });

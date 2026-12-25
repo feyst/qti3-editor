@@ -73,7 +73,8 @@ function packageBytes(): number[] {
   return [...zipPackage(createPackageData(files))];
 }
 
-async function openQuestion(page: Page, name: string): Promise<string[]> {
+/** Opens the package and returns what was asked from anywhere else than the app itself. */
+async function openPackage(page: Page): Promise<string[]> {
   const elsewhere: string[] = [];
   page.on('request', (r) => {
     const url = new URL(r.url());
@@ -91,19 +92,23 @@ async function openQuestion(page: Page, name: string): Promise<string[]> {
     [PKG, packageBytes()] as const,
   );
   await page.getByRole('button', { name: /^Open/ }).click();
+  return elsewhere;
+}
+
+async function openQuestion(page: Page, name: string): Promise<void> {
   await page.getByRole('treeitem', { name }).focus();
   await press(page, 'Enter');
   await expect(page.locator('[data-shared-head="tides"]')).toBeVisible();
   await press(page, 'Control+F2');
   await expect(page.locator('[data-player-state="ready"]')).toBeVisible();
-  return elsewhere;
 }
 
 test('the shared text of the package stands above the question; a missing one is said (info§7.6)', async ({
   page,
 }) => {
+  const elsewhere = await openPackage(page);
   await test.step('the text above the question, with its table and picture', async () => {
-    const elsewhere = await openQuestion(page, 'Tides5');
+    await openQuestion(page, 'Tides5');
     const host = page.locator('.qe-player-host');
     const stimulus = host.locator('[data-stimulus-idref="tides"] qti-assessment-stimulus');
     await expect(stimulus).toBeVisible();
@@ -135,11 +140,11 @@ test('the shared text of the package stands above the question; a missing one is
     await page.getByRole('button', { name: 'Submit' }).click();
     await expect(page.locator('[data-what-happened] [data-attempt="1"]')).toBeVisible();
     await expect(stimulus).toBeVisible();
-    expect(elsewhere).toEqual([]);
   });
 
   await test.step('a shared text that is not in the package', async () => {
-    const elsewhere = await openQuestion(page, 'Lost1');
+    await press(page, 'Escape');
+    await openQuestion(page, 'Lost1');
     await expect(page.locator('[data-shared-missing="1"]')).toHaveText(
       'The shared text “Tide table” is not in the package, so the preview cannot show it.',
     );

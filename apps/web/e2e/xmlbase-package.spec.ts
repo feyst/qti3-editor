@@ -1,15 +1,13 @@
 // cp-3.0.1:imscp:manifest|resources|resource/@xml:base (ADR 0051): the `href` of a resource and of a file is read against the `xml:base` of the manifest, of `resources`
-// and of the resource. A package with a base there opens, shows its pictures in the editor and in the preview,
-// saves, exports and opens again, with the same resources and no file lost.
-import { createPackageData, textFile, unzipPackage, zipPackage } from '@qti3-editor/platform';
+// and of the resource. A package with a base there shows its pictures in the editor and in the preview. That it
+// saves, exports and opens again with nothing lost is vitest (src/shell/package/deliveryFlow.test.tsx).
+import { createPackageData, textFile, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
 import { openApp, press, runCommand } from './helpers';
 
 test.describe.configure({ timeout: 180_000 });
 
 const PKG = '/Documents/Based.zip';
-const OUT = '/Documents/Based-delivery.zip';
-const AGAIN = '/Documents/Again.zip';
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
 const PNG = Uint8Array.from(
   atob(
@@ -94,17 +92,6 @@ function zip(l: Layout): number[] {
   ];
 }
 
-async function disk(page: Page, path: string): Promise<Map<string, Uint8Array>> {
-  const bytes = await page.evaluate((p) => {
-    const data = window.__qti3?.controller.disk.get(p);
-    return data ? [...data] : null;
-  }, path);
-  return new Map(unzipPackage(new Uint8Array(bytes ?? [])).files.map((f) => [f.path, f.bytes]));
-}
-
-const text = (b: Uint8Array | undefined): string => new TextDecoder().decode(b);
-const resourceCount = (xml: string): number => xml.match(/<resource[ >]/g)?.length ?? 0;
-
 async function put(page: Page, path: string, bytes: number[]): Promise<void> {
   await page.evaluate(
     ([p, data]) => {
@@ -117,7 +104,7 @@ async function put(page: Page, path: string, bytes: number[]): Promise<void> {
   );
 }
 
-test(`[cp-3.0.1:imscp:manifest/@xml:base | cp-3.0.1:imscp:resources/@xml:base | cp-3.0.1:imscp:resource/@xml:base] a package with xml:base on all three levels opens, shows its pictures, saves, exports and opens again`, async ({
+test(`[cp-3.0.1:imscp:manifest/@xml:base | cp-3.0.1:imscp:resources/@xml:base | cp-3.0.1:imscp:resource/@xml:base] a package with xml:base on all three levels opens and shows its pictures`, async ({
   page,
 }) => {
   await openApp(page);
@@ -150,46 +137,4 @@ test(`[cp-3.0.1:imscp:manifest/@xml:base | cp-3.0.1:imscp:resources/@xml:base | 
       .poll(() => pictures.nth(i).evaluate((el) => (el as HTMLImageElement).naturalWidth))
       .toBe(1);
   await press(page, 'Control+F2');
-
-  // save: the manifest keeps its bases and its two resources, no file is lost
-  const before = manifestXml(LAYOUT);
-  await page.getByRole('document', { name: 'Item text' }).click();
-  await press(page, 'Control+End');
-  await page.keyboard.type(' more');
-  await press(page, 'Control+s');
-  await expect(page.getByRole('tab', { name: /Unsaved changes/ })).toHaveCount(0);
-  const saved = await disk(page, PKG);
-  const manifest = text(saved.get('imsmanifest.xml'));
-  expect(resourceCount(manifest)).toBe(resourceCount(before));
-  for (const base of [LAYOUT.manifest, LAYOUT.resources])
-    if (base !== undefined) expect(manifest).toContain(`xml:base="${base}"`);
-  for (const path of ['pack/items/q1.xml', 'pack/stimuli/tides.xml', 'pack/media/harbour.png'])
-    expect(saved.has(path), path).toBe(true);
-  expect(text(saved.get('pack/items/q1.xml'))).toContain('more');
-
-  // a second save changes nothing in the manifest
-  await page.keyboard.type(' again');
-  await press(page, 'Control+s');
-  await expect(page.getByRole('tab', { name: /Unsaved changes/ })).toHaveCount(0);
-  const twice = text((await disk(page, PKG)).get('imsmanifest.xml'));
-  expect(twice).toBe(manifest);
-
-  // export for delivery: a zip with the same resources and files
-  await page.evaluate((p) => {
-    window.__qti3?.controller.nextPick(p);
-  }, OUT);
-  await page.getByRole('menuitem', { name: 'File', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Export for delivery…' }).click();
-  await page.waitForFunction((path) => !!window.__qti3?.controller.disk.get(path), OUT);
-  const out = await disk(page, OUT);
-  expect(resourceCount(text(out.get('imsmanifest.xml')))).toBe(resourceCount(before));
-  for (const path of ['pack/items/q1.xml', 'pack/stimuli/tides.xml', 'pack/media/harbour.png'])
-    expect(out.has(path), `export has ${path}`).toBe(true);
-
-  // open the saved package again: its question shows the picture
-  await put(page, AGAIN, [
-    ...zipPackage(createPackageData([...saved].map(([path, bytes]) => ({ path, bytes })))),
-  ]);
-  await runCommand(page, 'Open…');
-  await expect(page.getByRole('treeitem', { name: /Harbour/ }).first()).toBeVisible();
 });

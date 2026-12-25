@@ -86,13 +86,6 @@ async function itemContext(page: Page): Promise<void> {
   await press(page, 'Escape');
 }
 
-async function testContext(page: Page): Promise<void> {
-  await openApp(page);
-  await page.locator('[data-start-tile="test"]').focus();
-  await press(page, 'Enter');
-  await expect(page.getByRole('treegrid', { name: 'Test outline' })).toBeVisible();
-}
-
 async function openPackage(page: Page): Promise<void> {
   const bytes = zipPackage(
     createPackageData([
@@ -329,9 +322,9 @@ interface Place {
 const at = (home: Place['home']): Place => ({ home, origin: (page) => home(page).focus() });
 const inSheet = at((page) => page.locator('#qe-doc-panel [contenteditable="true"]').first());
 const inOutline = at((page) => grid(page).locator('tr.qe-to-row').first());
+// A test without a package adds no dialog of its own to these two contexts.
 for (const [name, setup, place] of [
   ['item', itemContext, inSheet],
-  ['test', testContext, inOutline],
   ['package', packageContext, inOutline],
 ] as const) {
   test(`every dialog of the menus in the ${name} context is axe-clean and returns the focus`, async ({

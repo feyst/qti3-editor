@@ -9,7 +9,7 @@ import {
   unzipPackage,
   zipPackage,
 } from './core/package-data';
-import { writeToTarget } from './core/file-io';
+import { readFromDir, writeToTarget } from './core/file-io';
 import { PlatformError } from './types';
 
 const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
@@ -42,6 +42,38 @@ describe('zip round trip', () => {
       '__MACOSX/a/._b.xml': new Uint8Array([2]),
     });
     expect(unzipPackage(bytes).files.map((f) => f.path)).toEqual(['a/b.xml']);
+  });
+
+  const junk = [
+    '.DS_Store',
+    'a/.DS_Store',
+    'a/Thumbs.db',
+    'thumbs.db',
+    'a/desktop.ini',
+    '._imsmanifest.xml',
+    'a/._b.xml',
+  ];
+
+  it('skips the files that a file manager adds', () => {
+    const bytes = zipSync(
+      Object.fromEntries(
+        [...junk, 'a/b.xml', 'a/x._y.xml', 'a/my.DS_Store'].map((p) => [p, new Uint8Array([1])]),
+      ),
+    );
+    expect(
+      unzipPackage(bytes)
+        .files.map((f) => f.path)
+        .toSorted(),
+    ).toEqual(['a/b.xml', 'a/my.DS_Store', 'a/x._y.xml']);
+  });
+
+  it('skips the same files in a folder', async () => {
+    const paths = [...junk, 'a/b.xml'];
+    const loaded = await readFromDir('pkg', {
+      list: () => Promise.resolve(paths),
+      read: () => Promise.resolve(new Uint8Array([1])),
+    } as unknown as Parameters<typeof readFromDir>[1]);
+    expect(loaded.data.files.map((f) => f.path)).toEqual(['a/b.xml']);
   });
 
   it('rejects bytes that are not a zip', () => {

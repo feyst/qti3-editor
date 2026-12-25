@@ -35,6 +35,7 @@ import { newItem, pollPage, runCommand, savedStatus, bodyText, documentText } fr
 import { twoWindowScenarios } from './two-windows.mjs';
 import { pciScenarios } from './pci-sandbox.mjs';
 import { testPreviewScenarios } from './test-preview.mjs';
+import { updaterScenarios } from './updater.mjs';
 
 const QUESTION = 'Which pigment makes a leaf green?';
 const SPEC_URL = 'https://www.imsglobal.org/spec/qti/v3p0/info';
@@ -293,6 +294,7 @@ for (const [name, run] of Object.entries({
   ...twoWindowScenarios,
   ...pciScenarios,
   ...testPreviewScenarios,
+  ...updaterScenarios,
 })) {
   if (only && !only.includes(name)) continue;
   console.log(`scenario ${name}`);

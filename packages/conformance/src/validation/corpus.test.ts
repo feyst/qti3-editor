@@ -9,7 +9,7 @@ import {
 } from '@qti3-editor/qti-model';
 import type { XmlDocument } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
-import { convertedFindings, qti2CorpusAvailable } from './qti2-corpus';
+import { convertedFindings } from './qti2-corpus';
 import {
   EXAMPLES_DIR,
   REPO_ROOT,
@@ -145,9 +145,7 @@ function findings(): Map<string, Set<string>> {
     }
   }
   // What a teacher gets after opening an official QTI 2.x example (docs/team/qti2-importtest.md).
-  if (qti2CorpusAvailable())
-    for (const d of convertedFindings())
-      for (const p of d.problems) add(p.ruleId, d.id, p.severity);
+  for (const d of convertedFindings()) for (const p of d.problems) add(p.ruleId, d.id, p.severity);
   return found;
 }
 
@@ -177,8 +175,6 @@ describe.skipIf(skipWithoutSpec('examples'))('validation layer over the official
     }
     for (const [rule, entry] of Object.entries(old)) {
       for (const id of entry.documents) {
-        // Without the fetched 2.x corpus (local checkout) its documents are not looked at.
-        if (isConverted(id) && !qti2CorpusAvailable()) continue;
         if (!found.get(rule)?.has(id)) stale.push(`${rule} ${id}`);
         else if (isConverted(id) && reasonFor(entry, id) === undefined)
           unreasoned.push(`${rule} ${id}`);

@@ -98,19 +98,23 @@ Alleen de hoofdpunten; de details staan in `docs/team/<naam>.md`.
 
 ## Grootte
 
-Gemeten door architect. Installers op 2026-12-25 (fa43f51c); de webbuild op 2026-12-26, op
+Gemeten door architect. deb en rpm op 2026-12-25 (5cefd5a8 met `architect-lazy-updater-on-4dff9b70.patch`), de AppImage op 2026-12-25 (fa43f51c); de webbuild op 2026-12-26, op
 8dc7e35a met `architect-size-updater-on-8dc7e35a.patch`. 1 KiB = 1024 bytes; gzip op niveau 9,
 brotli op kwaliteit 11, zoals een server ze vooraf inpakt.
 
 **Linux-installers** (`tauri build --bundles appimage,deb,rpm`, release-profiel met LTO en strip,
 x86_64, lokaal gebouwd op Ubuntu 24.04; CI bouwt op 22.04, daar wijken de cijfers iets af):
 
-| Bestand | Grootte |
-|---|---|
-| deb (standaard) | 4,4 MiB (geïnstalleerd 9,1 MiB; leunt op WebKitGTK en GStreamer van het systeem) |
-| rpm (standaard) | 4,4 MiB |
-| AppImage (alleen met `QTI3_APPIMAGE=on`) | 158,0 MiB |
-| programma zelf (`qti3-editor-desktop`) | 8,4 MiB |
+| Bestand | Zonder updater | Met `--features updater` |
+|---|---|---|
+| deb (standaard) | 4,9 MiB (geïnstalleerd 9,6 MiB) | 6,2 MiB (geïnstalleerd 12,1 MiB) |
+| rpm (standaard) | 4,9 MiB | 6,2 MiB |
+| programma zelf (`qti3-editor-desktop`) | 9,0 MiB | 11,4 MiB |
+| AppImage (alleen met `QTI3_APPIMAGE=on`, gemeten op fa43f51c) | 158,0 MiB | niet gemeten |
+
+deb en rpm leunen op WebKitGTK en GStreamer van het systeem. Op fa43f51c waren ze 4,4 MiB en het
+programma 8,4 MiB; de groei komt van de code sinds die tijd. De updater (`tauri-plugin-updater` met
+zijn HTTP- en TLS-crates) kost 1,2 MiB per installer en 2,5 MiB in het programma.
 
 De AppImage neemt WebKitGTK en GStreamer mee (`bundleMediaFramework`, ADR 0004). Uitgepakt is dat
 450 MiB aan bibliotheken:

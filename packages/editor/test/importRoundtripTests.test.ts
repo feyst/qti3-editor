@@ -19,6 +19,9 @@ import {
 } from '../src/test-outline';
 import { validateXsd } from './helpers';
 
+requireCorpus(examples2Dir);
+requireCorpus(examples21Dir);
+
 const DATA = join(import.meta.dirname, '../../qti-import/test/data');
 
 function files(dir: string): string[] {
@@ -64,10 +67,7 @@ function firstSection(doc: TestDocument): NodePath | null {
 
 const MARK = 'Edited section title §';
 
-const haveCorpus = requireCorpus(examples2Dir);
-const suite = describe.skipIf(!haveCorpus);
-
-suite('converted QTI 2.x tests through the save path of the test outline', () => {
+describe('converted QTI 2.x tests through the save path of the test outline', () => {
   it('has the corpus, with the CAT tests', () => {
     expect(converted.length).toBeGreaterThanOrEqual(5);
     expect(converted.some((c) => /CAT/.test(c.name))).toBe(true);

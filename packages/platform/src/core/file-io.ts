@@ -1,5 +1,5 @@
 import { PlatformError, type PackageData, type PackageFormat } from '../types';
-import { BACKUP, JOURNAL, isSaveLeftover } from './save-leftover';
+import { BACKUP, JOURNAL, isSaveLeftover, isSystemFile } from './save-leftover';
 import {
   createPackageData,
   extensionFor,
@@ -96,7 +96,7 @@ export async function readFromDir(name: string, io: DirIO): Promise<LoadedPackag
   const known = new Set<string>();
   for (const raw of paths) {
     // Files the OS file manager adds; they are not part of a package and stay on disk.
-    if (/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(raw)) continue;
+    if (isSystemFile(raw)) continue;
     if (isSaveLeftover(raw)) continue;
     const path = normalizePackagePath(raw);
     files.push({ path, bytes: await io.read(path) });

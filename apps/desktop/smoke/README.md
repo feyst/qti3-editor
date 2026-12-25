@@ -21,6 +21,10 @@ these scenarios, each with its own app and its own temporary `HOME`:
   (`img`) and one with a picture as `object`; Try the test shows "Question 1 of 2" with the picture
   loaded, then question 2 with its picture (the `object` shown as `img`, `object-src 'none'`), and the page reports no Content-Security-Policy violation (H1: the items
   come from `blob:` addresses, connect-src).
+- `updater-menu` (`updater.mjs`): with `QTI3_SMOKE_UPDATER=on` and an app built with
+  `--features updater --config src-tauri/tauri.updater.conf.json`, Help has "Check for updates…" and
+  it opens the window, whose check ends with a message (the placeholder endpoint fails; the app
+  stays). Without it, Help has no such item and `window.__QTI3_UPDATER__` is not set.
 - `open-external`: Help > QTI 3 specification starts `xdg-open` with the 1EdTech address. A fake `xdg-open`
   first in `PATH` writes its argument to a file.
 

@@ -1,6 +1,7 @@
 // The label (ADR 0051, variant C "Etiket"): what a line or the package says about itself, in the packing
 // list. Every control that sets an element of the manifest is checked against what is saved: the manifest
-// is validated against the CP 3.0.1 schema (impl§6, md§2.7, impl§6.4).
+// is validated against the CP 3.0.1 schema (impl§6, md§2.7, impl§6.4). Each field, the kind and language of
+// the package and Label for these n… are vitest (src/shell/package/label).
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
@@ -106,20 +107,9 @@ test('[impl§6 | md§2.7] the label: a line, Label for these n…, the tab Packa
     await label.getByLabel('Web address').fill('https://case.example/CFItems/77');
     await expectNoAxeViolations(page, 'label of a line');
   });
-  await test.step('a status for two questions', async () => {
-    await lineButton(page, 'items/q1.xml').focus();
-    await press(page, 'Shift+ArrowDown');
-    await page.getByRole('button', { name: /^Label for these 2/ }).click();
-    const dialog = page.getByRole('dialog');
-    await dialog.getByLabel('Status').selectOption('draft');
-    await dialog.getByRole('button', { name: 'Put it on 2 labels' }).click();
-    await expect(dialog).toBeHidden();
-  });
   await test.step('the package: kind and language here, the title in the panel', async () => {
     await page.locator('[data-package-label-toggle]').click();
-    const own = page.locator('#qe-package-label .qe-label');
-    await own.getByLabel('Kind of package').selectOption('QTI Item Bank');
-    await own.getByLabel('Language', { exact: true }).selectOption('en');
+    await page.locator('#qe-package-label .qe-label').getByLabel('Kind of package').waitFor();
     const panel = page.getByRole('complementary', { name: 'Properties' });
     await panel.getByRole('tab', { name: 'Package', exact: true }).click();
     await panel.locator('[data-package-whole] .qe-label').getByLabel('Title').first().fill('Tides');
@@ -135,13 +125,8 @@ test('[impl§6 | md§2.7] the label: a line, Label for these n…, the tab Packa
     '<lom:string language="nl">Over springtij</lom:string>',
     '<csm:GUID>77</csm:GUID>',
     '2.1',
-    '<schema>QTI Item Bank</schema>',
-    '<lom:string language="en">Tides</lom:string>',
-    '<lom:language>en</lom:language>',
+    '<lom:string>Tides</lom:string>',
   ])
     expect(manifest).toContain(part);
-  // Label for these 2 fills what is empty: the status of question 1 stays.
-  expect(manifest.match(/<lom:value>draft<\/lom:value>/g)?.length).toBe(1);
-  expect(manifest).toContain('<lom:value>final</lom:value>');
   expect(files.get('items/q1.xml')).toContain('title="Spring tides"');
 });

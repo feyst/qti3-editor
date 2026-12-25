@@ -365,7 +365,7 @@
     "status": "example-violates-spec",
     "note": "Files missing from the package or not listed in any resource (impl §6.1 MUST). README files are excluded by the corpus test (ADR 0025). Confirmed by the spec-analist.",
     "reasons": {
-      "qti2-package:*": "The official package lists files the zip does not contain (big_buck_bunny.mp4, texttrack-jpn.vtt, blueStar.png) or contains files outside resources (.DS_Store). Package example is incomplete; messages say which file, understandable."
+      "qti2-package:*": "The official package lists files the zip does not contain (big_buck_bunny.mp4, texttrack-jpn.vtt, blueStar.png). Package example is incomplete; messages say which file, understandable."
     },
     "documents": [
       "qti-examples/PCI_ImplementationGuide_Examples/imsmanifest.xml",
@@ -375,7 +375,6 @@
       "qti-examples/qtiv3-examples/packaging/pci/src/fractions_deps.xml",
       "qti-examples/qtiv3-examples/packaging/pci/src/imsmanifest.xml",
       "qti-examples/qtiv3-examples/packaging/sharedStimulus/passages/unbelievableNight.xml",
-      "qti2-package:CAT_Test01_Adaptive_EchoAdapt.zip:imsmanifest.xml",
       "qti2-package:items.zip:audio-video.xml",
       "qti2-package:items.zip:data-attributes.xml"
     ]

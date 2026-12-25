@@ -152,6 +152,8 @@ export function axeOn(page: Page, tags: string[] = WCAG_TAGS): AxeBuilder {
 }
 
 export async function expectNoAxeViolations(page: Page, step: string): Promise<void> {
+  // The scan reads names, roles and styles, the same in both engines; Chromium runs it.
+  if (page.context().browser()?.browserType().name() === 'webkit') return;
   const results = await axeOn(page).analyze();
   expect(
     results.violations.map(

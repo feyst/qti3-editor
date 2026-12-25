@@ -2,9 +2,11 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { cp } from '@qti3-editor/qti-model';
 import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
-import { existsSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { validateXsd } from '../../../../../packages/qti-model/test/helpers/validate';
 import { useShellState } from '../context';
 import { activeDoc } from '../store';
 import { createTestRuntime } from '../testing';
@@ -63,6 +65,10 @@ describe('[ADR 0063] a converted 2.x item in the shell', () => {
     expect([...(controller.disk.get('/Toetsen/old.xml') ?? [])]).toEqual([...original]);
     const saved = unzipPackage(controller.disk.get('/Toetsen/old-qti3.zip') ?? new Uint8Array());
     expect(saved.files.map((f) => f.path).toSorted()).toEqual(['imsmanifest.xml', 'old.xml']);
+    const results = await validateXsd(
+      Object.fromEntries(saved.files.map((f) => [f.path, cp.bytesToText(f.bytes)])),
+    );
+    expect(Object.values(results).flatMap((r) => r.errors)).toEqual([]);
     await waitFor(() => {
       expect(bar('item').textContent).toContain('It is now saved as QTI 3.0.1');
     });
@@ -180,18 +186,21 @@ describe('[ADR 0063] a converted 2.x package in the shell', () => {
     __dirname,
     '../../../../../spec/examples-qti2/qtiv2p2-examples/CAT/CAT_Test01_Adaptive_EchoAdapt/CAT_Test01_Adaptive_EchoAdapt.zip',
   );
-  it.runIf(existsSync(ECHO) || process.env['CI'])(
-    'calls the test “Open test” and every item link by the name of its item',
-    async () => {
-      await open('/Documents/echo.zip', new Uint8Array(readFileSync(ECHO)));
-      press('Show details');
-      const links = () => [...bar('package').querySelectorAll('[data-import-open]')];
-      await waitFor(() => {
-        expect(links().some((el) => el.textContent === 'Open test')).toBe(true);
-      });
-      const names = links().map((el) => el.getAttribute('aria-label'));
-      expect(new Set(names).size).toBe(names.length);
-      expect(names).toContain('Open item CAT02');
-    },
-  );
+  it('calls the test “Open test” and every item link by the name of its item', async () => {
+    // The corpus is not committed: get it when this checkout lacks it, never skip.
+    execFileSync(
+      process.execPath,
+      [resolve(__dirname, '../../../../../spec/tools/ensure-qti2.mjs')],
+      { stdio: 'inherit' },
+    );
+    await open('/Documents/echo.zip', new Uint8Array(readFileSync(ECHO)));
+    press('Show details');
+    const links = () => [...bar('package').querySelectorAll('[data-import-open]')];
+    await waitFor(() => {
+      expect(links().some((el) => el.textContent === 'Open test')).toBe(true);
+    });
+    const names = links().map((el) => el.getAttribute('aria-label'));
+    expect(new Set(names).size).toBe(names.length);
+    expect(names).toContain('Open item CAT02');
+  });
 });

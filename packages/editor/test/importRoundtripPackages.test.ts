@@ -3,7 +3,7 @@
 // opened as the editor opens one (`openPackageData`) and saved as the editor saves it (`toPackageData`, which finalises
 // the manifest). Saved without a change: the manifest stays XSD-valid and every document stays canonically equal (the
 // other files byte for byte). Saved after one edit in one item (written as the page writes it): only that item differs.
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { cp, parseItem, parseXml, serializeItem } from '@qti3-editor/qti-model';
@@ -13,12 +13,14 @@ import { canonicalXml } from '../../conformance/src/canonical';
 import { initialDoc, writeItem } from '../src/view/itemBridge';
 import { validateXsd } from './helpers';
 
+// Fetched before the listing below: the corpus is not committed.
+requireCorpus(examples2Dir);
+
 const slash = (p: string): string => p.split('\\').join('/');
 const dec = new TextDecoder();
 const ws = { ignoreInterElementWhitespace: true } as const;
 
 function listFiles(dir: string): string[] {
-  if (!existsSync(dir)) return [];
   return readdirSync(dir).flatMap((n) => {
     const p = join(dir, n);
     return statSync(p).isDirectory() ? listFiles(p) : [p];
@@ -115,10 +117,7 @@ function editedItem(bytes: Uint8Array): Uint8Array {
 
 const isXml = (p: string): boolean => p.endsWith('.xml');
 
-const haveCorpus = requireCorpus(examples2Dir);
-const suite = describe.skipIf(!haveCorpus);
-
-suite('converted QTI 2.x packages through the save path of the packages', () => {
+describe('converted QTI 2.x packages through the save path of the packages', () => {
   it('has the packages, with the CAT ones and the items with shared texts', () => {
     const names = converted.map((c) => c.name);
     expect(names.some((n) => n.startsWith('CAT/CAT_Test01_Adaptive_CitoCat'))).toBe(true);

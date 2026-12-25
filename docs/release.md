@@ -105,7 +105,16 @@ pnpm tauri build --features updater --config src-tauri/tauri.updater.conf.json
 
 Zonder de sleutel in de omgeving stopt `tauri build`. Met `createUpdaterArtifacts` moet hij namelijk
 ondertekenen. Dat is een vangnet: zo komt er geen updater-build zonder handtekening uit.
-`--no-bundle` maakt geen updatebestanden en heeft de sleutel dus niet nodig.
+`--no-bundle` maakt geen updatebestanden en heeft de sleutel dus niet nodig. Ook met een sleutel
+stopt de build zolang `pubkey` de placeholder is ("failed to decode pubkey"); de deb en rpm staan
+dan al klaar, maar de `.sig`-bestanden niet (nagegaan op 2026-12-25).
+
+Met de updater zijn de deb en de rpm 6,2 MiB in plaats van 4,9 MiB (1,2 MiB erbij; zie "Grootte" in
+`docs/status.md`).
+
+De desktop-rooktest `updater-menu` (`apps/desktop/smoke/updater.mjs`) controleert het menu-item:
+met `QTI3_SMOKE_UPDATER=on` en een updater-build moet Help › Check for updates… er zijn en het
+venster openen; zonder die vlag moet het item ontbreken.
 
 ### Risico's en open punten
 

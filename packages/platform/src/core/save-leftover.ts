@@ -8,3 +8,10 @@ export const BACKUP = (n: number): string => `.qti-editor-old-${String(n)}`;
 
 export const isSaveLeftover = (path: string): boolean =>
   path === JOURNAL || /^\.qti-editor-old-\d+$/.test(path);
+
+/**
+ * Files a file manager adds (Finder, Explorer), at any depth. They are never part of a package: opening a zip or
+ * a folder skips them, so that Check does not report files the author did not put there.
+ */
+export const isSystemFile = (path: string): boolean =>
+  /(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini|\._[^/]*)$/i.test(path);

@@ -4739,7 +4739,7 @@
         "apps/web/src/shell/scoring/VariablesTab.test.tsx::Fill in the value (ADR 0054 section 1; info§5.151.4 param-variable, §5.151.5 math-variable, §2.3.3) > a name in no formula says so",
         "packages/editor/src/scoring/templateUse.test.ts::where a template value is filled in (ADR 0054 section 1) > formulas with mi or ci named like it (info§2.3.3), params whose value is it (info§7.29.2)",
         "packages/editor/src/scoring/templateUse.test.ts::where a template value is filled in (ADR 0054 section 1) > math-variable and param-variable are written as true and left out as false (info§5.151.4, §5.151.5), XSD-valid",
-        "apps/web/e2e/citolab-preview.spec.ts::values from outside, supports of the sitting and template values in formula and object"
+        "packages/preview-citolab/src/workarounds.internals.test.ts::the adapter around the player > [info§5.151.4#DataCharacteristic_TemplateDeclaration.Attr_param-variable | info§5.151.5#DataCharacteristic_TemplateDeclaration.Attr_math-variable] template values stand in the formula and the object parameter (ADR 0054 §1)"
       ],
       "status": "getest",
       "design": {
@@ -4772,7 +4772,7 @@
         "apps/web/src/shell/scoring/VariablesTab.test.tsx::Fill in the value (ADR 0054 section 1; info§5.151.4 param-variable, §5.151.5 math-variable, §2.3.3) > a name in no formula says so",
         "packages/editor/src/scoring/templateUse.test.ts::where a template value is filled in (ADR 0054 section 1) > formulas with mi or ci named like it (info§2.3.3), params whose value is it (info§7.29.2)",
         "packages/editor/src/scoring/templateUse.test.ts::where a template value is filled in (ADR 0054 section 1) > math-variable and param-variable are written as true and left out as false (info§5.151.4, §5.151.5), XSD-valid",
-        "apps/web/e2e/citolab-preview.spec.ts::values from outside, supports of the sitting and template values in formula and object",
+        "packages/preview-citolab/src/workarounds.internals.test.ts::the adapter around the player > [info§5.151.4#DataCharacteristic_TemplateDeclaration.Attr_param-variable | info§5.151.5#DataCharacteristic_TemplateDeclaration.Attr_math-variable] template values stand in the formula and the object parameter (ADR 0054 §1)",
         "packages/editor/test/template/mathVariableMark.test.ts::template variables in formulas on the page > marks every mi named like the variable; the formula says it is filled in"
       ],
       "status": "getest",

@@ -1,4 +1,4 @@
-// "Try again" in the Citolab column (ADR 0029 section 2c): the sessions A-D of the ADR, played in the
+// "Try again" in the Citolab column (ADR 0029 section 2c): the sessions of the ADR, played in the
 // player. The margin compares the editor's engine with the player per attempt: score, which feedback
 // shows (ATTEMPT_FEEDBACK and FEEDBACK) and whether the question is done. info§2.2.2.3, info§5.45,
 // info§7.19.1.
@@ -73,30 +73,18 @@ async function same(page: Page, n: number): Promise<void> {
       .toHaveCount(0);
 }
 
-test('try again in the Citolab column: sessions A-D of ADR 0029 give the same in both players', async ({
+test('try again in the Citolab column: sessions of ADR 0029 give the same in both players', async ({
   page,
 }) => {
   test.slow();
   await exampleInPlayer(page);
 
-  // A: wrong, then right; the wrong feedback goes, the item ends.
+  // B: wrong, hint (not counted), right; the hint stays. It holds session A (wrong, then right).
   await choice(page, 'Venus').click();
   await submit(page).click();
   await same(page, 1);
   await expect(attempt(page, 1)).toContainText('Score: 0.');
   await expect(submit(page)).toBeEnabled();
-  await choice(page, 'Mars').click();
-  await submit(page).click();
-  await same(page, 2);
-  await expect(attempt(page, 2)).toContainText('Score: 1.');
-  await expect(player(page).getByText('Right: Mars.')).toBeVisible();
-  await expect(left(page)).toHaveText('The preview is over: the question is done.');
-
-  // B: wrong, hint (not counted), right; the hint stays.
-  await again(page);
-  await choice(page, 'Venus').click();
-  await submit(page).click();
-  await same(page, 1);
   await hint(page).click();
   await same(page, 2);
   await expect(attempt(page, 2)).toContainText('This did not count as an attempt.');

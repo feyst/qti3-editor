@@ -1,5 +1,5 @@
 import { strFromU8, unzipSync, zipSync, type Zippable } from 'fflate';
-import { isSaveLeftover } from './save-leftover';
+import { isSaveLeftover, isSystemFile } from './save-leftover';
 import { PlatformError, type PackageData, type PackageFile, type PackageFormat } from '../types';
 
 const encoder = new TextEncoder();
@@ -206,8 +206,8 @@ export function unzipPackage(
   for (const [path, fileBytes] of Object.entries(entries)) {
     // Directory entries end with a slash and carry no content.
     if (path.endsWith('/')) continue;
-    // macOS resource forks added by Finder are not part of the package.
-    if (path.startsWith('__MACOSX/')) continue;
+    // macOS resource forks and other files a file manager adds are not part of the package.
+    if (path.startsWith('__MACOSX/') || isSystemFile(path)) continue;
     // nor are the backups and the journal of a save to a folder that was zipped while it was cut off
     if (isSaveLeftover(path)) continue;
     files.push({ path, bytes: fileBytes });

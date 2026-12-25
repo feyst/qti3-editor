@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,24 +17,20 @@ export interface Example2 {
 }
 
 /**
- * Is a path of the fetched QTI 2.x corpus there? In CI (CI set) a missing path is an error: a corpus test that
- * skips itself there would pass without testing anything. Locally it warns, once per path, and the caller
- * skips. Fetch with `node spec/tools/fetch-qti2.mjs`.
+ * A path of the QTI 2.x corpus, which is not committed: spec/tools/ensure-qti2.mjs gets it when this
+ * checkout lacks it. A corpus test never skips: what is still missing after that is an error.
  */
-const warned = new Set<string>();
-export function requireCorpus(path: string): boolean {
+export function requireCorpus(path: string): true {
+  if (!existsSync(path))
+    execFileSync(process.execPath, [join(repoRoot, 'spec/tools/ensure-qti2.mjs')], {
+      stdio: 'inherit',
+    });
   if (existsSync(path)) return true;
-  const msg = `${relative(repoRoot, path)} is missing: run \`node spec/tools/fetch-qti2.mjs\` to fetch the QTI 2.x corpus`;
-  if (process.env['CI']) throw new Error(`${msg} (CI must never skip the corpus tests)`);
-  if (!warned.has(path)) {
-    warned.add(path);
-    console.warn(`SKIPPED, ${msg}`);
-  }
-  return false;
+  throw new Error(`${relative(repoRoot, path)} is missing after spec/tools/ensure-qti2.mjs`);
 }
 
 function loadFrom(dir: string): Example2[] {
-  if (!requireCorpus(dir)) return [];
+  requireCorpus(dir);
   const out: Example2[] = [];
   const walk = (d: string): void => {
     for (const f of readdirSync(d).sort()) {

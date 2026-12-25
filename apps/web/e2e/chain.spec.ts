@@ -1,12 +1,12 @@
-// The item of docs/testen.md as a teacher makes it, step by step (steps 1 to 3, 5 to 8, 11, 12, 16, 17
-// and 20): a new item, a multiple choice question with a key, the other kinds of question, a picture from a
-// file, a table with a header row, feedback, Scoring, Replace all with undo, save as a package, open it
-// again after a new start and try it with one attempt, then a crash. Aimed at regressions between the parts, not at
-// one part: each part has its own tests in vitest. The XML of the item is XSD-valid before and after
-// the save (ASI 3.0.1); the page goes through axe once, the sweep does the colour modes.
+// The item of docs/testen.md as a teacher makes it, step by step (steps 1 to 3, 5 to 8, 11 and 12): a new
+// item, a multiple choice question with a key, the other kinds of question, a picture from a file, a table
+// with a header row, feedback, Scoring, save as a package, open it again after a new start and try it with
+// one attempt. Aimed at regressions between the parts, not at one part: each part has its own tests in
+// vitest. The XML of the item is XSD-valid before and after the save (ASI 3.0.1). Replace all with undo
+// (steps 16-17) is find-replace.spec.ts, the crash (step 20) recovery-package.spec.ts, axe a11y-sweep.spec.ts.
 import { unzipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { axeOn, expectXsdValid, newItem, openApp, press, runCommand, sheet } from './helpers';
+import { expectXsdValid, newItem, openApp, press, runCommand, sheet } from './helpers';
 
 const PACKAGE = '/Documents/Rivers.zip';
 // A 1×1 PNG, chosen as a file: it goes into the package next to the item.
@@ -37,7 +37,7 @@ const labels = (page: Page) =>
 const choiceFrame = (page: Page) =>
   page.locator('.qe-sheet [data-qe-object="interaction"]').first();
 
-test('a teacher makes the item of testen.md: every kind of question, picture, table, key, replace, package, reopen, one attempt', async ({
+test('a teacher makes the item of testen.md: every kind of question, picture, table, key, package, reopen, one attempt', async ({
   page,
 }) => {
   await openApp(page);
@@ -145,22 +145,8 @@ test('a teacher makes the item of testen.md: every kind of question, picture, ta
     await expect(sheet(page)).toBeVisible();
   });
 
-  await test.step('testen 16-17: Replace all keeps the key; one Ctrl+Z takes it back', async () => {
-    await sheet(page).locator('p').first().click();
-    await press(page, 'Control+Shift+h');
-    await page.locator('[data-control-id="find.what"]').fill('Netherlands');
-    await page.locator('[data-control-id="find.with"]').fill('Holland');
-    await page.locator('[data-control-id="find.replaceAll"]').click();
-    await expect(page.locator('[data-find-said]')).toHaveText(/^2 replaced\./);
-    await expect(sheet(page)).toContainText('Which river is the longest in the Holland?');
-    await expect(choiceFrame(page)).toContainText('1 correct');
-    await press(page, 'Control+z');
-    await expect(sheet(page)).toContainText('Which river is the longest in the Netherlands?');
-    await press(page, 'Escape');
-  });
-
   const before =
-    await test.step('the XML: one response identifier per question, XSD-valid; axe', async () => {
+    await test.step('the XML: one response identifier per question, XSD-valid', async () => {
       const text = await xml(page);
       // One response identifier per interaction (ASI 3.0.1): the XSD cannot see this.
       const used = [
@@ -168,8 +154,6 @@ test('a teacher makes the item of testen.md: every kind of question, picture, ta
       ].map((m) => m[1]);
       expect(new Set(used).size, used.join(', ')).toBe(used.length);
       expectXsdValid(text, 'item');
-      const results = await axeOn(page).analyze();
-      expect(results.violations.map((v) => v.id)).toEqual([]);
       return labels(page);
     });
 
@@ -224,25 +208,5 @@ test('a teacher makes the item of testen.md: every kind of question, picture, ta
     ).toContainText('Score:');
     await press(page, 'Escape');
     await expect(sheet(page)).toBeVisible();
-  });
-
-  await test.step('testen 20: after a crash a change to the saved package comes back', async () => {
-    await sheet(page).locator('p').first().click();
-    await page.keyboard.press('End');
-    await page.keyboard.type(' and Belgium');
-    // The recovery copy is written 0.5 s after the first change; the e2e platform runs on a clock
-    // that moves by hand (ManualClock). The status bar says the copy is kept.
-    await page.evaluate(() => window.__qti3?.controller.clock.advance(600));
-    await expect(page.getByRole('status').filter({ hasText: 'kept for recovery' })).toBeVisible();
-    await page.evaluate(() => {
-      window.__qti3?.crashAndRestart();
-    });
-    await page.getByRole('button', { name: /Open recovered version/ }).click();
-    await page
-      .getByRole('tree', { name: 'Package' })
-      .getByRole('treeitem', { level: 2 })
-      .first()
-      .dblclick();
-    await expect(sheet(page)).toContainText('Rivers of the Netherlands and Belgium');
   });
 });

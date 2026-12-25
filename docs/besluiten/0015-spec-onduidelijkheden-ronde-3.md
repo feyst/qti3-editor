@@ -241,8 +241,9 @@ unions krijgen de facetten van hun leden uit de generator. `KNOWN_GAPS` is daarm
   tekst ja/nee. Volgorde alleen voor `semantics` en de paren van `mmultiscripts` (MathML 3 §3.4.7).
 
 Bewust open (geen fout van de app, of de spec laat het open):
-- MathML-attributen worden niet gecontroleerd: onbekende namen (`foo`), enumwaarden (`mathvariant`, `overflow`) en unions
-  (`mathsize`). Beide validators weigeren die. QTI-elementen in `annotation-xml` (lax) worden ook niet nagelopen.
+- MathML-attributen komen sinds 2026-12-25 uit dezelfde generator (model-validatie): naam, verplicht, vaste waarde en
+  waardetype per element, met dezelfde uitkomst als libxml2 (een lege `class` gaat door, al heeft `xs:NMTOKENS` minstens
+  één item). QTI-elementen in `annotation-xml` (lax) worden niet nagelopen.
 - Letters van na Unicode 2.0 (CJK Extension A) in `\i`/`\c`-patronen gaan door; libxml2 en Xerces weigeren ze.
 - libxml2 en Xerces zijn het over `xs:anyURI` oneens, en geen van beide omvat de ander. XML Schema 1.0 deel 2 §3.2.17 verwijst
   naar RFC 2396/2732 (Xerces); libxml2 leest RFC 3986. Xerces neemt `a?b[]=1`, `mailto:a[1]`, `http://h:/x` en een poort

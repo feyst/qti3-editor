@@ -41,7 +41,7 @@ De directe afhankelijkheden van `qti-components` zelf zijn ruim gelicenseerd: `l
 | eslint-plugin-i18next | ISC | ja (dev) |
 | zustand, vite, vitest, turbo, pnpm | MIT | ja |
 | @playwright/test, typescript | Apache-2.0 | ja (dev) |
-| libxml2-wasm / xmllint-wasm (XSD-validatie) | MIT | ja |
+| libxml2-wasm / xmllint-wasm (XSD-validatie, ADR 0073) | MIT | ja (dev; bevat libxml2, MIT) |
 | @tauri-apps/cli, /api, plugins | MIT OR Apache-2.0 | ja |
 | tauri (crate 2.12.7) | MIT OR Apache-2.0 | ja; transitieve crates nog controleren (zie Gevolgen) |
 | WebKitGTK (Linux-runtime) | LGPL-2.1 / BSD | systeembibliotheek; zie Gevolgen voor AppImage |
