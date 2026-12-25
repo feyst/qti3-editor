@@ -165,6 +165,32 @@ function ruleFixes(pkg: cp.QtiPackage, index: PackageIndex, p: validation.Proble
   }
 }
 
+/**
+ * TEST-10 seen from the other side (ADR 0069): the fix of PKG-08, which gives the item the
+ * identifier of its reference, offered when it solves this report. The test cannot do that when
+ * the identifier of the item is taken in it.
+ */
+function itemTakesRefIdentifier(
+  pkg: cp.QtiPackage,
+  index: PackageIndex,
+  p: validation.Problem,
+): Fix[] {
+  const asPackage: validation.Problem = {
+    ...p,
+    ruleId: 'PKG-08',
+    location: { steps: [{ name: pkg.manifest.root.name, index: 0 }] },
+  };
+  return ruleFixes(pkg, index, asPackage).filter((f) => {
+    if (f.id !== 'rule') return false;
+    const done = validation.applyFix(pkg.manifest, f.problem, f.fixId, undefined, {
+      package: index.info,
+    });
+    return [...(done.files?.values() ?? [])].some(
+      (d) => d.root.attributes['identifier'] === p.params['ref'],
+    );
+  });
+}
+
 function fixesOf(
   pkg: cp.QtiPackage,
   index: PackageIndex,
@@ -211,13 +237,11 @@ function fixesOf(
   if (rule === 'PKG-03') return [{ id: 'finalize' }];
   if (rule === 'PKG-06') return [{ id: 'languages', owner: ownerOfProblem(pkg, e) }];
   const line = index.byPath.get(doc);
-  if (
-    line &&
-    (line.kind === 'item' || line.kind === 'test') &&
-    (kind === 'item' || kind === 'test')
-  )
-    return [{ id: 'openDoc', path: doc }];
-  return [];
+  const open: Fix[] =
+    line && (line.kind === 'item' || line.kind === 'test') && (kind === 'item' || kind === 'test')
+      ? [{ id: 'openDoc', path: doc }]
+      : [];
+  return rule === 'TEST-10' ? [...itemTakesRefIdentifier(pkg, index, p), ...open] : open;
 }
 
 /** The language to propose: what the package says, else what its files use, else the computer's. */

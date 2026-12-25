@@ -104,7 +104,7 @@ export function LineCard({
   const [folder, setFolder] = useState(line.folder);
   const [moveError, setMoveError] = useState('');
   const isDoc = line.kind === 'item' || line.kind === 'test' || line.kind === 'stimulus';
-  const openable = line.kind === 'item' || line.kind === 'test';
+  const openable = isDoc;
   const direct = line.users.filter((u) => index.byPath.get(u)?.uses.includes(line.path));
   const docUsers = direct.filter((u) => index.docs.has(u));
   const bytes = pkg.files.get(line.path);

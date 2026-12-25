@@ -91,8 +91,14 @@ export function usePackageActions(index: PackageIndex | null, pkg: cp.QtiPackage
 
   const openDoc = (path: string): void => {
     const line = index?.byPath.get(path);
-    if (!line || (line.kind !== 'item' && line.kind !== 'test')) return;
-    controller.openItem({ id: path, title: line.title, folder: line.folder, draft: line.draft });
+    if (!line || (line.kind !== 'item' && line.kind !== 'test' && line.kind !== 'stimulus')) return;
+    controller.openItem({
+      id: path,
+      title: line.title,
+      folder: line.folder,
+      draft: line.draft,
+      ...(line.kind === 'stimulus' ? { kind: 'stimulus' as const } : {}),
+    });
   };
 
   /** A line that was open stays open under its new path. */
