@@ -47,6 +47,8 @@ function attempt(job, script) {
     let reply;
     child.once('message', (m) => {
       reply = m;
+      // The child waits for this, so that it is never gone before its reply is read.
+      if (child.connected) child.disconnect();
     });
     child.once('error', (e) => {
       resolve({ crash: `could not start child: ${e.message}` });

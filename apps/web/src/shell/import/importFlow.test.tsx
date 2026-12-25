@@ -72,7 +72,8 @@ describe('[ADR 0063] a converted 2.x item in the shell', () => {
     await waitFor(() => {
       expect(bar('item').textContent).toContain('It is now saved as QTI 3.0.1');
     });
-  });
+    // The first test of the file compiles the XSD: 4 s on a CI runner.
+  }, 30_000);
 
   it('says it in words of a teacher; the QTI names show only with Show QTI names', async () => {
     const { runtime } = await open('/Documents/old.xml', enc.encode(MARKED));
