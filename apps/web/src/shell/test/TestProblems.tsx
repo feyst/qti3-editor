@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
+import { usePackageActions } from '../package/actions';
 import { attentionOf } from '../package/attention';
 import { usePackageProblemCounts } from '../package/problemCounts';
 import { pk } from '../package/texts';
@@ -28,6 +29,7 @@ export function TestProblems({ doc }: { doc: Doc }) {
     [loaded, path],
   );
   const counts = usePackageProblemCounts(doc);
+  const actions = usePackageActions(loaded?.index ?? null, loaded?.pkg ?? null);
   // The status bar counts the whole package; this list is the test's own. The difference is said.
   const elsewhere = problemsElsewhere(counts, entries);
   const rest =
@@ -94,6 +96,24 @@ export function TestProblems({ doc }: { doc: Doc }) {
               <span className="qe-problem-msg">{e.text}</span>
               <span className="qe-problem-place">{e.place || editorT('page.problem.nowhere')}</span>
             </button>
+            {/* TEST-10 also has the fix of the questions, as in the packing list (ADR 0069). */}
+            {e.rule === 'TEST-10'
+              ? e.fixes.map((f) =>
+                  f.id === 'rule' ? (
+                    <button
+                      key={f.fixId}
+                      type="button"
+                      className="qe-linkbtn"
+                      data-problem-fix={f.fixId}
+                      onClick={() => {
+                        void actions.fix(f);
+                      }}
+                    >
+                      {f.label}
+                    </button>
+                  ) : null,
+                )
+              : null}
             {e.source ? (
               <button
                 type="button"

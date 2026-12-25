@@ -91,6 +91,24 @@ De sleutels in de laatste kolom zijn de opvallendste. De volledige lijst per beg
 3. **"Insert section from file…" en "Include from file…"** zijn twee QTI-constructies (`qti-assessment-section-ref` en `xi:include`). Een docent ziet ze als hetzelfde gebaar. Voorstel: allebei "Insert from file…", met de soort in de dialoog. Daarvoor is eerst een antwoord van spec-analist nodig of het gedrag gelijk genoeg is.
 4. **Een goedkopere V4** zou Remove overal zijn (9 sleutels in plaats van 52). Ik raad het af, omdat de Delete-toets en Word Delete zeggen.
 
+## Nederlands
+
+Aanvulling 2026-12-25 (model-validatie, bij de Nederlandse vertaling). Zelfde begrippen en regels; `apps/web/src/shell/vocabulary.translations.test.ts` bewaakt de afgewezen woorden, per taal (`REJECTED`; een nieuwe taal krijgt daar een korte lijst) en de XML-woorden in alle talen. Vertalersuitvoer is vóór het landen te controleren met `I18N_OUT=<map>`.
+
+| Begrip | Term | Afgewezen |
+|---|---|---|
+| W1 | **item** | vraag (voor het bestand) |
+| W2 | **vraag** | interactie |
+| W3a | **antwoord** | choice |
+| W3b | **optie** | item |
+| W16 | **leerling** | student, kandidaat |
+| Gedeelde tekst | **gedeelde tekst** | stimulus |
+| Paklijst (manifest) | **paklijst** | manifest |
+| Instructies (rubric block) | **instructies** | rubric, rubriek |
+| W19 | **waarde van buiten** | QTI_CONTEXT |
+
+Meldingen en hun knoppen (`validation.*`, `fix.*`, `marginView.*`, `packageList.attention.*` en `.fix.*`) gebruiken geen XML-woorden: geen data-ssml, xpointer, bdo, aria-, srclang, src, href, organizations of "identificatie in de metadata". Wie de XML nodig heeft, ziet die in de XML-weergave of met QTI-namen tonen.
+
 ## Besluit van de lead
 
 1. Item voor het bestand en Question voor de interactie, zoals voorgesteld.

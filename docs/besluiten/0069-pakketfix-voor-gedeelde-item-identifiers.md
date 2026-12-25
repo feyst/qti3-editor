@@ -60,8 +60,8 @@ vraag niet nemen zonder dubbele identifiers in de toets (TEST-04). Het herstel z
 - Geen regel in de validatielaag en geen code in de catalogus: de spec eist dit niet. De paklijst stelt het zelf vast, zoals
   bij een vreemd element in `file/metadata`. Een variant van een andere vraag (CP 3.0.0) en een bestand buiten het manifest
   (PKG-01) krijgen de melding niet.
-- TEST-10 in de paklijst biedt de pakketfix wel aan (aangevuld 2026-12-25, triage C naar A; de melding in de toetsweergave niet). Alleen PKG-08 is niet genoeg: is
+- TEST-10 in de paklijst en in het paneel Problems van de toets biedt de pakketfix wel aan (aangevuld 2026-12-25, triage C naar A). Alleen PKG-08 is niet genoeg: is
   de identifier van de vraag in de toets al die van een sectie, en delen geen twee vragen een identifier, dan is er geen
   PKG-08 en geen knop van TEST-10 zelf. In de paklijst staat bij TEST-10 daarom "Give each question the identifier of its
-  reference" als die fix deze melding oplost, naast "Open the test". De toets wijzigt niet, de vraag wel
+  reference" als die fix deze melding oplost, naast "Open the test" (in de toetsweergave onder de melding; `test/testProblemsFix.test.tsx`). De toets wijzigt niet, de vraag wel
   (`apps/web/src/shell/package/test10Fix.test.ts`). Een vraag met twee verwijzingen houdt haar identifier (besluit 3).
