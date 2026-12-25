@@ -93,6 +93,8 @@ export function ModalText({
   const [catalog, setCatalog] = useState<{ request: CatalogRequest; host: CatalogHost } | null>(
     null,
   );
+  /** Where the cursor was: a page that starts again puts it back there. */
+  const cursor = useRef<number | null>(null);
   const catalogHost = (): CatalogHost => {
     return {
       // The page starts again after a change: always the one that is there now.
@@ -123,6 +125,8 @@ export function ModalText({
     };
   };
   const refocus = useRef(false);
+  /** This text was the open plane when its page started again: it stays so (the tab follows it). */
+  const replane = useRef(false);
   /** The paragraph or word of this text that points at the catalog; the cursor goes there. */
   const targetOf = (editor: PageEditor, id: string): CatalogTarget | null => {
     const { view } = editor;
@@ -230,10 +234,13 @@ export function ModalText({
         onChange: (_doc, tr) => {
           followTransaction(controller.undoJournal, doc.id, tr);
           dirty = true;
+          if (flowPlane.current()?.editor === editorRef.current) flowPlane.changed();
           dropPending();
           dropPending = pendingWrites.add(write);
         },
-        onSelection: () => undefined,
+        onSelection: () => {
+          if (flowPlane.current()?.editor === editorRef.current) flowPlane.changed();
+        },
         onPasteReport: () => undefined,
         requestDialog: (request) => {
           if (request.kind === 'catalog') setCatalog({ request, host: catalogHost() });
@@ -263,6 +270,12 @@ export function ModalText({
       ),
     });
     editorRef.current = editor;
+    if (cursor.current !== null) {
+      const { state } = editor.view;
+      const at = Math.min(cursor.current, state.doc.content.size);
+      editor.view.dispatch(state.tr.setSelection(TextSelection.near(state.doc.resolve(at))));
+      cursor.current = null;
+    }
     // Read again while it had the focus (a change of the item): the focus stays in the pop-up.
     if (refocus.current) editor.focus();
     refocus.current = false;
@@ -274,12 +287,21 @@ export function ModalText({
         openDialog: (request) => {
           setDialog(request);
         },
+        popup: {
+          host: catalogHost,
+          openCatalog: (request) => {
+            setCatalog({ request, host: catalogHost() });
+          },
+          write,
+        },
       });
     };
     const leave = () => {
       off?.();
       off = null;
     };
+    if (replane.current) enter();
+    replane.current = false;
     // The focus in a menu or a dialog keeps the plane (their commands are for it); the focus
     // somewhere else in the document gives it back.
     const focused = (event: FocusEvent) => {
@@ -311,6 +333,8 @@ export function ModalText({
       mount.removeEventListener('focusout', blurred);
       mount.removeEventListener('keydown', keys, true);
       write();
+      replane.current = flowPlane.current()?.editor === editor;
+      cursor.current = editor.view.state.selection.from;
       leave();
       refocus.current = mount.contains(document.activeElement);
       editor.destroy();

@@ -283,6 +283,12 @@ footer:focus-visible {
   inset-inline-start: 100%;
 }
 
+/* A menu at a point or a button is placed by react-aria, from the left or the right: the side above
+   must not count as well, or the menu stretches across the window from right to left. */
+.qe-menu.qe-menu-popover {
+  inset-inline-start: auto;
+}
+
 .qe-menu-li {
   position: relative;
 }

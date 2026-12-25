@@ -71,8 +71,15 @@ export const LANGUAGE_CATALOG: readonly LanguageInfo[] = [
   l('sw', 'Kiswahili', 'Swahili'),
 ];
 
+/**
+ * A language that is not one: the English texts, written from right to left, to test that side of
+ * the app without a translation. Not in the catalogue, so it is never offered; the app only takes it
+ * as a choice in development and in tests.
+ */
+export const PSEUDO_RTL: LanguageInfo = rtl('ar-XA', '[rtl] English', 'Pseudo right to left');
+
 export const languageInfo = (code: string): LanguageInfo | undefined =>
-  LANGUAGE_CATALOG.find((x) => x.code === code);
+  code === PSEUDO_RTL.code ? PSEUDO_RTL : LANGUAGE_CATALOG.find((x) => x.code === code);
 
 /** The languages offered for these translations: English first, then by their own name. */
 export function offeredLanguages(translated: readonly string[]): LanguageInfo[] {

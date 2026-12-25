@@ -3,6 +3,7 @@ export {
   createI18n,
   LANGUAGE_CATALOG,
   languageInfo,
+  PSEUDO_RTL,
   offeredLanguages,
   resolveLanguage,
   resources,

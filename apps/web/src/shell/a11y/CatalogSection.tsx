@@ -15,6 +15,7 @@ import { inSentence } from '../plainNames';
 import { DeleteButton, List, ListRow } from '../panel/lists';
 import { dropCard } from './catalogActions';
 import { useShellState } from '../context';
+import { flowPlane } from '../flowPlane';
 import type { Selected } from '../propsParts';
 import { activeDoc, type Doc } from '../store';
 import { languageName } from './LangPicker';
@@ -39,8 +40,13 @@ export function cardSummary(card: CardData): string {
 
 /** What the catalog sections of the tab need about the selection; `null` when there is nothing to show. */
 function useParts(sel: Selected, doc: Doc) {
-  const host = useCatalogHost(doc);
-  const open = useOpenCatalogDialog(doc);
+  const own = useCatalogHost(doc);
+  const openItem = useOpenCatalogDialog(doc);
+  // The text of a pop-up has its own editor; its catalog is that of the item.
+  const plane = flowPlane.current();
+  const popup = plane?.editor.view === sel.editor.view ? plane.popup : undefined;
+  const host = popup ? popup.host() : own;
+  const open = popup ? popup.openCatalog : openItem;
   if (!host || !sel.node.isTextblock) return null;
   const state = host.editor.view.state;
   const block = catalogBlockAt(state.doc, sel.pos);
@@ -52,6 +58,7 @@ function useParts(sel: Selected, doc: Doc) {
   return {
     host,
     open,
+    popup,
     state,
     block,
     blockTarget,
@@ -79,7 +86,7 @@ function CardList({
   /** Glossary rows say "Delete from the glossary". */
   glossaryOnly?: boolean;
 }) {
-  const { host, open, state } = parts;
+  const { host, open, state, popup } = parts;
   if (!catalog || catalog.cards.length === 0) return null;
   return (
     <List label={editorT('a11y.catalog.section.title')} className="qe-a11y-list">
@@ -125,6 +132,12 @@ function CardList({
                 : {})}
               onDelete={() => {
                 dropCard(host, target, card.support);
+                // The last row takes the list with it. In a pop-up the focus would fall to the
+                // item, and the tab with it: it goes back to the text of the pop-up.
+                if (popup && catalog.cards.length === 1)
+                  requestAnimationFrame(() => {
+                    popup.host().editor.focus();
+                  });
               }}
             >
               {glossaryOnly ? editorT('a11y.catalog.section.removeGlossary') : undefined}

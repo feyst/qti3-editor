@@ -29,12 +29,12 @@ const KEYS = [
   'End',
 ];
 
-function open(orientation: string, reverse: boolean, dir: string) {
+function open(orientation: string, reverse: boolean, dir: string, own = '') {
   const parsed = parseItem(`<?xml version="1.0" encoding="UTF-8"?>
 <qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="r" title="R" adaptive="false" time-dependent="false" xml:lang="en">
   <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="integer"><qti-correct-response><qti-value>50</qti-value></qti-correct-response></qti-response-declaration>
   <qti-item-body dir="${dir}">
-    <qti-slider-interaction response-identifier="RESPONSE" lower-bound="0" upper-bound="100" step="1" orientation="${orientation}" reverse="${String(reverse)}"/>
+    <qti-slider-interaction response-identifier="RESPONSE" lower-bound="0" upper-bound="100" step="1" orientation="${orientation}" reverse="${String(reverse)}"${own}/>
   </qti-item-body>
 </qti-assessment-item>`);
   const mount = document.createElement('div');
@@ -52,6 +52,28 @@ function open(orientation: string, reverse: boolean, dir: string) {
 
 const press = (el: Element, key: string) =>
   el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+
+/** Turns the slider into the one of Try it and returns its input. */
+function tryInput(page: ReturnType<typeof open>['page'], mount: Element): HTMLInputElement {
+  let pos = -1;
+  page.view.state.doc.descendants((n, at) => {
+    if (n.type.name === 'interaction') pos = at;
+  });
+  page.view.dispatch(
+    page.view.state.tr.setSelection(NodeSelection.create(page.view.state.doc, pos)),
+  );
+  page.run('interaction.tryIt');
+  const input = mount.querySelector<HTMLInputElement>('[data-try="slider"]');
+  if (!input) throw new Error('no Try it');
+  return input;
+}
+
+const valuesOf = (input: HTMLInputElement) =>
+  KEYS.map((key) => {
+    input.value = '50';
+    press(input, key);
+    return Number(input.value);
+  });
 
 /** The value each key gives, starting from 50. */
 const CASES = [
@@ -82,24 +104,24 @@ describe.each(CASES)(
 
     it('on the slider of Try it', () => {
       const { mount, page } = open(orientation, reverse, dir);
-      let pos = -1;
-      page.view.state.doc.descendants((n, at) => {
-        if (n.type.name === 'interaction') pos = at;
-      });
-      page.view.dispatch(
-        page.view.state.tr.setSelection(NodeSelection.create(page.view.state.doc, pos)),
-      );
-      page.run('interaction.tryIt');
-      const input = mount.querySelector<HTMLInputElement>('[data-try="slider"]');
-      expect(input).not.toBeNull();
-      const got = KEYS.map((key) => {
-        (input as HTMLInputElement).value = '50';
-        press(input as HTMLInputElement, key);
-        return Number(input?.value);
-      });
+      const got = valuesOf(tryInput(page, mount));
       expect(got).toEqual(expected);
       page.destroy();
       mount.remove();
     });
   },
 );
+
+describe.each([
+  ['ltr', 'rtl', [51, 49, 49, 51, 60, 40, 0, 100]],
+  ['rtl', 'ltr', [51, 49, 51, 49, 60, 40, 0, 100]],
+] as const)('[info§2.3.2] a slider with its own dir in %s text: %s', (body, own, expected) => {
+  it('keeps it on the slider of Try it', () => {
+    const { mount, page } = open('horizontal', false, body, ` dir="${own}"`);
+    const input = tryInput(page, mount);
+    expect(input.closest('[dir]')?.getAttribute('dir')).toBe(own);
+    expect(valuesOf(input)).toEqual(expected);
+    page.destroy();
+    mount.remove();
+  });
+});

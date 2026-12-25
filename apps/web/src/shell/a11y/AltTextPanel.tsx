@@ -9,7 +9,16 @@ import type { Doc } from '../store';
  * and the long description. Three states, all written as `alt` (ADR 0019): a description, `alt=""` with
  * the marker `data-qte-needs-description` (ALT-01), or `alt=""` as a deliberate decorative picture.
  */
-export function AltTextPanel({ sel, doc }: { sel: Selected; doc: Doc }) {
+export function AltTextPanel({
+  sel,
+  doc,
+  inPopup = false,
+}: {
+  sel: Selected;
+  doc: Doc;
+  /** The long description is set in a dialog of the item page. */
+  inPopup?: boolean;
+}) {
   const { store } = useShell();
   const alt = (sel.node.attrs['alt'] as string | null) ?? '';
   const state = altStateOf(sel.node.attrs);
@@ -53,26 +62,28 @@ export function AltTextPanel({ sel, doc }: { sel: Selected; doc: Doc }) {
           />
         )}
       </Row>
-      <Row
-        id="page.image.longDescriptionOpen"
-        label={editorT('page.a11y.alt.longDescription')}
-        extra={{ hint: editorT('page.a11y.alt.longDescriptionHint') }}
-      >
-        {(f) => (
-          <button
-            {...f}
-            type="button"
-            className="qe-btn"
-            onClick={() => {
-              store.getState().update(doc.id, (d) => {
-                d.page.dialog = { kind: 'longDescription', pos: sel.pos };
-              });
-            }}
-          >
-            {editorT('page.a11y.alt.longDescription')}
-          </button>
-        )}
-      </Row>
+      {inPopup ? null : (
+        <Row
+          id="page.image.longDescriptionOpen"
+          label={editorT('page.a11y.alt.longDescription')}
+          extra={{ hint: editorT('page.a11y.alt.longDescriptionHint') }}
+        >
+          {(f) => (
+            <button
+              {...f}
+              type="button"
+              className="qe-btn"
+              onClick={() => {
+                store.getState().update(doc.id, (d) => {
+                  d.page.dialog = { kind: 'longDescription', pos: sel.pos };
+                });
+              }}
+            >
+              {editorT('page.a11y.alt.longDescription')}
+            </button>
+          )}
+        </Row>
+      )}
     </>
   );
 }

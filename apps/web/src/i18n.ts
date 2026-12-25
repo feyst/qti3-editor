@@ -1,6 +1,7 @@
 import {
   createI18n,
   offeredLanguages,
+  PSEUDO_RTL,
   resolveLanguage,
   SOURCE_LANGUAGE,
   type LanguageInfo,
@@ -24,10 +25,14 @@ const TRANSLATED = [...new Set(Object.keys(files).map((path) => parts(path).code
 /** The languages to choose from. */
 export const APP_LANGUAGES: readonly LanguageInfo[] = offeredLanguages(TRANSLATED);
 
+/** The pseudo-language for right to left exists for developers and tests, not in the app we ship. */
+const PSEUDO = import.meta.env.DEV || import.meta.env.MODE === 'e2e';
+
 /** The language chosen in Settings, kept on this computer; `system` follows the browser. */
 export function languageChoice(): string {
   try {
     const stored = window.localStorage.getItem(KEY);
+    if (PSEUDO && stored === PSEUDO_RTL.code) return stored;
     return APP_LANGUAGES.some((l) => l.code === stored) ? (stored as string) : 'system';
   } catch {
     return 'system';
@@ -48,10 +53,12 @@ export function setLanguageChoice(choice: string): void {
  * The language of this run. The webview of the desktop app reports the language of the computer as
  * `navigator.language`, like a browser.
  */
+const choice = typeof window === 'undefined' ? null : languageChoice();
 const language = resolveLanguage(
-  typeof window === 'undefined' ? null : languageChoice(),
+  choice,
   typeof navigator === 'undefined' ? undefined : navigator.language,
-  TRANSLATED,
+  // It has no folder of its own: it takes the English texts.
+  choice === PSEUDO_RTL.code ? [...TRANSLATED, PSEUDO_RTL.code] : TRANSLATED,
 );
 
 /** The one i18n instance of the app; the platform uses it for its native dialog texts. */

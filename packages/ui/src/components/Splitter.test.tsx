@@ -29,3 +29,31 @@ describe('Splitter', () => {
     expect(onChange).toHaveBeenLastCalledWith(200);
   });
 });
+
+describe('Splitter by keyboard', () => {
+  it('schil.md B1: arrows resize by 16 px (64 with Shift), Home and End go to the limits', () => {
+    const onChange = vi.fn();
+    render(
+      <Splitter
+        label="Resize panel"
+        side="left"
+        value={260}
+        min={200}
+        max={480}
+        onChange={onChange}
+      />,
+    );
+    const splitter = screen.getByRole('separator', { name: 'Resize panel' });
+    const sizes: [string, boolean, number][] = [
+      ['ArrowRight', false, 276],
+      ['ArrowLeft', false, 244],
+      ['ArrowRight', true, 324],
+      ['Home', false, 200],
+      ['End', false, 480],
+    ];
+    for (const [key, shiftKey, width] of sizes) {
+      fireEvent.keyDown(splitter, { key, shiftKey });
+      expect(onChange).toHaveBeenLastCalledWith(width);
+    }
+  });
+});

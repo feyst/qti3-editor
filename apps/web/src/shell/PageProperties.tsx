@@ -23,7 +23,7 @@ import type { Node as PMNode } from '@tiptap/pm/model';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShell, useShellState } from './context';
-import { flowPlane } from './flowPlane';
+import { flowPlane, usePopupPlane } from './flowPlane';
 import { editorT, type AppTextKey } from './editorTexts';
 import { Row, setAttrs, TextRow, type Selected } from './propsParts';
 import { RubricRows } from './RubricProperties';
@@ -216,6 +216,15 @@ function useSelected(doc: Doc): Selected | null {
     controller.page.editor(doc.id) ??
     (doc.view === 'sharedText' ? (flowPlane.current()?.editor ?? null) : null);
   return selectedNode(doc, editor);
+}
+
+/** The node the cursor of a pop-up is in: a picture or formula itself, else its text block. */
+function caretNode(editor: PageEditor): Selected | null {
+  const { selection } = editor.view.state;
+  if (selection instanceof NodeSelection)
+    return { editor, node: selection.node, pos: selection.from };
+  const { $from } = selection;
+  return $from.depth > 0 ? { editor, node: $from.parent, pos: $from.before() } : null;
 }
 
 /** Node types that have a language, direction and class of their own. */
@@ -791,7 +800,11 @@ function idsOf(editor: PageEditor, except: number): string[] {
  * Alternatives, Speech, Glossary and Screen reader, the same five for every object.
  */
 export function PageAccessibility({ doc }: { doc: Doc }) {
-  const sel = useSelected(doc);
+  const page = useSelected(doc);
+  // With the cursor in a pop-up the tab is about its paragraph, not about one of the item.
+  const plane = usePopupPlane();
+  const popup = plane && doc.view === 'page' ? plane : null;
+  const sel = popup ? caretNode(popup.editor) : page;
   if (!sel || PLAIN_NO_COMMON.has(sel.node.type.name)) {
     return (
       <A11ySectionSet
@@ -808,7 +821,8 @@ export function PageAccessibility({ doc }: { doc: Doc }) {
   const { node, pos, editor } = sel;
   const kept = keepsXml(node);
   const own = node.type.name === 'interaction' ? InteractionAccessibility({ sel }) : null;
-  const words = speechRange(editor.view.state) !== null;
+  // How words sound is set in a dialog of the item page, which a pop-up does not have.
+  const words = !popup && speechRange(editor.view.state) !== null;
   const speech = (
     <>
       {kept ? null : <BlockSuppressRow sel={sel} />}
@@ -817,14 +831,23 @@ export function PageAccessibility({ doc }: { doc: Doc }) {
       {!kept || own || words ? null : <p className="qe-hint">{editorT('a11y.tab.speechNone')}</p>}
     </>
   );
+  // What the tab set on the text of a pop-up goes into the item, the focus is not there.
+  const write = popup
+    ? () => {
+        queueMicrotask(() => popup.popup?.write());
+      }
+    : undefined;
   return (
-    <>
+    <div
+      className="qe-a11y-tab"
+      {...(write ? { onChange: write, onClick: write, onBlur: write, onKeyUp: write } : {})}
+    >
       <KindHeader name={kindName(node)} path={pathOf(sel)} />
       <A11ySectionSet
         sections={{
           description:
             node.type.name === 'image' ? (
-              <AltTextPanel sel={sel} doc={doc} />
+              <AltTextPanel sel={sel} doc={doc} inPopup={popup !== null} />
             ) : (
               <p className="qe-hint">{editorT('a11y.tab.descriptionNone')}</p>
             ),
@@ -838,7 +861,7 @@ export function PageAccessibility({ doc }: { doc: Doc }) {
           ),
         }}
       />
-    </>
+    </div>
   );
 }
 

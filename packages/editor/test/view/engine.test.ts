@@ -152,6 +152,20 @@ describe('node views', () => {
     expect(frame?.querySelectorAll('.qe-ix-row')).toHaveLength(3);
   });
 
+  it('WCAG 4.1.2: a selected interaction keeps its name', () => {
+    const r = rig();
+    const frame = () => r.mount.querySelector<HTMLElement>('[data-qe-object=interaction]');
+    const name = frame()?.getAttribute('aria-label');
+    let pos = -1;
+    r.editor.view.state.doc.descendants((node, at) => {
+      if (pos < 0 && node.type.name === 'interaction') pos = at;
+    });
+    const { view } = r.editor;
+    view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)));
+    expect(frame()?.classList.contains('qe-selected')).toBe(true);
+    expect(frame()?.getAttribute('aria-label')).toBe(name);
+  });
+
   it('name inline interactions as chips, atoms with role=img and feedback with its condition', () => {
     const r = rig();
     const atom = r.mount.querySelector('[data-qe-object=interaction_inline]');

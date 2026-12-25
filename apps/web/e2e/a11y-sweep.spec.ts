@@ -1,13 +1,13 @@
-// One sweep over the app: every main view and every dialog that a menu command opens is checked with axe in light,
-// and in dark once per view and per dialog component; after every dialog the focus must be where it was before the menu was opened
-// (WCAG 2.4.3 Focus Order, 3.2.1 On Focus; the APG dialog pattern returns focus to the invoker).
-// What fails is collected and listed at the end, so one run shows the whole list.
+// One axe scan per screen and per dialog of the app, in light, and in dark only the color rules (no stylesheet
+// shows, hides or adds content per mode); a dialog is scanned by itself. After every dialog the focus must be where it was before the menu was
+// opened (WCAG 2.4.3 Focus Order, 3.2.1 On Focus; the APG dialog pattern returns focus to the invoker) and its
+// checkboxes must be a large enough target (WCAG 2.5.8). Includes View > Dark page (ADR 0005, WCAG 1.4.3).
+// What fails is collected and listed at the end, so one run shows the whole list. Keys, narrow windows and
+// target sizes of the shell are in a11y-reflow.spec.ts, a11y-focus-targets.spec.ts and vitest.
 import { createPackageData, textFile, zipPackage } from '@qti3-editor/platform';
-import { expect, test, type Locator, type Page } from './fixtures';
+import { expect, test, type Page } from './fixtures';
 import { waitForIdle } from './idle';
-import { insertChoice, newItem, openApp, press, axeOn } from './helpers';
-
-test.describe.configure({ timeout: 1_500_000 });
+import { insertChoice, newItem, openApp, press, axeOn, runCommand, sheet } from './helpers';
 
 const MODES = [
   { name: 'light', media: { colorScheme: 'light' } },
@@ -19,23 +19,26 @@ const COLOR_RULES = ['color-contrast', 'link-in-text-block'];
 
 /**
  * Axe in light and, with `dark`, the color rules in dark: no stylesheet shows, hides or adds content
- * per mode, so the rules on structure, names and roles run once. `within` limits dark to that part
- * (a dialog over a page whose views are checked in dark by the tests above).
+ * per mode, so the rules on structure, names and roles run once. `within` limits the scan to that part
+ * (a dialog).
  */
 async function axeIssues(
   page: Page,
   step: string,
-  { within, dark = true }: { within?: string; dark?: boolean } = {},
+  {
+    within,
+    dark = true,
+    scheme = 'light',
+  }: { within?: string; dark?: boolean; scheme?: 'light' | 'dark' } = {},
 ): Promise<string[]> {
   const out: string[] = [];
   for (const mode of MODES) {
     if (mode.name === 'dark' && !dark) continue;
-    await page.emulateMedia(mode.media);
+    await page.emulateMedia(mode.name === 'light' ? { colorScheme: scheme } : mode.media);
     let builder = axeOn(page);
-    if (mode.name === 'dark') {
-      builder = builder.withRules(COLOR_RULES);
-      if (within) builder = builder.include(within);
-    }
+    // A dialog is scanned by itself: the page behind it is one of the views.
+    if (within) builder = builder.include(within);
+    if (mode.name === 'dark') builder = builder.withRules(COLOR_RULES);
     const r = await builder.analyze();
     if (r.violations.length > 0 && process.env.SWEEP_SHOTS)
       await page.screenshot({
@@ -139,6 +142,29 @@ test('every main view of an item is axe-clean in light and dark', async ({ page 
   await press(page, 'Alt+F9', 'Control+F2'); // Try it
   await waitForIdle(page);
   issues.push(...(await axeIssues(page, 'view try it')));
+  await press(page, 'Escape');
+  // View > Dark page (ADR 0005): the page itself dark, with a marked answer and a table.
+  await page
+    .getByRole('button', { name: /^Mark correct, answer A/ })
+    .first()
+    .click();
+  await sheet(page).locator('p').first().click();
+  await press(page, 'End', 'Enter');
+  await runCommand(page, 'Table', /Insert › Table/);
+  await page.getByRole('dialog', { name: 'Table' }).getByRole('button', { name: 'OK' }).click();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await runCommand(page, 'Dark page');
+  await expect
+    .poll(() =>
+      page
+        .locator('.qe-page')
+        .first()
+        .evaluate((el) => getComputedStyle(el).backgroundColor),
+    )
+    .toBe('rgb(35, 38, 45)');
+  await press(page, 'Escape');
+  await waitForIdle(page);
+  issues.push(...(await axeIssues(page, 'view dark page', { dark: false, scheme: 'dark' })));
   expect(issues).toEqual([]);
 });
 
@@ -146,6 +172,12 @@ test('every main view of a package is axe-clean in light and dark', async ({ pag
   await packageContext(page);
   const issues: string[] = [];
   issues.push(...(await axeIssues(page, 'view test outline')));
+  await page
+    .getByRole('treegrid', { name: 'Test outline' })
+    .locator('tr.qe-to-row')
+    .first()
+    .focus();
+  issues.push(...(await dialogIssues(page, ['Edit', /^Settings…/, 'settings'])));
   for (const name of ['packageList', 'sharedSheet'] as const) {
     await press(page, KEYS[name]);
     await waitForIdle(page);
@@ -158,180 +190,72 @@ test('every main view of a package is axe-clean in light and dark', async ({ pag
 
 // ---- the dialogs that the menus open ---------------------------------------------------------------------------------
 
-/** The longest timer a command may use before its dialog is there. */
-const OPEN_TIMER = 100;
+/** Every dialog of the menus once: the menu, the command that opens it, and its id. */
+const DIALOGS = [
+  ['File', /^Save as…/, 'save'],
+  ['File', /^Export for delivery…/, 'export-blocked'],
+  ['Edit', /^Edit XML of selection…/, 'edit-xml'],
+  ['Edit', /^Settings…/, 'settings'],
+  ['Insert', /^Picture…/, 'picture'],
+  ['Insert', /^Table…/, 'table'],
+  ['Insert', /^Equation/, 'formula'],
+  ['Insert', /^Audio or video…/, 'media'],
+  ['Insert', /^Link…/, 'link'],
+  ['Insert', /^Glossary term…/, 'catalog-glossary'],
+  ['Insert', /^Insert from file…/, 'include-file'],
+  ['Format', /^Item stylesheets…/, 'item-stylesheets'],
+  ['Item', /^Feedback…/, 'feedback-add'],
+  ['Help', /^Keyboard shortcuts/, 'shortcuts'],
+  ['Help', /^About/, 'about'],
+] as const;
 
-const MENUS = ['File', 'Edit', 'Insert', 'Format', 'Item', 'Help'] as const;
-// Not a dialog, or leaves the app, or needs a file picker.
-const SKIP = /^(Exit|New window|Open|Open folder|Open recent|Download|Close)\b/;
-
-const bar = (page: Page, name: string) =>
-  page.getByRole('menubar').getByRole('menuitem', { name, exact: true });
-
-const describe = (): string => {
-  const e = document.activeElement;
-  if (!e) return 'nothing';
-  const label =
-    e.getAttribute('aria-label') ??
-    e.getAttribute('data-region') ??
-    (e.textContent || '').trim().slice(0, 25);
-  const role = e.getAttribute('role');
-  return `${e.tagName.toLowerCase()}${role ? `[${role}]` : ''}.${(e.getAttribute('class') ?? '').split(' ')[0] ?? ''} "${label}"`;
-};
-
-// The same dialog comes back under several commands and in several contexts (Save, Settings, Shortcuts, About).
-// A dialog whose markup and field values were scanned before is not scanned again; the page around it is
-// scanned by the main view tests. The focus check below still runs for every command.
-const scanned = new Set<string>();
-/** Dialog components already checked in dark: the colors are those of the component. */
-const scannedDark = new Set<string>();
-
-const dialogState = (dialog: Element): string =>
-  dialog.outerHTML.replace(
-    / (id|for|aria-labelledby|aria-describedby|aria-controls|aria-activedescendant)="[^"]*"/g,
-    (attribute) => attribute.replace(/\d+/g, '#'),
-  ) +
-  [...dialog.querySelectorAll<HTMLInputElement>('input, select, textarea')]
-    .map((field) => `\n${field.value} ${String(field.checked)}`)
-    .join('');
-
-async function sweep(
+/** Opens the dialog from the menu bar, scans it, closes it with Escape and checks where the focus is. */
+async function dialogIssues(
   page: Page,
-  context: string,
-  { home, origin }: Place,
-  setup: (page: Page) => Promise<void>,
+  [menu, command, id]: (typeof DIALOGS)[number],
 ): Promise<string[]> {
-  const found: string[] = [];
-  const seen = new Set<string>();
-  for (const menu of MENUS) {
-    const count = await (async () => {
-      await bar(page, menu).click();
-      const n = await page.getByRole('menu').first().getByRole('menuitem').count();
-      await page.keyboard.press('Escape');
-      return n;
-    })();
-    for (let i = 0; i < count; i += 1) {
-      try {
-        // The focus before the menu opens: a known place in the document. An earlier command may have
-        // changed the view (Scoring, Preview, Package properties): then start again, without waiting for
-        // the focus call to time out first.
-        if (!(await home(page).isVisible())) await setup(page);
-        await origin(page);
-        await page.evaluate(() => {
-          document.querySelectorAll('[data-sweep-origin]').forEach((e) => {
-            e.removeAttribute('data-sweep-origin');
-          });
-          document.activeElement?.setAttribute('data-sweep-origin', '1');
-        });
-        const originText = await page.evaluate(describe);
-        await bar(page, menu).click();
-        const items = page.getByRole('menu').first().getByRole('menuitem');
-        if ((await items.count()) <= i) {
-          await page.keyboard.press('Escape');
-          continue;
-        }
-        const item = items.nth(i);
-        const label = ((await item.textContent()) ?? '').replace(/\s+/g, ' ').trim();
-        const disabled = (await item.getAttribute('aria-disabled')) === 'true';
-        const popup = await item.getAttribute('aria-haspopup');
-        const role = await item.getAttribute('role');
-        if (disabled || popup || role !== 'menuitem' || SKIP.test(label) || label === '') {
-          await page.keyboard.press('Escape');
-          continue;
-        }
-        // Where the sweep is, for a long run that has to be followed (SWEEP_LOG=1); it costs two round trips.
-        if (process.env.SWEEP_LOG)
-          console.log(
-            `STEP ${context} › ${menu} › ${label} (outline: ${String(await grid(page).isVisible())}, tab: ${
-              (await page
-                .getByRole('tab', { selected: true })
-                .first()
-                .textContent()
-                .catch(() => '?')) ?? '?'
-            })`,
-          );
-        await item.click();
-        const dialog = page.locator('[data-dialog-id]').first();
-        // Not every command opens a dialog: once the app is at rest it is there or it is not (no fixed wait).
-        // A dialog opens at once; the longer timers (the recovery copy, an announcement) are not waited for.
-        await waitForIdle(page, OPEN_TIMER);
-        const opened = await dialog.isVisible();
-        if (!opened) {
-          await page.keyboard.press('Escape');
-          continue;
-        }
-        const id = (await dialog.getAttribute('data-dialog-id')) ?? '?';
-        const step = `${context} › ${menu} › ${label} [${id}]`;
-        seen.add(id);
-        const state = await dialog.evaluate(dialogState);
-        if (!scanned.has(state)) {
-          scanned.add(state);
-          const dark = !scannedDark.has(id);
-          scannedDark.add(id);
-          found.push(...(await axeIssues(page, step, { within: '[data-dialog-id]', dark })));
-        }
-        await page.keyboard.press('Escape');
-        const closed = await page
-          .locator('[data-dialog-id]')
-          .first()
-          .waitFor({ state: 'hidden', timeout: 10_000 })
-          .then(() => true)
-          .catch(() => false);
-        if (!closed) {
-          found.push(`${step} · Escape does not close the dialog`);
-          // Close it with its own button, so the next one starts clean.
-          await page
-            .locator('[data-dialog-id] [data-button-id]')
-            .last()
-            .click()
-            .catch(() => undefined);
-          continue;
-        }
-        const nowText = await page.evaluate(describe);
-        const back = await page.evaluate(() => {
-          const origin = document.querySelector('[data-sweep-origin]');
-          const now = document.activeElement;
-          return {
-            same: !!origin && now === origin,
-            inside: !!origin && !!now && origin.contains(now),
-          };
-        });
-        if (!back.same && !back.inside)
-          found.push(
-            `${step} · focus is not back where it was (was ${originText}, now ${nowText})`,
-          );
-      } catch (error) {
-        found.push(
-          `${context} › ${menu} #${String(i)} · ${(error instanceof Error ? error.message : 'error').split('\n')[0] ?? ''}`,
-        );
-        await page.keyboard.press('Escape').catch(() => undefined);
-        await setup(page).catch(() => undefined);
-      }
-    }
-  }
-  console.log(`SWEEP ${context} dialogs: ${[...seen].join(', ')}`);
+  await page.evaluate(() => {
+    document.activeElement?.setAttribute('data-sweep-origin', '1');
+  });
+  await page.getByRole('menubar').getByRole('menuitem', { name: menu, exact: true }).click();
+  await page.getByRole('menu').first().getByRole('menuitem', { name: command }).click();
+  const dialog = page.locator(`[data-dialog-id="${id}"]`);
+  await expect(dialog).toBeVisible();
+  await waitForIdle(page, 100);
+  const found = await axeIssues(page, `dialog ${id}`, { within: '[data-dialog-id]' });
+  const small = await dialog.locator('input[type="checkbox"]').evaluateAll((boxes) =>
+    boxes
+      .filter((box) => box.getClientRects().length > 0)
+      .map((box) => box.closest('label') ?? (box as HTMLInputElement).labels?.[0] ?? box)
+      .filter((label) => label.getBoundingClientRect().height < 24)
+      .map((label) => label.textContent),
+  );
+  if (small.length > 0) found.push(`dialog ${id} · checkboxes under 24 px: ${small.join(', ')}`);
+  await page.keyboard.press('Escape');
+  await expect(dialog, `Escape closes ${id}`).toBeHidden();
+  await waitForIdle(page);
+  const back = await page.evaluate(() => {
+    const origin = document.querySelector('[data-sweep-origin]');
+    origin?.removeAttribute('data-sweep-origin');
+    return !!origin && !!document.activeElement && origin.contains(document.activeElement);
+  });
+  if (!back) found.push(`dialog ${id} · focus is not back where it was`);
   return found;
 }
 
-const grid = (page: Page) => page.getByRole('treegrid', { name: 'Test outline' });
-/** Where the focus is before a menu opens. */
-interface Place {
-  home: (page: Page) => Locator;
-  origin: (page: Page) => Promise<void>;
-}
-const at = (home: Place['home']): Place => ({ home, origin: (page) => home(page).focus() });
-const inSheet = at((page) => page.locator('#qe-doc-panel [contenteditable="true"]').first());
-const inOutline = at((page) => grid(page).locator('tr.qe-to-row').first());
-// A test without a package adds no dialog of its own to these two contexts.
-for (const [name, setup, place] of [
-  ['item', itemContext, inSheet],
-  ['package', packageContext, inOutline],
-] as const) {
-  test(`every dialog of the menus in the ${name} context is axe-clean and returns the focus`, async ({
-    page,
-  }) => {
-    page.setDefaultTimeout(8000);
-    await setup(page);
-    expect(await sweep(page, name, place, setup)).toEqual([]);
-  });
-}
+test('every dialog of the menus is axe-clean and returns the focus', async ({ page }) => {
+  await itemContext(page);
+  const issues: string[] = [];
+  for (const entry of DIALOGS) {
+    // The caret in the text, not on the question: at the end of the line (Table), or a word chosen
+    // with the mouse (Glossary term stays off after moving there with the keys).
+    const line = sheet(page).locator('p').first();
+    if (entry[2] === 'catalog-glossary') await line.dblclick({ position: { x: 60, y: 8 } });
+    else {
+      await line.click();
+      await press(page, 'End');
+    }
+    issues.push(...(await dialogIssues(page, entry)));
+  }
+  expect(issues).toEqual([]);
+});

@@ -476,6 +476,7 @@ function buildTry(host: HTMLElement, ctx: TryCtx): TryHandle {
   const wrap = h('div', 'qe-ix-try-slider', {
     'data-orientation': vertical ? 'vertical' : 'horizontal',
   });
+  setAttr(wrap, 'dir', ctx.xml.attributes['dir'] ?? null);
   if (prompt && textOf(prompt).trim() !== '') {
     const p = h('p', 'qe-ix-try-prompt');
     p.textContent = textOf(prompt).trim();

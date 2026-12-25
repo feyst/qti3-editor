@@ -38,9 +38,13 @@ test('arrows in the grid of pairs and the sentences of the app in right-to-left 
   await expect(frame.locator('.qe-ix-summary')).toHaveCSS('direction', 'ltr');
 });
 
-test('the popover of a chip lines up with its right side in right-to-left content', async ({
+test('the popover of a chip and the menu of a row open on the right side from right to left', async ({
   page,
 }) => {
+  // The app itself from right to left: the pseudo-language of the tests.
+  await page.addInitScript(() => {
+    window.localStorage.setItem('qti3-editor.language', 'ar-XA');
+  });
   await sentenceWithSelectedWord(page);
   await rtlContent(page);
   await runCommand(page, 'Dropdown in text');
@@ -54,6 +58,21 @@ test('the popover of a chip lines up with its right side in right-to-left conten
   await expect
     .poll(async () => Math.abs((await right(popover)) - (await right(chip))))
     .toBeLessThan(3);
+
+  await test.step('the app from right to left: the menu of a row opens to the left', async () => {
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await press(page, 'Escape');
+    await runCommand(page, 'New test');
+    const row = page.locator('[data-test-row]').last();
+    await row.click();
+    await press(page, 'Shift+F10');
+    const menu = page.locator('.qe-menu-popover');
+    await expect(menu).toBeVisible();
+    // It hangs from a point 24 in from the right of the row.
+    await expect
+      .poll(async () => Math.abs((await right(menu)) - (await right(row)) + 24))
+      .toBeLessThan(5);
+  });
 });
 
 test('the fill-in sentence keeps its full stop on the right in right-to-left content', async ({

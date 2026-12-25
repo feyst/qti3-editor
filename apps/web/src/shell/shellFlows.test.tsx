@@ -178,6 +178,25 @@ describe('Start, first use', () => {
   });
 });
 
+describe('skip links', () => {
+  it('schil.md B5, WCAG 2.4.1: the skip link moves the focus to the document', async () => {
+    const t = boot();
+    t.newItem();
+    const sheet = await waitFor(() => {
+      const el = q('#qe-doc-panel [contenteditable="true"]');
+      expect(el).not.toBeNull();
+      return el;
+    });
+    act(() => {
+      (document.activeElement as HTMLElement | null)?.blur();
+    });
+    fireEvent.click(all('.qe-skip')[0] as HTMLElement);
+    await waitFor(() => {
+      expect(document.activeElement).toBe(sheet);
+    });
+  });
+});
+
 describe('the problems of a new question', () => {
   it('[H2] one to-do for the empty answers and one for the correct answer; the fix takes all away in one step', async () => {
     const t = boot();

@@ -158,6 +158,13 @@
 [dir='rtl'] .qe-ix-try-slider input[type='range'].is-reverse {
   direction: ltr;
 }
+/* The `dir` of the interaction itself goes before that of the text around it. */
+.qe-ix-try-slider[dir='rtl'] input[type='range'].is-reverse {
+  direction: ltr;
+}
+.qe-ix-try-slider[dir='ltr'] input[type='range'].is-reverse {
+  direction: rtl;
+}
 .qe-ix-try-slider input[type='range'].is-vertical {
   writing-mode: vertical-lr;
   direction: rtl;
