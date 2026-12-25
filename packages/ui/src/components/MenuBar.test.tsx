@@ -54,3 +54,52 @@ describe('MenuBar disabled items with a reason', () => {
     expect(onDisabled).not.toHaveBeenCalled();
   });
 });
+
+describe('MenuBar menus in a low window', () => {
+  const rects = new Map([
+    ['insert', { top: 30, left: 0, width: 200, height: 300 }],
+    ['insert/question', { top: 200, left: 200, width: 220, height: 900 }],
+  ]);
+
+  it('moves a long submenu up, caps it at the window and lets it scroll', () => {
+    const spy = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const r = rects.get(this.getAttribute('data-menu-key') ?? '') ?? {
+        top: 0,
+        left: 0,
+        width: 0,
+        height: 0,
+      };
+      return { ...r, bottom: r.top + r.height, right: r.left + r.width } as DOMRect;
+    });
+    render(
+      <MenuBar
+        label="Main menu"
+        menus={[
+          {
+            id: 'insert',
+            label: 'Insert',
+            items: [
+              {
+                kind: 'submenu',
+                id: 'question',
+                label: 'Question',
+                items: [{ kind: 'item', id: 'a', label: 'A', state: 'ready', onSelect: vi.fn() }],
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Insert' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Question' }));
+    const sub = document.querySelector<HTMLElement>('[data-menu-key="insert/question"]');
+    expect(sub?.style.top).toBe('8px');
+    expect(sub?.style.maxHeight).toBe(`${String(window.innerHeight - 16)}px`);
+    expect(sub?.style.overflowY).toBe('auto');
+    const root = document.querySelector<HTMLElement>('[data-menu-key="insert"]');
+    expect(root?.style.maxHeight).toBe('');
+    spy.mockRestore();
+  });
+});

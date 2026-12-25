@@ -42,6 +42,20 @@ test('a gap from a selected word by Ctrl+G and the context group; Mark correct a
     await expect(gap).toContainText('Select a word in your text first');
     await press(page, 'Escape');
   });
+  await test.step('Insert > Question stays inside a small window, its last item reachable', async () => {
+    const size = page.viewportSize();
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.getByRole('menuitem', { name: 'Insert', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Question', exact: true }).click();
+    const menu = page.locator('[role="menu"][data-menu-key$="questionMenu"]');
+    const box = await menu.boundingBox();
+    expect(box?.y).toBeGreaterThanOrEqual(0);
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(768);
+    await press(page, 'End');
+    await expect(menu.getByRole('menuitem').last()).toBeInViewport();
+    await press(page, 'Escape', 'Escape');
+    if (size) await page.setViewportSize(size);
+  });
   await test.step('Alt+Q: Mark correct and Add answer work on the answer of the cursor', async () => {
     await openApp(page);
     await newItem(page);

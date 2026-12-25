@@ -30,8 +30,8 @@ describe('Splitter', () => {
   });
 });
 
-describe('Splitter by keyboard', () => {
-  it('schil.md B1: arrows resize by 16 px (64 with Shift), Home and End go to the limits', () => {
+describe('Splitter by keyboard [WCAG 2.1.1]', () => {
+  it('[WCAG 2.1.1] schil.md B1: arrows resize by 16 px (64 with Shift), Home and End go to the limits', () => {
     const onChange = vi.fn();
     render(
       <Splitter

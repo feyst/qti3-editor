@@ -107,18 +107,33 @@ export interface ResourceInfo {
 export function getResources(manifest: XmlElement): ResourceInfo[] {
   const resources = cpChildren(manifest, 'resources')[0];
   if (!resources) return [];
-  return cpChildren(resources, 'resource').map((element) => ({
-    element,
-    identifier: element.attributes['identifier'] ?? '',
-    type: element.attributes['type'] ?? '',
-    href: element.attributes['href'],
-    files: cpChildren(element, 'file').map((f) => f.attributes['href'] ?? ''),
-    dependencies: cpChildren(element, 'dependency').map((d) => d.attributes['identifierref'] ?? ''),
-    variants: element.children.filter(
-      (c): c is XmlElement =>
-        c.kind === 'element' && c.ns === CP_EXTENSION_NAMESPACE && c.name === 'variant',
-    ),
-  }));
+  return cpChildren(resources, 'resource').map(resourceInfo);
+}
+
+const resourceInfo = (element: XmlElement): ResourceInfo => ({
+  element,
+  identifier: element.attributes['identifier'] ?? '',
+  type: element.attributes['type'] ?? '',
+  href: element.attributes['href'],
+  files: cpChildren(element, 'file').map((f) => f.attributes['href'] ?? ''),
+  dependencies: cpChildren(element, 'dependency').map((d) => d.attributes['identifierref'] ?? ''),
+  variants: element.children.filter(
+    (c): c is XmlElement =>
+      c.kind === 'element' && c.ns === CP_EXTENSION_NAMESPACE && c.name === 'variant',
+  ),
+});
+
+/**
+ * The first resource with this identifier. Unlike a `find` on {@link getResources} it reads only
+ * that one: asked once per resource of a big package, listing them all each time is quadratic.
+ */
+export function findResource(manifest: XmlElement, identifier: string): ResourceInfo | undefined {
+  const resources = cpChildren(manifest, 'resources')[0];
+  const element = resources?.children.find(
+    (c): c is XmlElement =>
+      isCp(c, 'resource') && (c.attributes['identifier'] ?? '') === identifier,
+  );
+  return element && resourceInfo(element);
 }
 
 /** The XSD name of a resource type; the Implementation Guide spellings are mapped (PKG-02). */

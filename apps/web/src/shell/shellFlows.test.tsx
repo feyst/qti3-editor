@@ -179,7 +179,7 @@ describe('Start, first use', () => {
 });
 
 describe('skip links', () => {
-  it('schil.md B5, WCAG 2.4.1: the skip link moves the focus to the document', async () => {
+  it('[WCAG 2.4.1] schil.md B5: the skip link moves the focus to the document', async () => {
     const t = boot();
     t.newItem();
     const sheet = await waitFor(() => {

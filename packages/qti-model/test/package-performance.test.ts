@@ -92,3 +92,17 @@ describe('a package of 200 items, 10 stimuli and 150 media (brief stap 10, eis 6
     expect(Math.max(tSave, tSave2, tFinalize)).toBeLessThan(9000 * load);
   }, 120_000);
 });
+
+describe('[impl§6.2] the metadata of every resource of a big manifest (the packing list reads it)', () => {
+  it('is found without listing all resources again for each one', () => {
+    const pkg = cp.createPackage({ identifier: 'BIG' });
+    const count = 2000;
+    for (let i = 0; i < count; i++) cp.addFile(pkg, `media/m${String(i)}.png`, new Uint8Array(1));
+    for (let i = 0; i < count; i++)
+      cp.addItem(pkg, parseItem(itemXml(i)), { path: `items/q${String(i)}.xml` });
+    const ids = cp.getResources(pkg.manifest.root).map((r) => r.identifier);
+    const [records, ms] = time(() => ids.map((resource) => cp.readLomRecords(pkg, { resource })));
+    expect(records).toHaveLength(ids.length);
+    expect(ms).toBeLessThan(400 * loadFactor());
+  }, 60_000);
+});

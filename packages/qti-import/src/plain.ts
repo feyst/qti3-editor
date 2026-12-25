@@ -94,7 +94,7 @@ export const PLAIN_TEXTS = {
   'import.unsupported-version':
     'Only QTI 2.1 and 2.2 can be converted, and this file is of another version.',
   'import.base-type-changed':
-    'The score is now kept as a number that may have decimals, as the standard scoring of QTI 3.0.1 does. The points stay the same.',
+    'The score is now kept as a number that may have decimals, as QTI 3.0.1 requires. The points stay the same.',
   'import.template-uri':
     'The standard scoring is now named the way QTI 3.0.1 names it. Nothing changes for the student.',
   'import.template-unknown':
@@ -180,7 +180,9 @@ export const PLAIN_TEXTS = {
   'import.not-xml.usage-data':
     'The item statistics in this package are damaged and are left out. The items and tests are not affected. Export the statistics again if you need them.',
   'import.base-type-changed.kept':
-    'QTI 3.0.1 requires the score to be a decimal number. It stays a whole number here because this item uses its own scoring rules: check those rules, then allow decimals for the score in Scoring.',
+    'QTI 3.0.1 requires the score to be a decimal number. It stays a whole number here because the scoring rules need a whole number: check those rules, then allow decimals for the score in Scoring.',
+  'import.base-type-changed.rules':
+    'The score is now kept as a number that may have decimals, as QTI 3.0.1 requires, and the scoring rules are adjusted to match. The points stay the same.',
   'import.unsupported-root.failed':
     'This file could not be converted. The file itself is not changed.',
   'import.unsupported-root':

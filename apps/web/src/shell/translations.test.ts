@@ -130,3 +130,21 @@ describe.each([...translations.keys()].sort())('the texts of %s', (code) => {
     }
   });
 });
+
+// Walkthrough 2026-12-25, L4 and L7: the Spanish texts follow where the English ones went.
+describe('the Spanish words for a teacher (walkthrough 2026-12-25)', () => {
+  const es = translations.get('es')?.get('editor') ?? {};
+
+  it('[info§2.6] a missing correct answer is given, not marked: an answer box is typed in', () => {
+    const marked = Object.keys(es).filter(
+      (key) =>
+        /\.(AUTH-01\.no-correct-response|RPT-01\.needs-correct-response)$/.test(key) &&
+        /marca/i.test(es[key] ?? ''),
+    );
+    expect(marked).toEqual([]);
+  });
+
+  it('[vocab§1.1.6.2] the hint at Lines around the cells names no class and no vocabulary', () => {
+    expect(es['page.props.table.borderedHint']).not.toMatch(/qti-|clase|vocabulario/i);
+  });
+});

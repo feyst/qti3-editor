@@ -5,6 +5,7 @@ import {
   newItem,
   openApp,
   press,
+  regionName,
   saveNewItem,
   sheet,
 } from './helpers';
@@ -87,7 +88,9 @@ test('1.4.10 Reflow: from 640x360 to 320x180 the document keeps half the window 
   });
 });
 
-test('1.4.10 Reflow and 2.5.8 Target Size: the bars at 320x256', async ({ page }) => {
+test('[WCAG 1.4.10 | WCAG 2.1.1 | WCAG 2.4.3 | WCAG 2.5.8] reflow and target size: the bars and the Properties drawer at 320x256', async ({
+  page,
+}) => {
   await start(page, 320, 256);
   await test.step('1.4.10 Reflow: the menu bar is one Menu button with the same menus and the arrow keys', async () => {
     const bar = page.getByRole('menubar', { name: 'Main menu' });
@@ -163,7 +166,37 @@ test('1.4.10 Reflow and 2.5.8 Target Size: the bars at 320x256', async ({ page }
           .filter((r) => r.height < 24 - 0.5).length,
     );
     expect(small).toBe(0);
+    await press(page, 'Escape');
   });
+  await test.step('2.1.1, 2.4.3: Properties is a drawer; F6 opens it with the focus inside, F6 closes it', async () => {
+    const drawer = page.getByRole('complementary', { name: 'Properties' });
+    await sheet(page).focus();
+    await expect(drawer).toBeHidden();
+    await press(page, 'F6');
+    await expect.poll(() => regionName(page)).toBe('properties');
+    await expect(drawer).toBeVisible();
+    await press(page, 'F6');
+    await expect(drawer).toBeHidden();
+  });
+});
+
+// In the desktop app there is no browser zoom: the interface size is the only way to 200%.
+test('[WCAG 1.4.4] at 200% interface size the toolbar wraps and everything stays reachable', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openApp(page, 'os:linux,runtime:tauri');
+  await newItem(page);
+  for (let i = 0; i < 4; i += 1) await press(page, 'Control+=');
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    )
+    .toBeLessThanOrEqual(0);
+  await expect(page.getByRole('button', { name: 'Preview', exact: true })).toBeInViewport();
+  await expect(page.getByRole('contentinfo')).toBeInViewport();
 });
 
 // WCAG 2.4.11 Focus Not Obscured: opening the search or the menus scrolls the shell to its bars, and

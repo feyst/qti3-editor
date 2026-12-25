@@ -355,6 +355,13 @@
 .qe-submit {
   margin-top: var(--qe-space-3);
 }
+/* The student can drag the objects of a position object question anywhere (the player places them
+   absolutely): Submit and what follows it stay on top, so they can always be clicked. */
+.qe-submit,
+.qe-note-actions {
+  position: relative;
+  z-index: 1;
+}
 /* In a row of buttons (the test preview), Submit stands in line with the others. */
 .qe-note-actions .qe-submit {
   margin-top: 0;

@@ -414,13 +414,13 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.88#Data_Mapping | info§5.115#Data_ResponseDeclaration] MAP-01 negative: mapping on a float is a warning', () => {
     runCase('MAP-01 negative: mapping on a float is a warning');
   });
-  it('[info§2.2.2#Variables | info§4.5#Root_OutcomeDeclaration | info§4.5.3#RootCharacteristic_OutcomeDeclaration.Attr_base-type] OUT-01 positive: SCORE float, PASSED boolean', () => {
+  it('[info§4.5#Root_OutcomeDeclaration | info§2.2.2.3] OUT-01 positive: SCORE float, PASSED boolean', () => {
     runCase('OUT-01 positive: SCORE float, PASSED boolean');
   });
-  it('[info§2.2.2#Variables | info§4.5#Root_OutcomeDeclaration | info§4.5.3#RootCharacteristic_OutcomeDeclaration.Attr_base-type] OUT-01 negative: SCORE integer, PASSED string/multiple', () => {
+  it('[info§4.5#Root_OutcomeDeclaration | info§2.2.2.3] OUT-01 negative: SCORE integer, PASSED string/multiple', () => {
     runCase('OUT-01 negative: SCORE integer, PASSED string/multiple');
   });
-  it('[info§2.2.2#Variables | info§4.5#Root_OutcomeDeclaration | info§4.5.3#RootCharacteristic_OutcomeDeclaration.Attr_base-type] OUT-01 deviation: SCORE as integer stays an error although official examples do it (MUST be float)', () => {
+  it('[info§4.5#Root_OutcomeDeclaration | info§2.2.2.3] OUT-01 deviation: SCORE as integer stays an error although official examples do it (MUST be float)', () => {
     runCase(
       'OUT-01 deviation: SCORE as integer stays an error although official examples do it (MUST be float)',
     );
@@ -1897,7 +1897,7 @@ describe('rule catalog (ADR 0007): cases per rule', () => {
   it('[info§5.20.9#DataCharacteristic_BaseSequenceXBase.Attr_data-qti-suppress-tts | info§8.34#Enumerated_SuppressTTSEnum] TTS-01 has a positive and a negative test', () => {
     checkRuleCoverage('TTS-01', false);
   });
-  it('[info§2.2.2#Variables | info§4.5#Root_OutcomeDeclaration | info§4.5.3#RootCharacteristic_OutcomeDeclaration.Attr_base-type] OUT-01 has a positive and a negative test and a deviation test', () => {
+  it('[info§4.5#Root_OutcomeDeclaration | info§2.2.2.3] OUT-01 has a positive and a negative test and a deviation test', () => {
     checkRuleCoverage('OUT-01', true);
   });
   it('[info§2.2.2#Variables | info§5.115#Data_ResponseDeclaration] BIND-04 has a positive and a negative test', () => {

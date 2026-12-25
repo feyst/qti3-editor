@@ -53,6 +53,7 @@ import {
   type Repair,
   type Unusable,
 } from './repair';
+import { floatScores } from './score';
 import { applyApip, type ApipNote } from './apip';
 import { withoutApipProfile } from './source';
 import { plainText } from './plain';
@@ -138,8 +139,6 @@ interface Ctx {
   readonly options: ConvertOptions;
   readonly ids: Set<string>;
   readonly version: '2.1' | '2.2';
-  /** The item names a standard template, which sets SCORE as a float. */
-  scoreFloat?: boolean;
   /** Identifier of the outcomeDeclaration being converted (for the match table report). */
   outcomeId?: string;
   /** Nodes of the source tree by converted element, for the line numbers. */
@@ -200,7 +199,6 @@ export function convertQti2(
     options,
     ids: new Set(),
     version,
-    scoreFloat: usesStandardTemplate(root),
   };
   // APIP information of an item or stimulus is converted after the tree, when its targets exist.
   const apip = APIP_ROOTS.has(root.name)
@@ -252,6 +250,26 @@ export function convertQti2(
     const dropped = dropBrokenRules(converted);
     report(ctx, dropped, (name) => NAME_IN_2.get(name) ?? name);
     keepRules(ctx, converted, dropped);
+  }
+
+  for (const change of floatScores(converted)) {
+    const source = ctx.origin.get(change.el) ?? change.el;
+    const { identifier: id, result } = change;
+    const m = say(
+      ctx,
+      result === 'kept' ? 'warning' : 'info',
+      'import.base-type-changed',
+      result === 'kept'
+        ? `${id} stays an integer, because its rules need a whole number; QTI 3.0.1 says ${id} is a float (info§4.5, §2.2.2.3).`
+        : `${id} was an integer; QTI 3.0.1 says it is a float (info§4.5, §2.2.2.3), so it is declared as a float.${result === 'rules' ? ' The values in its rules are written as floats too.' : ''}`,
+      {
+        el: source,
+        path: `/${root.name}/outcomeDeclaration`,
+        attribute: 'baseType',
+        ...(result === 'kept' ? {} : { was: 'integer' }),
+      },
+    );
+    if (result !== 'declared') ctx.messages[ctx.messages.indexOf(m)] = { ...m, variant: result };
   }
 
   if (
@@ -314,16 +332,6 @@ export function convertMatchTable(
   const ctx: Ctx = { messages, positions, options, ids: new Set(), version };
   if (outcomeId !== undefined) ctx.outcomeId = outcomeId;
   return matchTableToInterpolation(el, ctx, trail, pathOf(parentPath, el, 1));
-}
-
-/** Whether the item names one of the standard response processing templates. */
-function usesStandardTemplate(root: XmlElement): boolean {
-  return root.children.some(
-    (c) =>
-      c.kind === 'element' &&
-      c.name === 'responseProcessing' &&
-      convertTemplateUri(c.attributes['template'] ?? '').known,
-  );
 }
 
 /** Every `identifier` of the document. */
@@ -1253,32 +1261,6 @@ function convertAttributes(
       'import.required-attribute-written',
       `<${el.name}> had no ${attr}, which QTI 3.0.1 requires here; ${attr}="${value}" is written, derived from the rest of the element. Check that it is the purpose you meant.`,
       { el, path, attribute: attr },
-    );
-  }
-
-  const integerScore =
-    el.name === 'outcomeDeclaration' &&
-    el.attributes['identifier'] === 'SCORE' &&
-    out['base-type'] === 'integer';
-  if (integerScore && !ctx.scoreFloat) {
-    // With rules of its own, integer operators may work on SCORE: reported, not converted.
-    const m = say(
-      ctx,
-      'warning',
-      'import.base-type-changed',
-      'SCORE stays an integer, because the item has no standard template; QTI 3.0.1 says SCORE is a float (info§2.2.2.3).',
-      { el, path, attribute: 'baseType' },
-    );
-    ctx.messages[ctx.messages.indexOf(m)] = { ...m, variant: 'kept' };
-  }
-  if (integerScore && ctx.scoreFloat) {
-    out['base-type'] = 'float';
-    say(
-      ctx,
-      'info',
-      'import.base-type-changed',
-      'SCORE was an integer; the QTI 3.0.1 standard templates set it as a float, so it is declared as a float.',
-      { el, path, attribute: 'baseType', was: 'integer' },
     );
   }
 

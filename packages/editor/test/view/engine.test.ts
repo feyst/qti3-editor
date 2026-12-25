@@ -152,7 +152,7 @@ describe('node views', () => {
     expect(frame?.querySelectorAll('.qe-ix-row')).toHaveLength(3);
   });
 
-  it('WCAG 4.1.2: a selected interaction keeps its name', () => {
+  it('[WCAG 4.1.2] a selected interaction keeps its name', () => {
     const r = rig();
     const frame = () => r.mount.querySelector<HTMLElement>('[data-qe-object=interaction]');
     const name = frame()?.getAttribute('aria-label');

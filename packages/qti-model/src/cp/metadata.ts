@@ -45,7 +45,7 @@ import {
   setChildVocab,
   type LomExtraFields,
 } from './lom-extra';
-import { addResource, canonicalResourceType, getResources, type PackageMessage } from './manifest';
+import { addResource, canonicalResourceType, findResource, type PackageMessage } from './manifest';
 import { CP_NAMESPACE, CSM_NAMESPACE, LOM_NAMESPACE, QTI_METADATA_NAMESPACE } from './namespaces';
 import {
   baseOf,
@@ -275,7 +275,7 @@ const isFileOwner = (o: MetadataOwner): o is { resource: string; file: string } 
 function ownerElement(pkg: QtiPackage, owner: MetadataOwner): XmlElement | undefined {
   const root = pkg.manifest.root;
   if (owner === 'manifest') return root;
-  const res = getResources(root).find((r) => r.identifier === owner.resource);
+  const res = findResource(root, owner.resource);
   if (!res || !isFileOwner(owner)) return res?.element;
   const base = baseOf(root, res.element);
   return res.element.children.find(
@@ -290,10 +290,7 @@ function ownerElement(pkg: QtiPackage, owner: MetadataOwner): XmlElement | undef
 /** The error of an owner that does not exist: no manifest, no such resource, or no such file in it. */
 function missingOwner(pkg: QtiPackage, owner: MetadataOwner): PackageMessage {
   if (owner === 'manifest') return { code: 'cp.no-manifest', params: {}, severity: 'error' };
-  if (
-    isFileOwner(owner) &&
-    getResources(pkg.manifest.root).some((r) => r.identifier === owner.resource)
-  )
+  if (isFileOwner(owner) && findResource(pkg.manifest.root, owner.resource))
     return {
       code: 'cp.file-missing',
       params: { resource: owner.resource, path: owner.file },
@@ -384,10 +381,8 @@ export function readLomRecords(pkg: QtiPackage, owner: MetadataOwner): LomRecord
   if (own) out.push({ source: 'manifest', fields: readLom(own) });
   if (owner !== 'manifest' && !isFileOwner(owner)) {
     const root = pkg.manifest.root;
-    const resources = getResources(root);
-    const me = resources.find((r) => r.identifier === owner.resource);
-    for (const id of me?.dependencies ?? []) {
-      const dep = resources.find((r) => r.identifier === id);
+    for (const id of findResource(root, owner.resource)?.dependencies ?? []) {
+      const dep = findResource(root, id);
       if (!dep || canonicalResourceType(dep.type) !== 'resourcemetadata/xml') continue;
       for (const p of resourceFilePaths(root, dep)) {
         const lom = externalLom(pkg, p)?.root;
@@ -488,7 +483,7 @@ export function addExternalLom(
     messages: [{ code, params, severity: 'error' as const }],
   });
   const root = pkg.manifest.root;
-  const owner = getResources(root).find((r) => r.identifier === resource);
+  const owner = findResource(root, resource);
   if (!owner) return fail('cp.resource-unknown', { resource });
   const records = readLomRecords(pkg, { resource });
   const external = records.filter((r) => r.source !== 'manifest');

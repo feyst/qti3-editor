@@ -922,9 +922,9 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Controle: `SCORE/MAXSCORE ⇒ base-type float; PASSED ⇒ base-type boolean (cardinality single).`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§2.2.2#Variables`, `info§4.5#Root_OutcomeDeclaration`, `info§4.5.3#RootCharacteristic_OutcomeDeclaration.Attr_base-type`
+- specRef: `info§4.5#Root_OutcomeDeclaration`, `info§2.2.2.3`
 - Bron: info-model
-- **Correctie (opmerking):** Officiële voorbeelden declareren SCORE soms als integer. Blijft een fout (MUST in info §2.2.2.3); bij import biedt de editor aan het type naar float om te zetten en controleert dan de regels die SCORE zetten (integer-expressies vragen qti-integer-to-float).
+- **Correctie (opmerking):** Officiële voorbeelden declareren SCORE soms als integer. Blijft een fout (info §4.5; §2.2.2.3 licht toe). Bij import zet de editor het type naar float en past de regels aan die SCORE zetten (integer-expressies vragen qti-integer-to-float).
 
 ## BIND-04
 

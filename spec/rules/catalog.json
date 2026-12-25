@@ -1447,16 +1447,15 @@
       "check": "SCORE/MAXSCORE ⇒ base-type float; PASSED ⇒ base-type boolean (cardinality single).",
       "severity": "error",
       "specRef": [
-        "info§2.2.2#Variables",
         "info§4.5#Root_OutcomeDeclaration",
-        "info§4.5.3#RootCharacteristic_OutcomeDeclaration.Attr_base-type"
+        "info§2.2.2.3"
       ],
       "source": [
         "info-model"
       ],
       "correction": {
         "kind": "opmerking",
-        "note": "Officiële voorbeelden declareren SCORE soms als integer. Blijft een fout (MUST in info §2.2.2.3); bij import biedt de editor aan het type naar float om te zetten en controleert dan de regels die SCORE zetten (integer-expressies vragen qti-integer-to-float)."
+        "note": "Officiële voorbeelden declareren SCORE soms als integer. Blijft een fout (info §4.5; §2.2.2.3 licht toe). Bij import zet de editor het type naar float en past de regels aan die SCORE zetten (integer-expressies vragen qti-integer-to-float)."
       },
       "category": "spec"
     },

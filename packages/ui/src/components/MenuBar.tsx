@@ -80,6 +80,42 @@ function enabledItems(list: HTMLElement): ItemEl[] {
   return [...list.querySelectorAll<ItemEl>(ITEM_SELECTOR)];
 }
 
+/** The room kept between a menu and the edge of the window. */
+const EDGE = 8;
+
+/**
+ * Keeps an open menu inside the window: a list under a title scrolls when it is too long, a list
+ * beside an item first moves up, or to the other side, and scrolls when the window is still too low.
+ */
+function keepInWindow(list: HTMLElement) {
+  if (list.style.maxHeight || list.style.position) return;
+  const rect = list.getBoundingClientRect();
+  const bottom = window.innerHeight - EDGE;
+  const beside = list.parentElement?.closest<HTMLElement>('[role="menu"]');
+  let top = rect.top;
+  if (beside) {
+    const tooLow = rect.bottom > bottom;
+    const outside = rect.left < 0 || rect.right > window.innerWidth;
+    // A list that scrolls would cut off what stands beside it, so then this one leaves it too.
+    if (!tooLow && !outside && !beside.style.maxHeight) return;
+    top = Math.max(EDGE, Math.min(rect.top, bottom - rect.height));
+    const from = beside.getBoundingClientRect();
+    let left = rect.left;
+    if (rect.right > window.innerWidth) left = from.left - rect.width;
+    else if (rect.left < 0) left = from.right;
+    Object.assign(list.style, {
+      position: 'fixed',
+      top: `${String(top)}px`,
+      left: `${String(Math.max(0, left))}px`,
+      right: 'auto',
+    });
+  }
+  if (top + rect.height > bottom) {
+    list.style.maxHeight = `${String(bottom - top)}px`;
+    list.style.overflowY = 'auto';
+  }
+}
+
 /**
  * Menu bar with real submenus (schil.md section 4, richtlijn.md section 9).
  * Roving tabindex: one tab stop. Disabled items stay visible and are skipped by arrows.
@@ -179,6 +215,11 @@ export function MenuBar({
     }),
     [activeId, collapsedLabel, openMenu, rememberReturn, titleEl],
   );
+
+  // Before the focus below, which scrolls its item into view inside a list that was capped here.
+  useLayoutEffect(() => {
+    rootRef.current?.querySelectorAll<HTMLElement>('[role="menu"]').forEach(keepInWindow);
+  }, [openId, subPath]);
 
   // Apply pending focus after the menu lists rendered.
   useLayoutEffect(() => {

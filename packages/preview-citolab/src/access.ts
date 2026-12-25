@@ -409,6 +409,19 @@ export function exposeInteractions(
     set(trigger, 'aria-label', `${name}: ${chosen && value ? value : words.nothingChosen}`);
   };
 
+  /**
+   * The player hangs the objects to place under the picture without taking room for them, so they
+   * lay over what follows the question (Submit). The stage keeps that room free itself.
+   */
+  function makeRoom(stage: HTMLElement): void {
+    const objects = stage.querySelectorAll<HTMLImageElement>(
+      'qti-position-object-interaction > img',
+    );
+    const height = Math.max(0, ...Array.from(objects, (img) => img.offsetHeight));
+    const margin = height > 0 ? `${String(height)}px` : '';
+    if (stage.style.marginBottom !== margin) stage.style.marginBottom = margin;
+  }
+
   function sync(): void {
     watch(host);
     for (const el of deep(host)) if (el.shadowRoot) watch(el.shadowRoot);
@@ -433,6 +446,8 @@ export function exposeInteractions(
       set(img, 'role', 'application');
       set(img, 'aria-label', fill(words.move, { name: img.alt || fill(words.answer, { n: 1 }) }));
     }
+    for (const stage of Array.from(host.querySelectorAll<HTMLElement>('qti-position-object-stage')))
+      makeRoom(stage);
     for (const media of Array.from(host.querySelectorAll('audio, video')))
       set(media, 'controls', '');
   }
@@ -573,7 +588,8 @@ export function exposeInteractions(
   host.addEventListener('keydown', onKeyDown);
   host.addEventListener('click', onClick, true);
   // In the capture phase: the player's item stops its answer events on the way up.
-  const events = ['keyup', 'focusin', 'qti-interaction-response'] as const;
+  // `load`: the size of an object is known once its picture is in.
+  const events = ['keyup', 'focusin', 'load', 'qti-interaction-response'] as const;
   for (const name of events) host.addEventListener(name, later, true);
   sync();
   later();

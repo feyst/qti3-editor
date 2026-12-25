@@ -1,5 +1,6 @@
-// One axe scan per screen and per dialog of the app, in light, and in dark only the color rules (no stylesheet
-// shows, hides or adds content per mode); a dialog is scanned by itself. After every dialog the focus must be where it was before the menu was
+// One axe scan per screen and per dialog of the app, in light; in dark only the color rules (no stylesheet shows,
+// hides or adds content per mode), on the views and on two dialogs (their colors are shared). A dialog, menu or
+// panel is scanned by itself. After every dialog the focus must be where it was before the menu was
 // opened (WCAG 2.4.3 Focus Order, 3.2.1 On Focus; the APG dialog pattern returns focus to the invoker) and its
 // checkboxes must be a large enough target (WCAG 2.5.8). Includes View > Dark page (ADR 0005, WCAG 1.4.3).
 // What fails is collected and listed at the end, so one run shows the whole list. Keys, narrow windows and
@@ -130,7 +131,9 @@ const KEYS = {
   sharedSheet: 'Control+Shift+K',
 } as const;
 
-test('every main view of an item is axe-clean in light and dark', async ({ page }) => {
+test('[ADR 0005 | WCAG 1.4.3 | WCAG 4.1.2] every main view of an item, a menu, the Problems panel and the dark page are axe-clean', async ({
+  page,
+}) => {
   await itemContext(page);
   const issues: string[] = [];
   for (const [name, key] of Object.entries(KEYS)) {
@@ -143,6 +146,33 @@ test('every main view of an item is axe-clean in light and dark', async ({ page 
   await waitForIdle(page);
   issues.push(...(await axeIssues(page, 'view try it')));
   await press(page, 'Escape');
+  await test.step('a menu, the Problems panel with a note, the window of a Hint button', async () => {
+    await page.getByRole('menubar').getByRole('menuitem', { name: 'Insert', exact: true }).click();
+    await expect(page.getByRole('menu').first()).toBeVisible();
+    issues.push(
+      ...(await axeIssues(page, 'menu Insert', { within: '[role="menu"]', dark: false })),
+    );
+    await page.keyboard.press('Escape');
+    await waitForIdle(page);
+    await press(page, 'F7');
+    const problems = page.locator('[data-region="problems"]');
+    await expect(problems).toContainText('Give the correct answer.');
+    issues.push(
+      ...(await axeIssues(page, 'Problems panel', {
+        within: '[data-region="problems"]',
+        dark: false,
+      })),
+    );
+    await press(page, 'F7');
+    await sheet(page).locator('p').first().click();
+    await press(page, 'End', 'Enter');
+    await runCommand(page, 'Hint button');
+    await expect(page.locator('.qe-popover')).toBeVisible();
+    await waitForIdle(page, 100);
+    issues.push(...(await axeIssues(page, 'Hint button window', { within: '.qe-popover' })));
+    await page.keyboard.press('Escape');
+    await waitForIdle(page);
+  });
   // View > Dark page (ADR 0005): the page itself dark, with a marked answer and a table.
   await page
     .getByRole('button', { name: /^Mark correct, answer A/ })
@@ -168,7 +198,9 @@ test('every main view of an item is axe-clean in light and dark', async ({ page 
   expect(issues).toEqual([]);
 });
 
-test('every main view of a package is axe-clean in light and dark', async ({ page }) => {
+test('[WCAG 1.4.3 | WCAG 2.4.3] every main view of a package is axe-clean in light and dark', async ({
+  page,
+}) => {
   await packageContext(page);
   const issues: string[] = [];
   issues.push(...(await axeIssues(page, 'view test outline')));
@@ -222,7 +254,10 @@ async function dialogIssues(
   const dialog = page.locator(`[data-dialog-id="${id}"]`);
   await expect(dialog).toBeVisible();
   await waitForIdle(page, 100);
-  const found = await axeIssues(page, `dialog ${id}`, { within: '[data-dialog-id]' });
+  const found = await axeIssues(page, `dialog ${id}`, {
+    within: '[data-dialog-id]',
+    dark: id === 'settings',
+  });
   const small = await dialog.locator('input[type="checkbox"]').evaluateAll((boxes) =>
     boxes
       .filter((box) => box.getClientRects().length > 0)
@@ -243,7 +278,9 @@ async function dialogIssues(
   return found;
 }
 
-test('every dialog of the menus is axe-clean and returns the focus', async ({ page }) => {
+test('[WCAG 2.4.3 | WCAG 2.5.8] every dialog of the menus is axe-clean and returns the focus', async ({
+  page,
+}) => {
   await itemContext(page);
   const issues: string[] = [];
   for (const entry of DIALOGS) {

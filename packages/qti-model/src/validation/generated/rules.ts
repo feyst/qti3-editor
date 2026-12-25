@@ -483,11 +483,7 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
   'OUT-01': {
     severity: 'error',
     category: 'spec',
-    specRef: [
-      'info§2.2.2#Variables',
-      'info§4.5#Root_OutcomeDeclaration',
-      'info§4.5.3#RootCharacteristic_OutcomeDeclaration.Attr_base-type',
-    ],
+    specRef: ['info§4.5#Root_OutcomeDeclaration', 'info§2.2.2.3'],
     correction: 'opmerking',
   },
   'BIND-04': {

@@ -60,6 +60,19 @@ describe('keys and names the player does not give', () => {
     expect(key(slider, 'Tab')).toBe(true);
   });
 
+  it('[info§5.107] position object: the stage keeps room under the picture for its objects', async () => {
+    const host = player(
+      '<qti-position-object-stage><img alt="Room"><qti-position-object-interaction response-identifier="O"><img alt="Pot"></qti-position-object-interaction></qti-position-object-stage>',
+    );
+    const stage = one(host, 'qti-position-object-stage');
+    expect(stage.style.marginBottom).toBe('');
+    const pot = one(host, 'qti-position-object-interaction > img');
+    Object.defineProperty(pot, 'offsetHeight', { value: 100 });
+    pot.dispatchEvent(new Event('load'));
+    await new Promise((done) => requestAnimationFrame(done));
+    expect(stage.style.marginBottom).toBe('100px');
+  });
+
   it('[info§5.107] select point: a tab stop on the picture, arrows move, Enter places, Delete removes', () => {
     const host = player(
       '<qti-select-point-interaction response-identifier="P" max-choices="2"><img width="300" height="200" alt="A map"></qti-select-point-interaction>',

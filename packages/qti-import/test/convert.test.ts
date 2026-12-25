@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { parseXml, type XmlElement } from '@qti3-editor/qti-model';
+import {
+  parseDocument,
+  parseXml,
+  serializeXml,
+  validate,
+  type XmlElement,
+} from '@qti3-editor/qti-model';
 import { convertQti2, IMPORT_MARKER_CLASS, IMPORT_ORIGINAL_CLASS, type ImportReport } from '../src';
 import { validateXsd } from './helpers';
 
@@ -219,7 +225,7 @@ describe('class B: converted with a rule, reported as info', () => {
     });
   });
 
-  it('[import:rp-template-score-type | info§2.2.2.3] declares an integer SCORE as a float when a standard template sets it', () => {
+  it('[import:rp-template-score-type | info§4.5] declares an integer SCORE as a float when a standard template sets it', () => {
     const decl = `<outcomeDeclaration identifier="SCORE" cardinality="single" baseType="integer"/>\n`;
     const r = convertQti2(
       item(choice(' maxChoices="1"'), choiceDecl + decl).replace(
@@ -229,8 +235,6 @@ describe('class B: converted with a rule, reported as info', () => {
     );
     expect(r.output).toContain('base-type="float"');
     expect(codes(r.report)).toContain('import.base-type-changed');
-    const own = convertQti2(item(choice(' maxChoices="1"'), choiceDecl + decl));
-    expect(own.output).not.toContain('identifier="SCORE" cardinality="single" base-type="float"');
   });
 
   it('writes the standard response processing template URI of QTI 3.0', () => {
@@ -436,21 +440,6 @@ describe('what stays', () => {
     expect(v['i.xml']?.errors).toEqual([]);
   });
 
-  it('[import:rp-template-score-type | info§2.2.2.3] an integer SCORE with rules of its own stays and is reported', () => {
-    const r = convertQti2(
-      item(
-        `<p>x</p>`,
-        `<outcomeDeclaration identifier="SCORE" cardinality="single" baseType="integer"/>\n`,
-      ),
-    );
-    expect(find(root(r.output), 'qti-outcome-declaration')?.attributes['base-type']).toBe(
-      'integer',
-    );
-    const m = r.report.messages.find((x) => x.code === 'import.base-type-changed');
-    expect(m).toMatchObject({ level: 'warning', variant: 'kept' });
-    expect(m?.plain).toContain('requires the score to be a decimal number');
-  });
-
   it('keeps text, comments and whitespace of the content', () => {
     const r = convertQti2(item(`<!-- note --><p>  keep   this </p>`));
     expect(r.output).toContain('<!-- note -->');
@@ -487,5 +476,73 @@ describe('the output is valid QTI 3.0.1', () => {
     const results = await validateXsd(cases, 'asi-3.0.1');
     for (const [name, r] of Object.entries(results))
       expect({ name, errors: r.errors }).toEqual({ name, errors: [] });
+  });
+});
+
+const intDecl = (id: string) =>
+  `<outcomeDeclaration identifier="${id}" cardinality="single" baseType="integer"/>\n`;
+const withRules = (decls: string, rules: string) =>
+  item(choice(' maxChoices="1"'), choiceDecl + decls).replace(
+    '</assessmentItem>',
+    `<responseProcessing>${rules}</responseProcessing></assessmentItem>`,
+  );
+const int = (v: number) => `<baseValue baseType="integer">${String(v)}</baseValue>`;
+const set = (id: string, e: string) => `<setOutcomeValue identifier="${id}">${e}</setOutcomeValue>`;
+const baseType = (out: string | null, id: string): string | undefined =>
+  parseXml(out ?? '')
+    .root.children.flatMap((c) => (c.kind === 'element' ? [c] : []))
+    .find((c) => c.name === 'qti-outcome-declaration' && c.attributes['identifier'] === id)
+    ?.attributes['base-type'];
+const problems = (out: string | null): string[] =>
+  validate(parseDocument(out ?? ''))
+    .filter((p) => p.severity === 'error')
+    .map((p) => p.messageKey);
+
+describe('an integer SCORE with rules of its own', () => {
+  it('[import:rp-template-score-type | info§4.5] becomes a float together with the values and comparisons of its rules', () => {
+    const r = convertQti2(
+      withRules(
+        intDecl('SCORE') + intDecl('MAXSCORE'),
+        set('MAXSCORE', int(2)) +
+          set('SCORE', `<sum><variable identifier="SCORE"/>${int(1)}</sum>`) +
+          set('SCORE', `<sum>${int(1)}${int(1)}</sum>`) +
+          `<responseCondition><responseIf><match><variable identifier="SCORE"/>${int(2)}</match>${set('SCORE', int(0))}</responseIf></responseCondition>`,
+      ),
+    );
+    expect(r.output?.match(/base-type="integer"/g)).toBeNull();
+    expect(r.output).toContain('<qti-base-value base-type="float">2</qti-base-value>');
+    expect(problems(r.output)).toEqual([]);
+    const m = r.report.messages.find((x) => x.code === 'import.base-type-changed');
+    expect(m).toMatchObject({ level: 'info', variant: 'rules' });
+    // Round trip: what is written is read and written again unchanged.
+    expect(serializeXml(parseXml(r.output ?? ''))).toBe(r.output);
+  });
+
+  it('[import:rp-template-score-type | info§4.5] wraps a whole-number expression that is assigned to it', () => {
+    const r = convertQti2(
+      withRules(
+        intDecl('SCORE') + intDecl('N'),
+        set('N', int(3)) + set('SCORE', '<variable identifier="N"/>'),
+      ),
+    );
+    expect(r.output).toContain('<qti-integer-to-float>');
+    expect(baseType(r.output, 'N')).toBe('integer');
+    expect(problems(r.output)).toEqual([]);
+  });
+
+  it('[import:rp-template-score-type | info§4.5] stays an integer when a rule needs a whole number', () => {
+    const r = convertQti2(
+      withRules(
+        intDecl('SCORE') + intDecl('HALF'),
+        set('SCORE', int(2)) +
+          set('HALF', `<integerDivide><variable identifier="SCORE"/>${int(2)}</integerDivide>`),
+      ),
+    );
+    expect(baseType(r.output, 'SCORE')).toBe('integer');
+    expect(r.output).not.toContain('base-type="float"');
+    expect(problems(r.output).filter((k) => !k.startsWith('validation.OUT-01'))).toEqual([]);
+    const m = r.report.messages.find((x) => x.code === 'import.base-type-changed');
+    expect(m).toMatchObject({ level: 'warning', variant: 'kept' });
+    expect(m?.plain).toContain('need a whole number');
   });
 });

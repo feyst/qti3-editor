@@ -505,6 +505,20 @@ test.describe('walkthrough of the graphic questions (ontwerper-b)', () => {
       await inPlayer(page);
       await expect(host(page).locator('qti-position-object-interaction img').first()).toBeVisible();
       await shot(page, 'position-4-player');
+      // An object lying where Submit is does not keep the student from clicking it: the player
+      // hangs the objects under the picture without taking room for them.
+      const submit = page.getByRole('button', { name: 'Submit' });
+      const to = await submit.boundingBox();
+      if (!to) throw new Error('no Submit');
+      await host(page)
+        .locator('qti-position-object-interaction img')
+        .first()
+        .evaluate((el: HTMLElement, at) => {
+          const now = el.getBoundingClientRect();
+          el.style.left = `${String(el.offsetLeft + at.x - now.x)}px`;
+          el.style.top = `${String(el.offsetTop + at.y - now.y)}px`;
+        }, to);
+      await submit.click({ trial: true });
     });
   });
 });

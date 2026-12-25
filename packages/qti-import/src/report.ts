@@ -136,7 +136,8 @@ export type ImportVariant =
   | 'no-description'
   | 'inline'
   | Unusable
-  | 'kept';
+  | 'kept'
+  | 'rules';
 
 export interface ImportReport {
   /** The QTI version of the input; `null` when it is not a QTI 2.1 or 2.2 document. */
