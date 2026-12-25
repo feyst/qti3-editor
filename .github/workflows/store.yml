@@ -147,17 +147,21 @@ jobs:
           name: store-mac-app
           path: ${{ runner.temp }}/mac-app.tar.gz
           if-no-files-found: error
-      # Ad-hoc signed with the entitlements of the store build: does the app start in the sandbox?
-      - name: Start the app in the sandbox
+      # Ad-hoc signed with the entitlements of the store build: does the app start and save in the sandbox?
+      - name: Start the app in the sandbox and save
         if: github.event_name == 'pull_request'
         run: |
           app="$RUNNER_TEMP/mac/QTI 3 Editor.app"
           codesign --force --sign - --entitlements store/entitlements.plist "$app"
           codesign --display --entitlements - "$app"
-          open "$app"
-          sleep 20
-          pgrep -fl qti3-editor-desktop
-          test -d "$HOME/Library/Containers/org.qti3editor.desktop/Data"
+          store/mac-save-test.sh "$app" "$RUNNER_TEMP/shots"
+      - uses: actions/upload-artifact@v7
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: mac-save-test
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
+          retention-days: 7
 
   mac-publish:
     name: Upload to App Store Connect
