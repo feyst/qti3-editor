@@ -62,11 +62,12 @@ Vanaf dan gaat elke tag vanzelf naar de certificering. Dit werkt alleen voor een
 
 ### Mac App Store
 
-**Zet dit pas aan als Citolab toestemming geeft** (ADR 0074): de app bevat GPL-3.0-code van Citolab,
-en de voorwaarden van de App Store staan daar volgens de FSF haaks op.
+De licentie is akkoord volgens de opdrachtgever (2026-12-25, ADR 0074). Bewaar de toestemming van
+Citolab bij het project; zonder die toestemming hoort deze schakelaar uit.
 
 1. Word lid van het Apple Developer Program.
-2. Registreer de bundle-id `org.qti3editor.desktop` en maak de app aan in App Store Connect.
+2. Registreer de bundle-id `org.qti3editor.desktop` en maak de app aan in App Store Connect. De
+   bundle-id staat daarna vast.
 3. Maak twee certificaten, *Apple Distribution* en *Mac Installer Distribution*, en exporteer ze samen
    als een `.p12`. Maak ook een provisioning profile van het type *Mac App Store Connect*.
 4. Maak in App Store Connect een API-sleutel met de rol *App Manager*.
@@ -76,6 +77,19 @@ en de voorwaarden van de App Store staan daar volgens de FSF haaks op.
    - `APPSTORE_PROVISIONING_PROFILE`: het profiel, base64;
    - `APPSTORE_API_KEY` (inhoud van de `.p8`), `APPSTORE_API_KEY_ID` en `APPSTORE_API_ISSUER`.
 6. Zet `QTI3_APPSTORE` op `on`.
+
+Geen Mac? De certificaten van stap 3 kunnen ook met OpenSSL 3 (niet getest). Upload bij beide
+certificaten dezelfde `apple.csr`:
+
+```sh
+openssl req -new -newkey rsa:2048 -nodes -keyout apple.key -out apple.csr -subj "/CN=QTI 3 Editor"
+# na het downloaden van distribution.cer en mac_installer.cer:
+for c in distribution mac_installer; do openssl x509 -inform der -in $c.cer; done > certs.pem
+openssl pkcs12 -export -legacy -inkey apple.key -in certs.pem -out certs.p12
+base64 -w0 certs.p12   # de waarde van APPSTORE_CERTIFICATES
+```
+
+Bewaar `apple.key` en de `.p12` in een wachtwoordkluis, nooit in de repository.
 
 Een tag zet de build in App Store Connect en TestFlight. **Indienen voor beoordeling doe je daar met
 de hand.**

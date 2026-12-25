@@ -1,6 +1,6 @@
 # 0074 — Pakketten voor de Microsoft Store en de Mac App Store
 
-Datum: 2026-12-25 · Status: **voorstel**; gebouwd, maar uitgeschakeld. De opdrachtgever vroeg of een
+Datum: 2026-12-25 · Status: **aanvaard** voor de Mac App Store, Microsoft Store later; gebouwd, maar uitgeschakeld. De opdrachtgever vroeg of een
 tag automatisch kan bouwen, ondertekenen en naar beide stores kan pushen. Vult
 [0004](0004-platformen-en-builds.md) aan.
 
@@ -19,6 +19,8 @@ tag automatisch kan bouwen, ondertekenen en naar beide stores kan pushen. Vult
   MIT-code is geen probleem.
 - **GPL in de Microsoft Store.** Daar kan een app eigen licentievoorwaarden meegeven. Jean-Baptiste Kempf
   (VideoLAN) noemt het "quite safe". Vul bij de indiening de GPL in als licentie.
+- **Antwoord van de opdrachtgever (2026-12-25):** "Licentie is akkoord". De Mac App Store kan dus aan
+  zodra de Apple-sleutels er zijn. Er is een Apple-account en nog geen Microsoft-account.
 - Dit is geen juridisch advies.
 
 ## Opties
