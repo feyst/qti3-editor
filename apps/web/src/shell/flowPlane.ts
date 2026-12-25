@@ -16,6 +16,12 @@ export interface FlowPlane {
    * the dialogs of a document page belong to that page and are not used for the plane.
    */
   openDialog(request: DialogRequest): void;
+  /**
+   * The text is part of the item (a pop-up): with no step of its own left, Undo and Redo go on in
+   * the history of the item. Its own history starts again after a change outside the text, such as
+   * a card in the catalog.
+   */
+  thenPage?: boolean;
 }
 
 let current: FlowPlane | null = null;

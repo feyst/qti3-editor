@@ -22,12 +22,12 @@ export const sumCounts = (list: readonly Counts[]): Counts => ({
   attention: list.reduce((n, c) => n + c.attention, 0),
 });
 
-/** "3 things were changed, 1 needs your attention." */
+/** "3 things were changed, 1 to check." */
 export function summaryOf(counts: Counts): string {
   if (counts.changed === 0 && counts.attention === 0) return ir('bar.nothing');
   const parts = [
     ...(counts.changed > 0 ? [ir('bar.changed', { count: counts.changed })] : []),
-    ...(counts.attention > 0 ? [ir('bar.attention', { count: counts.attention })] : []),
+    ...(counts.attention > 0 ? [ir('report.check', { count: counts.attention })] : []),
   ];
   return `${parts.join(', ')}.`;
 }

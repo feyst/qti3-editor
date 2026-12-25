@@ -17,6 +17,8 @@ export function stimulusCatalogHost(controller: ShellController, path: string): 
   const bytes = () => controller.packageData()?.files.find((f) => f.path === path)?.bytes;
   if (!editor || !bytes()) return null;
   const read = () => parseXml(cp.bytesToText(bytes() ?? new Uint8Array()));
+  // A file that items include (xi:include) has no place for a catalog of its own.
+  if (read().root.name !== 'qti-assessment-stimulus') return null;
   // The catalog functions read and write the `qti-catalog-info` of a root: an item or a stimulus.
   const asItem = (root: ReturnType<typeof read>['root']) => ({ root }) as unknown as ItemDocument;
   let before: Uint8Array | undefined;

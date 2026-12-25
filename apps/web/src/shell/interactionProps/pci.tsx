@@ -1,3 +1,4 @@
+import { PciCatalog } from './PciCatalog';
 import {
   addModule,
   convertFallbackConfiguration,
@@ -544,11 +545,13 @@ export function PciProperties({ ctx }: { ctx: InteractionPropsContext }) {
             </Row>
           ),
         )}
-        <p className="qe-hint">
-          {editorT('page.props.pci.catalog', {
-            count: xml.children.filter(el).filter((c) => c.name === 'qti-catalog-info').length,
-          })}
-        </p>
+        <PciCatalog
+          xml={xml}
+          editor={ctx.sel.editor}
+          onChange={(next) => {
+            set(next);
+          }}
+        />
         {newQuestion ? (
           <>
             <Row id="pci.baseType" label={editorT('page.props.pci.handsBack')}>

@@ -176,6 +176,7 @@ export function createTauriBackend(options: TauriBackendOptions): StorageBackend
     async saveText({ suggestedName, filters, text, near }) {
       const where = near ? parentOf(near) : null;
       const picked = await deps.dialog.save({
+        title: translate('platform.dialog.saveReport'),
         defaultPath: where === null ? suggestedName : `${where}${suggestedName}`,
         filters: filters.map((f) => ({ name: f.name, extensions: [...f.extensions] })),
       });

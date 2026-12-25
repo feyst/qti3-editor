@@ -11,6 +11,7 @@ import {
 } from '@qti3-editor/editor';
 import { PropertySection } from '@qti3-editor/ui';
 import { editorT } from '../editorTexts';
+import { inSentence } from '../plainNames';
 import { DeleteButton, List, ListRow } from '../panel/lists';
 import { dropCard } from './catalogActions';
 import { useShellState } from '../context';
@@ -109,7 +110,7 @@ function CardList({
               {editorT('a11y.catalog.table.edit')}
             </button>
             <DeleteButton
-              name={kindName(card.support).toLowerCase()}
+              name={inSentence(kindName(card.support))}
               thing={kindName(card.support)}
               controlId={
                 glossaryOnly ? 'catalog.section.removeFromGlossary' : 'catalog.section.deleteCard'

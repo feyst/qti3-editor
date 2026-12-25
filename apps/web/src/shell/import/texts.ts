@@ -13,8 +13,10 @@ export const IMPORT_TEXTS = {
   'importReport.bar.titleAny': 'Converted from QTI 2.x.',
   'importReport.bar.changed': '{{count}} things were changed',
   'importReport.bar.changed_one': '1 thing was changed',
-  'importReport.bar.attention': '{{count}} need your attention',
-  'importReport.bar.attention_one': '1 needs your attention',
+  // The saved and copied report names what the converter asks to check with the bar's words (desktop
+  // walkthrough 2026-12-25, L10): "need your attention" is for what is open in Problems.
+  'importReport.report.check': '{{count}} to check',
+  'importReport.report.check_one': '1 to check',
   // The open count is the one of the status bar, the Problems panel and "Not right yet".
   'importReport.bar.open': '{{what}} need your attention',
   'importReport.bar.open_one': '{{what}} needs your attention',

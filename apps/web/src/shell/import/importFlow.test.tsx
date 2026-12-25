@@ -119,7 +119,7 @@ describe('[ADR 0063] a converted 2.x item in the shell', () => {
     expect(json.version).toBe('2.2');
     expect(json.documents['old.xml']?.counts.error).toBe(1);
     expect(json.documents['old.xml']?.draft).toBe(true);
-    expect(await save('/Toetsen/report.txt')).toContain('1 needs your attention.');
+    expect(await save('/Toetsen/report.txt')).toContain('1 to check.');
     expect(controller.saveNear).toEqual(['/Toetsen/old.xml', '/Toetsen/old.xml']);
   });
 

@@ -30,9 +30,9 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
   'cp.resource-without-files': 'The resource "{resource}" lists no files.',
   'cp.dependency-unknown':
     'The resource "{resource}" depends on "{identifierref}", which does not exist.',
-  'cp.variant-present': 'The resource "{resource}" has {count} variant(s), which are not written.',
+  'cp.variant-present': 'Variants of resource "{resource}" that are not written: {count}.',
   'cp.variant-dropped':
-    'The {count} variant(s) of resource "{resource}" were removed; its files stay.',
+    'Variants of resource "{resource}" were removed: {count}. Their files stay.',
   'cp.file-unreferenced': 'The file "{path}" is in the package but no resource lists it.',
   'cp.unreadable-document':
     'The document "{path}" could not be read, so its references were not checked.',
@@ -61,7 +61,7 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
   'cp.report.variant-lost':
     'Resource "{resource}": the variant relation ({variants}, variant of {variantOf}) and its accessibility values ({fields}) cannot be stored in QTI 3.0.1 and are not written.',
   'cp.report.catalog-card-offer':
-    'Resource "{resource}": the file(s) {files} of its variant "{variantResource}" can be added as a catalog card instead. This is not the same: the file is offered to a student with that support, it no longer replaces the item.',
+    'Resource "{resource}": what its variant "{variantResource}" holds ({files}) can be added as a catalog card instead. This is not the same: the file is offered to a student with that support, it no longer replaces the item.',
   'cp.report.file-metadata-lost':
     'The element {element} in the metadata of "{path}" (resource "{resource}") is not written.',
   'cp.import-extension': 'The file "{path}" is a QTI {kind}; its name must end in .xml.',
@@ -85,7 +85,7 @@ export const packageMessagesEn: Readonly<Record<string, string>> = {
   'cp.move-same-resource': 'The file "{path}" belongs to resource "{resource}" already.',
   'cp.move-last-file':
     'The file "{path}" is the only file of resource "{resource}"; a resource without a file is not allowed.',
-  'cp.organizations-removed': '{count} organization(s) were taken out of the packing list.',
+  'cp.organizations-removed': 'Organizations taken out of the packing list: {count}.',
   'cp.lom-multiple':
     'The metadata record "{source}" has {count} of {element}; the LOM profile allows exactly one (or none). The first one is shown, the others are kept.',
   'cp.rename-empty': 'The name cannot be empty.',

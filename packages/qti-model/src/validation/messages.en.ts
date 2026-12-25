@@ -120,7 +120,8 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
     'Quotation marks {position} a quotation (q) are added by the browser; leave them out.',
   'validation.Q-01.quote-inside':
     'Quotation marks at the {position} of a quotation (q) are added by the browser; leave them out.',
-  'validation.DETAILS-01.not-allowed': 'A details block cannot be placed directly in {parent}.',
+  'validation.DETAILS-01.not-allowed':
+    'A details block cannot be placed directly in this part: {parent}.',
   'validation.CHILD-01.unexpected-position':
     'A {child} is not expected at this place inside {parent}; the order of the content is fixed.',
   'validation.PV-01.not-printable':
@@ -244,7 +245,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.INC-02.fragment-problem':
     'The fragment "{fragment}" breaks a rule in the context of this item. Open that file to solve it.',
   'validation.INC-03.wrong-root':
-    'The included file "{href}" starts with {root}; in a section it must be an item, a section or a section reference. Include another file.',
+    'The included file "{href}" is of the wrong kind ({root}); in a section it must be an item, a section or a section reference. Include another file.',
   'validation.INC-01.xpointer':
     'Only a part of the file "{href}" is included, which is not allowed. Include the whole file.',
   'validation.INC-01.parse-text':
@@ -362,7 +363,7 @@ export const validationMessagesEn: Readonly<Record<string, string>> = {
   'validation.PKG-01.href-not-xml':
     'The main file of an entry in the packing list, "{href}", must be an XML file. Point it at the XML file.',
   'validation.PKG-02.type-mismatch':
-    'The type in the packing list ({type}) does not fit the file, which starts with {root} (expected {expected}).',
+    'The type in the packing list does not fit the file. Listed: {type}. In the file: {root}. Expected: {expected}.',
   'validation.PKG-03.unknown-dependency':
     'The dependency "{identifierref}" refers to a resource that does not exist. Delete the dependency from the packing list.',
   'validation.PKG-03.undeclared-dependency':

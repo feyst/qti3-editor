@@ -3,6 +3,7 @@ import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useMemo, useRef, useState } from 'react';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
+import { modelMessage } from '../package/actions';
 import type { Doc } from '../store';
 import { filesSince, snapshotFiles } from '../undoJournal';
 import { fragmentFiles, importFragment, relativeHref } from './ops';
@@ -15,11 +16,7 @@ import { afterDialogFrame } from '../focus';
  */
 function reason(m: cp.PackageMessage): string {
   if (m.code === 'include.not-fragment') return editorT('include.dialog.notFragment');
-  const text = cp.packageMessagesEn[m.code] ?? m.code;
-  return text.replaceAll(/\{(\w+)\}/g, (_, k: string) => {
-    const v = m.params?.[k];
-    return typeof v === 'string' ? v : '';
-  });
+  return modelMessage(m);
 }
 
 export function IncludeDialog({ doc }: { doc: Doc }) {

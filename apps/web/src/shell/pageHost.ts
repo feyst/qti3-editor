@@ -98,6 +98,10 @@ export interface OpenMenu {
   info: PageSelectionInfo;
   /** The control the menu was opened on, and where the focus goes back to. */
   anchor: HTMLElement | null;
+  /** The editor, for a page that is not the one of the document. */
+  editor?: PageEditor;
+  /** Entries that page cannot carry out. */
+  hidden?: (id: string) => boolean;
 }
 
 /** The field of prosemirror-history in an `EditorState` (its plugin key); see `historyMark`. */
@@ -939,6 +943,8 @@ export function createPageHost(deps: PageHostDeps) {
     closeDialog,
     menu: {
       get: (): OpenMenu | null => menu,
+      /** The menu of a page that is not the one of the document (a shared text, a pop-up). */
+      open: setMenu,
       subscribe: (listener: () => void): (() => void) => {
         menuListeners.add(listener);
         return () => {

@@ -43,7 +43,7 @@ describe('the problems of an open test (Problems panel)', () => {
 
   it('names the place in teacher words with its title, not by kind and identifier (walkthrough 2026-12-25)', () => {
     const root = parseTest(xml).root;
-    expect(placeInTest(root, { kind: 'section', identifier: 'sA' })).toBe('In section “A”');
+    expect(placeInTest(root, { kind: 'section', identifier: 'sA' })).toBe('In: section “A”');
     expect(placeInTest(root, { kind: 'section', identifier: 'nope' })).toBeNull();
   });
 });

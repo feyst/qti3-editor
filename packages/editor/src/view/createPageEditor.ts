@@ -74,6 +74,7 @@ export function createPageEditor(mount: HTMLElement, options: PageEditorOptions)
     t,
     callbacks,
     item: (): ItemDocument => write(view.state.doc),
+    ...(options.catalogItem ? { catalogItem: options.catalogItem } : {}),
   };
   const extra = callbacks;
   let editor: PageEditor | null = null;

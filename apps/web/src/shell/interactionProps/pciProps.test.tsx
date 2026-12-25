@@ -91,7 +91,7 @@ function setup(source: ItemDocument, prepare?: (editor: PageEditor) => void) {
   const id = runtime.store.getState().newItem();
   const context = {
     ...runtime.context,
-    controller: { page: { editor: () => editor } },
+    controller: { page: { editor: () => editor }, announce: () => undefined },
   } as unknown as typeof runtime.context;
   const Wrapper = ({ children }: { children: ReactNode }) =>
     wrapper({ children: <ShellContextProvider value={context}>{children}</ShellContextProvider> });
@@ -128,6 +128,43 @@ const control = (id: string, nth = 0) =>
   document.querySelectorAll<HTMLElement>(`[data-control-id="${id}"]`)[nth] as HTMLInputElement;
 
 describe('PCI Properties: UI to XML', () => {
+  const WITH_CATALOG = CLEAN_BODY.replace(
+    '<div>Start</div></qti-interaction-markup>',
+    `<div><span data-catalog-idref="start">Start</span></div></qti-interaction-markup>
+<qti-catalog-info><qti-catalog id="start"><qti-card support="simplified-language-portions"><qti-html-content>Go</qti-html-content></qti-card></qti-catalog></qti-catalog-info>`,
+  );
+  const press = (selector: string) => {
+    fireEvent.click(document.querySelector(selector) as Element);
+  };
+  const ok = '[data-dialog-id="catalog-alternative"] [data-button-id="ok"]';
+
+  it('[asi-3.0.1:qti-catalog-info | info§5.26] the own catalog of a custom question: change a card, add one, remove them with the reference', async () => {
+    const s = setup(parseItem(item(WITH_CATALOG)));
+    expect(document.querySelector('[data-pci-catalog]')?.textContent).toContain('For “Start”');
+    press('[data-control-id="pci.catalog.edit"]');
+    fireEvent.change(control('catalog.alt.text'), { target: { value: 'Begin' } });
+    press(ok);
+    s.again();
+    expect(s.xml()).toContain('>Begin</qti-html-content>');
+    press('[data-control-id="pci.catalog.add"]');
+    fireEvent.change(control('catalog.alt.support'), { target: { value: 'spoken' } });
+    fireEvent.change(control('catalog.alt.text'), { target: { value: 'Start now' } });
+    press(ok);
+    s.again();
+    expect(s.xml()).toContain('<qti-card support="spoken">');
+    expect(s.xml()).toContain('data-catalog-idref="start"');
+    expect(await xsdErrors(s.xml())).toEqual([]);
+    for (let i = 0; i < 2; i++) {
+      press('[data-control-id="pci.catalog.edit"]');
+      press('[data-dialog-id="catalog-alternative"] [data-button-id="remove"]');
+      s.again();
+    }
+    expect(s.xml()).not.toContain('qti-catalog');
+    expect(s.xml()).not.toContain('data-catalog-idref');
+    expect(document.querySelector('[data-pci-catalog]')).toBeNull();
+    expect(await xsdErrors(s.xml())).toEqual([]);
+  }, 180_000);
+
   it('type, module, setting, classes, configuration, module list, markup and variables write their XML', () => {
     const s = setup(parseItem(item(PCI_BODY)));
     fireEvent.change(control('pci.type'), { target: { value: 'urn:x.com:pci:other' } });

@@ -159,7 +159,8 @@ export function ExtendedTextProperties({ ctx }: { ctx: InteractionPropsContext }
           )}
         </Row>
       </Slot>
-      <Slot id="answer">
+      {/* Expert settings: a pattern, its message and the number base (desktop walkthrough 2026-12-25, L6). */}
+      <Slot id="more">
         <TextRow
           id="extendedText.pattern"
           label={editorT('page.props.inline.onlyAllow')}
@@ -229,6 +230,6 @@ export function ExtendedTextProperties({ ctx }: { ctx: InteractionPropsContext }
   );
 }
 
-/** Long answer in the fixed sections; Only allow is part of How students answer. */
+/** Long answer in the fixed sections; Only allow and its message are under More. */
 export const extendedTextSections = (ctx: InteractionPropsContext): PanelSections =>
   slotted(ExtendedTextProperties, { ctx }, ['answer', 'correct', 'look', 'more']);

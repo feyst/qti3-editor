@@ -8,6 +8,7 @@
  * Codes are `import.*`; the texts are English and meant for an author, the UI translates them
  * through its own i18n keys by code.
  */
+import type { Unusable } from './repair';
 import { plainText } from './plain';
 
 export type ImportLevel = 'info' | 'warning' | 'error';
@@ -38,6 +39,7 @@ export type ImportCode =
   | 'import.value-not-converted'
   | 'import.value-not-valid'
   | 'import.id-duplicate'
+  | 'import.unusable'
   | 'import.structure-fixed'
   | 'import.formatting-dropped'
   | 'import.identifier-renamed'
@@ -132,6 +134,7 @@ export type ImportVariant =
   | 'failed'
   | 'no-description'
   | 'inline'
+  | Unusable
   | 'kept';
 
 export interface ImportReport {

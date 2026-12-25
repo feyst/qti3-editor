@@ -564,6 +564,8 @@ describe('Tauri paths with spaces, non-ASCII characters and Windows separators',
     expect(disk.dialogCalls.at(-1)).toMatchObject({
       kind: 'save',
       options: {
+        // Its own title, not the "Save File" of GTK (desktop walkthrough 2026-12-25, L9).
+        title: 'platform.dialog.saveReport',
         defaultPath: 'Import report.txt',
         filters: [{ extensions: ['txt'] }, { extensions: ['json'] }],
       },

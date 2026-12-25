@@ -364,6 +364,18 @@ describe('Properties: the sections of every kind', () => {
     });
   }
 
+  it('short answer: Only allow, its message and the format are under More, not under How students answer (desktop walkthrough 2026-12-25, L6)', () => {
+    current = mount(QUESTIONS[1]?.source ?? null, { node: 'interaction_inline' });
+    const r = render(current.render((doc) => <PageProperties doc={doc} />));
+    const section = (id: string, control: string) =>
+      r.container.querySelector(`section[data-section-id="${id}"] [data-control-id="${control}"]`);
+    for (const control of ['textEntry.pattern', 'textEntry.patternMessage', 'textEntry.format']) {
+      expect(section('more', control), control).not.toBeNull();
+      expect(section('answer', control), control).toBeNull();
+    }
+    expect(section('answer', 'textEntry.placeholder')).not.toBeNull();
+  });
+
   it('Attributes is the last block of More', () => {
     current = mount(sampleItem(BODY), { caretIn: 'paragraph' });
     const r = render(current.render((doc) => <PageProperties doc={doc} />));

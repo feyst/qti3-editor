@@ -120,6 +120,18 @@ describe('parts in the wrong order or place (B4)', () => {
   });
 });
 
+describe('MathML written half with its prefix (B6)', () => {
+  it('reads unprefixed elements inside a formula as MathML', async () => {
+    // tao math2.xml: <m:math> with <semantics> and <mtable> in the default (QTI) namespace
+    const r = convertQti2(
+      `<assessmentItem xmlns="${NS}" xmlns:m="http://www.w3.org/1998/Math/MathML" identifier="i" title="t" adaptive="false" timeDependent="false"><itemBody><m:math><semantics><mrow><mi>x</mi></mrow><annotation encoding="TeX">x</annotation></semantics></m:math></itemBody></assessmentItem>`,
+    );
+    expect(r.output).toContain('<m:semantics><m:mrow><m:mi>x</m:mi></m:mrow>');
+    expect(codes(r.report)).toContain('import.structure-fixed');
+    await valid(r.output);
+  });
+});
+
 describe('fixed values written another way (B5)', () => {
   it('takes the value meant, or leaves the setting out', async () => {
     // tao linear_assessmenttest_during; instructure choice.xml; pie orientation-grid, upper-bound

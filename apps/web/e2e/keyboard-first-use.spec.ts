@@ -89,19 +89,16 @@ test.describe('First use with the keyboard only', () => {
       await expect(announcer).toContainText('rivers is already open.');
       await expect(page.getByRole('tab', { selected: true }).first()).toBeFocused();
 
-      // Close it, then reopen: a package nothing was adapted in does not open its empty lists (ADR 0051).
+      // Close it, then reopen: a package nothing was adapted in opens without an Arrival report.
       await press(page, 'Alt+q');
       await page.keyboard.type('Close package');
       await press(page, 'Enter');
       await expect(page.getByRole('treeitem')).toHaveCount(0);
       await pickAgain();
       await press(page, 'Control+o');
-      const adapted = page.locator('[data-arrival] [data-report-part="adapted"]');
-      await expect(adapted).toContainText('Adapted (0)');
-      await expect(adapted).not.toContainText('Nothing had to be adapted.');
-      await page.locator('[data-arrival] [data-report-part="adapted"] button').focus();
-      await press(page, 'Enter');
-      await expect(adapted).toContainText('Nothing had to be adapted.');
+      // Nothing adapted, kept or skipped: no Arrival report at all (desktop walkthrough M2).
+      await expect(page.getByRole('treeitem').first()).toBeVisible();
+      await expect(page.locator('[data-arrival]')).toHaveCount(0);
     },
   );
 });

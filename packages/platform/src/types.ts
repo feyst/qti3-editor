@@ -332,7 +332,8 @@ export type PlatformLabelKey =
   | 'platform.dialog.openFolder'
   | 'platform.dialog.savePackage'
   | 'platform.dialog.saveFolder'
-  | 'platform.dialog.exportPackage';
+  | 'platform.dialog.exportPackage'
+  | 'platform.dialog.saveReport';
 
 export interface PlatformStorage {
   readonly capabilities: StorageCapabilities;

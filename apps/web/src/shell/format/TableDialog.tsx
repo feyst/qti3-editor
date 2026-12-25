@@ -99,7 +99,7 @@ export function TableDialog({ doc }: { doc: Doc }) {
     >
       {number('format.table.rows', editorT('page.table.dialog.rows'), rows, setRows, true)}
       {number('format.table.columns', editorT('page.table.dialog.columns'), columns, setColumns)}
-      <label className="qe-field qe-field-inline">
+      <label className="qe-check">
         <input
           type="checkbox"
           className="qe-checkbox"
@@ -111,7 +111,7 @@ export function TableDialog({ doc }: { doc: Doc }) {
         />
         <span>{editorT('page.table.dialog.header')}</span>
       </label>
-      <label className="qe-field qe-field-inline">
+      <label className="qe-check">
         <input
           type="checkbox"
           className="qe-checkbox"

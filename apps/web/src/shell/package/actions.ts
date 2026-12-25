@@ -1,5 +1,6 @@
 import { cp } from '@qti3-editor/qti-model';
 import { useShell } from '../context';
+import { editorT } from '../editorTexts';
 import type { Line, PackageIndex } from './lines';
 import { baseName } from './lines';
 import { applyFix, addFiles, moveFile, removeWithReferences, type NewFile } from './fixes';
@@ -31,8 +32,10 @@ const read = async (f: File): Promise<NewFile> => ({
 
 /** The text of a message of the package layer with its values filled in. */
 export function modelMessage(m: cp.PackageMessage): string {
-  const text = cp.packageMessagesEn[m.code] ?? m.code;
-  return text.replace(/\{(\w+)\}/g, (_, k: string) => String(m.params?.[k] ?? ''));
+  const params = m.params ?? {};
+  // The kind of a file is a word of its own in every language: a sentence per kind.
+  const key = 'kind' in params ? `${m.code}.${String(params['kind'])}` : m.code;
+  return editorT(key, params);
 }
 
 /**

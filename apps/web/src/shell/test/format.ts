@@ -129,7 +129,8 @@ export function targetText(doc: TestDocument, target: string, itemTitle?: ItemTi
   const kind = kindText(node.kind === 'exit' ? 'section' : node.kind);
   // "Section A" stays "Section A", not "Section Section A".
   if (node.title.toLowerCase().startsWith(`${kind.toLowerCase()} `)) return node.title;
-  return tt('rule.target.node', { kind, title: node.title });
+  const named = node.kind === 'exit' ? 'section' : node.kind;
+  return tt(`rule.target.${named}`, { title: node.title });
 }
 
 /** "If the score of Section A is less than 2, go to Section C" / "Only if …". */

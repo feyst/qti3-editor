@@ -8,6 +8,7 @@ import type { XmlElement } from '@qti3-editor/qti-model';
 import { readDeclarations } from '@qti3-editor/editor';
 import { questionsOf, type Question } from './scoring/model';
 import { s } from './scoring/useScoring';
+import { i18n } from '../i18n';
 
 /** The question types that have a plain name (`scoringView.kind.*`). */
 const KINDS = new Set([
@@ -114,4 +115,9 @@ export function plainAnswers(
       const question = s('try.question', { n: q.n });
       return { question: showQtiNames ? `${question} (${id})` : question, answer };
     });
+}
+
+/** A translated name inside a sentence: lower case, except where the language capitalises nouns. */
+export function inSentence(name: string, language = i18n.language): string {
+  return language.startsWith('de') ? name : name.toLocaleLowerCase(language);
 }

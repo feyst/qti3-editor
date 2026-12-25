@@ -14,6 +14,9 @@ import { useShell, useShellState } from '../context';
 import type { ShellController } from '../controller';
 import { editorT } from '../editorTexts';
 import { flowPlane } from '../flowPlane';
+import { ObjectMenu } from '../ObjectMenu';
+import { stimulusCatalogHost } from '../a11y/stimulusCatalogHost';
+import { notInIncludedFiles, notInPlanes } from '../planeMenu';
 import { focusSoon } from '../focus';
 import { FormulaForm, ImageForm, type DialogTarget } from '../PageDialogs';
 import type { Doc } from '../store';
@@ -112,8 +115,10 @@ export function SharedTextView({ doc }: { doc: Doc }) {
       before && sameBytes(before.bytes, fileBytes(controller, path)) ? before.state : null;
     // A new history: the files tied to steps of the old one stay as they are (ADR 0062 §2c).
     if (!resume) controller.undoJournal.forget(doc.id);
+    const flow = flowItem(file.nodes, lang);
     const editor = createPageEditor(mount, {
-      item: flowItem(file.nodes, lang),
+      item: flow,
+      catalogItem: () => stimulusCatalogHost(controller, path)?.item() ?? flow,
       ...(resume ? { state: resume } : {}),
       t: editorT,
       itemLanguage: lang,
@@ -140,9 +145,23 @@ export function SharedTextView({ doc }: { doc: Doc }) {
         },
         onPasteReport: () => undefined,
         requestDialog: (request) => {
-          setDialog(request);
+          if (request.kind === 'catalog') {
+            store.getState().update(doc.id, (d) => {
+              d.page.dialog = request;
+            });
+          } else setDialog(request);
         },
-        requestBlockMenu: () => undefined,
+        requestBlockMenu: (info, anchor) => {
+          const made = editorRef.current;
+          if (made)
+            controller.page.menu.open({
+              docId: doc.id,
+              info,
+              anchor,
+              editor: made,
+              hidden: file.kind === 'stimulus' ? notInPlanes : notInIncludedFiles,
+            });
+        },
         requestLeave: () => undefined,
       },
       label: st('view.label'),
@@ -242,7 +261,8 @@ export function SharedTextView({ doc }: { doc: Doc }) {
       </div>
       {dialog?.kind === 'formula' ? <FormulaForm target={target} request={dialog} /> : null}
       {dialog?.kind === 'image' ? <ImageForm target={target} request={dialog} /> : null}
-      {/* Opened from the Accessibility tab (useOpenCatalogDialog). */}
+      <ObjectMenu doc={doc} />
+      {/* Opened from Shift+F10 or the Accessibility tab. */}
       {doc.page.dialog?.kind === 'catalog' ? (
         <CatalogDialog doc={doc} request={doc.page.dialog} />
       ) : null}

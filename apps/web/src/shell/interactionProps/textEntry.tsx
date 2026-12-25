@@ -121,7 +121,8 @@ export function TextEntryProperties({ ctx }: { ctx: InteractionPropsContext }) {
         <CorrectAnswers ctx={ctx} />
         <CorrectFormula ctx={ctx} />
       </Slot>
-      <Slot id="answer">
+      {/* Expert settings: a pattern, its message and the format (desktop walkthrough 2026-12-25, L6). */}
+      <Slot id="more">
         <TextRow
           id="textEntry.pattern"
           label={editorT('page.props.inline.onlyAllow')}
@@ -200,6 +201,6 @@ export function TextEntryProperties({ ctx }: { ctx: InteractionPropsContext }) {
   );
 }
 
-/** The answer box in the fixed sections; Only allow is part of How students answer. */
+/** The answer box in the fixed sections; Only allow and its message are under More. */
 export const textEntrySections = (ctx: InteractionPropsContext): PanelSections =>
   slotted(TextEntryProperties, { ctx }, ['answer', 'correct', 'look', 'more']);

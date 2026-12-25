@@ -3,6 +3,7 @@ import { setRetry } from '@qti3-editor/editor';
 import { cp, parseItem, parseStimulus } from '@qti3-editor/qti-model';
 import { zipPackage } from '@qti3-editor/platform';
 import { redo, undo } from '@tiptap/pm/history';
+import { TextSelection } from '@tiptap/pm/state';
 import { describe, expect, it, vi } from 'vitest';
 import { downloadName, formatTime, summarisePackage } from './controller';
 import { detectEnvironment } from './env';
@@ -526,6 +527,46 @@ describe('replaceItem is one step of the page', () => {
     redo(view.state, view.dispatch);
     expect(xml()).toContain('identifier="EXTRA"');
     expect(xml()).toContain('identifier="OTHER"');
+  });
+});
+
+describe('replaceItem keeps the cursor in the text', () => {
+  it('[desktop walkthrough L2] after Replace all the cursor stays in the text, not on the picture after it', () => {
+    const { runtime } = createTestRuntime();
+    const id = runtime.controller.newItem();
+    const editor = mountPage(runtime, id);
+    const start = itemToXml(editor.currentItem());
+    const body = (word: string) =>
+      `<qti-item-body><p>Rivers of the ${word}</p><table><tr><th>River</th><th>Length</th></tr><tr><td/><td/></tr></table><p>Which river is the longest in the ${word}?</p><img src="images/river.png" alt="River"/></qti-item-body>`;
+    const withBody = (word: string) =>
+      start.replace(/<qti-item-body>[\s\S]*<\/qti-item-body>|<qti-item-body\/>/, body(word));
+    expect(
+      runtime.controller.page.replaceItem(id, () => tryParseItem(withBody('Netherlands')), 'set'),
+    ).toBe(true);
+    const { view } = editor;
+    // The cursor is on the last hit.
+    let from = -1;
+    view.state.doc.descendants((node, pos) => {
+      if (node.isText && node.text?.includes('longest'))
+        from = pos + node.text.indexOf('Netherlands');
+    });
+    view.dispatch(
+      view.state.tr.setSelection(
+        TextSelection.create(view.state.doc, from, from + 'Netherlands'.length),
+      ),
+    );
+    expect(
+      runtime.controller.page.replaceItem(
+        id,
+        () => tryParseItem(withBody('Holland')),
+        'find.replaceAll',
+      ),
+    ).toBe(true);
+    expect(itemToXml(editor.currentItem())).toContain('longest in the Holland?');
+    expect(view.state.selection).toBeInstanceOf(TextSelection);
+    expect(view.state.selection.$head.parent.textContent).toBe(
+      'Which river is the longest in the Holland?',
+    );
   });
 });
 

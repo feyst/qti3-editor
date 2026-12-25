@@ -9,6 +9,7 @@ import { ShellDialog } from '@qti3-editor/ui';
 import { useState } from 'react';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
+import { popupCards, popupsUsing } from '../feedback/popupCards';
 import type { Doc } from '../store';
 import { cardSummary } from './CatalogSection';
 import { targetName } from './CatalogDialog';
@@ -34,7 +35,8 @@ export function AlternativesDialog({ doc, onClose }: { doc: Doc; onClose: () => 
   const state = host.editor.view.state;
   const rows = readCatalogs(host.item()).flatMap((catalog) => {
     const uses = catalogUses(state.doc, catalog.id);
-    return catalog.cards.map((card) => ({ catalog, card, uses }));
+    const popups = popupsUsing(host.item(), catalog.id);
+    return catalog.cards.map((card) => ({ catalog, card, uses, popups }));
   });
   const kinds = [...new Set(rows.map((r) => r.card.support))];
   const known = SUPPORTS.map((s) => s.id);
@@ -98,25 +100,43 @@ export function AlternativesDialog({ doc, onClose }: { doc: Doc; onClose: () => 
               </tr>
             </thead>
             <tbody>
-              {shown.map(({ catalog, card, uses }) => {
+              {shown.map(({ catalog, card, uses, popups }) => {
                 const first = uses[0];
-                const name = first ? targetName(first) : editorT('a11y.catalog.table.nowhere');
+                const popup = popups[0];
+                const name = first
+                  ? targetName(first)
+                  : popup
+                    ? editorT('a11y.catalog.table.inPopup', {
+                        name:
+                          popup.title || editorT('feedback.modal.legend', { n: popup.index + 1 }),
+                      })
+                    : editorT('a11y.catalog.table.nowhere');
+                const places = uses.length + popups.length;
                 return (
                   <tr key={`${catalog.id}-${card.support}`}>
-                    <td>{uses.length > 1 ? `${name} +${String(uses.length - 1)}` : name}</td>
+                    <td>{places > 1 ? `${name} +${String(places - 1)}` : name}</td>
                     <td>{kindName(card.support)}</td>
                     <td>{cardSummary(card)}</td>
                     <td>
                       <button
                         type="button"
                         className="qe-btn qe-a11y-btn"
-                        disabled={!first}
+                        disabled={!first && !popup}
                         aria-label={editorT('a11y.catalog.table.editNamed', {
                           kind: kindName(card.support),
                           name,
                         })}
                         onClick={() => {
-                          edit(first, card.support);
+                          if (first || !popup) edit(first, card.support);
+                          else {
+                            onClose();
+                            popupCards.request({
+                              docId: doc.id,
+                              index: popup.index,
+                              catalogId: catalog.id,
+                              support: card.support,
+                            });
+                          }
                         }}
                       >
                         {editorT('a11y.catalog.table.edit')}

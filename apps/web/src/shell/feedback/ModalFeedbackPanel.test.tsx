@@ -4,10 +4,13 @@
 // qti-modal-feedback): typing a title and a text, and taking a pop-up away.
 import { modalFeedback } from '@qti3-editor/editor';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { TextSelection } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { AlternativesDialog } from '../a11y/AlternativesDialog';
 import { useShellState } from '../context';
 import { flowPlane } from '../flowPlane';
+import { ObjectMenu } from '../ObjectMenu';
 import { activeDoc } from '../store';
 import { mountNewItem, stubLayout, xsdErrors } from '../testingPage';
 import { ModalFeedbackPanel } from './ModalFeedbackPanel';
@@ -22,7 +25,12 @@ afterEach(() => {
 
 function Panel() {
   const doc = useShellState((s) => activeDoc(s));
-  return doc ? <ModalFeedbackPanel doc={doc} /> : null;
+  return doc ? (
+    <>
+      <ModalFeedbackPanel doc={doc} />
+      <ObjectMenu doc={doc} />
+    </>
+  ) : null;
 }
 
 function setup() {
@@ -124,12 +132,86 @@ describe('the pop-up panel (ADR 0042, addition)', () => {
     expect(added).toContain('<p data-catalog-idref="alt-p1">Well done</p>');
     expect(added).toContain('<qti-catalog id="alt-p1">');
     expect(await xsdErrors(added)).toEqual([]);
+    // The dialog puts the focus back in the pop-up a frame later: Ctrl+Z is pressed there.
+    await act(async () => {
+      await new Promise((done) => window.requestAnimationFrame(done));
+    });
+    expect(flowPlane.current()).not.toBeNull();
     act(() => {
       s.runtime.controller.undoRedo('undo');
     });
     expect(s.xml()).not.toContain('qti-catalog');
     expect(s.xml()).not.toContain('data-catalog-idref');
     expect(s.xml()).toContain('Well done');
+  });
+
+  const textOf = () => document.querySelector<HTMLElement>('[data-modal-text] .ProseMirror')!;
+  const press = (selector: string) => {
+    act(() => {
+      fireEvent.click(document.querySelector(selector) as Element);
+    });
+  };
+  /** Shift+F10 in the text of the pop-up with the cursor at `from` (to `to`). */
+  const shiftF10 = (from: number, to = from) => {
+    act(() => {
+      fireEvent.focusIn(textOf());
+    });
+    const view = flowPlane.current()!.editor.view;
+    act(() => {
+      view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, from, to)));
+      fireEvent.keyDown(view.dom, { key: 'F10', shiftKey: true });
+    });
+  };
+  const menuIds = () =>
+    [...document.querySelectorAll('[data-object-menu] [data-item-id]')].map((el) =>
+      el.getAttribute('data-item-id'),
+    );
+  const change = (id: string, value: string) => {
+    fireEvent.change(document.querySelector(`[data-control-id="${id}"]`)!, { target: { value } });
+  };
+
+  it('[asi-3.0.1:qti-modal-feedback | info§5.29] Shift+F10 in a pop-up: the glossary writes its card in the item', async () => {
+    const s = setup();
+    write((view) => {
+      view.dispatch(view.state.tr.insertText('Look at the river'));
+    });
+    shiftF10(13, 18);
+    expect(menuIds()).toContain('a11y.glossary');
+    expect(menuIds()).not.toContain('properties');
+    press('[data-object-menu] [data-item-id="a11y.glossary"]');
+    change('catalog.glossary.definition', 'Water on its way to the sea.');
+    press('[data-button-id="ok"]');
+    expect(document.querySelector('[data-control-id="catalog.glossary.definition"]')).toBeNull();
+    const xml = s.xml();
+    expect(xml).toContain('<qti-card support="glossary-on-screen">');
+    expect(xml).toMatch(/<span data-catalog-idref="[^"]+">river<\/span>/);
+    expect(await xsdErrors(xml)).toEqual([]);
+  });
+
+  it('[info§5.29] Alternatives in this item: a card of a pop-up says so, and Edit opens it there', () => {
+    const s = setup();
+    write((view) => {
+      view.dispatch(view.state.tr.insertText('Well done'));
+    });
+    press('[data-control-id="feedback.modal.alternatives"]');
+    change('catalog.alt.support', 'simplified-language-portions');
+    change('catalog.alt.text', 'Good.');
+    press('[data-button-id="ok"]');
+    const onClose = vi.fn();
+    render(<AlternativesDialog doc={activeDoc(s.runtime.store.getState())!} onClose={onClose} />, {
+      wrapper: s.wrapper,
+    });
+    const table = document.querySelector('[data-alternatives-table]')!;
+    expect(table.textContent).toContain('in pop-up feedback “Pop-up 1”');
+    press('[data-alternatives-table] button');
+    expect(onClose).toHaveBeenCalled();
+    const text = document.querySelector<HTMLTextAreaElement>(
+      '[data-control-id="catalog.alt.text"]',
+    );
+    expect(text?.value).toBe('Good.');
+    change('catalog.alt.text', 'Very good.');
+    press('[data-dialog-id="catalog-alternative"] [data-button-id="ok"]');
+    expect(s.xml()).toContain('Very good.');
   });
 
   it('a question cannot go in a pop-up', () => {

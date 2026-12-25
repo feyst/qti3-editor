@@ -688,7 +688,8 @@
       "openFolder": "Paketordner öffnen",
       "savePackage": "Speichern unter",
       "saveFolder": "Paketordner speichern",
-      "exportPackage": "Für die Durchführung exportieren"
+      "exportPackage": "Für die Durchführung exportieren",
+      "saveReport": "Bericht speichern"
     },
     "appMenu": {
       "about": "Über {{app}}",

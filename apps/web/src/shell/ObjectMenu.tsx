@@ -35,13 +35,14 @@ type Open = NonNullable<
 
 function Menu({ open }: { open: Open }) {
   const { controller } = useShell();
-  const editor = controller.page.editor(open.docId);
+  // A page of its own (a shared text, a pop-up) brings its editor along.
+  const editor = open.editor ?? controller.page.editor(open.docId);
   const labelId = useId();
   const listRef = useRef<HTMLUListElement>(null);
   const [rect] = useState(() => open.anchor?.getBoundingClientRect() ?? null);
 
   const entries = useMemo<MenuEntry[]>(
-    () => editor?.menuFor(open.info.pos, open.anchor) ?? [],
+    () => editor?.menuFor(open.info.pos, open.anchor).filter((e) => !open.hidden?.(e.id)) ?? [],
     [editor, open],
   );
 
@@ -59,10 +60,11 @@ function Menu({ open }: { open: Open }) {
           anchor.focus();
           if (document.activeElement === anchor) return;
         }
-        controller.focusDocument();
+        if (open.editor) open.editor.focus();
+        else controller.focusDocument();
       }, 0);
     },
-    [controller, open.anchor],
+    [controller, open.anchor, open.editor],
   );
 
   useLayoutEffect(() => {
@@ -109,8 +111,10 @@ function Menu({ open }: { open: Open }) {
         }
       }
       if (anchor?.isConnected) anchor.focus();
-      if (document.activeElement === document.body || !anchor?.isConnected)
-        controller.focusDocument();
+      if (document.activeElement === document.body || !anchor?.isConnected) {
+        if (open.editor) open.editor.focus();
+        else controller.focusDocument();
+      }
     }, 0);
   };
 

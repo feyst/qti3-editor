@@ -688,7 +688,8 @@
       "openFolder": "Pakketmap openen",
       "savePackage": "Opslaan als",
       "saveFolder": "Pakketmap opslaan",
-      "exportPackage": "Exporteren voor afname"
+      "exportPackage": "Exporteren voor afname",
+      "saveReport": "Rapport opslaan"
     },
     "appMenu": {
       "about": "Over {{app}}",

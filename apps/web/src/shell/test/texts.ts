@@ -193,7 +193,10 @@ export const TEST_VIEW_TEXTS = {
   'testView.rule.target.EXIT_SECTION': 'the end of this section',
   'testView.rule.target.EXIT_TESTPART': 'the end of the test part',
   'testView.rule.target.EXIT_TEST': 'the end of the test',
-  'testView.rule.target.node': '{{kind}} {{title}}',
+  'testView.rule.target.part': 'Part {{title}}',
+  'testView.rule.target.section': 'Section {{title}}',
+  'testView.rule.target.itemRef': 'Item {{title}}',
+  'testView.rule.target.sectionRef': 'Section file {{title}}',
   'testView.rule.skips': 'Skips: {{what}}',
   'testView.rule.skipsNothing': 'Skips nothing',
   'testView.rule.neverTrue':

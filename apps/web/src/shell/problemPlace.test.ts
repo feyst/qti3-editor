@@ -18,10 +18,10 @@ const at = (name: string) =>
 
 describe('the place of a problem', () => {
   it.each([
-    ['th', 'In a header cell'],
-    ['td', 'In a cell'],
-    ['table', 'In a table'],
-    ['img', 'In a picture'],
+    ['th', 'In: a header cell'],
+    ['td', 'In: a cell'],
+    ['table', 'In: a table'],
+    ['img', 'In: a picture'],
   ])('names <%s> as "%s"', (name, place) => {
     expect(problemsOf([at(name)])[0]?.place).toBe(place);
   });

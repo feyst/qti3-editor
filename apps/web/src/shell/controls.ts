@@ -1531,6 +1531,16 @@ const BASE_CONTROLS = {
     labelKey: 'page.props.pci.type',
     where: 'properties',
   },
+  'pci.catalog.edit': {
+    xsdPath: 'qti-catalog-info',
+    labelKey: 'a11y.catalog.table.edit',
+    where: 'properties',
+  },
+  'pci.catalog.add': {
+    xsdPath: 'qti-catalog-info',
+    labelKey: 'page.props.pci.catalogAdd',
+    where: 'properties',
+  },
   'pci.module': {
     xsdPath: 'qti-portable-custom-interaction/@module',
     labelKey: 'page.props.pci.module',

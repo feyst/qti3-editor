@@ -139,6 +139,8 @@ export interface PageEditorCallbacks {
 
 export interface PageEditorOptions {
   item: ItemDocument;
+  /** Flow content only: what holds the `qti-catalog-info` of the text (the stimulus, the item). */
+  catalogItem?: () => ItemDocument;
   t: Translate;
   /** Language of the item (`xml:lang`); a pasted `lang` equal to it is dropped. */
   itemLanguage: string;

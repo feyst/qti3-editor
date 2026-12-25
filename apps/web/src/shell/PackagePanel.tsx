@@ -26,6 +26,9 @@ import { pk } from './package/texts';
 import { isMediaPath, useMediaStore } from './media';
 import { isPackageView, type PackageItemSummary } from './store';
 
+/** The longest place of the package in the narrow panel, in characters (desktop walkthrough 2026-12-25, L8). */
+const PANEL_PLACE_MAX = 34;
+
 function highlight(text: string, filter: string): ReactNode {
   const f = filter.trim();
   if (!f) return text;
@@ -375,7 +378,7 @@ export function PackagePanel() {
             ) : env.canSaveInPlace ? (
               // Two packages with the same name differ by their folder: cut in the middle, name and drive stay.
               <>
-                <span aria-hidden="true">{middleEllipsis(pkg.where)}</span>
+                <span aria-hidden="true">{middleEllipsis(pkg.where, PANEL_PLACE_MAX)}</span>
                 <span className="qe-sr">{pkg.where}</span>
               </>
             ) : (

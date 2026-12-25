@@ -274,14 +274,19 @@ export function Card({
   );
 }
 
-/** "2 problems, 1 to do": a to-do is no problem yet (ADR 0013), as in the status bar. */
+/**
+ * "2 problems, 1 to do, 1 tip": a to-do is no problem yet (ADR 0013), and a tip is none either, as
+ * in the status bar (desktop walkthrough 2026-12-25, L3). The margin of a test counts the same way.
+ */
 export function countText(problems: readonly Problem[]): string {
-  const { todo } = countBySeverity(problems);
-  const others = problems.length - todo;
-  return [
-    ...(others > 0 || todo === 0 ? [mt('count', { count: others })] : []),
+  const { errors, warnings, todo } = countBySeverity(problems);
+  const tips = problems.length - errors - warnings - todo;
+  const parts = [
+    ...(errors + warnings > 0 ? [mt('count', { count: errors + warnings })] : []),
     ...(todo > 0 ? [mt('todoCount', { count: todo })] : []),
-  ].join(', ');
+    ...(tips > 0 ? [mt('tipCount', { count: tips })] : []),
+  ];
+  return parts.length > 0 ? parts.join(', ') : mt('count', { count: 0 });
 }
 
 /**

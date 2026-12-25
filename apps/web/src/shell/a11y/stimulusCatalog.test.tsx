@@ -100,6 +100,7 @@ async function openSharedText() {
     view().dispatch(view().state.tr.setSelection(TextSelection.create(view().state.doc, 3)));
   });
   return {
+    view,
     click,
     control,
     change: (id: string, value: string, nth = 0) => {
@@ -153,5 +154,20 @@ describe('[info§4.3] alternatives of a shared text', () => {
     t.step('undo');
     expect(t.file()).toContain('Water flows.');
     expect(t.file()).toMatch(/data-catalog-idref="alt-p1"/);
+  });
+
+  it('[info§4.3] Shift+F10 in the shared text: the glossary of a word goes into the stimulus file', async () => {
+    const t = await openSharedText();
+    act(() => {
+      const v = t.view();
+      v.dispatch(v.state.tr.setSelection(TextSelection.create(v.state.doc, 3, 8)));
+      fireEvent.keyDown(v.dom, { key: 'F10', shiftKey: true });
+    });
+    t.click('[data-object-menu] [data-item-id="a11y.glossary"]');
+    t.change('catalog.glossary.definition', 'Water on its way.');
+    t.click('[data-button-id="ok"]');
+    expect(t.file()).toContain('<qti-card support="glossary-on-screen">');
+    expect(t.file()).toMatch(/<span data-catalog-idref="[^"]+">river<\/span>/);
+    expect(await xsdErrors(t.file())).toEqual([]);
   });
 });

@@ -8,13 +8,28 @@ import {
   allowsChild,
   attributesOf,
   checkAttributeValue,
+  checkSerializable,
   type XmlElement,
   type XmlNode,
 } from '@qti3-editor/qti-model';
 import { ELEMENT_MAP } from './generated/mapping';
 
+export type Unusable =
+  | 'object'
+  | 'coords'
+  | 'href'
+  | 'picture'
+  | 'scoring'
+  | 'drawing'
+  | 'totals'
+  | 'branch'
+  | 'condition';
+
 export interface Repair {
-  readonly kind: 'structure' | 'formatting' | 'required' | 'description' | 'value' | 'dropped';
+  readonly kind:
+    'structure' | 'formatting' | 'required' | 'description' | 'value' | 'dropped' | 'unusable';
+  /** For `unusable`: what it was, the part of the message key. */
+  readonly what?: Unusable;
   /** The element by its name in the tree it was found in. */
   readonly el: XmlElement;
   readonly attribute?: string;
@@ -30,6 +45,7 @@ const blank = (n: XmlNode) =>
 // ---- before conversion (2.x names) ----------------------------------------------------------
 
 const BODY = ['qti-assessment-item', 'qti-item-body'];
+const MATHML = 'http://www.w3.org/1998/Math/MathML';
 
 /** An inline element that 3.0.1 takes in a block, but not between the blocks of an item body. */
 function loose(n: XmlNode, ns: string | null): boolean {
@@ -54,6 +70,20 @@ export function repairSource(root: XmlElement): Repair[] {
   const ns = root.ns;
   const done: Repair[] = [];
   const made = new Map<XmlNode, Repair>();
+  /** `<m:math><mi>`: the children were meant as MathML, not as elements of the item. */
+  const asMath = (el: XmlElement, prefix: string | null) => {
+    let changed = false;
+    for (const c of elements(el)) {
+      if (c.ns === ns && c.prefix === null) {
+        c.ns = MATHML;
+        c.prefix = prefix;
+        delete c.namespaces[''];
+        changed = true;
+      }
+      if (c.ns === MATHML && asMath(c, c.prefix)) changed = true;
+    }
+    return changed;
+  };
   const walk = (el: XmlElement) => {
     const children: XmlNode[] = [];
     let moved = false;
@@ -71,6 +101,8 @@ export function repairSource(root: XmlElement): Repair[] {
         if (node.namespaces[''] === '') delete node.namespaces[''];
         moved = true;
       }
+      if (node.ns === MATHML && node.prefix !== null && asMath(node, node.prefix))
+        done.push({ kind: 'structure', el: node });
       walk(node);
       if (node.ns !== ns) {
         children.push(node);
@@ -183,6 +215,8 @@ const DEFAULTS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   'qti-test-part': { 'navigation-mode': 'nonlinear', 'submission-mode': 'individual' },
   'qti-assessment-section': { visible: 'true' },
   'qti-gap-text': { 'match-max': '1' },
+  // QTI 2.x reads an absent caseSensitive of substring as true.
+  'qti-substring': { 'case-sensitive': 'true' },
   'qti-gap-img': { 'match-max': '1' },
   'qti-simple-associable-choice': { 'match-max': '1' },
 };
@@ -199,6 +233,27 @@ const NAMED = new Set([
   'qti-gap-img',
   'qti-simple-associable-choice',
 ]);
+
+const MEDIA: Readonly<Record<string, string>> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  svg: 'image/svg+xml',
+  mp3: 'audio/mpeg',
+  mp4: 'video/mp4',
+  pdf: 'application/pdf',
+};
+
+const AREAS = new Set(['qti-associable-hotspot', 'qti-hotspot-choice', 'qti-area-map-entry']);
+
+/** The shape that goes with this number of coordinates. */
+function shapeOf(coords: string): string | undefined {
+  const n = coords.split(',').length;
+  if (n === 3) return 'circle';
+  if (n === 4) return 'rect';
+  return n >= 6 && n % 2 === 0 ? 'poly' : undefined;
+}
 
 /** The value in the form 3.0.1 writes it (`SINGLE`, `TRUE`), if it is one. */
 function written(
@@ -232,7 +287,65 @@ export function repairConverted(root: XmlElement): Repair[] {
     done.push({ kind: 'required', el, attribute: name, now: value });
   };
 
+  /** What a child of `el` has to become: itself, or what takes its place. */
+  const replaced = (node: XmlNode): XmlNode[] => {
+    if (node.kind !== 'element') return [node];
+    // An embedded file without a source: what stands inside it for when it cannot be shown stays.
+    const fallback = (c: XmlNode) => !blank(c) && !(c.kind === 'element' && c.name === 'param');
+    if (node.name === 'object' && !node.attributes['data'] && node.children.some(fallback)) {
+      done.push({ kind: 'unusable', what: 'object', el: node });
+      return node.children.filter((c) => c.kind !== 'element' || c.name !== 'param');
+    }
+    // Words inside an answer box, which holds nothing: they stand after it.
+    if (node.name === 'qti-text-entry-interaction' && node.children.length > 0) {
+      const inside = node.children.every(blank) ? [] : node.children;
+      node.children = [];
+      if (inside.length > 0) done.push({ kind: 'structure', el: node });
+      return [node, ...inside];
+    }
+    return [node];
+  };
+
+  const mend = (el: XmlElement) => {
+    // A link that leads nowhere is a plain span.
+    if (el.name === 'a' && el.attributes['href'] === undefined && el.children.length > 0) {
+      done.push({ kind: 'formatting', el: { ...el } });
+      el.name = 'span';
+      const span = new Set(attributesOf('span')?.all.map((a) => a.name));
+      el.attributes = Object.fromEntries(
+        Object.entries(el.attributes).filter(([name]) => span.has(name)),
+      );
+    }
+    const data = el.attributes['data'];
+    if (el.name === 'object' && data !== undefined && el.attributes['type'] === undefined) {
+      const type = MEDIA[data.slice(data.lastIndexOf('.') + 1).toLowerCase()];
+      if (type !== undefined) fill(el, 'type', type);
+    }
+    const coords = el.attributes['coords'];
+    if (AREAS.has(el.name) && coords !== undefined) {
+      const shape = shapeOf(coords);
+      if (el.attributes['shape'] === undefined && shape !== undefined) fill(el, 'shape', shape);
+      if (/(^|,)\s*-\d/.test(coords)) {
+        el.attributes['coords'] = coords.replace(/(^|,)\s*-\d+%?/g, '$10');
+        done.push({ kind: 'unusable', what: 'coords', el, attribute: 'coords', was: coords });
+      }
+    }
+    // Two addresses in one, or a name inside a name: no file, but it can be saved and repaired.
+    const href = el.attributes['href'];
+    if (
+      el.name === 'qti-assessment-item-ref' &&
+      href !== undefined &&
+      (href.includes('|') || href.indexOf('#') !== href.lastIndexOf('#'))
+    ) {
+      const [first = '', ...rest] = href.replaceAll('|', '%7C').split('#');
+      el.attributes['href'] = rest.length > 0 ? `${first}#${rest.join('%23')}` : first;
+      done.push({ kind: 'unusable', what: 'href', el, attribute: 'href', was: href });
+    }
+  };
+
   const walk = (el: XmlElement) => {
+    el.children = el.children.flatMap(replaced);
+    mend(el);
     const known = attributesOf(el.name)?.all ?? [];
     for (const [name, value] of Object.entries(el.attributes)) {
       const info = known.find((a) => a.name === name);
@@ -274,6 +387,69 @@ export function repairConverted(root: XmlElement): Repair[] {
       }
     }
     elements(el).forEach(walk);
+  };
+  walk(root);
+  return done;
+}
+
+/** The parts of a document that can be left out as a whole when they are broken. */
+const RULES: Readonly<Record<string, Unusable>> = {
+  'qti-response-processing': 'scoring',
+  'qti-template-processing': 'drawing',
+  'qti-outcome-processing': 'totals',
+  'qti-branch-rule': 'branch',
+  'qti-pre-condition': 'condition',
+};
+
+/**
+ * Leaves out each set of rules that would make the file invalid: rules cannot hold a marker, and a
+ * missing pattern or destination cannot be made up.
+ */
+export function dropBrokenRules(root: XmlElement): Repair[] {
+  const count = () =>
+    checkSerializable({ declaration: null, prologue: [], root, epilogue: [] }).filter(
+      (p) => !p.messageKey.endsWith('dangling-idref'),
+    ).length;
+  let problems = count();
+  const done: Repair[] = [];
+  const walk = (el: XmlElement) => {
+    for (const child of elements(el)) {
+      // A link or a file with nothing in it and nowhere to go or come from.
+      const nothing = child.children.every(
+        (c) => blank(c) || (c.kind === 'element' && c.name === 'param'),
+      );
+      const file = child.name === 'object' && !child.attributes['data'];
+      if (nothing && (file || (child.name === 'a' && child.attributes['href'] === undefined))) {
+        el.children = el.children.filter((c) => c !== child);
+        done.push(
+          file
+            ? { kind: 'unusable', what: 'object', el: child }
+            : { kind: 'formatting', el: child },
+        );
+        problems = count();
+        continue;
+      }
+      // An empty default value says the same as none.
+      if (child.name === 'qti-default-value' && elements(child).length === 0) {
+        el.children = el.children.filter((c) => c !== child);
+        done.push({ kind: 'structure', el: child });
+        problems = count();
+        continue;
+      }
+      const what = RULES[child.name];
+      if (what === undefined) {
+        walk(child);
+        continue;
+      }
+      if (problems === 0) continue;
+      const before = el.children;
+      el.children = before.filter((c) => c !== child);
+      const left = count();
+      if (left < problems) {
+        problems = left;
+        done.push({ kind: 'unusable', what, el: child });
+      } else el.children = before;
+    }
   };
   walk(root);
   return done;

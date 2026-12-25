@@ -39,7 +39,8 @@ test.describe('Start', () => {
     const shown = (await place.locator('[aria-hidden="true"]').textContent()) ?? '';
     expect(shown).toContain('…');
     expect(shown.length).toBeLessThanOrEqual(48);
-    expect(shown.startsWith(where.slice(0, 10))).toBe(true);
+    // Cut between folders: the first folder stays, then "…" (desktop walkthrough L8).
+    expect(shown.startsWith(`${where.split('/').slice(0, 2).join('/')}/…/`)).toBe(true);
     expect(shown.endsWith(where.slice(-10))).toBe(true);
     await expect(place.locator('.qe-sr')).toHaveText(where);
     // Nothing runs out of the column of Recent.

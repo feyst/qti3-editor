@@ -674,7 +674,7 @@
       "browser": "Guardado en este navegador",
       "unsaved": "Aún no guardado"
     },
-    "sampleName": "Examen de biología"
+    "sampleName": "Prueba de biología"
   },
   "structure": {
     "question": "Pregunta {{n}}",
@@ -704,7 +704,8 @@
       "openFolder": "Abrir carpeta de paquete",
       "savePackage": "Guardar como",
       "saveFolder": "Guardar carpeta de paquete",
-      "exportPackage": "Exportar para aplicación"
+      "exportPackage": "Exportar para aplicación",
+      "saveReport": "Guardar informe"
     },
     "appMenu": {
       "about": "Acerca de {{app}}",

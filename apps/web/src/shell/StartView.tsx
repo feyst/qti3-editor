@@ -35,14 +35,26 @@ const TILES = [
 export const PLACE_MAX = 48;
 
 /**
- * A long place cut in the middle, so the start (the drive or folder) and the end (where the file
- * is) stay readable: "C:\Users\…\Biology\Term 2" (Tauri smoke test). A short place stays as it is.
+ * A long place cut in the middle, between folders, so the start (the drive or the first folder) and
+ * the end (where the file is) stay readable: "C:\\…\\Biology\\Term 2" (Tauri smoke test). A folder
+ * or the file name is never cut in two (desktop walkthrough 2026-12-25, L8). A short place stays as
+ * it is.
  */
 export function middleEllipsis(text: string, max = PLACE_MAX): string {
   if (text.length <= max) return text;
-  const keep = max - 1;
-  const head = Math.ceil(keep / 2);
-  return `${text.slice(0, head)}…${text.slice(text.length - (keep - head))}`;
+  const sep = text.includes('/') ? '/' : '\\';
+  const parts = text.split(sep);
+  // The start: up to and including the first folder with a name ("/home", "C:").
+  const first = parts.findIndex((p) => p !== '');
+  const head = parts.slice(0, first + 1).join(sep);
+  const rest = parts.slice(first + 1);
+  const tail: string[] = [];
+  for (let i = rest.length - 1; i >= 0; i -= 1) {
+    const next = [rest[i] ?? '', ...tail];
+    if (tail.length > 0 && `${head}${sep}…${sep}${next.join(sep)}`.length > max) break;
+    tail.unshift(rest[i] ?? '');
+  }
+  return tail.length === rest.length ? text : `${head}${sep}…${sep}${tail.join(sep)}`;
 }
 
 /** Start tab: New tiles and Open on the left; recovery, kept work, recent on the right. */
@@ -210,7 +222,9 @@ export function StartView() {
                         <IconFolder className="qe-icon qe-recent-icon" />
                       ) : (
                         <IconDocument className="qe-icon qe-recent-icon" />
-                      )}{' '}
+                      )}
+                      {/* The space after the icon is a margin: an underlined space before the name
+                          looked like a typo (desktop walkthrough 2026-12-25, L8). */}
                       {entry.name}
                     </button>
                     <span className="qe-muted qe-recent-kind" aria-hidden="true">

@@ -26,6 +26,7 @@ const CODES: Record<ImportCode, true> = {
   'import.default-written': true,
   'import.base-type-changed': true,
   'import.identifier-renamed': true,
+  'import.unusable': true,
   'import.structure-fixed': true,
   'import.formatting-dropped': true,
   'import.required-attribute-written': true,

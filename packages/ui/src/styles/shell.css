@@ -910,6 +910,12 @@ footer:focus-visible {
   width: 100%;
 }
 
+/* A check box carries its own label: it takes the width of both columns, otherwise "Show feedback after
+   the last attempt" breaks over three lines in the 40% column (desktop walkthrough 2026-12-25, L11). */
+.qe-prop:has(> .qe-check) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
 .qe-prop-label {
   font-size: var(--qe-fs-m);
   padding-top: 0.2308rem;

@@ -33,6 +33,9 @@ export function ArrivalReport({
   const [openEmpty, setOpenEmpty] = useState<Partial<Record<ReportPart, boolean>>>({});
   // A converted file has its own report, the bar above the page: two reports would contradict.
   if (!arrival || arrival.convertedFrom !== undefined) return null;
+  // Nothing was adapted, kept or refused (a package this editor wrote): a report would only say so
+  // (desktop walkthrough 2026-12-25, M2). "Not right yet" stands below it anyway.
+  if (arrival.adapted.length + arrival.kept.length + arrival.skipped.length === 0) return null;
   if (!open)
     return (
       <section className="qe-pkg-slip" data-arrival aria-label={pk('report.title')}>

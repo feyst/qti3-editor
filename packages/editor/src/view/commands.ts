@@ -50,6 +50,8 @@ export interface CommandEnv {
   callbacks: PageEditorCallbacks;
   /** The item as Save would write it now (for Try it and the preview score). */
   item?: () => ItemDocument;
+  /** Where the cards of the text are, when they are not in `item` (a shared text, a pop-up). */
+  catalogItem?: () => ItemDocument;
 }
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '');

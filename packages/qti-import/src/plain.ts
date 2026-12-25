@@ -244,6 +244,25 @@ export const PLAIN_TEXTS = {
     'Some parts of {{what}} were in an order or place the format does not allow. That is put right. Check that it looks as you expect.',
   'import.formatting-dropped':
     'Some formatting, or a link that led nowhere, is left out. The text stays.',
+  'import.unusable.object':
+    'An embedded file has no source and is left out; any text in its place stays. Add it again.',
+  'import.unusable.coords':
+    'A corner of an area lay outside the picture and is moved to its edge. Check the area.',
+  'import.unusable.href':
+    'A question in this test points to a file that is not there. Add the question again.',
+  'import.unusable.scoring':
+    'The scoring of this question has a rule that is incomplete or unknown, so the scoring is left out. Set it up again in Scoring.',
+  'import.unusable.drawing':
+    'The rules that draw values before the question are incomplete and left out. Set them up again.',
+  'import.unusable.totals':
+    'The rules for the total score of this test are incomplete and left out. Set up the score of the test again.',
+  'import.unusable.branch':
+    'A jump to another part of the test is incomplete and left out. Set it up again.',
+  'import.unusable.condition':
+    'A condition for showing a part of the test is incomplete and left out, so the part is always shown. Check it.',
+  'import.unusable.picture':
+    'A question on a picture has no picture and is left out. Add it again with its picture.',
+  'import.unusable': 'A part could not be used as it was and is left out.',
   'import.id-duplicate':
     'Two parts of the item had the same internal name. The second one lost it. Nothing changes for the student.',
   'import.foreign-dropped':

@@ -122,6 +122,7 @@ export const CATALOG_VIEW_TEXTS = {
   'a11y.catalog.table.colEdit': 'Edit',
   'a11y.catalog.table.none': 'This item has no alternatives yet.',
   'a11y.catalog.table.forWord': '“{{word}}”',
+  'a11y.catalog.table.inPopup': 'in pop-up feedback “{{name}}”',
   'a11y.catalog.table.nowhere': 'Not used anywhere',
   'a11y.catalog.table.edit': 'Edit',
   // ---- companion materials ----

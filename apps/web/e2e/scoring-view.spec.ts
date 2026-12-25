@@ -18,7 +18,15 @@ test('scoring by keyboard: own rules, a formula becomes a rule, move, delete, wr
     await press(page, 'Control+Shift+4');
     await expect(page.locator('[data-scoring-layerbar]')).toContainText('Standard scoring');
     await page.getByRole('tab', { name: /Rules/ }).click();
-    await page.locator('[data-scoring-edit-rules]').click();
+    // L11 of the desktop walkthrough: the button keeps its words on one line next to the sentence.
+    const edit = page.locator('[data-scoring-edit-rules]');
+    const lines = await edit.evaluate((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+    });
+    expect(lines).toBe(1);
+    await edit.click();
     await page
       .getByRole('dialog', { name: 'Edit the rules yourself' })
       .getByRole('button', { name: 'Edit rules myself' })

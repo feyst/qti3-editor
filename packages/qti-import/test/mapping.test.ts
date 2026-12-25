@@ -183,7 +183,8 @@ describe('every element row', () => {
         const xml = name === 'assessmentItem' ? undefined : buildItem(v, name, {});
         if (!xml) continue;
         tried++;
-        const r = convertQti2(xml);
+        // A sample of one element has incomplete rules by construction.
+        const r = convertQti2(xml, { keepBrokenRules: true });
         const converted =
           typeof row.to === 'string' &&
           r.output !== null &&
@@ -216,7 +217,8 @@ describe('every attribute row', () => {
         const xml = buildItem(v, f.element, { [f.attribute]: value });
         if (!xml) continue;
         tried++;
-        const r = convertQti2(xml);
+        // A sample of one element has incomplete rules by construction.
+        const r = convertQti2(xml, { keepBrokenRules: true });
         const notAllowedHere = r.report.messages.some(
           (m) => m.code === 'import.child-not-allowed' || m.code === 'import.element-not-converted',
         );

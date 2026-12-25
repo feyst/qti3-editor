@@ -28,6 +28,8 @@ export const MARGIN_VIEW_TEXTS = {
   'marginView.count_other': '{{count}} problems',
   'marginView.todoCount_one': '{{count}} to do',
   'marginView.todoCount_other': '{{count}} to do',
+  'marginView.tipCount_one': '{{count}} tip',
+  'marginView.tipCount_other': '{{count}} tips',
   'marginView.card': '{{severity}}: {{message}}',
   // PKG-01 in a loose file: there is no package to speak of (qti2-corpus walkthrough K3).
   'marginView.fileNotBeside':

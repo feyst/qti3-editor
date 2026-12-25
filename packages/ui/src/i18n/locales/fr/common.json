@@ -701,7 +701,8 @@
       "openFolder": "Ouvrir un dossier de paquet",
       "savePackage": "Enregistrer sous",
       "saveFolder": "Enregistrer le dossier du paquet",
-      "exportPackage": "Exporter pour la passation"
+      "exportPackage": "Exporter pour la passation",
+      "saveReport": "Enregistrer le rapport"
     },
     "appMenu": {
       "about": "À propos de {{app}}",

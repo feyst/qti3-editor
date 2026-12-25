@@ -107,6 +107,9 @@ describe('dropdown', () => {
     expect(chip?.textContent).toBe('sunlight ✓');
     expect(chip?.getAttribute('aria-label')).toContain('chipCorrect');
     expect(popover()?.getAttribute('role')).toBe('dialog');
+    expect(popover()?.querySelector('.qe-ix-try > .qe-ix-try-title')?.textContent).toContain(
+      'try.title',
+    );
     expect(document.activeElement?.getAttribute('aria-label')).toContain('optionName');
     expect(document.activeElement?.closest('[data-id]')?.getAttribute('data-id')).toBe('ChoiceB');
     const decl = declaration(page);
@@ -270,6 +273,8 @@ describe('answer box', () => {
     p?.querySelector<HTMLButtonElement>('[data-ix="try-fill"]')?.click();
     p?.querySelector<HTMLButtonElement>('[data-ix="try-check"]')?.click();
     expect(p?.querySelector('[role="status"]')?.textContent).toContain('try.correct');
+    // A visible heading over the part that tries the question (desktop walkthrough 2026-12-25, L5).
+    expect(p?.querySelector('.qe-ix-try > .qe-ix-try-title')?.textContent).toContain('try.title');
   });
 
   it('inserts an empty answer box at the cursor without a selection', () => {

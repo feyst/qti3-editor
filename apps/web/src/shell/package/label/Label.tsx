@@ -1,4 +1,5 @@
 import { cp } from '@qti3-editor/qti-model';
+import { modelMessage } from '../actions';
 import { useId, useRef, useState } from 'react';
 import { useShell } from '../../context';
 import type { LabelOwner, PackageEdit } from '../editApi';
@@ -103,10 +104,7 @@ function LabelBody({
     }, `label.${key}:${id}`);
     const err = messages.find((m) => m.severity === 'error');
     if (err) {
-      const template = cp.packageMessagesEn[err.code] ?? err.code;
-      const reason = template.replaceAll(/\{(\w+)\}/g, (_m, k: string) =>
-        String(err.params?.[k] ?? ''),
-      );
+      const reason = modelMessage(err);
       setRefusal(lt('refused', { reason }));
     } else setRefusal(null);
   };

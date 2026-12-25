@@ -4,6 +4,27 @@
  * Values that stand in a file (identifiers, names, numbers) stay filled in.
  */
 export const SENTENCE_TEXTS = {
+  'cp.import-extension.item': 'The file "{{path}}" is a QTI item; its name must end in .xml.',
+  'cp.resource-type-mismatch.item':
+    'The file "{{path}}" of resource "{{resource}}" is a QTI item, but its type is now "{{type}}".',
+  'cp.import-extension.stimulus':
+    'The file "{{path}}" is a shared text; its name must end in .xml.',
+  'cp.resource-type-mismatch.stimulus':
+    'The file "{{path}}" of resource "{{resource}}" is a shared text, but its type is now "{{type}}".',
+  'cp.import-extension.test': 'The file "{{path}}" is a QTI test; its name must end in .xml.',
+  'cp.resource-type-mismatch.test':
+    'The file "{{path}}" of resource "{{resource}}" is a QTI test, but its type is now "{{type}}".',
+  'cp.import-extension.section': 'The file "{{path}}" is a QTI section; its name must end in .xml.',
+  'cp.resource-type-mismatch.section':
+    'The file "{{path}}" of resource "{{resource}}" is a QTI section, but its type is now "{{type}}".',
+  'cp.import-extension.fragment':
+    'The file "{{path}}" is a QTI fragment; its name must end in .xml.',
+  'cp.resource-type-mismatch.fragment':
+    'The file "{{path}}" of resource "{{resource}}" is a QTI fragment, but its type is now "{{type}}".',
+  'cp.import-extension.usage-data':
+    'The file "{{path}}" is a QTI usage data file; its name must end in .xml.',
+  'cp.resource-type-mismatch.usage-data':
+    'The file "{{path}}" of resource "{{resource}}" is a QTI usage data file, but its type is now "{{type}}".',
   'validation.Q-01.quote-outside.before':
     'Quotation marks before a quotation (q) are added by the browser; leave them out.',
   'validation.Q-01.quote-outside.after':
@@ -130,6 +151,8 @@ export const REPLACED_KEYS: ReadonlySet<string> = new Set([
   'validation.AUTH-11.required-not-in-key',
   'validation.CHILD-01.unexpected-position',
   'fix.TEST-01.remove-rule',
+  'cp.import-extension',
+  'cp.resource-type-mismatch',
 ]);
 
 type Params = Readonly<Record<string, unknown>>;

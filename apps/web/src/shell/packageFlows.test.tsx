@@ -169,6 +169,31 @@ describe('Export for delivery from the shell (ADR 0013)', () => {
   const disk = (made: Awaited<ReturnType<typeof opened>>) =>
     [...made.controller.disk].map(([k, v]) => [k, v.length]);
 
+  it('a package this editor wrote opens without an arrival report: there is nothing in it (desktop walkthrough 2026-12-25, M2)', async () => {
+    const made = await opened();
+    render(<PackageList />, { wrapper: made.wrapper });
+    expect(document.querySelector('[data-arrival]')).toBeNull();
+    expect(document.body.textContent).not.toContain('Arrival report');
+  });
+
+  it('closing the window names two unsaved packing lists by their package (desktop walkthrough 2026-12-25, L4)', async () => {
+    const made = await opened();
+    made.controller.disk.set('/Documents/Other.zip', bytes('<img src="a.png" alt="A sun"/>'));
+    made.controller.nextPick('/Documents/Other.zip');
+    await made.runtime.controller.openPackage('file');
+    made.runtime.controller.openPackageList();
+    const lists = made.runtime.store.getState().docs.filter((d) => d.view === 'package');
+    expect(lists).toHaveLength(2);
+    for (const d of lists)
+      made.runtime.store.getState().update(d.id, (next) => {
+        next.changes = 1;
+      });
+    expect(made.runtime.controller.unsavedNames().sort()).toEqual([
+      'Packing list · Delivery',
+      'Packing list · Other',
+    ]);
+  });
+
   it('cancelling the save picker writes nothing at all', async () => {
     const made = await opened();
     const before = disk(made);

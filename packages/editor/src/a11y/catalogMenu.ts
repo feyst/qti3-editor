@@ -56,7 +56,8 @@ export function catalogEntries(view: EditorView, env: CommandEnv, pos: number): 
   const out: MenuEntry[] = [];
   if (word) {
     const idref = catalogIdrefOf(view.state, word);
-    const catalog = idref && env.item ? catalogOf(env.item(), idref) : null;
+    const source = env.catalogItem ?? env.item;
+    const catalog = idref && source ? catalogOf(source(), idref) : null;
     const noMarks = canLinkCatalogWord(view.state, word.from)
       ? {}
       : { disabled: true, reasonKey: 'editor.catalog.menu.reason.noMarks' };

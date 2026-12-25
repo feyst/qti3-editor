@@ -1084,6 +1084,11 @@ input[data-invalid='true'] {
   border-top: 1px solid var(--qe-rule-strong);
 }
 
+.qe-ix-pop .qe-ix-try-title {
+  margin: 0;
+  font-weight: var(--qe-weight-semibold);
+}
+
 .qe-ix-pop .qe-ix-hint {
   color: var(--qe-text-muted, var(--qe-text));
 }
@@ -2443,6 +2448,25 @@ span.qe-flagged.qe-flag-error {
   --table-border-color: #888888;
 }
 
+/* A picture in the text fits the page, as it does in the editor; the pictures of graphic interactions
+   keep their size, their areas are drawn on it (desktop walkthrough 2026-12-25, M1). */
+.qe-player-host
+  img:not(
+    :is(
+        qti-hotspot-interaction,
+        qti-graphic-order-interaction,
+        qti-graphic-associate-interaction,
+        qti-graphic-gap-match-interaction,
+        qti-select-point-interaction,
+        qti-position-object-stage,
+        qti-position-object-interaction
+      )
+      img
+  ) {
+  max-width: 100%;
+  height: auto;
+}
+
 /*
  * Inline feedback in the preview: the player puts it straight behind the answer text ("88 is
  * even…" for answer 8). A space keeps the two apart; a hidden one takes no room.
@@ -2468,4 +2492,9 @@ span.qe-flagged.qe-flag-error {
   max-block-size: 2.5em;
   max-inline-size: 6em;
   object-fit: contain;
+}
+
+/* The icon of a recent file keeps its distance from the name by a margin, not by an underlined space. */
+.qe-recent-icon {
+  margin-inline-end: 0.3em;
 }

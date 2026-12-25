@@ -231,6 +231,9 @@ function build(host: HTMLElement): HTMLElement {
   typeLabel.append(typeText, typeSelect);
   const hint = h('p', 'qe-ix-hint');
   const trying = h('div', 'qe-ix-try', { role: 'group' });
+  // A visible heading: the part below the settings is trying the question, not setting it; its
+  // Submit is the student's (desktop walkthrough 2026-12-25, L5).
+  const tryTitle = h('p', 'qe-ix-try-title');
   const tryInput = h('input', 'qe-ix-try-input', { type: 'text', 'data-ix': 'try-input' });
   // A visible label, not only an accessible name (user test #13, WCAG 3.3.2).
   const tryLabel = h('label', 'qe-ix-try-label');
@@ -239,7 +242,7 @@ function build(host: HTMLElement): HTMLElement {
   const check = h('button', 'qe-ix-try-check', { type: 'button', 'data-ix': 'try-check' });
   const fill = h('button', 'qe-ix-try-fill', { type: 'button', 'data-ix': 'try-fill' });
   const status = h('p', 'qe-ix-try-status', { role: 'status' });
-  trying.append(tryLabel, check, fill, status);
+  trying.append(tryTitle, tryLabel, check, fill, status);
   const more = h('button', 'qe-ix-more', { type: 'button', 'data-ix': 'more' });
   const done = h('button', 'qe-ix-done', { type: 'button', 'data-ix': 'done' });
   root.append(title, list, add, caseLabel, typeLabel, hint, trying, more, done);
@@ -430,6 +433,8 @@ function render(host: HTMLElement, ctx: RenderContext): void {
         : '',
   );
   setAttr(trying, 'aria-label', t('editor.interaction.try.title'));
+  const tryTitle = trying.querySelector<HTMLElement>('.qe-ix-try-title');
+  if (tryTitle) setText(tryTitle, t('editor.interaction.try.title'));
   setText(tryText, t('editor.interaction.try.typeAnswer'));
   setText(check, t('editor.interaction.try.check'));
   const extra = rows.filter((a) => a !== '').length - 1;

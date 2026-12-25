@@ -27,6 +27,11 @@ import type { ItemDocument } from '@qti3-editor/qti-model';
  */
 export interface CatalogHost {
   editor: PageEditor;
+  /**
+   * The catalog of a text that is not in the page (a custom question): its references are there
+   * already and stay; the host takes them out when the catalog is gone.
+   */
+  fixed?: string;
   /** The item as Save would write it now. */
   item(): ItemDocument;
   /** Called before the text gets or loses a reference, by a host that keeps the file itself. */
@@ -54,7 +59,7 @@ export function targetCatalog(
   host: CatalogHost,
   target: CatalogTarget,
 ): { idref: string | null; catalog: CatalogData | null } {
-  const idref = catalogIdrefOf(host.editor.view.state, target);
+  const idref = host.fixed ?? catalogIdrefOf(host.editor.view.state, target);
   return { idref, catalog: idref ? catalogOf(host.item(), idref) : null };
 }
 
@@ -72,6 +77,11 @@ export function commitCard(
   input: CardInput,
   opts: { alsoLink?: boolean } = {},
 ): { ok: boolean; id: string; linked: number } {
+  const fixed = host.fixed;
+  if (fixed !== undefined) {
+    const done = host.edit((item) => upsertCard(item, fixed, input), changeKey());
+    return { ok: done, id: fixed, linked: 0 };
+  }
   const { view } = host.editor;
   const existing = catalogIdrefOf(view.state, target);
   const id = existing ?? uniqueCatalogId(host.item(), targetIdBase(target));
@@ -102,8 +112,17 @@ export function dropCard(
   target: CatalogTarget,
   support: string,
 ): { ok: boolean; catalogGone: boolean } {
-  const idref = catalogIdrefOf(host.editor.view.state, target);
+  const idref = host.fixed ?? catalogIdrefOf(host.editor.view.state, target);
   if (!idref) return { ok: false, catalogGone: false };
+  if (host.fixed !== undefined) {
+    let catalogGone = false;
+    const done = host.edit((item) => {
+      const r = removeCard(item, idref, support);
+      catalogGone = r.catalogGone;
+      return r.item === item ? null : r.item;
+    }, changeKey());
+    return { ok: done, catalogGone: done && catalogGone };
+  }
   host.prepare?.();
   // The links go first and the catalog after them: one step of the page (see `commitCard`).
   const current = host.item();

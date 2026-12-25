@@ -150,13 +150,9 @@ describe('QTI 2.x import: preparing', () => {
 });
 
 describe('QTI 2.x import: the report in words', () => {
-  it('[ADR 0063] "3 things were changed, 1 needs your attention."', () => {
-    expect(summaryOf({ changed: 3, attention: 1 })).toBe(
-      '3 things were changed, 1 needs your attention.',
-    );
-    expect(summaryOf({ changed: 1, attention: 2 })).toBe(
-      '1 thing was changed, 2 need your attention.',
-    );
+  it('[ADR 0063, desktop walkthrough L10] "3 things were changed, 1 to check." in the words of the bar', () => {
+    expect(summaryOf({ changed: 3, attention: 1 })).toBe('3 things were changed, 1 to check.');
+    expect(summaryOf({ changed: 1, attention: 2 })).toBe('1 thing was changed, 2 to check.');
     expect(summaryOf({ changed: 0, attention: 0 })).toBe('Nothing had to be changed.');
   });
 
@@ -216,7 +212,7 @@ describe('QTI 2.x import: the report in words', () => {
       drafts: prepared.drafts,
     });
     expect(out).toContain('old: Converted from QTI 2.2.');
-    expect(out).toContain('1 needs your attention.');
+    expect(out).toContain('1 to check.');
     expect(out).toContain('Not converted:');
   });
 

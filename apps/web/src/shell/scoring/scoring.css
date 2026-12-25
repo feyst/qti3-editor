@@ -52,8 +52,14 @@
 }
 .qe-sc-layerbuttons {
   display: flex;
+  flex: none;
   gap: var(--qe-space-2);
   align-items: center;
+}
+/* The sentence gives way, not the buttons: "Edit rules myself…" broke over two lines at 1280 px with
+   Properties open (desktop walkthrough 2026-12-25, L11). */
+.qe-sc-layerbuttons > .qe-btn {
+  white-space: nowrap;
 }
 .qe-sc-tabs {
   display: flex;

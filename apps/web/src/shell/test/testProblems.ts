@@ -67,7 +67,7 @@ export function rowKeyOfPlace(root: XmlElement, at: NonNullable<Attention['at']>
 }
 
 /**
- * The place of a report in teacher words, as the notes under the outline say it ("In section
+ * The place of a report in teacher words, as the notes under the outline say it ("In: section
  * “Section A”"), not its kind and identifier ("section section-1", walkthrough 2026-12-25 L-n5);
  * `null` when the outline has no such place.
  */

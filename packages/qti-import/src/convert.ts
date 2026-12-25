@@ -46,7 +46,13 @@ import {
   WRITE_DEFAULTS,
 } from './generated/mapping';
 import { fixIdentifiers } from './identifiers';
-import { repairConverted, repairSource, type Repair } from './repair';
+import {
+  dropBrokenRules,
+  repairConverted,
+  repairSource,
+  type Repair,
+  type Unusable,
+} from './repair';
 import { applyApip, type ApipNote } from './apip';
 import { withoutApipProfile } from './source';
 import { plainText } from './plain';
@@ -110,6 +116,8 @@ export interface ConvertOptions {
    * ADR 0067). A toolName the 2.x item has is always kept; without this option nothing is set.
    */
   tool?: { readonly name: string; readonly version: string };
+  /** Keeps rules that are incomplete, for samples of one element (the mapping test). */
+  readonly keepBrokenRules?: boolean;
 }
 
 /** Whether an element of the item body carries a label that LABEL-01 asks a tool-name for. */
@@ -230,6 +238,9 @@ export function convertQti2(
     if (own) ctx.messages[ctx.messages.indexOf(m)] = { ...m, variant: 'root' };
   }
 
+  if (!options.keepBrokenRules)
+    report(ctx, dropBrokenRules(converted), (name) => NAME_IN_2.get(name) ?? name);
+
   if (
     options.tool &&
     converted.name === 'qti-assessment-item' &&
@@ -315,9 +326,40 @@ function rubricUse(raw: string): string {
     .replace(/[^A-Za-z0-9_.-]/g, '_')}`;
 }
 
+/** The interactions that are answered on a picture (info§5: each requires an object or picture). */
+const ON_A_PICTURE: ReadonlySet<string> = new Set([
+  'hotspotInteraction',
+  'selectPointInteraction',
+  'graphicOrderInteraction',
+  'graphicAssociateInteraction',
+  'graphicGapMatchInteraction',
+]);
+const hasPicture = (el: XmlElement): boolean =>
+  el.children.some(
+    (c) =>
+      c.kind === 'element' &&
+      (c.name === 'img' || c.name === 'picture' || (c.name === 'object' && !!c.attributes['data'])),
+  );
+
 const NAME_IN_2: ReadonlyMap<string, string> = new Map(
   Object.entries(ELEMENT_MAP).map(([old, now]) => [now, old]),
 );
+
+const rules = (name: string) =>
+  `<${name}> is left out: it would not be valid QTI 3.0.1 (a part is missing or unknown).`;
+
+/** The precise sentence of what could not be used as it was. */
+const UNUSABLE: Readonly<Record<Unusable, (name: string) => string>> = {
+  object: (name) => `<${name}> has no data; it is left out and its content is kept.`,
+  coords: (name) => `<${name}> had a coordinate below 0, which QTI 3.0.1 does not allow; it is 0.`,
+  href: (name) => `The href of <${name}> is no address of a file; it is written escaped.`,
+  scoring: rules,
+  picture: rules,
+  drawing: rules,
+  totals: rules,
+  branch: rules,
+  condition: rules,
+};
 
 /** The messages of what `repair.ts` put right, once per element name and kind. */
 function report(ctx: Ctx, repairs: readonly Repair[], nameIn2: (name: string) => string): void {
@@ -381,6 +423,12 @@ function report(ctx: Ctx, repairs: readonly Repair[], nameIn2: (name: string) =>
           at,
         );
         break;
+      case 'unusable': {
+        const what = r.what ?? 'object';
+        const m = say(ctx, 'warning', 'import.unusable', UNUSABLE[what](name), at);
+        ctx.messages[ctx.messages.indexOf(m)] = { ...m, variant: what };
+        break;
+      }
       case 'dropped':
         say(
           ctx,
@@ -550,6 +598,21 @@ function convertElement(
 ): XmlNode | XmlNode[] {
   const path = pathOf(parentPath, el, index);
   const at = { el, path };
+
+  // A question on a picture without one cannot be written; its source stays with the marker.
+  if (!ctx.options.keepBrokenRules && ON_A_PICTURE.has(el.name) && !hasPicture(el)) {
+    const m = say(
+      ctx,
+      'error',
+      'import.unusable',
+      `<${el.name}> has no picture (an object with data), which QTI 3.0.1 requires.`,
+      at,
+    );
+    const failed: ImportMessage = { ...m, variant: 'picture' };
+    ctx.messages[ctx.messages.indexOf(m)] = failed;
+    const mk = marker(trail, withSource(ctx, failed, el), ctx);
+    return mk ? [mk] : [];
+  }
 
   // A portable custom interaction of 2.x stands in a customInteraction; on its own it has no place.
   if (

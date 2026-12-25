@@ -187,12 +187,12 @@ export function FindBar({ doc }: { doc: Doc | null }) {
           type="button"
           className="qe-btn"
           data-control-id="find.showReplace"
-          aria-expanded={find.replaceOpen}
           onClick={() => {
             actions.set({ replaceOpen: !find.replaceOpen });
           }}
         >
-          {editorT('find.showReplace')}
+          {/* The name says what a press does (desktop walkthrough 2026-12-25, L2). */}
+          {editorT(find.replaceOpen ? 'find.hideReplace' : 'find.showReplace')}
         </button>
         <button
           type="button"

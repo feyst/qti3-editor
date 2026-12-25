@@ -246,11 +246,16 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
             active?.hasAttribute('data-back-to-editing') ||
             active === document.body ||
             active?.tagName === 'MAIN'
-          )
+          ) {
+            // The preview opens at its top, with the bar and the question in view, not scrolled to the
+            // first answer (desktop walkthrough 2026-12-25, M1).
+            const scroller = el.closest<HTMLElement>('.qe-doc');
+            if (scroller) scroller.scrollTop = 0;
             (
               el.querySelector<HTMLElement>('[tabindex="0"]') ??
               document.querySelector<HTMLElement>('[data-citolab-preview] [data-back-to-editing]')
-            )?.focus();
+            )?.focus({ preventScroll: true });
+          }
           setAdjustments(handle.adjustments);
           setNotShown(handle.notShown);
           // The first attempt begins when the student can see the question.

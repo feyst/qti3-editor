@@ -12,6 +12,7 @@ import { NodeSelection } from '@tiptap/pm/state';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
+import { modelMessage } from '../package/actions';
 import { flowPlane } from '../flowPlane';
 import { focusSoon } from '../focus';
 import { itemToXml, tryParseItem } from '../itemModel';
@@ -322,11 +323,7 @@ function SharedHead({
     );
     if (!result.ok || !result.stimulusPath || !next) {
       const m = result.messages.find((x) => x.severity === 'error');
-      const reason = m
-        ? (cp.packageMessagesEn[m.code] ?? m.code).replace(/\{(\w+)\}/g, (_x, k: string) =>
-            String(m.params?.[k] ?? ''),
-          )
-        : '';
+      const reason = m ? modelMessage(m) : '';
       controller.announce(st('head.copyFailed', { reason }));
       return;
     }

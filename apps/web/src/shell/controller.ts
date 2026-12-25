@@ -396,6 +396,24 @@ export function createController(deps: ControllerDeps) {
 
   /** Focus after the view changed: where each view puts the focus (schil.md section 2). */
   /** `fresh`: the tab was just made, so it starts at the top. */
+  /**
+   * Focuses `el` with the top of its view in sight: the list opens on its heading and its summary, not
+   * scrolled to its first line, unless that line would be out of sight then (desktop walkthrough
+   * 2026-12-25, L7; WCAG 2.4.11).
+   */
+  function atTop(el: HTMLElement | null): HTMLElement | null {
+    if (!el) return null;
+    const scroller = el.closest<HTMLElement>('.qe-doc');
+    el.focus({ preventScroll: true });
+    if (scroller && document.activeElement === el) {
+      scroller.scrollTop = 0;
+      // Out of sight from the top (a long report above the list): the line comes into view after all.
+      if (el.getBoundingClientRect().bottom > scroller.getBoundingClientRect().bottom)
+        el.scrollIntoView({ block: 'nearest' });
+    }
+    return el;
+  }
+
   function focusView(view: View, docId: string, fresh = false): void {
     const fallback = () => focusDocument();
     if (view === 'page') {
@@ -450,11 +468,15 @@ export function createController(deps: ControllerDeps) {
         () =>
           // A converted package opens on its bar: a row of the list would scroll the bar away.
           (fresh ? docPanel()?.querySelector<HTMLElement>('[data-import-bar="package"]') : null) ??
-          docPanel()?.querySelector<HTMLElement>('[data-package-list] [data-line][tabindex="0"]') ??
-          docPanel()?.querySelector<HTMLElement>(
-            '[data-package-list] button, [data-package-list] [tabindex]',
-          ) ??
-          null,
+          atTop(
+            docPanel()?.querySelector<HTMLElement>(
+              '[data-package-list] [data-line][tabindex="0"]',
+            ) ??
+              docPanel()?.querySelector<HTMLElement>(
+                '[data-package-list] button, [data-package-list] [tabindex]',
+              ) ??
+              null,
+          ),
         fallback,
       );
     } else if (view === 'test') {
@@ -863,8 +885,10 @@ export function createController(deps: ControllerDeps) {
     if (plane) {
       plane.editor.focus();
       const { view } = plane.editor;
-      (direction === 'undo' ? undo : redo)(view.state, view.dispatch);
-      return;
+      const done = (direction === 'undo' ? undo : redo)(view.state, view.dispatch);
+      if (done || !plane.thenPage) return;
+      // What is still in the pop-up goes into the item first.
+      pendingWrites.flush();
     }
     const current = doc();
     // ---- 9 shared, 10 package ---- the package sheet and the packing list share the history
@@ -903,7 +927,8 @@ export function createController(deps: ControllerDeps) {
     }
     const editor = current ? page.editor(current.id) : null;
     if (!editor) return;
-    editor.focus();
+    // From a pop-up the focus stays there.
+    if (!plane) editor.focus();
     const { view } = editor;
     const run = direction === 'undo' ? undo : redo;
     // The editor says what it undid; when there is nothing, this says so.
@@ -2830,10 +2855,21 @@ export function createController(deps: ControllerDeps) {
 
   const unsaved = (d: Doc): boolean => d.changes > 0 || hasXmlDraft(d.id);
   /** The names of what closing this window would lose, as their tabs show them. */
-  const unsavedNames = (): string[] =>
-    state()
-      .docs.filter(unsaved)
-      .map((d) => itemNameOf(d.id) ?? (d.attrs.title || editorT('doc.untitledItem')));
+  const unsavedNames = (): string[] => {
+    const docs = state().docs;
+    const nameOf = (d: Doc): string =>
+      itemNameOf(d.id) ?? (d.attrs.title || editorT('doc.untitledItem'));
+    // Two packing lists (or package sheets) are told apart by their package, as on their tabs
+    // (desktop walkthrough 2026-12-25, L4).
+    return docs
+      .filter(unsaved)
+      .map((d) =>
+        (d.view === 'package' || d.view === 'shared') &&
+        docs.filter((other) => other.view === d.view).length > 1
+          ? i18n.t('doc.tabOfPackage', { title: nameOf(d), name: tabPackageName(d.id) })
+          : nameOf(d),
+      );
+  };
   /** Anything in this window that closing it would lose. */
   const hasUnsavedWork = (): boolean => state().docs.some(unsaved);
 

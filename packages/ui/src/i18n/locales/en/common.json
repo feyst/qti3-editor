@@ -688,7 +688,8 @@
       "openFolder": "Open package folder",
       "savePackage": "Save as",
       "saveFolder": "Save package folder",
-      "exportPackage": "Export for delivery"
+      "exportPackage": "Export for delivery",
+      "saveReport": "Save report"
     },
     "appMenu": {
       "about": "About {{app}}",

@@ -15,6 +15,7 @@ import {
 import { PropertySection } from '@qti3-editor/ui';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { editorT } from '../editorTexts';
+import { inSentence } from '../plainNames';
 import { Row, setAttrs, type Selected } from '../propsParts';
 import type { ControlId } from '../controls';
 import { DeleteButton, List, ListRow } from '../panel/lists';
@@ -166,7 +167,7 @@ export function SpeechBody({ sel }: { sel: Selected }) {
           <ListRow key={key} className="qe-speech-row">
             <span>{pronunciationName(key)}</span>
             <DeleteButton
-              name={pronunciationName(key).toLowerCase()}
+              name={inSentence(pronunciationName(key))}
               thing={pronunciationName(key)}
               controlId="speech.words.pronunciationDelete"
               onDelete={() => {

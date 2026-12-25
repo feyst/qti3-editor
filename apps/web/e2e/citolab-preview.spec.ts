@@ -79,12 +79,18 @@ const OUTSIDE = `<?xml version="1.0" encoding="UTF-8"?>
 </qti-assessment-item>
 `;
 
-async function fileInPlayer(page: Page, xml: string, env?: string): Promise<void> {
+async function fileInPlayer(
+  page: Page,
+  xml: string,
+  env?: string,
+  more: readonly ReturnType<typeof textFile>[] = [],
+): Promise<void> {
   const path = '/Documents/outside.zip';
   const bytes = zipPackage(
     createPackageData([
       textFile('imsmanifest.xml', '<manifest/>'),
       textFile('items/outside.xml', xml),
+      ...more,
     ]),
   );
   await openApp(page, env);
@@ -523,3 +529,48 @@ test(
     });
   },
 );
+
+test('a picture without a size fits the page of the preview, and the preview opens at the top', async ({
+  page,
+}) => {
+  // Desktop walkthrough 2026-12-25, M1: the picture stood at its own size and the page opened
+  // halfway, at the question under it. The frame of the preview scales it, the QTI stays as it is.
+  const picture = `<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="3000"><rect width="2000" height="3000" fill="#cde"/></svg>`;
+  const xml = FEEDBACK.replace(
+    '<qti-item-body>',
+    '<qti-item-body><p><img src="images/wide.svg" alt="A wide picture"/></p>',
+  );
+  await fileInPlayer(page, xml, undefined, [textFile('items/images/wide.svg', picture)]);
+  await press(page, 'Control+F2');
+  await ready(page);
+  const img = page.locator('.qe-player-host img[alt="A wide picture"]');
+  await expect(img).toBeVisible();
+  const sizes = await img.evaluate((el) => {
+    const host = el.closest('.qe-player-host');
+    const doc = el.closest('.qe-doc');
+    return {
+      img: el.getBoundingClientRect().width,
+      host: host?.getBoundingClientRect().width ?? 0,
+      wide: doc ? doc.scrollWidth - doc.clientWidth : -1,
+      top: doc?.scrollTop ?? -1,
+    };
+  });
+  expect(sizes.img).toBeGreaterThan(0);
+  expect(sizes.img).toBeLessThanOrEqual(sizes.host);
+  expect(sizes.wide).toBe(0);
+  expect(sizes.top).toBe(0);
+  // L11: the labels of the check boxes of the sitting take the width of the panel.
+  const label = sitting(page).locator('label.qe-check').first();
+  const lines = await label.evaluate((el) => {
+    const tops = new Set<number>();
+    for (const node of el.childNodes) {
+      if (node.nodeType !== Node.TEXT_NODE || (node.textContent ?? '').trim() === '') continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects()) tops.add(Math.round(r.top));
+    }
+    return tops.size;
+  });
+  expect(lines).toBeLessThanOrEqual(2);
+  await page.screenshot({ path: test.info().outputPath('preview.png') });
+});

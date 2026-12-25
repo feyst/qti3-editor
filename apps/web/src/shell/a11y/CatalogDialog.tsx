@@ -62,9 +62,13 @@ export function CatalogDialog({
   const host = via?.host ?? own;
   if (!host) return null;
   if (request.mode === 'glossary' && request.target.kind === 'word')
-    return <GlossaryDialog doc={doc} host={host} target={request.target} />;
+    return (
+      <GlossaryDialog doc={doc} host={host} target={request.target} {...(via ? { via } : {})} />
+    );
   if (request.mode === 'translate' && request.target.kind === 'word')
-    return <TranslateDialog doc={doc} host={host} target={request.target} />;
+    return (
+      <TranslateDialog doc={doc} host={host} target={request.target} {...(via ? { via } : {})} />
+    );
   return (
     <AlternativeDialog
       key={request.support ?? 'new'}
@@ -569,13 +573,15 @@ function GlossaryDialog({
   doc,
   host,
   target,
+  via,
 }: {
   doc: Doc;
   host: CatalogHost;
   target: Extract<CatalogTarget, { kind: 'word' }>;
+  via?: DialogVia;
 }) {
   const { env } = useShell();
-  const finish = useFinish(doc, host);
+  const finish = useFinish(doc, host, via);
   const { catalog } = targetCatalog(host, target);
   const card = cardOf(catalog, 'glossary-on-screen');
   const others = unlinkedPlaces(host, target);
@@ -716,13 +722,15 @@ function TranslateDialog({
   doc,
   host,
   target,
+  via,
 }: {
   doc: Doc;
   host: CatalogHost;
   target: Extract<CatalogTarget, { kind: 'word' }>;
+  via?: DialogVia;
 }) {
   const { env } = useShell();
-  const finish = useFinish(doc, host);
+  const finish = useFinish(doc, host, via);
   const { catalog } = targetCatalog(host, target);
   const card = cardOf(catalog, 'keyword-translation');
   const [rows, setRows] = useState<Row[]>(

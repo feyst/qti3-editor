@@ -5,7 +5,6 @@
  * the QTI name follows in brackets, never instead of the plain word. Values the author chose
  * (own variable names, identifiers, file names) stay as they are.
  */
-import { rp } from '@qti3-editor/qti-model';
 import { editorT } from './editorTexts';
 import { kindName } from './plainNames';
 import { sentenceFor } from './sentences';
@@ -177,9 +176,6 @@ export function modelMessageText(
   showQtiNames: boolean,
   names: PlainNames = {},
 ): string {
-  const text = rp.formatModelMessage({
-    code: message.code,
-    ...(message.params ? { params: plainParams(message.params, showQtiNames, names) } : {}),
-  });
+  const text = editorT(message.code, plainParams(message.params ?? {}, showQtiNames, names));
   return withRuleCode(text, message.code, showQtiNames);
 }

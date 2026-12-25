@@ -201,7 +201,7 @@ export function RubyDialog({ doc, request }: { doc: Doc; request: RubyRequest })
     >
       {field('format.ruby.base', editorT('page.more.dialog.ruby.base'), base, setBase, true)}
       {field('format.ruby.reading', editorT('page.more.dialog.ruby.reading'), reading, setReading)}
-      <label className="qe-field qe-field-inline">
+      <label className="qe-check">
         <input
           type="checkbox"
           className="qe-checkbox"

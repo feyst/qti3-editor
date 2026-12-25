@@ -9,6 +9,7 @@ export const FIND_TEXTS = {
   'find.previous': 'Previous result',
   'find.next': 'Next result',
   'find.showReplace': 'Show Replace',
+  'find.hideReplace': 'Hide Replace',
   'find.replace': 'Replace',
   'find.replaceAll': 'Replace all',
   'find.with.empty': 'Nothing: what is found is deleted',

@@ -176,11 +176,14 @@ function build(host: HTMLElement): HTMLElement {
   const noPicture = h('p', 'qe-ix-hint', { 'data-ix': 'no-picture' });
   const add = h('button', 'qe-ix-add', { type: 'button', 'data-ix': 'add' });
   const trying = h('div', 'qe-ix-try', { role: 'group' });
+  // A visible heading: the part below the settings is trying the question, not setting it; its
+  // Submit is the student's (desktop walkthrough 2026-12-25, L5).
+  const tryTitle = h('p', 'qe-ix-try-title');
   const select = h('select', 'qe-ix-try-select', { 'data-ix': 'try-select' });
   const check = h('button', 'qe-ix-try-check', { type: 'button', 'data-ix': 'try-check' });
   const fill = h('button', 'qe-ix-try-fill', { type: 'button', 'data-ix': 'try-fill' });
   const status = h('p', 'qe-ix-try-status', { role: 'status' });
-  trying.append(select, check, fill, status);
+  trying.append(tryTitle, select, check, fill, status);
   const done = h('button', 'qe-ix-done', { type: 'button', 'data-ix': 'done' });
   root.append(title, list, noPicture, add, trying, done);
   host.replaceChildren(root);
@@ -314,6 +317,8 @@ function render(host: HTMLElement, ctx: RenderContext): void {
   setText(add, t('editor.interaction.inline-choice.add'));
   setText(done, t('editor.interaction.done'));
   setAttr(trying, 'aria-label', t('editor.interaction.try.title'));
+  const tryTitle = trying.querySelector<HTMLElement>('.qe-ix-try-title');
+  if (tryTitle) setText(tryTitle, t('editor.interaction.try.title'));
   setAttr(select, 'aria-label', t('editor.interaction.try.choose'));
   setText(check, t('editor.interaction.try.check'));
   setText(fill, t('editor.interaction.try.fill'));

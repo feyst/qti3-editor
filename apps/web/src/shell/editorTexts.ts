@@ -24,7 +24,7 @@ import {
   SPEECH_TEXTS, // ---- a11y speech ----
   VIEW_TEXTS,
 } from '@qti3-editor/editor';
-import { validationMessagesEn } from '@qti3-editor/qti-model';
+import { cp, rp, validationMessagesEn } from '@qti3-editor/qti-model';
 import { i18n } from '../i18n';
 import { MARGIN_FIX_TEXTS, MARGIN_VIEW_TEXTS } from './margin/texts';
 import { FIND_TEXTS } from './find/texts';
@@ -580,7 +580,7 @@ export const APP_TEXTS = {
   'page.menu.accessibility': 'Accessibility',
   'page.menu.delete': 'Delete',
   'page.menu.title': 'Block actions',
-  'page.problem.place': 'In {{element}}',
+  'page.problem.place': 'In: {{element}}',
   'page.problem.nowhere': 'in the item',
   'page.problem.inQuestion': 'In the question',
   // A part of the page that is plain HTML, by what the teacher sees (W-L3: not "In th").
@@ -638,8 +638,9 @@ export const APP_TEXTS = {
 
 export type AppTextKey = keyof typeof APP_TEXTS;
 
+/** The texts of the model: problems (`validation.*`), packages (`cp.*`) and test runs (`rp.*`). */
 const validation: Record<string, string> = Object.fromEntries(
-  Object.entries(validationMessagesEn)
+  Object.entries({ ...validationMessagesEn, ...cp.packageMessagesEn, ...rp.rpMessagesEn })
     .filter(([key]) => !REPLACED_KEYS.has(key))
     .map(([key, text]) => [key, text.replaceAll(/\{([\w-]+)\}/g, '{{$1}}')]),
 );

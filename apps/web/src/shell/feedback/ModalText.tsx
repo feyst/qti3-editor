@@ -1,9 +1,11 @@
 import {
   catalogBlockAt,
+  catalogWordTarget,
   createPageEditor,
   flowItem,
   modalFeedback,
   writeItem,
+  type CatalogTarget,
   type DialogRequest,
   type PageEditor,
 } from '@qti3-editor/editor';
@@ -14,14 +16,18 @@ import {
   type XmlElement,
   type XmlNode,
 } from '@qti3-editor/qti-model';
+import { redoDepth, undoDepth } from '@tiptap/pm/history';
+import { TextSelection } from '@tiptap/pm/state';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { CatalogHost } from '../a11y/catalogActions';
 import { CatalogDialog } from '../a11y/CatalogDialog';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import { flowPlane } from '../flowPlane';
+import { notInPlanes } from '../planeMenu';
 import { FormulaForm, ImageForm, type DialogTarget } from '../PageDialogs';
 import { pendingWrites } from '../shared/pendingWrites';
+import { popupCards } from './popupCards';
 import type { Doc } from '../store';
 import { PrintedDialog } from '../test/TextPlane';
 import { followTransaction } from '../undoJournal';
@@ -116,6 +122,50 @@ export function ModalText({
       },
     };
   };
+  const refocus = useRef(false);
+  /** The paragraph or word of this text that points at the catalog; the cursor goes there. */
+  const targetOf = (editor: PageEditor, id: string): CatalogTarget | null => {
+    const { view } = editor;
+    let block: CatalogTarget | null = null;
+    let word = -1;
+    view.state.doc.descendants((node, pos) => {
+      if (block || word >= 0) return false;
+      if (node.isTextblock) {
+        const found = catalogBlockAt(view.state.doc, pos);
+        if (found?.idref === id) block = { kind: 'block', ...found };
+      }
+      if (node.isText && node.marks.some((m) => JSON.stringify(m.attrs).includes(`"${id}"`)))
+        word = pos;
+      return true;
+    });
+    if (word < 0) return block;
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, word + 1)));
+    const found = catalogWordTarget(view.state);
+    return found ? { ...found, kind: 'word' } : null;
+  };
+  // Edit in the table of alternatives, for a card this pop-up uses.
+  useEffect(
+    () =>
+      popupCards.subscribe((request) => {
+        const editor = editorRef.current;
+        if (request.docId !== doc.id || request.index !== index || !editor) return;
+        const target = targetOf(editor, request.catalogId);
+        if (!target) return;
+        const mode =
+          target.kind === 'word' && request.support === 'glossary-on-screen'
+            ? 'glossary'
+            : target.kind === 'word' && request.support === 'keyword-translation'
+              ? 'translate'
+              : 'alternative';
+        setCatalog({
+          request: { kind: 'catalog', mode, target, support: request.support },
+          host: catalogHost(),
+        });
+      }),
+    // The functions read the editor and the item when they run.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [doc.id, index],
+  );
   const alternatives = () => {
     const state = editorRef.current?.view.state;
     if (!state) return;
@@ -167,6 +217,7 @@ export function ModalText({
     };
     const editor = createPageEditor(mount, {
       item: flowItem(content, lang),
+      catalogItem: () => catalogHost().item(),
       t: editorT,
       itemLanguage: lang,
       callbacks: {
@@ -185,9 +236,21 @@ export function ModalText({
         onSelection: () => undefined,
         onPasteReport: () => undefined,
         requestDialog: (request) => {
-          setDialog(request);
+          if (request.kind === 'catalog') setCatalog({ request, host: catalogHost() });
+          else setDialog(request);
         },
-        requestBlockMenu: () => undefined,
+        requestBlockMenu: (info, anchor) => {
+          const made = editorRef.current;
+          if (made)
+            controller.page.menu.open({
+              docId: doc.id,
+              info,
+              anchor,
+              editor: made,
+              // A pop-up has no tabs in Properties.
+              hidden: (id) => id === 'properties' || id === 'accessibility' || notInPlanes(id),
+            });
+        },
         requestLeave: () => undefined,
       },
       label,
@@ -200,10 +263,14 @@ export function ModalText({
       ),
     });
     editorRef.current = editor;
+    // Read again while it had the focus (a change of the item): the focus stays in the pop-up.
+    if (refocus.current) editor.focus();
+    refocus.current = false;
     let off: (() => void) | null = null;
     const enter = () => {
       off ??= flowPlane.register({
         editor,
+        thenPage: true,
         openDialog: (request) => {
           setDialog(request);
         },
@@ -225,13 +292,27 @@ export function ModalText({
       if (event.relatedTarget instanceof Node && mount.contains(event.relatedTarget)) return;
       write();
     };
+    // The editor keeps Ctrl+Z and Ctrl+Y to itself, also with no step of its own: then they are
+    // for the history of the item.
+    const keys = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase();
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || (key !== 'z' && key !== 'y')) return;
+      const direction = key === 'y' || event.shiftKey ? 'redo' : 'undo';
+      if ((direction === 'undo' ? undoDepth : redoDepth)(editor.view.state) > 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      controller.undoRedo(direction);
+    };
+    mount.addEventListener('keydown', keys, true);
     document.addEventListener('focusin', focused);
     mount.addEventListener('focusout', blurred);
     return () => {
       document.removeEventListener('focusin', focused);
       mount.removeEventListener('focusout', blurred);
+      mount.removeEventListener('keydown', keys, true);
       write();
       leave();
+      refocus.current = mount.contains(document.activeElement);
       editor.destroy();
       if (editorRef.current === editor) editorRef.current = null;
     };
