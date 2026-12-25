@@ -155,9 +155,9 @@ export function checkExpr(n: Expr, env: ExprEnv, errs: ExprProblem[], tr: Tr = t
       );
       return ANY;
     }
-    if (n.q === 'correct' && d.kind !== 'response') err('correctOn', { id, kind: d.kind });
+    if (n.q === 'correct' && d.kind !== 'response') err(`correctOn.${d.kind}`, { id });
     if (n.q === 'map-response') {
-      if (d.kind !== 'response') err('pointsOn', { id, kind: d.kind });
+      if (d.kind !== 'response') err(`pointsOn.${d.kind}`, { id });
       else if (!d.mapping) err('noMapping', { id }, 'MAP-01');
       return T('float');
     }

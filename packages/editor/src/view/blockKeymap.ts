@@ -49,6 +49,12 @@ function selectObject(view: EditorView, pos: number): void {
     view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)).scrollIntoView(),
   );
   focusSelection(view);
+  // ProseMirror scrolls from the DOM selection, which is not in the sheet while an object has the
+  // focus; the focused object itself must come into view (WCAG 2.4.11; WCAG audit 2026-12-25, F7).
+  // `nearest`: the scroll padding of the page keeps it clear of the bars at its top.
+  const focused = view.dom.ownerDocument.activeElement;
+  if (focused instanceof HTMLElement && view.dom.contains(focused))
+    focused.scrollIntoView({ block: 'nearest' });
 }
 
 /** Blocks of text around text: the page ends in the text inside them, Ctrl+End goes there. */

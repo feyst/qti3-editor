@@ -44,7 +44,7 @@ import {
   type SolutionLine,
 } from './preview/sitting';
 import { previewStimuli } from './preview/stimuli';
-import { engineText, pt } from './preview/texts';
+import { accessWords, engineText, pt } from './preview/texts';
 import { WhatHappened, type HappenedEntry } from './preview/WhatHappened';
 import { packageNow } from './shared/itemShared';
 import type { Doc } from './store';
@@ -228,6 +228,7 @@ export function CitolabPreview({ doc }: { doc: Doc }) {
         upload: pt('input.upload'),
         noValue: pt('input.noValue'),
       },
+      accessWords: accessWords(),
       // A button in the item ends the attempt here, not in the player alone (info§5.45).
       onPress: (id) => {
         press.current(id);

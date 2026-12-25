@@ -143,6 +143,20 @@ describe('outline and inheritance (info§7.19)', () => {
     expect(rows.find((r) => r.identifier === 'B')?.points).toBeNull();
     expect(rows.find((r) => r.identifier === 'q1')?.title).toBe('Item ../items/q1.xml');
   });
+
+  it('[info§2.11.2.7] adds up the items that have points and counts those without', () => {
+    const rows = T.outlineRows(doc, {
+      ...all,
+      itemPoints: (href: string) => (href.endsWith('q1.xml') ? undefined : 2),
+    });
+    const a = rows.find((r) => r.identifier === 'A');
+    expect(a?.points).toBe(2);
+    expect(a?.unscored).toBe(1);
+    expect(rows.find((r) => r.identifier === 'q1')?.points).toBeNull();
+    // Section B chooses from its children: neither its total nor the test's is known.
+    expect(rows.find((r) => r.identifier === 'B')?.points).toBeNull();
+    expect(rows.find((r) => r.identifier === 'B')?.unscored).toBe(0);
+  });
 });
 
 describe('editing', () => {

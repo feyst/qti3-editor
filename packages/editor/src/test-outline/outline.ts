@@ -146,8 +146,13 @@ export interface OutlineRow {
   readonly itemRef: { required: boolean; fixed: boolean; category: string } | null;
   readonly attempts: EffectiveSetting | null;
   readonly time: Partial<Record<TimeAttr, string>>;
-  /** Highest score: for an item its maximum, for a level the sum when nothing is chosen from it. */
+  /**
+   * Highest score: for an item its maximum, for a level the sum over its items that have one, when
+   * nothing is chosen from it.
+   */
   readonly points: number | null;
+  /** For a level: the number of items that `points` leaves out because they have no maximum. */
+  readonly unscored: number;
   /** Every session setting that is not the QTI default, with its source (*Show settings*). */
   readonly settings: readonly EffectiveSetting[];
   /** For a rule row: the rule. */
@@ -194,21 +199,28 @@ export function outlineChildren(el: XmlElement): { el: XmlElement; index: number
   return out;
 }
 
-function pointsOf(el: XmlElement, opts: OutlineOptions): number | null {
+interface Total {
+  readonly sum: number;
+  /** Items left out of the sum because their maximum is unknown. */
+  readonly unscored: number;
+}
+
+/** Null when not even a partial total is known: a section that chooses, or a file not read. */
+function totalOf(el: XmlElement, opts: OutlineOptions): Total | null {
   const kind = kindOf(el);
   if (kind === 'itemRef') {
     const max = opts.itemPoints?.(getAttribute(el, 'href') ?? '');
-    if (max === undefined) return null;
+    if (max === undefined) return { sum: 0, unscored: 1 };
     const weight = el.children.find(
       (c): c is XmlElement =>
         isElement(c) && c.name === 'qti-weight' && getAttribute(c, 'identifier') === 'WEIGHT',
     );
     const w = weight ? Number(getAttribute(weight, 'value')) : 1;
-    return Number.isFinite(w) ? max * w : max;
+    return { sum: Number.isFinite(w) ? max * w : max, unscored: 0 };
   }
   if (kind === 'sectionRef') {
     const file = opts.sectionFile?.(getAttribute(el, 'href') ?? '');
-    return file ? pointsOf(file, opts) : null;
+    return file ? totalOf(file, opts) : null;
   }
   if (
     kind === 'section' &&
@@ -216,12 +228,22 @@ function pointsOf(el: XmlElement, opts: OutlineOptions): number | null {
   )
     return null;
   let sum = 0;
+  let unscored = 0;
   for (const child of outlineChildren(el)) {
-    const p = pointsOf(child.el, opts);
-    if (p === null) return null;
-    sum += p;
+    const total = totalOf(child.el, opts);
+    if (total === null) return null;
+    sum += total.sum;
+    unscored += total.unscored;
   }
-  return sum;
+  return { sum, unscored };
+}
+
+/** The points and unscored columns of a row. */
+function pointsOf(el: XmlElement, opts: OutlineOptions): Pick<OutlineRow, 'points' | 'unscored'> {
+  const total = totalOf(el, opts);
+  if (total === null) return { points: null, unscored: 0 };
+  if (kindOf(el) === 'itemRef') return { points: total.unscored ? null : total.sum, unscored: 0 };
+  return { points: total.sum, unscored: total.unscored };
 }
 
 /** The rows of the outline, in document order (WAI-ARIA treegrid, ADR 0046). */
@@ -268,6 +290,7 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
       attempts: null,
       time: {},
       points: null,
+      unscored: 0,
       settings: [],
       rule: null,
       inFile: null,
@@ -292,6 +315,7 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
       attempts: null,
       time: {},
       points: null,
+      unscored: 0,
       settings: [],
       rule,
       inFile: null,
@@ -343,7 +367,7 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
       attempts:
         kind === 'test' ? null : effectiveSetting(doc, path, 'max-attempts', opts.itemTitle),
       time: ownTimeLimits(el),
-      points: pointsOf(el, opts),
+      ...pointsOf(el, opts),
       settings,
       rule: null,
       inFile: null,
@@ -448,7 +472,7 @@ export function outlineRows(doc: TestDocument, opts: OutlineOptions): OutlineRow
           : null,
       attempts: setting('max-attempts'),
       time: ownTimeLimits(el),
-      points: pointsOf(el, opts),
+      ...pointsOf(el, opts),
       settings: SESSION_SETTINGS.map((s) => setting(s.attr)).filter((s) => s.source !== null),
       rule: null,
       inFile: href,

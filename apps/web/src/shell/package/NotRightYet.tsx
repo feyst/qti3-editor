@@ -14,12 +14,12 @@ const LABEL: Readonly<Record<Fix['id'], PackageTextKey>> = {
   keepStray: 'fix.keepStray',
   addFile: 'fix.addFile',
   useFile: 'fix.useFile',
-  takeOut: 'fix.takeOut',
+  takeOut: 'fix.takeOut.item',
   setLanguages: 'fix.setLanguages',
   unlist: 'fix.unlist',
   finalize: 'fix.finalize',
   languages: 'fix.languages.button',
-  openDoc: 'fix.openDoc',
+  openDoc: 'fix.openDoc.item',
   rule: 'fix.rule',
   removeForeign: 'fix.removeForeign',
 };
@@ -228,25 +228,20 @@ function Entry({
                 }}
               />
             );
+          const kindOf = (path: string) => index.byPath.get(path)?.kind;
           const label =
             f.id === 'takeOut'
-              ? pk('fix.takeOut', {
-                  kind: pk(
-                    index.byPath.get(f.document)?.kind === 'test'
-                      ? 'kind.test'
-                      : index.byPath.get(f.document)?.kind === 'stimulus'
-                        ? 'kind.stimulus'
-                        : 'kind.item',
-                  ),
-                })
+              ? pk(
+                  kindOf(f.document) === 'test'
+                    ? 'fix.takeOut.test'
+                    : kindOf(f.document) === 'stimulus'
+                      ? 'fix.takeOut.stimulus'
+                      : 'fix.takeOut.item',
+                )
               : f.id === 'addToTest' && index.lines.filter((l) => l.kind === 'test').length > 1
                 ? pk('fix.addToSomeTest')
                 : f.id === 'openDoc'
-                  ? pk('fix.openDoc', {
-                      kind: pk(
-                        index.byPath.get(f.path)?.kind === 'test' ? 'kind.test' : 'kind.item',
-                      ),
-                    })
+                  ? pk(kindOf(f.path) === 'test' ? 'fix.openDoc.test' : 'fix.openDoc.item')
                   : pk(LABEL[f.id]);
           if (f.id === 'rule')
             return (

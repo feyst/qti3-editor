@@ -536,7 +536,7 @@ export function ruleProblems(env: ExprEnv, rule: Rule, tr: Tr, branch?: Branch):
     /* adaptive items set it (ADR 0029 section 2a) */
   } else if (d.kind !== 'outcome') {
     if (d.kind === 'response') add('RP-02', 'isResponse', { id: rule.id });
-    else add('RP-02', 'isOther', { id: rule.id, kind: d.kind });
+    else add('RP-02', `isOther.${d.kind}`, { id: rule.id });
   } else if (d.externalScored) add('RP-02', 'external', { id: rule.id });
   if (!rule.x) return errs;
   const t = checkExpr(rule.x, env, errs, tr);

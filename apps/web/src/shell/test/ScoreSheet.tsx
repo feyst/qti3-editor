@@ -41,12 +41,13 @@ export function ScoreSheet({ doc }: { doc: Doc }) {
     : null;
 
   let max = 0;
-  let maxKnown = true;
+  let unscored = 0;
   for (const w of weights) {
     const points = test.itemPoints(w.href);
-    if (points === undefined) maxKnown = false;
+    if (points === undefined) unscored += 1;
     else max += points * (w.weight ?? 1);
   }
+  const maxKnown = unscored === 0;
 
   return (
     <div className="qe-to-sheet-body" data-test-sheet="score" tabIndex={-1}>
@@ -144,7 +145,12 @@ export function ScoreSheet({ doc }: { doc: Doc }) {
               {tt('score.maximum')}
             </th>
             <td className="qe-to-num" data-score-max>
-              {maxKnown ? String(max) : tt('points.maxUnknown')}
+              {maxKnown
+                ? String(max)
+                : tt('score.partialMaximum', {
+                    total: tt('rowPoints', { count: max }),
+                    without: tt('unscored', { count: unscored }),
+                  })}
             </td>
           </tr>
         </tfoot>

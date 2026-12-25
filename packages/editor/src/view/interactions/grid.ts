@@ -805,7 +805,6 @@ export function render(host: HTMLElement, ctx: RenderContext): void {
           setText(gutter, letterLabel ? letter(i) : String(i + 1));
           setValue(input, textOf(c));
           setReadOnly(input, !isRowEditable(c), t);
-          patchPictureControls(li, t, c, input.getAttribute('aria-label') ?? '', 'option.picture');
           setAttr(
             input,
             'aria-label',
@@ -815,6 +814,8 @@ export function render(host: HTMLElement, ctx: RenderContext): void {
                 ? t('editor.interaction.match.leftLabel', { n: i + 1 })
                 : t('editor.interaction.match.rightLabel', { letter: letter(i) }),
           );
+          // After the input has its name: the picture buttons of the row are called after it.
+          patchPictureControls(li, t, c, input.getAttribute('aria-label') ?? '', 'option.picture');
           setAttr(input, 'placeholder', t('editor.interaction.itemPlaceholder'));
         },
       );

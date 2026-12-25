@@ -385,7 +385,7 @@ describe('ruleProblems (RP-02, RP-03; info§2.5 response processing)', () => {
     const msgs = (id: string) =>
       ruleProblems(env(), { ...set('SCORE', '1.5'), id }, tr).map((x) => x.msg);
     expect(msgs('RESPONSE_3')[0]).toContain('is an answer');
-    expect(msgs('T_X')[0]).toBe('T_X is a template variable; rules can only set results');
+    expect(msgs('T_X')[0]).toBe('T_X is a drawn value; rules can only set results');
     expect(msgs('NOPE')[0]).toBe('There is no variable NOPE');
     expect(msgs('')[0]).toBe('Choose which result to set');
   });

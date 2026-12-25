@@ -347,7 +347,9 @@ test.describe('Test outline', () => {
         });
       expect(broken).toEqual([]);
       await page.getByRole('tab', { name: 'Test score' }).click();
-      await expect(page.locator('[data-score-max]')).toHaveText('not known');
+      await expect(page.locator('[data-score-max]')).toHaveText(
+        'Total 7 points · 1 item without points',
+      );
     });
   });
 

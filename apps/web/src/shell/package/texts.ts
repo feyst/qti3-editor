@@ -59,12 +59,6 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.kind.outcomes': 'result definitions file',
   'packageList.kind.template': 'processing file',
   'packageList.kind.file': 'file',
-  'packageList.doc.question': '{{count}} items',
-  'packageList.doc.question_one': '1 item',
-  'packageList.doc.test': '{{count}} tests',
-  'packageList.doc.test_one': '1 test',
-  'packageList.doc.document': '{{count}} documents',
-  'packageList.doc.document_one': '1 document',
 
   // ---- arrival report ----
   'packageList.report.title': 'Arrival report',
@@ -178,13 +172,16 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.fix.useFile.label': 'Use a file from the package instead of {{file}}',
   'packageList.fix.useFile.go': 'Use this file',
   'packageList.fix.sameNameOtherCapitals': 'same name, other capitals',
-  'packageList.fix.takeOut': 'Take it out of the {{kind}}',
+  'packageList.fix.takeOut.item': 'Take it out of the item',
+  'packageList.fix.takeOut.test': 'Take it out of the test',
+  'packageList.fix.takeOut.stimulus': 'Take it out of the shared text',
   'packageList.fix.unlist': 'Take it off the list',
   'packageList.fix.finalize': 'Complete the list of the package',
   'packageList.fix.languages.button': 'Add the languages the package uses',
   'packageList.fix.languages.note':
     'Missing: {{languages}}. After this the editor keeps the list right.',
-  'packageList.fix.openDoc': 'Open the {{kind}}',
+  'packageList.fix.openDoc.item': 'Open the item',
+  'packageList.fix.openDoc.test': 'Open the test',
   'packageList.fix.removeForeign': 'Delete',
   'packageList.fix.nothing': 'Nothing changed.',
   'packageList.fix.removed': '{{file}} deleted from the package. Ctrl+Z puts it back.',
@@ -245,7 +242,12 @@ export const PACKAGE_LIST_TEXTS = {
   'packageList.use.uses': 'uses {{names}}',
   'packageList.use.questions': '{{count}} items',
   'packageList.use.questions_one': '1 item',
-  'packageList.use.usedBy': 'used by {{kind}}: {{names}}',
+  'packageList.use.usedByItems': 'used by {{count}} items: {{names}}',
+  'packageList.use.usedByItems_one': 'used by 1 item: {{names}}',
+  'packageList.use.usedByTests': 'used by {{count}} tests: {{names}}',
+  'packageList.use.usedByTests_one': 'used by 1 test: {{names}}',
+  'packageList.use.usedByDocuments': 'used by {{count}} documents: {{names}}',
+  'packageList.use.usedByDocuments_one': 'used by 1 document: {{names}}',
   'packageList.use.variantOf': 'another version of “{{file}}”',
   'packageList.use.results': 'results of earlier use',
   'packageList.use.labelfile': 'a label in a file of its own',
@@ -259,16 +261,62 @@ export const PACKAGE_LIST_TEXTS = {
 
   // ---- the opened line ----
   'packageList.card.label': 'Label and file of {{title}}',
-  'packageList.card.open': 'Open the {{kind}}',
+  'packageList.card.open.item': 'Open the item',
+  'packageList.card.open.test': 'Open the test',
+  'packageList.card.open.stimulus': 'Open the shared text',
   'packageList.card.rename': 'Rename the file',
   'packageList.card.move': 'Move to a folder…',
   'packageList.card.replace': 'Replace with another file…',
   'packageList.card.remove': 'Delete…',
   'packageList.card.remove.label': 'Delete',
-  'packageList.card.confirm':
-    '{{count}} documents use this {{kind}}: {{names}}. Removing it takes it out of all of them as well.',
-  'packageList.card.confirm_one':
-    '1 document uses this {{kind}}: {{names}}. Removing it takes it out of that one as well.',
+  'packageList.card.confirm.item':
+    '{{count}} documents use this item: {{names}}. Removing it takes it out of all of them as well.',
+  'packageList.card.confirm.item_one':
+    '1 document uses this item: {{names}}. Removing it takes it out of that one as well.',
+  'packageList.card.confirm.test':
+    '{{count}} documents use this test: {{names}}. Removing it takes it out of all of them as well.',
+  'packageList.card.confirm.test_one':
+    '1 document uses this test: {{names}}. Removing it takes it out of that one as well.',
+  'packageList.card.confirm.stimulus':
+    '{{count}} documents use this shared text: {{names}}. Removing it takes it out of all of them as well.',
+  'packageList.card.confirm.stimulus_one':
+    '1 document uses this shared text: {{names}}. Removing it takes it out of that one as well.',
+  'packageList.card.confirm.picture':
+    '{{count}} documents use this picture: {{names}}. Removing it takes it out of all of them as well.',
+  'packageList.card.confirm.picture_one':
+    '1 document uses this picture: {{names}}. Removing it takes it out of that one as well.',
+  'packageList.card.confirm.media':
+    '{{count}} documents use this media file: {{names}}. Removing it takes it out of all of them as well.',
+  'packageList.card.confirm.media_one':
+    '1 document uses this media file: {{names}}. Removing it takes it out of that one as well.',
+  'packageList.card.confirm.style':
+    '{{count}} documents use this style sheet: {{names}}. Removing it takes it out of all of them as well.',
+  'packageList.card.confirm.style_one':
+    '1 document uses this style sheet: {{names}}. Removing it takes it out of that one as well.',
+  'packageList.card.confirm.section':
+    '{{count}} documents use this section: {{names}}. Removing it takes it out of all of them as well.',
+  'packageList.card.confirm.section_one':
+    '1 document uses this section: {{names}}. Removing it takes it out of that one as well.',
+  'packageList.card.confirm.labelfile':
+    '{{count}} documents use this label file: {{names}}. Removing it takes it out of all of them as well.',
+  'packageList.card.confirm.labelfile_one':
+    '1 document uses this label file: {{names}}. Removing it takes it out of that one as well.',
+  'packageList.card.confirm.results':
+    '{{count}} documents use this results file: {{names}}. Removing it takes it out of all of them as well.',
+  'packageList.card.confirm.results_one':
+    '1 document uses this results file: {{names}}. Removing it takes it out of that one as well.',
+  'packageList.card.confirm.outcomes':
+    '{{count}} documents use this result definitions file: {{names}}. Removing it takes it out of all of them as well.',
+  'packageList.card.confirm.outcomes_one':
+    '1 document uses this result definitions file: {{names}}. Removing it takes it out of that one as well.',
+  'packageList.card.confirm.template':
+    '{{count}} documents use this processing file: {{names}}. Removing it takes it out of all of them as well.',
+  'packageList.card.confirm.template_one':
+    '1 document uses this processing file: {{names}}. Removing it takes it out of that one as well.',
+  'packageList.card.confirm.file':
+    '{{count}} documents use this file: {{names}}. Removing it takes it out of all of them as well.',
+  'packageList.card.confirm.file_one':
+    '1 document uses this file: {{names}}. Removing it takes it out of that one as well.',
   'packageList.card.keep': 'Keep it',
   'packageList.card.removeGo': 'Delete it and take it out of {{count}} documents',
   'packageList.card.removeGo_one': 'Delete it and take it out of 1 document',

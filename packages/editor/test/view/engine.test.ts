@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { createItem, parseItem } from '@qti3-editor/qti-model';
 import { NodeSelection, TextSelection } from '@tiptap/pm/state';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { STUDENT_BEFORE } from '../../src/page/show';
 import { VIEW_TEXTS } from '../../src/view/texts';
 import { createPageEditor } from '../../src/view/createPageEditor';
@@ -265,6 +265,28 @@ describe('keyboard block model', () => {
     expect(r.leaves).toEqual([1, 1, 1]); // three Tabs after the last object
     r.press('Tab', { shiftKey: true });
     expect(selectedType(r.editor.view.state.selection)).toBe('interaction_inline');
+  });
+
+  it('[WCAG 2.4.11] Tab to an object scrolls it into view (WCAG audit 2026-12-25, F7)', () => {
+    const r = rig();
+    caretIn(r, 0);
+    const scrolled: Element[] = [];
+    const spy = vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      scrolled.push(this);
+    });
+    try {
+      for (let i = 0; i < 6; i += 1) {
+        r.press('Tab');
+        if (selectedType(r.editor.view.state.selection) === 'feedback_block') break;
+      }
+      expect(selectedType(r.editor.view.state.selection)).toBe('feedback_block');
+      expect(scrolled.at(-1)).toBe(r.active());
+      expect(spy).toHaveBeenLastCalledWith({ block: 'nearest' });
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('Shift+F10 asks for the block menu, Alt+= for the formula dialog', () => {

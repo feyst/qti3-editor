@@ -166,7 +166,7 @@ export function FeedbackTable({
   if (!state) return null;
   const parts = partsOf(state.doc);
   const partOf = (id: string | null) => parts.find((p) => p.id === id);
-  const unit = score?.kind === 'percent' ? tt('score.unit.percent') : tt('score.unit.points');
+  const unit = score?.kind === 'percent' ? 'percent' : 'points';
   const own = score === null;
   const outcomes = rp
     .readTestOutcomes(state.doc.root)
@@ -290,7 +290,7 @@ export function FeedbackTable({
     <>
       <h3 className="qe-to-h">{tt(own ? 'score.ownFeedback' : 'score.feedback')}</h3>
       <p className="qe-prop-hint">
-        {own ? tt('score.ownFeedbackHint') : tt('score.feedbackHint', { unit })}
+        {own ? tt('score.ownFeedbackHint') : tt(`score.feedbackHint.${unit}`)}
       </p>
       <div className="qe-to-btnrow">
         <button
@@ -321,7 +321,7 @@ export function FeedbackTable({
                     <th scope="col">{tt('score.col.value')}</th>
                   </>
                 ) : (
-                  <th scope="col">{tt('score.col.from', { unit })}</th>
+                  <th scope="col">{tt(`score.col.from.${unit}`)}</th>
                 )}
                 <th scope="col">{tt('score.col.when')}</th>
                 <th scope="col">{tt('score.col.for')}</th>
@@ -397,7 +397,7 @@ export function FeedbackTable({
                         <NumberField
                           id={`${ids}-fb-${row.identifier}`}
                           controlId="test.feedback.from"
-                          label={tt('score.fromOf', { unit, title: name })}
+                          label={tt(`score.fromOf.${unit}`, { title: name })}
                           value={row.threshold ?? 0}
                           allowEmpty={false}
                           onCommit={(v) => {

@@ -7,7 +7,11 @@ export const SCORING_PROBLEM_TEXTS: Record<string, string> = {
   'scoring.problem.RP-02.chooseTarget': 'Choose which result to set',
   'scoring.problem.RP-02.noVariable': 'There is no variable {id}',
   'scoring.problem.RP-02.isResponse': '{id} is an answer; rules can only set results',
-  'scoring.problem.RP-02.isOther': '{id} is a {kind} variable; rules can only set results',
+  'scoring.problem.RP-02.isOther.template': '{id} is a drawn value; rules can only set results',
+  'scoring.problem.RP-02.isOther.context':
+    '{id} is a value from outside; rules can only set results',
+  'scoring.problem.RP-02.isOther.builtin':
+    '{id} is a built-in variable; rules can only set results',
   'scoring.problem.RP-02.external': '{id} is scored outside the editor; rules must not set it',
   'scoring.problem.RP-02.mismatch': '{id} holds {have}, this formula gives {got}',
   'scoring.problem.RP-02.mismatchFix':

@@ -9,6 +9,7 @@
  * in the XML, PCI modules through `PreviewOptions.pci`).
  */
 
+import { exposeInteractions, type AccessWords } from './access';
 import { exposeChoices } from './choice-roles';
 import { clickToPlace } from './click-place';
 import { expandTemplateValues, type TemplateExpansion } from './template-values';
@@ -38,6 +39,7 @@ export {
   type PreviewAdjustment,
 } from './adapt';
 export { DEFAULT_INPUT_NAMES, type InputNames } from './names';
+export { DEFAULT_ACCESS_WORDS, type AccessWords } from './access';
 export { type PlacedStimulus } from './stimulus';
 export { loadPreviewRenderer } from './renderer';
 export {
@@ -100,6 +102,8 @@ export interface PreviewOptions {
    * without a prompt (see `names.ts`). Without them the English defaults are used.
    */
   inputNames?: InputNames;
+  /** The words for the choices, places and keys the player does not name itself (see `access.ts`). */
+  accessWords?: AccessWords;
   /**
    * The audience the item is shown to (info§5.120.2); elements with a `view` that does not name
    * it stay hidden. Default: `candidate`, a student.
@@ -310,9 +314,11 @@ export async function mountPreviewItem(
   const onResponse = (): void => {
     syncSliders(host, inputNames);
   };
-  host.addEventListener(RESPONSE_EVENT, onResponse);
+  // In the capture phase: the player's item stops the event on its way up.
+  host.addEventListener(RESPONSE_EVENT, onResponse, true);
   const stopChoiceRoles = exposeChoices(host);
   const stopClickToPlace = clickToPlace(host);
+  const stopAccess = exposeInteractions(host, options.accessWords);
   syncSliders(host, inputNames);
   // info§5.45: a pressed end-attempt button ends the attempt. The host hears of it first and ends
   // the attempt itself (`endAttempt({ pressed })`); the press made by `endAttempt` passes through.
@@ -436,9 +442,10 @@ export async function mountPreviewItem(
     },
     dispose() {
       host.removeEventListener(STIMULUS_REF_EVENT, keepOffline);
-      host.removeEventListener(RESPONSE_EVENT, onResponse);
+      host.removeEventListener(RESPONSE_EVENT, onResponse, true);
       stopChoiceRoles();
       stopClickToPlace();
+      stopAccess();
       host.removeEventListener('end-attempt', onPress, true);
       host.replaceChildren();
     },

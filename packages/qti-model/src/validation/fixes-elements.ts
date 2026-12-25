@@ -362,7 +362,7 @@ export const ELEMENT_MESSAGES_EN: Readonly<Record<string, string>> = {
   'fix.TEST-08.delete-section': 'Delete the empty section',
   'fix.TEST-08.reason.has-instructions': 'The section has instructions: delete them first.',
   'fix.TEST-08.reason.is-target': 'A jump points at this section.',
-  'fix.TEST-08.reason.last-part': 'It is the last part here, and a test part needs one.',
+  'fix.TEST-08.reason.last-part': 'It is the last section here, and a test part needs one.',
   'fix.TABLE-02.remove-token': 'Take "{token}" off the headers',
   'fix.TABLE-02.remove-duplicate': 'Take the second "{token}" off',
   'fix.BIND-04.delete-response': 'Delete "{identifier}", no question uses it',

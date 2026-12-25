@@ -2,10 +2,14 @@
  * The player moves a choice to its place (order, match, gap match, associate and their graphic
  * kinds) by dragging or with the keyboard, not with single clicks (WCAG 2.5.7). This adds that:
  * click a choice, then click where it goes. It drives the player's own keyboard protocol (Space
- * picks up, the arrows move the `hover` mark over the targets, Space drops), so the player decides
+ * picks up, the arrows move a mark over the targets, Space drops), so the player decides
  * what may be dropped where and keeps the response.
  */
 
+/** A choice that can be moved: the player's attribute in 9.6.2 and in 10. */
+const DRAGGABLE = '[qti-draggable="true"], [data-draggable="true"]';
+/** The mark on the target under the keyboard: the player's attribute in 9.6.2 and in 10. */
+const MARKED = '[hover], [drag-over]';
 /** A pointer that moved further than this was a drag. */
 const CLICK_SLOP = 5;
 /** More targets than any interaction has: the search for the clicked one ends here. */
@@ -66,8 +70,8 @@ export function clickToPlace(host: HTMLElement): () => void {
     press(source, 'Space');
     for (let i = 0; i < MAX_TARGETS; i++) {
       const marked = [
-        ...host.querySelectorAll('[hover]'),
-        ...(interaction?.shadowRoot?.querySelectorAll('[hover]') ?? []),
+        ...host.querySelectorAll(MARKED),
+        ...(interaction?.shadowRoot?.querySelectorAll(MARKED) ?? []),
       ];
       if (wanted(marked)) {
         press(source, 'Space');
@@ -100,8 +104,7 @@ export function clickToPlace(host: HTMLElement): () => void {
 
   const clicked = (path: EventTarget[]): void => {
     const choice = path.find(
-      (n): n is HTMLElement =>
-        n instanceof HTMLElement && n.getAttribute('qti-draggable') === 'true',
+      (n): n is HTMLElement => n instanceof HTMLElement && n.matches(DRAGGABLE),
     );
     interaction = path.find(isDragInteraction);
     const source = held;

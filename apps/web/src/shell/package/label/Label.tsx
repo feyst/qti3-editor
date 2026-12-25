@@ -32,7 +32,6 @@ import {
   type Subject,
 } from './model';
 import { lt, valueWord, type LabelTextKey } from './texts';
-import { kindWord } from './words';
 import './label.css';
 
 /**
@@ -91,7 +90,6 @@ function LabelBody({
   const other = !same(view, content);
   const isPkg = subject.kind === 'package';
   const isDoc = isDocument(subject);
-  const kind = kindWord(subject.kind);
   const headingLevel = isPkg ? 4 : 5;
   const H = `h${String(headingLevel)}` as 'h4' | 'h5';
   const [refusal, setRefusal] = useState<string | null>(null);
@@ -246,7 +244,9 @@ function LabelBody({
                 id="label.title"
                 label={lt('title')}
                 value={primaryTitle}
-                {...(isDoc ? { hint: lt('title.hintDocument', { kind }) } : {})}
+                {...(isDoc
+                  ? { hint: lt(`title.hintDocument.${subject.kind}` as LabelTextKey) }
+                  : {})}
                 commit={(v) => {
                   if (isDoc && v.trim() === '') return lt('title.empty');
                   run('title', (p) => setTitle(p, owner, v.trim()));
@@ -261,12 +261,11 @@ function LabelBody({
               label={lt('language')}
               value={content}
               options={withCurrent(languageChoices, content)}
-              hint={lt('language.hint', { kind })}
+              hint={lt(`language.hint.${subject.kind}` as LabelTextKey)}
               commit={(v) => {
                 run('language', (p) => setLanguage(p, owner, v));
                 announce(
-                  lt('lang.set', {
-                    kind: isPkg ? kindWord('package') : kind,
+                  lt(`lang.set.${subject.kind}` as LabelTextKey, {
                     language: languageName(v),
                   }),
                 );
@@ -502,7 +501,7 @@ function LabelBody({
             </>
           ) : null}
           {info.source === undefined && (isDoc || isPkg) ? (
-            <p className="qe-label-muted">{lt('noRecord', { kind })}</p>
+            <p className="qe-label-muted">{lt(`noRecord.${subject.kind}` as LabelTextKey)}</p>
           ) : null}
           {refusal ? (
             <p className="qe-label-warn" role="alert">

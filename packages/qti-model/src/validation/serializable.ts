@@ -15,11 +15,13 @@ import {
   PARTICLES,
   type AttributeInfo,
   type ComplexTypeInfo,
+  type MemberInfo,
 } from '../generated/schema';
-import { QTI_ASI_NAMESPACE, XML_NAMESPACE, XSI_NAMESPACE } from '../namespaces';
+import { MATHML_NAMESPACE, QTI_ASI_NAMESPACE, XML_NAMESPACE, XSI_NAMESPACE } from '../namespaces';
 import { typeChain } from '../schema-info';
 import type { XmlDocument, XmlElement } from '../xml/nodes';
 import { buildPaths } from './context';
+import { checkMath } from './mathml';
 import { pathToString } from './path';
 import type { MessageParams, Problem } from './types';
 
@@ -77,21 +79,62 @@ function childTypeName(parentType: string | undefined, childName: string): strin
 
 type Issue = { el: XmlElement; variant: string; params: MessageParams; attribute?: string };
 
-/** The vocabulary of `use` and its extensions (`UseExtensionStringDType`), a union in the XSD. */
-const USE = /^(instructions|scoring|navigation|ext:[a-zA-Z0-9_.-]+)$/;
+/** The XSD classes JavaScript does not know, as they occur in the ASI schema. */
+function jsPattern(pattern: string): string {
+  return (
+    pattern
+      // An XML name without a colon: first character and the rest.
+      .replaceAll('[\\i-[:]]', '[\\p{L}_]')
+      .replaceAll('[\\c-[:]]', '[\\p{L}\\p{N}\\p{M}_.\\-·]')
+      // ASCII without some characters (the two halves of a media type).
+      .replace(
+        /\[\\p\{IsBasicLatin\}-\[((?:\\.|[^\]\\])*)\]\]/g,
+        (_all, out: string) => `(?:(?![${out}])[\\x00-\\x7F])`,
+      )
+  );
+}
 
 /** The value against the XSD patterns, where they can be read as JavaScript; others pass. */
 function matchesPattern(patterns: readonly string[], value: string): boolean {
   return patterns.some((p) => {
     try {
-      return new RegExp(`^(?:${p})$`, 'u').test(value);
+      return new RegExp(`^(?:${jsPattern(p)})$`, 'u').test(value);
     } catch {
       return true;
     }
   });
 }
 
-function checkAttributeValue(name: string, info: AttributeInfo, value: string): string | undefined {
+/**
+ * The lexical space of `xs:anyURI` as libxml2 reads it: a URI reference of RFC 3986, where the
+ * characters it would escape (spaces, letters outside ASCII, `{}|`) may stand as they are.
+ */
+function isAnyUri(v: string): boolean {
+  // `%` starts a two-digit escape, and there is one fragment at most.
+  if (/%(?![0-9A-Fa-f]{2})/.test(v) || v.indexOf('#') !== v.lastIndexOf('#')) return false;
+  let rest = v.split('#')[0] ?? '';
+  const scheme = /^[A-Za-z][A-Za-z0-9+.-]*:/.exec(rest);
+  if (scheme) rest = rest.slice(scheme[0].length);
+  // Without a scheme a colon in the first segment would make one.
+  else if (/^[^/?]*:/.test(rest)) return false;
+  if (rest.startsWith('//')) {
+    const authority = /^\/\/([^/?]*)/.exec(rest)?.[1] ?? '';
+    const host = authority.slice(authority.lastIndexOf('@') + 1);
+    if (!/^(\[[^\]]*\]|[^:[\]]*)(:\d+)?$/.test(host)) return false;
+    rest = rest.slice(2 + authority.length);
+  }
+  // Brackets are for an IP address and the fragment only.
+  return !/[[\]]/.test(rest);
+}
+
+/** Whether one member type of a union takes the value. */
+function memberTakes(member: MemberInfo, v: string): boolean {
+  if (member.values) return member.values.includes(v);
+  if (member.pattern) return matchesPattern(member.pattern, v);
+  return checkAttributeValue({ kind: member.kind }, v) === undefined;
+}
+
+function checkAttributeValue(info: AttributeInfo, value: string): string | undefined {
   const v = value.trim();
   switch (info.kind) {
     case 'enum':
@@ -107,10 +150,18 @@ function checkAttributeValue(name: string, info: AttributeInfo, value: string): 
     case 'identifier':
       return NCNAME.test(v) ? undefined : 'invalid-identifier';
     case 'uri':
-      // RFC 3986: one fragment at most.
-      return v.indexOf('#') === v.lastIndexOf('#') ? undefined : 'invalid-uri';
+      return isAnyUri(v) ? undefined : 'invalid-uri';
     case 'union':
-      return name === 'use' && !USE.test(v) ? 'invalid-enum-value' : undefined;
+      return info.members && !info.members.some((m) => memberTakes(m, v))
+        ? 'invalid-enum-value'
+        : undefined;
+    case 'list': {
+      const allowed = info.itemValues;
+      if (allowed && !v.split(/\s+/).every((t) => t === '' || allowed.includes(t)))
+        return 'invalid-enum-value';
+      if (info.integrity !== 'idrefs') return undefined;
+      return v.split(/\s+/).every((t) => NCNAME.test(t)) ? undefined : 'invalid-identifier';
+    }
     default:
       if (info.pattern && !matchesPattern(info.pattern, v)) return 'invalid-pattern';
       if (info.integrity === 'idrefs')
@@ -250,7 +301,7 @@ function walk(el: XmlElement, typeName: string | undefined, issues: Issue[]): vo
       }
       continue;
     }
-    const problem = checkAttributeValue(name, info, v);
+    const problem = checkAttributeValue(info, v);
     if (problem)
       issues.push({ el, variant: problem, params: { attribute: name, value: v }, attribute: name });
     if (info.fixed !== undefined && v.trim() !== info.fixed) {
@@ -301,8 +352,9 @@ function walk(el: XmlElement, typeName: string | undefined, issues: Issue[]): vo
     checkContent(el, t.content, issues);
   }
   for (const c of el.children) {
-    if (c.kind === 'element' && c.ns === QTI_ASI_NAMESPACE)
-      walk(c, childTypeName(typeName, c.name), issues);
+    if (c.kind !== 'element') continue;
+    if (c.ns === QTI_ASI_NAMESPACE) walk(c, childTypeName(typeName, c.name), issues);
+    else if (c.ns === MATHML_NAMESPACE && c.name === 'math') checkMath(c, issues);
   }
 }
 

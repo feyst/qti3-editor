@@ -2,7 +2,7 @@ import { validation } from '@qti3-editor/qti-model';
 import { editorT } from './editorTexts';
 import { inMarginOrder } from './margin/order';
 import { MARGIN_VIEW_TEXTS } from './margin/texts';
-import { plainParams } from './plainParams';
+import { messageText, plainParams } from './plainParams';
 import type { Doc } from './store';
 
 export type ProblemSeverity = 'error' | 'warning' | 'note';
@@ -46,7 +46,7 @@ function todoMessage(problem: validation.Problem, qti: boolean): string | null {
     key in MARGIN_VIEW_TEXTS
       ? editorT(key)
       : count > 1
-        ? editorT(problem.messageKey, plainParams(problem.params, qti))
+        ? messageText(problem.messageKey, problem.params, qti)
         : null;
   // Several equal notes of one block come as one (the validation layer merges them): say how many.
   return one !== null && count > 1
@@ -101,8 +101,7 @@ function toProblems(
       category: problem.category,
       ruleId: problem.ruleId,
       // The rule code is in "Why" of the margin, with Show QTI names (woordenlijst rule 3).
-      message:
-        todoMessage(problem, qti) ?? editorT(problem.messageKey, plainParams(problem.params, qti)),
+      message: todoMessage(problem, qti) ?? messageText(problem.messageKey, problem.params, qti),
       // A missing key of the scoring is given at the question, not in the rules (W-L6).
       place: questionTodo(problem)
         ? editorT('page.problem.inQuestion')

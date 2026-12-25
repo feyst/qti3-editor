@@ -50,6 +50,7 @@ import { OWN_ATTRIBUTE_TEXTS } from './attributes/own';
 import { MORE_FORMAT_TEXTS } from './format/texts';
 import { SHARED_ATTRIBUTE_TEXTS } from './attributes/texts';
 import { PANEL_TEXTS } from './panel/texts';
+import { REPLACED_KEYS, SENTENCE_TEXTS } from './sentences';
 
 /**
  * The texts of the page: the engine's own keys (`editor.page.*`, `editor.paste.*`), the
@@ -59,6 +60,7 @@ import { PANEL_TEXTS } from './panel/texts';
  */
 export const APP_TEXTS = {
   ...PANEL_TEXTS,
+  ...SENTENCE_TEXTS,
   ...FIND_TEXTS,
   ...SHARED_ATTRIBUTE_TEXTS,
   ...OWN_ATTRIBUTE_TEXTS,
@@ -637,10 +639,9 @@ export const APP_TEXTS = {
 export type AppTextKey = keyof typeof APP_TEXTS;
 
 const validation: Record<string, string> = Object.fromEntries(
-  Object.entries(validationMessagesEn).map(([key, text]) => [
-    key,
-    text.replaceAll(/\{([\w-]+)\}/g, '{{$1}}'),
-  ]),
+  Object.entries(validationMessagesEn)
+    .filter(([key]) => !REPLACED_KEYS.has(key))
+    .map(([key, text]) => [key, text.replaceAll(/\{([\w-]+)\}/g, '{{$1}}')]),
 );
 
 export const EDITOR_RESOURCES: Record<string, string> = {

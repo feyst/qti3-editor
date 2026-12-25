@@ -752,6 +752,7 @@
     "more": "Más",
     "package": "Paquete",
     "properties": "Propiedades",
+    "splitterHint": "Arrastra para cambiar el ancho o haz doble clic para el panel más ancho o más estrecho",
     "splitter": "Cambiar el tamaño del panel"
   },
   "settings": {

@@ -286,6 +286,13 @@ export type AttributeKind =
   | 'list'
   | 'union';
 
+/** One member type of a union, with what narrows it. */
+export interface MemberInfo {
+  readonly kind: AttributeKind;
+  readonly values?: readonly string[];
+  readonly pattern?: readonly string[];
+}
+
 export interface AttributeInfo {
   readonly required?: true;
   readonly kind: AttributeKind;
@@ -295,8 +302,8 @@ export interface AttributeInfo {
   readonly itemKind?: AttributeKind;
   /** Enumeration values of the items of a list attribute (e.g. \`aria-relevant\`). */
   readonly itemValues?: readonly string[];
-  /** Kinds of the members of a union (e.g. \`xml:lang\`: a language or the empty string). */
-  readonly members?: readonly AttributeKind[];
+  /** The member types of a union (e.g. \`xml:lang\`: a language or the empty string). */
+  readonly members?: readonly MemberInfo[];
   /** Inclusive limits of a numeric attribute (\`minInclusive\`, \`maxInclusive\`, positiveInteger = 1, ...). */
   readonly min?: number;
   readonly max?: number;
@@ -472,7 +479,12 @@ for (const name of typeNames) {
       info.itemKind = attrKind(a.type.list);
       if (a.type.list.enum) info.itemValues = a.type.list.enum;
     }
-    if (a.type.base === 'union' && a.type.union) info.members = a.type.union.map(attrKind);
+    if (a.type.base === 'union' && a.type.union)
+      info.members = a.type.union.map((m) => ({
+        kind: attrKind(m),
+        ...(m.enum ? { values: m.enum } : {}),
+        ...(m.pattern?.length ? { pattern: m.pattern } : {}),
+      }));
     const limits = numericLimits(a.type);
     if (limits.min !== undefined) info.min = limits.min;
     if (limits.max !== undefined) info.max = limits.max;

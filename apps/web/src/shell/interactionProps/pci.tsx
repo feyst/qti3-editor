@@ -422,8 +422,9 @@ export function PciProperties({ ctx }: { ctx: InteractionPropsContext }) {
                   )}
                 </Row>
                 <DeleteButton
-                  name={`${editorT('props.thing.module')} ${String(n + 1)}`}
-                  thing={`${editorT('props.thing.module')} ${String(n + 1)}`}
+                  name={editorT('props.list.delete.module', { n: n + 1 })}
+                  label={editorT('props.list.delete.module', { n: n + 1 })}
+                  deleted={editorT('props.list.deleted.module', { n: n + 1 })}
                   controlId="pci.moduleRemove"
                   className="qe-button"
                   disabled={removeModule(xml, n) === null}
@@ -435,7 +436,8 @@ export function PciProperties({ ctx }: { ctx: InteractionPropsContext }) {
             );
           })}
           <AddButton
-            thing={editorT('props.thing.module')}
+            label={editorT('props.list.add.module')}
+            added={editorT('props.list.added.module')}
             controlId="pci.moduleAdd"
             className="qe-button"
             onAdd={() => {

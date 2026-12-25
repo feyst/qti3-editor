@@ -77,7 +77,7 @@ describe('type checker: EXPR-01 operand types (QTI 3.0 expression elements, scor
     ['RANDBETWEEN(max: 1.5)', 'max must be a whole number or a variable name'],
     ['RAND(max: x)', 'There is no variable x'],
     ['STRINGMATCH("a", "b", case-sensitive: true, substring: true)', 'deprecated in QTI 3'],
-    ['CORRECT(OUT)', "CORRECT works on a question's answer; OUT is a outcome"],
+    ['CORRECT(OUT)', "CORRECT works on a question's answer; OUT is a result"],
   ])('%s -> %s', (src, text) => {
     const { errs } = run(src);
     expect(errs.map((e) => e.msg).join(' | ')).toContain(text);

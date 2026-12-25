@@ -375,6 +375,27 @@ describe('Learning goals (CSM impl§6.4, csm 1.1 XSD)', () => {
     await expectManifestValid(h.pkg());
   });
 
+  it('Part says per kind what a part is: a score of an item, a question of a package (C-triage 2026-12-25)', () => {
+    const start = buildPackage();
+    mount(start, labelOf(RES(start)));
+    fireEvent.click(ctl('label.goal.add'));
+    type('label.goal.guid', 'A', goalRow(0));
+    fireEvent.click(within(document.body).getByText('Goals for a part only…'));
+    expect(document.body.textContent).toContain(
+      'one part of the item, for instance one of its scores',
+    );
+    expect(document.body.textContent).not.toContain('two questions');
+    cleanup();
+    const whole = buildPackage();
+    mount(whole, labelOf('manifest'));
+    fireEvent.click(ctl('label.goal.add'));
+    type('label.goal.guid', 'A', goalRow(0));
+    fireEvent.click(within(document.body).getByText('Goals for a part only…'));
+    expect(document.body.textContent).toContain(
+      'one part of the package, for instance one of its questions',
+    );
+  });
+
   it('Remove this goal takes the set away with its last goal', async () => {
     const start = buildPackage();
     const h = mount(start, labelOf(RES(start)));

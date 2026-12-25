@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -30,19 +31,16 @@ window.addEventListener('error', (e) => {
   e.preventDefault();
 });
 
-// Vitest runs with the package as working directory. The 2.x examples are fetched by node spec/tools/fetch-qti2.mjs.
+// Vitest runs with the package as working directory. The 2.x examples are not committed:
+// spec/tools/ensure-qti2.mjs gets them when this checkout lacks them.
 const SPEC = resolve(process.cwd(), '../../spec');
 const SETS = [join(SPEC, 'examples-qti2'), join(SPEC, 'examples-qti21')];
 
 function files(dir: string): string[] {
-  try {
-    return readdirSync(dir).flatMap((n) => {
-      const p = join(dir, n);
-      return statSync(p).isDirectory() ? files(p) : p.endsWith('.xml') ? [p] : [];
-    });
-  } catch {
-    return [];
-  }
+  return readdirSync(dir).flatMap((n) => {
+    const p = join(dir, n);
+    return statSync(p).isDirectory() ? files(p) : p.endsWith('.xml') ? [p] : [];
+  });
 }
 
 interface Known {
@@ -57,11 +55,8 @@ const runs: ItemRun[] = [];
 
 describe('converted QTI 2.x items: our engine against the Citolab player', () => {
   beforeAll(async () => {
-    // In CI (CI set) a missing corpus is an error, not an empty run; fetch with `node spec/tools/fetch-qti2.mjs`.
-    if (process.env['CI'] && SETS.some((s) => files(s).length === 0))
-      throw new Error(
-        'spec/examples-qti2 or spec/examples-qti21 is missing: run node spec/tools/fetch-qti2.mjs',
-      );
+    // Fails here, loudly, when the corpus cannot be had; it is never skipped.
+    execFileSync(process.execPath, [join(SPEC, 'tools/ensure-qti2.mjs')], { stdio: 'inherit' });
     for (const set of SETS) {
       for (const f of files(set).sort()) {
         const xml = readFileSync(f, 'utf8');

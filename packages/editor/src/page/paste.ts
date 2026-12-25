@@ -444,9 +444,9 @@ export function sliceToDoc(slice: Slice): PMNode {
 export const PASTE_KEYS = {
   sourceWord: 'editor.paste.source.word',
   sourceGoogleDocs: 'editor.paste.source.googleDocs',
-  sourceWebPage: 'editor.paste.source.webPage',
-  sourcePlainText: 'editor.paste.source.plainText',
   headline: 'editor.paste.headline',
+  headlineWebPage: 'editor.paste.headline.webPage',
+  headlinePlainText: 'editor.paste.headline.plainText',
   paragraphs: 'editor.paste.part.paragraphs',
   lists: 'editor.paste.part.lists',
   listItems: 'editor.paste.part.listItems',
@@ -479,8 +479,8 @@ export const PASTE_KEYS = {
 export const PASTE_TEXTS_EN: Record<string, string> = {
   'editor.paste.source.word': 'Word',
   'editor.paste.source.googleDocs': 'Google Docs',
-  'editor.paste.source.webPage': 'a web page',
-  'editor.paste.source.plainText': 'plain text',
+  'editor.paste.headline.webPage': 'Pasted from a web page.',
+  'editor.paste.headline.plainText': 'Pasted from plain text.',
   'editor.paste.headline': 'Pasted from {{source}}.',
   // Only what is there is named: no "0 lists (0 items), 0 tables".
   'editor.paste.part.paragraphs_one': '{{count}} paragraph.',
@@ -534,11 +534,12 @@ export interface PasteSummary {
   details: DetailLine[];
 }
 
-const SOURCE_KEY: Record<PasteSource, string> = {
-  Word: PASTE_KEYS.sourceWord,
-  'Google Docs': PASTE_KEYS.sourceGoogleDocs,
-  'web page': PASTE_KEYS.sourceWebPage,
-  'plain text': PASTE_KEYS.sourcePlainText,
+/** Word and Google Docs are names and are filled in; the other sources have a sentence each. */
+const HEADLINE: Record<PasteSource, SummaryLine> = {
+  Word: { key: PASTE_KEYS.headline, params: { source: PASTE_KEYS.sourceWord } },
+  'Google Docs': { key: PASTE_KEYS.headline, params: { source: PASTE_KEYS.sourceGoogleDocs } },
+  'web page': { key: PASTE_KEYS.headlineWebPage, params: {} },
+  'plain text': { key: PASTE_KEYS.headlinePlainText, params: {} },
 };
 const CHANGED_KEY: Record<ChangedId, string> = {
   bold: PASTE_KEYS.changedBold,
@@ -564,15 +565,10 @@ const sum = (o: Partial<Record<string, number>>) =>
 
 /**
  * The report as i18n keys with parameters. Plural keys get `count`; the UI picks `_one`/`_other`.
- * The `source` parameter of the headline is itself a key (translate it, then fill it in).
+ * A `source` parameter of the headline is itself a key (translate it, then fill it in).
  */
 export function pasteReportSummary(report: PasteReport): PasteSummary {
-  const lines: SummaryLine[] = [
-    {
-      key: PASTE_KEYS.headline,
-      params: { source: SOURCE_KEY[report.source] },
-    },
-  ];
+  const lines: SummaryLine[] = [HEADLINE[report.source]];
   for (const [part, key] of [
     ['paragraphs', PASTE_KEYS.paragraphs],
     ['lists', PASTE_KEYS.lists],

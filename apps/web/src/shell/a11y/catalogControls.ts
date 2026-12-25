@@ -54,11 +54,11 @@ export const CATALOG_CONTROLS = {
   // free lists of data-* (info 5.27.3, 5.63.2; ADR 0014 nr. 7)
   'catalog.translate.dataName': c('qti-card-entry/@data-*', 'a11y.catalog.data.name'),
   'catalog.translate.dataValue': c('qti-card-entry/@data-*', 'a11y.catalog.data.value'),
-  'catalog.translate.dataAdd': c('qti-card-entry/@data-*', 'props.list.add'),
+  'catalog.translate.dataAdd': c('qti-card-entry/@data-*', 'props.list.addAny'),
   'catalog.translate.dataRemove': c('qti-card-entry/@data-*', 'props.list.delete'),
   'catalog.translate.contentDataName': c('qti-html-content/@data-*', 'a11y.catalog.data.name'),
   'catalog.translate.contentDataValue': c('qti-html-content/@data-*', 'a11y.catalog.data.value'),
-  'catalog.translate.contentDataAdd': c('qti-html-content/@data-*', 'props.list.add'),
+  'catalog.translate.contentDataAdd': c('qti-html-content/@data-*', 'props.list.addAny'),
   'catalog.translate.contentDataRemove': c('qti-html-content/@data-*', 'props.list.delete'),
   // qti-companion-materials-info (info 5.33)
   'materials.calculator.kind': c('qti-calculator-type', 'a11y.materials.calculator.kind'),

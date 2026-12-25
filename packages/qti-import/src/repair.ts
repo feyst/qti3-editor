@@ -53,6 +53,7 @@ const block = (ns: string | null, children: XmlNode[]): XmlElement => ({
 export function repairSource(root: XmlElement): Repair[] {
   const ns = root.ns;
   const done: Repair[] = [];
+  const made = new Map<XmlNode, Repair>();
   const walk = (el: XmlElement) => {
     const children: XmlNode[] = [];
     let moved = false;
@@ -118,8 +119,11 @@ export function repairSource(root: XmlElement): Repair[] {
       if (loose(node, ns)) {
         if (!run) {
           run = [];
-          out.push(block(ns, run));
-          done.push({ kind: 'structure', el });
+          const div = block(ns, run);
+          const repair: Repair = { kind: 'structure', el };
+          made.set(div, repair);
+          out.push(div);
+          done.push(repair);
         }
         run.push(node);
       } else if (run && blank(node)) run.push(node);
@@ -128,7 +132,19 @@ export function repairSource(root: XmlElement): Repair[] {
         out.push(node);
       }
     }
-    el.children = out;
+    el.children = el.name === 'itemBody' ? out.flatMap(forParagraph) : out;
+  };
+  /**
+   * A run with a loose inline interaction is left as it was: the converter puts it in a paragraph
+   * with its sentence (`paragraphLoose`), which reads better than a block around everything.
+   */
+  const forParagraph = (node: XmlNode): XmlNode[] => {
+    if (!made.has(node)) return [node];
+    const run = node as XmlElement;
+    if (!elements(run).some((c) => /^(textEntry|inlineChoice|endAttempt)Interaction$/.test(c.name)))
+      return [node];
+    done.splice(done.indexOf(made.get(node) as Repair), 1);
+    return run.children;
   };
   walk(root);
   return done;

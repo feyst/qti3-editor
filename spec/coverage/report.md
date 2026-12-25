@@ -54,9 +54,9 @@ Both leave out rows exempt from tests, as the other test columns.
 
 ## Spec-bound tests
 
-- Tests that name a spec reference: 18083; linked to at least one matrix row: 17321.
+- Tests that name a spec reference: 18086; linked to at least one matrix row: 17325.
 - References to a section without a matrix row, in tests that link to no row at all: 203.
-- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 109.
+- Bracketed texts in test titles that are no spec reference (ADR numbers, rule ids; ignored): 110.
 - References to the QTI 2.x import matrix or a standard template (checked against spec/mapping and spec/rptemplates, no row here): 40.
 - References with a placeholder the scan cannot expand (write the values in the loop as a literal list): 0.
 - References that match no matrix row (typo or stale anchor): 0.
@@ -82,13 +82,13 @@ anchor are not listed above as an open anchor.
 - `impl§6.7#h.nc0z5afcuh5p` (4 tests without another row): Implementation Guide §6.7 Security Considerations: guidance for systems that import QTI XML and packages (XXE, SSRF, path traversal), with "should", no element or attribute. Tested as the rule PKG-05 (no DOCTYPE, no paths that climb out of the package).
 - `info§2.12#Main2p12` (4 tests without another row): Information Model §2.12 Items and Test Fragments: the section on including fragments. Its rules (no xpointer, parsed XML, MUST NOT) belong to xi:include, which has the row external:xi:include; the section itself is no element or attribute. Tested as the rules INC-01 to INC-03.
 - `info§4.2.15#RootAttribute_AssessmentSection_sectionPart` (3 tests without another row): Information Model Table 4.2.15: sectionPart is an abstract attribute of AssessmentSection ("Abstract Container"), the choice of qti-assessment-item-ref, qti-assessment-section, qti-assessment-section-ref and xi:include, which each have their own row. Tested as the rule INC-03 (an include in a section must give a sectionPart).
-- `info§5.107.4#DataAttribute_PositionObjectInteraction_object` (4 tests without another row): Information Model Table 5.107.4: object of PositionObjectInteraction is the picture as a child element, which has its own row (object); the text deprecates object for the picture. Tested as the rule MEDIA-03.
-- `info§5.108.3#DataAttribute_PositionObjectStage_imageSelection` (4 tests without another row): Information Model Table 5.108.3: imageSelection of PositionObjectStage is an abstract container (the picture: img, picture or object), each with its own row; the text deprecates object for the picture. Tested as the rule MEDIA-03.
-- `info§5.128.3#DataAttribute_SelectPointInteraction_object` (4 tests without another row): Information Model Table 5.128.3: object of SelectPointInteraction is the picture as a child element, which has its own row (object); the text deprecates object for the picture. Tested as the rule MEDIA-03.
-- `info§5.56.10#DataAttribute_GapImg_object` (4 tests without another row): Information Model Table 5.56.10: object of GapImg is the picture as a child element, which has its own row (object); the text deprecates object for the picture. Tested as the rule MEDIA-03.
-- `info§5.60.7#DataAttribute_GraphicGapMatchInteraction_imageSelection` (4 tests without another row): Information Model Table 5.60.7: imageSelection of GraphicGapMatchInteraction is an abstract container (the picture: img, picture or object), each with its own row; the text deprecates object for the picture. Tested as the rule MEDIA-03.
-- `info§5.61.4#DataAttribute_GraphicOrderInteraction_imageSelection` (4 tests without another row): Information Model Table 5.61.4: imageSelection of GraphicOrderInteraction is an abstract container (the picture: img, picture or object), each with its own row; the text deprecates object for the picture. Tested as the rule MEDIA-03.
-- `info§5.68.5#DataAttribute_HotspotInteraction_imageSelection` (4 tests without another row): Information Model Table 5.68.5: imageSelection of HotspotInteraction is an abstract container (the picture: img, picture or object), each with its own row; the text deprecates object for the picture. Tested as the rule MEDIA-03.
+- `info§5.107.4#DataAttribute_PositionObjectInteraction_object` (0 tests without another row): Information Model Table 5.107.4: object of PositionObjectInteraction is the picture as a child element, which has its own row (object); the text deprecates object for the picture. Tested as the rule MEDIA-03.
+- `info§5.108.3#DataAttribute_PositionObjectStage_imageSelection` (0 tests without another row): Information Model Table 5.108.3: imageSelection of PositionObjectStage is an abstract container (the picture: img, picture or object), each with its own row; the text deprecates object for the picture. Tested as the rule MEDIA-03.
+- `info§5.128.3#DataAttribute_SelectPointInteraction_object` (0 tests without another row): Information Model Table 5.128.3: object of SelectPointInteraction is the picture as a child element, which has its own row (object); the text deprecates object for the picture. Tested as the rule MEDIA-03.
+- `info§5.56.10#DataAttribute_GapImg_object` (0 tests without another row): Information Model Table 5.56.10: object of GapImg is the picture as a child element, which has its own row (object); the text deprecates object for the picture. Tested as the rule MEDIA-03.
+- `info§5.60.7#DataAttribute_GraphicGapMatchInteraction_imageSelection` (0 tests without another row): Information Model Table 5.60.7: imageSelection of GraphicGapMatchInteraction is an abstract container (the picture: img, picture or object), each with its own row; the text deprecates object for the picture. Tested as the rule MEDIA-03.
+- `info§5.61.4#DataAttribute_GraphicOrderInteraction_imageSelection` (0 tests without another row): Information Model Table 5.61.4: imageSelection of GraphicOrderInteraction is an abstract container (the picture: img, picture or object), each with its own row; the text deprecates object for the picture. Tested as the rule MEDIA-03.
+- `info§5.68.5#DataAttribute_HotspotInteraction_imageSelection` (0 tests without another row): Information Model Table 5.68.5: imageSelection of HotspotInteraction is an abstract container (the picture: img, picture or object), each with its own row; the text deprecates object for the picture. Tested as the rule MEDIA-03.
 
 ## Status (all rows)
 

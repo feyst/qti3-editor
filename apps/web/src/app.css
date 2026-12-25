@@ -388,6 +388,9 @@
 
 .qe-details summary {
   cursor: default;
+  /* A target of 24px (WCAG 2.5.8). */
+  min-height: 24px;
+  line-height: 24px;
   font-weight: var(--qe-weight-semibold);
   font-size: var(--qe-fs-m);
 }
@@ -1520,9 +1523,17 @@ span.qe-flagged.qe-flag-error {
   .qe-sheet .qe-ix > .qe-ix-rows > .qe-ix-row {
     grid-template-columns: 1.6rem minmax(0, 1fr);
   }
-  .qe-sheet .qe-ix > .qe-ix-rows > .qe-ix-row > button {
+  .qe-sheet .qe-ix > .qe-ix-rows > .qe-ix-row > button,
+  .qe-sheet .qe-ix > .qe-ix-rows > .qe-ix-row > .qe-ix-pics {
     grid-column: 2;
     justify-self: start;
+  }
+  /* Match and associate: the picture buttons under the answer too. */
+  .qe-sheet .qe-ix-pairs .qe-ix-row {
+    grid-template-columns: 1.6rem minmax(0, 1fr);
+  }
+  .qe-sheet .qe-ix-pairs .qe-ix-row > .qe-ix-pics {
+    grid-column: 2;
   }
   .qe-sheet .qe-ix > .qe-ix-rows > .qe-ix-row > .qe-ix-feedback {
     grid-row: auto;
@@ -2367,6 +2378,7 @@ span.qe-flagged.qe-flag-error {
 }
 .qe-ix .qe-ix-pic-pick,
 .qe-ix .qe-ix-pic-delete {
+  white-space: nowrap;
   font: var(--qe-fs-m) var(--qe-font-ui);
   min-height: 24px;
   min-width: 24px;

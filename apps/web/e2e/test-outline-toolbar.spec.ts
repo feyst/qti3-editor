@@ -284,4 +284,51 @@ test.describe('Test outline toolbar', () => {
       }
     });
   });
+
+  test('[WCAG 1.4.10 | WCAG 1.4.12] at 320 px and with wider text spacing no button lies over another (WCAG audit 2026-12-25, F6)', async ({
+    page,
+  }) => {
+    // Every button keeps the width of its label, none sticks out past the window and no two overlap.
+    const noOverlap = async (where: string) => {
+      await waitForIdle(page);
+      const boxes = await toolbar(page)
+        .locator('button:visible')
+        .evaluateAll((els) =>
+          els.map((el) => {
+            const r = el.getBoundingClientRect();
+            return {
+              name: el.getAttribute('aria-label') ?? el.textContent,
+              left: r.left,
+              right: r.right,
+              top: r.top,
+              bottom: r.bottom,
+              clipped: el.scrollWidth > el.clientWidth + 1,
+            };
+          }),
+        );
+      expect(boxes.length, where).toBeGreaterThan(0);
+      const width = page.viewportSize()?.width ?? 0;
+      for (const [i, a] of boxes.entries()) {
+        expect(a.clipped, `${where}: ${a.name} keeps its label`).toBe(false);
+        expect(a.right, `${where}: ${a.name} inside the window`).toBeLessThanOrEqual(width + 0.5);
+        for (const b of boxes.slice(i + 1)) {
+          const overlap =
+            Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 &&
+            Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+          expect(overlap, `${where}: ${a.name} over ${b.name}`).toBe(false);
+        }
+      }
+    };
+
+    await openTest(page);
+    await page.setViewportSize({ width: 320, height: 256 });
+    await noOverlap('320 x 256');
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.addStyleTag({
+      content:
+        '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }',
+    });
+    await noOverlap('text spacing at 1280 x 720');
+  });
 });

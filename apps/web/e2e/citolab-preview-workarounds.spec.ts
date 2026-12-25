@@ -135,3 +135,22 @@ test('[info§5.29 | impl§3.7.10 | info§7.1.5 | impl§5.1.1 | info§5.120.2] Tr
     );
   });
 });
+
+/** A table with rows nobody filled in yet, written both ways. */
+const EMPTY_ROWS = `<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="rows1" title="Rows" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-item-body>
+    <table><tbody><tr><td>River</td><td>Length</td></tr><tr><td/><td/></tr><tr><td><p/></td><td><p/></td></tr></tbody></table>
+  </qti-item-body>
+</qti-assessment-item>`;
+
+test('[info§2.3] Try it: an empty table row is as high as a filled one', async ({ page }) => {
+  await openApp(page);
+  await openItemXml(page, EMPTY_ROWS);
+  await press(page, 'Control+F2');
+  const rows = page.locator('qti-assessment-item tr');
+  await expect(rows).toHaveCount(3);
+  const heights = await rows.evaluateAll((all) => all.map((r) => r.getBoundingClientRect().height));
+  expect(heights[1]).toBeGreaterThan((heights[0] ?? 0) - 1);
+  expect(heights[2]).toBeGreaterThan((heights[0] ?? 0) - 1);
+});

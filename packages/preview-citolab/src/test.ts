@@ -20,6 +20,7 @@ import {
   type ContextValues,
   type PreviewAdjustment,
 } from './adapt';
+import { exposeInteractions, type AccessWords } from './access';
 import { exposeChoices } from './choice-roles';
 import { clickToPlace } from './click-place';
 import {
@@ -50,6 +51,8 @@ export interface PreviewTestOptions {
   /** Per item reference identifier. */
   items?: Readonly<Record<string, PreviewTestItem>>;
   inputNames?: InputNames;
+  /** As for one item (`PreviewOptions.accessWords`). */
+  accessWords?: AccessWords;
   /** The player moved to an item (after it is shown); `skipped`: what it passed over on the way. */
   onPosition?: (position: TestPlayerPosition, skipped: readonly string[]) => void;
   /** The player has no item left (a branch to EXIT_TEST, or past the last item). */
@@ -220,8 +223,9 @@ export async function mountPreviewTest(
   let current: TestPlayerPosition | null = null;
   let skippedSince: string[] = [];
   let ended = false;
-  // WCAG 4.1.2: the roles of the choices of the item shown now.
+  // WCAG 2.1.1, 4.1.2: roles, names and keys of the interactions of the item shown now.
   let stopChoiceRoles: (() => void) | undefined;
+  let stopAccess: (() => void) | undefined;
   let started: ((ok: boolean, message?: string) => void) | null = null;
 
   const refs = (): PlayerItemRef[] =>
@@ -255,6 +259,8 @@ export async function mountPreviewTest(
       syncSliders(item, names);
       stopChoiceRoles?.();
       stopChoiceRoles = exposeChoices(item);
+      stopAccess?.();
+      stopAccess = exposeInteractions(item, options.accessWords);
     }
     const skipped = skippedSince;
     skippedSince = [];
@@ -299,7 +305,8 @@ export async function mountPreviewTest(
     endReached: onEnd,
     navigationFailed: onFailed,
   });
-  test.addEventListener('qti-interaction-response', onResponse);
+  // In the capture phase: the player's item stops the event on its way up.
+  test.addEventListener('qti-interaction-response', onResponse, true);
   // 10.0 runs the test's outcome processing itself after every item; an error there is reported
   // like one of ours instead of escaping as an uncaught error of the page.
   const processing = guardOutcomeProcessing(test, (message) => options.onError?.(message));
@@ -332,7 +339,8 @@ export async function mountPreviewTest(
     stopListening();
     stopClickToPlace();
     stopChoiceRoles?.();
-    test.removeEventListener('qti-interaction-response', onResponse);
+    stopAccess?.();
+    test.removeEventListener('qti-interaction-response', onResponse, true);
     processing.restore();
     host.replaceChildren();
   };

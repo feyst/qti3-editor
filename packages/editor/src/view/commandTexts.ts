@@ -177,6 +177,16 @@ export const COMMAND_TEXTS = {
   'editor.page.cmd.pasted':
     'Pasted from {{source}}. {{count}} pictures need a description. Report above the page (F6).',
   'editor.page.cmd.pastedClean': 'Pasted from {{source}}. Report above the page (F6).',
+  'editor.page.cmd.pasted.webPage_one':
+    'Pasted from a web page. {{count}} picture needs a description. Report above the page (F6).',
+  'editor.page.cmd.pasted.webPage':
+    'Pasted from a web page. {{count}} pictures need a description. Report above the page (F6).',
+  'editor.page.cmd.pastedClean.webPage': 'Pasted from a web page. Report above the page (F6).',
+  'editor.page.cmd.pasted.plainText_one':
+    'Pasted from plain text. {{count}} picture needs a description. Report above the page (F6).',
+  'editor.page.cmd.pasted.plainText':
+    'Pasted from plain text. {{count}} pictures need a description. Report above the page (F6).',
+  'editor.page.cmd.pastedClean.plainText': 'Pasted from plain text. Report above the page (F6).',
   'editor.page.cmd.pasteUndone': 'Paste undone.',
 } as const;
 

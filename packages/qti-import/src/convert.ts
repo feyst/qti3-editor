@@ -56,6 +56,7 @@ import {
   type ImportCode,
   type ImportLevel,
   type ImportMessage,
+  type ImportVariant,
 } from './report';
 
 const NS_ASI_21 = 'http://www.imsglobal.org/xsd/imsqti_v2p1';
@@ -65,6 +66,10 @@ const APIP_ROOTS: ReadonlySet<string> = new Set(['assessmentItem', 'assessmentSt
 const NS_APIP = 'http://www.imsglobal.org/xsd/apip/apipv1p0/imsapip_qtiv1p0';
 /** QTI namespaces of 2.x whose elements become elements of the 3.0 ASI namespace. */
 const QTI2_NAMESPACES: ReadonlySet<string> = new Set([NS_ASI_21, NS_ASI_22, NS_HTML5_22]);
+const GAP_MATCHES: ReadonlySet<string> = new Set([
+  'gapMatchInteraction',
+  'graphicGapMatchInteraction',
+]);
 /** Namespaces that were moved between 2.x and 3.0 (the element names stay). */
 const NAMESPACE_MOVED: Readonly<Record<string, string>> = {
   'http://www.w3.org/2010/10/synthesis': 'http://www.w3.org/2001/10/synthesis',
@@ -396,7 +401,7 @@ function say(
   level: ImportLevel,
   code: ImportCode,
   text: string,
-  at: { el: XmlElement; path: string; attribute?: string; was?: string },
+  at: { el: XmlElement; path: string; attribute?: string; was?: string; variant?: ImportVariant },
 ): ImportMessage {
   const range = ctx.positions.of(at.el);
   const line = range ? ctx.positions.lineColumn(range.start).line : undefined;
@@ -409,6 +414,7 @@ function say(
     element: at.el.name,
     ...(at.attribute !== undefined ? { attribute: at.attribute } : {}),
     ...(at.was !== undefined ? { was: at.was } : {}),
+    ...(at.variant !== undefined ? { variant: at.variant } : {}),
   };
   ctx.messages.push(m);
   return m;
@@ -570,7 +576,18 @@ function convertElement(
   // 2.2 has two label elements: the label of an inline choice interaction (QTI namespace,
   // imsqti_v2p2.xsd Label.Type) is qti-label in 3.0; the HTML5 form caption (qh5:label) is the
   // plain label of 3.0 (BaseHTML5FlowDType), which the mapping row el:label gives.
-  const target = el.name === 'label' && el.ns !== NS_HTML5_22 ? 'qti-label' : ELEMENT_MAP[el.name];
+  const mapped = el.name === 'label' && el.ns !== NS_HTML5_22 ? 'qti-label' : ELEMENT_MAP[el.name];
+  // A paragraph cannot hold a paragraph; a div can, so the content stays (info§5).
+  const nested = mapped === 'p' && el.children.some((c) => c.kind === 'element' && c.name === 'p');
+  const target = nested ? 'div' : mapped;
+  if (nested)
+    say(
+      ctx,
+      'info',
+      'import.content-wrapped',
+      '<p> holds a paragraph, which QTI 3.0.1 does not allow, so it is written as a div.',
+      at,
+    );
   if (target === undefined) {
     const reason = NO_ELEMENT[el.name] ?? 'This element has no QTI 3.0.1 counterpart.';
     const m = say(
@@ -627,7 +644,9 @@ function convertElement(
   const childTrail = wrap ? [...here, 'qti-content-body'] : here;
   const seen = new Map<string, number>();
   const children: XmlNode[] = [];
-  for (const child of el.children) {
+  const nodes =
+    target === 'qti-item-body' ? paragraphLoose(el, ctx, childTrail, path) : el.children;
+  for (const child of nodes) {
     if (child.kind !== 'element') {
       children.push(child);
       continue;
@@ -677,6 +696,77 @@ function convertElement(
     attributes,
     children: content,
   };
+}
+
+/** Interactions that 3.0.1 only allows inside a block, such as a paragraph. */
+const INLINE_INTERACTIONS: ReadonlySet<string> = new Set([
+  'textEntryInteraction',
+  'inlineChoiceInteraction',
+  'endAttemptInteraction',
+]);
+
+/**
+ * The children of an item body, with each run of inline content that holds a loose inline
+ * interaction put in a paragraph. The run keeps the sentence around the interaction together
+ * (info§5: ItemBody takes blocks only). Without this the interaction, and with it the question,
+ * would not be converted.
+ */
+function paragraphLoose(
+  body: XmlElement,
+  ctx: Ctx,
+  trail: readonly string[],
+  path: string,
+): readonly XmlNode[] {
+  const loose = (c: XmlNode): c is XmlElement =>
+    c.kind === 'element' && INLINE_INTERACTIONS.has(c.name);
+  if (!body.children.some(loose)) return body.children;
+  const inParagraph = [...trail, 'p'];
+  const inline = (c: XmlNode): boolean => {
+    if (c.kind !== 'element') return true;
+    if (c.ns === null || !QTI2_NAMESPACES.has(c.ns))
+      return allowsChild(inParagraph, { ns: c.ns ?? '', name: c.name });
+    const name = ELEMENT_MAP[c.name];
+    return name !== undefined && allowsChild(inParagraph, name);
+  };
+  const blank = (c: XmlNode | undefined): boolean => c?.kind === 'text' && c.value.trim() === '';
+  const out: XmlNode[] = [];
+  let run: XmlNode[] = [];
+  let paragraphs = body.children.filter((c) => c.kind === 'element' && c.name === 'p').length;
+  const flush = (): void => {
+    if (!run.some(loose)) out.push(...run);
+    else {
+      let from = 0;
+      let to = run.length;
+      while (blank(run[from])) from++;
+      while (blank(run[to - 1])) to--;
+      const content = run.slice(from, to);
+      paragraphs++;
+      for (const c of content.filter(loose))
+        say(
+          ctx,
+          'info',
+          'import.content-wrapped',
+          `<${c.name}> stood directly in itemBody and now stands in a paragraph, as QTI 3.0.1 requires.`,
+          {
+            el: c,
+            path: `${path}/p${paragraphs > 1 ? `[${String(paragraphs)}]` : ''}/${c.name}`,
+            variant: 'inline',
+          },
+        );
+      out.push(...run.slice(0, from), { ...newElement('p', {}, content), ns: body.ns });
+      out.push(...run.slice(to));
+    }
+    run = [];
+  };
+  for (const c of body.children) {
+    if (inline(c)) run.push(c);
+    else {
+      flush();
+      out.push(c);
+    }
+  }
+  flush();
+  return out;
 }
 
 /**
@@ -1087,6 +1177,23 @@ function convertAttributes(
       `<mapEntry> has no caseSensitive; QTI 2.1 requires it in its information model but not in its schema, so the meaning is undefined. QTI 3.0.1 treats it as false.`,
       { el, path, attribute: 'caseSensitive' },
     );
+
+  // 2.1 has no maxAssociations on a gap match, so no maximum. 2.2 added it with default 1, which
+  // is also what 3.0.1 reads when it is absent (info§5.57.3, §5.60.2; ADR 0026).
+  if (
+    ctx.version === '2.1' &&
+    GAP_MATCHES.has(el.name) &&
+    el.attributes['maxAssociations'] === undefined
+  ) {
+    out['max-associations'] = '0';
+    say(
+      ctx,
+      'info',
+      'import.default-written',
+      `QTI 2.1 sets no maximum on <${el.name}> and QTI 3.0.1 reads an absent max-associations as 1, so max-associations="0" (no maximum) is written out.`,
+      { el, path, attribute: 'max-associations' },
+    );
+  }
 
   for (const [attr, { value, versions }] of Object.entries(WRITE_DEFAULTS[el.name] ?? {})) {
     if (out[attr] !== undefined || !versions.includes(ctx.version)) continue;

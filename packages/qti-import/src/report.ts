@@ -131,6 +131,7 @@ export type ImportVariant =
   | 'unknown'
   | 'failed'
   | 'no-description'
+  | 'inline'
   | 'kept';
 
 export interface ImportReport {

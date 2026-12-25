@@ -11,6 +11,14 @@ import type { InteractionPropsContext } from '../interactionProps';
 import { activeDoc } from '../store';
 import { FormulaRow } from './FormulaRow';
 
+/** A kind of value or a number of values as the sentence names it, in its place in the sentence. */
+function valueWord(place: 'found' | 'wanted', problem: string, value: string | undefined): string {
+  if (value === undefined) return '';
+  const key = `template.correct.${place}${problem === 'count' ? 'Count' : ''}.${value}`;
+  const text = editorT(key);
+  return text === key ? value : text;
+}
+
 /**
  * Properties of an answer box: the correct answer as a formula over the variables (ADR 0045;
  * `qti-set-correct-response`). Only there for an item that has variables.
@@ -41,8 +49,8 @@ export function CorrectFormula({ ctx }: { ctx: InteractionPropsContext }) {
       return result.problem === 'formula'
         ? editorT('template.correct.error.formula', { message: result.message ?? '' })
         : editorT(`template.correct.error.${result.problem}`, {
-            wanted: result.wanted ?? '',
-            found: result.found ?? '',
+            wanted: valueWord('wanted', result.problem, result.wanted),
+            found: valueWord('found', result.problem, result.found),
           });
     controller.page.editItem(doc.id, () => result.item, `template-correct-${response}`);
     controller.announce(editorT('template.correct.done', { reads: result.reads }));

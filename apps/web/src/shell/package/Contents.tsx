@@ -70,13 +70,14 @@ function useText(line: Line, index: PackageIndex): string {
   if (line.users.length) {
     const kinds = new Set(line.users.map((u) => index.byPath.get(u)?.kind));
     const one = kinds.size === 1 ? [...kinds][0] : undefined;
-    return pk('use.usedBy', {
-      count: line.users.length,
-      kind: pk(one === 'item' ? 'doc.question' : one === 'test' ? 'doc.test' : 'doc.document', {
-        count: line.users.length,
-      }),
-      names: nameList(line.users, index, 3),
-    });
+    return pk(
+      one === 'item'
+        ? 'use.usedByItems'
+        : one === 'test'
+          ? 'use.usedByTests'
+          : 'use.usedByDocuments',
+      { count: line.users.length, names: nameList(line.users, index, 3) },
+    );
   }
   if (line.variantOf) return pk('use.variantOf', { file: baseName(line.variantOf.path) });
   if (line.kind === 'results') return pk('use.results');

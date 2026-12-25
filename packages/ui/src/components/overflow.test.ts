@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fitEntries, type FitEntry } from './overflow';
+import { fitEntries, mustWrap, type FitEntry } from './overflow';
 
 const e = (id: string, group: string, rank: number): FitEntry => ({ id, group, rank, width: 100 });
 const ENTRIES = [
@@ -39,5 +39,12 @@ describe('toolbar overflow', () => {
     const none = fitEntries(ENTRIES, { ...SIZES, available: 1 });
     for (const id of ['add', 'up', 'delete']) expect(none.has(id)).toBe(false);
     expect(none.size).toBe(6);
+  });
+
+  it('[WCAG 1.4.10] wraps onto a second line when the buttons that never go do not fit (320 px)', () => {
+    const narrow = { ...SIZES, available: 250 };
+    expect(mustWrap(ENTRIES, fitEntries(ENTRIES, narrow), narrow)).toBe(true);
+    const wide = { ...SIZES, available: 450 };
+    expect(mustWrap(ENTRIES, fitEntries(ENTRIES, wide), wide)).toBe(false);
   });
 });

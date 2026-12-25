@@ -54,3 +54,16 @@ export function fitEntries(entries: readonly FitEntry[], sizes: FitSizes): Set<s
   }
   return hidden;
 }
+
+/**
+ * The buttons that never go do not fit on one line, even with the rest in the overflow menu (a
+ * window of 320 px, or larger letter spacing): the bar then wraps onto more lines, so no button
+ * shrinks under another one (WCAG 1.4.10, 1.4.12; WCAG audit 2026-12-25, F6).
+ */
+export function mustWrap(
+  entries: readonly FitEntry[],
+  hidden: ReadonlySet<string>,
+  sizes: FitSizes,
+): boolean {
+  return neededWidth(entries, hidden, sizes) > sizes.available;
+}

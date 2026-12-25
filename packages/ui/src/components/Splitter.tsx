@@ -4,10 +4,12 @@ import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
 /**
  * Vertical splitter between panels, as a focusable `role="separator"` (WAI-ARIA window
  * splitter). Arrow keys resize by 16 px, Home and End go to the limits; the pointer drags.
- * Every drag has this keyboard alternative (schil.md section 13).
+ * Without dragging (WCAG 2.5.7) a double click gives the widest panel, and the next one the
+ * narrowest.
  */
 export function Splitter({
   label,
+  hint,
   value,
   min,
   max,
@@ -15,6 +17,8 @@ export function Splitter({
   onChange,
 }: {
   label: string;
+  /** Tooltip that tells what the pointer can do. */
+  hint?: string;
   /** Width of the panel in px. */
   value: number;
   min: number;
@@ -54,12 +58,16 @@ export function Splitter({
       role="separator"
       aria-orientation="vertical"
       aria-label={label}
+      title={hint}
       aria-valuemin={min}
       aria-valuemax={max}
       aria-valuenow={Math.round(value)}
       tabIndex={0}
       className={`qe-splitter qe-splitter-${side}`}
       onKeyDown={onKeyDown}
+      onDoubleClick={() => {
+        onChange(value < max ? max : min);
+      }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={() => {

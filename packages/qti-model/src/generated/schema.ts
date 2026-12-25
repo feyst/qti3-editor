@@ -9,6 +9,13 @@ export const SCHEMA_SOURCE = 'imsqti_asiv3p0p1_v1p0.xsd';
 export type AttributeKind =
   'string' | 'enum' | 'boolean' | 'integer' | 'number' | 'identifier' | 'uri' | 'list' | 'union';
 
+/** One member type of a union, with what narrows it. */
+export interface MemberInfo {
+  readonly kind: AttributeKind;
+  readonly values?: readonly string[];
+  readonly pattern?: readonly string[];
+}
+
 export interface AttributeInfo {
   readonly required?: true;
   readonly kind: AttributeKind;
@@ -18,8 +25,8 @@ export interface AttributeInfo {
   readonly itemKind?: AttributeKind;
   /** Enumeration values of the items of a list attribute (e.g. `aria-relevant`). */
   readonly itemValues?: readonly string[];
-  /** Kinds of the members of a union (e.g. `xml:lang`: a language or the empty string). */
-  readonly members?: readonly AttributeKind[];
+  /** The member types of a union (e.g. `xml:lang`: a language or the empty string). */
+  readonly members?: readonly MemberInfo[];
   /** Inclusive limits of a numeric attribute (`minInclusive`, `maxInclusive`, positiveInteger = 1, ...). */
   readonly min?: number;
   readonly max?: number;
@@ -4334,8 +4341,16 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
   AnyNDType: {
     mixed: false,
     attributes: {
-      min: { required: true, kind: 'union', members: ['integer', 'string'] },
-      max: { required: true, kind: 'union', members: ['integer', 'string'] },
+      min: {
+        required: true,
+        kind: 'union',
+        members: [{ kind: 'integer' }, { kind: 'string', pattern: ['[\\i-[:]][\\c-[:]]*'] }],
+      },
+      max: {
+        required: true,
+        kind: 'union',
+        members: [{ kind: 'integer' }, { kind: 'string', pattern: ['[\\i-[:]][\\c-[:]]*'] }],
+      },
     },
     content: 'p125',
   },
@@ -4373,7 +4388,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
       identifier: { required: true, kind: 'identifier' },
       title: { required: true, kind: 'string' },
       label: { kind: 'string' },
-      'xml:lang': { kind: 'union', members: ['string', 'enum'] },
+      'xml:lang': { kind: 'union', members: [{ kind: 'string' }, { kind: 'enum', values: [''] }] },
       'tool-name': { kind: 'string' },
       'tool-version': { kind: 'string' },
       adaptive: { kind: 'boolean', default: 'false' },
@@ -4425,7 +4440,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
       identifier: { required: true, kind: 'identifier' },
       title: { required: true, kind: 'string' },
       label: { kind: 'string' },
-      'xml:lang': { kind: 'union', members: ['string', 'enum'] },
+      'xml:lang': { kind: 'union', members: [{ kind: 'string' }, { kind: 'enum', values: [''] }] },
       'tool-name': { kind: 'string' },
       'tool-version': { kind: 'string' },
     },
@@ -4548,7 +4563,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
       id: { kind: 'identifier', integrity: 'id' },
       class: { kind: 'list', itemKind: 'string' },
       lang: { kind: 'string' },
-      'xml:lang': { kind: 'union', members: ['string', 'enum'] },
+      'xml:lang': { kind: 'union', members: [{ kind: 'string' }, { kind: 'enum', values: [''] }] },
       label: { kind: 'string' },
       'xml:base': { kind: 'uri' },
       'response-identifier': { required: true, kind: 'identifier' },
@@ -4569,7 +4584,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
       id: { kind: 'identifier', integrity: 'id' },
       class: { kind: 'list', itemKind: 'string' },
       lang: { kind: 'string' },
-      'xml:lang': { kind: 'union', members: ['string', 'enum'] },
+      'xml:lang': { kind: 'union', members: [{ kind: 'string' }, { kind: 'enum', values: [''] }] },
       label: { kind: 'string' },
       dir: { kind: 'enum', values: ['ltr', 'rtl', 'auto'], default: 'auto' },
       'data-catalog-idref': { kind: 'identifier', integrity: 'idref' },
@@ -4588,7 +4603,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
       id: { kind: 'identifier', integrity: 'id' },
       class: { kind: 'list', itemKind: 'string' },
       lang: { kind: 'string' },
-      'xml:lang': { kind: 'union', members: ['string', 'enum'] },
+      'xml:lang': { kind: 'union', members: [{ kind: 'string' }, { kind: 'enum', values: [''] }] },
       label: { kind: 'string' },
       dir: { kind: 'enum', values: ['ltr', 'rtl', 'auto'], default: 'auto' },
       'data-catalog-idref': { kind: 'identifier', integrity: 'idref' },
@@ -4606,7 +4621,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
       id: { kind: 'identifier', integrity: 'id' },
       class: { kind: 'list', itemKind: 'string' },
       lang: { kind: 'string' },
-      'xml:lang': { kind: 'union', members: ['string', 'enum'] },
+      'xml:lang': { kind: 'union', members: [{ kind: 'string' }, { kind: 'enum', values: [''] }] },
       label: { kind: 'string' },
       'response-identifier': { required: true, kind: 'identifier' },
       'xml:base': { kind: 'uri' },
@@ -4627,7 +4642,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
       id: { kind: 'identifier', integrity: 'id' },
       class: { kind: 'list', itemKind: 'string' },
       lang: { kind: 'string' },
-      'xml:lang': { kind: 'union', members: ['string', 'enum'] },
+      'xml:lang': { kind: 'union', members: [{ kind: 'string' }, { kind: 'enum', values: [''] }] },
       label: { kind: 'string' },
       'response-identifier': { required: true, kind: 'identifier' },
       dir: { kind: 'enum', values: ['ltr', 'rtl', 'auto'], default: 'auto' },
@@ -4647,7 +4662,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
       id: { kind: 'identifier', integrity: 'id' },
       class: { kind: 'list', itemKind: 'string' },
       lang: { kind: 'string' },
-      'xml:lang': { kind: 'union', members: ['string', 'enum'] },
+      'xml:lang': { kind: 'union', members: [{ kind: 'string' }, { kind: 'enum', values: [''] }] },
       label: { kind: 'string' },
       'xml:base': { kind: 'uri' },
       dir: { kind: 'enum', values: ['ltr', 'rtl', 'auto'], default: 'auto' },
@@ -4668,7 +4683,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
       id: { kind: 'identifier', integrity: 'id' },
       class: { kind: 'list', itemKind: 'string' },
       lang: { kind: 'string' },
-      'xml:lang': { kind: 'union', members: ['string', 'enum'] },
+      'xml:lang': { kind: 'union', members: [{ kind: 'string' }, { kind: 'enum', values: [''] }] },
       label: { kind: 'string' },
       'xml:base': { kind: 'uri' },
       dir: { kind: 'enum', values: ['ltr', 'rtl', 'auto'], default: 'auto' },
@@ -4726,15 +4741,41 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
   CardDType: {
     mixed: false,
     attributes: {
-      support: { required: true, kind: 'union', members: ['string', 'enum'] },
-      'xml:lang': { kind: 'union', members: ['string', 'enum'] },
+      support: {
+        required: true,
+        kind: 'union',
+        members: [
+          { kind: 'string', pattern: ['(ext:)[a-zA-Z0-9_\\.\\-]+'] },
+          {
+            kind: 'enum',
+            values: [
+              'additional-directions',
+              'audio-description',
+              'braille',
+              'glossary-on-screen',
+              'high-contrast',
+              'keyboard-directions',
+              'keyword-translation',
+              'linguistic-guidance',
+              'long-description',
+              'sign-language',
+              'simplified-language-portions',
+              'simplified-graphics',
+              'spoken',
+              'tactile',
+              'transcript',
+            ],
+          },
+        ],
+      },
+      'xml:lang': { kind: 'union', members: [{ kind: 'string' }, { kind: 'enum', values: [''] }] },
     },
     content: 'p236',
   },
   CardEntryDType: {
     mixed: false,
     attributes: {
-      'xml:lang': { kind: 'union', members: ['string', 'enum'] },
+      'xml:lang': { kind: 'union', members: [{ kind: 'string' }, { kind: 'enum', values: [''] }] },
       default: { kind: 'boolean', default: 'false' },
     },
     content: 'p234',
@@ -4917,7 +4958,11 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
         values: ['decimalPlaces', 'significantFigures'],
         default: 'significantFigures',
       },
-      figures: { required: true, kind: 'union', members: ['integer', 'string'] },
+      figures: {
+        required: true,
+        kind: 'union',
+        members: [{ kind: 'integer' }, { kind: 'string', pattern: ['[\\i-[:]][\\c-[:]]*'] }],
+      },
     },
     content: 'p270',
   },
@@ -5086,7 +5131,9 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
   },
   HTMLContentDType: {
     mixed: true,
-    attributes: { 'xml:lang': { kind: 'union', members: ['string', 'enum'] } },
+    attributes: {
+      'xml:lang': { kind: 'union', members: [{ kind: 'string' }, { kind: 'enum', values: [''] }] },
+    },
     content: 'p300',
     anyAttribute: true,
   },
@@ -5171,7 +5218,9 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
   IncrementUSDType: { mixed: false, attributes: {}, content: 'p306' },
   IndexDType: {
     mixed: false,
-    attributes: { n: { required: true, kind: 'union', members: ['identifier', 'integer'] } },
+    attributes: {
+      n: { required: true, kind: 'union', members: [{ kind: 'identifier' }, { kind: 'integer' }] },
+    },
     content: 'p227',
   },
   InlineChoiceDType: {
@@ -5254,7 +5303,7 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
     attributes: {
       id: { kind: 'identifier', integrity: 'id' },
       class: { kind: 'list', itemKind: 'string' },
-      'xml:lang': { kind: 'union', members: ['string', 'enum'] },
+      'xml:lang': { kind: 'union', members: [{ kind: 'string' }, { kind: 'enum', values: [''] }] },
       label: { kind: 'string' },
       dir: { kind: 'enum', values: ['ltr', 'rtl', 'auto'], default: 'auto' },
       'data-catalog-idref': { kind: 'identifier', integrity: 'idref' },
@@ -5580,7 +5629,13 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
   },
   PatternMatchDType: {
     mixed: false,
-    attributes: { pattern: { required: true, kind: 'union', members: ['string', 'string'] } },
+    attributes: {
+      pattern: {
+        required: true,
+        kind: 'union',
+        members: [{ kind: 'string' }, { kind: 'string', pattern: ['\\{[\\i-[:]][\\c-[:]]*\\}'] }],
+      },
+    },
     content: 'p227',
   },
   PictureDType: {
@@ -5623,13 +5678,20 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
     attributes: {
       id: { kind: 'identifier', integrity: 'id' },
       class: { kind: 'list', itemKind: 'string' },
-      'xml:lang': { kind: 'union', members: ['string', 'enum'] },
+      'xml:lang': { kind: 'union', members: [{ kind: 'string' }, { kind: 'enum', values: [''] }] },
       label: { kind: 'string' },
       'xml:base': { kind: 'uri' },
       identifier: { required: true, kind: 'identifier' },
       format: { kind: 'string' },
-      base: { kind: 'union', members: ['integer', 'string'], default: '10' },
-      index: { kind: 'union', members: ['integer', 'string'] },
+      base: {
+        kind: 'union',
+        members: [{ kind: 'integer' }, { kind: 'string', pattern: ['[\\i-[:]][\\c-[:]]*'] }],
+        default: '10',
+      },
+      index: {
+        kind: 'union',
+        members: [{ kind: 'integer' }, { kind: 'string', pattern: ['[\\i-[:]][\\c-[:]]*'] }],
+      },
       'power-form': { kind: 'boolean', default: 'false' },
       field: { kind: 'string' },
       delimiter: { kind: 'string', default: ';' },
@@ -5672,23 +5734,47 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
     base: 'EmptyPrimitiveTypeDType',
     mixed: false,
     attributes: {
-      min: { kind: 'union', members: ['number', 'string'], default: '0' },
-      max: { required: true, kind: 'union', members: ['number', 'string'] },
+      min: {
+        kind: 'union',
+        members: [{ kind: 'number' }, { kind: 'string', pattern: ['[\\i-[:]][\\c-[:]]*'] }],
+        default: '0',
+      },
+      max: {
+        required: true,
+        kind: 'union',
+        members: [{ kind: 'number' }, { kind: 'string', pattern: ['[\\i-[:]][\\c-[:]]*'] }],
+      },
     },
   },
   RandomIntegerDType: {
     base: 'EmptyPrimitiveTypeDType',
     mixed: false,
     attributes: {
-      min: { kind: 'union', members: ['integer', 'string'], default: '0' },
-      max: { required: true, kind: 'union', members: ['integer', 'string'] },
-      step: { kind: 'union', members: ['integer', 'string'], default: '1' },
+      min: {
+        kind: 'union',
+        members: [{ kind: 'integer' }, { kind: 'string', pattern: ['[\\i-[:]][\\c-[:]]*'] }],
+        default: '0',
+      },
+      max: {
+        required: true,
+        kind: 'union',
+        members: [{ kind: 'integer' }, { kind: 'string', pattern: ['[\\i-[:]][\\c-[:]]*'] }],
+      },
+      step: {
+        kind: 'union',
+        members: [{ kind: 'integer' }, { kind: 'string', pattern: ['[\\i-[:]][\\c-[:]]*'] }],
+        default: '1',
+      },
     },
   },
   RepeatDType: {
     mixed: false,
     attributes: {
-      'number-repeats': { required: true, kind: 'union', members: ['identifier', 'integer'] },
+      'number-repeats': {
+        required: true,
+        kind: 'union',
+        members: [{ kind: 'identifier' }, { kind: 'integer' }],
+      },
     },
     content: 'p125',
   },
@@ -5737,7 +5823,11 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
         kind: 'enum',
         values: ['decimalPlaces', 'significantFigures'],
       },
-      figures: { required: true, kind: 'union', members: ['integer', 'string'] },
+      figures: {
+        required: true,
+        kind: 'union',
+        members: [{ kind: 'integer' }, { kind: 'string', pattern: ['[\\i-[:]][\\c-[:]]*'] }],
+      },
     },
     content: 'p227',
   },
@@ -5746,7 +5836,14 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
     base: 'BaseSequenceXBaseDType',
     mixed: false,
     attributes: {
-      use: { required: true, kind: 'union', members: ['string', 'enum'] },
+      use: {
+        required: true,
+        kind: 'union',
+        members: [
+          { kind: 'string', pattern: ['(ext:)[a-zA-Z0-9_\\.\\-]+'] },
+          { kind: 'enum', values: ['instructions', 'scoring', 'navigation'] },
+        ],
+      },
       view: {
         required: true,
         kind: 'list',
@@ -6096,7 +6193,13 @@ export const COMPLEX_TYPES: Readonly<Record<string, ComplexTypeInfo>> = {
         itemKind: 'enum',
         itemValues: ['author', 'candidate', 'proctor', 'scorer', 'testConstructor', 'tutor'],
       },
-      use: { kind: 'union', members: ['string', 'enum'] },
+      use: {
+        kind: 'union',
+        members: [
+          { kind: 'string', pattern: ['(ext:)[a-zA-Z0-9_\\.\\-]+'] },
+          { kind: 'enum', values: ['instructions', 'scoring', 'navigation'] },
+        ],
+      },
     },
     content: 'p442',
     anyAttribute: true,

@@ -436,8 +436,9 @@ function PolyPoints({ area, set }: { area: Area; set: (a: Area, announce?: strin
                   </td>
                   <td>
                     <DeleteButton
-                      name={editorT('props.thing.pointN', { n: i + 1 }).toLowerCase()}
-                      thing={editorT('props.thing.pointN', { n: i + 1 })}
+                      name={editorT('props.list.delete.point', { n: i + 1 })}
+                      label={editorT('props.list.delete.point', { n: i + 1 })}
+                      deleted={editorT('props.list.deleted.point', { n: i + 1 })}
                       controlId="graphic.area.pointRemove"
                       disabled={area.points.length <= 3}
                       onDelete={() => {
@@ -450,7 +451,8 @@ function PolyPoints({ area, set }: { area: Area; set: (a: Area, announce?: strin
             </tbody>
           </table>
           <AddButton
-            thing={editorT('props.thing.point')}
+            label={editorT('props.list.add.point')}
+            added={editorT('props.list.added.point')}
             controlId="graphic.area.pointAdd"
             onAdd={() => {
               const last = area.points[area.points.length - 1];

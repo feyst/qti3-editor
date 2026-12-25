@@ -12,6 +12,7 @@ import { ShellDialog, type DialogButton } from '@qti3-editor/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
+import { messageText } from '../plainParams';
 import { setActiveXmlEditor, showPendingReveal } from './active';
 import { xmlSourceOf } from './source';
 import './xml.css';
@@ -29,7 +30,7 @@ interface Row {
 }
 
 const describe = (problem: validation.XmlEditProblem): string => {
-  const message = editorT(problem.messageKey, { ...problem.params });
+  const message = messageText(problem.messageKey, problem.params, false);
   return problem.line === undefined
     ? message
     : editorT('xmlEdit.at', { line: problem.line, column: problem.column ?? 1, message });

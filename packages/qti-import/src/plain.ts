@@ -221,6 +221,8 @@ export const PLAIN_TEXTS = {
     '{{What}} was missing a setting that QTI 3.0.1 needs. It is filled in from the rest of the question. Check that it is what you meant.',
   'import.content-wrapped':
     'The text of {{what}} is kept in a different place, as QTI 3.0.1 requires. Nothing changes for the student.',
+  'import.content-wrapped.inline':
+    '{{What}} stood on its own, and now stands in a paragraph with the text around it, as QTI 3.0.1 requires. Check the sentence in Preview.',
   'import.attribute-renamed': 'A setting of {{what}} has a new name in QTI 3.0.1. Nothing changes.',
   'import.element-replaced':
     '{{What}} does not exist in QTI 3.0.1. It is now a block the student can open and close, with its title as the heading. Check how it looks.',

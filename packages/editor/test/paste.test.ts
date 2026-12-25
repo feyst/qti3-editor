@@ -152,7 +152,9 @@ describe.each(files)('paste corpus: %s', (file) => {
 
   it('reports a source and counts', () => {
     expect(report.counts.paragraphs).toBeGreaterThan(0);
-    expect(pasteReportSummary(report).lines[0]?.key).toBe(PASTE_KEYS.headline);
+    expect(pasteReportSummary(report).lines[0]?.key).toBe(
+      file === 'web-page.html' ? PASTE_KEYS.headlineWebPage : PASTE_KEYS.headline,
+    );
   });
 });
 

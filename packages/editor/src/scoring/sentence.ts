@@ -115,7 +115,12 @@ export function sayExpr(n: Expr, env: Partial<ExprEnv> = {}, tr: Tr = trEn): str
   const settings = f.attrs
     .filter(([x]) => n.a[x] !== undefined)
     .map(([x]) => L('genericSetting', { name: x, value: n.a[x] ?? '' }));
-  return L('generic', { name: fnLabel(f, tr).toLowerCase(), args: [...k, ...settings].join(', ') });
+  const key = `scoring.fns.${f.f}`;
+  const inSentence = tr(key);
+  return L('generic', {
+    name: inSentence === key ? fnLabel(f, tr) : inSentence,
+    args: [...k, ...settings].join(', '),
+  });
 }
 
 /**

@@ -749,6 +749,7 @@
     "more": "Plus",
     "package": "Paquet",
     "properties": "Propriétés",
+    "splitterHint": "Faites glisser pour redimensionner, ou double-cliquez pour le volet le plus large ou le plus étroit",
     "splitter": "Redimensionner le volet"
   },
   "settings": {

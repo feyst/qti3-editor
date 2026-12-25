@@ -1668,8 +1668,21 @@ footer:focus-visible {
 .qe-toolbar-overflow .qe-tbtn-text {
   padding: 0 0.5385rem;
 }
+/* A button keeps the width of its label: it never shrinks under its neighbour; what does not fit
+   goes into More actions, and when even the buttons that stay do not fit, the bar wraps (WCAG 1.4.10,
+   1.4.12; WCAG audit 2026-12-25, F6). */
+.qe-toolbar-overflow .qe-tbtn {
+  flex: none;
+  white-space: nowrap;
+}
+.qe-toolbar-overflow.qe-toolbar-wrap {
+  flex-wrap: wrap;
+  overflow: visible;
+}
 .qe-ovf-measure {
   position: absolute;
+  /* Measured at their own width, not squeezed into a narrow bar. */
+  width: max-content;
   visibility: hidden;
   pointer-events: none;
   display: flex;

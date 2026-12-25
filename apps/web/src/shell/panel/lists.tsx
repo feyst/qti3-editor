@@ -83,14 +83,17 @@ export function ListRow({
  * allowed), then nothing is said and the focus stays.
  */
 export function AddButton({
-  thing,
+  label,
+  added,
   controlId,
   onAdd,
   disabled,
   className = 'qe-btn',
 }: {
-  /** What is added, lower case ("data attribute"). */
-  thing: string;
+  /** The text of the button ("Add data attribute"). */
+  label: string;
+  /** What is said when it is added ("Data attribute added."). */
+  added: string;
   controlId: string;
   onAdd: () => boolean | undefined;
   disabled?: boolean;
@@ -110,14 +113,14 @@ export function AddButton({
         const list = ref.current?.closest('[data-list]') ?? null;
         const before = list?.querySelectorAll('[data-list-row]').length ?? 0;
         if (onAdd() === false) return;
-        announce(editorT('props.list.added', { Thing: capital(thing) }));
+        announce(added);
         afterDraw(() => {
           const rows = list?.querySelectorAll('[data-list-row]');
           if (rows && rows.length > before) focusIn(rows[rows.length - 1]);
         });
       }}
     >
-      {editorT('props.list.add', { thing })}
+      {label}
     </button>
   );
 }
@@ -135,11 +138,14 @@ export function DeleteButton({
   className = 'qe-btn',
   silent = false,
   label,
+  deleted,
   children,
 }: {
   /** The row, lower case, for the accessible name ("area 2"). */
   name: string;
   thing?: string;
+  /** What is said after deleting, when the thing is not a name ("Point 2 deleted. …"). */
+  deleted?: string;
   controlId: string;
   onDelete: () => void;
   disabled?: boolean;
@@ -167,7 +173,7 @@ export function DeleteButton({
         const rows = list ? [...list.querySelectorAll('[data-list-row]')] : [];
         const index = row ? rows.indexOf(row) : -1;
         onDelete();
-        if (!silent) announce(editorT('props.list.deleted', { Thing: capital(thing) }));
+        if (!silent) announce(deleted ?? editorT('props.list.deleted', { Thing: capital(thing) }));
         afterDraw(() => {
           if (!list?.isConnected) return;
           const now = [...list.querySelectorAll('[data-list-row]')];

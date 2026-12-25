@@ -1963,7 +1963,7 @@ const BASE_CONTROLS = {
   },
   'graphic.area.pointAdd': {
     xsdPath: 'qti-hotspot-choice/@coords',
-    labelKey: 'props.list.add',
+    labelKey: 'props.list.addAny',
     where: 'properties',
   },
   'graphic.area.pointRemove': {

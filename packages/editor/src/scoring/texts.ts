@@ -151,8 +151,18 @@ const en: Record<string, string> = {
   'scoring.check.valueInvalid': '"{t}" is not a valid {type}{hint}',
   'scoring.check.hintPair': ' (two names with a space: A B)',
   'scoring.check.hintPoint': ' (two whole numbers: x y)',
-  'scoring.check.correctOn': "CORRECT works on a question's answer; {id} is a {kind}",
-  'scoring.check.pointsOn': "POINTS works on a question's answer; {id} is a {kind}",
+  'scoring.check.correctOn.outcome': "CORRECT works on a question's answer; {id} is a result",
+  'scoring.check.correctOn.template': "CORRECT works on a question's answer; {id} is a drawn value",
+  'scoring.check.correctOn.context':
+    "CORRECT works on a question's answer; {id} is a value from outside",
+  'scoring.check.correctOn.builtin':
+    "CORRECT works on a question's answer; {id} is a built-in variable",
+  'scoring.check.pointsOn.outcome': "POINTS works on a question's answer; {id} is a result",
+  'scoring.check.pointsOn.template': "POINTS works on a question's answer; {id} is a drawn value",
+  'scoring.check.pointsOn.context':
+    "POINTS works on a question's answer; {id} is a value from outside",
+  'scoring.check.pointsOn.builtin':
+    "POINTS works on a question's answer; {id} is a built-in variable",
   'scoring.check.noMapping': '{id} has no "points per answer" table (mapping)',
   'scoring.check.areaOn': 'AREAPOINTS works on a point answer; {id} is not',
   'scoring.check.noArea': '{id} has no areas with points (area mapping)',
@@ -187,6 +197,8 @@ for (const [b, [one, many, a]] of Object.entries(TYPES)) {
 // function names, descriptions, NULL notes and operand names come from the table in functions.ts
 for (const f of FN) {
   en[`scoring.fn.${f.f}`] = f.label;
+  // the name inside a sentence: a language that writes its nouns with a capital keeps it
+  en[`scoring.fns.${f.f}`] = f.label.toLowerCase();
   en[`scoring.fnd.${f.f}`] = f.d;
   en[`scoring.fnn.${f.f}`] = f.n;
   f.opn.forEach((o, i) => {
@@ -331,6 +343,9 @@ const nlSay: Record<string, string> = {
 /** Dutch texts. Incomplete on purpose: every other key falls back to English (see `makeTr`). */
 export const SCORING_TEXTS_NL: Record<string, string> = {
   ...Object.fromEntries(Object.entries(nlFn).map(([k, v]) => [`scoring.fn.${k}`, v])),
+  ...Object.fromEntries(
+    Object.entries(nlFn).map(([k, v]) => [`scoring.fns.${k}`, v.toLowerCase()]),
+  ),
   ...Object.fromEntries(Object.entries(nlSay).map(([k, v]) => [`scoring.${k}`, v])),
 };
 

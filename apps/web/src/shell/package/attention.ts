@@ -9,7 +9,7 @@ import {
   type XmlElement,
 } from '@qti3-editor/qti-model';
 import { editorT } from '../editorTexts';
-import { plainParams, withRuleCode } from '../plainParams';
+import { messageText, withRuleCode } from '../plainParams';
 import { importMarkerReasons } from '../import/scan';
 import { ir } from '../import/texts';
 import { fixText, MARGIN_VIEW_TEXTS } from '../margin/texts';
@@ -319,7 +319,7 @@ export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex, qti = false
         todo && todoKey in MARGIN_VIEW_TEXTS
           ? editorT(todoKey)
           : withRuleCode(
-              editorT(e.problem.messageKey, plainParams(e.problem.params, qti)),
+              messageText(e.problem.messageKey, e.problem.params, qti),
               e.problem.ruleId,
               qti,
             ),

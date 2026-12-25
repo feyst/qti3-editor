@@ -37,7 +37,9 @@ describe('paste plugin', () => {
       const h = harness();
       paste(h, readFileSync(join(dir, file), 'utf8'));
       expect(h.reports.at(-1)?.canUndo).toBe(true);
-      expect(h.reports.at(-1)?.summary.lines[0]?.key).toBe('editor.paste.headline');
+      expect(h.reports.at(-1)?.summary.lines[0]?.key).toBe(
+        file === 'web-page.html' ? 'editor.paste.headline.webPage' : 'editor.paste.headline',
+      );
       expect(h.announced.at(-1)).toContain('editor.page.cmd.pasted');
       const xml = serializeItem(writeItem(h.item, h.view.state.doc));
       const r = (await validateXsd({ x: xml }))['x'];

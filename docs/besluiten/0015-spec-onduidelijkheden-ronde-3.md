@@ -218,3 +218,11 @@ C-triage was of de app zelf een echte XSD-run nodig heeft, met xmllint-wasm in e
 - De beschadigingen zijn een steekproef en geen bewijs.
 - libxml2 en Xerces verschillen op details (zie `serializable-unknown-attributes.test.ts`).
 - MathML is het grootste gat.
+
+**MathML gedicht (2026-12-25, model-validatie).** Geen tabellen maar een smalle structuurcontrole (`validation/mathml.ts`):
+elementnamen van MathML 3, alleen MathML binnen `math` (behalve in `annotation-xml`), tekst alleen in tokens, het aantal
+delen van breuken en scripts, rijen en cellen van een tabel, en `display`. Andere attributen en inhoudsmathematica worden
+niet verder gecontroleerd; de pariteitstest is een steekproef, geen bewijs.
+
+**Attributen gedicht (2026-12-25).** `xs:anyURI`, patronen met XSD-klassen (`\i`, `\c`, klassenaftrek), `view` en unions:
+unions krijgen de facetten van hun leden uit de generator. `KNOWN_GAPS` is daarmee leeg.

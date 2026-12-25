@@ -22,6 +22,22 @@
   overflow: auto;
   padding: var(--qe-space-3);
 }
+/* 400% zoom (320 CSS px): Try scoring under the rules; beside them they got 70px. */
+@media (max-width: 599px) {
+  .qe-scoring {
+    flex-direction: column;
+    overflow: auto;
+  }
+  .qe-sc-main,
+  .qe-sc-side {
+    flex: none;
+    min-width: 0;
+  }
+  .qe-sc-side {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--qe-rule-strong);
+  }
+}
 .qe-sc-layerbar {
   display: flex;
   justify-content: space-between;

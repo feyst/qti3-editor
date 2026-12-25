@@ -43,12 +43,15 @@ interface PasteState {
 export const pasteKey = new PluginKey<PasteState>('qtiPaste');
 const PASTE_META = 'qtiPaste';
 
-const SOURCE_KEY: Record<PasteSource, string> = {
-  Word: PASTE_KEYS.sourceWord,
-  'Google Docs': PASTE_KEYS.sourceGoogleDocs,
-  'web page': PASTE_KEYS.sourceWebPage,
-  'plain text': PASTE_KEYS.sourcePlainText,
-};
+/** Word and Google Docs are names and are filled in; the other sources have a sentence each. */
+function pastedText(t: Translate, from: PasteSource, count: number): string {
+  const key = count > 0 ? 'editor.page.cmd.pasted' : 'editor.page.cmd.pastedClean';
+  const params = count > 0 ? { count } : {};
+  if (from === 'web page') return t(`${key}.webPage`, params);
+  if (from === 'plain text') return t(`${key}.plainText`, params);
+  const source = t(from === 'Word' ? PASTE_KEYS.sourceWord : PASTE_KEYS.sourceGoogleDocs);
+  return t(key, { source, ...params });
+}
 
 /** Where a fragment of blocks goes: into the container around the cursor, after the current block. */
 function placeFragment(tr: Transaction, content: Fragment): number {
@@ -210,12 +213,7 @@ function applyPaste(
     canUndo: true,
     needDescription: report.needDescription,
   });
-  const source = env.t(SOURCE_KEY[report.source]);
-  env.callbacks.announce(
-    report.needDescription > 0
-      ? env.t('editor.page.cmd.pasted', { source, count: report.needDescription })
-      : env.t('editor.page.cmd.pastedClean', { source }),
-  );
+  env.callbacks.announce(pastedText(env.t, report.source, report.needDescription));
 }
 
 /** Reads the plain text of the clipboard and pastes it as text only (Ctrl+Shift+V). */

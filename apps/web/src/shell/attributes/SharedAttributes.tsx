@@ -426,7 +426,12 @@ function DataAttributes({
           />
         )}
       </Row>
-      <AddButton thing={t('page.attr.dataThing')} controlId="page.attr.data-add" onAdd={add} />
+      <AddButton
+        label={editorT('props.list.add.dataAttribute')}
+        added={editorT('props.list.added.dataAttribute')}
+        controlId="page.attr.data-add"
+        onAdd={add}
+      />
     </List>
   );
 }

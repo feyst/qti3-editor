@@ -1,3 +1,4 @@
+import { REPLACED_KEYS, sentenceFor } from '../sentences';
 import { validation } from '@qti3-editor/qti-model';
 import { editorT } from '../editorTexts';
 
@@ -56,10 +57,9 @@ export const MARGIN_VIEW_TEXTS = {
  */
 export const MARGIN_FIX_TEXTS: Record<string, string> = {
   ...Object.fromEntries(
-    Object.entries(validation.fixMessagesEn).map(([key, text]) => [
-      key,
-      text.replaceAll(/\{(\w+)\}/g, '{{$1}}'),
-    ]),
+    Object.entries(validation.fixMessagesEn)
+      .filter(([key]) => !REPLACED_KEYS.has(key))
+      .map(([key, text]) => [key, text.replaceAll(/\{(\w+)\}/g, '{{$1}}')]),
   ),
   // One pattern for every value (`fix.FB-01.show-when-<value>`), as `formatFix` has it.
   'fix.FB-01.show-when': 'Show it when {{outcome}} is "{{value}}"',
@@ -80,8 +80,10 @@ export function fixText(
   key: string,
   params: Readonly<Record<string, string | number>> = {},
 ): string {
-  const known = key in MARGIN_FIX_TEXTS;
-  return editorT(known || !key.startsWith('fix.FB-01.show-when-') ? key : 'fix.FB-01.show-when', {
-    ...params,
-  });
+  const sentence = sentenceFor(key, params, false, (k) => editorT(k));
+  const known = sentence.key in MARGIN_FIX_TEXTS;
+  return editorT(
+    known || !key.startsWith('fix.FB-01.show-when-') ? sentence.key : 'fix.FB-01.show-when',
+    { ...params },
+  );
 }

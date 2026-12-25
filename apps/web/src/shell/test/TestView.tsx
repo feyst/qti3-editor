@@ -108,6 +108,16 @@ export function TestView({ doc }: { doc: Doc }) {
   const { state, apply, select, patch, controller } = test;
   const showQtiNames = useShellState((s) => s.showQtiNames);
   /** The title of a row; without a title of its own a plain word and number, not the identifier. */
+  /** The total of a row as it is read out, with the items it leaves out. */
+  const pointsText = (row: testOutline.OutlineRow): string => {
+    if (row.unscored) {
+      const without = tt('unscored', { count: row.unscored });
+      return row.points
+        ? tt('score.partialMaximum', { total: tt('rowPoints', { count: row.points }), without })
+        : without;
+    }
+    return row.points !== null ? tt('rowPoints', { count: row.points }) : '';
+  };
   const shownTitle = (row: testOutline.OutlineRow): string => {
     if (
       showQtiNames ||
@@ -845,7 +855,7 @@ export function TestView({ doc }: { doc: Doc }) {
                   time ? tt('rowTime', { value: time }) : '',
                   links ? tt('rowLinks', { links }) : '',
                   stimulusText,
-                  row.points !== null ? tt('rowPoints', { count: row.points }) : '',
+                  pointsText(row),
                   row.inFile ? tt('inFileRow', { file: row.inFile }) : '',
                   ...lines,
                 ]
@@ -951,12 +961,22 @@ export function TestView({ doc }: { doc: Doc }) {
                     </td>
                     <td role="gridcell">{time}</td>
                     <td role="gridcell" className="qe-to-num">
-                      {row.points ??
+                      {row.unscored ? (
+                        <>
+                          {/* Without any known item there is no total to show. */}
+                          {row.points ? <span>{row.points}</span> : null}
+                          <span className="qe-to-src">
+                            {tt('unscored', { count: row.unscored })}
+                          </span>
+                        </>
+                      ) : (
+                        (row.points ??
                         (row.kind === 'itemRef'
                           ? tt('points.unknown')
                           : row.section?.adaptive
                             ? tt('points.adaptive')
-                            : '')}
+                            : ''))
+                      )}
                     </td>
                   </tr>
                 );

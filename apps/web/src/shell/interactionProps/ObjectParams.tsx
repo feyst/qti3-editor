@@ -82,8 +82,9 @@ export function ObjectParams({
               }}
             />
             <DeleteButton
-              name={editorT('page.props.media.paramN', { n: index + 1 }).toLowerCase()}
-              thing={editorT('page.props.media.paramN', { n: index + 1 })}
+              name={editorT('props.list.delete.setting', { n: index + 1 })}
+              label={editorT('props.list.delete.setting', { n: index + 1 })}
+              deleted={editorT('props.list.deleted.setting', { n: index + 1 })}
               controlId="media.paramRemove"
               onDelete={() => {
                 onChange(removeParamFrom(object, index), true);
@@ -92,7 +93,8 @@ export function ObjectParams({
           </ListRow>
         ))}
         <AddButton
-          thing={editorT('props.thing.setting')}
+          label={editorT('props.list.add.setting')}
+          added={editorT('props.list.added.setting')}
           controlId="media.paramAdd"
           onAdd={() => {
             onChange(addParamTo(object), true);

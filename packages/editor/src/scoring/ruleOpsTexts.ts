@@ -47,7 +47,7 @@ export const RULE_OPS_TEXTS: Record<string, string> = {
   'scoring.notice.constraintTop':
     'Draw again cannot stand inside an If: it is added after the If. Type its condition.',
   'scoring.notice.constraintStays': 'Draw again cannot stand inside an If',
-  'scoring.notice.setType': '{id} is {wanted}, but the formula gives {found}.',
+  'scoring.notice.setType': '{id} holds: {wanted}. The formula gives: {found}.',
   'scoring.notice.templateOnly':
     '{id} is not a variable of this question. A rule before the question can only read the variables it draws.',
   'scoring.notice.addedDraft': 'Rule added as a draft: type its formula',

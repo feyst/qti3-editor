@@ -66,11 +66,24 @@ test('1.4.10 Reflow: from 640x360 to 320x180 the document keeps half the window 
     await page.setViewportSize({ width: 320, height: 256 });
     const answer = await page.getByRole('textbox', { name: 'Answer B' }).boundingBox();
     expect(answer?.width ?? 0).toBeGreaterThan(120);
+    // The word on a Picture button stays on one line.
+    const picture = await page.getByRole('button', { name: /^Picture for Answer B/ }).boundingBox();
+    expect(picture?.height ?? 99).toBeLessThan(32);
     await saveNewItem(page);
     await press(page, 'Control+Shift+P');
     const use = page.locator('.qe-pkg-luse').first();
     await use.scrollIntoViewIfNeeded();
     await expect.poll(async () => (await use.boundingBox())?.width ?? 0).toBeGreaterThan(80);
+  });
+  await test.step('1.4.10 Reflow: Try scoring goes under the rules', async () => {
+    await page.getByRole('tab', { name: 'Untitled item' }).click();
+    await press(page, 'Control+Shift+4');
+    const main = page.locator('.qe-sc-main');
+    await expect(main).toBeVisible();
+    const top = (await main.boundingBox()) ?? { y: 0, height: 0, width: 0 };
+    const side = (await page.locator('.qe-sc-side').boundingBox()) ?? { y: 0, width: 0 };
+    expect(side.y).toBeGreaterThanOrEqual(top.y + top.height - 1);
+    expect(side.width).toBeGreaterThan(200);
   });
 });
 

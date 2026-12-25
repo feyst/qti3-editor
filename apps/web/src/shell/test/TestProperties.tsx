@@ -26,6 +26,7 @@ import { FeedbackRowProperties, InstructionsProperties } from './InstructionsPro
 import { MoveToFileDialog } from './MoveToFileDialog';
 import { useFragmentFiles, useSectionFiles } from './SectionFileDialog';
 import { TestPreviewSettings } from './TestPreviewSettings';
+import { editorT } from '../editorTexts';
 import { tt, type TestTextKey } from './texts';
 import { useTest } from './useTest';
 import { XmlAttributes } from '../attributes/SharedAttributes';
@@ -762,7 +763,9 @@ function NodeProperties({ doc, selected }: { doc: Doc; selected?: string }) {
                 {tt('props.ruleEdit')}
               </button>{' '}
               <DeleteButton
-                name={`${tt('props.ruleThing')} ${String(r.index + 1)}`}
+                name={editorT('props.list.delete.rule', { n: r.index + 1 })}
+                label={editorT('props.list.delete.rule', { n: r.index + 1 })}
+                deleted={editorT('props.list.deleted.rule', { n: r.index + 1 })}
                 controlId="test.rule.remove"
                 className="qe-btn qe-to-linkbtn"
                 silent

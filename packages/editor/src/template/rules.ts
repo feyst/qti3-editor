@@ -2,6 +2,7 @@ import { rp, type ItemDocument, type XmlElement } from '@qti3-editor/qti-model';
 import { checkExpr } from '../scoring/check';
 import type { Expr, ExprProblem } from '../scoring/expr';
 import { FormulaError, parseFormula } from '../scoring/formula';
+import { plainTypeTr } from '../scoring/functions';
 import { envOf } from '../scoring/outcomes';
 import { cloneRules, findByUid } from '../scoring/ruleOps';
 import { readRules, rulesToXml } from '../scoring/rules';
@@ -76,6 +77,15 @@ interface Target {
   to: 'correct' | 'default';
 }
 
+/** "multiple integer", as the model names what a variable holds, in plain words. */
+function holdsInWords(holds: string | number, tr: Tr): string {
+  const [c = '?', b = '?'] = String(holds).split(' ');
+  return plainTypeTr(
+    { b: b === '?' ? 'any' : b === 'number' ? 'num' : b, c: c === '?' ? 'single' : c },
+    tr,
+  );
+}
+
 function checkValueText(
   root: XmlElement,
   text: string,
@@ -108,7 +118,11 @@ function checkValueText(
     if (mismatch) {
       const { expected = '', found = '' } = mismatch.params;
       return tr
-        ? tr('scoring.notice.setType', { id: target.id, wanted: expected, found })
+        ? tr('scoring.notice.setType', {
+            id: target.id,
+            wanted: holdsInWords(expected, tr),
+            found: holdsInWords(found, tr),
+          })
         : `${target.id}: ${expected}, not ${found}`;
     }
   }

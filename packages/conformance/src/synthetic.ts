@@ -279,7 +279,7 @@ function valueFor(element: string, name: string, a: AttributeInfo, counter: { n:
     }
   };
   if (a.kind === 'list') return byKind(a.itemKind ?? 'string', a.itemValues);
-  if (a.kind === 'union') return a.members?.[0] === undefined ? 'en' : byKind(a.members[0]);
+  if (a.kind === 'union') return a.members?.[0] === undefined ? 'en' : byKind(a.members[0].kind);
   return byKind(a.kind, a.values);
 }
 

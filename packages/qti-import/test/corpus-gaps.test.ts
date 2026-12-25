@@ -139,3 +139,63 @@ describe('corpus: invalid output is never silent', () => {
     expect(checkSerializable(parseDocument(bad(body))).map((p) => p.messageKey)).toEqual([]);
   });
 });
+
+describe('corpus: an inline interaction that stands loose in the item body [info§5]', () => {
+  const body = (content: string): string =>
+    `<assessmentItem xmlns="${ASI}" identifier="a" title="t" adaptive="false" timeDependent="false"><responseDeclaration identifier="R" cardinality="single" baseType="string"/><responseDeclaration identifier="S" cardinality="single" baseType="identifier"/><itemBody>${content}</itemBody></assessmentItem>`;
+
+  it('[asi-3.0.1] is put in a paragraph with the sentence around it, and says so', async () => {
+    const r = convertQti2(
+      body(
+        `<p>Name it.</p>\n  The word is <textEntryInteraction responseIdentifier="R" expectedLength="10"/>.<br/>\n  <p>And:</p><inlineChoiceInteraction responseIdentifier="S" shuffle="false"><inlineChoice identifier="x">x</inlineChoice></inlineChoiceInteraction>`,
+      ),
+    );
+    const xml = r.output ?? '';
+    expect(await errorsOf(xml, 'asi-3.0.1')).toEqual([]);
+    expect(xml).toMatch(/<p>\s*The word is <qti-text-entry-interaction [^>]*\/>\.<br\/>\s*<\/p>/);
+    expect(xml).toMatch(/<p>\s*<qti-inline-choice-interaction /);
+    expect(xml).not.toContain('qti-import-marker');
+    expect(r.report.messages.filter((m) => m.code === 'import.content-wrapped')).toMatchObject([
+      { level: 'info', variant: 'inline', element: 'textEntryInteraction' },
+      { level: 'info', variant: 'inline', element: 'inlineChoiceInteraction' },
+    ]);
+  });
+});
+
+describe('corpus: gap match of QTI 2.1 knows no maximum of pairs [info§5.57.3, info§5.60.2]', () => {
+  const ASI_21 = 'http://www.imsglobal.org/xsd/imsqti_v2p1';
+  const gaps = (ns: string, attr = ''): string =>
+    `<assessmentItem xmlns="${ns}" identifier="a" title="t" adaptive="false" timeDependent="false"><responseDeclaration identifier="R" cardinality="multiple" baseType="directedPair"/><itemBody><gapMatchInteraction responseIdentifier="R" shuffle="false"${attr}><gapText identifier="w" matchMax="0">w</gapText><blockquote><p><gap identifier="G1"/> <gap identifier="G2"/></p></blockquote></gapMatchInteraction><graphicGapMatchInteraction responseIdentifier="R"${attr}><object data="m.png" type="image/png"/><gapText identifier="x" matchMax="0">x</gapText><associableHotspot identifier="H" shape="rect" coords="0,0,9,9" matchMax="0"/></graphicGapMatchInteraction></itemBody></assessmentItem>`;
+  const written = (xml: string): string[] =>
+    [...xml.matchAll(/ max-associations="(\d+)"/g)].map((m) => m[1] ?? '');
+
+  it('[asi-3.0.1] writes "no maximum", because 3.0.1 reads an absent value as 1', async () => {
+    const r = convertQti2(gaps(ASI_21));
+    expect(written(r.output ?? '')).toEqual(['0', '0']);
+    expect(await errorsOf(r.output ?? '', 'asi-3.0.1')).toEqual([]);
+    expect(r.report.messages.filter((m) => m.code === 'import.default-written')).toMatchObject([
+      { level: 'info', element: 'gapMatchInteraction', attribute: 'max-associations' },
+      { level: 'info', element: 'graphicGapMatchInteraction', attribute: 'max-associations' },
+    ]);
+  });
+
+  it('[info§5.57.3] leaves 2.2, whose own default is 1, and a written value as they are', () => {
+    expect(written(convertQti2(gaps(ASI)).output ?? '')).toEqual([]);
+    expect(written(convertQti2(gaps(ASI_21, ' maxAssociations="2"')).output ?? '')).toEqual([
+      '2',
+      '2',
+    ]);
+  });
+});
+
+describe('corpus: a paragraph inside a paragraph [info§5]', () => {
+  it('[asi-3.0.1] becomes a block around the paragraph, so the question stays', async () => {
+    const r = convertQti2(
+      `<assessmentItem xmlns="${ASI}" identifier="a" title="t" adaptive="false" timeDependent="false"><responseDeclaration identifier="R" cardinality="single" baseType="string"/><itemBody><p><p><p>Six.</p><p>Factor <textEntryInteraction responseIdentifier="R"/></p></p></p></itemBody></assessmentItem>`,
+    );
+    expect(await errorsOf(r.output ?? '', 'asi-3.0.1')).toEqual([]);
+    expect(r.output).toContain('<qti-text-entry-interaction');
+    expect(r.output).not.toContain('qti-import-marker');
+    expect(r.report.messages.filter((m) => m.code === 'import.content-wrapped')).toHaveLength(2);
+  });
+});

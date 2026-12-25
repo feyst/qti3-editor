@@ -11,14 +11,13 @@ export const LABEL_TEXTS = {
   'pkgLabel.youFill': 'You fill in',
   'pkgLabel.auto.heading': 'Filled in automatically',
   'pkgLabel.auto.package': 'The editor writes these when it saves.',
-  'pkgLabel.auto.document':
-    'These come from the {{kind}} itself and are written again at every save. To change one, change the {{kind}}.',
+  'pkgLabel.auto.document.item':
+    'These come from the item itself and are written again at every save. To change one, change the item.',
+  'pkgLabel.auto.document.test':
+    'These come from the test itself and are written again at every save. To change one, change the test.',
+  'pkgLabel.auto.document.stimulus':
+    'These come from the shared text itself and are written again at every save. To change one, change the shared text.',
   'pkgLabel.auto.file': 'These come from the file.',
-  'pkgLabel.kind.package': 'package',
-  'pkgLabel.kind.item': 'item',
-  'pkgLabel.kind.test': 'test',
-  'pkgLabel.kind.stimulus': 'shared text',
-  'pkgLabel.kind.file': 'file',
   'pkgLabel.kindOfFile.item': 'Item',
   'pkgLabel.kindOfFile.test': 'QTI test',
   'pkgLabel.kindOfFile.stimulus': 'QTI shared text',
@@ -37,17 +36,28 @@ export const LABEL_TEXTS = {
   'pkgLabel.lang.gap':
     'The documents use {{languages}}, which this label does not name. The standard asks for every language the resource uses.',
   'pkgLabel.lang.gapAction': 'Name them',
-  'pkgLabel.lang.set': 'The {{kind}} is in {{language}}.',
+  'pkgLabel.lang.set.item': 'The item is in {{language}}.',
+  'pkgLabel.lang.set.test': 'The test is in {{language}}.',
+  'pkgLabel.lang.set.stimulus': 'The shared text is in {{language}}.',
+  'pkgLabel.lang.set.package': 'The package is in {{language}}.',
 
   // you fill in
   'pkgLabel.title': 'Title',
-  'pkgLabel.title.hintDocument':
-    'This is the title of the {{kind}} itself. The label always says the same.',
+  'pkgLabel.title.hintDocument.item':
+    'This is the title of the item itself. The label always says the same.',
+  'pkgLabel.title.hintDocument.test':
+    'This is the title of the test itself. The label always says the same.',
+  'pkgLabel.title.hintDocument.stimulus':
+    'This is the title of the shared text itself. The label always says the same.',
   'pkgLabel.title.hintOther': 'The title in this language, in the label only.',
   'pkgLabel.title.empty': 'A title cannot be empty.',
-  'pkgLabel.title.changed': 'The title is changed in the {{kind}} itself; the label follows it.',
   'pkgLabel.language': 'Language',
-  'pkgLabel.language.hint': 'The language of the {{kind}}. Other languages go in the list above.',
+  'pkgLabel.language.hint.item': 'The language of the item. Other languages go in the list above.',
+  'pkgLabel.language.hint.test': 'The language of the test. Other languages go in the list above.',
+  'pkgLabel.language.hint.stimulus':
+    'The language of the shared text. Other languages go in the list above.',
+  'pkgLabel.language.hint.package':
+    'The language of the package. Other languages go in the list above.',
   'pkgLabel.description': 'Description',
   'pkgLabel.keywords': 'Keywords',
   'pkgLabel.keywords.hint': 'Separate them with commas.',
@@ -82,8 +92,14 @@ export const LABEL_TEXTS = {
   'pkgLabel.interactionKind': 'How the student answers',
   'pkgLabel.interactionKind.hint': 'In your own words, for example drawing on a map.',
   'pkgLabel.interactionKind.tooLong': 'At most 256 characters.',
-  'pkgLabel.noRecord':
-    'This label is not written yet. What you fill in here creates it, with the identifier and the title of the {{kind}}.',
+  'pkgLabel.noRecord.item':
+    'This label is not written yet. What you fill in here creates it, with the identifier and the title of the item.',
+  'pkgLabel.noRecord.test':
+    'This label is not written yet. What you fill in here creates it, with the identifier and the title of the test.',
+  'pkgLabel.noRecord.stimulus':
+    'This label is not written yet. What you fill in here creates it, with the identifier and the title of the shared text.',
+  'pkgLabel.noRecord.package':
+    'This label is not written yet. What you fill in here creates it, with the identifier and the title of the package.',
 
   // the vocabularies
   'pkgLabel.value.draft': 'draft',
@@ -160,8 +176,16 @@ export const LABEL_TEXTS = {
 
   // learning goals
   'pkgLabel.goals.heading': 'Learning goals',
-  'pkgLabel.goals.none':
-    'None yet. A learning goal ties this {{kind}} to a goal in a curriculum list.',
+  'pkgLabel.goals.none.item':
+    'None yet. A learning goal ties this item to a goal in a curriculum list.',
+  'pkgLabel.goals.none.test':
+    'None yet. A learning goal ties this test to a goal in a curriculum list.',
+  'pkgLabel.goals.none.stimulus':
+    'None yet. A learning goal ties this shared text to a goal in a curriculum list.',
+  'pkgLabel.goals.none.file':
+    'None yet. A learning goal ties this file to a goal in a curriculum list.',
+  'pkgLabel.goals.none.package':
+    'None yet. A learning goal ties this package to a goal in a curriculum list.',
   'pkgLabel.goals.add': 'Add a learning goal',
   'pkgLabel.goals.remove': 'Delete this goal',
   'pkgLabel.goals.item': 'Learning goal {{n}}',
@@ -185,10 +209,23 @@ export const LABEL_TEXTS = {
   'pkgLabel.goals.moreHint': 'Goals with the same list, region and version are written together.',
   'pkgLabel.goals.forPart': 'Goals for a part only…',
   'pkgLabel.goals.about': 'Goals are about',
-  'pkgLabel.goals.aboutPlaceholder': 'the whole {{kind}}',
+  'pkgLabel.goals.aboutPlaceholder.item': 'the whole item',
+  'pkgLabel.goals.aboutPlaceholder.test': 'the whole test',
+  'pkgLabel.goals.aboutPlaceholder.stimulus': 'the whole shared text',
+  'pkgLabel.goals.aboutPlaceholder.file': 'the whole file',
+  'pkgLabel.goals.aboutPlaceholder.package': 'the whole package',
   'pkgLabel.goals.part': 'Part',
-  'pkgLabel.goals.partHint':
-    'Only when the goals are about one part, for instance one of two questions in it. Pick one from the {{kind}} or type it. The standard allows one set of goals for each label, so the part applies to all goals here; goals for another part belong on the label of that question.',
+  // What a part is differs per kind (CSM resourcePartId, "e.g. a QTI-Item within a QTI-Assessment").
+  'pkgLabel.goals.partHint.item':
+    'Only when the goals are about one part of the item, for instance one of its scores. Pick it from the list or type it. The standard allows one set of goals for each label, so the part applies to all goals here.',
+  'pkgLabel.goals.partHint.test':
+    'Only when the goals are about one part of the test, for instance one of its questions or scores. Pick it from the list or type it. The standard allows one set of goals for each label, so the part applies to all goals here; goals for another question belong on the label of that question.',
+  'pkgLabel.goals.partHint.stimulus':
+    'Only when the goals are about one part of the shared text. Type the name of that part. The standard allows one set of goals for each label, so the part applies to all goals here.',
+  'pkgLabel.goals.partHint.file':
+    'Only when the goals are about one part of the file. Type the name of that part. The standard allows one set of goals for each label, so the part applies to all goals here.',
+  'pkgLabel.goals.partHint.package':
+    'Only when the goals are about one part of the package, for instance one of its questions. Pick it from the list or type it. The standard allows one set of goals for each label, so the part applies to all goals here; goals for another question belong on the label of that question.',
   'pkgLabel.goals.added':
     'A learning goal is added. Give it a name and the web address of the goal.',
   'pkgLabel.goals.removed': 'The learning goal is deleted.',
@@ -323,7 +360,6 @@ export const LABEL_TEXTS = {
 
   // the model said no
   'pkgLabel.refused': 'The label could not be changed: {{reason}}',
-  'pkgLabel.refused.unknown': 'the {{kind}} is not in the package',
 
   // label for these n
   'pkgLabel.many.title': 'Label for these {{count}}…',

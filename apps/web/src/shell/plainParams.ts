@@ -8,6 +8,7 @@
 import { rp } from '@qti3-editor/qti-model';
 import { editorT } from './editorTexts';
 import { kindName } from './plainNames';
+import { sentenceFor } from './sentences';
 
 /**
  * Names the caller knows and the message does not: a teacher knows a section by its title, not by
@@ -107,6 +108,12 @@ function holdsWord(value: string): string | undefined {
 
 /** One parameter value in words, or `undefined` when it stays as it is. */
 export function plainValue(key: string, value: string, names: PlainNames = {}): string | undefined {
+  // "multiple or ordered": each value in words.
+  const either = value.split(' or ');
+  if (TYPE_KEYS.has(key) && either.length > 1) {
+    const words = either.map((v) => plainValue(key, v, names));
+    if (words.every((w) => w !== undefined)) return words.join(editorT('plain.or'));
+  }
   // A section by its title (walkthrough QTI 2.x corpus, K1).
   if (key === 'section') {
     const title = names.sectionTitle?.(value);
@@ -140,6 +147,20 @@ export function plainParams(
       plain === undefined || plain === value ? value : showQtiNames ? `${plain} (${value})` : plain;
   }
   return out;
+}
+
+/** A problem or fix of the model in words: the sentence for its values, in teacher words. */
+export function messageText(
+  key: string,
+  params: Params,
+  showQtiNames: boolean,
+  names: PlainNames = {},
+): string {
+  const sentence = sentenceFor(key, params, showQtiNames, (k) => editorT(k));
+  return editorT(sentence.key, {
+    ...plainParams(params, showQtiNames, names),
+    ...sentence.extra,
+  });
 }
 
 /** A message with its rule code after it, only with Show QTI names (woordenlijst rule 3). */

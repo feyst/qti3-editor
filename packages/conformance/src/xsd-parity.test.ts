@@ -28,18 +28,7 @@ import {
  *   against the 3.0.0 XSD while the tables are 3.0.1.
  * - A known gap that no longer occurs fails too: then it was closed, so take it off the list.
  */
-const KNOWN_GAPS: Record<string, RegExp> = {
-  // Inside MathML nothing is checked: no tables for the MathML 3 XSD. Also QTI elements moved into it.
-  mathml: /MathML|This element is not expected\.$/,
-  // The lexical space of xs:anyURI (a bad %-escape, a space).
-  anyURI: /atomic type 'xs:anyURI'/,
-  // Pattern facets of attribute types: length (img/object height and width), coords.
-  pattern: /\[facet 'pattern'\]/,
-  // xs:list of an enumeration (rubric block view).
-  listEnumeration: /attribute 'view': \[facet 'enumeration'\]/,
-  // Union types (qti-card support).
-  union: /local union type/,
-};
+const KNOWN_GAPS: Record<string, RegExp> = {};
 
 function elements(el: XmlElement, out: XmlElement[] = []): XmlElement[] {
   out.push(el);

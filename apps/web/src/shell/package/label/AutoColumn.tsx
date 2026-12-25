@@ -2,8 +2,7 @@ import { cp } from '@qti3-editor/qti-model';
 import { useId } from 'react';
 import { useShellState } from '../../context';
 import { derivedOf, type Subject } from './model';
-import { interactionWord, lt } from './texts';
-import { kindWord } from './words';
+import { interactionWord, lt, type LabelTextKey } from './texts';
 
 interface AutoRow {
   label: string;
@@ -125,12 +124,11 @@ export function AutoColumn({
   const show = useShellState((s) => s.showQtiNames);
   const rows = subject.kind === 'package' ? packageRows(pkg) : resourceRows(pkg, subject);
   const H = `h${String(headingLevel)}` as 'h4' | 'h5';
-  const kind = kindWord(subject.kind);
   const note =
     subject.kind === 'package'
       ? lt('auto.package')
       : subject.doc
-        ? lt('auto.document', { kind })
+        ? lt(`auto.document.${subject.kind}` as LabelTextKey)
         : lt('auto.file');
   return (
     <div className="qe-label-auto" aria-labelledby={`${uid}-h`} role="group">

@@ -18,10 +18,7 @@ export const kindText = (kind: testOutline.OutlineRowKind): string =>
 export function sourceText(setting: testOutline.EffectiveSetting): string {
   if (!setting.source) return tt('fromDefault');
   if (setting.own) return tt('setHere');
-  return tt('from', {
-    kind: kindText(setting.source.kind).toLowerCase(),
-    title: setting.source.title,
-  });
+  return tt(`from.${setting.source.kind}` as TestTextKey, { title: setting.source.title });
 }
 
 export function valueText(attr: testOutline.SessionAttr, value: string): string {

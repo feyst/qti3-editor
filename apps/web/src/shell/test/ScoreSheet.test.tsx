@@ -73,4 +73,19 @@ describe('Test score sheet with a section file', () => {
     expect(weight?.value).toBe('');
     expect(weight?.placeholder).toBe('1');
   });
+
+  it('[info§2.11.2.7] shows the total of the items with points and how many have none', () => {
+    const { runtime, wrapper } = createTestRuntime();
+    vi.spyOn(runtime.controller, 'packageText').mockImplementation((path) =>
+      path === 'items/q2.xml' ? null : (FILES[path] ?? null),
+    );
+    const doc = tryReadTest(EXAM);
+    if (!doc) throw new Error('not read');
+    useTestStore.getState().open('t2', doc, 'tests/exam.xml');
+    const { container } = render(<ScoreSheet doc={{ id: 't2' } as Doc} />, { wrapper });
+    // 1 + 1 + 3 × 2, without q2.
+    expect(container.querySelector('[data-score-max]')?.textContent).toBe(
+      'Total 8 points · 1 item without points',
+    );
+  });
 });

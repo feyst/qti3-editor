@@ -36,8 +36,6 @@ function Preview({ path, bytes }: { path: string; bytes: Uint8Array }) {
   );
 }
 
-const kindKey = (line: Line): PackageTextKey => `kind.${line.kind}` as PackageTextKey;
-
 type Actions = ReturnType<typeof usePackageActions>;
 
 /** A list of names with buttons that open the documents, and plain text for the rest. */
@@ -139,7 +137,7 @@ export function LineCard({
               actions.openDoc(line.path);
             }}
           >
-            {pk('card.open', { kind: pk(kindKey(line)) })} <kbd>{'Ctrl+Enter'}</kbd>
+            {pk(`card.open.${line.kind}` as PackageTextKey)} <kbd>{'Ctrl+Enter'}</kbd>
           </button>
         ) : null}
         <button
@@ -197,8 +195,7 @@ export function LineCard({
           data-confirm
         >
           <p>
-            {pk('card.confirm', {
-              kind: pk(kindKey(line)),
+            {pk(`card.confirm.${line.kind}` as PackageTextKey, {
               count: docUsers.length,
               names: docUsers
                 .map((u) => index.byPath.get(u)?.title ?? baseName(u))

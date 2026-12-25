@@ -736,6 +736,7 @@
     "more": "More",
     "package": "Package",
     "properties": "Properties",
+    "splitterHint": "Drag to resize, or double-click for the widest or narrowest panel",
     "splitter": "Resize panel"
   },
   "settings": {

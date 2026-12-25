@@ -36,7 +36,7 @@ export const SHARED_ATTRIBUTE_CONTROLS: Record<`page.attr.${string}`, ControlInf
   },
   'page.attr.data-add': {
     xsdPath: '*/@data-*',
-    labelKey: 'props.list.add',
+    labelKey: 'props.list.addAny',
     where: 'accessibility',
   },
   'page.attr.data-remove': {

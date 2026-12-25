@@ -9,7 +9,7 @@ import {
   Tooltip,
   TooltipTrigger,
 } from 'react-aria-components';
-import { fitEntries, type FitEntry } from './overflow';
+import { fitEntries, mustWrap, type FitEntry } from './overflow';
 import { ToolBar, ToolButton, ToolSeparator, type ToolButtonProps } from './Toolbar';
 
 export interface OverflowButtonEntry {
@@ -107,6 +107,7 @@ export function OverflowToolbar({
   const barRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
+  const [wrap, setWrap] = useState(false);
   const signature = entries
     .map((e) => (e.type === 'choice' ? e.text : (e.button.text ?? e.button.label)))
     .join('|');
@@ -129,19 +130,24 @@ export function OverflowToolbar({
         rank: e.rank,
         width: widths.get(e.id) ?? 0,
       }));
-      const next = fitEntries(fit, {
+      const sizes = {
         gap,
         separator: sep?.getBoundingClientRect().width ?? 0,
         more: widths.get('more') ?? 0,
         available: bar.clientWidth - padding,
-      });
+      };
+      const next = fitEntries(fit, sizes);
       setHidden((old) =>
         old.size === next.size && [...next].every((id) => old.has(id)) ? old : next,
       );
+      setWrap(mustWrap(fit, next, sizes));
     };
     compute();
     const observer = new ResizeObserver(compute);
     observer.observe(bar);
+    // The labels change width without the bar changing: another font, letter spacing (WCAG 1.4.12).
+    for (const span of measure.querySelectorAll<HTMLElement>('[data-measure]'))
+      observer.observe(span);
     return () => {
       observer.disconnect();
     };
@@ -190,7 +196,11 @@ export function OverflowToolbar({
   });
 
   return (
-    <ToolBar label={label} className="qe-toolbar-overflow" toolbarRef={barRef}>
+    <ToolBar
+      label={label}
+      className={`qe-toolbar-overflow${wrap ? ' qe-toolbar-wrap' : ''}`}
+      toolbarRef={barRef}
+    >
       {body}
       {rows.length > 0 ? (
         <>

@@ -736,6 +736,7 @@
     "more": "Mehr",
     "package": "Paket",
     "properties": "Eigenschaften",
+    "splitterHint": "Zum Ändern der Breite ziehen oder doppelklicken für das breiteste oder schmalste Feld",
     "splitter": "Bereichsgröße ändern"
   },
   "settings": {

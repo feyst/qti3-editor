@@ -16,7 +16,6 @@ import {
   type Subject,
 } from './model';
 import { lt } from './texts';
-import { kindWord } from './words';
 
 /**
  * *Learning goals* (CSM, impl§6.4, ADR 0051 aanvulling): one `csm:curriculumStandardsMetadataSet`
@@ -71,7 +70,6 @@ export function Goals({
 
   const suggestions = useMemo(() => goalSuggestions(pkg), [pkg]);
   const parts = useMemo(() => partChoices(pkg, subject), [pkg, subject]);
-  const kind = kindWord(subject.kind);
 
   const write = (next: GoalDraft[], nextAbout = about, nextPart = part) => {
     setGoals(next);
@@ -116,7 +114,9 @@ export function Goals({
   return (
     <section className="qe-label-sect" ref={root} tabIndex={-1} aria-labelledby={`${uid}-h`}>
       <H id={`${uid}-h`}>{lt('goals.heading')}</H>
-      {goals.length === 0 ? <p className="qe-label-muted">{lt('goals.none', { kind })}</p> : null}
+      {goals.length === 0 ? (
+        <p className="qe-label-muted">{lt(`goals.none.${subject.kind}`)}</p>
+      ) : null}
       {goals.map((g, i) => {
         const gid = `${uid}-${g.id}`;
         const code = goalCode(g);
@@ -249,7 +249,7 @@ export function Goals({
             domId={`${uid}-about`}
             label={lt('goals.about')}
             value={about}
-            placeholder={lt('goals.aboutPlaceholder', { kind })}
+            placeholder={lt(`goals.aboutPlaceholder.${subject.kind}`)}
             commit={(v) => {
               write(goals, v.trim(), part);
               return undefined;
@@ -261,7 +261,7 @@ export function Goals({
             label={lt('goals.part')}
             value={part}
             list={`${uid}-parts`}
-            hint={lt('goals.partHint', { kind })}
+            hint={lt(`goals.partHint.${subject.kind}`)}
             commit={(v) => {
               write(goals, about, v.trim());
               return undefined;

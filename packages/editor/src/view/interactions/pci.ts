@@ -86,9 +86,11 @@ export function typeName(type: string, unknown: string): string {
 
 export const answerShape = (t: Translate, state: Readonly<Record<string, unknown>>): string => {
   const { baseType, cardinality } = answerOf(state);
-  const base = t(`editor.ix.pci.base.${baseType}`);
-  const named = base.startsWith('editor.ix.pci.base.') ? baseType : base;
-  return t(`editor.ix.pci.shape.${cardinality}`, { type: named });
+  if (cardinality === 'record') return t('editor.ix.pci.shape.record');
+  const key = `editor.ix.pci.holds.${cardinality}.${baseType}`;
+  const holds = t(key);
+  // A base type the list does not have (it comes from the file) is filled in as it stands.
+  return holds === key ? t(`editor.ix.pci.shape.${cardinality}`, { type: baseType }) : holds;
 };
 
 export function statusLabel(t: Translate, status: FileStatus): string {

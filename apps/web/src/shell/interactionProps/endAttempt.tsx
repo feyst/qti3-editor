@@ -45,8 +45,8 @@ export function EndAttemptProperties({ ctx }: { ctx: InteractionPropsContext }) 
                 setHintPurpose(sel.editor.view, sel.pos, e.target.value === 'hint');
               }}
             >
-              <option value="hint">{editorT('editor.ix.endAttempt.purpose.hint')}</option>
-              <option value="finish">{editorT('editor.ix.endAttempt.purpose.finish')}</option>
+              <option value="hint">{editorT('editor.ix.endAttempt.purposeOption.hint')}</option>
+              <option value="finish">{editorT('editor.ix.endAttempt.purposeOption.finish')}</option>
             </select>
           )}
         </Row>

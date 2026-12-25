@@ -199,6 +199,10 @@ describe.each(['match', 'associate'])('a picture in an option (%s)', (kind) => {
     };
     walk(xml);
     const id = ids[0] ?? '';
+    // WCAG 2.4.6: named after its option from the first render on, an empty option included.
+    expect(button(mount, id, 'picture')?.getAttribute('aria-label')).toMatch(
+      /addFor.*(leftLabel|itemLabel)/,
+    );
     button(mount, id, 'picture')?.click();
     expect(dialogs.at(-1)).toMatchObject({ kind: 'image', into: { id, pos } });
     expect(

@@ -70,6 +70,23 @@ describe('[WCAG 2.2 SC 2.5.7] clickToPlace', () => {
     expect(f.chip.hasAttribute('data-qe-held')).toBe(false);
   });
 
+  it('knows the names of qti-components 10 too', () => {
+    const f = fixture();
+    f.chip.removeAttribute('qti-draggable');
+    f.chip.setAttribute('data-draggable', 'true');
+    // The player of 10 marks the target under the keyboard with another attribute.
+    f.host.addEventListener('keydown', () => {
+      for (const gap of f.gaps) {
+        gap.toggleAttribute('drag-over', gap.hasAttribute('hover'));
+        gap.removeAttribute('hover');
+      }
+    });
+    clickToPlace(f.host);
+    click(f.chip);
+    click(f.gaps[1] as Element);
+    expect(f.drops).toEqual(['a>g2']);
+  });
+
   it('lets go on a second click on the choice, on Escape and on a click elsewhere', () => {
     const f = fixture();
     clickToPlace(f.host);

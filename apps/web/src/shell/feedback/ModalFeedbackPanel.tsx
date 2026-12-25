@@ -201,8 +201,9 @@ function ModalRow({
         }}
       />
       <DeleteButton
-        name={editorT('feedback.modal.name', { n }).toLowerCase()}
-        thing={editorT('feedback.modal.name', { n })}
+        name={editorT('props.list.delete.popup', { n: n })}
+        label={editorT('props.list.delete.popup', { n: n })}
+        deleted={editorT('props.list.deleted.popup', { n: n })}
         controlId="feedback.modal.remove"
         onDelete={onRemove}
       />

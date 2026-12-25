@@ -29,7 +29,7 @@ import { shownOutcomes, testTotal } from './testTotal';
 import { previewStimuli } from '../preview/stimuli';
 import { copyIndex, playerTestXml, type CopyIndex } from '../preview/testCopy';
 import { testFiles } from '../preview/testFiles';
-import { pt } from '../preview/texts';
+import { accessWords, pt } from '../preview/texts';
 import { notShownLine } from '../preview/notShown';
 import { useShell, useShellState } from '../context';
 import type { Doc } from '../store';
@@ -730,6 +730,7 @@ function PlayerRun({ doc, state }: { doc: Doc; state: TestDocState }) {
       seed: String(state.trySeed),
       testIdentifier: state.doc.root.attributes['identifier'] ?? '',
       items: playerItems,
+      accessWords: accessWords(),
       inputNames: {
         textEntry: pt('input.textEntry'),
         extendedText: pt('input.extendedText'),

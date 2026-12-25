@@ -813,6 +813,7 @@ export function Shell() {
             </ReloadBoundary>
             <Splitter
               label={t('shell.splitter')}
+              hint={t('shell.splitterHint')}
               side="left"
               value={widthPackage}
               min={200}
@@ -943,6 +944,7 @@ export function Shell() {
             )}
             <Splitter
               label={t('shell.splitter')}
+              hint={t('shell.splitterHint')}
               side="right"
               value={widthProps}
               min={240}

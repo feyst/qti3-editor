@@ -41,7 +41,7 @@ export function TestFeedbackDialog({
   const ids = useId();
   const state = test.state;
   const percent = score?.kind === 'percent';
-  const unit = percent ? tt('score.unit.percent') : tt('score.unit.points');
+  const unit = percent ? 'percent' : 'points';
   const top = percent ? 100 : max;
 
   const parts = state
@@ -101,7 +101,7 @@ export function TestFeedbackDialog({
         },
         'fb-add',
       );
-      controller.announce(tt('score.feedbackAdded', { threshold, unit }));
+      controller.announce(tt(`score.feedbackAdded.${unit}`, { threshold }));
     } else {
       identifier = value;
       test.apply(
@@ -244,14 +244,14 @@ export function TestFeedbackDialog({
             <NumberField
               id={`${ids}-from`}
               controlId="test.feedback.from"
-              label={tt('feedbackDlg.fromLabel', { unit })}
+              label={tt(`feedbackDlg.fromLabel.${unit}`)}
               value={threshold}
               allowEmpty={false}
               onCommit={(v) => {
                 if (v !== null) setThreshold(v);
               }}
             />{' '}
-            {unit}
+            {tt(`score.unit.${unit}`)}
           </span>
           {score.kind === 'sum' ? (
             <p className="qe-hint" data-feedback-percent>
@@ -270,8 +270,8 @@ export function TestFeedbackDialog({
             {top === null
               ? tt('feedbackDlg.maxUnknown')
               : tooHigh
-                ? tt('feedbackDlg.tooHigh', { max: top, unit })
-                : tt('feedbackDlg.max', { max: top, unit })}
+                ? tt(`feedbackDlg.tooHigh.${unit}`, { max: top })
+                : tt(`feedbackDlg.max.${unit}`, { max: top })}
           </p>
         </div>
       )}

@@ -78,8 +78,9 @@ export function DataList({
               }}
             />
             <DeleteButton
-              name={editorT('a11y.catalog.data.settingN', { n: i + 1 }).toLowerCase()}
-              thing={editorT('a11y.catalog.data.settingN', { n: i + 1 })}
+              name={editorT('props.list.delete.dataSetting', { n: i + 1 })}
+              label={editorT('props.list.delete.dataSetting', { n: i + 1 })}
+              deleted={editorT('props.list.deleted.dataSetting', { n: i + 1 })}
               controlId={id('Remove')}
               className="qe-btn qe-a11y-btn"
               onDelete={() => {
@@ -89,7 +90,8 @@ export function DataList({
           </ListRow>
         ))}
         <AddButton
-          thing={editorT('a11y.catalog.data.setting')}
+          label={editorT('props.list.add.dataSetting')}
+          added={editorT('props.list.added.dataSetting')}
           controlId={id('Add')}
           onAdd={() => {
             onChange([...pairs, { name: 'data-', value: '' }]);

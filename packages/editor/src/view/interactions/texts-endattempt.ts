@@ -7,6 +7,8 @@ export const ENDATTEMPT_TEXTS = {
   'editor.ix.endAttempt.field.countsAsAttempt': 'Counts as an attempt',
   'editor.ix.endAttempt.purpose.hint': 'shows a hint',
   'editor.ix.endAttempt.purpose.finish': 'finishes the question',
+  'editor.ix.endAttempt.purposeOption.hint': 'shows a hint',
+  'editor.ix.endAttempt.purposeOption.finish': 'finishes the question',
   'editor.ix.endAttempt.counts.no': 'does not count',
   'editor.ix.endAttempt.counts.yes': 'counts',
   'editor.ix.endAttempt.defaultTitle': 'Show hint',

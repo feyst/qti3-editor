@@ -1,3 +1,4 @@
+import { DEFAULT_ACCESS_WORDS, type AccessWords } from '@qti3-editor/preview-citolab';
 import { rp } from '@qti3-editor/qti-model';
 import { editorT } from '../editorTexts';
 
@@ -19,6 +20,34 @@ export const TRY_VIEW_TEXTS = {
   'tryView.input.slider': 'Slider',
   'tryView.input.upload': 'Choose a file',
   'tryView.input.noValue': 'No value',
+  // Choices, places and keys the player does not name itself (preview-citolab `access.ts`).
+  'tryView.access.answer': 'Answer {n}',
+  'tryView.access.area': 'Area {n}',
+  'tryView.access.gap': 'Gap {n}',
+  'tryView.access.position': 'Position {n}',
+  'tryView.access.pairPlace': 'Pair {n}, place {m}',
+  'tryView.access.empty': '{name}, empty',
+  'tryView.access.holds': '{name}: {m}',
+  'tryView.access.inOrder': '{name}, number {n} in your order',
+  'tryView.access.joined': '{name}, joined to {m}',
+  'tryView.access.dragHint':
+    'Press Space or Enter to pick up an answer, the arrow keys to choose a place, Space or Enter to put it there, Escape to cancel.',
+  'tryView.access.joinHint':
+    'Press Enter on two areas to join them. Delete removes the lines of an area.',
+  'tryView.access.pickedUp': 'Picked up {name}.',
+  'tryView.access.over': 'Over {name}.',
+  'tryView.access.placed': '{name} put in {m}.',
+  'tryView.access.notPlaced': '{name} put back.',
+  'tryView.access.point':
+    'Point on the picture. Arrow keys move it, with Shift in small steps. Enter places a point, Delete removes the last one.',
+  'tryView.access.pointAt': '{x} across, {y} down.',
+  'tryView.access.pointPlaced': 'Point placed at {x} across, {y} down.',
+  'tryView.access.pointRemoved': 'Point removed.',
+  'tryView.access.pointsFull': 'No more points. Delete removes one.',
+  'tryView.access.removePoint': 'Remove the point at {x} across, {y} down',
+  'tryView.access.move': '{name}. Arrow keys move it, with Shift in small steps.',
+  'tryView.access.chooseAnswer': 'Choose an answer',
+  'tryView.access.nothingChosen': 'nothing chosen',
   'tryView.sentence.lead': 'You preview this as a student with {{attempts}}, {{feedback}}.',
   'tryView.sentence.adaptive':
     'You preview this as a student, {{feedback}}. The question repeats itself until it is done.',
@@ -202,3 +231,12 @@ export type TryTextKey = Plain<
 /** A text of Try it. */
 export const pt = (key: TryTextKey, params?: Record<string, string | number>): string =>
   editorT(`tryView.${key}`, params);
+
+/** The words of the player's choices, places and keys in the language of the editor. */
+export const accessWords = (): AccessWords =>
+  Object.fromEntries(
+    Object.keys(DEFAULT_ACCESS_WORDS).map((key) => [
+      key,
+      pt(`access.${key}` as Parameters<typeof pt>[0]),
+    ]),
+  ) as unknown as AccessWords;
