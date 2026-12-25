@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPackageData, textFile, unzipPackage, zipPackage } from '../core/package-data';
 import type { TauriDeps, TauriFsEntry } from './deps';
@@ -1224,6 +1225,61 @@ describe('Tauri lifecycle', () => {
       name: 'PlatformNotImplementedError',
     });
     expect(disk.appMenus).toHaveLength(2);
+  });
+});
+
+describe('the updater (ADR 0004): only a build with the Cargo feature has it', () => {
+  const flagged = (flag: boolean) =>
+    Object.assign(windowStub(), flag ? { __QTI3_UPDATER__: true } : {}) as Window;
+  const nav = { userAgent: 'Mozilla/5.0 (X11; Linux x86_64)', platform: '' };
+
+  it('without the flag of the feature there is no updater, even if the commands answer', () => {
+    const disk = new Disk();
+    const platform = createTauriPlatformWith(
+      {
+        ...disk.deps(),
+        updateCheck: () => Promise.resolve(null),
+        updateInstall: () => Promise.resolve(),
+      },
+      { navigator: nav, win: flagged(false) },
+    );
+    expect(platform.updates).toBeUndefined();
+  });
+
+  it('with the flag it passes on what the endpoint has, and a failed check rejects', async () => {
+    const disk = new Disk();
+    let installed = 0;
+    const found = createTauriPlatformWith(
+      {
+        ...disk.deps(),
+        updateCheck: () => Promise.resolve({ version: '0.2.0', notes: 'Faster saving.' }),
+        updateInstall: () => {
+          installed += 1;
+          return Promise.resolve();
+        },
+      },
+      { navigator: nav, win: flagged(true) },
+    );
+    expect(await found.updates?.check()).toEqual({ version: '0.2.0', notes: 'Faster saving.' });
+    await found.updates?.install();
+    expect(installed).toBe(1);
+    const failing = createTauriPlatformWith(
+      {
+        ...disk.deps(),
+        updateCheck: () => Promise.reject(new Error('offline')),
+        updateInstall: () => Promise.resolve(),
+      },
+      { navigator: nav, win: flagged(true) },
+    );
+    await expect(failing.updates?.check()).rejects.toThrow('offline');
+  });
+
+  it('the flag is the one the Rust side sets', () => {
+    const rust = readFileSync(
+      new URL('../../../../apps/desktop/src-tauri/src/updater.rs', import.meta.url),
+      'utf8',
+    );
+    expect(rust).toContain('pub const FLAG_SCRIPT: &str = "window.__QTI3_UPDATER__ = true;";');
   });
 });
 

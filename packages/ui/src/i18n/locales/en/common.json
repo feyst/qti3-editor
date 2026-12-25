@@ -323,6 +323,7 @@
       "search": "Search commands and settings…",
       "shortcuts": "Keyboard shortcuts",
       "spec": "QTI 3 specification (opens the 1EdTech site)",
+      "checkUpdates": "Check for updates…",
       "about": "About $t(app.name)"
     },
     "contextMenu": "Context menu"
@@ -632,6 +633,19 @@
       "title": "About $t(app.name)",
       "text": "A word-processor-like editor for QTI 3.0.1 assessment content.",
       "player": "Preview shows questions with the Citolab qti-components player. Another player may show them differently."
+    },
+    "updates": {
+      "title": "Check for updates",
+      "checking": "Checking for a newer version…",
+      "latest": "You have the latest version.",
+      "found": "Version {{version}} is available.",
+      "notes": "What is new:",
+      "restart": "Save your work first: $t(app.name) closes and starts again to install the update.",
+      "failed": "Could not check for updates. Check the internet connection and try again later.",
+      "installing": "Downloading and installing the update…",
+      "installFailed": "The update could not be installed. Nothing has changed.",
+      "install": "Install and restart",
+      "later": "Later"
     }
   },
   "infobar": {
@@ -751,5 +765,10 @@
     "languageSearch": "Search languages",
     "languageNone": "No language found.",
     "languageNote": "Applies the next time you start the editor or reload the page. The language of your questions does not change."
+  },
+  "loadFailed": {
+    "title": "Could not load",
+    "text": "This part of the app could not be loaded. Check the connection, or reload the page if a new version has come out.",
+    "retry": "Try again"
   }
 }

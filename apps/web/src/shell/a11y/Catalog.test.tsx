@@ -3,12 +3,13 @@ import { undo } from '@tiptap/pm/history';
 import { catalogWordTarget, type PageEditor } from '@qti3-editor/editor';
 import { serializeItem, type ItemDocument } from '@qti3-editor/qti-model';
 import { TextSelection } from '@tiptap/pm/state';
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { CONTROLS } from '../controls';
 import { editorT } from '../editorTexts';
 import { useShell, useShellState } from '../context';
+import { forgetViewsForTests, preloadViews } from '../lazyViews';
 import { PageDialogs } from '../PageDialogs';
 import { activeDoc } from '../store';
 import { createTestRuntime } from '../testing';
@@ -922,5 +923,50 @@ describe(`Alternatives for the question text of a custom question (${CAT})`, () 
     expect(xml).toMatch(/<qti-prompt data-catalog-idref="[^"]+">Turn the dial\.<\/qti-prompt>/);
     expect(xml).toContain('Move the wheel.');
     expect(await xsdErrors(xml)).toEqual([]);
+  });
+});
+
+describe('the catalog dialogs load on demand (lazyViews.tsx), the way they do before the idle prefetch', () => {
+  // testSetup.ts loads every lazy screen first; these tests forget them, so the dialog is loaded
+  // when it opens, as in the app.
+  beforeAll(() => {
+    forgetViewsForTests();
+  });
+  afterAll(async () => {
+    await preloadViews();
+  });
+
+  it('Add to the glossary opens the catalog dialog once it has loaded', async () => {
+    const t = setup();
+    t.view(<Dialogs />);
+    t.select(5, 18);
+    t.menu('a11y.glossary');
+    await waitFor(() => {
+      expect(document.querySelector('[data-dialog-id="catalog-glossary"]')).not.toBeNull();
+    });
+    change(t, 'catalog.glossary.definition', 'How far you go in one hour.');
+    t.press('ok');
+    expect(t.xml()).toContain('<qti-catalog id="glossary-average-speed">');
+  });
+
+  it('Alternatives opens its dialog once it has loaded', async () => {
+    const t = setup();
+    t.view(<Dialogs />);
+    t.select(3);
+    t.menu('a11y.alternatives');
+    await waitFor(() => {
+      expect(document.querySelector('[data-control-id="catalog.alt.support"]')).not.toBeNull();
+    });
+  });
+
+  it('Materials opens its dialog once it has loaded', async () => {
+    const t = setup();
+    t.view(<MaterialsLine doc={activeDoc(t.runtime.store.getState()) as never} />);
+    act(() => {
+      fireEvent.click(must(document.querySelector<HTMLElement>('[data-materials-open]')));
+    });
+    await waitFor(() => {
+      expect(document.querySelector('[data-dialog-id="materials"]')).not.toBeNull();
+    });
   });
 });

@@ -592,6 +592,24 @@ export interface PlatformInfo {
   readonly version: string | null;
 }
 
+/** A newer version of the desktop app that the updater found (ADR 0004, Tauri updater). */
+export interface UpdateInfo {
+  readonly version: string;
+  /** The release notes, as the update manifest gives them; empty when there are none. */
+  readonly notes: string;
+}
+
+/**
+ * The updater of the desktop app. Only a build with the Cargo feature `updater` has it (see
+ * docs/release.md); everywhere else `Platform.updates` is absent.
+ */
+export interface PlatformUpdates {
+  /** A newer version, or null when this is the latest. Rejects when the check failed (offline, say). */
+  check(): Promise<UpdateInfo | null>;
+  /** Downloads and installs the version `check` found, then restarts the app. */
+  install(): Promise<void>;
+}
+
 export interface Platform {
   readonly kind: PlatformKind;
   readonly info: PlatformInfo;
@@ -601,6 +619,8 @@ export interface Platform {
   readonly lifecycle: PlatformLifecycle;
   readonly dialogs: PlatformDialogs;
   readonly menu: PlatformMenu;
+  /** Only a desktop build with the updater; absent on the web, which is always the latest version. */
+  readonly updates?: PlatformUpdates;
 }
 
 /** Options shared by the platform factories. */

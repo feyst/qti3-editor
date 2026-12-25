@@ -4,6 +4,8 @@ export const INTERACTION_TEXTS = {
     'This text has more than plain text (formatting, a picture or collapsible text), so it cannot be changed in this field. Change it in the XML view.',
   'editor.interaction.promptLabel': 'Question or instruction (optional prompt)',
   'editor.interaction.promptPlaceholder': 'Question or instruction (optional prompt)',
+  'editor.interaction.choice.summary_one':
+    'Multiple choice, {{count}} correct · students pick {{pick}}',
   'editor.interaction.choice.summary':
     'Multiple choice, {{count}} correct · students pick {{pick}}',
   'editor.interaction.choice.pickOne': 'one',
@@ -30,7 +32,9 @@ export const INTERACTION_TEXTS = {
   'editor.interaction.order.position': 'Answer, position {{n}}',
   'editor.interaction.order.moved':
     '{{name}} moved to position {{i}} of {{n}}. This is also its place in the correct order.',
+  'editor.interaction.markCorrect.on_one': '{{name}} is correct. {{count}} correct.',
   'editor.interaction.markCorrect.on': '{{name}} is correct. {{count}} correct.',
+  'editor.interaction.markCorrect.off_one': '{{name}} is no longer correct. {{count}} correct.',
   'editor.interaction.markCorrect.off': '{{name}} is no longer correct. {{count}} correct.',
   'editor.interaction.markCorrect.ask':
     '{{count}} correct answers need students to pick more than one. Let students pick up to {{count}}, or replace the correct answer.',

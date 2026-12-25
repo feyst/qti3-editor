@@ -3,7 +3,7 @@
  * the official plugins; tests pass an in-memory implementation.
  */
 
-import type { MenuItemModel } from '../types';
+import type { MenuItemModel, UpdateInfo } from '../types';
 
 export interface TauriFsEntry {
   readonly name: string;
@@ -119,6 +119,13 @@ export interface TauriDeps {
   openExternal(url: string): Promise<void>;
   /** Ends the whole app, all windows (Rust command `exit_app`). */
   exitApp(): Promise<void>;
+  /**
+   * Asks the update endpoint for a newer version (Rust command `update_check`). Only a build with
+   * the Cargo feature `updater` has the command; elsewhere the call fails.
+   */
+  updateCheck?(): Promise<UpdateInfo | null>;
+  /** Downloads, installs and restarts (Rust command `update_install`, feature `updater`). */
+  updateInstall?(): Promise<void>;
   /** Shows a file in the file manager (Rust command `show_in_folder`, which checks the path itself). */
   showInFolder(path: string): Promise<void>;
   /** Joins path parts with the native separator (so fs scope matching works on Windows). */

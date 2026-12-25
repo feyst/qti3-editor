@@ -23,7 +23,7 @@ const LANG_KEY = {
 } as const;
 
 export function StatusBarView() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { controller, store } = useShell();
   const pageZoom = useShellState((s) => s.pageZoom);
   const doc = useShellState((s) => activeDoc(s));
@@ -224,7 +224,10 @@ export function StatusBarView() {
       <div id={moreId} className="qe-status-more" hidden={folded}>
         <StatusSegment>{position}</StatusSegment>
         {doc && lang ? (
-          <StatusSegment>{langKey ? t(langKey) : languageTagName(lang)}</StatusSegment>
+          <StatusSegment>
+            {/* The language of the document, named in the language of the app. */}
+            {langKey && i18n.language.startsWith('en') ? t(langKey) : languageTagName(lang)}
+          </StatusSegment>
         ) : null}
         <StatusSegment>
           <div role="group" aria-label={t('status.views')} className="qe-segment">

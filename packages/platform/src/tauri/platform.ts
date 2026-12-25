@@ -9,6 +9,7 @@ import {
   type PlatformLifecycle,
   type PlatformMenu,
   type PlatformOptions,
+  type PlatformUpdates,
   type RecoveryStore,
 } from '../types';
 import { createTauriBackend } from './backend';
@@ -174,6 +175,18 @@ export function createTauriPlatformWith(
 
   const backend = createTauriBackend({ deps, translate, now: () => Date.now() });
 
+  // Only a build with the Cargo feature `updater` sets the flag (src-tauri/src/updater.rs,
+  // FLAG_SCRIPT); then Help shows "Check for updates…" (docs/release.md).
+  const updates: PlatformUpdates | undefined =
+    (win as { __QTI3_UPDATER__?: unknown }).__QTI3_UPDATER__ === true &&
+    deps.updateCheck &&
+    deps.updateInstall
+      ? {
+          check: () => deps.updateCheck?.() ?? Promise.resolve(null),
+          install: () => deps.updateInstall?.() ?? Promise.resolve(),
+        }
+      : undefined;
+
   /** A discarded recovered tab whose file is not in Recent any more needs no saved access. */
   const releaseIfUnused = async (location: string | null): Promise<void> => {
     if (location === null) return;
@@ -214,6 +227,7 @@ export function createTauriPlatformWith(
         deps.dialog.ask(message, { title, okLabel, cancelLabel }),
     },
     menu,
+    ...(updates ? { updates } : {}),
     newId,
   });
 }

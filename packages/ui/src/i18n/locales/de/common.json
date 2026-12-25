@@ -323,6 +323,7 @@
       "search": "Befehle und Einstellungen suchen…",
       "shortcuts": "Tastenkombinationen",
       "spec": "QTI-3-Spezifikation (öffnet die Website von 1EdTech)",
+      "checkUpdates": "Nach Updates suchen…",
       "about": "Über $t(app.name)"
     },
     "contextMenu": "Kontextmenü"
@@ -632,6 +633,19 @@
       "title": "Über $t(app.name)",
       "text": "Ein Editor im Stil einer Textverarbeitung für QTI-3.0.1-Testinhalte.",
       "player": "Die Vorschau zeigt Fragen mit dem Player Citolab qti-components. Ein anderer Player kann sie anders darstellen."
+    },
+    "updates": {
+      "title": "Nach Updates suchen",
+      "checking": "Es wird nach einer neueren Version gesucht…",
+      "latest": "Sie haben die neueste Version.",
+      "found": "Version {{version}} ist verfügbar.",
+      "notes": "Neuerungen:",
+      "restart": "Speichern Sie zuerst Ihre Arbeit: $t(app.name) wird geschlossen und neu gestartet, um das Update zu installieren.",
+      "failed": "Die Suche nach Updates ist fehlgeschlagen. Prüfen Sie die Internetverbindung und versuchen Sie es später erneut.",
+      "installing": "Das Update wird heruntergeladen und installiert…",
+      "installFailed": "Das Update konnte nicht installiert werden. Es wurde nichts geändert.",
+      "install": "Installieren und neu starten",
+      "later": "Später"
     }
   },
   "infobar": {
@@ -751,5 +765,10 @@
     "languageSearch": "Sprachen suchen",
     "languageNone": "Keine Sprache gefunden.",
     "languageNote": "Gilt beim nächsten Start des Editors oder nach dem Neuladen der Seite. Die Sprache Ihrer Fragen ändert sich nicht."
+  },
+  "loadFailed": {
+    "title": "Laden fehlgeschlagen",
+    "text": "Dieser Teil der App konnte nicht geladen werden. Prüfen Sie die Verbindung oder laden Sie die Seite neu, wenn eine neue Version erschienen ist.",
+    "retry": "Erneut versuchen"
   }
 }

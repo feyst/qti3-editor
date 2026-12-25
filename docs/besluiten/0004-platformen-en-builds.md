@@ -384,6 +384,64 @@ cross-compileren vanaf x64, (3) niet bouwen. Keuze: 3.
 Niet in deze aanvulling: de Tauri-updater en code-ondertekening voor Windows en macOS. Die hangen
 af van sleutels en certificaten van de opdrachtgever.
 
+## Aanvulling 2026-12-26: deb en rpm als standaard, de updater achter een vlag
+
+**Linux: deb en rpm standaard, de AppImage op verzoek** (besluit lead, na de meting in
+`docs/status.md`, Grootte).
+
+- *Context.* De AppImage is 158 MiB, de deb en de rpm zijn elk 4,4 MiB. Het verschil zit in wat de
+  AppImage meeneemt: WebKitGTK met ICU (157 MiB uitgepakt) en GStreamer met ffmpeg en codecs
+  (122 MiB uitgepakt), via `bundleMediaFramework`.
+- *Opties.*
+  1. De AppImage houden en de GStreamer-set afslanken. Afgewezen: dan speelt H.264/AAC niet meer
+     af, en dat risico is te groot.
+  2. deb en rpm als standaard en de AppImage alleen op verzoek.
+  3. Alles houden.
+- *Keuze: 2.* `release.yml` bouwt voor Linux `--bundles deb,rpm`. Met de repositoryvariabele
+  `QTI3_APPIMAGE=on` komt de AppImage erbij, met dezelfde instellingen als voorheen.
+- *Gevolg voor media.* deb en rpm gebruiken de WebKitGTK en de GStreamer van het systeem. Daarom
+  staan ze in `tauri.conf.json`, en `tauri-config.test.ts` houdt dat zo:
+  - de deb vraagt `gstreamer1.0-plugins-base` en `-good` (`depends`) en beveelt `gstreamer1.0-libav`
+    en `-plugins-bad` aan (`recommends`);
+  - de rpm vraagt `gstreamer1-plugins-base` en `-good`, en beveelt `gstreamer1-plugin-openh264` en
+    `gstreamer1-plugin-libav` aan.
+- *Risico.*
+  - Op Fedora zit H.264 niet in de standaardbronnen. Zonder openh264 of RPM Fusion speelt een
+    MP4-video in de preview dan niet; audio en WebM wel. Dat hoort in de releasenotes. Wie het
+    zeker wil, neemt de AppImage of de webversie.
+  - Een distributie met een te oude WebKitGTK (ouder dan 4.1) kan de deb of rpm niet installeren.
+  - De AppImage blijft bouwbaar, maar wordt niet meer bij elke release getest.
+
+**De Tauri-updater: klaargezet, niet aan.** Uitleg en stappen voor de opdrachtgever staan in
+`docs/release.md`.
+
+- *Vorm.* Er zijn drie vlaggen:
+  - de Cargo-feature `updater` (`tauri-plugin-updater` 2.14.1 als optionele dependency);
+  - de overlay `tauri.updater.conf.json` (`--config`), met de publieke sleutel en het endpoint
+    als placeholder en `createUpdaterArtifacts`;
+  - de repositoryvariabele `QTI3_UPDATER=on` in `release.yml`.
+- *Gedrag zonder vlaggen.* De commando's `update_check` en `update_install` bestaan in elke build.
+  Zonder de feature geven ze "geen update" en "niet aanwezig". De webview kent ze als
+  `platform.updates`. De hoofdconfiguratie heeft geen updater-sectie; een Rust-test bewaakt dat.
+- *Waarom zo.*
+  - Een gewone build bevat geen updater-code en vraagt niets aan een server.
+  - Met `createUpdaterArtifacts` stopt de build zonder privésleutel. Een updater-build zonder
+    handtekening is daardoor niet mogelijk.
+  - Er zijn geen sleutels gemaakt: die zijn van de opdrachtgever.
+- *Licenties.* Met de feature komen er Rust-crates bij. `cargo about --features updater` accepteert
+  ze allemaal (2026-12-25). De workflow maakt de notices dan opnieuw. `cargo-deny` in CI kijkt nu
+  alleen naar de standaardfeatures; zet de updater aan, dan moet `features = ["updater"]` in
+  `deny.toml`.
+- *UI.* *Help › Check for updates…* staat alleen in het menu van een build met de feature. Die
+  build zet bij het laden `window.__QTI3_UPDATER__` (een plugin-initscript in `updater.rs`); alleen
+  dan heeft `platform.updates` een waarde. Het venster zegt of er een nieuwere versie is, toont de
+  release notes en installeert op verzoek, waarna de app herstart. Een mislukte check zegt dat,
+  zonder technische foutmelding.
+
+**Release-profiel: `opt-level` blijft 3.** `"s"` maakt het programma 1,5 MiB kleiner (8,9 →
+7,4 MiB). De start was gemeten niet sneller: mediaan 1,31 s tegen 1,67 s, met veel spreiding. De
+winst in de ingepakte deb en rpm is nog kleiner.
+
 ## Bronnen
 
 - Tauri 2-prerequisites (Linux, rustup):

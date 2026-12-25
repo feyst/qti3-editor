@@ -99,3 +99,29 @@ test(
     });
   },
 );
+
+test(
+  'a failed load of the XML editor is tried again, and Try again loads it',
+  // WebKit too: the macOS and Linux apps run in WebKit, and browsers differ in keeping failed imports.
+  { tag: '@webkit' },
+  async ({ page }) => {
+    // The editor is a chunk of its own (shell/xml/load.ts). Blocked, the browser must really ask
+    // for it again: a dynamic import() that failed may not be kept as failed.
+    let blocked = true;
+    let asked = 0;
+    await page.route(/\/assets\/xml-[^/]+\.js$/, async (route) => {
+      asked += 1;
+      if (blocked) await route.abort();
+      else await route.continue();
+    });
+    await openApp(page);
+    await newItem(page);
+    await press(page, 'Control+Shift+3');
+    await expect(page.locator('[data-load-failed]')).toContainText('could not be loaded');
+    expect(asked).toBeGreaterThanOrEqual(2);
+    blocked = false;
+    await page.locator('[data-load-failed]').getByRole('button', { name: 'Try again' }).click();
+    await expect(editor(page)).toBeVisible();
+    await expect(page.locator('[data-load-failed]')).toHaveCount(0);
+  },
+);

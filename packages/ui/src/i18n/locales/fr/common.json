@@ -323,6 +323,7 @@
       "search": "Rechercher des commandes et des réglages…",
       "shortcuts": "Raccourcis clavier",
       "spec": "Spécification QTI 3 (ouvre le site de 1EdTech)",
+      "checkUpdates": "Rechercher des mises à jour…",
       "about": "À propos de $t(app.name)"
     },
     "contextMenu": "Menu contextuel"
@@ -645,6 +646,19 @@
       "title": "À propos de $t(app.name)",
       "text": "Un éditeur de type traitement de texte pour les contenus d'évaluation QTI 3.0.1.",
       "player": "L'aperçu affiche les questions avec le lecteur Citolab qti-components. Un autre lecteur peut les afficher différemment."
+    },
+    "updates": {
+      "title": "Rechercher des mises à jour",
+      "checking": "Recherche d’une version plus récente…",
+      "latest": "Vous avez la dernière version.",
+      "found": "La version {{version}} est disponible.",
+      "notes": "Nouveautés :",
+      "restart": "Enregistrez d’abord votre travail : $t(app.name) se ferme et redémarre pour installer la mise à jour.",
+      "failed": "Impossible de rechercher des mises à jour. Vérifiez la connexion Internet et réessayez plus tard.",
+      "installing": "Téléchargement et installation de la mise à jour…",
+      "installFailed": "La mise à jour n’a pas pu être installée. Rien n’a été modifié.",
+      "install": "Installer et redémarrer",
+      "later": "Plus tard"
     }
   },
   "infobar": {
@@ -764,5 +778,10 @@
     "languageSearch": "Rechercher une langue",
     "languageNone": "Aucune langue trouvée.",
     "languageNote": "S'applique au prochain démarrage de l'éditeur ou au rechargement de la page. La langue de vos questions ne change pas."
+  },
+  "loadFailed": {
+    "title": "Échec du chargement",
+    "text": "Cette partie de l’application n’a pas pu être chargée. Vérifiez la connexion ou rechargez la page si une nouvelle version est sortie.",
+    "retry": "Réessayer"
   }
 }

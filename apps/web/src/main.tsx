@@ -5,6 +5,7 @@ import './ix-overige.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { prefetchWhenIdle } from './shell/lazyViews';
 import { ReloadBoundary } from './shell/ReloadBoundary';
 
 const container = document.getElementById('root');
@@ -19,3 +20,6 @@ createRoot(container).render(
     </ReloadBoundary>
   </StrictMode>,
 );
+
+// The screens that load on demand, and the Citolab player, once the app is idle (docs/status.md, Grootte).
+prefetchWhenIdle();

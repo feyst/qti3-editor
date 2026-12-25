@@ -9,6 +9,8 @@ fn main() {
             "show_in_folder",
             "allow_with_extension",
             "exit_app",
+            "update_check",
+            "update_install",
         ]),
     ))
     .expect("failed to run tauri-build");

@@ -15,7 +15,7 @@ import { editorT } from './editorTexts';
 import { ChangeTypeDialog } from './ChangeTypeDialog';
 import { GraphicImageDialog } from './GraphicImageDialog';
 import { SpeechDialog } from './a11y/SpeechDialog'; // ---- a11y speech ----
-import { CatalogDialog } from './a11y/CatalogDialog'; // ---- a11y catalog ----
+import { CatalogDialog } from './lazyViews'; // ---- a11y catalog (on demand) ----
 import { ObjectInsertDialog } from './ObjectInsertDialog';
 import { CustomInsertDialog } from './CustomInsertDialog';
 import { PciInsertDialog } from './PciInsertDialog';

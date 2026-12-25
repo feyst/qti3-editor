@@ -16,6 +16,8 @@
     "allow-show-in-folder",
     "allow-allow-with-extension",
     "allow-exit-app",
+    "allow-update-check",
+    "allow-update-install",
     "dialog:allow-open",
     "dialog:allow-save",
     "dialog:allow-message",

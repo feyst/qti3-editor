@@ -1,8 +1,6 @@
 import {
   cardProblem,
   cardOf,
-  catalogBlockName,
-  catalogRowName,
   extSupportName,
   isExtSupport,
   mimeTypeOfPath,
@@ -28,6 +26,7 @@ import {
   unlinkedPlaces,
   type CatalogHost,
 } from './catalogActions';
+import { targetName } from './catalogTarget';
 import { DataList, dataOfPairs, pairsOf, type DataPair } from './CatalogData';
 import { LangPicker, languageName } from './LangPicker';
 import { useCatalogHost } from './useCatalogHost';
@@ -39,13 +38,6 @@ const kindName = (support: string): string => {
   const { key, params } = supportLabelKey(support);
   return editorT(key, params);
 };
-
-/** Name of what the target is: `paragraph 2`, or the quoted word. */
-export function targetName(target: CatalogTarget): string {
-  if (target.kind === 'word') return `“${target.text}”`;
-  if (target.kind === 'row') return catalogRowName(editorT, target);
-  return catalogBlockName(editorT, target);
-}
 
 /** The catalog dialog: alternatives of a block or word, glossary entry, translations (ADR 0043). */
 export function CatalogDialog({

@@ -20,7 +20,7 @@ import { redoDepth, undoDepth } from '@tiptap/pm/history';
 import { TextSelection } from '@tiptap/pm/state';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { CatalogHost } from '../a11y/catalogActions';
-import { CatalogDialog } from '../a11y/CatalogDialog';
+import { CatalogDialog } from '../lazyViews';
 import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import { flowPlane } from '../flowPlane';

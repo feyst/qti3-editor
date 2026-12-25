@@ -13,10 +13,14 @@ export function contentLanguage(app: string = i18n.language): string {
   return region ? `${locale.baseName}-${region}` : locale.baseName;
 }
 
-/** A language tag that the language lists do not have, by its name in the language of the app. */
-export function languageTagName(tag: string): string {
+/**
+ * A language tag by its name in the language of the app ("Britisches Englisch"), with the capital
+ * that a name standing on its own gets.
+ */
+export function languageTagName(tag: string, app: string = i18n.language): string {
   try {
-    return new Intl.DisplayNames([i18n.language], { type: 'language' }).of(tag) ?? tag;
+    const name = new Intl.DisplayNames([app], { type: 'language' }).of(tag);
+    return name ? name.charAt(0).toLocaleUpperCase(app) + name.slice(1) : tag;
   } catch {
     // A tag that is not well formed is shown as it is written; AUTH-16 reports it.
     return tag;

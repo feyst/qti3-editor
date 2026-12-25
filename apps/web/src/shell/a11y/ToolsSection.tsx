@@ -9,8 +9,7 @@ import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
 import { DeleteButton, List, ListRow } from '../panel/lists';
 import type { Doc } from '../store';
-import { AlternativesDialog } from './AlternativesDialog';
-import { MaterialsDialog } from './MaterialsDialog';
+import { AlternativesDialog, MaterialsDialog } from '../lazyViews';
 import './a11y.css';
 
 /** One tool of the item, by where it is kept in `MaterialsData`. */

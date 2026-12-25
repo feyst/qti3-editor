@@ -8,8 +8,7 @@ import { useRef, useState } from 'react';
 import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
 import type { Doc } from '../store';
-import { AlternativesDialog } from './AlternativesDialog';
-import { MaterialsDialog } from './MaterialsDialog';
+import { AlternativesDialog, MaterialsDialog } from '../lazyViews';
 import './a11y.css';
 
 /** The names of the tools of an item, in the order they are written. */

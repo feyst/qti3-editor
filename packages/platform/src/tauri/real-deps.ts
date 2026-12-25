@@ -8,7 +8,7 @@ import { join } from '@tauri-apps/api/path';
 import * as dialog from '@tauri-apps/plugin-dialog';
 import * as fs from '@tauri-apps/plugin-fs';
 import type { TauriDeps } from './deps';
-import type { MenuItemModel } from '../types';
+import type { MenuItemModel, UpdateInfo } from '../types';
 
 const PREDEFINED = {
   about: { About: null },
@@ -307,6 +307,8 @@ export function realDeps(): TauriDeps {
     exitApp: () => invoke('exit_app'),
     openExternal: (url) => invoke('open_external', { url }),
     showInFolder: (path) => invoke('show_in_folder', { path }),
+    updateCheck: () => invoke<UpdateInfo | null>('update_check'),
+    updateInstall: () => invoke('update_install'),
     join: (...parts) => join(...parts),
   };
 }

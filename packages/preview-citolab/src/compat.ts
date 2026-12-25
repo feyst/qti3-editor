@@ -112,6 +112,16 @@ export function outcomeValue(value: unknown): string | string[] | null {
   });
 }
 
+/**
+ * Ends the navigation a player test is still working on. 9.x waits for the item of a navigation by
+ * looking every 10 ms until it is loaded or the navigation is aborted, and aborts only for a next
+ * navigation: a test taken off the page in between kept looking for as long as the app ran.
+ * `_activeController` is no public API; `navigation.internals.test.ts` guards it.
+ */
+export function abortPendingNavigation(test: Element): void {
+  (test as { _activeController?: AbortController | null })._activeController?.abort();
+}
+
 /** What the adapter calls on an item to end an attempt. */
 export interface AttemptTarget extends Element {
   processResponse(countNumAttempts?: boolean, reportValidityAfterScoring?: boolean): boolean;

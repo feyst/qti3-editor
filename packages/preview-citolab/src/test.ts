@@ -24,6 +24,7 @@ import { exposeInteractions, type AccessWords } from './access';
 import { exposeChoices } from './choice-roles';
 import { clickToPlace } from './click-place';
 import {
+  abortPendingNavigation,
   endAttemptOn,
   guardOutcomeProcessing,
   listenToTest,
@@ -342,6 +343,7 @@ export async function mountPreviewTest(
     stopAccess?.();
     test.removeEventListener('qti-interaction-response', onResponse, true);
     processing.restore();
+    abortPendingNavigation(test);
     host.replaceChildren();
   };
   try {

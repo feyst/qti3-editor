@@ -13,6 +13,11 @@ useMediaStore.setState({ chosen: {} });
 // jsdom is one per worker too: what a file leaves in the document (a mounted editor, a dialog) would be
 // found by the queries of the next one. Each file ends with an empty document and empty storage.
 if (typeof document !== 'undefined') {
+  // The heavy screens load on demand in the app (shell/lazyViews.tsx). Loaded here, they render at
+  // once, as they do after the app's idle prefetch, and tests can look at a dialog straight away.
+  const { preloadViews } = await import('./shell/lazyViews');
+  await preloadViews();
+  await (await import('./shell/xml/load')).loadXmlEditor();
   const { cleanup } = await import('@testing-library/react');
   afterAll(() => {
     cleanup();

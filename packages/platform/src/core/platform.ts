@@ -5,6 +5,7 @@ import type {
   PlatformKind,
   PlatformLifecycle,
   PlatformMenu,
+  PlatformUpdates,
   RecoveryStore,
 } from '../types';
 import type { StorageBackend } from './backend';
@@ -22,6 +23,7 @@ export interface PlatformParts {
   readonly lifecycle: PlatformLifecycle;
   readonly dialogs: PlatformDialogs;
   readonly menu: PlatformMenu;
+  readonly updates?: PlatformUpdates;
   readonly clock?: Clock;
   readonly newId?: () => string;
 }
@@ -45,6 +47,7 @@ export function assemblePlatform(parts: PartsWithId): Platform {
     lifecycle: parts.lifecycle,
     dialogs: parts.dialogs,
     menu: parts.menu,
+    ...(parts.updates ? { updates: parts.updates } : {}),
   };
 }
 

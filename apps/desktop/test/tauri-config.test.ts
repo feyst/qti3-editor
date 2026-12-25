@@ -11,7 +11,10 @@ interface TauriConfig {
     license: string;
     macOS: { signingIdentity: string; minimumSystemVersion: string };
     resources: Record<string, string>;
-    linux: Record<'deb' | 'rpm' | 'appimage', { files: Record<string, string> }>;
+    linux: Record<
+      'deb' | 'rpm' | 'appimage',
+      { files: Record<string, string>; depends?: string[]; recommends?: string[] }
+    >;
   };
 }
 
@@ -55,5 +58,15 @@ describe('tauri.conf.json', () => {
       ...Object.values(config.bundle.linux.deb.files),
     ])
       expect(() => readFileSync(new URL(`../src-tauri/${src}`, import.meta.url))).not.toThrow();
+  });
+
+  // deb and rpm are the standard Linux installers (ADR 0004, aanvulling 2026-12-26); without the
+  // AppImage's own GStreamer, the preview plays audio and video with the plugins of the system.
+  it('deb and rpm bring the GStreamer plugins the media preview needs', () => {
+    const { deb, rpm } = config.bundle.linux;
+    expect(deb.depends).toEqual(['gstreamer1.0-plugins-base', 'gstreamer1.0-plugins-good']);
+    expect(deb.recommends).toContain('gstreamer1.0-libav');
+    expect(rpm.depends).toEqual(['gstreamer1-plugins-base', 'gstreamer1-plugins-good']);
+    expect(rpm.recommends).toContain('gstreamer1-plugin-openh264');
   });
 });

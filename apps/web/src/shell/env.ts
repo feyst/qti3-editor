@@ -7,6 +7,8 @@ export interface ShellEnvironment extends Environment {
   readonly canSaveInPlace: boolean;
   /** macOS desktop has the system menu bar instead of an in-window one. */
   readonly nativeMenu: boolean;
+  /** A desktop build with the updater (Cargo feature `updater`): Help has "Check for updates…". */
+  readonly updates: boolean;
 }
 
 const OS: Record<string, Os> = { windows: 'win', macos: 'mac', linux: 'linux' };
@@ -31,5 +33,6 @@ export function detectEnvironment(platform: Platform, search = ''): ShellEnviron
     storageMode: platform.storage.capabilities.mode,
     canSaveInPlace: platform.storage.capabilities.writeBack,
     nativeMenu: platform.menu.native || (runtime === 'tauri' && os === 'mac'),
+    updates: platform.updates !== undefined,
   };
 }

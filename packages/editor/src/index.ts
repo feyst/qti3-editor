@@ -31,4 +31,6 @@ export * from './a11y/catalogApi';
 export * from './a11y/checkApi';
 export * as testOutline from './test-outline'; // ---- 8 test outline (ADR 0046) ----
 export * as sharedText from './shared-text'; // ---- 9 shared texts (ADR 0050) ----
-export * from './xml'; // ---- ADR 0059 XML bewerken ----
+// ---- ADR 0059 XML bewerken ----
+// Types only: the editor itself (CodeMirror) is `@qti3-editor/editor/xml`, loaded when the XML view opens.
+export type * from './xml';

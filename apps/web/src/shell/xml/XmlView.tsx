@@ -1,17 +1,15 @@
 import { i18n } from '../../i18n';
-import {
-  createXmlEditor,
-  type XmlEditorDiagnostic,
-  type XmlEditorHandle,
-} from '@qti3-editor/editor';
+import type { XmlEditorDiagnostic, XmlEditorHandle } from '@qti3-editor/editor';
 import { prettyXml, validation, type ItemDocument } from '@qti3-editor/qti-model';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useShell } from '../context';
+import { LoadFailed } from '../LoadFailed';
 import { editorT } from '../editorTexts';
 import { messageText } from '../plainParams';
 import type { Doc } from '../store';
 import { setActiveXmlEditor, showPendingReveal } from './active';
 import { useXmlDrafts } from './draft';
+import { withXmlEditor } from './load';
 import './xml.css';
 
 const CHECK_DELAY_MS = 300;
@@ -53,6 +51,10 @@ export function XmlView({ doc }: { doc: Doc }) {
   const [kept, setKept] = useState(() => controller.recoveredDraft(doc.id));
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
   const [live, setLive] = useState('');
+  // The editor is a chunk of its own (`load.ts`): until it is there, nothing may act on it.
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const docId = doc.id;
 
   const modelItem = useCallback(
@@ -140,7 +142,8 @@ export function XmlView({ doc }: { doc: Doc }) {
   }, [check, docId, modelText, show]);
 
   const apply = useCallback(() => {
-    const text = editor.current?.text() ?? '';
+    if (!editor.current) return; // still loading
+    const text = editor.current.text();
     const result = check(text);
     if (!result) return;
     show(result, text);
@@ -167,54 +170,71 @@ export function XmlView({ doc }: { doc: Doc }) {
   useEffect(() => {
     const element = host.current;
     if (!element) return;
-    const draft = useXmlDrafts.getState().drafts[docId];
-    const start = draft?.text ?? modelText();
-    const handle = createXmlEditor({
-      host: element,
-      text: start,
-      label: editorT('xmlEdit.label', {
-        title: controller.itemNameOf(docId) ?? (doc.attrs.title || i18n.t('doc.untitledItem')),
-      }),
-      onChange: (text) => {
-        const model = modelText();
-        if (text === model) useXmlDrafts.getState().clear(docId);
-        else
-          useXmlDrafts.getState().set(docId, {
-            text,
-            base: useXmlDrafts.getState().drafts[docId]?.base ?? model,
-          });
-        schedule(text);
+    let cancelled = false;
+    let leave: (() => void) | null = null;
+    withXmlEditor(
+      ({ createXmlEditor }) => {
+        if (cancelled) return;
+        // Read now, not before the load: an undo or a draft in between is what the editor shows.
+        const draft = useXmlDrafts.getState().drafts[docId];
+        const start = draft?.text ?? modelText();
+        const handle = createXmlEditor({
+          host: element,
+          text: start,
+          label: editorT('xmlEdit.label', {
+            title: controller.itemNameOf(docId) ?? (doc.attrs.title || i18n.t('doc.untitledItem')),
+          }),
+          onChange: (text) => {
+            const model = modelText();
+            if (text === model) useXmlDrafts.getState().clear(docId);
+            else
+              useXmlDrafts.getState().set(docId, {
+                text,
+                base: useXmlDrafts.getState().drafts[docId]?.base ?? model,
+              });
+            schedule(text);
+          },
+          onApply: () => {
+            applyRef.current();
+          },
+          onCursor: (line, column) => {
+            setCursor({ line, column });
+          },
+        });
+        editor.current = handle;
+        setActiveXmlEditor(handle);
+        setReady(true);
+        schedule(start, 0);
+        showPendingReveal(docId, handle, () => check(start));
+        leave = () => {
+          window.clearTimeout(timer.current);
+          const text = handle.text();
+          editor.current = null;
+          setActiveXmlEditor(null);
+          // A draft that can be applied is applied when the view is left; one with problems stays.
+          const result = check(text);
+          if (result?.canApply && !result.unchanged && result.doc) {
+            const next = result.doc as ItemDocument;
+            controller.page.replaceItem(docId, () => next, 'xml');
+            useXmlDrafts.getState().clear(docId);
+            controller.announce(editorT('xmlEdit.leftApplied'));
+          } else if (result && !result.canApply) controller.announce(editorT('xmlEdit.leftKept'));
+          handle.destroy();
+        };
       },
-      onApply: () => {
-        applyRef.current();
+      () => {
+        if (!cancelled) setFailed(true);
       },
-      onCursor: (line, column) => {
-        setCursor({ line, column });
-      },
-    });
-    editor.current = handle;
-    setActiveXmlEditor(handle);
-    schedule(start, 0);
-    showPendingReveal(docId, handle, () => check(start));
-    const leave = () => {
-      window.clearTimeout(timer.current);
-      const text = handle.text();
-      editor.current = null;
-      setActiveXmlEditor(null);
-      // A draft that can be applied is applied when the view is left; one with problems stays.
-      const result = check(text);
-      if (result?.canApply && !result.unchanged && result.doc) {
-        const next = result.doc as ItemDocument;
-        controller.page.replaceItem(docId, () => next, 'xml');
-        useXmlDrafts.getState().clear(docId);
-        controller.announce(editorT('xmlEdit.leftApplied'));
-      } else if (result && !result.canApply) controller.announce(editorT('xmlEdit.leftKept'));
-      handle.destroy();
+    );
+    return () => {
+      cancelled = true;
+      leave?.();
+      setReady(false);
     };
-    return leave;
-    // The editor is made once per document; what it needs afterwards comes through refs.
+    // The editor is made once per document (and per Try again); what it needs afterwards comes
+    // through refs.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [docId]);
+  }, [docId, attempt]);
 
   const errors = rows.filter((r) => r.blocking).length;
   return (
@@ -229,7 +249,16 @@ export function XmlView({ doc }: { doc: Doc }) {
         value={modelText()}
         onChange={() => undefined}
       />
-      {kept ? (
+      {failed ? (
+        <LoadFailed
+          inline
+          onRetry={() => {
+            setFailed(false);
+            setAttempt((n) => n + 1);
+          }}
+        />
+      ) : null}
+      {kept && ready ? (
         <div className="qe-xml-conflict" role="alert" data-xml-kept>
           <span>{editorT('xmlEdit.keptQuestion')}</span>
           <button

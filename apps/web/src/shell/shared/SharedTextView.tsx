@@ -9,7 +9,7 @@ import { cp } from '@qti3-editor/qti-model';
 import { closeHistory } from '@tiptap/pm/history';
 import type { EditorState } from '@tiptap/pm/state';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { CatalogDialog } from '../a11y/CatalogDialog';
+import { CatalogDialog } from '../lazyViews';
 import { useShell, useShellState } from '../context';
 import type { ShellController } from '../controller';
 import { editorT } from '../editorTexts';

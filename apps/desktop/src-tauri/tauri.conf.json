@@ -64,6 +64,8 @@
         }
       },
       "deb": {
+        "depends": ["gstreamer1.0-plugins-base", "gstreamer1.0-plugins-good"],
+        "recommends": ["gstreamer1.0-libav", "gstreamer1.0-plugins-bad"],
         "files": {
           "/usr/share/doc/qti-3-editor/LICENSE.txt": "../../../licenses/GPL-3.0.txt",
           "/usr/share/doc/qti-3-editor/LICENSE-MIT.txt": "../../../licenses/MIT.txt",
@@ -73,6 +75,8 @@
         }
       },
       "rpm": {
+        "depends": ["gstreamer1-plugins-base", "gstreamer1-plugins-good"],
+        "recommends": ["gstreamer1-plugin-openh264", "gstreamer1-plugin-libav"],
         "files": {
           "/usr/share/licenses/qti-3-editor/LICENSE.txt": "../../../licenses/GPL-3.0.txt",
           "/usr/share/licenses/qti-3-editor/LICENSE-MIT.txt": "../../../licenses/MIT.txt",

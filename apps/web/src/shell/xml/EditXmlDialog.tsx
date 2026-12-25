@@ -1,4 +1,4 @@
-import { createXmlEditor, type XmlEditorHandle } from '@qti3-editor/editor';
+import type { XmlEditorHandle } from '@qti3-editor/editor';
 import {
   inScopeNamespaces,
   prettyXml,
@@ -14,6 +14,8 @@ import { useShell } from '../context';
 import { editorT } from '../editorTexts';
 import { messageText } from '../plainParams';
 import { setActiveXmlEditor, showPendingReveal } from './active';
+import { withXmlEditor } from './load';
+import { LoadFailed } from '../LoadFailed';
 import { xmlSourceOf } from './source';
 import './xml.css';
 
@@ -65,6 +67,9 @@ export function EditXmlDialog({ docId, path }: { docId: string; path?: ModelPath
   const [canApply, setCanApply] = useState(true);
   const [live, setLive] = useState('');
   const [original, setOriginal] = useState('');
+  // The editor is a chunk of its own (`load.ts`); a load that fails twice offers Try again.
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const key = `${docId}:${JSON.stringify(path?.steps ?? [])}`;
   const source = useCallback(
     () => xmlSourceOf(controller, store, docId),
@@ -121,7 +126,8 @@ export function EditXmlDialog({ docId, path }: { docId: string; path?: ModelPath
   }, []);
 
   const apply = useCallback(() => {
-    const text = editor.current?.text() ?? '';
+    if (!editor.current) return; // still loading
+    const text = editor.current.text();
     const result = check(text);
     if (!result) return;
     show(result);
@@ -157,37 +163,53 @@ export function EditXmlDialog({ docId, path }: { docId: string; path?: ModelPath
     const start = kept.get(key) ?? text;
     // `original` is only used to tell whether the author changed anything.
     setOriginal(text);
-    const handle = createXmlEditor({
-      host: element,
-      text: start,
-      label: editorT('xmlEdit.selectionLabel', { name: target?.name ?? current.root.name }),
-      onChange: (changed) => {
-        window.clearTimeout(timer.current);
-        timer.current = window.setTimeout(() => {
-          const result = check(changed);
-          if (result) show(result);
-        }, CHECK_DELAY_MS);
+    let cancelled = false;
+    let handle: XmlEditorHandle | null = null;
+    withXmlEditor(
+      ({ createXmlEditor }) => {
+        if (cancelled) return;
+        const created = createXmlEditor({
+          host: element,
+          text: start,
+          label: editorT('xmlEdit.selectionLabel', { name: target?.name ?? current.root.name }),
+          onChange: (changed) => {
+            window.clearTimeout(timer.current);
+            timer.current = window.setTimeout(() => {
+              const result = check(changed);
+              if (result) show(result);
+            }, CHECK_DELAY_MS);
+          },
+          onApply: () => {
+            applyRef.current();
+          },
+        });
+        handle = created;
+        editor.current = created;
+        setActiveXmlEditor(created);
+        created.focus();
+        showPendingReveal(docId, created, () => check(start));
       },
-      onApply: () => {
-        applyRef.current();
+      () => {
+        if (!cancelled) setFailed(true);
       },
-    });
-    editor.current = handle;
-    setActiveXmlEditor(handle);
-    handle.focus();
-    showPendingReveal(docId, handle, () => check(start));
+    );
     return () => {
+      cancelled = true;
       window.clearTimeout(timer.current);
       editor.current = null;
       setActiveXmlEditor(null);
-      handle.destroy();
+      handle?.destroy();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [docId, key]);
+  }, [docId, key, attempt]);
 
   /** Cancel and Esc: with changes, ask first; the text is kept when the answer is "keep editing". */
   const cancel = useCallback(() => {
-    const text = editor.current?.text() ?? '';
+    if (!editor.current) {
+      close(); // still loading (or not loaded): nothing was changed
+      return;
+    }
+    const text = editor.current.text();
     if (text === original) {
       kept.delete(key);
       close();
@@ -237,6 +259,15 @@ export function EditXmlDialog({ docId, path }: { docId: string; path?: ModelPath
       dialogId="edit-xml"
     >
       <div className="qe-xmledit qe-xml-dialog">
+        {failed ? (
+          <LoadFailed
+            inline
+            onRetry={() => {
+              setFailed(false);
+              setAttempt((n) => n + 1);
+            }}
+          />
+        ) : null}
         <div ref={host} className="qe-xml-host" data-xml-editor="selection" />
         <div className="qe-xml-foot">
           {errors > 0 || !canApply ? (

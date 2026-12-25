@@ -341,6 +341,8 @@ export function menuSpecs(env: ShellEnvironment | null): MenuSpec[] {
     item('search.open', 'menu.help.search'),
     item('help.shortcuts', 'menu.help.shortcuts'),
     item('help.spec', 'menu.help.spec'),
+    // Only a desktop build with the updater (docs/release.md, ADR 0004).
+    ...(all || env.updates ? [sep(), item('help.checkUpdates', 'menu.help.checkUpdates')] : []),
     ...(mac ? [] : [sep(), item('help.about', 'menu.help.about')]),
   ];
 

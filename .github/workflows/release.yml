@@ -1,7 +1,8 @@
 name: Release
 
 # Builds unsigned installers for Windows (nsis, msi), macOS (dmg, universal, ad-hoc signed) and
-# Linux (AppImage, deb) on a v* tag and publishes them as a draft GitHub release with SHA256SUMS.txt
+# Linux (deb, rpm; the AppImage only with the repository variable QTI3_APPIMAGE set to "on") on a v*
+# tag and publishes them as a draft GitHub release with SHA256SUMS.txt
 # (ADR 0004).
 # The version comes from apps/desktop/src-tauri/tauri.conf.json, the same source as the tool name
 # the app writes into imported QTI (appTool); the tag must match it.
@@ -14,8 +15,11 @@ name: Release
 #   Windows: a code-signing certificate (WINDOWS_CERTIFICATE base64 .pfx and
 #            WINDOWS_CERTIFICATE_PASSWORD) or an Azure Trusted Signing / signCommand setup, and
 #            bundle.windows.certificateThumbprint or signCommand in tauri.conf.json.
-#   Updater: TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD, only if updater
-#            artifacts are ever enabled.
+#   Updater: off. To turn it on (docs/release.md): fill in the public key and the endpoint in
+#            apps/desktop/src-tauri/tauri.updater.conf.json, add the secrets TAURI_SIGNING_PRIVATE_KEY
+#            and TAURI_SIGNING_PRIVATE_KEY_PASSWORD, and set the repository variable QTI3_UPDATER to
+#            "on". The build then gets the Cargo feature `updater`, signs the update bundles and
+#            uploads latest.json with the release.
 on:
   push:
     tags: ['v*']
@@ -48,7 +52,9 @@ jobs:
             args: '--target universal-apple-darwin --bundles dmg'
           # Oldest base with WebKitGTK 4.1, for glibc compatibility of the AppImage.
           - platform: ubuntu-22.04
-            args: '--bundles appimage,deb'
+            # deb and rpm (4 MiB) are the standard; the AppImage (about 160 MiB: WebKitGTK and
+            # GStreamer with ffmpeg inside) only on request (ADR 0004, aanvulling 2026-12-26).
+            args: ${{ vars.QTI3_APPIMAGE == 'on' && '--bundles deb,rpm,appimage' || '--bundles deb,rpm' }}
     runs-on: ${{ matrix.platform }}
     outputs:
       # The same draft release for every platform.
@@ -82,11 +88,24 @@ jobs:
         with:
           workspaces: apps/desktop/src-tauri -> target
       - run: pnpm install --frozen-lockfile
+      # With the updater on, the app contains more Rust crates: the bundled notices must name them too.
+      - if: vars.QTI3_UPDATER == 'on'
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-about
+      - name: Rust third-party notices with the updater
+        if: vars.QTI3_UPDATER == 'on'
+        shell: bash
+        working-directory: apps/desktop/src-tauri
+        run: cargo about generate --features updater about.hbs > THIRD-PARTY-NOTICES-RUST.txt
       - uses: tauri-apps/tauri-action@v1
         id: tauri
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Code signing comes later (ADR 0004): see the secrets listed at the top of this file.
+          # The updater key signs the update bundles; empty (and unused) while QTI3_UPDATER is not "on".
+          TAURI_SIGNING_PRIVATE_KEY: ${{ vars.QTI3_UPDATER == 'on' && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ vars.QTI3_UPDATER == 'on' && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
         with:
           projectPath: apps/desktop
           tauriScript: pnpm tauri
@@ -99,7 +118,10 @@ jobs:
             Builds are licensed GPL-3.0-only as a whole; see LICENSING.md.
           releaseDraft: true
           prerelease: false
-          args: ${{ matrix.args }}
+          args: >-
+            ${{ matrix.args }}${{ vars.QTI3_UPDATER == 'on'
+            && ' --features updater --config src-tauri/tauri.updater.conf.json' || '' }}
+          includeUpdaterJson: ${{ vars.QTI3_UPDATER == 'on' }}
 
   # A SHA-256 checksum of every installer, as SHA256SUMS.txt in the same draft release (ADR 0004):
   # nothing is signed yet, but a download can be checked against what the build made.

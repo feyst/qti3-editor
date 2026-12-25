@@ -8,7 +8,7 @@ import {
 } from '@qti3-editor/editor';
 import type { ItemDocument, XmlElement, XmlNode } from '@qti3-editor/qti-model';
 import { useRef, useState } from 'react';
-import { CatalogDialog } from '../a11y/CatalogDialog';
+import { CatalogDialog } from '../lazyViews';
 import type { CatalogHost } from '../a11y/catalogActions';
 import { cardSummary } from '../a11y/CatalogSection';
 import { useShellState } from '../context';

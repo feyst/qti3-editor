@@ -1,4 +1,12 @@
 /* Slider (overige.md 2.1). Tokens only (ADR 0031). */
+/* 1 in right-to-left content: the nearest `dir` around the slider, by inheritance. A horizontal
+   track then runs from right to left; `--p`, `--from` and `--to` count from its start. */
+[dir='rtl'] {
+  --qe-mirror: 1;
+}
+[dir='ltr'] {
+  --qe-mirror: 0;
+}
 .qe-ix-slider .qe-slider {
   display: flex;
   align-items: center;
@@ -49,8 +57,8 @@
 .qe-slider-band {
   position: absolute;
   top: 50%;
-  left: var(--from);
-  right: calc(100% - var(--to));
+  left: calc(var(--from) * (1 - var(--qe-mirror, 0)) + (100% - var(--to)) * var(--qe-mirror, 0));
+  right: calc((100% - var(--to)) * (1 - var(--qe-mirror, 0)) + var(--from) * var(--qe-mirror, 0));
   height: var(--qe-space-2);
   transform: translateY(-50%);
   background: var(--qe-page-ok-weak);
@@ -72,7 +80,7 @@
 .qe-slider-thumb {
   position: absolute;
   top: 50%;
-  left: var(--p, 0%);
+  left: calc(var(--p, 0%) * (1 - 2 * var(--qe-mirror, 0)) + 100% * var(--qe-mirror, 0));
   width: var(--qe-icon);
   height: var(--qe-icon);
   box-sizing: border-box;
@@ -117,7 +125,7 @@
 .qe-slider-tick {
   position: absolute;
   top: 100%;
-  left: var(--p, 0%);
+  left: calc(var(--p, 0%) * (1 - 2 * var(--qe-mirror, 0)) + 100% * var(--qe-mirror, 0));
   transform: translateX(-50%);
   font-size: var(--qe-fs-xs);
 }
@@ -146,6 +154,9 @@
 }
 .qe-ix-try-slider input[type='range'].is-reverse {
   direction: rtl;
+}
+[dir='rtl'] .qe-ix-try-slider input[type='range'].is-reverse {
+  direction: ltr;
 }
 .qe-ix-try-slider input[type='range'].is-vertical {
   writing-mode: vertical-lr;

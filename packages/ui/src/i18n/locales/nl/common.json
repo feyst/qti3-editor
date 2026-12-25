@@ -323,6 +323,7 @@
       "search": "Opdrachten en instellingen zoeken…",
       "shortcuts": "Sneltoetsen",
       "spec": "QTI 3-specificatie (opent de site van 1EdTech)",
+      "checkUpdates": "Controleren op updates…",
       "about": "Over $t(app.name)"
     },
     "contextMenu": "Contextmenu"
@@ -632,6 +633,19 @@
       "title": "Over $t(app.name)",
       "text": "Een editor voor toetsmateriaal in QTI 3.0.1 die werkt als een tekstverwerker.",
       "player": "Het voorbeeld toont vragen met de speler qti-components van Citolab. Een andere speler kan ze anders tonen."
+    },
+    "updates": {
+      "title": "Controleren op updates",
+      "checking": "Zoeken naar een nieuwere versie…",
+      "latest": "Je hebt de nieuwste versie.",
+      "found": "Versie {{version}} is beschikbaar.",
+      "notes": "Wat is er nieuw:",
+      "restart": "Sla eerst je werk op: $t(app.name) sluit en start opnieuw om de update te installeren.",
+      "failed": "Controleren op updates is niet gelukt. Controleer de internetverbinding en probeer het later opnieuw.",
+      "installing": "De update wordt gedownload en geïnstalleerd…",
+      "installFailed": "De update kon niet worden geïnstalleerd. Er is niets veranderd.",
+      "install": "Installeren en opnieuw starten",
+      "later": "Later"
     }
   },
   "infobar": {
@@ -751,5 +765,10 @@
     "languageSearch": "Talen zoeken",
     "languageNone": "Geen taal gevonden.",
     "languageNote": "Geldt vanaf de volgende keer dat je de editor start of de pagina opnieuw laadt. De taal van je vragen verandert niet."
+  },
+  "loadFailed": {
+    "title": "Laden mislukt",
+    "text": "Dit deel van de app kon niet worden geladen. Controleer de verbinding, of laad de pagina opnieuw als er een nieuwe versie is.",
+    "retry": "Opnieuw proberen"
   }
 }

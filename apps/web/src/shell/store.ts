@@ -146,7 +146,8 @@ export type DialogState =
   | { kind: 'saveNotUndone' }
   | { kind: 'shortcuts' }
   | { kind: 'settings' }
-  | { kind: 'about' };
+  | { kind: 'about' }
+  | { kind: 'updates' };
 
 /** The result of an export for delivery: a file at `path` (desktop, web with a file picker) or a download. */
 export interface ExportDone {

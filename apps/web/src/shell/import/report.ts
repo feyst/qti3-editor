@@ -75,7 +75,9 @@ export function barSummary(
           : [ir(changed > 0 ? 'bar.doneAfter' : 'bar.done')]),
   ];
   const joined = parts.join(', ');
-  const text = joined === '' || joined.endsWith('.') ? joined : `${joined}.`;
+  const full = joined === '' || joined.endsWith('.') ? joined : `${joined}.`;
+  // It follows "Converted from QTI 2.2.", and in some languages it does not start with the number.
+  const text = full.charAt(0).toLocaleUpperCase(i18n.language) + full.slice(1);
   if (more === 0) return text;
   const rest = ir('bar.elsewhere', { count: more, what: kinds(elsewhere) });
   return text === '' ? rest : `${text} ${rest}`;

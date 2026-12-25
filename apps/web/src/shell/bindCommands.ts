@@ -1021,6 +1021,9 @@ export function bindShellCommands(deps: ControllerDeps, c: ShellController): () 
   bind('help.about', () => {
     state().setDialog({ kind: 'about' });
   });
+  bind('help.checkUpdates', () => {
+    state().setDialog({ kind: 'updates' });
+  });
 
   if (!env.nativeMenu) {
     bind('menubar.focus', () => menubar.current?.focusBar());

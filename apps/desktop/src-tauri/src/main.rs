@@ -10,15 +10,20 @@ mod open_external;
 mod pci_frame;
 mod save_extension;
 mod show_in_folder;
+mod updater;
 
 use tauri::Manager;
 
 fn main() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         // The dialog plugin adds each path the user picks to the fs scope. `granted_paths`
         // keeps the ones the app still needs across restarts (ADR 0004).
         .plugin(tauri_plugin_fs::init())
-        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_dialog::init());
+    // Off by default: only a build with `--features updater` has it (docs/release.md).
+    #[cfg(feature = "updater")]
+    let builder = builder.plugin(updater::plugin()).plugin(updater::flag());
+    builder
         .plugin(navigation::guard())
         // The frame of a custom question (PCI): a page of its own, without IPC (ADR 0071).
         .register_uri_scheme_protocol(pci_frame::SCHEME, |_ctx, request| {
@@ -38,17 +43,19 @@ fn main() {
             open_external::open_external,
             show_in_folder::show_in_folder,
             save_extension::allow_with_extension,
-            exit_app::exit_app
+            exit_app::exit_app,
+            updater::update_check,
+            updater::update_install
         ])
         .build(tauri::generate_context!())
         .expect("error while running QTI 3 Editor")
         // The second net, on every platform: an exit the system asks for goes through the windows too.
         .run(|app, event| {
-            if let tauri::RunEvent::ExitRequested { code, api, .. } = event {
-                if app_menu::holds_exit(code, app.webview_windows().len()) {
-                    api.prevent_exit();
-                    app_menu::ask_to_exit(app);
-                }
+            if let tauri::RunEvent::ExitRequested { code, api, .. } = event
+                && app_menu::holds_exit(code, app.webview_windows().len())
+            {
+                api.prevent_exit();
+                app_menu::ask_to_exit(app);
             }
         });
 }
@@ -83,7 +90,10 @@ mod tests {
         tauri::scope::fs::Scope,
         tauri::App<tauri::test::MockRuntime>,
     ) {
-        let dir = std::env::temp_dir().join(format!("qti3-scope-{}", std::process::id()));
+        // One folder per call: the tests run in parallel and each removes its folder afterwards.
+        static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let dir = std::env::temp_dir().join(format!("qti3-scope-{}-{n}", std::process::id()));
         std::fs::create_dir_all(dir.join("items")).unwrap();
         let app = tauri::test::mock_app();
         let scope = tauri::scope::fs::Scope::new(

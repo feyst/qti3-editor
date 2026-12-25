@@ -48,8 +48,6 @@ import { galleryReason } from './gallery';
 import { buildMenus } from './menuModel';
 import { QUESTION_GROUPS, menuContextsOf, menuSpecs } from './menus';
 import { OtherViews } from './OtherViews';
-import { ScoringView } from './scoring/ScoringView';
-import { TestTab } from './test/TestPreview'; // ---- 8 test ----
 import { useTestStore } from './test/state';
 import { SharedSheet } from './shared/SharedSheet'; // ---- 9 shared ----
 import { SharedTextView } from './shared/SharedTextView'; // ---- 9 shared (ux P1-2) ----
@@ -77,6 +75,7 @@ import { activeDoc, START_ID, type Doc } from './store';
 import { ItemSharedDialogs } from './shared/ItemSharedDialogs'; // ---- 9 shared ----
 import { ExportBar } from './ExportBar';
 import { ImportBar } from './import/ImportBar'; // ---- QTI 2.x import (ADR 0063) ----
+import { ScoringView, TestTab } from './lazyViews'; // scoring, 8 test: loaded on demand
 import { DropOverlay } from './import/DropOverlay';
 
 const PAGE_VIEWS = ['page', 'structure', 'xml', 'scoring', 'preview'] as const;

@@ -18,7 +18,7 @@ import { useShellState } from '../context';
 import type { Selected } from '../propsParts';
 import { activeDoc, type Doc } from '../store';
 import { languageName } from './LangPicker';
-import { targetName } from './CatalogDialog';
+import { targetName } from './catalogTarget';
 import { useCatalogHost, useOpenCatalogDialog } from './useCatalogHost';
 import './a11y.css';
 

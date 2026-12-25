@@ -109,12 +109,16 @@ function intentOf(root: HTMLElement, intent: SliderIntent, say = true, merge = f
   c.edit(applyIntent(c.t, c.xml, c.key, c.state, intent, { step: !merge, quiet: !say }));
 }
 
+/** A horizontal slider runs the way of the text around it (the lowest value at the start). */
+const isRtl = (el: Element): boolean => el.closest('[dir]')?.getAttribute('dir') === 'rtl';
+
 /** Where `clientX/Y` falls on the track as a value; `null` when the track has no size (jsdom). */
 function valueAt(track: HTMLElement, m: SliderModel, e: PointerEvent, vertical: boolean) {
   const rect = track.getBoundingClientRect();
   const size = vertical ? rect.height : rect.width;
   if (size <= 0) return null;
   let frac = vertical ? 1 - (e.clientY - rect.top) / size : (e.clientX - rect.left) / size;
+  if (!vertical && isRtl(track)) frac = 1 - frac;
   if (track.dataset['reverse'] === 'true') frac = 1 - frac;
   return m.lo + Math.min(Math.max(frac, 0), 1) * (m.hi - m.lo);
 }
@@ -189,9 +193,10 @@ function build(host: HTMLElement): HTMLElement {
     const lowest = name === 'to' ? r[0] : m.lo;
     const highest = name === 'from' ? r[1] : m.hi;
     let v: number;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') v = now === null ? m.lo : base + m.step;
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown')
-      v = now === null ? m.lo : base - m.step;
+    const mirrored = track.dataset['orientation'] !== 'vertical' && isRtl(track);
+    const [more, less] = mirrored ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
+    if (e.key === more || e.key === 'ArrowUp') v = now === null ? m.lo : base + m.step;
+    else if (e.key === less || e.key === 'ArrowDown') v = now === null ? m.lo : base - m.step;
     else if (e.key === 'PageUp') v = base + 10 * m.step;
     else if (e.key === 'PageDown') v = base - 10 * m.step;
     else if (e.key === 'Home') v = lowest;
@@ -281,6 +286,7 @@ function render(host: HTMLElement, ctx: RenderContext): void {
   setAttr(prompt, 'aria-label', t('editor.interaction.promptLabel'));
   setAttr(prompt, 'placeholder', t('editor.interaction.promptPlaceholder'));
 
+  setAttr(root, 'dir', xml.attributes['dir'] ?? null);
   setAttr(wrap, 'data-orientation', vertical ? 'vertical' : 'horizontal');
   setAttr(track, 'data-orientation', vertical ? 'vertical' : 'horizontal');
   setAttr(track, 'data-reverse', reverse ? 'true' : 'false');

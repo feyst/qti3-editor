@@ -18,6 +18,7 @@ import {
   type TableEditId,
 } from './tableEdit';
 import { counted } from './countText';
+import { isRtlAt } from './direction';
 import { registerCommand } from './interactions/registry';
 import type { CommandResult } from './types';
 
@@ -127,6 +128,20 @@ function neighbour(plan: SpanPlan, where: 'right' | 'below'): GridCell | null {
     : (grid.map[origin.row + origin.rowspan]?.[origin.column] ?? null);
 }
 
+/**
+ * The plan of "merge with the cell to the right": the cell that then takes over the one after it.
+ * In a right-to-left table the cell to the right is the one before, so that one takes over.
+ */
+function mergeRightPlan(state: EditorState, plan: SpanPlan): SpanPlan | CommandResult {
+  if (!isRtlAt(state.doc, plan.tablePos)) return plan;
+  const { grid, origin } = plan;
+  const before = grid.map[origin.row]?.[origin.column - 1];
+  if (!before) return refused('editor.page.cmd.table.noCellRight');
+  const next = { ...plan, origin: before, colspan: before.colspan, rowspan: before.rowspan };
+  // A cell that starts in a row above has another neighbour: not one block with this one.
+  return neighbour(next, 'right') === origin ? next : refused('editor.page.cmd.table.spanOverlap');
+}
+
 /** Why a span command cannot run now, or OK. */
 export function tableSpanCheck(state: EditorState, id: TableSpanId): CommandResult {
   const here = tableHere(state);
@@ -148,15 +163,17 @@ export function tableSpanCheck(state: EditorState, id: TableSpanId): CommandResu
       ? OK
       : refused('editor.page.cmd.table.notMerged');
   const where = id === 'table.mergeRight' ? 'right' : 'below';
-  const next = neighbour(plan, where);
+  const from = where === 'right' ? mergeRightPlan(state, plan) : plan;
+  if (!isPlan(from)) return from;
+  const next = neighbour(from, where);
   if (!next)
     return refused(
       where === 'right' ? 'editor.page.cmd.table.noCellRight' : 'editor.page.cmd.table.noCellBelow',
     );
   const merged = {
-    ...plan,
-    colspan: where === 'right' ? origin.colspan + next.colspan : origin.colspan,
-    rowspan: where === 'below' ? origin.rowspan + next.rowspan : origin.rowspan,
+    ...from,
+    colspan: where === 'right' ? from.origin.colspan + next.colspan : from.origin.colspan,
+    rowspan: where === 'below' ? from.origin.rowspan + next.rowspan : from.origin.rowspan,
   };
   const taken = absorbed(merged);
   if (!Array.isArray(taken)) return taken;
@@ -265,20 +282,26 @@ function runSpan(
   return OK;
 }
 
-registerCommand('table.mergeRight', (view, env) =>
-  runSpan(
-    view,
-    env,
-    'table.mergeRight',
-    (o, plan) => {
-      const next = neighbour(plan, 'right');
-      return next
-        ? { colspan: o.colspan + next.colspan, rowspan: o.rowspan }
-        : refused('editor.page.cmd.table.noCellRight');
-    },
-    'editor.page.cmd.table.mergedDone',
-  ),
-);
+registerCommand('table.mergeRight', (view, env) => {
+  const check = tableSpanCheck(view.state, 'table.mergeRight');
+  if (!check.ok) return fail(env, check);
+  const base = planSpan(view.state, 1, 1);
+  if (!isPlan(base)) return fail(env, base);
+  const from = mergeRightPlan(view.state, base);
+  if (!isPlan(from)) return fail(env, from);
+  const next = neighbour(from, 'right');
+  if (!next) return fail(env, refused('editor.page.cmd.table.noCellRight'));
+  const spans = { colspan: from.origin.colspan + next.colspan, rowspan: from.origin.rowspan };
+  const result = applySpan(view, { ...from, ...spans });
+  if (!result.ok) return fail(env, result);
+  env.callbacks.announce(
+    env.t('editor.page.cmd.table.mergedDone', {
+      columns: counted(env, 'columns', spans.colspan),
+      rows: counted(env, 'rows', spans.rowspan),
+    }),
+  );
+  return OK;
+});
 
 registerCommand('table.mergeBelow', (view, env) =>
   runSpan(
@@ -589,7 +612,8 @@ registerCommand('table.insertColumn', (view, env, args) => {
   const at = cursorEntry(m, view);
   if (!at) return refused('editor.page.cmd.table.notInCell');
   const { entry } = at;
-  const right = text(args, 'where') !== 'left';
+  // "Right" is what the author sees: before the column in a right-to-left table.
+  const right = (text(args, 'where') !== 'left') !== isRtlAt(view.state.doc, here.pos);
   const k = right ? entry.column + entry.colspan : entry.column;
   const fresh: Entry[] = [];
   for (let r = 0; r < m.rows.length; r += 1) {

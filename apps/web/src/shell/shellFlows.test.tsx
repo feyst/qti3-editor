@@ -7,13 +7,19 @@ import { closeHistory } from '@tiptap/pm/history';
 import { cp, parseItem } from '@qti3-editor/qti-model';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { forgetViewsForTests } from './lazyViews';
 import { ReloadBoundary } from './ReloadBoundary';
 import { Shell } from './Shell';
 import { activeDoc, START_ID } from './store';
 import { useTestStore } from './test/state';
 import { createTestRuntime } from './testing';
+import { forgetXmlEditorForTests } from './xml/load';
 
 beforeAll(() => {
+  // This file has its own module graph (vi.stubEnv): it forgets what testSetup.ts loaded, so Try
+  // the test, the scoring view and the XML editor load the way they do before the idle prefetch.
+  forgetViewsForTests();
+  forgetXmlEditorForTests();
   const rect = { top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 } as DOMRect;
   Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
   Range.prototype.getBoundingClientRect = () => rect;

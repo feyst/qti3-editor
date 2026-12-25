@@ -4,6 +4,7 @@ import type { CommandEnv } from './commands';
 import { CellSelection, cellAround, clearSelectedCells, isCellSelection } from './cellSelection';
 import { selectionInfo } from './selectionInfo';
 import { counted } from './countText';
+import { isRtlAt } from './direction';
 import { registerCommand, registerPlugin } from './interactions/registry';
 import { gridOf, type GridCell } from './tableGrid';
 import { tableHere } from './tableEdit';
@@ -60,6 +61,8 @@ const ARROWS: Record<string, 'left' | 'right' | 'up' | 'down'> = {
   ArrowUp: 'up',
   ArrowDown: 'down',
 };
+
+const MIRROR = { left: 'right', right: 'left', up: 'up', down: 'down' } as const;
 
 /** The cell next to `from` in a direction on the grid, or undefined at the edge of the table. */
 function neighbour(
@@ -227,7 +230,11 @@ registerPlugin((env: CommandEnv) => {
       },
       handleKeyDown(view, event) {
         const sel = view.state.selection;
-        const arrow = ARROWS[event.key];
+        const key = ARROWS[event.key];
+        const table = isCellSelection(sel) ? sel.tablePos : tableHere(view.state)?.pos;
+        // The arrow on the grid: in a right-to-left table the next column is to the left.
+        const arrow =
+          key && table !== undefined && isRtlAt(view.state.doc, table) ? MIRROR[key] : key;
         const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
         if (isCellSelection(sel)) {
           if (!plain) return false;
@@ -247,7 +254,7 @@ registerPlugin((env: CommandEnv) => {
           return false;
         }
         // From the text of a cell: Shift and an arrow at the edge of the cell starts the selection.
-        if (!arrow || !plain || !(sel instanceof TextSelection)) return false;
+        if (!key || !arrow || !plain || !(sel instanceof TextSelection)) return false;
         const vertical = arrow === 'up' || arrow === 'down';
         // Without Shift only Up and Down are ours: the browser loses its way in empty cells.
         if (!event.shiftKey && !(vertical && sel.empty)) return false;
@@ -261,7 +268,8 @@ registerPlugin((env: CommandEnv) => {
         const forward = arrow === 'right' || arrow === 'down';
         // At the edge of the cell: the caret is in the last (first) block at every level inside it, so
         // Down in the first item of a list at the end of a cell goes to the next item, not the next cell.
-        let atEdge = view.endOfTextblock(arrow);
+        // The browser knows which way the text runs: the edge is asked for the key as pressed.
+        let atEdge = view.endOfTextblock(key);
         for (let d = depth; atEdge && d < $head.depth; d += 1)
           atEdge = forward ? $head.index(d) === $head.node(d).childCount - 1 : $head.index(d) === 0;
         if (!atEdge) return false;

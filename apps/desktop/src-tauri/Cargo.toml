@@ -15,8 +15,15 @@ tauri-build = { version = "2.7.6", features = [] }
 tauri = { version = "2.12.7", features = [] }
 tauri-plugin-dialog = "2.8.4"
 tauri-plugin-fs = "2.7.1"
+# The updater is off: only `--features updater` builds it in (docs/release.md, ADR 0004).
+tauri-plugin-updater = { version = "2.14.1", optional = true }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
+
+[features]
+# Checks the update endpoint and installs a signed update. Needs the public key and the endpoint in
+# tauri.updater.conf.json, so build with `tauri build --features updater --config tauri.updater.conf.json`.
+updater = ["dep:tauri-plugin-updater"]
 
 [dev-dependencies]
 tauri = { version = "2.12.7", features = ["test"] }

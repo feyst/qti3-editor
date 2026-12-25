@@ -12,7 +12,7 @@ import { editorT } from '../editorTexts';
 import { popupCards, popupsUsing } from '../feedback/popupCards';
 import type { Doc } from '../store';
 import { cardSummary } from './CatalogSection';
-import { targetName } from './CatalogDialog';
+import { targetName } from './catalogTarget';
 import { useCatalogHost, useOpenCatalogDialog } from './useCatalogHost';
 import './a11y.css';
 

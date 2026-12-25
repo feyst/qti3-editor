@@ -11,10 +11,12 @@ import { editorT } from './editorTexts';
 import { applyXmlDraft, discardXmlDraft } from './xml/draftApply';
 import { flags } from './flags';
 import { PciSaveDialog } from './PciSaveDialog';
+import { UpdatesDialog } from './UpdatesDialog';
 import { ItemStylesheetsDialog } from './stylesheets/ItemStylesheetsDialog';
 import { ExportBlockedDialog } from './a11y/ExportBlockedDialog';
 import { activeDoc } from './store';
 import { APP_LANGUAGES, languageChoice, setLanguageChoice } from '../i18n';
+import { languageTagName } from './contentLanguage';
 
 /** All dialogs of the shell. Each one is mounted while open, so its fields start fresh. */
 export function Dialogs() {
@@ -54,6 +56,8 @@ export function Dialogs() {
       return <ShortcutsDialog />;
     case 'about':
       return <AboutDialog />;
+    case 'updates':
+      return <UpdatesDialog />;
     case 'settings':
       return <SettingsDialog />;
     default:
@@ -594,12 +598,19 @@ const SIZES = [1, 1.25, 1.5, 1.75, 2] as const;
 const plain = (text: string): string =>
   text.normalize('NFD').replaceAll(/\p{M}/gu, '').toLowerCase();
 
-/** The language of the app: a list to search by the own or the English name. */
+/** The language of the app: a list to search by the own, the English or the local name. */
 function LanguageField() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [choice, setChoice] = useState(languageChoice);
   const [query, setQuery] = useState('');
-  const found = APP_LANGUAGES.filter((l) => plain(`${l.name} ${l.english}`).includes(plain(query)));
+  // What a language is called here, next to its own name: in the language of the app.
+  const named = APP_LANGUAGES.map((l) => ({
+    ...l,
+    here: i18n.language.startsWith('en') ? l.english : languageTagName(l.code, i18n.language),
+  }));
+  const found = named.filter((l) =>
+    plain(`${l.name} ${l.english} ${l.here}`).includes(plain(query)),
+  );
   return (
     <div className="qe-field">
       <label className="qe-field-label" htmlFor="qe-language">
@@ -629,7 +640,7 @@ function LanguageField() {
         {query === '' ? <option value="system">{t('settings.languageSystem')}</option> : null}
         {found.map((l) => (
           <option key={l.code} value={l.code} lang={l.code}>
-            {l.name === l.english ? l.name : `${l.name} — ${l.english}`}
+            {l.name === l.here ? l.name : `${l.name} — ${l.here}`}
           </option>
         ))}
       </select>
