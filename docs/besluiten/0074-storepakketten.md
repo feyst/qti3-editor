@@ -57,8 +57,9 @@ recht ook lokale inhoud niet laadt. De CSP houdt de pagina zelf van het netwerk.
 
 - **Recent** werkt in de sandbox niet na een herstart: de app houdt geen security-scoped bookmarks
   bij en valt terug op de open-dialoog.
-- Opslaan via de echte macOS-dialoog in de sandbox is niet automatisch te testen. Dat moet met de
-  hand in TestFlight.
+- `apps/desktop/store/mac-save-test.sh` test het opslaan in de sandbox op een Mac van GitHub: via de
+  echte macOS-dialoog, en daarna nog eens over hetzelfde bestand. Een pakketmap en Recent na een
+  herstart zijn niet getest; die moeten met de hand in TestFlight, op een Mac.
 - Twee bestanden die alleen in hoofdletters verschillen, breken de build op Windows en macOS. Dat
   gebeurde op main. Een test in `apps/desktop/test` bewaakt dit nu.
 

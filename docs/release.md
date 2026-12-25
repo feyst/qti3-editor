@@ -94,8 +94,8 @@ Bewaar `apple.key` en de `.p12` in een wachtwoordkluis, nooit in de repository.
 Een tag zet de build in App Store Connect en TestFlight. **Indienen voor beoordeling doe je daar met
 de hand.**
 
-Probeer de eerste build in TestFlight, vooral opslaan over een bestaand bestand, een pakketmap
-opslaan en *Recent* na een herstart. De sandbox geeft na een herstart geen toegang meer tot eerder
+Laat iemand met een Mac de eerste build in TestFlight proberen, vooral een pakketmap opslaan en
+*Recent* na een herstart. Opslaan als één bestand wordt automatisch getest. De sandbox geeft na een herstart geen toegang meer tot eerder
 gekozen bestanden; de app hoort dan om het bestand te vragen.
 
 ### De dmg buiten de App Store
