@@ -24,7 +24,9 @@ test('schil.md B1, B4, B5: tabs, splitter, moving a block, objects, skip link an
     await splitter.focus();
     const before = Number(await splitter.getAttribute('aria-valuenow'));
     await press(page, 'ArrowRight');
-    expect(Number(await splitter.getAttribute('aria-valuenow'))).toBe(before + 16);
+    await expect
+      .poll(async () => Number(await splitter.getAttribute('aria-valuenow')))
+      .toBe(before + 16);
   });
   await newItem(page);
   await test.step('AltGr never triggers a shortcut and "@" can be typed in the search field', async () => {
@@ -49,9 +51,9 @@ test('schil.md B1, B4, B5: tabs, splitter, moving a block, objects, skip link an
         }),
       );
     });
-    expect((await active(page)).role).toBe('document');
+    await expect.poll(async () => (await active(page)).role).toBe('document');
     await press(page, 'Alt+q');
-    expect((await active(page)).role).toBe('combobox');
+    await expect.poll(async () => (await active(page)).role).toBe('combobox');
     await page.keyboard.insertText('@');
     await expect(page.getByRole('combobox', { name: 'Search commands and settings' })).toHaveValue(
       '@',
@@ -93,7 +95,7 @@ test('schil.md B1, B4, B5: tabs, splitter, moving a block, objects, skip link an
     const name = await frame.getAttribute('aria-label');
     await press(page, 'Escape');
     await expect(frame).toHaveClass(/qe-selected/);
-    expect(await frame.getAttribute('aria-label')).toBe(name);
+    await expect.poll(async () => await frame.getAttribute('aria-label')).toBe(name);
     await expect.poll(async () => (await active(page)).role).toBe('group');
     await press(page, 'ArrowDown');
     await press(page, 'Enter');
@@ -103,7 +105,7 @@ test('schil.md B1, B4, B5: tabs, splitter, moving a block, objects, skip link an
   await test.step('the skip link moves the focus to the document', async () => {
     await page.locator('.qe-skip').first().focus();
     await press(page, 'Enter');
-    expect(await regionName(page)).toBe('document');
+    await expect.poll(async () => await regionName(page)).toBe('document');
   });
 });
 
@@ -143,7 +145,7 @@ test('schil.md B3, WCAG 1.4.10 and 2.5.8: narrow window, 200% interface size and
   await test.step('200% interface size: the toolbar wraps, everything stays reachable', async () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     for (let i = 0; i < 4; i += 1) await press(page, 'Control+=');
-    expect(await overflow()).toBeLessThanOrEqual(0);
+    await expect.poll(async () => await overflow()).toBeLessThanOrEqual(0);
     await expect(page.getByRole('button', { name: 'Preview', exact: true })).toBeInViewport();
     await expect(page.getByRole('contentinfo')).toBeInViewport();
     await press(page, 'Control+0');
@@ -151,13 +153,13 @@ test('schil.md B3, WCAG 1.4.10 and 2.5.8: narrow window, 200% interface size and
   await test.step('390 px wide: nothing scrolls sideways; Properties is a drawer under F6', async () => {
     await page.setViewportSize({ width: 390, height: 800 });
     await sheet(page).focus();
-    expect(await overflow()).toBeLessThanOrEqual(0);
+    await expect.poll(async () => await overflow()).toBeLessThanOrEqual(0);
     await expect(page.getByRole('button', { name: 'Check', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Preview', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'More' })).toBeVisible();
     // Properties is a drawer: F6 opens it and puts focus inside, F6 on closes it again.
     await press(page, 'F6');
-    expect(await regionName(page)).toBe('properties');
+    await expect.poll(async () => await regionName(page)).toBe('properties');
     await expect(page.getByRole('complementary', { name: 'Properties' })).toBeVisible();
     await press(page, 'F6');
     await expect(page.getByRole('complementary', { name: 'Properties' })).toBeHidden();
@@ -186,7 +188,7 @@ test('ADR 0005, WCAG 1.4.3: View > Dark page makes the page dark too, readable a
       .locator('.qe-page')
       .first()
       .evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(await pageColour()).toBe('rgb(245, 245, 245)');
+  await expect.poll(async () => await pageColour()).toBe('rgb(245, 245, 245)');
 
   await runCommand(page, 'Dark page');
   await expect.poll(pageColour).toBe('rgb(35, 38, 45)');
@@ -198,10 +200,10 @@ test('ADR 0005, WCAG 1.4.3: View > Dark page makes the page dark too, readable a
   await expect(page.getByRole('complementary', { name: 'What happened' })).toBeVisible();
   await waitForIdle(page);
   // The preview keeps the light page: the player paints white surfaces of its own.
-  expect(await pageColour()).toBe('rgb(245, 245, 245)');
+  await expect.poll(async () => await pageColour()).toBe('rgb(245, 245, 245)');
   await expectNoAxeViolations(page, 'dark page, preview');
 
   await openApp(page);
   await newItem(page);
-  expect(await pageColour()).toBe('rgb(35, 38, 45)');
+  await expect.poll(async () => await pageColour()).toBe('rgb(35, 38, 45)');
 });

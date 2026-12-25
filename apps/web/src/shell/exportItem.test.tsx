@@ -157,4 +157,21 @@ describe('export item', () => {
       'To do: Give the correct answer. — In the question',
     );
   });
+
+  it('a to-do that QTI does not call an error stops the export of a loose item too', () => {
+    const { runtime, wrapper } = createTestRuntime();
+    const id = runtime.controller.newItem({ insert: 'insert.shortAnswer' });
+    const host = document.createElement('div');
+    document.body.append(host);
+    runtime.controller.page.mount(id, host);
+    const got = captureDownload();
+    runtime.controller.exportItem();
+    expect(got.names).toHaveLength(0);
+    render(<Dialogs />, { wrapper });
+    const lines = [...document.querySelectorAll('[data-export-errors] li')];
+    expect(lines.map((line) => line.textContent).join(' ')).toContain('Give the correct answer.');
+    expect(document.querySelector('[data-export-intro]')?.getAttribute('data-export-intro')).toBe(
+      'todo',
+    );
+  });
 });

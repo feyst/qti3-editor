@@ -23,7 +23,7 @@ test('a gap from a selected word by Ctrl+G and the context group; Mark correct a
     const group = page.getByRole('group', { name: 'Make from selected text' });
     await expect(group.getByRole('button', { name: 'Make gap' })).toBeVisible();
     await press(page, 'Shift+F6');
-    expect((await active(page)).label).toBe('Make gap');
+    await expect.poll(async () => (await active(page)).label).toBe('Make gap');
     await press(page, 'F6');
     await expect.poll(async () => (await active(page)).role).toBe('document');
   });

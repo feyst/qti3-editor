@@ -357,10 +357,10 @@ describe('validation rules (catalog cases)', () => {
       'PCI-02 deviation: declared template variable: valid, warning for literal Schematron validators',
     );
   });
-  it('[info§5.106.2#DataCharacteristic_PortableCustomInteraction.Attr_module | info§5.106#DataAttribute_PortableCustomInteraction_qti-interaction-modules | info§5.77#Data_InteractionModules] PCI-03 positive: PCI with module', () => {
+  it('[info§5.106.2#DataCharacteristic_PortableCustomInteraction.Attr_module | info§5.106.3#DataAttribute_PortableCustomInteraction_qti-interaction-modules | info§5.77#Data_InteractionModules] PCI-03 positive: PCI with module', () => {
     runCase('PCI-03 positive: PCI with module');
   });
-  it('[info§5.106.2#DataCharacteristic_PortableCustomInteraction.Attr_module | info§5.106#DataAttribute_PortableCustomInteraction_qti-interaction-modules | info§5.77#Data_InteractionModules] PCI-03 negative: PCI without module and without interaction modules', () => {
+  it('[info§5.106.2#DataCharacteristic_PortableCustomInteraction.Attr_module | info§5.106.3#DataAttribute_PortableCustomInteraction_qti-interaction-modules | info§5.77#Data_InteractionModules] PCI-03 negative: PCI without module and without interaction modules', () => {
     runCase('PCI-03 negative: PCI without module and without interaction modules');
   });
   it('[info§5.15.7#DataCharacteristic_BasePromptInteraction.Attr_response-identifier] BIND-01 positive: outcome declarations do not matter', () => {
@@ -1626,15 +1626,15 @@ describe('validation rules (catalog cases)', () => {
   it('[info§5.44.1#DataAttribute_DrawingInteraction_object | info§5.128.3#DataAttribute_SelectPointInteraction_object | info§6.18.1#AbstractAttribute_GraphicAssociateInteractionSelection_object | info§6.19.1#AbstractAttribute_GraphicGapMatchInteractionSelection_object | info§6.20.1#AbstractAttribute_GraphicOrderInteractionSelection_object | info§6.22.1#AbstractAttribute_HotspotInteractionSelection_object | info§5.96#Data_Object | info§5.96.2#DataCharacteristic_Object.Attr_type] MEDIA-02 negative: object of a non-image type in a select point interaction', () => {
     runCase('MEDIA-02 negative: object of a non-image type in a select point interaction');
   });
-  it('[info§5.68.5#DataAttribute_HotspotInteraction_imageSelection | info§5.60.7#DataAttribute_GraphicGapMatchInteraction_imageSelection | info§5.61.4#DataAttribute_GraphicOrderInteraction_imageSelection | info§5.128.3#DataAttribute_SelectPointInteraction_object | info§5.108.3#DataAttribute_PositionObjectStage_imageSelection | info§5.107.4#DataAttribute_PositionObjectInteraction_object | info§5.56.10#DataAttribute_GapImg_object | impl§3.2] MEDIA-03 positive: an img as the picture, and an object elsewhere in the body', () => {
+  it('[info§5.68.5#DataAttribute_HotspotInteraction_imageSelection | info§5.60.7#DataAttribute_GraphicGapMatchInteraction_imageSelection | info§5.61.4#DataAttribute_GraphicOrderInteraction_imageSelection | info§5.128.3#DataAttribute_SelectPointInteraction_object | info§5.108.3#DataAttribute_PositionObjectStage_imageSelection | info§5.107.4#DataAttribute_PositionObjectInteraction_object | info§5.56.10#DataAttribute_GapImg_object | info§5.96#Data_Object | impl§3.2] MEDIA-03 positive: an img as the picture, and an object elsewhere in the body', () => {
     runCase('MEDIA-03 positive: an img as the picture, and an object elsewhere in the body');
   });
-  it('[info§5.68.5#DataAttribute_HotspotInteraction_imageSelection | info§5.60.7#DataAttribute_GraphicGapMatchInteraction_imageSelection | info§5.61.4#DataAttribute_GraphicOrderInteraction_imageSelection | info§5.128.3#DataAttribute_SelectPointInteraction_object | info§5.108.3#DataAttribute_PositionObjectStage_imageSelection | info§5.107.4#DataAttribute_PositionObjectInteraction_object | info§5.56.10#DataAttribute_GapImg_object | impl§3.2] MEDIA-03 negative: an object of an image type as the picture of a select point interaction', () => {
+  it('[info§5.68.5#DataAttribute_HotspotInteraction_imageSelection | info§5.60.7#DataAttribute_GraphicGapMatchInteraction_imageSelection | info§5.61.4#DataAttribute_GraphicOrderInteraction_imageSelection | info§5.128.3#DataAttribute_SelectPointInteraction_object | info§5.108.3#DataAttribute_PositionObjectStage_imageSelection | info§5.107.4#DataAttribute_PositionObjectInteraction_object | info§5.56.10#DataAttribute_GapImg_object | info§5.96#Data_Object | impl§3.2] MEDIA-03 negative: an object of an image type as the picture of a select point interaction', () => {
     runCase(
       'MEDIA-03 negative: an object of an image type as the picture of a select point interaction',
     );
   });
-  it('[info§5.68.5#DataAttribute_HotspotInteraction_imageSelection | info§5.60.7#DataAttribute_GraphicGapMatchInteraction_imageSelection | info§5.61.4#DataAttribute_GraphicOrderInteraction_imageSelection | info§5.128.3#DataAttribute_SelectPointInteraction_object | info§5.108.3#DataAttribute_PositionObjectStage_imageSelection | info§5.107.4#DataAttribute_PositionObjectInteraction_object | info§5.56.10#DataAttribute_GapImg_object | impl§3.2] MEDIA-03 negative: an object with markup inside is reported too (and keeps its content)', () => {
+  it('[info§5.68.5#DataAttribute_HotspotInteraction_imageSelection | info§5.60.7#DataAttribute_GraphicGapMatchInteraction_imageSelection | info§5.61.4#DataAttribute_GraphicOrderInteraction_imageSelection | info§5.128.3#DataAttribute_SelectPointInteraction_object | info§5.108.3#DataAttribute_PositionObjectStage_imageSelection | info§5.107.4#DataAttribute_PositionObjectInteraction_object | info§5.56.10#DataAttribute_GapImg_object | info§5.96#Data_Object | impl§3.2] MEDIA-03 negative: an object with markup inside is reported too (and keeps its content)', () => {
     runCase(
       'MEDIA-03 negative: an object with markup inside is reported too (and keeps its content)',
     );
@@ -1753,7 +1753,7 @@ describe('rule catalog (ADR 0007): cases per rule', () => {
   it('[info§7.9#Derived_Coords | info§8.29#Enumerated_ShapeEnum | info§5.67.5#DataCharacteristic_HotspotChoice.Attr_coords | info§5.7.6#DataCharacteristic_AssociableHotspot.Attr_coords | info§7.4.2#DerivedCharacteristic_AreaMapEntry.Attr_coords | info§5.75.2#DataCharacteristic_Inside.Attr_coords | info§5.92.5#DataCharacteristic_MediaInteraction.Attr_coords | info§5.67.4#DataCharacteristic_HotspotChoice.Attr_shape | info§5.7.5#DataCharacteristic_AssociableHotspot.Attr_shape | info§7.4.1#DerivedCharacteristic_AreaMapEntry.Attr_shape | info§5.75.1#DataCharacteristic_Inside.Attr_shape] COORDS-01 has a positive and a negative test and a deviation test', () => {
     checkRuleCoverage('COORDS-01', true);
   });
-  it('[info§5.106.2#DataCharacteristic_PortableCustomInteraction.Attr_module | info§5.106#DataAttribute_PortableCustomInteraction_qti-interaction-modules | info§5.77#Data_InteractionModules] PCI-03 has a positive and a negative test', () => {
+  it('[info§5.106.2#DataCharacteristic_PortableCustomInteraction.Attr_module | info§5.106.3#DataAttribute_PortableCustomInteraction_qti-interaction-modules | info§5.77#Data_InteractionModules] PCI-03 has a positive and a negative test', () => {
     checkRuleCoverage('PCI-03', false);
   });
   it('[impl§3.7.12.4#h.kcjqymxla265 | info§5.106#Data_PortableCustomInteraction] PCI-05 has a positive and a negative test', () => {
@@ -1987,7 +1987,7 @@ describe('rule catalog (ADR 0007): cases per rule', () => {
   it('[info§5.44.1#DataAttribute_DrawingInteraction_object | info§5.128.3#DataAttribute_SelectPointInteraction_object | info§6.18.1#AbstractAttribute_GraphicAssociateInteractionSelection_object | info§6.19.1#AbstractAttribute_GraphicGapMatchInteractionSelection_object | info§6.20.1#AbstractAttribute_GraphicOrderInteractionSelection_object | info§6.22.1#AbstractAttribute_HotspotInteractionSelection_object | info§5.96#Data_Object | info§5.96.2#DataCharacteristic_Object.Attr_type] MEDIA-02 has a positive and a negative test', () => {
     checkRuleCoverage('MEDIA-02', false);
   });
-  it('[info§5.68.5#DataAttribute_HotspotInteraction_imageSelection | info§5.60.7#DataAttribute_GraphicGapMatchInteraction_imageSelection | info§5.61.4#DataAttribute_GraphicOrderInteraction_imageSelection | info§5.128.3#DataAttribute_SelectPointInteraction_object | info§5.108.3#DataAttribute_PositionObjectStage_imageSelection | info§5.107.4#DataAttribute_PositionObjectInteraction_object | info§5.56.10#DataAttribute_GapImg_object | impl§3.2] MEDIA-03 has a positive and a negative test', () => {
+  it('[info§5.68.5#DataAttribute_HotspotInteraction_imageSelection | info§5.60.7#DataAttribute_GraphicGapMatchInteraction_imageSelection | info§5.61.4#DataAttribute_GraphicOrderInteraction_imageSelection | info§5.128.3#DataAttribute_SelectPointInteraction_object | info§5.108.3#DataAttribute_PositionObjectStage_imageSelection | info§5.107.4#DataAttribute_PositionObjectInteraction_object | info§5.56.10#DataAttribute_GapImg_object | info§5.96#Data_Object | impl§3.2] MEDIA-03 has a positive and a negative test', () => {
     checkRuleCoverage('MEDIA-03', false);
   });
   it('[info§5.163.3#DataCharacteristic_Track.Attr_srclang | info§5.163.1#DataCharacteristic_Track.Attr_kind] TRACK-01 has a positive and a negative test', () => {

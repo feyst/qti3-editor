@@ -137,6 +137,15 @@ In de eerste versie van deze lijst hadden drie omwegen geen e2e. Nu wel:
 De gevallen voor 3, 5, 8, 9 en de stimulus-ref (`repro25`, `repro26`) zijn als voorstel naar
 model-dev gestuurd voor `packages/preview-citolab/watch/cases.mjs`.
 
+Na het snoeien van de e2e (24-12) zitten drie omwegen in vitest:
+
+- 21 en 30 (rubric in de toets): `preview-citolab/src/test.test.ts`, met een nagebootste `qti-test`.
+- 23, 24 en 29 (kolom Citolab van een toets): hetzelfde bestand, en
+  `apps/web/src/shell/test/outcomesColumn.test.tsx`.
+- 28 (tekst bij tijdslimieten zonder `max-time`): `apps/web/src/shell/test/playersDiffer.test.tsx`.
+
+Deze draaien niet met de echte player: bij de overstap bewaken `test-preview*` en de watch dat.
+
 ## Niet nagegaan
 
 - 31 en 32 in next.106.

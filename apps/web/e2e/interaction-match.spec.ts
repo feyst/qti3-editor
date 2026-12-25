@@ -37,7 +37,7 @@ test('match and associate by keyboard: the grid, the rows, the focus never on bo
     await press(page, 'ArrowRight');
     await press(page, 'Enter');
     await expect(frame(page).getByRole('checkbox', { checked: true })).toHaveCount(1);
-    expect((await active(page)).tag).toBe('INPUT');
+    await expect.poll(async () => (await active(page)).tag).toBe('INPUT');
     await press(page, 'ArrowDown');
     await press(page, 'Space');
     await expect(frame(page).getByRole('checkbox', { checked: true })).toHaveCount(2);

@@ -123,3 +123,98 @@ Punt 9 van stap 9 ging uit van een onjuiste lezing van de XSD.
 - Het punt blijft op de 1EdTech-lijst: waarom noemt het Information Model interacties, en waaraan
   binden ze?
 
+
+## Aanvulling 2026-12-25: geen XSD-validator in de app (punt 11, architect)
+
+**Context.** Punt 11 zegt: "XSD en regelcatalogus doorlopend op de achtergrond, volledige run bij
+opslaan en export". De app draait echter geen XSD-validator. In de plaats daarvan gebruikt ze:
+- `checkSerializable`: tabellen die uit de ASI 3.0.1-XSD gegenereerd zijn (ADR 0013);
+- de regelcatalogus.
+
+De echte XSD draait alleen in CI en in de conformancetests (xmllint, libxml2). De vraag uit de
+C-triage was of de app zelf een echte XSD-run nodig heeft, met xmllint-wasm in een worker.
+
+**Gemeten op 286a6cf3.**
+- *Overeenkomst.* Alle officiële items, stimuli, toetsen en secties gingen door beide controles,
+  plus vaste, kleine beschadigingen per document (een attribuutwaarde, een weggehaald attribuut,
+  een verdubbeld, weggehaald of verplaatst element, losse tekst). Dat zijn 4366 gevallen, en
+  4280 daarvan (98,0%) krijgen hetzelfde oordeel.
+  - *Gemist* (XSD ongeldig, de app ziet niets): 69 gevallen, in vijf groepen:
+    - MathML: 30. Binnen `math` controleert de app niets, ook niet een QTI-element dat erin is
+      gezet;
+    - de lexicale ruimte van `xs:anyURI`: 26;
+    - pattern-facetten van attribuuttypen, zoals `height` en `width` van img en object, en
+      `coords`: 8;
+    - een `xs:list` van een enumeratie (`view`): 3;
+    - union-typen (`support`): 2.
+
+    Elke fout in het QTI-contentmodel ving de app wel. Daaronder vallen een element op de
+    verkeerde plek, een ontbrekend of verdubbeld kind, tekst in element-only-inhoud, onbekende of
+    ontbrekende attributen en enumeraties.
+  - *Strenger dan de XSD*: 17 gevallen. 11 daarvan zijn een IDREF zonder doel; die controleert
+    libxml2 niet, de app wel (docs/validatieregels.md). De andere 6 zijn voorbeelden die als 3.0.0
+    zijn gedeclareerd: die worden tegen de 3.0.0-XSD gelegd, terwijl de tabellen van 3.0.1 komen.
+  - Elk officieel voorbeeld dat XSD-ongeldig is, keurt de app ook af.
+- *Kosten van xmllint-wasm 5.3.0 in de app.*
+  - Downloadgrootte: de wasm is 760 KiB (266 KiB gzip). De schemaset voor ASI 3.0.1 bestaat uit
+    10 bestanden, samen 18,5 MB UTF-8 (1,3 MiB gzip, 131 KiB brotli).
+  - Rekentijd: xmllint-wasm compileert het schema bij elke run opnieuw. Op de ontwikkelmachine
+    kostte dat 3,8–5,3 s per run; op een docentenlaptop is dat eerder meer.
+  - Geheugen: de ASI-XSD compileert pas met een wasm-geheugen van 256 MiB. Met de standaardwaarde
+    faalt het met "failed to compile".
+  - Gevolg: doorlopend op de achtergrond valideren gaat niet, en bij elk opslaan kost het
+    seconden.
+- *Licentie.* De 1EdTech-XSD's zitten niet in de repo. Ze mogen ook niet in de app zolang
+  vraag 15 (`docs/specs/07-open-vragen.md`) open is.
+
+**Opties.**
+1. *xmllint-wasm in een worker, met de XSD's in de app.* Geblokkeerd door vraag 15, en het kost
+   seconden en 256 MiB per run.
+2. *De XSD's op verzoek van purl.imsglobal.org halen* en daarna in een worker valideren, achter een
+   expliciete knop "Check against the official XSD". De app verspreidt de XSD's dan niet zelf. Wel
+   zijn er nadelen:
+   - het vraagt netwerk;
+   - de CSP moet een host toelaten (`connect-src`, web en desktop);
+   - het is onbekend of purl CORS toestaat;
+   - het blijft seconden per run kosten.
+3. *De controle met tabellen houden,* de gemeten gaten daarin dichten en de overeenkomst met een
+   test bewaken.
+
+**Besluit: optie 3.**
+- Punt 11 wordt hiermee herzien. "XSD" betekent in de app voortaan `checkSerializable` plus de
+  regelcatalogus:
+  - doorlopend tijdens het werk, zoals nu;
+  - een volledige run bij opslaan en export.
+- De echte XSD-run blijft in CI en de conformancetests. Daar wordt elke uitvoer van de editor
+  gevalideerd.
+- Er komt nu geen xmllint-wasm in de app. Optie 2 gaat naar de B-lijst, samen met vraag 15. Hij
+  komt alleen terug als de opdrachtgever een expliciete controle tegen de officiële XSD wil,
+  bijvoorbeeld voor een levering aan derden.
+- **Te dichten gaten** (model-dev; elk een kleine uitbreiding van de generator of van
+  `serializable.ts`):
+  - `xs:anyURI` lexicaal;
+  - pattern-facetten van attribuuttypen;
+  - `xs:list` van een enumeratie;
+  - union-typen;
+  - MathML. Daarvoor zijn tabellen uit `mathml3-presentation.xsd` en `mathml3-content.xsd` nodig,
+    of een smallere structuurcontrole.
+- Tot die gaten dicht zijn, zit het risico vooral in ingelezen materiaal en in *Edit XML*. Ingelezen
+  materiaal schrijft de editor verliesvrij terug zoals het binnenkwam (ADR 0013).
+- **Bewaking.** `packages/conformance/src/xsd-parity.test.ts` (conf§4.2) legt beide controles naast
+  elkaar. De test faalt in twee gevallen:
+  - bij elke misser buiten de lijst `KNOWN_GAPS`;
+  - bij een gat dat niet meer voorkomt. Dan is het gedicht, en gaat het van de lijst.
+
+  De test duurt ongeveer 4 s.
+
+**Waarom.**
+- De controle met tabellen vangt elke fout in het QTI-contentmodel.
+- De gaten zijn klein, benoemd en goedkoop te dichten.
+- Een echte XSD-run in de app is geblokkeerd door de licentievraag, en zou bij elk opslaan
+  seconden en honderden MiB kosten.
+- CI bewijst al dat alles wat de editor zelf schrijft XSD-geldig is.
+
+**Risico's.**
+- De beschadigingen zijn een steekproef en geen bewijs.
+- libxml2 en Xerces verschillen op details (zie `serializable-unknown-attributes.test.ts`).
+- MathML is het grootste gat.

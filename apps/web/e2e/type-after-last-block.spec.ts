@@ -63,7 +63,7 @@ test(
         await press(page, 'ArrowUp');
         for (let i = 0; i < 4; i += 1) await press(page, 'ArrowDown');
         await page.keyboard.type('YY');
-        expect((await lastBlock(page)).text).toContain('YY');
+        await expect.poll(async () => (await lastBlock(page)).text).toContain('YY');
       });
     }
     await test.step('ArrowDown in the last cell of a table goes after the table', async () => {

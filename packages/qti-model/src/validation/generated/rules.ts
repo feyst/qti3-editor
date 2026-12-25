@@ -139,7 +139,7 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
     category: 'spec',
     specRef: [
       'info§5.106.2#DataCharacteristic_PortableCustomInteraction.Attr_module',
-      'info§5.106#DataAttribute_PortableCustomInteraction_qti-interaction-modules',
+      'info§5.106.3#DataAttribute_PortableCustomInteraction_qti-interaction-modules',
       'info§5.77#Data_InteractionModules',
     ],
   },
@@ -726,6 +726,7 @@ export const RULE_META: Readonly<Record<string, RuleMeta>> = {
       'info§5.108.3#DataAttribute_PositionObjectStage_imageSelection',
       'info§5.107.4#DataAttribute_PositionObjectInteraction_object',
       'info§5.56.10#DataAttribute_GapImg_object',
+      'info§5.96#Data_Object',
       'impl§3.2',
     ],
   },

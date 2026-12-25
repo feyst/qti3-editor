@@ -365,6 +365,11 @@ const BASE_CONTROLS = {
     labelKey: 'feedback.modal.showHide',
     where: 'page',
   },
+  'feedback.modal.text': {
+    xsdPath: 'qti-modal-feedback/qti-content-body',
+    labelKey: 'feedback.modal.text',
+    where: 'page',
+  },
   'feedback.modal.title': {
     xsdPath: 'qti-modal-feedback/@title',
     labelKey: 'feedback.modal.titleLabel',

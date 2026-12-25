@@ -48,7 +48,7 @@ test('multiple choice: the prompt has the focus; Enter walks the answers; Mark c
     await press(page, 'Control+Enter');
     const mark = page.getByRole('button', { name: 'Mark correct, answer B' });
     await expect(mark).toHaveAttribute('aria-pressed', 'true');
-    expect((await active(page)).tag).toBe('INPUT');
+    await expect.poll(async () => (await active(page)).tag).toBe('INPUT');
     await expect(page.getByText('Give the correct answer.')).toHaveCount(0);
     await expect(page.getByRole('status').filter({ hasText: 'is correct' }).first()).toContainText(
       '“Chlorophyll” is correct. 1 correct.',
@@ -92,7 +92,9 @@ test('multiple choice: the prompt has the focus; Enter walks the answers; Mark c
     if (!s || !l || !panel) throw new Error('Scoring list, its label or the panel has no box');
     expect(l.y + l.height).toBeLessThanOrEqual(s.y + 1);
     expect(s.width).toBeGreaterThan(panel.width * 0.8);
-    expect(await select.evaluate((el) => el.scrollWidth > el.clientWidth + 1)).toBe(false);
+    await expect
+      .poll(async () => await select.evaluate((el) => el.scrollWidth > el.clientWidth + 1))
+      .toBe(false);
   });
   await test.step('Backspace removes an empty answer, Alt+Shift+arrow moves; axe and the tree', async () => {
     await itemWithQuestion(page);

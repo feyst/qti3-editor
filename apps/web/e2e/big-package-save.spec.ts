@@ -9,7 +9,9 @@ import { openApp, press, runCommand } from './helpers';
 const NS = 'xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"';
 const PKG = '/Documents/Big.zip';
 const OUT = '/Documents/Big-delivery.zip';
-const LIMIT = Number(process.env.QE_BIG_LIMIT_MS ?? 2000);
+// Wall-clock time depends on the machine and on what else it runs. The budget of 2 s is checked in the
+// slow run (E2E_SLOW=1, on a machine of its own); otherwise only that nothing got out of hand.
+const LIMIT = Number(process.env.QE_BIG_LIMIT_MS ?? (process.env.E2E_SLOW ? 2000 : 15_000));
 
 const itemXml = (n: number): string =>
   `<?xml version="1.0" encoding="UTF-8"?>\n<qti-assessment-item ${NS} identifier="q${String(n)}" title="Question ${String(n)}" adaptive="false" time-dependent="false" xml:lang="nl"><qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier"><qti-correct-response><qti-value>A</qti-value></qti-correct-response></qti-response-declaration><qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float"><qti-default-value><qti-value>0</qti-value></qti-default-value></qti-outcome-declaration><qti-item-body><p>Question ${String(n)} <img src="../media/m${String(n % 20)}.png" alt="figure"/></p><qti-choice-interaction response-identifier="RESPONSE" max-choices="1"><qti-prompt>Pick one</qti-prompt><qti-simple-choice identifier="A">One</qti-simple-choice><qti-simple-choice identifier="B">Two</qti-simple-choice></qti-choice-interaction></qti-item-body><qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct"/></qti-assessment-item>`;

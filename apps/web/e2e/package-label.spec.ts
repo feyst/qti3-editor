@@ -5,6 +5,7 @@ import { cp, parseItem } from '@qti3-editor/qti-model';
 import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
 import { expectNoAxeViolations, openApp, press, expectXsdValid } from './helpers';
+import { waitForIdle } from './idle';
 
 const PKG = '/Documents/Tides.zip';
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
@@ -38,6 +39,8 @@ async function openPackage(page: Page): Promise<void> {
   );
   await page.getByRole('button', { name: /^Open/ }).click();
   await expect(page.getByRole('treeitem').first()).toBeVisible();
+  // Whether the list opened by itself is known once the app is at rest.
+  await waitForIdle(page);
   if (!(await page.locator('[data-package-list]').isVisible()))
     await press(page, 'Control+Shift+p');
   await expect(page.locator('[data-package-list]')).toBeVisible();

@@ -646,7 +646,7 @@
     },
     "about": {
       "title": "Acerca de $t(app.name)",
-      "text": "Un editor tipo procesador de textos para contenido de evaluación QTI 3.0.",
+      "text": "Un editor tipo procesador de textos para contenido de evaluación QTI 3.0.1.",
       "player": "La vista previa muestra las preguntas con el reproductor Citolab qti-components. Otro reproductor puede mostrarlas de forma distinta."
     }
   },

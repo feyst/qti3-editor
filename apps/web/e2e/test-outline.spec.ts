@@ -22,6 +22,7 @@ import {
   runCommand,
   expectXsdValid,
 } from './helpers';
+import { waitForIdle } from './idle';
 
 const PKG = '/Documents/Exam package.zip';
 
@@ -107,6 +108,8 @@ const toolbar = (page: Page) => page.getByRole('toolbar', { name: 'Outline' });
  */
 async function pressTool(page: Page, name: string): Promise<void> {
   const button = toolbar(page).getByRole('button', { name, exact: true });
+  // The bar measures itself before it moves buttons into More actions.
+  await waitForIdle(page, 100);
   if (await button.isVisible()) {
     await button.click();
     return;
@@ -150,30 +153,25 @@ test.describe('Test outline', () => {
     await expect.poll(async () => (await active(page)).role).toBe('row');
     // Walkthrough 10: rows show titles and plain words; identifiers only with Show QTI names.
     await expect(grid(page).locator('.qe-to-id')).toHaveCount(0);
-    expect(await idsInOrder(page)).toEqual([
-      '1:Exam',
-      '2:Part 1',
-      '3:Section A',
-      '4:Question 1',
-      '4:Question 2',
-      '3:Section B',
-      '4:Question 3',
-      '4:Question 4',
-    ]);
+    await expect
+      .poll(async () => await idsInOrder(page))
+      .toEqual([
+        '1:Exam',
+        '2:Part 1',
+        '3:Section A',
+        '4:Question 1',
+        '4:Question 2',
+        '3:Section B',
+        '4:Question 3',
+        '4:Question 4',
+      ]);
     await runCommand(page, 'Show QTI names');
     // An identifier never breaks at its hyphen ("item- / 1").
     await expect(grid(page).locator('.qe-to-id').first()).toHaveCSS('white-space', 'nowrap');
     await rowOf(page, 'test', 'Exam').focus();
-    expect(await idsInOrder(page)).toEqual([
-      '1:Exam',
-      '2:p1',
-      '3:Section A',
-      '4:q1',
-      '4:q2',
-      '3:Section B',
-      '4:q3',
-      '4:q4',
-    ]);
+    await expect
+      .poll(async () => await idsInOrder(page))
+      .toEqual(['1:Exam', '2:p1', '3:Section A', '4:q1', '4:q2', '3:Section B', '4:q3', '4:q4']);
     // Item titles and points come from the package; attempts are inherited from the part.
     const q1 = rowOf(page, 'itemRef', 'q1');
     await expect(q1).toContainText('Question 1');
@@ -242,9 +240,11 @@ test.describe('Test outline', () => {
     // Alt+Shift+1: parts and sections only; Alt+Shift+A: everything.
     await focusRowOf(page, 'section', 'Section A');
     await press(page, 'Alt+Shift+1');
-    expect(await idsInOrder(page)).toEqual(['1:Exam', '2:p1', '3:Section A', '3:Section B']);
+    await expect
+      .poll(async () => await idsInOrder(page))
+      .toEqual(['1:Exam', '2:p1', '3:Section A', '3:Section B']);
     await press(page, 'Alt+Shift+a');
-    expect(await idsInOrder(page)).toHaveLength(8);
+    await expect.poll(async () => await idsInOrder(page)).toHaveLength(8);
 
     // Alt+Shift+S: every row shows its settings with their source.
     await press(page, 'Alt+Shift+s');
@@ -259,17 +259,17 @@ test.describe('Test outline', () => {
     // Move q2 up and back down.
     await focusRowOf(page, 'itemRef', 'q2');
     await press(page, 'Alt+Shift+ArrowUp');
-    expect((await idsInOrder(page)).slice(3, 5)).toEqual(['4:q2', '4:q1']);
+    await expect.poll(async () => (await idsInOrder(page)).slice(3, 5)).toEqual(['4:q2', '4:q1']);
     await expect(rowOf(page, 'itemRef', 'q2')).toBeFocused();
     await press(page, 'Alt+Shift+ArrowDown');
-    expect((await idsInOrder(page)).slice(3, 5)).toEqual(['4:q1', '4:q2']);
+    await expect.poll(async () => (await idsInOrder(page)).slice(3, 5)).toEqual(['4:q1', '4:q2']);
     // Edit › Move up does what the key does (a menu item and its key say the same thing).
     await press(page, 'Alt+e');
     await page.getByRole('menuitem', { name: /^Move up/ }).click();
-    expect((await idsInOrder(page)).slice(3, 5)).toEqual(['4:q2', '4:q1']);
+    await expect.poll(async () => (await idsInOrder(page)).slice(3, 5)).toEqual(['4:q2', '4:q1']);
     await focusRowOf(page, 'itemRef', 'q2');
     await press(page, 'Alt+Shift+ArrowDown');
-    expect((await idsInOrder(page)).slice(3, 5)).toEqual(['4:q1', '4:q2']);
+    await expect.poll(async () => (await idsInOrder(page)).slice(3, 5)).toEqual(['4:q1', '4:q2']);
 
     // An item stays in its section; a section moves into the one above and Ctrl+Z undoes it.
     await focusRowOf(page, 'itemRef', 'q4');
@@ -299,7 +299,9 @@ test.describe('Test outline', () => {
     await press(page, 'Enter');
     await expect(dialog).toBeHidden();
     await expect(rowOf(page, 'itemRef', 'q5')).toHaveAttribute('aria-level', '4');
-    expect((await idsInOrder(page)).slice(-2)).toEqual(['3:Section C', '4:q5']);
+    await expect
+      .poll(async () => (await idsInOrder(page)).slice(-2))
+      .toEqual(['3:Section C', '4:q5']);
 
     // Delete and Ctrl+Z.
     await focusRowOf(page, 'itemRef', 'q5');
@@ -358,7 +360,9 @@ test.describe('Test outline', () => {
     await press(page, 'Enter');
     await expect(grid(page)).toBeVisible();
     await expect(page.getByRole('tab', { name: /New test/ })).toBeVisible();
-    expect(await idsInOrder(page)).toEqual(['1:New test', '2:part-1', '3:Section A']);
+    await expect
+      .poll(async () => await idsInOrder(page))
+      .toEqual(['1:New test', '2:part-1', '3:Section A']);
     await expect.poll(async () => (await active(page)).role).toBe('row');
 
     await focusRowOf(page, 'section', 'Section A');
@@ -384,13 +388,9 @@ test.describe('Test outline', () => {
     await dialog.getByRole('checkbox', { name: /Question 1/ }).check();
     await dialog.getByRole('button', { name: 'Add' }).click();
     await expect(dialog).toBeHidden();
-    expect(await idsInOrder(page)).toEqual([
-      '1:New test',
-      '2:part-1',
-      '3:Section A',
-      '4:q2',
-      '4:q1',
-    ]);
+    await expect
+      .poll(async () => await idsInOrder(page))
+      .toEqual(['1:New test', '2:part-1', '3:Section A', '4:q2', '4:q1']);
     // A part-level setting shows up on the items as inherited.
     await focusRowOf(page, 'part', 'part-1');
     await openPropsSection(page, 'Attempts and review');
@@ -405,7 +405,7 @@ test.describe('Test outline', () => {
       props(page).getByLabel('Show feedback', { exact: true }).locator('option').first(),
     ).toHaveText('Same as above: yes (from part part-1)');
     await press(page, 'Alt+Shift+ArrowUp');
-    expect((await idsInOrder(page)).slice(3)).toEqual(['4:q1', '4:q2']);
+    await expect.poll(async () => (await idsInOrder(page)).slice(3)).toEqual(['4:q1', '4:q2']);
     // The test title is the tab title.
     await focusRowOf(page, 'test', 'New test');
     const title = props(page).getByLabel('Title', { exact: true });
@@ -452,17 +452,19 @@ test.describe('Test outline', () => {
     await expect(jump).toBeFocused();
     await expect(jump).toHaveAttribute('aria-level', '3');
     await expect(jump).toContainText('Skips: Section B (2 items)');
-    expect(await idsInOrder(page)).toEqual([
-      '1:Exam',
-      '2:p1',
-      '3:Section A',
-      '4:q1',
-      '4:q2',
-      '3:If the score of Section A is less than 2, go to the end of the test part',
-      '3:Section B',
-      '4:q3',
-      '4:q4',
-    ]);
+    await expect
+      .poll(async () => await idsInOrder(page))
+      .toEqual([
+        '1:Exam',
+        '2:p1',
+        '3:Section A',
+        '4:q1',
+        '4:q2',
+        '3:If the score of Section A is less than 2, go to the end of the test part',
+        '3:Section B',
+        '4:q3',
+        '4:q4',
+      ]);
 
     // A condition on Section B with an own formula; test functions are refused (EXPR-02).
     await focusRowOf(page, 'section', 'Section B');

@@ -11,7 +11,7 @@ export {
   IMPORT_ORIGINAL_CLASS,
   type ConvertOptions,
 } from './convert';
-export { plainText } from './plain';
+export { PLAIN_TEXTS, plainParts, plainText, type PlainKey, type PlainParts } from './plain';
 export {
   makeReport,
   type ConvertResult,

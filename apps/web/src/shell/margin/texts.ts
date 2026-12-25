@@ -35,6 +35,7 @@ export const MARGIN_VIEW_TEXTS = {
   'marginView.showInXml': 'Show in XML view',
   'marginView.addModule': 'Add module…',
   'marginView.why': 'Why',
+  'marginView.whyTodo': 'Export for delivery waits until it is done.',
   'marginView.whyRule': 'Rule {{rule}}.',
   'marginView.whySpec': 'The QTI specification asks for this.',
   'marginView.whyRefs': 'Specification: {{refs}}.',

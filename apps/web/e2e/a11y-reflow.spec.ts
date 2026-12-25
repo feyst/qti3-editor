@@ -70,7 +70,7 @@ test('1.4.10 Reflow: from 640x360 to 320x180 the document keeps half the window 
     await press(page, 'Control+Shift+P');
     const use = page.locator('.qe-pkg-luse').first();
     await use.scrollIntoViewIfNeeded();
-    expect((await use.boundingBox())?.width ?? 0).toBeGreaterThan(80);
+    await expect.poll(async () => (await use.boundingBox())?.width ?? 0).toBeGreaterThan(80);
   });
 });
 

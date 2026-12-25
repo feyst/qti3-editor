@@ -113,6 +113,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [TABLE-02](#table-02) | Kopcellen van een cel bestaan | td/@headers, th/@headers | spec | error | – |
 | [MEDIA-01](#media-01) | Mediabron is niet leeg | audio, video, source (in audio of video), track | spec | error | – |
 | [MEDIA-02](#media-02) | Achtergrond als object is een afbeelding | object als kind van qti-drawing-interaction, qti-select-point-interaction, qt… | spec | error | – |
+| [MEDIA-03](#media-03) | Geen object als afbeelding van een grafische interactie | object als kind van qti-hotspot-interaction, qti-graphic-gap-match-interactio… | spec | warning | – |
 | [TRACK-01](#track-01) | Ondertiteling heeft een taal | track | spec | error | – |
 | [BDO-01](#bdo-01) | Tekstrichting van bdo is ltr of rtl | bdo | spec | error | opmerking |
 | [PAT-01](#pat-01) | Patroon is een geldige reguliere expressie | qti-text-entry-interaction/@pattern-mask, qti-extended-text-interaction/@patt… | spec | error | – |
@@ -134,7 +135,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [AUTH-13](#auth-13) | Juist punt valt buiten de scoringsgebieden | qti-response-declaration[@base-type='point'] met qti-correct-response en qti-… | authoring | warning | – |
 | [AUTH-14](#auth-14) | Gebied nog niet getekend | qti-hotspot-choice, qti-associable-hotspot, qti-select-point-interaction, qti… | authoring | error | – |
 | [AUTH-15](#auth-15) | Gap zonder juist woord | qti-gap in qti-gap-match-interaction | authoring | warning | – |
-| [AUTH-16](#auth-16) | Taal ontbreekt | qti-assessment-item, qti-assessment-stimulus; qti-card-entry in qti-card[@sup… | authoring | warning | – |
+| [AUTH-16](#auth-16) | Taal ontbreekt | qti-assessment-item, qti-assessment-stimulus; qti-card-entry in qti-card[@sup… | authoring | note | – |
 | [AUTH-17](#auth-17) | Vaste sleutel in een variërende vraag | qti-response-declaration met qti-correct-response in een qti-assessment-item … | authoring | warning | – |
 | [AUTH-18](#auth-18) | Keuzes in verschillende vragen delen een zichtbaarheidsschakelaar | qti-simple-choice, qti-simple-associable-choice, qti-inline-choice, qti-gap, … | authoring | warning | – |
 | [AUTH-19](#auth-19) | Het mediabestand loopt, de vraag niet | audio[@loop], video[@loop] binnen qti-media-interaction | authoring | warning | – |
@@ -142,6 +143,7 @@ Categorie: **spec**: Volgt uit de spec (XSD, Information Model, Implementation G
 | [AUTH-21](#auth-21) | Richting van de keuzes: attribuut en klasse zeggen iets anders | qti-choice-interaction en qti-order-interaction met een orientation-attribuut… | authoring | warning | – |
 | [AUTH-22](#auth-22) | Een sprongregel of voorwaarde op een sectiescore die op dat punt niet gehaald kan worden | qti-branch-rule en qti-pre-condition met een van de vormen lt\|lte\|gt\|gte\|equa… | authoring | warning | – |
 | [AUTH-23](#auth-23) | Kopcel zonder tekst | th (ook in geneste tabellen; elke tabel apart) | authoring | warning | – |
+| [AUTH-24](#auth-24) | Vraag in een bijschrift | qti-*-interaction met caption of figcaption als voorouder | authoring | warning | – |
 | [VOCAB-01](#vocab-01) | Waarden van de mediaspeler-attributen | qti-media-interaction/@data-qti-media-player-controls, -pause-delay, -pause-d… | spec | warning | – |
 | [DETAILS-01](#details-01) | details alleen waar flow-inhoud mag | details (ASI 3.0.1). | spec | error | opmerking |
 | [CHILD-01](#child-01) | Kinderen in de volgorde en aantallen van het contentmodel | Elk element in de ASI-namespace waarvan het contentmodel een volgorde of maxi… | spec | error | opmerking |
@@ -381,7 +383,7 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Controle: `@module or qti-interaction-modules.`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§5.106.2#DataCharacteristic_PortableCustomInteraction.Attr_module`
+- specRef: `info§5.106.2#DataCharacteristic_PortableCustomInteraction.Attr_module`, `info§5.106.3#DataAttribute_PortableCustomInteraction_qti-interaction-modules`, `info§5.77#Data_InteractionModules`
 - Bron: info-model
 
 ## PCI-05
@@ -1205,13 +1207,13 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 
 ## TABLE-01
 
-**Kolommen in een tabel.** 'If a table directly contains a col then it must not contain any colgroup elements' en omgekeerd (info §5.142.3, §5.142.4). col: 'The tag may have a span content attribute specified, whose value must be a valid non-negative integer greater than zero' (info §5.31). colgroup: 'If the colgroup element contains no col elements, then the element may have a span content attribute specified, whose value must be a valid non-negative integer greater than zero' (info §5.32), dus geen span naast col-kinderen. De XSD staat col* gevolgd door colgroup* toe en span is xs:int. Nagerekend met libxml2 (2026-12-11): XSD-geldig, dus de XSD-validatie meldt het niet.
+**Kolommen in een tabel.** 'If a table directly contains a col then it must not contain any colgroup elements' en omgekeerd (info §5.142.3, §5.142.4). col: 'The tag may have a span content attribute specified, whose value must be a valid non-negative integer greater than zero' (info §5.31). colgroup: 'If the colgroup element contains no col elements, then the element may have a span content attribute specified, whose value must be a valid non-negative integer greater than zero' (info §5.32), dus geen span naast col-kinderen. td/th: rowspan en colspan zijn Int zonder beschreven betekenis voor < 1 (info §5.140.5, §5.140.6); XSD xs:int, dus een warning (ADR 0066). De XSD staat col* gevolgd door colgroup* toe en span is xs:int. Nagerekend met libxml2 (2026-12-11): XSD-geldig, dus de XSD-validatie meldt het niet.
 
 - Context: table, col, colgroup
-- Controle: `table met een kind col én een kind colgroup ⇒ error 'col-and-colgroup'; col/@span of colgroup/@span ≤ 0 ⇒ error 'span-not-positive' (parameter: span); colgroup met @span én een col-kind ⇒ error 'span-with-cols'.`
+- Controle: `table met een kind col én een kind colgroup ⇒ error 'col-and-colgroup'; col/@span of colgroup/@span ≤ 0 ⇒ error 'span-not-positive' (parameter: span); colgroup met @span én een col-kind ⇒ error 'span-with-cols'; td/th met @colspan < 1 of @rowspan < 1 ⇒ warning 'cell-span-not-positive' (parameters: value, unit = columns | rows, one = column | row; XSD-geldig, de spec laat de betekenis open; ADR 0066).`
 - Categorie: spec
 - Ernst: error
-- specRef: `info§5.142.3#DataAttribute_Table_col`, `info§5.142.4#DataAttribute_Table_colgroup`, `info§5.31#Data_Col`, `info§5.32#Data_ColGroup`
+- specRef: `info§5.142.3#DataAttribute_Table_col`, `info§5.142.4#DataAttribute_Table_colgroup`, `info§5.31#Data_Col`, `info§5.32#Data_ColGroup`, `info§5.140.5#DataCharacteristic_TDH.Attr_rowspan`, `info§5.140.6#DataCharacteristic_TDH.Attr_colspan`
 - Bron: info-model
 - **Correctie (opmerking):** Fix voor span: Remove span (dan 1). Voor col en colgroup samen kiest de auteur; geen automatische fix.
 
@@ -1247,6 +1249,17 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Ernst: error
 - specRef: `info§5.44.1#DataAttribute_DrawingInteraction_object`, `info§5.128.3#DataAttribute_SelectPointInteraction_object`, `info§6.18.1#AbstractAttribute_GraphicAssociateInteractionSelection_object`, `info§6.19.1#AbstractAttribute_GraphicGapMatchInteractionSelection_object`, `info§6.20.1#AbstractAttribute_GraphicOrderInteractionSelection_object`, `info§6.22.1#AbstractAttribute_HotspotInteractionSelection_object`, `info§5.96#Data_Object`, `info§5.96.2#DataCharacteristic_Object.Attr_type`
 - Bron: info-model
+
+## MEDIA-03
+
+**Geen object als afbeelding van een grafische interactie.** Een object als afbeelding van een grafische interactie of gap-img is deprecated in QTI 3.0.1: gebruik img of picture (info §5.68.5, §5.60.7, §5.61.4, §5.128.3, §5.108.3, §5.107.4, §5.56.10; graphic associate alleen impl §3.2). De XSD staat het nog toe (choice object | img | picture), dus warning. Een object elders in de tekst is niet deprecated.
+
+- Context: object als kind van qti-hotspot-interaction, qti-graphic-gap-match-interaction, qti-graphic-order-interaction, qti-graphic-associate-interaction, qti-select-point-interaction, qti-position-object-interaction, qti-position-object-stage, qti-gap-img
+- Controle: `object met een image-type (of zonder type) ⇒ warning 'deprecated-object'. Fix 'use-picture' alleen bij een image-type en alleen tekst als inhoud: img met src, alt, width en height.`
+- Categorie: spec
+- Ernst: warning
+- specRef: `info§5.68.5#DataAttribute_HotspotInteraction_imageSelection`, `info§5.60.7#DataAttribute_GraphicGapMatchInteraction_imageSelection`, `info§5.61.4#DataAttribute_GraphicOrderInteraction_imageSelection`, `info§5.128.3#DataAttribute_SelectPointInteraction_object`, `info§5.108.3#DataAttribute_PositionObjectStage_imageSelection`, `info§5.107.4#DataAttribute_PositionObjectInteraction_object`, `info§5.56.10#DataAttribute_GapImg_object`, `info§5.96#Data_Object`, `impl§3.2`
+- Bron: info-model, impl
 
 ## TRACK-01
 
@@ -1482,12 +1495,12 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 
 ## AUTH-16
 
-**Taal ontbreekt.** Een qti-assessment-item of qti-assessment-stimulus zonder xml:lang heeft geen taal: voorlezen, schermlezers en de keuze van een vertaling weten dan niet welke taal de inhoud is. QTI eist het niet (language [0..1], info §4.1.4 en §4.3.4; geen default); dit is een editorregel (ADR 0038). Warning, blokkeert export niet. xml:lang="" is een bewuste keuze 'onbekend' (ADR 0016) en geeft geen melding. Tweede geval: een qti-card-entry zonder xml:lang in een qti-card met support='keyword-translation'; de player kan zo'n vertaling niet kiezen (entries onderscheiden zich met xml:lang, info §5.27.1). Bij andere supports geen melding, want daar mogen data-*-attributen het onderscheid maken. Elementen in het item zonder lang/xml:lang erven de taal en geven geen melding.
+**Taal ontbreekt.** Een qti-assessment-item of qti-assessment-stimulus zonder xml:lang heeft geen taal: voorlezen, schermlezers en de keuze van een vertaling weten dan niet welke taal de inhoud is. QTI eist het niet (language [0..1], info §4.1.4 en §4.3.4; geen default); dit is een editorregel (ADR 0038). Geen taal op item of stimulus is een note (tip): na openen of omzetten geldt het vaak voor alle bestanden tegelijk, en de packing list biedt één knop voor allemaal. Blokkeert export niet. xml:lang="" is een bewuste keuze 'onbekend' (ADR 0016) en geeft geen melding. Tweede geval: een qti-card-entry zonder xml:lang in een qti-card met support='keyword-translation'; de player kan zo'n vertaling niet kiezen (entries onderscheiden zich met xml:lang, info §5.27.1). Bij andere supports geen melding, want daar mogen data-*-attributen het onderscheid maken. Elementen in het item zonder lang/xml:lang erven de taal en geven geen melding.
 
 - Context: qti-assessment-item, qti-assessment-stimulus; qti-card-entry in qti-card[@support='keyword-translation']
-- Controle: `root (item of stimulus) zonder @xml:lang ⇒ warning 'no-language'; qti-card-entry zonder @xml:lang (en zonder xml:lang op een voorouder binnen de kaart) met ouder qti-card[@support='keyword-translation'] ⇒ warning 'translation-without-language' (parameter: catalog-id).`
+- Controle: `root (item of stimulus) zonder @xml:lang ⇒ note 'no-language'; qti-card-entry zonder @xml:lang (en zonder xml:lang op een voorouder binnen de kaart) met ouder qti-card[@support='keyword-translation'] ⇒ warning 'translation-without-language' (parameter: catalog-id).`
 - Categorie: authoring
-- Ernst: warning
+- Ernst: note
 - specRef: `info§4.1.4#RootCharacteristic_AssessmentItem.Attr_language`, `info§4.3.4#RootCharacteristic_AssessmentStimulus.Attr_language`, `info§5.27.1#DataCharacteristic_CardEntry.Attr_language`
 - Bron: editor (ADR 0038), ontwerp 7
 
@@ -1567,6 +1580,17 @@ dezelfde problemenlijst en met dezelfde ernst. FB-01 is zowel regel als signaal.
 - Ernst: warning
 - specRef: `info§5.140#Data_TDH`
 - Bron: editor (best practice, axe empty-table-header), walkthrough 2026-12-22 (H5)
+
+## AUTH-24
+
+**Vraag in een bijschrift.** Een interactie (qti-*-interaction) in een caption of figcaption. De XSD staat het toe (caption en figcaption nemen flow-inhoud, asi§5.42), maar een speler toont een bijschrift niet noodzakelijk als plek om te antwoorden. Editorbeleid (ADR 0068 punt 3): de editor biedt het niet aan, een import kan het bevatten. Warning: blokkeert niets.
+
+- Context: qti-*-interaction met caption of figcaption als voorouder
+- Controle: `Een element met een naam die op -interaction eindigt in de QTI-namespace en met een voorouder caption of figcaption ⇒ warning 'question-in-caption' op de interactie (één per interactie). Geen automatische fix: de docent verplaatst de vraag naar de tekst.`
+- Categorie: authoring
+- Ernst: warning
+- specRef: `info§5.42#Data_Details`
+- Bron: editor (ADR 0068 punt 3), lead 2026-12-23
 
 ## VOCAB-01
 

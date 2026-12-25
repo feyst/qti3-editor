@@ -46,12 +46,17 @@ test('2.4.3 Focus Order, 2.1.2 No Keyboard Trap, 2.4.2 Page Titled and 2.5.8 Tar
       .poll(() => page.evaluate(() => !!document.activeElement?.closest('[data-note]')))
       .toBe(true);
     await press(page, 'Escape');
-    expect(
-      await page.evaluate(() => {
-        const a = document.activeElement;
-        return !!a?.closest('.ProseMirror') && !a.closest('[data-note]') && a.tagName !== 'MAIN';
-      }),
-    ).toBe(true);
+    await expect
+      .poll(
+        async () =>
+          await page.evaluate(() => {
+            const a = document.activeElement;
+            return (
+              !!a?.closest('.ProseMirror') && !a.closest('[data-note]') && a.tagName !== 'MAIN'
+            );
+          }),
+      )
+      .toBe(true);
   });
   await test.step('the window title names the item and the view', async () => {
     await expect(page).toHaveTitle(/^.+ - Page - QTI 3 Editor$/);

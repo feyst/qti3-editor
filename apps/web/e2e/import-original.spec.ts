@@ -43,7 +43,6 @@ test('[ADR 0063] the bar is heard and reached, and leads to the part that was no
   const marker = page.locator('.qe-sheet .import-marker');
   await expect(page.locator('[data-announcer]')).toHaveText(
     'Converted from QTI 2.2. 1 error and 1 warning need your attention.',
-    { timeout: 5000 },
   );
   await test.step('F6 and Shift+F6 go between the bar and the document', async () => {
     await expect(page.locator('#qe-doc-panel .ProseMirror')).toBeFocused();

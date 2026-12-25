@@ -96,7 +96,9 @@ test(
     );
 
     // And the app still has its own values; the module made no database in the origin of the app.
-    expect(await page.evaluate(() => localStorage.getItem('qe-sandbox-probe'))).toBe('secret');
+    await expect
+      .poll(async () => await page.evaluate(() => localStorage.getItem('qe-sandbox-probe')))
+      .toBe('secret');
     const databases = await page.evaluate(async () =>
       (await indexedDB.databases()).map((d) => d.name ?? ''),
     );

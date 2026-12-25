@@ -7,95 +7,85 @@
  * never a QTI element, attribute or identifier. It is built from the fields of the message (code,
  * element, attribute, was, path), never from `text`, so a QTI name cannot slip in.
  *
+ * The sentences are a catalogue (`PLAIN_TEXTS`, key to English text with `{{what}}` slots), and
+ * `plainParts` says which key a message takes, so that the app can show them in the language of its
+ * UI; `plainText` is the English of it.
+ *
  * Every sentence says what happened to the teacher's material, and what to do when something is
  * needed: "Set it up again", "Check ...". Sentences of class B (the form changed, the meaning is the
  * same) say so.
  */
-import type { ApipPart, ImportCode, ImportMessage } from './report';
+import type { ImportMessage } from './report';
 
-/** What a teacher calls a 2.x element, with its article ("the multiple choice question"). */
-const NOUN: Readonly<Record<string, string>> = {
-  assessmentItem: 'the item',
-  assessmentTest: 'the test',
-  assessmentSection: 'the section',
-  assessmentStimulus: 'the shared text',
-  itemBody: 'the text of the item',
-  choiceInteraction: 'the "Multiple choice" question',
-  orderInteraction: 'the "Put in order" question',
-  associateInteraction: 'the "Connect pairs" question',
-  matchInteraction: 'the "Match pairs" question',
-  gapMatchInteraction: 'the "Drag words into gaps" question',
-  inlineChoiceInteraction: 'the "Dropdown in text" question',
-  textEntryInteraction: 'the "Short answer" question',
-  extendedTextInteraction: 'the "Long answer" question',
-  hottextInteraction: 'the "Select words in a text" question',
-  hotspotInteraction: 'the "Click areas on a picture" question',
-  selectPointInteraction: 'the "Click a point on a picture" question',
-  graphicOrderInteraction: 'the "Put areas of a picture in order" question',
-  graphicAssociateInteraction: 'the "Connect areas of a picture" question',
-  graphicGapMatchInteraction: 'the "Drag pictures onto a picture" question',
-  positionObjectInteraction: 'the "Place an object on a picture" question',
-  positionObjectStage: 'the "Place an object on a picture" question',
-  sliderInteraction: 'the "Slider" question',
-  mediaInteraction: 'the "Media" question',
-  uploadInteraction: 'the "File upload" question',
-  drawingInteraction: 'the "Drawing on a picture" question',
-  customInteraction: 'the "Custom question"',
-  portableCustomInteraction: 'the "Custom question"',
-  endAttemptInteraction: 'the "End attempt button"',
-  simpleChoice: 'an answer',
-  inlineChoice: 'an answer',
-  hottext: 'a selectable word',
-  gap: 'a gap',
-  gapText: 'a word to drag',
-  gapImg: 'a picture to drag',
-  simpleAssociableChoice: 'an option',
-  simpleMatchSet: 'a set of options',
-  associableHotspot: 'an area of the picture',
-  hotspotChoice: 'an area of the picture',
-  prompt: 'the question text',
-  feedbackBlock: 'feedback',
-  feedbackInline: 'feedback',
-  modalFeedback: 'pop-up feedback',
-  rubricBlock: 'a block of instructions',
-  templateBlock: 'a "Text shown only when…" block',
-  templateInline: 'a "Words shown only when…" part',
-  printedVariable: 'a drawn value in the text',
-  infoControl: 'an information box',
-  object: 'an embedded object',
-  img: 'a picture',
-  table: 'a table',
-  mapEntry: 'an answer with its points',
-  mapping: 'the points per answer',
-  areaMapping: 'the points per area',
-  matchTable: 'a table of values',
-  responseProcessing: 'the scoring',
-  templateProcessing: 'the rules before the question',
-  outcomeDeclaration: 'a score or other result',
-  responseDeclaration: 'the answer of a question',
-  templateDeclaration: 'a drawn value',
-  correctResponse: 'the correct answer',
-  stylesheet: 'a style sheet',
-};
-
-/** A part without a name of its own: of the test when the message comes from a test or section. */
-const fallback = (path: string): string =>
-  /^\/assessment(Test|Section)\b/.test(path) ? 'a part of the test' : 'a part of the item';
-
-const noun = (el: string | undefined, path: string): string =>
-  el === undefined ? fallback(path) : (NOUN[el] ?? fallback(path));
-
-const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
-
-/** The place of a package message in words: the packing list, a file, its description. */
-function packagePlace(path: string): string {
-  if (path.includes('/metadata')) return 'the label of the package or of a file';
-  if (path.includes('/resources')) return 'the list of files in the package';
-  if (path.includes('/organizations')) return 'the table of contents of the package';
-  return 'the packing list';
-}
-
-const SIMPLE: Partial<Record<ImportCode, string>> = {
+/** Every sentence by key; `noun.*` and `place.*` are what fills `{{what}}` and `{{place}}`. */
+export const PLAIN_TEXTS = {
+  'noun.assessmentItem': 'the item',
+  'noun.assessmentTest': 'the test',
+  'noun.assessmentSection': 'the section',
+  'noun.assessmentStimulus': 'the shared text',
+  'noun.itemBody': 'the text of the item',
+  'noun.choiceInteraction': 'the "Multiple choice" question',
+  'noun.orderInteraction': 'the "Put in order" question',
+  'noun.associateInteraction': 'the "Connect pairs" question',
+  'noun.matchInteraction': 'the "Match pairs" question',
+  'noun.gapMatchInteraction': 'the "Drag words into gaps" question',
+  'noun.inlineChoiceInteraction': 'the "Dropdown in text" question',
+  'noun.textEntryInteraction': 'the "Short answer" question',
+  'noun.extendedTextInteraction': 'the "Long answer" question',
+  'noun.hottextInteraction': 'the "Select words in a text" question',
+  'noun.hotspotInteraction': 'the "Click areas on a picture" question',
+  'noun.selectPointInteraction': 'the "Click a point on a picture" question',
+  'noun.graphicOrderInteraction': 'the "Put areas of a picture in order" question',
+  'noun.graphicAssociateInteraction': 'the "Connect areas of a picture" question',
+  'noun.graphicGapMatchInteraction': 'the "Drag pictures onto a picture" question',
+  'noun.positionObjectInteraction': 'the "Place an object on a picture" question',
+  'noun.positionObjectStage': 'the "Place an object on a picture" question',
+  'noun.sliderInteraction': 'the "Slider" question',
+  'noun.mediaInteraction': 'the "Media" question',
+  'noun.uploadInteraction': 'the "File upload" question',
+  'noun.drawingInteraction': 'the "Drawing on a picture" question',
+  'noun.customInteraction': 'the "Custom question"',
+  'noun.portableCustomInteraction': 'the "Custom question"',
+  'noun.endAttemptInteraction': 'the "End attempt button"',
+  'noun.simpleChoice': 'an answer',
+  'noun.inlineChoice': 'an answer',
+  'noun.hottext': 'a selectable word',
+  'noun.gap': 'a gap',
+  'noun.gapText': 'a word to drag',
+  'noun.gapImg': 'a picture to drag',
+  'noun.simpleAssociableChoice': 'an option',
+  'noun.simpleMatchSet': 'a set of options',
+  'noun.associableHotspot': 'an area of the picture',
+  'noun.hotspotChoice': 'an area of the picture',
+  'noun.prompt': 'the question text',
+  'noun.feedbackBlock': 'feedback',
+  'noun.feedbackInline': 'feedback',
+  'noun.modalFeedback': 'pop-up feedback',
+  'noun.rubricBlock': 'a block of instructions',
+  'noun.templateBlock': 'a "Text shown only when…" block',
+  'noun.templateInline': 'a "Words shown only when…" part',
+  'noun.printedVariable': 'a drawn value in the text',
+  'noun.infoControl': 'an information box',
+  'noun.object': 'an embedded object',
+  'noun.img': 'a picture',
+  'noun.table': 'a table',
+  'noun.mapEntry': 'an answer with its points',
+  'noun.mapping': 'the points per answer',
+  'noun.areaMapping': 'the points per area',
+  'noun.matchTable': 'a table of values',
+  'noun.responseProcessing': 'the scoring',
+  'noun.templateProcessing': 'the rules before the question',
+  'noun.outcomeDeclaration': 'a score or other result',
+  'noun.responseDeclaration': 'the answer of a question',
+  'noun.templateDeclaration': 'a drawn value',
+  'noun.correctResponse': 'the correct answer',
+  'noun.stylesheet': 'a style sheet',
+  'noun.partOfTest': 'a part of the test',
+  'noun.partOfItem': 'a part of the item',
+  'place.metadata': 'the label of the package or of a file',
+  'place.resources': 'the list of files in the package',
+  'place.organizations': 'the table of contents of the package',
+  'place.packingList': 'the packing list',
   'import.not-xml':
     'This file is damaged or incomplete, so it cannot be read. Export it again from the program it came from.',
   'import.not-qti2':
@@ -123,156 +113,238 @@ const SIMPLE: Partial<Record<ImportCode, string>> = {
     'A link from one file to another is left out, because that other file is not in the package.',
   'import.manifest-schema': 'The kind of package is now written the way QTI 3.0.1 writes it.',
   'import.foreign-kept': 'Content from another system is kept as it was.',
-};
-
-const moved = (what: string): string =>
-  `${what} from the older format is now under Alternatives. Check it in Preview.`;
-const lost = (what: string): string =>
-  `${what} from the older format cannot be converted and is left out.`;
-
-const APIP_CONVERTED: Readonly<Partial<Record<ApipPart, string>>> = {
-  spoken: moved('Spoken text'),
-  braille: moved('Braille text'),
-  tactile: moved('The text for touch graphics'),
-  signing: moved('Sign language video'),
-  translation: moved('Word translations'),
-  guidance: moved('Help for language learners'),
-  emphasis: 'Words to emphasise are marked, for students who have that support.',
-  materials: 'Calculator, ruler and other materials are kept with the item.',
-  order:
+  'apip.converted.spoken':
+    'Spoken text from the older format is now under Alternatives. Check it in Preview.',
+  'apip.converted.braille':
+    'Braille text from the older format is now under Alternatives. Check it in Preview.',
+  'apip.converted.tactile':
+    'The text for touch graphics from the older format is now under Alternatives. Check it in Preview.',
+  'apip.converted.signing':
+    'Sign language video from the older format is now under Alternatives. Check it in Preview.',
+  'apip.converted.translation':
+    'Word translations from the older format is now under Alternatives. Check it in Preview.',
+  'apip.converted.guidance':
+    'Help for language learners from the older format is now under Alternatives. Check it in Preview.',
+  'apip.converted.emphasis': 'Words to emphasise are marked, for students who have that support.',
+  'apip.converted.materials': 'Calculator, ruler and other tools are kept with the item.',
+  'apip.converted.order':
     'The reading order of the older format is not needed: the item is read from top to bottom.',
-};
-
-const APIP_DROPPED: Readonly<Record<ApipPart, string>> = {
-  spoken: lost('Some spoken text'),
-  braille: lost('Some braille text'),
-  tactile: lost('Some text for touch graphics'),
-  signing: lost('Some sign language video'),
-  translation: lost('Some word translations'),
-  guidance: lost('Some help for language learners'),
-  emphasis: lost('Some emphasis on words'),
-  materials: lost('Some materials'),
-  order: lost('The reading order'),
-  'voice-speed': lost('The speed of a recording'),
-  'signing-animation': lost('Sign language animation'),
-  'cognitive-guidance':
+  'apip.dropped.spoken':
+    'Some spoken text from the older format cannot be converted and is left out.',
+  'apip.dropped.braille':
+    'Some braille text from the older format cannot be converted and is left out.',
+  'apip.dropped.tactile':
+    'Some text for touch graphics from the older format cannot be converted and is left out.',
+  'apip.dropped.signing':
+    'Some sign language video from the older format cannot be converted and is left out.',
+  'apip.dropped.translation':
+    'Some word translations from the older format cannot be converted and is left out.',
+  'apip.dropped.guidance':
+    'Some help for language learners from the older format cannot be converted and is left out.',
+  'apip.dropped.emphasis':
+    'Some emphasis on words from the older format cannot be converted and is left out.',
+  'apip.dropped.materials':
+    'Some tools from the older format cannot be converted and are left out.',
+  'apip.dropped.order':
+    'The reading order from the older format cannot be converted and is left out.',
+  'apip.dropped.voice-speed':
+    'The speed of a recording from the older format cannot be converted and is left out.',
+  'apip.dropped.signing-animation':
+    'Sign language animation from the older format cannot be converted and is left out.',
+  'apip.dropped.cognitive-guidance':
     'Thinking hints from the older format are kept in the file, but players do not show them.',
-  duplicate:
+  'apip.dropped.duplicate':
     'The same text had two versions of one kind of support; only the first is kept. Check it under Alternatives.',
-  link: 'Accessibility information that belongs to a part of the content that cannot be found exactly is left out. Add it again under Alternatives.',
-  'reading-passage':
+  'apip.dropped.link':
+    'Accessibility information that belongs to a part of the content that cannot be found exactly is left out. Add it again under Alternatives.',
+  'apip.dropped.reading-passage':
     'A text for students to read, from the older format, is left out. Add it as a shared text if students need it.',
-  lexicon:
+  'apip.dropped.lexicon':
     'A pronunciation list from the older format is left out. Add the pronunciation under Alternatives.',
-  reveal: lost('Another way to show part of the content'),
-  masking: lost('Hiding parts of the screen'),
-  scaffold: lost('Step by step help'),
-  chunk: lost('Showing content in pieces'),
-  'answer-reduction': lost('Showing fewer choices'),
-  other: lost('Some accessibility information'),
-};
+  'apip.dropped.reveal':
+    'Another way to show part of the content from the older format cannot be converted and is left out.',
+  'apip.dropped.masking':
+    'Hiding parts of the screen from the older format cannot be converted and is left out.',
+  'apip.dropped.scaffold':
+    'Step by step help from the older format cannot be converted and is left out.',
+  'apip.dropped.chunk':
+    'Showing content in pieces from the older format cannot be converted and is left out.',
+  'apip.dropped.answer-reduction':
+    'Showing fewer answers from the older format cannot be converted and is left out.',
+  'apip.dropped.other':
+    'Some accessibility information from the older format cannot be converted and is left out.',
+  'apip.converted.other':
+    'Accessibility information from the older format is now under Alternatives. Check it in Preview.',
+  'import.not-xml.manifest':
+    'The packing list of this package is damaged, so the package could not be read. Export the package again from the program it came from.',
+  'import.not-xml.usage-data':
+    'The item statistics in this package are damaged and are left out. The items and tests are not affected. Export the statistics again if you need them.',
+  'import.base-type-changed.kept':
+    'QTI 3.0.1 requires the score to be a decimal number. It stays a whole number here because this item uses its own scoring rules: check those rules, then allow decimals for the score in Scoring.',
+  'import.unsupported-root.failed':
+    'This file could not be converted. The file itself is not changed.',
+  'import.unsupported-root':
+    'Only an item can be opened on its own, and this file is not an item. Open the zip file of the whole package instead.',
+  'import.unsupported-root.item':
+    'Only an item can be opened on its own. This file is a item. Open the zip file of the whole package instead.',
+  'import.wrong-root.item':
+    'The packing list says this file is an item, but it holds something else, so it is left out. Check the file in the program it came from and export the package again.',
+  'import.unsupported-root.test':
+    'Only an item can be opened on its own. This file is a test. Open the zip file of the whole package instead.',
+  'import.wrong-root.test':
+    'The packing list says this file is a test, but it holds something else, so it is left out. Check the file in the program it came from and export the package again.',
+  'import.unsupported-root.section':
+    'Only an item can be opened on its own. This file is a section. Open the zip file of the whole package instead.',
+  'import.wrong-root.section':
+    'The packing list says this file is a section, but it holds something else, so it is left out. Check the file in the program it came from and export the package again.',
+  'import.unsupported-root.sharedText':
+    'Only an item can be opened on its own. This file is a shared text. Open the zip file of the whole package instead.',
+  'import.wrong-root.sharedText':
+    'The packing list says this file is a shared text, but it holds something else, so it is left out. Check the file in the program it came from and export the package again.',
+  'import.wrong-root':
+    'The packing list says this file is another kind of file, but it holds something else, so it is left out. Check the file in the program it came from and export the package again.',
+  'import.usagedata.empty':
+    'The item statistics file is empty and is kept as it is. Nothing to do.',
+  'import.usagedata.unknown':
+    'The item statistics are not in a format the editor knows. They are kept as they are. Nothing to do, unless another program has to read them.',
+  'import.usagedata.converted': 'The item statistics were converted to QTI 3.0.1. Nothing to do.',
+  'import.usagedata': 'A file with item statistics is kept as it is. Nothing to do.',
+  'import.picture-object.no-description':
+    'A picture of {{what}} has no description. Describe it for people who cannot see it.',
+  'import.picture-object.kept':
+    'A file of {{what}} is not stored as an ordinary picture, so it may not show in Preview. Replace it with a picture.',
+  'import.picture-object':
+    'A picture of {{what}} is written the way QTI 3.0.1 writes pictures. Nothing changes for the student.',
+  'import.default-written':
+    '{{What}} did not say how many a student may choose. QTI 2.1 then allows any number, and that is now written out. Check how many a student may pick in Properties.',
+  'import.required-attribute-written':
+    '{{What}} was missing a setting that QTI 3.0.1 needs. It is filled in from the rest of the question. Check that it is what you meant.',
+  'import.content-wrapped':
+    'The text of {{what}} is kept in a different place, as QTI 3.0.1 requires. Nothing changes for the student.',
+  'import.attribute-renamed': 'A setting of {{what}} has a new name in QTI 3.0.1. Nothing changes.',
+  'import.element-replaced':
+    '{{What}} does not exist in QTI 3.0.1. It is now a block the student can open and close, with its title as the heading. Check how it looks.',
+  'import.identifier-renamed':
+    'Some internal names, such as those of answers, had characters QTI 3.0.1 does not allow. They were changed everywhere they are used; nothing you see changes.',
+  'import.identifier-renamed.root':
+    'The internal name of this item or test had characters QTI 3.0.1 does not allow, and was changed. If another system finds it by that name, update the link there.',
+  'import.value-replaced':
+    'A setting of {{what}} had a value that does not exist in QTI 3.0.1. The nearest value is used. Check that it is right.',
+  'import.element-not-converted':
+    '{{What}} is not converted: QTI 3.0.1 has nothing like it. Set it up again.',
+  'import.child-not-allowed':
+    '{{What}} is not converted: QTI 3.0.1 does not allow it at this place. Move it to another place or set it up again.',
+  'import.attribute-not-converted':
+    'A setting of {{what}} does not exist in QTI 3.0.1 and is left out.',
+  'import.value-not-converted':
+    'A setting of {{what}} had a value that QTI 3.0.1 does not allow. The setting is left out.',
+  'import.structure-fixed':
+    'Some parts of {{what}} were in an order or place the format does not allow. That is put right. Check that it looks as you expect.',
+  'import.formatting-dropped':
+    'Some formatting, or a link that led nowhere, is left out. The text stays.',
+  'import.id-duplicate':
+    'Two parts of the item had the same internal name. The second one lost it. Nothing changes for the student.',
+  'import.foreign-dropped':
+    'Content from another system has no place here in QTI 3.0.1 and is left out.',
+  'import.manifest-fixed': '{{Place}} was adjusted to what QTI 3.0.1 needs. Nothing is lost.',
+  'import.manifest-dropped': 'Something in {{place}} has no place in QTI 3.0.1 and is left out.',
+  'import.value-undefined.mapEntry':
+    'For an answer with points it was not stated whether capitals count. QTI 2.1 leaves that open; QTI 3.0.1 then ignores capitals, so "Paris" and "paris" get the same points. If capitals should count, turn off "Ignore capitals" in Properties.',
+  'import.value-undefined':
+    'A setting of {{what}} was not filled in, and QTI 2.1 does not say what that means. QTI 3.0.1 takes its default value. Check that the question works as you meant.',
+  'import.value-not-valid':
+    '{{What}} is not converted: a setting has a value that QTI 3.0.1 does not allow. Set it up again.',
+  'import.resource-not-converted.missing':
+    'A file on the packing list is not in the package, so it is left out.',
+  'import.resource-not-converted.kind':
+    'A file of a kind that cannot be converted yet is left out of the package.',
+  'import.resource-not-converted':
+    'A file is left out of the package, because it cannot be converted. The messages about that file say why.',
+} as const satisfies Readonly<Record<string, string>>;
 
-/** Sentences that differ per situation of a code (`variant`, `kind`); `undefined` when there is none. */
-function situationText(m: ImportMessage): string | undefined {
+export type PlainKey = keyof typeof PLAIN_TEXTS;
+
+/**
+ * The sentence of a message: its key, and the keys of the words that fill its slots. `{{What}}` and
+ * `{{Place}}` are the same words with a capital.
+ */
+export interface PlainParts {
+  readonly key: PlainKey;
+  readonly what?: PlainKey;
+  readonly place?: PlainKey;
+}
+
+const known = (key: string): PlainKey | undefined =>
+  Object.hasOwn(PLAIN_TEXTS, key) ? (key as PlainKey) : undefined;
+
+/** A part without a name of its own: of the test when the message comes from a test or section. */
+function noun(element: string | undefined, path: string): PlainKey {
+  const named = element === undefined ? undefined : known(`noun.${element}`);
+  if (named !== undefined) return named;
+  return /^\/assessment(Test|Section)\b/.test(path) ? 'noun.partOfTest' : 'noun.partOfItem';
+}
+
+/** The place of a package message in words: the packing list, a file, its description. */
+function packagePlace(path: string): PlainKey {
+  if (path.includes('/metadata')) return 'place.metadata';
+  if (path.includes('/resources')) return 'place.resources';
+  if (path.includes('/organizations')) return 'place.organizations';
+  return 'place.packingList';
+}
+
+/** The part of the key that tells the situations of one code apart. */
+function situation(m: ImportMessage): string | undefined {
+  const kind = m.kind === 'shared text' ? 'sharedText' : m.kind;
   switch (m.code) {
-    case 'import.not-xml':
-      if (m.variant === 'manifest')
-        return 'The packing list of this package is damaged, so the package could not be read. Export the package again from the program it came from.';
-      if (m.variant === 'usage-data')
-        return 'The item statistics in this package are damaged and are left out. The items and tests are not affected. Export the statistics again if you need them.';
-      return undefined;
-    case 'import.base-type-changed':
-      return m.variant === 'kept'
-        ? 'The score stays a whole number, because this item does not use standard scoring. If points can be split, allow decimals for the score in Scoring.'
-        : undefined;
     case 'import.apip-converted':
-      return (
-        (m.part && APIP_CONVERTED[m.part]) ??
-        'Accessibility information from the older format is now under Alternatives. Check it in Preview.'
-      );
+      return `apip.converted.${known(`apip.converted.${m.part ?? ''}`) ? (m.part ?? '') : 'other'}`;
     case 'import.apip-dropped':
-      return APIP_DROPPED[m.part ?? 'other'];
+      return `apip.dropped.${m.part ?? 'other'}`;
     case 'import.unsupported-root':
-      if (m.variant === 'failed')
-        return 'This file could not be converted. The file itself is not changed.';
-      return m.kind === undefined
-        ? 'Only an item can be opened on its own, and this file is not an item. Open the zip file of the whole package instead.'
-        : `Only an item can be opened on its own. This file is a ${m.kind}. Open the zip file of the whole package instead.`;
+      if (m.variant === 'failed') return `${m.code}.failed`;
+      return kind === undefined ? m.code : `${m.code}.${kind}`;
     case 'import.wrong-root':
-      return `The packing list says this file is ${m.kind === undefined ? 'another kind of file' : `${m.kind === 'item' ? 'an' : 'a'} ${m.kind}`}, but it holds something else, so it is left out. Check the file in the program it came from and export the package again.`;
-    case 'import.usagedata':
-      if (m.variant === 'empty')
-        return 'The item statistics file is empty and is kept as it is. Nothing to do.';
-      if (m.variant === 'unknown')
-        return 'The item statistics are not in a format the editor knows. They are kept as they are. Nothing to do, unless another program has to read them.';
-      if (m.variant === 'converted')
-        return 'The item statistics were converted to QTI 3.0.1. Nothing to do.';
-      return 'A file with item statistics is kept as it is. Nothing to do.';
+      return kind === undefined ? m.code : `${m.code}.${kind}`;
+    case 'import.value-undefined':
+      return m.element === 'mapEntry' ? `${m.code}.mapEntry` : m.code;
+    case 'import.resource-not-converted':
+      // The reason travels in `text` (it is the only place that has it); two reasons are known.
+      if (/is not in the package\.$/.test(m.text)) return `${m.code}.missing`;
+      return /cannot be converted yet\.$/.test(m.text) ? `${m.code}.kind` : m.code;
     default:
-      return undefined;
+      return m.variant !== undefined && known(`${m.code}.${m.variant}`)
+        ? `${m.code}.${m.variant}`
+        : m.code;
   }
 }
 
+/** Which sentence of the catalogue a message takes; `undefined` when it brings its own (`text`). */
+export function plainParts(m: ImportMessage): PlainParts | undefined {
+  // The converter words the slider that cannot be converted itself.
+  if (m.code === 'import.value-not-valid' && m.element === 'sliderInteraction') {
+    if (m.text.startsWith('This slider')) return undefined;
+  }
+  const key = known(situation(m) ?? m.code);
+  if (key === undefined) return undefined;
+  return { key, what: noun(m.element, m.path), place: packagePlace(m.path) };
+}
+
+const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+
 /** The teacher's sentence for one message. Never contains a QTI element, attribute or identifier. */
 export function plainText(m: ImportMessage): string {
-  const situation = situationText(m);
-  if (situation !== undefined) return situation;
-  const fixed = SIMPLE[m.code];
-  if (fixed !== undefined) return fixed;
-  const what = noun(m.element, m.path);
-  switch (m.code) {
-    case 'import.picture-object':
-      if (m.variant === 'no-description')
-        return `A picture of ${what} has no description. Describe it for people who cannot see it.`;
-      if (m.variant === 'kept')
-        return `A file of ${what} is not stored as an ordinary picture, so it may not show in Preview. Replace it with a picture.`;
-      return `A picture of ${what} is written the way QTI 3.0.1 writes pictures. Nothing changes for the student.`;
-    case 'import.default-written':
-      return `${cap(what)} did not say how many a student may choose. QTI 2.1 then allows any number, and that is now written out. Check how many a student may pick in Properties.`;
-    case 'import.required-attribute-written':
-      return `${cap(what)} was missing a setting that QTI 3.0.1 needs. It is filled in from the rest of the question. Check that it is what you meant.`;
-    case 'import.content-wrapped':
-      return `The text of ${what} is kept in a different place, as QTI 3.0.1 requires. Nothing changes for the student.`;
-    case 'import.attribute-renamed':
-      return `A setting of ${what} has a new name in QTI 3.0.1. Nothing changes.`;
-    case 'import.element-replaced':
-      return `${cap(what)} does not exist in QTI 3.0.1. It is now a block the student can open and close, with its title as the heading. Check how it looks.`;
-    case 'import.identifier-renamed':
-      return 'Some internal names, such as those of answers, had characters QTI 3.0.1 does not allow. They were changed everywhere they are used; nothing you see changes.';
-    case 'import.value-replaced':
-      return `A setting of ${what} had a value that does not exist in QTI 3.0.1. The nearest value is used. Check that it is right.`;
-    case 'import.value-undefined':
-      return m.element === 'mapEntry'
-        ? 'For an answer with points it was not stated whether capitals count. QTI 2.1 leaves that open; QTI 3.0.1 then ignores capitals, so "Paris" and "paris" get the same points. If capitals should count, turn off "Ignore capitals" in Properties.'
-        : `A setting of ${what} was not filled in, and QTI 2.1 does not say what that means. QTI 3.0.1 takes its default value. Check that the question works as you meant.`;
-    case 'import.element-not-converted':
-      return `${cap(what)} is not converted: QTI 3.0.1 has nothing like it. Set it up again.`;
-    case 'import.child-not-allowed':
-      return `${cap(what)} is not converted: QTI 3.0.1 does not allow it at this place. Move it to another place or set it up again.`;
-    case 'import.attribute-not-converted':
-      return `A setting of ${what} does not exist in QTI 3.0.1 and is left out.`;
-    case 'import.value-not-converted':
-      return `A setting of ${what} had a value that QTI 3.0.1 does not allow. The setting is left out.`;
-    case 'import.value-not-valid':
-      return m.element === 'sliderInteraction' && m.text.startsWith('This slider')
-        ? m.text
-        : `${cap(what)} is not converted: a setting has a value that QTI 3.0.1 does not allow. Set it up again.`;
-    case 'import.id-duplicate':
-      return `Two parts of the item had the same internal name. The second one lost it. Nothing changes for the student.`;
-    case 'import.foreign-dropped':
-      return `Content from another system has no place here in QTI 3.0.1 and is left out.`;
-    case 'import.manifest-fixed':
-      return `${cap(packagePlace(m.path))} was adjusted to what QTI 3.0.1 needs. Nothing is lost.`;
-    case 'import.manifest-dropped':
-      return `Something in ${packagePlace(m.path)} has no place in QTI 3.0.1 and is left out.`;
-    case 'import.resource-not-converted':
-      // The reason travels in `text` (it is the only place that has it); two reasons are known.
-      return /is not in the package\.$/.test(m.text)
-        ? 'A file on the packing list is not in the package, so it is left out.'
-        : /cannot be converted yet\.$/.test(m.text)
-          ? 'A file of a kind that cannot be converted yet is left out of the package.'
-          : 'A file is left out of the package, because it cannot be converted. The messages about that file say why.';
-    default:
-      return m.text;
-  }
+  const parts = plainParts(m);
+  if (parts === undefined) return m.text;
+  const what = parts.what === undefined ? '' : PLAIN_TEXTS[parts.what];
+  const place = parts.place === undefined ? '' : PLAIN_TEXTS[parts.place];
+  const slots: Readonly<Record<string, string>> = {
+    what,
+    What: cap(what),
+    place,
+    Place: cap(place),
+  };
+  return PLAIN_TEXTS[parts.key].replace(
+    /\{\{(\w+)\}\}/g,
+    (all, name: string) => slots[name] ?? all,
+  );
 }

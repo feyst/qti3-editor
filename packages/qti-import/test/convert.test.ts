@@ -447,8 +447,8 @@ describe('what stays', () => {
       'integer',
     );
     const m = r.report.messages.find((x) => x.code === 'import.base-type-changed');
-    expect(m).toMatchObject({ level: 'info', variant: 'kept' });
-    expect(m?.plain).toContain('stays a whole number');
+    expect(m).toMatchObject({ level: 'warning', variant: 'kept' });
+    expect(m?.plain).toContain('requires the score to be a decimal number');
   });
 
   it('keeps text, comments and whitespace of the content', () => {

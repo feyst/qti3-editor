@@ -258,6 +258,13 @@ describe('UI to XML: what the controls write (QTI 3.0 ASI response processing an
 });
 
 describe('UI to XML: rules, variables and Try scoring (ADR 0034)', () => {
+  it('Try scoring names an empty answer as Properties does, not by its identifier (walkthrough 2026-12-25)', () => {
+    setup();
+    const panel = one('.qe-sc-side');
+    expect(within(panel as HTMLElement).getByLabelText('A. (empty answer)')).toBeTruthy();
+    expect(panel.textContent).not.toMatch(/Choice[A-C]/);
+  });
+
   it('the layer bar says what the template does, without its 1EdTech name; Try scoring fills and clears', () => {
     const { id } = setup();
     const bar = one('[data-scoring-layerbar]').textContent;

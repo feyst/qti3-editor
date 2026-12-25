@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from './fixtures';
+import { waitForIdle } from './idle';
 import { queueXsdCheck } from './xsd';
 
 /** Focus must never be on `body` after an action (schil.md section 2). Polls briefly: the
@@ -15,10 +16,18 @@ export async function expectFocusNotBody(page: Page, step: string): Promise<void
     .not.toMatch(/^(BODY|NONE|HTML)$/);
 }
 
-/** Press keys one by one and check focus after each. */
+/** The longest timer the app uses to move the focus after a key; the longer ones are reminders and saves. */
+const FOCUS_TIMER = 100;
+
+/**
+ * Press keys one by one and check focus after each. The next key waits until the app has moved the
+ * focus where this one sends it (a frame or a short timer later): a Tab or a letter pressed before
+ * that goes to the old place on a busy machine.
+ */
 export async function press(page: Page, ...keys: string[]): Promise<void> {
   for (const key of keys) {
     await page.keyboard.press(key);
+    await waitForIdle(page, FOCUS_TIMER);
     await expectFocusNotBody(page, key);
   }
 }

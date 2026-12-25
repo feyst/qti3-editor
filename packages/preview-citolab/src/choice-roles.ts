@@ -2,7 +2,8 @@
  * The player draws a choice as a custom element with a mark inside its shadow root and no role, so
  * a screen reader says "Rhine" and nothing else: not that it is one of several, nor whether it is
  * chosen. This gives each choice its role (radio, or checkbox when several may be chosen), its
- * checked state, and the interaction its group role, named by its prompt.
+ * checked state, on the element that takes the focus, and the interaction its group role, named by
+ * its prompt.
  *
  * It only sets attributes on the player's elements and changes nothing of how the player works.
  */
@@ -28,7 +29,12 @@ function sync(host: HTMLElement): void {
       group.setAttribute('aria-labelledby', prompt.id);
     }
     for (const choice of Array.from(group.querySelectorAll<ChoiceElement>('qti-simple-choice'))) {
-      choice.setAttribute('role', single ? 'radio' : 'checkbox');
+      // The player focuses a control inside the choice: that one is the radio or checkbox, or a
+      // screen reader lands on an element without role or name.
+      const control = choice.shadowRoot?.querySelector<HTMLElement>('[part="control"][tabindex]');
+      const target = control ?? choice;
+      if (control) choice.setAttribute('role', 'none');
+      target.setAttribute('role', single ? 'radio' : 'checkbox');
       // WebKit does not take the name from what the choice slots into its shadow root, and an answer
       // without text or picture description (the author has not filled it in yet) has none at all.
       const alts = Array.from(
@@ -36,10 +42,10 @@ function sync(host: HTMLElement): void {
         (i) => i.getAttribute('alt') ?? '',
       );
       const text = [choice.textContent, ...alts].join(' ').replace(/\s+/g, ' ').trim();
-      choice.setAttribute('aria-label', text !== '' ? text : EMPTY_CHOICE);
-      choice.setAttribute('aria-checked', String(choice.checked === true));
-      if (choice.disabled === true) choice.setAttribute('aria-disabled', 'true');
-      else choice.removeAttribute('aria-disabled');
+      target.setAttribute('aria-label', text !== '' ? text : EMPTY_CHOICE);
+      target.setAttribute('aria-checked', String(choice.checked === true));
+      if (choice.disabled === true) target.setAttribute('aria-disabled', 'true');
+      else target.removeAttribute('aria-disabled');
     }
   }
 }

@@ -18,7 +18,9 @@ test('#13, #14, #17 lines start together, the answer box popover is dark in dark
         .locator(selector)
         .first()
         .evaluate((el) => Math.round(el.getBoundingClientRect().left));
-    expect(await left('[data-read-aloud-toggle]')).toBe(await left('.qe-showbar-label'));
+    await expect
+      .poll(async () => await left('[data-read-aloud-toggle]'))
+      .toBe(await left('.qe-showbar-label'));
   });
 
   await test.step('#13 the popover: a visible label, its own colours, a normal checkbox', async () => {
@@ -51,6 +53,8 @@ test('#13, #14, #17 lines start together, the answer box popover is dark in dark
     await press(page, 'Control+Shift+3');
     const view = page.locator('[data-xml-editor] .cm-scroller');
     await expect(view).toBeVisible();
-    expect(await view.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await expect
+      .poll(async () => await view.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
+      .toBe(true);
   });
 });

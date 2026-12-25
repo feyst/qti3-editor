@@ -82,7 +82,7 @@ test(
     const [x, y] = await centre(page, 'top', 0);
     await page.mouse.click(x, y);
     await expect(selectedCells(page)).toHaveCount(0);
-    expect(await caret(page)).toEqual([0, 0]);
+    await expect.poll(async () => await caret(page)).toEqual([0, 0]);
     // 4
     await press(page, 'Control+v');
     await expect(top(page).nth(0)).toHaveText('c1');
@@ -92,6 +92,6 @@ test(
     await dragC1C2(page);
     await page.mouse.click(x, y);
     await expect(selectedCells(page)).toHaveCount(0);
-    expect(await caret(page)).toEqual([0, 0]);
+    await expect.poll(async () => await caret(page)).toEqual([0, 0]);
   },
 );

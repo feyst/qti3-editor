@@ -32,7 +32,9 @@ test('Shift+F10 on an answer and on the object: Esc back, Delete and Ctrl+Z, Pro
     expect(names.join('|')).toContain('Mark correct');
     await expect(page.getByRole('menuitemcheckbox', { name: /Keep in place/ })).toBeVisible();
     await expectNoAxeViolations(page, 'answer menu');
-    expect(await menu(page).ariaSnapshot()).toContain('menuitem "Mark correct"');
+    await expect
+      .poll(async () => await menu(page).ariaSnapshot())
+      .toContain('menuitem "Mark correct"');
 
     // Esc closes it and the focus is back on the answer text.
     await press(page, 'Escape');

@@ -2,7 +2,7 @@ import { parseTest } from '@qti3-editor/qti-model';
 import { describe, expect, it } from 'vitest';
 import type { Attention, AttentionList } from '../package/attention';
 import { PACKAGE_LIST_TEXTS } from '../package/texts';
-import { problemsElsewhere, problemsOfTest, rowKeyOfPlace } from './testProblems';
+import { placeInTest, problemsElsewhere, problemsOfTest, rowKeyOfPlace } from './testProblems';
 
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
 // No white space between the elements, so the row keys are the plain indices.
@@ -40,6 +40,12 @@ describe('the problems of an open test (Problems panel)', () => {
     expect(rowKeyOfPlace(root, { kind: 'item-ref', identifier: 'q1' })).toBe('0.0.0');
     expect(rowKeyOfPlace(root, { kind: 'item-ref', identifier: 'nope' })).toBeNull();
   });
+
+  it('names the place in teacher words with its title, not by kind and identifier (walkthrough 2026-12-25)', () => {
+    const root = parseTest(xml).root;
+    expect(placeInTest(root, { kind: 'section', identifier: 'sA' })).toBe('In section “A”');
+    expect(placeInTest(root, { kind: 'section', identifier: 'nope' })).toBeNull();
+  });
 });
 
 describe('Check on a test says what the status bar says (hand test 2026-12-23)', () => {
@@ -57,5 +63,14 @@ describe('Check on a test says what the status bar says (hand test 2026-12-23)',
     expect(problemsElsewhere({ errors: 1, warnings: 1 }, [note])).toBe(2);
     expect(problemsElsewhere({ errors: 1, warnings: 0 }, own)).toBe(0);
     expect(problemsElsewhere(null, own)).toBe(0);
+  });
+
+  it('counts the to-dos of the items too, as the status bar does (hand test 2026-12-25, L-n6)', () => {
+    const own = problemsOfTest(list, 'tests/exam.xml');
+    // A test without errors of its own, with 4 to-dos in an item: not "No problems in this test" alone.
+    expect(problemsElsewhere({ errors: 0, warnings: 0, todo: 4 }, [])).toBe(4);
+    // A to-do of the test itself is listed, so it is not counted again.
+    const todo = { ...own[0], severity: 'note', todo: true } as Attention;
+    expect(problemsElsewhere({ errors: 0, warnings: 0, todo: 1 }, [todo])).toBe(0);
   });
 });

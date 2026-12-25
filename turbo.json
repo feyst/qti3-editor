@@ -27,6 +27,7 @@
       ],
       "env": [
         "CI",
+        "I18N_STRICT",
         "QTI_*",
         "UPDATE_*",
         "XMLLINT_*",
@@ -56,6 +57,7 @@
       ],
       "env": [
         "CI",
+        "I18N_STRICT",
         "QTI_*",
         "UPDATE_*",
         "XMLLINT_*",

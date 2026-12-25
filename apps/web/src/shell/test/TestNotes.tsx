@@ -2,7 +2,7 @@ import { testOutline } from '@qti3-editor/editor';
 import { validation } from '@qti3-editor/qti-model';
 import { useMemo, useState } from 'react';
 import { useShell } from '../context';
-import { Card, nextChangeKey, useFixes } from '../margin/ProblemMargin';
+import { Card, countText, nextChangeKey, useFixes } from '../margin/ProblemMargin';
 import { fixText, mt } from '../margin/texts';
 import type { Problem } from '../problems';
 import { validateTest } from './validateTest';
@@ -49,7 +49,7 @@ export function TestNotes({ doc }: { doc: Doc }) {
   return (
     <section className="qe-margin qe-test-notes" aria-label={mt('title')} data-problem-margin>
       <h2>
-        {mt('title')} <span className="qe-muted">{mt('count', { count: problems.length })}</span>
+        {mt('title')} <span className="qe-muted">{countText(problems)}</span>
       </h2>
       <ol className="qe-margin-list">
         {problems.map((problem) => (

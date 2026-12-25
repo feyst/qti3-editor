@@ -159,7 +159,7 @@ for (const [where, csp] of [
         // The picture as object plays as an img (object-src 'none': no object of the package loads).
         await expect.poll(() => loaded(player, 'Leaf B')).toBe(true);
         await expect(player.locator('object')).toHaveCount(0);
-        expect(await violations(page)).toEqual([]);
+        await expect.poll(async () => await violations(page)).toEqual([]);
       });
 
       await test.step('the preview of a question with a picture as object (shown as img)', async () => {
@@ -172,7 +172,7 @@ for (const [where, csp] of [
         const preview = page.locator('[data-citolab-preview]');
         await expect(preview.getByText('Which colour is the leaf B?')).toBeVisible();
         await expect.poll(() => loaded(preview, 'Leaf B')).toBe(true);
-        expect(await violations(page)).toEqual([]);
+        await expect.poll(async () => await violations(page)).toEqual([]);
       });
     },
   );

@@ -21,7 +21,9 @@ test(
       Object.freeze(Object.prototype);
     });
     await openApp(page, 'runtime:tauri');
-    expect(await page.evaluate(() => Object.isFrozen(Object.prototype))).toBe(true);
+    await expect
+      .poll(async () => await page.evaluate(() => Object.isFrozen(Object.prototype)))
+      .toBe(true);
 
     await newItem(page);
     await insertChoice(page);

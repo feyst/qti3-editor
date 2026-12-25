@@ -22,7 +22,7 @@ test("[A2] Ctrl+Q with unsaved work: Cancel and a cancelled Save as keep the win
   // Nothing queued: the system's Save window is cancelled.
   await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  expect(await exited()).toBe(false);
+  await expect.poll(async () => await exited()).toBe(false);
 
   await press(page, 'Control+q');
   await dialog.getByRole('button', { name: "Don't save" }).click();

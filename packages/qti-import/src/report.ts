@@ -38,6 +38,8 @@ export type ImportCode =
   | 'import.value-not-converted'
   | 'import.value-not-valid'
   | 'import.id-duplicate'
+  | 'import.structure-fixed'
+  | 'import.formatting-dropped'
   | 'import.identifier-renamed'
   | 'import.template-unknown'
   | 'import.apip-converted'
@@ -121,6 +123,7 @@ export interface ImportMessage {
 }
 
 export type ImportVariant =
+  | 'root'
   | 'manifest'
   | 'usage-data'
   | 'converted'

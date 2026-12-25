@@ -630,7 +630,7 @@
     },
     "about": {
       "title": "Over $t(app.name)",
-      "text": "Een editor voor toetsmateriaal in QTI 3.0 die werkt als een tekstverwerker.",
+      "text": "Een editor voor toetsmateriaal in QTI 3.0.1 die werkt als een tekstverwerker.",
       "player": "Het voorbeeld toont vragen met de speler qti-components van Citolab. Een andere speler kan ze anders tonen."
     }
   },
@@ -706,7 +706,7 @@
   },
   "announce": {
     "checkNone": "Controle klaar: geen problemen.",
-    "checkDone": "Controle klaar: {{summary}}.",
+    "checkDone": "Controle klaar. {{summary}}.",
     "problem": "{{severity}} {{n}} van {{total}}: {{message}}",
     "moved": "Antwoord {{letter}} verplaatst naar plaats {{n}} van {{total}}."
   },

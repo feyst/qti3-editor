@@ -4,6 +4,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { expectNoAxeViolations, newItem, openApp, press } from './helpers';
+import { waitForIdle } from './idle';
 
 const COUNT = 8;
 const titleOf = (n: number) => `Question ${String(n)} about the water cycle in the mountains`;
@@ -55,9 +56,12 @@ test('one line, the selected tab in view, arrows and More tabs reach every tab',
     const tab = await tablist(page).getByRole('tab', { selected: true }).boundingBox();
     expect(bar?.height ?? 99).toBeLessThanOrEqual((tab?.height ?? 0) + 8);
     // The page is not pushed sideways either.
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
-    ).toBe(true);
+    await expect
+      .poll(
+        async () =>
+          await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      )
+      .toBe(true);
 
     // The newest tab is selected and in view; a long title is cut, the whole title is its tooltip.
     const last = tablist(page).getByRole('tab', { selected: true });
@@ -84,6 +88,8 @@ test('one line, the selected tab in view, arrows and More tabs reach every tab',
 
   await test.step('keyboard', async () => {
     const tabs = tablist(page).getByRole('tab');
+    // The tab chosen above still has a focus of its own on the way; it must not take it from here.
+    await waitForIdle(page);
     await tablist(page).getByRole('tab', { selected: true }).focus();
 
     // Home and End reach the ends, each brought into view; the selection does not follow the focus.

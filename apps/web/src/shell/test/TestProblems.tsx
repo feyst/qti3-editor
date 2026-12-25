@@ -9,7 +9,7 @@ import { usePackageProblemCounts } from '../package/problemCounts';
 import { pk } from '../package/texts';
 import { useCountedPackage } from '../package/usePackageEdit';
 import type { Doc } from '../store';
-import { problemsElsewhere, problemsOfTest, rowKeyOfPlace } from './testProblems';
+import { placeInTest, problemsElsewhere, problemsOfTest, rowKeyOfPlace } from './testProblems';
 import { focusRow } from './TestView';
 import { useTest } from './useTest';
 
@@ -56,8 +56,8 @@ export function TestProblems({ doc }: { doc: Doc }) {
         {rest}
       </>
     );
+  const root = test.state?.doc.root;
   const go = (at: (typeof entries)[number]['at']): void => {
-    const root = test.state?.doc.root;
     const key = root && at ? rowKeyOfPlace(root, at) : null;
     test.patch({
       sheet: 'outline',
@@ -94,7 +94,10 @@ export function TestProblems({ doc }: { doc: Doc }) {
                 <span>{t(e.todo ? 'problems.todo' : `problems.severity.${e.severity}`)}</span>
               </span>
               <span className="qe-problem-msg">{e.text}</span>
-              <span className="qe-problem-place">{e.place || editorT('page.problem.nowhere')}</span>
+              <span className="qe-problem-place">
+                {(root && e.at ? placeInTest(root, e.at) : null) ??
+                  (e.place || editorT('page.problem.nowhere'))}
+              </span>
             </button>
             {/* TEST-10 also has the fix of the questions, as in the packing list (ADR 0069). */}
             {e.rule === 'TEST-10'

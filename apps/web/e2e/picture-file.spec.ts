@@ -41,14 +41,17 @@ test('a picture chosen as a file shows on the page and in Try it; the item keeps
   });
   await test.step('the page shows a blob that answers', async () => {
     await expect(frames(page).locator('svg image').first()).toHaveAttribute('href', /^blob:/);
-    expect(
-      await page.evaluate(async () => {
-        const href = document
-          .querySelector('#qe-doc-panel [data-qe-object="interaction"] svg image')
-          ?.getAttribute('href');
-        return href ? (await fetch(href)).status : 0;
-      }),
-    ).toBe(200);
+    await expect
+      .poll(
+        async () =>
+          await page.evaluate(async () => {
+            const href = document
+              .querySelector('#qe-doc-panel [data-qe-object="interaction"] svg image')
+              ?.getAttribute('href');
+            return href ? (await fetch(href)).status : 0;
+          }),
+      )
+      .toBe(200);
   });
   await test.step('the item keeps the path', async () => {
     await press(page, 'Control+Shift+3');

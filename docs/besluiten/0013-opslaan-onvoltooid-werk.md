@@ -78,3 +78,10 @@ opslag "1 error", bij het item, de toets en de paklijst. Een docent die opslaat 
 3. Dit vervangt het onderscheid tussen een nieuw, nooit opgeslagen item en een opgeslagen item:
    de eerste opslag verandert niets aan de meldingen. Opslaan wordt nooit geblokkeerd.
 4. Gelijke to-do's van één blok worden overal samengevoegd ("3 answers are empty").
+
+## Aanvulling 2026-12-25: een open to-do houdt elke export tegen
+
+Besluit van de lead na de doorloop (M1): er is één regel. Een open to-do houdt *Export for delivery* en *Check and save as
+zip* tegen, ook bij een vraag die geen toets gebruikt en ook als de specificatie de inhoud goedkeurt
+(`qti-correct-response` is optioneel, info§5.35). Het is een regel van de editor; "Why" bij de to-do zegt dat en zegt dat
+de export erop wacht. *Export item* deed dit al. Opslaan wordt nooit tegengehouden.

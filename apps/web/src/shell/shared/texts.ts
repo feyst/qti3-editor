@@ -187,6 +187,10 @@ export const SHARED_SHEET_TEXTS = {
   'sharedSheet.head.missingHint':
     'The file is not in the package. Repair it on Shared texts and tools (Ctrl+Shift+K).',
   'sharedSheet.head.hint': 'Enter or double-click edits it.',
+  'sharedSheet.view.headingFile': 'Included file · {{title}}',
+  'sharedSheet.view.openedFile': 'Included file “{{title}}” opened.',
+  'sharedSheet.view.fileNote':
+    '{{path}} is included by other files of the package. It has no settings of its own.',
   'sharedSheet.view.heading': 'Shared text · {{title}}',
   'sharedSheet.view.label': 'Text of the shared text',
   'sharedSheet.view.usedBy': 'Used by {{count}} items: {{names}}. A change shows in all of them.',

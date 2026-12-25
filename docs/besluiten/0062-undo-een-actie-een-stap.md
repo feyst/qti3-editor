@@ -177,10 +177,17 @@ een test bewezen; de eigenaar schrijft eerst een falende e2e (zoals `test.fail` 
     en de melding noemt de vraag (`packageList.undo.docChangedSince`).
 - Redo gaat net zo, de andere kant op.
 - Een pakketstap met open vragen wordt nooit samengevoegd met de vorige stap.
-- Niet in §2d, en dus met de oude regel (niets veranderen en het zeggen): een toets of een gedeelde
-  tekst in een tab, en een vraag waarvan de pagina nooit getoond is (die heeft geen geschiedenis).
-  Een hernoemd of verplaatst bestand dat open is, valt hier ook onder: het pad van de tab zelf
-  verandert.
+- Een gedeelde tekst in een tab doet mee met haar bestand; de tab leest haar pagina daarna opnieuw.
+- Een toets in een tab doet mee (2026-12-25): de wijziging is één stap in de geschiedenis van de
+  toets. Ligt die stap bij undo nog bovenop, dan is het één undo daar. Test:
+  `package/openTestStep.test.ts`.
+- Niet in §2d, en dus met de oude regel (niets veranderen en het zeggen): een vraag waarvan de
+  pagina nooit getoond is (die heeft geen geschiedenis) en een toets waarvan een tekst openstaat in
+  het tekstvlak (dat vlak houdt de boom vast).
+- Een open bestand kan niet worden hernoemd of verplaatst. Het pad is de sleutel van de tab, van
+  haar geschiedenis en van haar journaal; een pakketstap weigert daarom al vóór er iets verandert,
+  en er is dus nooit een undo die een tab naar een nieuw pad moet brengen. Test:
+  `package/openDocStep.test.ts` (‘a file that is open cannot be renamed’).
 - Op B2 (§2a, G1–G3 gebouwd): een vraag heeft één geschiedenis, ook als Scoring of XML vooraan
   staat, en attributen zitten erin. Undo van de pagina gaat daarom via `stepItem`, en een vraag doet
   mee zodra haar pagina een state heeft (`takesPackageChange`).

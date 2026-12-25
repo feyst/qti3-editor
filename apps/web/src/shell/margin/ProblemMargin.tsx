@@ -264,6 +264,8 @@ export function Card({
         <summary>{mt('why')}</summary>
         <p>
           {spec ? mt('whySpec') : mt('whyAuthoring')}{' '}
+          {/* The editor's own rule (ADR 0013): QTI itself may well be valid. */}
+          {problem.todo === true ? `${mt('whyTodo')} ` : null}
           {showQtiNames ? mt('whyRule', { rule: problem.ruleId }) : null}
           {showQtiNames && spec ? ` ${mt('whyRefs', { refs: refs.join(', ') })}` : null}
         </p>
@@ -273,7 +275,7 @@ export function Card({
 }
 
 /** "2 problems, 1 to do": a to-do is no problem yet (ADR 0013), as in the status bar. */
-function countText(problems: readonly Problem[]): string {
+export function countText(problems: readonly Problem[]): string {
   const { todo } = countBySeverity(problems);
   const others = problems.length - todo;
   return [

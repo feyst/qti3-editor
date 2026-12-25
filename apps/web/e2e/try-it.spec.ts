@@ -44,7 +44,7 @@ test(
     await expect(frame(page)).toHaveClass(/qe-trying/);
     await expect(frame(page).locator('.qe-object-tab')).toContainText('trying as a student');
     // Focus goes to the first control of the student view.
-    expect((await active(page)).tag).toBe('INPUT');
+    await expect.poll(async () => (await active(page)).tag).toBe('INPUT');
     await expect(page.getByRole('status').filter({ hasText: 'Trying' }).first()).toContainText(
       'Esc returns to editing',
     );

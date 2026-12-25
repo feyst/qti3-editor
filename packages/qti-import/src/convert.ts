@@ -46,6 +46,7 @@ import {
   WRITE_DEFAULTS,
 } from './generated/mapping';
 import { fixIdentifiers } from './identifiers';
+import { repairConverted, repairSource, type Repair } from './repair';
 import { applyApip, type ApipNote } from './apip';
 import { withoutApipProfile } from './source';
 import { plainText } from './plain';
@@ -191,6 +192,7 @@ export function convertQti2(
     ? root.children.filter((c): c is XmlElement => c.kind === 'element' && c.ns === NS_APIP)
     : [];
   ctx.apip = new Set(apip);
+  report(ctx, repairSource(root), (name) => name);
   const out = convertElement(root, ctx, [], '', 1, true);
   const converted = Array.isArray(out) ? out[0] : out;
   if (!converted || converted.kind !== 'element')
@@ -205,16 +207,22 @@ export function convertQti2(
       apipNote(ctx),
     );
 
+  report(ctx, repairConverted(converted), (name) => NAME_IN_2.get(name) ?? name);
+
+  const rootName = converted.attributes['identifier'];
   const renamed = fixIdentifiers(converted);
   if (renamed.size > 0) {
     const list = [...renamed].map(([from, to]) => `"${from}" to "${to}"`).join(', ');
-    say(
+    // Another system may know the item or test by its own identifier; the rest is internal.
+    const own = converted.attributes['identifier'] !== rootName;
+    const m = say(
       ctx,
-      'info',
+      own ? 'warning' : 'info',
       'import.identifier-renamed',
-      `QTI 3.0.1 does not allow these identifiers (info§7.6); they are renamed, with everything that refers to them: ${list}.`,
+      `QTI 3.0.1 does not allow these identifiers (info§7.16); they are renamed, with everything that refers to them: ${list}.`,
       { el: root, path: `/${root.name}`, attribute: 'identifier' },
     );
+    if (own) ctx.messages[ctx.messages.indexOf(m)] = { ...m, variant: 'root' };
   }
 
   if (
@@ -300,6 +308,85 @@ function rubricUse(raw: string): string {
     .trim()
     .replace(/^ext:/, '')
     .replace(/[^A-Za-z0-9_.-]/g, '_')}`;
+}
+
+const NAME_IN_2: ReadonlyMap<string, string> = new Map(
+  Object.entries(ELEMENT_MAP).map(([old, now]) => [now, old]),
+);
+
+/** The messages of what `repair.ts` put right, once per element name and kind. */
+function report(ctx: Ctx, repairs: readonly Repair[], nameIn2: (name: string) => string): void {
+  const seen = new Set<string>();
+  for (const r of repairs) {
+    const name = nameIn2(r.el.name);
+    const key = `${r.kind} ${name} ${r.attribute ?? ''} ${r.was ?? ''}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const at = {
+      el: { ...r.el, name },
+      path: `/${name}`,
+      ...(r.attribute !== undefined ? { attribute: r.attribute } : {}),
+      ...(r.was !== undefined ? { was: r.was } : {}),
+    };
+    switch (r.kind) {
+      case 'structure':
+        say(
+          ctx,
+          'info',
+          'import.structure-fixed',
+          `The content of <${name}> was not in the order or place the schema asks for; it is put right.`,
+          at,
+        );
+        break;
+      case 'formatting':
+        say(
+          ctx,
+          'warning',
+          'import.formatting-dropped',
+          `<${name}> is left out and its content is kept: QTI 3.0.1 has no such element, or it lacks what it needs.`,
+          at,
+        );
+        break;
+      case 'required':
+        say(
+          ctx,
+          'warning',
+          'import.required-attribute-written',
+          `<${name}> had no ${r.attribute ?? ''}, which QTI 3.0.1 requires; ${r.attribute ?? ''}="${r.now ?? ''}" is written.`,
+          at,
+        );
+        break;
+      case 'description': {
+        const m = say(
+          ctx,
+          'warning',
+          'import.picture-object',
+          `<${name}> had no alt; an empty one is written. Describe the picture.`,
+          at,
+        );
+        ctx.messages[ctx.messages.indexOf(m)] = { ...m, variant: 'no-description' };
+        break;
+      }
+      case 'value':
+        say(
+          ctx,
+          'warning',
+          'import.value-replaced',
+          `The value "${r.was ?? ''}" of ${r.attribute ?? ''} is written "${r.now ?? ''}" in QTI 3.0.1.`,
+          at,
+        );
+        break;
+      case 'dropped':
+        say(
+          ctx,
+          'warning',
+          'import.value-not-converted',
+          `The value "${r.was ?? ''}" of ${r.attribute ?? ''} of <${name}> is not allowed in QTI 3.0.1; the attribute is left out.`,
+          at,
+        );
+        break;
+    }
+  }
 }
 
 // ---- helpers -------------------------------------------------------------------------------
@@ -457,6 +544,23 @@ function convertElement(
 ): XmlNode | XmlNode[] {
   const path = pathOf(parentPath, el, index);
   const at = { el, path };
+
+  // A portable custom interaction of 2.x stands in a customInteraction; on its own it has no place.
+  if (
+    (el.name === 'portableCustomInteraction' || el.name === 'portableInfoControl') &&
+    !(el.ns !== null && QTI2_NAMESPACES.has(el.ns)) &&
+    trail[trail.length - 1] !== 'qti-custom-interaction'
+  ) {
+    const m = say(
+      ctx,
+      'error',
+      'import.element-not-converted',
+      `<${el.name}> is not converted: it is only converted inside a customInteraction.`,
+      at,
+    );
+    const mk = marker(trail, withSource(ctx, m, el), ctx);
+    return mk ? [mk] : [];
+  }
 
   // Elements of other vocabularies: kept as they are, apart from moved namespaces.
   if (el.ns === null || !QTI2_NAMESPACES.has(el.ns)) return convertForeign(el, ctx, path);
@@ -876,6 +980,8 @@ function convertAttributes(
       }
     }
     if (el.name === 'rubricBlock' && to === 'use') {
+      // An empty purpose counts as none: it is derived below, with its warning.
+      if (raw.trim() === '') continue;
       const use = rubricUse(raw);
       if (use !== raw)
         say(
@@ -949,7 +1055,7 @@ function convertAttributes(
     // With rules of its own, integer operators may work on SCORE: reported, not converted.
     const m = say(
       ctx,
-      'info',
+      'warning',
       'import.base-type-changed',
       'SCORE stays an integer, because the item has no standard template; QTI 3.0.1 says SCORE is a float (info§2.2.2.3).',
       { el, path, attribute: 'baseType' },

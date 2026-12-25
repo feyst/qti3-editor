@@ -5,6 +5,7 @@ import { cp, parseItem, parseStimulus } from '@qti3-editor/qti-model';
 import { createPackageData, unzipPackage, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
 import { expectNoAxeViolations, openApp, press, expectXsdValid } from './helpers';
+import { waitForIdle } from './idle';
 
 const PKG = '/Documents/Tides.zip';
 const NS = 'http://www.imsglobal.org/xsd/imsqtiasi_v3p0';
@@ -123,6 +124,7 @@ const line = (page: Page, path: string) => page.locator(`[data-line-item="${path
 const lineButton = (page: Page, path: string) => page.locator(`[data-line="${path}"]`);
 
 async function showList(page: Page): Promise<void> {
+  await waitForIdle(page);
   if (!(await list(page).isVisible())) await press(page, 'Control+Shift+p');
   await expect(list(page)).toBeVisible();
 }

@@ -67,11 +67,14 @@ test('a teacher finds a word, goes to a field of Properties and replaces the wor
     await what.press('Enter');
     const field = page.locator('[data-control-id="page.image.description"]');
     await expect(field).toBeFocused();
-    expect(
-      await field.evaluate((el: HTMLInputElement) =>
-        el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0),
-      ),
-    ).toBe('sun');
+    await expect
+      .poll(
+        async () =>
+          await field.evaluate((el: HTMLInputElement) =>
+            el.value.slice(el.selectionStart ?? 0, el.selectionEnd ?? 0),
+          ),
+      )
+      .toBe('sun');
     await press(page, 'Control+f');
     await expectNoAxeViolations(page, 'the page with Find open');
     await press(page, 'Escape');

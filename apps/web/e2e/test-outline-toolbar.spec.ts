@@ -119,22 +119,25 @@ test.describe('Test outline toolbar', () => {
     await test.step('one tab stop: arrows, Home and End; a button that is off says why', async () => {
       await toolbar(page).getByRole('button', { name: 'Add test part' }).focus();
       await press(page, 'ArrowRight');
-      expect(await activeName(page)).toBe('Add section');
+      await expect.poll(async () => await activeName(page)).toBe('Add section');
       await press(page, 'End');
-      expect(await activeName(page)).toBe('Show settings');
+      await expect.poll(async () => await activeName(page)).toBe('Show settings');
       await press(page, 'Home');
       for (let i = 0; i < 5; i += 1) await press(page, 'ArrowRight');
-      expect(await activeName(page)).toBe('Move up');
+      await expect.poll(async () => await activeName(page)).toBe('Move up');
       const moveUp = toolbar(page).getByRole('button', { name: 'Move up' });
       await expect(moveUp).toHaveAttribute('aria-disabled', 'true');
       await expect(moveUp).toHaveAccessibleDescription(/Select a part, section or item/);
       // Tab leaves the toolbar in one step; Shift+Tab comes back where the arrows left it.
       await press(page, 'Tab');
-      expect(await page.evaluate(() => !!document.activeElement?.closest('[role="toolbar"]'))).toBe(
-        false,
-      );
+      await expect
+        .poll(
+          async () =>
+            await page.evaluate(() => !!document.activeElement?.closest('[role="toolbar"]')),
+        )
+        .toBe(false);
       await press(page, 'Shift+Tab');
-      expect(await activeName(page)).toBe('Move up');
+      await expect.poll(async () => await activeName(page)).toBe('Move up');
     });
 
     await test.step('Show is a menu of two choices', async () => {
@@ -247,7 +250,7 @@ test.describe('Test outline toolbar', () => {
       await expect(menu).toBeVisible();
       await press(page, 'Escape');
       await expect(menu).toBeHidden();
-      expect(await activeName(page)).toBe('More actions');
+      await expect.poll(async () => await activeName(page)).toBe('More actions');
       await toolbar(page).evaluate((el) => (el.style.maxWidth = ''));
     });
 

@@ -124,6 +124,8 @@
 /* The page: a white sheet on the desk. The real document plane is design step 2. */
 
 .qe-page {
+  /* The sheet stays light in the dark theme: the white ring of the chrome does not show on it. */
+  --qe-focus: var(--qe-page-focus);
   max-width: 55.3846rem;
   margin: var(--qe-space-6) auto;
   padding: var(--qe-space-6) 3.6923rem;

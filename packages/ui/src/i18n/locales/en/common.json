@@ -630,7 +630,7 @@
     },
     "about": {
       "title": "About $t(app.name)",
-      "text": "A word-processor-like editor for QTI 3.0 assessment content.",
+      "text": "A word-processor-like editor for QTI 3.0.1 assessment content.",
       "player": "Preview shows questions with the Citolab qti-components player. Another player may show them differently."
     }
   },

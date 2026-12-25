@@ -22,8 +22,8 @@ export interface PackageEditHost {
   packageTabId(): string;
   /**
    * ADR 0062 §2d: the file of a question open in a tab, as the tab has it now (with what was typed
-   * there). Null for a tab that cannot take a change of the package: a test, a shared text, or a
-   * question in front that shows Scoring or XML.
+   * there). Null for a tab that cannot take a change of the package: a question whose page was
+   * never shown, or a test with its text plane open.
    */
   openFile?(docId: string): Uint8Array | null;
   /**
@@ -75,7 +75,7 @@ export function packageEditOf(
     const manifestChanged = text(manifestBefore) !== text(manifestAfter);
     if (changed.length === 0 && !manifestChanged) return false;
     // A question open in a tab gets the change as a step of its own page (ADR 0062 §2d). A tab that
-    // cannot (a test, a shared text, a question in front without its page) keeps the old rule.
+    // cannot (see `openFile`), and a file that the edit renames, keep the old rule.
     const prepared: (() => OpenDocChange)[] = [];
     for (const d of docs) {
       if (!controller.inOpenPackage(d.id)) continue;

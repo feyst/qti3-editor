@@ -13,6 +13,7 @@ import { AUTHOR } from '@qti3-editor/editor';
 import type { ModelPath } from '@qti3-editor/qti-model';
 import type { RecentEntry, RecoverySummary, SaveStatus } from '@qti3-editor/platform';
 import { defaultScenario, type Scenario } from './preview/sitting';
+import { contentLanguage } from './contentLanguage';
 
 export interface PackageItemSummary {
   readonly id: string;
@@ -23,7 +24,7 @@ export interface PackageItemSummary {
   /** The `identifier` of the document's root element, when it has one. */
   readonly identifier?: string;
   /** What the document is (ux P1-2); without it, an item. */
-  readonly kind?: 'item' | 'stimulus' | 'test';
+  readonly kind?: 'item' | 'stimulus' | 'test' | 'fragment';
 }
 
 export interface PackageSummary {
@@ -214,7 +215,7 @@ export function emptyAttrs(): ItemAttributes {
   return {
     title: '',
     label: '',
-    'xml:lang': 'en-GB',
+    'xml:lang': contentLanguage(),
     adaptive: false,
     'time-dependent': false,
     'tool-name': appTool().name,

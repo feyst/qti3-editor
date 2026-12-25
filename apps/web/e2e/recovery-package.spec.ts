@@ -96,7 +96,7 @@ test('after a crash a saved package comes back whole with its tabs, and XML not 
   await test.step('both questions, the same tabs, and saved into the same file', async () => {
     await page.getByRole('button', { name: /Open recovered version/ }).click();
     await expect.poll(() => docTabs(page)).toEqual(before);
-    expect(await activeTab(page)).toBe(active);
+    await expect.poll(async () => await activeTab(page)).toBe(active);
     await expect(items(page)).toHaveCount(2);
     await expect(page.locator('.qe-pkg-where')).not.toHaveText('Not saved yet');
     await items(page).filter({ hasText: 'Second' }).dblclick();

@@ -177,6 +177,21 @@ describe('editing', () => {
     expectValid(doc);
   });
 
+  it('titles a new section in the language the app sets ("Sectie A"), English until then (walkthrough 2026-12-25)', () => {
+    T.setSectionTitle((letter) => `Sectie ${letter}`);
+    try {
+      let doc = T.newTestDocument({ identifier: 't', title: 'Toets' });
+      expect(row(doc, 'section-1').title).toBe('Sectie A');
+      doc = T.addSection(doc, row(doc, 'section-1').path).doc;
+      expect(row(doc, 'section-B').title).toBe('Sectie B');
+    } finally {
+      T.setSectionTitle((letter) => `Section ${letter}`);
+    }
+    expect(row(T.newTestDocument({ identifier: 't', title: 'Test' }), 'section-1').title).toBe(
+      'Section A',
+    );
+  });
+
   it('moves up and down, into the section above and out again', () => {
     let doc = T.readTestDocument(TEST_300);
     let r = T.move(doc, row(doc, 'q2').path, 'up');

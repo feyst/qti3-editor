@@ -363,7 +363,7 @@ function copyMessage(m: rp.PlayerTest['messages'][number], titleOf: (id: string)
 }
 
 /** The fixed *Players can differ* rules that apply to this test (ADR 0052 aanvulling, point 3). */
-function fixedDiffers(test: XmlElement, files: ReturnType<typeof testFiles>): string[] {
+export function fixedDiffers(test: XmlElement, files: ReturnType<typeof testFiles>): string[] {
   const out: string[] = [];
   const drawsOwn = Object.values(files.items).some(
     (item) =>

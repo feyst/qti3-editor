@@ -100,6 +100,7 @@ export function mount(source: string | null, select: Select): Mounted {
       page: { editor: () => editor },
       announce: (t: string) => announced.push(t),
       packageData: () => null,
+      pathOfDoc: (docId: string) => docId,
       openProperties: (tab: string) => calls.push(`openProperties:${tab}`),
       setView: (view: string) => calls.push(`setView:${view}`),
     },

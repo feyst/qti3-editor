@@ -147,7 +147,7 @@ test('the page works block by block with the keyboard', async ({ page }) => {
       await press(page, 'ArrowDown');
     }
     await expect(announcer(page)).toContainText('Last block.');
-    expect((await active(page)).role).toBe('document');
+    await expect.poll(async () => (await active(page)).role).toBe('document');
   });
 
   await test.step('Shift+F10 asks for the block menu', async () => {

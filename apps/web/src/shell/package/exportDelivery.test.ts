@@ -40,3 +40,19 @@ describe('[impl§6.1] Export for delivery: the gate over the whole package', () 
     expect(blockers.map((b) => b.place).join(' ')).toContain('Question 2');
   });
 });
+
+/** A Short answer nobody has given the answer to: valid QTI (info§5.35), and not done. */
+const open = parseItem(`<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="${NS}" identifier="s1" title="Rivers" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="string"/>
+  <qti-item-body><p>Name it: <qti-text-entry-interaction response-identifier="RESPONSE"/></p></qti-item-body>
+</qti-assessment-item>`);
+
+describe('[info§5.35] an open to-do stops the export, also of an item no test uses', () => {
+  it('lists it as a to-do', () => {
+    const p = cp.createPackage({ identifier: 'PKG' });
+    cp.addItem(p, open, { path: 'items/s1.xml' });
+    const blockers = deliveryBlockers(cp.toPackageData(p).data);
+    expect(blockers.map((b) => [b.text, b.todo])).toEqual([['Give the correct answer.', true]]);
+  });
+});

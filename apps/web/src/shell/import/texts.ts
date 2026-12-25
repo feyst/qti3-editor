@@ -1,8 +1,9 @@
+import { PLAIN_TEXTS } from '@qti3-editor/qti-import';
 import { editorT } from '../editorTexts';
 
 /**
  * UI texts of the QTI 2.x import (`importReport.*`, ADR 0063). English is the source language. The
- * converter's sentences for a teacher (`ImportMessage.plain`, no QTI names) are shown as they come; the
+ * converter's sentences for a teacher (no QTI names) are in its catalogue, `importPlain.*`; the
  * precise one with QTI names (`ImportMessage.text`) only with View > Show QTI names. The labels
  * around them are here.
  */
@@ -116,3 +117,8 @@ export type ImportTextKey = keyof typeof IMPORT_TEXTS extends `importReport.${in
 /** A text of the import report. */
 export const ir = (key: ImportTextKey, params?: Record<string, string | number>): string =>
   editorT(`importReport.${key}`, params);
+
+/** The catalogue of the converter's sentences for a teacher, as UI texts (`importPlain.*`). */
+export const IMPORT_PLAIN_TEXTS: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(PLAIN_TEXTS).map(([key, text]) => [`importPlain.${key}`, text]),
+);

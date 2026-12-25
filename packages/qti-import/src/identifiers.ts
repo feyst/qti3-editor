@@ -1,6 +1,6 @@
 /**
  * QTI 2.x lets an identifier be any string (`000000004`, a URL, the choices `1` and `2`); in 3.0.1 it
- * is an NCName (info§7.6, XSD `IdentifierDType`). This renames the ones that are not, in the converted
+ * is an NCName (info§7.16, XSD `IdentifierDType`). This renames the ones that are not, in the converted
  * tree: every attribute the XSD types as an identifier and every value of base type identifier, pair or
  * directedPair, so a reference keeps naming what it named. The new name depends on the old one only
  * (unless that name is taken), so two documents that name the same thing stay in step.
@@ -38,7 +38,13 @@ export function fixIdentifiers(root: XmlElement): ReadonlyMap<string, string> {
     else words(value, set);
   };
 
+  // A test names a variable of an item `item.variable` (info§2.2): the two are renamed separately.
+  const itemRefs = new Set<string>();
+  const dotted: XmlElement[] = [];
+
   const walk = (el: XmlElement, baseType: string | undefined) => {
+    const id = el.attributes['identifier'];
+    if (el.name === 'qti-assessment-item-ref' && id !== undefined) itemRefs.add(id);
     const own = el.attributes['base-type'] ?? baseType;
     const known = attributesOf(el.name)?.all ?? [];
     for (const [name, value] of Object.entries(el.attributes)) {
@@ -47,7 +53,9 @@ export function fixIdentifiers(root: XmlElement): ReadonlyMap<string, string> {
       const set = (v: string) => {
         el.attributes[name] = v;
       };
-      if (info?.kind === 'list' && info.itemKind === 'identifier') words(value, set);
+      if (el.name === 'qti-variable' && name === 'identifier' && value.includes('.'))
+        dotted.push(el);
+      else if (info?.kind === 'list' && info.itemKind === 'identifier') words(value, set);
       else if (info?.kind === 'identifier' || (info && name === 'identifier')) word(value, set);
       else if ((name === 'map-key' || name === 'target-value') && VALUE_TYPES.has(own ?? ''))
         typed(own ?? '', value, set);
@@ -63,10 +71,28 @@ export function fixIdentifiers(root: XmlElement): ReadonlyMap<string, string> {
   };
   walk(root, undefined);
 
+  for (const el of dotted) {
+    const value = el.attributes['identifier'] ?? '';
+    const set = (v: string) => {
+      el.attributes['identifier'] = v;
+    };
+    const item = value.slice(0, value.indexOf('.'));
+    if (!itemRefs.has(item)) {
+      word(value, set);
+      continue;
+    }
+    const parts = [item, value.slice(item.length + 1)];
+    parts.forEach((part, i) => {
+      word(part, (v) => {
+        parts[i] = v;
+        set(parts.join('.'));
+      });
+    });
+  }
+
   const nameFor = (old: string): string => {
     const earlier = renamed.get(old);
     if (earlier !== undefined) return earlier;
-    // A test names an outcome of an item as `item.outcome`: each part is renamed on its own.
     let base = old.replace(/[^\p{L}\p{M}\p{N}._\u00B7-]/gu, '_');
     if (!valid(base)) base = `id_${base}`;
     let name = base;

@@ -15,6 +15,16 @@
   border: 1px solid var(--qe-page-control);
   border-radius: var(--qe-radius);
 }
+/* In a pop-up the sentence is on the chrome, not on the sheet. */
+.qe-popover .qe-ix-sentence {
+  color: var(--qe-text);
+}
+.qe-popover .qe-ix-sentence-input,
+.qe-popover .qe-ix-sentence-select {
+  background: var(--qe-surface);
+  color: var(--qe-text);
+  border-color: var(--qe-ctrl-border);
+}
 .qe-ix-sentence-input[type='number'] {
   width: 6ch;
 }

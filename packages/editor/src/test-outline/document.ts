@@ -62,6 +62,19 @@ export interface NewTest {
   toolVersion?: string;
 }
 
+/** The title of a new section by its letter; the app sets it in its own language (walkthrough 2026-12-25). */
+let sectionTitleOf = (letter: string): string => `Section ${letter}`;
+
+/** Sets how a new section is titled ("Sectie A" in a Dutch app); English "Section A" until then. */
+export function setSectionTitle(title: (letter: string) => string): void {
+  sectionTitleOf = title;
+}
+
+/** The title of a new section with this letter. */
+export function newSectionTitle(letter: string): string {
+  return sectionTitleOf(letter);
+}
+
 /**
  * A new test: one linear part, submitted per item, with one empty section "Section A" (ADR 0046,
  * kaart.md section 1). An empty section is valid XML; TEST-08 reports it until items are added.
@@ -69,7 +82,7 @@ export interface NewTest {
 export function newTestDocument(init: NewTest): TestDocument {
   const section = createElement('qti-assessment-section', {
     identifier: 'section-1',
-    title: 'Section A',
+    title: newSectionTitle('A'),
     visible: 'true',
   });
   const part = createElement(

@@ -88,9 +88,12 @@ moet zijn. De bouw ligt bij frontend-editor.
      blijft de fallback zoals hij was (ADR 0013).
 3. ***Open the included file*** opent het fragment in een eigen documenttab, net als een gedeelde
    tekst (ADR 0050).
-   - **Status: open.** Wacht op een ontwerp voor het fragmentdocument (eigen tab, schema-root, opslag
-     in het pakket, undo). De knop ontbreekt tot dat ontwerp er is; de tekst `include.props.open`
-     staat klaar.
+   - **Gebouwd** (2026-12-25; info§2.12, impl§9.4.1): het fragment krijgt dezelfde pagina als een
+     gedeelde tekst, met undo en opslaan via het tabmodel. Is de wortel een `div`, dan bewerkt de
+     pagina de inhoud ervan; anders de wortel zelf. Komt er een tweede blok bij, dan komt er een
+     `div` omheen, want een bestand heeft één wortel. Een sectiebestand opent als toetstab. Voor
+     ander materiaal (regels, variabelen) toont de pagina wat ze niet kent ongemoeid; bewerken kan
+     met *View › XML* (ADR 0059).
 4. **Voorbeeld van de inhoud**:
    - de gevolgde inhoud, alleen-lezen, via `resolveIncludes` (`packages/qti-model/src/xinclude.ts`);
    - kan de editor de include niet volgen (onbekend bestand, kringverwijzing, `xpointer`,

@@ -36,7 +36,7 @@ test('media: Insert asks for the file; the sentence is the form; Tab goes to the
     await minPlays.fill('1');
     await page.keyboard.press('Tab');
     // the changed field stays in place, so Tab arrives at the next field of the sentence
-    expect((await active(page)).label).toBe('How it starts');
+    await expect.poll(async () => (await active(page)).label).toBe('How it starts');
     await sentence.getByLabel('How it starts').selectOption('auto');
     await sentence.getByLabel('What happens at the end').selectOption('again');
   });

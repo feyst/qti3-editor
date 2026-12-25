@@ -5,6 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { EDITOR_RESOURCES } from './editorTexts';
+import { EN as SCORING_EN } from './scoring/model';
 
 type Tree = { readonly [key: string]: string | Tree };
 type Texts = [string, string][];
@@ -42,6 +43,7 @@ if (out) {
 }
 // The source the translators work from: an XML word there ends up in every language.
 add('en', EDITOR_RESOURCES);
+add('en', SCORING_EN);
 
 /** Per language, by the English concept. A language without an entry only gets the XML words. */
 const REJECTED: Readonly<Record<string, Readonly<Record<string, RegExp>>>> = {
@@ -88,8 +90,8 @@ const XML_WORDS: readonly RegExp[] = [
   /\bhref\b|resourcetype/i,
 ];
 
-/** The reports of problems and their solutions: teacher words only, as in English. */
-const REPORTS = /^(validation|fix|marginView|packageList\.(attention|fix))\./;
+/** Problems, their solutions and the scoring in words: teacher words only, as in English. */
+const REPORTS = /^(validation|fix|marginView|packageList\.(attention|fix)|scoring\.(say|row))\./;
 
 const found = (rejected: RegExp, among: Texts): string[] =>
   among

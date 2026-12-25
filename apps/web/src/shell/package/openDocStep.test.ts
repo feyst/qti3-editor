@@ -153,6 +153,14 @@ describe('a package step that changes a question open in a tab (ADR 0062 §2d)',
     expect(usePackageStore.getState().list.undo).toHaveLength(0);
   });
 
+  it('a file that is open cannot be renamed, so no undo has to follow a tab to a new path', () => {
+    const w = world();
+    expect(w.edit((pkg) => void moveFile(pkg, 'items/q1.xml', 'moved'), 'move')).toBe(false);
+    expect(w.file('items/q1.xml')).not.toBe('');
+    expect(w.said).toHaveLength(1);
+    expect(usePackageStore.getState().list.undo).toHaveLength(0);
+  });
+
   it('a step with open questions is never merged with the one before it', () => {
     const w = world();
     w.edit((pkg) => void moveFile(pkg, 'images/tide.png', 'media'), 'move');

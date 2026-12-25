@@ -101,8 +101,8 @@ test('a template question: variables, a formula as the key, draws, a draw on the
     await expect
       .poll(async () => (await rowOf(page, 'a')).join() + (await rowOf(page, 'b')).join())
       .not.toBe(a.join() + b.join());
-    expect((await rowOf(page, 'a'))[0]).toBe(a[0]);
-    expect((await rowOf(page, 'b'))[0]).toBe(b[0]);
+    await expect.poll(async () => (await rowOf(page, 'a'))[0]).toBe(a[0]);
+    await expect.poll(async () => (await rowOf(page, 'b'))[0]).toBe(b[0]);
   });
 
   await test.step('Alt+F9 shows draw 1 on the page, and Try it plays it', async () => {

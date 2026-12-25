@@ -10,6 +10,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { CONTROLS, qtiName, type ControlId } from './controls';
 import { editorT } from './editorTexts';
+import { languageTagName } from './contentLanguage';
 import { useShell, useShellState } from './context';
 import { PageAccessibility, PageProperties } from './PageProperties';
 import { KindHeader, SectionSet } from './panel/PanelSections';
@@ -20,7 +21,7 @@ import { pt } from './preview/texts';
 import { activeDoc, emptyAttrs, type Doc, type ItemAttributes, type PropsTab } from './store';
 import { TestProperties, TestWhole } from './test/TestProperties'; // ---- 8 test ----
 import { SheetProperties } from './shared/SheetProperties'; // ---- 9 shared ----
-import { StimulusProperties } from './shared/StimulusProperties'; // ---- 9 shared (ux P1-2) ----
+import { FlowFileProperties } from './shared/FlowFileProperties'; // ---- 9 shared (ux P1-2) ----
 import { PackageProperties, PackageWhole } from './package/PackageProperties'; // ---- 10 package ----
 import { readStylesheets } from '@qti3-editor/qti-model';
 import { StylesheetsSection } from './stylesheets/StylesheetsSection';
@@ -75,7 +76,7 @@ export function PropertiesPanel() {
         <WholeTabs
           label={t('props.tabs.sharedText')}
           selection={<SelectionProperties doc={doc} />}
-          whole={<StimulusProperties path={doc.id} />}
+          whole={<FlowFileProperties path={doc.id} />}
           accessibility={<PageAccessibility doc={doc} />}
         />
       ) : doc.view === 'test' && testPreview ? ( // the preview of a test: Preview settings only
@@ -215,6 +216,10 @@ export function ItemProperties({ doc }: { doc: Doc }) {
         >
           {doc.attrs['xml:lang'] === '' ? (
             <option value="">{editorT('page.a11y.languageNotSet')}</option>
+          ) : null}
+          {doc.attrs['xml:lang'] !== '' &&
+          !(LANGUAGES as readonly string[]).includes(doc.attrs['xml:lang']) ? (
+            <option value={doc.attrs['xml:lang']}>{languageTagName(doc.attrs['xml:lang'])}</option>
           ) : null}
           {LANGUAGES.map((l) => (
             <option key={l} value={l}>

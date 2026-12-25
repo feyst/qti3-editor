@@ -121,9 +121,11 @@ test('a short answer in the popover: accepted answers, Try it, Tab stays inside'
     await expectFocusNotBody(page, 'Try it');
     for (let i = 0; i < 14; i += 1) {
       await page.keyboard.press('Tab');
-      expect(await page.evaluate(() => !!document.activeElement?.closest('.qe-popover'))).toBe(
-        true,
-      );
+      await expect
+        .poll(
+          async () => await page.evaluate(() => !!document.activeElement?.closest('.qe-popover')),
+        )
+        .toBe(true);
     }
   });
 });

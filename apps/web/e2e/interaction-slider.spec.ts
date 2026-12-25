@@ -66,7 +66,9 @@ test('a slider from insert to Try it: thumbs by keyboard and mouse, a range, one
     await page.mouse.down();
     await page.mouse.move(box.x + box.width * 0.9, box.y + box.height / 2, { steps: 4 });
     await page.mouse.up();
-    expect(Number(await thumb(page, 'key').getAttribute('aria-valuenow'))).toBeGreaterThan(80);
+    await expect
+      .poll(async () => Number(await thumb(page, 'key').getAttribute('aria-valuenow')))
+      .toBeGreaterThan(80);
   });
   await test.step('"a range" adds two thumbs; tab order is from, to, key', async () => {
     await field(page, 'correct').fill('85');

@@ -19,6 +19,7 @@ import { FormulaForm, ImageForm, type DialogTarget } from '../PageDialogs';
 import type { Doc } from '../store';
 import { filesSince, followTransaction, snapshotFiles, type FilesPatch } from '../undoJournal';
 import { pendingWrites } from './pendingWrites';
+import { flowFileOf, writeFlowFile } from './flowFile';
 import { sharedReload } from './sharedReload';
 import { addStimulusMedia, withManifest } from './stimulusMedia';
 import { sheetChangeKey } from './state';
@@ -69,13 +70,10 @@ export function SharedTextView({ doc }: { doc: Doc }) {
   const summary = useShellState((s) => s.pkg);
   const info = useMemo(() => {
     const pkg = summary ? openPackage(controller) : null;
-    const root = pkg ? sharedText.stimulusElement(pkg, path) : null;
-    if (!pkg || !root) return null;
-    return {
-      title: root.attributes['title'] ?? path,
-      lang: root.attributes['xml:lang'] ?? '',
-      users: cp.usedBy(pkg, path).items,
-    };
+    const file = pkg ? flowFileOf(pkg, path) : null;
+    if (!pkg || !file) return null;
+    const { kind, title, lang } = file;
+    return { kind, title, lang, users: cp.usedBy(pkg, path).items };
   }, [controller, path, summary]);
   const readable = info !== null;
   // The file changed under the tab by a step of the package: read the page from it again.
@@ -85,10 +83,9 @@ export function SharedTextView({ doc }: { doc: Doc }) {
   useEffect(() => {
     const mount = hostRef.current;
     const pkg = openPackage(controller);
-    const root = pkg ? sharedText.stimulusElement(pkg, path) : null;
-    if (!mount || !pkg || !root) return undefined;
-    const body = sharedText.stimulusBodyElement(pkg, path);
-    const lang = root.attributes['xml:lang'] || 'en';
+    const file = pkg ? flowFileOf(pkg, path) : null;
+    if (!mount || !pkg || !file) return undefined;
+    const lang = file.lang || 'en';
     const key = sheetChangeKey(`text-${path}`);
     let dropPending: () => void = () => undefined;
     const writeBack = () => {
@@ -100,7 +97,7 @@ export function SharedTextView({ doc }: { doc: Doc }) {
       const manifest = controller
         .packageData()
         ?.files.find((f) => f.path === sharedText.MANIFEST)?.bytes;
-      if (!editor || !now || !sharedText.setSharedTextBody(now, path, editor.currentFlow())) return;
+      if (!editor || !now || !writeFlowFile(now, path, editor.currentFlow())) return;
       controller.setPackageFiles(withManifest(now, path, manifest), path, key);
       written = fileBytes(controller, path);
     };
@@ -116,7 +113,7 @@ export function SharedTextView({ doc }: { doc: Doc }) {
     // A new history: the files tied to steps of the old one stay as they are (ADR 0062 §2c).
     if (!resume) controller.undoJournal.forget(doc.id);
     const editor = createPageEditor(mount, {
-      item: flowItem([...(body?.children ?? [])], lang),
+      item: flowItem(file.nodes, lang),
       ...(resume ? { state: resume } : {}),
       t: editorT,
       itemLanguage: lang,
@@ -160,7 +157,9 @@ export function SharedTextView({ doc }: { doc: Doc }) {
       },
     });
     if (!reread) {
-      controller.announce(st('view.opened', { title: root.attributes['title'] ?? path }));
+      controller.announce(
+        st(file.kind === 'fragment' ? 'view.openedFile' : 'view.opened', { title: file.title }),
+      );
       focusSoon(() => editor.view.dom);
     }
     return () => {
@@ -217,7 +216,9 @@ export function SharedTextView({ doc }: { doc: Doc }) {
       return href;
     },
   };
-  const heading = st('view.heading', { title: info.title });
+  const heading = st(info.kind === 'fragment' ? 'view.headingFile' : 'view.heading', {
+    title: info.title,
+  });
   const used =
     info.users.length === 0
       ? st('view.usedByNone')

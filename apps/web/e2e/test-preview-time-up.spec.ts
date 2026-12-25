@@ -5,7 +5,7 @@
 // so it goes where the editor goes.
 import { createPackageData, textFile, zipPackage } from '@qti3-editor/platform';
 import { expect, test, type Page } from './fixtures';
-import { expectNoAxeViolations, openApp, press } from './helpers';
+import { expectNoAxeViolations, openApp } from './helpers';
 
 const PKG = '/Documents/Two parts.zip';
 
@@ -74,7 +74,7 @@ async function openTest(page: Page): Promise<void> {
   );
   await page.getByRole('button', { name: /^Open/ }).click();
   await page.getByRole('treeitem').filter({ hasText: /parts/i }).first().focus();
-  await press(page, 'Enter');
+  await page.keyboard.press('Enter');
   await expect(page.getByRole('treegrid', { name: 'Test outline' })).toBeVisible();
 }
 
@@ -91,7 +91,7 @@ test('clocks, leaving a part, a handed-in question, time up and the end of the t
 
   await test.step('every clock around the question, the inner one first', async () => {
     await openTest(page);
-    await press(page, 'Control+F2');
+    await page.keyboard.press('Control+F2');
     await expect(where).toContainText('Section “Warm up” · Question 1 of 4 · Time left: 6:40');
     await go('Question 3');
     await expect(where).toContainText(/Question 3 of 4 · Time left: section 1:00 · test 6:\d\d$/);

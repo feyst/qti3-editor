@@ -92,7 +92,7 @@ export interface Attention {
   readonly source?: validation.Problem;
   /** Work not done yet: shown as "To do", severity `note`. */
   readonly todo?: true;
-  /** A to-do that stops the export for delivery until it is done. */
+  /** Set on every to-do: it stops the export for delivery until it is done (ADR 0013). */
   readonly blocks?: true;
 }
 
@@ -314,7 +314,7 @@ export function attentionOf(pkg: cp.QtiPackage, index: PackageIndex, qti = false
       severity: todo ? 'note' : e.problem.severity,
       rule: e.problem.ruleId,
       ...(todo ? { todo: true as const } : {}),
-      ...(todo && e.problem.severity === 'error' ? { blocks: true as const } : {}),
+      ...(todo ? { blocks: true as const } : {}),
       text:
         todo && todoKey in MARGIN_VIEW_TEXTS
           ? editorT(todoKey)

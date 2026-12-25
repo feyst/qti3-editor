@@ -31,7 +31,7 @@ const valid = async (output: string | null, schema: 'asi-3.0.1' | 'cp-3.0.1' = '
   expect(r['doc']?.errors).toEqual([]);
 };
 
-describe('identifiers that are free strings in 2.x (A1, B1; info§7.6)', () => {
+describe('identifiers that are free strings in 2.x (A1, B1; info§7.16)', () => {
   // tao-likert (000000004), corespring 660295 (choices 1 to 4)
   const decl = `<responseDeclaration identifier="RESPONSE" cardinality="single" baseType="identifier"><correctResponse><value>1</value></correctResponse><mapping defaultValue="0"><mapEntry mapKey="1" mappedValue="1"/><mapEntry mapKey="2 b" mappedValue="0"/></mapping></responseDeclaration>
 <outcomeDeclaration identifier="SCORE" cardinality="single" baseType="float"/>
@@ -83,6 +83,29 @@ describe('identifiers that are free strings in 2.x (A1, B1; info§7.6)', () => {
     await valid(r.output);
   });
 
+  it('renames each half of item.variable on its own, as the item itself does', async () => {
+    const r = convertTestDocument(
+      `<?xml version="1.0" encoding="UTF-8"?>
+<assessmentTest xmlns="${NS}" identifier="t" title="t"><outcomeDeclaration identifier="SCORE" cardinality="single" baseType="float"/><testPart identifier="p" navigationMode="linear" submissionMode="individual"><assessmentSection identifier="id_001" title="s" visible="true"><assessmentItemRef identifier="001" href="a.xml"/><assessmentItemRef identifier="ref" href="b.xml"/></assessmentSection></testPart><outcomeProcessing><setOutcomeValue identifier="SCORE"><sum><variable identifier="001.SCORE"/><variable identifier="ref.1SCORE"/></sum></setOutcomeValue></outcomeProcessing></assessmentTest>`,
+      'test',
+    );
+    const root = rootOf(r.output);
+    // "id_001" is the section already.
+    expect(all(root, 'qti-assessment-item-ref')[0]?.attributes['identifier']).toBe('id_001_2');
+    expect(all(root, 'qti-variable').map((v) => v.attributes['identifier'])).toEqual([
+      'id_001_2.SCORE',
+      'ref.id_1SCORE',
+    ]);
+    await valid(r.output);
+  });
+
+  it('warns when the identifier of the item itself changes, and only then', () => {
+    const level = (xml: string) =>
+      convertQti2(xml).report.messages.find((m) => m.code === 'import.identifier-renamed')?.level;
+    expect(level(item('<p>x</p>', '', '000000004'))).toBe('warning');
+    expect(level(item(body, decl))).toBe('info');
+  });
+
   it('leaves a document with valid identifiers alone', () => {
     const r = convertQti2(item('<p>x</p>'));
     expect(codes(r.report)).not.toContain('import.identifier-renamed');
@@ -103,6 +126,15 @@ describe('a purpose of its own for a rubric block (A2; info§5.120)', () => {
       'instructions',
     ]);
     expect(codes(r.report)).toContain('import.value-replaced');
+    await valid(r.output);
+  });
+});
+
+describe('an empty purpose of a rubric block (A2; info§5.120)', () => {
+  it('counts as none: it is derived and reported', async () => {
+    const r = convertQti2(item(`<rubricBlock view="candidate" use=" "><p>x</p></rubricBlock>`));
+    expect(all(rootOf(r.output), 'qti-rubric-block')[0]?.attributes['use']).toBe('instructions');
+    expect(codes(r.report)).toContain('import.required-attribute-written');
     await valid(r.output);
   });
 });
@@ -148,5 +180,13 @@ describe('a packing list without identifier (B2; cp 3.0.1 manifest)', () => {
     expect(identifier).not.toBe('manifest-1');
     expect(codes(r.report)).toContain('import.manifest-fixed');
     await valid(r.output, 'cp-3.0.1');
+  });
+
+  it('gets one that no other identifier of the packing list has', () => {
+    const r = convertManifest(
+      `<?xml version="1.0" encoding="UTF-8"?>
+<manifest xmlns="http://www.imsglobal.org/xsd/imscp_v1p1"><metadata><schema>QTIv2.1 Package</schema><schemaversion>1.0.0</schemaversion></metadata><organizations><organization identifier="qti3-manifest"/></organizations><resources><resource identifier="a" type="imsqti_item_xmlv2p1" href="a.xml"><file href="a.xml"/></resource></resources></manifest>`,
+    );
+    expect(rootOf(r.output).attributes['identifier']).toBe('qti3-manifest-2');
   });
 });

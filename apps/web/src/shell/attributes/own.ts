@@ -62,6 +62,9 @@ const LABELS: Readonly<Record<string, string>> = {
 const BY_ELEMENT: Readonly<Record<string, string>> = {
   'source.type': 'File type',
   'th.scope': 'This header covers',
+  // Two hits with the same words in Alt+Q (walkthrough 2026-12-25): the cell and the header differ.
+  'th.abbr': 'Short header for screen readers',
+  'td.abbr': 'Short cell text for screen readers',
 };
 
 const labelOf = (element: string, name: string): string =>

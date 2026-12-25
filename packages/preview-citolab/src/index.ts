@@ -10,6 +10,7 @@
  */
 
 import { exposeChoices } from './choice-roles';
+import { clickToPlace } from './click-place';
 import { expandTemplateValues, type TemplateExpansion } from './template-values';
 import {
   adaptForPlayer,
@@ -311,6 +312,7 @@ export async function mountPreviewItem(
   };
   host.addEventListener(RESPONSE_EVENT, onResponse);
   const stopChoiceRoles = exposeChoices(host);
+  const stopClickToPlace = clickToPlace(host);
   syncSliders(host, inputNames);
   // info§5.45: a pressed end-attempt button ends the attempt. The host hears of it first and ends
   // the attempt itself (`endAttempt({ pressed })`); the press made by `endAttempt` passes through.
@@ -436,6 +438,7 @@ export async function mountPreviewItem(
       host.removeEventListener(STIMULUS_REF_EVENT, keepOffline);
       host.removeEventListener(RESPONSE_EVENT, onResponse);
       stopChoiceRoles();
+      stopClickToPlace();
       host.removeEventListener('end-attempt', onPress, true);
       host.replaceChildren();
     },

@@ -9,6 +9,9 @@ import { tt } from './texts';
  * keeps the tabs and the storage; the test itself lives in `useTestStore`.
  */
 
+// A new section is titled in the language of the app ("Sectie A"), as the test is ("Nieuwe toets").
+testOutline.setSectionTitle((letter) => tt('newSectionTitle', { letter }));
+
 /** The test score of a new test: the sum of the item scores, no weights, categories or feedback. */
 export const NEW_TEST_SCORE: testOutline.TestScore = {
   kind: 'sum',

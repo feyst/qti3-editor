@@ -11,6 +11,7 @@ import {
   elementAt,
   isRefLike,
   kindOf,
+  newSectionTitle,
   toIdentifier,
   uniqueIdentifier,
   type NodePath,
@@ -121,7 +122,7 @@ function newSection(doc: TestDocument): XmlElement {
   const letter = sectionLetter(countSections(doc.root));
   return createElement('qti-assessment-section', {
     identifier: uniqueIdentifier(doc, `section-${letter}`),
-    title: `Section ${letter}`,
+    title: newSectionTitle(letter),
     visible: 'true',
   });
 }

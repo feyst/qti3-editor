@@ -14,9 +14,12 @@ test(
     await page.setViewportSize({ width: 1280, height: 560 });
     const object = page.locator('#qe-doc-panel [data-qe-object="interaction"]');
     await expect(object).toBeVisible();
-    expect(
-      await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight),
-    ).toBeLessThanOrEqual(0);
+    await expect
+      .poll(
+        async () =>
+          await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight),
+      )
+      .toBeLessThanOrEqual(0);
     await expect
       .poll(() =>
         object.evaluate((el) => {

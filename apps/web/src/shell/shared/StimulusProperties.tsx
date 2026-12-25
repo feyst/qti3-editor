@@ -4,6 +4,7 @@ import { PropertyRow, PropertySection } from '@qti3-editor/ui';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { XmlAttributes } from '../attributes/SharedAttributes';
+import { languageTagName } from '../contentLanguage';
 import { useShell, useShellState } from '../context';
 import { editorT } from '../editorTexts';
 import { StylesheetsSection } from '../stylesheets/StylesheetsSection';
@@ -184,7 +185,7 @@ export function StimulusProperties({ path }: { path: string }) {
         >
           <option value="">{st('props.languageNone')}</option>
           {lang !== '' && !(LANGUAGES as readonly string[]).includes(lang) ? (
-            <option value={lang}>{lang}</option>
+            <option value={lang}>{languageTagName(lang)}</option>
           ) : null}
           {LANGUAGES.map((l) => (
             <option key={l} value={l}>

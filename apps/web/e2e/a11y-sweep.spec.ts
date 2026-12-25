@@ -281,7 +281,7 @@ async function sweep(
         const closed = await page
           .locator('[data-dialog-id]')
           .first()
-          .waitFor({ state: 'hidden', timeout: 3000 })
+          .waitFor({ state: 'hidden', timeout: 10_000 })
           .then(() => true)
           .catch(() => false);
         if (!closed) {

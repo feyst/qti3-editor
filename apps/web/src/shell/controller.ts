@@ -711,6 +711,12 @@ export function createController(deps: ControllerDeps) {
    */
   function openFile(docId: string): Uint8Array | null {
     const d = state().docs.find((x) => x.id === docId);
+    if (d?.view === 'test' && storages.get(docId) === pkgStorage) {
+      // With its text plane open the page of that plane holds the tree: the old rule.
+      if (useTestStore.getState().docs[docId]?.textPlane) return null;
+      const file = testFileOf(docId, true);
+      return file ? textFile(pathOfDoc(docId), file.xml).bytes : null;
+    }
     if (d?.view === 'sharedText' && storages.get(docId) === pkgStorage) {
       // A shared text writes into the file itself; what was typed a moment ago is in it first.
       pendingWrites.flush();
@@ -720,6 +726,18 @@ export function createController(deps: ControllerDeps) {
     if (!page.takesPackageChange(docId)) return null;
     const item = page.currentItem(docId);
     return item ? textFile(pathOfDoc(docId), itemToXml(item)).bytes : null;
+  }
+  /** Puts `next` in the tab of a test as one step of its history. */
+  function commitTest(docId: string, next: testOutline.TestDocument, key: string): void {
+    const tests = useTestStore.getState();
+    tests.commit(docId, next, tests.docs[docId]?.selected ?? 'root', key);
+    state().update(
+      docId,
+      (d) => {
+        d.attrs.title = getAttribute(next.root, 'title') ?? '';
+      },
+      key,
+    );
   }
   /** Makes the question of `docId` `item`, as one step of its page; returns the step's mark. */
   function changeOpenQuestion(docId: string, item: ItemDocument, key: string): object | null {
@@ -735,6 +753,15 @@ export function createController(deps: ControllerDeps) {
     key: string,
   ): (() => OpenDocChange) | null {
     const before = openFile(docId);
+    if (state().docs.find((x) => x.id === docId)?.view === 'test') {
+      const next = tryReadTest(cp.bytesToText(bytes));
+      if (!before || !next) return null;
+      return () => {
+        commitTest(docId, next, `package-${key}`);
+        const after = openFile(docId) ?? bytes;
+        return { docId, path: pathOfDoc(docId), before, after, mark: next };
+      };
+    }
     if (state().docs.find((x) => x.id === docId)?.view === 'sharedText') {
       if (!before) return null;
       // The tab takes the file, and reads its page from it again (as one step of the package).
@@ -764,6 +791,20 @@ export function createController(deps: ControllerDeps) {
     const target = direction === 'undo' ? change.before : change.after;
     const { docId } = change;
     const shared = state().docs.find((d) => d.id === docId);
+    if (shared?.view === 'test' && storages.get(docId) === pkgStorage) {
+      if (!sameBytes(openFile(docId), expected)) return null;
+      // The package's step is still on top of the test's history: that is one undo there.
+      const tests = useTestStore.getState();
+      if (tests.docs[docId]?.doc === change.mark) {
+        if (!tests.step(docId, direction)) return null;
+        state().update(docId, () => undefined, packageChangeKey(direction));
+        return { ...change, mark: useTestStore.getState().docs[docId]?.doc ?? null };
+      }
+      const next = tryReadTest(cp.bytesToText(target));
+      if (!next) return null;
+      commitTest(docId, next, packageChangeKey(direction));
+      return { ...change, mark: next };
+    }
     if (shared?.view === 'sharedText' && storages.get(docId) === pkgStorage) {
       // A shared text in a tab: its file goes back (or on) as it was, and the tab reads it again.
       if (!sameBytes(openFile(docId), expected)) return null;
@@ -2053,7 +2094,8 @@ export function createController(deps: ControllerDeps) {
         return;
       }
       // ---- 9 shared ---- a shared text opens on a page of its own (ux P1-2)
-      if (item.kind === 'stimulus') {
+      // ADR 0019 point 3: an included file has the same page as a shared text.
+      if (item.kind === 'stimulus' || item.kind === 'fragment') {
         const title = source ? stimulusTitle(source) : null;
         state().openSummary(item, { title: title ?? item.title });
         state().update(item.id, (d) => {

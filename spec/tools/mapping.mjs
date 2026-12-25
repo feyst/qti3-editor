@@ -373,7 +373,7 @@ for (const r of rows.attributes) {
   if (r.id !== 'at:rubricBlock:@use') continue;
   r.class = 'B';
   r.rule = 'use-extension';
-  r.note = 'instructions, scoring and navigation stay (also in another case); any other value is written as ext: followed by it.';
+  r.reason = 'instructions, scoring and navigation stay (also in another case); any other value is written as ext: followed by it.';
 }
 
 const SPEC_READING = {
@@ -405,6 +405,9 @@ const STRUCTURE_READING = (r) =>
 for (const list of Object.values(rows))
   for (const r of list) {
     const reading = SPEC_READING[r.id] ?? (r.id.startsWith('st:') && r.rule === 'not-allowed' && r.review ? STRUCTURE_READING(r) : undefined);
+    // 2.2 has the 3.0 default itself for these: "no default" is only true for 2.1.
+    if (SPEC_READING[r.id]?.startsWith('Second reading: 2.2 already has') || r.id === 'at:choiceInteraction:@orientation')
+      r.reason = r.reason?.replace('the 2.x schema has none', 'the 2.1 schema has none (2.2 has the same default)');
     if (!reading || !r.review) continue;
     r.reason = r.reason ? `${r.reason} ${reading}` : reading;
     r.review = false;

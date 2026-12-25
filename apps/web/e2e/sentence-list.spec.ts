@@ -94,7 +94,7 @@ test('the sentences of a gap match become a list, the next item, and out of the 
   await select(page, 'Frozen', 'gives');
   await page.getByRole('button', { name: 'Bulleted list' }).click();
   await expect(items(page)).toHaveCount(2);
-  expect(await marker(page, 0)).toContain('•');
+  await expect.poll(async () => await marker(page, 0)).toContain('•');
   let xml = await xmlView(page);
   expect(xml).toMatch(
     /<ul><li><p>Frozen water is <qti-gap identifier="G1"\/>\.<\/p><\/li><li><p>Hot water gives <qti-gap identifier="G2"\/>\.<\/p><\/li><\/ul>/,
@@ -106,8 +106,8 @@ test('the sentences of a gap match become a list, the next item, and out of the 
   await runCommand(page, 'Numbered list');
   await expect(page.locator('#qe-doc-panel .qe-li-number')).toHaveCount(2);
   // The number is the item's own (data-li-n), as the page shows it.
-  expect(await marker(page, 0)).toBe('"1."');
-  expect(await marker(page, 1)).toBe('"2."');
+  await expect.poll(async () => await marker(page, 0)).toBe('"1."');
+  await expect.poll(async () => await marker(page, 1)).toBe('"2."');
   await expect(items(page).nth(0)).toHaveAttribute('data-li-n', '1');
   await expect(items(page).nth(1)).toHaveAttribute('data-li-n', '2');
   await expect(items(page).nth(0)).toHaveClass(/qe-li-start/);
@@ -165,8 +165,8 @@ test(
     await openItemXml(page, listed, '/Documents/water.xml');
     await expect(items(page)).toHaveCount(3);
     // The numbers the players show: from start, on the page as in the sentences.
-    expect(await marker(page, 0)).toBe('"3."');
-    expect(await marker(page, 2)).toBe('"5."');
+    await expect.poll(async () => await marker(page, 0)).toBe('"3."');
+    await expect.poll(async () => await marker(page, 2)).toBe('"5."');
     await expect(sheet(page).locator('ol[start="5"]')).toHaveCount(1);
 
     const indent = (nth: number) =>
@@ -179,16 +179,16 @@ test(
             100
           );
         });
-    expect(await indent(1)).toBe(1.75);
+    await expect.poll(async () => await indent(1)).toBe(1.75);
 
     // Tab at the start of the second item: a sub-item of the first, numbered from 1, indented.
     await select(page, 'Water.');
     await press(page, 'ArrowDown', 'Home');
     await press(page, 'Tab');
     await expect(items(page).nth(1)).toHaveAttribute('data-li-depth', '2');
-    expect(await marker(page, 1)).toBe('"1."');
-    expect(await marker(page, 2)).toBe('"4."');
-    expect(await indent(1)).toBe(3.5);
+    await expect.poll(async () => await marker(page, 1)).toBe('"1."');
+    await expect.poll(async () => await marker(page, 2)).toBe('"4."');
+    await expect.poll(async () => await indent(1)).toBe(3.5);
     await expect(page.locator('[data-announcer]')).toContainText('List level 2.');
     let xml = await xmlView(page);
     expect(xml).toContain(
@@ -199,7 +199,7 @@ test(
     // Shift+Tab: back a level.
     await press(page, 'Shift+Tab');
     await expect(items(page).nth(1)).toHaveAttribute('data-li-depth', '1');
-    expect(await marker(page, 1)).toBe('"4."');
+    await expect.poll(async () => await marker(page, 1)).toBe('"4."');
     xml = await xmlView(page);
     expect(xml).toContain('<ol start="3"><li><p>Water.</p></li><li><p>Frozen water is');
     expectXsdValid(xml);

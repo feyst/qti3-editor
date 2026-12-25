@@ -3,6 +3,8 @@ import { editorT } from '../editorTexts';
 /** UI texts of the test outline (`testView.*`, ADR 0046). English is the source language. */
 export const TEST_VIEW_TEXTS = {
   'testView.newTitle': 'New test',
+  // The title of a new section, by its letter (A, B, …): it goes into the XML as the section's title.
+  'testView.newSectionTitle': 'Section {{letter}}',
   'testView.untitled': 'Untitled test',
 
   'testView.toolbar': 'Outline',

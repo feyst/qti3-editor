@@ -1,6 +1,7 @@
-import { plainText } from '@qti3-editor/qti-import';
+import { plainParts, plainText, type PlainKey } from '@qti3-editor/qti-import';
 import type { ImportLevel, ImportMessage, ImportReport } from '@qti3-editor/qti-import';
 import { i18n } from '../../i18n';
+import { editorT } from '../editorTexts';
 import type { Problem } from '../problems';
 import type { ImportedPackage } from './state';
 import { ir } from './texts';
@@ -85,8 +86,27 @@ export const toCheck = (report: ImportReport | null | undefined): number =>
 
 export const levelLabel = (level: ImportLevel): string => ir(`level.${level}`);
 
-/** The sentence of a teacher, without QTI names (woordenlijst rule 3). */
-export const plainOf = (m: ImportMessage): string => m.plain ?? plainText(m);
+const word = (key: PlainKey | undefined): string =>
+  key === undefined ? '' : editorT(`importPlain.${key}`);
+const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+
+/**
+ * The sentence of a teacher, without QTI names (woordenlijst rule 3), in the language of the UI. A
+ * message that brings a sentence of its own keeps it.
+ */
+export function plainOf(m: ImportMessage): string {
+  if (m.plain !== undefined && m.plain !== plainText(m)) return m.plain;
+  const parts = plainParts(m);
+  if (parts === undefined) return m.text;
+  const what = word(parts.what);
+  const place = word(parts.place);
+  return editorT(`importPlain.${parts.key}`, {
+    what,
+    What: cap(what),
+    place,
+    Place: cap(place),
+  });
+}
 
 /** The sentence, with the precise one after it when View > Show QTI names is on. */
 export const sentenceOf = (m: ImportMessage, names: boolean): string =>

@@ -85,7 +85,7 @@ pnpm dev                 # open http://localhost:5173 in Chrome of Edge
 
 13. **Een 2.x-voorbeeld openen.** "Open a file or package…" en kies `hottext.xml` uit
     `spec/examples-qti2/qtiv2p2-examples/items/`. Boven het item staat een balk: "Converted from QTI 2.2.
-    2 things were changed, 1 to check under Show details. It is saved as QTI 3.0 in a new file: the QTI 2.x
+    2 things were changed, 1 to check under Show details. It is saved as QTI 3.0.1 in a new file: the QTI 2.x
     original stays as it is." (Is er niets na te kijken, dan staat er "and nothing is left to look at"; bij een
     bestand met meer werk "… need your attention".) Het item opent
     als "Identifying Sentence Errors" met een selecteer-woorden-vraag.
@@ -97,8 +97,9 @@ pnpm dev                 # open http://localhost:5173 in Chrome of Edge
     systeem met `hottext-qti3.xml`. Het 2.x-bestand blijft zoals het was. Controleer
     in de bestandsverkenner dat het origineel niet is veranderd. Een heel pakket kun je ook proberen:
     `spec/examples-qti2/qtiv2p2-examples/CAT/CAT_Test01_Adaptive_CitoCat/CAT_Test01_Adaptive_CitoCat.zip`.
-    Het opent als tabblad "Packing list" met de balk "Converted from QTI 2.2. … need your attention" en een
-    lijst van 11 items plus de toets, in een paar seconden.
+    Het opent als tabblad "Packing list" met de balk "Converted from QTI 2.2. 14 things were changed. …", een
+    lijst van 11 items plus de toets en onder "Not right yet" waarschuwingen over identifiers die niet
+    overeenkomen (zo staan ze in het origineel), in een paar seconden.
 
 ### Zoeken, ongedaan maken, controleren, exporteren
 

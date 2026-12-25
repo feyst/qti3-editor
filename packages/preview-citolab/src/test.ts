@@ -20,6 +20,8 @@ import {
   type ContextValues,
   type PreviewAdjustment,
 } from './adapt';
+import { exposeChoices } from './choice-roles';
+import { clickToPlace } from './click-place';
 import {
   endAttemptOn,
   guardOutcomeProcessing,
@@ -218,6 +220,8 @@ export async function mountPreviewTest(
   let current: TestPlayerPosition | null = null;
   let skippedSince: string[] = [];
   let ended = false;
+  // WCAG 4.1.2: the roles of the choices of the item shown now.
+  let stopChoiceRoles: (() => void) | undefined;
   let started: ((ok: boolean, message?: string) => void) | null = null;
 
   const refs = (): PlayerItemRef[] =>
@@ -249,6 +253,8 @@ export async function mountPreviewTest(
       placeStimuli(item, stimuli.get(detail.id) ?? []);
       nameInputs(item, names);
       syncSliders(item, names);
+      stopChoiceRoles?.();
+      stopChoiceRoles = exposeChoices(item);
     }
     const skipped = skippedSince;
     skippedSince = [];
@@ -321,8 +327,11 @@ export async function mountPreviewTest(
   // ignores a change before the first update.
   container.testXML = testDoc ? new XMLSerializer().serializeToString(testDoc) : testXml;
   host.replaceChildren(test);
+  const stopClickToPlace = clickToPlace(host);
   const dispose = (): void => {
     stopListening();
+    stopClickToPlace();
+    stopChoiceRoles?.();
     test.removeEventListener('qti-interaction-response', onResponse);
     processing.restore();
     host.replaceChildren();

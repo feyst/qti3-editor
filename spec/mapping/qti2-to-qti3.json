@@ -11092,7 +11092,7 @@
     "to": "vertical"
    },
    "review": false,
-   "reason": "3.0 gives this attribute the default vertical; the 2.x schema has none. The 2.x specification text decides whether an absent attribute meant the same; if not it is written out. Second reading: the 2.2 schema already has default vertical (imsqti_v2p2.xsd orientation.ChoiceInteraction.Attr), as 3.0 (info§5.30.4); 2.1 has no default in schema or text (info 2.1 choiceInteraction: [0..1], no default). orientation is only a rendering hint and deprecated in 3.0, so an absent attribute stays absent.",
+   "reason": "3.0 gives this attribute the default vertical; the 2.1 schema has none (2.2 has the same default). The 2.x specification text decides whether an absent attribute meant the same; if not it is written out. Second reading: the 2.2 schema already has default vertical (imsqti_v2p2.xsd orientation.ChoiceInteraction.Attr), as 3.0 (info§5.30.4); 2.1 has no default in schema or text (info 2.1 choiceInteraction: [0..1], no default). orientation is only a rendering hint and deprecated in 3.0, so an absent attribute stays absent.",
    "status": "getest",
    "tests": [
     "packages/qti-import/test/mapping.test.ts::every attribute row > is converted as the row says, or reported"
@@ -28561,7 +28561,7 @@
     "to": "false"
    },
    "review": false,
-   "reason": "3.0 gives this attribute the default false; the 2.x schema has none. The 2.x specification text decides whether an absent attribute meant the same; if not it is written out. Second reading: 2.2 already has default false (imsqti_v2p2.xsd allowComment.ItemSessionControl.Attr), as 3.0 (info§7.19.5); 2.1 gives none in schema or text. An absent attribute stays absent and reads as false.",
+   "reason": "3.0 gives this attribute the default false; the 2.1 schema has none (2.2 has the same default). The 2.x specification text decides whether an absent attribute meant the same; if not it is written out. Second reading: 2.2 already has default false (imsqti_v2p2.xsd allowComment.ItemSessionControl.Attr), as 3.0 (info§7.19.5); 2.1 gives none in schema or text. An absent attribute stays absent and reads as false.",
    "status": "getest",
    "tests": [
     "packages/qti-import/test/mapping.test.ts::every attribute row > is converted as the row says, or reported"
@@ -28699,7 +28699,7 @@
     "to": "false"
    },
    "review": false,
-   "reason": "3.0 gives this attribute the default false; the 2.x schema has none. The 2.x specification text decides whether an absent attribute meant the same; if not it is written out. Second reading: 2.2 already has default false (imsqti_v2p2.xsd validateResponses.ItemSessionControl.Attr), as 3.0 (info§7.19.7); 2.1 gives none in schema or text. An absent attribute stays absent and reads as false.",
+   "reason": "3.0 gives this attribute the default false; the 2.1 schema has none (2.2 has the same default). The 2.x specification text decides whether an absent attribute meant the same; if not it is written out. Second reading: 2.2 already has default false (imsqti_v2p2.xsd validateResponses.ItemSessionControl.Attr), as 3.0 (info§7.19.7); 2.1 gives none in schema or text. An absent attribute stays absent and reads as false.",
    "status": "getest",
    "tests": [
     "packages/qti-import/test/mapping.test.ts::every attribute row > is converted as the row says, or reported"
@@ -29781,7 +29781,7 @@
     "to": "false"
    },
    "review": false,
-   "reason": "3.0 gives this attribute the default false; the 2.x schema has none. The 2.x specification text decides whether an absent attribute meant the same; if not it is written out. Second reading: 2.2 already has default false (imsqti_v2p2.xsd caseSensitive.MapEntry.Attr), as 3.0 (info§7.21.3 \"The default value is false\"). In 2.1 the text makes it required ([1]) while the 2.1 schema makes it optional; a 2.1 entry without it is read as false and reported (warning).",
+   "reason": "3.0 gives this attribute the default false; the 2.1 schema has none (2.2 has the same default). The 2.x specification text decides whether an absent attribute meant the same; if not it is written out. Second reading: 2.2 already has default false (imsqti_v2p2.xsd caseSensitive.MapEntry.Attr), as 3.0 (info§7.21.3 \"The default value is false\"). In 2.1 the text makes it required ([1]) while the 2.1 schema makes it optional; a 2.1 entry without it is read as false and reported (warning).",
    "status": "getest",
    "tests": [
     "packages/qti-import/test/mapping.test.ts::every attribute row > is converted as the row says, or reported",
@@ -37626,7 +37626,7 @@
    "class": "B",
    "rule": "use-extension",
    "specRef": null,
-   "note": "instructions, scoring and navigation stay (also in another case); any other value is written as ext: followed by it.",
+   "reason": "instructions, scoring and navigation stay (also in another case); any other value is written as ext: followed by it.",
    "status": "getest",
    "tests": [
     "packages/qti-import/test/mapping.test.ts::every attribute row > is converted as the row says, or reported"

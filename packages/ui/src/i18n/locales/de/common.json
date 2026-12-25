@@ -630,7 +630,7 @@
     },
     "about": {
       "title": "Über $t(app.name)",
-      "text": "Ein Editor im Stil einer Textverarbeitung für QTI-3.0-Testinhalte.",
+      "text": "Ein Editor im Stil einer Textverarbeitung für QTI-3.0.1-Testinhalte.",
       "player": "Die Vorschau zeigt Fragen mit dem Player Citolab qti-components. Ein anderer Player kann sie anders darstellen."
     }
   },

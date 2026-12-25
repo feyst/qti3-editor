@@ -17,12 +17,12 @@ test.describe('shell, keyboard only', () => {
     page,
   }) => {
     await openApp(page);
-    expect((await active(page)).tag).toBe('BUTTON');
+    await expect.poll(async () => (await active(page)).tag).toBe('BUTTON');
 
     await test.step('write the question, try it and save', async () => {
       // F6 moves between regions; from the document it goes to Properties.
       await press(page, 'F6');
-      expect(await regionName(page)).toBe('properties');
+      await expect.poll(async () => await regionName(page)).toBe('properties');
       await newItem(page);
       await page.keyboard.type('Which pigment makes leaves green?');
       await expectFocusNotBody(page, 'typing');
@@ -58,7 +58,7 @@ test.describe('shell, keyboard only', () => {
       // Ctrl+S: dialog with name field focused; Enter saves.
       await press(page, 'Control+s');
       await expect(page.getByRole('dialog')).toBeVisible();
-      expect((await active(page)).tag).toBe('INPUT');
+      await expect.poll(async () => (await active(page)).tag).toBe('INPUT');
       // The memory platform answers the save picker with this path.
       await page.evaluate(() => {
         window.__qti3?.controller.nextPick('/Documents/pigment.zip');
@@ -77,7 +77,7 @@ test.describe('shell, keyboard only', () => {
     });
     await test.step('Alt+Q finds a setting by QTI name and a place in the structure', async () => {
       await press(page, 'Alt+q');
-      expect((await active(page)).role).toBe('combobox');
+      await expect.poll(async () => (await active(page)).role).toBe('combobox');
       await page.keyboard.type('qti-assessment-item/@title');
       await expect(page.getByRole('option').first()).toContainText('Title');
       await press(page, 'Enter');
@@ -111,11 +111,11 @@ test.describe('shell, keyboard only', () => {
     });
     await test.step('menu bar', async () => {
       await press(page, 'F10');
-      expect((await active(page)).text).toBe('File');
+      await expect.poll(async () => (await active(page)).text).toBe('File');
       for (let i = 0; i < 7; i += 1) await press(page, 'ArrowRight');
-      expect((await active(page)).text).toBe('File');
+      await expect.poll(async () => (await active(page)).text).toBe('File');
       await press(page, 'ArrowRight', 'ArrowRight', 'ArrowRight'); // Insert
-      expect((await active(page)).text).toBe('Insert');
+      await expect.poll(async () => (await active(page)).text).toBe('Insert');
       await press(page, 'Enter');
       // First enabled item of Insert is Equation (others not built yet).
       await expect(page.getByRole('menu', { name: 'Insert' })).toBeVisible();
@@ -124,15 +124,15 @@ test.describe('shell, keyboard only', () => {
         await page.keyboard.press('ArrowDown');
         if ((await active(page)).text.startsWith('Question')) break;
       }
-      expect((await active(page)).text).toContain('Question');
+      await expect.poll(async () => (await active(page)).text).toContain('Question');
       await press(page, 'ArrowRight');
       await expect(page.getByRole('menuitem', { name: /Multiple choice/ })).toBeVisible();
       await press(page, 'ArrowLeft');
-      expect((await active(page)).text).toContain('Question');
+      await expect.poll(async () => (await active(page)).text).toContain('Question');
       await press(page, 'Escape');
-      expect((await active(page)).text).toBe('Insert');
+      await expect.poll(async () => (await active(page)).text).toBe('Insert');
       await press(page, 'Escape');
-      expect((await active(page)).role).toBe('document');
+      await expect.poll(async () => (await active(page)).role).toBe('document');
     });
     await test.step('regions', async () => {
       const seen: string[] = [];
@@ -142,7 +142,7 @@ test.describe('shell, keyboard only', () => {
       }
       expect(seen).toEqual(['properties', 'status', 'commands', 'tabs', 'package', 'document']);
       await press(page, 'Shift+F6');
-      expect(await regionName(page)).toBe('package');
+      await expect.poll(async () => await regionName(page)).toBe('package');
       // F7 opens the Problems panel and goes to the first problem (a new item has one: no title);
       // the panel joins the F6 ring after the document.
       await press(page, 'F7');
@@ -150,11 +150,11 @@ test.describe('shell, keyboard only', () => {
       await expect.poll(() => regionName(page)).toMatch(/^(document|problems)$/);
       await page.locator('#qe-doc-panel .qe-sheet').focus();
       await press(page, 'F6');
-      expect(await regionName(page)).toBe('problems');
+      await expect.poll(async () => await regionName(page)).toBe('problems');
       await press(page, 'F6');
-      expect(await regionName(page)).toBe('properties');
+      await expect.poll(async () => await regionName(page)).toBe('properties');
       await press(page, 'Shift+F6', 'Shift+F6');
-      expect(await regionName(page)).toBe('document');
+      await expect.poll(async () => await regionName(page)).toBe('document');
     });
   });
 
@@ -190,7 +190,7 @@ test.describe('shell, keyboard only', () => {
     });
     await test.step('the dialog holds the focus and gives it back', async () => {
       await press(page, 'F10', 'End', 'Enter', 'ArrowDown', 'ArrowDown');
-      expect((await active(page)).text).toContain('Keyboard shortcuts');
+      await expect.poll(async () => (await active(page)).text).toContain('Keyboard shortcuts');
       await press(page, 'Enter');
       const shortcuts = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
       await expect(shortcuts).toBeVisible();
@@ -200,9 +200,12 @@ test.describe('shell, keyboard only', () => {
       await expect(shortcuts.getByRole('button', { name: 'Close' })).toBeInViewport();
       for (let i = 0; i < 6; i += 1) {
         await press(page, 'Tab');
-        expect(
-          await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]')),
-        ).toBe(true);
+        await expect
+          .poll(
+            async () =>
+              await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]')),
+          )
+          .toBe(true);
       }
       await press(page, 'Escape');
       await expect(page.getByRole('dialog')).toBeHidden();
@@ -241,7 +244,7 @@ test.describe('shell, keyboard only', () => {
         page.getByRole('tablist', { name: 'Open documents' }).getByRole('tab'),
       ).toHaveCount(1);
       await expectFocusNotBody(page, 'closed tab');
-      expect((await active(page)).tag).toBe('BUTTON');
+      await expect.poll(async () => (await active(page)).tag).toBe('BUTTON');
     });
   });
 });

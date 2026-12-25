@@ -1,9 +1,9 @@
-import { flowItem, initialDoc, JournalMarkStep, testOutline } from '@qti3-editor/editor';
+import { JournalMarkStep, testOutline } from '@qti3-editor/editor';
 import {
   getAttribute,
+  parseXml,
+  serializeXml,
   isElement,
-  serializeStimulus,
-  parseStimulus,
   validation,
   cp,
   type ItemDocument,
@@ -15,6 +15,7 @@ import { closeHistory } from '@tiptap/pm/history';
 import type { ShellController } from '../controller';
 import { flowPlane } from '../flowPlane';
 import { useRevision } from '../scoring/useScoring';
+import { flowFileOf, flowPageDoc } from '../shared/flowFile';
 import { pendingWrites } from '../shared/pendingWrites';
 import { sheetChangeKey } from '../shared/state';
 import { withManifest } from '../shared/stimulusMedia';
@@ -118,7 +119,7 @@ function sharedTextSource(controller: ShellController, docId: string): XmlSource
     current: () => {
       pendingWrites.flush(); // what was typed a moment ago is in the file first
       const file = bytes();
-      return file ? parseStimulus(cp.bytesToText(file)) : null;
+      return file ? parseXml(cp.bytesToText(file)) : null;
     },
     baseline: () => undefined,
     replace: (next) => {
@@ -127,7 +128,7 @@ function sharedTextSource(controller: ShellController, docId: string): XmlSource
       const before = bytes();
       const pkg = data ? cp.openPackageData(data).opened?.package : undefined;
       if (!editor || !pkg || !before) return;
-      const after = cp.textToBytes(serializeStimulus(next as ReturnType<typeof parseStimulus>));
+      const after = cp.textToBytes(serializeXml(next));
       pkg.files.set(path(), after);
       const manifest = data?.files.find((f) => f.path === 'imsmanifest.xml')?.bytes;
       controller.setPackageFiles(
@@ -135,13 +136,14 @@ function sharedTextSource(controller: ShellController, docId: string): XmlSource
         path(),
         sheetChangeKey(`xml-${path()}`),
       );
-      const body = childNamed(next.root, 'qti-stimulus-body');
-      const page = flowItem(body?.children ?? [], getAttribute(next.root, 'xml:lang') ?? 'en');
+      const file = flowFileOf(pkg, path());
+      if (!file) return;
+      const { item: page, doc: pageDoc } = flowPageDoc(file.nodes, file.lang);
       editor.setBaseItem(page);
       const markId = controller.undoJournal.newId();
       const { view } = editor;
       const tr = closeHistory(view.state.tr);
-      const content = initialDoc(page).content;
+      const { content } = pageDoc;
       if (!content.eq(view.state.doc.content))
         tr.replaceWith(0, view.state.doc.content.size, content);
       tr.step(new JournalMarkStep(markId));

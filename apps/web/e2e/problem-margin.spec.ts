@@ -59,7 +59,7 @@ test('notes are walked and solved with the keyboard, and lead to the place to so
 
   await test.step('Tab and Enter solve a note; the focus goes on; Ctrl+Z brings it back', async () => {
     await press(page, 'Tab');
-    expect((await active(page)).text).toBe('Delete the empty answer');
+    await expect.poll(async () => (await active(page)).text).toBe('Delete the empty answer');
     await press(page, 'Enter');
     await expect(rows(page)).toHaveCount(2);
     await expect.poll(() => focusedNote(page)).toBe(0);

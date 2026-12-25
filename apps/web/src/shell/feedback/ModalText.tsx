@@ -253,7 +253,12 @@ export function ModalText({
       <span id={helpId} className="qe-sr">
         {editorT('feedback.modal.textHelp')}
       </span>
-      <div ref={box} className="qe-sheet-host qe-modal-text" data-modal-text />
+      <div
+        ref={box}
+        className="qe-sheet-host qe-modal-text"
+        data-control-id="feedback.modal.text"
+        data-modal-text
+      />
       <div>
         <button
           type="button"

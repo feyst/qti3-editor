@@ -21,12 +21,12 @@ const problem = {
   place: '',
 } as unknown as Parameters<typeof Card>[0]['problem'];
 
-function why(showQtiNames: boolean): string {
+function why(showQtiNames: boolean, over: object = {}): string {
   const { runtime, wrapper } = createTestRuntime();
   runtime.store.getState().set({ showQtiNames });
   const view = render(
     <Card
-      problem={problem}
+      problem={{ ...problem, ...over }}
       fixes={[] as readonly validation.Fix[]}
       onFix={() => undefined}
       onShow={() => undefined}
@@ -48,5 +48,11 @@ describe('"Why" of a note', () => {
   it('shows the rule and the places with Show QTI names', () => {
     expect(why(true)).toContain('SCOPE-01');
     expect(why(true)).toContain('info§5.132#Data_Gap');
+  });
+
+  it('says of a to-do that it stops Export for delivery, and that QTI does not ask for it', () => {
+    const text = why(false, { ruleId: 'AUTH-01', todo: true, source: { specRef: [] } });
+    expect(text).toContain('This is a choice of the editor, not a rule of the specification.');
+    expect(text).toContain('Export for delivery waits until it is done.');
   });
 });

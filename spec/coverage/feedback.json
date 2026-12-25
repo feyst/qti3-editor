@@ -5939,9 +5939,10 @@
       ],
       "attributeCount": 4,
       "specRef": "info§5.93#Data_ModalFeedback",
-      "uiLocation": "Insert › Feedback › Add feedback… (Ctrl+Shift+F) › In a pop-up after submitting, or Insert › Feedback › Feedback after answering; then the panel Pop-ups after submitting under the page (control ids feedback.modal.*)",
+      "uiLocation": "Insert › Feedback › Add feedback… (Ctrl+Shift+F) › In a pop-up after submitting, or Insert › Feedback › Feedback after answering; then the panel Pop-ups after submitting under the page (control ids feedback.modal.*); Text (control id feedback.modal.text): the same page as a feedback block, without questions",
       "modelPath": "packages/qti-model/src/rp/feedback-visibility.ts#itemFeedbackVisibility; packages/qti-model/src/item.ts#getItemParts",
       "tests": [
+        "apps/web/src/shell/feedback/ModalFeedbackPanel.test.tsx::the pop-up panel (ADR 0042, addition) > [asi-3.0.1:qti-modal-feedback] rich content is edited, not kept as it is (info§5.93)",
         "packages/conformance/src/synthetic.test.ts::synthetic corpus: a minimal valid document per element > parse then serialize leaves every synthetic document semantically unchanged",
         "packages/conformance/src/synthetic-order.test.ts::synthetic corpus: child order and round trip > every synthetic document round-trips losslessly (model and independent canonical form)",
         "packages/editor/test/modalFeedback.test.ts::the pop-up after submitting (ADR 0042, addition) > a pop-up for a wrong answer gets its outcome and rule, is XSD-valid and is shown by the engine",

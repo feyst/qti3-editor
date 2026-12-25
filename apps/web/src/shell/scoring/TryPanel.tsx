@@ -3,6 +3,7 @@ import { useViewHandler } from '../viewHandlers';
 import type { XmlElement } from '@qti3-editor/qti-model';
 import { useId } from 'react';
 import { useShell, useShellState } from '../context';
+import { editorT } from '../editorTexts';
 import { modelMessageText } from '../plainParams';
 import { answerLabel } from './answerLabel';
 import { s, type Scoring } from './useScoring';
@@ -153,9 +154,15 @@ function AnswerInput({ sc, q }: { sc: Scoring; q: Question }) {
   const norm = (v: string) => (q.pairs.length > 0 ? pairKey(v, unordered) : v);
   const choices =
     q.options.length > 0
-      ? q.options.map((o) => ({
+      ? q.options.map((o, i) => ({
           id: o.id,
-          text: o.text || (o.area !== undefined ? s('points.area', { n: o.area }) : o.id),
+          // An empty answer is named as in Properties ("B. (empty answer)"), not by its
+          // identifier (walkthrough 2026-12-25, L-n2).
+          text:
+            o.text ||
+            (o.area !== undefined
+              ? s('points.area', { n: o.area })
+              : `${String.fromCharCode(65 + i)}. ${editorT('page.props.choice.empty')}`),
         }))
       : q.pairs.map((a) => ({ id: a.key, text: answerLabel(a) }));
   const label = (c: { id: string; text: string }) => (

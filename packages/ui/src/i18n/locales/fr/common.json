@@ -643,7 +643,7 @@
     },
     "about": {
       "title": "À propos de $t(app.name)",
-      "text": "Un éditeur de type traitement de texte pour les contenus d'évaluation QTI 3.0.",
+      "text": "Un éditeur de type traitement de texte pour les contenus d'évaluation QTI 3.0.1.",
       "player": "L'aperçu affiche les questions avec le lecteur Citolab qti-components. Un autre lecteur peut les afficher différemment."
     }
   },

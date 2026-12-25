@@ -2,6 +2,7 @@ import { ProblemCounter, StatusBar, StatusSegment, ToolMenuButton } from '@qti3-
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LANGUAGES } from './PropertiesPanel';
+import { languageTagName } from './contentLanguage';
 import { useShell, useShellState } from './context';
 import { editorT } from './editorTexts';
 import { formatTime } from './controller';
@@ -222,7 +223,9 @@ export function StatusBarView() {
       ) : null}
       <div id={moreId} className="qe-status-more" hidden={folded}>
         <StatusSegment>{position}</StatusSegment>
-        {doc && lang ? <StatusSegment>{langKey ? t(langKey) : lang}</StatusSegment> : null}
+        {doc && lang ? (
+          <StatusSegment>{langKey ? t(langKey) : languageTagName(lang)}</StatusSegment>
+        ) : null}
         <StatusSegment>
           <div role="group" aria-label={t('status.views')} className="qe-segment">
             {VIEWS.map((view) => (

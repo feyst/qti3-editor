@@ -284,8 +284,13 @@ export function convertManifest(input: string, options: ManifestOptions = {}): M
       );
   }
   if (out.attributes['identifier'] === undefined) {
-    // The manifest needs one (cp 3.0.1); it is an xs:ID, so it differs from those of the resources.
-    const used = new Set(resources.map((r) => r.identifier));
+    // The manifest needs one (cp 3.0.1); it is an xs:ID, so it differs from every other identifier in the manifest.
+    const used = new Set<string | undefined>();
+    const collect = (el: XmlElement) => {
+      used.add(el.attributes['identifier']);
+      for (const c of el.children) if (c.kind === 'element') collect(c);
+    };
+    collect(root);
     let id = 'qti3-manifest';
     for (let n = 2; used.has(id); n += 1) id = `qti3-manifest-${String(n)}`;
     out.attributes['identifier'] = id;

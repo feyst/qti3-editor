@@ -67,6 +67,7 @@ export function IncludeProperties({
   const fb = fallbackText(include);
   const known = fragments.some((f) => relativeHref(docId, f.path) === href);
 
+  const target = href === '' ? undefined : targetOf(controller.pathOfDoc(docId), href);
   const write = (next: XmlElement) => {
     editor.setNodeAttrs(pos, { xml: next });
   };
@@ -121,6 +122,25 @@ export function IncludeProperties({
         )}
       </Row>
       {href === '' ? <p className="qe-hint">{editorT('include.props.noHref')}</p> : null}
+      {target && pkg?.files.has(target) ? (
+        <p>
+          <button
+            type="button"
+            className="qe-btn"
+            onClick={() => {
+              controller.openItem({
+                id: target,
+                title: target.split('/').pop() ?? target,
+                folder: '',
+                draft: false,
+                kind: 'fragment',
+              });
+            }}
+          >
+            {editorT('include.props.open')}
+          </button>
+        </p>
+      ) : null}
       <Row id="include.fallback" label={editorT('include.props.fallback')}>
         {(f) => (
           <input

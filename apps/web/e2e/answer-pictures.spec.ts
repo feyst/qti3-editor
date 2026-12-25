@@ -45,7 +45,9 @@ test('a teacher puts pictures in a text, in an answer and on a picture to drag',
     await fillDialog(page, 'map.png', 'A map');
     const image = sheet(page).locator('.qe-image');
     await expect(image).toHaveCount(1);
-    expect(await image.evaluate((el) => getComputedStyle(el).verticalAlign)).toBe('middle');
+    await expect
+      .poll(async () => await image.evaluate((el) => getComputedStyle(el).verticalAlign))
+      .toBe('middle');
   });
 
   await test.step('the Picture button of an answer: small in its row, with its size', async () => {
@@ -63,7 +65,9 @@ test('a teacher puts pictures in a text, in an answer and on a picture to drag',
     await expect
       .poll(() => thumb.evaluate((i: HTMLImageElement) => i.naturalWidth))
       .toBeGreaterThan(0);
-    expect((await thumb.boundingBox())?.height ?? 999).toBeLessThanOrEqual(64);
+    await expect
+      .poll(async () => (await thumb.boundingBox())?.height ?? 999)
+      .toBeLessThanOrEqual(64);
   });
 
   await test.step('Drag pictures onto a picture: Choose file… adds a piece', async () => {
