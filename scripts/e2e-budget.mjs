@@ -18,6 +18,8 @@ function count(project) {
     'playwright',
     'test',
     '--list',
+    // With CI set the config picks the github reporter, which prints no total.
+    '--reporter=list',
     '--pass-with-no-tests',
     `--project=${project}`,
   ];

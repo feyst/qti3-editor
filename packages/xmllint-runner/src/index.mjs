@@ -6,9 +6,13 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
- * Runs xmllint-wasm in a short-lived child process instead of in the calling process.
+ * libxml2 in a child process instead of in the calling process.
  *
- * Why: `validateXML` of xmllint-wasm starts a `worker_threads` Worker per call and terminates it
+ * Validation of named documents against one schema goes to a long-lived child with libxml2-wasm
+ * (validator.mjs), which compiles the schema once. Everything else (C14N) is a run of the xmllint
+ * tool (xmllint-wasm) in a short-lived child (child.mjs).
+ *
+ * Why a child: `validateXML` of xmllint-wasm starts a `worker_threads` Worker per call and terminates it
  * right after the result. On Node 24 that now and then kills the whole process with SIGSEGV in a V8
  * background `WorkerThread` (same faulting instruction every time, seen about once in a dozen
  * suite runs under load; see docs/team/conformance-tester.md). In-process that takes the vitest
@@ -57,16 +61,24 @@ function attempt(job, script) {
   });
 }
 
-const XMLLINT_VERSION = createRequire(import.meta.url)('xmllint-wasm/package.json').version;
+const require = createRequire(import.meta.url);
+const XMLLINT_VERSION = require('xmllint-wasm/package.json').version;
+// Its `exports` hide package.json: read it next to the entry point.
+const LIBXML2_WASM_VERSION = JSON.parse(
+  readFileSync(
+    join(dirname(fileURLToPath(import.meta.resolve('libxml2-wasm'))), '../package.json'),
+    'utf8',
+  ),
+).version;
+const VALIDATOR_SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'validator.mjs');
 
 export { loadSchemaSet } from './schema-set.mjs';
 
 /**
- * Result cache. A run of xmllint is a pure function of its job and the xmllint-wasm version, and one
- * run costs seconds because the ASI schema is parsed again every time (about 4 s of CPU, whatever the
- * number of documents). A validation against a schema is cached per document: a batch only runs the
- * documents that were not seen with this schema before, so two tests that validate overlapping sets
- * share the work. Other jobs (C14N) are cached whole. Any change to a document, a schema file or the
+ * Result cache. A result is a pure function of its job and the libxml2 build, and compiling the ASI
+ * schema or running the xmllint tool costs seconds of CPU. A validation against a schema is cached per
+ * document: a batch only validates the documents that were not seen with this schema before. Other
+ * jobs (C14N) are cached whole. Any change to a document, a schema file or the
  * version is a miss and runs xmllint for real. Also on in CI (a pure function; the workflow keeps the
  * directory between runs, and the Xerces job validates independently). Off with XMLLINT_CACHE=0; the
  * directory is XMLLINT_CACHE_DIR (default `node_modules/.cache/xmllint-runner` of this package).
@@ -136,9 +148,97 @@ async function run(job, { script = DEFAULT_SCRIPT, attempts = 3 }) {
   );
 }
 
-/** The documents of a job that can be cached one by one: named, each name once, against a schema. */
+/** The validating child of this process: its schema sets and the requests it has not answered. */
+let validator;
+let requests = 0;
+
+function startValidator() {
+  const child = fork(VALIDATOR_SCRIPT, [], {
+    execArgv: [],
+    serialization: 'advanced',
+    stdio: 'inherit',
+  });
+  const state = { child, sets: new Set(), pending: new Map() };
+  const gone = (why) => {
+    if (validator === state) validator = undefined;
+    for (const resolve of state.pending.values()) resolve({ crash: why });
+    state.pending.clear();
+  };
+  child.on('message', (m) => {
+    const resolve = state.pending.get(m.id);
+    state.pending.delete(m.id);
+    // An idle child must not keep the caller alive.
+    if (state.pending.size === 0) hold(child, false);
+    resolve?.(m);
+  });
+  child.on('error', (e) => gone(`could not start child: ${e.message}`));
+  child.on('exit', (code, signal) => {
+    gone(`child exited without a result (${signal ? `signal ${signal}` : `code ${String(code)}`})`);
+  });
+  return state;
+}
+
+function hold(child, on) {
+  if (on) {
+    child.ref();
+    child.channel?.ref();
+  } else {
+    child.unref();
+    child.channel?.unref();
+  }
+}
+
+function ask(set, files, docs) {
+  const state = (validator ??= startValidator());
+  const id = ++requests;
+  return new Promise((resolve) => {
+    state.pending.set(id, resolve);
+    hold(state.child, true);
+    const first = !state.sets.has(set);
+    state.sets.add(set);
+    state.child.send({ id, set, files: first ? files : undefined, docs }, (e) => {
+      if (!e) return;
+      state.pending.delete(id);
+      resolve({ crash: `could not send the job: ${e.message}` });
+    });
+  });
+}
+
+/** The documents against the compiled schema, again in a new child after a crash. */
+async function validate(set, files, docs, attempts = 3) {
+  let last = '';
+  for (let i = 1; i <= attempts; i++) {
+    const r = await ask(set, files, docs);
+    if ('crash' in r) {
+      last = r.crash;
+      childCrashes.count++;
+      childCrashes.last = r.crash;
+      console.warn(`libxml2 child crashed (attempt ${String(i)}/${String(attempts)}): ${last}`);
+      continue;
+    }
+    if (!r.ok) {
+      // A schema that did not compile is not kept: the next request sends it again.
+      validator?.sets.delete(set);
+      throw new Error(r.message);
+    }
+    return r;
+  }
+  throw new XmllintCrashError(
+    `libxml2-wasm crashed ${String(attempts)} times in a row (${last}); not a validation result`,
+  );
+}
+
+const list = (value) => (value === undefined ? [] : Array.isArray(value) ? value : [value]);
+
+/**
+ * The documents of a job that are validated and cached one by one: named, each name once, against one
+ * schema.
+ */
 function namedDocuments(job) {
   if (job.schema === undefined || job.normalization || !Array.isArray(job.xml)) return undefined;
+  const schema = list(job.schema);
+  if (schema.length !== 1 || typeof schema[0] !== 'object') return undefined;
+  if (list(job.preload).some((f) => typeof f !== 'object')) return undefined;
   if (job.xml.some((d) => typeof d !== 'object')) return undefined;
   if (new Set(job.xml.map((d) => d.fileName)).size !== job.xml.length) return undefined;
   return job.xml;
@@ -147,30 +247,27 @@ function namedDocuments(job) {
 /** The name of a document does not change its result: stored as a placeholder in the messages. */
 const NAME = '\u0001';
 
-async function runPerDocument(job, docs, options) {
-  const base = sha(XMLLINT_VERSION, schemaHash(job.schema), schemaHash(job.preload));
+async function runPerDocument(job, docs) {
+  const set = sha(schemaHash(job.schema), schemaHash(job.preload));
+  const base = sha(LIBXML2_WASM_VERSION, set);
   const keys = docs.map((d) => sha(base, d.contents));
-  const found = keys.map(readCache);
+  const found = keys.map((key) => (cacheOn ? readCache(key) : undefined));
   const misses = docs.filter((_, i) => !found[i]);
   cacheStats.hits += docs.length - misses.length;
   cacheStats.misses += misses.length;
-  let stray = [];
   if (misses.length > 0) {
-    const r = await run({ ...job, xml: misses }, options);
-    const names = new Set(misses.map((d) => d.fileName));
-    stray = r.errors.filter((e) => !names.has(e.loc?.fileName));
-    // An error that names no document cannot be stored with one: then nothing of this run is kept.
-    const attributed = stray.every((e) => /fails to validate$/.test(e.rawMessage.trim()));
+    const files = [...list(job.schema), ...list(job.preload)];
+    const r = await validate(set, files, misses);
     docs.forEach((d, i) => {
       if (found[i]) return;
       found[i] = r.errors
-        .filter((e) => e.loc?.fileName === d.fileName)
+        .filter((e) => e.loc.fileName === d.fileName)
         .map((e) => ({
           rawMessage: e.rawMessage.replaceAll(d.fileName, NAME),
           message: e.message.replaceAll(d.fileName, NAME),
           lineNumber: e.loc.lineNumber,
         }));
-      if (attributed) writeCache(keys[i], found[i]);
+      if (cacheOn) writeCache(keys[i], found[i]);
     });
   }
   const errors = docs.flatMap((d, i) =>
@@ -180,7 +277,6 @@ async function runPerDocument(job, docs, options) {
       loc: { fileName: d.fileName, lineNumber: e.lineNumber },
     })),
   );
-  errors.push(...stray);
   return { valid: errors.length === 0, errors, normalized: '', rawOutput: '' };
 }
 
@@ -194,9 +290,10 @@ async function runPerDocument(job, docs, options) {
  */
 export async function runXmllint(job, options = {}) {
   // A test of the runner itself passes its own child script: never cached.
-  if (!cacheOn || (options.script ?? DEFAULT_SCRIPT) !== DEFAULT_SCRIPT) return run(job, options);
+  if ((options.script ?? DEFAULT_SCRIPT) !== DEFAULT_SCRIPT) return run(job, options);
   const docs = namedDocuments(job);
-  if (docs) return runPerDocument(job, docs, options);
+  if (docs) return runPerDocument(job, docs);
+  if (!cacheOn) return run(job, options);
   const key = sha(XMLLINT_VERSION, JSON.stringify(job));
   const hit = readCache(key);
   if (hit) {

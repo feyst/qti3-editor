@@ -129,6 +129,28 @@ function editorXml(kind: 'match' | 'associate') {
   return interaction(page);
 }
 
+describe('the arrows in the grid of checkboxes', () => {
+  const press = (box: HTMLInputElement | null, key: string) => {
+    box?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  };
+  const at = () => (document.activeElement as HTMLElement).dataset['c'];
+
+  it.each([
+    ['ltr', 'ArrowRight', 'ArrowLeft'],
+    ['rtl', 'ArrowLeft', 'ArrowRight'],
+  ])('goes to the next column in the direction of the grid (%s)', (dir, onward, back) => {
+    const { page, mount } = editor();
+    page.run('insert.interaction', { kind: 'match' });
+    mount.querySelector('.qe-ix-grid')?.setAttribute('dir', dir);
+    const first = mount.querySelector<HTMLInputElement>('.qe-ix-pair[data-r="0"][data-c="0"]');
+    first?.focus();
+    press(first, onward);
+    expect(at()).toBe('1');
+    press(document.activeElement as HTMLInputElement, back);
+    expect(at()).toBe('0');
+  });
+});
+
 describe('match on the page', () => {
   it('has a native table with a caption, headers and named checkboxes; one tab stop', () => {
     const { page, mount } = editor();

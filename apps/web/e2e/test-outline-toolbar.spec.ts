@@ -101,7 +101,7 @@ const GROUPS = [
 ];
 
 test.describe('Test outline toolbar', () => {
-  test('[asi-3.0.1:qti-test-part | asi-3.0.1:qti-assessment-section | asi-3.0.1:qti-assessment-item-ref] wide: the groups in order, one tab stop, Show, Delete with the focus on the next row, and the row menu', async ({
+  test('[asi-3.0.1:qti-test-part | asi-3.0.1:qti-assessment-section | asi-3.0.1:qti-assessment-item-ref] [WCAG 1.4.10 | WCAG 1.4.12] wide and narrow: groups, one tab stop, Show, Delete, the row menu, More actions, no overlap (WCAG audit 2026-12-25, F6)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 2400, height: 900 });
@@ -194,15 +194,11 @@ test.describe('Test outline toolbar', () => {
       await expect(menu).toBeVisible();
       await press(page, 'Escape');
     });
-  });
 
-  test('narrow: More actions takes what does not fit and works; at 1280 px with Properties Add, Jump and Show settings stay; feedback actions stay in view', async ({
-    page,
-  }) => {
-    await openTest(page);
     const buttons = (name: string) => toolbar(page).getByRole('button', { name, exact: true });
 
     await test.step('a laptop of 1280 px with Properties open', async () => {
+      await page.setViewportSize({ width: 1280, height: 720 });
       expect(page.viewportSize()?.width).toBe(1280);
       for (const name of [
         'Add test part',
@@ -254,6 +250,54 @@ test.describe('Test outline toolbar', () => {
       await toolbar(page).evaluate((el) => (el.style.maxWidth = ''));
     });
 
+    await test.step('at 320 px and with wider text spacing no button lies over another', async () => {
+      // Every button keeps the width of its label, none sticks out past the window and no two overlap.
+      const noOverlap = async (where: string) => {
+        await waitForIdle(page);
+        const boxes = await toolbar(page)
+          .locator('button:visible')
+          .evaluateAll((els) =>
+            els.map((el) => {
+              const r = el.getBoundingClientRect();
+              return {
+                name: el.getAttribute('aria-label') ?? el.textContent,
+                left: r.left,
+                right: r.right,
+                top: r.top,
+                bottom: r.bottom,
+                clipped: el.scrollWidth > el.clientWidth + 1,
+              };
+            }),
+          );
+        expect(boxes.length, where).toBeGreaterThan(0);
+        const width = page.viewportSize()?.width ?? 0;
+        for (const [i, a] of boxes.entries()) {
+          expect(a.clipped, `${where}: ${a.name} keeps its label`).toBe(false);
+          expect(a.right, `${where}: ${a.name} inside the window`).toBeLessThanOrEqual(width + 0.5);
+          for (const b of boxes.slice(i + 1)) {
+            const overlap =
+              Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 &&
+              Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+            expect(overlap, `${where}: ${a.name} over ${b.name}`).toBe(false);
+          }
+        }
+      };
+
+      await page.setViewportSize({ width: 320, height: 256 });
+      await noOverlap('320 x 256');
+
+      await page.setViewportSize({ width: 1280, height: 720 });
+      const spacing = await page.addStyleTag({
+        content:
+          '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }',
+      });
+      await noOverlap('text spacing at 1280 x 720');
+      await spacing.evaluate((tag) => {
+        (tag as HTMLElement).remove();
+      });
+      await page.setViewportSize({ width: 1280, height: 720 });
+    });
+
     await test.step('Test score: Text… and Delete of a feedback row stay in view on a narrow sheet', async () => {
       // A new test has the standard test score, where feedback is added.
       await runCommand(page, 'New test');
@@ -283,52 +327,5 @@ test.describe('Test outline toolbar', () => {
         }
       }
     });
-  });
-
-  test('[WCAG 1.4.10 | WCAG 1.4.12] at 320 px and with wider text spacing no button lies over another (WCAG audit 2026-12-25, F6)', async ({
-    page,
-  }) => {
-    // Every button keeps the width of its label, none sticks out past the window and no two overlap.
-    const noOverlap = async (where: string) => {
-      await waitForIdle(page);
-      const boxes = await toolbar(page)
-        .locator('button:visible')
-        .evaluateAll((els) =>
-          els.map((el) => {
-            const r = el.getBoundingClientRect();
-            return {
-              name: el.getAttribute('aria-label') ?? el.textContent,
-              left: r.left,
-              right: r.right,
-              top: r.top,
-              bottom: r.bottom,
-              clipped: el.scrollWidth > el.clientWidth + 1,
-            };
-          }),
-        );
-      expect(boxes.length, where).toBeGreaterThan(0);
-      const width = page.viewportSize()?.width ?? 0;
-      for (const [i, a] of boxes.entries()) {
-        expect(a.clipped, `${where}: ${a.name} keeps its label`).toBe(false);
-        expect(a.right, `${where}: ${a.name} inside the window`).toBeLessThanOrEqual(width + 0.5);
-        for (const b of boxes.slice(i + 1)) {
-          const overlap =
-            Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 &&
-            Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
-          expect(overlap, `${where}: ${a.name} over ${b.name}`).toBe(false);
-        }
-      }
-    };
-
-    await openTest(page);
-    await page.setViewportSize({ width: 320, height: 256 });
-    await noOverlap('320 x 256');
-
-    await page.setViewportSize({ width: 1280, height: 720 });
-    await page.addStyleTag({
-      content:
-        '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }',
-    });
-    await noOverlap('text spacing at 1280 x 720');
   });
 });

@@ -46,3 +46,70 @@ describe('[asi-3.0.1:qti-item-body] MathML 3 inside the item body', () => {
     expect(math('<mi>x</mi>', ' display="%% 1"')).toEqual(['invalid-enum-value']);
   });
 });
+
+// Spec review of 2026-12-25: each answer is that of libxml2 and Xerces (JDK) against the MathML 3 XSD.
+describe('[asi-3.0.1:qti-item-body] MathML 3: where an element may stand and what it holds', () => {
+  it.each([
+    [
+      'an annotation outside semantics',
+      '<mrow><annotation>t</annotation></mrow>',
+      'unexpected-child',
+    ],
+    [
+      'semantics without an expression',
+      '<semantics><annotation>t</annotation></semantics>',
+      'unexpected-child',
+    ],
+    [
+      'two expressions in semantics',
+      '<semantics><mi>x</mi><mi>y</mi></semantics>',
+      'unexpected-child',
+    ],
+    [
+      'MathML in an annotation',
+      '<semantics><mi>x</mi><annotation><mi>y</mi></annotation></semantics>',
+      'unexpected-child',
+    ],
+    [
+      'an empty annotation-xml',
+      '<semantics><mi>x</mi><annotation-xml/></semantics>',
+      'incomplete-content',
+    ],
+    [
+      'text in annotation-xml',
+      '<semantics><mi>x</mi><annotation-xml>t<mi>a</mi></annotation-xml></semantics>',
+      'unexpected-text',
+    ],
+    ['an element in mspace', '<mspace><mi>x</mi></mspace>', 'unexpected-child'],
+    ['none outside mmultiscripts', '<mrow><none/></mrow>', 'unexpected-child'],
+    ['mprescripts outside mmultiscripts', '<mrow><mprescripts/></mrow>', 'unexpected-child'],
+    ['a carry outside mscarries', '<mrow><mscarry><mn>1</mn></mscarry></mrow>', 'unexpected-child'],
+    ['a bound variable outside apply', '<mrow><bvar><ci>x</ci></bvar></mrow>', 'unexpected-child'],
+    ['math in math', '<mrow><math><mi>x</mi></math></mrow>', 'unexpected-child'],
+    ['an empty labeled row', '<mtable><mlabeledtr/></mtable>', 'incomplete-content'],
+    ['an empty apply', '<apply/>', 'incomplete-content'],
+    ['a long division with one part', '<mlongdiv><mn>1</mn></mlongdiv>', 'incomplete-content'],
+    ['text in a table cell', '<mtable><mtr><mtd>a</mtd></mtr></mtable>', 'unexpected-text'],
+    ['text in an operator of apply', '<apply><plus>t</plus><ci>x</ci></apply>', 'unexpected-text'],
+    [
+      'a script without its partner',
+      '<mmultiscripts><mi>x</mi><mi>a</mi></mmultiscripts>',
+      'incomplete-content',
+    ],
+  ])('rejects %s', (_what, inner, variant) => {
+    expect(math(inner)).toEqual([variant]);
+  });
+
+  it.each([
+    ['bytes in cbytes', '<mrow><cbytes>AA==</cbytes></mrow>'],
+    ['a matrix row in a row', '<mrow><matrixrow><cn>1</cn></matrixrow></mrow>'],
+    [
+      'scripts before and after',
+      '<mmultiscripts><mi>x</mi><mi>a</mi><none/><mprescripts/><mi>b</mi><none/></mmultiscripts>',
+    ],
+    ['an apply', '<apply><plus/><ci>x</ci><cn>1</cn></apply>'],
+    ['an empty math', ''],
+  ])('accepts %s', (_what, inner) => {
+    expect(math(inner)).toEqual([]);
+  });
+});

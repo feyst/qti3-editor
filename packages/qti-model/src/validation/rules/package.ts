@@ -371,22 +371,24 @@ export const PKG_04 = defineRule({
         .flatMap((m) => kids(m, 'lom'))
         .flatMap((l) => kids(l, 'general'))[0];
       if (!lom) continue;
-      const identifier = lomText(kids(lom, 'identifier')[0], 'entry');
+      // md-bind §2.7.1.1: one of the values given for the identifier has to match.
+      const identifiers = kids(lom, 'identifier')
+        .map((i) => lomText(i, 'entry'))
+        .filter((v): v is string => v !== undefined && v !== '');
       const title = lomTitle(kids(lom, 'title')[0], attr(doc.root, 'xml:lang'));
       const hasIdentifier = isQ(doc.root, 'qti-assessment-item', 'qti-assessment-test');
       const docId = attr(doc.root, 'identifier');
       const docTitle = attr(doc.root, 'title');
       if (
         hasIdentifier &&
-        identifier !== undefined &&
-        identifier !== '' &&
+        identifiers[0] !== undefined &&
         docId !== undefined &&
-        identifier !== docId
+        !identifiers.includes(docId)
       ) {
         report(
           doc.root,
           'identifier-mismatch',
-          { metadata: identifier, document: docId },
+          { metadata: identifiers[0], document: docId },
           { attribute: 'identifier' },
         );
       }

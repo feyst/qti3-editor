@@ -10,6 +10,8 @@
   "scripts": {
     "generate": "node scripts/generate.ts",
     "generate:check": "node scripts/generate.ts --check",
+    "generate:mathml": "node scripts/generate-mathml.ts",
+    "generate:mathml:check": "node scripts/generate-mathml.ts --check",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "generate:rules": "node scripts/generate-rules.ts",

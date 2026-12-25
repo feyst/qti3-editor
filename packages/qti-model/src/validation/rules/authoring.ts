@@ -2,7 +2,7 @@
  * Authoring rules (category `authoring`, ADR 0013 and 0022): editor policy for unfinished or
  * unusable work. The documents are valid QTI; these are hints for the problem list (F8, Check).
  */
-import { XINCLUDE_NAMESPACE } from '../../namespaces';
+import { MATHML_NAMESPACE, XINCLUDE_NAMESPACE } from '../../namespaces';
 import type { XmlElement } from '../../xml/nodes';
 import { attr, isQ, kids, numAttr, qDescendants, textOf } from '../context';
 import type { RuleContext } from '../types';
@@ -10,6 +10,7 @@ import { parseCoords } from '../../rp/declarations';
 import { insideShape, resolveCoords } from '../../rp/geometry';
 import { readImageSizes } from '../../rp/image-size';
 import { readPathRule, unreachableScore } from '../../rp/section-score';
+import { operands } from '../expressions';
 import { resolveDocument } from '../refs';
 import { CONTENT_DOCS, defineRule } from './define';
 import { CHOICE_ELEMENTS, interactionsOf, responseOf } from './interactions';
@@ -59,6 +60,61 @@ const SCORABLE = [
   'qti-slider-interaction',
 ];
 
+const COMPARISONS = [
+  'qti-match',
+  'qti-equal',
+  'qti-equal-rounded',
+  'qti-lt',
+  'qti-lte',
+  'qti-gt',
+  'qti-gte',
+  'qti-duration-lt',
+  'qti-duration-gte',
+  'qti-member',
+  'qti-contains',
+  'qti-string-match',
+  'qti-substring',
+  'qti-pattern-match',
+  'qti-inside',
+  'qti-custom-operator',
+];
+
+/** Whether an expression compares the response with something other than its correct response. */
+function compares(root: XmlElement, response: string): boolean {
+  return [root, ...qDescendants(root)].some(
+    (c) =>
+      isQ(c, ...COMPARISONS) &&
+      qDescendants(c, 'qti-variable').some((v) => attr(v, 'identifier') === response) &&
+      qDescendants(c, 'qti-correct').length === 0,
+  );
+}
+
+/**
+ * info§4.6: response processing written out may score a response against values of its own, so
+ * that the declaration needs no key. That is so when a condition that compares the response sets a
+ * numeric outcome (`SCORE`, or a part score under any name), or such an outcome is the comparison
+ * itself. An adaptive item also branches on responses without scoring them.
+ */
+function processingHoldsKey(
+  rp: XmlElement,
+  response: string,
+  adaptive: boolean,
+  numeric: ReadonlySet<string>,
+): boolean {
+  if (adaptive && compares(rp, response)) return true;
+  const isScore = (s: XmlElement): boolean => numeric.has(attr(s, 'identifier') ?? '');
+  return (
+    qDescendants(rp, 'qti-response-condition').some(
+      (c) =>
+        qDescendants(c, 'qti-set-outcome-value').some(isScore) &&
+        qDescendants(c, 'qti-response-if', 'qti-response-else-if').some((branch) => {
+          const test = operands(branch)[0];
+          return test !== undefined && compares(test, response);
+        }),
+    ) || qDescendants(rp, 'qti-set-outcome-value').some((s) => isScore(s) && compares(s, response))
+  );
+}
+
 export const AUTH_01 = defineRule({
   id: 'AUTH-01',
   scopes: ITEM,
@@ -67,6 +123,13 @@ export const AUTH_01 = defineRule({
   check(ctx, report) {
     const rp = kids(ctx.root, 'qti-response-processing')[0];
     const template = rp !== undefined && attr(rp, 'template') !== undefined;
+    const adaptive = parseXsBoolean(attr(ctx.root, 'adaptive')) === true;
+    const numeric = new Set(
+      ctx.variables
+        .ofKind('outcome')
+        .filter((v) => v.baseType === 'integer' || v.baseType === 'float')
+        .map((v) => v.identifier),
+    );
     const setCorrect = new Set(
       qDescendants(ctx.root, 'qti-set-correct-response').map((e) => attr(e, 'identifier')),
     );
@@ -77,7 +140,10 @@ export const AUTH_01 = defineRule({
       if (template && decl.identifier === 'RESPONSE') continue;
       const has =
         kids(decl.el, 'qti-correct-response', 'qti-mapping', 'qti-area-mapping').length > 0 ||
-        setCorrect.has(decl.identifier);
+        setCorrect.has(decl.identifier) ||
+        (rp !== undefined &&
+          !template &&
+          processingHoldsKey(rp, decl.identifier, adaptive, numeric));
       if (!has) {
         report(
           el,
@@ -628,6 +694,43 @@ export const AUTH_16 = defineRule({
 const RANDOM_OPERATORS = ['qti-random', 'qti-random-integer', 'qti-random-float'];
 
 /**
+ * A key that names choices (identifiers or pairs) is right for every clone when a named choice
+ * shows a value that template processing computes from other template variables: the choice
+ * changes with the question, its identifier does not. A drawn value on its own does not count.
+ */
+function keyNamesComputed(
+  root: XmlElement,
+  processing: XmlElement,
+  decl: { el: XmlElement; baseType: string | undefined },
+  templates: ReadonlySet<string>,
+): boolean {
+  if (!['identifier', 'pair', 'directedPair'].includes(decl.baseType ?? '')) return false;
+  const computed = new Set(
+    qDescendants(processing, 'qti-set-template-value')
+      .filter((s) =>
+        qDescendants(s, 'qti-variable').some((v) => templates.has(attr(v, 'identifier') ?? '')),
+      )
+      .map((s) => attr(s, 'identifier') ?? ''),
+  );
+  const keyed = new Set(
+    kids(decl.el, 'qti-correct-response')
+      .flatMap((c) => kids(c, 'qti-value'))
+      .flatMap((v) => textOf(v).trim().split(/\s+/)),
+  );
+  const shows = (el: XmlElement): boolean =>
+    (isQ(el, 'qti-printed-variable') && computed.has(attr(el, 'identifier') ?? '')) ||
+    (el.ns === MATHML_NAMESPACE &&
+      (el.name === 'mi' || el.name === 'ci') &&
+      computed.has(textOf(el).trim())) ||
+    el.children.some((c) => c.kind === 'element' && shows(c));
+  const body = kids(root, 'qti-item-body')[0];
+  return (
+    body !== undefined &&
+    qDescendants(body).some((el) => keyed.has(attr(el, 'identifier') ?? '') && shows(el))
+  );
+}
+
+/**
  * AUTH-17 (ADR 0044 §1; info§2.7, info§6.50.5, info§5.35): a template item draws random values and
  * shows them, but a response has a fixed `qti-correct-response` that template processing does not
  * set and that response processing does not derive from a template variable: every clone gets the
@@ -672,6 +775,7 @@ export const AUTH_17 = defineRule({
     for (const decl of ctx.variables.ofKind('response')) {
       if (kids(decl.el, 'qti-correct-response').length === 0) continue;
       if (setKeys.has(decl.identifier)) continue;
+      if (keyNamesComputed(ctx.root, tp, decl, templateIds)) continue;
       report(decl.el, 'fixed-key', { response: decl.identifier });
     }
   },

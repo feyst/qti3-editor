@@ -33,7 +33,12 @@ export function openPopover(anchor: HTMLElement, label: string, onClose: () => v
     if (room > 0 && top + height > room - 8)
       top = rect.top - 6 - height >= 8 ? rect.top - 6 - height : Math.max(8, room - 8 - height);
     el.style.top = `${String(Math.round(top))}px`;
-    el.style.left = `${String(Math.max(8, Math.round(rect.left)))}px`;
+    // From right to left the popover lines up with the right side of the chip.
+    if (anchor.closest('[dir]')?.getAttribute('dir') === 'rtl') {
+      const width = view?.innerWidth ?? 0;
+      el.style.right = `${String(Math.max(8, Math.round(width - rect.right)))}px`;
+      el.style.left = 'auto';
+    } else el.style.left = `${String(Math.max(8, Math.round(rect.left)))}px`;
   };
   place();
   // The body is drawn after the popover opens and grows with "Try it": place it again then.

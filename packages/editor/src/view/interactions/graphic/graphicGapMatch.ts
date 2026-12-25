@@ -1,3 +1,4 @@
+import { inlineKey } from '../inlineKey';
 import {
   createElement,
   QTI_ASI_NAMESPACE,
@@ -793,7 +794,7 @@ function gridKey(a: PanelApi, root: HTMLElement, box: HTMLInputElement, e: Keybo
     ArrowLeft: [0, -1],
     ArrowRight: [0, 1],
   };
-  const move = arrows[e.key];
+  const move = arrows[inlineKey(e)];
   if (!move) return;
   e.preventDefault();
   const nr = r + move[0];

@@ -1,9 +1,11 @@
 /**
  * The structure of MathML 3 inside a QTI file (info§4.1: the ASI XSD imports the MathML 3
- * schema). Not the whole schema: the element names, that only MathML sits in MathML apart from
- * `annotation-xml`, that text sits in tokens, the number of parts of the scripts and fractions,
- * and the rows and cells of a table. Attributes are left alone, except `display` on `math`.
+ * schema). Which elements may sit in which, whether text may, and how many children an element
+ * takes come from that schema (`generated/mathml.ts`). Order is not checked, apart from
+ * `semantics` (one expression, then only annotations) and the pairs of `mmultiscripts`.
+ * Attributes are left alone, except `display` on `math`.
  */
+import { MATHML_LISTS, MATHML_RULES } from '../generated/mathml';
 import { MATHML_NAMESPACE } from '../namespaces';
 import type { XmlElement } from '../xml/nodes';
 import type { MessageParams } from './types';
@@ -15,53 +17,8 @@ export type MathIssue = {
   attribute?: string;
 };
 
-const words = (s: string): ReadonlySet<string> => new Set(s.split(' '));
-
-/** Presentation and content elements of MathML 3 (the element declarations of its XSD). */
-const ELEMENTS = words(
-  'abs and annotation annotation-xml apply approx arccos arccosh arccot arccoth arccsc arccsch arcsec ' +
-    'arcsech arcsin arcsinh arctan arctanh arg bind bvar card cartesianproduct cbytes ceiling cerror ' +
-    'ci cn codomain complexes compose condition conjugate cos cosh cot coth cs csc csch csymbol curl ' +
-    'declare degree determinant diff divergence divide domain domainofapplication emptyset eq ' +
-    'equivalent eulergamma exists exp exponentiale factorial factorof false floor fn forall gcd geq ' +
-    'grad gt ident image imaginary imaginaryi implies in infinity int integers intersect interval ' +
-    'inverse lambda laplacian lcm leq limit list ln log logbase lowlimit lt maction maligngroup ' +
-    'malignmark math matrix matrixrow max mean median menclose merror mfenced mfrac mglyph mi min ' +
-    'minus mlabeledtr mlongdiv mmultiscripts mn mo mode moment momentabout mover mpadded mphantom ' +
-    'mprescripts mroot mrow ms mscarries mscarry msgroup msline mspace msqrt msrow mstack mstyle ' +
-    'msub msubsup msup mtable mtd mtext mtr munder munderover naturalnumbers neq none not ' +
-    'notanumber notin notprsubset notsubset or otherwise outerproduct partialdiff pi piece ' +
-    'piecewise plus power primes product prsubset quotient rationals real reals reln rem root ' +
-    'scalarproduct sdev sec sech selector semantics sep set setdiff share sin sinh subset sum tan ' +
-    'tanh tendsto times transpose true union uplimit variance vector vectorproduct xor',
-);
-/** Presentation tokens: text, with `mglyph` and `malignmark` between it. */
-const TOKENS = words('mi mn mo mtext ms');
-/** Content tokens and plain-text elements: what is in them is not judged. */
-const FREE_TEXT = words('ci cn csymbol cs cbytes annotation');
-/** Elements with a fixed number of parts. */
-const ARITY: Readonly<Record<string, number>> = {
-  mfrac: 2,
-  mroot: 2,
-  msub: 2,
-  msup: 2,
-  munder: 2,
-  mover: 2,
-  msubsup: 3,
-  munderover: 3,
-};
-/** Parents that take only these children. */
-const ONLY: Readonly<Record<string, ReadonlySet<string>>> = {
-  mtable: words('mtr mlabeledtr'),
-  mtr: words('mtd'),
-  mlabeledtr: words('mtd'),
-};
-/** Elements that only sit in that parent. */
-const INSIDE: Readonly<Record<string, ReadonlySet<string>>> = {
-  mtr: words('mtable'),
-  mlabeledtr: words('mtable'),
-  mtd: words('mtr mlabeledtr'),
-};
+const ANNOTATIONS = new Set(['annotation', 'annotation-xml']);
+const LISTS = MATHML_LISTS.map((l) => new Set(l === '' ? [] : l.split(' ')));
 
 const unexpected = (child: XmlElement, parent: XmlElement): MathIssue => ({
   el: child,
@@ -83,26 +40,48 @@ export function checkMath(math: XmlElement, issues: MathIssue[]): void {
 }
 
 function walkMath(el: XmlElement, issues: MathIssue[]): void {
+  const rule = MATHML_RULES[el.name];
+  if (!rule) return;
   const children = el.children.filter((c): c is XmlElement => c.kind === 'element');
-  const token = TOKENS.has(el.name);
-  const freeText = FREE_TEXT.has(el.name);
-  if (!token && !freeText && el.children.some((c) => c.kind === 'text' && c.value.trim() !== ''))
+  if (!rule.text && el.children.some((c) => c.kind === 'text' && c.value.trim() !== ''))
     issues.push({ el, variant: 'unexpected-text', params: { element: el.name } });
-  for (const child of children) {
-    const known = child.ns === MATHML_NAMESPACE && ELEMENTS.has(child.name);
+  const allowed = LISTS[rule.children];
+  let misplaced = false;
+  for (const [i, child] of children.entries()) {
+    const mathml = child.ns === MATHML_NAMESPACE && MATHML_RULES[child.name] !== undefined;
+    // `annotation-xml` holds one element of any kind; MathML in it is checked as MathML.
+    if (rule.any) {
+      if (mathml) walkMath(child, issues);
+      continue;
+    }
     const placed =
-      known &&
-      (!token || child.name === 'mglyph' || child.name === 'malignmark') &&
-      (ONLY[el.name]?.has(child.name) ?? true) &&
-      (INSIDE[child.name]?.has(el.name) ?? true);
-    if (!placed) issues.push(unexpected(child, el));
-    // `annotation-xml` holds any XML at all.
-    else if (child.name !== 'annotation-xml') walkMath(child, issues);
+      mathml &&
+      allowed?.has(child.name) === true &&
+      // `semantics`: an expression first, then annotations only.
+      (el.name !== 'semantics' || ANNOTATIONS.has(child.name) === i > 0);
+    if (placed) walkMath(child, issues);
+    else {
+      issues.push(unexpected(child, el));
+      misplaced = true;
+    }
   }
-  const parts = ARITY[el.name];
-  if (parts === undefined) return;
-  const extra = children[parts];
+  const extra = rule.max === undefined ? undefined : children[rule.max];
+  // One message per element: a misplaced child is already one.
+  if (misplaced) return;
   if (extra) issues.push(unexpected(extra, el));
-  else if (children.length < parts)
+  else if (children.length < (rule.min ?? 0) || (el.name === 'mmultiscripts' && !paired(children)))
     issues.push({ el, variant: 'incomplete-content', params: { parent: el.name } });
+}
+
+/**
+ * `mmultiscripts`: the base, then scripts in pairs (subscript, superscript), optionally
+ * `mprescripts` and more pairs (MathML 3 §3.4.7).
+ */
+function paired(children: readonly XmlElement[]): boolean {
+  const pre = children.findIndex((c) => c.name === 'mprescripts');
+  if (pre === 0 || (pre > 0 && children.slice(pre + 1).some((c) => c.name === 'mprescripts')))
+    return false;
+  const after = pre < 0 ? children.length - 1 : pre - 1;
+  const before = pre < 0 ? 0 : children.length - pre - 1;
+  return after % 2 === 0 && before % 2 === 0;
 }

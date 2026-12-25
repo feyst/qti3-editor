@@ -143,7 +143,7 @@ describe('what cannot be filled in is left out, with what to do', () => {
       ),
     );
     expect(all(rootOf(r), 'qti-response-processing')).toEqual([]);
-    expect(plain(r)).toMatch(/scoring.*left out.*Set it up again/);
+    expect(plain(r)).toMatch(/scoring rule.*left out.*Check the score/);
     await valid(r);
   });
 

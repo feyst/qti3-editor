@@ -131,6 +131,8 @@ const defaultMarkerText = (m: ImportMessage): string =>
   `Not converted from QTI 2.x: ${m.plain ?? plainText(m)}`;
 
 interface Ctx {
+  /** The 2.x element each converted element of an item came from. */
+  origin?: WeakMap<XmlElement, XmlElement>;
   readonly messages: ImportMessage[];
   readonly positions: SourcePositions;
   readonly options: ConvertOptions;
@@ -206,6 +208,7 @@ export function convertQti2(
     : [];
   ctx.apip = new Set(apip);
   report(ctx, repairSource(root), (name) => name);
+  ctx.origin = new WeakMap();
   const out = convertElement(root, ctx, [], '', 1, true);
   const converted = Array.isArray(out) ? out[0] : out;
   if (!converted || converted.kind !== 'element')
@@ -223,23 +226,33 @@ export function convertQti2(
   report(ctx, repairConverted(converted), (name) => NAME_IN_2.get(name) ?? name);
 
   const rootName = converted.attributes['identifier'];
+  const declared = identifiersOf(converted);
   const renamed = fixIdentifiers(converted);
   if (renamed.size > 0) {
     const list = [...renamed].map(([from, to]) => `"${from}" to "${to}"`).join(', ');
     // Another system may know the item or test by its own identifier; the rest is internal.
     const own = converted.attributes['identifier'] !== rootName;
+    // One value that holds several identifiers of the item was meant as several values.
+    const spaces = [...renamed.keys()].some((from) => {
+      const parts = from.trim().split(/\s+/);
+      return parts.length > 1 && parts.every((part) => declared.has(part));
+    });
     const m = say(
       ctx,
-      own ? 'warning' : 'info',
+      own || spaces ? 'warning' : 'info',
       'import.identifier-renamed',
       `QTI 3.0.1 does not allow these identifiers (info§7.16); they are renamed, with everything that refers to them: ${list}.`,
       { el: root, path: `/${root.name}`, attribute: 'identifier' },
     );
-    if (own) ctx.messages[ctx.messages.indexOf(m)] = { ...m, variant: 'root' };
+    if (own || spaces)
+      ctx.messages[ctx.messages.indexOf(m)] = { ...m, variant: spaces ? 'spaces' : 'root' };
   }
 
-  if (!options.keepBrokenRules)
-    report(ctx, dropBrokenRules(converted), (name) => NAME_IN_2.get(name) ?? name);
+  if (!options.keepBrokenRules) {
+    const dropped = dropBrokenRules(converted);
+    report(ctx, dropped, (name) => NAME_IN_2.get(name) ?? name);
+    keepRules(ctx, converted, dropped);
+  }
 
   if (
     options.tool &&
@@ -313,6 +326,14 @@ function usesStandardTemplate(root: XmlElement): boolean {
   );
 }
 
+/** Every `identifier` of the document. */
+function identifiersOf(el: XmlElement, found = new Set<string>()): Set<string> {
+  const id = el.attributes['identifier'];
+  if (id !== undefined) found.add(id);
+  for (const c of el.children) if (c.kind === 'element') identifiersOf(c, found);
+  return found;
+}
+
 /** A purpose of its own is an extension value in 3.0.1 (info§5.120, `ext:` followed by a name). */
 function rubricUse(raw: string): string {
   const known = ['instructions', 'scoring', 'navigation'].find(
@@ -360,6 +381,30 @@ const UNUSABLE: Readonly<Record<Unusable, (name: string) => string>> = {
   branch: rules,
   condition: rules,
 };
+
+/**
+ * A marker at the end of the item body for the scoring or drawing rules that are left out, with the
+ * 2.x rules as they were. A test has no place for one: its rules are only in the report.
+ */
+function keepRules(ctx: Ctx, root: XmlElement, dropped: readonly Repair[]): void {
+  const body = root.children.find(
+    (c): c is XmlElement => c.kind === 'element' && c.name === 'qti-item-body',
+  );
+  if (!body) return;
+  for (const what of ['scoring', 'drawing'] as const) {
+    const rules = dropped.filter((r) => r.kind === 'unusable' && r.what === what);
+    const m = ctx.messages.find((x) => x.code === 'import.unusable' && x.variant === what);
+    if (rules.length === 0 || !m) continue;
+    const originals = rules.map((r) => ctx.origin?.get(r.el) ?? r.el);
+    const source = originals
+      .map((el) => serializeXmlNodes([el], { pretty: true }).trim())
+      .join('\n');
+    const kept: ImportMessage = { ...m, source };
+    ctx.messages[ctx.messages.indexOf(m)] = kept;
+    const mk = marker(['qti-assessment-item', 'qti-item-body'], kept, ctx);
+    if (mk) body.children.push(mk);
+  }
+}
 
 /** The messages of what `repair.ts` put right, once per element name and kind. */
 function report(ctx: Ctx, repairs: readonly Repair[], nameIn2: (name: string) => string): void {
@@ -610,7 +655,17 @@ function convertElement(
     );
     const failed: ImportMessage = { ...m, variant: 'picture' };
     ctx.messages[ctx.messages.indexOf(m)] = failed;
-    const mk = marker(trail, withSource(ctx, failed, el), ctx);
+    // The question itself stays readable above the original.
+    const prompt = el.children.find(
+      (c): c is XmlElement => c.kind === 'element' && c.name === 'prompt',
+    );
+    const keep =
+      prompt && allowsChild(trail, 'div')
+        ? prompt.children.flatMap((c) =>
+            c.kind === 'element' ? convertElement(c, ctx, [...trail, 'div'], path, 1) : [c],
+          )
+        : [];
+    const mk = marker(trail, withSource(ctx, failed, el), ctx, keep);
     return mk ? [mk] : [];
   }
 
@@ -717,6 +772,7 @@ function convertElement(
     const n = (seen.get(child.name) ?? 0) + 1;
     seen.set(child.name, n);
     let r = convertElement(child, ctx, childTrail, path, n);
+    if (!Array.isArray(r) && r.kind === 'element') ctx.origin?.set(r, child);
     if (child.name === 'object' && PICTURE_HOLDERS.has(target) && !Array.isArray(r))
       r = pictureObject(r, ctx, { el, path: pathOf(path, child, n) }, child);
     if (Array.isArray(r)) children.push(...r);

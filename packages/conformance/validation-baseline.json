@@ -25,11 +25,6 @@
       "qti21:*": "The example has no correct response or mapping on purpose (open answer, adaptive or template item); the import keeps it so. Editor policy warning (ADR 0022), the fix 'add a correct answer' needs the author."
     },
     "documents": [
-      "qti-examples/QTI3_BPIG_Examples/items/Example04-feedbackBlock-templateBlock.xml",
-      "qti-examples/QTI3_BPIG_Examples/items/Example05-feedbackBlock-adaptive.xml",
-      "qti-examples/QTI3_BPIG_Examples/items/adaptiveTemplate.xml",
-      "qti-examples/QTI3_BPIG_Examples/items/adaptive_mh1.xml",
-      "qti-examples/QTI3_BPIG_Examples/items/feedbackBlock-solution-random.xml",
       "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_CompWater_02/composition_of_water_qti3.xml",
       "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_CompWater_03/composition_of_water_qti3.xml",
       "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_CompWater_04/composition_of_water_qti3.xml",
@@ -41,43 +36,12 @@
       "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_Luggage_05/unattended_luggage_qti3.xml",
       "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_RichardTake2_01/inline_choice_qti3.xml",
       "qti-examples/qtiv3-examples/items/shared-vocabulary/Items/Item_QTI3_RichardTake3_01/text_entry_qti3.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-13b92f311fc0/SineRule-002-maths.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-8167235c360b/QuizBowl-multi-geometry.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-bd44a757f562/SineRule-001.xml",
-      "qti-examples/qtiv3-examples/packaging/BBQsTest/id-f9f3153e2ba4/TheAnswer-001.xml",
-      "qti-examples/qtiv3-examples/packaging/basicFeedbackTest/id-692fc07cc3e2/Example05-feedbackBlock-adaptive.xml",
-      "qti-examples/qtiv3-examples/packaging/feedbackTest/id-9c33d141576e/Example05-feedbackBlock-adaptive.xml",
-      "qti-examples/qtiv3-examples/packaging/feedbackTest/id-aaa0bbf5da1d/Example03-feedbackBlock-solution-random.xml",
-      "qti-examples/qtiv3-examples/packaging/feedbackTest/id-d599169403d2/Example04-feedbackBlock-templateBlock.xml",
-      "qti-examples/qtiv3-examples/packaging/items/Example03-feedbackBlock-solution-random.xml",
-      "qti-examples/qtiv3-examples/packaging/items/Example04-feedbackBlock-templateBlock.xml",
-      "qti-examples/qtiv3-examples/packaging/items/Example05-feedbackBlock-adaptive.xml",
-      "qti-examples/qtiv3-examples/packaging/items/adaptive.xml",
-      "qti-examples/qtiv3-examples/packaging/items/adaptive_template.xml",
-      "qti-examples/qtiv3-examples/packaging/items/choice_multiple_chocolade.xml",
       "qti-examples/qtiv3-examples/packaging/items/likert.xml",
       "qti-examples/qtiv3-examples/packaging/items/upload_composite.xml",
-      "qti-examples/qtiv3-examples/packaging/maxfiles/example/adaptive.xml",
-      "qti-examples/qtiv3-examples/packaging/test_package_minfiles/example/adaptive.xml",
-      "qti2-package:items.zip:Example03-feedbackBlock-solution-random.xml",
-      "qti2-package:items.zip:Example04-feedbackBlock-templateBlock.xml",
-      "qti2-package:items.zip:Example05-feedbackBlock-adaptive.xml",
-      "qti2-package:items.zip:adaptive.xml",
-      "qti2-package:items.zip:adaptive_template.xml",
-      "qti2-package:items.zip:choice_multiple_chocolade.xml",
       "qti2-package:items.zip:likert.xml",
       "qti2-package:items.zip:upload_composite.xml",
-      "qti21:adaptive.xml",
-      "qti21:adaptive_template.xml",
-      "qti21:choice_multiple_chocolade.xml",
       "qti21:likert.xml",
       "qti21:upload_composite.xml",
-      "qti2:items/Example03-feedbackBlock-solution-random.xml",
-      "qti2:items/Example04-feedbackBlock-templateBlock.xml",
-      "qti2:items/Example05-feedbackBlock-adaptive.xml",
-      "qti2:items/adaptive.xml",
-      "qti2:items/adaptive_template.xml",
-      "qti2:items/choice_multiple_chocolade.xml",
       "qti2:items/likert.xml",
       "qti2:items/upload_composite.xml"
     ]
@@ -229,20 +193,6 @@
       "qti2-package:*": "data-attributes.xml has a gap (C1/C3) without a correct word; the 2.2 example only demonstrates data-* attributes. Correct warning, the example is incomplete."
     },
     "documents": ["qti2-package:items.zip:data-attributes.xml", "qti2:items/data-attributes.xml"]
-  },
-  "AUTH-17": {
-    "status": "authoring-expected",
-    "note": "Editor policy rule (ADR 0044): mc_calc5 draws random values but keeps one fixed key (qti-correct-response) that response processing does not derive from a template variable; valid QTI, the editor warns on purpose.",
-    "reasons": {
-      "qti2:*": "mc_calc5 draws random template values and fixes the correct answer before they exist; the warning is right (ADR 0044), the example is a calculation example, not a model answer.",
-      "qti2-package:*": "mc_calc5 draws random template values and fixes the correct answer before they exist; the warning is right (ADR 0044), the example is a calculation example, not a model answer."
-    },
-    "documents": [
-      "qti-examples/QTI3_BPIG_Examples/items/mc_calc5.xml",
-      "qti-examples/qtiv3-examples/packaging/items/mc_calc5.xml",
-      "qti2-package:items.zip:mc_calc5.xml",
-      "qti2:items/mc_calc5.xml"
-    ]
   },
   "BIND-04": {
     "status": "warning-confirmed",

@@ -126,6 +126,7 @@ export interface ImportMessage {
 
 export type ImportVariant =
   | 'root'
+  | 'spaces'
   | 'manifest'
   | 'usage-data'
   | 'converted'

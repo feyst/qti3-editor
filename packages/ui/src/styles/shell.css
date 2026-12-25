@@ -1734,3 +1734,39 @@ pre {
   direction: ltr;
   unicode-bidi: isolate;
 }
+/* The app's own sentences stand inside the content of the item and would take its direction (a full
+   stop on the left of an English sentence): they read the way of the app. */
+html[dir='ltr']
+  :is(
+    .qe-ix-sentence,
+    .qe-ix-summary,
+    .qe-ix-hint,
+    .qe-ix-try-status,
+    .qe-ix-heading,
+    .qe-ix-set-heading,
+    .qe-gx-summary,
+    .qe-canvas-hint,
+    .qe-pci-hint,
+    .qe-pci-note,
+    .qe-pci-caption
+  ) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+html[dir='rtl']
+  :is(
+    .qe-ix-sentence,
+    .qe-ix-summary,
+    .qe-ix-hint,
+    .qe-ix-try-status,
+    .qe-ix-heading,
+    .qe-ix-set-heading,
+    .qe-gx-summary,
+    .qe-canvas-hint,
+    .qe-pci-hint,
+    .qe-pci-note,
+    .qe-pci-caption
+  ) {
+  direction: rtl;
+  unicode-bidi: isolate;
+}

@@ -72,3 +72,41 @@ describe('[asi-3.0.1:qti-item-body] lexical types of attributes', () => {
     expect(card('ext:my-own')).not.toContain('invalid-enum-value');
   });
 });
+
+// Spec review of 2026-12-25: each answer is that of libxml2 and Xerces (JDK) against the ASI XSD.
+describe('[asi-3.0.1:qti-item-body] lexical types of attributes: whitespace and xs:language', () => {
+  it('keeps the spaces around a value of a type on xs:string (whiteSpace preserve)', () => {
+    expect(found('<p><img src="a.png" alt="a" width=" 10"/></p>')).toEqual(['invalid-pattern']);
+    expect(found('<p dir="ltr ">x</p>')).toEqual(['invalid-enum-value']);
+    expect(found('<p><img src="a.png" alt="a" width="10"/></p>')).toEqual([]);
+  });
+
+  it('collapses the spaces of a union member that collapses (xs:integer, xs:language)', () => {
+    const figures = (f: string) =>
+      checkSerializable(
+        parseItem(
+          `<qti-assessment-item xmlns="${NS}" identifier="i" title="t" adaptive="false" time-dependent="false"><qti-response-declaration identifier="R" cardinality="single" base-type="float"/><qti-outcome-declaration identifier="S" cardinality="single" base-type="float"/><qti-item-body><p>x</p></qti-item-body><qti-response-processing><qti-set-outcome-value identifier="S"><qti-round-to rounding-mode="decimalPlaces" figures="${f}"><qti-variable identifier="R"/></qti-round-to></qti-set-outcome-value></qti-response-processing></qti-assessment-item>`,
+        ),
+      ).map((p) => p.messageKey.replace('validation.XSD.', ''));
+    expect(figures(' 2')).toEqual([]);
+    // The pattern of VariableStringDType: XML 1.0 name characters, not every number.
+    expect(figures('a\u00b7b')).toEqual([]);
+    expect(figures('\u3007a')).toEqual([]);
+    expect(figures('x\u00b2')).toEqual(['invalid-enum-value']);
+    expect(found('<p xml:lang=" en">x</p>')).toEqual([]);
+  });
+
+  it.each(['en_GB', 'en GB', 'abcdefghi', '1'])('xml:lang is a language tag: not %s', (lang) => {
+    expect(found(`<p xml:lang="${lang}">x</p>`)).toEqual(['invalid-enum-value']);
+  });
+  it.each(['en', 'en-GB', 'x-klingon', ''])('xml:lang is a language tag: %s', (lang) => {
+    expect(found(`<p xml:lang="${lang}">x</p>`)).toEqual([]);
+  });
+
+  it.each(['//a@b@c/', 'http://h:2147483648/'])('xs:anyURI: not %s', (uri) => {
+    expect(found(`<p><img src="${uri}" alt="a"/></p>`)).toEqual(['invalid-uri']);
+  });
+  it('xs:anyURI: a port up to 2147483647', () => {
+    expect(found('<p><img src="http://u:p@h:2147483647/a.png" alt="a"/></p>')).toEqual([]);
+  });
+});

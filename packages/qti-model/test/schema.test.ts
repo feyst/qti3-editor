@@ -25,6 +25,15 @@ describe('generated schema tables (imsqti_asiv3p0p1_v1p0.xsd)', () => {
     ).not.toThrow();
   });
 
+  it('[info§2.3.3] has MathML tables that are up to date with the MathML 3 XSD', () => {
+    expect(() =>
+      execFileSync('node', [join(pkgRoot, 'scripts/generate-mathml.ts'), '--check'], {
+        encoding: 'utf8',
+        stdio: 'pipe',
+      }),
+    ).not.toThrow();
+  });
+
   it('knows the 22 interactions (info§5 interactions)', () => {
     expect(INTERACTION_ELEMENTS).toHaveLength(22);
     for (const name of INTERACTION_ELEMENTS) expect(ELEMENTS[name].types.length).toBeGreaterThan(0);

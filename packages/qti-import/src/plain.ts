@@ -228,6 +228,8 @@ export const PLAIN_TEXTS = {
     '{{What}} does not exist in QTI 3.0.1. It is now a block the student can open and close, with its title as the heading. Check how it looks.',
   'import.identifier-renamed':
     'Some internal names, such as those of answers, had characters QTI 3.0.1 does not allow. They were changed everywhere they are used; nothing you see changes.',
+  'import.identifier-renamed.spaces':
+    'One value of an answer had spaces in it and is now one name. It may have been meant as several answers. Check the score in Scoring.',
   'import.identifier-renamed.root':
     'The internal name of this item or test had characters QTI 3.0.1 does not allow, and was changed. If another system finds it by that name, update the link there.',
   'import.value-replaced':
@@ -251,11 +253,11 @@ export const PLAIN_TEXTS = {
   'import.unusable.href':
     'A question in this test points to a file that is not there. Add the question again.',
   'import.unusable.scoring':
-    'The scoring of this question has a rule that is incomplete or unknown, so the scoring is left out. Set it up again in Scoring.',
+    'A scoring rule of this question is incomplete or unknown and is left out. Check the score in Scoring.',
   'import.unusable.drawing':
-    'The rules that draw values before the question are incomplete and left out. Set them up again.',
+    'A rule that draws values before the question is incomplete and left out. Check the drawn values.',
   'import.unusable.totals':
-    'The rules for the total score of this test are incomplete and left out. Set up the score of the test again.',
+    'A rule for the total score of this test is incomplete and left out. Check the score of the test.',
   'import.unusable.branch':
     'A jump to another part of the test is incomplete and left out. Set it up again.',
   'import.unusable.condition':

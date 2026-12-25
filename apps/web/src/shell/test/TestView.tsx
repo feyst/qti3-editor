@@ -1,4 +1,4 @@
-import { inlineKey } from '@qti3-editor/ui';
+import { inlineKey, startX } from '@qti3-editor/ui';
 import { testOutline } from '@qti3-editor/editor';
 import { useViewHandler, type OutlineCommand } from '../viewHandlers';
 import { isElement, type XmlElement } from '@qti3-editor/qti-model';
@@ -386,10 +386,9 @@ export function TestView({ doc }: { doc: Doc }) {
     }
     if ((key === 'F10' && e.shiftKey && !e.ctrlKey && !e.altKey) || key === 'ContextMenu') {
       handled();
-      const box = document
-        .querySelector<HTMLElement>(`[data-test-row="${CSS.escape(row.key)}"]`)
-        ?.getBoundingClientRect();
-      openRowMenu(row.key, (box?.left ?? 0) + 24, (box?.top ?? 0) + (box?.height ?? 0) / 2);
+      const line = document.querySelector<HTMLElement>(`[data-test-row="${CSS.escape(row.key)}"]`);
+      const box = line?.getBoundingClientRect();
+      openRowMenu(row.key, startX(line, 24), (box?.top ?? 0) + (box?.height ?? 0) / 2);
       return;
     }
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && key.toLowerCase() === 'v') {
@@ -580,7 +579,7 @@ export function TestView({ doc }: { doc: Doc }) {
       onClick={(e: MouseEvent<HTMLButtonElement>) => {
         e.stopPropagation();
         const box = e.currentTarget.getBoundingClientRect();
-        openRowMenu(row.key, box.left, box.bottom);
+        openRowMenu(row.key, startX(e.currentTarget), box.bottom);
       }}
     >
       <span aria-hidden="true">{'⋯'}</span>

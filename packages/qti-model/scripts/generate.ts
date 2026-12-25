@@ -208,6 +208,9 @@ function tsType(d: SimpleDesc): string {
   return 'string';
 }
 
+/** The lexical space of xs:language (XML Schema Part 2, §3.3.3). */
+const LANGUAGE_PATTERN = '[a-zA-Z]{1,8}(-[a-zA-Z0-9]{1,8})*';
+
 function attrKind(d: SimpleDesc): string {
   if (d.enum) return 'enum';
   switch (d.base) {
@@ -291,6 +294,8 @@ export interface MemberInfo {
   readonly kind: AttributeKind;
   readonly values?: readonly string[];
   readonly pattern?: readonly string[];
+  /** Spaces at the ends do not count (whiteSpace collapse), for a member kind that keeps them. */
+  readonly collapse?: true;
 }
 
 export interface AttributeInfo {
@@ -484,6 +489,8 @@ for (const name of typeNames) {
         kind: attrKind(m),
         ...(m.enum ? { values: m.enum } : {}),
         ...(m.pattern?.length ? { pattern: m.pattern } : {}),
+        // xs:language has its pattern in XSD Part 2 §3.3.3, not in the schema.
+        ...(m.base === 'xs:language' ? { pattern: [LANGUAGE_PATTERN], collapse: true } : {}),
       }));
     const limits = numericLimits(a.type);
     if (limits.min !== undefined) info.min = limits.min;

@@ -138,16 +138,17 @@ gelden voor de webversie en de desktopapp; waar het verschilt, staat het erbij.
     `note.xml` met één regel:
     `<p xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0">Extra text.</p>`. Zet in het eerste item de
     cursor op een lege regel en kies Insert > "Insert from file…". Onder "Or import a file from your computer"
-    kies je `note.xml` en dan "Import into the package"; er staat "Imported …". Kies het bestand in de lijst
-    en klik "Include": op de pagina staat "Extra text.". Klik erop: rechts staat "Included file" met de knop
-    "Open the included file". Die opent een tabblad "note.xml" met alleen die tekst. Typ er ` More.` achter
-    en ga terug naar het item: daar staat nu "Extra text. More.". Ctrl+Z in het tabblad note.xml haalt het weer
-    weg.
+    klik je "File to import", kies je `note.xml` en klik je "Import into the package"; er staat "Imported
+    fragments/note.xml." en het bestand staat al gekozen. Klik "Include": op de pagina staat de regel
+    "Included file: ../fragments/note.xml". Klik erop: rechts staat "Included file", onder "What it shows" de
+    tekst "Extra text.", en de knop "Open the included file". Die opent een tabblad "note.xml" met alleen die
+    tekst. Typ er ` More.` achter en ga terug naar het item: rechts staat nu "Extra text. More.". Ctrl+Z in het
+    tabblad note.xml haalt het weer weg.
 22. **Ongedaan maken in het pakket.** Laat het eerste item open in zijn tabblad en ga naar de paklijst
     ("Packing list"). Kies bij de kaart van het plaatje "Delete…". Er staat "1 document uses this picture: …";
     kies "Delete it and take it out of 1 document". Onderaan staat "… deleted and taken out of 1 document.
     Ctrl+Z puts everything back." Het plaatje is ook uit het open item weg. Druk Ctrl+Z in de paklijst: er
-    staat "Undone: a change made in the packing list." en het plaatje staat weer in het pakket en op de
+    staat "Undone." en het plaatje staat weer in het pakket en op de
     pagina van het item, op dezelfde plek. Probeer ook "Move to a folder…" op het tweede item terwijl de toets
     open is: de toets volgt mee, en Ctrl+Z zet beide terug.
 23. **Rechts naar links.** Open (met "Open a file or package…") `choice_multiple_rtl.xml` uit
@@ -160,13 +161,14 @@ gelden voor de webversie en de desktopapp; waar het verschilt, staat het erbij.
 24. **Alternatieven bij een gedeelde tekst.** Start-tabblad, tegel "Shared text". Typ een zin, bijvoorbeeld
     `Rivers flow to the sea.`, en laat de cursor erin staan. Kies rechts het tabblad Accessibility; onder
     "Alternatives" staat "No alternatives yet." Klik "Add an alternative…": een venster "Alternative for …"
-    opent. Kies bij Kind "Simpler wording", typ bij Text `Water goes to the sea.` en klik OK. Het alternatief
+    opent. Kies bij Kind "Simpler wording", typ bij Text `Water goes to the sea.` en klik Add. Het alternatief
     staat nu in de lijst. Ctrl+Z haalt het in één stap weg, Ctrl+Y zet het terug.
 25. **Alternatieven bij een pop-up.** In het eerste item: Ctrl+Shift+F, kies bij Where "In a pop-up after
     submitting" en klik "Add feedback". Er staat "Pop-up added under the page." Onder de pagina staat het
     blok "Pop-ups after submitting" met Pop-up 1. Typ bij de tekst `Well done.` en klik "Alternatives for this
-    paragraph…": hetzelfde venster als in stap 24. Na OK staat het alternatief bij de pop-up; één Ctrl+Z haalt
-    het weg.
+    paragraph…": hetzelfde venster als in stap 24. Na Add zegt de statusbalk "Simpler wording added to
+    paragraph 1."; wie de knop opnieuw kiest, ziet het onder "Already here". Eén Ctrl+Z in de pop-up haalt het
+    weg.
 26. **De taal van de app als taal van de vraag.** Kies Edit > "Settings…" (op de Mac: het appmenu) en bij
     "Language of the app" Nederlands. Er staat "Applies the next time you start the editor or reload the
     page." Herlaad de pagina (desktop: start de app opnieuw); de editor is nu Nederlands. Maak met de tegel
@@ -178,14 +180,20 @@ gelden voor de webversie en de desktopapp; waar het verschilt, staat het erbij.
     to-do items first: this package cannot be exported while they are open. You can still save the
     package." met de regel "To do: Give the correct answer. — …". Ctrl+S bewaart wel gewoon. Vul het goede
     antwoord in (zie stap 19) en exporteer opnieuw.
-28. **Plaatsen met klikken in de preview.** Open `graphic_gap_match.xml` uit dezelfde map als in stap 23 en
-    druk Ctrl+F2 (Try it). Klik een label en dan een plek op het plaatje: het label staat daar. Klik het
-    daar nog eens: het gaat terug. Slepen is niet nodig. Hetzelfde met `graphic_associate.xml`: klik twee
-    plekken en ze zijn verbonden.
-29. **Try it met het toetsenbord.** Open `gap_match.xml` en druk Ctrl+F2. Ga met Tab naar een woord en druk
+28. **Plaatsen met klikken in de preview.** Open `items.zip` uit dezelfde map als in stap 23 (een los
+    geopend item laat zijn plaatjes niet zien). Dubbelklik in het pakketpaneel op "Airport Tags" en druk
+    Ctrl+F2 (Try it). Klik een label en dan een plek op het plaatje: het label staat daar. Klik het daar nog
+    eens: het gaat terug. Slepen is niet nodig. Hetzelfde met "Low-cost Flying": klik twee plekken en ze zijn
+    verbonden. Open daarna ook `graphic_gap_match.xml` los (niet uit de zip), met de map `images/` ernaast.
+    Desktop: het plaatje en de labels staan in de pagina en in Try it, zonder fouten over ontbrekende
+    bestanden. Web: de browser mag niet naast een gekozen bestand lezen; de melding zegt dat en raadt de zip
+    of de map aan, en zegt niet dat het bestand er niet naast staat.
+29. **Try it met het toetsenbord.** Open in hetzelfde pakket "Richard III (Take 1)" en druk Ctrl+F2. Ga met
+    Tab naar een woord en druk
     Spatie: onder de vraag staat "Picked up …". Ga met Tab naar een gat en druk Spatie: "… put in Gap 1."
-    Een schermlezer noemt het gat daarna "Gap 1: …". Open `slider.xml` en druk Ctrl+F2: de schuif gaat met de
-    pijltjes, Page Up/Page Down, Home en End. Open `order.xml`: ook daar pak je met Spatie op en zet je neer.
+    Een schermlezer noemt het gat daarna "Gap 1: …". Open "Jedi Knights" en druk Ctrl+F2: de schuif gaat met
+    de pijltjes, Page Up/Page Down, Home en End. Open "Grand Prix of Bahrain": ook daar pak je met Spatie op
+    en zet je neer.
 30. **F6 door de balken.** Open opnieuw `hottext.xml` uit stap 13, zodat de importbalk boven het item staat,
     en zet de cursor op de pagina. Druk een paar keer F6: de focus gaat één keer langs elk deel, in de
     volgorde menu en werkbalk, tabbladen, pakketpaneel, importbalk, pagina, Problems (als het open is),

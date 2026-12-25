@@ -1,4 +1,4 @@
-import { inlineKey } from '@qti3-editor/ui';
+import { inlineKey, startX } from '@qti3-editor/ui';
 import {
   IconChevronRight,
   IconError,
@@ -434,7 +434,7 @@ export function Contents({
   const openMenuAt = (path: string, anchor: HTMLElement | null, at?: { x: number; y: number }) => {
     const box = anchor?.getBoundingClientRect();
     patch({ row: path, picked: true });
-    setMenu({ path, x: at?.x ?? (box?.left ?? 0) + 24, y: at?.y ?? (box?.top ?? 0) + 16 });
+    setMenu({ path, x: at?.x ?? startX(anchor, 24), y: at?.y ?? (box?.top ?? 0) + 16 });
   };
   const menuItems = (path: string): PointMenuItem[] => {
     const isItem = index.byPath.get(path)?.kind === 'item';

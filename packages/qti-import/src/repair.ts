@@ -401,9 +401,17 @@ const RULES: Readonly<Record<string, Unusable>> = {
   'qti-pre-condition': 'condition',
 };
 
+/** The sets of rules in which each rule can be left out on its own. */
+const PER_RULE: ReadonlySet<string> = new Set([
+  'qti-response-processing',
+  'qti-template-processing',
+  'qti-outcome-processing',
+]);
+
 /**
- * Leaves out each set of rules that would make the file invalid: rules cannot hold a marker, and a
- * missing pattern or destination cannot be made up.
+ * Leaves out each rule that would make the file invalid: a missing pattern or destination cannot be
+ * made up. In a set of rules only the broken ones go; the set goes when none is left or the problem
+ * is the set itself.
  */
 export function dropBrokenRules(root: XmlElement): Repair[] {
   const count = () =>
@@ -444,11 +452,31 @@ export function dropBrokenRules(root: XmlElement): Repair[] {
       if (problems === 0) continue;
       const before = el.children;
       el.children = before.filter((c) => c !== child);
-      const left = count();
-      if (left < problems) {
-        problems = left;
-        done.push({ kind: 'unusable', what, el: child });
-      } else el.children = before;
+      const without = count();
+      if (without >= problems) {
+        el.children = before;
+        continue;
+      }
+      if (PER_RULE.has(child.name)) {
+        const all = child.children;
+        // A rule is broken when the set with only this rule has more problems than without the set.
+        el.children = before;
+        const broken = elements(child).filter((rule) => {
+          child.children = [rule];
+          return count() > without;
+        });
+        child.children = all.filter((c) => !broken.includes(c as XmlElement));
+        if (elements(child).length > 0 && count() === without) {
+          problems = without;
+          done.push(...broken.map((rule) => ({ kind: 'unusable' as const, what, el: rule })));
+          continue;
+        }
+        child.children = all;
+        el.children = before.filter((c) => c !== child);
+        const rules = broken.length > 0 ? broken : [child];
+        done.push(...rules.map((rule) => ({ kind: 'unusable' as const, what, el: rule })));
+      } else done.push({ kind: 'unusable', what, el: child });
+      problems = without;
     }
   };
   walk(root);

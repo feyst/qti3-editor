@@ -69,4 +69,24 @@ overschreden. Eerst een echte CI-run meten voor er getests worden geschrapt.
 
 ## Nieuwe e2e's (batch 42 en 43)
 
-Volgt: `a11y-try-it`, `click-place`, `plane-menus`, `popup-undo`, `toolbar-long-texts`.
+Testtijd per spec, `--workers=2` via `heavy.sh`, op de boom van batch 43. Onder load gemeten, behalve
+`click-place` (opnieuw gedraaid op 4dff9b70).
+
+| Spec | Chromium | WebKit |
+| --- | --- | --- |
+| `a11y-try-it` (1 test, `@webkit`) | 7,6 s | 21,9 s |
+| `plane-menus` (2) | 8,1 s | - |
+| `popup-undo` (1) | 4,8 s | - |
+| `click-place` (2) | 4,6 s | - |
+| `toolbar-long-texts` (1) | 1,5 s | - |
+| **Samen (7 tests)** | **ongeveer 27 s** | **ongeveer 22 s** |
+
+Alles groen. Met deze specs erbij komt het budget op ruwweg 770 van 600 s (Chromium) en 195 van 120 s
+(WebKit), dus het snoeivoorstel hierboven is nog harder nodig. Kandidaten:
+
+- `popup-undo`: het terugdraaien staat ook in `ModalFeedbackPanel.test.tsx`; het menu openen doet
+  `plane-menus` al. Samenvoegen met `plane-menus` scheelt een keer opstarten.
+- `a11y-try-it` in WebKit: met 22 s de duurste enkele test; samen met `citolab-preview` (42 s) het eerst
+  bekijken.
+
+`a11y-catalog.spec.ts:93`, eerder twee keer rood, was in deze run groen.

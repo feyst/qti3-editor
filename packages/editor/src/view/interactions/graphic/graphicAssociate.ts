@@ -1,3 +1,4 @@
+import { inlineKey } from '../inlineKey';
 import { createElement, type QtiChild, type XmlElement } from '@qti3-editor/qti-model';
 import type { Translate } from '../../types';
 import { h } from '../dom';
@@ -240,7 +241,7 @@ function gridKey(api: PanelApi, box: HTMLInputElement, e: KeyboardEvent): void {
     ArrowLeft: [0, -1],
     ArrowRight: [0, 1],
   };
-  const d = step[e.key];
+  const d = step[inlineKey(e)];
   if (!d || e.altKey || e.shiftKey) return;
   e.preventDefault();
   const rows = ids.length - 1;

@@ -83,9 +83,12 @@ type Issue = { el: XmlElement; variant: string; params: MessageParams; attribute
 function jsPattern(pattern: string): string {
   return (
     pattern
-      // An XML name without a colon: first character and the rest.
-      .replaceAll('[\\i-[:]]', '[\\p{L}_]')
-      .replaceAll('[\\c-[:]]', '[\\p{L}\\p{N}\\p{M}_.\\-·]')
+      // An XML name without a colon: first character and the rest. libxml2 and Xerces read \i and
+      // \c as the letters, digits and extenders of XML 1.0 Appendix B; the Unicode classes come
+      // close (letter numbers such as 〇 count, ² does not). Letters added to Unicode after 2.0
+      // (CJK Extension A) still pass here.
+      .replaceAll('[\\i-[:]]', '[\\p{L}\\p{Nl}_]')
+      .replaceAll('[\\c-[:]]', '[\\p{L}\\p{Nl}\\p{Nd}\\p{M}_.\\-·\\u0387]')
       // ASCII without some characters (the two halves of a media type).
       .replace(
         /\[\\p\{IsBasicLatin\}-\[((?:\\.|[^\]\\])*)\]\]/g,
@@ -119,23 +122,34 @@ function isAnyUri(v: string): boolean {
   else if (/^[^/?]*:/.test(rest)) return false;
   if (rest.startsWith('//')) {
     const authority = /^\/\/([^/?]*)/.exec(rest)?.[1] ?? '';
-    const host = authority.slice(authority.lastIndexOf('@') + 1);
-    if (!/^(\[[^\]]*\]|[^:[\]]*)(:\d+)?$/.test(host)) return false;
+    // The user part ends at the first `@`; libxml2 takes a port up to the largest int.
+    const host = /^(\[[^\]]*\]|[^:@[\]]*)(?::(\d+))?$/.exec(
+      authority.slice(authority.indexOf('@') + 1),
+    );
+    if (!host || Number(host[2] ?? 0) > 2147483647) return false;
     rest = rest.slice(2 + authority.length);
   }
   // Brackets are for an IP address and the fragment only.
   return !/[[\]]/.test(rest);
 }
 
-/** Whether one member type of a union takes the value. */
-function memberTakes(member: MemberInfo, v: string): boolean {
+/**
+ * Kinds whose values keep their spaces: in the ASI XSD they are on xs:string or
+ * xs:normalizedString (whiteSpace preserve or replace), so ` ltr` is not `ltr`. The other kinds
+ * collapse (XML Schema Part 2, §4.3.6).
+ */
+const KEEPS_SPACES: ReadonlySet<string> = new Set(['string', 'enum', 'union']);
+
+/** Whether one member type of a union takes the value (each member normalizes it its own way). */
+function memberTakes(member: MemberInfo, raw: string): boolean {
+  const v = member.collapse || !KEEPS_SPACES.has(member.kind) ? raw.trim() : raw;
   if (member.values) return member.values.includes(v);
   if (member.pattern) return matchesPattern(member.pattern, v);
   return checkAttributeValue({ kind: member.kind }, v) === undefined;
 }
 
 function checkAttributeValue(info: AttributeInfo, value: string): string | undefined {
-  const v = value.trim();
+  const v = KEEPS_SPACES.has(info.kind) && info.integrity !== 'idrefs' ? value : value.trim();
   switch (info.kind) {
     case 'enum':
       return info.values && !info.values.includes(v) ? 'invalid-enum-value' : undefined;

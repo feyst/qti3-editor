@@ -135,6 +135,41 @@ function thumbValue(name: ThumbName, m: SliderModel): number | null {
   return name === 'key' ? m.key : (m.range?.[name === 'from' ? 0 : 1] ?? null);
 }
 
+/**
+ * The value a key of the slider pattern gives, for the thumb in the editor and the slider of Try it.
+ * `reverse` turns the bounds around on the screen (info§5.134.6): the arrows along the track move the
+ * thumb the way they point, also right to left, and on a vertical track so do the Page keys.
+ * `now` is `null` for a thumb without a value. `undefined` for any other key.
+ */
+function valueForKey(
+  key: string,
+  now: number | null,
+  m: SliderModel,
+  view: { vertical: boolean; reverse: boolean; rtl: boolean },
+  lowest: number,
+  highest: number,
+): number | undefined {
+  if (key === 'Home') return lowest;
+  if (key === 'End') return highest;
+  const steps: Record<string, number> = {
+    ArrowRight: 1,
+    ArrowUp: 1,
+    ArrowLeft: -1,
+    ArrowDown: -1,
+    PageUp: 10,
+    PageDown: -10,
+  };
+  const by = steps[key];
+  if (by === undefined) return undefined;
+  const along = view.vertical
+    ? key !== 'ArrowLeft' && key !== 'ArrowRight'
+    : key === 'ArrowLeft' || key === 'ArrowRight';
+  const turned = along && (view.vertical ? view.reverse : view.rtl !== view.reverse);
+  const value =
+    now === null && key.startsWith('Arrow') ? m.lo : (now ?? m.lo) + (turned ? -by : by) * m.step;
+  return Math.min(Math.max(value, lowest), highest);
+}
+
 function build(host: HTMLElement): HTMLElement {
   const root = h('div', 'qe-ix qe-ix-slider');
   const prompt = h('input', 'qe-ix-prompt', { type: 'text', 'data-ix': 'prompt' });
@@ -187,29 +222,29 @@ function build(host: HTMLElement): HTMLElement {
     if (!c || !thumb) return;
     const name = thumb.dataset['thumb'] as ThumbName;
     const m = modelOf(c.xml, c.key, c.state);
-    const now = thumbValue(name, m);
-    const base = now ?? m.lo;
     const r = m.range ?? [m.lo, m.hi];
-    const lowest = name === 'to' ? r[0] : m.lo;
-    const highest = name === 'from' ? r[1] : m.hi;
-    let v: number;
-    const mirrored = track.dataset['orientation'] !== 'vertical' && isRtl(track);
-    const [more, less] = mirrored ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
-    if (e.key === more || e.key === 'ArrowUp') v = now === null ? m.lo : base + m.step;
-    else if (e.key === less || e.key === 'ArrowDown') v = now === null ? m.lo : base - m.step;
-    else if (e.key === 'PageUp') v = base + 10 * m.step;
-    else if (e.key === 'PageDown') v = base - 10 * m.step;
-    else if (e.key === 'Home') v = lowest;
-    else if (e.key === 'End') v = highest;
-    else if (e.key === 'Delete' && name === 'key') {
+    if (e.key === 'Delete' && name === 'key') {
       e.preventDefault();
       e.stopPropagation();
       intentOf(root, { key: null });
       return;
-    } else return;
+    }
+    const v = valueForKey(
+      e.key,
+      thumbValue(name, m),
+      m,
+      {
+        vertical: track.dataset['orientation'] === 'vertical',
+        reverse: track.dataset['reverse'] === 'true',
+        rtl: isRtl(track),
+      },
+      name === 'to' ? r[0] : m.lo,
+      name === 'from' ? r[1] : m.hi,
+    );
+    if (v === undefined) return;
     e.preventDefault();
     e.stopPropagation();
-    intentOf(root, thumbIntent(name, m, Math.min(Math.max(v, lowest), highest)), false, true);
+    intentOf(root, thumbIntent(name, m, v), false, true);
   });
 
   // ---- thumbs and line: pointer ----
@@ -471,6 +506,17 @@ function buildTry(host: HTMLElement, ctx: TryCtx): TryHandle {
   input.addEventListener('input', () => {
     touched = true;
     show();
+  });
+  // Browsers differ in the keys of a reversed or vertical range, so they are set here.
+  input.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || input.disabled) return;
+    const view = { vertical, reverse, rtl: isRtl(input) };
+    const v = valueForKey(e.key, Number(input.value), m, view, m.lo, m.hi);
+    if (v === undefined) return;
+    e.preventDefault();
+    const before = input.value;
+    input.value = fmt(v);
+    if (input.value !== before) input.dispatchEvent(new Event('input', { bubbles: true }));
   });
   wrap.append(input, out);
   host.append(wrap);

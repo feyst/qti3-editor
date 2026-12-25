@@ -226,3 +226,26 @@ niet verder gecontroleerd; de pariteitstest is een steekproef, geen bewijs.
 
 **Attributen gedicht (2026-12-25).** `xs:anyURI`, patronen met XSD-klassen (`\i`, `\c`, klassenaftrek), `view` en unions:
 unions krijgen de facetten van hun leden uit de generator. `KNOWN_GAPS` is daarmee leeg.
+
+**Toets achteraf (2026-12-25, spec-analist).** 246 waarden en fragmenten door libxml2 (xmllint-wasm 5.3.0) en Xerces
+(JDK 21) tegen de ASI-XSD gehaald en naast `checkSerializable` gelegd. Gerepareerd, met een test die eerst rood was:
+- Witruimte: de check knipte elke waarde bij. Typen op `xs:string`/`xs:normalizedString` (alle enums en patronen van de
+  ASI-XSD) houden hun spaties (XML Schema 1.0 deel 2 §4.3.6), dus `width=" 10"`, `dir="ltr "` en `support=" braille"`
+  zijn ongeldig. Een union normaliseert per lid: `figures=" 2"` en `xml:lang=" en"` blijven geldig.
+- `xml:lang`: het lid `xs:language` had geen patroon; nu dat van deel 2 §3.3.3 (`en_GB`, `en GB` zijn fout).
+- `xs:anyURI`: gelijk aan libxml2 op alle geteste waarden; nog twee gaten dicht (`//a@b@c/`, een poort boven 2147483647).
+- `\i`/`\c` in patronen: `\p{N}` liet `x²` door en `·` (U+0387) en `〇` werden geweigerd; nu dichter bij XML 1.0 bijlage B.
+- MathML: de smalle controle liet 35 van de 93 geteste structuurfouten en -gevallen anders uitkomen dan de XSD (annotaties buiten `semantics`, `none`/`mprescripts`
+  buiten `mmultiscripts`, `mspace` met inhoud, lege `apply`, `math` in `math`, ...). De regels komen nu uit de MathML 3-XSD
+  (`scripts/generate-mathml.ts` → `generated/mathml.ts`, staleness-test in `schema.test.ts`): welke kinderen, hoeveel,
+  tekst ja/nee. Volgorde alleen voor `semantics` en de paren van `mmultiscripts` (MathML 3 §3.4.7).
+
+Bewust open (geen fout van de app, of de spec laat het open):
+- MathML-attributen worden niet gecontroleerd: onbekende namen (`foo`), enumwaarden (`mathvariant`, `overflow`) en unions
+  (`mathsize`). Beide validators weigeren die. QTI-elementen in `annotation-xml` (lax) worden ook niet nagelopen.
+- Letters van na Unicode 2.0 (CJK Extension A) in `\i`/`\c`-patronen gaan door; libxml2 en Xerces weigeren ze.
+- libxml2 en Xerces zijn het over `xs:anyURI` oneens, en geen van beide omvat de ander. XML Schema 1.0 deel 2 §3.2.17 verwijst
+  naar RFC 2396/2732 (Xerces); libxml2 leest RFC 3986. Xerces neemt `a?b[]=1`, `mailto:a[1]`, `http://h:/x` en een poort
+  boven 2^31 aan en weigert `//`, `x:` en `http://[]/`; libxml2 precies andersom. De check volgt libxml2, de validator
+  van onze CI. Of de check ook moet weigeren wat alleen Xerces weigert, laat de spec open; voorstel: niet, tot een
+  gebruiker erover struikelt.

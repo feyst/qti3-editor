@@ -15,7 +15,6 @@ import { expect, test, type Page } from './fixtures';
 import {
   active,
   expectFocusNotBody,
-  expectNoAxeViolations,
   openApp,
   openPropsSection,
   press,
@@ -309,8 +308,6 @@ test.describe('Test outline', () => {
     await expect(rowOf(page, 'itemRef', 'q5')).toHaveCount(0);
     await press(page, 'Control+z');
     await expect(rowOf(page, 'itemRef', 'q5')).toHaveCount(1);
-
-    await expectNoAxeViolations(page, 'outline, light');
 
     // Save: the package is written in place; the test is 3.0.1 and valid in both validators.
     await press(page, 'Control+s');

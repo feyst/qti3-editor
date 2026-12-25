@@ -1,3 +1,4 @@
+import { inlineKey } from './inlineKey';
 import { createElement, type QtiChild, type XmlElement } from '@qti3-editor/qti-model';
 import type { Translate } from '../types';
 import { isRowEditable, rowPicture, withRowText } from './answerPicture';
@@ -610,7 +611,7 @@ function gridKey(c: RenderContext, box: HTMLInputElement, e: KeyboardEvent): voi
     ArrowLeft: [0, -1],
     ArrowRight: [0, 1],
   };
-  const d = step[e.key];
+  const d = step[inlineKey(e)];
   if (!d || e.altKey || e.shiftKey) return;
   e.preventDefault();
   let nr = r + d[0];

@@ -213,7 +213,7 @@ export function TreeView({
           className="qe-treeitem"
           data-selected={row.selected ? '' : undefined}
           style={{
-            paddingLeft: 6 + (row.level - 1) * 14,
+            paddingInlineStart: 6 + (row.level - 1) * 14,
             height: virtual ? TREE_ROW_HEIGHT : undefined,
           }}
           onFocus={() => {
